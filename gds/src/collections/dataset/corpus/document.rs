@@ -85,6 +85,12 @@ impl Span {
 /// `DocumentFrame`. Stored as the source's `ContentHash` string.
 pub const DOCUMENT_COL_SOURCE: &str = "source";
 
+/// The Document's identity by place: its path relative to the corpus root, as
+/// an NLTK `fileid`. Distinct from `source`, the content hash that is the
+/// witness identity of its [`Source`](crate::collections::dataset::corpus::source::Source):
+/// two files with identical text are two Documents over one Source.
+pub const DOCUMENT_COL_FILEID: &str = "fileid";
+
 /// Frame-level access object for a table of `Document` rows. Each row is
 /// one Document; the distinguished `source` column pins it to a `Source`
 /// (by `ContentHash`). Other columns are Document Features and may be
@@ -120,6 +126,33 @@ impl DocumentFrame {
         Ok(Self {
             df: GDSDataFrame::new(df),
         })
+    }
+
+    /// One row per Document: its `fileid` (place) and the `source` hash of the
+    /// content it reads (witness). Rows keep the order given.
+    pub fn from_entries<I>(entries: I) -> Result<Self, PolarsError>
+    where
+        I: IntoIterator<Item = (String, ContentHash)>,
+    {
+        let (fileids, hashes): (Vec<String>, Vec<String>) = entries
+            .into_iter()
+            .map(|(fileid, hash)| (fileid, hash.0))
+            .unzip();
+        let df = DataFrame::new_infer_height(vec![
+            Series::new(DOCUMENT_COL_FILEID.into(), fileids).into(),
+            Series::new(DOCUMENT_COL_SOURCE.into(), hashes).into(),
+        ])?;
+        Ok(Self {
+            df: GDSDataFrame::new(df),
+        })
+    }
+
+    /// True when the frame names its Documents by `fileid`.
+    pub fn has_fileid(&self) -> bool {
+        self.df
+            .column_names()
+            .iter()
+            .any(|name| name == DOCUMENT_COL_FILEID)
     }
 
     pub fn dataframe(&self) -> &GDSDataFrame {

@@ -51,12 +51,16 @@ use crate::collections::dataset::core::dataset::Dataset;
 use crate::collections::dataset::corpus::annotation::AnnotationFrame;
 use crate::collections::dataset::corpus::annotation::AnnotationRecord;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_ANNOTATOR;
+use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_DOCUMENT;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_GUIDELINE_VERSION;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_LAYER;
 use crate::collections::dataset::corpus::document::DocumentFrame;
 use crate::collections::dataset::corpus::document::SpanUnit;
+use crate::collections::dataset::corpus::document::DOCUMENT_COL_FILEID;
 use crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE;
-use crate::collections::dataset::corpus::source::{ContentHash, Source, SourceFrame};
+use crate::collections::dataset::corpus::source::{
+    ContentHash, Source, SourceFrame, SOURCE_COL_HASH,
+};
 use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::language::parse::ParseForest;
 use crate::collections::dataset::language::parser::Parser;
@@ -76,6 +80,16 @@ pub enum CorpusError {
     Frame(GDSFrameError),
     /// An I/O error while reading source text from disk.
     Io(std::io::Error),
+    /// Two documents share a `fileid`; a Document is identified by its place.
+    DuplicateFileId(String),
+    /// A frame the operation needs lacks a column.
+    MissingColumn(String),
+    /// A revision names a document the corpus does not have. A Plan can narrow
+    /// the corpus; it cannot invent documents.
+    UnknownDocument(String),
+    /// A revision carries different text for a document. Text is the witness: an
+    /// edit is a new Source, not a revision.
+    TextChanged(String),
 }
 
 impl From<PolarsError> for CorpusError {
@@ -102,6 +116,20 @@ impl std::fmt::Display for CorpusError {
             Self::Polars(e) => write!(f, "polars error: {e}"),
             Self::Frame(e) => write!(f, "frame error: {e}"),
             Self::Io(e) => write!(f, "io error: {e}"),
+            Self::DuplicateFileId(id) => write!(f, "duplicate document fileid `{id}`"),
+            Self::MissingColumn(name) => write!(f, "missing column `{name}`"),
+            Self::UnknownDocument(id) => {
+                write!(
+                    f,
+                    "revision names unknown document `{id}`: the corpus horizon cannot grow"
+                )
+            }
+            Self::TextChanged(id) => {
+                write!(
+                    f,
+                    "revision changes the text of document `{id}`: text is the witness"
+                )
+            }
         }
     }
 }
@@ -121,9 +149,11 @@ pub struct AnnotatorEffort {
 
 /// The unified `Corpus` access object.
 ///
-/// Holds the three evidentiary frames plus a working text dataset. The
-/// text dataset has one row per document (column `text`), aligned with
-/// the `DocumentFrame` row order.
+/// Holds the three evidentiary frames plus a working text dataset. The text
+/// dataset has one row per document, keyed by `fileid` beside its `text`, and
+/// aligned with the `DocumentFrame` row order. A MetaFrame stage reads and
+/// returns that dataset; [`Corpus::revise`] turns its appearance back into a
+/// Corpus whose frames stay aligned by key.
 #[derive(Debug, Clone)]
 pub struct Corpus {
     sources: SourceFrame,
@@ -137,30 +167,73 @@ impl Corpus {
 
     /// Construct a corpus from in-memory strings. Each string is hashed,
     /// stored as a `Source` (deduplicated by hash), and seeded as a
-    /// `Document` row. The annotation index is empty.
+    /// `Document` row with the `fileid` `doc/{index}`. The annotation index is
+    /// empty.
     pub fn from_texts<T: AsRef<str>>(texts: &[T]) -> Result<Self, CorpusError> {
-        let raw: Vec<String> = texts.iter().map(|s| s.as_ref().to_string()).collect();
-        Self::from_text_payload(raw, |idx| format!("mem:///doc/{idx}"))
+        let entries = texts
+            .iter()
+            .enumerate()
+            .map(|(idx, text)| TextEntry {
+                fileid: format!("doc/{idx}"),
+                uri: format!("mem:///doc/{idx}"),
+                text: text.as_ref().to_string(),
+            })
+            .collect();
+        Self::from_text_payload(entries)
     }
 
-    /// Read a single text file and create a corpus with one row.
+    /// Read a single text file and create a corpus with one row, whose `fileid`
+    /// is the file name.
     pub fn from_text_file(path: impl AsRef<Path>) -> Result<Self, CorpusError> {
         let path = path.as_ref();
-        let content = read_to_string(path)?;
-        let uri = format!("file://{}", path.display());
-        Self::from_text_payload(vec![content], move |_| uri.clone())
+        let fileid = path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.display().to_string());
+        Self::from_text_payload(vec![TextEntry {
+            fileid,
+            uri: format!("file://{}", path.display()),
+            text: read_to_string(path)?,
+        }])
     }
 
-    /// Read multiple files and create a corpus with one row per file.
+    /// Read multiple files and create a corpus with one row per file. Each
+    /// `fileid` is the path as given.
     pub fn from_text_files(paths: &[impl AsRef<Path>]) -> Result<Self, CorpusError> {
-        let mut texts = Vec::with_capacity(paths.len());
-        let mut uris = Vec::with_capacity(paths.len());
-        for p in paths {
-            let p = p.as_ref();
-            texts.push(read_to_string(p)?);
-            uris.push(format!("file://{}", p.display()));
-        }
-        Self::from_text_payload(texts, move |idx| uris[idx].clone())
+        let entries = paths
+            .iter()
+            .map(|path| {
+                let path = path.as_ref();
+                Ok(TextEntry {
+                    fileid: path.display().to_string(),
+                    uri: format!("file://{}", path.display()),
+                    text: read_to_string(path)?,
+                })
+            })
+            .collect::<Result<Vec<_>, CorpusError>>()?;
+        Self::from_text_payload(entries)
+    }
+
+    /// Read every `.txt` file under `root`, as an NLTK plaintext corpus does.
+    /// A document's `fileid` is its path relative to `root` with `/` separators,
+    /// and documents are ordered by `fileid`. Identical text in two files is two
+    /// Documents over one Source.
+    pub fn from_folder(root: impl AsRef<Path>) -> Result<Self, CorpusError> {
+        let root = root.as_ref();
+        let mut files = Vec::new();
+        collect_text_files(root, root, &mut files)?;
+        files.sort();
+        let entries = files
+            .into_iter()
+            .map(|(fileid, path)| {
+                Ok(TextEntry {
+                    fileid,
+                    uri: format!("file://{}", path.display()),
+                    text: read_to_string(&path)?,
+                })
+            })
+            .collect::<Result<Vec<_>, CorpusError>>()?;
+        Self::from_text_payload(entries)
     }
 
     /// Assemble a `Corpus` directly from pre-built frames. The caller is
@@ -180,35 +253,40 @@ impl Corpus {
         }
     }
 
-    fn from_text_payload<F>(texts: Vec<String>, mut uri_for: F) -> Result<Self, CorpusError>
-    where
-        F: FnMut(usize) -> String,
-    {
-        // Hash, deduplicate sources, build document hash list, and the
-        // text-frame in one pass.
-        let mut seen: std::collections::HashMap<String, ()> = std::collections::HashMap::new();
-        let mut source_rows = Vec::with_capacity(texts.len());
-        let mut doc_hashes = Vec::with_capacity(texts.len());
+    fn from_text_payload(entries: Vec<TextEntry>) -> Result<Self, CorpusError> {
+        // Hash, deduplicate sources, key each document by place, and build the
+        // text frame in one pass.
+        let mut seen_content: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut seen_fileids: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut source_rows = Vec::with_capacity(entries.len());
+        let mut documents = Vec::with_capacity(entries.len());
 
-        for (idx, content) in texts.iter().enumerate() {
-            let hash = sha256_hex(content.as_bytes());
-            doc_hashes.push(ContentHash(hash.clone()));
-            if seen.insert(hash.clone(), ()).is_none() {
+        for entry in &entries {
+            if !seen_fileids.insert(entry.fileid.clone()) {
+                return Err(CorpusError::DuplicateFileId(entry.fileid.clone()));
+            }
+            let hash = sha256_hex(entry.text.as_bytes());
+            documents.push((entry.fileid.clone(), ContentHash(hash.clone())));
+            if seen_content.insert(hash.clone()) {
                 source_rows.push(Source::new(
-                    uri_for(idx),
+                    entry.uri.clone(),
                     hash,
                     "text/plain",
-                    content.len() as u64,
+                    entry.text.len() as u64,
                 ));
             }
         }
 
         let sources = SourceFrame::from_rows(source_rows)?;
-        let documents = DocumentFrame::from_source_hashes(doc_hashes)?;
+        let documents = DocumentFrame::from_entries(documents)?;
         let annotations = AnnotationFrame::from_records(Vec::new())?;
 
-        let s = Series::new(PlSmallStr::from_static("text"), texts);
-        let df = GDSDataFrame::from_series(vec![s])?;
+        let fileids: Vec<String> = entries.iter().map(|e| e.fileid.clone()).collect();
+        let texts: Vec<String> = entries.into_iter().map(|e| e.text).collect();
+        let df = GDSDataFrame::from_series(vec![
+            Series::new(PlSmallStr::from_static(DOCUMENT_COL_FILEID), fileids),
+            Series::new(PlSmallStr::from_static("text"), texts),
+        ])?;
         let dataset = Dataset::new(df).with_artifact_kind(DatasetArtifactKind::Corpus);
 
         Ok(Self {
@@ -216,6 +294,80 @@ impl Corpus {
             documents,
             annotations,
             dataset,
+        })
+    }
+
+    /// Turn the appearance of a MetaFrame stage back into a Corpus.
+    ///
+    /// The appearance is read as a narrowing of this corpus, by key: every row
+    /// names a document by `fileid`, carries that document's own `text`, and
+    /// appears once. The revision keeps its documents in the appearance's order,
+    /// restricts the sources to the content those documents read, and drops the
+    /// annotations of the documents that no longer appear. Its working dataset
+    /// is the appearance itself, so columns Features added come with it, and it
+    /// is aligned with the document frame by construction.
+    ///
+    /// A revision cannot widen the corpus horizon or alter its witnesses, so a
+    /// row that names an unknown document, repeats one, or carries different
+    /// text is refused.
+    pub fn revise(&self, appearance: &Dataset) -> Result<Corpus, CorpusError> {
+        let table = appearance.table();
+        let fileids = string_column(table, DOCUMENT_COL_FILEID)?;
+        let texts = string_column(table, "text")?;
+
+        let own_fileids = string_column(self.documents.dataframe(), DOCUMENT_COL_FILEID)?;
+        let own_hashes = string_column(self.documents.dataframe(), DOCUMENT_COL_SOURCE)?;
+        let own_texts = string_column(self.dataset.table(), "text")?;
+        let known: std::collections::HashMap<&str, (&str, &str)> = own_fileids
+            .iter()
+            .zip(own_hashes.iter().zip(own_texts.iter()))
+            .map(|(id, (hash, text))| (id.as_str(), (hash.as_str(), text.as_str())))
+            .collect();
+
+        let mut kept = std::collections::HashSet::new();
+        let mut entries = Vec::with_capacity(fileids.len());
+        for (fileid, text) in fileids.iter().zip(texts.iter()) {
+            let (hash, original) = known
+                .get(fileid.as_str())
+                .ok_or_else(|| CorpusError::UnknownDocument(fileid.clone()))?;
+            if !kept.insert(fileid.as_str()) {
+                return Err(CorpusError::DuplicateFileId(fileid.clone()));
+            }
+            if text != original {
+                return Err(CorpusError::TextChanged(fileid.clone()));
+            }
+            entries.push((fileid.clone(), ContentHash((*hash).to_string())));
+        }
+
+        let kept_hashes: std::collections::HashSet<&str> =
+            entries.iter().map(|(_, hash)| hash.0.as_str()).collect();
+        let sources = SourceFrame::from_dataframe(filter_rows(
+            self.sources.dataframe(),
+            SOURCE_COL_HASH,
+            false,
+            |hash| kept_hashes.contains(hash),
+        )?)?;
+        let dropped: std::collections::HashSet<&str> = own_fileids
+            .iter()
+            .map(String::as_str)
+            .filter(|id| !kept.contains(id))
+            .collect();
+        // Only the annotations of documents that left are dropped; anything else,
+        // including a row that never matched a document, stays untouched.
+        let annotations = AnnotationFrame::from_dataframe(filter_rows(
+            self.annotations.dataframe(),
+            ANNOTATION_COL_DOCUMENT,
+            true,
+            |document| !dropped.contains(document),
+        )?)?;
+
+        Ok(Corpus {
+            sources,
+            documents: DocumentFrame::from_entries(entries)?,
+            annotations,
+            dataset: appearance
+                .clone()
+                .with_artifact_kind(DatasetArtifactKind::Corpus),
         })
     }
 
@@ -363,7 +515,7 @@ impl Corpus {
         tokenizer: &T,
         provenance: &Provenance,
     ) -> Result<usize, CorpusError> {
-        let hashes = self.document_hashes()?;
+        let hashes = self.document_keys()?;
         let tokens = self.tokenize(tokenizer)?;
         let mut records = Vec::new();
 
@@ -391,7 +543,7 @@ impl Corpus {
         tagger: &G,
         provenance: &Provenance,
     ) -> Result<usize, CorpusError> {
-        let hashes = self.document_hashes()?;
+        let hashes = self.document_keys()?;
         let tagged = self.tag(tokenizer, tagger)?;
         let mut records = Vec::new();
 
@@ -422,7 +574,7 @@ impl Corpus {
         parser: &P,
         provenance: &Provenance,
     ) -> Result<usize, CorpusError> {
-        let hashes = self.document_hashes()?;
+        let hashes = self.document_keys()?;
         let tokens = self.tokenize(tokenizer)?;
         let mut records = Vec::new();
 
@@ -458,6 +610,16 @@ impl Corpus {
         let stacked = self.annotations.dataframe().vstack(new_frame.dataframe())?;
         self.annotations = AnnotationFrame::from_dataframe(stacked)?;
         Ok(added)
+    }
+
+    /// The key each annotation anchors to: the document's `fileid`, or its
+    /// content hash for a corpus assembled from frames that carry no `fileid`.
+    fn document_keys(&self) -> Result<Vec<String>, CorpusError> {
+        if self.documents.has_fileid() {
+            string_column(self.documents.dataframe(), DOCUMENT_COL_FILEID)
+        } else {
+            self.document_hashes()
+        }
     }
 
     fn document_hashes(&self) -> Result<Vec<String>, CorpusError> {
@@ -500,6 +662,72 @@ fn sha256_hex(bytes: &[u8]) -> String {
         let _ = write!(hex, "{byte:02x}");
     }
     hex
+}
+
+/// One document on its way into a corpus: its place, where its text came from,
+/// and the text itself.
+struct TextEntry {
+    fileid: String,
+    uri: String,
+    text: String,
+}
+
+fn collect_text_files(
+    root: &Path,
+    dir: &Path,
+    out: &mut Vec<(String, std::path::PathBuf)>,
+) -> Result<(), CorpusError> {
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            collect_text_files(root, &path, out)?;
+        } else if path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
+        {
+            let relative = path.strip_prefix(root).unwrap_or(&path);
+            let fileid = relative
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy().into_owned())
+                .collect::<Vec<_>>()
+                .join("/");
+            out.push((fileid, path));
+        }
+    }
+    Ok(())
+}
+
+fn string_column(df: &GDSDataFrame, name: &str) -> Result<Vec<String>, CorpusError> {
+    let column = df
+        .dataframe()
+        .column(name)
+        .map_err(|_| CorpusError::MissingColumn(name.to_string()))?;
+    Ok(column
+        .str()?
+        .into_iter()
+        .map(|value| value.unwrap_or("").to_string())
+        .collect())
+}
+
+/// Keep the rows of `df` whose `column` value satisfies `keep`; a null keeps the
+/// row when `null_keeps` is set.
+fn filter_rows(
+    df: &GDSDataFrame,
+    column: &str,
+    null_keeps: bool,
+    keep: impl Fn(&str) -> bool,
+) -> Result<GDSDataFrame, CorpusError> {
+    let values = df
+        .dataframe()
+        .column(column)
+        .map_err(|_| CorpusError::MissingColumn(column.to_string()))?
+        .str()?;
+    let mask: polars::prelude::BooleanChunked = values
+        .into_iter()
+        .map(|value| value.map_or(null_keeps, &keep))
+        .collect();
+    Ok(GDSDataFrame::new(df.dataframe().filter(&mask)?))
 }
 
 #[cfg(test)]
@@ -575,5 +803,189 @@ mod tests {
         assert_eq!(added, 1);
         assert_eq!(c.annotation_count(), 1);
         assert!(c.layers().unwrap().contains("Reflection"));
+    }
+
+    fn fileids_of(corpus: &Corpus) -> Vec<String> {
+        string_column(corpus.documents().dataframe(), DOCUMENT_COL_FILEID).expect("fileids")
+    }
+
+    fn dataset_fileids_of(corpus: &Corpus) -> Vec<String> {
+        string_column(corpus.dataset().table(), DOCUMENT_COL_FILEID).expect("dataset fileids")
+    }
+
+    /// A hand-built appearance: `(fileid, text)` rows.
+    fn appearance(rows: &[(&str, &str)]) -> Dataset {
+        let ids: Vec<&str> = rows.iter().map(|(id, _)| *id).collect();
+        let texts: Vec<&str> = rows.iter().map(|(_, text)| *text).collect();
+        Dataset::new(
+            GDSDataFrame::from_series(vec![
+                Series::new(DOCUMENT_COL_FILEID.into(), ids),
+                Series::new("text".into(), texts),
+            ])
+            .expect("appearance"),
+        )
+    }
+
+    fn folder(files: &[(&str, &str)]) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!("gds-corpus-folder-{}", uuid::Uuid::new_v4()));
+        for (relative, text) in files {
+            let path = root.join(relative);
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("dirs");
+            std::fs::write(path, text).expect("file");
+        }
+        root
+    }
+
+    #[test]
+    fn documents_are_keyed_by_fileid_and_the_text_dataset_carries_the_key() {
+        let c = Corpus::from_texts(&["alpha beta", "gamma"]).expect("corpus");
+
+        assert_eq!(fileids_of(&c), ["doc/0", "doc/1"]);
+        assert_eq!(c.dataset().column_names(), ["fileid", "text"]);
+        assert_eq!(dataset_fileids_of(&c), fileids_of(&c));
+    }
+
+    #[test]
+    fn a_folder_is_a_corpus_and_identical_text_in_two_files_is_two_documents_over_one_source() {
+        let root = folder(&[
+            ("a.txt", "same words"),
+            ("sub/b.txt", "same words"),
+            ("sub/c.txt", "other words"),
+            ("notes.md", "not a text file"),
+        ]);
+
+        let c = Corpus::from_folder(&root).expect("corpus");
+        std::fs::remove_dir_all(&root).ok();
+
+        assert_eq!(fileids_of(&c), ["a.txt", "sub/b.txt", "sub/c.txt"]);
+        assert_eq!(c.document_count(), 3);
+        // Place distinguishes the Documents; content is the Source's witness.
+        assert_eq!(c.source_count(), 2);
+    }
+
+    #[test]
+    fn a_repeated_fileid_is_refused() {
+        let root = folder(&[("a.txt", "alpha")]);
+        let path = root.join("a.txt");
+
+        let error = Corpus::from_text_files(&[&path, &path]).expect_err("same place twice");
+        std::fs::remove_dir_all(&root).ok();
+
+        assert!(matches!(error, CorpusError::DuplicateFileId(_)));
+    }
+
+    #[test]
+    fn annotations_anchor_on_the_fileid_so_identical_texts_stay_distinct() {
+        let mut c = Corpus::from_texts(&["same", "same"]).expect("corpus");
+        c.annotate_tokens(&WhitespaceTokenizer, &provenance("Observation"))
+            .expect("annotation");
+
+        let documents = string_column(c.annotations().dataframe(), ANNOTATION_COL_DOCUMENT)
+            .expect("document column");
+
+        assert_eq!(documents, ["doc/0", "doc/1"]);
+    }
+
+    #[test]
+    fn a_metaframe_stage_revises_the_corpus_and_the_frames_stay_aligned() {
+        use crate::collections::dataframe::{col, lit};
+        use crate::collections::dataset::feature::Feature;
+        use crate::collections::dataset::model::prep::FeatureMark;
+        use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+        use crate::collections::dataset::plan::{EvalMode, MetaFrame, Plan, PlanEnv, PlanSource};
+
+        let mut corpus =
+            Corpus::from_texts(&["alpha", "beta gamma", "alpha", "delta epsilon zeta"])
+                .expect("corpus");
+        corpus
+            .annotate_tokens(&WhitespaceTokenizer, &provenance("Observation"))
+            .expect("annotation");
+        assert_eq!(corpus.annotation_count(), 7);
+
+        // The build request: a Feature measures each document, the Plan keeps the long ones.
+        let chars = Feature::additive(
+            PlanSource::Var("corpus".to_string()),
+            "chars",
+            col("text").str().len_chars(),
+        );
+        let spec = ModelSpec {
+            id: ModelId("model:length".to_string()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Tokens,
+            output: ModelView::Features,
+            description: None,
+        };
+        let plan = Plan::from_dataset(corpus.dataset().clone())
+            .filter(col("chars").gt(lit(5_u32)))
+            .select([col("fileid"), col("text"), col("chars")]);
+        let expanded = MetaFrame::build(spec, None, vec![FeatureMark::contingent(chars)], plan)
+            .expect("MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("materialized");
+
+        let revised = corpus
+            .revise(expanded.appearance())
+            .expect("revised corpus");
+
+        // Every frame followed the same narrowing, by key.
+        assert_eq!(fileids_of(&revised), ["doc/1", "doc/3"]);
+        assert_eq!(dataset_fileids_of(&revised), ["doc/1", "doc/3"]);
+        assert_eq!(revised.source_count(), 2);
+        assert_eq!(revised.annotation_count(), 5);
+        // The Feature's column came along in the working dataset.
+        assert_eq!(
+            revised.dataset().column_names(),
+            ["fileid", "text", "chars"]
+        );
+        // And the NLP surface still reads the right documents.
+        let tokens = revised.tokenize(&WhitespaceTokenizer).expect("tokens");
+        assert_eq!(tokens[0].len(), 2);
+        assert_eq!(tokens[1].len(), 3);
+        // The original is untouched: a revision is a new Corpus.
+        assert_eq!(corpus.document_count(), 4);
+    }
+
+    #[test]
+    fn a_revision_follows_the_order_of_the_appearance() {
+        let corpus = Corpus::from_texts(&["alpha", "beta gamma"]).expect("corpus");
+
+        let revised = corpus
+            .revise(&appearance(&[("doc/1", "beta gamma"), ("doc/0", "alpha")]))
+            .expect("revised");
+
+        assert_eq!(fileids_of(&revised), ["doc/1", "doc/0"]);
+        assert_eq!(revised.tokenize(&WhitespaceTokenizer).unwrap()[0].len(), 2);
+    }
+
+    #[test]
+    fn a_revision_cannot_widen_the_horizon_or_alter_the_witness() {
+        let corpus = Corpus::from_texts(&["alpha", "beta"]).expect("corpus");
+
+        assert!(matches!(
+            corpus.revise(&appearance(&[("doc/9", "alpha")])),
+            Err(CorpusError::UnknownDocument(id)) if id == "doc/9"
+        ));
+        assert!(matches!(
+            corpus.revise(&appearance(&[("doc/0", "edited")])),
+            Err(CorpusError::TextChanged(id)) if id == "doc/0"
+        ));
+        assert!(matches!(
+            corpus.revise(&appearance(&[("doc/0", "alpha"), ("doc/0", "alpha")])),
+            Err(CorpusError::DuplicateFileId(id)) if id == "doc/0"
+        ));
+    }
+
+    #[test]
+    fn a_revision_needs_the_key_and_the_text() {
+        let corpus = Corpus::from_texts(&["alpha"]).expect("corpus");
+        let no_key = Dataset::new(
+            GDSDataFrame::from_series(vec![Series::new("text".into(), vec!["alpha"])])
+                .expect("frame"),
+        );
+
+        assert!(matches!(
+            corpus.revise(&no_key),
+            Err(CorpusError::MissingColumn(name)) if name == "fileid"
+        ));
     }
 }

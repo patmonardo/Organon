@@ -67,6 +67,16 @@ Three things had drifted:
   a persistent Frame, so Polars does not optimize across stages. A Feature adds a
   column and never overwrites one, so a later stage that reuses a column name is
   refused with its ground.
+- **A Corpus is a keyed set of DataFrames, and a build request is a MetaFrame
+  stage over its working Dataset.** A Document is identified by its place, its
+  `fileid` (an NLTK fileid; for `Corpus::from_folder`, the path relative to the
+  root), and a Source by its content hash, the witness. Two files with the same
+  text are two Documents over one Source. The working text Dataset carries the
+  `fileid` beside `text`, so a stage's appearance can be read back by key:
+  `Corpus::revise(&appearance)` returns a new Corpus whose documents, sources,
+  annotations and working Dataset all followed the same narrowing. A revision
+  cannot widen the horizon or alter a witness: an unknown document, a repeated
+  one, or changed text is refused. Annotations now anchor on the `fileid`.
 - **Nonappearance is kept with its reason.** `Admission` records each refused
   Feature as a `Refusal` (`ContradictsEssence`, `Unrealizable`, `Deferred`) with
   its ground, and `refusals_frame()` returns them as a DataFrame Polars can
@@ -116,3 +126,11 @@ Three things had drifted:
   Feature is closer to a bare named expression.
 - `MetaFrame` is not yet connected to `ConceptEnvelope` / Oculus, and
   `LogicFrame` only holds a materialization, it does not yet read the admission.
+- `annotate_*` still mutates a Corpus in place. The intended shape is that an
+  admitted Feature's output is stamped as annotation rows whose
+  `(layer, annotator, guideline_version, derivation)` are the Feature, the Model,
+  the revision, and the ground; a Corpus would then only ever be revised.
+- A dataset is a folder of text files today. How DataFrames (a Corpus's own
+  frames, a MetaFrame's appearances) are laid down in that folder is undecided.
+- `LogicFrame` holds a Corpus and a materialization but does not yet run a build
+  request through them.
