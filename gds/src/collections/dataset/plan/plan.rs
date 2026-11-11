@@ -533,7 +533,7 @@ fn expr_output_names(exprs: &[Expr]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataframe::{col, lit, GDSLazyFrame};
     use crate::tbl_def;
 
     fn numbers() -> Dataset {
@@ -559,6 +559,41 @@ mod tests {
         let optimized = lf.explain(true).expect("optimized plan");
         assert!(!optimized.contains("WITH_COLUMNS"), "{optimized}");
         assert!(!optimized.contains("double"), "{optimized}");
+    }
+
+    #[test]
+    fn lowered_polars_plan_carries_exactly_the_authored_expressions() {
+        let plan = Plan::from_dataset(numbers())
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .filter(col("id").gt(lit(1_i64)))
+            .select([col("id")]);
+
+        let lowered = GDSLazyFrame::new(
+            plan.lower(numbers().lazy().into_lazyframe())
+                .expect("tabular plan lowers"),
+        )
+        .plan();
+
+        let authored: Vec<&Expr> = plan
+            .steps()
+            .iter()
+            .flat_map(|step| match step {
+                Step::Filter(expr) | Step::Item(expr) => vec![expr],
+                Step::Select(exprs) | Step::WithColumns(exprs) => exprs.iter().collect(),
+                Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => Vec::new(),
+            })
+            .collect();
+        let carried = lowered.exprs();
+
+        // Organon Plan -> Polars plan: nothing added, nothing lost.
+        assert_eq!(carried.len(), authored.len());
+        for expr in authored {
+            assert!(carried.contains(&expr), "lowered plan lost {expr:?}");
+        }
+        assert_eq!(
+            lowered.kinds(),
+            ["Select", "Filter", "HStack", "DataFrameScan"]
+        );
     }
 
     #[test]

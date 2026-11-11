@@ -273,6 +273,11 @@ impl GDSLazyFrame {
         self.lf
     }
 
+    /// The logical plan this LazyFrame is made of, as an inspectable value.
+    pub fn plan(&self) -> crate::collections::dataframe::GDSPlan {
+        crate::collections::dataframe::GDSPlan::new(self.lf.logical_plan.clone())
+    }
+
     pub fn clone(&self) -> Self {
         Self {
             lf: self.lf.clone(),

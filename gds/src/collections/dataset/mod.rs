@@ -14,7 +14,7 @@
 //! The canonical pipeline has nine moments:
 //!
 //! ```text
-//! Frame:Series::Expr -> Model:Feature::Plan -> Corpus:Language::Semantics
+//! DataFrame:LazyFrame::Plan -> Model:Feature::Plan -> Corpus:Language::Semantics
 //! ```
 //!
 //! DataFrame remains the constrained runtime substrate: bare `DataFrame` names

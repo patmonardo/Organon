@@ -1,0 +1,201 @@
+//! The Plan of the Polars Essence.
+//!
+//! A DataFrame in the Organon reading is the triple `<DataFrame, LazyFrame, Plan>`:
+//! the eager data, the deferred compute, and the logical plan that compute is
+//! made of. Polars keeps that plan inside every `LazyFrame` as a [`DslPlan`]; this
+//! module gives it a first-class home so it can be listed, inspected, compared
+//! with what an Organon Plan lowered, and persisted without running the query.
+
+use std::collections::BTreeSet;
+use std::io::Cursor;
+
+use polars::prelude::{LazyFrame, PolarsResult};
+use polars_plan::dsl::{DslPlan, PlanSerializationContext};
+
+use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
+
+/// The logical plan inside a `LazyFrame`, as an owned, inspectable value.
+#[derive(Clone)]
+pub struct GDSPlan {
+    plan: DslPlan,
+}
+
+impl GDSPlan {
+    pub fn new(plan: DslPlan) -> Self {
+        Self { plan }
+    }
+
+    pub fn dsl(&self) -> &DslPlan {
+        &self.plan
+    }
+
+    pub fn into_dsl(self) -> DslPlan {
+        self.plan
+    }
+
+    /// Re-enter the compute moment: the `LazyFrame` this plan describes.
+    pub fn lazy(&self) -> GDSLazyFrame {
+        GDSLazyFrame::new(LazyFrame::from(self.plan.clone()))
+    }
+
+    /// Every operation in the plan, depth-first from the output toward its
+    /// sources. Polars' internal `IR` cache wrappers are transparent: the
+    /// operations they wrap are listed, the wrapper is not.
+    pub fn nodes(&self) -> Vec<GDSPlanNode<'_>> {
+        (&self.plan)
+            .into_iter()
+            .filter(|plan| !matches!(plan, DslPlan::IR { .. }))
+            .map(|plan| GDSPlanNode { plan })
+            .collect()
+    }
+
+    /// The operation names in [`GDSPlan::nodes`] order, e.g.
+    /// `["Select", "Filter", "HStack", "DataFrameScan"]`.
+    pub fn kinds(&self) -> Vec<&'static str> {
+        self.nodes().iter().map(GDSPlanNode::kind).collect()
+    }
+
+    /// Every expression the plan carries, in node order.
+    pub fn exprs(&self) -> Vec<&GDSExpr> {
+        self.nodes().iter().flat_map(GDSPlanNode::exprs).collect()
+    }
+
+    /// Names of the columns the plan's expressions read.
+    pub fn column_references(&self) -> BTreeSet<String> {
+        self.exprs()
+            .into_iter()
+            .flat_map(|expr| expr.clone().meta().root_names())
+            .map(|name| name.to_string())
+            .collect()
+    }
+
+    /// Polars' own rendering of the plan, as authored or after optimization.
+    pub fn explain(&self, optimized: bool) -> PolarsResult<String> {
+        LazyFrame::from(self.plan.clone()).explain(optimized)
+    }
+
+    /// The plan, not its result: versioned Polars bytes that do not run the query.
+    pub fn to_bytes(&self) -> PolarsResult<Vec<u8>> {
+        let mut bytes = Vec::new();
+        self.plan
+            .serialize_versioned(&mut bytes, PlanSerializationContext::default())?;
+        Ok(bytes)
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> PolarsResult<Self> {
+        Ok(Self::new(DslPlan::deserialize_versioned(Cursor::new(
+            bytes,
+        ))?))
+    }
+}
+
+impl From<GDSPlan> for GDSLazyFrame {
+    fn from(plan: GDSPlan) -> Self {
+        plan.lazy()
+    }
+}
+
+/// One operation of a [`GDSPlan`].
+#[derive(Clone, Copy)]
+pub struct GDSPlanNode<'a> {
+    plan: &'a DslPlan,
+}
+
+impl<'a> GDSPlanNode<'a> {
+    /// The Polars operation name: `Filter`, `Select`, `HStack` (with_columns),
+    /// `GroupBy`, `Join`, `DataFrameScan`, ...
+    pub fn kind(&self) -> &'static str {
+        <&'static str>::from(self.plan)
+    }
+
+    /// The expressions this operation itself carries, not those of its inputs.
+    pub fn exprs(&self) -> Vec<&'a GDSExpr> {
+        match self.plan {
+            DslPlan::Filter { predicate, .. } => vec![predicate],
+            DslPlan::Select { expr, .. } => expr.iter().collect(),
+            DslPlan::HStack { exprs, .. } => exprs.iter().collect(),
+            DslPlan::GroupBy {
+                keys,
+                predicates,
+                aggs,
+                ..
+            } => keys.iter().chain(predicates).chain(aggs).collect(),
+            DslPlan::Join {
+                left_on,
+                right_on,
+                predicates,
+                ..
+            } => left_on.iter().chain(right_on).chain(predicates).collect(),
+            DslPlan::Sort { by_column, .. } => by_column.iter().collect(),
+            _ => Vec::new(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::collections::dataframe::{col, lit};
+    use crate::tbl_def;
+
+    fn authored() -> GDSLazyFrame {
+        let table = tbl_def!((id: i64 => [1, 2, 3, 4])).expect("table");
+        let lf = table
+            .lazy()
+            .into_lazyframe()
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .filter(col("id").gt(lit(1_i64)))
+            .select([col("id")]);
+        GDSLazyFrame::new(lf)
+    }
+
+    #[test]
+    fn plan_lists_operations_from_output_to_source() {
+        let plan = authored().plan();
+
+        assert_eq!(
+            plan.kinds(),
+            ["Select", "Filter", "HStack", "DataFrameScan"]
+        );
+    }
+
+    #[test]
+    fn plan_exposes_the_expressions_and_columns_it_reads() {
+        let plan = authored().plan();
+
+        // select(id), filter(id > 1), with_columns(id * 2 as double)
+        assert_eq!(plan.exprs().len(), 3);
+        assert_eq!(plan.column_references(), BTreeSet::from(["id".to_string()]));
+    }
+
+    #[test]
+    fn schema_probing_does_not_change_the_listed_operations() {
+        let mut lazy = authored();
+        lazy.collect_schema().expect("schema");
+        let plan = lazy.plan();
+
+        // Polars wrapped the plan in an `IR` cache node; listing looks through it.
+        assert!((&plan.dsl()).into_iter().count() > plan.nodes().len());
+        assert_eq!(
+            plan.kinds(),
+            ["Select", "Filter", "HStack", "DataFrameScan"]
+        );
+    }
+
+    #[test]
+    fn plan_round_trips_through_bytes_without_running() {
+        let plan = authored().plan();
+
+        let restored = GDSPlan::from_bytes(&plan.to_bytes().expect("bytes")).expect("restored");
+
+        assert_eq!(restored.kinds(), plan.kinds());
+        assert_eq!(
+            restored.explain(false).expect("restored explain"),
+            plan.explain(false).expect("explain")
+        );
+        assert_eq!(
+            restored.lazy().collect().expect("collected").shape(),
+            (3, 1)
+        );
+    }
+}

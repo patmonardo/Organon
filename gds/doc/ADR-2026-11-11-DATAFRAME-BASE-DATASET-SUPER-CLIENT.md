@@ -27,6 +27,15 @@ Three things had drifted:
 - **The DataFrame stays what it is.** `GDSDataFrame` is the Base. It is not made
   philosophical. Bare `DataFrame` inside Organon is `GDSDataFrame`; Polars' type
   is reached through `into_inner()` or its full path.
+- **The DataFrame is the triple `<DataFrame, LazyFrame, Plan>`**: the Polars
+  Essence. Eager data, deferred compute, and the logical plan compute is made
+  of. `GDSLazyFrame::plan()` returns that plan as a `GDSPlan` over Polars'
+  `DslPlan`, which can be listed, compared and persisted without running the
+  query. `GDSPlan::to_bytes` serializes the plan; `GDSLazyFrame::serialize`
+  does not, it collects the query and serializes the result.
+- **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
+  opinionated rationalization of the Polars Essence. `Plan` is the hinge shared
+  by both triples. `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
 - **The interchange trait is `InterchangeDataFrame`**, renamed at its definition.
 - **Dataset is a super client of the frame**, not a second dataframe. It reaches
   the Base through `table()`, opens compute through `lazy()`, and its eager
@@ -52,7 +61,11 @@ Three things had drifted:
 
 ## Open
 
-- The Triple `<DataFrame, Compute, Plan>` as one type, constructed only by
-  MetaFrame and read only by LogicFrame.
+- Polars' schema knowledge is weak (`collect_schema` on demand, no declared
+  domain or range). The MetaFrame Model Builder is where Feature domain and
+  range are declared and checked against it.
+- Promote the check in `lowered_polars_plan_carries_exactly_the_authored_expressions`
+  (every authored expression appears in the lowered Polars plan, and nothing
+  else) into a method MetaFrame can call.
 - `MetaFrame` requires string anchors only. The Oculus doctrine asks for a
   Principle, Grounds, evidence and return.
