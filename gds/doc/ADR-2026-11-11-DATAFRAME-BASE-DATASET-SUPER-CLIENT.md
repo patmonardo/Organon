@@ -33,6 +33,13 @@ Three things had drifted:
   `DslPlan`, which can be listed, compared and persisted without running the
   query. `GDSPlan::to_bytes` serializes the plan; `GDSLazyFrame::serialize`
   does not, it collects the query and serializes the result.
+- **The Plan has two Polars moments: authored and resolved/optimized.** `GDSPlan`
+  is the `DslPlan` as authored, with no schema on its nodes. `GDSPlan::resolved()`
+  and `optimized()` return a `GDSIrPlan` over Polars' IR, an arena in which every
+  node carries its resolved schema (`GDSIrNode::schema`). Polars' schema is weak
+  at the `LazyFrame` surface and strong in the IR; the MetaFrame Model Builder
+  reads the IR rather than inventing a schema checker. A plan that reads a
+  missing column fails at `resolved()`, before anything runs.
 - **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
   opinionated rationalization of the Polars Essence. `Plan` is the hinge shared
   by both triples. `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
@@ -61,9 +68,8 @@ Three things had drifted:
 
 ## Open
 
-- Polars' schema knowledge is weak (`collect_schema` on demand, no declared
-  domain or range). The MetaFrame Model Builder is where Feature domain and
-  range are declared and checked against it.
+- Feature domain and range are not yet declared anywhere. The MetaFrame Model
+  Builder is where they are declared and checked against `GDSIrNode::schema`.
 - Promote the check in `lowered_polars_plan_carries_exactly_the_authored_expressions`
   (every authored expression appears in the lowered Polars plan, and nothing
   else) into a method MetaFrame can call.

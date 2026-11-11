@@ -597,6 +597,33 @@ mod tests {
     }
 
     #[test]
+    fn planned_columns_agree_with_the_schema_polars_resolves() {
+        let plan = Plan::from_dataset(numbers())
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .select([col("id"), col("double")]);
+
+        let planned = plan
+            .attention_report(None, EvalMode::Fit)
+            .planned_columns
+            .expect("select names its outputs");
+        let resolved = GDSLazyFrame::new(
+            plan.lower(numbers().lazy().into_lazyframe())
+                .expect("tabular plan lowers"),
+        )
+        .plan()
+        .resolved()
+        .expect("schema resolves");
+
+        // The report predicts from expression names; Polars resolves from the data.
+        let authoritative: Vec<String> = resolved
+            .schema()
+            .iter_names()
+            .map(|name| name.to_string())
+            .collect();
+        assert_eq!(planned, authoritative);
+    }
+
+    #[test]
     fn eval_dataset_lowers_filter_and_select_through_one_plan() {
         let plan = Plan::from_dataset(numbers())
             .filter(col("id").gt(lit(1_i64)))
