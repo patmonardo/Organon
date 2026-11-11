@@ -68,6 +68,19 @@ impl Plan {
             .map(|(index, step)| (index, step.kind_name()))
     }
 
+    /// Names of the columns this Plan's `with_columns` and `item` steps add (or
+    /// would overwrite, if the frame already has one by that name).
+    pub(crate) fn added_columns(&self) -> Vec<String> {
+        self.steps
+            .iter()
+            .flat_map(|step| match step {
+                Step::WithColumns(exprs) => expr_output_names(exprs),
+                Step::Item(expr) => expr_output_names(std::slice::from_ref(expr)),
+                _ => Vec::new(),
+            })
+            .collect()
+    }
+
     /// True when the Plan only adds columns (`with_columns`, `item`) and leaves
     /// every existing row and column in place.
     pub fn is_additive(&self) -> bool {

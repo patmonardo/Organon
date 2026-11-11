@@ -59,6 +59,14 @@ Three things had drifted:
   `Admission`, the Box 3 image, the lowered plan (`optimized()` for the IR), and
   `mediation()`, the relations among the triple. The Principle is those
   relations and the admission law, not a fourth field.
+- **A Plan is closed over MetaFrames.** `MetaFrameMaterialization::then` makes the
+  appearance the source of the next MetaFrame (`Plan(MetaFrame) -> MetaFrame'`),
+  and each stage's record (model, admission, image, shape) is carried forward in
+  `history()`; `history_refusals_frame()` is the nonappearance of every stage as
+  one DataFrame. Stage boundaries are eager by design: an admitted appearance is
+  a persistent Frame, so Polars does not optimize across stages. A Feature adds a
+  column and never overwrites one, so a later stage that reuses a column name is
+  refused with its ground.
 - **Nonappearance is kept with its reason.** `Admission` records each refused
   Feature as a `Refusal` (`ContradictsEssence`, `Unrealizable`, `Deferred`) with
   its ground, and `refusals_frame()` returns them as a DataFrame Polars can
@@ -97,9 +105,11 @@ Three things had drifted:
 - Promote the check in `lowered_polars_plan_carries_exactly_the_authored_expressions`
   (every authored expression appears in the lowered Polars plan, and nothing
   else) into a method MetaFrame can call.
-- `MetaFrame` is not yet closed under `Plan`: the handoff's `Plan(MetaFrame) ->
-  MetaFrame'` needs the appearance to be re-enterable as the next MetaFrame's
-  source, and the Plan to grow Join, Union and Difference beyond Polars steps.
+- Stages are chained eagerly. A lazy chain (carrying the lowered plan forward
+  instead of the collected appearance) would let Polars optimize across stages;
+  it needs a `PlanSource` that holds a plan, and it gives up the persisted Frame
+  between stages. The Plan also has no Join, Union or Difference of two
+  MetaFrames yet, so a MetaFrame has one lineage, not a graph.
 - `Refusal` has no reason for "eliminated by optimization" or "outside the
   Corpus horizon"; those wait for the Corpus side (LogicFrame).
 - A Feature still carries a `PlanSource` it never uses inside a MetaFrame; a

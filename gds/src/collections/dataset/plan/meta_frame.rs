@@ -12,6 +12,13 @@
 //! [`Admission`] that says what was and was not admitted and why, the Box 3
 //! image, and the lowered Polars plan. Nonappearance is kept with its reasons,
 //! queryable as a DataFrame, and is never dropped silently.
+//!
+//! A Plan is closed over MetaFrames: [`MetaFrameMaterialization::then`] takes the
+//! expanded result as the source of the next MetaFrame, so
+//! `Plan(MetaFrame) -> MetaFrame'`. Each stage's record is carried forward in
+//! [`MetaFrameMaterialization::history`]. Stage boundaries are deliberately
+//! eager: an admitted appearance is a persistent Frame, a realized determination,
+//! and the next stage reads it as such rather than as a deferred plan.
 
 use polars::prelude::{Column, DataFrame, PolarsResult};
 
@@ -59,6 +66,7 @@ pub enum MetaFrameError {
 pub struct MetaFrame {
     essence: ModelEssence,
     plan: Plan,
+    lineage: Vec<StageRecord>,
 }
 
 impl MetaFrame {
@@ -90,7 +98,11 @@ impl MetaFrame {
         let plan = plan
             .with_model_anchor(essence.spec.id.0.clone())
             .with_feature_anchors(feature_labels(&essence));
-        Ok(Self { essence, plan })
+        Ok(Self {
+            essence,
+            plan,
+            lineage: Vec::new(),
+        })
     }
 
     pub fn essence(&self) -> &ModelEssence {
@@ -103,6 +115,12 @@ impl MetaFrame {
 
     pub fn model_anchor(&self) -> &str {
         &self.essence.spec.id.0
+    }
+
+    /// The stages that produced this MetaFrame's source, oldest first. Empty for
+    /// a MetaFrame built over a source that is not itself an expanded MetaFrame.
+    pub fn lineage(&self) -> &[StageRecord] {
+        &self.lineage
     }
 
     pub fn feature_anchors(&self) -> &[String] {
@@ -135,12 +153,20 @@ impl MetaFrame {
         *appearance.table_mut() = GDSDataFrame::new(collected);
 
         let image = realize_image(&self.essence, &execution, &ImageOptions::default());
+        let mut history = self.lineage.clone();
+        history.push(StageRecord {
+            model: self.model_anchor().to_string(),
+            plan: self.plan.name().map(str::to_string),
+            admission,
+            image,
+            rows: appearance.row_count(),
+            columns: appearance.column_names(),
+        });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
             appearance,
             mode,
-            admission,
-            image,
+            history,
             lowered,
         })
     }
@@ -173,6 +199,18 @@ pub struct Refusal {
     pub feature: String,
     pub reason: RefusalReason,
     pub ground: String,
+}
+
+/// The record one stage leaves behind: which Model ran, what it admitted and
+/// refused, the image it realized, and the shape of the appearance it produced.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StageRecord {
+    pub model: String,
+    pub plan: Option<String>,
+    pub admission: Admission,
+    pub image: OntologyDataFrameImage,
+    pub rows: usize,
+    pub columns: Vec<String>,
 }
 
 /// What was admitted and what was refused, with reasons. The refusals are the
@@ -267,8 +305,7 @@ pub struct MetaFrameMaterialization {
     meta_frame: MetaFrame,
     appearance: Dataset,
     mode: EvalMode,
-    admission: Admission,
-    image: OntologyDataFrameImage,
+    history: Vec<StageRecord>,
     lowered: GDSPlan,
 }
 
@@ -285,14 +322,72 @@ impl MetaFrameMaterialization {
         self.mode
     }
 
+    /// This stage's record: the last entry of [`Self::history`].
+    fn stage(&self) -> &StageRecord {
+        self.history
+            .last()
+            .expect("a materialization always records its own stage")
+    }
+
+    /// What this stage admitted and refused.
     pub fn admission(&self) -> &Admission {
-        &self.admission
+        &self.stage().admission
     }
 
     /// The Box 3 image: the Model's account of what it committed to, refusals
     /// included, as DataFrame-shaped tables.
     pub fn image(&self) -> &OntologyDataFrameImage {
-        &self.image
+        &self.stage().image
+    }
+
+    /// Every stage that led here, oldest first, ending with this one.
+    pub fn history(&self) -> &[StageRecord] {
+        &self.history
+    }
+
+    /// The closure step, `Plan(MetaFrame) -> MetaFrame'`: this appearance becomes
+    /// the source of the next MetaFrame, which carries every stage so far.
+    ///
+    /// `plan` composes the next Plan over that source. The next Model's Features
+    /// may read any column this appearance kept, including columns earlier
+    /// Features added; they cannot read what an earlier Plan dropped.
+    pub fn then(
+        &self,
+        spec: ModelSpec,
+        seed: Option<FeatStruct>,
+        marks: Vec<FeatureMark>,
+        plan: impl FnOnce(Plan) -> Plan,
+    ) -> Result<MetaFrame, MetaFrameError> {
+        let source = Plan::from_dataset(self.appearance.clone());
+        let mut next = MetaFrame::build(spec, seed, marks, plan(source))?;
+        next.lineage = self.history.clone();
+        Ok(next)
+    }
+
+    /// Every refusal across every stage as one DataFrame with columns `stage`
+    /// (index into [`Self::history`]), `model`, `feature`, `reason`, `ground`.
+    pub fn history_refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
+        let mut stage = Vec::new();
+        let mut model = Vec::new();
+        let mut feature = Vec::new();
+        let mut reason = Vec::new();
+        let mut ground = Vec::new();
+        for (index, record) in self.history.iter().enumerate() {
+            for refusal in record.admission.refused() {
+                stage.push(index as i64);
+                model.push(record.model.clone());
+                feature.push(refusal.feature.clone());
+                reason.push(refusal.reason.as_str().to_string());
+                ground.push(refusal.ground.clone());
+            }
+        }
+        Ok(GDSDataFrame::new(DataFrame::new_infer_height(vec![
+            Column::new("stage".into(), stage),
+            Column::new("model".into(), model),
+            Column::new("feature".into(), feature),
+            Column::new("reason".into(), reason),
+            Column::new("ground".into(), ground),
+        ])?))
     }
 
     /// The Polars plan as lowered: the admitted Features, then the Plan.
@@ -326,7 +421,7 @@ impl MetaFrameMaterialization {
                 FeatureMediatingBinding::from_model(MediatorId::model(model), feature.clone())
                     .binding,
             );
-            if self.admission.is_admitted(&label) {
+            if self.admission().is_admitted(&label) {
                 frame = frame.with_binding(
                     FeatureMediatingBinding::toward_plan(feature, plan_id.clone()).binding,
                 );
@@ -665,5 +760,169 @@ mod tests {
 
         assert_eq!(materialized.appearance().row_count(), 2);
         assert_eq!(materialized.mode(), EvalMode::Preview);
+    }
+
+    /// Stage one: add `double`, try a `ghost`, keep rows with double > 2.
+    fn first_stage(keep: &[&str]) -> MetaFrameMaterialization {
+        let columns: Vec<_> = keep.iter().map(|name| col(*name)).collect();
+        let plan = Plan::from_dataset(numbers())
+            .named("stage-one")
+            .filter(col("double").gt(lit(2_i64)))
+            .select(columns);
+        MetaFrame::build(spec("model:numeric"), None, vec![double(), ghost()], plan)
+            .expect("MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage one")
+    }
+
+    #[test]
+    fn then_makes_the_appearance_the_next_source_and_carries_the_lineage() {
+        let one = first_stage(&["value", "double"]);
+        assert!(one.meta_frame().lineage().is_empty());
+
+        let two = one
+            .then(
+                spec("model:second"),
+                None,
+                vec![FeatureMark::contingent(additive(
+                    "quad",
+                    col("double") * lit(2_i64),
+                ))],
+                |plan| plan.select([col("value"), col("quad")]),
+            )
+            .expect("next MetaFrame");
+        assert_eq!(two.lineage().len(), 1);
+
+        let two = two
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+
+        // The second Feature read a column the first stage's Feature added.
+        assert_eq!(column_names(two.appearance()), ["value", "quad"]);
+        let quad = two
+            .appearance()
+            .table()
+            .dataframe()
+            .column("quad")
+            .unwrap()
+            .clone();
+        assert_eq!(
+            quad.i64().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+            [8, 12]
+        );
+        // Both stages are on record, oldest first, with their own admissions.
+        let models: Vec<&str> = two.history().iter().map(|s| s.model.as_str()).collect();
+        assert_eq!(models, ["model:numeric", "model:second"]);
+        assert_eq!(two.history()[0].admission.admitted(), ["double"]);
+        assert_eq!(two.history()[0].admission.refused()[0].feature, "ghost");
+        assert_eq!(two.history()[0].columns, ["value", "double"]);
+        assert_eq!(two.history()[0].rows, 2);
+        assert_eq!(two.admission().admitted(), ["quad"]);
+    }
+
+    #[test]
+    fn a_later_stage_cannot_read_what_an_earlier_plan_dropped() {
+        let one = first_stage(&["value"]);
+
+        let two = one
+            .then(
+                spec("model:second"),
+                None,
+                vec![FeatureMark::contingent(additive(
+                    "quad",
+                    col("double") * lit(2_i64),
+                ))],
+                |plan| plan.select([col("value")]),
+            )
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+
+        let refusal = &two.admission().refused()[0];
+        assert_eq!(refusal.feature, "quad");
+        assert_eq!(refusal.reason, RefusalReason::Unrealizable);
+        assert!(refusal.ground.contains("double"), "{}", refusal.ground);
+    }
+
+    #[test]
+    fn a_later_stage_cannot_overwrite_an_earlier_column() {
+        let one = first_stage(&["value", "double"]);
+
+        let two = one
+            .then(
+                spec("model:second"),
+                None,
+                vec![FeatureMark::contingent(additive(
+                    "double",
+                    col("value") * lit(100_i64),
+                ))],
+                |plan| plan,
+            )
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+
+        let refusal = &two.admission().refused()[0];
+        assert!(
+            refusal.ground.contains("`double` already exists"),
+            "{}",
+            refusal.ground
+        );
+        let double = two
+            .appearance()
+            .table()
+            .dataframe()
+            .column("double")
+            .unwrap()
+            .clone();
+        assert_eq!(
+            double
+                .i64()
+                .unwrap()
+                .into_no_null_iter()
+                .collect::<Vec<_>>(),
+            [4, 6]
+        );
+    }
+
+    #[test]
+    fn nonappearance_across_every_stage_is_one_queryable_frame() {
+        let one = first_stage(&["value", "double"]);
+        let two = one
+            .then(
+                spec("model:second"),
+                None,
+                vec![FeatureMark::contingent(additive(
+                    "double",
+                    col("value") * lit(100_i64),
+                ))],
+                |plan| plan,
+            )
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+
+        let frame = two.history_refusals_frame().expect("frame");
+
+        assert_eq!(frame.shape(), (2, 5));
+        let stages: Vec<i64> = frame
+            .dataframe()
+            .column("stage")
+            .unwrap()
+            .i64()
+            .unwrap()
+            .into_no_null_iter()
+            .collect();
+        assert_eq!(stages, [0, 1]);
+        let later = frame
+            .lazy()
+            .into_lazyframe()
+            .filter(col("stage").eq(lit(1_i64)))
+            .collect()
+            .expect("filtered");
+        assert_eq!(
+            later.column("feature").unwrap().str().unwrap().get(0),
+            Some("double")
+        );
     }
 }

@@ -93,6 +93,56 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     println!();
+
+    // Closure: Plan(MetaFrame) -> MetaFrame'. The appearance is the next source.
+    println!("-- then: the appearance becomes the next MetaFrame's source --");
+    let second_spec = ModelSpec {
+        id: ModelId("example.scorer".to_string()),
+        kind: ModelKind::FeatureModel,
+        input: ModelView::Features,
+        output: ModelView::Features,
+        description: None,
+    };
+    let second = expanded
+        .then(
+            second_spec,
+            None,
+            vec![
+                // Reads token_len, which the first stage's Feature added.
+                FeatureMark::contingent(Feature::additive(
+                    source(),
+                    "score",
+                    col("token_len") * lit(10_u32),
+                )),
+                // token_len already exists: a Feature adds a column, never overwrites one.
+                FeatureMark::contingent(Feature::additive(
+                    source(),
+                    "token_len",
+                    col("token_len") + lit(1_u32),
+                )),
+            ],
+            |plan| plan.select([col("token"), col("score")]),
+        )?
+        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+    println!("{}", second.appearance().table().dataframe());
+    println!();
+
+    println!("-- history: every stage, oldest first --");
+    for (index, stage) in second.history().iter().enumerate() {
+        println!(
+            "  {index}: {:<16} {} rows {:?}  admitted {:?}  refused {}",
+            stage.model,
+            stage.rows,
+            stage.columns,
+            stage.admission.admitted(),
+            stage.admission.refused().len()
+        );
+    }
+    println!();
+
+    println!("-- nonappearance across every stage, as one DataFrame --");
+    println!("{}", second.history_refusals_frame()?.dataframe());
+    println!();
     println!("== done ==");
     Ok(())
 }

@@ -245,17 +245,35 @@ pub fn execute_marked(lf: LazyFrame, marked: &MarkedFeature) -> (LazyFrame, Exec
 /// Admit one additive feature onto `lf`, or say why it cannot be.
 ///
 /// A feature is admitted when its plan only adds columns (no `select`, no
-/// `filter`) and the lowered plan resolves against `lf` as Polars sees it, so a
-/// feature that reads a column the frame does not have is refused here, before
-/// anything runs. The error is the ground recorded on the receipt.
+/// `filter`), none of those columns already exists in `lf` (a feature adds a
+/// column, it does not overwrite one), and the lowered plan resolves against
+/// `lf` as Polars sees it, so a feature that reads a column the frame does not
+/// have is refused here, before anything runs. The error is the ground recorded
+/// on the receipt.
 pub fn lower_additive(lf: LazyFrame, feature: &Feature) -> Result<LazyFrame, String> {
     if let Some((index, kind)) = feature.plan().first_non_additive_step() {
         return Err(format!(
             "step {index} `{kind}` is not additive: a Feature may only add columns"
         ));
     }
+    let input = resolve(&lf)?;
+    if let Some(name) = feature
+        .plan()
+        .added_columns()
+        .into_iter()
+        .find(|name| input.schema().contains(name.as_str()))
+    {
+        return Err(format!(
+            "column `{name}` already exists in the frame: a Feature adds a column, it does not overwrite one"
+        ));
+    }
     let lowered = feature.apply_to_lazyframe(lf);
-    GDSLazyFrame::new(lowered.clone())
+    resolve(&lowered)?;
+    Ok(lowered)
+}
+
+fn resolve(lf: &LazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan, String> {
+    GDSLazyFrame::new(lf.clone())
         .plan()
         .resolved()
         .map_err(|error| {
@@ -264,8 +282,7 @@ pub fn lower_additive(lf: LazyFrame, feature: &Feature) -> Result<LazyFrame, Str
                 "does not resolve against the frame: {}",
                 reason.lines().next().unwrap_or(&reason)
             )
-        })?;
-    Ok(lowered)
+        })
 }
 
 /// Execute every feature in `essence` against `lf` in order.
@@ -692,6 +709,45 @@ mod tests {
             ExecutionAction::SkippedUnrealizable
         );
         assert_eq!(exec.lazyframe.collect().unwrap().height(), 3);
+    }
+
+    #[test]
+    fn a_feature_that_would_overwrite_an_existing_column_is_refused() {
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![
+                FeatureMark::contingent(additive("a", col("a") * lit(10_i64))),
+                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
+                FeatureMark::contingent(additive("double", col("a") * lit(3_i64))),
+            ],
+        )
+        .unwrap();
+
+        let exec = execute_essence(&essence, lf());
+
+        // `a` exists in the source and `double` was added by the feature before it.
+        assert_eq!(
+            exec.features[0].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        assert_eq!(exec.features[1].action, ExecutionAction::AppliedContingent);
+        assert_eq!(
+            exec.features[2].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        let ground = exec.features[2].ground.as_deref().unwrap();
+        assert!(ground.contains("`double` already exists"), "{ground}");
+        let df = exec.lazyframe.collect().unwrap();
+        assert_eq!(
+            df.column("double")
+                .unwrap()
+                .i64()
+                .unwrap()
+                .into_no_null_iter()
+                .collect::<Vec<_>>(),
+            [2, 4, 6]
+        );
     }
 
     #[test]
