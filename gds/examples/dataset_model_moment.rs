@@ -131,7 +131,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )
     .named("term_id");
 
-    // Feature 2: optional mark {pos: noun} → unifies with seed, Contingent (optional)
+    // Feature 2: optional mark {pos: noun} → already entailed by the seed, so Necessary
+    // (optional only matters when the mark adds new information)
     let f_token = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("token")
@@ -168,7 +169,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("feature marks: {} entries", feature_marks.len());
     println!("  [0] term_id   — contingent (no mark)            → expected: Contingent");
     println!(
-        "  [1] token     — optional [pos='noun']           → expected: Contingent (extends seed)"
+        "  [1] token     — optional [pos='noun']           → expected: Necessary (entailed: optional changes nothing when the seed already holds the mark)"
     );
     println!("  [2] pos       — required [pos='noun']           → expected: Necessary (entailed)");
     println!(

@@ -58,6 +58,22 @@ impl Plan {
         &self.steps
     }
 
+    /// The first step that is not additive: a `select` drops columns and a
+    /// `filter` drops rows, so a Plan containing one cannot be a Feature.
+    pub fn first_non_additive_step(&self) -> Option<(usize, &'static str)> {
+        self.steps
+            .iter()
+            .enumerate()
+            .find(|(_, step)| matches!(step, Step::Select(_) | Step::Filter(_)))
+            .map(|(index, step)| (index, step.kind_name()))
+    }
+
+    /// True when the Plan only adds columns (`with_columns`, `item`) and leaves
+    /// every existing row and column in place.
+    pub fn is_additive(&self) -> bool {
+        self.first_non_additive_step().is_none()
+    }
+
     pub fn synthesis(&self) -> &PlanSynthesis {
         &self.synthesis
     }
@@ -538,6 +554,21 @@ mod tests {
 
     fn numbers() -> Dataset {
         Dataset::new(tbl_def!((id: i64 => [1, 2, 3, 4])).expect("table"))
+    }
+
+    #[test]
+    fn additive_plans_only_add_columns() {
+        let adds = Plan::from_dataset(numbers())
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .batch(2);
+        let drops_rows = Plan::from_dataset(numbers())
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .filter(col("id").gt(lit(1_i64)));
+        let drops_columns = Plan::from_dataset(numbers()).select([col("id")]);
+
+        assert!(adds.is_additive());
+        assert_eq!(drops_rows.first_non_additive_step(), Some((1, "filter")));
+        assert_eq!(drops_columns.first_non_additive_step(), Some((0, "select")));
     }
 
     #[test]

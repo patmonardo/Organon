@@ -48,6 +48,14 @@
 //! - **Impossible** features are skipped; Box 3 records the contradiction.
 //! - **Possible / Unknown** are deferred (skipped).
 //!
+//! Features are **additive**: a Feature may only add columns. Before a
+//! Necessary or Contingent feature is lowered, Box 2 admits it: its plan must
+//! contain no `select` or `filter`, and the lowered plan must resolve against
+//! the frame as Polars sees it (see [`lower_additive`]). A feature that fails
+//! admission is skipped as [`ExecutionAction::SkippedUnrealizable`] with its
+//! ground recorded on the receipt, and the frame is left as it was, so later
+//! features still run.
+//!
 //! Box 2 still does not call `.collect()`. If a Necessary mark targets a
 //! column that does not exist, schema probing fails closed: the constraint
 //! is silently *not* lowered (Box 2 stays total), and the missing-column
@@ -57,6 +65,7 @@
 
 use crate::collections::dataframe::col;
 use crate::collections::dataframe::lit;
+use crate::collections::dataframe::GDSLazyFrame;
 use polars::prelude::LazyFrame;
 
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
@@ -88,6 +97,9 @@ pub struct ExecutedFeature {
     pub provenance: Option<MediatorProvenance>,
     /// Human-readable note for what Box 2 chose to do.
     pub action: ExecutionAction,
+    /// Why the feature was refused, when `action` is
+    /// [`ExecutionAction::SkippedUnrealizable`].
+    pub ground: Option<String>,
 }
 
 /// What Box 2 did with a single feature.
@@ -102,6 +114,9 @@ pub enum ExecutionAction {
     /// Skipped because preparation could not determine modality, or the
     /// modality is reserved for a future lowering policy.
     SkippedDeferred,
+    /// Skipped because the feature is not additive or does not resolve against
+    /// the frame; [`ExecutedFeature::ground`] says why.
+    SkippedUnrealizable,
 }
 
 impl ExecutionAction {
@@ -146,6 +161,14 @@ impl Execution {
             .filter(|f| f.action == ExecutionAction::SkippedImpossible)
     }
 
+    /// Iterate over features refused because they are not additive or do not
+    /// resolve against the frame.
+    pub fn unrealizable(&self) -> impl Iterator<Item = &ExecutedFeature> {
+        self.features
+            .iter()
+            .filter(|f| f.action == ExecutionAction::SkippedUnrealizable)
+    }
+
     /// Iterate over features that were deferred (Possible / Unknown).
     pub fn deferred(&self) -> impl Iterator<Item = &ExecutedFeature> {
         self.features
@@ -176,21 +199,32 @@ pub fn execute_marked(lf: LazyFrame, marked: &MarkedFeature) -> (LazyFrame, Exec
     let derivation = marked.derivation.clone();
     let provenance = marked.provenance.clone();
 
-    let (next_lf, applied, action) = match modality {
-        Modality::Necessary => {
-            let lowered = marked.feature.apply_to_lazyframe(lf);
-            let constrained = match &marked.mark {
-                Some(m) => enforce_necessary_mark(lowered, m),
-                None => lowered,
+    let admit = |lf: LazyFrame, applied_action: ExecutionAction| match lower_additive(
+        lf.clone(),
+        &marked.feature,
+    ) {
+        Ok(lowered) => {
+            let next = match (&marked.mark, modality) {
+                (Some(m), Modality::Necessary) => enforce_necessary_mark(lowered, m),
+                _ => lowered,
             };
-            (constrained, true, ExecutionAction::AppliedRequired)
+            (next, true, applied_action, None)
         }
-        Modality::Contingent => {
-            let next = marked.feature.apply_to_lazyframe(lf);
-            (next, true, ExecutionAction::AppliedContingent)
+        Err(ground) => (
+            lf,
+            false,
+            ExecutionAction::SkippedUnrealizable,
+            Some(ground),
+        ),
+    };
+
+    let (next_lf, applied, action, ground) = match modality {
+        Modality::Necessary => admit(lf, ExecutionAction::AppliedRequired),
+        Modality::Contingent => admit(lf, ExecutionAction::AppliedContingent),
+        Modality::Impossible => (lf, false, ExecutionAction::SkippedImpossible, None),
+        Modality::Possible | Modality::Unknown => {
+            (lf, false, ExecutionAction::SkippedDeferred, None)
         }
-        Modality::Impossible => (lf, false, ExecutionAction::SkippedImpossible),
-        Modality::Possible | Modality::Unknown => (lf, false, ExecutionAction::SkippedDeferred),
     };
 
     (
@@ -203,8 +237,35 @@ pub fn execute_marked(lf: LazyFrame, marked: &MarkedFeature) -> (LazyFrame, Exec
             derivation,
             provenance,
             action,
+            ground,
         },
     )
+}
+
+/// Admit one additive feature onto `lf`, or say why it cannot be.
+///
+/// A feature is admitted when its plan only adds columns (no `select`, no
+/// `filter`) and the lowered plan resolves against `lf` as Polars sees it, so a
+/// feature that reads a column the frame does not have is refused here, before
+/// anything runs. The error is the ground recorded on the receipt.
+pub fn lower_additive(lf: LazyFrame, feature: &Feature) -> Result<LazyFrame, String> {
+    if let Some((index, kind)) = feature.plan().first_non_additive_step() {
+        return Err(format!(
+            "step {index} `{kind}` is not additive: a Feature may only add columns"
+        ));
+    }
+    let lowered = feature.apply_to_lazyframe(lf);
+    GDSLazyFrame::new(lowered.clone())
+        .plan()
+        .resolved()
+        .map_err(|error| {
+            let reason = error.to_string();
+            format!(
+                "does not resolve against the frame: {}",
+                reason.lines().next().unwrap_or(&reason)
+            )
+        })?;
+    Ok(lowered)
 }
 
 /// Execute every feature in `essence` against `lf` in order.
@@ -274,19 +335,28 @@ pub fn enforce_necessary_mark(lf: LazyFrame, mark: &FeatStruct) -> LazyFrame {
 /// Equivalent to [`Feature::apply_to_lazyframe`] but returns a one-element
 /// [`Execution`] receipt so the caller has uniform downstream handling.
 pub fn execute_feature(lf: LazyFrame, feature: &Feature) -> Execution {
-    let next = feature.apply_to_lazyframe(lf);
+    let (next, applied, action, ground) = match lower_additive(lf.clone(), feature) {
+        Ok(lowered) => (lowered, true, ExecutionAction::AppliedContingent, None),
+        Err(ground) => (
+            lf,
+            false,
+            ExecutionAction::SkippedUnrealizable,
+            Some(ground),
+        ),
+    };
     let executed = ExecutedFeature {
         name: feature.name().map(|s| s.to_string()),
         mark: None,
         modality: Modality::Contingent,
-        applied: true,
+        applied,
         derivation: PreparationStep {
             feature_name: feature.name().map(|s| s.to_string()),
             modality: Modality::Contingent,
             note: "executed without preparation — contingent by default".to_string(),
         },
         provenance: None,
-        action: ExecutionAction::AppliedContingent,
+        action,
+        ground,
     };
     Execution {
         lazyframe: next,
@@ -503,5 +573,136 @@ mod tests {
         let collected = exec.lazyframe.collect().unwrap();
         assert_eq!(collected.height(), 3);
         assert_eq!(exec.features[0].action, ExecutionAction::AppliedContingent);
+    }
+
+    fn additive(name: &str, expr: crate::collections::dataframe::GDSExpr) -> Feature {
+        Feature::additive(PlanSource::Var("x".to_string()), name, expr)
+    }
+
+    fn column_names(lf: LazyFrame) -> Vec<String> {
+        lf.collect()
+            .unwrap()
+            .get_column_names()
+            .iter()
+            .map(|name| name.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn additive_features_compose_and_later_ones_read_earlier_ones() {
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![
+                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
+                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
+            ],
+        )
+        .unwrap();
+
+        let exec = execute_essence(&essence, lf());
+
+        assert!(exec
+            .features
+            .iter()
+            .all(|f| f.applied && f.ground.is_none()));
+        let df = exec.lazyframe.collect().unwrap();
+        assert_eq!(
+            df.column("quad")
+                .unwrap()
+                .i64()
+                .unwrap()
+                .into_no_null_iter()
+                .collect::<Vec<_>>(),
+            [4, 8, 12]
+        );
+    }
+
+    #[test]
+    fn a_select_feature_is_refused_with_its_ground_and_does_not_poison_the_rest() {
+        let drops_columns =
+            Feature::new(Plan::new(PlanSource::Var("x".to_string())).select([col("a")]))
+                .named("only_a");
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![
+                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
+                FeatureMark::contingent(drops_columns),
+                FeatureMark::contingent(additive("triple", col("a") * lit(3_i64))),
+            ],
+        )
+        .unwrap();
+
+        let exec = execute_essence(&essence, lf());
+
+        assert_eq!(
+            exec.features[1].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        assert!(!exec.features[1].applied);
+        let ground = exec.features[1].ground.as_deref().unwrap();
+        assert!(ground.contains("`select` is not additive"), "{ground}");
+        assert_eq!(exec.unrealizable().count(), 1);
+        assert_eq!(column_names(exec.lazyframe), ["a", "double", "triple"]);
+    }
+
+    #[test]
+    fn a_feature_reading_a_missing_column_is_refused_before_anything_runs() {
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![
+                FeatureMark::contingent(additive("ghost", col("nope") * lit(2_i64))),
+                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
+            ],
+        )
+        .unwrap();
+
+        let exec = execute_essence(&essence, lf());
+
+        assert_eq!(
+            exec.features[0].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        let ground = exec.features[0].ground.as_deref().unwrap();
+        assert!(ground.contains("does not resolve"), "{ground}");
+        assert!(ground.contains("nope"), "{ground}");
+        assert_eq!(column_names(exec.lazyframe), ["a", "double"]);
+    }
+
+    #[test]
+    fn an_unrealizable_necessary_feature_enforces_nothing() {
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![FeatureMark::required(
+                additive("ghost", col("nope") * lit(2_i64)),
+                dict(&[("a", FeatValue::Number(1))]),
+            )],
+        )
+        .unwrap();
+        assert_eq!(essence.features[0].modality, Modality::Necessary);
+
+        let exec = execute_essence(&essence, lf());
+
+        // Had the mark been enforced, `a == 1` would have kept one row.
+        assert_eq!(
+            exec.features[0].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        assert_eq!(exec.lazyframe.collect().unwrap().height(), 3);
+    }
+
+    #[test]
+    fn execute_feature_reports_an_unrealizable_singleton() {
+        let exec = execute_feature(lf(), &additive("ghost", col("nope") * lit(2_i64)));
+
+        assert_eq!(
+            exec.features[0].action,
+            ExecutionAction::SkippedUnrealizable
+        );
+        assert!(exec.features[0].ground.is_some());
+        assert_eq!(exec.lazyframe.collect().unwrap().width(), 1);
     }
 }

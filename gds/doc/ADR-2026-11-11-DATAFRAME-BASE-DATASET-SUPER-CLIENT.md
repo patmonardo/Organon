@@ -40,6 +40,14 @@ Three things had drifted:
   at the `LazyFrame` surface and strong in the IR; the MetaFrame Model Builder
   reads the IR rather than inventing a schema checker. A plan that reads a
   missing column fails at `resolved()`, before anything runs.
+- **Features are additive.** A Feature only adds a column (`Feature::additive`);
+  a `select` drops columns and a `filter` drops rows, so neither can be a
+  Feature. Features then compose, and later ones may read earlier ones. Box 2
+  admits each Feature before lowering it: it must be additive and its lowered
+  plan must resolve against the frame (`lower_additive`). A refused Feature is
+  `SkippedUnrealizable` with its ground on the receipt, the frame is left as it
+  was, and Box 3 records the ground as a `realizability` constraint row. Before
+  this, Box 3 reported `applied-*` for Features whose chained plan could not run.
 - **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
   opinionated rationalization of the Polars Essence. `Plan` is the hinge shared
   by both triples. `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
@@ -68,6 +76,8 @@ Three things had drifted:
 
 ## Open
 
+- A Necessary mark whose key is not a column is still silently not enforced
+  (`enforce_necessary_mark`); it should be recorded like any other ground.
 - Feature domain and range are not yet declared anywhere. The MetaFrame Model
   Builder is where they are declared and checked against `GDSIrNode::schema`.
 - Promote the check in `lowered_polars_plan_carries_exactly_the_authored_expressions`

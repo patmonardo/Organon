@@ -94,6 +94,9 @@ impl Default for ImageOptions {
 /// - **Constraint rows** — derived from `essence.accumulated` (the model's
 ///   resolved essence) plus one row per `Impossible` feature recording the
 ///   contradicting mark.
+/// - **Realizability rows** — one constraint row per feature Box 2 refused
+///   (`skipped-unrealizable`), whose text is the ground: a feature that is not
+///   additive, or reads a column the frame does not have.
 /// - **Provenance rows** — one per [`ExecutedFeature`], carrying the Box 1
 ///   derivation note alongside Box 2's action tag.
 pub fn realize_image(
@@ -135,6 +138,17 @@ pub fn realize_image(
                 "featstruct-contradiction",
                 mark,
             ));
+        }
+    }
+
+    for (idx, ef) in execution.features.iter().enumerate() {
+        if let Some(ground) = &ef.ground {
+            constraints.push(OntologyImageConstraintRow {
+                ontology_id: model_id.clone(),
+                constraint_id: format!("constraint:{model_id}:unrealizable-{idx}"),
+                language: "realizability".to_string(),
+                text: ground.clone(),
+            });
         }
     }
 
@@ -216,6 +230,7 @@ fn feature_row(
         ExecutionAction::AppliedContingent => "applied-contingent",
         ExecutionAction::SkippedImpossible => "skipped-impossible",
         ExecutionAction::SkippedDeferred => "skipped-deferred",
+        ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
     };
     OntologyImageFeatureRow {
         feature_id: format!("feature:{model_id}:{index}:{}", sanitize(&label)),
@@ -257,13 +272,19 @@ fn provenance_row(
         ExecutionAction::AppliedContingent => "applied-contingent",
         ExecutionAction::SkippedImpossible => "skipped-impossible",
         ExecutionAction::SkippedDeferred => "skipped-deferred",
+        ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
     };
     let feature_tag = ef.name.as_deref().unwrap_or("<anon>");
     OntologyImageProvenanceRow {
         source: opts.source.clone(),
         specification_id: format!(
-            "{model_id}::{feature_tag}::{modality_tag}::{action_tag}::{note}",
+            "{model_id}::{feature_tag}::{modality_tag}::{action_tag}::{note}{ground}",
             note = sanitize(&ef.derivation.note),
+            ground = ef
+                .ground
+                .as_deref()
+                .map(|ground| format!("::ground::{}", sanitize(ground)))
+                .unwrap_or_default(),
         ),
         runtime_mode: opts.runtime_mode,
         substrate: opts.substrate.clone(),
@@ -505,5 +526,52 @@ mod tests {
         assert!(image.tables.provenance.iter().any(|row| row
             .specification_id
             .starts_with("mediator::feature::feature_a")));
+    }
+
+    #[test]
+    fn refused_features_appear_as_realizability_constraints_with_their_ground() {
+        use crate::collections::dataframe::{col, lit};
+
+        let essence = prepare_model(
+            spec(),
+            None,
+            vec![
+                FeatureMark::contingent(Feature::additive(
+                    PlanSource::Var("x".to_string()),
+                    "double",
+                    col("a") * lit(2_i64),
+                )),
+                FeatureMark::contingent(Feature::additive(
+                    PlanSource::Var("x".to_string()),
+                    "ghost",
+                    col("nope") * lit(2_i64),
+                )),
+            ],
+        )
+        .unwrap();
+        let lf = tbl!((a: i64 => [1, 2])).unwrap().lazy().into();
+        let exec = execute_essence(&essence, lf);
+
+        let image = realize_image(&essence, &exec, &opts());
+
+        let kinds: Vec<&str> = image
+            .tables
+            .features
+            .iter()
+            .map(|f| f.kind.as_str())
+            .collect();
+        assert_eq!(kinds, ["applied-contingent", "skipped-unrealizable"]);
+        let row = image
+            .tables
+            .constraints
+            .iter()
+            .find(|row| row.language == "realizability")
+            .expect("a realizability row");
+        assert!(row.text.contains("nope"), "{}", row.text);
+        assert!(image
+            .tables
+            .provenance
+            .iter()
+            .any(|row| row.specification_id.contains("::ground::")));
     }
 }

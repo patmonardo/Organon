@@ -25,6 +25,12 @@
 //! - The lattice is part of the Feature's identity, not an op chosen at the
 //!   call site. `unify`, `subsumes`, `extend` dispatch through it.
 //!
+//! Features are **additive**: a Feature only adds columns (`with_columns`,
+//! `item`), never a `select` or `filter`. Additive Features compose, each can
+//! read the columns earlier ones added, and each is checked against the schema
+//! Polars resolves where it applies. Build one with [`Feature::additive`]; Box 2
+//! (`model::exec`) refuses, with a recorded ground, any Feature that is not.
+//!
 //! Convention (optional): the canonical Projection-Feature output artifact is
 //! an `item` column. This is *not required*; enforce it via
 //! `Feature::requiring_item(plan)` when wanted.
@@ -46,7 +52,9 @@ use crate::collections::dataframe::Selector;
 use crate::collections::dataset::core::schema::{FeatureSchema, SymbolTable};
 use crate::collections::dataset::feature::mediator::FeatureId;
 use crate::collections::dataset::frame::streaming::StreamingDataset;
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanAttentionReport, PlanEnv, PlanError};
+use crate::collections::dataset::plan::{
+    EvalMode, Plan, PlanAttentionReport, PlanEnv, PlanError, PlanSource,
+};
 use crate::collections::dataset::Dataset;
 use crate::prints::{PrintEnvelope, PrintKind, PrintProvenance};
 
@@ -109,6 +117,23 @@ impl Feature {
     /// canonical `item`-producing contract, use `Feature::requiring_item(plan)`.
     pub fn new(plan: Plan) -> Self {
         Self { plan, id: None }
+    }
+
+    /// An additive Feature: one named column derived from the frame's existing
+    /// columns. Additive Features compose, because each only adds a column and
+    /// later ones may read earlier ones, and each can be checked against the
+    /// schema Polars resolves at the point where it applies.
+    pub fn additive(source: PlanSource, name: impl Into<String>, expr: Expr) -> Self {
+        let name = name.into();
+        let plan = Plan::new(source)
+            .named(name.clone())
+            .with_columns([expr.alias(name.as_str())]);
+        Self::new(plan)
+    }
+
+    /// True when this Feature only adds columns; see [`Feature::additive`].
+    pub fn is_additive(&self) -> bool {
+        self.plan.is_additive()
     }
 
     pub fn id(&self) -> Option<&FeatureId> {
