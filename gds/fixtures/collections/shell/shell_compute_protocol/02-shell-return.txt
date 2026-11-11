@@ -1,0 +1,17 @@
+Shell Return Register
+
+root-taskframe: taskframe::root.shell_compute_protocol
+doctrinal-role: Agent return surface that composes shell/proc/eval mediation.
+address: shell.return.unified
+pipeline: ModelFeaturePlan
+algebra: ProgramFeature
+trace_valid: true
+semdataset_ready: true
+pureform_return_ready: true
+bindings: 1
+invocations: 1
+
+mediation-registry:
+- shell_: command form and orchestration surface
+- proc_: algorithm runtime and semantic control surface
+- eval_: intelligibility surface for downstream doctrinal reading

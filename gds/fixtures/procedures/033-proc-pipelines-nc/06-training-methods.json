@@ -1,0 +1,160 @@
+{
+  "logisticRegression": [
+    {
+      "name": "nc_demo",
+      "nodePropertySteps": [
+        {
+          "name": "gds.debug.writeConstantDouble.mutate",
+          "config": {
+            "contextRelationshipTypes": [],
+            "mutateProperty": "pagerank",
+            "value": 1.0,
+            "contextNodeLabels": []
+          }
+        }
+      ],
+      "featureProperties": [
+        "pagerank",
+        "age"
+      ],
+      "splitConfig": {
+        "testFraction": "0.2",
+        "validationFolds": "5"
+      },
+      "autoTuningConfig": {
+        "maxTrials": 12
+      },
+      "parameterSpace": {
+        "LogisticRegression": [
+          {
+            "penalty": 0.0,
+            "focus_weight": 0.0,
+            "methodName": "LogisticRegression",
+            "tolerance": 0.0001,
+            "max_epochs": 100,
+            "batch_size": 100,
+            "learning_rate": 0.001
+          }
+        ]
+      }
+    }
+  ],
+  "randomForest": [
+    {
+      "name": "nc_demo",
+      "nodePropertySteps": [
+        {
+          "config": {
+            "contextRelationshipTypes": [],
+            "mutateProperty": "pagerank",
+            "value": 1.0,
+            "contextNodeLabels": []
+          },
+          "name": "gds.debug.writeConstantDouble.mutate"
+        }
+      ],
+      "featureProperties": [
+        "pagerank",
+        "age"
+      ],
+      "splitConfig": {
+        "validationFolds": "5",
+        "testFraction": "0.2"
+      },
+      "autoTuningConfig": {
+        "maxTrials": 12
+      },
+      "parameterSpace": {
+        "RandomForestClassification": [
+          {
+            "methodName": "RandomForestClassification",
+            "maxDepth": 0,
+            "minSamplesLeaf": 1,
+            "minSamplesSplit": 2,
+            "numberOfSamplesRatio": 1.0,
+            "numberOfDecisionTrees": 100,
+            "criterion": "GINI"
+          }
+        ],
+        "LogisticRegression": [
+          {
+            "penalty": 0.0,
+            "batch_size": 100,
+            "focus_weight": 0.0,
+            "methodName": "LogisticRegression",
+            "learning_rate": 0.001,
+            "max_epochs": 100,
+            "tolerance": 0.0001
+          }
+        ]
+      }
+    }
+  ],
+  "mlp": [
+    {
+      "name": "nc_demo",
+      "nodePropertySteps": [
+        {
+          "name": "gds.debug.writeConstantDouble.mutate",
+          "config": {
+            "contextRelationshipTypes": [],
+            "mutateProperty": "pagerank",
+            "value": 1.0,
+            "contextNodeLabels": []
+          }
+        }
+      ],
+      "featureProperties": [
+        "pagerank",
+        "age"
+      ],
+      "splitConfig": {
+        "validationFolds": "5",
+        "testFraction": "0.2"
+      },
+      "autoTuningConfig": {
+        "maxTrials": 12
+      },
+      "parameterSpace": {
+        "RandomForestClassification": [
+          {
+            "numberOfDecisionTrees": 100,
+            "maxDepth": 0,
+            "criterion": "GINI",
+            "minSamplesSplit": 2,
+            "methodName": "RandomForestClassification",
+            "numberOfSamplesRatio": 1.0,
+            "minSamplesLeaf": 1
+          }
+        ],
+        "MLPClassification": [
+          {
+            "max_epochs": 100,
+            "methodName": "MLPClassification",
+            "patience": 1,
+            "batch_size": 100,
+            "learning_rate": 0.001,
+            "tolerance": 0.001,
+            "min_epochs": 1,
+            "hidden_layer_sizes": [
+              100
+            ],
+            "focus_weight": 0.0,
+            "penalty": 0.0
+          }
+        ],
+        "LogisticRegression": [
+          {
+            "focus_weight": 0.0,
+            "methodName": "LogisticRegression",
+            "learning_rate": 0.001,
+            "max_epochs": 100,
+            "batch_size": 100,
+            "penalty": 0.0,
+            "tolerance": 0.0001
+          }
+        ]
+      }
+    }
+  ]
+}

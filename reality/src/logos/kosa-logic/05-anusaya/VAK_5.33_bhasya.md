@@ -1,0 +1,130 @@
+# VAK 5.33 Bhāṣya — From Self-View to Attachment and Hostility
+
+## 1. Kārikā Anchor
+
+> tato 'ntagrahaṇaṃ tasmāc chīlāmarśas tato dṛśaḥ |
+> rāgaḥ svadṛṣṭau mānaś ca dveṣo 'nyatrety anukramaḥ || 5.33 ||
+
+> From self-view arises grasping the self as permanent or annihilated; from
+> that, attachment to discipline and observance as a means of purity; from
+> that, attachment to the view held supreme. Attachment and conceit arise
+> toward one's own view, and hostility toward an opposed view: such is the
+> order of arising.
+
+## 2. Continuous Sanskrit
+
+```iast
+tato 'ntagrahaṇaṃ
+satkāyadṛṣṭerantagrāhadṛṣṭiḥ pravartate /
+ātmanaḥ śāśvatocchedāntagrahaṇāt /
+tasmācchhīlāmarśaḥ
+antagrahācchīlavrataparāmarśaḥ /
+yamevāntaṃ gṛhṇāti tena śuddhipratyāgamanāt /
+tato dṛśaḥ /
+āmarśa iti vartate /
+śīlavrataparāmarśāddṛṣṭiparāmarśaḥ pravartate /
+yena śuddhiṃ pratyeti tasyāgrato grahaṇāt /
+tato /
+rāgaḥ svadṛṣṭau mānaśca
+tasyāmabhiṣvaṅgāt tayā connatigamanāt /
+dveṣo 'nyatra
+svadṛṣṭyadhyavasitasya tatpratyanīkabhūtāyāṃ paradṛṣṭau dveṣaḥ pravartate /
+apare svadṛṣṭāvevānyatra gṛhīte tyaktāyāṃ dveṣamicchanti darśanaheyānāṃ rāgādīnāṃ svāsāntānikadṛṣṭyālambanatvāt /
+ityanukramaḥ //
+eṣa eṣāṃ daśānāṃ kleśānāṃ pravṛttikramaḥ /
+```
+
+The unit is [304|22–305|15] in
+`Vasubandhu/Sources/kosabhasya.txt`; [305|16] begins the
+next explanation of the conditions for a kleśa's arising.
+The verse is distributed through the prose. The Sanskrit
+block retains the running witness's wording and slash
+punctuation, with only page labels, the Kārikā tag, and
+blank lines removed. The `apare` sentence has compressed
+syntax; [Xuanzang's Chinese Kośa](https://buddhism.lib.ntu.edu.tw/FULLTEXT/sutra/chi_pdf/sutra12/T29n1558.pdf)
+supports adopting and rejecting views in one's own
+continuum, without settling the
+exact Sanskrit construction.
+
+## 3. Continuous Translation
+
+“From that comes grasping an extreme.” From self-view comes
+extreme-view: one grasps the self as permanent or as subject
+to annihilation. “From that comes overvaluation of discipline
+and observance.” One expects purification through precisely
+the extreme one has grasped.
+
+“Then of view”: the word “overvaluation” carries forward.
+From overvaluation of discipline and observance comes
+overvaluation of view, because one treats as supreme what
+one expects will purify. “Attachment and conceit arise
+regarding one's own view”: attachment through clinging
+to it, conceit through being elevated by it.
+
+“Hostility elsewhere.” A person settled in their own view
+becomes hostile to an opposed view. Others instead locate
+hostility among views in one's own continuum: when one view
+is adopted and another rejected, hostility is directed at
+the rejected view [the Sanskrit syntax is compressed]. Their
+reason is that attachment and related afflictions abandoned
+through seeing take a view within one's own continuum as
+Support. “Such is the sequence”: this is the order of
+operation of the ten afflictions.
+
+## 4. Argument and Doctrinal Determination
+
+The verse completes the sequence opened in 5.32. Its transitions
+are determinate. Self-view supplies the supposed subject
+whose fate is then grasped under the alternatives of
+permanence and annihilation. The chosen extreme is made
+into a claimed means of purification. That means or view
+is then elevated as supreme. At this point a view has become
+Support for `rāga` and a ground for `māna`; an opposed view
+becomes Support for `dveṣa` in the principal explanation.
+
+The main explanation of `anyatra` points to a rival or
+opposed view. The `apare` explanation brings the Support
+back into one's own continuum, on the technical ground
+that seeing-abandonable attachment and related afflictions
+take such a view as Support. The Chinese parallel specifies
+adopting one own view and rejecting another; the
+Sanskrit's compact locatives leave that detail provisional.
+The two construals should not be collapsed into a single
+claim about hostility toward other people. The source
+locates the relation at the level of views taken as Supports.
+
+The final `pravṛttikrama` calls this an order of operation
+of the ten kleśas. It is a reported doctrinal sequence,
+not a claim that every person always passes through these
+stages in a fixed psychological chronology.
+
+## 5. Translation and Interpretation
+
+**Translation decisions.** The Bhāṣya expands `antagrahaṇa`
+to `antagrāhadṛṣṭi` and `śīlāmarśa` to
+`śīlavrataparāmarśa`. It explicitly supplies the carried
+word `āmarśa` after `tato dṛśaḥ`, yielding
+`dṛṣṭiparāmarśa`. `Abhiṣvaṅga` grounds attachment,
+while `unnatigamana` grounds conceit. The scope of
+`anyatra` is contested by the unnamed `apare` and
+remains visibly plural in the translation. The alternative
+sets an adopted view against another rejected view within
+one's own continuum.
+
+**Organon reconstruction.** The sequence shows how an
+unexamined self-determination can generate a view about
+permanence or annihilation, then a claim of purification,
+then attachment to the claim and opposition to other views.
+This gives a precise point of contact for the project's
+concern about clinging to view and clinging to death. That
+contact is an Interpretation of the Kośa's sequence, not
+an attribution of our framework to Vasubandhu.
+
+## 6. Review Status
+
+The full [304|22–305|15] natural unit was compared with the
+running IAST source. The continuous Sanskrit matches after
+page labels and the Kārikā tag are removed; the translation
+covers both explanations of `anyatra` and the closing
+`pravṛttikrama`. The compact `apare` locatives remain a
+textual caution. The next unit begins at [305|16].

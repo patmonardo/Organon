@@ -1,0 +1,8 @@
+{
+  "graphName": "demo-graph",
+  "predictedProbabilityProperty": "predictedProbability",
+  "writeConcurrency": 4,
+  "modelName": "nc_demo_model",
+  "modelUser": "alice",
+  "mutateProperty": "predictedClass"
+}

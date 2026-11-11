@@ -1,0 +1,25 @@
+[
+  {
+    "name": "nc_demo",
+    "nodePropertySteps": [
+      {
+        "config": {
+          "contextRelationshipTypes": [],
+          "mutateProperty": "pagerank",
+          "value": 1.0,
+          "contextNodeLabels": []
+        },
+        "name": "gds.debug.writeConstantDouble.mutate"
+      }
+    ],
+    "featureProperties": [],
+    "splitConfig": {
+      "validationFolds": "5",
+      "testFraction": "0.2"
+    },
+    "autoTuningConfig": {
+      "maxTrials": 12
+    },
+    "parameterSpace": {}
+  }
+]

@@ -1,0 +1,14 @@
+packages:
+  - logic
+  - model
+  - task
+  - logic/examples
+  - model/examples/dashboard
+
+allowBuilds:
+  '@prisma/engines': true
+  bcrypt: false
+  esbuild: true
+  prisma: true
+  sharp: false
+  swipl: false

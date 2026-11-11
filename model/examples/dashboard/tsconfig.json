@@ -1,0 +1,68 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./app/*"
+      ],
+      "@schema/*": [
+        ".app/data/schema/*"
+      ],
+      "@controller": [
+        "./app/controller/index"
+      ],
+      "@controller/*": [
+        "./app/controller/*"
+      ],
+      "@data/*": [
+        "./app/data/*"
+      ],
+      "@graphics/*": [
+        "./app/graphics/*"
+      ],
+      "@model": [
+        "./app/model/index"
+      ],
+      "@model/*": [
+        "./app/model/*"
+      ],
+      "@view": [
+        "./app/view/index"
+      ],
+      "@view/*": [
+        "./app/view/*"
+      ]
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

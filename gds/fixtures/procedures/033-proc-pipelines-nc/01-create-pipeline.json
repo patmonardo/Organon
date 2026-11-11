@@ -1,0 +1,15 @@
+[
+  {
+    "name": "nc_demo",
+    "nodePropertySteps": [],
+    "featureProperties": [],
+    "splitConfig": {
+      "testFraction": "0.3",
+      "validationFolds": "3"
+    },
+    "autoTuningConfig": {
+      "maxTrials": 10
+    },
+    "parameterSpace": {}
+  }
+]

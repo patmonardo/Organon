@@ -1,0 +1,15 @@
+PureForm Shell Dispatch Summary
+graph=form-shell-dispatch-graph
+activated_services=[String("form.program"), String("form.algorithms"), String("form.shell")]
+capability_source=dataset_mock
+capability_persistent=false
+application_form_count=1
+executed_op=pagerank
+bus_service=form.shell
+bus_runtime=ShellProcedureRuntime
+shell_role=job_dispatcher
+shell_view=job_manager
+shell_surface=resident_empirical_mediation
+form_role=applications_manager
+feature_fixture_relation=feature_truth_deposited_as_fixture_artifacts
+note=program ingress is Form-first; adapter remains transport-only

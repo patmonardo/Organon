@@ -1,0 +1,184 @@
+# VAK 5.25 Bhāṣya — The Vaibhāṣika Case for Existence in Three Times
+
+## 1. Kārikā Anchor
+
+> sarvakālāstitā uktatvād dvayāt sad-viṣayāt phalāt |
+> tad-asti-vādāt sarvāstivādā iṣṭāś caturvidhāḥ || 5.25 ||
+
+> Existence in all three times is maintained because scripture states it,
+> cognition depends on a Faculty–Support pair, cognition requires an
+> existent Condition, and karma bears fruit. Those who affirm existence in all
+> three times are called Sarvāstivādins; four accounts are recognized.
+
+## 2. Continuous Sanskrit
+
+```iast
+kiṃ punar idam atītānāgatam ucyate 'sty atha na? yady asti
+sarvakālāstitvāt saṃskārāṇāṃ śāśvatatvaṃ prāpnoti. atha
+nāsti, kathaṃ tatra tena vā saṃyukto bhavati visaṃyukto vā?
+na saṃskārāṇāṃ śāśvatatvaṃ pratijñāyate vaibhāṣikaiḥ
+saṃskṛtalakṣaṇayogāt. pratijñāyate tu viśadaṃ
+
+    sarvakālāstitā.
+
+kiṃ kāraṇam?
+
+    uktatvāt.
+
+uktaṃ hi bhagavatā: "'tītaṃ ced bhikṣavo rūpaṃ nābhaviṣyan
+na śrutavān āryaśrāvako 'tīte rūpe 'napekṣo 'bhaviṣyat.
+yasmāt tarhy asty atītaṃ rūpaṃ tasmāc chrutavān
+āryaśrāvako 'tīte rūpe 'napekṣo bhavati. anāgataṃ ced
+rūpaṃ nābhaviṣyat na śrutavān āryaśrāvako 'nāgataṃ
+rūpaṃ nābhyanandiṣyat. yasmāt tarhy asty anāgataṃ
+rūpam iti" vistaraḥ.
+
+    dvayāt.
+
+"dvayaṃ pratītya vijñānasyotpāda" ity uktam. dvayaṃ
+katamat? cakṣū rūpāṇi yāvat mano dharmā iti. asati
+vā 'tītānāgate tadālambanaṃ vijñānaṃ dvayaṃ pratītya
+na syāt. evaṃ tāvad āgamato 'sty atītānāgataṃ;
+yuktito 'pi.
+
+    sadviṣayāt.
+
+sati viṣaye vijñānaṃ pravartate nāsati. yadi cātītānāgataṃ
+na syād asadālambanaṃ vijñānaṃ syāt. tato vijñānam eva
+na syād ālambanābhāvāt.
+
+    phalāt.
+
+yadi cātītaṃ na syāt śubhāśubhasya karmaṇaḥ phalam
+āyatyāṃ kathaṃ syāt? na hi phalotpattikāle varttamāno
+vipākahetur astīti. tasmād asty evātītānāgatam iti
+vaibhāṣikāḥ. avaśyaṃ ca kilaitat sarvāstivādena satā
+'bhyupagantavyam, yasmāt
+
+    tadastivādāt sarvāstivādā iṣṭāḥ.
+
+ye he sarvam astīti vadanti atītamanāmataṃ pratyutpannaṃ
+ca te sarvāstivādāḥ. ye tu kecid asti yat pratyutpannam
+adattaphalaṃ cātītaṃ karma kiñcin nāsti yad
+dattaphalam atītam anāgataṃ ceti vibhajya vadanti
+te vibhajyavādinaḥ. kati caite sarvāstivādā ity āha:
+
+    caturvidhāḥ.
+```
+
+The unit is [295|02–296|08] in
+`Vasubandhu/Sources/kosabhasya.txt`; [296|09] begins the
+four positions treated in 5.26. The Kārikā is distributed
+among its arguments in the running source. Spacing and
+punctuation above are editorial. The source forms `ye he`
+and `atītamanāmataṃ` are retained as transmitted; the latter
+is especially uncertain in the enumeration of the three times.
+The cited future-Form sentence has two negatives (`na ...
+nābhyanandiṣyat`): it denies that non-delight could occur if
+future Form did not exist. The [Saṃyukta Āgama parallel](https://abuddhistview.com/agamas/SA/SA79)
+supports this reading; it is not an added sentence in the
+running Sanskrit.
+
+## 3. Continuous Translation
+
+Does this past and future that we speak of exist or not? If it
+exists, conditioned formations seem to become permanent through
+existence in all times. If it does not, how could one be bound
+or released with respect to it or through it? The Vaibhāṣikas
+do not assert the permanence of conditioned formations, since
+these have the marks of the conditioned. They do, however,
+plainly assert “existence in all times.”
+
+Why? First, “because it has been stated.” The cited teaching
+says that, if past Form did not exist, a learned noble disciple
+could not be without longing toward past Form; because it exists,
+that disciple can be without longing. Likewise, if future Form
+did not exist, the disciple could not refrain from delighting
+in it; because future Form exists, this is possible.
+
+Second, “because of the pair.” Cognition is said to arise
+depending on two: eye and forms, and so on through mind and
+dharmas. Without past and future dharmas, Cognition taking
+them as Support could not arise depending on that pair.
+These are the scriptural grounds. There are also rational ones.
+
+Third, “because of an existent Condition.” Cognition operates
+when its `viṣaya` exists, not when it is absent. If past and
+future did not exist, a Cognition of them would have a
+nonexistent Support; without a Support, that Cognition would
+not arise. Fourth, “because of fruit.” If the past did not
+exist, how could wholesome or unwholesome karma bear fruit
+later? When the fruit arises, its maturation cause is not
+present. Therefore, say the Vaibhāṣikas, past and future do exist.
+
+The text then says that one asserting `sarvam asti` must accept
+this. Those who affirm the existence of past, future, and
+present are Sarvāstivādins [the transmitted enumeration is
+damaged]. Those who distinguish an existing present and past
+karma that has not yet borne fruit from past karma that has
+borne fruit and from the future, which they deny, are called
+Vibhajyavādins. How many forms of Sarvāstivādin are there?
+“Four.” Their enumeration follows in 5.26.
+
+## 4. Argument and Doctrinal Determination
+
+The question is generated by 5.23–5.24: bondage was said to
+involve past and future afflictions and objects. The opening
+dilemma presses both sides. Sheer nonexistence seems to remove
+the terms of binding and release; existence through all times
+seems to threaten the impermanence of conditioned dharmas.
+The Vaibhāṣika answer asserts all-time existence while denying
+that conditioned dharmas are thereby eternal.
+
+The four grounds have different functions. `Uktatvāt` appeals
+to a cited teaching about the disciple's relation to past and
+future Form. `Dvayāt` appeals to the scriptural formula that
+Cognition arises from a Faculty–Support pair. The Bhāṣya
+then names these two grounds `āgama`. `Sadviṣayāt` is a
+claim about Cognition requiring an existent Condition; `phalāt`
+is a causal claim about past karma and later maturation.
+Those latter two are given as `yukti`. This is the
+Vaibhāṣika argument as reported here, not an uncontested
+proof that every opponent must accept its account of Supports
+or karmic causation.
+
+The final contrast specifies the doctrinal boundary. The
+Sarvāstivādin asserts all three times. The Vibhajyavādin
+distinguishes present existence and a qualified past from
+past karma whose fruit has already been given and from the
+future. The text announces four Sarvāstivādin accounts but
+does not yet describe them.
+
+## 5. Translation and Interpretation
+
+**Translation decisions.** `Sarvakālāstitā` is the thesis of
+existence in all times, not an assertion here that conditioned
+things are immutable; the prose explicitly rejects
+`śāśvatatva`. `Dvaya` is the Faculty–Support pair in the
+local cognitive argument. `Viṣaya` is Condition and
+`ālambana` is Support; both occur in the argument, and their
+lexical difference is preserved. The cited teaching's double
+negative means that non-delight in future Form would not
+occur without future Form; the parallel confirms this construal.
+`Adattaphala` and `dattaphala` distinguish past karma that has not yet yielded
+fruit from past karma that has. The damaged enumeration is
+translated according to the immediate contrast and remains
+marked as such.
+
+**Organon reconstruction.** The chapter now asks what temporal
+status a term must have to enter a real relation of cognition,
+bondage, or fruition. The issue for the Science of Citta is
+the validity of those relations across time, not simply a
+dictionary meaning of “exists.” This is a project-level
+question drawn from the Vaibhāṣika argument; it does not
+settle the metaphysics on Vasubandhu's behalf.
+
+## 6. Review Status
+
+The complete distributed unit [295|02–296|08] has been
+compared with the running IAST source. Its continuous Sanskrit
+has no omitted span, and the translation covers all four
+grounds, the school contrast, and the announcement of four
+accounts. [296|09] begins 5.26. The damaged three-time
+enumeration remains uncertain; the cited teaching's double
+negative has been checked against a parallel.
