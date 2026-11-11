@@ -213,16 +213,31 @@ mod tests {
     #[test]
     fn logic_frame_preserves_dataframe_and_metaframe_return() {
         use crate::collections::dataframe::{col, lit};
-        use crate::collections::dataset::plan::{EvalMode, MetaFrame, Plan, PlanEnv};
+        use crate::collections::dataset::feature::Feature;
+        use crate::collections::dataset::model::prep::FeatureMark;
+        use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+        use crate::collections::dataset::plan::{EvalMode, MetaFrame, Plan, PlanEnv, PlanSource};
         use crate::collections::dataset::Dataset;
         use crate::tbl_def;
 
         let dataset = Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"));
-        let meta_frame = MetaFrame::new(
-            Plan::from_dataset(dataset)
-                .with_model_anchor("model:numeric")
-                .with_feature_anchor("feature:positive")
-                .filter(col("value").gt(lit(1_i64))),
+        let spec = ModelSpec {
+            id: ModelId("model:numeric".to_string()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Features,
+            output: ModelView::Features,
+            description: None,
+        };
+        let positive = Feature::additive(
+            PlanSource::Var("ds".to_string()),
+            "positive",
+            col("value").gt(lit(0_i64)),
+        );
+        let meta_frame = MetaFrame::build(
+            spec,
+            None,
+            vec![FeatureMark::contingent(positive)],
+            Plan::from_dataset(dataset).filter(col("value").gt(lit(1_i64))),
         )
         .expect("MetaFrame");
         let materialization = meta_frame

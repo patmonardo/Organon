@@ -260,18 +260,28 @@ impl Plan {
         lines.join("\n")
     }
 
-    pub fn eval_dataset(&self, env: &PlanEnv, mode: EvalMode) -> Result<Dataset, PlanError> {
-        let mut ds = match &self.source {
+    /// Resolve this Plan's source Dataset, limited to the preview rows in
+    /// [`EvalMode::Preview`].
+    pub(crate) fn source_dataset(
+        &self,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Dataset, PlanError> {
+        let ds = match &self.source {
             PlanSource::Var(name) => env
                 .get_dataset(name)
                 .cloned()
                 .ok_or_else(|| PlanError::Message(format!("unbound dataset var: {name}")))?,
             PlanSource::Value(ds) => ds.clone(),
         };
+        Ok(match mode {
+            EvalMode::Preview => ds.head(env.preview_rows()),
+            EvalMode::Fit => ds,
+        })
+    }
 
-        if mode == EvalMode::Preview {
-            ds = ds.head(env.preview_rows());
-        }
+    pub fn eval_dataset(&self, env: &PlanEnv, mode: EvalMode) -> Result<Dataset, PlanError> {
+        let mut ds = self.source_dataset(env, mode)?;
 
         // One lowered Polars plan, one collect: the optimizer sees the whole chain.
         let lf = self.lower(ds.lazy().into_lazyframe())?;

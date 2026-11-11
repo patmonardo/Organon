@@ -15,7 +15,7 @@ use polars_plan::dsl::{DslPlan, PlanSerializationContext};
 use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
 
 /// The logical plan inside a `LazyFrame`, as an owned, inspectable value.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct GDSPlan {
     plan: DslPlan,
 }

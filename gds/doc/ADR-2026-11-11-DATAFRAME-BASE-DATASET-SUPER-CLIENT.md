@@ -51,6 +51,20 @@ Three things had drifted:
 - **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
   opinionated rationalization of the Polars Essence. `Plan` is the hinge shared
   by both triples. `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
+  `MetaFrame { essence: ModelEssence, plan: Plan }` is deferred. `build` runs Box 1
+  and admits and records: a Feature whose mark contradicts the essence is kept as
+  `Impossible`, not refused. `materialize` admits each Feature (Box 2), lowers
+  the Plan on top of the admitted Features as one Polars plan, resolves it before
+  anything runs, collects once, and returns the expanded MetaFrame: appearance,
+  `Admission`, the Box 3 image, the lowered plan (`optimized()` for the IR), and
+  `mediation()`, the relations among the triple. The Principle is those
+  relations and the admission law, not a fourth field.
+- **Nonappearance is kept with its reason.** `Admission` records each refused
+  Feature as a `Refusal` (`ContradictsEssence`, `Unrealizable`, `Deferred`) with
+  its ground, and `refusals_frame()` returns them as a DataFrame Polars can
+  query. This is the abhāva queue of `Doctrine/OCULUS/oculus-metaframe-handoff.md`,
+  under an engineering name per that document's vocabulary boundary. A Plan that
+  reads a refused Feature's column fails at `materialize` naming the refusal.
 - **The interchange trait is `InterchangeDataFrame`**, renamed at its definition.
 - **Dataset is a super client of the frame**, not a second dataframe. It reaches
   the Base through `table()`, opens compute through `lazy()`, and its eager
@@ -83,5 +97,12 @@ Three things had drifted:
 - Promote the check in `lowered_polars_plan_carries_exactly_the_authored_expressions`
   (every authored expression appears in the lowered Polars plan, and nothing
   else) into a method MetaFrame can call.
-- `MetaFrame` requires string anchors only. The Oculus doctrine asks for a
-  Principle, Grounds, evidence and return.
+- `MetaFrame` is not yet closed under `Plan`: the handoff's `Plan(MetaFrame) ->
+  MetaFrame'` needs the appearance to be re-enterable as the next MetaFrame's
+  source, and the Plan to grow Join, Union and Difference beyond Polars steps.
+- `Refusal` has no reason for "eliminated by optimization" or "outside the
+  Corpus horizon"; those wait for the Corpus side (LogicFrame).
+- A Feature still carries a `PlanSource` it never uses inside a MetaFrame; a
+  Feature is closer to a bare named expression.
+- `MetaFrame` is not yet connected to `ConceptEnvelope` / Oculus, and
+  `LogicFrame` only holds a materialization, it does not yet read the admission.
