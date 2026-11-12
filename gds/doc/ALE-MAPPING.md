@@ -1,0 +1,113 @@
+# ALE and Organon: a mapping
+
+Status: reading notes and a proposal, 2026-11-12. Nothing here is built except what is marked *built*.
+Source: the ALE User's Guide (Carpenter and Penn; `ref/ale/files/guide.tex`, chapter "Feature
+Structures, Types and Descriptions") and `ref/ale/files/ale.pl` (LGPL: we take the ideas and the
+algorithms, not the code). The underlying theory is Carpenter, *The Logic of Typed Feature
+Structures* (1992), which the guide summarizes (chapters 1-10).
+
+Layer: Logic (with the Model's Form). Target: conceptual validity. Invariants: reflexive
+consistency (the signature checks itself), dialectical mediation (Model constrains Feature, Feature
+evidences Model).
+
+## 1. The correspondence
+
+| ALE | Organon | State |
+|---|---|---|
+| `T sub [S1, S2]`: immediate subtypes; transitive closure computed by the compiler | `Taxonomy` over `core::dag::Dag`; closure table in `core::dag_frame` | *built* |
+| `bot`, the unique most general type | none: a `Taxonomy` may have several tops | gap (A) |
+| bounded completeness: two types with a common subtype have a unique most general one | `Taxonomy::from_dag` refuses otherwise, naming the candidates | *built* |
+| patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the candidates; it does not suggest the join | gap (B) |
+| type unification, `unify_type` | `Taxonomy::unify` = `Dag::greatest_common_below` | *built* |
+| `T intro [F:V, ...]`: appropriateness, features with value restrictions | `MeaningSchema` attributes (`Atoms`, `Number`, `Flag`, `Node`), but flat: no sorts, no inheritance | gap (C) |
+| `approp(F, T)`: the restrictions from every supertype, unified; "incompatible restrictions" is an error | none | gap (C) |
+| each feature introduced at a unique most general type, else "multiply introduced" | none | gap (D) |
+| acyclicity of appropriateness: no type may require a value of its own or a more specific type | none | gap (D) |
+| totally well-typed structure: every appropriate feature present, every value of the restricted type | `MeaningSchema::check` is *partial*: a mark is appropriate if it embeds | see section 3 |
+| type inference: the most general satisfier fills in the type and the missing features | `MeaningSchema::propagate` does the agreement half only | gap (E) |
+| descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | none: a Feature's mark is a bare `FeatStruct` | gap (E) |
+| satisfiable / entails / equivalent between descriptions | Box 1 has entailed / extends / contradicts against the essence | partial |
+| `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | none | gap (F) |
+| `bot` structure is the identity of unification; subsumption order on structures | `FeatStruct` (NLTK) unify and subsumes, untyped | *built* (untyped) |
+| the compiler precomputes `sub_type`, `unify_type`, `approp` as tables | closure table is built; unify and approp tables are not | gap (G) |
+
+## 2. What the guide teaches that we had not seen
+
+1. **A rooted hierarchy.** ALE requires a single top, `bot`, and adds it implicitly to any type
+   that has no supertype. `bot` is the identity of unification and subsumes everything. Our
+   `Taxonomy` should be rooted the same way (A); it also gives the `Description` `bot` a meaning.
+2. **Bounded completeness has a repair.** The guide shows the fix: add a type `e` below the two
+   offenders and above their common subtypes. `NotBoundedComplete` could name that join (B).
+3. **Appropriateness is a second hierarchy over the first.** `approp(F, T)` is the unification of
+   the value restrictions that `F` has at every supertype of `T`; a subtype may only narrow. In our
+   terms it is the closure table joined to a `(type, feature, restriction)` table, reduced by
+   `Taxonomy::unify` (C). Two more checks come with it (D): a feature must be introduced at one
+   unique most general type, and the graph with an edge from each type to its supertypes and to the
+   types in its value restrictions must have no cycle (the guide's `person / father:male` example:
+   a person would need a father who is a person). Both checks are `Dag` operations.
+4. **The description language and its guarantee.** Kasper-Rounds descriptions, with Smolka's
+   variables for sharing. The property that matters: every *non-disjunctive* description has a
+   unique most general satisfier. So a Feature written as a description has exactly one Mark, the
+   least structure that satisfies it (`mgsat` in `ale.pl`). Disjunction breaks this: satisfiability
+   with disjunction is NP-complete and a description can have up to `2^n` minimal satisfiers (E).
+5. **Vagueness over ambiguity.** The guide's gender example: with `gender sub [masc, fem, neut]`
+   the animate genders can only be said as `masc ; fem` (two satisfiers); with an explicit
+   `animate sub [masc, fem]` one vague description does it. Design the Taxonomy so that what a
+   Feature needs to say is one sort, not a disjunction.
+6. **Put information in types.** "Type information is processed much more efficiently than feature
+   value information", at the cost of memory proportional to the number of *consistent pairs* of
+   types, O(n^2) worst case (G). That is a table: `(a, b, unifier)` for every pair with a common
+   subtype. Our closure table already holds what it needs; the unify table is one more join, built
+   once per signature and persisted with the Model.
+7. **Type constraints.** `Type cons Description` is enforced once per structure, and must be
+   finitely resolvable (the guide warns that depth-first evaluation hangs on `a cons f:b`,
+   `b cons g:c` when `a` subsumes `c`). Appropriateness is the cheap form of a constraint, `cons`
+   the general one, so state what you can as appropriateness (F).
+8. **A structure is a record.** Internally ALE keeps a totally well-typed structure as
+   `Tag-Sort(V1..Vn)`, the features implicit in alphabetical order. That is a row of a table whose
+   columns are the type's appropriate features. A DataFrame whose rows are totally well-typed
+   structures of one sort is a feature structure collection; a `sort` column plus one column per
+   appropriate feature path is the whole representation.
+
+## 3. Where our MeaningSchema stands
+
+`MeaningSchema` is a nested record schema: each attribute holds a set of atoms, a number, a flag,
+or a node with its own schema; relations (`Agree`) say two paths must carry compatible meaning.
+Read against ALE, it is a signature in which every type is a record with its own features and every
+atomic value is a maximal type under a flat sort (`Atoms{a,b,c}` is `s sub [a,b,c]`). It has no
+inheritance and no `bot`, so it cannot say that one value is a kind of another.
+
+It is also **partial** where ALE is **total**. A mark is appropriate when it embeds in the schema,
+which is the right test for a Feature: a Feature says something about *some* paths. ALE's total
+well-typedness says every structure carries *every* appropriate feature. These are two levels:
+
+- the **Mark** of a Feature is partial (a description's most general satisfier, with the type and
+  missing features inferred only as far as appropriateness forces them);
+- the **Valuation** of a frame is total (every row has every appropriate column; a missing one is
+  `unrealizable`, which is what `realized_in` and `violations_of` already report).
+
+That split is how we keep Box 1 (marks against the essence) and Box 3 (the data) distinct.
+
+## 4. Proposed order
+
+Each slice is small, tested, and leaves the earlier ones working.
+
+1. **Taxonomy, finished** (A, B): implicit `bot`; `NotBoundedComplete` names the repairing join;
+   the unify table `(a, b, unifier)` as a frame (G).
+2. **Signature**: `Taxonomy` plus `intro` declarations, with `approp(F, T)` by join and reduce,
+   and the three checks (incompatible restrictions, unique introduction, appropriateness
+   acyclicity) (C, D). `MeaningSchema` is then a view of a Signature, not a parallel structure.
+3. **Description** (non-disjunctive first): `type`, `f:d`, `d,d`, variable, `p==p`; `satisfies` and
+   `mgsat` against a Signature, so a Feature's Mark is derived from its description (E). Disjunction
+   and inequations later, as sets of Marks.
+4. **Type constraints** (`cons`) attached to sorts, evaluated with a finiteness guard (F).
+5. **Sort-aware Box 1**: typed unification around `FeatStruct`, so a mark `pos = NNP` refines an
+   essence `pos = N`, contradicts `pos = V`, and is entailed by `pos = NNPS`.
+
+## 5. Open decisions
+
+- Is the root implicit (as in ALE) or declared? Proposed: implicit `bot`, as in ALE.
+- Do we carry ALE's extensionality (token identity of structures) and inequations? Proposed: not
+  yet; they are about structure identity in a chart, and we have rows.
+- `FeatStruct` is NLTK's untyped unifier. Proposed: wrap it, do not replace it (NLTK stays the
+  host; typing is the layer above, as Carpenter's theory adds it to untyped structures).
