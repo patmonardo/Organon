@@ -36,12 +36,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         description: None,
     };
 
-    // Features: additive columns. Two go wrong, in different ways.
+    // Features: additive columns. Two go wrong, in different ways. Even the
+    // decision to keep a row is a Feature (`is_long`), so it has a name and a ground.
     let marks = vec![
         FeatureMark::contingent(Feature::additive(
             source(),
             "token_len",
             col("token").str().len_chars(),
+        )),
+        FeatureMark::contingent(Feature::additive(
+            source(),
+            "is_long",
+            col("token_len").gt(lit(7_u32)),
         )),
         FeatureMark::contingent(Feature::additive(
             source(),
@@ -54,11 +60,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ),
     ];
 
-    // Plan: a relational composition over the frame the Features expand.
+    // Plan: a relational composition over the frame the Features expand. It names
+    // Features and carries no Polars expression: the Polars DSL enters only
+    // through the Features above.
     let plan = Plan::from_dataset(dataset.clone())
         .named("long-tokens")
-        .filter(col("token_len").gt(lit(7_u32)))
-        .select([col("term_id"), col("token"), col("token_len")]);
+        .select_where("is_long")
+        .project(["term_id", "token", "token_len"]);
+    assert!(plan.is_feature_based());
 
     let meta_frame = MetaFrame::build(spec, Some(noun), marks, plan)?;
     println!("model:    {}", meta_frame.model_anchor());
@@ -122,7 +131,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     col("token_len") + lit(1_u32),
                 )),
             ],
-            |plan| plan.select([col("token"), col("score")]),
+            |plan| plan.project(["token", "score"]),
         )?
         .materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("{}", second.appearance().table().dataframe());

@@ -23,6 +23,23 @@ names.
 VAK 2.34 itself states basis, cognitive condition and manner as the three things
 consciousness and its mental factors share, which is where the triple comes from.
 
+## Feature in Kantian terms
+
+*Confirmed.* A Feature is a Mark, a Ground of Cognition (the Oculus doctrine says
+the same). The Model is its Basis, and the Feature is a Grounding built on that
+Foundation, mediating Models and Plans. The whole is the Base:Essence:Principle
+pattern with Singular, Particular and Universal (quantity) and modality
+presupposed.
+
+*Proposed correspondences, not yet built:*
+
+- Box 1's modalities echo Kant's marks. A mark already entailed by the essence is
+  `Necessary`, as an analytic mark belongs to the concept. A mark that extends the
+  essence is `Contingent` (or `Necessary` if required), as a synthetic one does.
+- A Feature's quantity can be read from its Polars expression: *singular* when it
+  is element-wise, *particular* when it is windowed (`over`), *universal* when it
+  reduces to a scalar over the whole frame.
+
 ## Confirmed
 
 - **Three Frames, one hidden folder.** A Dataset is a folder (a point, "dot"). One
@@ -46,7 +63,13 @@ consciousness and its mental factors share, which is where the triple comes from
 
 ## Proposed
 
-1. **Polars `Expr` enters the system only through Features.** The Plan's steps
+1. **Polars `Expr` enters the system only through Features.** *Started:*
+   `Plan::project(names)` and `Plan::select_where(feature)` (steps `Project` and
+   `SelectWhere`) name columns and Features and carry no expression, and
+   `Plan::is_feature_based()` says whether a Plan has any raw-expression step left
+   (`filter`, `select`, `with_columns`, `item`). Both MetaFrame examples now use
+   them. Not yet enforced: a MetaFrame still accepts raw-expression steps, so
+   enforcement (a typed error) is the next decision. The Plan's steps
    name Features (`project(features)`, `select(feature predicate)`) and lowering
    resolves each to its expression. Then "no Plan step without a Feature that
    generated it" holds by construction; today it is only checked afterwards, by
@@ -66,7 +89,9 @@ consciousness and its mental factors share, which is where the triple comes from
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**
-2. Feature algebra: Feature carries the expression, Plan steps name Features.
+2. Feature algebra. *Re-scoped:* the algebra's vocabulary first (Feature-based
+   Plan steps: started), then enforcement in `MetaFrame`, then Feature's internal
+   representation (dropping the Plan wrapper), which changes no user.
 3. `.frame/` writer: the layout above, a `frame.json` manifest, and one record per
    stage whose Beginning fingerprint equals the previous stage's End fingerprint,
    checked on read.

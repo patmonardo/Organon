@@ -925,4 +925,52 @@ mod tests {
             Some("double")
         );
     }
+
+    /// A boolean Feature that reads `double`, which an earlier Feature added.
+    fn big() -> FeatureMark {
+        FeatureMark::contingent(additive("big", col("double").gt(lit(2_i64))))
+    }
+
+    #[test]
+    fn a_feature_based_plan_names_every_decision_and_carries_no_expression() {
+        let plan = Plan::from_dataset(numbers())
+            .select_where("big")
+            .project(["value", "double"]);
+        assert!(plan.is_feature_based());
+
+        let materialized =
+            MetaFrame::build(spec("model:numeric"), None, vec![double(), big()], plan)
+                .expect("MetaFrame")
+                .materialize(&PlanEnv::new(), EvalMode::Fit)
+                .expect("materialized");
+
+        // The selection rests on a Feature, so its ground is on the record.
+        assert_eq!(materialized.admission().admitted(), ["double", "big"]);
+        assert_eq!(materialized.appearance().row_count(), 2);
+        assert_eq!(column_names(materialized.appearance()), ["value", "double"]);
+        assert_eq!(
+            materialized.lowered().kinds(),
+            ["Select", "Filter", "HStack", "HStack", "DataFrameScan"]
+        );
+    }
+
+    #[test]
+    fn selecting_on_a_refused_feature_fails_naming_the_refusal() {
+        let flag = FeatureMark::contingent(additive("flag", col("nope").gt(lit(1_i64))));
+        let meta_frame = MetaFrame::build(
+            spec("model:numeric"),
+            None,
+            vec![double(), flag],
+            Plan::from_dataset(numbers()).select_where("flag"),
+        )
+        .expect("MetaFrame");
+
+        let error = meta_frame
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect_err("the selection rests on a refused Feature");
+
+        let message = error.to_string();
+        assert!(message.contains("Feature `flag` was refused"), "{message}");
+        assert!(message.contains("nope"), "{message}");
+    }
 }

@@ -1,3 +1,4 @@
+use crate::collections::dataframe::col;
 use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame};
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
@@ -63,8 +64,35 @@ impl Plan {
         self.steps
             .iter()
             .enumerate()
-            .find(|(_, step)| matches!(step, Step::Select(_) | Step::Filter(_)))
+            .find(|(_, step)| {
+                matches!(
+                    step,
+                    Step::Select(_) | Step::Filter(_) | Step::Project(_) | Step::SelectWhere(_)
+                )
+            })
             .map(|(index, step)| (index, step.kind_name()))
+    }
+
+    /// The first step that carries a raw Polars expression (`filter`, `select`,
+    /// `with_columns`, `item`). In a Feature-based Plan there is none: every
+    /// decision is named by a Feature.
+    pub fn first_raw_expression_step(&self) -> Option<(usize, &'static str)> {
+        self.steps
+            .iter()
+            .enumerate()
+            .find(|(_, step)| {
+                matches!(
+                    step,
+                    Step::Filter(_) | Step::Select(_) | Step::WithColumns(_) | Step::Item(_)
+                )
+            })
+            .map(|(index, step)| (index, step.kind_name()))
+    }
+
+    /// True when the Plan carries no raw Polars expression: the Polars DSL enters
+    /// only through Features, and the Plan names them.
+    pub fn is_feature_based(&self) -> bool {
+        self.first_raw_expression_step().is_none()
     }
 
     /// Names of the columns this Plan's `with_columns` and `item` steps add (or
@@ -220,6 +248,23 @@ impl Plan {
         self.push_step(Step::Select(exprs.into_iter().collect()))
     }
 
+    /// Keep these columns, named by Feature or source column. The Feature-based
+    /// form of [`Plan::select`]: it names what to keep and carries no expression.
+    pub fn project<I, S>(self, names: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.push_step(Step::Project(names.into_iter().map(Into::into).collect()))
+    }
+
+    /// Keep the rows where the named boolean Feature is true. The Feature-based
+    /// form of [`Plan::filter`]: the ground of the selection is a Feature, so it
+    /// is named, admitted and recorded like any other.
+    pub fn select_where(self, feature: impl Into<String>) -> Self {
+        self.push_step(Step::SelectWhere(feature.into()))
+    }
+
     pub fn with_columns<I>(self, exprs: I) -> Self
     where
         I: IntoIterator<Item = Expr>,
@@ -262,6 +307,8 @@ impl Plan {
                 Step::Select(exprs) => format!("select [{} exprs]", exprs.len()),
                 Step::WithColumns(exprs) => format!("with_columns [{} exprs]", exprs.len()),
                 Step::Item(_) => "item".to_string(),
+                Step::Project(names) => format!("project [{}]", names.join(", ")),
+                Step::SelectWhere(name) => format!("select_where({name})"),
                 Step::Split(split) => format!("split({split:?})"),
                 Step::Batch(n) => format!("batch({n})"),
                 Step::DataOp(op) => format!("dataop({})", describe_dataop(op.op())),
@@ -304,12 +351,11 @@ impl Plan {
     }
 
     fn planned_output_columns(&self) -> Option<Vec<String>> {
-        let last_select = self.steps.iter().rev().find_map(|s| match s {
-            Step::Select(exprs) => Some(exprs),
+        let mut names = self.steps.iter().rev().find_map(|s| match s {
+            Step::Select(exprs) => Some(expr_output_names(exprs)),
+            Step::Project(names) => Some(names.clone()),
             _ => None,
         })?;
-
-        let mut names = expr_output_names(last_select);
         if names.is_empty() {
             return None;
         }
@@ -360,6 +406,14 @@ impl Plan {
                         "column": "item",
                         "roots": expr.clone().meta().root_names().into_iter().map(|s| s.to_string()).collect::<Vec<_>>()
                     })),
+                ),
+                Step::Project(names) => (
+                    "project".to_string(),
+                    Some(serde_json::json!({ "columns": names })),
+                ),
+                Step::SelectWhere(name) => (
+                    "select_where".to_string(),
+                    Some(serde_json::json!({ "feature": name })),
                 ),
                 Step::Split(split) => {
                     split_hint = Some(format!("{split:?}"));
@@ -516,6 +570,8 @@ fn lower_tabular_steps(steps: &[Step], mut lf: GDSLazyFrame) -> GDSLazyFrame {
             Step::Select(exprs) => lf.select_exprs(exprs.clone()),
             Step::WithColumns(exprs) => lf.with_columns_exprs(exprs.clone()),
             Step::Item(item_expr) => lf.with_columns_exprs(vec![item_expr.clone()]),
+            Step::Project(names) => lf.select_exprs(names.iter().map(|name| col(name)).collect()),
+            Step::SelectWhere(name) => lf.filter(col(name)),
             Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => lf,
         };
     }
@@ -581,6 +637,60 @@ mod tests {
     }
 
     #[test]
+    fn feature_based_steps_lower_to_the_same_plan_as_their_expression_forms() {
+        let features = Plan::from_dataset(numbers())
+            .with_columns([(col("id") * lit(2_i64)).alias("double")])
+            .with_columns([col("double").gt(lit(2_i64)).alias("big")]);
+        let by_expression = features
+            .clone()
+            .filter(col("big"))
+            .select([col("id"), col("double")]);
+        let by_name = features.select_where("big").project(["id", "double"]);
+
+        let a = by_expression.lower(numbers().lazy()).expect("lowers");
+        let b = by_name.lower(numbers().lazy()).expect("lowers");
+
+        assert_eq!(a.plan().kinds(), b.plan().kinds());
+        assert!(a
+            .collect()
+            .expect("collected")
+            .equals(&b.collect().expect("collected")));
+    }
+
+    #[test]
+    fn a_feature_based_plan_carries_no_raw_expression() {
+        let named = Plan::from_dataset(numbers())
+            .select_where("big")
+            .project(["id"]);
+        let raw = Plan::from_dataset(numbers())
+            .project(["id"])
+            .filter(col("id").gt(lit(1_i64)));
+
+        assert!(named.is_feature_based());
+        assert_eq!(named.first_raw_expression_step(), None);
+        assert!(!raw.is_feature_based());
+        assert_eq!(raw.first_raw_expression_step(), Some((1, "filter")));
+    }
+
+    #[test]
+    fn feature_based_steps_describe_and_report_their_names() {
+        let plan = Plan::from_dataset(numbers())
+            .select_where("big")
+            .project(["id", "double"]);
+
+        let text = plan.describe_steps();
+        let report = plan.attention_report(None, EvalMode::Fit);
+
+        assert!(text.contains("select_where(big)"), "{text}");
+        assert!(text.contains("project [id, double]"), "{text}");
+        assert_eq!(
+            report.planned_columns,
+            Some(vec!["id".to_string(), "double".to_string()])
+        );
+        assert!(plan.first_non_additive_step().is_some());
+    }
+
+    #[test]
     fn additive_plans_only_add_columns() {
         let adds = Plan::from_dataset(numbers())
             .with_columns([(col("id") * lit(2_i64)).alias("double")])
@@ -632,7 +742,11 @@ mod tests {
             .flat_map(|step| match step {
                 Step::Filter(expr) | Step::Item(expr) => vec![expr],
                 Step::Select(exprs) | Step::WithColumns(exprs) => exprs.iter().collect(),
-                Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => Vec::new(),
+                Step::Project(_)
+                | Step::SelectWhere(_)
+                | Step::Split(_)
+                | Step::Batch(_)
+                | Step::DataOp(_) => Vec::new(),
             })
             .collect();
         let carried = lowered.exprs();

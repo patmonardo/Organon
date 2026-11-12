@@ -68,12 +68,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "words",
         col("text").str().split(lit(" ")).list().len(),
     );
+    // The decision to keep a document is itself a Feature.
+    let longer = Feature::additive(
+        PlanSource::Var("corpus".to_string()),
+        "longer_than_one_word",
+        col("words").gt(lit(1_u32)),
+    );
     let plan = Plan::from_dataset(corpus.dataset().clone())
         .named("keep-longer-than-one-word")
-        .filter(col("words").gt(lit(1_u32)))
-        .select([col("fileid"), col("text"), col("words")]);
-    let expanded = MetaFrame::build(spec, None, vec![FeatureMark::contingent(words)], plan)?
-        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+        .select_where("longer_than_one_word")
+        .project(["fileid", "text", "words"]);
+    let marks = vec![
+        FeatureMark::contingent(words),
+        FeatureMark::contingent(longer),
+    ];
+    let expanded =
+        MetaFrame::build(spec, None, marks, plan)?.materialize(&PlanEnv::new(), EvalMode::Fit)?;
 
     println!("-- the stage's appearance --");
     println!("{}", expanded.appearance().table().dataframe());

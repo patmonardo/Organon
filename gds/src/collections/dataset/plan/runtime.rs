@@ -89,6 +89,12 @@ pub enum Step {
     Select(Vec<Expr>),
     WithColumns(Vec<Expr>),
     Item(Expr),
+    /// Keep these columns, named by Feature or source column. Carries no Polars
+    /// expression: the Feature-based form of `Select`.
+    Project(Vec<String>),
+    /// Keep the rows where this boolean Feature is true. Carries no Polars
+    /// expression: the Feature-based form of `Filter`.
+    SelectWhere(String),
     Split(DatasetSplit),
     Batch(usize),
     DataOp(DatasetDataOpExpr),
@@ -101,6 +107,8 @@ impl Step {
             Step::Select(_) => "select",
             Step::WithColumns(_) => "with_columns",
             Step::Item(_) => "item",
+            Step::Project(_) => "project",
+            Step::SelectWhere(_) => "select_where",
             Step::Split(_) => "split",
             Step::Batch(_) => "batch",
             Step::DataOp(_) => "dataop",
@@ -110,7 +118,12 @@ impl Step {
     pub fn is_tabular_kernel_step(&self) -> bool {
         matches!(
             self,
-            Step::Filter(_) | Step::Select(_) | Step::WithColumns(_) | Step::Item(_)
+            Step::Filter(_)
+                | Step::Select(_)
+                | Step::WithColumns(_)
+                | Step::Item(_)
+                | Step::Project(_)
+                | Step::SelectWhere(_)
         )
     }
 

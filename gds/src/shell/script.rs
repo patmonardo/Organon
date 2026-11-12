@@ -127,7 +127,12 @@ impl ShellScript {
                 Step::Split(_) => Some("split"),
                 Step::Batch(_) => Some("batch"),
                 Step::DataOp(_) => Some("dataop"),
-                Step::Filter(_) | Step::Select(_) | Step::WithColumns(_) | Step::Item(_) => None,
+                Step::Filter(_)
+                | Step::Select(_)
+                | Step::WithColumns(_)
+                | Step::Item(_)
+                | Step::Project(_)
+                | Step::SelectWhere(_) => None,
             };
             if let Some(step) = unsupported {
                 return Err(ShellScriptError::UnsupportedStep(step.to_string()));
