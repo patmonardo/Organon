@@ -24,9 +24,9 @@ evidences Model).
 | each feature introduced at a unique most general type, else "multiply introduced" | `SignatureError::MultiplyIntroduced`, by joins | *built* |
 | acyclicity of appropriateness: no type may require a value of its own or a more specific type | `SignatureError::CyclicAppropriateness`, by `Dag` | *built* |
 | totally well-typed structure: every appropriate feature present, every value of the restricted type | `MeaningSchema::check` is *partial*: a mark is appropriate if it embeds | see section 3 |
-| type inference: the most general satisfier fills in the type and the missing features | `MeaningSchema::propagate` does the agreement half only | gap (E) |
-| descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | none: a Feature's mark is a bare `FeatStruct` | gap (E) |
-| satisfiable / entails / equivalent between descriptions | Box 1 has entailed / extends / contradicts against the essence | partial |
+| type inference: the most general satisfier fills in the type and the missing features | `language::structure::Workspace` (unify by forwarding, then infer); `Description::mgsat` | *built* |
+| descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | `language::description::Description` with a parser (variables are NLTK's `?x`); no inequations | *built* |
+| satisfiable / entails / equivalent between descriptions | `Description::satisfiable`, `entails`, `equivalent`, `satisfied_by`; Box 1 does not use them yet | *built*, not wired |
 | `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | none | gap (F) |
 | `bot` structure is the identity of unification; subsumption order on structures | `FeatStruct` (NLTK) unify and subsumes, untyped | *built* (untyped) |
 | the compiler precomputes `sub_type`, `unify_type`, `approp` as tables | closure table and `Taxonomy::unify_table` are built (and the completeness check is a join over the closure); the approp table is not | partial (G) |
@@ -100,9 +100,11 @@ Each slice is small, tested, and leaves the earlier ones working.
    restrictions, unique introduction, appropriateness acyclicity), each tested against a plain
    loop on random signatures. Still to do: `MeaningSchema` as a view of a Signature, not a
    parallel structure.
-3. **Description** (non-disjunctive first): `type`, `f:d`, `d,d`, variable, `p==p`; `satisfies` and
-   `mgsat` against a Signature, so a Feature's Mark is derived from its description (E). Disjunction
-   and inequations later, as sets of Marks.
+3. **Description** (E): *built* as `language::description` and `language::structure`: `type`, `f:d`,
+   `d,d`, `d;d`, variables, `p==p`, a parser, `mgsat`/`mgsats`, `satisfiable`, `entails`,
+   `equivalent`. A structure is totally well-typed by construction (`is_total` is the definition,
+   tested) and exports to NLTK's `FeatStruct` (`to_featstruct`). Disjunction gives a set of
+   satisfiers (capped at 1024 alternatives). Inequations are left out.
 4. **Type constraints** (`cons`) attached to sorts, evaluated with a finiteness guard (F).
 5. **Sort-aware Box 1**: typed unification around `FeatStruct`, so a mark `pos = NNP` refines an
    essence `pos = N`, contradicts `pos = V`, and is entailed by `pos = NNPS`.

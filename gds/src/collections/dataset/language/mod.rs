@@ -1,3 +1,4 @@
+pub mod description;
 mod frames;
 pub mod grammar;
 pub mod lm;
@@ -8,6 +9,7 @@ pub mod signature;
 pub mod stats;
 pub mod stem;
 pub mod stemmer;
+pub mod structure;
 pub mod tag;
 pub mod tagger;
 pub mod taxonomy;
@@ -16,6 +18,7 @@ pub mod token;
 pub mod tokenizer;
 pub mod tree;
 
+pub use description::{Description, DescriptionError};
 pub use frames::*;
 pub use grammar::*;
 pub use lm::*;
@@ -26,6 +29,7 @@ pub use signature::*;
 pub use stats::*;
 pub use stem::*;
 pub use stemmer::*;
+pub use structure::{Structure, StructureError};
 pub use tag::*;
 pub use tagger::*;
 pub use taxonomy::*;
