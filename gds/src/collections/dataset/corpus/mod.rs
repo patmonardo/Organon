@@ -13,6 +13,6 @@ pub mod source;
 pub use annotation::*;
 pub use core::*;
 pub use document::*;
-pub use layer::{LayerError, LayerForm, LayerValuation, ValueReading};
+pub use layer::{LayerError, LayerForm, LayerFormRecord, LayerValuation, ValueReading};
 pub use manifest::*;
 pub use source::*;

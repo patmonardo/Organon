@@ -279,6 +279,27 @@ Not built: documents produced by a Model (a segmenter's sentences as Documents w
 span as provenance), inter-annotator agreement weighted by the Taxonomy's distance, a layer Form
 persisted in `.frame/lf/corpus`, and layers whose Form is a Signature (trees, relations).
 
+### Corpus persistence and the Corpus vocabulary
+
+`FrameFolder::write_corpus(stage, &corpus, &layers)` persists a Corpus *with a stage* in
+`lf/corpus`: `NNNN.sources`, `.documents`, `.annotations` and `.text` as Parquet, and
+`NNNN.layers.json`, each layer's Form as a `LayerFormRecord` (tagset by value, licensed sort,
+reading, and the guideline it was pinned as). `read_corpus` and `read_layer_forms` return them;
+a stored Form whose tagset no longer gives its pin is refused, and `verify` checks it.
+`examples/dataset_corpus_curation.rs` (workbench track `ds-corpus-curation`) runs the whole chain:
+folder Corpus, a tag layer whose refused annotation carries its ground, a stage served by a Model
+with the Corpus written alongside, resume in a new process, and the curator's decision (a refused
+tag becomes a sort: judged as a `Compatibility`, a new guideline version, old annotations stale
+by version only) written as the next stage.
+
+The words, as the code uses them: a **Source** is the witness, immutable bytes named by content
+hash; a **Document** is a place (`fileid`) over a Source; an **Annotation** is an observation on a
+Document span, with provenance (layer, annotator, guideline, derivation); an **Artifact**
+(`CorpusArtifact`) is something a Model or Agent *produced* that the Corpus holds as evidence, with
+mediator provenance. What an Agent receives is a Source; what it submits is an Annotation (its
+annotator identity in the provenance) or an Artifact. The Corpus is the Model's served body, and
+the layer is the unit of curation.
+
 ## The kernel as the Agent's Mind: proposals and compatibility
 
 The Rust crate is the **determinative** logic (admit, refuse with a ground, entail); the Agent

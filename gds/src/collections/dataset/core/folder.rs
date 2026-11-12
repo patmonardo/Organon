@@ -42,6 +42,9 @@ use serde::{Deserialize, Serialize};
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
 use crate::collections::dataset::core::dag::Dag;
+use crate::collections::dataset::corpus::{
+    AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame,
+};
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, parse_featstruct, FeatStruct,
 };
@@ -518,6 +521,81 @@ impl FrameFolder {
         Ok(parquet::read_table(&path)?)
     }
 
+    /// The Corpus a stage worked over, with the Forms of its annotation layers, into
+    /// `lf/corpus`: the Source pool, the Documents, the Annotations and the working text
+    /// Dataset as tables, and each layer's Form (tagset and pinned guideline) as a record. The
+    /// stage must already be written: a Corpus is persisted *with* a stage, the evidence the
+    /// Model served at that point of the chain.
+    pub fn write_corpus(
+        &self,
+        stage: usize,
+        corpus: &Corpus,
+        layers: &[LayerForm],
+    ) -> Result<(), FrameFolderError> {
+        if stage >= self.stage_count()? {
+            return Err(FrameFolderError::Missing {
+                path: self.record_path(stage),
+            });
+        }
+        for (name, table) in [
+            ("sources", corpus.sources().dataframe()),
+            ("documents", corpus.documents().dataframe()),
+            ("annotations", corpus.annotations().dataframe()),
+            ("text", corpus.dataset().table()),
+        ] {
+            parquet::write_table(
+                &self.file("lf", "corpus", stage, &format!("{name}.parquet")),
+                table,
+            )?;
+        }
+        let records: Vec<LayerFormRecord> = layers
+            .iter()
+            .map(LayerForm::to_record)
+            .collect::<Result<_, _>>()
+            .map_err(|error| FrameFolderError::Frame(error.to_string()))?;
+        fs::write(
+            self.file("lf", "corpus", stage, "layers.json"),
+            serde_json::to_vec_pretty(&records)?,
+        )?;
+        Ok(())
+    }
+
+    /// The Corpus written with a stage.
+    pub fn read_corpus(&self, stage: usize) -> Result<Corpus, FrameFolderError> {
+        let table = |name: &str| -> Result<GDSDataFrame, FrameFolderError> {
+            let path = self.file("lf", "corpus", stage, &format!("{name}.parquet"));
+            if !path.exists() {
+                return Err(FrameFolderError::Missing { path });
+            }
+            Ok(parquet::read_table(&path)?)
+        };
+        Ok(Corpus::from_frames(
+            SourceFrame::from_dataframe(table("sources")?)?,
+            DocumentFrame::from_dataframe(table("documents")?)?,
+            AnnotationFrame::from_dataframe(table("annotations")?)?,
+            Dataset::new(table("text")?),
+        ))
+    }
+
+    /// The Forms of the annotation layers written with a stage. Each is checked against the
+    /// guideline it was pinned as; one whose tagset no longer gives it is refused.
+    pub fn read_layer_forms(&self, stage: usize) -> Result<Vec<LayerForm>, FrameFolderError> {
+        let path = self.file("lf", "corpus", stage, "layers.json");
+        if !path.exists() {
+            return Err(FrameFolderError::Missing { path });
+        }
+        let records: Vec<LayerFormRecord> = serde_json::from_slice(&fs::read(&path)?)?;
+        records
+            .into_iter()
+            .map(|record| {
+                LayerForm::from_record(record).map_err(|error| FrameFolderError::Malformed {
+                    path: path.clone(),
+                    reason: error.to_string(),
+                })
+            })
+            .collect()
+    }
+
     /// The dependencies among a stage's Features, as the DAG they were written as.
     pub fn read_dependencies(&self, stage: usize) -> Result<Dag<String>, FrameFolderError> {
         let path = self.file("mf", "feature", stage, "dependencies.parquet");
@@ -597,6 +675,12 @@ impl FrameFolder {
                     expected: record.end.clone(),
                     found,
                 });
+            }
+            // A stage that has a Corpus has all of it, and its layer Forms still give the
+            // guidelines they were pinned as.
+            if self.file("lf", "corpus", index, "layers.json").exists() {
+                self.read_corpus(index)?;
+                self.read_layer_forms(index)?;
             }
             if index > 0 && record.beginning != records[index - 1].end {
                 return Err(FrameFolderError::Chain {
@@ -1032,6 +1116,129 @@ mod tests {
         assert_ne!(record.beginning, record.end, "Features expanded the frame");
         assert_eq!(record.end, appearance.fingerprint());
         folder.verify().expect("verified");
+    }
+
+    /// A tagged Corpus and the Form of its tag layer.
+    fn tagged_corpus() -> (Corpus, LayerForm) {
+        use crate::collections::dataset::corpus::ValueReading;
+        use crate::collections::dataset::language::tagger::LookupTagger;
+        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
+        let tagset = Taxonomy::from_edges(
+            [
+                ("N", "word"),
+                ("V", "word"),
+                ("NN", "N"),
+                ("VBZ", "V"),
+                ("DT", "word"),
+            ]
+            .map(|(a, b)| (a.to_string(), b.to_string())),
+        )
+        .expect("tagset");
+        let form = LayerForm::new("pos", tagset, "word")
+            .expect("form")
+            .with_reading(ValueReading::After('/'));
+        let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).expect("corpus");
+        let tagger = LookupTagger::new(std::collections::HashMap::from([
+            ("the".to_string(), "DT".to_string()),
+            ("a".to_string(), "DT".to_string()),
+            ("dog".to_string(), "NN".to_string()),
+            ("cat".to_string(), "NN".to_string()),
+            ("barks".to_string(), "VBZ".to_string()),
+        ]));
+        corpus
+            .annotate_tags(
+                &WhitespaceTokenizer,
+                &tagger,
+                &form.provenance("lookup", "dictionary").expect("provenance"),
+            )
+            .expect("annotated");
+        (corpus, form)
+    }
+
+    #[test]
+    fn a_corpus_and_its_layer_forms_are_written_with_a_stage_and_read_back() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let (corpus, form) = tagged_corpus();
+        let stage = run(MetaFrame::build(
+            spec("model:curation"),
+            None,
+            vec![FeatureMark::contingent(additive(
+                "chars",
+                col("text").str().len_chars(),
+            ))],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )
+        .expect("MetaFrame"));
+        folder.write_stage(&stage).expect("stage");
+
+        folder
+            .write_corpus(0, &corpus, &[form.clone()])
+            .expect("corpus written");
+
+        let back = folder.read_corpus(0).expect("corpus");
+        assert_eq!(back.document_count(), 2);
+        assert_eq!(back.annotation_count(), corpus.annotation_count());
+        assert_eq!(
+            back.annotations().dataframe().fingerprint(),
+            corpus.annotations().dataframe().fingerprint()
+        );
+        assert_eq!(
+            back.dataset().table().fingerprint(),
+            corpus.dataset().table().fingerprint()
+        );
+        // The layer Form comes back as it was, and reads the layer the same way.
+        let forms = folder.read_layer_forms(0).expect("forms");
+        assert_eq!(forms, [form.clone()]);
+        let before = corpus.layer_valuation(&form).unwrap();
+        let after = back.layer_valuation(&forms[0]).unwrap();
+        assert_eq!(after.refused().height(), before.refused().height());
+        assert!(after.stale_guidelines().is_empty());
+        folder.verify().expect("verified");
+    }
+
+    #[test]
+    fn a_stored_layer_form_that_no_longer_gives_its_guideline_is_refused() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let (corpus, form) = tagged_corpus();
+        let stage = run(MetaFrame::build(
+            spec("model:curation"),
+            None,
+            vec![contingent("plus", 1)],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )
+        .expect("MetaFrame"));
+        folder.write_stage(&stage).expect("stage");
+        folder
+            .write_corpus(0, &corpus, &[form])
+            .expect("corpus written");
+
+        // Someone edits the tagset in the stored record but not its pin.
+        let path = dot.0.join(".frame/lf/corpus/0000.layers.json");
+        let edited = fs::read_to_string(&path)
+            .expect("layers")
+            .replace("\"VBZ\"", "\"VBX\"");
+        fs::write(&path, edited).expect("edited");
+
+        assert!(matches!(
+            folder.read_layer_forms(0),
+            Err(FrameFolderError::Malformed { .. })
+        ));
+        assert!(folder.verify().is_err());
+    }
+
+    #[test]
+    fn a_corpus_is_written_only_for_a_stage_that_exists() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let (corpus, form) = tagged_corpus();
+
+        assert!(matches!(
+            folder.write_corpus(0, &corpus, &[form]),
+            Err(FrameFolderError::Missing { .. })
+        ));
     }
 
     #[test]

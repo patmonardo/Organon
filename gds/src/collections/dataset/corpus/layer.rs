@@ -26,6 +26,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
@@ -57,6 +58,11 @@ pub enum LayerError {
     Frame(String),
     /// The sort the layer is to license is not in its Taxonomy.
     UnknownSort(String),
+    /// A stored Form's tagset no longer gives the guideline it was pinned as.
+    GuidelineMismatch {
+        stored: String,
+        recomputed: String,
+    },
 }
 
 impl fmt::Display for LayerError {
@@ -65,6 +71,10 @@ impl fmt::Display for LayerError {
             Self::Taxonomy(e) => write!(f, "layer: {e}"),
             Self::Frame(e) => write!(f, "layer: {e}"),
             Self::UnknownSort(sort) => write!(f, "layer: no sort `{sort}` in the tagset"),
+            Self::GuidelineMismatch { stored, recomputed } => write!(
+                f,
+                "layer: the stored Form was pinned as `{stored}` but its tagset gives `{recomputed}`"
+            ),
         }
     }
 }
@@ -90,7 +100,7 @@ impl From<DagFrameError> for LayerError {
 }
 
 /// How an annotation's `value` names its sort.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ValueReading {
     /// The whole value is the sort: `PER`, `NN`.
     Whole,
@@ -107,6 +117,18 @@ impl ValueReading {
                 .map_or(value, |(_, sort)| sort),
         }
     }
+}
+
+/// A [`LayerForm`] as it is stored: the layer, its tagset by value, the sort it licenses, and
+/// the guideline it was pinned as. Reading it back recomputes the guideline from the tagset, so
+/// a stored Form that no longer matches its pin is refused, not trusted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LayerFormRecord {
+    pub layer: String,
+    pub licensed: String,
+    pub reading: ValueReading,
+    pub taxonomy: Taxonomy,
+    pub guideline_version: String,
 }
 
 /// The Form of an annotation layer: its tagset, and the sort the layer licenses.
@@ -135,6 +157,32 @@ impl LayerForm {
             taxonomy,
             reading: ValueReading::Whole,
         })
+    }
+
+    /// The Form as it is stored, with its guideline pin.
+    pub fn to_record(&self) -> Result<LayerFormRecord, LayerError> {
+        Ok(LayerFormRecord {
+            layer: self.layer.clone(),
+            licensed: self.licensed.clone(),
+            reading: self.reading,
+            taxonomy: self.taxonomy.clone(),
+            guideline_version: self.guideline_version()?,
+        })
+    }
+
+    /// A Form from its stored record. Refused if the tagset no longer gives the guideline the
+    /// record was pinned as ([`LayerError::GuidelineMismatch`]): a stored Form is checked, not trusted.
+    pub fn from_record(record: LayerFormRecord) -> Result<Self, LayerError> {
+        let form = LayerForm::new(record.layer, record.taxonomy, record.licensed)?
+            .with_reading(record.reading);
+        let recomputed = form.guideline_version()?;
+        if recomputed != record.guideline_version {
+            return Err(LayerError::GuidelineMismatch {
+                stored: record.guideline_version,
+                recomputed,
+            });
+        }
+        Ok(form)
     }
 
     /// How the layer's values name their sort (default: the whole value).
