@@ -26,9 +26,9 @@ use crate::collections::dataframe::namespaces::NameSpaceError as DataFrameNameSp
 use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame};
 use crate::collections::dataset::core::artifact::{DatasetArtifactKind, DatasetArtifactProfile};
 use crate::collections::dataset::core::dataset::Dataset;
+use crate::collections::dataset::data_frame::lazy::DatasetLazyFrameNs;
 use crate::collections::dataset::dsl::namespaces::register_dataset_namespace;
 use crate::collections::dataset::dsl::namespaces::NameSpaceError as DatasetNameSpaceError;
-use crate::collections::dataset::frame::lazy::DatasetLazyFrameNs;
 use crate::collections::dataset::lab::protocol::io::DatasetIoExpr;
 use crate::collections::dataset::lab::toolchain::DatasetPipeline;
 use crate::form::ProgramFeatures;

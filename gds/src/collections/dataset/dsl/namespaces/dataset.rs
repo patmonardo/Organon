@@ -13,7 +13,7 @@
 //! - **Tree algebra** lives in [`super::treens::TreeNs`].
 //! - **Per-column text expressions** (tokenize / lowercase / token-count)
 //!   live on the dataset DSL shell at
-//!   [`crate::collections::dataset::frame::expr::DatasetExprNs::text`].
+//!   [`crate::collections::dataset::data_frame::expr::DatasetExprNs::text`].
 //!
 //! Keep this struct narrowly scoped to dataset-level orchestration concerns.
 

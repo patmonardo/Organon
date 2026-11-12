@@ -20,7 +20,7 @@ use crate::collections::dataframe::pl::{PolarsResult, Series};
 use crate::collections::dataframe::GDSExpr as Expr;
 
 use crate::collections::dataframe::{col, series_expr, GDSSeries};
-use crate::collections::dataset::frame::expr::{DatasetExprNs, ExprDatasetExt};
+use crate::collections::dataset::data_frame::expr::{DatasetExprNs, ExprDatasetExt};
 
 #[derive(Debug, Clone)]
 pub struct DatasetSeriesNs {

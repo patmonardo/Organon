@@ -1,6 +1,6 @@
 Dataset Framing Curation Fixture
 
-Namespace: dataset::frame::framing
+Namespace: dataset::data_frame::framing
 DataFrame proxy namespace: frame
 
 00 Source

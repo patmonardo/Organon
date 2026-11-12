@@ -8,10 +8,10 @@ use crate::collections::dataframe::GDSExpr as Expr;
 
 use crate::collections::dataframe::col;
 use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame, GDSSeries};
-use crate::collections::dataset::frame::expr::{DatasetExprNs, ExprDatasetExt};
-use crate::collections::dataset::frame::lazy::DatasetLazyFrameNs;
-use crate::collections::dataset::frame::series::DatasetSeriesNs;
-use crate::collections::dataset::frame::DatasetDataFrameNs;
+use crate::collections::dataset::data_frame::expr::{DatasetExprNs, ExprDatasetExt};
+use crate::collections::dataset::data_frame::lazy::DatasetLazyFrameNs;
+use crate::collections::dataset::data_frame::series::DatasetSeriesNs;
+use crate::collections::dataset::data_frame::DatasetDataFrameNs;
 
 /// Enter the Dataset Expr namespace from a column name.
 pub fn ds_col(name: impl AsRef<str>) -> DatasetExprNs {

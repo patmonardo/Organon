@@ -136,7 +136,7 @@ fn manifest(
 ) -> String {
     format!(
         "Dataset Framing Curation Fixture\n\n\
-         Namespace: dataset::frame::{DATASET_FRAMING_NAMESPACE}\n\
+         Namespace: dataset::data_frame::{DATASET_FRAMING_NAMESPACE}\n\
          DataFrame proxy namespace: {DATAFRAME_FRAMING_NAMESPACE}\n\n\
          00 Source\n\
          artifact: {}\n\

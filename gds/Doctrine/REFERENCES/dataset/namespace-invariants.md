@@ -100,7 +100,7 @@ Rust plumbing, the namespace has not yet found its proper surface.
 
 ### Beginning
 
-- `dataset::frame` (root module at `gds/src/collections/dataset/frame/mod.rs`)
+- `dataset::data_frame` (root module at `gds/src/collections/dataset/data_frame/mod.rs`)
 - `dataset::series` (root module at `gds/src/collections/dataset/series/mod.rs`)
 - `dataset::expr` (root module at `gds/src/collections/dataset/expr/mod.rs`)
 

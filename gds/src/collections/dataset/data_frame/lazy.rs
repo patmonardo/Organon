@@ -162,11 +162,11 @@ impl LazyFrameDatasetExt for GDSLazyFrame {
 mod tests {
     use super::*;
     use crate::collections::dataframe::{col, lit, GDSDataFrame, RowValue};
+    use crate::collections::dataset::data_frame::expr::ExprDatasetExt;
     use crate::collections::dataset::dsl::namespaces::dataop::DataOpNs;
     use crate::collections::dataset::dsl::namespaces::dataset::DatasetNs;
     use crate::collections::dataset::dsl::namespaces::expr::ExprNs;
     use crate::collections::dataset::dsl::namespaces::plan::PlanNs;
-    use crate::collections::dataset::frame::expr::ExprDatasetExt;
     use crate::collections::dataset::lab::protocol::projection::DatasetProjectionKind;
     use crate::collections::dataset::plan::EvalMode;
     use crate::collections::dataset::DatasetSplit;

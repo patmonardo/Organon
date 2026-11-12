@@ -11,7 +11,7 @@
 //! plus the [`ExprDatasetExt`] trait that attaches `.ds()` and `.dataset()` onto Polars `Expr`.
 //!
 //! Most dataset logic flows through this surface because it composes cleanly
-//! into [`crate::collections::dataset::frame::lazy::DatasetLazyFrameNs`]
+//! into [`crate::collections::dataset::data_frame::lazy::DatasetLazyFrameNs`]
 //! pipelines. Concrete sub-namespaces (`text`, `token`, `parse`, `tag`,
 //! `stem`) are thin facades over the lower-level expression builders in
 //! [`crate::collections::dataset::expressions`].

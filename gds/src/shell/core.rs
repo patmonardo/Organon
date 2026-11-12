@@ -6,7 +6,7 @@ use polars::prelude::DataType;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::CorpusError;
-use crate::collections::dataset::frame::DatasetDataFrameNs;
+use crate::collections::dataset::data_frame::DatasetDataFrameNs;
 use crate::collections::dataset::{
     Corpus, Dataset, DatasetPipeline, LanguageModel, LogicError, LogicFrame, WhitespaceTokenizer,
     MLE,
