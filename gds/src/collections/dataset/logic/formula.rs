@@ -4,7 +4,7 @@ use crate::form::program::{ProgramFeature, ProgramFeatureKind};
 use crate::ml::nlp::sem::logic::Expression;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LogicForm {
+pub struct Formula {
     pub kind: ProgramFeatureKind,
     pub text: String,
     pub source: String,
@@ -12,7 +12,7 @@ pub struct LogicForm {
     pub error: Option<String>,
 }
 
-impl LogicForm {
+impl Formula {
     pub fn new(
         kind: ProgramFeatureKind,
         text: impl Into<String>,
@@ -32,7 +32,7 @@ impl LogicForm {
     }
 }
 
-impl From<ProgramFeature> for LogicForm {
+impl From<ProgramFeature> for Formula {
     fn from(feature: ProgramFeature) -> Self {
         Self::new(feature.kind, feature.value, feature.source)
     }

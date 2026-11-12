@@ -502,8 +502,8 @@ pub struct ShellCorpusReport {
     document_count: usize,
     lm_order: usize,
     lm_vocab_size: usize,
-    logic_form_count: usize,
-    parsed_form_count: usize,
+    formula_count: usize,
+    parsed_formula_count: usize,
 }
 
 impl ShellCorpusReport {
@@ -513,9 +513,9 @@ impl ShellCorpusReport {
             document_count: logic_frame.corpus().document_count(),
             lm_order: logic_frame.lm().order(),
             lm_vocab_size: logic_frame.lm().vocab().len(),
-            logic_form_count: logic_frame.forms().len(),
-            parsed_form_count: logic_frame
-                .forms()
+            formula_count: logic_frame.formulas().len(),
+            parsed_formula_count: logic_frame
+                .formulas()
                 .iter()
                 .filter(|form| form.parsed())
                 .count(),
@@ -538,12 +538,12 @@ impl ShellCorpusReport {
         self.lm_vocab_size
     }
 
-    pub fn logic_form_count(&self) -> usize {
-        self.logic_form_count
+    pub fn formula_count(&self) -> usize {
+        self.formula_count
     }
 
-    pub fn parsed_form_count(&self) -> usize {
-        self.parsed_form_count
+    pub fn parsed_formula_count(&self) -> usize {
+        self.parsed_formula_count
     }
 }
 
@@ -1539,8 +1539,8 @@ impl GdsShell {
         let corpus = Corpus::from_texts(texts)?;
         let mut logic_frame = LogicFrame::fit(corpus, MLE::new(2), &WhitespaceTokenizer)?;
         if let Some(program) = &self.program {
-            logic_frame.ingest_forms(program.features().features.clone());
-            logic_frame.parse_forms();
+            logic_frame.ingest_formulas(program.features().features.clone());
+            logic_frame.parse_formulas();
         }
         self.logic_frame = Some(logic_frame);
         Ok(self)
@@ -1806,7 +1806,7 @@ impl GdsShell {
         let semantic_form_bytes = self
             .logic_frame
             .as_ref()
-            .map(|logic_frame| logic_frame.forms().len() * 128)
+            .map(|logic_frame| logic_frame.formulas().len() * 128)
             .unwrap_or(0);
 
         let estimation = MemoryEstimations::builder("shell.pipeline")
@@ -2073,7 +2073,7 @@ impl GdsShell {
         let semantic_volume = self
             .logic_frame
             .as_ref()
-            .map_or(0, |logic_frame| logic_frame.forms().len());
+            .map_or(0, |logic_frame| logic_frame.formulas().len());
 
         frame_volume
             .saturating_add(feature_volume)
@@ -2093,7 +2093,7 @@ impl GdsShell {
             .saturating_add(
                 self.logic_frame
                     .as_ref()
-                    .map_or(0, |logic_frame| logic_frame.forms().len()),
+                    .map_or(0, |logic_frame| logic_frame.formulas().len()),
             );
 
         ConcreteGraphDimensions::of(node_count, relationship_count)

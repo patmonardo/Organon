@@ -1,4 +1,4 @@
-//! LogicFrame end-view: Corpus, LanguageModel, and LogicForm.
+//! LogicFrame end-view: Corpus, LanguageModel, and Formula.
 
 use std::fmt;
 
@@ -7,7 +7,7 @@ use crate::collections::dataset::corpus::Corpus;
 use crate::collections::dataset::dsl::functions::model::preprocessing::padded_everygram_pipeline;
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 use crate::collections::dataset::language::{LanguageModel, LmError};
-use crate::collections::dataset::logic::LogicForm;
+use crate::collections::dataset::logic::Formula;
 use crate::collections::dataset::meta_frame::MetaFrameMaterialization;
 use crate::form::program::ProgramFeature;
 use crate::ml::nlp::sem::logic::{LogicParseError, LogicParser};
@@ -53,20 +53,20 @@ impl std::error::Error for LogicError {}
 pub struct LogicFrame<L> {
     corpus: Corpus,
     lm: L,
-    forms: Vec<LogicForm>,
+    formulas: Vec<Formula>,
     materialization: Option<MetaFrameMaterialization>,
 }
 
 impl<L> LogicFrame<L> {
     pub fn new(corpus: Corpus, lm: L) -> Self {
-        Self::with_forms(corpus, lm, Vec::new())
+        Self::with_formulas(corpus, lm, Vec::new())
     }
 
-    pub fn with_forms(corpus: Corpus, lm: L, forms: Vec<LogicForm>) -> Self {
+    pub fn with_formulas(corpus: Corpus, lm: L, formulas: Vec<Formula>) -> Self {
         Self {
             corpus,
             lm,
-            forms,
+            formulas,
             materialization: None,
         }
     }
@@ -87,12 +87,12 @@ impl<L> LogicFrame<L> {
         &mut self.lm
     }
 
-    pub fn forms(&self) -> &[LogicForm] {
-        &self.forms
+    pub fn formulas(&self) -> &[Formula] {
+        &self.formulas
     }
 
-    pub fn forms_mut(&mut self) -> &mut Vec<LogicForm> {
-        &mut self.forms
+    pub fn formulas_mut(&mut self) -> &mut Vec<Formula> {
+        &mut self.formulas
     }
 
     /// Bind the returned LogicFrame to the DataFrame appearance and MetaFrame
@@ -107,18 +107,19 @@ impl<L> LogicFrame<L> {
         self.materialization.as_ref()
     }
 
-    pub fn ingest_forms<I>(&mut self, forms: I)
+    pub fn ingest_formulas<I>(&mut self, formulas: I)
     where
         I: IntoIterator<Item = ProgramFeature>,
     {
-        self.forms.extend(forms.into_iter().map(LogicForm::from));
+        self.formulas
+            .extend(formulas.into_iter().map(Formula::from));
     }
 
-    pub fn parse_forms(&mut self) -> usize {
+    pub fn parse_formulas(&mut self) -> usize {
         let parser = LogicParser::new();
         let mut parsed = 0usize;
 
-        for form in &mut self.forms {
+        for form in &mut self.formulas {
             match parser.parse(&form.text) {
                 Ok(expr) => {
                     form.expr = Some(expr);
@@ -188,11 +189,11 @@ mod tests {
     }
 
     #[test]
-    fn logic_forms_parse_logic_expressions() {
+    fn formulas_parse_logic_expressions() {
         let corpus = Corpus::from_texts(&["alpha beta"]).expect("corpus");
         let mut semantic = LogicFrame::new(corpus, MLE::new(1));
 
-        semantic.ingest_forms(vec![
+        semantic.ingest_formulas(vec![
             ProgramFeature::new(
                 ProgramFeatureKind::Judgment,
                 "all x. (human(x) -> mortal(x))".to_string(),
@@ -205,9 +206,9 @@ mod tests {
             ),
         ]);
 
-        assert_eq!(semantic.parse_forms(), 1);
-        assert!(semantic.forms()[0].parsed());
-        assert!(semantic.forms()[1].error.is_some());
+        assert_eq!(semantic.parse_formulas(), 1);
+        assert!(semantic.formulas()[0].parsed());
+        assert!(semantic.formulas()[1].error.is_some());
     }
 
     #[test]

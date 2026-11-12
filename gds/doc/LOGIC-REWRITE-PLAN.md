@@ -12,10 +12,10 @@ full inferential semantics are finalized").
 
 | Piece | What it is | Verdict |
 |---|---|---|
-| `LogicForm` | a `ProgramFeature` text, optionally parsed by NLTK's `LogicParser` into an `Expression` | keep the idea (first-order forms); rename its home |
-| `LogicFormFrame`, `ProofTraceFrame` rows | row structs, no producer | replace by real outputs |
+| `Formula` (was `LogicForm`) | a `ProgramFeature` text, optionally parsed by NLTK's `LogicParser` into an `Expression` | keep the idea (first-order forms); rename its home |
+| `FormulaFrame` (was `LogicFormFrame`), `ProofTraceFrame` rows | row structs, no producer | replace by real outputs |
 | `LogicElement` (`manifest.rs`) | Rule / Entailment / ProofTrace / Validity / Transformation artifacts with Plan-mediator provenance | keep as the artifact vocabulary |
-| `LogicFrame<L>` | `Corpus` + a generic `L` (a language model) + `Vec<LogicForm>` + optional `MetaFrameMaterialization` | rewrite: `L` is the wrong shape |
+| `LogicFrame<L>` | `Corpus` + a generic `L` (a language model) + `Vec<Formula>` + optional `MetaFrameMaterialization` | rewrite: `L` is the wrong shape |
 | `.frame/lf/` | `corpus`, `language`, `logic` laid out; `lf/corpus` is now written (`write_corpus`); `language`, `logic` empty | fill |
 
 Used by: `shell/core.rs` (semantic readiness: `LogicFrame`, `LogicError`), `shell/help.rs`, the prelude.
@@ -50,7 +50,7 @@ Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and
 4. **Determinative here, reflective in the Agent.** The Rust Logic judges; it never invents a Mark. A proposal
    from the Agent re-enters as a `Compatibility` check. (Deferred; see §6.)
 5. **Two logics, one API.** Typed feature logic (structures: `Description`) and first-order logic (propositions:
-   `LogicForm`, NLTK `sem`) are different languages with different decision problems. The Logic API holds both as
+   `Formula`, NLTK `sem`) are different languages with different decision problems. The Logic API holds both as
    kinds of `Constraint`, and does not pretend they are one calculus.
 
 6. **The pipeline is primary; the Dataset is the Logic Database it leaves behind.** A programmable Corpus Logic
@@ -59,7 +59,7 @@ Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and
    history. Not a pipeline derived from a database. So a Language module's provenance names the **pipeline step
    that produced it** (the mediator provenance already carries one) beside its Corpus selection, and the Logic API
    takes pipeline *definitions*, not only function calls.
-7. **`LogicForm` is renamed `Formula`** (a parsed first-order formula: a `ProgramFeature` text plus NLTK's
+7. **`LogicForm` is renamed `Formula`** (**done**, with `FormulaFrame`, `FormulaRow` and the LogicFrame's `formulas()`, `ingest_formulas()`, `parse_formulas()`) (a parsed first-order formula: a `ProgramFeature` text plus NLTK's
    `Expression`). `Form` is reserved for the Model's Form; `Formula` is NLTK's own word and removes the clash. It
    lands with the rewrite (`logic/`, `logic_frame/`, the prelude, `shell/core.rs`), not as a separate pass.
 
@@ -89,10 +89,10 @@ guideline changed) and `cyclic`.
 
 | # | Slice | Exit criterion | Reuses |
 |---|---|---|---|
-| 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed in docs) | this document signed off | Oculus §6 |
+| 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed `Formula`: done) | this document signed off | Oculus §6 |
 | 1 | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
 | 2 | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
-| 3 | Constraints and consequence: `Description`/`cons` constraints, `LogicForm` formulas over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
+| 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
 | 4 | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
 | 5 | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
 
@@ -117,7 +117,7 @@ the Feature DAG did. Slice 3 leans on existing NLTK code and can follow. Slices 
    sorted fileids plus the layer guideline pins, fingerprinted; a Plan that yields them is only a way to write one.
 3. What is the **lf-level End:Beginning**? Recommended: a fingerprint over (the layers' guideline pins, every module
    fingerprint, the constraint set), so a change to any of them is visible as a new End.
-4. Which `LogicForm`/`ProofTrace` shapes **survive**? Recommended: keep `LogicForm` and `LogicElement`; delete the
+4. Which `Formula`/`ProofTrace` shapes **survive**? Recommended: keep `Formula` and `LogicElement`; delete the
    row structs in `frames.rs` and let frames be projections of real outputs.
 5. **Generic or concrete?** `LogicFrame<D, M>` with defaults (`Dataset`, `MetaFrame`) matches the pattern. Recommended: declare the
    parameters and the `Dyad` now, and write bounds (tiny traits for "an appearance" and "a determination") only

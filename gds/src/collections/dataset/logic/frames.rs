@@ -4,8 +4,8 @@
 //! can proceed before full inferential semantics are finalized.
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LogicFormRow {
-    pub logic_form_id: String,
+pub struct FormulaRow {
+    pub formula_id: String,
     pub source_id: String,
     pub kind: String,
     pub text: String,
@@ -14,24 +14,24 @@ pub struct LogicFormRow {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct LogicFormFrame {
-    rows: Vec<LogicFormRow>,
+pub struct FormulaFrame {
+    rows: Vec<FormulaRow>,
 }
 
-impl LogicFormFrame {
+impl FormulaFrame {
     pub fn new() -> Self {
         Self::default()
     }
 
-    pub fn from_rows(rows: Vec<LogicFormRow>) -> Self {
+    pub fn from_rows(rows: Vec<FormulaRow>) -> Self {
         Self { rows }
     }
 
-    pub fn push(&mut self, row: LogicFormRow) {
+    pub fn push(&mut self, row: FormulaRow) {
         self.rows.push(row);
     }
 
-    pub fn rows(&self) -> &[LogicFormRow] {
+    pub fn rows(&self) -> &[FormulaRow] {
         &self.rows
     }
 
@@ -131,9 +131,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn logic_form_frame_tracks_rows() {
-        let frame = LogicFormFrame::from_rows(vec![LogicFormRow {
-            logic_form_id: "lf:1".to_string(),
+    fn formula_frame_tracks_rows() {
+        let frame = FormulaFrame::from_rows(vec![FormulaRow {
+            formula_id: "lf:1".to_string(),
             source_id: "src:1".to_string(),
             kind: "query".to_string(),
             text: "forall x".to_string(),
