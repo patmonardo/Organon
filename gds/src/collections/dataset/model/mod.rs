@@ -2,6 +2,7 @@
 //!
 //! Keep `mod.rs` structural; implementation lives in `core.rs`.
 
+pub mod appropriateness;
 pub mod core;
 pub mod exec;
 mod frames;
