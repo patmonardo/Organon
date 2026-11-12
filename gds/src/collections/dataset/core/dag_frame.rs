@@ -209,6 +209,22 @@ pub fn layers(edges: &GDSDataFrame) -> Result<GDSDataFrame> {
     }
 }
 
+/// The closure table with every node also at or below itself: `(node, ancestor)` with
+/// a `(n, n)` row per node of `edges`, isolated nodes included. This is "at or
+/// below": the table to join when a node counts as part of its own subtree.
+pub fn reflexive_closure(edges: &GDSDataFrame, closure: &GDSDataFrame) -> Result<GDSDataFrame> {
+    let nodes = edges
+        .select(&[col(DAG_NODE_COLUMN)])?
+        .vstack(&direct_edges(edges)?.select(&[col(DAG_ABOVE_COLUMN).alias(DAG_NODE_COLUMN)])?)?
+        .unique(None, UniqueKeepStrategy::Any)?;
+    Ok(closure
+        .select(&[col(DAG_NODE_COLUMN), col(DAG_ANCESTOR_COLUMN)])?
+        .vstack(&nodes.select(&[
+            col(DAG_NODE_COLUMN),
+            col(DAG_NODE_COLUMN).alias(DAG_ANCESTOR_COLUMN),
+        ])?)?)
+}
+
 /// Totals at every level of a hierarchy: `(ancestor, <value>)`, the sum of `value`
 /// over the facts about the node itself and about everything below it.
 ///

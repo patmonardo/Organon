@@ -15,9 +15,9 @@ evidences Model).
 | ALE | Organon | State |
 |---|---|---|
 | `T sub [S1, S2]`: immediate subtypes; transitive closure computed by the compiler | `Taxonomy` over `core::dag::Dag`; closure table in `core::dag_frame` | *built* |
-| `bot`, the unique most general type | none: a `Taxonomy` may have several tops | gap (A) |
+| `bot`, the unique most general type | `BOT`, added implicitly as the root; nothing may be above it | *built* |
 | bounded completeness: two types with a common subtype have a unique most general one | `Taxonomy::from_dag` refuses otherwise, naming the candidates | *built* |
-| patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the candidates; it does not suggest the join | gap (B) |
+| patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the join; `repair_edges` writes the edges | *built* |
 | type unification, `unify_type` | `Taxonomy::unify` = `Dag::greatest_common_below` | *built* |
 | `T intro [F:V, ...]`: appropriateness, features with value restrictions | `MeaningSchema` attributes (`Atoms`, `Number`, `Flag`, `Node`), but flat: no sorts, no inheritance | gap (C) |
 | `approp(F, T)`: the restrictions from every supertype, unified; "incompatible restrictions" is an error | none | gap (C) |
@@ -29,7 +29,7 @@ evidences Model).
 | satisfiable / entails / equivalent between descriptions | Box 1 has entailed / extends / contradicts against the essence | partial |
 | `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | none | gap (F) |
 | `bot` structure is the identity of unification; subsumption order on structures | `FeatStruct` (NLTK) unify and subsumes, untyped | *built* (untyped) |
-| the compiler precomputes `sub_type`, `unify_type`, `approp` as tables | closure table is built; unify and approp tables are not | gap (G) |
+| the compiler precomputes `sub_type`, `unify_type`, `approp` as tables | closure table and `Taxonomy::unify_table` are built (and the completeness check is a join over the closure); the approp table is not | partial (G) |
 
 ## 2. What the guide teaches that we had not seen
 
@@ -92,8 +92,9 @@ That split is how we keep Box 1 (marks against the essence) and Box 3 (the data)
 
 Each slice is small, tested, and leaves the earlier ones working.
 
-1. **Taxonomy, finished** (A, B): implicit `bot`; `NotBoundedComplete` names the repairing join;
-   the unify table `(a, b, unifier)` as a frame (G).
+1. **Taxonomy, finished** (A, B, G): *built*. Implicit `bot`; `NotBoundedComplete` names the
+   repairing join; the unify table `(a, b, unifier)` is a frame, and the completeness check is
+   the same join, tested against a pair loop on random hierarchies.
 2. **Signature**: `Taxonomy` plus `intro` declarations, with `approp(F, T)` by join and reduce,
    and the three checks (incompatible restrictions, unique introduction, appropriateness
    acyclicity) (C, D). `MeaningSchema` is then a view of a Signature, not a parallel structure.
