@@ -1,259 +1,597 @@
-//! LogicFrame end-view: Corpus, LanguageModel, and Formula.
+//! `LogicFrame`: the root container of the key Dyad.
+//!
+//! The LogicFrame is the third Frame of the cube, and it is **not** a third thing beside the other two: it
+//! sets up and controls the Dyad `(DataFrame, MetaFrame)`, the appearance and the determination that made
+//! it, and sublates it. It builds the DataFrame (the Corpus's working Dataset) and the MetaFrame over it,
+//! runs the materialization, advances the chain ([`LogicFrame::then`]: the End of one stage is the
+//! Beginning of the next), and is what the `.frame/` folder persists and verifies at the `lf` level.
+//!
+//! The triad the sublation yields, `<Corpus, Language, Logic>`:
+//!
+//! - the **Corpus**, the evidence (and the Forms of its annotation layers);
+//! - the **Language** modules, applied Corpus features, each with its base;
+//! - the **Logic**, which admits the modules by typed edges ([`crate::collections::dataset::logic`]).
+//!
+//! The Dyad is constitutive: a LogicFrame is made from one, and never without. `LogicFrame<D, M>` is generic
+//! over the two members (defaults: our `Dataset` appearance and `MetaFrame`) so the pattern is stated once;
+//! what can be done is implemented for the pair that exists.
+//!
+//! `lf` has its own End:Beginning: [`LogicFrame::lf_end`] fingerprints the Corpus base (Documents with their
+//! witnesses, layers at their guidelines), the admitted modules and their edges, and the formulas, so a
+//! change to any of them is a new End.
+
+mod semantic;
+
+pub use semantic::{LogicError, SemanticFrame};
 
 use std::fmt;
 
-use crate::collections::dataframe::GDSFrameError;
-use crate::collections::dataset::corpus::Corpus;
-use crate::collections::dataset::dsl::functions::model::preprocessing::padded_everygram_pipeline;
-use crate::collections::dataset::language::tokenizer::Tokenizer;
-use crate::collections::dataset::language::{LanguageModel, LmError};
-use crate::collections::dataset::logic::Formula;
-use crate::collections::dataset::meta_frame::MetaFrameMaterialization;
+use sha2::{Digest, Sha256};
+
+use crate::collections::dataset::corpus::{
+    Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
+};
+use crate::collections::dataset::feature::featstruct::FeatStruct;
+use crate::collections::dataset::language::module::{CorpusSelection, LanguageModule};
+use crate::collections::dataset::logic::{Formula, Logic, ModuleRefusal};
+use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError, StageRecord};
+use crate::collections::dataset::model::prep::FeatureMark;
+use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
+use crate::collections::dataset::Dataset;
 use crate::form::program::ProgramFeature;
-use crate::ml::nlp::sem::logic::{LogicParseError, LogicParser};
+use crate::ml::nlp::sem::logic::LogicParser;
 
+/// A LogicFrame that cannot be built or advanced.
 #[derive(Debug)]
-pub enum LogicError {
-    Frame(GDSFrameError),
-    Lm(LmError),
-    Logic(LogicParseError),
+pub enum LogicFrameError {
+    MetaFrame(MetaFrameError),
+    Corpus(CorpusError),
+    Layer(LayerError),
 }
 
-impl From<GDSFrameError> for LogicError {
-    fn from(e: GDSFrameError) -> Self {
-        Self::Frame(e)
-    }
-}
-
-impl From<LmError> for LogicError {
-    fn from(e: LmError) -> Self {
-        Self::Lm(e)
-    }
-}
-
-impl From<LogicParseError> for LogicError {
-    fn from(e: LogicParseError) -> Self {
-        Self::Logic(e)
-    }
-}
-
-impl fmt::Display for LogicError {
+impl fmt::Display for LogicFrameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Frame(e) => write!(f, "frame error: {e}"),
-            Self::Lm(e) => write!(f, "lm error: {e}"),
-            Self::Logic(e) => write!(f, "logic error: {e}"),
+            Self::MetaFrame(e) => write!(f, "logic frame: {e}"),
+            Self::Corpus(e) => write!(f, "logic frame: {e}"),
+            Self::Layer(e) => write!(f, "logic frame: {e}"),
         }
     }
 }
 
-impl std::error::Error for LogicError {}
+impl std::error::Error for LogicFrameError {}
 
+impl From<MetaFrameError> for LogicFrameError {
+    fn from(e: MetaFrameError) -> Self {
+        Self::MetaFrame(e)
+    }
+}
+impl From<CorpusError> for LogicFrameError {
+    fn from(e: CorpusError) -> Self {
+        Self::Corpus(e)
+    }
+}
+impl From<LayerError> for LogicFrameError {
+    fn from(e: LayerError) -> Self {
+        Self::Layer(e)
+    }
+}
+
+/// The key Dyad: an appearance and the determination that made it. Neither is discarded.
 #[derive(Debug, Clone)]
-pub struct LogicFrame<L> {
-    corpus: Corpus,
-    lm: L,
-    formulas: Vec<Formula>,
-    materialization: Option<MetaFrameMaterialization>,
+pub struct Dyad<D = Dataset, M = MetaFrame> {
+    appearance: D,
+    determination: M,
 }
 
-impl<L> LogicFrame<L> {
-    pub fn new(corpus: Corpus, lm: L) -> Self {
-        Self::with_formulas(corpus, lm, Vec::new())
+impl<D, M> Dyad<D, M> {
+    pub fn new(appearance: D, determination: M) -> Self {
+        Self {
+            appearance,
+            determination,
+        }
     }
 
-    pub fn with_formulas(corpus: Corpus, lm: L, formulas: Vec<Formula>) -> Self {
-        Self {
-            corpus,
-            lm,
-            formulas,
-            materialization: None,
-        }
+    /// The DataFrame side: what appeared.
+    pub fn appearance(&self) -> &D {
+        &self.appearance
+    }
+
+    /// The MetaFrame side: what determined it.
+    pub fn determination(&self) -> &M {
+        &self.determination
+    }
+
+    pub fn into_parts(self) -> (D, M) {
+        (self.appearance, self.determination)
+    }
+}
+
+/// The root container of a Dyad, with the triad it yields: `<Corpus, Language, Logic>`.
+#[derive(Debug, Clone)]
+pub struct LogicFrame<D = Dataset, M = MetaFrame> {
+    dyad: Dyad<D, M>,
+    /// Every stage of the chain so far, this one last.
+    history: Vec<StageRecord>,
+    corpus: Corpus,
+    /// The Forms of the Corpus's annotation layers.
+    layers: Vec<LayerForm>,
+    /// The Language modules, as given.
+    language: Vec<LanguageModule>,
+    /// What the Logic admitted of them, and its refusals.
+    logic: Logic,
+    refused: Vec<ModuleRefusal>,
+    formulas: Vec<Formula>,
+    /// The `lf` Beginning: where the previous stage's `lf` ended, or the Corpus's base for the first.
+    beginning: String,
+}
+
+impl<D, M> LogicFrame<D, M> {
+    pub fn dyad(&self) -> &Dyad<D, M> {
+        &self.dyad
+    }
+
+    /// Every stage of the chain so far, this one last.
+    pub fn history(&self) -> &[StageRecord] {
+        &self.history
     }
 
     pub fn corpus(&self) -> &Corpus {
         &self.corpus
     }
 
-    pub fn corpus_mut(&mut self) -> &mut Corpus {
-        &mut self.corpus
+    pub fn layers(&self) -> &[LayerForm] {
+        &self.layers
     }
 
-    pub fn lm(&self) -> &L {
-        &self.lm
+    /// The Language modules, as given (the Logic may have refused some).
+    pub fn language(&self) -> &[LanguageModule] {
+        &self.language
     }
 
-    pub fn lm_mut(&mut self) -> &mut L {
-        &mut self.lm
+    pub fn logic(&self) -> &Logic {
+        &self.logic
+    }
+
+    /// The modules the Logic refused, with their grounds.
+    pub fn refused_modules(&self) -> &[ModuleRefusal] {
+        &self.refused
     }
 
     pub fn formulas(&self) -> &[Formula] {
         &self.formulas
     }
 
-    pub fn formulas_mut(&mut self) -> &mut Vec<Formula> {
-        &mut self.formulas
-    }
-
-    /// Bind the returned LogicFrame to the DataFrame appearance and MetaFrame
-    /// mediation that produced it. This is the executable form of
-    /// `LogicFrame = DataFrame | MetaFrame`; neither side is discarded.
-    pub fn with_materialization(mut self, materialization: MetaFrameMaterialization) -> Self {
-        self.materialization = Some(materialization);
-        self
-    }
-
-    pub fn materialization(&self) -> Option<&MetaFrameMaterialization> {
-        self.materialization.as_ref()
-    }
-
-    pub fn ingest_formulas<I>(&mut self, formulas: I)
+    /// Add formulas (first-order forms read from Program Features).
+    pub fn ingest_formulas<I>(&mut self, features: I)
     where
         I: IntoIterator<Item = ProgramFeature>,
     {
         self.formulas
-            .extend(formulas.into_iter().map(Formula::from));
+            .extend(features.into_iter().map(Formula::from));
     }
 
+    /// Read each formula with NLTK's logic parser; how many parsed.
     pub fn parse_formulas(&mut self) -> usize {
         let parser = LogicParser::new();
-        let mut parsed = 0usize;
-
-        for form in &mut self.formulas {
-            match parser.parse(&form.text) {
+        let mut parsed = 0;
+        for formula in &mut self.formulas {
+            match parser.parse(&formula.text) {
                 Ok(expr) => {
-                    form.expr = Some(expr);
-                    form.error = None;
+                    formula.expr = Some(expr);
+                    formula.error = None;
                     parsed += 1;
                 }
-                Err(e) => {
-                    form.expr = None;
-                    form.error = Some(e.to_string());
+                Err(error) => {
+                    formula.expr = None;
+                    formula.error = Some(error.to_string());
                 }
             }
         }
-
         parsed
     }
 
-    pub fn into_parts(self) -> (Corpus, L) {
-        (self.corpus, self.lm)
+    /// The `lf` Beginning of this stage.
+    pub fn lf_beginning(&self) -> &str {
+        &self.beginning
+    }
+
+    /// The `lf` End of this stage: a fingerprint of the Corpus base (Documents with their witnesses,
+    /// each layer at its guideline), the admitted modules and their edges, and the formulas. A change to
+    /// any of them is a new End.
+    pub fn lf_end(&self) -> Result<String, LogicFrameError> {
+        let mut selection = CorpusSelection::of(&self.corpus)?;
+        for form in &self.layers {
+            selection = selection.pinning(form)?;
+        }
+        let mut hasher = Sha256::new();
+        hasher.update(format!("corpus {}\n", selection.fingerprint()).as_bytes());
+        hasher.update(format!("logic {}\n", self.logic.fingerprint()).as_bytes());
+        for formula in &self.formulas {
+            hasher.update(format!("formula {:?} {}\n", formula.kind, formula.text).as_bytes());
+        }
+        Ok(hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect())
+    }
+
+    /// Give the Logic these Language modules: it admits those whose requirements are met, in a type
+    /// they accept, by admitted modules and whose base is still this Corpus, and refuses the rest with
+    /// their grounds. Replaces the modules given before.
+    pub fn admit_modules(
+        &mut self,
+        modules: Vec<LanguageModule>,
+    ) -> Result<&[ModuleRefusal], CorpusError> {
+        let admission = Logic::admit_all(modules.clone(), Some(&self.corpus))?;
+        self.language = modules;
+        self.logic = admission.logic;
+        self.refused = admission.refused;
+        Ok(&self.refused)
+    }
+
+    /// Declare the Form of an annotation layer of the Corpus.
+    pub fn with_layer_form(mut self, form: LayerForm) -> Self {
+        self.layers
+            .retain(|existing| existing.layer() != form.layer());
+        self.layers.push(form);
+        self
     }
 }
 
-impl<L: LanguageModel> LogicFrame<L> {
-    pub fn fit<T: Tokenizer>(corpus: Corpus, mut lm: L, tokenizer: &T) -> Result<Self, LogicError> {
-        fit_lm(&corpus, &mut lm, tokenizer)?;
-        Ok(Self::new(corpus, lm))
+impl LogicFrame<Dataset, MetaFrame> {
+    /// Set up a LogicFrame: the Corpus's working Dataset is the source, `plan` composes the Plan over
+    /// it, the MetaFrame is built from the Model and its marked Features, and the Dyad is realized.
+    pub fn build(
+        corpus: Corpus,
+        spec: ModelSpec,
+        seed: Option<FeatStruct>,
+        marks: Vec<FeatureMark>,
+        plan: impl FnOnce(Plan) -> Plan,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Self, LogicFrameError> {
+        let source = Plan::from_dataset(corpus.dataset().clone());
+        let meta_frame = MetaFrame::build(spec, seed, marks, plan(source))?;
+        Self::open(corpus, meta_frame, env, mode)
     }
 
-    pub fn refit<T: Tokenizer>(&mut self, tokenizer: &T) -> Result<(), LogicError> {
-        fit_lm(&self.corpus, &mut self.lm, tokenizer)
+    /// Realize an existing MetaFrame as the Dyad of a new LogicFrame over `corpus`. If the appearance
+    /// still carries the Documents' `fileid` and `text`, the Corpus is revised to follow it.
+    pub fn open(
+        corpus: Corpus,
+        meta_frame: MetaFrame,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Self, LogicFrameError> {
+        let beginning = CorpusSelection::of(&corpus)?.fingerprint();
+        Self::realize(
+            corpus,
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            beginning,
+            meta_frame,
+            env,
+            mode,
+        )
     }
-}
 
-fn fit_lm<L: LanguageModel, T: Tokenizer>(
-    corpus: &Corpus,
-    lm: &mut L,
-    tokenizer: &T,
-) -> Result<(), LogicError> {
-    let tokenized = corpus.tokenize(tokenizer)?;
-    let text = tokenized
-        .into_iter()
-        .map(|doc| {
-            doc.into_iter()
-                .map(|token| token.text().to_string())
-                .collect::<Vec<String>>()
-        })
-        .collect::<Vec<Vec<String>>>();
-    let (train, vocab) = padded_everygram_pipeline(lm.order(), &text);
-    lm.fit(train, Some(vocab))?;
-    Ok(())
+    fn realize(
+        corpus: Corpus,
+        layers: Vec<LayerForm>,
+        language: Vec<LanguageModule>,
+        formulas: Vec<Formula>,
+        beginning: String,
+        meta_frame: MetaFrame,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Self, LogicFrameError> {
+        let materialization = meta_frame.materialize(env, mode)?;
+        let history = materialization.history().to_vec();
+        let appearance = materialization.appearance().clone();
+        let follows = appearance
+            .table()
+            .column_names()
+            .iter()
+            .any(|name| name == DOCUMENT_COL_FILEID)
+            && appearance
+                .table()
+                .column_names()
+                .iter()
+                .any(|name| name == "text");
+        let corpus = if follows {
+            corpus.revise(&appearance)?
+        } else {
+            corpus
+        };
+        let mut frame = Self {
+            dyad: Dyad::new(appearance, meta_frame),
+            history,
+            corpus,
+            layers,
+            language: Vec::new(),
+            logic: Logic::admit_all(Vec::new(), None)?.logic,
+            refused: Vec::new(),
+            formulas,
+            beginning,
+        };
+        frame.admit_modules(language)?;
+        Ok(frame)
+    }
+
+    /// The Persistent Model of this stage: the Model, its Form, and the essence its doing evidenced.
+    pub fn essence(&self) -> Option<&FeatStruct> {
+        self.history
+            .last()
+            .and_then(|record| record.essence.as_ref())
+    }
+
+    /// The closure step: this appearance is the source of the next MetaFrame, the next Model begins
+    /// from the essence this stage evidenced and carries the Form (the Return), and the Corpus follows
+    /// the new appearance. The Language modules are carried and the Logic admits them again against
+    /// the revised Corpus (one whose base the Corpus has left is refused as stale). The new `lf`
+    /// Beginning is this stage's `lf` End.
+    pub fn then(
+        &self,
+        spec: ModelSpec,
+        marks: Vec<FeatureMark>,
+        plan: impl FnOnce(Plan) -> Plan,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Self, LogicFrameError> {
+        let source = Plan::from_dataset(self.dyad.appearance().clone());
+        let mut next = MetaFrame::build(spec, self.essence().cloned(), marks, plan(source))?
+            .continuing(self.history.clone());
+        if let Some(schema) = self.dyad.determination().schema() {
+            next = next.with_schema(schema.clone());
+        }
+        Self::realize(
+            self.corpus.clone(),
+            self.layers.clone(),
+            self.language.clone(),
+            self.formulas.clone(),
+            self.lf_end()?,
+            next,
+            env,
+            mode,
+        )
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+
     use super::*;
+    use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::corpus::ValueReading;
+    use crate::collections::dataset::feature::Feature;
+    use crate::collections::dataset::language::module::Port;
+    use crate::collections::dataset::language::tagger::LookupTagger;
+    use crate::collections::dataset::language::taxonomy::Taxonomy;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
-    use crate::collections::dataset::language::MLE;
+    use crate::collections::dataset::language::ModuleKind;
+    use crate::collections::dataset::logic::ModuleRefusalReason;
+    use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
+    use crate::collections::dataset::plan::PlanSource;
     use crate::form::program::ProgramFeatureKind;
 
-    #[test]
-    fn logic_frame_pairs_corpus_with_fitted_lm() {
-        let corpus = Corpus::from_texts(&["alpha beta alpha"]).expect("corpus");
-        let semantic = LogicFrame::fit(corpus, MLE::new(2), &WhitespaceTokenizer).expect("sem");
-
-        assert_eq!(semantic.corpus().document_count(), 1);
-        assert_eq!(semantic.lm().order(), 2);
-        assert!(semantic.lm().vocab().len() > 0);
+    fn s(text: &str) -> String {
+        text.to_string()
     }
 
-    #[test]
-    fn formulas_parse_logic_expressions() {
-        let corpus = Corpus::from_texts(&["alpha beta"]).expect("corpus");
-        let mut semantic = LogicFrame::new(corpus, MLE::new(1));
-
-        semantic.ingest_formulas(vec![
-            ProgramFeature::new(
-                ProgramFeatureKind::Judgment,
-                "all x. (human(x) -> mortal(x))".to_string(),
-                "test".to_string(),
-            ),
-            ProgramFeature::new(
-                ProgramFeatureKind::Inference,
-                "all x.".to_string(),
-                "test".to_string(),
-            ),
-        ]);
-
-        assert_eq!(semantic.parse_formulas(), 1);
-        assert!(semantic.formulas()[0].parsed());
-        assert!(semantic.formulas()[1].error.is_some());
-    }
-
-    #[test]
-    fn logic_frame_preserves_dataframe_and_metaframe_return() {
-        use crate::collections::dataframe::{col, lit};
-        use crate::collections::dataset::feature::Feature;
-        use crate::collections::dataset::meta_frame::MetaFrame;
-        use crate::collections::dataset::model::prep::FeatureMark;
-        use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-        use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
-        use crate::collections::dataset::Dataset;
-        use crate::tbl_def;
-
-        let dataset = Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"));
-        let spec = ModelSpec {
-            id: ModelId("model:numeric".to_string()),
+    fn spec(id: &str) -> ModelSpec {
+        ModelSpec {
+            id: ModelId(id.to_string()),
             kind: ModelKind::FeatureModel,
             input: ModelView::Features,
             output: ModelView::Features,
             description: None,
-        };
-        let positive = Feature::additive(
+        }
+    }
+
+    fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> FeatureMark {
+        FeatureMark::contingent(Feature::additive(
             PlanSource::Var("ds".to_string()),
-            "positive",
-            col("value").gt(lit(0_i64)),
-        );
-        let meta_frame = MetaFrame::build(
-            spec,
+            name,
+            expr,
+        ))
+    }
+
+    fn form() -> LayerForm {
+        let tagset = Taxonomy::from_edges(
+            [
+                ("N", "word"),
+                ("V", "word"),
+                ("DET", "word"),
+                ("NN", "N"),
+                ("VBZ", "V"),
+                ("DT", "DET"),
+            ]
+            .map(|(a, b)| (s(a), s(b))),
+        )
+        .unwrap();
+        LayerForm::new("pos", tagset, "word")
+            .unwrap()
+            .with_reading(ValueReading::After('/'))
+    }
+
+    fn tagged(form: &LayerForm) -> Corpus {
+        let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).unwrap();
+        let tagger = LookupTagger::new(HashMap::from([
+            (s("the"), s("DT")),
+            (s("a"), s("DT")),
+            (s("dog"), s("NN")),
+            (s("cat"), s("NN")),
+            (s("barks"), s("VBZ")),
+            (s("purrs"), s("VBZ")),
+        ]));
+        corpus
+            .annotate_tags(
+                &WhitespaceTokenizer,
+                &tagger,
+                &form.provenance("lookup", "d").unwrap(),
+            )
+            .unwrap();
+        corpus
+    }
+
+    fn frame(form: &LayerForm) -> LogicFrame {
+        LogicFrame::build(
+            tagged(form),
+            spec("model:curation"),
             None,
-            vec![FeatureMark::contingent(positive)],
-            Plan::from_dataset(dataset).filter(col("value").gt(lit(1_i64))),
+            vec![adds("chars", col("text").str().len_chars())],
+            |plan| plan,
+            &PlanEnv::new(),
+            EvalMode::Fit,
         )
-        .expect("MetaFrame");
-        let materialization = meta_frame
-            .materialize(&PlanEnv::new(), EvalMode::Fit)
-            .expect("materialization");
+        .expect("a LogicFrame")
+        .with_layer_form(form.clone())
+    }
 
-        let logic_frame = LogicFrame::new(
-            Corpus::from_texts(&["one two"]).expect("corpus"),
-            MLE::new(1),
+    fn tagger_module(frame: &LogicFrame, form: &LayerForm) -> LanguageModule {
+        LanguageModule::tagger_from_layer(
+            "tagger",
+            frame.corpus(),
+            form,
+            CorpusSelection::of(frame.corpus()).unwrap(),
+            "fit-unigram",
+            "pos",
         )
-        .with_materialization(materialization);
-        let returned = logic_frame.materialization().expect("LogicFrame return");
+        .unwrap()
+    }
 
-        assert_eq!(returned.appearance().row_count(), 2);
-        assert_eq!(returned.meta_frame().model_anchor(), "model:numeric");
+    #[test]
+    fn a_logic_frame_is_built_around_its_dyad() {
+        let frame = frame(&form());
+
+        // The Dyad: what appeared, and what determined it. Neither is dropped.
+        assert_eq!(
+            frame.dyad().appearance().table().column_names(),
+            ["fileid", "text", "chars"]
+        );
+        assert_eq!(
+            frame.dyad().determination().model_anchor(),
+            "model:curation"
+        );
+        assert_eq!(frame.history().len(), 1);
+        // The Corpus follows the appearance, and the lf chain begins at the Corpus's base.
+        assert_eq!(frame.corpus().document_count(), 2);
+        assert_eq!(
+            frame.lf_beginning(),
+            CorpusSelection::of(frame.corpus()).unwrap().fingerprint()
+        );
+        assert!(frame.essence().is_none());
+    }
+
+    #[test]
+    fn the_lf_end_changes_with_the_modules_the_formulas_and_the_corpus_base() {
+        let form = form();
+        let mut frame = frame(&form);
+        let empty = frame.lf_end().unwrap();
+        assert_eq!(empty, frame.lf_end().unwrap());
+
+        let module = tagger_module(&frame, &form);
+        assert!(frame
+            .admit_modules(vec![module.clone()])
+            .unwrap()
+            .is_empty());
+        let with_module = frame.lf_end().unwrap();
+        assert_ne!(empty, with_module);
+        assert_eq!(frame.logic().modules().len(), 1);
+
+        frame.ingest_formulas(vec![ProgramFeature::new(
+            ProgramFeatureKind::Judgment,
+            "all x. (dog(x) -> animal(x))".to_string(),
+            "test".to_string(),
+        )]);
+        assert_eq!(frame.parse_formulas(), 1);
+        assert_ne!(with_module, frame.lf_end().unwrap());
+    }
+
+    #[test]
+    fn modules_the_logic_cannot_admit_are_refused_and_kept() {
+        let form = form();
+        let mut frame = frame(&form);
+        let tagger = tagger_module(&frame, &form);
+        let parser = LanguageModule::opaque(
+            "parser",
+            ModuleKind::Parser,
+            "v1",
+            crate::collections::dataset::language::module::ModuleProvenance::new(
+                CorpusSelection::default(),
+                "authored",
+                "by hand",
+            ),
+        )
+        .requiring(Port::new("pos", "N").in_tagset(form.taxonomy().clone()));
+
+        let refused = frame.admit_modules(vec![tagger, parser]).unwrap().to_vec();
+
+        assert_eq!(refused.len(), 1);
+        assert_eq!(refused[0].reason, ModuleRefusalReason::IllTyped);
+        assert_eq!(frame.language().len(), 2);
+        assert_eq!(frame.logic().modules().len(), 1);
+    }
+
+    #[test]
+    fn then_advances_the_chain_and_carries_the_modules_the_corpus_still_supports() {
+        let form = form();
+        let mut one = frame(&form);
+        let module = tagger_module(&one, &form);
+        one.admit_modules(vec![module]).unwrap();
+
+        // A stage that keeps every document: the module's base still holds.
+        let two = one
+            .then(
+                spec("model:second"),
+                vec![adds("long", col("chars").gt(lit(14_u32)))],
+                |plan| plan,
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )
+            .expect("the next stage");
+
+        assert_eq!(two.history().len(), 2);
+        assert!(two.history()[1].beginning == two.history()[0].end);
+        // The lf chain: the next Beginning is this End.
+        assert_eq!(two.lf_beginning(), one.lf_end().unwrap());
+        assert_eq!(two.logic().modules().len(), 1);
+        assert!(two.refused_modules().is_empty());
+        assert_eq!(
+            two.dyad().appearance().table().column_names(),
+            ["fileid", "text", "chars", "long"]
+        );
+        // `lf` ends differently only if something in it changed: here nothing did.
+        assert_eq!(two.lf_end().unwrap(), one.lf_end().unwrap());
+    }
+
+    #[test]
+    fn a_stage_that_narrows_the_corpus_makes_the_modules_stale() {
+        let form = form();
+        let mut one = frame(&form);
+        let module = tagger_module(&one, &form);
+        one.admit_modules(vec![module]).unwrap();
+
+        // The next stage keeps only the longer document (13 characters, not 11): the tagger was fitted from both.
+        let two = one
+            .then(
+                spec("model:narrow"),
+                vec![adds("any", col("chars").gt(lit(0_u32)))],
+                |plan| plan.filter(col("chars").gt(lit(12_u32))),
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )
+            .expect("the next stage");
+
+        assert_eq!(two.corpus().document_count(), 1);
+        assert!(two.logic().modules().is_empty());
+        assert_eq!(two.refused_modules()[0].reason, ModuleRefusalReason::Stale);
+        // And the lf End is a new one: the Corpus base changed.
+        assert_ne!(two.lf_end().unwrap(), one.lf_end().unwrap());
     }
 }

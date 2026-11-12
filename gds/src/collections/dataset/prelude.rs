@@ -16,7 +16,7 @@ pub use crate::collections::dataset::core::dataset::{Dataset, DatasetFrameArtifa
 pub use crate::collections::dataset::core::workspace::DatasetSemanticSupportFold;
 pub use crate::collections::dataset::corpus::Corpus;
 pub use crate::collections::dataset::logic::Formula;
-pub use crate::collections::dataset::logic_frame::{LogicError, LogicFrame};
+pub use crate::collections::dataset::logic_frame::{LogicError, LogicFrame, SemanticFrame};
 pub use crate::collections::dataset::oculus::{
     OculusDataFrameMediation, OculusEvaluation, OculusHandle,
 };

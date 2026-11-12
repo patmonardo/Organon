@@ -8,8 +8,8 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::CorpusError;
 use crate::collections::dataset::data_frame::DatasetDataFrameNs;
 use crate::collections::dataset::{
-    Corpus, Dataset, DatasetPipeline, LanguageModel, LogicError, LogicFrame, WhitespaceTokenizer,
-    MLE,
+    Corpus, Dataset, DatasetPipeline, LanguageModel, LogicError, SemanticFrame,
+    WhitespaceTokenizer, MLE,
 };
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::form::{ProgramFeatureKind, ProgramFeatures};
@@ -507,7 +507,7 @@ pub struct ShellCorpusReport {
 }
 
 impl ShellCorpusReport {
-    fn from_logic_frame(logic_frame: &LogicFrame<MLE>) -> Self {
+    fn from_logic_frame(logic_frame: &SemanticFrame<MLE>) -> Self {
         Self {
             materialized: true,
             document_count: logic_frame.corpus().document_count(),
@@ -1388,7 +1388,7 @@ pub struct GdsShell {
     dataset: Option<Dataset>,
     program: Option<ShellProgram>,
     seed: Option<ShellSeed>,
-    logic_frame: Option<LogicFrame<MLE>>,
+    logic_frame: Option<SemanticFrame<MLE>>,
 }
 
 impl GdsShell {
@@ -1472,7 +1472,7 @@ impl GdsShell {
         self.seed.as_ref()
     }
 
-    pub fn logic_frame(&self) -> Option<&LogicFrame<MLE>> {
+    pub fn logic_frame(&self) -> Option<&SemanticFrame<MLE>> {
         self.logic_frame.as_ref()
     }
 
@@ -1537,7 +1537,7 @@ impl GdsShell {
         T: AsRef<str>,
     {
         let corpus = Corpus::from_texts(texts)?;
-        let mut logic_frame = LogicFrame::fit(corpus, MLE::new(2), &WhitespaceTokenizer)?;
+        let mut logic_frame = SemanticFrame::fit(corpus, MLE::new(2), &WhitespaceTokenizer)?;
         if let Some(program) = &self.program {
             logic_frame.ingest_formulas(program.features().features.clone());
             logic_frame.parse_formulas();

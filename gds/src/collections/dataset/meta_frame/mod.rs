@@ -123,6 +123,12 @@ impl MetaFrame {
         })
     }
 
+    /// This MetaFrame as the next stage of a chain: it carries every stage before it.
+    pub(crate) fn continuing(mut self, lineage: Vec<StageRecord>) -> Self {
+        self.lineage = lineage;
+        self
+    }
+
     /// The dependencies among the Features: which reads a column another adds, the order
     /// they run in, and what is lost if one is refused. The Features run providers
     /// first whatever order they were written in.
