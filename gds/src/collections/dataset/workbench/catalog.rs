@@ -13,7 +13,7 @@ pub struct DatasetWorkbenchTrack {
     pub status: &'static str,
 }
 
-const DATASET_TRACKS: [DatasetWorkbenchTrack; 9] = [
+const DATASET_TRACKS: [DatasetWorkbenchTrack; 8] = [
     DatasetWorkbenchTrack {
         id: "ds-create-sem-dataset",
         title: "Create Semantic Dataset",
@@ -61,13 +61,6 @@ const DATASET_TRACKS: [DatasetWorkbenchTrack; 9] = [
         title: "Compile IR",
         focus: "lowering and compilation artifacts",
         exemplar: "examples/dataset_compile_ir.rs",
-        status: "covered",
-    },
-    DatasetWorkbenchTrack {
-        id: "ds-semantic-meta",
-        title: "Semantic Meta Pipeline",
-        focus: "semantic projection and metadata loops",
-        exemplar: "examples/dataset_sem_meta_pipeline.rs",
         status: "covered",
     },
     DatasetWorkbenchTrack {
