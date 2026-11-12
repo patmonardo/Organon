@@ -755,6 +755,33 @@ pub enum ProgramFeatureKind {
 }
 
 impl ProgramFeatureKind {
+    /// Every kind, in declaration order.
+    pub const ALL: [ProgramFeatureKind; 18] = [
+        Self::Import,
+        Self::Source,
+        Self::Observation,
+        Self::Reflection,
+        Self::Logogenesis,
+        Self::Subfeature,
+        Self::Principle,
+        Self::Condition,
+        Self::Mark,
+        Self::Concept,
+        Self::Judgment,
+        Self::Syllogism,
+        Self::Inference,
+        Self::Query,
+        Self::Procedure,
+        Self::SpecificationBinding,
+        Self::ApplicationForm,
+        Self::OperatorPattern,
+    ];
+
+    /// The kind named by `name` (as [`Self::as_str`] writes it).
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.as_str() == name)
+    }
+
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Import => "import",

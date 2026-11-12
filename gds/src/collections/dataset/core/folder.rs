@@ -50,6 +50,9 @@ use crate::collections::dataset::feature::featstruct::{
 };
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
+use crate::collections::dataset::language::module::{LanguageModule, ModuleRecord};
+use crate::collections::dataset::logic::{Formula, Logic, ModuleRefusal};
+use crate::collections::dataset::logic_frame::{lf_fingerprint, LogicFrame, LogicFrameError};
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
@@ -59,6 +62,7 @@ use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource, Step};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
+use crate::form::program::ProgramFeatureKind;
 
 /// The hidden folder inside a dot.
 pub const FRAME_DIR: &str = ".frame";
@@ -596,6 +600,153 @@ impl FrameFolder {
             .collect()
     }
 
+    /// A LogicFrame's stage, whole: the stage of its Dyad (as [`FrameFolder::write_stage`]), the Corpus
+    /// and the layer Forms in `lf/corpus`, the Language modules in `lf/language`, and the Logic with
+    /// its refusals and the formulas in `lf/logic`, with the `lf` Beginning and End.
+    pub fn write_logic_frame(&self, frame: &LogicFrame) -> Result<usize, FrameFolderError> {
+        let realized = frame.realized().ok_or_else(|| FrameFolderError::Malformed {
+            path: self.frame.clone(),
+            reason: "this LogicFrame has no realized stage to write (it was not made by build, open or then)"
+                .to_string(),
+        })?;
+        let lf = |error: LogicFrameError| FrameFolderError::Frame(error.to_string());
+        let stage = self.write_stage(realized)?;
+        self.write_corpus(stage, frame.corpus(), frame.layers())?;
+        let modules: Vec<ModuleRecord> = frame
+            .language()
+            .iter()
+            .map(LanguageModule::to_record)
+            .collect();
+        fs::write(
+            self.file("lf", "language", stage, "json"),
+            serde_json::to_vec_pretty(&modules)?,
+        )?;
+        let record = LogicRecord {
+            stage,
+            beginning: frame.lf_beginning().to_string(),
+            end: frame.lf_end().map_err(lf)?,
+            logic: frame.logic().fingerprint(),
+            admitted: frame
+                .logic()
+                .modules()
+                .iter()
+                .map(|m| m.id().to_string())
+                .collect(),
+            edges: frame.logic().dag().edges(),
+            refused: frame
+                .refused_modules()
+                .iter()
+                .map(|r| RefusedModuleRecord {
+                    module: r.module.clone(),
+                    reason: r.reason.as_str().to_string(),
+                    ground: r.ground.clone(),
+                })
+                .collect(),
+            formulas: frame
+                .formulas()
+                .iter()
+                .map(|f| FormulaRecord {
+                    kind: f.kind.as_str().to_string(),
+                    text: f.text.clone(),
+                    source: f.source.clone(),
+                })
+                .collect(),
+        };
+        fs::write(
+            self.file("lf", "logic", stage, "json"),
+            serde_json::to_vec_pretty(&record)?,
+        )?;
+        Ok(stage)
+    }
+
+    /// The `lf` record of a stage: its Beginning and End, the Logic's fingerprint and order, its
+    /// refusals and its formulas.
+    pub fn read_logic_record(&self, stage: usize) -> Result<LogicRecord, FrameFolderError> {
+        let path = self.file("lf", "logic", stage, "json");
+        if !path.exists() {
+            return Err(FrameFolderError::Missing { path });
+        }
+        Ok(serde_json::from_slice(&fs::read(&path)?)?)
+    }
+
+    /// The Language modules written with a stage. Each is checked: a module whose content, ports or
+    /// provenance no longer give its stored fingerprint is refused.
+    pub fn read_modules(&self, stage: usize) -> Result<Vec<LanguageModule>, FrameFolderError> {
+        let path = self.file("lf", "language", stage, "json");
+        if !path.exists() {
+            return Err(FrameFolderError::Missing { path });
+        }
+        let records: Vec<ModuleRecord> = serde_json::from_slice(&fs::read(&path)?)?;
+        records
+            .into_iter()
+            .map(|record| {
+                LanguageModule::from_record(record).map_err(|error| FrameFolderError::Malformed {
+                    path: path.clone(),
+                    reason: error.to_string(),
+                })
+            })
+            .collect()
+    }
+
+    /// Everything a stage kept at the `lf` level, read back and checked: the modules against their
+    /// fingerprints, the Logic re-admitted from them against the stored Corpus (its fingerprint must
+    /// be the stored one), and the `lf` End recomputed from the Corpus base, the Logic and the formulas.
+    pub fn read_lf(&self, stage: usize) -> Result<StoredLf, FrameFolderError> {
+        let record = self.read_logic_record(stage)?;
+        let corpus = self.read_corpus(stage)?;
+        let layers = self.read_layer_forms(stage)?;
+        let modules = self.read_modules(stage)?;
+        let path = self.file("lf", "logic", stage, "json");
+        let malformed = |reason: String| FrameFolderError::Malformed {
+            path: path.clone(),
+            reason,
+        };
+        let admission = Logic::admit_all(modules.clone(), Some(&corpus))
+            .map_err(|error| malformed(error.to_string()))?;
+        if admission.logic.fingerprint() != record.logic {
+            return Err(malformed(format!(
+                "the Logic re-admitted from the stored modules gives {} but {} was stored",
+                admission.logic.fingerprint(),
+                record.logic
+            )));
+        }
+        let formulas = record
+            .formulas
+            .iter()
+            .map(|f| {
+                ProgramFeatureKind::parse(&f.kind)
+                    .map(|kind| Formula::new(kind, f.text.clone(), f.source.clone()))
+                    .ok_or_else(|| malformed(format!("unknown formula kind `{}`", f.kind)))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let end = lf_fingerprint(&corpus, &layers, &admission.logic, &formulas)
+            .map_err(|error| malformed(error.to_string()))?;
+        if end != record.end {
+            return Err(FrameFolderError::Tampered {
+                stage,
+                expected: record.end,
+                found: end,
+            });
+        }
+        Ok(StoredLf {
+            record,
+            corpus,
+            layers,
+            modules,
+            logic: admission.logic,
+            refused: admission.refused,
+            formulas,
+        })
+    }
+
+    /// Resume a LogicFrame from the last stage: the Persistent Model and appearance (as
+    /// [`FrameFolder::resume`]) and the `lf` level, read back and checked.
+    pub fn resume_logic(&self) -> Result<ResumedLogic, FrameFolderError> {
+        let resumed = self.resume()?;
+        let lf = self.read_lf(resumed.stage)?;
+        Ok(ResumedLogic { resumed, lf })
+    }
+
     /// The dependencies among a stage's Features, as the DAG they were written as.
     pub fn read_dependencies(&self, stage: usize) -> Result<Dag<String>, FrameFolderError> {
         let path = self.file("mf", "feature", stage, "dependencies.parquet");
@@ -682,6 +833,22 @@ impl FrameFolder {
                 self.read_corpus(index)?;
                 self.read_layer_forms(index)?;
             }
+            // The `lf` level, where the stage has one: everything re-checked, and the lf chain (each
+            // Beginning is the End before it) holds.
+            if self.file("lf", "logic", index, "json").exists() {
+                let lf = self.read_lf(index)?;
+                if index > 0 {
+                    if let Ok(previous) = self.read_logic_record(index - 1) {
+                        if lf.record.beginning != previous.end {
+                            return Err(FrameFolderError::Chain {
+                                stage: index,
+                                expected: previous.end,
+                                found: lf.record.beginning,
+                            });
+                        }
+                    }
+                }
+            }
             if index > 0 && record.beginning != records[index - 1].end {
                 return Err(FrameFolderError::Chain {
                     stage: index,
@@ -747,6 +914,83 @@ impl Resumed {
             Some(schema) => next.with_schema(schema.clone()),
             None => next,
         })
+    }
+}
+
+/// A stage's `lf` record, as written to `lf/logic`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LogicRecord {
+    pub stage: usize,
+    /// The `lf` Beginning: the previous stage's `lf` End, or the Corpus's base for the first.
+    pub beginning: String,
+    /// The `lf` End: the Corpus base, the Logic and the formulas, fingerprinted.
+    pub end: String,
+    /// The Logic's fingerprint (its modules in order, and their edges).
+    pub logic: String,
+    pub admitted: Vec<String>,
+    pub edges: Vec<(String, String)>,
+    pub refused: Vec<RefusedModuleRecord>,
+    pub formulas: Vec<FormulaRecord>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RefusedModuleRecord {
+    pub module: String,
+    pub reason: String,
+    pub ground: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FormulaRecord {
+    pub kind: String,
+    pub text: String,
+    pub source: String,
+}
+
+/// What a stage kept at the `lf` level, read back and checked.
+#[derive(Debug, Clone)]
+pub struct StoredLf {
+    pub record: LogicRecord,
+    pub corpus: Corpus,
+    pub layers: Vec<LayerForm>,
+    /// The modules as given.
+    pub modules: Vec<LanguageModule>,
+    /// What the Logic admitted of them, re-admitted on reading.
+    pub logic: Logic,
+    pub refused: Vec<ModuleRefusal>,
+    pub formulas: Vec<Formula>,
+}
+
+/// A LogicFrame resumed from disk: the Persistent Model and appearance of the last stage, and its
+/// `lf` level.
+#[derive(Debug, Clone)]
+pub struct ResumedLogic {
+    pub resumed: Resumed,
+    pub lf: StoredLf,
+}
+
+impl ResumedLogic {
+    /// The next stage, across a process boundary: as [`Resumed::then`] for the Dyad, with the Corpus,
+    /// the layer Forms, the modules and the formulas carried and the `lf` Beginning the stored `lf` End.
+    pub fn then(
+        &self,
+        spec: ModelSpec,
+        marks: Vec<FeatureMark>,
+        plan: impl FnOnce(Plan) -> Plan,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<LogicFrame, LogicFrameError> {
+        let next = self.resumed.then(spec, marks, plan)?;
+        LogicFrame::realize(
+            self.lf.corpus.clone(),
+            self.lf.layers.clone(),
+            self.lf.modules.clone(),
+            self.lf.formulas.clone(),
+            self.lf.record.end.clone(),
+            next,
+            env,
+            mode,
+        )
     }
 }
 
@@ -1227,6 +1471,152 @@ mod tests {
             Err(FrameFolderError::Malformed { .. })
         ));
         assert!(folder.verify().is_err());
+    }
+
+    /// A LogicFrame over the tagged Corpus, with a tagger module admitted and a formula read.
+    fn logic_frame() -> LogicFrame {
+        use crate::collections::dataset::language::module::CorpusSelection;
+        use crate::collections::dataset::language::module::LanguageModule;
+        use crate::form::program::{ProgramFeature, ProgramFeatureKind};
+        let (corpus, form) = tagged_corpus();
+        let mut frame = LogicFrame::build(
+            corpus,
+            spec("model:curation"),
+            None,
+            vec![FeatureMark::contingent(additive(
+                "chars",
+                col("text").str().len_chars(),
+            ))],
+            |plan| plan,
+            &PlanEnv::new(),
+            EvalMode::Fit,
+        )
+        .expect("a LogicFrame")
+        .with_layer_form(form.clone());
+        let tagger = LanguageModule::tagger_from_layer(
+            "tagger",
+            frame.corpus(),
+            &form,
+            CorpusSelection::of(frame.corpus()).expect("selection"),
+            "fit-unigram",
+            "pos",
+        )
+        .expect("module");
+        assert!(frame
+            .admit_modules(vec![tagger])
+            .expect("admitted")
+            .is_empty());
+        frame.ingest_formulas(vec![ProgramFeature::new(
+            ProgramFeatureKind::Judgment,
+            "all x. (dog(x) -> animal(x))".to_string(),
+            "test".to_string(),
+        )]);
+        frame.parse_formulas();
+        frame
+    }
+
+    #[test]
+    fn a_logic_frame_is_written_resumed_and_advanced_across_the_process() {
+        let dot = Dot::new();
+        let end_of_one;
+        {
+            let folder = FrameFolder::open(&dot.0).expect("opened");
+            let one = logic_frame();
+            end_of_one = one.lf_end().expect("lf end");
+            assert_eq!(folder.write_logic_frame(&one).expect("written"), 0);
+            folder.verify().expect("verified");
+        }
+        // A new process: only the folder remains.
+        let folder = FrameFolder::open(&dot.0).expect("reopened");
+        let resumed = folder.resume_logic().expect("resumed");
+
+        assert_eq!(resumed.resumed.stage, 0);
+        assert_eq!(resumed.lf.record.end, end_of_one);
+        assert_eq!(resumed.lf.logic.modules().len(), 1);
+        assert_eq!(resumed.lf.modules[0].id(), "tagger");
+        assert_eq!(resumed.lf.formulas.len(), 1);
+        assert_eq!(resumed.lf.record.admitted, ["tagger"]);
+
+        // The next stage: carried modules, the lf Beginning is the stored End.
+        let two = resumed
+            .then(
+                spec("model:second"),
+                vec![FeatureMark::contingent(additive(
+                    "long",
+                    col("chars").gt(lit(12_u32)),
+                ))],
+                |plan| plan,
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )
+            .expect("next stage");
+        assert_eq!(two.lf_beginning(), end_of_one);
+        assert_eq!(two.logic().modules().len(), 1);
+        assert_eq!(folder.write_logic_frame(&two).expect("stage 1"), 1);
+        folder.verify().expect("the chain verifies at both levels");
+        let record = folder.read_logic_record(1).expect("record");
+        assert_eq!(record.beginning, end_of_one);
+    }
+
+    #[test]
+    fn verify_catches_an_altered_module_a_broken_lf_chain_and_a_changed_formula() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let one = logic_frame();
+        folder.write_logic_frame(&one).expect("stage 0");
+        let two = one
+            .then(
+                spec("model:second"),
+                vec![FeatureMark::contingent(additive(
+                    "long",
+                    col("chars").gt(lit(12_u32)),
+                ))],
+                |plan| plan,
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )
+            .expect("next");
+        folder.write_logic_frame(&two).expect("stage 1");
+        folder.verify().expect("verified");
+
+        // A stored module whose content was edited no longer gives its fingerprint.
+        let modules = dot.0.join(".frame/lf/language/0000.json");
+        let original = fs::read_to_string(&modules).expect("modules");
+        fs::write(&modules, original.replace("\"DT\"", "\"NN\"")).expect("edited");
+        assert!(matches!(
+            folder.read_modules(0),
+            Err(FrameFolderError::Malformed { .. })
+        ));
+        assert!(folder.verify().is_err());
+        fs::write(&modules, original).expect("restored");
+        folder.verify().expect("verified again");
+
+        // A formula changed in the record: the lf End no longer follows.
+        let logic = dot.0.join(".frame/lf/logic/0000.json");
+        let original = fs::read_to_string(&logic).expect("logic");
+        fs::write(&logic, original.replace("animal(x)", "plant(x)")).expect("edited");
+        assert!(matches!(
+            folder.read_lf(0),
+            Err(FrameFolderError::Tampered { .. })
+        ));
+        fs::write(&logic, original).expect("restored");
+
+        // A stage that does not begin where the last lf ended.
+        let second = dot.0.join(".frame/lf/logic/0001.json");
+        let original = fs::read_to_string(&second).expect("logic");
+        let begins = folder.read_logic_record(1).expect("record").beginning;
+        fs::write(
+            &second,
+            original.replace(
+                &format!("\"beginning\": \"{begins}\""),
+                "\"beginning\": \"not-the-previous-end\"",
+            ),
+        )
+        .expect("edited");
+        assert!(matches!(
+            folder.verify(),
+            Err(FrameFolderError::Chain { .. })
+        ));
     }
 
     #[test]

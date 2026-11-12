@@ -34,13 +34,40 @@ use crate::collections::dataset::corpus::{
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::language::module::{CorpusSelection, LanguageModule};
 use crate::collections::dataset::logic::{Formula, Logic, ModuleRefusal};
-use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError, StageRecord};
+use crate::collections::dataset::meta_frame::{
+    MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
+};
 use crate::collections::dataset::model::prep::FeatureMark;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::collections::dataset::Dataset;
 use crate::form::program::ProgramFeature;
 use crate::ml::nlp::sem::logic::LogicParser;
+
+/// The `lf` End: a fingerprint of the Corpus base (Documents with their witnesses, each layer at its
+/// guideline), the Logic (admitted modules and their edges), and the formulas.
+pub(crate) fn lf_fingerprint(
+    corpus: &Corpus,
+    layers: &[LayerForm],
+    logic: &Logic,
+    formulas: &[Formula],
+) -> Result<String, LogicFrameError> {
+    let mut selection = CorpusSelection::of(corpus)?;
+    for form in layers {
+        selection = selection.pinning(form)?;
+    }
+    let mut hasher = Sha256::new();
+    hasher.update(format!("corpus {}\n", selection.fingerprint()).as_bytes());
+    hasher.update(format!("logic {}\n", logic.fingerprint()).as_bytes());
+    for formula in formulas {
+        hasher.update(format!("formula {} {}\n", formula.kind.as_str(), formula.text).as_bytes());
+    }
+    Ok(hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
+}
 
 /// A LogicFrame that cannot be built or advanced.
 #[derive(Debug)]
@@ -125,6 +152,8 @@ pub struct LogicFrame<D = Dataset, M = MetaFrame> {
     formulas: Vec<Formula>,
     /// The `lf` Beginning: where the previous stage's `lf` ended, or the Corpus's base for the first.
     beginning: String,
+    /// The realized stage this Dyad came from, kept so the stage can be written to `.frame/`.
+    realized: Option<MetaFrameMaterialization>,
 }
 
 impl<D, M> LogicFrame<D, M> {
@@ -201,21 +230,12 @@ impl<D, M> LogicFrame<D, M> {
     /// each layer at its guideline), the admitted modules and their edges, and the formulas. A change to
     /// any of them is a new End.
     pub fn lf_end(&self) -> Result<String, LogicFrameError> {
-        let mut selection = CorpusSelection::of(&self.corpus)?;
-        for form in &self.layers {
-            selection = selection.pinning(form)?;
-        }
-        let mut hasher = Sha256::new();
-        hasher.update(format!("corpus {}\n", selection.fingerprint()).as_bytes());
-        hasher.update(format!("logic {}\n", self.logic.fingerprint()).as_bytes());
-        for formula in &self.formulas {
-            hasher.update(format!("formula {:?} {}\n", formula.kind, formula.text).as_bytes());
-        }
-        Ok(hasher
-            .finalize()
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect())
+        lf_fingerprint(&self.corpus, &self.layers, &self.logic, &self.formulas)
+    }
+
+    /// The realized stage this LogicFrame's Dyad came from, if it was made by `build`, `open` or `then`.
+    pub fn realized(&self) -> Option<&MetaFrameMaterialization> {
+        self.realized.as_ref()
     }
 
     /// Give the Logic these Language modules: it admits those whose requirements are met, in a type
@@ -279,7 +299,7 @@ impl LogicFrame<Dataset, MetaFrame> {
         )
     }
 
-    fn realize(
+    pub(crate) fn realize(
         corpus: Corpus,
         layers: Vec<LayerForm>,
         language: Vec<LanguageModule>,
@@ -309,6 +329,7 @@ impl LogicFrame<Dataset, MetaFrame> {
         };
         let mut frame = Self {
             dyad: Dyad::new(appearance, meta_frame),
+            realized: Some(materialization),
             history,
             corpus,
             layers,

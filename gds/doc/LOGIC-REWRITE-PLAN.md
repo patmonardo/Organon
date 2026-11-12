@@ -93,7 +93,7 @@ guideline changed) and `cyclic`.
 | 1 (**done**, `language::module`) | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
 | 2 (**done**, `logic::system`) | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
 | 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
-| 4 | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
+| 4 (**done**, `logic_frame`, `FrameFolder::write_logic_frame`) | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
 | 5 | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
 
 ### Stages 1 and 2, as built
@@ -109,6 +109,21 @@ it; an incompatible tagset does not). Refusals: `duplicate`, `stale`, `unprovide
 order (the Feature dependency order now uses it). Example: `dataset_logic_modules`. Not yet: `lm`
 (n-gram) and parser adapters beyond `opaque`, module payload persistence (stage 4), constraints and
 proof (stage 3).
+
+### Stage 4, as built
+
+`LogicFrame<D = Dataset, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
+stages, the Corpus with its layer Forms, the Language modules as given, the Logic (what was admitted, and
+the refusals) and the formulas. For the pair we have it builds (`build`, `open`), advances (`then`: the next
+Model begins from the evidenced essence and carries the Form, the Corpus follows the new appearance, modules
+are carried and re-admitted so one whose base the Corpus has left is refused stale), and fingerprints
+(`lf_end`: Corpus base, Logic, formulas; the next Beginning is this End). `FrameFolder` persists it whole:
+`write_logic_frame` (the stage, `lf/corpus`, `lf/language` as checked `ModuleRecord`s, `lf/logic` as a
+`LogicRecord` with Beginning, End, order, edges, refusals and formulas), `read_lf` (modules checked against
+their fingerprints, the Logic re-admitted and compared, the End recomputed), `resume_logic` and
+`ResumedLogic::then` (across a process), and `verify` now checks the `lf` level and its chain. The earlier
+Corpus + LM + formulas pairing is kept as `SemanticFrame` for the Shell until stage 5. Example:
+`dataset_logic_frame` (workbench track `ds-logic-frame`).
 
 ## 5. If only a little budget remains
 

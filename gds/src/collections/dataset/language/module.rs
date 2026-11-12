@@ -24,6 +24,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::collections::dataset::corpus::{
@@ -34,6 +35,16 @@ use crate::collections::dataset::language::signature::{Signature, SignatureError
 use crate::collections::dataset::language::tagger::UnigramTagger;
 use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::language::tokenizer::Tokenizer;
+
+/// The content hash of a word-to-tag lexicon and its default tag.
+fn lexicon_fingerprint(entries: &BTreeMap<String, String>, default: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(format!("default {default}\n").as_bytes());
+    for (word, tag) in entries {
+        hasher.update(format!("{word}\t{tag}\n").as_bytes());
+    }
+    hex(&hasher.finalize())
+}
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
@@ -52,6 +63,12 @@ pub enum ModuleError {
     LayerHasNoWords(String),
     /// The selection names a layer the Corpus has no annotations for.
     NoSuchLayer(String),
+    /// A stored module does not give the fingerprint it was stored with.
+    FingerprintMismatch {
+        id: String,
+        stored: String,
+        recomputed: String,
+    },
 }
 
 impl fmt::Display for ModuleError {
@@ -67,6 +84,10 @@ impl fmt::Display for ModuleError {
                 "module: layer `{layer}` reads whole values, so its annotations carry no words to fit a tagger from"
             ),
             Self::NoSuchLayer(layer) => write!(f, "module: the Corpus has no layer `{layer}`"),
+            Self::FingerprintMismatch { id, stored, recomputed } => write!(
+                f,
+                "module `{id}`: stored as {stored} but its content gives {recomputed}"
+            ),
         }
     }
 }
@@ -495,12 +516,7 @@ impl LanguageModule {
             .collect();
         let default = "UNK".to_string();
 
-        let mut hasher = Sha256::new();
-        hasher.update(format!("default {default}\n").as_bytes());
-        for (word, tag) in &entries {
-            hasher.update(format!("{word}\t{tag}\n").as_bytes());
-        }
-        let content = hex(&hasher.finalize());
+        let content = lexicon_fingerprint(&entries, &default);
         let provenance = ModuleProvenance::new(
             selection,
             step,
@@ -600,6 +616,204 @@ impl LanguageModule {
             ModulePayload::Vocabulary(vocabulary) => Some(vocabulary),
             _ => None,
         }
+    }
+}
+
+// ---- stored form ---------------------------------------------------------------------------
+
+/// A [`Port`] as stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PortRecord {
+    pub attribute: String,
+    pub sort: String,
+    pub tagset: Option<Taxonomy>,
+}
+
+/// What a module is made of, as stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PayloadRecord {
+    Taxonomy(Taxonomy),
+    Signature {
+        taxonomy: Taxonomy,
+        declarations: Vec<(String, String, String)>,
+        constraints: Vec<(String, String)>,
+    },
+    Vocabulary {
+        counts: BTreeMap<String, usize>,
+        cutoff: usize,
+        unk_label: String,
+    },
+    Lexicon {
+        entries: BTreeMap<String, String>,
+        default: String,
+    },
+    Opaque,
+}
+
+/// A [`LanguageModule`] as stored: everything needed to rebuild it, and the fingerprint it had.
+/// Reading it back recomputes the fingerprint, so a stored module that has been altered is refused.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModuleRecord {
+    pub id: String,
+    pub kind: String,
+    pub content: String,
+    pub documents: BTreeMap<String, String>,
+    pub layers: BTreeMap<String, String>,
+    pub step: String,
+    pub derivation: String,
+    pub provides: Vec<PortRecord>,
+    pub requires: Vec<PortRecord>,
+    pub payload: PayloadRecord,
+    pub fingerprint: String,
+}
+
+impl ModuleKind {
+    /// The kind named by `name` (as [`ModuleKind::as_str`] writes it).
+    pub fn parse(name: &str) -> Self {
+        match name {
+            "vocabulary" => Self::Vocabulary,
+            "taxonomy" => Self::Taxonomy,
+            "signature" => Self::Signature,
+            "tagger" => Self::Tagger,
+            "tokenizer" => Self::Tokenizer,
+            "parser" => Self::Parser,
+            "language-model" => Self::LanguageModel,
+            other => Self::Custom(other.to_string()),
+        }
+    }
+}
+
+impl LanguageModule {
+    /// The module as it is stored.
+    pub fn to_record(&self) -> ModuleRecord {
+        let port = |port: &Port| PortRecord {
+            attribute: port.attribute.clone(),
+            sort: port.sort.clone(),
+            tagset: port.tagset.clone(),
+        };
+        let payload = match &self.payload {
+            ModulePayload::Taxonomy(taxonomy) => PayloadRecord::Taxonomy(taxonomy.clone()),
+            ModulePayload::Signature(signature) => PayloadRecord::Signature {
+                taxonomy: signature.taxonomy().clone(),
+                declarations: signature.declarations(),
+                constraints: signature.constraint_texts(),
+            },
+            ModulePayload::Vocabulary(vocabulary) => PayloadRecord::Vocabulary {
+                counts: vocabulary.counts_sorted(),
+                cutoff: vocabulary.cutoff(),
+                unk_label: vocabulary.unk_label().to_string(),
+            },
+            ModulePayload::Lexicon { entries, default } => PayloadRecord::Lexicon {
+                entries: entries.clone(),
+                default: default.clone(),
+            },
+            ModulePayload::Opaque => PayloadRecord::Opaque,
+        };
+        ModuleRecord {
+            id: self.id.clone(),
+            kind: self.kind.as_str().to_string(),
+            content: self.content.clone(),
+            documents: self.provenance.selection.documents.clone(),
+            layers: self.provenance.selection.layers.clone(),
+            step: self.provenance.step.clone(),
+            derivation: self.provenance.derivation.clone(),
+            provides: self.provides.iter().map(port).collect(),
+            requires: self.requires.iter().map(port).collect(),
+            payload,
+            fingerprint: self.fingerprint(),
+        }
+    }
+
+    /// A module from its stored record. Refused if what is stored no longer gives the fingerprint
+    /// it was stored with (the content, the ports or the provenance were altered).
+    pub fn from_record(record: ModuleRecord) -> Result<Self, ModuleError> {
+        let port = |port: PortRecord| Port {
+            attribute: port.attribute,
+            sort: port.sort,
+            tagset: port.tagset,
+        };
+        let payload = match record.payload {
+            PayloadRecord::Taxonomy(taxonomy) => ModulePayload::Taxonomy(taxonomy),
+            PayloadRecord::Signature {
+                taxonomy,
+                declarations,
+                constraints,
+            } => {
+                let mut signature = Signature::new(taxonomy, declarations)?;
+                if !constraints.is_empty() {
+                    let parsed: Result<Vec<_>, _> = constraints
+                        .into_iter()
+                        .map(|(sort, text)| {
+                            crate::collections::dataset::language::description::Description::parse(
+                                &text,
+                            )
+                            .map(|description| (sort, description))
+                        })
+                        .collect();
+                    let parsed = parsed.map_err(|error| {
+                        ModuleError::Signature(SignatureError::Constraint {
+                            sort: String::new(),
+                            error: crate::collections::dataset::language::structure::StructureError::UnknownSort(
+                                error.to_string(),
+                            ),
+                        })
+                    })?;
+                    signature = signature.with_constraints(parsed)?;
+                }
+                ModulePayload::Signature(signature)
+            }
+            PayloadRecord::Vocabulary {
+                counts,
+                cutoff,
+                unk_label,
+            } => ModulePayload::Vocabulary(Vocabulary::from_parts(counts, cutoff, unk_label)),
+            PayloadRecord::Lexicon { entries, default } => {
+                ModulePayload::Lexicon { entries, default }
+            }
+            PayloadRecord::Opaque => ModulePayload::Opaque,
+        };
+        // What the payload gives, where the crate can hold it: the stored content must be it.
+        let held = match &payload {
+            ModulePayload::Taxonomy(taxonomy) => taxonomy.fingerprint().ok(),
+            ModulePayload::Signature(signature) => signature.fingerprint().ok(),
+            ModulePayload::Vocabulary(vocabulary) => Some(vocabulary.fingerprint()),
+            ModulePayload::Lexicon { entries, default } => {
+                Some(lexicon_fingerprint(entries, default))
+            }
+            ModulePayload::Opaque => None,
+        };
+        if let Some(held) = held.filter(|held| *held != record.content) {
+            return Err(ModuleError::FingerprintMismatch {
+                id: record.id,
+                stored: record.content,
+                recomputed: held,
+            });
+        }
+        let module = LanguageModule {
+            id: record.id,
+            kind: ModuleKind::parse(&record.kind),
+            payload,
+            content: record.content,
+            provenance: ModuleProvenance::new(
+                CorpusSelection {
+                    documents: record.documents,
+                    layers: record.layers,
+                },
+                record.step,
+                record.derivation,
+            ),
+            provides: record.provides.into_iter().map(port).collect(),
+            requires: record.requires.into_iter().map(port).collect(),
+        };
+        let recomputed = module.fingerprint();
+        if recomputed != record.fingerprint {
+            return Err(ModuleError::FingerprintMismatch {
+                id: module.id,
+                stored: record.fingerprint,
+                recomputed,
+            });
+        }
+        Ok(module)
     }
 }
 
@@ -901,5 +1115,62 @@ mod tests {
         let other = LanguageModule::opaque("parser", ModuleKind::Parser, "abc123", provenance)
             .requiring(Port::new("pos", "V").in_tagset(tagset(&[])));
         assert_ne!(parser.fingerprint(), other.fingerprint());
+    }
+
+    // ---- stored form ----------------------------------------------------------------------
+
+    #[test]
+    fn every_kind_of_module_survives_its_stored_form_with_its_fingerprint() {
+        let form = form(&[]);
+        let corpus = tagged(&form);
+        let all = CorpusSelection::of(&corpus).unwrap();
+        let provenance = ModuleProvenance::new(CorpusSelection::default(), "authored", "by hand");
+        let modules = vec![
+            fit(&corpus, &form, all.clone()),
+            LanguageModule::vocabulary_from(
+                "v",
+                &corpus,
+                all,
+                "fit-vocab",
+                &WhitespaceTokenizer,
+                1,
+            )
+            .unwrap(),
+            LanguageModule::from_taxonomy("tags", tagset(&[]), provenance.clone()).unwrap(),
+            LanguageModule::from_signature(
+                "sig",
+                Signature::new(tagset(&[]), [(s("N"), s("len"), s("word"))]).unwrap(),
+                provenance.clone(),
+            )
+            .unwrap(),
+            LanguageModule::opaque("parser", ModuleKind::Parser, "abc", provenance)
+                .requiring(Port::new("pos", "N").in_tagset(tagset(&[]))),
+        ];
+
+        for module in modules {
+            let json = serde_json::to_string(&module.to_record()).unwrap();
+            let back = LanguageModule::from_record(serde_json::from_str(&json).unwrap())
+                .unwrap_or_else(|e| panic!("{}: {e}", module.id()));
+            assert_eq!(back.fingerprint(), module.fingerprint(), "{}", module.id());
+            assert_eq!(back.kind(), module.kind());
+        }
+    }
+
+    #[test]
+    fn a_stored_module_that_was_altered_is_refused() {
+        let form = form(&[]);
+        let corpus = tagged(&form);
+        let module = fit(&corpus, &form, CorpusSelection::of(&corpus).unwrap());
+
+        let mut record = module.to_record();
+        if let PayloadRecord::Lexicon { entries, .. } = &mut record.payload {
+            entries.insert(s("dog"), s("VBZ"));
+        }
+        // The stored content vouches for the lexicon: it no longer matches what is stored.
+
+        assert!(matches!(
+            LanguageModule::from_record(record),
+            Err(ModuleError::FingerprintMismatch { .. })
+        ));
     }
 }

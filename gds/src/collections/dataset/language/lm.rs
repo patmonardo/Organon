@@ -95,6 +95,26 @@ impl Vocabulary {
         tokens.iter().map(|t| self.lookup_word(t)).collect()
     }
 
+    /// Every word with its count, in order, as it is stored.
+    pub fn counts_sorted(&self) -> std::collections::BTreeMap<String, usize> {
+        self.counts
+            .iter()
+            .map(|(word, count)| (word.clone(), *count))
+            .collect()
+    }
+
+    /// A vocabulary from stored counts, the cutoff and the UNK label.
+    pub fn from_parts(
+        counts: std::collections::BTreeMap<String, usize>,
+        cutoff: usize,
+        unk_label: impl Into<String>,
+    ) -> Self {
+        let mut vocabulary = Self::with_cutoff(cutoff, unk_label);
+        vocabulary.counts = counts.into_iter().collect();
+        vocabulary.refresh_len();
+        vocabulary
+    }
+
     /// The content hash of the vocabulary: every word with its count, the cutoff and the UNK
     /// label, in order. Equal exactly when the inventories are.
     pub fn fingerprint(&self) -> String {

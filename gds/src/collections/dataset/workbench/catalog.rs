@@ -13,7 +13,7 @@ pub struct DatasetWorkbenchTrack {
     pub status: &'static str,
 }
 
-const DATASET_TRACKS: [DatasetWorkbenchTrack; 9] = [
+const DATASET_TRACKS: [DatasetWorkbenchTrack; 10] = [
     DatasetWorkbenchTrack {
         id: "ds-create-sem-dataset",
         title: "Create Semantic Dataset",
@@ -40,6 +40,13 @@ const DATASET_TRACKS: [DatasetWorkbenchTrack; 9] = [
         title: "Corpus Curation",
         focus: "folder Corpus served by a Model: layers under a Form, persisted in .frame, resumed, curated",
         exemplar: "examples/dataset_corpus_curation.rs",
+        status: "core",
+    },
+    DatasetWorkbenchTrack {
+        id: "ds-logic-frame",
+        title: "Logic Frame",
+        focus: "the root container of the (DataFrame, MetaFrame) Dyad: Language modules admitted by typed edges, persisted at the lf level, resumed",
+        exemplar: "examples/dataset_logic_frame.rs",
         status: "core",
     },
     DatasetWorkbenchTrack {

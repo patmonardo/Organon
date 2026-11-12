@@ -450,6 +450,24 @@ impl Signature {
         Ok(diff)
     }
 
+    /// The `(sort, feature, restriction)` declarations, as they were given.
+    pub fn declarations(&self) -> Vec<(String, String, String)> {
+        self.intro
+            .iter()
+            .map(|((sort, feature), restriction)| {
+                (sort.clone(), feature.clone(), restriction.clone())
+            })
+            .collect()
+    }
+
+    /// The type constraints as `(sort, description text)`, to store and read back.
+    pub fn constraint_texts(&self) -> Vec<(String, String)> {
+        self.constraints
+            .iter()
+            .map(|(sort, description)| (sort.clone(), description.to_string()))
+            .collect()
+    }
+
     /// The type constraint a sort itself declares, if any.
     pub fn constraint(&self, sort: &str) -> Option<&Description> {
         self.constraints.get(sort)
