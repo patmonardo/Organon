@@ -27,7 +27,7 @@
 //!
 //! Public surface (read this before adding new exports):
 //!
-//! 1. **Initial Dataset shell** (`dsl`, `data_frame`, `series`, `expr`, `lazy`) —
+//! 1. **Initial Dataset shell** (`dsl`, `base_frame`, `series`, `expr`, `lazy`) —
 //!    the first Component-facing authoring and runtime view of the body.
 //! 2. **Essence middle** (`model`, `feature`, `plan`) — semantic addresses,
 //!    deferred Meta Plans, model preparation, execution, and ontology images.
@@ -63,7 +63,7 @@
 pub mod concept_bus;
 pub mod core;
 pub mod corpus;
-pub mod data_frame;
+pub mod base_frame;
 pub mod dsl;
 pub mod feature;
 pub mod lab;
@@ -89,7 +89,7 @@ pub use concept_bus::{
 };
 pub use core::*;
 pub use corpus::*;
-pub use data_frame::*;
+pub use base_frame::*;
 pub use dsl::namespaces::dataop::DataOpNs;
 pub use dsl::namespaces::dataset::DatasetNs;
 pub use dsl::namespaces::expr::ExprNs;

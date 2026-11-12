@@ -64,7 +64,7 @@ pub use crate::collections::dataset::dsl::functions::model::preprocessing::{
 pub use crate::collections::dataset::core::schema::FeatureSchema;
 
 // Streaming convenience types
-pub use crate::collections::dataset::data_frame::streaming::{
+pub use crate::collections::dataset::base_frame::streaming::{
     StreamingBatchIter, StreamingDataset,
 };
 
@@ -121,10 +121,10 @@ pub use crate::collections::dataset::language::tree::{
 };
 
 // Tabular DSL matrix: extension traits
-pub use crate::collections::dataset::data_frame::expr::ExprDatasetExt;
-pub use crate::collections::dataset::data_frame::lazy::LazyFrameDatasetExt;
-pub use crate::collections::dataset::data_frame::series::SeriesDatasetExt;
-pub use crate::collections::dataset::data_frame::DataFrameDatasetExt;
+pub use crate::collections::dataset::base_frame::expr::ExprDatasetExt;
+pub use crate::collections::dataset::base_frame::lazy::LazyFrameDatasetExt;
+pub use crate::collections::dataset::base_frame::series::SeriesDatasetExt;
+pub use crate::collections::dataset::base_frame::DataFrameDatasetExt;
 
 // Dataset expression namespace
 pub use crate::collections::dataset::dsl::namespaces::dataop::DataOpNs;

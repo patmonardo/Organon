@@ -33,7 +33,7 @@ Recommended support:
   - `gds/src/collections/dataset/expr/mod.rs`
   - `gds/src/collections/dataset/lazy.rs`
   - `gds/src/collections/dataset/series/mod.rs`
-  - `gds/src/collections/dataset/data_frame/mod.rs`
+  - `gds/src/collections/dataset/base_frame/mod.rs`
 
 - DataFrame DSL:
   - `gds/src/collections/dataframe/expr.rs`

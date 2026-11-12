@@ -25,7 +25,7 @@ use crate::collections::dataset::core::plugin::{
     DatasetPluginRequest, DatasetPluginResponse, DatasetPluginValidationReport,
     DatasetPluginValidationRequest,
 };
-use crate::collections::dataset::data_frame::DatasetDataFrameNs;
+use crate::collections::dataset::base_frame::DatasetDataFrameNs;
 use crate::collections::dataset::dsl::namespaces::is_dataset_namespace_registered;
 use crate::collections::dataset::dsl::namespaces::register_corpus_namespace as register_corpus_ns;
 use crate::collections::dataset::dsl::namespaces::register_dataset_namespace;

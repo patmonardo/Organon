@@ -50,7 +50,7 @@ use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataframe::GDSLazyFrame;
 use crate::collections::dataframe::Selector;
 use crate::collections::dataset::core::schema::{FeatureSchema, SymbolTable};
-use crate::collections::dataset::data_frame::streaming::StreamingDataset;
+use crate::collections::dataset::base_frame::streaming::StreamingDataset;
 use crate::collections::dataset::feature::mediator::FeatureId;
 use crate::collections::dataset::plan::{
     EvalMode, Plan, PlanAttentionReport, PlanEnv, PlanError, PlanSource,
