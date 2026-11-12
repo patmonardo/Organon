@@ -21,10 +21,6 @@
 //! witnesses, layers at their guidelines), the admitted modules and their edges, and the formulas, so a
 //! change to any of them is a new End.
 
-mod semantic;
-
-pub use semantic::{LogicError, SemanticFrame};
-
 use std::fmt;
 
 use sha2::{Digest, Sha256};

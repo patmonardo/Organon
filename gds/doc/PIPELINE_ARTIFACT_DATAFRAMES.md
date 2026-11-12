@@ -42,7 +42,7 @@ flowchart LR
   L --> L6[VocabularyFrame / NgramFrame]
   L --> L7[LanguageElementFrame]
 
-  O --> O1[FormulaFrame]
+  O --> O1[Formula rows of the LogicFrame]
   O --> O2[LogicFrame]
   O --> O3[ProofTraceFrame]
   O --> O4[RuleFrame]
@@ -96,10 +96,10 @@ These frames preserve realized language elements produced from feature mediation
 
 These frames preserve inferential forms produced from plan mediation.
 
-- `FormulaFrame`
+- Formulas (rows of the `LogicFrame`, `formulas()`; the speculative `FormulaFrame` row struct is gone)
   - logic forms, source strings, parse results, error state
 - `LogicFrame`
-  - returned logic artifacts and organized semantic forms
+  - the root of the Dyad `(BaseFrame, MetaFrame)` and its triad `<Corpus, Language, Logic>`
 - `ProofTraceFrame` (proposed)
   - proof steps, derivation traces, validation checkpoints
 - `RuleFrame` (proposed)
@@ -132,7 +132,7 @@ If the goal is to persist the pipeline artifacts cleanly, the lowest-friction ma
 - corpus evidence -> `SourceFrame` + `DocumentFrame` + `AnnotationFrame`
 - corpus-derived selections -> `DatasetArtifactFrame` (corpus-scoped)
 - language realizations -> `TokenFrame` / `TagFrame` / `ParseFrame` / `LanguageElementFrame`
-- logic realizations -> `FormulaFrame` / `LogicFrame` / `LogicElementFrame`
+- logic realizations -> `LogicFrame` (with its formulas) / `LogicElementFrame`
 
 ## Notes
 

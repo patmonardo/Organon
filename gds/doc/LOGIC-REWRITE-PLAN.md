@@ -18,7 +18,7 @@ full inferential semantics are finalized").
 | `LogicFrame<L>` | `Corpus` + a generic `L` (a language model) + `Vec<Formula>` + optional `MetaFrameMaterialization` | rewrite: `L` is the wrong shape |
 | `.frame/lf/` | `corpus`, `language`, `logic` laid out; `lf/corpus` is now written (`write_corpus`); `language`, `logic` empty | fill |
 
-Used by: `shell/core.rs` (semantic readiness: `LogicFrame`, `LogicError`), `shell/help.rs`, the prelude.
+Used by: `shell/core.rs`, `shell/help.rs`, the prelude (this was the state before stage 5; the Shell now uses `LogicFrame`).
 Nothing else depends on them, so the rewrite is cheap to land.
 
 What the rewrite can stand on that did not exist before: the typed feature logic (`Taxonomy`, `Signature`,
@@ -94,7 +94,7 @@ guideline changed) and `cyclic`.
 | 2 (**done**, `logic::system`) | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
 | 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
 | 4 (**done**, `logic_frame`, `FrameFolder::write_logic_frame`) | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
-| 5 | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
+| 5 (**done**) | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
 
 ### Stages 1 and 2, as built
 
@@ -122,7 +122,7 @@ are carried and re-admitted so one whose base the Corpus has left is refused sta
 `LogicRecord` with Beginning, End, order, edges, refusals and formulas), `read_lf` (modules checked against
 their fingerprints, the Logic re-admitted and compared, the End recomputed), `resume_logic` and
 `ResumedLogic::then` (across a process), and `verify` now checks the `lf` level and its chain. The earlier
-Corpus + LM + formulas pairing is kept as `SemanticFrame` for the Shell until stage 5. Example:
+earlier Corpus + LM + formulas pairing (`SemanticFrame`) is deleted (stage 5). Example:
 `dataset_logic_frame` (workbench track `ds-logic-frame`).
 
 ### The Base Frame (2026-11-12)
@@ -133,6 +133,17 @@ the source (`lazyframe`); the plan as lowered with the Plan on top (`plan`). `Me
 makes one, `FrameFolder` writes `bf/{dataframe,lazyframe,plan}` from it and `read_base` reads it back, and
 it is the appearance member of the Dyad. The Dataset stays the client around it. No back-compat: a
 `.frame/` written with `df/` is not read.
+
+### Stage 5, as built
+
+`GdsShell::materialize_logic_frame_from_texts` builds a `LogicFrame` (Model `model:shell`, one additive `chars`
+Feature because a MetaFrame needs one, the Plan as identity), admits a `vocabulary` Language module fitted
+from the texts, and ingests and parses the program's formulas. `ShellCorpusReport` now reports
+`language_module_count`, `refused_module_count` and `vocabulary_size` in place of `lm_order` and
+`lm_vocab_size` (no compatibility names kept). Deleted: `SemanticFrame`, `LogicError`, and `logic/frames.rs`
+(`FormulaFrame`, `ProofTraceFrame` row structs); proof traces will come from stage 3's real outputs.
+Shell readiness (`logic_frame_ready`) is unchanged: it is derived from the program's Features, not from the
+frame. The prelude exports `LogicFrame`, `Dyad`, `LogicFrameError`.
 
 ## 5. If only a little budget remains
 

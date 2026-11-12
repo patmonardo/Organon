@@ -8,9 +8,15 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::CorpusError;
 use crate::collections::dataset::base_frame::DatasetDataFrameNs;
 use crate::collections::dataset::{
-    Corpus, Dataset, DatasetPipeline, LanguageModel, LogicError, SemanticFrame,
-    WhitespaceTokenizer, MLE,
+    Corpus, CorpusSelection, Dataset, DatasetPipeline, EvalMode, LanguageModule, LogicFrame,
+    LogicFrameError, ModelId, ModelKind, ModelSpec, ModelView, ModuleError, PlanEnv,
+    WhitespaceTokenizer,
 };
+use crate::collections::dataframe::col;
+use crate::collections::dataset::feature::Feature;
+use crate::collections::dataset::language::module::ModulePayload;
+use crate::collections::dataset::model::prep::FeatureMark;
+use crate::collections::dataset::plan::PlanSource;
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::form::{ProgramFeatureKind, ProgramFeatures};
 use crate::task::concurrency::Concurrency;
@@ -500,19 +506,29 @@ impl ShellLearningReport {
 pub struct ShellCorpusReport {
     materialized: bool,
     document_count: usize,
-    lm_order: usize,
-    lm_vocab_size: usize,
+    language_module_count: usize,
+    refused_module_count: usize,
+    vocabulary_size: usize,
     formula_count: usize,
     parsed_formula_count: usize,
 }
 
 impl ShellCorpusReport {
-    fn from_logic_frame(logic_frame: &SemanticFrame<MLE>) -> Self {
+    fn from_logic_frame(logic_frame: &LogicFrame) -> Self {
+        let vocabulary_size = logic_frame
+            .language()
+            .iter()
+            .filter_map(|module| match module.payload() {
+                ModulePayload::Vocabulary(vocabulary) => Some(vocabulary.len()),
+                _ => None,
+            })
+            .sum();
         Self {
             materialized: true,
             document_count: logic_frame.corpus().document_count(),
-            lm_order: logic_frame.lm().order(),
-            lm_vocab_size: logic_frame.lm().vocab().len(),
+            language_module_count: logic_frame.logic().modules().len(),
+            refused_module_count: logic_frame.refused_modules().len(),
+            vocabulary_size,
             formula_count: logic_frame.formulas().len(),
             parsed_formula_count: logic_frame
                 .formulas()
@@ -530,12 +546,18 @@ impl ShellCorpusReport {
         self.document_count
     }
 
-    pub fn lm_order(&self) -> usize {
-        self.lm_order
+    /// The Language modules the Logic admitted.
+    pub fn language_module_count(&self) -> usize {
+        self.language_module_count
     }
 
-    pub fn lm_vocab_size(&self) -> usize {
-        self.lm_vocab_size
+    /// The Language modules the Logic refused.
+    pub fn refused_module_count(&self) -> usize {
+        self.refused_module_count
+    }
+
+    pub fn vocabulary_size(&self) -> usize {
+        self.vocabulary_size
     }
 
     pub fn formula_count(&self) -> usize {
@@ -551,7 +573,8 @@ impl ShellCorpusReport {
 #[derive(Debug)]
 pub enum ShellCorpusError {
     Corpus(CorpusError),
-    Sem(LogicError),
+    LogicFrame(LogicFrameError),
+    Module(ModuleError),
 }
 
 impl From<CorpusError> for ShellCorpusError {
@@ -560,9 +583,15 @@ impl From<CorpusError> for ShellCorpusError {
     }
 }
 
-impl From<LogicError> for ShellCorpusError {
-    fn from(error: LogicError) -> Self {
-        Self::Sem(error)
+impl From<LogicFrameError> for ShellCorpusError {
+    fn from(error: LogicFrameError) -> Self {
+        Self::LogicFrame(error)
+    }
+}
+
+impl From<ModuleError> for ShellCorpusError {
+    fn from(error: ModuleError) -> Self {
+        Self::Module(error)
     }
 }
 
@@ -570,7 +599,8 @@ impl fmt::Display for ShellCorpusError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Corpus(error) => write!(formatter, "corpus materialization error: {error}"),
-            Self::Sem(error) => write!(formatter, "semantic materialization error: {error}"),
+            Self::LogicFrame(error) => write!(formatter, "logic frame materialization error: {error}"),
+            Self::Module(error) => write!(formatter, "language module error: {error}"),
         }
     }
 }
@@ -1388,7 +1418,7 @@ pub struct GdsShell {
     dataset: Option<Dataset>,
     program: Option<ShellProgram>,
     seed: Option<ShellSeed>,
-    logic_frame: Option<SemanticFrame<MLE>>,
+    logic_frame: Option<LogicFrame>,
 }
 
 impl GdsShell {
@@ -1472,7 +1502,7 @@ impl GdsShell {
         self.seed.as_ref()
     }
 
-    pub fn logic_frame(&self) -> Option<&SemanticFrame<MLE>> {
+    pub fn logic_frame(&self) -> Option<&LogicFrame> {
         self.logic_frame.as_ref()
     }
 
@@ -1537,7 +1567,37 @@ impl GdsShell {
         T: AsRef<str>,
     {
         let corpus = Corpus::from_texts(texts)?;
-        let mut logic_frame = SemanticFrame::fit(corpus, MLE::new(2), &WhitespaceTokenizer)?;
+        let selection = CorpusSelection::of(&corpus)?;
+        let vocabulary = LanguageModule::vocabulary_from(
+            "vocabulary",
+            &corpus,
+            selection,
+            "shell.materialize_logic_frame_from_texts",
+            &WhitespaceTokenizer,
+            1,
+        )?;
+        let spec = ModelSpec {
+            id: ModelId("model:shell".to_string()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Features,
+            output: ModelView::Features,
+            description: None,
+        };
+        let mut logic_frame = LogicFrame::build(
+            corpus,
+            spec,
+            None,
+            // A MetaFrame needs a Feature; the length of a Document is the plain curation one.
+            vec![FeatureMark::contingent(Feature::additive(
+                PlanSource::Var("ds".to_string()),
+                "chars",
+                col("text").str().len_chars(),
+            ))],
+            |plan| plan,
+            &PlanEnv::new(),
+            EvalMode::Fit,
+        )?;
+        logic_frame.admit_modules(vec![vocabulary])?;
         if let Some(program) = &self.program {
             logic_frame.ingest_formulas(program.features().features.clone());
             logic_frame.parse_formulas();
@@ -2122,6 +2182,26 @@ fn scale_memory_range(range: MemoryRange, numerator: usize, denominator: usize) 
 mod tests {
     use super::*;
     use crate::task::runtime::TaskFrameKind;
+
+    #[test]
+    fn the_shell_materializes_a_logic_frame_with_a_vocabulary_module() {
+        assert!(GdsShell::new().corpus_report().is_none());
+
+        let shell = GdsShell::new()
+            .materialize_logic_frame_from_texts(&["the dog barks", "the cat purrs"])
+            .expect("a LogicFrame over two texts");
+        let report = shell.corpus_report().expect("report");
+
+        assert!(report.materialized());
+        assert_eq!(report.document_count(), 2);
+        assert_eq!(report.language_module_count(), 1);
+        assert_eq!(report.refused_module_count(), 0);
+        assert!(report.vocabulary_size() >= 5);
+        assert_eq!(report.formula_count(), 0);
+        let frame = shell.logic_frame().expect("frame");
+        assert_eq!(frame.dyad().determination().model_anchor(), "model:shell");
+        assert_eq!(frame.dyad().appearance().row_count(), 2);
+    }
 
     #[test]
     fn shell_task_frame_plan_emits_three_stages() {
