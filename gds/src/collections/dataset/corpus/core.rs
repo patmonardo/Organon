@@ -449,6 +449,22 @@ impl Corpus {
         Ok(out)
     }
 
+    /// Each document's place and its witness: `fileid` to the content hash of its Source.
+    pub fn document_witnesses(
+        &self,
+    ) -> Result<std::collections::BTreeMap<String, String>, CorpusError> {
+        let fileids = self.document_keys()?;
+        let hashes = self.document_hashes()?;
+        Ok(fileids.into_iter().zip(hashes).collect())
+    }
+
+    /// Each document's place and its text, from the working Dataset.
+    pub fn document_texts(&self) -> Result<Vec<(String, String)>, CorpusError> {
+        let fileids = string_column(self.dataset.table(), DOCUMENT_COL_FILEID)?;
+        let texts = string_column(self.dataset.table(), "text")?;
+        Ok(fileids.into_iter().zip(texts).collect())
+    }
+
     /// Distinct annotation layers present in the corpus.
     pub fn layers(&self) -> Result<BTreeSet<String>, CorpusError> {
         Ok(self.efforts()?.into_iter().map(|e| e.layer).collect())

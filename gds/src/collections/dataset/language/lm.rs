@@ -95,6 +95,24 @@ impl Vocabulary {
         tokens.iter().map(|t| self.lookup_word(t)).collect()
     }
 
+    /// The content hash of the vocabulary: every word with its count, the cutoff and the UNK
+    /// label, in order. Equal exactly when the inventories are.
+    pub fn fingerprint(&self) -> String {
+        use sha2::{Digest, Sha256};
+        let mut words: Vec<(&String, &usize)> = self.counts.iter().collect();
+        words.sort();
+        let mut hasher = Sha256::new();
+        hasher.update(format!("cutoff {} unk {}\n", self.cutoff, self.unk_label).as_bytes());
+        for (word, count) in words {
+            hasher.update(format!("{word}\t{count}\n").as_bytes());
+        }
+        hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
     pub fn cutoff(&self) -> usize {
         self.cutoff
     }

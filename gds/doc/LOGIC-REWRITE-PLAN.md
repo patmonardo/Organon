@@ -90,7 +90,7 @@ guideline changed) and `cyclic`.
 | # | Slice | Exit criterion | Reuses |
 |---|---|---|---|
 | 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed `Formula`: done) | this document signed off | Oculus §6 |
-| 1 | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
+| 1 (**done**, `language::module`) | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
 | 2 | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
 | 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
 | 4 | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
@@ -113,8 +113,9 @@ the Feature DAG did. Slice 3 leans on existing NLTK code and can follow. Slices 
 
 1. Is a Language module a **trait** or a **data record**? Recommended: a data record with adapters, so it can be
    fingerprinted, persisted and diffed (the `LanguageModel` trait stays what it is: NLTK's `lm`).
-2. What identifies a **Corpus selection**: the sorted `fileid`s, a Plan, or a query over a layer? Recommended: the
-   sorted fileids plus the layer guideline pins, fingerprinted; a Plan that yields them is only a way to write one.
+2. What identifies a **Corpus selection**: **decided (stage 1):** each selected Document by its place *and its witness*
+   (`fileid` to the content hash of its Source) plus each layer's guideline pin, fingerprinted, so editing a text, dropping
+   a document or re-annotating under another guideline is a different base. A Plan that yields them is only a way to write one.
 3. What is the **lf-level End:Beginning**? Recommended: a fingerprint over (the layers' guideline pins, every module
    fingerprint, the constraint set), so a change to any of them is visible as a new End.
 4. Which `Formula`/`ProofTrace` shapes **survive**? Recommended: keep `Formula` and `LogicElement`; delete the

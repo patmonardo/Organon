@@ -278,6 +278,26 @@ impl LayerForm {
         ))
     }
 
+    /// Whether the layer accepts `sort`: the licensed sort or one below it.
+    pub fn accepts(&self, sort: &str) -> bool {
+        sort == self.licensed
+            || self
+                .taxonomy
+                .subsumes(&self.licensed, sort)
+                .unwrap_or(false)
+    }
+
+    /// How a value of this layer names its sort and, if it carries one, its word.
+    pub fn read_value<'a>(&self, value: &'a str) -> (Option<&'a str>, &'a str) {
+        match self.reading {
+            ValueReading::Whole => (None, value),
+            ValueReading::After(separator) => match value.rsplit_once(separator) {
+                Some((word, sort)) => (Some(word), sort),
+                None => (None, value),
+            },
+        }
+    }
+
     /// The sorts the layer accepts: the licensed sort and every sort below it.
     fn accepted_sorts(&self) -> BTreeSet<String> {
         let mut sorts = self
