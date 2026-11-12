@@ -1,3 +1,4 @@
+pub mod ale;
 pub mod description;
 mod frames;
 pub mod grammar;

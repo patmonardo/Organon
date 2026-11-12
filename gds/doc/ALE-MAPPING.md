@@ -142,6 +142,31 @@ Each slice is small, tested, and leaves the earlier ones working.
    Box 1 and the MetaFrame treat it like a hand-written mark. `examples/dataset_language_form.rs`
    runs it.
 
+## 4b. ALE's own signatures load (and what they cost)
+
+`language::ale::AleSignature` reads the `sub` and `intro` statements of an ALE grammar (everything
+else is skipped; ALE's implicit rules are applied: a type nobody is a subtype of is below `bot`,
+a type only mentioned has no subtypes) and builds the `Taxonomy` and `Signature`. ALE's shipped
+`hpsg.pl` (132 sorts, 147 subtype edges, 83 feature declarations) is accepted by our bounded-complete
+and appropriateness checks, and `approp` comes out as the guide says (`ne_list_synsem` narrows `hd` to
+`synsem` and `tl` to `list_synsem`; the lists' `e_list` is the unifier of the list sorts).
+
+`examples/ale_signature_timing.rs` (release, this machine):
+
+| | HPSG (132 sorts) | 4 copies (525) | 16 copies (2,097) | 64 copies (8,385) |
+|---|---|---|---|---|
+| Taxonomy (closure + completeness join) | 5.6-9.7 ms | 8.5 ms | 11.2 ms | 31 ms |
+| the pair loop it replaced | 7.6-8.6 ms | 147 ms | (not run) | (not run) |
+| unify table | 4.2-4.6 ms (474 pairs) | 6.7 ms | 8.8 ms | 20 ms (30,273 rows) |
+| Signature (approp, introducers, acyclicity) | 12-14 ms | 12.8 ms | 22.4 ms | 73.8 ms |
+
+At ALE's real size the join and the loop tie; the loop is quadratic and the joins grow roughly
+linearly, so the join is 17x ahead by 525 sorts. Type inference over HPSG is cheap: `sign` makes a
+34-node structure in 0.08 ms, `word, synsem:loc:cat:subcat:ne_list_synsem` 66 nodes in 0.09 ms.
+Caveats: copies are disjoint, which is the easy case (consistent pairs grow linearly); a deeply
+multiply-inherited hierarchy has more consistent pairs and a bigger unify table. The first call in a
+process pays Polars' start-up (the 9.7 ms vs 5.6 ms Taxonomy figures).
+
 ## 5. Open decisions
 
 - Is the root implicit (as in ALE) or declared? Proposed: implicit `bot`, as in ALE.
