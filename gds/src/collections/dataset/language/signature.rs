@@ -45,7 +45,8 @@ use crate::collections::dataset::core::dag_frame::{
 use crate::collections::dataset::language::description::Description;
 use crate::collections::dataset::language::structure::{StructureError, Workspace};
 use crate::collections::dataset::language::taxonomy::{
-    Taxonomy, TaxonomyError, BOT, UNIFY_A_COLUMN, UNIFY_B_COLUMN, UNIFY_UNIFIER_COLUMN,
+    Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT, UNIFY_A_COLUMN, UNIFY_B_COLUMN,
+    UNIFY_UNIFIER_COLUMN,
 };
 
 /// The sort of an [`intro`](Signature::intro_frame) row: the sort that declares the feature.
@@ -189,6 +190,51 @@ impl From<DagFrameError> for SignatureError {
 impl From<PolarsError> for SignatureError {
     fn from(e: PolarsError) -> Self {
         Self::Frame(DagFrameError::Frame(e))
+    }
+}
+
+/// What changed between two Signatures, stated over the sorts they share; see
+/// [`Signature::diff`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SignatureDiff {
+    /// What changed in the type hierarchy.
+    pub taxonomy: TaxonomyDiff,
+    /// `(sort, feature)` appropriate now for a sort that existed, and not before.
+    pub features_gained: BTreeSet<(String, String)>,
+    /// Appropriate before, and no longer.
+    pub features_lost: BTreeSet<(String, String)>,
+    /// A value restriction moved to a more general sort: `(sort, feature, was, now)`.
+    pub restrictions_widened: Vec<(String, String, String, String)>,
+    /// A value restriction narrowed, or moved to an unrelated sort.
+    pub restrictions_changed: Vec<(String, String, String, String)>,
+    pub constraints_added: BTreeSet<String>,
+    pub constraints_removed: BTreeSet<String>,
+    pub constraints_changed: BTreeSet<String>,
+}
+
+impl SignatureDiff {
+    /// The verdict on marks written under the older Signature: does a mark that was appropriate
+    /// still mean the same? A new feature on an old sort widens (a partial mark need not
+    /// mention it); a narrowed restriction or an added constraint breaks (what a mark said may
+    /// no longer be allowed); a removed constraint widens.
+    pub fn compatibility(&self) -> Compatibility {
+        let taxonomy = self.taxonomy.compatibility();
+        if taxonomy == Compatibility::Breaking
+            || !self.features_lost.is_empty()
+            || !self.restrictions_changed.is_empty()
+            || !self.constraints_added.is_empty()
+            || !self.constraints_changed.is_empty()
+        {
+            Compatibility::Breaking
+        } else if taxonomy == Compatibility::Widening
+            || !self.features_gained.is_empty()
+            || !self.restrictions_widened.is_empty()
+            || !self.constraints_removed.is_empty()
+        {
+            Compatibility::Widening
+        } else {
+            taxonomy
+        }
     }
 }
 
@@ -349,6 +395,59 @@ impl Signature {
             }
         }
         Ok(self)
+    }
+
+    /// What `newer` changes about this Signature, over the sorts they share: the hierarchy
+    /// ([`TaxonomyDiff`]), the features appropriate for each sort and their value
+    /// restrictions, and the type constraints. A sort that is only in one of them is the
+    /// hierarchy's business, not the features'. The verdict is
+    /// [`SignatureDiff::compatibility`].
+    pub fn diff(&self, newer: &Signature) -> Result<SignatureDiff, SignatureError> {
+        let taxonomy = self.taxonomy.diff(&newer.taxonomy)?;
+        let shared = |sort: &String| self.taxonomy.contains(sort) && newer.taxonomy.contains(sort);
+        let mut diff = SignatureDiff {
+            taxonomy,
+            ..SignatureDiff::default()
+        };
+        for ((sort, feature), was) in self.approp.iter().filter(|((sort, _), _)| shared(sort)) {
+            match newer.approp.get(&(sort.clone(), feature.clone())) {
+                None => {
+                    diff.features_lost.insert((sort.clone(), feature.clone()));
+                }
+                Some(now) if now != was => {
+                    let entry = (sort.clone(), feature.clone(), was.clone(), now.clone());
+                    // Widened: the old value sort is at or below the new one.
+                    if newer.taxonomy.subsumes(now, was).unwrap_or(false) {
+                        diff.restrictions_widened.push(entry);
+                    } else {
+                        diff.restrictions_changed.push(entry);
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+        for (sort, feature) in newer.approp.keys().filter(|(sort, _)| shared(sort)) {
+            if !self.approp.contains_key(&(sort.clone(), feature.clone())) {
+                diff.features_gained.insert((sort.clone(), feature.clone()));
+            }
+        }
+        for (sort, constraint) in self.constraints.iter().filter(|(sort, _)| shared(sort)) {
+            match newer.constraints.get(sort) {
+                None => {
+                    diff.constraints_removed.insert(sort.clone());
+                }
+                Some(now) if now != constraint => {
+                    diff.constraints_changed.insert(sort.clone());
+                }
+                Some(_) => {}
+            }
+        }
+        for sort in newer.constraints.keys().filter(|sort| shared(sort)) {
+            if !self.constraints.contains_key(sort) {
+                diff.constraints_added.insert(sort.clone());
+            }
+        }
+        Ok(diff)
     }
 
     /// The type constraint a sort itself declares, if any.
@@ -1147,5 +1246,125 @@ mod tests {
             accepted > 0 && incompatible > 0 && multiple > 0,
             "accepted {accepted}, incompatible {incompatible}, multiply introduced {multiple}"
         );
+    }
+
+    // ---- what a newer Signature changes -------------------------------------------------
+
+    fn base() -> Signature {
+        Signature::new(
+            taxonomy(&[
+                ("list", "bot"),
+                ("e_list", "list"),
+                ("ne_list", "list"),
+                ("atom", "bot"),
+                ("a", "atom"),
+            ]),
+            declarations(&[("ne_list", "hd", "bot"), ("ne_list", "tl", "list")]),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn a_new_sort_with_its_own_features_is_conservative() {
+        let newer = Signature::new(
+            taxonomy(&[
+                ("list", "bot"),
+                ("e_list", "list"),
+                ("ne_list", "list"),
+                ("atom", "bot"),
+                ("a", "atom"),
+                ("pair", "bot"),
+            ]),
+            declarations(&[
+                ("ne_list", "hd", "bot"),
+                ("ne_list", "tl", "list"),
+                ("pair", "fst", "atom"),
+            ]),
+        )
+        .unwrap();
+
+        let diff = base().diff(&newer).unwrap();
+
+        assert_eq!(diff.taxonomy.added_sorts, BTreeSet::from([s("pair")]));
+        assert!(diff.features_gained.is_empty());
+        assert_eq!(diff.compatibility(), Compatibility::Conservative);
+        assert_eq!(
+            base().diff(&base()).unwrap().compatibility(),
+            Compatibility::Identical
+        );
+    }
+
+    #[test]
+    fn narrowing_a_restriction_breaks_and_widening_one_widens() {
+        let with_tail = |restriction: &str, extra: &[(&str, &str)]| {
+            let mut edges = vec![
+                ("list", "bot"),
+                ("e_list", "list"),
+                ("ne_list", "list"),
+                ("atom", "bot"),
+                ("a", "atom"),
+            ];
+            edges.extend_from_slice(extra);
+            Signature::new(
+                taxonomy(&edges),
+                declarations(&[("ne_list", "hd", "bot"), ("ne_list", "tl", restriction)]),
+            )
+            .unwrap()
+        };
+
+        // tl: list -> tl: e_list narrows what a tail may be: breaking.
+        let narrowed = base().diff(&with_tail("e_list", &[])).unwrap();
+        assert_eq!(
+            narrowed.restrictions_changed,
+            [(s("ne_list"), s("tl"), s("list"), s("e_list"))]
+        );
+        assert_eq!(narrowed.compatibility(), Compatibility::Breaking);
+
+        // and back again: e_list -> list widens.
+        let widened = with_tail("e_list", &[]).diff(&base()).unwrap();
+        assert_eq!(widened.restrictions_widened.len(), 1);
+        assert_eq!(widened.compatibility(), Compatibility::Widening);
+    }
+
+    #[test]
+    fn a_new_feature_on_an_old_sort_widens_and_a_lost_one_breaks() {
+        let wider = Signature::new(
+            taxonomy(&[
+                ("list", "bot"),
+                ("e_list", "list"),
+                ("ne_list", "list"),
+                ("atom", "bot"),
+                ("a", "atom"),
+            ]),
+            declarations(&[
+                ("ne_list", "hd", "bot"),
+                ("ne_list", "tl", "list"),
+                ("ne_list", "len", "atom"),
+            ]),
+        )
+        .unwrap();
+
+        let gained = base().diff(&wider).unwrap();
+        assert_eq!(
+            gained.features_gained,
+            BTreeSet::from([(s("ne_list"), s("len"))])
+        );
+        assert_eq!(gained.compatibility(), Compatibility::Widening);
+        let lost = wider.diff(&base()).unwrap();
+        assert_eq!(lost.compatibility(), Compatibility::Breaking);
+    }
+
+    #[test]
+    fn adding_a_constraint_breaks_and_removing_one_widens() {
+        let constrained = base()
+            .with_constraints([(s("ne_list"), Description::parse("tl:list").unwrap())])
+            .unwrap();
+
+        let added = base().diff(&constrained).unwrap();
+        assert_eq!(added.constraints_added, BTreeSet::from([s("ne_list")]));
+        assert_eq!(added.compatibility(), Compatibility::Breaking);
+        let removed = constrained.diff(&base()).unwrap();
+        assert_eq!(removed.constraints_removed, BTreeSet::from([s("ne_list")]));
+        assert_eq!(removed.compatibility(), Compatibility::Widening);
     }
 }

@@ -28,8 +28,9 @@ use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
+use crate::collections::dataset::language::taxonomy::{Compatibility, TaxonomyError};
 use crate::collections::dataset::model::appropriateness::{
-    unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings,
+    unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings, SchemaDiff,
 };
 use crate::collections::dataset::model::dependency::{
     DependencyCycle, FeatureDependencies, TypedLink,
@@ -185,6 +186,45 @@ impl MetaFrame {
         self.schema.as_ref()
     }
 
+    /// A dry run: what giving this MetaFrame the Form `newer` would change. The Form's own
+    /// [`SchemaDiff`] against the one it has (none yet: nothing changes about nothing), and
+    /// what it would do to the Features already here: which marks stop being appropriate and
+    /// which start. Nothing is changed. This is the Model asking what a new Mark would do to
+    /// it, before it accepts it (`with_schema` is the accepting).
+    pub fn propose_form(&self, newer: &MeaningSchema) -> Result<FormProposal, TaxonomyError> {
+        let diff = match &self.schema {
+            Some(current) => newer.diff(current)?,
+            None => SchemaDiff {
+                changes: Vec::new(),
+                taxonomy: None,
+            },
+        };
+        let (mut newly_inappropriate, mut newly_appropriate) = (Vec::new(), Vec::new());
+        for (index, marked) in self.essence.features.iter().enumerate() {
+            let Some(mark) = &marked.mark else { continue };
+            let label = marked
+                .feature
+                .name()
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("feature-{index}"));
+            let was = self
+                .schema
+                .as_ref()
+                .is_none_or(|current| current.admits(mark));
+            let now = newer.admits(mark);
+            if was && !now {
+                newly_inappropriate.push(label);
+            } else if !was && now {
+                newly_appropriate.push(label);
+            }
+        }
+        Ok(FormProposal {
+            diff,
+            newly_inappropriate,
+            newly_appropriate,
+        })
+    }
+
     pub fn plan(&self) -> &Plan {
         &self.plan
     }
@@ -333,6 +373,28 @@ pub struct PersistentModel {
     pub schema: Option<MeaningSchema>,
     /// The Essence its doing has evidenced.
     pub essence: Option<FeatStruct>,
+}
+
+/// What a proposed Form would do to a MetaFrame; see [`MetaFrame::propose_form`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormProposal {
+    /// The proposed Form against the current one.
+    pub diff: SchemaDiff,
+    /// Features whose marks are appropriate now and would not be.
+    pub newly_inappropriate: Vec<String>,
+    /// Features whose marks are not appropriate now and would be.
+    pub newly_appropriate: Vec<String>,
+}
+
+impl FormProposal {
+    /// The verdict on what the Model has said under its current Form.
+    pub fn compatibility(&self) -> Compatibility {
+        if self.newly_inappropriate.is_empty() {
+            self.diff.compatibility()
+        } else {
+            Compatibility::Breaking
+        }
+    }
 }
 
 /// A Feature promised a sort for a column it added, and the data does not keep the promise.
@@ -1833,6 +1895,57 @@ mod tests {
                 offending: std::collections::BTreeSet::from(["VB".to_string()])
             }]
         );
+    }
+
+    #[test]
+    fn a_proposed_form_is_a_dry_run_that_says_what_it_would_do_to_the_features_here() {
+        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        let meta_frame = MetaFrame::build(
+            spec("model:tagger"),
+            None,
+            vec![
+                tagging("proper", 1, "[pos='NNP']"),
+                tagging("verb", 2, "[pos='VB']"),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(hierarchical_tagger());
+
+        // The same Form with a new sort added: conservative, and nothing is disturbed.
+        let tags = || {
+            Taxonomy::from_edges(
+                meta_frame
+                    .schema()
+                    .unwrap()
+                    .taxonomy()
+                    .unwrap()
+                    .dag()
+                    .edges(),
+            )
+            .unwrap()
+        };
+        let (with_jj, _) = tags()
+            .extended_with([("JJ".to_string(), "word".to_string())])
+            .unwrap();
+        let conservative = meta_frame
+            .propose_form(
+                &MeaningSchema::new()
+                    .with_taxonomy(with_jj)
+                    .sort("pos", "word"),
+            )
+            .unwrap();
+        assert_eq!(conservative.compatibility(), Compatibility::Conservative);
+        assert!(conservative.newly_inappropriate.is_empty());
+
+        // A Form that licenses only nouns would make `verb` inappropriate: breaking, and it says which.
+        let nouns_only = MeaningSchema::new().with_taxonomy(tags()).sort("pos", "N");
+        let breaking = meta_frame.propose_form(&nouns_only).unwrap();
+        assert_eq!(breaking.newly_inappropriate, ["verb"]);
+        assert_eq!(breaking.compatibility(), Compatibility::Breaking);
+
+        // Nothing was changed by asking.
+        assert_eq!(meta_frame.schema(), Some(&hierarchical_tagger()));
     }
 
     #[test]

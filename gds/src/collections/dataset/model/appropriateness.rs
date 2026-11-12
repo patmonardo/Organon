@@ -36,7 +36,9 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::language::description::{Description, DescriptionError};
 use crate::collections::dataset::language::signature::{Introduction, Signature, SignatureError};
 use crate::collections::dataset::language::structure::{NodeRef, Structure};
-use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError, BOT};
+use crate::collections::dataset::language::taxonomy::{
+    Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT,
+};
 
 use crate::collections::dataset::feature::featstruct::{
     unify_featstruct, FeatDict, FeatReentranceId, FeatStruct, FeatValue,
@@ -464,20 +466,10 @@ impl MeaningSchema {
             &mut declarations,
             &mut made,
         )?;
-        let mut taxonomy = None;
-        for _ in 0..64 {
-            match Taxonomy::from_edges(edges.clone()) {
-                Ok(done) => {
-                    taxonomy = Some(done);
-                    break;
-                }
-                Err(error) => match error.repair_edges() {
-                    Some(repair) => edges.extend(repair),
-                    None => return Err(FormError::Taxonomy(error)),
-                },
-            }
-        }
-        let taxonomy = taxonomy.ok_or(FormError::TooManyRepairs)?;
+        let (taxonomy, _) = Taxonomy::from_edges_repaired(edges).map_err(|error| match error {
+            TaxonomyError::TooManyRepairs => FormError::TooManyRepairs,
+            other => FormError::Taxonomy(other),
+        })?;
         Signature::with_introduction(taxonomy, declarations, Introduction::Contextual)
             .map_err(FormError::Signature)
     }
@@ -658,6 +650,127 @@ impl MeaningSchema {
             }
         }
         dict
+    }
+
+    /// What this Form, taken as the newer, changes about an `older` one: attributes added and
+    /// removed, the meanings they may hold widened or narrowed, agreements added and dropped,
+    /// and the type hierarchy. The verdict is [`SchemaDiff::compatibility`]: do marks and
+    /// valuations made under the older Form still mean what they meant? This is the Mind
+    /// asking what a new Mark would change about it.
+    pub fn diff(&self, older: &MeaningSchema) -> Result<SchemaDiff, TaxonomyError> {
+        let mut changes = Vec::new();
+        older.diff_attributes(self, "", &mut changes);
+        for relation in &older.relations {
+            if !self.relations.contains(relation) {
+                let Relation::Agree { left, right } = relation;
+                changes.push(SchemaChange {
+                    path: String::new(),
+                    change: format!("agreement of `{left}` and `{right}` dropped"),
+                    compatibility: Compatibility::Widening,
+                });
+            }
+        }
+        for relation in &self.relations {
+            if !older.relations.contains(relation) {
+                let Relation::Agree { left, right } = relation;
+                changes.push(SchemaChange {
+                    path: String::new(),
+                    change: format!("agreement of `{left}` and `{right}` added"),
+                    compatibility: Compatibility::Breaking,
+                });
+            }
+        }
+        let taxonomy = match (&older.sorts, &self.sorts) {
+            (Some(old), Some(new)) => Some(old.diff(new)?),
+            (Some(_), None) => {
+                changes.push(SchemaChange {
+                    path: String::new(),
+                    change: "the type hierarchy is gone".to_string(),
+                    compatibility: Compatibility::Breaking,
+                });
+                None
+            }
+            _ => None,
+        };
+        Ok(SchemaDiff { changes, taxonomy })
+    }
+
+    /// `self` is the older Form, `newer` the one it is compared with.
+    fn diff_attributes(&self, newer: &MeaningSchema, prefix: &str, out: &mut Vec<SchemaChange>) {
+        let path = |attribute: &str| {
+            if prefix.is_empty() {
+                attribute.to_string()
+            } else {
+                format!("{prefix}.{attribute}")
+            }
+        };
+        let change = |attribute: &str, text: String, compatibility: Compatibility| SchemaChange {
+            path: path(attribute),
+            change: text,
+            compatibility,
+        };
+        for (attribute, was) in &self.attributes {
+            let Some(now) = newer.attributes.get(attribute) else {
+                out.push(change(
+                    attribute,
+                    "removed".to_string(),
+                    Compatibility::Breaking,
+                ));
+                continue;
+            };
+            match (was, now) {
+                _ if was == now => {}
+                (Meaning::Atoms(old), Meaning::Atoms(new)) => {
+                    let added: Vec<&String> = new.difference(old).collect();
+                    let dropped: Vec<&String> = old.difference(new).collect();
+                    if dropped.is_empty() {
+                        out.push(change(
+                            attribute,
+                            format!("atoms +{added:?}"),
+                            Compatibility::Widening,
+                        ));
+                    } else {
+                        out.push(change(
+                            attribute,
+                            format!("atoms -{dropped:?}"),
+                            Compatibility::Breaking,
+                        ));
+                    }
+                }
+                (Meaning::Sort(old), Meaning::Sort(new)) => {
+                    let widened = newer
+                        .sorts
+                        .as_ref()
+                        .is_some_and(|taxonomy| taxonomy.subsumes(new, old).unwrap_or(false));
+                    out.push(change(
+                        attribute,
+                        format!("licenses `{new}`, was `{old}`"),
+                        if widened {
+                            Compatibility::Widening
+                        } else {
+                            Compatibility::Breaking
+                        },
+                    ));
+                }
+                (Meaning::Node(old), Meaning::Node(new)) => {
+                    old.diff_attributes(new, &path(attribute), out);
+                }
+                _ => out.push(change(
+                    attribute,
+                    "holds a different kind of meaning".to_string(),
+                    Compatibility::Breaking,
+                )),
+            }
+        }
+        for attribute in newer.attributes.keys() {
+            if !self.attributes.contains_key(attribute) {
+                out.push(change(
+                    attribute,
+                    "added".to_string(),
+                    Compatibility::Conservative,
+                ));
+            }
+        }
     }
 
     /// The sort or atom a mark says at a top-level attribute, if it says one.
@@ -982,6 +1095,37 @@ impl fmt::Display for SchemaIssue {
                 )
             }
         }
+    }
+}
+
+/// One change between two Forms, at a path (`agr.num`, or empty for the whole).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SchemaChange {
+    pub path: String,
+    /// What changed, briefly: `added`, `removed`, `atoms +x`, `licenses N, was word`, ...
+    pub change: String,
+    /// The change's own verdict on marks written under the older Form.
+    pub compatibility: Compatibility,
+}
+
+/// What a newer Form changes about an older one; see [`MeaningSchema::diff`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SchemaDiff {
+    pub changes: Vec<SchemaChange>,
+    /// The type hierarchy, when both Forms have one.
+    pub taxonomy: Option<TaxonomyDiff>,
+}
+
+impl SchemaDiff {
+    /// The verdict on marks written under the older Form: the worst of its changes and of
+    /// the hierarchy's.
+    pub fn compatibility(&self) -> Compatibility {
+        self.changes
+            .iter()
+            .map(|change| change.compatibility)
+            .chain(self.taxonomy.iter().map(TaxonomyDiff::compatibility))
+            .max()
+            .unwrap_or(Compatibility::Identical)
     }
 }
 
@@ -2248,6 +2392,118 @@ mod tests {
         assert_eq!(
             form.sort_said_of(Some(&mark("[proper=True]")), "proper"),
             None
+        );
+    }
+
+    // ---- what a newer Form changes ------------------------------------------------------
+
+    #[test]
+    fn a_new_attribute_is_conservative_and_the_same_form_is_identical() {
+        let older = hierarchical();
+        let newer = hierarchical().number("length");
+
+        let diff = newer.diff(&older).unwrap();
+
+        assert_eq!(
+            diff.changes,
+            [SchemaChange {
+                path: "length".into(),
+                change: "added".into(),
+                compatibility: Compatibility::Conservative
+            }]
+        );
+        assert_eq!(diff.compatibility(), Compatibility::Conservative);
+        assert_eq!(
+            older.diff(&older).unwrap().compatibility(),
+            Compatibility::Identical
+        );
+    }
+
+    #[test]
+    fn widening_atoms_or_the_licensed_sort_widens_and_narrowing_breaks() {
+        let two = MeaningSchema::new().atoms("num", ["sg", "pl"]);
+        let three = MeaningSchema::new().atoms("num", ["sg", "pl", "dual"]);
+        assert_eq!(
+            three.diff(&two).unwrap().compatibility(),
+            Compatibility::Widening
+        );
+        assert_eq!(
+            two.diff(&three).unwrap().compatibility(),
+            Compatibility::Breaking
+        );
+
+        // `pos` licensed at N, then at word: wider. The other way: narrower.
+        let nouns = MeaningSchema::new().with_taxonomy(tags()).sort("pos", "N");
+        let words = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word");
+        let widened = words.diff(&nouns).unwrap();
+        assert_eq!(widened.compatibility(), Compatibility::Widening);
+        assert_eq!(widened.changes[0].change, "licenses `word`, was `N`");
+        assert_eq!(
+            nouns.diff(&words).unwrap().compatibility(),
+            Compatibility::Breaking
+        );
+    }
+
+    #[test]
+    fn a_removed_attribute_or_an_added_agreement_breaks_and_a_dropped_agreement_widens() {
+        let older = tagger();
+        let without = MeaningSchema::new()
+            .atoms("pos", ["noun", "verb", "adj", "det"])
+            .flag("proper");
+        let removed = without.diff(&older).unwrap();
+        assert_eq!(removed.changes[0].path, "agr");
+        assert_eq!(removed.compatibility(), Compatibility::Breaking);
+
+        let plain = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("left", "N")
+            .sort("right", "N");
+        let agreeing = plain.clone().agree("left", "right");
+        assert_eq!(
+            agreeing.diff(&plain).unwrap().compatibility(),
+            Compatibility::Breaking
+        );
+        assert_eq!(
+            plain.diff(&agreeing).unwrap().compatibility(),
+            Compatibility::Widening
+        );
+    }
+
+    #[test]
+    fn a_nested_change_is_reported_at_its_path_and_a_changed_hierarchy_counts() {
+        let older = hierarchical();
+        // head.pos licensed at N becomes licensed at NN: narrower, at `head.pos`.
+        let narrowed = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word")
+            .node("head", MeaningSchema::new().sort("pos", "NN"))
+            .flag("proper");
+        let diff = narrowed.diff(&older).unwrap();
+        assert_eq!(diff.changes.len(), 1);
+        assert_eq!(diff.changes[0].path, "head.pos");
+        assert_eq!(diff.compatibility(), Compatibility::Breaking);
+
+        // The hierarchy itself widens: a clash becomes a unification.
+        let wider_tags = Taxonomy::from_edges(tags().dag().edges().into_iter().chain([
+            ("NNX".to_string(), "NN".to_string()),
+            ("NNX".to_string(), "NNS".to_string()),
+        ]))
+        .unwrap();
+        let newer = MeaningSchema::new()
+            .with_taxonomy(wider_tags)
+            .sort("pos", "word")
+            .node("head", MeaningSchema::new().sort("pos", "N"))
+            .flag("proper");
+        let diff = newer.diff(&older).unwrap();
+        assert!(diff.changes.is_empty());
+        assert_eq!(diff.compatibility(), Compatibility::Widening);
+        // Losing the hierarchy altogether breaks.
+        let flat = MeaningSchema::new().flag("proper");
+        assert_eq!(
+            flat.diff(&older).unwrap().compatibility(),
+            Compatibility::Breaking
         );
     }
 }

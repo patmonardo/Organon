@@ -279,6 +279,38 @@ Not built: documents produced by a Model (a segmenter's sentences as Documents w
 span as provenance), inter-annotator agreement weighted by the Taxonomy's distance, a layer Form
 persisted in `.frame/lf/corpus`, and layers whose Form is a Signature (trees, relations).
 
+## The kernel as the Agent's Mind: proposals and compatibility
+
+The Rust crate is the **determinative** logic (admit, refuse with a ground, entail); the Agent
+(TS) is **reflective**: where the Concept lacks a Mark it invokes, crafts a Mark, and that proposal
+re-enters the same determinative check. So the kernel must be able to answer, for the Mind about
+itself, *what would this Mark change about me?* without changing anything.
+
+- **`Compatibility`** is the verdict on the marks and annotations made under the older Form:
+  `Identical`; `Conservative` (only new things added; nothing among the old sorts changed);
+  `Widening` (nothing admitted is now refused, but some old sorts relate more: a pair that
+  clashed now unifies); `Breaking` (a sort removed, a subsumption lost, a unification that gives
+  another sort or none, a restriction narrowed, an agreement or constraint added).
+- **Taxonomy:** `diff(&newer)` (sorts added and removed, subsumptions and unifications gained,
+  lost and changed, over the sorts the two share; the unification part is a comparison of the two
+  unify tables); `extended_with(edges)` is a checked dry run that returns the extended Taxonomy and
+  its diff, or the refusal with `repair_edges`; `extended_with_repairs` / `from_edges_repaired`
+  add the joins a proposal needs until it is bounded complete and report which. (A repair now
+  reuses an existing join of the same name instead of looping.)
+- **Signature:** `diff` over appropriateness, value restrictions (widened or narrowed against
+  the newer hierarchy) and constraints.
+- **Model Form:** `MeaningSchema::diff` (attributes, atoms, licensed sorts, agreements,
+  hierarchy); `MetaFrame::propose_form(&newer)` also reports which Features' marks would stop
+  being appropriate. Asking changes nothing; `with_schema` is the accepting.
+- **Layer Form:** `LayerForm::extended_with` and `compatibility_with`, and
+  `LayerValuation::stale_but_conformant`: annotations made under an older guideline are *stale*
+  (a new fingerprint) but, when the new Form is a non-breaking extension and accepts all of them,
+  they mean what they meant.
+
+Not built: recording the invocation as a stage in `.frame/` history (who proposed what, the
+verdict, the new fingerprint), a stable JSON/Arrow protocol for the verdicts, and a Signature
+`extended_with`.
+
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**

@@ -39,7 +39,9 @@ use crate::collections::dataset::corpus::annotation::{
 };
 use crate::collections::dataset::corpus::core::Corpus;
 use crate::collections::dataset::feature::role::Provenance;
-use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError};
+use crate::collections::dataset::language::taxonomy::{
+    Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
+};
 use crate::collections::dataset::model::appropriateness::{
     Inappropriate, MeaningSchema, RealizedMeanings,
 };
@@ -172,6 +174,42 @@ impl LayerForm {
             .collect())
     }
 
+    /// A proposal: this Form with `edges` added to its tagset, `(sort, more general sort)`.
+    /// The extended Form and what it changes ([`TaxonomyDiff`]), or why the tagset would not be
+    /// a Taxonomy, with the repair where there is one. This Form is unchanged.
+    pub fn extended_with(
+        &self,
+        edges: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<(LayerForm, TaxonomyDiff), LayerError> {
+        let (taxonomy, diff) = self.taxonomy.extended_with(edges)?;
+        Ok((
+            LayerForm {
+                taxonomy,
+                ..self.clone()
+            },
+            diff,
+        ))
+    }
+
+    /// How this Form relates to an `older` one of the same layer, in terms of the annotations the
+    /// older one admitted: the tagset's [`Compatibility`], and the licensed sort, which may widen
+    /// (this one licenses a sort above the old) but not narrow.
+    pub fn compatibility_with(&self, older: &LayerForm) -> Result<Compatibility, LayerError> {
+        let tagset = older.taxonomy.diff(&self.taxonomy)?.compatibility();
+        let licensed = if self.licensed == older.licensed {
+            Compatibility::Identical
+        } else if self
+            .taxonomy
+            .subsumes(&self.licensed, &older.licensed)
+            .unwrap_or(false)
+        {
+            Compatibility::Widening
+        } else {
+            Compatibility::Breaking
+        };
+        Ok(tagset.max(licensed))
+    }
+
     /// The guideline an annotation under this Form carries: `<layer>@<first 12 of the
     /// fingerprint>`. A different tagset is a different guideline version, by construction.
     pub fn guideline_version(&self) -> Result<String, LayerError> {
@@ -247,6 +285,20 @@ impl LayerValuation {
     /// under another tagset (or none that is pinned), which this Form cannot vouch for.
     pub fn stale_guidelines(&self) -> &BTreeSet<String> {
         &self.stale
+    }
+
+    /// Whether the annotations this Form calls stale are stale only by version. Their guideline is
+    /// `older`'s, this Form is not a breaking change from it, and every one of them is accepted:
+    /// they mean what they meant, under a newer tagset. (A plain stale layer cannot say that.)
+    pub fn stale_but_conformant(&self, older: &LayerForm) -> Result<bool, LayerError> {
+        let only_older = self
+            .stale
+            .iter()
+            .all(|version| *version == older.guideline_version().unwrap_or_default());
+        Ok(!self.stale.is_empty()
+            && only_older
+            && self.refused.is_empty()
+            && self.form.compatibility_with(older)? != Compatibility::Breaking)
     }
 
     /// How many accepted annotations of each sort: `(sort, n)`.
@@ -639,5 +691,123 @@ mod tests {
             valuation.accepted().height() + valuation.refused().height(),
             6
         );
+    }
+
+    // ---- extending a layer's Form -----------------------------------------------------
+
+    /// Every token tagged, so nothing is refused.
+    fn fully_tagged(form: &LayerForm) -> Corpus {
+        let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).expect("corpus");
+        let tagger = LookupTagger::new(HashMap::from([
+            (s("the"), s("DT")),
+            (s("a"), s("DT")),
+            (s("dog"), s("NN")),
+            (s("cat"), s("NN")),
+            (s("barks"), s("VBZ")),
+            (s("purrs"), s("VBZ")),
+        ]));
+        corpus
+            .annotate_tags(
+                &WhitespaceTokenizer,
+                &tagger,
+                &form.provenance("lookup", "dictionary").unwrap(),
+            )
+            .unwrap();
+        corpus
+    }
+
+    #[test]
+    fn a_conservative_extension_leaves_old_annotations_stale_but_conformant() {
+        let old = form();
+        let corpus = fully_tagged(&old);
+
+        // The proposal: JJ joins the tagset beneath `word`.
+        let (newer, diff) = old.extended_with([(s("JJ"), s("word"))]).expect("proposal");
+
+        assert_eq!(diff.compatibility(), Compatibility::Conservative);
+        assert_eq!(
+            newer.compatibility_with(&old).unwrap(),
+            Compatibility::Conservative
+        );
+        // A new guideline version, so the old annotations are stale to it ...
+        assert_ne!(
+            newer.guideline_version().unwrap(),
+            old.guideline_version().unwrap()
+        );
+        let valuation = corpus.layer_valuation(&newer).unwrap();
+        assert_eq!(valuation.stale_guidelines().len(), 1);
+        // ... but nothing is refused and nothing means anything else: conformant.
+        assert!(valuation.refused().is_empty());
+        assert!(valuation.stale_but_conformant(&old).unwrap());
+        // `old` itself is unchanged by the proposal.
+        assert!(!old.taxonomy().contains("JJ"));
+    }
+
+    #[test]
+    fn a_breaking_extension_is_not_conformant_even_when_nothing_is_refused() {
+        let old = form();
+        let corpus = fully_tagged(&old);
+        // Move NN under V: it is no longer a noun. Every old annotation is still *accepted* (it
+        // is still a word), but `NN` now means something else, and the Form says so.
+        let moved = Taxonomy::from_edges(
+            [
+                ("N", "word"),
+                ("V", "word"),
+                ("DET", "word"),
+                ("NN", "V"),
+                ("NNS", "N"),
+                ("VB", "V"),
+                ("VBZ", "V"),
+                ("DT", "DET"),
+            ]
+            .map(|(a, b)| (s(a), s(b))),
+        )
+        .unwrap();
+        let newer = LayerForm::new("pos", moved, "word")
+            .unwrap()
+            .with_reading(ValueReading::After('/'));
+
+        assert_eq!(
+            newer.compatibility_with(&old).unwrap(),
+            Compatibility::Breaking
+        );
+        let valuation = corpus.layer_valuation(&newer).unwrap();
+        assert!(valuation.refused().is_empty());
+        assert!(!valuation.stale_but_conformant(&old).unwrap());
+    }
+
+    #[test]
+    fn narrowing_what_a_layer_licenses_is_breaking_and_widening_is_not() {
+        let word = form();
+        let nouns = LayerForm::new("pos", tagset(), "N")
+            .unwrap()
+            .with_reading(ValueReading::After('/'));
+
+        assert_eq!(
+            nouns.compatibility_with(&word).unwrap(),
+            Compatibility::Breaking
+        );
+        assert_eq!(
+            word.compatibility_with(&nouns).unwrap(),
+            Compatibility::Widening
+        );
+        assert_eq!(
+            word.compatibility_with(&word).unwrap(),
+            Compatibility::Identical
+        );
+    }
+
+    #[test]
+    fn a_proposal_that_is_not_a_tagset_comes_back_with_its_repair() {
+        let error = form()
+            .extended_with(
+                [("X", "NN"), ("X", "VB"), ("Y", "NN"), ("Y", "VB")].map(|(a, b)| (s(a), s(b))),
+            )
+            .expect_err("not bounded complete");
+
+        let LayerError::Taxonomy(error) = error else {
+            panic!("a taxonomy error")
+        };
+        assert!(error.repair_edges().is_some(), "{error}");
     }
 }

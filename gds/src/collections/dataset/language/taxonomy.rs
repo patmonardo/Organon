@@ -30,7 +30,7 @@
 //! subtree is as large as the whole set of common subsorts, and a pair with common
 //! subsorts but no such sort is the violation.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::collections::dataframe::{col, GDSDataFrame, JoinType, UniqueKeepStrategy};
@@ -53,6 +53,72 @@ const X: &str = "x";
 const SIZE: &str = "size";
 const COMMON: &str = "common";
 
+/// How a newer Form relates to an older one, in terms of the *marks* (partial structures) the
+/// older one admitted: do they still mean what they meant?
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Compatibility {
+    /// Nothing changed.
+    Identical,
+    /// Only new things were added. Nothing among the old sorts changed: every old fact, every
+    /// old unification, holds exactly as before. Old marks and annotations mean what they meant.
+    Conservative,
+    /// Nothing that was admitted is now refused, but some old sorts relate more than they did
+    /// (a new subsumption, or a pair that used to clash now unifies). Old marks remain
+    /// appropriate; some that were contradictory no longer are.
+    Widening,
+    /// Something that held no longer does: a sort removed, a subsumption lost, a unification
+    /// that now gives another sort or none. Old marks may be refused or mean something else.
+    Breaking,
+}
+
+impl fmt::Display for Compatibility {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Identical => "identical",
+            Self::Conservative => "conservative",
+            Self::Widening => "widening",
+            Self::Breaking => "breaking",
+        })
+    }
+}
+
+/// What changed between two Taxonomies, stated over the sorts they share. A *newer* hierarchy
+/// is compared with an *older* one; a subsumption is `(general, specific)`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TaxonomyDiff {
+    pub added_sorts: BTreeSet<String>,
+    pub removed_sorts: BTreeSet<String>,
+    /// Among shared sorts: `general` subsumes `specific` now, and did not.
+    pub gained_subsumptions: BTreeSet<(String, String)>,
+    /// Among shared sorts: it did, and no longer does.
+    pub lost_subsumptions: BTreeSet<(String, String)>,
+    /// A pair of shared sorts (`a <= b`) that clashed and now unify.
+    pub unify_gained: BTreeSet<(String, String)>,
+    /// A pair of shared sorts that unified and now clash.
+    pub unify_lost: BTreeSet<(String, String)>,
+    /// A pair of shared sorts that unify to another sort now: `(a, b, was, now)`.
+    pub unify_changed: Vec<(String, String, String, String)>,
+}
+
+impl TaxonomyDiff {
+    /// The verdict on marks written under the older hierarchy.
+    pub fn compatibility(&self) -> Compatibility {
+        if !self.removed_sorts.is_empty()
+            || !self.lost_subsumptions.is_empty()
+            || !self.unify_lost.is_empty()
+            || !self.unify_changed.is_empty()
+        {
+            Compatibility::Breaking
+        } else if !self.gained_subsumptions.is_empty() || !self.unify_gained.is_empty() {
+            Compatibility::Widening
+        } else if !self.added_sorts.is_empty() {
+            Compatibility::Conservative
+        } else {
+            Compatibility::Identical
+        }
+    }
+}
+
 /// A hierarchy that cannot be a Taxonomy, or a sort it does not have.
 #[derive(Debug)]
 pub enum TaxonomyError {
@@ -73,6 +139,8 @@ pub enum TaxonomyError {
     },
     /// A sort the Taxonomy does not have.
     UnknownSort(String),
+    /// Adding joins to make the hierarchy bounded complete did not settle.
+    TooManyRepairs,
 }
 
 impl TaxonomyError {
@@ -95,6 +163,7 @@ impl TaxonomyError {
                 .chain(
                     candidates
                         .iter()
+                        .filter(|candidate| *candidate != suggested_join)
                         .map(|candidate| (candidate.clone(), suggested_join.clone())),
                 )
                 .collect(),
@@ -127,6 +196,9 @@ impl fmt::Display for TaxonomyError {
                  and above them"
             ),
             Self::UnknownSort(sort) => write!(f, "taxonomy has no sort `{sort}`"),
+            Self::TooManyRepairs => {
+                write!(f, "taxonomy: its sorts could not be made bounded complete")
+            }
         }
     }
 }
@@ -205,6 +277,44 @@ impl Taxonomy {
         Self::from_dag(dag).expect("sorts directly below bot are bounded complete")
     }
 
+    /// A Taxonomy from `edges`, made bounded complete by adding the join sorts it needs: where
+    /// two sorts have several most general common subsorts, a sort below both and above those
+    /// ([`TaxonomyError::repair_edges`]), until none is left. Returns the Taxonomy and the repair
+    /// edges that were added, so the caller can see what it did not ask for. Any other fault (a
+    /// cycle, `bot` below something) is still an error.
+    pub fn from_edges_repaired(
+        edges: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<(Self, Vec<(String, String)>), TaxonomyError> {
+        let mut all: Vec<(String, String)> = edges.into_iter().collect();
+        let mut added = Vec::new();
+        for _ in 0..64 {
+            match Taxonomy::from_edges(all.clone()) {
+                Ok(done) => return Ok((done, added)),
+                Err(error) => match error.repair_edges() {
+                    Some(repair) => {
+                        added.extend(repair.iter().cloned());
+                        all.extend(repair);
+                    }
+                    None => return Err(error),
+                },
+            }
+        }
+        Err(TaxonomyError::TooManyRepairs)
+    }
+
+    /// As [`Taxonomy::extended_with`], but where the proposal is not bounded complete the joins it
+    /// needs are added: the extended Taxonomy, what it changes, and the repair edges that were
+    /// added on the proposer's behalf.
+    pub fn extended_with_repairs(
+        &self,
+        edges: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<(Taxonomy, TaxonomyDiff, Vec<(String, String)>), TaxonomyError> {
+        let all = self.dag.edges().into_iter().chain(edges);
+        let (extended, repairs) = Taxonomy::from_edges_repaired(all)?;
+        let diff = self.diff(&extended)?;
+        Ok((extended, diff, repairs))
+    }
+
     /// A Taxonomy from a [`Dag`]: `bot` is added as the root and every sort with
     /// nothing above it is put directly below it, and the result is refused unless
     /// it is bounded complete.
@@ -224,7 +334,12 @@ impl Taxonomy {
         let (_, ambiguous) = common_below(&dag)?;
         if let Some((a, b)) = first_pair(&ambiguous)? {
             let candidates: Vec<String> = dag.greatest_common_below(&a, &b).into_iter().collect();
-            let suggested_join = format!("{a}&{b}");
+            // The join is named for the pair; if that name is already a sort (an earlier repair
+            // made it) and is one of the candidates, it is the join, and the others go under it.
+            let mut suggested_join = format!("{a}&{b}");
+            while dag.contains(&suggested_join) && !candidates.contains(&suggested_join) {
+                suggested_join.push('\'');
+            }
             return Err(TaxonomyError::NotBoundedComplete {
                 a,
                 b,
@@ -259,6 +374,111 @@ impl Taxonomy {
         let (unifiers, ambiguous) = common_below(&self.dag)?;
         debug_assert!(ambiguous.is_empty(), "a Taxonomy is bounded complete");
         Ok(unifiers)
+    }
+
+    /// `(a, b) -> unifier` for every pair `a <= b` that unifies.
+    fn unify_map(&self) -> Result<BTreeMap<(String, String), String>, TaxonomyError> {
+        let table = self.unify_table()?;
+        let column = |name: &str| -> Result<Vec<String>, TaxonomyError> {
+            Ok(table
+                .get_column(name)
+                .map_err(DagFrameError::Frame)?
+                .str()
+                .map_err(DagFrameError::Frame)?
+                .into_iter()
+                .map(|value| value.unwrap_or_default().to_string())
+                .collect())
+        };
+        let (a, b, unifier) = (
+            column(UNIFY_A_COLUMN)?,
+            column(UNIFY_B_COLUMN)?,
+            column(UNIFY_UNIFIER_COLUMN)?,
+        );
+        Ok(a.into_iter()
+            .zip(b)
+            .zip(unifier)
+            .map(|((a, b), u)| ((a, b), u))
+            .collect())
+    }
+
+    /// What `newer` changes about `self`, over the sorts they share: sorts added and removed,
+    /// subsumptions gained and lost, unifications gained, lost and changed. The verdict is
+    /// [`TaxonomyDiff::compatibility`].
+    pub fn diff(&self, newer: &Taxonomy) -> Result<TaxonomyDiff, TaxonomyError> {
+        let old_sorts: BTreeSet<&String> = self.sorts().collect();
+        let new_sorts: BTreeSet<&String> = newer.sorts().collect();
+        let shared: BTreeSet<&String> = old_sorts.intersection(&new_sorts).copied().collect();
+        let mut diff = TaxonomyDiff {
+            added_sorts: new_sorts
+                .difference(&old_sorts)
+                .map(|s| (*s).clone())
+                .collect(),
+            removed_sorts: old_sorts
+                .difference(&new_sorts)
+                .map(|s| (*s).clone())
+                .collect(),
+            ..TaxonomyDiff::default()
+        };
+
+        // Subsumption among the shared sorts: a sort is below its ancestors.
+        for specific in &shared {
+            let before = self.dag.ancestors(specific);
+            let after = newer.dag.ancestors(specific);
+            for general in before
+                .iter()
+                .filter(|g| shared.contains(g) && !after.contains(*g))
+            {
+                diff.lost_subsumptions
+                    .insert((general.clone(), (*specific).clone()));
+            }
+            for general in after
+                .iter()
+                .filter(|g| shared.contains(g) && !before.contains(*g))
+            {
+                diff.gained_subsumptions
+                    .insert((general.clone(), (*specific).clone()));
+            }
+        }
+
+        // Unification among the shared sorts, from the two unify tables.
+        let (old_unify, new_unify) = (self.unify_map()?, newer.unify_map()?);
+        let both_shared = |(a, b): &(String, String)| shared.contains(a) && shared.contains(b);
+        for (pair, was) in old_unify.iter().filter(|(pair, _)| both_shared(pair)) {
+            match new_unify.get(pair) {
+                None => {
+                    diff.unify_lost.insert(pair.clone());
+                }
+                Some(now) if now != was => {
+                    diff.unify_changed.push((
+                        pair.0.clone(),
+                        pair.1.clone(),
+                        was.clone(),
+                        now.clone(),
+                    ));
+                }
+                Some(_) => {}
+            }
+        }
+        for pair in new_unify.keys().filter(|pair| both_shared(pair)) {
+            if !old_unify.contains_key(pair) {
+                diff.unify_gained.insert(pair.clone());
+            }
+        }
+        Ok(diff)
+    }
+
+    /// A proposal: this hierarchy with `edges` added, `(sort, more general sort)`. The result
+    /// is the extended Taxonomy and what it changes, or the reason it is not a Taxonomy, with
+    /// the repair [`TaxonomyError::repair_edges`] suggests where there is one. Nothing is
+    /// changed: `self` is the older hierarchy still.
+    pub fn extended_with(
+        &self,
+        edges: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<(Taxonomy, TaxonomyDiff), TaxonomyError> {
+        let all = self.dag.edges().into_iter().chain(edges);
+        let extended = Taxonomy::from_edges(all)?;
+        let diff = self.diff(&extended)?;
+        Ok((extended, diff))
     }
 
     pub fn dag(&self) -> &Dag<String> {
@@ -734,5 +954,169 @@ mod tests {
             refused > 0 && accepted > 0,
             "refused {refused}, accepted {accepted}"
         );
+    }
+
+    // ---- proposals: what a newer hierarchy changes -----------------------------------
+
+    #[test]
+    fn adding_sorts_beneath_what_is_there_is_conservative() {
+        let tags = tags();
+
+        let (extended, diff) = tags
+            .extended_with(edges(&[("JJ", "word"), ("JJR", "JJ")]))
+            .expect("bounded complete");
+
+        assert_eq!(diff.added_sorts, set(&["JJ", "JJR"]));
+        assert_eq!(diff.compatibility(), Compatibility::Conservative);
+        assert!(extended.subsumes("word", "JJR").unwrap());
+        // `tags` itself is untouched.
+        assert!(!tags.contains("JJ"));
+        assert_eq!(
+            tags.diff(&tags).unwrap().compatibility(),
+            Compatibility::Identical
+        );
+    }
+
+    #[test]
+    fn a_new_sort_below_two_old_ones_makes_a_clash_a_unification_and_so_widens() {
+        // NN and NNS clashed; a new NNX below both makes them unify to it.
+        let (_, diff) = tags()
+            .extended_with(edges(&[("NNX", "NN"), ("NNX", "NNS")]))
+            .expect("bounded complete");
+
+        assert_eq!(diff.unify_gained, BTreeSet::from([(s("NN"), s("NNS"))]));
+        assert_eq!(diff.compatibility(), Compatibility::Widening);
+    }
+
+    #[test]
+    fn removing_a_sort_or_moving_it_is_breaking() {
+        let tags = tags();
+        let without_vbd = Taxonomy::from_edges(edges(&[
+            ("N", "word"),
+            ("V", "word"),
+            ("NN", "N"),
+            ("NNS", "N"),
+            ("NNP", "N"),
+            ("NNPS", "NNP"),
+            ("NNPS", "NNS"),
+            ("VB", "V"),
+        ]))
+        .unwrap();
+        let removed = tags.diff(&without_vbd).unwrap();
+        assert_eq!(removed.removed_sorts, set(&["VBD"]));
+        assert_eq!(removed.compatibility(), Compatibility::Breaking);
+
+        // NN moved from N to V: it is no longer a noun.
+        let moved = Taxonomy::from_edges(edges(&[
+            ("N", "word"),
+            ("V", "word"),
+            ("NN", "V"),
+            ("NNS", "N"),
+            ("NNP", "N"),
+            ("NNPS", "NNP"),
+            ("NNPS", "NNS"),
+            ("VB", "V"),
+            ("VBD", "V"),
+        ]))
+        .unwrap();
+        let diff = tags.diff(&moved).unwrap();
+        assert_eq!(diff.lost_subsumptions, BTreeSet::from([(s("N"), s("NN"))]));
+        assert_eq!(diff.compatibility(), Compatibility::Breaking);
+    }
+
+    #[test]
+    fn a_unification_that_gives_another_sort_is_breaking() {
+        // c was the unifier of a and b; a new d sits between and is now the unifier.
+        let old = Taxonomy::from_edges(edges(&[("c", "a"), ("c", "b")])).unwrap();
+
+        let (_, diff) = old
+            .extended_with(edges(&[("d", "a"), ("d", "b"), ("c", "d")]))
+            .expect("bounded complete");
+
+        assert_eq!(diff.unify_changed, [(s("a"), s("b"), s("c"), s("d"))]);
+        assert_eq!(diff.compatibility(), Compatibility::Breaking);
+    }
+
+    #[test]
+    fn a_proposal_that_is_not_a_taxonomy_comes_back_with_its_repair() {
+        // x and y below p and q: the proposal is not bounded complete, and says how to fix it.
+        let base = Taxonomy::from_edges(edges(&[("p", "bot"), ("q", "bot")])).unwrap();
+
+        let error = base
+            .extended_with(edges(&[("x", "p"), ("x", "q"), ("y", "p"), ("y", "q")]))
+            .expect_err("not bounded complete");
+
+        let repair = error.repair_edges().expect("a repair");
+        let (repaired, diff) = base
+            .extended_with(
+                edges(&[("x", "p"), ("x", "q"), ("y", "p"), ("y", "q")])
+                    .into_iter()
+                    .chain(repair),
+            )
+            .expect("repaired");
+        assert!(repaired.contains("p&q"));
+        // p and q used to clash; they now unify to the join: widening.
+        assert_eq!(diff.compatibility(), Compatibility::Widening);
+    }
+
+    #[test]
+    fn a_proposal_can_be_repaired_until_it_is_a_taxonomy() {
+        // X and Y under NN and VB: the first repair (a join of N and V) exposes N and VB, and so on.
+        let (extended, diff, repairs) = tags()
+            .extended_with_repairs(edges(&[("X", "NN"), ("X", "VB"), ("Y", "NN"), ("Y", "VB")]))
+            .expect("repaired");
+
+        assert!(!repairs.is_empty());
+        // N and V clashed; now they unify, to a join that X and Y are below, and so do the rest.
+        let join = extended.unify("N", "V").unwrap().expect("a unifier");
+        assert!(extended.subsumes(&join, "X").unwrap() && extended.subsumes(&join, "Y").unwrap());
+        assert!(extended.unify("NN", "VB").unwrap().is_some());
+        assert_eq!(diff.compatibility(), Compatibility::Widening);
+        // Nothing that is not a repair of bounded completeness is repaired: a cycle stays an error.
+        assert!(matches!(
+            Taxonomy::from_edges_repaired(edges(&[("a", "b"), ("b", "a")])),
+            Err(TaxonomyError::Dag(_))
+        ));
+    }
+}
+
+#[cfg(test)]
+mod debug_repair {
+    use super::*;
+    #[test]
+    fn dbg() {
+        let e = |p: &[(&str, &str)]| -> Vec<(String, String)> {
+            p.iter()
+                .map(|(a, b)| (a.to_string(), b.to_string()))
+                .collect()
+        };
+        let mut all = e(&[
+            ("N", "word"),
+            ("V", "word"),
+            ("NN", "N"),
+            ("NNS", "N"),
+            ("VB", "V"),
+            ("X", "NN"),
+            ("X", "VB"),
+            ("Y", "NN"),
+            ("Y", "VB"),
+        ]);
+        for i in 0..6 {
+            match Taxonomy::from_edges(all.clone()) {
+                Ok(_) => {
+                    eprintln!("ok at {i}");
+                    break;
+                }
+                Err(err) => {
+                    eprintln!("{i}: {err}");
+                    if let Some(r) = err.repair_edges() {
+                        eprintln!("   add {r:?}");
+                        all.extend(r)
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
     }
 }
