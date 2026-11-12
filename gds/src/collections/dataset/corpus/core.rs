@@ -890,9 +890,10 @@ mod tests {
     fn a_metaframe_stage_revises_the_corpus_and_the_frames_stay_aligned() {
         use crate::collections::dataframe::{col, lit};
         use crate::collections::dataset::feature::Feature;
+        use crate::collections::dataset::meta_frame::MetaFrame;
         use crate::collections::dataset::model::prep::FeatureMark;
         use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-        use crate::collections::dataset::plan::{EvalMode, MetaFrame, Plan, PlanEnv, PlanSource};
+        use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
 
         let mut corpus =
             Corpus::from_texts(&["alpha", "beta gamma", "alpha", "delta epsilon zeta"])

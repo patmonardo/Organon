@@ -38,7 +38,7 @@ use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
 
-use super::{EvalMode, Plan, PlanEnv, PlanError};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError};
 
 #[derive(Debug, thiserror::Error)]
 pub enum MetaFrameError {

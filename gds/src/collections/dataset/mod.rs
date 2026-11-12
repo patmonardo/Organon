@@ -68,6 +68,7 @@ pub mod frame;
 pub mod lab;
 pub mod language;
 pub mod logic;
+pub mod meta_frame;
 pub mod model;
 pub mod oculus;
 pub mod plan;

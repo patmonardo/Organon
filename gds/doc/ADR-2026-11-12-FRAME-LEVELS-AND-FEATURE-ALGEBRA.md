@@ -1,0 +1,82 @@
+# ADR: Frames as Levels, and a Feature-Based Algebra
+
+- Date: 2026-11-12
+- Status: Direction. Items marked *confirmed* were stated by the project owner;
+  items marked *proposed* are the implementer's reading and need confirmation.
+- Scope: `collections::dataset` module structure, the on-disk Frame folder, and
+  where the algebra lives.
+- Follows: `ADR-2026-11-11-DATAFRAME-BASE-DATASET-SUPER-CLIENT.md`.
+
+## Vocabulary
+
+Per the Oculus handoff, Sanskrit terms stay in documents; code uses engineering
+names.
+
+| Engineering | Term | Reading |
+|---|---|---|
+| Model | *āśraya*, basis | what the cognition depends on |
+| Feature | *ālambana*, support | the object-support; the middle moment; the Law of contact (*sparśa*) |
+| Plan | principle (*ākāra*, manner, *proposed*) | how the determination is taken up |
+| the Triad `<Model, Feature, Plan>` | *jñāna*, the Concept | encloses Essential Being as Ground and Relation |
+| a Frame | *vijñāna*, the Idea | the Concept united with its realization |
+
+VAK 2.34 itself states basis, cognitive condition and manner as the three things
+consciousness and its mental factors share, which is where the triple comes from.
+
+## Confirmed
+
+- **Three Frames, one hidden folder.** A Dataset is a folder (a point, "dot"). One
+  hidden `.frame/` holds `df/`, `mf/` and `lf/`, each holding its triad:
+  `df` = `<GDSDataFrame, GDSLazyFrame, GDSPlan>`, `mf` = `<Model, Feature, Plan>`,
+  `lf` = `<Corpus, Language, Logic>`. The lowered Polars plan lives in `df/plan/`
+  and our Plan in `mf/plan/`.
+- **The Frames are Levels, vertically.** `df`, `mf` and `lf` are three chained
+  dyads, each End:Beginning, and together a triad of levels: `df + mf = lf`.
+  Base, Essence, Principle. LogicFrame is the DataFrame and the MetaFrame taken
+  together, which `LogicFrame::with_materialization` already expresses.
+- **`language`, not `lm`.** A language model is one member of `language`.
+- **A Frame is a vijñāna that encloses jñāna** within an End:Beginning dyad. In
+  code, the deferred `MetaFrame` is the Concept, `MetaFrameMaterialization` is
+  the Idea, and `then` is End to Beginning.
+- **The algebra is Feature-based.** All of the action belongs to the Feature, the
+  middle moment of the middle Frame. It is where the Model meets what is
+  presented.
+- **The MetaFrame is not a member of `plan/`.** The enclosure of the triad does
+  not belong inside one of its members. Done: it is now `dataset::meta_frame`.
+
+## Proposed
+
+1. **Polars `Expr` enters the system only through Features.** The Plan's steps
+   name Features (`project(features)`, `select(feature predicate)`) and lowering
+   resolves each to its expression. Then "no Plan step without a Feature that
+   generated it" holds by construction; today it is only checked afterwards, by
+   `lowered_polars_plan_carries_exactly_the_authored_expressions`. This also
+   subsumes the open item "a Feature should be a named additive expression, not a
+   Plan wrapper". The Oculus handoff already writes the algebra this way
+   (`Project(features, P)`), and `FeatureSpace` already has the operations
+   (`union`, `merge`, `keep`, `drop`, `rename`, `intersect`, `compose`,
+   `pipeline`).
+2. **Box 2 admission is the point of contact.** `lower_additive` takes the
+   Model's mark, the frame's resolved schema and the realized column together and
+   admits or refuses. That is the one place the three meet, so it is where the
+   Feature algebra's laws should live.
+3. **Model is the Ground and Plan is the Relation** (relational algebra), with
+   Feature as the determinate middle. *Needs confirmation.*
+
+## Staged plan
+
+1. Separate the MetaFrame from `plan/`. **Done.**
+2. Feature algebra: Feature carries the expression, Plan steps name Features.
+3. `.frame/` writer: the layout above, a `frame.json` manifest, and one record per
+   stage whose Beginning fingerprint equals the previous stage's End fingerprint,
+   checked on read.
+4. LogicFrame as `df + mf`: its record composes the other two.
+5. Vocabulary pass: `<Corpus, Language, Logic>` and Basis/Support/Principle in the
+   docs, without editing the doctrine files unasked.
+
+## Open
+
+- Does Plan keep Join, Union and Difference as relational operators over
+  MetaFrames, or do they become operations on Features?
+- Does each stage's `df` End equal its `mf` Beginning, and `mf` End equal `lf`
+  Beginning, or is the End:Beginning only between stages of one Frame?

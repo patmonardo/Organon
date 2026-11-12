@@ -8,7 +8,7 @@ use crate::collections::dataset::dsl::functions::model::preprocessing::padded_ev
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 use crate::collections::dataset::language::{LanguageModel, LmError};
 use crate::collections::dataset::logic::LogicForm;
-use crate::collections::dataset::plan::MetaFrameMaterialization;
+use crate::collections::dataset::meta_frame::MetaFrameMaterialization;
 use crate::form::program::ProgramFeature;
 use crate::ml::nlp::sem::logic::{LogicParseError, LogicParser};
 
@@ -214,9 +214,10 @@ mod tests {
     fn logic_frame_preserves_dataframe_and_metaframe_return() {
         use crate::collections::dataframe::{col, lit};
         use crate::collections::dataset::feature::Feature;
+        use crate::collections::dataset::meta_frame::MetaFrame;
         use crate::collections::dataset::model::prep::FeatureMark;
         use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-        use crate::collections::dataset::plan::{EvalMode, MetaFrame, Plan, PlanEnv, PlanSource};
+        use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
         use crate::collections::dataset::Dataset;
         use crate::tbl_def;
 

@@ -16,7 +16,8 @@
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::feature::role::Provenance;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
-use gds::collections::dataset::plan::{EvalMode, MetaFrame, PlanEnv};
+use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
