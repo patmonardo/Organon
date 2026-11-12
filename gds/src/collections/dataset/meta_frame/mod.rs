@@ -29,9 +29,11 @@ use crate::collections::dataset::feature::mediator::{
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::model::appropriateness::{
-    unify_under, Inappropriate, MeaningSchema, RealizedMeanings,
+    unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings,
 };
-use crate::collections::dataset::model::dependency::{DependencyCycle, FeatureDependencies};
+use crate::collections::dataset::model::dependency::{
+    DependencyCycle, FeatureDependencies, TypedLink,
+};
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
@@ -125,6 +127,24 @@ impl MetaFrame {
     /// first whatever order they were written in.
     pub fn dependencies(&self) -> &FeatureDependencies {
         &self.dependencies
+    }
+
+    /// The dependencies typed by the Model's Form: each link with whether it is well typed
+    /// (the provider promises a sort at or below the one the reader requires), ill typed,
+    /// or untyped. Without a Form every link is untyped.
+    pub fn typed_dependencies(&self) -> Vec<TypedLink> {
+        match &self.schema {
+            Some(schema) => self.dependencies.typed(&self.essence.features, schema),
+            None => self
+                .dependencies
+                .links()
+                .iter()
+                .map(|link| TypedLink {
+                    link: link.clone(),
+                    typing: EdgeTyping::Untyped,
+                })
+                .collect(),
+        }
     }
 
     pub fn essence(&self) -> &ModelEssence {
@@ -255,6 +275,9 @@ pub enum RefusalReason {
     /// A Feature it reads a column from was refused, so the column is not there. The
     /// ground names the Feature and why it was refused.
     DependsOnRefused,
+    /// It reads a column as one sort, but the Feature that provides it promises a
+    /// broader one: the dependency is ill typed under the Model's Form.
+    IllTypedDependency,
 }
 
 impl RefusalReason {
@@ -265,6 +288,7 @@ impl RefusalReason {
             Self::Deferred => "deferred",
             Self::Inappropriate => "inappropriate",
             Self::DependsOnRefused => "depends-on-refused",
+            Self::IllTypedDependency => "ill-typed-dependency",
         }
     }
 }
@@ -311,6 +335,17 @@ pub struct PersistentModel {
     pub essence: Option<FeatStruct>,
 }
 
+/// A Feature promised a sort for a column it added, and the data does not keep the promise.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BrokenPromise {
+    pub feature: String,
+    pub column: String,
+    /// The sort or atom the Feature's mark promised for the column.
+    pub promised: String,
+    /// The values in the column that are not at or below it.
+    pub offending: std::collections::BTreeSet<String>,
+}
+
 /// What was admitted and what was refused, with reasons. The refusals are the
 /// MetaFrame's record of determinate nonappearance: they are kept, not dropped,
 /// and [`Admission::refusals_frame`] makes them queryable with Polars.
@@ -352,6 +387,10 @@ impl Admission {
                 ),
                 ExecutionAction::SkippedDependency => (
                     RefusalReason::DependsOnRefused,
+                    executed.ground.clone().unwrap_or_default(),
+                ),
+                ExecutionAction::SkippedIllTyped => (
+                    RefusalReason::IllTypedDependency,
                     executed.ground.clone().unwrap_or_default(),
                 ),
                 ExecutionAction::SkippedDeferred => {
@@ -419,6 +458,53 @@ pub struct MetaFrameMaterialization {
 impl MetaFrameMaterialization {
     pub fn meta_frame(&self) -> &MetaFrame {
         &self.meta_frame
+    }
+
+    /// The promises the data does not keep. An admitted Feature whose mark says a sort for
+    /// a column it added (under the Model's Form) promises the column holds that sort or
+    /// below; this reads the column and reports the values that are not. Typed edges check
+    /// the promises against what readers require before anything runs; this is the Valuation
+    /// holding the provider to its word afterwards.
+    pub fn broken_promises(&self) -> Vec<BrokenPromise> {
+        let Some(schema) = self.meta_frame.schema() else {
+            return Vec::new();
+        };
+        let admission = self.admission();
+        let mut broken = Vec::new();
+        for (index, marked) in self.meta_frame.essence().features.iter().enumerate() {
+            let feature = marked
+                .feature
+                .name()
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("feature-{index}"));
+            if !admission.is_admitted(&feature) {
+                continue;
+            }
+            for column in marked.feature.plan().added_columns() {
+                let Some(promised) = schema.sort_said_of(marked.mark.as_ref(), &column) else {
+                    continue;
+                };
+                let Ok(values) = self.appearance.table().get_column(&column) else {
+                    continue;
+                };
+                let Ok(values) = values.str() else { continue };
+                let offending: std::collections::BTreeSet<String> = values
+                    .into_iter()
+                    .flatten()
+                    .filter(|value| !schema.keeps_promise(&column, &promised, value))
+                    .map(str::to_string)
+                    .collect();
+                if !offending.is_empty() {
+                    broken.push(BrokenPromise {
+                        feature: feature.clone(),
+                        column,
+                        promised,
+                        offending,
+                    });
+                }
+            }
+        }
+        broken
     }
 
     pub fn appearance(&self) -> &Dataset {
@@ -1616,6 +1702,137 @@ mod tests {
             RefusalReason::Unrealizable
         );
         assert_eq!(values(&stage, "report"), [3, 5, 7]);
+    }
+
+    /// A provider adds `pos`; a reader reads it. The Form licenses `pos` as any word sort.
+    fn tagged(
+        provider_mark: Option<&str>,
+        reader_mark: Option<&str>,
+        provides: &str,
+    ) -> MetaFrameMaterialization {
+        let provider = additive("pos", lit(provides.to_string()));
+        let reader = additive("is_name", col("pos").eq(lit("NNP")));
+        let mark = |feature, text: Option<&str>| match text {
+            Some(text) => FeatureMark::optional(feature, parsed(text)),
+            None => FeatureMark::contingent(feature),
+        };
+        MetaFrame::build(
+            spec("model:typed"),
+            None,
+            vec![mark(reader, reader_mark), mark(provider, provider_mark)],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(hierarchical_tagger())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage")
+    }
+
+    #[test]
+    fn a_dependency_is_well_typed_when_the_provider_promises_a_sort_at_or_below_the_readers() {
+        // The reader requires NNP; the provider promises NNPS, which is below it.
+        let stage = tagged(Some("[pos='NNPS']"), Some("[pos='NNP']"), "NNPS");
+
+        assert_eq!(stage.admission().admitted(), ["is_name", "pos"]);
+        let typed = stage.meta_frame().typed_dependencies();
+        assert_eq!(typed.len(), 1);
+        assert_eq!(
+            typed[0].typing,
+            EdgeTyping::WellTyped {
+                column: "pos".into()
+            }
+        );
+        assert!(stage.broken_promises().is_empty());
+    }
+
+    #[test]
+    fn a_reader_that_requires_more_than_its_provider_promises_is_refused() {
+        // The reader requires NNP; the provider only promises N.
+        let stage = tagged(Some("[pos='N']"), Some("[pos='NNP']"), "NNP");
+
+        // The provider is fine; the edge is not. The reader is refused for the type of what
+        // it reads, not because the provider failed.
+        assert_eq!(stage.admission().admitted(), ["pos"]);
+        let refusal = &stage.admission().refused()[0];
+        assert_eq!(refusal.feature, "is_name");
+        assert_eq!(refusal.reason, RefusalReason::IllTypedDependency);
+        assert_eq!(
+            refusal.ground,
+            "reads `pos` as `NNP`, but `pos` provides only `N`"
+        );
+        assert_eq!(
+            stage.meta_frame().typed_dependencies()[0].typing,
+            EdgeTyping::IllTyped {
+                column: "pos".into(),
+                requires: "NNP".into(),
+                provides: "N".into()
+            }
+        );
+        // The image records it under its own kind and language, and the refusals as a table.
+        let kinds: Vec<&str> = stage
+            .image()
+            .tables
+            .features
+            .iter()
+            .map(|f| f.kind.as_str())
+            .collect();
+        // (the provider's mark N is entailed by the reader's NNP, which was written first: Necessary)
+        assert_eq!(kinds, ["skipped-ill-typed", "applied-required"]);
+        assert!(stage
+            .image()
+            .tables
+            .constraints
+            .iter()
+            .any(|row| row.language == "dependency-type"));
+        assert_eq!(stage.admission().refusals_frame().unwrap().shape(), (1, 3));
+    }
+
+    #[test]
+    fn a_dependency_with_a_silent_mark_is_untyped_and_allowed() {
+        for (provider, reader) in [(None, Some("[pos='NNP']")), (Some("[pos='N']"), None)] {
+            let stage = tagged(provider, reader, "NNP");
+
+            assert_eq!(stage.admission().admitted(), ["is_name", "pos"]);
+            assert_eq!(
+                stage.meta_frame().typed_dependencies()[0].typing,
+                EdgeTyping::Untyped
+            );
+        }
+    }
+
+    #[test]
+    fn the_data_is_held_to_the_providers_promise() {
+        // The provider promises N and its column is NNP (below N): kept.
+        assert!(tagged(Some("[pos='N']"), None, "NNP")
+            .broken_promises()
+            .is_empty());
+
+        // A reader that requires only `word` (written first, so both marks stay Contingent)
+        // leaves the data as it is: VB is still a broken promise.
+        assert_eq!(
+            tagged(Some("[pos='N']"), Some("[pos='word']"), "VB")
+                .broken_promises()
+                .len(),
+            1
+        );
+        // A mark the essence makes Necessary is enforced as a filter instead: the VB row
+        // is dropped, so nothing in the data breaks the promise.
+        let enforced = tagged(Some("[pos='N']"), Some("[pos='N']"), "VB");
+        assert!(enforced.broken_promises().is_empty());
+        assert_eq!(enforced.appearance().row_count(), 0);
+
+        // It promises N and its column says VB: admitted statically, broken in the data.
+        let stage = tagged(Some("[pos='N']"), None, "VB");
+        assert_eq!(stage.admission().admitted(), ["is_name", "pos"]);
+        assert_eq!(
+            stage.broken_promises(),
+            [BrokenPromise {
+                feature: "pos".into(),
+                column: "pos".into(),
+                promised: "N".into(),
+                offending: std::collections::BTreeSet::from(["VB".to_string()])
+            }]
+        );
     }
 
     #[test]

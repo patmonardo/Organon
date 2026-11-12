@@ -660,6 +660,79 @@ impl MeaningSchema {
         dict
     }
 
+    /// The sort or atom a mark says at a top-level attribute, if it says one.
+    fn said(mark: Option<&FeatStruct>, attribute: &str) -> Option<String> {
+        let FeatStruct::Dict(dict) = mark? else {
+            return None;
+        };
+        match dict.get(attribute)? {
+            FeatValue::Text(text) => Some(text.clone()),
+            FeatValue::ReentranceDef { value, .. } => match &**value {
+                FeatValue::Text(text) => Some(text.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// Type a dependency: a Feature reads `column`, which another adds. The provider's mark
+    /// is read as its promise about the column and the reader's as its requirement. Where
+    /// the Form licenses `column` as a sort (or a closed set of atoms) and both marks say
+    /// one, the edge is well typed when the provided sort is the required one or below it
+    /// (for atoms, the same atom); otherwise it is ill typed. A column the Form does not
+    /// have, or a mark that is silent about it, leaves the edge untyped.
+    pub fn type_edge(
+        &self,
+        column: &str,
+        provider_mark: Option<&FeatStruct>,
+        reader_mark: Option<&FeatStruct>,
+    ) -> EdgeTyping {
+        let (Some(provides), Some(requires)) = (
+            Self::said(provider_mark, column),
+            Self::said(reader_mark, column),
+        ) else {
+            return EdgeTyping::Untyped;
+        };
+        let fits = match self.attributes.get(column) {
+            Some(Meaning::Sort(_)) => match &self.sorts {
+                Some(taxonomy) => taxonomy.subsumes(&requires, &provides).unwrap_or(false),
+                None => return EdgeTyping::Untyped,
+            },
+            Some(Meaning::Atoms(_)) => requires == provides,
+            _ => return EdgeTyping::Untyped,
+        };
+        if fits {
+            EdgeTyping::WellTyped {
+                column: column.to_string(),
+            }
+        } else {
+            EdgeTyping::IllTyped {
+                column: column.to_string(),
+                requires,
+                provides,
+            }
+        }
+    }
+
+    /// The sort or atom a mark promises or requires of `column`, if the Form licenses the
+    /// column as a sort or atoms and the mark says one.
+    pub fn sort_said_of(&self, mark: Option<&FeatStruct>, column: &str) -> Option<String> {
+        match self.attributes.get(column) {
+            Some(Meaning::Sort(_)) | Some(Meaning::Atoms(_)) => Self::said(mark, column),
+            _ => None,
+        }
+    }
+
+    /// Whether `value` is at or below `promised` for `column`: a sort below a sort, an
+    /// atom equal to an atom. Used to hold the data to a provider's promise.
+    pub fn keeps_promise(&self, column: &str, promised: &str, value: &str) -> bool {
+        match self.attributes.get(column) {
+            Some(Meaning::Sort(_)) => holds_sort(self.sorts.as_ref(), promised, value),
+            Some(Meaning::Atoms(_)) => promised == value,
+            _ => true,
+        }
+    }
+
     /// Unify two marks under the Form. NLTK's unifier compares atoms for equality, which
     /// is wrong for sorts: `NN` and `N` are not in conflict, `N` is simply more general.
     /// So at each [`Meaning::Sort`] the two values are first brought to the sort that
@@ -910,6 +983,26 @@ impl fmt::Display for SchemaIssue {
             }
         }
     }
+}
+
+/// How a dependency between two Features fares under the Model's Form.
+///
+/// A Feature that reads a column another adds is a link; the Form types it when it
+/// licenses that column as an attribute and both marks say something about it. The
+/// provider's mark is its promise about the column, the reader's its requirement: the
+/// edge is well typed when what is provided is at least as specific as what is required.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EdgeTyping {
+    /// The Form says nothing about the column, or one of the two marks does not.
+    Untyped,
+    /// The provider's sort is at or below the reader's.
+    WellTyped { column: String },
+    /// The reader requires `requires`, but the provider only provides `provides`.
+    IllTyped {
+        column: String,
+        requires: String,
+        provides: String,
+    },
 }
 
 /// The sort of a Form's root record in the Signature it generates; nested nodes are
@@ -2068,5 +2161,93 @@ mod tests {
         assert_eq!(modality("again"), Modality::Necessary);
         assert_eq!(modality("verb"), Modality::Impossible);
         assert_eq!(essence.accumulated, Some(mark("[pos='NNPS', proper=True]")));
+    }
+
+    // ---- typing the dependency between two Features -----------------------------------
+
+    #[test]
+    fn a_dependency_is_typed_by_the_sorts_the_two_marks_say_of_the_column() {
+        let form = hierarchical();
+        let typing = |provider: Option<&str>, reader: Option<&str>| {
+            form.type_edge(
+                "pos",
+                provider.map(mark).as_ref(),
+                reader.map(mark).as_ref(),
+            )
+        };
+        let well = EdgeTyping::WellTyped {
+            column: "pos".into(),
+        };
+
+        // Provided at or below required: well typed, however far below.
+        assert_eq!(typing(Some("[pos='NNP']"), Some("[pos='NNP']")), well);
+        assert_eq!(typing(Some("[pos='NNPS']"), Some("[pos='N']")), well);
+        assert_eq!(typing(Some("[pos='NN']"), Some("[pos='word']")), well);
+        // Provided above required, or across: ill typed.
+        assert_eq!(
+            typing(Some("[pos='N']"), Some("[pos='NNP']")),
+            EdgeTyping::IllTyped {
+                column: "pos".into(),
+                requires: "NNP".into(),
+                provides: "N".into()
+            }
+        );
+        assert!(matches!(
+            typing(Some("[pos='VB']"), Some("[pos='N']")),
+            EdgeTyping::IllTyped { .. }
+        ));
+        // Silent marks, an unlicensed column, a number: nothing to type.
+        assert_eq!(typing(None, Some("[pos='N']")), EdgeTyping::Untyped);
+        assert_eq!(typing(Some("[pos='N']"), None), EdgeTyping::Untyped);
+        assert_eq!(
+            form.type_edge(
+                "elsewhere",
+                Some(&mark("[pos='N']")),
+                Some(&mark("[pos='N']"))
+            ),
+            EdgeTyping::Untyped
+        );
+        let counted = MeaningSchema::new().number("n");
+        assert_eq!(
+            counted.type_edge("n", Some(&mark("[n=1]")), Some(&mark("[n=2]"))),
+            EdgeTyping::Untyped
+        );
+    }
+
+    #[test]
+    fn atoms_are_typed_by_equality() {
+        let form = tagger();
+        let typing = |provider: &str, reader: &str| {
+            form.type_edge("pos", Some(&mark(provider)), Some(&mark(reader)))
+        };
+
+        assert!(matches!(
+            typing("[pos='noun']", "[pos='noun']"),
+            EdgeTyping::WellTyped { .. }
+        ));
+        assert!(matches!(
+            typing("[pos='noun']", "[pos='verb']"),
+            EdgeTyping::IllTyped { .. }
+        ));
+    }
+
+    #[test]
+    fn a_promise_is_kept_by_a_value_at_or_below_the_sort_promised() {
+        let form = hierarchical();
+
+        assert!(form.keeps_promise("pos", "N", "NNPS"));
+        assert!(form.keeps_promise("pos", "N", "N"));
+        assert!(!form.keeps_promise("pos", "N", "VB"));
+        assert!(!form.keeps_promise("pos", "NNP", "N"));
+        // A column the Form does not type promises nothing it could break.
+        assert!(form.keeps_promise("elsewhere", "N", "VB"));
+        assert_eq!(
+            form.sort_said_of(Some(&mark("[pos='N']")), "pos"),
+            Some("N".to_string())
+        );
+        assert_eq!(
+            form.sort_said_of(Some(&mark("[proper=True]")), "proper"),
+            None
+        );
     }
 }

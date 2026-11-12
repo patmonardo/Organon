@@ -70,7 +70,7 @@ use crate::collections::dataframe::GDSLazyFrame;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
 use crate::collections::dataset::model::dependency::{feature_labels, FeatureDependencies};
 use crate::collections::dataset::model::prep::{
     MarkedFeature, Modality, ModelEssence, PreparationStep,
@@ -125,6 +125,10 @@ pub enum ExecutionAction {
     /// Skipped because a Feature it reads a column from was refused, so the column is
     /// not there; [`ExecutedFeature::ground`] names it and why it was refused.
     SkippedDependency,
+    /// Skipped because it reads a column as one sort but the Feature that provides it
+    /// only promises a broader one: the dependency is ill typed under the Model's Form.
+    /// [`ExecutedFeature::ground`] says which.
+    SkippedIllTyped,
 }
 
 impl ExecutionAction {
@@ -143,6 +147,7 @@ impl ExecutionAction {
             Self::SkippedUnrealizable => "skipped-unrealizable",
             Self::SkippedInappropriate => "skipped-inappropriate",
             Self::SkippedDependency => "skipped-dependency",
+            Self::SkippedIllTyped => "skipped-ill-typed",
         }
     }
 }
@@ -374,9 +379,26 @@ pub fn execute_essence_in(
         let blocked = dependencies
             .as_ref()
             .and_then(|dependencies| blocked_by(dependencies, index, &slots, &labels, &current));
-        let (next, executed) = match blocked {
-            Some(ground) => (current, skipped_for_dependency(marked, ground)),
-            None => execute_marked_in(current, marked, schema),
+        // Only a Feature that would otherwise run has its dependencies typed: the Form and
+        // the Essence are checked first, and a refused provider has already blocked it.
+        let ill_typed = match (&blocked, &dependencies, schema) {
+            (None, Some(dependencies), Some(schema))
+                if matches!(marked.modality, Modality::Necessary | Modality::Contingent) =>
+            {
+                ill_typed_by(dependencies, index, essence, &slots, &labels, schema)
+            }
+            _ => None,
+        };
+        let (next, executed) = match (blocked, ill_typed) {
+            (Some(ground), _) => (
+                current,
+                skipped_for(marked, ExecutionAction::SkippedDependency, ground),
+            ),
+            (None, Some(ground)) => (
+                current,
+                skipped_for(marked, ExecutionAction::SkippedIllTyped, ground),
+            ),
+            (None, None) => execute_marked_in(current, marked, schema),
         };
         current = next;
         slots[index] = Some(executed);
@@ -426,7 +448,41 @@ fn blocked_by(
     (!grounds.is_empty()).then(|| grounds.join("; "))
 }
 
-fn skipped_for_dependency(marked: &MarkedFeature, ground: String) -> ExecutedFeature {
+/// Why `index` cannot run for the type of what it reads: a provider that actually supplied
+/// a column it reads promises a sort the reader does not accept. `None` if every
+/// dependency is well typed or untyped.
+fn ill_typed_by(
+    dependencies: &FeatureDependencies,
+    index: usize,
+    essence: &ModelEssence,
+    slots: &[Option<ExecutedFeature>],
+    labels: &[String],
+    schema: &MeaningSchema,
+) -> Option<String> {
+    let grounds: Vec<String> = dependencies
+        .providers_of(index)
+        .into_iter()
+        .filter(|(provider, _)| slots[*provider].as_ref().is_some_and(|slot| slot.applied))
+        .filter_map(|(provider, column)| {
+            match schema.type_edge(
+                column,
+                essence.features[provider].mark.as_ref(),
+                essence.features[index].mark.as_ref(),
+            ) {
+                EdgeTyping::IllTyped {
+                    requires, provides, ..
+                } => Some(format!(
+                    "reads `{column}` as `{requires}`, but `{}` provides only `{provides}`",
+                    labels[provider]
+                )),
+                _ => None,
+            }
+        })
+        .collect();
+    (!grounds.is_empty()).then(|| grounds.join("; "))
+}
+
+fn skipped_for(marked: &MarkedFeature, action: ExecutionAction, ground: String) -> ExecutedFeature {
     ExecutedFeature {
         name: marked.feature.name().map(str::to_string),
         mark: marked.mark.clone(),
@@ -434,7 +490,7 @@ fn skipped_for_dependency(marked: &MarkedFeature, ground: String) -> ExecutedFea
         applied: false,
         derivation: marked.derivation.clone(),
         provenance: marked.provenance.clone(),
-        action: ExecutionAction::SkippedDependency,
+        action,
         ground: Some(ground),
     }
 }

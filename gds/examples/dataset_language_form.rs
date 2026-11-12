@@ -8,12 +8,15 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_language_form
 
+use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::language::description::Description;
 use gds::collections::dataset::language::taxonomy::Taxonomy;
+use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::model::prep::{prepare_model_in, FeatureMark, MarkRequirement};
-use gds::collections::dataset::plan::PlanSource;
+use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
 use gds::collections::dataset::prelude::*;
+use gds::tbl_def;
 
 fn s(text: &str) -> String {
     text.to_string()
@@ -128,4 +131,66 @@ fn main() {
         "essence: {}",
         format_featstruct(essence.accumulated.as_ref().expect("essence"))
     );
+
+    // Typed Feature edges: one Feature adds the `pos` column, another reads it. The
+    // provider's mark is its promise about the column, the reader's its requirement.
+    println!("\ntyped Feature edges (provider promises, reader requires):");
+    for (promises, requires, provides_in_data) in [
+        ("NNPS", "NNP", "NNPS"),
+        ("N", "NNP", "NNP"),
+        ("N", "word", "VB"),
+    ] {
+        let numbers = Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"));
+        let stage = MetaFrame::build(
+            ModelSpec {
+                id: ModelId("example.typed".to_string()),
+                kind: ModelKind::Tagger,
+                input: ModelView::Tokens,
+                output: ModelView::Tags,
+                description: None,
+            },
+            None,
+            vec![
+                FeatureMark::optional(
+                    Feature::additive(
+                        PlanSource::Var("ds".to_string()),
+                        "is_name",
+                        col("pos").eq(lit("NNP")),
+                    ),
+                    parse_featstruct(&format!("[pos='{requires}']")).expect("mark"),
+                ),
+                FeatureMark::optional(
+                    Feature::additive(
+                        PlanSource::Var("ds".to_string()),
+                        "pos",
+                        lit(provides_in_data.to_string()),
+                    ),
+                    parse_featstruct(&format!("[pos='{promises}']")).expect("mark"),
+                ),
+            ],
+            Plan::from_dataset(numbers),
+        )
+        .expect("MetaFrame")
+        .with_schema(form.clone())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage");
+        println!(
+            "  provider promises {promises:<4} reader requires {requires:<4} data holds {provides_in_data:<5} -> {:?}",
+            stage.meta_frame().typed_dependencies()[0].typing
+        );
+        for refusal in stage.admission().refused() {
+            println!(
+                "      refused {}: {} ({})",
+                refusal.feature,
+                refusal.reason.as_str(),
+                refusal.ground
+            );
+        }
+        for broken in stage.broken_promises() {
+            println!(
+                "      broken promise: `{}` promised {} for `{}`, but the data has {:?}",
+                broken.feature, broken.promised, broken.column, broken.offending
+            );
+        }
+    }
 }

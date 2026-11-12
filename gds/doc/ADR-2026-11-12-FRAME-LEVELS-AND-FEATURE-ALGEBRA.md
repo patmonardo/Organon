@@ -233,8 +233,21 @@ the Feature DAG the doing.
 - **Persisted.** `mf/feature/NNNN.dependencies.parquet` is the DAG as a `(node, above)`
   table; `FrameFolder::read_dependencies` returns the `Dag`.
 
-Not built: typing the edges by the Model's Form (a Feature reading a column of sort `N`
-may only depend on a Feature that adds a sort at or below `N`), and an incremental closure
+**Typed edges** (the Model constrains the Feature DAG). When the Form licenses a column as a
+sort or a closed set of atoms, a dependency on it is typed by the two marks: the provider's
+mark about the column is its *promise*, the reader's its *requirement*. The edge is well
+typed when the promised sort is at or below the required one (atoms: equal), ill typed
+otherwise, untyped when the Form or either mark is silent (`MeaningSchema::type_edge`,
+`MetaFrame::typed_dependencies`). Box 2 refuses an ill-typed reader as
+`SkippedIllTyped` / `ill-typed-dependency` ("reads `pos` as `NNP`, but `pos` provides only
+`N`"), after the Form and the Essence and after a refused provider has blocked it; the
+provider stays admitted. The reciprocity runs back: `MetaFrameMaterialization::broken_promises`
+holds the data to each admitted provider's promise (values not at or below the promised sort),
+so the DAG is checked statically against the Form and then dynamically by the Valuation. A mark
+the essence makes Necessary is enforced as a filter on the column instead (the row is dropped),
+so only Contingent promises can be broken.
+
+Not built: persisting the edge types next to the dependency table, and an incremental closure
 for admitting one Feature at a time.
 
 ## Staged plan

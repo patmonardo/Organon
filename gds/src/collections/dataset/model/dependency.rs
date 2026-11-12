@@ -26,6 +26,7 @@ use std::fmt;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError};
+use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
 use crate::collections::dataset::model::prep::MarkedFeature;
 
 /// A Feature's label: its name, or `feature-<index>` if it has none. If two Features
@@ -75,6 +76,13 @@ pub struct DependencyLink {
     pub feature: String,
     pub provider: String,
     pub column: String,
+}
+
+/// A dependency and how the Model's Form types it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypedLink {
+    pub link: DependencyLink,
+    pub typing: EdgeTyping,
 }
 
 /// The dependencies among a set of Features, and the order they imply.
@@ -217,6 +225,27 @@ impl FeatureDependencies {
             }
         }
         order
+    }
+
+    /// Each dependency typed by the Model's Form: the provider's mark is its promise about
+    /// the column, the reader's its requirement; see [`MeaningSchema::type_edge`].
+    pub fn typed(&self, features: &[MarkedFeature], schema: &MeaningSchema) -> Vec<TypedLink> {
+        self.links
+            .iter()
+            .filter_map(|link| {
+                let reader = self.labels.iter().position(|l| l == &link.feature)?;
+                let provider = self.labels.iter().position(|l| l == &link.provider)?;
+                let typing = schema.type_edge(
+                    &link.column,
+                    features[provider].mark.as_ref(),
+                    features[reader].mark.as_ref(),
+                );
+                Some(TypedLink {
+                    link: link.clone(),
+                    typing,
+                })
+            })
+            .collect()
     }
 
     /// Every Feature `feature` needs, directly or not, by label.

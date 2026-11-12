@@ -149,6 +149,7 @@ pub fn realize_image(
                 language: match ef.action {
                     ExecutionAction::SkippedInappropriate => "appropriateness",
                     ExecutionAction::SkippedDependency => "dependency",
+                    ExecutionAction::SkippedIllTyped => "dependency-type",
                     _ => "realizability",
                 }
                 .to_string(),
