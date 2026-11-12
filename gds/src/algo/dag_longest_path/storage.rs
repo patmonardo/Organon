@@ -55,6 +55,10 @@ impl DagLongestPathStorageRuntime {
         predecessor: MappedNodeId,
     ) -> bool {
         let node_index = physical_node_index(node);
+        // Distance and predecessor are one fact: hold the predecessor lock across
+        // the update so a slower, shorter relaxation cannot overwrite the
+        // predecessor of a longer one that already won the distance.
+        let mut guard = self.predecessors[node_index].lock().unwrap();
         loop {
             let current_bits = self.distances[node_index].load(Ordering::SeqCst);
             let current = f64::from_bits(current_bits as u64);
@@ -68,8 +72,7 @@ impl DagLongestPathStorageRuntime {
                     Ordering::SeqCst,
                 ) {
                     Ok(_) => {
-                        // Successfully updated distance, also set predecessor
-                        *self.predecessors[node_index].lock().unwrap() = Some(predecessor);
+                        *guard = Some(predecessor);
                         return true;
                     }
                     Err(_) => continue,

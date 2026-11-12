@@ -74,6 +74,42 @@ mod tests {
     }
 
     #[test]
+    fn test_diamond_dag_predecessor_is_the_longest_arm_under_concurrency() {
+        // Both arms relax node 3 concurrently; the predecessor must always belong
+        // to the arm that won the distance (0->2->3), never the shorter 0->1->3.
+        // Several runs in parallel keep the scheduler busy enough to expose the race.
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    for _ in 0..1000 {
+                        let edges = vec![
+                            vec![(mapped_node_id(1), 1.0), (mapped_node_id(2), 2.0)],
+                            vec![(mapped_node_id(3), 1.0)],
+                            vec![(mapped_node_id(3), 1.0)],
+                            vec![],
+                        ];
+                        let get_neighbors = move |node| edges[physical_node_index(node)].clone();
+
+                        let mut runtime = DagLongestPathComputationRuntime::new(4);
+                        let result = runtime.compute(4, get_neighbors).unwrap();
+
+                        let path_to_3 = result
+                            .paths
+                            .iter()
+                            .find(|path| path.target_node == mapped_node_id(3))
+                            .unwrap();
+                        assert_eq!(path_to_3.total_cost, 3.0);
+                        assert_eq!(
+                            path_to_3.node_ids,
+                            vec![MappedNodeId::ZERO, mapped_node_id(2), mapped_node_id(3)]
+                        );
+                    }
+                });
+            }
+        });
+    }
+
+    #[test]
     fn test_weighted_dag() {
         // 0 -> 1 (weight 5) -> 2 (weight 3)
         let edges = vec![
