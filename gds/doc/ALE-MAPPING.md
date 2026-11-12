@@ -19,10 +19,10 @@ evidences Model).
 | bounded completeness: two types with a common subtype have a unique most general one | `Taxonomy::from_dag` refuses otherwise, naming the candidates | *built* |
 | patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the join; `repair_edges` writes the edges | *built* |
 | type unification, `unify_type` | `Taxonomy::unify` = `Dag::greatest_common_below` | *built* |
-| `T intro [F:V, ...]`: appropriateness, features with value restrictions | `MeaningSchema` attributes (`Atoms`, `Number`, `Flag`, `Node`), but flat: no sorts, no inheritance | gap (C) |
-| `approp(F, T)`: the restrictions from every supertype, unified; "incompatible restrictions" is an error | none | gap (C) |
-| each feature introduced at a unique most general type, else "multiply introduced" | none | gap (D) |
-| acyclicity of appropriateness: no type may require a value of its own or a more specific type | none | gap (D) |
+| `T intro [F:V, ...]`: appropriateness, features with value restrictions | `language::signature::Signature` (`intro_frame`); `MeaningSchema` is still the flat predecessor | *built* as a Signature; `MeaningSchema` not yet a view of it |
+| `approp(F, T)`: the restrictions from every supertype, unified; "incompatible restrictions" is an error | `Signature::approp`, derived by joins and a fold of rounds against the unify table; `IncompatibleRestrictions` | *built* |
+| each feature introduced at a unique most general type, else "multiply introduced" | `SignatureError::MultiplyIntroduced`, by joins | *built* |
+| acyclicity of appropriateness: no type may require a value of its own or a more specific type | `SignatureError::CyclicAppropriateness`, by `Dag` | *built* |
 | totally well-typed structure: every appropriate feature present, every value of the restricted type | `MeaningSchema::check` is *partial*: a mark is appropriate if it embeds | see section 3 |
 | type inference: the most general satisfier fills in the type and the missing features | `MeaningSchema::propagate` does the agreement half only | gap (E) |
 | descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | none: a Feature's mark is a bare `FeatStruct` | gap (E) |
@@ -95,9 +95,11 @@ Each slice is small, tested, and leaves the earlier ones working.
 1. **Taxonomy, finished** (A, B, G): *built*. Implicit `bot`; `NotBoundedComplete` names the
    repairing join; the unify table `(a, b, unifier)` is a frame, and the completeness check is
    the same join, tested against a pair loop on random hierarchies.
-2. **Signature**: `Taxonomy` plus `intro` declarations, with `approp(F, T)` by join and reduce,
-   and the three checks (incompatible restrictions, unique introduction, appropriateness
-   acyclicity) (C, D). `MeaningSchema` is then a view of a Signature, not a parallel structure.
+2. **Signature** (C, D): *built* as `language::signature::Signature`: `Taxonomy` plus `intro`
+   declarations, `approp(F, T)` by join and a fold of rounds, and the three checks (incompatible
+   restrictions, unique introduction, appropriateness acyclicity), each tested against a plain
+   loop on random signatures. Still to do: `MeaningSchema` as a view of a Signature, not a
+   parallel structure.
 3. **Description** (non-disjunctive first): `type`, `f:d`, `d,d`, variable, `p==p`; `satisfies` and
    `mgsat` against a Signature, so a Feature's Mark is derived from its description (E). Disjunction
    and inequations later, as sets of Marks.
