@@ -152,9 +152,38 @@ impl From<crate::collections::dataframe::pl::PolarsError> for TaxonomyError {
 }
 
 /// A rooted, bounded-complete type hierarchy of sorts.
+///
+/// Serialized as its `(sort, more general sort)` edges and checked again on the way
+/// back in, so a stored Taxonomy cannot come back as something that is not one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taxonomy {
     dag: Dag<String>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct TaxonomyEdges {
+    edges: Vec<(String, String)>,
+}
+
+impl serde::Serialize for Taxonomy {
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> std::result::Result<S::Ok, S::Error> {
+        TaxonomyEdges {
+            edges: self.dag.edges(),
+        }
+        .serialize(serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Taxonomy {
+    fn deserialize<D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> std::result::Result<Self, D::Error> {
+        let stored = TaxonomyEdges::deserialize(deserializer)?;
+        Taxonomy::from_edges(stored.edges).map_err(serde::de::Error::custom)
+    }
 }
 
 impl Taxonomy {
@@ -567,6 +596,19 @@ mod tests {
         assert_eq!(vocabulary.generalize("cat", "sat").unwrap(), set(&[BOT]));
         assert!(vocabulary.subsumes("cat", "cat").unwrap());
         assert!(!vocabulary.subsumes("cat", "sat").unwrap());
+    }
+
+    #[test]
+    fn a_taxonomy_survives_json_and_is_checked_on_the_way_back() {
+        let tags = tags();
+
+        let json = serde_json::to_string(&tags).expect("json");
+        assert_eq!(serde_json::from_str::<Taxonomy>(&json).expect("back"), tags);
+
+        // A stored hierarchy that is not bounded complete does not come back.
+        let broken = r#"{"edges":[["x","p"],["x","q"],["y","p"],["y","q"]]}"#;
+        let error = serde_json::from_str::<Taxonomy>(broken).expect_err("not bounded complete");
+        assert!(error.to_string().contains("bounded complete"), "{error}");
     }
 
     #[test]

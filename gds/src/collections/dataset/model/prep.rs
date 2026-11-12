@@ -36,12 +36,10 @@
 //!   is a policy decision that belongs higher up (eventually in the
 //!   `ToolChain` / Agent layer).
 
-use crate::collections::dataset::feature::featstruct::{
-    unify_featstruct, FeatBindings, FeatStruct,
-};
+use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
 use crate::collections::dataset::model::ModelSpec;
 
 /// Modality of a feature mark within a model's classificatory commitments.
@@ -365,8 +363,9 @@ fn prepare_model_inner(
             }
             // Both present: unify.
             (Some(acc), Some(m)) => {
-                let mut bindings = FeatBindings::new();
-                match unify_featstruct(acc, m, Some(&mut bindings)) {
+                // Under a Form with a type hierarchy, sorts unify by the hierarchy (NN and
+                // N do not conflict); otherwise NLTK's unifier alone.
+                match unify_under(schema, acc, m) {
                     None => (
                         Modality::Impossible,
                         "mark contradicts accumulated essence".to_string(),

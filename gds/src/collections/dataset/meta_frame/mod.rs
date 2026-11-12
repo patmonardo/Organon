@@ -23,15 +23,13 @@
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
-use crate::collections::dataset::feature::featstruct::{
-    format_featstruct, unify_featstruct, FeatStruct,
-};
+use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
 use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::model::appropriateness::{
-    Inappropriate, MeaningSchema, RealizedMeanings,
+    unify_under, Inappropriate, MeaningSchema, RealizedMeanings,
 };
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
@@ -200,7 +198,7 @@ impl MetaFrame {
             .map(|schema| schema.realized_in(appearance.table()));
 
         let image = realize_image(&self.essence, &execution, &ImageOptions::default());
-        let evidenced = evidenced_essence(&self.essence, &execution);
+        let evidenced = evidenced_essence(&self.essence, &execution, self.schema.as_ref());
         let mut history = self.lineage.clone();
         history.push(StageRecord {
             model: self.model_anchor().to_string(),
@@ -572,7 +570,11 @@ impl MetaFrameMaterialization {
 /// The seed unified with the marks of the Features that were executed. Box 1's
 /// accumulated essence also holds the marks of Features Box 2 later refused; those
 /// were never evidenced by a doing, so they are left out.
-fn evidenced_essence(essence: &ModelEssence, execution: &Execution) -> Option<FeatStruct> {
+fn evidenced_essence(
+    essence: &ModelEssence,
+    execution: &Execution,
+    schema: Option<&MeaningSchema>,
+) -> Option<FeatStruct> {
     let mut current = essence.seed.clone();
     for (marked, executed) in essence.features.iter().zip(&execution.features) {
         let Some(mark) = marked.mark.as_ref().filter(|_| executed.applied) else {
@@ -580,7 +582,7 @@ fn evidenced_essence(essence: &ModelEssence, execution: &Execution) -> Option<Fe
         };
         current = Some(match current {
             None => mark.clone(),
-            Some(essence) => unify_featstruct(&essence, mark, None).unwrap_or(essence),
+            Some(essence) => unify_under(schema, &essence, mark).unwrap_or(essence),
         });
     }
     current
@@ -1292,6 +1294,81 @@ mod tests {
             .filter(|row| row.language == "appropriateness")
             .count();
         assert_eq!(rows, 2);
+    }
+
+    /// A tagger whose Form has a type hierarchy: `pos` is any word sort.
+    fn hierarchical_tagger() -> MeaningSchema {
+        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        MeaningSchema::new()
+            .with_taxonomy(
+                Taxonomy::from_edges(
+                    [
+                        ("N", "word"),
+                        ("V", "word"),
+                        ("NN", "N"),
+                        ("NNS", "N"),
+                        ("NNP", "N"),
+                        ("NNPS", "NNP"),
+                        ("NNPS", "NNS"),
+                        ("VB", "V"),
+                    ]
+                    .map(|(a, b)| (a.to_string(), b.to_string())),
+                )
+                .expect("taxonomy"),
+            )
+            .sort("pos", "word")
+    }
+
+    #[test]
+    fn marks_at_different_levels_of_the_hierarchy_refine_the_essence_and_the_return_carries_it() {
+        let one = MetaFrame::build(
+            spec("model:tagger"),
+            Some(parsed("[pos='N']")),
+            vec![
+                tagging("proper", 1, "[pos='NNP']"),
+                tagging("verb", 2, "[pos='V']"),
+                tagging("odd", 3, "[pos='purple']"),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(hierarchical_tagger())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // NNP is below N: it refines. V clashes with N: the Essence refuses it. `purple` is
+        // no sort at all: the Form refuses it, and first.
+        assert_eq!(one.admission().admitted(), ["proper"]);
+        let refused: Vec<(&str, RefusalReason)> = one
+            .admission()
+            .refused()
+            .iter()
+            .map(|r| (r.feature.as_str(), r.reason))
+            .collect();
+        assert_eq!(
+            refused,
+            [
+                ("verb", RefusalReason::ContradictsEssence),
+                ("odd", RefusalReason::Inappropriate)
+            ]
+        );
+        // What persists is what the doing evidenced, at the most specific level it reached.
+        assert_eq!(one.persistent_model().essence, Some(parsed("[pos='NNP']")));
+
+        // The Return: the next stage begins from NNP, and a mark one level across (NNS)
+        // meets it at NNPS.
+        let two = one
+            .then(
+                spec("model:second"),
+                vec![tagging("plural", 4, "[pos='NNS']")],
+                |plan| plan,
+            )
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+        assert_eq!(two.admission().admitted(), ["plural"]);
+        assert_eq!(two.persistent_model().essence, Some(parsed("[pos='NNPS']")));
+        assert!(two.persistent_model().schema.is_some());
     }
 
     #[test]

@@ -33,6 +33,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::language::taxonomy::Taxonomy;
 
 use crate::collections::dataset::feature::featstruct::{
     unify_featstruct, FeatDict, FeatReentranceId, FeatStruct, FeatValue,
@@ -47,6 +48,11 @@ pub enum Meaning {
     Number,
     /// Any boolean.
     Flag,
+    /// A sort of the schema's [`Taxonomy`]: the attribute holds that sort or any sort
+    /// below it. A closed set of atoms is the flat case; a hierarchy lets the Form say
+    /// `N` and mean `NN`, `NNP` and `NNS` too, and lets Features at different levels of
+    /// the hierarchy unify.
+    Sort(String),
     /// A node: a nested structure whose attributes are licensed beneath it.
     Node(MeaningSchema),
 }
@@ -56,6 +62,10 @@ pub enum Meaning {
 pub struct MeaningSchema {
     attributes: BTreeMap<String, Meaning>,
     relations: Vec<Relation>,
+    /// The type hierarchy the [`Meaning::Sort`] attributes (at any depth) draw on. Held
+    /// by value, at the root, so the Form is self-contained when it is persisted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sorts: Option<Taxonomy>,
 }
 
 /// A doing: a relation among paths of a mark, in dotted form (`subj.agr`).
@@ -72,6 +82,8 @@ pub enum SchemaIssue {
     UnlicensedRelationPath { path: String },
     /// A relation relates paths whose meanings are not the same kind of thing.
     DomainMismatch { left: String, right: String },
+    /// A path holds a sort the schema's Taxonomy does not have (or there is none).
+    UnknownSort { path: String, sort: String },
 }
 
 /// Why a mark is not appropriate to a schema.
@@ -161,6 +173,23 @@ impl MeaningSchema {
         self
     }
 
+    /// License `attribute` holding a sort of the schema's Taxonomy, or any sort below it.
+    pub fn sort(mut self, attribute: &str, sort: &str) -> Self {
+        self.attributes
+            .insert(attribute.to_string(), Meaning::Sort(sort.to_string()));
+        self
+    }
+
+    /// The type hierarchy the [`Meaning::Sort`] attributes draw on.
+    pub fn with_taxonomy(mut self, taxonomy: Taxonomy) -> Self {
+        self.sorts = Some(taxonomy);
+        self
+    }
+
+    pub fn taxonomy(&self) -> Option<&Taxonomy> {
+        self.sorts.as_ref()
+    }
+
     /// License `attribute` holding any integer.
     pub fn number(mut self, attribute: &str) -> Self {
         self.attributes
@@ -196,7 +225,7 @@ impl MeaningSchema {
         match mark {
             FeatStruct::Dict(dict) => {
                 for (attribute, value) in dict {
-                    self.check_attribute(attribute, value, "", &mut found);
+                    self.check_attribute(attribute, value, "", self.sorts.as_ref(), &mut found);
                 }
             }
             FeatStruct::List(_) => found.push(Inappropriate::ExpectedNode {
@@ -204,7 +233,7 @@ impl MeaningSchema {
             }),
         }
         for relation in &self.relations {
-            relation.check(mark, &mut found);
+            relation.check(self, mark, &mut found);
         }
         found
     }
@@ -235,7 +264,7 @@ impl MeaningSchema {
                         .cloned()
                 };
                 let merged = match (side(left, &current), side(right, &current)) {
-                    (Some(a), Some(b)) => merge(&a, &b),
+                    (Some(a), Some(b)) => self.merge_at(left, &a, &b),
                     (Some(a), None) => Some(a),
                     (None, Some(b)) => Some(b),
                     (None, None) => None,
@@ -269,7 +298,7 @@ impl MeaningSchema {
                 }
             }
             if let (Some(a), Some(b)) = (a, b) {
-                if a != b {
+                if !self.same_kind(a, b) {
                     found.push(SchemaIssue::DomainMismatch {
                         left: left.clone(),
                         right: right.clone(),
@@ -277,7 +306,66 @@ impl MeaningSchema {
                 }
             }
         }
+        self.sort_issues(self.sorts.as_ref(), "", &mut found);
         found
+    }
+
+    /// Every [`Meaning::Sort`] in the schema must name a sort of the Taxonomy.
+    fn sort_issues(&self, sorts: Option<&Taxonomy>, prefix: &str, found: &mut Vec<SchemaIssue>) {
+        for (attribute, meaning) in &self.attributes {
+            let path = if prefix.is_empty() {
+                attribute.clone()
+            } else {
+                format!("{prefix}.{attribute}")
+            };
+            match meaning {
+                Meaning::Sort(sort) if !sorts.is_some_and(|taxonomy| taxonomy.contains(sort)) => {
+                    found.push(SchemaIssue::UnknownSort {
+                        path,
+                        sort: sort.clone(),
+                    });
+                }
+                Meaning::Node(inner) => inner.sort_issues(sorts, &path, found),
+                _ => {}
+            }
+        }
+    }
+
+    /// Whether two meanings are the same kind of thing. Two sorts are, when some sort
+    /// is both (they unify in the Taxonomy); anything else, when equal.
+    fn same_kind(&self, a: &Meaning, b: &Meaning) -> bool {
+        match (a, b) {
+            (Meaning::Sort(x), Meaning::Sort(y)) => self
+                .sorts
+                .as_ref()
+                .is_some_and(|taxonomy| matches!(taxonomy.unify(x, y), Ok(Some(_)))),
+            _ => a == b,
+        }
+    }
+
+    /// Whether the values of two agreeing paths are compatible; sort-aware at a sort.
+    fn compatible_at(&self, path: &str, a: &FeatValue, b: &FeatValue) -> bool {
+        match (self.meaning_at(path), a, b) {
+            (Some(Meaning::Sort(_)), FeatValue::Text(x), FeatValue::Text(y)) => self
+                .sorts
+                .as_ref()
+                .is_some_and(|taxonomy| matches!(taxonomy.unify(x, y), Ok(Some(_)))),
+            _ => compatible(a, b),
+        }
+    }
+
+    /// The meeting of two agreeing paths' values: for sorts, the sort that is both.
+    fn merge_at(&self, path: &str, a: &FeatValue, b: &FeatValue) -> Option<FeatValue> {
+        match (self.meaning_at(path), a, b) {
+            (Some(Meaning::Sort(_)), FeatValue::Text(x), FeatValue::Text(y)) => self
+                .sorts
+                .as_ref()?
+                .unify(x, y)
+                .ok()
+                .flatten()
+                .map(FeatValue::Text),
+            _ => merge(a, b),
+        }
     }
 
     fn meaning_at(&self, path: &str) -> Option<&Meaning> {
@@ -299,7 +387,7 @@ impl MeaningSchema {
     pub fn realized_in(&self, frame: &GDSDataFrame) -> RealizedMeanings {
         let mut realized = BTreeMap::new();
         for (attribute, meaning) in &self.attributes {
-            if !matches!(meaning, Meaning::Atoms(_)) {
+            if !matches!(meaning, Meaning::Atoms(_) | Meaning::Sort(_)) {
                 continue;
             }
             let Some(values) = frame
@@ -323,16 +411,115 @@ impl MeaningSchema {
     pub fn violations_of(&self, realized: &RealizedMeanings) -> Vec<Inappropriate> {
         let mut found = Vec::new();
         for (attribute, values) in &realized.realized {
-            if let Some(Meaning::Atoms(domain)) = self.attributes.get(attribute) {
-                for value in values.iter().filter(|value| !domain.contains(*value)) {
-                    found.push(Inappropriate::OutsideMeaning {
-                        path: attribute.clone(),
-                        value: value.clone(),
-                    });
+            match self.attributes.get(attribute) {
+                Some(Meaning::Atoms(domain)) => {
+                    for value in values.iter().filter(|value| !domain.contains(*value)) {
+                        found.push(Inappropriate::OutsideMeaning {
+                            path: attribute.clone(),
+                            value: value.clone(),
+                        });
+                    }
                 }
+                Some(Meaning::Sort(sort)) => {
+                    for value in values
+                        .iter()
+                        .filter(|value| !holds_sort(self.sorts.as_ref(), sort, value))
+                    {
+                        found.push(Inappropriate::OutsideMeaning {
+                            path: attribute.clone(),
+                            value: value.clone(),
+                        });
+                    }
+                }
+                _ => {}
             }
         }
         found
+    }
+
+    /// Unify two marks under the Form. NLTK's unifier compares atoms for equality, which
+    /// is wrong for sorts: `NN` and `N` are not in conflict, `N` is simply more general.
+    /// So at each [`Meaning::Sort`] the two values are first brought to the sort that
+    /// is both (the Taxonomy's unifier; none is a clash), and then NLTK's unification
+    /// does the rest, structure sharing included. `None` when the marks contradict.
+    pub fn unify_marks(&self, left: &FeatStruct, right: &FeatStruct) -> Option<FeatStruct> {
+        let (mut left, mut right) = (left.clone(), right.clone());
+        if let Some(taxonomy) = &self.sorts {
+            if !self.align_sorts(taxonomy, &mut left, &mut right) {
+                return None;
+            }
+        }
+        unify_featstruct(&left, &right, None)
+    }
+
+    /// Set each sort-valued leaf, in both marks, to the sort that is both; false if
+    /// some pair has none.
+    fn align_sorts(
+        &self,
+        taxonomy: &Taxonomy,
+        left: &mut FeatStruct,
+        right: &mut FeatStruct,
+    ) -> bool {
+        let (FeatStruct::Dict(left), FeatStruct::Dict(right)) = (left, right) else {
+            return true;
+        };
+        for (attribute, meaning) in &self.attributes {
+            match meaning {
+                Meaning::Sort(_) => {
+                    if let (Some(FeatValue::Text(x)), Some(FeatValue::Text(y))) =
+                        (left.get(attribute), right.get(attribute))
+                    {
+                        let Ok(Some(both)) = taxonomy.unify(x, y) else {
+                            return false;
+                        };
+                        left.insert(attribute.clone(), FeatValue::Text(both.clone()));
+                        right.insert(attribute.clone(), FeatValue::Text(both));
+                    }
+                }
+                Meaning::Node(inner) => {
+                    if let (
+                        Some(FeatValue::Struct(left_inner)),
+                        Some(FeatValue::Struct(right_inner)),
+                    ) = (left.get_mut(attribute), right.get_mut(attribute))
+                    {
+                        if !inner.align_sorts(taxonomy, left_inner, right_inner) {
+                            return false;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        true
+    }
+
+    /// Hierarchical reflection of the Valuation: the sorts `attribute` realizes, and every
+    /// sort above them up to the sort the Form licenses there. Where the Valuation says
+    /// `NNP` and `NNS`, the Form's reflection also says `N`: the meaning at each level
+    /// of the hierarchy that the data supports. `None` if `attribute` is not a sort
+    /// attribute or the frame has no column for it.
+    pub fn reflect(
+        &self,
+        realized: &RealizedMeanings,
+        attribute: &str,
+    ) -> Option<BTreeSet<String>> {
+        let Some(Meaning::Sort(licensed)) = self.attributes.get(attribute) else {
+            return None;
+        };
+        let taxonomy = self.sorts.as_ref()?;
+        let mut reflected = BTreeSet::new();
+        for value in realized.values(attribute)? {
+            if !holds_sort(Some(taxonomy), licensed, value) {
+                continue;
+            }
+            reflected.insert(value.clone());
+            for above in taxonomy.ancestors(value).ok()? {
+                if taxonomy.subsumes(licensed, &above).unwrap_or(false) {
+                    reflected.insert(above);
+                }
+            }
+        }
+        Some(reflected)
     }
 
     fn check_attribute(
@@ -340,6 +527,7 @@ impl MeaningSchema {
         attribute: &str,
         value: &FeatValue,
         prefix: &str,
+        sorts: Option<&Taxonomy>,
         found: &mut Vec<Inappropriate>,
     ) {
         let path = if prefix.is_empty() {
@@ -351,19 +539,25 @@ impl MeaningSchema {
             found.push(Inappropriate::Unlicensed { path });
             return;
         };
-        check_value(meaning, value, path, found);
+        check_value(meaning, value, path, sorts, found);
     }
 }
 
-fn check_value(meaning: &Meaning, value: &FeatValue, path: String, found: &mut Vec<Inappropriate>) {
+fn check_value(
+    meaning: &Meaning,
+    value: &FeatValue,
+    path: String,
+    sorts: Option<&Taxonomy>,
+    found: &mut Vec<Inappropriate>,
+) {
     match value {
         // Underspecified: a meaning not yet determined says nothing against the schema.
         FeatValue::Variable(_) | FeatValue::Reentrant(_) | FeatValue::Null | FeatValue::Empty => {}
-        FeatValue::ReentranceDef { value, .. } => check_value(meaning, value, path, found),
+        FeatValue::ReentranceDef { value, .. } => check_value(meaning, value, path, sorts, found),
         FeatValue::Struct(FeatStruct::Dict(dict)) => match meaning {
             Meaning::Node(schema) => {
                 for (attribute, inner) in dict {
-                    schema.check_attribute(attribute, inner, &path, found);
+                    schema.check_attribute(attribute, inner, &path, sorts, found);
                 }
             }
             _ => found.push(Inappropriate::ExpectedValue { path }),
@@ -373,6 +567,7 @@ fn check_value(meaning: &Meaning, value: &FeatValue, path: String, found: &mut V
         | FeatValue::BytesRange { .. } => found.push(Inappropriate::Unsupported { path }),
         FeatValue::Text(text) => match meaning {
             Meaning::Atoms(atoms) if atoms.contains(text) => {}
+            Meaning::Sort(sort) if holds_sort(sorts, sort, text) => {}
             Meaning::Node(_) => found.push(Inappropriate::ExpectedNode { path }),
             _ => found.push(Inappropriate::OutsideMeaning {
                 path,
@@ -398,8 +593,27 @@ fn check_value(meaning: &Meaning, value: &FeatValue, path: String, found: &mut V
     }
 }
 
+/// Unify two marks the way the Model's Form says: by its type hierarchy where it has
+/// one ([`MeaningSchema::unify_marks`]), by NLTK's unifier alone where it does not.
+/// Every place that folds marks into an essence goes through this.
+pub fn unify_under(
+    schema: Option<&MeaningSchema>,
+    left: &FeatStruct,
+    right: &FeatStruct,
+) -> Option<FeatStruct> {
+    match schema.filter(|schema| schema.taxonomy().is_some()) {
+        Some(schema) => schema.unify_marks(left, right),
+        None => unify_featstruct(left, right, None),
+    }
+}
+
+/// Whether `value` is `sort` or a sort below it in `sorts`. With no Taxonomy no sort is known.
+fn holds_sort(sorts: Option<&Taxonomy>, sort: &str, value: &str) -> bool {
+    sorts.is_some_and(|taxonomy| taxonomy.subsumes(sort, value).unwrap_or(false))
+}
+
 impl Relation {
-    fn check(&self, mark: &FeatStruct, found: &mut Vec<Inappropriate>) {
+    fn check(&self, schema: &MeaningSchema, mark: &FeatStruct, found: &mut Vec<Inappropriate>) {
         let Relation::Agree { left, right } = self;
         let defs = defs_of(mark);
         let (Some(a), Some(b)) = (lookup(mark, left, &defs), lookup(mark, right, &defs)) else {
@@ -408,7 +622,7 @@ impl Relation {
         if !specified(a) || !specified(b) {
             return;
         }
-        if !compatible(&normalized(a, &defs, 0), &normalized(b, &defs, 0)) {
+        if !schema.compatible_at(left, &normalized(a, &defs, 0), &normalized(b, &defs, 0)) {
             found.push(Inappropriate::Disagree {
                 left: left.clone(),
                 right: right.clone(),
@@ -427,6 +641,12 @@ impl fmt::Display for SchemaIssue {
                 write!(
                     f,
                     "`{left}` and `{right}` cannot agree: their meanings differ in kind"
+                )
+            }
+            Self::UnknownSort { path, sort } => {
+                write!(
+                    f,
+                    "`{path}` holds sort `{sort}`, which the taxonomy does not have"
                 )
             }
         }
@@ -989,5 +1209,259 @@ mod tests {
             .contains("`pos` cannot hold `purple`"));
         assert_ne!(typed.features[1].modality, Modality::Impossible);
         assert_eq!(typed.accumulated, Some(mark("[pos='noun']")));
+    }
+
+    // ---- a Form with a type hierarchy -------------------------------------------------
+
+    /// A slice of the Penn tagset; NNPS is both proper and plural.
+    fn tags() -> Taxonomy {
+        Taxonomy::from_edges(
+            [
+                ("N", "word"),
+                ("V", "word"),
+                ("NN", "N"),
+                ("NNS", "N"),
+                ("NNP", "N"),
+                ("NNPS", "NNP"),
+                ("NNPS", "NNS"),
+                ("VB", "V"),
+                ("VBD", "V"),
+            ]
+            .map(|(a, b)| (a.to_string(), b.to_string())),
+        )
+        .expect("bounded complete")
+    }
+
+    /// A tagger whose `pos` is any word sort, and whose `agr.pos` is only a noun sort.
+    fn hierarchical() -> MeaningSchema {
+        MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word")
+            .node("head", MeaningSchema::new().sort("pos", "N"))
+            .flag("proper")
+    }
+
+    #[test]
+    fn a_value_is_appropriate_when_its_sort_is_at_or_below_the_licensed_one() {
+        let schema = hierarchical();
+
+        for text in [
+            "[pos='NNP']",
+            "[pos='word']",
+            "[pos='VBD']",
+            "[head=[pos='NNS']]",
+        ] {
+            assert_eq!(schema.check(&mark(text)), [], "{text}");
+        }
+        // below `word` is anything; below `N` only the noun sorts
+        assert_eq!(
+            schema.check(&mark("[head=[pos='VB']]")),
+            [Inappropriate::OutsideMeaning {
+                path: "head.pos".into(),
+                value: "VB".into()
+            }]
+        );
+        assert_eq!(
+            schema.check(&mark("[pos='purple']")),
+            [Inappropriate::OutsideMeaning {
+                path: "pos".into(),
+                value: "purple".into()
+            }]
+        );
+        assert!(schema.issues().is_empty());
+    }
+
+    #[test]
+    fn a_sort_the_taxonomy_lacks_is_a_schema_issue() {
+        let schema = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word")
+            .node("head", MeaningSchema::new().sort("pos", "ADJ"));
+        let without = MeaningSchema::new().sort("pos", "word");
+
+        assert_eq!(
+            schema.issues(),
+            [SchemaIssue::UnknownSort {
+                path: "head.pos".into(),
+                sort: "ADJ".into()
+            }]
+        );
+        // no taxonomy: no sort is known, and nothing is appropriate
+        assert_eq!(without.issues().len(), 1);
+        assert!(!without.admits(&mark("[pos='word']")));
+    }
+
+    fn box_1(
+        schema: Option<&MeaningSchema>,
+        marks: &[(&str, &str)],
+    ) -> Vec<(String, Modality, Option<FeatStruct>)> {
+        use crate::collections::dataset::model::prep::prepare_model_in;
+        let feature =
+            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+        let spec = ModelSpec {
+            id: ModelId("experiment.tagger".to_string()),
+            kind: ModelKind::Tagger,
+            input: ModelView::Tokens,
+            output: ModelView::Tags,
+            description: None,
+        };
+        let essence = prepare_model_in(
+            spec,
+            None,
+            marks
+                .iter()
+                .map(|(name, text)| FeatureMark::optional(feature(name), mark(text)))
+                .collect(),
+            None,
+            schema,
+        )
+        .expect("prepared");
+        // Report each feature's modality and the essence after the last one.
+        let last = essence.accumulated.clone();
+        essence
+            .features
+            .iter()
+            .map(|marked| {
+                (
+                    marked.feature.name().unwrap().to_string(),
+                    marked.modality,
+                    last.clone(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn box_1_refines_entails_and_contradicts_by_the_hierarchy() {
+        let schema = hierarchical();
+        let marks = [
+            ("noun", "[pos='N']"),
+            ("proper", "[pos='NNP']"), // below N: refines the essence to NNP
+            ("plural", "[pos='NNS']"), // NNP and NNS unify to NNPS: refines again
+            ("again", "[pos='N']"),    // N is above NNPS: already entailed
+            ("verb", "[pos='V']"),     // no sort is both a noun and a verb: contradiction
+        ];
+
+        let typed = box_1(Some(&schema), &marks);
+        let modality = |name: &str| typed.iter().find(|(n, _, _)| n == name).unwrap().1;
+
+        // Optional marks that extend the essence are Contingent; one that adds nothing is Necessary.
+        assert_eq!(modality("noun"), Modality::Contingent);
+        assert_eq!(modality("proper"), Modality::Contingent);
+        assert_eq!(modality("plural"), Modality::Contingent);
+        assert_eq!(modality("again"), Modality::Necessary);
+        assert_eq!(modality("verb"), Modality::Impossible);
+        // The essence ends as the most specific sort the consistent marks reach.
+        assert_eq!(typed[0].2, Some(mark("[pos='NNPS']")));
+    }
+
+    #[test]
+    fn without_the_hierarchy_the_same_marks_all_clash() {
+        // NLTK's unifier alone: N and NNP are different atoms.
+        let flat = MeaningSchema::new().atoms("pos", ["N", "NNP", "NNS", "NNPS", "V"]);
+        let marks = [("noun", "[pos='N']"), ("proper", "[pos='NNP']")];
+
+        let blind = box_1(Some(&flat), &marks);
+
+        assert_eq!(blind[0].1, Modality::Contingent);
+        assert_eq!(blind[1].1, Modality::Impossible);
+    }
+
+    #[test]
+    fn marks_at_different_levels_unify_through_nested_nodes_and_keep_sharing() {
+        let schema = hierarchical();
+
+        let unified = schema
+            .unify_marks(
+                &mark("[head=[pos='N'], pos=?x]"),
+                &mark("[head=[pos='NNS'], proper=True]"),
+            )
+            .expect("consistent");
+
+        assert_eq!(unified, mark("[head=[pos='NNS'], pos=?x, proper=True]"));
+        assert!(schema
+            .unify_marks(&mark("[head=[pos='NNP']]"), &mark("[head=[pos='NN']]"))
+            .is_none());
+    }
+
+    #[test]
+    fn agreement_between_sort_paths_meets_their_sorts() {
+        let schema = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("left", "N")
+            .sort("right", "N")
+            .agree("left", "right");
+        assert!(schema.issues().is_empty());
+
+        // NNP and NNS agree (they meet at NNPS); NNP and NN do not.
+        assert!(schema.check(&mark("[left='NNP', right='NNS']")).is_empty());
+        assert_eq!(
+            schema.check(&mark("[left='NNP', right='NN']")),
+            [Inappropriate::Disagree {
+                left: "left".into(),
+                right: "right".into()
+            }]
+        );
+        // the doing: where only one is specified the other takes it; both, their meeting
+        let flowed = schema
+            .propagate(&mark("[left='NNP', right='NNS']"))
+            .expect("appropriate");
+        assert_eq!(flowed, mark("[left='NNPS', right='NNPS']"));
+    }
+
+    #[test]
+    fn the_valuation_is_checked_by_the_hierarchy_and_reflected_up_it() {
+        use crate::tbl_def;
+        let frame = tbl_def!(
+            (pos: ["NN", "NNP", "VB", "NN", "purple"]),
+            (n: i64 => [1, 2, 3, 4, 5]),
+        )
+        .expect("frame");
+        let schema = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word");
+
+        let realized = schema.realized_in(&frame);
+
+        // `purple` is no sort of the Taxonomy: the Valuation fails the Form there only.
+        assert_eq!(
+            schema.violations_of(&realized),
+            [Inappropriate::OutsideMeaning {
+                path: "pos".into(),
+                value: "purple".into()
+            }]
+        );
+        // Reflection: what the data supports at every level, up to the licensed sort.
+        assert_eq!(
+            schema.reflect(&realized, "pos"),
+            Some(BTreeSet::from(
+                ["NN", "NNP", "VB", "N", "V", "word"].map(String::from)
+            ))
+        );
+        // Not a sort attribute: nothing to reflect.
+        assert_eq!(
+            MeaningSchema::new()
+                .flag("proper")
+                .reflect(&realized, "proper"),
+            None
+        );
+    }
+
+    #[test]
+    fn a_form_with_a_hierarchy_survives_json() {
+        let schema = hierarchical();
+
+        let json = serde_json::to_string(&schema).expect("json");
+        let back: MeaningSchema = serde_json::from_str(&json).expect("back");
+
+        assert_eq!(back, schema);
+        assert!(back.admits(&mark("[pos='NNPS']")));
+        // A Form written before sorts existed has no taxonomy and loads as it was.
+        let old = r#"{"attributes":{"pos":{"Atoms":["noun","verb"]}},"relations":[]}"#;
+        let old: MeaningSchema = serde_json::from_str(old).expect("old form");
+        assert!(old.taxonomy().is_none());
+        assert!(old.admits(&mark("[pos='noun']")));
+        // and a Form without sorts does not write the field
+        assert!(!serde_json::to_string(&old).unwrap().contains("sorts"));
     }
 }

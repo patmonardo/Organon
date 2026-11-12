@@ -106,8 +106,22 @@ Each slice is small, tested, and leaves the earlier ones working.
    tested) and exports to NLTK's `FeatStruct` (`to_featstruct`). Disjunction gives a set of
    satisfiers (capped at 1024 alternatives). Inequations are left out.
 4. **Type constraints** (`cons`) attached to sorts, evaluated with a finiteness guard (F).
-5. **Sort-aware Box 1**: typed unification around `FeatStruct`, so a mark `pos = NNP` refines an
-   essence `pos = N`, contradicts `pos = V`, and is entailed by `pos = NNPS`.
+5. **Sort-aware Box 1** (the Form with a hierarchy): *built*, by a different route than first
+   proposed. `MeaningSchema` is a finite, non-recursive record schema, and a Signature is not
+   (lists contain lists), so it cannot be a *view* of a Signature. Instead the Form gains
+   `Meaning::Sort(S)` (the attribute holds `S` or any sort below it) and holds a `Taxonomy` by
+   value, with a checked serde form so it persists with the Persistent Model. Then
+   `check`, `issues`, `propagate`, `realized_in` / `violations_of` are sort-aware, and
+   `unify_marks` brings each pair of sort leaves to the sort that is both and lets NLTK's
+   unifier do the rest. Every place that folds marks into an essence goes through
+   `unify_under`. In Box 1 a mark `pos='NNP'` refines an essence `pos='N'`, `pos='V'`
+   contradicts it, and `pos='N'` is entailed by `pos='NNP'`; the refined essence persists.
+   `MeaningSchema::reflect` is hierarchical reflection of the Valuation: the sorts the data
+   realizes and every sort above them up to the licensed one.
+6. **Marks from Descriptions** (next): a Feature's Mark derived from a `Description` over the
+   Form's Signature, so a Feature can be written as `pos:NNP` and its Mark is the most general
+   satisfier, exported as a `FeatStruct`. Needs a Signature for the Form (root sort introducing
+   each attribute), which a finite `MeaningSchema` can always produce.
 
 ## 5. Open decisions
 

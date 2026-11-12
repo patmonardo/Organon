@@ -1014,6 +1014,64 @@ mod tests {
     }
 
     #[test]
+    fn the_hierarchy_and_the_refined_essence_survive_the_process() {
+        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        let hierarchical = || {
+            MeaningSchema::new()
+                .with_taxonomy(
+                    Taxonomy::from_edges(
+                        [
+                            ("N", "word"),
+                            ("V", "word"),
+                            ("NNS", "N"),
+                            ("NNP", "N"),
+                            ("NNPS", "NNP"),
+                            ("NNPS", "NNS"),
+                        ]
+                        .map(|(a, b)| (a.to_string(), b.to_string())),
+                    )
+                    .expect("taxonomy"),
+                )
+                .sort("pos", "word")
+        };
+        let dot = Dot::new();
+        {
+            let folder = FrameFolder::open(&dot.0).expect("opened");
+            let one = run(MetaFrame::build(
+                spec("model:tagger"),
+                Some(parsed("[pos='N']")),
+                vec![required("proper", 1, "[pos='NNP']")],
+                Plan::from_dataset(numbers([1, 2, 3])),
+            )
+            .expect("MetaFrame")
+            .with_schema(hierarchical()));
+            folder.write_stage(&one).expect("stage 0");
+        }
+        // A new process: the Form carries its hierarchy and the essence is NNP, not N.
+        let folder = FrameFolder::open(&dot.0).expect("reopened");
+        let resumed = folder.resume().expect("resumed");
+        assert_eq!(resumed.model.schema, Some(hierarchical()));
+        assert_eq!(resumed.model.essence, Some(parsed("[pos='NNP']")));
+
+        // One level across the hierarchy meets it at NNPS; a verb clashes with the essence.
+        let two = run(resumed
+            .then(
+                spec("model:second"),
+                vec![
+                    required("plural", 2, "[pos='NNS']"),
+                    required("verb", 3, "[pos='V']"),
+                ],
+                |plan| plan,
+            )
+            .expect("next"));
+        assert_eq!(two.admission().admitted(), ["plural"]);
+        assert_eq!(two.admission().refused()[0].feature, "verb");
+        assert_eq!(two.persistent_model().essence, Some(parsed("[pos='NNPS']")));
+        folder.write_stage(&two).expect("stage 1");
+        folder.verify().expect("verified");
+    }
+
+    #[test]
     fn the_persistent_model_survives_the_process() {
         let dot = Dot::new();
         {
