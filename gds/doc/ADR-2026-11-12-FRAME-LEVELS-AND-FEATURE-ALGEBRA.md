@@ -250,6 +250,35 @@ so only Contingent promises can be broken.
 Not built: persisting the edge types next to the dependency table, and an incremental closure
 for admitting one Feature at a time.
 
+## The Corpus under a Form (Corpus as the Model's Valuation)
+
+Oculus aligns Model with Corpus (§6.5): the rational Model tier and its empirical body. In
+code the seam is `corpus::layer`. An annotation **layer** is a Model at work: its faculty is
+the annotator, the meanings it can disclose are its tagset. `LayerForm` writes that Form as a
+`Taxonomy` and the sort the layer licenses, and `Corpus::layer_valuation(&form)` reads the
+layer's annotations as the Valuation of the Form, reusing `MeaningSchema` (`realized_in`,
+`violations_of`, `reflect`) rather than a second notion of a tagset.
+
+- **Admission with reasons.** An annotation whose value (read as a sort: the whole value, or
+  after a separator, `the/DT`) is not in the tagset, or not at or below the licensed sort, is
+  refused with its ground as a row (document, span, value, ground); nothing is dropped.
+- **The Form is the guideline.** `LayerForm::guideline_version()` is `<layer>@<fingerprint>`; an
+  annotation made under another tagset (or none pinned) is *stale* to the Form.
+- **Hierarchical statistics.** `rolled_up()` counts at every level up to the licensed sort,
+  once each, through the closure table and a `group_by`; `reflection()` is the sorts the data
+  supports at every level.
+
+Found on the way: `Corpus::read_text_column` and `document_hashes` read strings through
+`AnyValue`'s `Display`, which wraps a string in quotes. Every text was one character longer than
+the document's own, every annotation span was shifted by one, and a lookup tagger never saw the
+first or last token of a document as the word. Fixed (they read the strings), with a regression
+test that every token span indexes the document's own text. Annotations written before this fix
+carry spans one too high.
+
+Not built: documents produced by a Model (a segmenter's sentences as Documents with their parent
+span as provenance), inter-annotator agreement weighted by the Taxonomy's distance, a layer Form
+persisted in `.frame/lf/corpus`, and layers whose Form is a Signature (trees, relations).
+
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**

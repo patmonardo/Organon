@@ -6,11 +6,13 @@
 pub mod annotation;
 pub mod core;
 pub mod document;
+pub mod layer;
 mod manifest;
 pub mod source;
 
 pub use annotation::*;
 pub use core::*;
 pub use document::*;
+pub use layer::{LayerError, LayerForm, LayerValuation, ValueReading};
 pub use manifest::*;
 pub use source::*;

@@ -625,23 +625,24 @@ impl Corpus {
     fn document_hashes(&self) -> Result<Vec<String>, CorpusError> {
         let df = self.documents.dataframe().dataframe().clone();
         let series = df.column(DOCUMENT_COL_SOURCE)?.as_materialized_series();
-        let mut out = Vec::with_capacity(series.len());
-        for i in 0..series.len() {
-            out.push(series.get(i)?.to_string());
-        }
-        Ok(out)
+        // The hash itself, not `AnyValue`'s quoted rendering of it.
+        Ok(series
+            .str()?
+            .into_iter()
+            .map(|value| value.unwrap_or_default().to_string())
+            .collect())
     }
 
     fn read_text_column(&self) -> Result<Vec<String>, GDSFrameError> {
         let df = self.dataset.table().dataframe().clone();
+        // The strings themselves: `AnyValue`'s `Display` wraps a string in quotes, which made
+        // every document one character longer than its text and shifted every span by one.
         let series = df.column("text")?.as_materialized_series();
-        let mut out = Vec::with_capacity(series.len());
-        for i in 0..series.len() {
-            let av = series.get(i)?;
-            let s = av.to_string();
-            out.push(if s == "null" { String::new() } else { s });
-        }
-        Ok(out)
+        Ok(series
+            .str()?
+            .into_iter()
+            .map(|value| value.unwrap_or_default().to_string())
+            .collect())
     }
 }
 
@@ -733,12 +734,49 @@ fn filter_rows(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::dataset::corpus::annotation::{
+        ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START, ANNOTATION_COL_VALUE,
+    };
     use crate::collections::dataset::language::parser::FlatParser;
     use crate::collections::dataset::language::tagger::DefaultTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
     fn provenance(layer: &str) -> Provenance {
         Provenance::new(layer, "dataset", "v1", "automatic")
+    }
+
+    #[test]
+    fn token_spans_index_the_documents_own_text() {
+        // `AnyValue`'s Display wrapped each text in quotes, so every span was shifted by one
+        // and the first and last tokens carried a stray quote.
+        let text = "the dog barks";
+        let mut c = Corpus::from_texts(&[text]).expect("corpus");
+        c.annotate_tokens(&WhitespaceTokenizer, &provenance("tokens"))
+            .expect("annotated");
+
+        let frame = c.annotations().dataframe();
+        let start = frame.get_column(ANNOTATION_COL_SPAN_START).unwrap();
+        let end = frame.get_column(ANNOTATION_COL_SPAN_END).unwrap();
+        let value = frame.get_column(ANNOTATION_COL_VALUE).unwrap();
+        let rows: Vec<(String, String)> = start
+            .u64()
+            .unwrap()
+            .into_iter()
+            .zip(end.u64().unwrap().into_iter())
+            .zip(value.str().unwrap().into_iter())
+            .map(|((start, end), value)| {
+                let (start, end) = (start.unwrap() as usize, end.unwrap() as usize);
+                (text[start..end].to_string(), value.unwrap().to_string())
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("the".to_string(), "word:the".to_string()),
+                ("dog".to_string(), "word:dog".to_string()),
+                ("barks".to_string(), "word:barks".to_string())
+            ]
+        );
     }
 
     #[test]
