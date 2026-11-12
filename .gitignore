@@ -83,3 +83,5 @@ ref/py-polars
 ref/polars
 ref/polars-plan
 ref/core
+ref/stat-learning
+ref/ale
