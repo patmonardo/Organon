@@ -41,6 +41,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataset::core::dag::Dag;
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, parse_featstruct, FeatStruct,
 };
@@ -418,6 +419,16 @@ impl FrameFolder {
             self.file("mf", "feature", stage, "json"),
             serde_json::to_vec_pretty(&features)?,
         )?;
+        // The Features' dependencies, as the DAG table: (feature, the Feature it needs).
+        let dependencies = materialization
+            .meta_frame()
+            .dependencies()
+            .frame()
+            .map_err(|error| FrameFolderError::Frame(error.to_string()))?;
+        parquet::write_table(
+            &self.file("mf", "feature", stage, "dependencies.parquet"),
+            &dependencies,
+        )?;
         let plan = materialization.meta_frame().plan();
         fs::write(self.file("mf", "plan", stage, "txt"), plan.describe_steps())?;
         let plan_record = PlanRecord {
@@ -505,6 +516,16 @@ impl FrameFolder {
             return Err(FrameFolderError::Missing { path });
         }
         Ok(parquet::read_table(&path)?)
+    }
+
+    /// The dependencies among a stage's Features, as the DAG they were written as.
+    pub fn read_dependencies(&self, stage: usize) -> Result<Dag<String>, FrameFolderError> {
+        let path = self.file("mf", "feature", stage, "dependencies.parquet");
+        if !path.exists() {
+            return Err(FrameFolderError::Missing { path });
+        }
+        Dag::from_frame(&parquet::read_table(&path)?)
+            .map_err(|error| FrameFolderError::Frame(error.to_string()))
     }
 
     /// The lowered Polars plan of a stage, as it was run.
@@ -1010,6 +1031,38 @@ mod tests {
         assert_eq!(record.refused[0].reason, "unrealizable");
         assert_ne!(record.beginning, record.end, "Features expanded the frame");
         assert_eq!(record.end, appearance.fingerprint());
+        folder.verify().expect("verified");
+    }
+
+    #[test]
+    fn the_feature_dependencies_are_written_as_a_dag_table() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        // Written backwards: `quad` reads `double`.
+        let stage = run(MetaFrame::build(
+            spec("model:chain"),
+            None,
+            vec![
+                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
+                FeatureMark::contingent(additive("double", col("value") * lit(2_i64))),
+                contingent("free", 9),
+            ],
+            Plan::from_dataset(numbers([1, 2, 3])),
+        )
+        .expect("MetaFrame"));
+
+        folder.write_stage(&stage).expect("written");
+
+        let dag = folder.read_dependencies(0).expect("dependencies");
+        assert_eq!(&dag, stage.meta_frame().dependencies().dag());
+        assert_eq!(dag.edges(), [("quad".to_string(), "double".to_string())]);
+        assert_eq!(dag.roots(), ["double", "free"]);
+        // The columns are where the stage was run: providers first.
+        let appearance = folder.read_appearance(0).expect("appearance");
+        assert_eq!(
+            appearance.column_names(),
+            ["value", "double", "quad", "free"]
+        );
         folder.verify().expect("verified");
     }
 

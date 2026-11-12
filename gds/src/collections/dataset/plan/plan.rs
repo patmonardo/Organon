@@ -108,6 +108,25 @@ impl Plan {
             .collect()
     }
 
+    /// Names of the columns this Plan's `with_columns` and `item` steps read, other than
+    /// the ones it adds itself: what it needs the frame (or another Feature) to provide.
+    pub(crate) fn read_columns(&self) -> Vec<String> {
+        let added = self.added_columns();
+        let mut read: Vec<String> = self
+            .steps
+            .iter()
+            .flat_map(|step| match step {
+                Step::WithColumns(exprs) => expr_root_names(exprs),
+                Step::Item(expr) => expr_root_names(std::slice::from_ref(expr)),
+                _ => Vec::new(),
+            })
+            .filter(|name| !added.contains(name))
+            .collect();
+        read.sort();
+        read.dedup();
+        read
+    }
+
     /// True when the Plan only adds columns (`with_columns`, `item`) and leaves
     /// every existing row and column in place.
     pub fn is_additive(&self) -> bool {
@@ -616,6 +635,14 @@ fn dataop_report_detail(op: &DatasetDataOp) -> JsonValue {
             "detail": detail,
         }),
     }
+}
+
+fn expr_root_names(exprs: &[Expr]) -> Vec<String> {
+    exprs
+        .iter()
+        .flat_map(|expr| expr.clone().meta().root_names())
+        .map(|name| name.to_string())
+        .collect()
 }
 
 fn expr_output_names(exprs: &[Expr]) -> Vec<String> {

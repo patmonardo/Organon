@@ -4,6 +4,7 @@
 
 pub mod appropriateness;
 pub mod core;
+pub mod dependency;
 pub mod exec;
 mod frames;
 pub mod image;

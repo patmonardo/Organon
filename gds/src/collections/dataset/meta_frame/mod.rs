@@ -31,6 +31,7 @@ use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::model::appropriateness::{
     unify_under, Inappropriate, MeaningSchema, RealizedMeanings,
 };
+use crate::collections::dataset::model::dependency::{DependencyCycle, FeatureDependencies};
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
@@ -50,6 +51,10 @@ pub enum MetaFrameError {
 
     #[error("MetaFrame requires at least one Feature")]
     MissingFeature,
+
+    /// Features that read each other's columns in a ring have no order to run in.
+    #[error("{0}")]
+    CyclicFeatures(DependencyCycle),
 
     #[error("model preparation failed: {0:?}")]
     Preparation(PreparationError),
@@ -71,6 +76,7 @@ pub struct MetaFrame {
     plan: Plan,
     lineage: Vec<StageRecord>,
     schema: Option<MeaningSchema>,
+    dependencies: FeatureDependencies,
 }
 
 impl MetaFrame {
@@ -99,6 +105,9 @@ impl MetaFrame {
         if essence.features.is_empty() {
             return Err(MetaFrameError::MissingFeature);
         }
+        // The Features' own order: who reads a column whom adds. A ring has no order.
+        let dependencies =
+            FeatureDependencies::of(&essence.features).map_err(MetaFrameError::CyclicFeatures)?;
         let plan = plan
             .with_model_anchor(essence.spec.id.0.clone())
             .with_feature_anchors(feature_labels(&essence));
@@ -107,7 +116,15 @@ impl MetaFrame {
             plan,
             lineage: Vec::new(),
             schema: None,
+            dependencies,
         })
+    }
+
+    /// The dependencies among the Features: which reads a column another adds, the order
+    /// they run in, and what is lost if one is refused. The Features run providers
+    /// first whatever order they were written in.
+    pub fn dependencies(&self) -> &FeatureDependencies {
+        &self.dependencies
     }
 
     pub fn essence(&self) -> &ModelEssence {
@@ -235,6 +252,9 @@ pub enum RefusalReason {
     /// Model. The Form is checked before the Essence, so a mark that is both
     /// inappropriate and contradictory is reported as this.
     Inappropriate,
+    /// A Feature it reads a column from was refused, so the column is not there. The
+    /// ground names the Feature and why it was refused.
+    DependsOnRefused,
 }
 
 impl RefusalReason {
@@ -244,6 +264,7 @@ impl RefusalReason {
             Self::Unrealizable => "unrealizable",
             Self::Deferred => "deferred",
             Self::Inappropriate => "inappropriate",
+            Self::DependsOnRefused => "depends-on-refused",
         }
     }
 }
@@ -327,6 +348,10 @@ impl Admission {
                 ),
                 ExecutionAction::SkippedInappropriate => (
                     RefusalReason::Inappropriate,
+                    executed.ground.clone().unwrap_or_default(),
+                ),
+                ExecutionAction::SkippedDependency => (
+                    RefusalReason::DependsOnRefused,
                     executed.ground.clone().unwrap_or_default(),
                 ),
                 ExecutionAction::SkippedDeferred => {
@@ -1409,6 +1434,188 @@ mod tests {
             RefusalReason::ContradictsEssence
         );
         assert_eq!(one.persistent_model().essence, Some(parsed("[pos='NNP']")));
+    }
+
+    fn values(stage: &MetaFrameMaterialization, column: &str) -> Vec<i64> {
+        stage
+            .appearance()
+            .table()
+            .get_column(column)
+            .expect("column")
+            .i64()
+            .expect("i64")
+            .into_iter()
+            .flatten()
+            .collect()
+    }
+
+    #[test]
+    fn features_run_providers_first_whatever_order_they_were_written_in() {
+        // `quad` reads `double`, which is written after it.
+        let stage = MetaFrame::build(
+            spec("model:chain"),
+            None,
+            vec![
+                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
+                FeatureMark::contingent(additive("double", col("value") * lit(2_i64))),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage");
+
+        // Both admitted; each receipt is in the order written, the columns in the order run.
+        assert_eq!(stage.admission().admitted(), ["quad", "double"]);
+        assert_eq!(values(&stage, "double"), [2, 4, 6]);
+        assert_eq!(values(&stage, "quad"), [4, 8, 12]);
+        assert_eq!(
+            stage.appearance().table().column_names(),
+            ["value", "double", "quad"]
+        );
+        assert_eq!(stage.meta_frame().dependencies().order(), [1, 0]);
+    }
+
+    #[test]
+    fn a_ring_of_features_is_refused_when_the_metaframe_is_built() {
+        let error = MetaFrame::build(
+            spec("model:ring"),
+            None,
+            vec![
+                FeatureMark::contingent(additive("a", col("b") + lit(1_i64))),
+                FeatureMark::contingent(additive("b", col("a") + lit(1_i64))),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect_err("a and b read each other");
+
+        match error {
+            MetaFrameError::CyclicFeatures(cycle) => {
+                assert_eq!(cycle.path.first(), cycle.path.last());
+                assert!(cycle.path.contains(&"a".to_string()));
+            }
+            other => panic!("expected CyclicFeatures, got {other}"),
+        }
+    }
+
+    #[test]
+    fn a_refused_feature_takes_its_dependents_with_it_and_says_why() {
+        let seed = parsed("[pos='noun']");
+        let stage = MetaFrame::build(
+            spec("model:chain"),
+            Some(seed),
+            vec![
+                // `base` contradicts the essence; `mid` reads it; `top` reads `mid`.
+                FeatureMark::required(
+                    additive("base", col("value") + lit(1_i64)),
+                    parsed("[pos='verb']"),
+                ),
+                FeatureMark::contingent(additive("mid", col("base") + lit(1_i64))),
+                FeatureMark::contingent(additive("top", col("mid") + lit(1_i64))),
+                FeatureMark::contingent(additive("free", col("value") + lit(9_i64))),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage");
+
+        let refused: Vec<(&str, RefusalReason)> = stage
+            .admission()
+            .refused()
+            .iter()
+            .map(|r| (r.feature.as_str(), r.reason))
+            .collect();
+        assert_eq!(
+            refused,
+            [
+                ("base", RefusalReason::ContradictsEssence),
+                ("mid", RefusalReason::DependsOnRefused),
+                ("top", RefusalReason::DependsOnRefused),
+            ]
+        );
+        assert_eq!(stage.admission().admitted(), ["free"]);
+        // The ground names the Feature and why it was not admitted, step by step.
+        let ground = |feature: &str| {
+            stage
+                .admission()
+                .refused()
+                .iter()
+                .find(|r| r.feature == feature)
+                .unwrap()
+                .ground
+                .clone()
+        };
+        assert!(
+            ground("mid").contains("depends on `base`"),
+            "{}",
+            ground("mid")
+        );
+        assert!(ground("mid").contains("skipped-impossible"));
+        assert!(
+            ground("top").contains("depends on `mid`"),
+            "{}",
+            ground("top")
+        );
+        assert!(ground("top").contains("skipped-dependency"));
+        // The record and the image carry it under its own kind and language.
+        let tables = &stage.image().tables;
+        let kinds: Vec<&str> = tables.features.iter().map(|f| f.kind.as_str()).collect();
+        assert_eq!(
+            kinds,
+            [
+                "skipped-impossible",
+                "skipped-dependency",
+                "skipped-dependency",
+                "applied-contingent"
+            ]
+        );
+        assert_eq!(
+            tables
+                .constraints
+                .iter()
+                .filter(|row| row.language == "dependency")
+                .count(),
+            2
+        );
+        // The refusals are queryable, and none of it persists as essence.
+        assert_eq!(stage.admission().refusals_frame().unwrap().shape(), (3, 3));
+        assert_eq!(
+            stage.persistent_model().essence,
+            Some(parsed("[pos='noun']"))
+        );
+        // Impact, known before running: refusing `base` costs these.
+        assert_eq!(
+            stage.meta_frame().dependencies().downstream("base"),
+            std::collections::BTreeSet::from(["mid".to_string(), "top".to_string()])
+        );
+    }
+
+    #[test]
+    fn a_dependent_still_runs_when_another_provider_supplies_the_column() {
+        // Two Features add `speed`: the first is admitted, the second is refused (the
+        // column exists by then). `report` reads `speed`, and it is there.
+        let stage = MetaFrame::build(
+            spec("model:two-providers"),
+            None,
+            vec![
+                FeatureMark::contingent(additive("speed", col("value") * lit(2_i64))),
+                FeatureMark::contingent(additive("speed", col("value") * lit(3_i64))),
+                FeatureMark::contingent(additive("report", col("speed") + lit(1_i64))),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage");
+
+        assert_eq!(stage.admission().admitted(), ["speed", "report"]);
+        assert_eq!(stage.admission().refused().len(), 1);
+        assert_eq!(
+            stage.admission().refused()[0].reason,
+            RefusalReason::Unrealizable
+        );
+        assert_eq!(values(&stage, "report"), [3, 5, 7]);
     }
 
     #[test]

@@ -209,6 +209,34 @@ fingerprint is recorded, so replay over the original needs the caller to supply 
 restoring a Feature whose expression is not a `with_columns` alias; content-addressing
 the files; and migrating the older visible seven-fold `DatasetWorkspace` layout.
 
+## The Feature dependency DAG (the doing as an order)
+
+A Feature adds columns and reads columns. When it reads a column another Feature adds it
+is below that Feature, and the dependencies form a `Dag` (`model::dependency`), the same
+shape as the Model's type hierarchy (`language::taxonomy`): the Model's DAG is the being,
+the Feature DAG the doing.
+
+- **Order.** Features run providers first, whatever order they were written in; at each
+  step the earliest-written Feature whose providers have run goes next, so a Feature moves
+  only as far as it must. The receipts keep the written order. `layers()` says which
+  Features are independent.
+- **A ring is an error** when the MetaFrame is built (`MetaFrameError::CyclicFeatures`,
+  with the cycle's path). Box 2 called directly falls back to the written order and the
+  ring fails to resolve.
+- **Refusal propagates.** A Feature whose provider was not admitted, and whose column is
+  therefore absent, is skipped as `ExecutionAction::SkippedDependency` and refused as
+  `RefusalReason::DependsOnRefused` ("depends-on-refused"), with a ground that names the
+  provider and why it was not admitted, step by step. A column the source has, or another
+  provider supplied, is not blocked.
+- **Impact before running.** `downstream(feature)` is the closure of the dependencies:
+  what is lost if the Feature is refused.
+- **Persisted.** `mf/feature/NNNN.dependencies.parquet` is the DAG as a `(node, above)`
+  table; `FrameFolder::read_dependencies` returns the `Dag`.
+
+Not built: typing the edges by the Model's Form (a Feature reading a column of sort `N`
+may only depend on a Feature that adds a sort at or below `N`), and an incremental closure
+for admitting one Feature at a time.
+
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**

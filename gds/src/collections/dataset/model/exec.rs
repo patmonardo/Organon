@@ -71,6 +71,7 @@ use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::dependency::{feature_labels, FeatureDependencies};
 use crate::collections::dataset::model::prep::{
     MarkedFeature, Modality, ModelEssence, PreparationStep,
 };
@@ -121,11 +122,28 @@ pub enum ExecutionAction {
     /// [`ExecutedFeature::ground`] lists the violations. The Form is checked
     /// before the Essence, so this takes precedence over `SkippedImpossible`.
     SkippedInappropriate,
+    /// Skipped because a Feature it reads a column from was refused, so the column is
+    /// not there; [`ExecutedFeature::ground`] names it and why it was refused.
+    SkippedDependency,
 }
 
 impl ExecutionAction {
     pub fn is_applied(&self) -> bool {
         matches!(self, Self::AppliedRequired | Self::AppliedContingent)
+    }
+
+    /// The action as the image and the receipts name it: `applied-required`,
+    /// `skipped-unrealizable`, and so on.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::AppliedRequired => "applied-required",
+            Self::AppliedContingent => "applied-contingent",
+            Self::SkippedImpossible => "skipped-impossible",
+            Self::SkippedDeferred => "skipped-deferred",
+            Self::SkippedUnrealizable => "skipped-unrealizable",
+            Self::SkippedInappropriate => "skipped-inappropriate",
+            Self::SkippedDependency => "skipped-dependency",
+        }
     }
 }
 
@@ -317,12 +335,19 @@ fn resolve(lf: &GDSLazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan
     })
 }
 
-/// Execute every feature in `essence` against `lf` in order.
+/// Execute every feature in `essence` against `lf`, providers before readers.
 ///
-/// Walks the essence's features in their declared order, lowering each via
-/// [`execute_marked`]. The accumulated essence on `essence` is *not* applied
-/// as a global `filter` here — global essence enforcement is Box 3 / image
-/// realization concern. Box 2 only commits to *per-feature* form unfolding.
+/// Walks the essence's features in the order their dependencies imply (see
+/// [`FeatureDependencies`]: a Feature that reads a column another adds runs after it,
+/// ties keep the declared order), lowering each via [`execute_marked`]. The receipts
+/// come back in the declared order. A Feature whose provider was refused, and whose
+/// column is therefore missing, is skipped as [`ExecutionAction::SkippedDependency`].
+/// If the dependencies are cyclic there is no order, and the declared one is used: the
+/// Features on the cycle then fail to resolve and are refused as unrealizable (a
+/// MetaFrame refuses the cycle outright, earlier). The accumulated essence on
+/// `essence` is *not* applied as a global `filter` here — global essence enforcement
+/// is Box 3 / image realization concern. Box 2 only commits to *per-feature* form
+/// unfolding.
 pub fn execute_essence(essence: &ModelEssence, lf: GDSLazyFrame) -> Execution {
     execute_essence_in(essence, lf, None)
 }
@@ -334,16 +359,83 @@ pub fn execute_essence_in(
     lf: GDSLazyFrame,
     schema: Option<&MeaningSchema>,
 ) -> Execution {
+    let count = essence.features.len();
+    let dependencies = FeatureDependencies::of(&essence.features).ok();
+    let order: Vec<usize> = match &dependencies {
+        Some(dependencies) => dependencies.order(),
+        None => (0..count).collect(),
+    };
+    let labels = feature_labels(&essence.features);
+
     let mut current = lf;
-    let mut features = Vec::with_capacity(essence.features.len());
-    for marked in &essence.features {
-        let (next, executed) = execute_marked_in(current, marked, schema);
+    let mut slots: Vec<Option<ExecutedFeature>> = vec![None; count];
+    for index in order {
+        let marked = &essence.features[index];
+        let blocked = dependencies
+            .as_ref()
+            .and_then(|dependencies| blocked_by(dependencies, index, &slots, &labels, &current));
+        let (next, executed) = match blocked {
+            Some(ground) => (current, skipped_for_dependency(marked, ground)),
+            None => execute_marked_in(current, marked, schema),
+        };
         current = next;
-        features.push(executed);
+        slots[index] = Some(executed);
     }
     Execution {
         lazyframe: current,
-        features,
+        features: slots
+            .into_iter()
+            .map(|slot| slot.expect("every feature is in the order"))
+            .collect(),
+    }
+}
+
+/// Why `index` cannot run: a Feature it reads a column from was not applied, and the
+/// column is not in the frame some other way. `None` if nothing blocks it.
+fn blocked_by(
+    dependencies: &FeatureDependencies,
+    index: usize,
+    slots: &[Option<ExecutedFeature>],
+    labels: &[String],
+    current: &GDSLazyFrame,
+) -> Option<String> {
+    let refused: Vec<(usize, &str)> = dependencies
+        .providers_of(index)
+        .into_iter()
+        .filter(|(provider, _)| slots[*provider].as_ref().is_some_and(|slot| !slot.applied))
+        .collect();
+    if refused.is_empty() {
+        return None;
+    }
+    let schema = current.clone().collect_schema().ok()?;
+    let grounds: Vec<String> = refused
+        .into_iter()
+        .filter(|(_, column)| !schema.contains(column))
+        .map(|(provider, column)| {
+            let slot = slots[provider].as_ref().expect("checked above");
+            let why = match &slot.ground {
+                Some(ground) => format!("{}: {ground}", slot.action.as_str()),
+                None => slot.action.as_str().to_string(),
+            };
+            format!(
+                "depends on `{}` for column `{column}`, which was not admitted ({why})",
+                labels[provider]
+            )
+        })
+        .collect();
+    (!grounds.is_empty()).then(|| grounds.join("; "))
+}
+
+fn skipped_for_dependency(marked: &MarkedFeature, ground: String) -> ExecutedFeature {
+    ExecutedFeature {
+        name: marked.feature.name().map(str::to_string),
+        mark: marked.mark.clone(),
+        modality: marked.modality,
+        applied: false,
+        derivation: marked.derivation.clone(),
+        provenance: marked.provenance.clone(),
+        action: ExecutionAction::SkippedDependency,
+        ground: Some(ground),
     }
 }
 

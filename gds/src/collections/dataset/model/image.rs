@@ -148,6 +148,7 @@ pub fn realize_image(
                 constraint_id: format!("constraint:{model_id}:unrealizable-{idx}"),
                 language: match ef.action {
                     ExecutionAction::SkippedInappropriate => "appropriateness",
+                    ExecutionAction::SkippedDependency => "dependency",
                     _ => "realizability",
                 }
                 .to_string(),
@@ -229,14 +230,7 @@ fn feature_row(
         .name
         .clone()
         .unwrap_or_else(|| format!("feature-{index}"));
-    let kind = match ef.action {
-        ExecutionAction::AppliedRequired => "applied-required",
-        ExecutionAction::AppliedContingent => "applied-contingent",
-        ExecutionAction::SkippedImpossible => "skipped-impossible",
-        ExecutionAction::SkippedDeferred => "skipped-deferred",
-        ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
-        ExecutionAction::SkippedInappropriate => "skipped-inappropriate",
-    };
+    let kind = ef.action.as_str();
     OntologyImageFeatureRow {
         feature_id: format!("feature:{model_id}:{index}:{}", sanitize(&label)),
         model_id: Some(model_id.to_string()),
@@ -272,14 +266,7 @@ fn provenance_row(
         Modality::Impossible => "impossible",
         Modality::Unknown => "unknown",
     };
-    let action_tag = match ef.action {
-        ExecutionAction::AppliedRequired => "applied-required",
-        ExecutionAction::AppliedContingent => "applied-contingent",
-        ExecutionAction::SkippedImpossible => "skipped-impossible",
-        ExecutionAction::SkippedDeferred => "skipped-deferred",
-        ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
-        ExecutionAction::SkippedInappropriate => "skipped-inappropriate",
-    };
+    let action_tag = ef.action.as_str();
     let feature_tag = ef.name.as_deref().unwrap_or("<anon>");
     OntologyImageProvenanceRow {
         source: opts.source.clone(),
