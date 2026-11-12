@@ -26,14 +26,14 @@ Three things had drifted:
 
 - **The DataFrame stays what it is.** `GDSDataFrame` is the Base. It is not made
   philosophical. Bare `DataFrame` inside Organon is `GDSDataFrame`; Polars' type
-  is reached through `into_inner()` or its full path.
-- **The DataFrame is the triple `<DataFrame, LazyFrame, Plan>`**: the Polars
+  is reached through `into_inner()`, and only inside the dataframe layer.
+- **The DataFrame is the triple `<GDSDataFrame, GDSLazyFrame, GDSPlan>`**: the Polars
   Essence. Eager data, deferred compute, and the logical plan compute is made
   of. `GDSLazyFrame::plan()` returns that plan as a `GDSPlan` over Polars'
   `DslPlan`, which can be listed, compared and persisted without running the
   query. `GDSPlan::to_bytes` serializes the plan; `GDSLazyFrame::serialize`
   does not, it collects the query and serializes the result.
-- **The Plan has two Polars moments: authored and resolved/optimized.** `GDSPlan`
+- **The lowered plan has two Polars moments: authored and resolved/optimized.** `GDSPlan`
   is the `DslPlan` as authored, with no schema on its nodes. `GDSPlan::resolved()`
   and `optimized()` return a `GDSIrPlan` over Polars' IR, an arena in which every
   node carries its resolved schema (`GDSIrNode::schema`). Polars' schema is weak
@@ -48,9 +48,16 @@ Three things had drifted:
   `SkippedUnrealizable` with its ground on the receipt, the frame is left as it
   was, and Box 3 records the ground as a `realizability` constraint row. Before
   this, Box 3 reported `applied-*` for Features whose chained plan could not run.
+- **`Plan` means ours, and only ours.** The `Plan` of `<Model, Feature, Plan>` is
+  the only Plan anyone has to think about. Polars' plan is the *lowered plan*,
+  and its types carry the `GDS` prefix (`GDSPlan`, `GDSIrPlan`) so the bare word
+  never names it. Our Plan lowers to a `GDSLazyFrame`, and `GDSPlan` is what that
+  lowering produced. We do not rename ours to `MetaPlan`. The GDS prefix exists
+  to isolate Polars proper: Polars is not imported by path outside the dataframe
+  layer (see Open).
 - **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
-  opinionated rationalization of the Polars Essence. `Plan` is the hinge shared
-  by both triples. `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
+  opinionated rationalization of the Polars Essence; it mediates the DataFrame.
+  `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
   `MetaFrame { essence: ModelEssence, plan: Plan }` is deferred. `build` runs Box 1
   and admits and records: a Feature whose mark contradicts the essence is kept as
   `Impossible`, not refused. `materialize` admits each Feature (Box 2), lowers
@@ -134,3 +141,11 @@ Three things had drifted:
   frames, a MetaFrame's appearances) are laid down in that folder is undecided.
 - `LogicFrame` holds a Corpus and a materialization but does not yet run a build
   request through them.
+- Polars is still imported by path outside `collections/dataframe`: 45 files in
+  `src` (22 in `collections/dataset`) and 3 examples, measured 2026-11-12. Some
+  are infrastructure by design (`io`, `catalog`, `backends/polars`); the `dataset`
+  layer and the examples are the first targets, and `GDSDataFrame`, `GDSLazyFrame`
+  and `GDSExpr` plus the dataframe prelude (`col`, `lit`) are what they should use.
+- A Feature is still built around a `Plan` (`Feature { plan, id }`), a second use
+  of the word. A Feature should be a named additive expression; 68 `Feature::new(`
+  calls across 16 files and 11 `feature.plan()` uses would move.
