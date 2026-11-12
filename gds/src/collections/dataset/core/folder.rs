@@ -6,7 +6,7 @@
 //! ```text
 //! .frame/
 //! ├── frame.json              manifest: version and the three triads
-//! ├── df/  dataframe/ lazyframe/ plan/            <GDSDataFrame, GDSLazyFrame, GDSPlan>
+//! ├── bf/  dataframe/ lazyframe/ plan/            <GDSDataFrame, GDSLazyFrame, GDSPlan>
 //! ├── mf/  model/ feature/ plan/ admission/ image/   <Model, Feature, Plan>
 //! ├── lf/  corpus/ language/ logic/               <Corpus, Language, Logic>
 //! └── history/                one record per stage: the stream
@@ -71,7 +71,7 @@ const VERSION: u32 = 1;
 
 /// The three Frames and the folders of each triad.
 const LAYOUT: [(&str, &[&str]); 3] = [
-    ("df", &["dataframe", "lazyframe", "plan"]),
+    ("bf", &["dataframe", "lazyframe", "plan"]),
     ("mf", &["model", "feature", "plan", "admission", "image"]),
     ("lf", &["corpus", "language", "logic"]),
 ];
@@ -357,13 +357,13 @@ impl FrameFolder {
             }
         }
 
-        // df: the realized frame, and the lowered plan that realized it.
+        // bf: the realized frame, and the lowered plan that realized it.
         parquet::write_table(
-            &self.file("df", "dataframe", stage, "parquet"),
+            &self.file("bf", "dataframe", stage, "parquet"),
             materialization.appearance().table(),
         )?;
         fs::write(
-            self.file("df", "plan", stage, "dsl"),
+            self.file("bf", "plan", stage, "dsl"),
             materialization.lowered().to_bytes()?,
         )?;
         let explain = format!(
@@ -371,7 +371,7 @@ impl FrameFolder {
             materialization.lowered().explain(false)?,
             materialization.optimized()?.explain()
         );
-        fs::write(self.file("df", "plan", stage, "explain.txt"), explain)?;
+        fs::write(self.file("bf", "plan", stage, "explain.txt"), explain)?;
 
         // mf: the Concept, Model, Feature and Plan, and the account of the doing.
         let persistent = materialization.persistent_model();
@@ -509,7 +509,7 @@ impl FrameFolder {
     }
 
     pub fn read_appearance(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
-        let path = self.file("df", "dataframe", stage, "parquet");
+        let path = self.file("bf", "dataframe", stage, "parquet");
         if !path.exists() {
             return Err(FrameFolderError::Missing { path });
         }
@@ -759,7 +759,7 @@ impl FrameFolder {
 
     /// The lowered Polars plan of a stage, as it was run.
     pub fn read_plan(&self, stage: usize) -> Result<GDSPlan, FrameFolderError> {
-        let path = self.file("df", "plan", stage, "dsl");
+        let path = self.file("bf", "plan", stage, "dsl");
         if !path.exists() {
             return Err(FrameFolderError::Missing { path });
         }
@@ -806,7 +806,7 @@ impl FrameFolder {
                 });
             }
             for (frame, folder, extension) in [
-                ("df", "plan", "dsl"),
+                ("bf", "plan", "dsl"),
                 ("mf", "model", "json"),
                 ("mf", "feature", "json"),
                 ("mf", "plan", "txt"),
@@ -1126,7 +1126,7 @@ impl FrameFolder {
                 .find(|(name, _)| *name == record.name)
                 .map(|(_, expr)| expr.clone())
                 .ok_or_else(|| FrameFolderError::Malformed {
-                    path: self.file("df", "plan", stage, "dsl"),
+                    path: self.file("bf", "plan", stage, "dsl"),
                     reason: format!(
                         "the lowered plan holds no expression for the executed Feature `{}`",
                         record.name
@@ -1331,7 +1331,7 @@ mod tests {
         let index = folder.write_stage(&stage).expect("written");
 
         assert_eq!(index, 0);
-        // df: the realized frame and the plan that realized it.
+        // bf: the realized frame and the plan that realized it.
         let appearance = folder.read_appearance(0).expect("appearance");
         assert_eq!(
             appearance.fingerprint(),
@@ -1342,7 +1342,7 @@ mod tests {
             stage.lowered().kinds()
         );
         let explain =
-            fs::read_to_string(folder.path().join("df/plan/0000.explain.txt")).expect("explain");
+            fs::read_to_string(folder.path().join("bf/plan/0000.explain.txt")).expect("explain");
         assert!(explain.contains("authored") && explain.contains("optimized"));
         // mf: the account of the doing.
         let refusals = folder.read_refusals(0).expect("refusals");
@@ -1836,7 +1836,7 @@ mod tests {
 
         // Another frame in place of the appearance.
         let other = tbl_def!((value: i64 => [9, 9, 9]), (double: i64 => [9, 9, 9])).expect("frame");
-        parquet::write_table(&folder.file("df", "dataframe", 0, "parquet"), &other)
+        parquet::write_table(&folder.file("bf", "dataframe", 0, "parquet"), &other)
             .expect("tamper");
         assert!(matches!(
             folder.verify(),
@@ -1849,7 +1849,7 @@ mod tests {
 
         // A stage with a file missing.
         parquet::write_table(
-            &folder.file("df", "dataframe", 0, "parquet"),
+            &folder.file("bf", "dataframe", 0, "parquet"),
             stage.appearance().table(),
         )
         .expect("restore");

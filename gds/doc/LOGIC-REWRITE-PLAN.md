@@ -33,7 +33,7 @@ Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and
    it: it builds the DataFrame (source and appearance) and the MetaFrame over it, runs the materialization,
    owns the End:Beginning transition between stages (`then`), and is the only place that persists and verifies
    `.frame/`. `MetaFrameMaterialization` is already the realized Dyad (appearance and determination, neither
-   discarded). **df + mf = lf is a sublation**: the Dyad's content is lifted into the LogicFrame's own triad
+   discarded). **bf + mf = lf is a sublation**: the Dyad's content is lifted into the LogicFrame's own triad
    `<Corpus, Language, Logic>`, which is the empirical counterpart of mf's `<Model, Feature, Plan>`
    (Oculus §6.5), with the DataFrame as the evidence both draw on. (The same pattern as a Vijnana as the
    container of a Rupa:Dharma dyad.)

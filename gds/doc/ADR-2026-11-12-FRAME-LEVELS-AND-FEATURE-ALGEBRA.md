@@ -43,12 +43,12 @@ presupposed.
 ## Confirmed
 
 - **Three Frames, one hidden folder.** A Dataset is a folder (a point, "dot"). One
-  hidden `.frame/` holds `df/`, `mf/` and `lf/`, each holding its triad:
-  `df` = `<GDSDataFrame, GDSLazyFrame, GDSPlan>`, `mf` = `<Model, Feature, Plan>`,
-  `lf` = `<Corpus, Language, Logic>`. The lowered Polars plan lives in `df/plan/`
+  hidden `.frame/` holds `bf/`, `mf/` and `lf/`, each holding its triad:
+  `bf` = `<GDSDataFrame, GDSLazyFrame, GDSPlan>`, `mf` = `<Model, Feature, Plan>`,
+  `lf` = `<Corpus, Language, Logic>`. The lowered Polars plan lives in `bf/plan/`
   and our Plan in `mf/plan/`.
-- **The Frames are Levels, vertically.** `df`, `mf` and `lf` are three chained
-  dyads, each End:Beginning, and together a triad of levels: `df + mf = lf`.
+- **The Frames are Levels, vertically.** `bf`, `mf` and `lf` are three chained
+  dyads, each End:Beginning, and together a triad of levels: `bf + mf = lf`.
   Base, Essence, Principle. LogicFrame is the DataFrame and the MetaFrame taken
   together, which `LogicFrame::with_materialization` already expresses.
 - **`language`, not `lm`.** A language model is one member of `language`.
@@ -151,7 +151,7 @@ persist. `ModelEssence` now keeps its `seed`.
 ## Persistence: the `.frame/` folder (built)
 
 `dataset::core::folder::FrameFolder` persists a Dataset as a point. One hidden
-`.frame/` inside the dot holds the three Frames, each with its triad (`df/` dataframe,
+`.frame/` inside the dot holds the three Frames, each with its triad (`bf/` dataframe,
 lazyframe, plan; `mf/` model, feature, plan, admission, image; `lf/` corpus, language,
 logic) and `history/`, with a `frame.json` manifest. `lazyframe/` and all of `lf/` are
 laid out but empty: there is nothing to persist for a LazyFrame, and the LogicFrame is
@@ -341,7 +341,7 @@ verdict, the new fingerprint), a stable JSON/Arrow protocol for the verdicts, an
 3. `.frame/` writer: the layout above, a `frame.json` manifest, and one record per
    stage whose Beginning fingerprint equals the previous stage's End fingerprint,
    checked on read. **Done** (see Persistence).
-4. LogicFrame as `df + mf`: its record composes the other two.
+4. LogicFrame as `bf + mf`: its record composes the other two.
 5. Vocabulary pass: `<Corpus, Language, Logic>` and Basis/Support/Principle in the
    docs, without editing the doctrine files unasked.
 
@@ -349,5 +349,5 @@ verdict, the new fingerprint), a stable JSON/Arrow protocol for the verdicts, an
 
 - Does Plan keep Join, Union and Difference as relational operators over
   MetaFrames, or do they become operations on Features?
-- Does each stage's `df` End equal its `mf` Beginning, and `mf` End equal `lf`
+- Does each stage's `bf` End equal its `mf` Beginning, and `mf` End equal `lf`
   Beginning, or is the End:Beginning only between stages of one Frame?
