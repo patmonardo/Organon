@@ -105,7 +105,6 @@ not.
 | 023-string-namespace-observation       | `dataset_namespace_string.rs`           | `examples.old/collections_string_namespace_rustscript.rs`     |
 | 024-catalog-extension-persistence      | `dataset_io_catalog_extensible.rs`      | `examples.old/collections_catalog_extensible.rs`              |
 | 025-graphframe-catalog-write           | `dataset_io_catalog_graphframe.rs`      | `examples.old/collections_graphframe_catalog_write.rs`        |
-| 026-semantic-meta-pipeline             | `dataset_sem_meta_pipeline.rs`          | `examples.old/collections_semantic_meta_pipeline.rs`          |
 | 027-model-feature-plan-middle          | `dataset_model_feature_plan.rs`         | `examples.old/collections_model_feature_plan.rs`              |
 | 028-dataframe-intuition                | `dataframe_intuition.rs`                | `examples.old/collections_dataframe_intuition.rs`             |
 | 029-shell-compute-protocol             | `shell_compute_protocol.rs`             | `examples.old/collections_gds_shell.rs`                       |
@@ -126,9 +125,8 @@ Start with a small executable spine before rebuilding the whole curriculum:
 2. `dataset_frame_dsl.rs`
 3. `dataset_compile_ir.rs`
 4. `dataset_model_feature_plan.rs`
-5. `dataset_sem_meta_pipeline.rs`
-6. `shell_compute_protocol.rs`
-7. `shell_model_first.rs`
+5. `shell_compute_protocol.rs`
+6. `shell_model_first.rs`
 
 ## Namespace Coverage
 
@@ -147,7 +145,6 @@ Initial covered spine:
 | ----------------------- | ------------------------------- | --------------------------------------------------------- | --------- |
 | `Frame:Series::Expr`    | `dataframe_intuition.rs`        | `fixtures/collections/dataframe/dataframe_intuition`      | `covered` |
 | `Model:Feature::Plan`   | `dataset_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
-| `Corpus:LM::SemDataset` | `dataset_sem_meta_pipeline.rs`  | `fixtures/collections/dataset/dataset_sem_meta_pipeline`  | `covered` |
 
 Form namespace coverage:
 

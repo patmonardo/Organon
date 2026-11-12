@@ -1,0 +1,102 @@
+# Plan: rewriting `logic/` and `logic_frame/`
+
+Status: plan, 2026-11-12. Nothing here is built. Layer: Logic (the third Frame, `lf`). Target: conceptual
+validity first, then empirical adequacy. Invariants to preserve: empirical adequacy, reflexive consistency,
+dialectical mediation.
+
+## 1. Where it stands
+
+`dataset/logic/` (about 530 lines) and `dataset/logic_frame/` (258 lines) are **speculative**. They were
+written before the MetaFrame existed, and they say so (`frames.rs`: "so database design can proceed before
+full inferential semantics are finalized").
+
+| Piece | What it is | Verdict |
+|---|---|---|
+| `LogicForm` | a `ProgramFeature` text, optionally parsed by NLTK's `LogicParser` into an `Expression` | keep the idea (first-order forms); rename its home |
+| `LogicFormFrame`, `ProofTraceFrame` rows | row structs, no producer | replace by real outputs |
+| `LogicElement` (`manifest.rs`) | Rule / Entailment / ProofTrace / Validity / Transformation artifacts with Plan-mediator provenance | keep as the artifact vocabulary |
+| `LogicFrame<L>` | `Corpus` + a generic `L` (a language model) + `Vec<LogicForm>` + optional `MetaFrameMaterialization` | rewrite: `L` is the wrong shape |
+| `.frame/lf/` | `corpus`, `language`, `logic` laid out; `lf/corpus` is now written (`write_corpus`); `language`, `logic` empty | fill |
+
+Used by: `shell/core.rs` (semantic readiness: `LogicFrame`, `LogicError`), `shell/help.rs`, the prelude.
+Nothing else depends on them, so the rewrite is cheap to land.
+
+What the rewrite can stand on that did not exist before: the typed feature logic (`Taxonomy`, `Signature`,
+`Description`, `entails`, `cons`), the Feature DAG with typed edges, admission with refusals, the Persistent
+Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and NLTK's `sem` (`LogicParser`,
+`Valuation`, `satisfy`) and `inference` (`Prover`, `ModelBuilder`; Prover9/Mace4 are installed).
+
+## 2. The definitions to settle first (before any code)
+
+1. **LogicFrame = df + mf = lf**, the third of three chained Frames, with its own End:Beginning dyad. Its
+   triad is `<Corpus, Language, Logic>`.
+2. **A Language module is an applied Corpus feature**: a named, versioned determination *derived from a Corpus
+   selection*: a Vocabulary, a Taxonomy or Signature, an n-gram LM, a Tokenizer/Tagger/Parser. It has an
+   identity (a fingerprint), a provenance (which Corpus selection and guideline it was fitted from: *this is
+   where Documents become the base of a Language module*), a Form (what it discloses and requires, as sorts),
+   and a Valuation (how it is realized on the Corpus).
+3. **Logic is the constraint-bearing system through which Language modules determine one another**
+   (Oculus §6.4). Concretely: the modules form a DAG with *typed edges* (the same mechanism as typed Feature
+   edges: a Parser may only depend on a Tagger whose tagset its Signature accepts), plus constraints
+   (`cons`, formulas), consequence (`entails`, proof), and consistency (satisfiable together). Its verbs are
+   *admit* (with a refusal and a ground), *entail*, *prove*, *explain*.
+4. **Determinative here, reflective in the Agent.** The Rust Logic judges; it never invents a Mark. A proposal
+   from the Agent re-enters as a `Compatibility` check. (Deferred; see §6.)
+5. **Two logics, one API.** Typed feature logic (structures: `Description`) and first-order logic (propositions:
+   `LogicForm`, NLTK `sem`) are different languages with different decision problems. The Logic API holds both as
+   kinds of `Constraint`, and does not pretend they are one calculus.
+
+## 3. Provisional API (to be proved by §4, not frozen)
+
+```text
+LanguageModule   { id, kind, fingerprint, provenance: CorpusSelection, provides: Form, requires: Form }
+CorpusSelection  { fileids (or a Plan), layers (with guideline pins) }   -- fingerprinted: the base of a module
+Logic            { modules: ModuleDag, constraints: Vec<Constraint>, forms: Vec<LogicForm> }
+   admit(&mut self, LanguageModule) -> Admission        // Admitted | Refused { reason, ground }
+   entails(&self, &Constraint, &Constraint) -> bool
+   prove(&self, goal) -> ProofTrace                      // delegates to ml::nlp::inference
+   explain(&self, &Refusal) -> Explanation
+LogicFrame       { corpus: Corpus, language: Vec<LanguageModule>, logic: Logic, mf: Option<MetaFrameMaterialization> }
+   then(...)  resume(...)  verify(...)                   // End:Beginning at the lf level
+```
+
+Refusal reasons for a module follow the MetaFrame's three moments: `ill-typed` (its edges, under the Form),
+`contradicts` (the constraints), `unrealizable` (its base or data), plus `stale` (its Corpus selection or
+guideline changed) and `cyclic`.
+
+## 4. Stages (each small, tested, and leaves the earlier ones working)
+
+| # | Slice | Exit criterion | Reuses |
+|---|---|---|---|
+| 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed in docs) | this document signed off | Oculus §6 |
+| 1 | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
+| 2 | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
+| 3 | Constraints and consequence: `Description`/`cons` constraints, `LogicForm` formulas over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
+| 4 | `LogicFrame` rewrite and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
+| 5 | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
+
+## 5. If only a little budget remains
+
+Do **1 and 2** only. They carry the new idea (a module's base is a Corpus selection; modules determine one another
+under typed constraints) and reuse almost entirely what exists, so they are low risk and prove the pattern the same way
+the Feature DAG did. Slice 3 leans on existing NLTK code and can follow. Slices 4 and 5 are bookkeeping once 1-3 hold.
+
+## 6. Out of scope, deliberately
+
+- The Agent protocol (JSON/Arrow verdicts, invocation records in `.frame/` history): deferred until this lands.
+- The TS SDSL and front end.
+- Signature-based layer Forms (parse and dependency layers).
+- The GML/GNN/GDS work.
+
+## 7. Open decisions
+
+1. Is a Language module a **trait** or a **data record**? Recommended: a data record with adapters, so it can be
+   fingerprinted, persisted and diffed (the `LanguageModel` trait stays what it is: NLTK's `lm`).
+2. What identifies a **Corpus selection**: the sorted `fileid`s, a Plan, or a query over a layer? Recommended: the
+   sorted fileids plus the layer guideline pins, fingerprinted; a Plan that yields them is only a way to write one.
+3. What is the **lf-level End:Beginning**? Recommended: a fingerprint over (the layers' guideline pins, every module
+   fingerprint, the constraint set), so a change to any of them is visible as a new End.
+4. Which `LogicForm`/`ProofTrace` shapes **survive**? Recommended: keep `LogicForm` and `LogicElement`; delete the
+   row structs in `frames.rs` and let frames be projections of real outputs.
+5. Does `shell/core.rs`'s readiness account keep its name (`logic_frame_ready`)? Recommended: yes, with the new
+   conditions behind it.

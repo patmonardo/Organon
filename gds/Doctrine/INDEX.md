@@ -179,12 +179,6 @@ that shows what a stage of the arc teaches.
     File: `gds/examples/dataset_io_catalog_graphframe.rs`
     Teaches: GraphFrame catalog writes as graph artifacts.
 
-### Semantic Meta Pipeline
-
-26. **[026-semantic-meta-pipeline.md](EXEMPLARS/dataset/026-semantic-meta-pipeline.md)**
-    File: `gds/examples/dataset_sem_meta_pipeline.rs`
-    Teaches: SemDataset as the Corpus:LM end-view where Form Program Features become logical forms.
-
 27. **[027-model-feature-plan-middle.md](EXEMPLARS/dataset/027-model-feature-plan-middle.md)**
     File: `gds/examples/dataset_model_feature_plan.rs`
     Teaches: Model:Feature::Plan as the hard Middle where DataFrame body becomes Dataset form.
