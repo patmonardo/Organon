@@ -1,16 +1,14 @@
-//! `logic` — the LogicFrame Concept-return fold.
+//! `logic` — the semantic forms and manifests the LogicFrame gathers.
 //!
-//! Dataset is the master client of DataFrame: evidence, model, and plan in one
-//! surface. This module implements the universal Collections/kernel aspect of
-//! `LogicFrame`: `Corpus`, `LanguageModel`, and semantic forms gathered as the
-//! returned Dataset end-view.
+//! The LogicFrame itself (`Corpus`, `LanguageModel`, and `LogicForm` as the
+//! returned Dataset end-view) lives beside the other Frames in
+//! [`crate::collections::dataset::logic_frame`]; this module holds the Logic
+//! member of its triad.
 //!
 mod frames;
 pub mod logic_form;
-pub mod logic_frame;
 mod manifest;
 
 pub use frames::*;
 pub use logic_form::*;
-pub use logic_frame::*;
 pub use manifest::*;

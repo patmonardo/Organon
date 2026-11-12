@@ -31,7 +31,7 @@
 //!    the first Component-facing authoring and runtime view of the body.
 //! 2. **Essence middle** (`model`, `feature`, `plan`) — semantic addresses,
 //!    deferred Meta Plans, model preparation, execution, and ontology images.
-//! 3. **Concept return** (`corpus`, `lm`, `logic`) — evidence, language,
+//! 3. **Concept return** (`corpus`, `language`, `logic`, `logic_frame`) — evidence, language,
 //!    and semantic forms gathered into end-stage Dataset objects.
 //! 4. **SDK services** (`toolchain`, `compile`, `expressions`, `functions`,
 //!    `catalog`, `registry`, `io`) — compilation, resource access,
@@ -41,7 +41,8 @@
 //!
 //! Canonical module homes: `language::*` for LanguageModel SubFeatures,
 //! `corpus::*` for Corpus SubFeatures, `model::*`/`feature::*`/`plan::*` for
-//! the Essence fold, and `logic::*` for the LogicFrame return fold.
+//! the Essence fold, `logic::*` for semantic forms, and `logic_frame::*` for the
+//! LogicFrame return fold.
 //!
 //! Boundary notes:
 //! - GUI workflow adaptation (GDSL → TS-JSON → React/Next MVC) is a
@@ -68,6 +69,7 @@ pub mod feature;
 pub mod lab;
 pub mod language;
 pub mod logic;
+pub mod logic_frame;
 pub mod meta_frame;
 pub mod model;
 pub mod oculus;
@@ -123,6 +125,7 @@ pub use lab::toolchain::{
 };
 pub use language::*;
 pub use logic::*;
+pub use logic_frame::*;
 pub use model::*;
 pub use oculus::{OculusDataFrameMediation, OculusEvaluation, OculusHandle};
 pub use plan::*;
