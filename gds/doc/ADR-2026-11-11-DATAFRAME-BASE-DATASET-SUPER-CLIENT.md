@@ -53,8 +53,21 @@ Three things had drifted:
   and its types carry the `GDS` prefix (`GDSPlan`, `GDSIrPlan`) so the bare word
   never names it. Our Plan lowers to a `GDSLazyFrame`, and `GDSPlan` is what that
   lowering produced. We do not rename ours to `MetaPlan`. The GDS prefix exists
-  to isolate Polars proper: Polars is not imported by path outside the dataframe
-  layer (see Open).
+  to isolate Polars proper (see the next decision).
+- **The Dataset is a client of the Polars DSL, not a wrapper of it.** Organon is
+  joined at the hip with Polars and does not reimplement its DSL, so the boundary
+  is proportionate. The dataframe layer exports one choke point,
+  `collections::dataframe::pl`, for the Polars items nothing above it should
+  spell by path (`pl::Series`, `pl::DataType`, `pl::PolarsError`, ...), like
+  `import polars as pl`. The `dataset` layer and every example reach Polars only
+  through `pl` or the GDS types, and `dataset::polars_boundary` is a test that
+  fails if a `polars::` path reappears there. Frames and compute are GDS types in
+  public signatures: a Plan lowers onto a `GDSLazyFrame` (`Plan::lower`,
+  `Feature::apply_to_lazyframe`, Box 2 and Box 3), which is the Compute of the
+  triple. `GDSExpr` stays a type alias of Polars' `Expr` on purpose: `Expr` is the
+  shared DSL, and a newtype would mean rebuilding its whole surface. Macros in
+  `dsl/macros.rs` now expand to `$crate::...::pl::Expr`, so callers no longer
+  need Polars on their own path.
 - **MetaFrame is the triple `<Model, Feature, Plan>`**, the Ideal DataFrame: an
   opinionated rationalization of the Polars Essence; it mediates the DataFrame.
   `LogicFrame` is `<Corpus, LM, Logic>`, the empirical moment.
@@ -141,11 +154,16 @@ Three things had drifted:
   frames, a MetaFrame's appearances) are laid down in that folder is undecided.
 - `LogicFrame` holds a Corpus and a materialization but does not yet run a build
   request through them.
-- Polars is still imported by path outside `collections/dataframe`: 45 files in
-  `src` (22 in `collections/dataset`) and 3 examples, measured 2026-11-12. Some
-  are infrastructure by design (`io`, `catalog`, `backends/polars`); the `dataset`
-  layer and the examples are the first targets, and `GDSDataFrame`, `GDSLazyFrame`
-  and `GDSExpr` plus the dataframe prelude (`col`, `lit`) are what they should use.
+- Above the dataframe layer, Polars types still appear where there is no GDS
+  wrapper: `PolarsError` / `PolarsResult` in 20 public signatures (corpus,
+  language and manifest frames, `frame/series.rs`), `Series` in 3, and
+  `pl::DataFrame` as the batch type of `StreamingDataset`. They are reached
+  through `pl`, so the path rule holds; moving them to `GDSFrameError` and
+  `GDSSeries` is possible but low value, since Organon is joined at the hip with
+  Polars and does not wrap its DSL.
+- Outside `collections/dataset` (`io`, `catalog`, `extensions`, `backends`) Polars
+  is still imported by path. The `dataset` layer and the examples are the ones
+  held to the rule.
 - A Feature is still built around a `Plan` (`Feature { plan, id }`), a second use
   of the word. A Feature should be a named additive expression; 68 `Feature::new(`
   calls across 16 files and 11 `feature.plan()` uses would move.

@@ -4,7 +4,7 @@
 //! rule, entailment, proof trace, or transformation. A `LogicElement` is that
 //! movement made manifest as a logic artifact.
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::mediator::ArtifactKind;

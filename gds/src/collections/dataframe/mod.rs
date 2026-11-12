@@ -15,6 +15,7 @@ pub mod ir_plan;
 pub mod lazy;
 pub mod namespace;
 pub mod namespaces;
+pub mod pl;
 pub mod row;
 pub mod schema;
 pub mod selectors;

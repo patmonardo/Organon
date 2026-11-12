@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use polars::prelude::{DataFrame, NamedFrom, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::error::DatasetIoError;

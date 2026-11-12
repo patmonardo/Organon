@@ -42,7 +42,7 @@ use std::collections::BTreeSet;
 use std::fs::read_to_string;
 use std::path::Path;
 
-use polars::prelude::{NamedFrom, PlSmallStr, PolarsError, Series};
+use crate::collections::dataframe::pl::{NamedFrom, PlSmallStr, PolarsError, Series};
 use sha2::{Digest, Sha256};
 
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError};
@@ -723,7 +723,7 @@ fn filter_rows(
         .column(column)
         .map_err(|_| CorpusError::MissingColumn(column.to_string()))?
         .str()?;
-    let mask: polars::prelude::BooleanChunked = values
+    let mask: crate::collections::dataframe::pl::BooleanChunked = values
         .into_iter()
         .map(|value| value.map_or(null_keeps, &keep))
         .collect();

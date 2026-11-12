@@ -15,7 +15,7 @@
 //! Status: **Phase 2**. Role enum + descriptor + descriptor-frame only.
 //! No lattice ops, no execution, no Polars-dtype mapping for `FeatureDType`.
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 

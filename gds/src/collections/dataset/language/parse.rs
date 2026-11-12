@@ -1,8 +1,8 @@
 //! Parse DSL core types.
 
 use crate::collections::dataframe::lit;
+use crate::collections::dataframe::pl::{AnyValue, DataType, LiteralValue, Scalar};
 use crate::collections::dataframe::GDSExpr as Expr;
-use polars::prelude::{AnyValue, DataType, LiteralValue, Scalar};
 
 use crate::collections::dataframe::record;
 use crate::collections::dataset::language::token::TokenSpan;

@@ -3,7 +3,7 @@
 //! This module is the second stage of the Dataset substrate's three-band form
 //! execution. It consumes a [`ModelEssence`] produced by
 //! [`crate::collections::dataset::model::prep::prepare_model`] and lowers each
-//! [`MarkedFeature`] onto a `LazyFrame`, threading [`Modality`] through the
+//! [`MarkedFeature`] onto a `GDSLazyFrame`, threading [`Modality`] through the
 //! lowering so the resulting plan is *form-aware*, not just column-additive.
 //!
 //! Pipeline position:
@@ -37,7 +37,7 @@
 //!
 //! Lowering policy by modality:
 //! - **Necessary** features run [`Feature::apply_to_lazyframe`] *and* their
-//!   mark is lowered to a `LazyFrame::filter` predicate so the runtime plan
+//!   mark is lowered to a `GDSLazyFrame::filter` predicate so the runtime plan
 //!   actually enforces the essence the model committed to. Only scalar
 //!   top-level mark entries (`Text` / `Number` / `Bool`) targeting columns
 //!   present in the lazy schema are lowered; structural mark entries
@@ -66,7 +66,6 @@
 use crate::collections::dataframe::col;
 use crate::collections::dataframe::lit;
 use crate::collections::dataframe::GDSLazyFrame;
-use polars::prelude::LazyFrame;
 
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
@@ -79,7 +78,7 @@ use crate::collections::dataset::model::prep::{
 ///
 /// Every feature in the input [`ModelEssence`] produces an
 /// [`ExecutedFeature`], whether or not it was actually lowered onto the
-/// `LazyFrame`. This keeps Box 3's image construction deterministic and
+/// `GDSLazyFrame`. This keeps Box 3's image construction deterministic and
 /// total (no silent drops).
 #[derive(Debug, Clone)]
 pub struct ExecutedFeature {
@@ -89,7 +88,7 @@ pub struct ExecutedFeature {
     pub mark: Option<FeatStruct>,
     /// Modality stamp from Box 1.
     pub modality: Modality,
-    /// Whether Box 2 actually applied the feature to the `LazyFrame`.
+    /// Whether Box 2 actually applied the feature to the `GDSLazyFrame`.
     pub applied: bool,
     /// Box 1's preparation step (carried through for Box 3 provenance).
     pub derivation: PreparationStep,
@@ -105,9 +104,9 @@ pub struct ExecutedFeature {
 /// What Box 2 did with a single feature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionAction {
-    /// Lowered onto the `LazyFrame` as a required column (Necessary mark).
+    /// Lowered onto the `GDSLazyFrame` as a required column (Necessary mark).
     AppliedRequired,
-    /// Lowered onto the `LazyFrame` as a plain column (Contingent mark).
+    /// Lowered onto the `GDSLazyFrame` as a plain column (Contingent mark).
     AppliedContingent,
     /// Skipped because the mark contradicted the model's essence.
     SkippedImpossible,
@@ -127,13 +126,13 @@ impl ExecutionAction {
 
 /// Receipt of one Box 2 execution pass over a [`ModelEssence`].
 ///
-/// Holds the post-lowering `LazyFrame` plus a per-feature [`ExecutedFeature`]
+/// Holds the post-lowering `GDSLazyFrame` plus a per-feature [`ExecutedFeature`]
 /// trace. Box 3 consumes this to materialize the
 /// [`crate::collections::dataset::lab::compile::OntologyDataFrameImage`].
 #[derive(Clone)]
 pub struct Execution {
-    /// The `LazyFrame` after all applicable features have been lowered.
-    pub lazyframe: LazyFrame,
+    /// The `GDSLazyFrame` after all applicable features have been lowered.
+    pub lazyframe: GDSLazyFrame,
     /// One entry per input feature, in input order.
     pub features: Vec<ExecutedFeature>,
 }
@@ -141,14 +140,14 @@ pub struct Execution {
 impl std::fmt::Debug for Execution {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Execution")
-            .field("lazyframe", &"<LazyFrame>")
+            .field("lazyframe", &"<GDSLazyFrame>")
             .field("features", &self.features)
             .finish()
     }
 }
 
 impl Execution {
-    /// Iterate over features that were actually applied to the `LazyFrame`.
+    /// Iterate over features that were actually applied to the `GDSLazyFrame`.
     pub fn applied(&self) -> impl Iterator<Item = &ExecutedFeature> {
         self.features.iter().filter(|f| f.applied)
     }
@@ -188,18 +187,18 @@ impl Execution {
 
 /// Lower a single [`MarkedFeature`] onto `lf` according to its modality.
 ///
-/// Returns the (possibly updated) `LazyFrame` and an [`ExecutedFeature`]
+/// Returns the (possibly updated) `GDSLazyFrame` and an [`ExecutedFeature`]
 /// receipt. `Necessary` features additionally have their scalar mark
 /// entries lowered to `filter` predicates against existing columns; see
 /// [`enforce_necessary_mark`].
-pub fn execute_marked(lf: LazyFrame, marked: &MarkedFeature) -> (LazyFrame, ExecutedFeature) {
+pub fn execute_marked(lf: GDSLazyFrame, marked: &MarkedFeature) -> (GDSLazyFrame, ExecutedFeature) {
     let name = marked.feature.name().map(|s| s.to_string());
     let mark = marked.mark.clone();
     let modality = marked.modality;
     let derivation = marked.derivation.clone();
     let provenance = marked.provenance.clone();
 
-    let admit = |lf: LazyFrame, applied_action: ExecutionAction| match lower_additive(
+    let admit = |lf: GDSLazyFrame, applied_action: ExecutionAction| match lower_additive(
         lf.clone(),
         &marked.feature,
     ) {
@@ -250,7 +249,7 @@ pub fn execute_marked(lf: LazyFrame, marked: &MarkedFeature) -> (LazyFrame, Exec
 /// `lf` as Polars sees it, so a feature that reads a column the frame does not
 /// have is refused here, before anything runs. The error is the ground recorded
 /// on the receipt.
-pub fn lower_additive(lf: LazyFrame, feature: &Feature) -> Result<LazyFrame, String> {
+pub fn lower_additive(lf: GDSLazyFrame, feature: &Feature) -> Result<GDSLazyFrame, String> {
     if let Some((index, kind)) = feature.plan().first_non_additive_step() {
         return Err(format!(
             "step {index} `{kind}` is not additive: a Feature may only add columns"
@@ -272,17 +271,14 @@ pub fn lower_additive(lf: LazyFrame, feature: &Feature) -> Result<LazyFrame, Str
     Ok(lowered)
 }
 
-fn resolve(lf: &LazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan, String> {
-    GDSLazyFrame::new(lf.clone())
-        .plan()
-        .resolved()
-        .map_err(|error| {
-            let reason = error.to_string();
-            format!(
-                "does not resolve against the frame: {}",
-                reason.lines().next().unwrap_or(&reason)
-            )
-        })
+fn resolve(lf: &GDSLazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan, String> {
+    lf.plan().resolved().map_err(|error| {
+        let reason = error.to_string();
+        format!(
+            "does not resolve against the frame: {}",
+            reason.lines().next().unwrap_or(&reason)
+        )
+    })
 }
 
 /// Execute every feature in `essence` against `lf` in order.
@@ -291,7 +287,7 @@ fn resolve(lf: &LazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan, S
 /// [`execute_marked`]. The accumulated essence on `essence` is *not* applied
 /// as a global `filter` here — global essence enforcement is Box 3 / image
 /// realization concern. Box 2 only commits to *per-feature* form unfolding.
-pub fn execute_essence(essence: &ModelEssence, lf: LazyFrame) -> Execution {
+pub fn execute_essence(essence: &ModelEssence, lf: GDSLazyFrame) -> Execution {
     let mut current = lf;
     let mut features = Vec::with_capacity(essence.features.len());
     for marked in &essence.features {
@@ -305,7 +301,7 @@ pub fn execute_essence(essence: &ModelEssence, lf: LazyFrame) -> Execution {
     }
 }
 
-/// Lower a `Necessary` mark to `LazyFrame::filter` predicates.
+/// Lower a `Necessary` mark to `GDSLazyFrame::filter` predicates.
 ///
 /// Walks the top-level entries of `mark` (when it is a `FeatStruct::Dict`)
 /// and adds a `col(key) == lit(value)` filter for each scalar entry whose
@@ -317,7 +313,7 @@ pub fn execute_essence(essence: &ModelEssence, lf: LazyFrame) -> Execution {
 /// If schema probing fails (e.g. an upstream Polars planning error), this
 /// returns `lf` unchanged so Box 2 stays total. The downstream
 /// `.collect()` will surface the original error.
-pub fn enforce_necessary_mark(lf: LazyFrame, mark: &FeatStruct) -> LazyFrame {
+pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFrame {
     let dict = match mark {
         FeatStruct::Dict(d) => d,
         // Non-dict marks have no top-level column mapping to enforce.
@@ -351,7 +347,7 @@ pub fn enforce_necessary_mark(lf: LazyFrame, mark: &FeatStruct) -> LazyFrame {
 /// Convenience for callers that have a `Feature` but no `ModelEssence` yet.
 /// Equivalent to [`Feature::apply_to_lazyframe`] but returns a one-element
 /// [`Execution`] receipt so the caller has uniform downstream handling.
-pub fn execute_feature(lf: LazyFrame, feature: &Feature) -> Execution {
+pub fn execute_feature(lf: GDSLazyFrame, feature: &Feature) -> Execution {
     let (next, applied, action, ground) = match lower_additive(lf.clone(), feature) {
         Ok(lowered) => (lowered, true, ExecutionAction::AppliedContingent, None),
         Err(ground) => (
@@ -417,7 +413,7 @@ mod tests {
         MediatorProvenance::new(MediatorId::feature(id), "feature", "test", "v1", "unit")
     }
 
-    fn lf() -> LazyFrame {
+    fn lf() -> GDSLazyFrame {
         tbl!((a: i64 => [1, 2, 3])).unwrap().lazy().into()
     }
 
@@ -596,7 +592,7 @@ mod tests {
         Feature::additive(PlanSource::Var("x".to_string()), name, expr)
     }
 
-    fn column_names(lf: LazyFrame) -> Vec<String> {
+    fn column_names(lf: GDSLazyFrame) -> Vec<String> {
         lf.collect()
             .unwrap()
             .get_column_names()

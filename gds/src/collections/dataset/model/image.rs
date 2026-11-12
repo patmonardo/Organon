@@ -189,7 +189,7 @@ pub fn realize_image(
 /// still be reached if desired.
 pub fn realize_from_essence(
     essence: &ModelEssence,
-    lf: polars::prelude::LazyFrame,
+    lf: crate::collections::dataframe::GDSLazyFrame,
     opts: &ImageOptions,
 ) -> (OntologyDataFrameImage, Execution) {
     let exec = execute_essence(essence, lf);

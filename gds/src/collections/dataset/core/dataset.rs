@@ -423,7 +423,7 @@ impl DatasetOrb {
         self.table().column_names()
     }
 
-    pub fn dtypes(&self) -> Vec<polars::prelude::DataType> {
+    pub fn dtypes(&self) -> Vec<crate::collections::dataframe::pl::DataType> {
         self.table().dtypes()
     }
 
@@ -549,7 +549,7 @@ impl DatasetOrb {
 mod tests {
     use std::sync::Arc;
 
-    use polars::df;
+    use crate::collections::dataframe::pl::df;
 
     use super::*;
     use crate::collections::dataset::oculus::OculusHandle;

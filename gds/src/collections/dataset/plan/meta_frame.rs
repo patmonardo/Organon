@@ -20,9 +20,9 @@
 //! eager: an admitted appearance is a persistent Frame, a realized determination,
 //! and the next stage reads it as such rather than as a deferred plan.
 
-use polars::prelude::{Column, DataFrame, PolarsResult};
+use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
 use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
@@ -140,11 +140,11 @@ impl MetaFrame {
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let mut appearance = self.plan.source_dataset(env, mode)?;
 
-        let execution = execute_essence(&self.essence, appearance.lazy().into_lazyframe());
+        let execution = execute_essence(&self.essence, appearance.lazy());
         let admission = Admission::from_execution(&execution);
 
         let lowered_frame = self.plan.lower(execution.lazyframe.clone())?;
-        let lowered = GDSLazyFrame::new(lowered_frame.clone()).plan();
+        let lowered = lowered_frame.plan();
         lowered
             .resolved()
             .map_err(|error| unresolved(&error.to_string(), &admission))?;
@@ -450,7 +450,7 @@ fn feature_labels(essence: &ModelEssence) -> Vec<String> {
         .collect()
 }
 
-fn frame_error(error: polars::prelude::PolarsError) -> PlanError {
+fn frame_error(error: crate::collections::dataframe::pl::PolarsError) -> PlanError {
     PlanError::Frame(GDSFrameError::from(error))
 }
 
@@ -677,7 +677,7 @@ mod tests {
             materialized.lowered().kinds(),
             ["Select", "Filter", "HStack", "DataFrameScan"]
         );
-        let names = |schema: polars::prelude::SchemaRef| -> Vec<String> {
+        let names = |schema: crate::collections::dataframe::pl::SchemaRef| -> Vec<String> {
             schema.iter_names().map(|name| name.to_string()).collect()
         };
         let resolved = materialized.lowered().resolved().expect("resolved");

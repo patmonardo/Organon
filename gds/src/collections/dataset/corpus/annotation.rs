@@ -42,7 +42,7 @@
 //! holds annotation *records* — the rows that a `Corpus` groups by
 //! `(layer, annotator, guideline_version)` for agreement scoring.
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::document::SpanUnit;

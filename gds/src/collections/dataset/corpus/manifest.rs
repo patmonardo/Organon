@@ -5,7 +5,7 @@
 //! evidence. DataFrame rows can represent it, but the artifact is not reducible
 //! to the table representation.
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::mediator::ArtifactKind;

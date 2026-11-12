@@ -1,6 +1,6 @@
 Dataset Streaming Lazy Fixture
 
-Namespace: dataset::streaming::lazy
+Namespace: dataset::frame::streaming::lazy
 
 00 Source
 artifact: fixtures/collections/dataset/dataset_streaming_lazy/00-source.csv

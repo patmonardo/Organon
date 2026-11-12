@@ -1,9 +1,8 @@
 use crate::collections::dataframe::GDSExpr as Expr;
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError};
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame};
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
 use crate::collections::dataset::Dataset;
 use crate::prints::{PrintEnvelope, PrintKind, PrintProvenance};
-use polars::prelude::LazyFrame;
 use serde_json::Value as JsonValue;
 
 use super::concept::{
@@ -297,7 +296,7 @@ impl Plan {
         let mut ds = self.source_dataset(env, mode)?;
 
         // One lowered Polars plan, one collect: the optimizer sees the whole chain.
-        let lf = self.lower(ds.lazy().into_lazyframe())?;
+        let lf = self.lower(ds.lazy())?;
         let df = lf.collect().map_err(GDSFrameError::from)?;
         *ds.table_mut() = GDSDataFrame::new(df);
 
@@ -478,7 +477,7 @@ impl Plan {
     ///
     /// This is the strict path used to materialize a Plan: a step the Polars
     /// kernel cannot realize is an error, never a silent no-op.
-    pub fn lower(&self, lf: LazyFrame) -> Result<LazyFrame, PlanError> {
+    pub fn lower(&self, lf: GDSLazyFrame) -> Result<GDSLazyFrame, PlanError> {
         if let Some((index, step)) = self
             .steps
             .iter()
@@ -498,23 +497,25 @@ impl Plan {
     /// Control-plane steps (`split`, `batch`, `dataop`) are authoring hints that
     /// reports and streaming read directly, so this explicit tabular view skips
     /// them. Use [`Plan::lower`] when every step must be realized.
-    pub fn apply_to_lazyframe(&self, lf: LazyFrame) -> LazyFrame {
+    pub fn apply_to_lazyframe(&self, lf: GDSLazyFrame) -> GDSLazyFrame {
         lower_tabular_steps(&self.steps, lf)
     }
 
-    pub fn to_streaming_transform(&self) -> Box<dyn Fn(LazyFrame) -> LazyFrame + Send + Sync> {
+    pub fn to_streaming_transform(
+        &self,
+    ) -> Box<dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync> {
         let steps = self.steps.clone();
-        Box::new(move |lf: LazyFrame| lower_tabular_steps(&steps, lf))
+        Box::new(move |lf: GDSLazyFrame| lower_tabular_steps(&steps, lf))
     }
 }
 
-fn lower_tabular_steps(steps: &[Step], mut lf: LazyFrame) -> LazyFrame {
+fn lower_tabular_steps(steps: &[Step], mut lf: GDSLazyFrame) -> GDSLazyFrame {
     for step in steps {
         lf = match step {
             Step::Filter(pred) => lf.filter(pred.clone()),
-            Step::Select(exprs) => lf.select(exprs.clone()),
-            Step::WithColumns(exprs) => lf.with_columns(exprs.clone()),
-            Step::Item(item_expr) => lf.with_columns([item_expr.clone()]),
+            Step::Select(exprs) => lf.select_exprs(exprs.clone()),
+            Step::WithColumns(exprs) => lf.with_columns_exprs(exprs.clone()),
+            Step::Item(item_expr) => lf.with_columns_exprs(vec![item_expr.clone()]),
             Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => lf,
         };
     }
@@ -572,7 +573,7 @@ fn expr_output_names(exprs: &[Expr]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataframe::{col, lit, GDSLazyFrame};
+    use crate::collections::dataframe::{col, lit};
     use crate::tbl_def;
 
     fn numbers() -> Dataset {
@@ -600,9 +601,7 @@ mod tests {
             .with_columns([(col("id") * lit(2_i64)).alias("double")])
             .filter(col("id").gt(lit(1_i64)))
             .select([col("id")]);
-        let lf = plan
-            .lower(numbers().lazy().into_lazyframe())
-            .expect("tabular plan lowers");
+        let lf = plan.lower(numbers().lazy()).expect("tabular plan lowers");
 
         // As authored, the plan computes `double` before anything uses it.
         let authored = lf.clone().explain(false).expect("authored plan");
@@ -622,11 +621,10 @@ mod tests {
             .filter(col("id").gt(lit(1_i64)))
             .select([col("id")]);
 
-        let lowered = GDSLazyFrame::new(
-            plan.lower(numbers().lazy().into_lazyframe())
-                .expect("tabular plan lowers"),
-        )
-        .plan();
+        let lowered = plan
+            .lower(numbers().lazy())
+            .expect("tabular plan lowers")
+            .plan();
 
         let authored: Vec<&Expr> = plan
             .steps()
@@ -660,13 +658,12 @@ mod tests {
             .attention_report(None, EvalMode::Fit)
             .planned_columns
             .expect("select names its outputs");
-        let resolved = GDSLazyFrame::new(
-            plan.lower(numbers().lazy().into_lazyframe())
-                .expect("tabular plan lowers"),
-        )
-        .plan()
-        .resolved()
-        .expect("schema resolves");
+        let resolved = plan
+            .lower(numbers().lazy())
+            .expect("tabular plan lowers")
+            .plan()
+            .resolved()
+            .expect("schema resolves");
 
         // The report predicts from expression names; Polars resolves from the data.
         let authoritative: Vec<String> = resolved
@@ -736,7 +733,7 @@ mod tests {
             .filter(col("id").gt(lit(1_i64)));
 
         let out = plan
-            .apply_to_lazyframe(numbers().lazy().into_lazyframe())
+            .apply_to_lazyframe(numbers().lazy())
             .collect()
             .expect("collected");
 

@@ -41,7 +41,7 @@
 //! Offset columns and per-document Feature decoding come in later phases.
 //! See `SEMANTIC-DATASET.md` §"Document / Model meeting-point".
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::source::ContentHash;

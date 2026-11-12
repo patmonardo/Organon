@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use gds::collections::dataframe::col;
 use gds::collections::dataset::prelude::*;
 use gds::shell::*;
 
@@ -127,7 +128,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_term = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("term-id")
-            .push_step(Step::Select(vec![polars::prelude::col("term_id")])),
+            .push_step(Step::Select(vec![col("term_id")])),
     )
     .named("term_id");
 
@@ -136,7 +137,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_token = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("token")
-            .push_step(Step::Select(vec![polars::prelude::col("token")])),
+            .push_step(Step::Select(vec![col("token")])),
     )
     .named("token");
 
@@ -144,7 +145,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_pos = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("pos")
-            .push_step(Step::Select(vec![polars::prelude::col("pos")])),
+            .push_step(Step::Select(vec![col("pos")])),
     )
     .named("pos");
 
@@ -152,7 +153,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_role = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("role")
-            .push_step(Step::Select(vec![polars::prelude::col("role")])),
+            .push_step(Step::Select(vec![col("role")])),
     )
     .named("role");
 

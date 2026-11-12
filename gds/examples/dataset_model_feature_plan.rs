@@ -13,7 +13,7 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_model_feature_plan
 
-use gds::collections::dataframe::{col, lit, GDSLazyFrame};
+use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
 
@@ -104,11 +104,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Box 2: execute_essence",
         "Admit each feature: additive, and it must resolve against the frame.",
     );
-    let (image, execution) = realize_from_essence(
-        &essence,
-        dataset.lazy().into_lazyframe(),
-        &ImageOptions::default(),
-    );
+    let (image, execution) =
+        realize_from_essence(&essence, dataset.lazy(), &ImageOptions::default());
     for feature in &execution.features {
         println!(
             "  {:<10} {:?}",
@@ -139,7 +136,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Plan: the result",
         "What Polars resolves is what runs: the schema before collect equals the columns after.",
     );
-    let plan = GDSLazyFrame::new(execution.lazyframe.clone()).plan();
+    let plan = execution.lazyframe.plan();
     let resolved = plan.resolved()?;
     let schema: Vec<String> = resolved
         .schema()

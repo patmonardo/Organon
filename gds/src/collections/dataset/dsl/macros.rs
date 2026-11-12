@@ -122,7 +122,7 @@ macro_rules! dataset {
 #[macro_export]
 macro_rules! td {
     ( $( $key:ident : $value:tt ),* $(,)? ) => {{
-        let mut __fields: ::std::vec::Vec<polars::prelude::Expr> = ::std::vec::Vec::new();
+        let mut __fields: ::std::vec::Vec<$crate::collections::dataframe::pl::Expr> = ::std::vec::Vec::new();
         $( $crate::td!(@push __fields, $key : $value); )*
         $crate::collections::dataframe::record(__fields)
     }};
@@ -363,7 +363,7 @@ macro_rules! plan {
 
     // Convert a select/with spec into a Vec<Expr> (borrow the feel of select!).
     (@exprs $($rest:tt)+) => {{
-        let mut __exprs: ::std::vec::Vec<polars::prelude::Expr> = ::std::vec::Vec::new();
+        let mut __exprs: ::std::vec::Vec<$crate::collections::dataframe::pl::Expr> = ::std::vec::Vec::new();
         $crate::plan!(@push_expr __exprs, $($rest)+);
         __exprs
     }};

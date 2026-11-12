@@ -1,8 +1,8 @@
 //! Streaming Dataset: DataFrame-first batching over a Dataset.
 
-use polars::prelude::{DataFrame, LazyFrame};
+use crate::collections::dataframe::pl::DataFrame;
 
-use crate::collections::dataframe::GDSStreamingFrame;
+use crate::collections::dataframe::{GDSLazyFrame, GDSStreamingFrame};
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::plan::{Plan, Step};
 use crate::collections::dataset::Dataset;
@@ -15,7 +15,7 @@ pub struct StreamingDataset {
     dataset: Dataset,
     batch_size: usize,
     streaming_config: StreamingConfig,
-    transform: Option<Box<dyn Fn(LazyFrame) -> LazyFrame + Send + Sync>>,
+    transform: Option<Box<dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync>>,
 }
 
 impl StreamingDataset {
@@ -39,7 +39,7 @@ impl StreamingDataset {
 
     pub fn with_transform<F>(mut self, transform: F) -> Self
     where
-        F: Fn(LazyFrame) -> LazyFrame + Send + Sync + 'static,
+        F: Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync + 'static,
     {
         self.transform = Some(Box::new(transform));
         self
@@ -67,7 +67,7 @@ impl StreamingDataset {
         self.with_plan(feature.plan())
     }
 
-    pub fn transform(&self) -> Option<&(dyn Fn(LazyFrame) -> LazyFrame + Send + Sync)> {
+    pub fn transform(&self) -> Option<&(dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync)> {
         self.transform.as_deref()
     }
 
@@ -110,7 +110,7 @@ impl StreamingDataset {
 
         let mut lazy = streaming.stream_lazy();
         if let Some(transform) = self.transform.as_ref() {
-            lazy = (transform)(lazy);
+            lazy = (transform)(GDSLazyFrame::new(lazy)).into_lazyframe();
         }
 
         streaming.collect_streaming_lazy(lazy)

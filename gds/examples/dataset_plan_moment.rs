@@ -16,6 +16,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::prelude::*;
 use gds::shell::*;
 
@@ -66,20 +67,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let plan = Plan::new(PlanSource::Value(ds.clone()))
         .named("doctrine-plan")
-        .push_step(Step::Filter(
-            polars::prelude::col("score").gt_eq(polars::prelude::lit(20i64)),
-        ))
+        .push_step(Step::Filter(col("score").gt_eq(lit(20i64))))
         .push_step(Step::Select(vec![
-            polars::prelude::col("term_id"),
-            polars::prelude::col("token"),
-            polars::prelude::col("role"),
-            polars::prelude::col("score"),
+            col("term_id"),
+            col("token"),
+            col("role"),
+            col("score"),
         ]))
-        .push_step(Step::WithColumns(vec![
-            polars::prelude::lit("doctrine").alias("label")
-        ]))
+        .push_step(Step::WithColumns(vec![lit("doctrine").alias("label")]))
         .push_step(Step::Batch(100))
-        .project_item(polars::prelude::col("token").alias("item"));
+        .project_item(col("token").alias("item"));
 
     println!("plan name:  {:?}", plan.name());
     println!("step count: {}", plan.steps().len());
@@ -222,10 +219,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let plan_var = Plan::new(PlanSource::Var("terms".to_string()))
         .named("var-plan")
-        .push_step(Step::Select(vec![
-            polars::prelude::col("token"),
-            polars::prelude::col("score"),
-        ]));
+        .push_step(Step::Select(vec![col("token"), col("score")]));
 
     let env_bound = PlanEnv::new().bind_dataset("terms", ds.clone());
     let result_var = plan_var.eval_dataset(&env_bound, EvalMode::Preview)?;

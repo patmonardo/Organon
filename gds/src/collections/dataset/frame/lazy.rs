@@ -97,8 +97,7 @@ impl<'a> DatasetLazyFrameComputationRuntime<'a> {
     }
 
     pub fn apply_to(&self, lf: GDSLazyFrame) -> GDSLazyFrame {
-        let lf = self.plan.apply_to_lazyframe(lf.into_lazyframe());
-        GDSLazyFrame::new(lf)
+        self.plan.apply_to_lazyframe(lf)
     }
 }
 
@@ -121,8 +120,7 @@ impl FeatureLazyFrameNs {
     }
 
     pub fn apply(&self, feature: &Feature) -> GDSLazyFrame {
-        let lf = feature.apply_to_lazyframe(self.lf.clone().into_lazyframe());
-        GDSLazyFrame::new(lf)
+        feature.apply_to_lazyframe(self.lf.clone())
     }
 }
 

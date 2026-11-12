@@ -46,8 +46,8 @@
 use std::collections::BTreeMap;
 
 use crate::collections::dataframe::GDSExpr as Expr;
-use polars::prelude::LazyFrame;
 
+use crate::collections::dataframe::GDSLazyFrame;
 use crate::collections::dataframe::Selector;
 use crate::collections::dataset::core::schema::{FeatureSchema, SymbolTable};
 use crate::collections::dataset::feature::mediator::FeatureId;
@@ -248,12 +248,14 @@ impl Feature {
     }
 
     /// Apply the feature mapping to a streaming batch `LazyFrame`.
-    pub fn apply_to_lazyframe(&self, lf: LazyFrame) -> LazyFrame {
+    pub fn apply_to_lazyframe(&self, lf: GDSLazyFrame) -> GDSLazyFrame {
         self.plan.apply_to_lazyframe(lf)
     }
 
     /// Convert this feature mapping into a reusable streaming transform.
-    pub fn to_streaming_transform(&self) -> Box<dyn Fn(LazyFrame) -> LazyFrame + Send + Sync> {
+    pub fn to_streaming_transform(
+        &self,
+    ) -> Box<dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync> {
         self.plan.to_streaming_transform()
     }
 

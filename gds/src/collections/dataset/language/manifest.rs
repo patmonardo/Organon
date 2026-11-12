@@ -4,7 +4,7 @@
 //! capacity made local and public as a token, construction, relation, rule, or
 //! usage form.
 
-use polars::prelude::{DataFrame, NamedFrom, PolarsError, Series};
+use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::mediator::ArtifactKind;

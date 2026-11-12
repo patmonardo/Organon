@@ -16,8 +16,8 @@
 //! transforms. It evaluates a [`DatasetExprNs`]-built expression
 //! against the underlying Polars `Series`.
 
+use crate::collections::dataframe::pl::{PolarsResult, Series};
 use crate::collections::dataframe::GDSExpr as Expr;
-use polars::prelude::{PolarsResult, Series};
 
 use crate::collections::dataframe::{col, series_expr, GDSSeries};
 use crate::collections::dataset::frame::expr::{DatasetExprNs, ExprDatasetExt};

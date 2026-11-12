@@ -71,6 +71,8 @@ pub mod logic;
 pub mod model;
 pub mod oculus;
 pub mod plan;
+#[cfg(test)]
+mod polars_boundary;
 pub mod prelude;
 pub mod workbench;
 

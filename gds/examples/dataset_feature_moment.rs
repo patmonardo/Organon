@@ -17,6 +17,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use gds::collections::dataframe::col;
 use gds::collections::dataset::prelude::*;
 use gds::shell::*;
 
@@ -70,10 +71,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_token = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("token-projection")
-            .push_step(Step::Select(vec![
-                polars::prelude::col("term_id"),
-                polars::prelude::col("token"),
-            ])),
+            .push_step(Step::Select(vec![col("term_id"), col("token")])),
     )
     .named("token");
 
@@ -81,10 +79,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_role = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("role-projection")
-            .push_step(Step::Select(vec![
-                polars::prelude::col("term_id"),
-                polars::prelude::col("role"),
-            ])),
+            .push_step(Step::Select(vec![col("term_id"), col("role")])),
     )
     .named("role");
 
@@ -150,14 +145,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let f_pos = Feature::new(
         Plan::new(PlanSource::Value(ds.clone()))
             .named("pos-projection")
-            .push_step(Step::Select(vec![
-                polars::prelude::col("term_id"),
-                polars::prelude::col("token"),
-                polars::prelude::col("pos"),
-            ]))
-            .push_step(Step::WithColumns(vec![
-                (polars::prelude::col("pos").alias("pos_tag")),
-            ])),
+            .push_step(Step::Select(vec![col("term_id"), col("token"), col("pos")]))
+            .push_step(Step::WithColumns(vec![(col("pos").alias("pos_tag"))])),
     )
     .named("pos");
 

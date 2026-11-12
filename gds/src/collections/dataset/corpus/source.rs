@@ -30,7 +30,7 @@
 //! schema-shape. See `SEMANTIC-DATASET.md` §"What this note
 //! commits to" for what is and is not decided.
 
-use polars::prelude::{
+use crate::collections::dataframe::pl::{
     DataFrame, DataType, Field, NamedFrom, PolarsError, Schema as PolarsSchema, Series,
 };
 

@@ -47,9 +47,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let streaming = StreamingDataset::new(dataset.clone(), 3).with_transform(|lf| {
-        lf.with_columns(vec![(col("score") + lit(1)).alias("score_plus_one")])
+        lf.with_columns_exprs(vec![(col("score") + lit(1)).alias("score_plus_one")])
             .filter(col("score_plus_one").gt(lit(20)))
-            .select(vec![col("id"), col("label"), col("score_plus_one")])
+            .select_exprs(vec![col("id"), col("label"), col("score_plus_one")])
     });
 
     let transform_path = fixture_root.join("01-transform.txt");
