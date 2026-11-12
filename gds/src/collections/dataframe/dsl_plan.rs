@@ -69,6 +69,21 @@ impl GDSPlan {
             .collect()
     }
 
+    /// The columns the plan adds (`with_columns`), each with its expression
+    /// stripped of the alias: what an additive Feature needs to be recovered from a
+    /// persisted plan. Only expressions that carry an output name are listed.
+    pub fn added_columns(&self) -> Vec<(String, GDSExpr)> {
+        self.nodes()
+            .iter()
+            .filter(|node| node.kind() == "HStack")
+            .flat_map(GDSPlanNode::exprs)
+            .filter_map(|expr| {
+                let name = expr.clone().meta().output_name().ok()?.to_string();
+                Some((name, expr.clone().meta().undo_aliases()))
+            })
+            .collect()
+    }
+
     /// Polars' own rendering of the plan, as authored or after optimization.
     pub fn explain(&self, optimized: bool) -> PolarsResult<String> {
         LazyFrame::from(self.plan.clone()).explain(optimized)
@@ -196,6 +211,28 @@ mod tests {
         assert_eq!(
             restored.lazy().collect().expect("collected").shape(),
             (3, 1)
+        );
+    }
+
+    #[test]
+    fn added_columns_recovers_each_expression_without_its_alias() {
+        let plan = authored().plan();
+
+        let added = plan.added_columns();
+
+        assert_eq!(added.len(), 1);
+        assert_eq!(added[0].0, "double");
+        // With the alias stripped the expression names itself after the column it reads,
+        // so an additive Feature can put its own alias back.
+        assert_eq!(
+            added[0]
+                .1
+                .clone()
+                .meta()
+                .output_name()
+                .expect("name")
+                .as_str(),
+            "id"
         );
     }
 }

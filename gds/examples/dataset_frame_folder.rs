@@ -155,5 +155,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     folder.verify()?;
     println!("\nverified: the stream is continuous and no appearance has changed.");
+
+    // The Restored Plan: the seeds the folder holds, run over data it has never seen.
+    println!("\n-- the Restored Plan: replay the whole stream over new data --");
+    let new_data = Dataset::new(tbl_def!((value: i64 => [100, 200]))?);
+    let replayed = folder.replay(new_data)?;
+    for (index, stage) in replayed.iter().enumerate() {
+        println!(
+            "  stage {index}: ran {:?}, refused {}",
+            stage.admission().admitted(),
+            stage.admission().refused().len()
+        );
+    }
+    let last = replayed.last().expect("a replayed stage");
+    println!("{}", last.appearance().table().dataframe());
+    println!("plural and dual left no seed (they were refused), so they did not run again.");
     Ok(())
 }

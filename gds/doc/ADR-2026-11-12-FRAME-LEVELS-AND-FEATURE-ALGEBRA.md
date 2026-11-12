@@ -177,9 +177,37 @@ The Persistent Model survives the process: `resume` reads back the last stage's 
 them, so an essence and a Form one process established constrain the next. There is no
 persistent bearer, only the link: the fingerprints and what they carry.
 
-Not built: reading a Feature's expression back (it persists inside the lowered plan
-bytes, not as its own file); a `LogicFrame` record in `lf/`; content-addressing the
-files; and migrating the older visible seven-fold `DatasetWorkspace` layout.
+### The Restored Plan
+
+A Feature's expression persists only inside the lowered plan, and only if the Feature
+was *executed*: a refused Feature is not in the plan, so it leaves no seed. That is the
+alaya image in the project's reading: the stored seeds condition the next stage's
+name and form (nama-rupa) and faculty:meaning pair (ayatana).
+
+`FrameFolder::restored(stage)` recovers a stage as something that can run again. Each
+executed Feature comes back by name from the plan (`GDSPlan::added_columns`, the
+expression with its alias stripped), with the mark it carried and its requirement, and
+the Model comes back with its Form and its own seed. A Feature-based Plan is only names,
+so its steps (`Project`, `SelectWhere`) are persisted completely in `mf/plan/*.json`;
+a raw-expression step is recorded by its kind only, and such a Plan is refused
+(`PlanNotRestorable`), not silently half-restored.
+
+- `Resumed::restore(source)` runs the last stage's Features and Plan over new data
+  under the Persistent Model (begun from the evidenced essence, carrying the Form).
+- `FrameFolder::replay(source)` runs the whole stream again, each stage over the
+  previous stage's new appearance. Over the original source it reproduces every
+  stage's Beginning and End fingerprints; over a new source it is the Restored Plan
+  applied to new data. It reproduces what was *evidenced*, not what was refused. A
+  stage run in Preview mode is refused.
+
+The Type, Feature, Model, Execution machine beneath is what makes this a Plan restored,
+not a script replayed: the Form checks the restored marks, the essence constrains
+them, and admission refuses what no longer fits the new data.
+
+Not built: a `LogicFrame` record in `lf/`; persisting the original source (only its
+fingerprint is recorded, so replay over the original needs the caller to supply it);
+restoring a Feature whose expression is not a `with_columns` alias; content-addressing
+the files; and migrating the older visible seven-fold `DatasetWorkspace` layout.
 
 ## Staged plan
 
