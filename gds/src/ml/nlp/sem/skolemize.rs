@@ -101,12 +101,11 @@ fn skolemize_inner(
             let mut next_used = used_variables.clone();
             next_used.insert(v.clone());
             let term = skolemize_inner(body, univ_scope, &next_used);
-            if !univ_scope.is_empty() {
-                term.replace(v, &fresh_skolem_function(univ_scope))
-            } else {
-                let fresh = unique_variable(None, &next_used);
-                term.replace(v, &Expression::Variable(fresh))
-            }
+            // With no universal in scope the Skolem term is a constant, `F{n}`: a rigid name that
+            // unification cannot bind. (A fresh *individual variable* here, as NLTK does, reads as
+            // universally quantified once clauses are standardized apart, so the negation of
+            // `all x.(Q(x) -> P(x))` would resolve against any `P(a)`: unsound.)
+            term.replace(v, &fresh_skolem_function(univ_scope))
         }
         Expression::Application(_, _)
         | Expression::Variable(_)
@@ -126,12 +125,11 @@ fn skolemize_negated(
             let mut next_used = used_variables.clone();
             next_used.insert(v.clone());
             let term = skolemize_inner(&Expression::not((**body).clone()), univ_scope, &next_used);
-            if !univ_scope.is_empty() {
-                term.replace(v, &fresh_skolem_function(univ_scope))
-            } else {
-                let fresh = unique_variable(None, &next_used);
-                term.replace(v, &Expression::Variable(fresh))
-            }
+            // With no universal in scope the Skolem term is a constant, `F{n}`: a rigid name that
+            // unification cannot bind. (A fresh *individual variable* here, as NLTK does, reads as
+            // universally quantified once clauses are standardized apart, so the negation of
+            // `all x.(Q(x) -> P(x))` would resolve against any `P(a)`: unsound.)
+            term.replace(v, &fresh_skolem_function(univ_scope))
         }
         Expression::And(a, b) => to_cnf(
             &skolemize_inner(&Expression::not((**a).clone()), univ_scope, used_variables),

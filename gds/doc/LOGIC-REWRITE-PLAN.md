@@ -92,7 +92,7 @@ guideline changed) and `cyclic`.
 | 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed `Formula`: done) | this document signed off | Oculus §6 |
 | 1 (**done**, `language::module`) | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
 | 2 (**done**, `logic::system`) | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
-| 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
+| 3 (**done**, `logic::consequence`) | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
 | 4 (**done**, `logic_frame`, `FrameFolder::write_logic_frame`) | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
 | 5 (**done**) | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
 
@@ -144,6 +144,28 @@ from the texts, and ingests and parses the program's formulas. `ShellCorpusRepor
 (`FormulaFrame`, `ProofTraceFrame` row structs); proof traces will come from stage 3's real outputs.
 Shell readiness (`logic_frame_ready`) is unchanged: it is derived from the program's Features, not from the
 frame. The prelude exports `LogicFrame`, `Dyad`, `LogicFrameError`.
+
+### Stage 3, as built
+
+`logic::consequence`. A layer read under its Form is also a first-order model (`FirstOrder`): the tokens
+are the individuals (named from document and span), each sort of the tagset is a unary predicate that holds of
+every token at or below it, and the tagset is given to the prover as axioms (`all x.(NN(x) -> N(x))`, and with
+`disjoint` also `all x.-(A(x) & B(x))` for sorts that unify to nothing). Two questions: `holds` is truth of the
+Corpus (Tarski, `ml::nlp::sem`); `prove` is consequence from the layer's facts and the tagset (`Calculus`
+`Resolution` or `Tableau`), and leaves a `ProofTrace` naming its premises by fingerprint, its calculus, and the
+prover's own account. `contradicts` finds a contradiction in the premises. A trace `replay`s (`Holds`, `Stale`
+when the layer, guideline or tagset changed, `Differs`), and is a `LogicElement` (Entailment, or ProofTrace for a
+failed attempt). The LogicFrame has `first_order`, `prove_formulas`, `replay_proofs`; proofs are part of the
+`lf` End, are stored in `lf/logic`, are carried by `then` only when they replay over the new Corpus, and
+`verify` replays every stored proof against the stored Corpus (`ProofNotHolding`). Structural consequence
+is `Logic::entails(signature_module, premise, conclusion)` over typed feature `Description`s.
+Findings on the way: (1) the native **resolution prover was unsound**: a Skolem witness with no universal
+in scope was a fresh individual variable (as in NLTK), which clauses standardized apart and unification
+could bind, so `P(c) |- all x.(Q(x) -> P(x))` was "proved". It is now a rigid constant (`skolemize.rs`),
+with a regression test. (2) The tableau prover splits on every universal premise it instantiates, so it
+fails over a whole tagset and can overflow the stack with disjointness axioms: use resolution for layers.
+Still not here: a prover that is complete (Prover9/Mace4 through `ProverCommand`), `ModelBuilder` for a
+countermodel to a failed proof, and Signature-based layer Forms.
 
 ## 5. If only a little budget remains
 

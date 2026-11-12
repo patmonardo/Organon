@@ -1,10 +1,12 @@
-//! The LogicFrame: the root container of the (DataFrame, MetaFrame) Dyad, persisted and resumed.
+//! The LogicFrame: the root container of the (BaseFrame, MetaFrame) Dyad, persisted and resumed.
 //!
 //! The LogicFrame builds the Corpus's working Dataset and the MetaFrame over it and realizes the Dyad
 //! (what appeared, and what determined it); it holds the triad `<Corpus, Language, Logic>` the
 //! sublation yields; and it has its own End:Beginning (`lf`): a fingerprint of the Corpus base (each
 //! Document with its witness, each layer at its guideline), the admitted Language modules with their
-//! edges, and the formulas. This runs one stage, writes it to `.frame/` whole (`lf/corpus`,
+//! edges, the formulas, and the proofs of them. It reads a tagged layer as a first-order model (what is
+//! *true of the Corpus*) and asks what *follows from* the layer and its tagset, keeping each proof
+//! replayable. This runs one stage, writes it to `.frame/` whole (`lf/corpus`,
 //! `lf/language`, `lf/logic`), drops everything, resumes in a new process, advances to a second stage,
 //! and verifies the chain at both levels.
 //!
@@ -21,6 +23,7 @@ use gds::collections::dataset::language::tagger::LookupTagger;
 use gds::collections::dataset::language::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 use gds::collections::dataset::language::{LanguageModule, ModuleKind};
+use gds::collections::dataset::logic::Calculus;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
 use gds::collections::dataset::prelude::*;
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
@@ -124,12 +127,47 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .map(|m| m.id())
                 .collect::<Vec<_>>()
         );
-        frame.ingest_formulas(vec![ProgramFeature::new(
-            ProgramFeatureKind::Judgment,
-            "all x. (dog(x) -> animal(x))".to_string(),
-            "example".to_string(),
-        )]);
+        frame.ingest_formulas(
+            [
+                "all x. (NN(x) -> word(x))",
+                "exists x. N(x)",
+                "all x. (word(x) -> N(x))",
+                "exists x. (N(x) & V(x))",
+            ]
+            .map(|text| {
+                ProgramFeature::new(
+                    ProgramFeatureKind::Judgment,
+                    text.to_string(),
+                    "example".to_string(),
+                )
+            }),
+        );
         println!("formulas parsed: {}", frame.parse_formulas());
+
+        println!("\n== stage 3: what is true of the layer, and what follows from it ==");
+        let reading = frame.first_order("pos", true)?;
+        println!(
+            "the layer as a model: {} tokens, {} facts, {} tagset axioms",
+            reading.tokens().len(),
+            reading.facts().len(),
+            reading.axioms().len()
+        );
+        let proofs = frame
+            .prove_formulas("pos", Calculus::Resolution, true)?
+            .to_vec();
+        for (formula, proof) in frame.formulas().iter().zip(&proofs) {
+            println!(
+                "  {:<28} true of the Corpus: {:<5}  follows from layer + tagset: {}",
+                formula.text,
+                reading.holds(formula)?,
+                proof.proved
+            );
+        }
+        println!(
+            "as a logic artifact: {}",
+            proofs[0].to_element("proof-0").form()
+        );
+        println!("replay: {:?}", frame.replay_proofs()?);
         println!(
             "lf Beginning {}\nlf End       {}",
             &frame.lf_beginning()[..16],
@@ -165,6 +203,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         resumed.lf.formulas.len(),
         &resumed.lf.record.end[..16],
     );
+    println!(
+        "{} proof(s) came back; each replays over the stored Corpus when the folder is verified",
+        resumed.lf.proofs.len()
+    );
 
     println!("\n== stage 1: advance the chain ==");
     let next = resumed.then(
@@ -175,8 +217,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         EvalMode::Fit,
     )?;
     println!(
-        "lf Beginning {} (the End before it)",
-        &next.lf_beginning()[..16]
+        "lf Beginning {} (the End before it); {} proof(s) carried, the rest left in stage 0",
+        &next.lf_beginning()[..16],
+        next.proofs().len()
     );
     println!("{}", next.dyad().appearance().dataframe().dataframe());
     let stage = folder.write_logic_frame(&next)?;

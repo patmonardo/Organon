@@ -807,6 +807,22 @@ fn decorate_clauses(clauses: &[Clause]) -> String {
 
 #[cfg(test)]
 mod tests {
+    /// The negation of a universal goal has a Skolem witness, which is a constant: no fact about
+    /// another individual may resolve against it. (It was once an individual variable, so
+    /// `P(c) |- all x.(Q(x) -> P(x))` was "proved".)
+    #[test]
+    fn a_skolem_witness_is_rigid_so_a_universal_goal_is_not_proved_from_one_instance() {
+        let prover = ResolutionProver::new();
+        let facts = [parse("P(tok_a)").unwrap()];
+        let goal = parse("all x.(Q(x) -> P(x))").unwrap();
+        assert!(!prover.prove(Some(&goal), &facts, false).unwrap().proved);
+        // Where it does follow, it is still proved.
+        let rule = parse("all x.(Q(x) -> P(x))").unwrap();
+        let chain = [rule, parse("Q(tok_a)").unwrap()];
+        let instance = parse("P(tok_a)").unwrap();
+        assert!(prover.prove(Some(&instance), &chain, false).unwrap().proved);
+    }
+
     use super::*;
     use crate::ml::nlp::sem::logic::parse;
 

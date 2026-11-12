@@ -45,7 +45,7 @@ const DATASET_TRACKS: [DatasetWorkbenchTrack; 10] = [
     DatasetWorkbenchTrack {
         id: "ds-logic-frame",
         title: "Logic Frame",
-        focus: "the root container of the (DataFrame, MetaFrame) Dyad: Language modules admitted by typed edges, persisted at the lf level, resumed",
+        focus: "the root container of the (BaseFrame, MetaFrame) Dyad: Language modules admitted by typed edges, formulas judged and proved from a layer, persisted at the lf level, resumed",
         exemplar: "examples/dataset_logic_frame.rs",
         status: "core",
     },

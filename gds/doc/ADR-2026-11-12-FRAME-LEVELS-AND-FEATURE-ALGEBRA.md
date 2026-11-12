@@ -362,3 +362,13 @@ deferred computation of the source, and the lowered plan. The MetaFrame lowers o
 its three members (`bf/lazyframe/` is no longer empty) and reads it back whole, and it is the appearance of the
 LogicFrame's Dyad. Decision: no backward compatibility (no migration, aliases or manifest bump); a `.frame/`
 written with `df/` is regenerated. Earlier sections of this ADR say `df`; read them as `bf`.
+
+## Consequence (stage 3 of the Logic plan), 2026-11-12
+
+The Logic judges two ways about a Corpus layer, and keeps them apart. *Truth of the Corpus* is satisfaction in
+the first-order model the layer gives (tokens, sorts as predicates closed under the tagset): empirical adequacy.
+*Consequence* is what follows from the layer's facts and the tagset as axioms, by a prover: conceptual validity.
+A `ProofTrace` records the second with its premises fingerprinted, so it can be replayed and found stale; it is
+part of the `lf` End and `verify` replays it. Typed feature logic keeps its own decision (`Description::entails`
+under a Signature module); the two logics are not merged. A defect found in the native resolution prover (an
+unsound Skolem constant) was fixed with the stage; see LOGIC-REWRITE-PLAN, "Stage 3, as built".
