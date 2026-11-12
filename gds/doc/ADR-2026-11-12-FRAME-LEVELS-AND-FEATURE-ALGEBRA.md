@@ -351,3 +351,14 @@ verdict, the new fingerprint), a stable JSON/Arrow protocol for the verdicts, an
   MetaFrames, or do they become operations on Features?
 - Does each stage's `bf` End equal its `mf` Beginning, and `mf` End equal `lf`
   Beginning, or is the End:Beginning only between stages of one Frame?
+
+## Base Frame (`bf`), 2026-11-12
+
+The first Frame is the **Base Frame**, `bf`, not `df`: `df` was both the level and the everyday name of a Polars
+DataFrame, which is how the Dyad came to default to `Dataset`. So `bf + mf = lf`, the module is
+`dataset::base_frame` (the DSL surface that used to be `data_frame`), and the folder is `.frame/bf/`. The Base
+is a value, `BaseFrame`, the triad `<GDSDataFrame, GDSLazyFrame, GDSPlan>`: the appearance, the Features'
+deferred computation of the source, and the lowered plan. The MetaFrame lowers onto it, `FrameFolder` persists
+its three members (`bf/lazyframe/` is no longer empty) and reads it back whole, and it is the appearance of the
+LogicFrame's Dyad. Decision: no backward compatibility (no migration, aliases or manifest bump); a `.frame/`
+written with `df/` is regenerated. Earlier sections of this ADR say `df`; read them as `bf`.

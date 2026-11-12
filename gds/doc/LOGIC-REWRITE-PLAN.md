@@ -74,7 +74,7 @@ Logic            { modules: ModuleDag, constraints: Vec<Constraint>, formulas: V
    prove(&self, goal) -> ProofTrace                      // delegates to ml::nlp::inference
    explain(&self, &Refusal) -> Explanation
 Dyad<D, M>       { appearance: D, meta: M }                -- the key Dyad; realized form: MetaFrameMaterialization
-LogicFrame<D = GDSDataFrame, M = MetaFrame> {
+LogicFrame<D = BaseFrame, M = MetaFrame> {
     dyad: Dyad<D, M>,                                    // constitutive, never absent
     corpus: Corpus, language: Vec<LanguageModule>, logic: Logic }   // the triad the sublation yields
    open(source, model spec, marks) / run() / then(...)   // the LogicFrame sets up and controls the Dyad
@@ -112,7 +112,7 @@ proof (stage 3).
 
 ### Stage 4, as built
 
-`LogicFrame<D = GDSDataFrame, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
+`LogicFrame<D = BaseFrame, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
 stages, the Corpus with its layer Forms, the Language modules as given, the Logic (what was admitted, and
 the refusals) and the formulas. For the pair we have it builds (`build`, `open`), advances (`then`: the next
 Model begins from the evidenced essence and carries the Form, the Corpus follows the new appearance, modules
@@ -124,6 +124,15 @@ their fingerprints, the Logic re-admitted and compared, the End recomputed), `re
 `ResumedLogic::then` (across a process), and `verify` now checks the `lf` level and its chain. The earlier
 Corpus + LM + formulas pairing is kept as `SemanticFrame` for the Shell until stage 5. Example:
 `dataset_logic_frame` (workbench track `ds-logic-frame`).
+
+### The Base Frame (2026-11-12)
+
+`df` is now `bf`: `bf + mf = lf`, `dataset::base_frame`, `.frame/bf/`. `BaseFrame` is the triad
+`<GDSDataFrame, GDSLazyFrame, GDSPlan>` as a value: what appeared; the Features' deferred computation of
+the source (`lazyframe`); the plan as lowered with the Plan on top (`plan`). `MetaFrameMaterialization::base`
+makes one, `FrameFolder` writes `bf/{dataframe,lazyframe,plan}` from it and `read_base` reads it back, and
+it is the appearance member of the Dyad. The Dataset stays the client around it. No back-compat: a
+`.frame/` written with `df/` is not read.
 
 ## 5. If only a little budget remains
 

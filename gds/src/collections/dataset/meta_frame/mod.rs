@@ -41,6 +41,7 @@ use crate::collections::dataset::model::prep::{
     prepare_model, prepare_model_in, FeatureMark, ModelEssence, PreparationError,
 };
 use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
@@ -266,6 +267,7 @@ impl MetaFrame {
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);
 
+        let featured = execution.lazyframe.plan();
         let lowered_frame = self.plan.lower(execution.lazyframe.clone())?;
         let lowered = lowered_frame.plan();
         lowered
@@ -299,6 +301,7 @@ impl MetaFrame {
             appearance,
             mode,
             history,
+            featured,
             lowered,
             realized,
         })
@@ -519,6 +522,7 @@ pub struct MetaFrameMaterialization {
     appearance: Dataset,
     mode: EvalMode,
     history: Vec<StageRecord>,
+    featured: GDSPlan,
     lowered: GDSPlan,
     realized: Option<RealizedMeanings>,
 }
@@ -699,6 +703,16 @@ impl MetaFrameMaterialization {
             Column::new("reason".into(), reason),
             Column::new("ground".into(), ground),
         ])?))
+    }
+
+    /// The Base this stage left: what appeared, the Features' deferred computation of the
+    /// source, and the plan as lowered.
+    pub fn base(&self) -> BaseFrame {
+        BaseFrame::new(
+            self.appearance.table().clone(),
+            self.featured.lazy(),
+            self.lowered.clone(),
+        )
     }
 
     /// The Polars plan as lowered: the admitted Features, then the Plan.

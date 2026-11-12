@@ -178,7 +178,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "lf Beginning {} (the End before it)",
         &next.lf_beginning()[..16]
     );
-    println!("{}", next.dyad().appearance().dataframe());
+    println!("{}", next.dyad().appearance().dataframe().dataframe());
     let stage = folder.write_logic_frame(&next)?;
     folder.verify()?;
     println!("stage {stage} written; the chain verifies at the Frame level and at the lf level ({} stages).", folder.stage_count()?);

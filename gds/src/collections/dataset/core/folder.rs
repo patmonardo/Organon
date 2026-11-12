@@ -40,7 +40,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::pl::PolarsError;
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::dag::Dag;
 use crate::collections::dataset::corpus::{
     AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame,
@@ -357,15 +358,15 @@ impl FrameFolder {
             }
         }
 
-        // bf: the realized frame, and the lowered plan that realized it.
-        parquet::write_table(
-            &self.file("bf", "dataframe", stage, "parquet"),
-            materialization.appearance().table(),
-        )?;
+        // bf: the Base, its three members: what appeared, the Features' deferred
+        // computation of the source, and the lowered plan that realized it.
+        let base = materialization.base();
+        parquet::write_table(&self.file("bf", "dataframe", stage, "parquet"), base.dataframe())?;
         fs::write(
-            self.file("bf", "plan", stage, "dsl"),
-            materialization.lowered().to_bytes()?,
+            self.file("bf", "lazyframe", stage, "dsl"),
+            base.lazyframe().plan().to_bytes()?,
         )?;
+        fs::write(self.file("bf", "plan", stage, "dsl"), base.plan().to_bytes()?)?;
         let explain = format!(
             "-- authored --\n{}\n\n-- optimized --\n{}\n",
             materialization.lowered().explain(false)?,
@@ -757,6 +758,24 @@ impl FrameFolder {
             .map_err(|error| FrameFolderError::Frame(error.to_string()))
     }
 
+    /// The Features' deferred computation of a stage's source, before the Plan.
+    pub fn read_lazyframe(&self, stage: usize) -> Result<GDSLazyFrame, FrameFolderError> {
+        let path = self.file("bf", "lazyframe", stage, "dsl");
+        if !path.exists() {
+            return Err(FrameFolderError::Missing { path });
+        }
+        Ok(GDSPlan::from_bytes(&fs::read(path)?)?.lazy())
+    }
+
+    /// The Base a stage left: `<GDSDataFrame, GDSLazyFrame, GDSPlan>`.
+    pub fn read_base(&self, stage: usize) -> Result<BaseFrame, FrameFolderError> {
+        Ok(BaseFrame::new(
+            self.read_appearance(stage)?,
+            self.read_lazyframe(stage)?,
+            self.read_plan(stage)?,
+        ))
+    }
+
     /// The lowered Polars plan of a stage, as it was run.
     pub fn read_plan(&self, stage: usize) -> Result<GDSPlan, FrameFolderError> {
         let path = self.file("bf", "plan", stage, "dsl");
@@ -806,6 +825,7 @@ impl FrameFolder {
                 });
             }
             for (frame, folder, extension) in [
+                ("bf", "lazyframe", "dsl"),
                 ("bf", "plan", "dsl"),
                 ("mf", "model", "json"),
                 ("mf", "feature", "json"),
@@ -1331,7 +1351,18 @@ mod tests {
         let index = folder.write_stage(&stage).expect("written");
 
         assert_eq!(index, 0);
-        // bf: the realized frame and the plan that realized it.
+        // bf: the Base, its three members, written and read back whole.
+        let base = folder.read_base(0).expect("base");
+        assert_eq!(base.fingerprint(), stage.base().fingerprint());
+        assert_eq!(base.plan().kinds(), stage.lowered().kinds());
+        assert_eq!(
+            base.lazyframe().plan().kinds(),
+            stage.base().lazyframe().plan().kinds()
+        );
+        assert!(
+            base.plan().kinds().len() >= base.lazyframe().plan().kinds().len(),
+            "the Plan is lowered on top of the Features' computation"
+        );
         let appearance = folder.read_appearance(0).expect("appearance");
         assert_eq!(
             appearance.fingerprint(),

@@ -1,8 +1,8 @@
 //! `LogicFrame`: the root container of the key Dyad.
 //!
 //! The LogicFrame is the third Frame of the cube, and it is **not** a third thing beside the other two: it
-//! sets up and controls the Dyad `(DataFrame, MetaFrame)`, the appearance and the determination that made
-//! it, and sublates it. It builds the DataFrame (the Corpus's working Dataset) and the MetaFrame over it,
+//! sets up and controls the Dyad `(BaseFrame, MetaFrame)`, the appearance and the determination that made
+//! it, and sublates it. It builds the Base (the Corpus's working frame) and the MetaFrame over it,
 //! runs the materialization, advances the chain ([`LogicFrame::then`]: the End of one stage is the
 //! Beginning of the next), and is what the `.frame/` folder persists and verifies at the `lf` level.
 //!
@@ -13,8 +13,8 @@
 //! - the **Logic**, which admits the modules by typed edges ([`crate::collections::dataset::logic`]).
 //!
 //! The Dyad is constitutive: a LogicFrame is made from one, and never without. `LogicFrame<D, M>` is generic
-//! over the two members (defaults: `GDSDataFrame`, the base Frame, and `MetaFrame`; the Dataset is the client
-//! around the frame, not the frame) so the pattern is stated once;
+//! over the two members (defaults: [`BaseFrame`], `<GDSDataFrame, GDSLazyFrame, GDSPlan>`, and `MetaFrame`; the
+//! Dataset is the client around the Base, not the Base) so the pattern is stated once;
 //! what can be done is implemented for the pair that exists.
 //!
 //! `lf` has its own End:Beginning: [`LogicFrame::lf_end`] fingerprints the Corpus base (Documents with their
@@ -29,7 +29,7 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
@@ -109,7 +109,7 @@ impl From<LayerError> for LogicFrameError {
 
 /// The key Dyad: an appearance and the determination that made it. Neither is discarded.
 #[derive(Debug, Clone)]
-pub struct Dyad<D = GDSDataFrame, M = MetaFrame> {
+pub struct Dyad<D = BaseFrame, M = MetaFrame> {
     appearance: D,
     determination: M,
 }
@@ -139,7 +139,7 @@ impl<D, M> Dyad<D, M> {
 
 /// The root container of a Dyad, with the triad it yields: `<Corpus, Language, Logic>`.
 #[derive(Debug, Clone)]
-pub struct LogicFrame<D = GDSDataFrame, M = MetaFrame> {
+pub struct LogicFrame<D = BaseFrame, M = MetaFrame> {
     dyad: Dyad<D, M>,
     /// Every stage of the chain so far, this one last.
     history: Vec<StageRecord>,
@@ -263,7 +263,7 @@ impl<D, M> LogicFrame<D, M> {
     }
 }
 
-impl LogicFrame<GDSDataFrame, MetaFrame> {
+impl LogicFrame<BaseFrame, MetaFrame> {
     /// Set up a LogicFrame: the Corpus's working Dataset is the source, `plan` composes the Plan over
     /// it, the MetaFrame is built from the Model and its marked Features, and the Dyad is realized.
     pub fn build(
@@ -330,8 +330,8 @@ impl LogicFrame<GDSDataFrame, MetaFrame> {
             corpus
         };
         let mut frame = Self {
-            // The DataFrame member of the Dyad is the frame itself: the Dataset is the client around it.
-            dyad: Dyad::new(dataset.table().clone(), meta_frame),
+            // The appearance member of the Dyad is the Base: the Dataset is the client around it.
+            dyad: Dyad::new(materialization.base(), meta_frame),
             realized: Some(materialization),
             history,
             corpus,
@@ -366,7 +366,7 @@ impl LogicFrame<GDSDataFrame, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
-        let source = Plan::from_dataset(Dataset::new(self.dyad.appearance().clone()));
+        let source = Plan::from_dataset(Dataset::new(self.dyad.appearance().dataframe().clone()));
         let mut next = MetaFrame::build(spec, self.essence().cloned(), marks, plan(source))?
             .continuing(self.history.clone());
         if let Some(schema) = self.dyad.determination().schema() {
