@@ -30,6 +30,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
+
 use crate::collections::dataframe::GDSDataFrame;
 
 use crate::collections::dataset::feature::featstruct::{
@@ -37,7 +39,7 @@ use crate::collections::dataset::feature::featstruct::{
 };
 
 /// What a licensed attribute may hold.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Meaning {
     /// A closed set of atomic meanings, e.g. `{noun, verb}`.
     Atoms(BTreeSet<String>),
@@ -50,14 +52,14 @@ pub enum Meaning {
 }
 
 /// The attributes a faculty licenses, and the meanings each may hold.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MeaningSchema {
     attributes: BTreeMap<String, Meaning>,
     relations: Vec<Relation>,
 }
 
 /// A doing: a relation among paths of a mark, in dotted form (`subj.agr`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Relation {
     /// The two paths must carry compatible meaning when both are specified.
     Agree { left: String, right: String },

@@ -61,6 +61,8 @@
 
 use std::collections::BTreeMap;
 
+use serde::{Deserialize, Serialize};
+
 use crate::collections::dataset::core::schema::{ModelSchema, SymbolTable};
 use crate::collections::dataset::feature::featstruct::{
     FeatPath, FeatStruct, FeatStructSet, FeatValue,
@@ -70,10 +72,10 @@ use crate::collections::dataset::language::tag::Tag;
 use crate::collections::dataset::language::tree::TreeValue;
 use crate::collections::dataset::Dataset;
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ModelId(pub String);
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelKind {
     Tagger,
     Parser,
@@ -85,7 +87,7 @@ pub enum ModelKind {
     Custom(String),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelView {
     Tokens,
     Tags,
@@ -96,7 +98,7 @@ pub enum ModelView {
     Mixed(Vec<ModelView>),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelSpec {
     pub id: ModelId,
     pub kind: ModelKind,

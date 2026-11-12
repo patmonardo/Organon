@@ -8,6 +8,7 @@ pub mod dsl_plan;
 pub mod errors;
 pub mod expr;
 pub mod expressions;
+pub mod fingerprint;
 pub mod frame;
 pub mod functions;
 pub mod interchange;

@@ -148,6 +148,39 @@ Only what was executed returns. Box 1's accumulated essence also holds the marks
 Features that Box 2 then refused, but nothing evidenced those, so they do not
 persist. `ModelEssence` now keeps its `seed`.
 
+## Persistence: the `.frame/` folder (built)
+
+`dataset::frame_folder::FrameFolder` persists a Dataset as a point. One hidden
+`.frame/` inside the dot holds the three Frames, each with its triad (`df/` dataframe,
+lazyframe, plan; `mf/` model, feature, plan, admission, image; `lf/` corpus, language,
+logic) and `history/`, with a `frame.json` manifest. `lazyframe/` and all of `lf/` are
+laid out but empty: there is nothing to persist for a LazyFrame, and the LogicFrame is
+not built.
+
+`write_stage(&materialization)` writes one stage across the Frames: the appearance
+(Parquet), the lowered Polars plan (versioned bytes, plus authored and optimized
+explain text), the Model (spec, Form, evidenced essence as text), the Features with
+their status, the Plan's steps, the refusals (Parquet) and the Box 3 image (JSON). The
+stage's record in `history/` is written last, so a stage exists when its record does.
+
+The End:Beginning dyad is stated as fingerprints (`GDSDataFrame::fingerprint`, SHA-256
+over column names, dtypes and every value in row order, independent of storage). A
+record's `end` is the fingerprint of the appearance it concluded and its `beginning`
+is the fingerprint of the source it started from (`StageRecord::beginning`, `end`).
+A stage that does not begin where the last one ended is refused on write
+(`FrameFolderError::Chain`), and `verify` also checks the numbering, the files, and
+that each appearance still has its recorded fingerprint (`Tampered`). In memory,
+`history_is_continuous` states the same.
+
+The Persistent Model survives the process: `resume` reads back the last stage's Model
+(Form and essence) and appearance, and `Resumed::then` begins the next stage from
+them, so an essence and a Form one process established constrain the next. There is no
+persistent bearer, only the link: the fingerprints and what they carry.
+
+Not built: reading a Feature's expression back (it persists inside the lowered plan
+bytes, not as its own file); a `LogicFrame` record in `lf/`; content-addressing the
+files; and migrating the older visible seven-fold `DatasetWorkspace` layout.
+
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**
@@ -156,7 +189,7 @@ persist. `ModelEssence` now keeps its `seed`.
    representation (dropping the Plan wrapper), which changes no user.
 3. `.frame/` writer: the layout above, a `frame.json` manifest, and one record per
    stage whose Beginning fingerprint equals the previous stage's End fingerprint,
-   checked on read.
+   checked on read. **Done** (see Persistence).
 4. LogicFrame as `df + mf`: its record composes the other two.
 5. Vocabulary pass: `<Corpus, Language, Logic>` and Basis/Support/Principle in the
    docs, without editing the doctrine files unasked.

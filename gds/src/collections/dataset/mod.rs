@@ -65,6 +65,7 @@ pub mod corpus;
 pub mod dsl;
 pub mod feature;
 pub mod frame;
+pub mod frame_folder;
 pub mod lab;
 pub mod language;
 pub mod logic;

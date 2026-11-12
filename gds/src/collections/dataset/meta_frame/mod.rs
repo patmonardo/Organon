@@ -180,6 +180,7 @@ impl MetaFrame {
         mode: EvalMode,
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let mut appearance = self.plan.source_dataset(env, mode)?;
+        let beginning = appearance.table().fingerprint();
 
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);
@@ -192,6 +193,7 @@ impl MetaFrame {
 
         let collected = lowered_frame.collect().map_err(frame_error)?;
         *appearance.table_mut() = GDSDataFrame::new(collected);
+        let end = appearance.table().fingerprint();
         let realized = self
             .schema
             .as_ref()
@@ -207,6 +209,8 @@ impl MetaFrame {
             image,
             rows: appearance.row_count(),
             columns: appearance.column_names(),
+            beginning,
+            end,
             essence: evidenced,
         });
         Ok(MetaFrameMaterialization {
@@ -264,6 +268,12 @@ pub struct StageRecord {
     pub image: OntologyDataFrameImage,
     pub rows: usize,
     pub columns: Vec<String>,
+    /// The Beginning of the dyad: the fingerprint of the source this stage started
+    /// from. It equals the previous stage's `end`, by construction in memory and by
+    /// check on disk.
+    pub beginning: String,
+    /// The End of the dyad: the fingerprint of the appearance this stage concluded.
+    pub end: String,
     /// The essence this stage's doing evidenced: the seed unified with the marks
     /// of the Features that were executed. A mark whose Feature was refused is not
     /// evidenced, so it does not persist.
@@ -432,6 +442,14 @@ impl MetaFrameMaterialization {
     /// Every stage that led here, oldest first, ending with this one.
     pub fn history(&self) -> &[StageRecord] {
         &self.history
+    }
+
+    /// True when every stage began from what the one before it produced: the End of
+    /// each is the Beginning of the next.
+    pub fn history_is_continuous(&self) -> bool {
+        self.history
+            .windows(2)
+            .all(|pair| pair[1].beginning == pair[0].end)
     }
 
     /// The Persistent Model of this stage: the Model and the essence its doing
