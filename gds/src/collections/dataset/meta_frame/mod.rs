@@ -1372,6 +1372,46 @@ mod tests {
     }
 
     #[test]
+    fn features_written_as_descriptions_have_their_marks_derived_from_the_form() {
+        use crate::collections::dataset::model::prep::MarkRequirement;
+        let form = hierarchical_tagger();
+        let signature = form.signature().expect("the Form as a Signature");
+        let described = |name: &str, offset: i64, text: &str| {
+            FeatureMark::described(
+                additive(name, col("value") + lit(offset)),
+                &form,
+                &signature,
+                text,
+                MarkRequirement::Optional,
+            )
+            .expect("described")
+        };
+
+        let one = MetaFrame::build(
+            spec("model:tagger"),
+            Some(parsed("[pos='N']")),
+            vec![
+                described("proper", 1, "pos:NNP"),
+                described("verb", 2, "pos:V"),
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(form.clone())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // `pos:NNP` said [pos='NNP'], which refines N; `pos:V` said [pos='V'], which clashes.
+        assert_eq!(one.admission().admitted(), ["proper"]);
+        assert_eq!(one.admission().refused()[0].feature, "verb");
+        assert_eq!(
+            one.admission().refused()[0].reason,
+            RefusalReason::ContradictsEssence
+        );
+        assert_eq!(one.persistent_model().essence, Some(parsed("[pos='NNP']")));
+    }
+
+    #[test]
     fn the_schema_persists_to_later_stages_and_can_be_replaced() {
         let one = MetaFrame::build(
             spec("model:tagger"),

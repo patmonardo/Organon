@@ -33,7 +33,10 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::language::taxonomy::Taxonomy;
+use crate::collections::dataset::language::description::{Description, DescriptionError};
+use crate::collections::dataset::language::signature::{Introduction, Signature, SignatureError};
+use crate::collections::dataset::language::structure::{NodeRef, Structure};
+use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError, BOT};
 
 use crate::collections::dataset::feature::featstruct::{
     unify_featstruct, FeatDict, FeatReentranceId, FeatStruct, FeatValue,
@@ -437,6 +440,226 @@ impl MeaningSchema {
         found
     }
 
+    /// The Form written as a [`Signature`], so that descriptions can be run against it.
+    ///
+    /// The root is the sort `record`, with a feature for each attribute; a node is the
+    /// sort `record.<attribute>` with its own. An atom attribute's value sort is its
+    /// domain (`<path>`) with each atom a sort below it; a flag is `flag` over `true`
+    /// and `false`; a number is `number`; a [`Meaning::Sort`] is that sort of the
+    /// Taxonomy. If atoms of two domains overlap, the sorts below both are given a join so
+    /// that unifying the domains is still a function. Feature names may repeat in
+    /// different records, so the Signature is [`Introduction::Contextual`].
+    pub fn signature(&self) -> Result<Signature, FormError> {
+        let taxonomy = self.sorts.as_ref();
+        let mut edges: Vec<(String, String)> = taxonomy
+            .map(|taxonomy| taxonomy.dag().edges())
+            .unwrap_or_default();
+        let mut declarations = Vec::new();
+        let mut made = BTreeSet::new();
+        self.write_signature(
+            FORM_ROOT_SORT,
+            "",
+            taxonomy,
+            &mut edges,
+            &mut declarations,
+            &mut made,
+        )?;
+        let mut taxonomy = None;
+        for _ in 0..64 {
+            match Taxonomy::from_edges(edges.clone()) {
+                Ok(done) => {
+                    taxonomy = Some(done);
+                    break;
+                }
+                Err(error) => match error.repair_edges() {
+                    Some(repair) => edges.extend(repair),
+                    None => return Err(FormError::Taxonomy(error)),
+                },
+            }
+        }
+        let taxonomy = taxonomy.ok_or(FormError::TooManyRepairs)?;
+        Signature::with_introduction(taxonomy, declarations, Introduction::Contextual)
+            .map_err(FormError::Signature)
+    }
+
+    fn write_signature(
+        &self,
+        record: &str,
+        prefix: &str,
+        taxonomy: Option<&Taxonomy>,
+        edges: &mut Vec<(String, String)>,
+        declarations: &mut Vec<(String, String, String)>,
+        made: &mut BTreeSet<String>,
+    ) -> Result<(), FormError> {
+        make_sort(taxonomy, made, record, edges)?;
+        for (attribute, meaning) in &self.attributes {
+            let path = if prefix.is_empty() {
+                attribute.clone()
+            } else {
+                format!("{prefix}.{attribute}")
+            };
+            let value = match meaning {
+                Meaning::Atoms(atoms) => {
+                    let domain = format!("<{path}>");
+                    make_sort(taxonomy, made, &domain, edges)?;
+                    for atom in atoms {
+                        if taxonomy.is_some_and(|taxonomy| taxonomy.contains(atom)) {
+                            return Err(FormError::NameTaken { sort: atom.clone() });
+                        }
+                        edges.push((atom.clone(), domain.clone()));
+                    }
+                    domain
+                }
+                Meaning::Number => {
+                    make_sort(taxonomy, made, "number", edges)?;
+                    "number".to_string()
+                }
+                Meaning::Flag => {
+                    make_sort(taxonomy, made, "flag", edges)?;
+                    for value in ["true", "false"] {
+                        if made.insert(value.to_string()) {
+                            if taxonomy.is_some_and(|taxonomy| taxonomy.contains(value)) {
+                                return Err(FormError::NameTaken {
+                                    sort: value.to_string(),
+                                });
+                            }
+                            edges.push((value.to_string(), "flag".to_string()));
+                        }
+                    }
+                    "flag".to_string()
+                }
+                Meaning::Sort(sort) => {
+                    if !taxonomy.is_some_and(|taxonomy| taxonomy.contains(sort)) {
+                        return Err(FormError::UnknownSort {
+                            path,
+                            sort: sort.clone(),
+                        });
+                    }
+                    sort.clone()
+                }
+                Meaning::Node(inner) => {
+                    let child = format!("{record}.{attribute}");
+                    inner.write_signature(&child, &path, taxonomy, edges, declarations, made)?;
+                    child
+                }
+            };
+            declarations.push((record.to_string(), attribute.clone(), value));
+        }
+        Ok(())
+    }
+
+    /// The marks a description says, under this Form: one for each most general satisfier
+    /// of the description over `signature` (from [`MeaningSchema::signature`]), as an NLTK
+    /// feature structure. A mark carries what the description *determined*: an atom or
+    /// flag it picked, a sort narrower than the Form licenses, a node holding any of that,
+    /// and structure sharing (a reentrance, or a shared variable where nothing is picked).
+    /// What the Form already forces is left out, and numbers are never said by a
+    /// description, so they are left out too. Every mark is appropriate to the Form.
+    pub fn marks(
+        &self,
+        signature: &Signature,
+        description: &Description,
+    ) -> Result<Vec<FeatStruct>, MarkError> {
+        Ok(description
+            .mgsats_from(signature, FORM_ROOT_SORT)?
+            .iter()
+            .map(|structure| self.mark_of(structure))
+            .collect())
+    }
+
+    /// The one mark a description without a disjunction says; ambiguity and
+    /// unsatisfiability are errors.
+    pub fn mark(
+        &self,
+        signature: &Signature,
+        description: &Description,
+    ) -> Result<FeatStruct, MarkError> {
+        let structure = description.mgsat_from(signature, FORM_ROOT_SORT)?;
+        Ok(self.mark_of(&structure))
+    }
+
+    /// [`MeaningSchema::mark`] from text, building the Signature as it goes. To make
+    /// several marks, build the Signature once and use [`MeaningSchema::mark`].
+    pub fn mark_from(&self, text: &str) -> Result<FeatStruct, MarkError> {
+        let signature = self.signature()?;
+        self.mark(&signature, &Description::parse(text)?)
+    }
+
+    fn mark_of(&self, structure: &Structure) -> FeatStruct {
+        let mut seen = Seen::default();
+        self.scan(structure, structure.root(), &mut seen);
+        let mut ids: BTreeMap<NodeRef, FeatReentranceId> = BTreeMap::new();
+        FeatStruct::Dict(self.emit(structure, structure.root(), &seen, &mut ids))
+    }
+
+    /// Count how often each node is reached through the Form, and note the nodes that
+    /// some place determines (picks an atom or flag, or narrows a sort).
+    fn scan(&self, structure: &Structure, node: NodeRef, seen: &mut Seen) {
+        for (attribute, meaning) in &self.attributes {
+            let Some(value) = structure.feature_of(node, attribute) else {
+                continue;
+            };
+            *seen.references.entry(value).or_default() += 1;
+            if picks(meaning, structure.sort_of(value)) {
+                seen.determined.insert(value);
+            }
+            if let Meaning::Node(inner) = meaning {
+                inner.scan(structure, value, seen);
+            }
+        }
+    }
+
+    fn emit(
+        &self,
+        structure: &Structure,
+        node: NodeRef,
+        seen: &Seen,
+        ids: &mut BTreeMap<NodeRef, FeatReentranceId>,
+    ) -> FeatDict {
+        let mut dict = FeatDict::new();
+        for (attribute, meaning) in &self.attributes {
+            let Some(value) = structure.feature_of(node, attribute) else {
+                continue;
+            };
+            let shared = seen.references.get(&value).copied().unwrap_or(0) > 1;
+            let sort = structure.sort_of(value);
+            let determined: Option<FeatValue> = match meaning {
+                Meaning::Atoms(_) if picks(meaning, sort) => Some(FeatValue::text(sort)),
+                Meaning::Flag if picks(meaning, sort) => Some(FeatValue::Bool(sort == "true")),
+                // Narrower than licensed here, or narrowed at another place it is shared with.
+                Meaning::Sort(_) if picks(meaning, sort) || seen.determined.contains(&value) => {
+                    Some(FeatValue::text(sort))
+                }
+                Meaning::Node(inner) => {
+                    let nested = inner.emit(structure, value, seen, ids);
+                    (!nested.is_empty()).then(|| FeatValue::Struct(FeatStruct::Dict(nested)))
+                }
+                _ => None,
+            };
+            let emitted = match (determined, shared) {
+                (Some(picked), true) => Some(match ids.get(&value) {
+                    Some(id) => FeatValue::Reentrant(id.clone()),
+                    None => {
+                        let id = FeatReentranceId(ids.len() as u64);
+                        ids.insert(value, id.clone());
+                        FeatValue::ReentranceDef {
+                            id,
+                            value: Box::new(picked),
+                        }
+                    }
+                }),
+                (Some(picked), false) => Some(picked),
+                // Shared but nothing picked: the same variable at each place.
+                (None, true) => Some(FeatValue::variable(format!("s{}", value.index()))),
+                (None, false) => None,
+            };
+            if let Some(emitted) = emitted {
+                dict.insert(attribute.clone(), emitted);
+            }
+        }
+        dict
+    }
+
     /// Unify two marks under the Form. NLTK's unifier compares atoms for equality, which
     /// is wrong for sorts: `NN` and `N` are not in conflict, `N` is simply more general.
     /// So at each [`Meaning::Sort`] the two values are first brought to the sort that
@@ -607,6 +830,42 @@ pub fn unify_under(
     }
 }
 
+/// What a walk of a structure through the Form has seen.
+#[derive(Default)]
+struct Seen {
+    references: BTreeMap<NodeRef, usize>,
+    determined: BTreeSet<NodeRef>,
+}
+
+/// Whether a node of `sort` at a place the Form gives `meaning` says something there: an
+/// atom or flag picked, or a sort narrower than the one licensed.
+fn picks(meaning: &Meaning, sort: &str) -> bool {
+    match meaning {
+        Meaning::Atoms(atoms) => atoms.contains(sort),
+        Meaning::Flag => matches!(sort, "true" | "false"),
+        Meaning::Sort(licensed) => sort != licensed,
+        Meaning::Number | Meaning::Node(_) => false,
+    }
+}
+
+/// Register a sort the Form makes up, refusing a name the Taxonomy already has.
+fn make_sort(
+    taxonomy: Option<&Taxonomy>,
+    made: &mut BTreeSet<String>,
+    sort: &str,
+    edges: &mut Vec<(String, String)>,
+) -> Result<(), FormError> {
+    if taxonomy.is_some_and(|taxonomy| taxonomy.contains(sort)) {
+        return Err(FormError::NameTaken {
+            sort: sort.to_string(),
+        });
+    }
+    if made.insert(sort.to_string()) {
+        edges.push((sort.to_string(), BOT.to_string()));
+    }
+    Ok(())
+}
+
 /// Whether `value` is `sort` or a sort below it in `sorts`. With no Taxonomy no sort is known.
 fn holds_sort(sorts: Option<&Taxonomy>, sort: &str, value: &str) -> bool {
     sorts.is_some_and(|taxonomy| taxonomy.subsumes(sort, value).unwrap_or(false))
@@ -650,6 +909,81 @@ impl fmt::Display for SchemaIssue {
                 )
             }
         }
+    }
+}
+
+/// The sort of a Form's root record in the Signature it generates; nested nodes are
+/// `record.<attribute>`.
+pub const FORM_ROOT_SORT: &str = "record";
+
+/// Why a Form cannot be written as a Signature.
+#[derive(Debug)]
+pub enum FormError {
+    Taxonomy(TaxonomyError),
+    Signature(SignatureError),
+    /// A [`Meaning::Sort`] names a sort the Taxonomy does not have.
+    UnknownSort {
+        path: String,
+        sort: String,
+    },
+    /// A sort the Signature would have to make up is already a sort of the Taxonomy.
+    NameTaken {
+        sort: String,
+    },
+    /// Making the type hierarchy bounded complete did not settle.
+    TooManyRepairs,
+}
+
+impl fmt::Display for FormError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Taxonomy(e) => write!(f, "form: {e}"),
+            Self::Signature(e) => write!(f, "form: {e}"),
+            Self::UnknownSort { path, sort } => {
+                write!(
+                    f,
+                    "form: `{path}` holds sort `{sort}`, which the taxonomy does not have"
+                )
+            }
+            Self::NameTaken { sort } => write!(
+                f,
+                "form: the sort `{sort}` is needed for the Form's own values but the taxonomy \
+                 already has it"
+            ),
+            Self::TooManyRepairs => write!(f, "form: its sorts could not be made bounded complete"),
+        }
+    }
+}
+
+impl std::error::Error for FormError {}
+
+/// Why a description could not become a mark.
+#[derive(Debug)]
+pub enum MarkError {
+    Form(FormError),
+    Description(DescriptionError),
+}
+
+impl fmt::Display for MarkError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Form(e) => write!(f, "{e}"),
+            Self::Description(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for MarkError {}
+
+impl From<FormError> for MarkError {
+    fn from(e: FormError) -> Self {
+        Self::Form(e)
+    }
+}
+
+impl From<DescriptionError> for MarkError {
+    fn from(e: DescriptionError) -> Self {
+        Self::Description(e)
     }
 }
 
@@ -1463,5 +1797,276 @@ mod tests {
         assert!(old.admits(&mark("[pos='noun']")));
         // and a Form without sorts does not write the field
         assert!(!serde_json::to_string(&old).unwrap().contains("sorts"));
+    }
+
+    // ---- marks from descriptions ------------------------------------------------------
+
+    /// A Form with a hierarchy, atoms, a flag, a number and a nested node.
+    fn described() -> MeaningSchema {
+        MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "word")
+            .node("head", MeaningSchema::new().sort("pos", "N"))
+            .node(
+                "agr",
+                MeaningSchema::new()
+                    .atoms("num", ["sg", "pl"])
+                    .number("per"),
+            )
+            .flag("proper")
+    }
+
+    #[test]
+    fn a_form_is_written_as_a_signature() {
+        let signature = described().signature().expect("signature");
+
+        // The root is the sort `record`; a node is `record.<attribute>`.
+        assert_eq!(signature.approp("record", "pos"), Some("word"));
+        assert_eq!(signature.approp("record", "head"), Some("record.head"));
+        assert_eq!(signature.approp("record.head", "pos"), Some("N"));
+        // An atom attribute's value is its domain, with each atom a sort below it.
+        assert_eq!(signature.approp("record.agr", "num"), Some("<agr.num>"));
+        assert!(signature.taxonomy().subsumes("<agr.num>", "sg").unwrap());
+        assert_eq!(signature.approp("record", "proper"), Some("flag"));
+        assert_eq!(signature.approp("record.agr", "per"), Some("number"));
+        // `pos` is a feature of two records: it has no single introducer, and that is allowed.
+        assert_eq!(signature.introducer("pos"), None);
+        assert_eq!(signature.introducer("head"), Some("record"));
+    }
+
+    #[test]
+    fn overlapping_atoms_in_two_attributes_get_a_join_so_unification_stays_a_function() {
+        let form = MeaningSchema::new()
+            .atoms("left", ["a", "b"])
+            .atoms("right", ["a", "b"]);
+
+        let signature = form.signature().expect("made bounded complete");
+
+        // a and b are below both domains: a join sits between.
+        assert!(signature.taxonomy().contains("<left>&<right>"));
+        assert_eq!(
+            form.mark_from("left:a, right:a").unwrap(),
+            mark("[left='a', right='a']")
+        );
+    }
+
+    #[test]
+    fn a_description_says_a_mark() {
+        let form = described();
+        let signature = form.signature().unwrap();
+        let said = |text: &str| {
+            form.mark(&signature, &Description::parse(text).unwrap())
+                .unwrap_or_else(|e| panic!("{text}: {e}"))
+        };
+
+        for (text, expected) in [
+            ("pos:NNP", "[pos='NNP']"),
+            ("head:pos:NNS", "[head=[pos='NNS']]"),
+            ("pos:NNP, head:pos:NNP", "[pos='NNP', head=[pos='NNP']]"),
+            ("agr:num:sg", "[agr=[num='sg']]"),
+            ("proper:true", "[proper=True]"),
+            ("proper:false", "[proper=False]"),
+            // What the Form already forces is not said: `record` alone says nothing.
+            ("record", "[]"),
+            ("pos:word", "[]"),
+            ("head:pos:N", "[]"),
+            (
+                "agr:num:sg, proper:true, pos:V",
+                "[agr=[num='sg'], proper=True, pos='V']",
+            ),
+        ] {
+            assert_eq!(said(text), mark(expected), "{text}");
+        }
+    }
+
+    #[test]
+    fn every_mark_a_description_says_is_appropriate_to_the_form() {
+        let form = described();
+        let signature = form.signature().unwrap();
+        for text in [
+            "pos:NNP",
+            "head:pos:NNS, pos:N",
+            "agr:num:pl, proper:true",
+            "[pos]==[head,pos]",
+            "[pos]==[head,pos], pos:NNP",
+            "agr:num:?n, head:pos:?p",
+            "pos:(NN;VB)",
+        ] {
+            let description = Description::parse(text).unwrap();
+            for said in form.marks(&signature, &description).unwrap() {
+                assert_eq!(form.check(&said), [], "{text}: {said:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn sharing_becomes_a_reentrance_and_an_unpicked_share_a_variable() {
+        let form = described();
+        let signature = form.signature().unwrap();
+        let said = |text: &str| {
+            form.mark(&signature, &Description::parse(text).unwrap())
+                .unwrap()
+        };
+
+        // pos and head.pos are one node, so narrowing one narrows both: NN is below N.
+        let shared = said("[pos]==[head,pos], pos:NN");
+        let FeatStruct::Dict(dict) = &shared else {
+            panic!("dict")
+        };
+        let Some(FeatValue::ReentranceDef { id, value }) = dict.get("head").and_then(|head| {
+            let FeatValue::Struct(FeatStruct::Dict(inner)) = head else {
+                return None;
+            };
+            inner.get("pos")
+        }) else {
+            panic!("head.pos is the definition: {shared:?}")
+        };
+        assert_eq!(**value, FeatValue::text("NN"));
+        assert_eq!(dict.get("pos"), Some(&FeatValue::Reentrant(id.clone())));
+
+        // pos and head.pos meeting at N is itself information: pos is narrower than `word`.
+        let FeatStruct::Dict(meeting) = said("[pos]==[head,pos]") else {
+            panic!("dict")
+        };
+        assert!(matches!(meeting.get("pos"), Some(FeatValue::Reentrant(_))));
+    }
+
+    #[test]
+    fn a_share_that_picks_nothing_is_the_same_variable_at_both_places() {
+        // Two attributes over the same atoms: made one node, but no atom is chosen.
+        let form = MeaningSchema::new()
+            .atoms("left", ["a", "b"])
+            .atoms("right", ["a", "b"]);
+
+        let shared = form.mark_from("[left]==[right]").unwrap();
+
+        let FeatStruct::Dict(dict) = &shared else {
+            panic!("dict")
+        };
+        let (Some(FeatValue::Variable(left)), Some(FeatValue::Variable(right))) =
+            (dict.get("left"), dict.get("right"))
+        else {
+            panic!("variables: {shared:?}")
+        };
+        assert_eq!(left, right);
+        // Choosing one of the atoms afterwards picks it for both, as a reentrance.
+        let picked = form.mark_from("[left]==[right], left:a").unwrap();
+        let FeatStruct::Dict(dict) = &picked else {
+            panic!("dict")
+        };
+        assert!(matches!(
+            dict.get("left"),
+            Some(FeatValue::ReentranceDef { .. })
+        ));
+        assert!(matches!(dict.get("right"), Some(FeatValue::Reentrant(_))));
+    }
+
+    #[test]
+    fn a_description_that_clashes_or_names_what_the_form_lacks_is_an_error() {
+        let form = described();
+        let signature = form.signature().unwrap();
+        let error = |text: &str| {
+            form.mark(&signature, &Description::parse(text).unwrap())
+                .expect_err(text)
+        };
+
+        // VB is not below N: the head cannot be a verb.
+        assert!(matches!(
+            error("head:pos:VB"),
+            MarkError::Description(DescriptionError::Unsatisfiable(_))
+        ));
+        // `dual` is no atom of agr.num, `tense` no attribute.
+        assert!(matches!(
+            error("agr:num:dual"),
+            MarkError::Description(DescriptionError::Structure(_))
+        ));
+        assert!(matches!(
+            error("tense:past"),
+            MarkError::Description(DescriptionError::Structure(_))
+        ));
+        // A disjunction is several marks, not one.
+        assert!(matches!(
+            error("pos:(NN;VB)"),
+            MarkError::Description(DescriptionError::Ambiguous { satisfiers: 2 })
+        ));
+        let several = form
+            .marks(&signature, &Description::parse("pos:(NN;VB)").unwrap())
+            .unwrap();
+        assert_eq!(several, [mark("[pos='NN']"), mark("[pos='VB']")]);
+    }
+
+    #[test]
+    fn a_form_whose_atoms_are_already_sorts_cannot_be_written_as_a_signature() {
+        let form = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .atoms("pos", ["N", "other"]);
+
+        assert!(matches!(
+            form.signature(),
+            Err(FormError::NameTaken { sort }) if sort == "N"
+        ));
+        // And a Sort the taxonomy lacks.
+        let lacking = MeaningSchema::new()
+            .with_taxonomy(tags())
+            .sort("pos", "ADJ");
+        assert!(matches!(
+            lacking.signature(),
+            Err(FormError::UnknownSort { .. })
+        ));
+    }
+
+    #[test]
+    fn described_features_run_through_box_1_like_hand_written_marks() {
+        use crate::collections::dataset::model::prep::prepare_model_in;
+        let form = described();
+        let signature = form.signature().unwrap();
+        let feature =
+            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+        let described = |name: &str, text: &str| {
+            FeatureMark::described(
+                feature(name),
+                &form,
+                &signature,
+                text,
+                crate::collections::dataset::model::prep::MarkRequirement::Optional,
+            )
+            .expect(text)
+        };
+        let spec = ModelSpec {
+            id: ModelId("experiment.tagger".to_string()),
+            kind: ModelKind::Tagger,
+            input: ModelView::Tokens,
+            output: ModelView::Tags,
+            description: None,
+        };
+
+        let essence = prepare_model_in(
+            spec,
+            None,
+            vec![
+                described("noun", "pos:N"),
+                described("proper", "pos:NNP, proper:true"),
+                described("plural", "pos:NNS"),
+                described("again", "pos:N"),
+                described("verb", "pos:V"),
+            ],
+            None,
+            Some(&form),
+        )
+        .expect("prepared");
+
+        let modality = |name: &str| {
+            essence
+                .features
+                .iter()
+                .find(|m| m.feature.name() == Some(name))
+                .unwrap()
+                .modality
+        };
+        assert_eq!(modality("proper"), Modality::Contingent);
+        assert_eq!(modality("plural"), Modality::Contingent);
+        assert_eq!(modality("again"), Modality::Necessary);
+        assert_eq!(modality("verb"), Modality::Impossible);
+        assert_eq!(essence.accumulated, Some(mark("[pos='NNPS', proper=True]")));
     }
 }

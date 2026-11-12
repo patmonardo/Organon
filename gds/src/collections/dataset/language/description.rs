@@ -36,6 +36,7 @@ use std::fmt;
 
 use crate::collections::dataset::language::signature::Signature;
 use crate::collections::dataset::language::structure::{Structure, StructureError, Workspace};
+use crate::collections::dataset::language::taxonomy::BOT;
 
 /// Disjunction multiplies: a description with more alternatives than this is refused.
 pub const MAX_ALTERNATIVES: usize = 1024;
@@ -140,14 +141,25 @@ impl Description {
     /// against the Signature, none subsuming another. Empty if it is unsatisfiable.
     /// A sort or feature the Signature lacks is an error, not an empty answer.
     pub fn mgsats(&self, signature: &Signature) -> Result<Vec<Structure>> {
-        self.satisfiers(signature).map(|(found, _)| found)
+        self.mgsats_from(signature, BOT)
+    }
+
+    /// As [`Description::mgsats`], for structures that are of `root` sort or below,
+    /// instead of any sort. A Form's descriptions start at its record sort.
+    pub fn mgsats_from(&self, signature: &Signature, root: &str) -> Result<Vec<Structure>> {
+        self.satisfiers(signature, root).map(|(found, _)| found)
     }
 
     /// The most general satisfier: the one structure that satisfies a description with
     /// no disjunction and subsumes every other. [`DescriptionError::Unsatisfiable`] if
     /// there is none, [`DescriptionError::Ambiguous`] if there are several.
     pub fn mgsat(&self, signature: &Signature) -> Result<Structure> {
-        let (mut found, first_clash) = self.satisfiers(signature)?;
+        self.mgsat_from(signature, BOT)
+    }
+
+    /// As [`Description::mgsat`], from the `root` sort.
+    pub fn mgsat_from(&self, signature: &Signature, root: &str) -> Result<Structure> {
+        let (mut found, first_clash) = self.satisfiers(signature, root)?;
         match found.len() {
             0 => Err(DescriptionError::Unsatisfiable(first_clash.unwrap_or(
                 StructureError::SortClash {
@@ -195,11 +207,12 @@ impl Description {
     fn satisfiers(
         &self,
         signature: &Signature,
+        root: &str,
     ) -> Result<(Vec<Structure>, Option<StructureError>)> {
         let mut found: Vec<Structure> = Vec::new();
         let mut first_clash = None;
         for alternative in self.alternatives()? {
-            match satisfy_one(&alternative, signature) {
+            match satisfy_one(&alternative, signature, root) {
                 Ok(structure) => {
                     if !found.contains(&structure) {
                         found.push(structure);
@@ -277,9 +290,10 @@ impl Description {
 fn satisfy_one(
     description: &Description,
     signature: &Signature,
+    root: &str,
 ) -> std::result::Result<Structure, StructureError> {
     let mut workspace = Workspace::new(signature);
-    let root = workspace.node(crate::collections::dataset::language::taxonomy::BOT)?;
+    let root = workspace.node(root)?;
     let mut variables = BTreeMap::new();
     satisfy(&mut workspace, root, description, &mut variables)?;
     Ok(workspace.structure(root))

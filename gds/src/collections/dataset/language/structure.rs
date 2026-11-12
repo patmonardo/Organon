@@ -291,6 +291,18 @@ impl<'a> Workspace<'a> {
     }
 }
 
+/// A node of a finished [`Structure`]: a cursor, equal when it is the same node, so
+/// two paths that reach the same node (structure sharing) give equal cursors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NodeRef(usize);
+
+impl NodeRef {
+    /// The node's number in the structure's canonical numbering (the root is 0).
+    pub fn index(self) -> usize {
+        self.0
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct StructureNode {
     sort: String,
@@ -350,6 +362,21 @@ impl Structure {
                     })
                 })
         })
+    }
+
+    /// The root, as a cursor for walking the structure.
+    pub fn root(&self) -> NodeRef {
+        NodeRef(0)
+    }
+
+    /// The sort of the node `at`.
+    pub fn sort_of(&self, at: NodeRef) -> &str {
+        &self.nodes[at.0].sort
+    }
+
+    /// The node `feature` leads to from `at`, if `at` has the feature.
+    pub fn feature_of(&self, at: NodeRef, feature: &str) -> Option<NodeRef> {
+        self.nodes[at.0].features.get(feature).copied().map(NodeRef)
     }
 
     /// The number of nodes.

@@ -118,10 +118,19 @@ Each slice is small, tested, and leaves the earlier ones working.
    contradicts it, and `pos='N'` is entailed by `pos='NNP'`; the refined essence persists.
    `MeaningSchema::reflect` is hierarchical reflection of the Valuation: the sorts the data
    realizes and every sort above them up to the licensed one.
-6. **Marks from Descriptions** (next): a Feature's Mark derived from a `Description` over the
-   Form's Signature, so a Feature can be written as `pos:NNP` and its Mark is the most general
-   satisfier, exported as a `FeatStruct`. Needs a Signature for the Form (root sort introducing
-   each attribute), which a finite `MeaningSchema` can always produce.
+6. **Marks from Descriptions** (E, applied): *built*. `MeaningSchema::signature()` writes the Form
+   as a Signature: the root is the sort `record`, a node `record.<attribute>`; an atom attribute's
+   value is a domain sort (`<path>`) with each atom below it (overlapping atoms get a join, by
+   `Taxonomy`'s repair); a flag is `flag` over `true`/`false`; a number is `number`; a `Sort` is
+   that sort of the Taxonomy. Because a feature name can repeat in unrelated records the
+   Signature uses `Introduction::Contextual` (no unique introducer, nothing refused). Then
+   `MeaningSchema::mark` / `marks` / `mark_from` run a `Description` from the `record` sort and
+   export the most general satisfier as an NLTK `FeatStruct`: what the description *determined*
+   (an atom or flag picked, a sort narrower than licensed, structure sharing as reentrances or a
+   shared variable where nothing is picked). What the Form already forces is left out; numbers
+   cannot be said by a description. `FeatureMark::described` makes a Feature's mark this way, and
+   Box 1 and the MetaFrame treat it like a hand-written mark. `examples/dataset_language_form.rs`
+   runs it.
 
 ## 5. Open decisions
 

@@ -152,6 +152,19 @@ impl From<PolarsError> for SignatureError {
     }
 }
 
+/// How strictly a feature must be introduced.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Introduction {
+    /// ALE's rule: each feature is introduced at one most general sort, or the
+    /// Signature is refused. Type inference can then say which sort a feature belongs to.
+    Unique,
+    /// A feature may be appropriate for sorts none of which is above the others (a
+    /// feature name reused in unrelated records, as a nested form does). Nothing is
+    /// refused; such a feature has no introducer, so it cannot be used to infer a sort and
+    /// must be added to a node whose sort already carries it.
+    Contextual,
+}
+
 /// A Taxonomy and the appropriateness conditions on it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Signature {
@@ -165,10 +178,20 @@ pub struct Signature {
 }
 
 impl Signature {
-    /// A Signature from a Taxonomy and `(sort, feature, restriction)` declarations.
+    /// A Signature from a Taxonomy and `(sort, feature, restriction)` declarations,
+    /// each feature introduced at one most general sort ([`Introduction::Unique`]).
     pub fn new(
         taxonomy: Taxonomy,
         declarations: impl IntoIterator<Item = (String, String, String)>,
+    ) -> Result<Self, SignatureError> {
+        Self::with_introduction(taxonomy, declarations, Introduction::Unique)
+    }
+
+    /// As [`Signature::new`], under the given [`Introduction`] rule.
+    pub fn with_introduction(
+        taxonomy: Taxonomy,
+        declarations: impl IntoIterator<Item = (String, String, String)>,
+        introduction: Introduction,
     ) -> Result<Self, SignatureError> {
         let mut intro: BTreeMap<(String, String), String> = BTreeMap::new();
         for (sort, feature, restriction) in declarations {
@@ -202,7 +225,7 @@ impl Signature {
         let below = reflexive_closure(&edges, &strict)?;
         let declared = intro_frame_of(&intro)?;
 
-        let introducer = introducers(&declared, &strict)?;
+        let introducer = introducers(&declared, &strict, introduction)?;
         let approp = derive_approp(&taxonomy, &declared, &below)?;
         Ok(Self {
             taxonomy,
@@ -375,6 +398,7 @@ fn check_acyclic(
 fn introducers(
     declared: &GDSDataFrame,
     strict: &GDSDataFrame,
+    introduction: Introduction,
 ) -> Result<BTreeMap<String, String>, SignatureError> {
     let declares = declared.select_columns(&[INTRO_TYPE_COLUMN, FEATURE_COLUMN])?;
     let above_declares = declares.rename_columns(&[(INTRO_TYPE_COLUMN, COVERED_BY)])?;
@@ -420,10 +444,16 @@ fn introducers(
     for (feature, mut sorts) in by_feature {
         sorts.sort();
         if sorts.len() > 1 {
-            return Err(SignatureError::MultiplyIntroduced {
-                feature,
-                introducers: sorts,
-            });
+            match introduction {
+                Introduction::Unique => {
+                    return Err(SignatureError::MultiplyIntroduced {
+                        feature,
+                        introducers: sorts,
+                    })
+                }
+                // No single sort to infer from: the feature has no introducer.
+                Introduction::Contextual => continue,
+            }
         }
         introducer.insert(feature, sorts.remove(0));
     }

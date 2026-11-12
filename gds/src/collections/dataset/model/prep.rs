@@ -39,7 +39,9 @@
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
+use crate::collections::dataset::language::description::Description;
+use crate::collections::dataset::language::signature::Signature;
+use crate::collections::dataset::model::appropriateness::{unify_under, MarkError, MeaningSchema};
 use crate::collections::dataset::model::ModelSpec;
 
 /// Modality of a feature mark within a model's classificatory commitments.
@@ -234,6 +236,25 @@ impl FeatureMark {
             requirement: MarkRequirement::Required,
             provenance: None,
         }
+    }
+
+    /// A feature whose mark is what a description says under the Model's Form: written
+    /// `pos:NNP`, marked `[pos='NNP']`. `signature` is the Form's, from
+    /// [`MeaningSchema::signature`], built once for many features.
+    pub fn described(
+        feature: Feature,
+        schema: &MeaningSchema,
+        signature: &Signature,
+        description: &str,
+        requirement: MarkRequirement,
+    ) -> Result<Self, MarkError> {
+        let mark = schema.mark(signature, &Description::parse(description)?)?;
+        Ok(Self {
+            feature,
+            mark: Some(mark),
+            requirement,
+            provenance: None,
+        })
     }
 
     pub fn with_provenance(mut self, provenance: MediatorProvenance) -> Self {
