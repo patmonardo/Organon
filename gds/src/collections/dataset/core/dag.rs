@@ -62,6 +62,14 @@ pub enum DagFrameError {
     NullNode {
         row: usize,
     },
+    /// The edges lead back to themselves; these nodes are on a cycle.
+    Cyclic {
+        nodes: Vec<String>,
+    },
+    /// Keys that are not nodes of the DAG.
+    UnknownKeys {
+        keys: Vec<String>,
+    },
 }
 
 impl fmt::Display for DagFrameError {
@@ -70,6 +78,8 @@ impl fmt::Display for DagFrameError {
             Self::Frame(e) => write!(f, "dag frame: {e}"),
             Self::Dag(e) => write!(f, "dag frame: {e}"),
             Self::NullNode { row } => write!(f, "dag frame: row {row} has a null `node`"),
+            Self::Cyclic { nodes } => write!(f, "dag frame: not acyclic, through {nodes:?}"),
+            Self::UnknownKeys { keys } => write!(f, "dag frame: not nodes of the DAG: {keys:?}"),
         }
     }
 }

@@ -185,22 +185,16 @@ impl GDSDataFrame {
         self.df
             .columns()
             .iter()
-            .map(|column| {
-                column
-                    .as_series()
-                    .cloned()
-                    .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))
-            })
+            .map(|column| Ok(column.as_materialized_series().clone()))
             .collect()
     }
 
     /// Get a single column by name.
     pub fn get_column(&self, name: &str) -> Result<Series, PolarsError> {
-        let column = self.df.column(name)?;
-        column
-            .as_series()
-            .cloned()
-            .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))
+        // `as_materialized_series`, not `as_series`: Polars stores a constant column (a
+        // one-row join result, a literal) as a `Column::Scalar`, which has no Series
+        // until it is materialized.
+        Ok(self.df.column(name)?.as_materialized_series().clone())
     }
 
     /// Find the index of a column by name.

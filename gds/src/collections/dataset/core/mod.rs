@@ -9,6 +9,7 @@
 pub mod artifact;
 pub mod catalog;
 pub mod dag;
+pub mod dag_frame;
 pub mod dataset;
 pub mod error;
 pub mod folder;
@@ -24,6 +25,10 @@ pub mod workspace;
 pub use artifact::*;
 pub use catalog::*;
 pub use dag::*;
+pub use dag_frame::{
+    closure as dag_closure, closure_by_squaring as dag_closure_by_squaring, layers as dag_layers,
+    roll_up as dag_roll_up, DAG_ANCESTOR_COLUMN, DAG_DEPTH_COLUMN, DAG_LAYER_COLUMN,
+};
 pub use dataset::*;
 pub use error::*;
 pub use folder::{FrameFolder, FrameFolderError};
