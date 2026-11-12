@@ -36,7 +36,7 @@ use crate::collections::dataset::model::appropriateness::{
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
-    prepare_model, FeatureMark, ModelEssence, PreparationError,
+    prepare_model, prepare_model_in, FeatureMark, ModelEssence, PreparationError,
 };
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::Dataset;
@@ -120,6 +120,28 @@ impl MetaFrame {
     /// disclose and where. A Feature whose mark is not appropriate to it is refused
     /// as [`RefusalReason::Inappropriate`], and the schema persists to later stages.
     pub fn with_schema(mut self, schema: MeaningSchema) -> Self {
+        // Box 1 runs again under the Form, so a mark the faculty cannot disclose is not
+        // folded into the essence and cannot poison the marks that are appropriate.
+        let marks = self
+            .essence
+            .features
+            .iter()
+            .map(|marked| FeatureMark {
+                feature: marked.feature.clone(),
+                mark: marked.mark.clone(),
+                requirement: marked.requirement,
+                provenance: marked.provenance.clone(),
+            })
+            .collect();
+        if let Ok(prepared) = prepare_model_in(
+            self.essence.spec.clone(),
+            self.essence.seed.clone(),
+            marks,
+            self.essence.model_provenance.clone(),
+            Some(&schema),
+        ) {
+            self.essence = prepared;
+        }
         self.schema = Some(schema);
         self
     }
@@ -452,8 +474,10 @@ impl MetaFrameMaterialization {
         let source = Plan::from_dataset(self.appearance.clone());
         let mut next = MetaFrame::build(spec, seed, marks, plan(source))?;
         next.lineage = self.history.clone();
-        next.schema = self.meta_frame.schema.clone();
-        Ok(next)
+        Ok(match self.meta_frame.schema() {
+            Some(schema) => next.with_schema(schema.clone()),
+            None => next,
+        })
     }
 
     /// Every refusal across every stage as one DataFrame with columns `stage`
@@ -1337,5 +1361,36 @@ mod tests {
         let bare = build(None);
         assert!(bare.valuation().is_none());
         assert!(bare.valuation_violations().is_empty());
+    }
+
+    #[test]
+    fn a_mark_whose_agreement_fails_is_refused_by_the_form() {
+        let agr = || MeaningSchema::new().atoms("num", ["sg", "pl"]);
+        let schema = MeaningSchema::new()
+            .node("subj", MeaningSchema::new().node("agr", agr()))
+            .node("agr", agr())
+            .agree("subj.agr", "agr");
+        let disagreeing = tagging("disagrees", 1, "[subj=[agr=[num='sg']], agr=[num='pl']]");
+        let agreeing = tagging("agrees", 2, "[subj=[agr=[num='sg']], agr=[num='sg']]");
+
+        let one = MetaFrame::build(
+            spec("model:tagger"),
+            None,
+            vec![disagreeing, agreeing],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(schema)
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        assert_eq!(one.admission().admitted(), ["agrees"]);
+        let refusal = &one.admission().refused()[0];
+        assert_eq!(refusal.reason, RefusalReason::Inappropriate);
+        assert!(
+            refusal.ground.contains("`subj.agr` and `agr` must agree"),
+            "{}",
+            refusal.ground
+        );
     }
 }

@@ -235,8 +235,7 @@ pub fn execute_marked_in(
 
     let ill_typed = schema.and_then(|schema| {
         let found = schema.check(marked.mark.as_ref()?);
-        let decided = !matches!(modality, Modality::Possible | Modality::Unknown);
-        (decided && !found.is_empty()).then(|| {
+        (!found.is_empty()).then(|| {
             let violations: Vec<String> = found.iter().map(ToString::to_string).collect();
             format!(
                 "not appropriate to the Model's meaning schema: {}",

@@ -107,6 +107,26 @@ SkippedInappropriate`, `RefusalReason::Inappropriate`, image kind
 before the Essence, so a mark both inappropriate and contradictory is reported as
 inappropriate.
 
+*Built:* the doing half of the schema (being:doing). A schema has two extremes: the
+beings (attributes and the meanings they may hold) and the doings (relations among
+paths; relating is a doing). The first relation is `agree(left, right)`, NLTK Ch9
+agreement, so a reentrancy is read as agreement. `check` refuses a mark whose
+agreeing paths carry meanings that cannot be the same (`Inappropriate::Disagree`),
+and `propagate` makes the relation do something: where one of two agreeing paths is
+specified and the other is not, the other takes its meaning (constraint propagation,
+as Oculus.md §5 has it). Each extreme constrains the other: the beings license which
+doings are well-formed (`issues`: every relation path licensed, agreeing paths of the
+same kind), and the doings determine beings.
+
+*Box 1 under the Form.* A flaw this exposed: Box 1 was schema-unaware, so it folded
+an inappropriate mark into the accumulated essence, and the marks after it, which
+were appropriate, then conflicted and were stamped `Impossible`. Box 1 now takes the
+schema (`prepare_model_in`): a mark the Form refuses is stamped `Unknown` and is not
+unified, so it cannot poison what follows. `MetaFrame::with_schema` re-runs Box 1
+under the Form (`MarkedFeature` keeps its `requirement` for this), so the order of
+the builder calls does not matter. The Form is checked before the Essence at both
+boxes.
+
 *Built:* the Valuation as the Arthas. `MeaningSchema::realized_in(frame)` returns the
 meanings a dataset actually realizes for the schema's closed-set attributes
 (`RealizedMeanings`), a partial map, and `violations_of` says which the Form does not

@@ -12,6 +12,13 @@
 //! anything and is merely new information. Appropriateness is the typed layer that
 //! unification lacks (Carpenter's *appropriateness conditions*, in miniature).
 //!
+//! A schema has two extremes, a being and a doing. The beings are the attributes and
+//! the meanings they may hold. The doings are the relations among paths: relating is
+//! a doing. The first relation is agreement (a reentrancy, NLTK Ch9): two paths must
+//! carry compatible meaning, and, as a doing, agreement *propagates* meaning from one
+//! path to the other. Each constrains the other: the beings license which relations
+//! are well-formed ([`MeaningSchema::issues`]), and the relations determine beings.
+//!
 //! Appropriateness is closed under taking subgraphs: if a mark is appropriate,
 //! every structure that subsumes it (every generalization) is too. That is the
 //! sense in which the Model is the schema for *all* the subgraphs.
@@ -20,12 +27,14 @@
 //! Refusing an inappropriate mark would be a distinct reason, "ill-typed in the
 //! Model", beside "contradicts its essence".
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 
 use crate::collections::dataframe::GDSDataFrame;
 
-use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
+use crate::collections::dataset::feature::featstruct::{
+    unify_featstruct, FeatDict, FeatReentranceId, FeatStruct, FeatValue,
+};
 
 /// What a licensed attribute may hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +53,23 @@ pub enum Meaning {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MeaningSchema {
     attributes: BTreeMap<String, Meaning>,
+    relations: Vec<Relation>,
+}
+
+/// A doing: a relation among paths of a mark, in dotted form (`subj.agr`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Relation {
+    /// The two paths must carry compatible meaning when both are specified.
+    Agree { left: String, right: String },
+}
+
+/// Why a schema's relations are not well-formed over its own beings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SchemaIssue {
+    /// A relation names a path the schema does not license.
+    UnlicensedRelationPath { path: String },
+    /// A relation relates paths whose meanings are not the same kind of thing.
+    DomainMismatch { left: String, right: String },
 }
 
 /// Why a mark is not appropriate to a schema.
@@ -59,6 +85,8 @@ pub enum Inappropriate {
     ExpectedValue { path: String },
     /// A value this experiment does not interpret (a list, a byte range).
     Unsupported { path: String },
+    /// Two paths that must agree carry meanings that cannot be the same.
+    Disagree { left: String, right: String },
 }
 
 impl fmt::Display for Inappropriate {
@@ -84,6 +112,7 @@ impl fmt::Display for Inappropriate {
                     named(path)
                 )
             }
+            Self::Disagree { left, right } => write!(f, "`{left}` and `{right}` must agree"),
         }
     }
 }
@@ -143,6 +172,15 @@ impl MeaningSchema {
         self
     }
 
+    /// A doing: the paths `left` and `right` (dotted, e.g. `subj.agr`) must agree.
+    pub fn agree(mut self, left: &str, right: &str) -> Self {
+        self.relations.push(Relation::Agree {
+            left: left.to_string(),
+            right: right.to_string(),
+        });
+        self
+    }
+
     /// License `attribute` as a node with its own schema.
     pub fn node(mut self, attribute: &str, schema: MeaningSchema) -> Self {
         self.attributes
@@ -163,11 +201,96 @@ impl MeaningSchema {
                 path: String::new(),
             }),
         }
+        for relation in &self.relations {
+            relation.check(mark, &mut found);
+        }
         found
     }
 
     pub fn admits(&self, mark: &FeatStruct) -> bool {
         self.check(mark).is_empty()
+    }
+
+    /// The doing: apply the relations to `mark`, so meaning flows along them. Where
+    /// one of two agreeing paths is specified and the other is not, the other takes
+    /// its meaning; where both are specified they take their unification. Reentrancy
+    /// in `mark` is read as agreement and expanded into copies. Refuses a mark that
+    /// is not appropriate, since a doing on an ill-formed being has no meaning.
+    pub fn propagate(&self, mark: &FeatStruct) -> Result<FeatStruct, Vec<Inappropriate>> {
+        let violations = self.check(mark);
+        if !violations.is_empty() {
+            return Err(violations);
+        }
+        let mut current = normalized_struct(mark);
+        let none = Defs::new();
+        for _ in 0..8 {
+            let mut changed = false;
+            for relation in &self.relations {
+                let Relation::Agree { left, right } = relation;
+                let side = |path: &str, now: &FeatStruct| {
+                    lookup(now, path, &none)
+                        .filter(|value| specified(value))
+                        .cloned()
+                };
+                let merged = match (side(left, &current), side(right, &current)) {
+                    (Some(a), Some(b)) => merge(&a, &b),
+                    (Some(a), None) => Some(a),
+                    (None, Some(b)) => Some(b),
+                    (None, None) => None,
+                };
+                let Some(value) = merged else { continue };
+                for path in [left, right] {
+                    if lookup(&current, path, &none) != Some(&value) {
+                        set_path(&mut current, path, value.clone());
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        Ok(current)
+    }
+
+    /// Whether the relations are well-formed over the schema's own beings: every
+    /// path licensed, and agreeing paths of the same kind. The beings license the
+    /// doings.
+    pub fn issues(&self) -> Vec<SchemaIssue> {
+        let mut found = Vec::new();
+        for relation in &self.relations {
+            let Relation::Agree { left, right } = relation;
+            let (a, b) = (self.meaning_at(left), self.meaning_at(right));
+            for (path, meaning) in [(left, a), (right, b)] {
+                if meaning.is_none() {
+                    found.push(SchemaIssue::UnlicensedRelationPath { path: path.clone() });
+                }
+            }
+            if let (Some(a), Some(b)) = (a, b) {
+                if a != b {
+                    found.push(SchemaIssue::DomainMismatch {
+                        left: left.clone(),
+                        right: right.clone(),
+                    });
+                }
+            }
+        }
+        found
+    }
+
+    fn meaning_at(&self, path: &str) -> Option<&Meaning> {
+        let mut schema = self;
+        let mut segments = path.split('.').peekable();
+        loop {
+            let meaning = schema.attributes.get(segments.next()?)?;
+            if segments.peek().is_none() {
+                return Some(meaning);
+            }
+            match meaning {
+                Meaning::Node(next) => schema = next,
+                _ => return None,
+            }
+        }
     }
 
     /// The meanings `frame` realizes for this schema's closed-set attributes.
@@ -271,6 +394,176 @@ fn check_value(meaning: &Meaning, value: &FeatValue, path: String, found: &mut V
             }),
         },
     }
+}
+
+impl Relation {
+    fn check(&self, mark: &FeatStruct, found: &mut Vec<Inappropriate>) {
+        let Relation::Agree { left, right } = self;
+        let defs = defs_of(mark);
+        let (Some(a), Some(b)) = (lookup(mark, left, &defs), lookup(mark, right, &defs)) else {
+            return;
+        };
+        if !specified(a) || !specified(b) {
+            return;
+        }
+        if !compatible(&normalized(a, &defs, 0), &normalized(b, &defs, 0)) {
+            found.push(Inappropriate::Disagree {
+                left: left.clone(),
+                right: right.clone(),
+            });
+        }
+    }
+}
+
+impl fmt::Display for SchemaIssue {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnlicensedRelationPath { path } => {
+                write!(f, "a relation names `{path}`, which is not licensed")
+            }
+            Self::DomainMismatch { left, right } => {
+                write!(
+                    f,
+                    "`{left}` and `{right}` cannot agree: their meanings differ in kind"
+                )
+            }
+        }
+    }
+}
+
+type Defs<'a> = HashMap<&'a FeatReentranceId, &'a FeatValue>;
+
+fn collect_defs<'a>(value: &'a FeatValue, defs: &mut Defs<'a>) {
+    match value {
+        FeatValue::ReentranceDef { id, value } => {
+            defs.insert(id, value);
+            collect_defs(value, defs);
+        }
+        FeatValue::Struct(FeatStruct::Dict(dict)) => {
+            dict.values().for_each(|inner| collect_defs(inner, defs))
+        }
+        _ => {}
+    }
+}
+
+fn defs_of(mark: &FeatStruct) -> Defs<'_> {
+    let mut defs = Defs::new();
+    if let FeatStruct::Dict(dict) = mark {
+        dict.values()
+            .for_each(|value| collect_defs(value, &mut defs));
+    }
+    defs
+}
+
+/// Follow reentrance definitions and references to the value they name.
+fn resolve<'a>(mut value: &'a FeatValue, defs: &Defs<'a>) -> &'a FeatValue {
+    for _ in 0..32 {
+        match value {
+            FeatValue::ReentranceDef { value: inner, .. } => value = inner,
+            FeatValue::Reentrant(id) => match defs.get(id) {
+                Some(target) => value = target,
+                None => return value,
+            },
+            _ => return value,
+        }
+    }
+    value
+}
+
+fn lookup<'a>(mark: &'a FeatStruct, path: &str, defs: &Defs<'a>) -> Option<&'a FeatValue> {
+    let FeatStruct::Dict(dict) = mark else {
+        return None;
+    };
+    let mut segments = path.split('.');
+    let mut current = resolve(dict.get(segments.next()?)?, defs);
+    for segment in segments {
+        let FeatValue::Struct(FeatStruct::Dict(inner)) = current else {
+            return None;
+        };
+        current = resolve(inner.get(segment)?, defs);
+    }
+    Some(current)
+}
+
+fn specified(value: &FeatValue) -> bool {
+    !matches!(
+        value,
+        FeatValue::Variable(_) | FeatValue::Null | FeatValue::Empty | FeatValue::Reentrant(_)
+    )
+}
+
+/// The value with every reentrance expanded into a copy.
+fn normalized(value: &FeatValue, defs: &Defs<'_>, depth: usize) -> FeatValue {
+    if depth > 32 {
+        return value.clone();
+    }
+    match resolve(value, defs) {
+        FeatValue::Struct(FeatStruct::Dict(dict)) => FeatValue::Struct(FeatStruct::Dict(
+            dict.iter()
+                .map(|(key, inner)| (key.clone(), normalized(inner, defs, depth + 1)))
+                .collect(),
+        )),
+        other => other.clone(),
+    }
+}
+
+fn normalized_struct(mark: &FeatStruct) -> FeatStruct {
+    match mark {
+        FeatStruct::Dict(dict) => {
+            let defs = defs_of(mark);
+            FeatStruct::Dict(
+                dict.iter()
+                    .map(|(key, value)| (key.clone(), normalized(value, &defs, 0)))
+                    .collect(),
+            )
+        }
+        other => other.clone(),
+    }
+}
+
+fn compatible(a: &FeatValue, b: &FeatValue) -> bool {
+    match (a, b) {
+        (FeatValue::Struct(x), FeatValue::Struct(y)) => unify_featstruct(x, y, None).is_some(),
+        (FeatValue::Struct(_), _) | (_, FeatValue::Struct(_)) => false,
+        _ => a == b,
+    }
+}
+
+fn merge(a: &FeatValue, b: &FeatValue) -> Option<FeatValue> {
+    match (a, b) {
+        (FeatValue::Struct(x), FeatValue::Struct(y)) => {
+            unify_featstruct(x, y, None).map(FeatValue::Struct)
+        }
+        _ => (a == b).then(|| a.clone()),
+    }
+}
+
+/// Set `value` at the dotted `path`, creating the nodes on the way.
+fn set_path(mark: &mut FeatStruct, path: &str, value: FeatValue) {
+    let FeatStruct::Dict(dict) = mark else {
+        return;
+    };
+    let segments: Vec<&str> = path.split('.').collect();
+    let Some((last, nodes)) = segments.split_last() else {
+        return;
+    };
+    let mut current = dict;
+    for segment in nodes {
+        let entry = current
+            .entry((*segment).to_string())
+            .or_insert_with(|| FeatValue::Struct(FeatStruct::Dict(FeatDict::new())));
+        if matches!(
+            entry,
+            FeatValue::Variable(_) | FeatValue::Null | FeatValue::Empty
+        ) {
+            *entry = FeatValue::Struct(FeatStruct::Dict(FeatDict::new()));
+        }
+        let FeatValue::Struct(FeatStruct::Dict(next)) = entry else {
+            return;
+        };
+        current = next;
+    }
+    current.insert((*last).to_string(), value);
 }
 
 #[cfg(test)]
@@ -515,5 +808,184 @@ mod tests {
                 value: "purple".into()
             }]
         );
+    }
+
+    /// A schema with a doing: the subject's agreement and the verb's must agree.
+    fn agreeing() -> MeaningSchema {
+        let agr = || MeaningSchema::new().atoms("num", ["sg", "pl"]);
+        MeaningSchema::new()
+            .atoms("pos", ["noun", "verb"])
+            .node("subj", MeaningSchema::new().node("agr", agr()))
+            .node("agr", agr())
+            .agree("subj.agr", "agr")
+    }
+
+    #[test]
+    fn agreement_is_checked_when_both_sides_are_specified() {
+        let schema = agreeing();
+
+        for text in [
+            "[subj=[agr=[num='sg']], agr=[num='sg']]",
+            "[subj=[agr=[num='sg']]]",
+            "[agr=[num='pl']]",
+            "[subj=[agr=[num=?n]], agr=[num='pl']]",
+            "[]",
+        ] {
+            assert_eq!(schema.check(&mark(text)), [], "{text}");
+        }
+        assert_eq!(
+            schema.check(&mark("[subj=[agr=[num='sg']], agr=[num='pl']]")),
+            [Inappropriate::Disagree {
+                left: "subj.agr".into(),
+                right: "agr".into()
+            }]
+        );
+    }
+
+    #[test]
+    fn reentrancy_is_agreement() {
+        let schema = agreeing();
+
+        // One node, two paths: they agree by being the same thing.
+        assert_eq!(
+            schema.check(&mark("[subj=[agr=(1)[num='sg']], agr->(1)]")),
+            []
+        );
+    }
+
+    #[test]
+    fn relating_is_a_doing_it_propagates_meaning_along_the_relation() {
+        let schema = agreeing();
+        let done = |text: &str| schema.propagate(&mark(text)).expect("propagated");
+
+        // One side specified: the other takes its meaning, in either direction.
+        assert_eq!(
+            done("[subj=[agr=[num='sg']]]"),
+            mark("[subj=[agr=[num='sg']], agr=[num='sg']]")
+        );
+        assert_eq!(
+            done("[agr=[num='pl']]"),
+            mark("[subj=[agr=[num='pl']], agr=[num='pl']]")
+        );
+        // An unbound meaning is determined by the side that has one.
+        assert_eq!(
+            done("[subj=[agr=[num=?n]], agr=[num='pl']]"),
+            mark("[subj=[agr=[num='pl']], agr=[num='pl']]")
+        );
+        // Reentrancy is read as agreement and expanded.
+        assert_eq!(
+            done("[subj=[agr=(1)[num='sg']], agr->(1)]"),
+            mark("[subj=[agr=[num='sg']], agr=[num='sg']]")
+        );
+        // Doing is idempotent, and its result is itself appropriate.
+        let once = done("[subj=[agr=[num='sg']]]");
+        assert_eq!(schema.propagate(&once).expect("again"), once);
+        assert!(schema.admits(&once));
+    }
+
+    #[test]
+    fn a_doing_on_an_ill_formed_being_has_no_meaning() {
+        let schema = agreeing();
+
+        let refused = schema
+            .propagate(&mark("[subj=[agr=[num='sg']], agr=[num='pl']]"))
+            .expect_err("the two cannot agree");
+
+        assert_eq!(
+            refused,
+            [Inappropriate::Disagree {
+                left: "subj.agr".into(),
+                right: "agr".into()
+            }]
+        );
+        assert!(schema.propagate(&mark("[tense='past']")).is_err());
+    }
+
+    #[test]
+    fn the_beings_license_which_doings_are_well_formed() {
+        assert_eq!(agreeing().issues(), []);
+
+        let unlicensed = agreeing().agree("subj.agr", "nope");
+        assert_eq!(
+            unlicensed.issues(),
+            [SchemaIssue::UnlicensedRelationPath {
+                path: "nope".into()
+            }]
+        );
+        // `pos` holds atoms and `agr` is a node: they are not the same kind of thing.
+        let mismatched = agreeing().agree("pos", "agr");
+        assert_eq!(
+            mismatched.issues(),
+            [SchemaIssue::DomainMismatch {
+                left: "pos".into(),
+                right: "agr".into()
+            }]
+        );
+    }
+
+    #[test]
+    fn appropriateness_with_relations_is_still_closed_under_subgraphs() {
+        let schema = agreeing();
+        let marks: Vec<FeatStruct> = [
+            "[]",
+            "[pos='noun']",
+            "[subj=[agr=[num='sg']]]",
+            "[agr=[num='sg']]",
+            "[subj=[agr=[num='sg']], agr=[num='sg']]",
+            "[subj=[agr=[num='sg']], agr=[num='pl']]",
+            "[subj=[agr=(1)[num='sg']], agr->(1)]",
+            "[subj=[agr=[num=?n]], agr=[num='pl']]",
+            "[tense='past']",
+        ]
+        .iter()
+        .map(|text| mark(text))
+        .collect();
+
+        let mut checked = 0;
+        for a in &marks {
+            for b in &marks {
+                if subsumes_featstruct(a, b) && schema.admits(b) {
+                    assert!(schema.admits(a), "{a:?} generalizes {b:?}");
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 8, "only {checked} pairs exercised");
+    }
+
+    #[test]
+    fn box_1_does_not_fold_an_inappropriate_mark_into_the_essence() {
+        use crate::collections::dataset::model::prep::prepare_model_in;
+
+        let feature =
+            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+        let spec = ModelSpec {
+            id: ModelId("experiment.tagger".to_string()),
+            kind: ModelKind::Tagger,
+            input: ModelView::Tokens,
+            output: ModelView::Tags,
+            description: None,
+        };
+        let marks = || {
+            vec![
+                FeatureMark::optional(feature("nonsense"), mark("[pos='purple']")),
+                FeatureMark::optional(feature("fine"), mark("[pos='noun']")),
+            ]
+        };
+
+        // Without the Form, the nonsense mark is accepted and makes the next one Impossible.
+        let blind = prepare_model(spec.clone(), None, marks()).expect("prepared");
+        assert_eq!(blind.features[1].modality, Modality::Impossible);
+
+        // With the Form it is stamped Unknown and never unified, so `fine` stands.
+        let schema = tagger();
+        let typed = prepare_model_in(spec, None, marks(), None, Some(&schema)).expect("prepared");
+        assert_eq!(typed.features[0].modality, Modality::Unknown);
+        assert!(typed.features[0]
+            .derivation
+            .note
+            .contains("`pos` cannot hold `purple`"));
+        assert_ne!(typed.features[1].modality, Modality::Impossible);
+        assert_eq!(typed.accumulated, Some(mark("[pos='noun']")));
     }
 }

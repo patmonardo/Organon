@@ -41,6 +41,7 @@ use crate::collections::dataset::feature::featstruct::{
 };
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
+use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::ModelSpec;
 
 /// Modality of a feature mark within a model's classificatory commitments.
@@ -119,6 +120,9 @@ impl PreparationReport {
 pub struct MarkedFeature {
     pub feature: Feature,
     pub mark: Option<FeatStruct>,
+    /// Whether the model required the mark; kept so Box 1 can run again under a
+    /// different Form.
+    pub requirement: MarkRequirement,
     pub modality: Modality,
     pub derivation: PreparationStep,
     pub provenance: Option<MediatorProvenance>,
@@ -261,7 +265,7 @@ pub fn prepare_model(
     seed_constraints: Option<FeatStruct>,
     features: Vec<FeatureMark>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, features, None)
+    prepare_model_inner(spec, seed_constraints, features, None, None)
 }
 
 pub fn prepare_model_with_provenance(
@@ -270,7 +274,27 @@ pub fn prepare_model_with_provenance(
     features: Vec<FeatureMark>,
     model_provenance: MediatorProvenance,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, features, Some(model_provenance))
+    prepare_model_inner(
+        spec,
+        seed_constraints,
+        features,
+        Some(model_provenance),
+        None,
+    )
+}
+
+/// Box 1 under the Model's Form. A mark that is not appropriate to `schema` is
+/// stamped [`Modality::Unknown`] and is **not** unified into the accumulated
+/// essence: the Form is checked before the Essence, and a mark the faculty cannot
+/// disclose must not poison the marks that follow it.
+pub fn prepare_model_in(
+    spec: ModelSpec,
+    seed_constraints: Option<FeatStruct>,
+    features: Vec<FeatureMark>,
+    model_provenance: Option<MediatorProvenance>,
+    schema: Option<&MeaningSchema>,
+) -> Result<ModelEssence, PreparationError> {
+    prepare_model_inner(spec, seed_constraints, features, model_provenance, schema)
 }
 
 fn prepare_model_inner(
@@ -278,6 +302,7 @@ fn prepare_model_inner(
     seed_constraints: Option<FeatStruct>,
     features: Vec<FeatureMark>,
     model_provenance: Option<MediatorProvenance>,
+    schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
     let seed = seed_constraints.clone();
     let mut accumulated = seed_constraints;
@@ -292,6 +317,32 @@ fn prepare_model_inner(
             provenance,
         } = fm;
         let feature_name = feature.name().map(|s| s.to_string());
+
+        let ill_typed = schema
+            .zip(mark.as_ref())
+            .map(|(schema, mark)| schema.check(mark))
+            .filter(|found| !found.is_empty());
+        if let Some(found) = ill_typed {
+            let violations: Vec<String> = found.iter().map(ToString::to_string).collect();
+            let derivation = PreparationStep {
+                feature_name,
+                modality: Modality::Unknown,
+                note: format!(
+                    "mark is not appropriate to the Model's meaning schema: {}",
+                    violations.join("; ")
+                ),
+            };
+            report.push(derivation.clone());
+            marked.push(MarkedFeature {
+                feature,
+                mark,
+                requirement,
+                modality: Modality::Unknown,
+                derivation,
+                provenance,
+            });
+            continue;
+        }
 
         let (modality, note, new_accumulated) = match (&accumulated, &mark) {
             // No mark: the feature predicates nothing essence-level.
@@ -354,6 +405,7 @@ fn prepare_model_inner(
         marked.push(MarkedFeature {
             feature,
             mark,
+            requirement,
             modality,
             derivation,
             provenance,
