@@ -241,6 +241,16 @@ impl Description {
         Ok((kept, first_clash))
     }
 
+    /// Whether the description has a disjunction anywhere in it.
+    pub fn has_disjunction(&self) -> bool {
+        match self {
+            Self::Sort(_) | Self::Var(_) | Self::Equal(..) => false,
+            Self::Feature(_, value) => value.has_disjunction(),
+            Self::And(parts) => parts.iter().any(Description::has_disjunction),
+            Self::Or(_) => true,
+        }
+    }
+
     /// The description as disjunction-free alternatives: `f:(a;b)` becomes `f:a ; f:b`
     /// and a conjunction of disjunctions becomes the product.
     fn alternatives(&self) -> Result<Vec<Description>> {
@@ -284,6 +294,16 @@ impl Description {
         };
         Ok(alternatives)
     }
+}
+
+/// Make `node` satisfy a type constraint: a description with no disjunction, its variables
+/// scoped to this one use. Called by the [`Workspace`] when a node's sort calls for it.
+pub(super) fn satisfy_constraint(
+    workspace: &mut Workspace<'_>,
+    node: usize,
+    constraint: &Description,
+) -> std::result::Result<(), StructureError> {
+    satisfy(workspace, node, constraint, &mut BTreeMap::new())
 }
 
 /// Build the most general satisfier of a description with no disjunction.
@@ -1015,5 +1035,259 @@ mod tests {
         // a leaf is NLTK's atom: the value is the sort's name
         assert_eq!(dict.get("hd"), Some(&FeatValue::text("a")));
         assert_eq!(dict.get("tl"), Some(&FeatValue::text("list")));
+    }
+
+    // ---- type constraints (`cons`) ----------------------------------------------------
+
+    fn constrained(
+        edges: &[(&str, &str)],
+        intro: &[(&str, &str, &str)],
+        cons: &[(&str, &str)],
+    ) -> std::result::Result<
+        Signature,
+        crate::collections::dataset::language::signature::SignatureError,
+    > {
+        Signature::new(
+            Taxonomy::from_edges(edges.iter().map(|(a, b)| (s(a), s(b)))).unwrap(),
+            intro.iter().map(|(a, b, c)| (s(a), s(b), s(c))),
+        )
+        .unwrap()
+        .with_constraints(
+            cons.iter()
+                .map(|(sort, text)| (s(sort), Description::parse(text).unwrap())),
+        )
+    }
+
+    /// `sign intro [subj:agr, obj:agr]`, and a `reflexive` sign whose subject and object
+    /// are one: `reflexive cons [subj]==[obj]`.
+    fn signs() -> Signature {
+        constrained(
+            &[
+                ("sign", "bot"),
+                ("agr", "bot"),
+                ("reflexive", "sign"),
+                ("refl_subj", "reflexive"),
+                ("sg", "bot"),
+                ("pl", "bot"),
+            ],
+            &[
+                ("sign", "subj", "agr"),
+                ("sign", "obj", "agr"),
+                ("agr", "num", "bot"),
+            ],
+            &[("reflexive", "[subj]==[obj]")],
+        )
+        .expect("signature")
+    }
+
+    #[test]
+    fn a_constraint_is_enforced_when_a_node_has_the_sort() {
+        let signs = signs();
+        let satisfier = |text: &str| Description::parse(text).unwrap().mgsat(&signs);
+
+        // The sort alone brings the sharing.
+        let reflexive = satisfier("reflexive").unwrap();
+        assert!(reflexive.shares(&["subj"], &["obj"]));
+        // The sharing carries information both ways.
+        let carried = satisfier("reflexive, subj:num:sg").unwrap();
+        assert_eq!(carried.sort_at(&["obj", "num"]), Some("sg"));
+        // Without the sort there is no sharing, and the two may differ.
+        let apart = satisfier("sign, subj:num:sg, obj:num:pl").unwrap();
+        assert!(!apart.shares(&["subj"], &["obj"]));
+        // A sort that is below reflexive inherits the constraint.
+        assert!(satisfier("refl_subj").unwrap().shares(&["subj"], &["obj"]));
+        assert_eq!(signs.constrained_at_or_above("refl_subj"), ["reflexive"]);
+        assert!(signs.constrained_at_or_above("sign").is_empty());
+    }
+
+    #[test]
+    fn a_constraint_fires_whichever_way_the_node_comes_to_the_sort() {
+        let signs = signs();
+        let description = |text: &str| Description::parse(text).unwrap();
+
+        // Different numbers, then the sort: the constraint then needs them to be one.
+        assert!(!description("sign, subj:num:sg, obj:num:pl, reflexive")
+            .satisfiable(&signs)
+            .unwrap());
+        assert!(!description("reflexive, subj:num:sg, obj:num:pl")
+            .satisfiable(&signs)
+            .unwrap());
+        // Reaching the sort by narrowing a feature's value is the same.
+        let by_unification = description("subj:?x, obj:?x, reflexive");
+        assert!(by_unification.satisfiable(&signs).unwrap());
+    }
+
+    #[test]
+    fn a_constraint_makes_entailments_a_description_does_not_state() {
+        let signs = signs();
+        let reflexive = Description::parse("reflexive").unwrap();
+        let shared = Description::parse("[subj]==[obj]").unwrap();
+
+        assert!(reflexive.entails(&shared, &signs).unwrap());
+        // ... and not the other way: sharing does not make a sign reflexive.
+        assert!(!shared.entails(&reflexive, &signs).unwrap());
+    }
+
+    /// `person intro [age:stage]`; an `adult` person is `grown`.
+    fn people() -> Signature {
+        constrained(
+            &[
+                ("person", "bot"),
+                ("stage", "bot"),
+                ("child", "stage"),
+                ("grown", "stage"),
+                ("adult", "person"),
+                ("family", "bot"),
+                ("adult_family", "family"),
+            ],
+            &[("person", "age", "stage"), ("family", "head", "person")],
+            &[("adult", "age:grown"), ("adult_family", "head:adult")],
+        )
+        .expect("signature")
+    }
+
+    #[test]
+    fn a_constraint_can_fix_a_value_and_cascade() {
+        let people = people();
+        let satisfier = |text: &str| Description::parse(text).unwrap().mgsat(&people);
+
+        assert_eq!(satisfier("adult").unwrap().sort_at(&["age"]), Some("grown"));
+        // A person is not an adult because of their age: the constraint goes one way.
+        assert_eq!(satisfier("person, age:grown").unwrap().sort(), "person");
+        // A constraint's own constraint: the head of an adult family is an adult,
+        // whose age is grown.
+        let family = satisfier("adult_family").unwrap();
+        assert_eq!(family.sort_at(&["head"]), Some("adult"));
+        assert_eq!(family.sort_at(&["head", "age"]), Some("grown"));
+        assert!(family.is_total(&people));
+        // And a clash with a constraint is unsatisfiability, not an error.
+        let child_adult = Description::parse("adult, age:child").unwrap();
+        assert!(!child_adult.satisfiable(&people).unwrap());
+        assert!(!Description::parse("adult_family, head:age:child")
+            .unwrap()
+            .satisfiable(&people)
+            .unwrap());
+    }
+
+    #[test]
+    fn a_bad_constraint_is_refused_when_it_is_declared() {
+        use crate::collections::dataset::language::signature::SignatureError;
+        let edges = [("a", "bot"), ("b", "bot"), ("c", "bot")];
+        let intro = [("a", "f", "bot"), ("b", "g", "bot")];
+
+        assert!(matches!(
+            constrained(&edges, &intro, &[("bot", "a")]),
+            Err(SignatureError::ConstraintOnBot)
+        ));
+        assert!(matches!(
+            constrained(&edges, &intro, &[("a", "f:b ; f:c")]),
+            Err(SignatureError::DisjunctiveConstraint { sort }) if sort == "a"
+        ));
+        assert!(matches!(
+            constrained(&edges, &intro, &[("nope", "f:b")]),
+            Err(SignatureError::UnknownSort { sort }) if sort == "nope"
+        ));
+        // A sort or feature that is not there is a hard error at the sort it is declared on.
+        assert!(matches!(
+            constrained(&edges, &intro, &[("a", "f:nope")]),
+            Err(SignatureError::Constraint { sort, error: StructureError::UnknownSort(_) })
+                if sort == "a"
+        ));
+        assert!(matches!(
+            constrained(&edges, &intro, &[("a", "zzz:b")]),
+            Err(SignatureError::Constraint {
+                error: StructureError::UnknownFeature(_),
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn a_sort_nothing_can_satisfy_is_refused() {
+        use crate::collections::dataset::language::signature::SignatureError;
+        // A person's age is grown; an adult's is child: no adult exists.
+        let error = constrained(
+            &[
+                ("person", "bot"),
+                ("stage", "bot"),
+                ("child", "stage"),
+                ("grown", "stage"),
+                ("adult", "person"),
+            ],
+            &[("person", "age", "stage")],
+            &[("person", "age:grown"), ("adult", "age:child")],
+        )
+        .expect_err("adult is impossible");
+
+        assert!(matches!(
+            error,
+            SignatureError::UnsatisfiableConstraint { sort, .. } if sort == "adult"
+        ));
+    }
+
+    #[test]
+    fn constraints_that_make_structures_without_end_are_refused_not_hung() {
+        use crate::collections::dataset::language::signature::SignatureError;
+        // a needs an f that is a b; b needs a g that is an a: a, b, a, b, ...
+        let error = constrained(
+            &[("a", "bot"), ("b", "bot")],
+            &[("a", "f", "bot"), ("b", "g", "bot")],
+            &[("a", "f:b"), ("b", "g:a")],
+        )
+        .expect_err("no finite structure");
+
+        assert!(
+            matches!(error, SignatureError::ConstraintsDiverge { .. }),
+            "{error}"
+        );
+        // A recursion that stops is fine: only a non-empty list has a tail, and the tail
+        // of a constrained list is a list.
+        assert!(constrained(
+            &[("list", "bot"), ("e_list", "list"), ("ne_list", "list")],
+            &[("ne_list", "tl", "list")],
+            &[("ne_list", "tl:list")],
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn constraints_are_part_of_what_a_signature_pins() {
+        let tax =
+            Taxonomy::from_edges([(s("a"), s("bot")), (s("b"), s("bot")), (s("c"), s("bot"))])
+                .unwrap();
+        let bare = Signature::new(tax, [(s("a"), s("f"), s("bot"))]).unwrap();
+        let with = |text: &str| {
+            bare.clone()
+                .with_constraints([(s("a"), Description::parse(text).unwrap())])
+                .unwrap()
+        };
+
+        // None leaves the hash as it was; different constraints are different hashes.
+        assert_eq!(
+            bare.fingerprint().unwrap(),
+            bare.clone()
+                .with_constraints([])
+                .unwrap()
+                .fingerprint()
+                .unwrap()
+        );
+        assert_ne!(
+            bare.fingerprint().unwrap(),
+            with("f:b").fingerprint().unwrap()
+        );
+        assert_ne!(
+            with("f:b").fingerprint().unwrap(),
+            with("f:c").fingerprint().unwrap()
+        );
+        assert_eq!(bare.constraint("a"), None);
+        assert_eq!(
+            with("f:b").constraint("a"),
+            Some(&Description::parse("f:b").unwrap())
+        );
+        // `a cons f:a` is not a constraint, it is an endless line of a's.
+        assert!(bare
+            .clone()
+            .with_constraints([(s("a"), Description::parse("f:a").unwrap())])
+            .is_err());
     }
 }

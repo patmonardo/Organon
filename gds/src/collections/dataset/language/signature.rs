@@ -42,8 +42,10 @@ use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError, DAG_N
 use crate::collections::dataset::core::dag_frame::{
     closure, reflexive_closure, DAG_ANCESTOR_COLUMN,
 };
+use crate::collections::dataset::language::description::Description;
+use crate::collections::dataset::language::structure::{StructureError, Workspace};
 use crate::collections::dataset::language::taxonomy::{
-    Taxonomy, TaxonomyError, UNIFY_A_COLUMN, UNIFY_B_COLUMN, UNIFY_UNIFIER_COLUMN,
+    Taxonomy, TaxonomyError, BOT, UNIFY_A_COLUMN, UNIFY_B_COLUMN, UNIFY_UNIFIER_COLUMN,
 };
 
 /// The sort of an [`intro`](Signature::intro_frame) row: the sort that declares the feature.
@@ -81,6 +83,27 @@ pub enum SignatureError {
     MultiplyIntroduced {
         feature: String,
         introducers: Vec<String>,
+    },
+    /// `bot` is every sort; a constraint on it would be a constraint on everything.
+    ConstraintOnBot,
+    /// A type constraint with a disjunction in it. A constraint must be vague, not
+    /// ambiguous: state the sort that covers the alternatives.
+    DisjunctiveConstraint {
+        sort: String,
+    },
+    /// A type constraint names a sort or feature the Signature does not have.
+    Constraint {
+        sort: String,
+        error: StructureError,
+    },
+    /// No structure of `sort` can satisfy its constraints (with those it inherits).
+    UnsatisfiableConstraint {
+        sort: String,
+        reason: String,
+    },
+    /// Making a structure of `sort` makes structures that make structures, without end.
+    ConstraintsDiverge {
+        sort: String,
     },
     /// The restrictions a sort inherits for a feature have no unifier.
     IncompatibleRestrictions {
@@ -128,6 +151,23 @@ impl fmt::Display for SignatureError {
             Self::CyclicAppropriateness { path } => {
                 write!(f, "signature: appropriateness is cyclic: {path:?}")
             }
+            Self::ConstraintOnBot => write!(f, "signature: `bot` may not have a type constraint"),
+            Self::DisjunctiveConstraint { sort } => write!(
+                f,
+                "signature: the constraint on `{sort}` has a disjunction; a constraint must be \
+                 vague, so name a sort that covers the alternatives"
+            ),
+            Self::Constraint { sort, error } => {
+                write!(f, "signature: the constraint on `{sort}`: {error}")
+            }
+            Self::UnsatisfiableConstraint { sort, reason } => write!(
+                f,
+                "signature: no structure of sort `{sort}` can satisfy its constraints: {reason}"
+            ),
+            Self::ConstraintsDiverge { sort } => write!(
+                f,
+                "signature: the constraints on `{sort}` and the sorts it needs do not terminate"
+            ),
         }
     }
 }
@@ -175,6 +215,10 @@ pub struct Signature {
     approp: BTreeMap<(String, String), String>,
     /// The sort each feature is introduced at.
     introducer: BTreeMap<String, String>,
+    /// Type constraints: a description every structure of the sort must satisfy.
+    constraints: BTreeMap<String, Description>,
+    /// For each sort, the constrained sorts at or above it (empty ones left out).
+    constrained_above: BTreeMap<String, Vec<String>>,
 }
 
 impl Signature {
@@ -232,7 +276,93 @@ impl Signature {
             intro,
             approp,
             introducer,
+            constraints: BTreeMap::new(),
+            constrained_above: BTreeMap::new(),
         })
+    }
+
+    /// The Signature with type constraints: ALE's `Type cons Description`. Every structure
+    /// of the sort, and of any sort below it, must satisfy the description; it is enforced
+    /// whenever a node comes to have the sort, however it got there. Constraints say what
+    /// appropriateness cannot: sharing (`[subj]==[obj]`), conditions across features, and
+    /// sorts of values that depend on the sort of the whole.
+    ///
+    /// Each is checked as it is declared: it must have no disjunction, name only sorts and
+    /// features the Signature has, and be satisfiable, together with the constraints its
+    /// sort inherits, by a structure that exists: one the constraints do not keep
+    /// extending without end ([`SignatureError::ConstraintsDiverge`]; ALE would hang).
+    /// This replaces any constraints the Signature had.
+    pub fn with_constraints(
+        mut self,
+        constraints: impl IntoIterator<Item = (String, Description)>,
+    ) -> Result<Self, SignatureError> {
+        let mut declared: BTreeMap<String, Description> = BTreeMap::new();
+        for (sort, description) in constraints {
+            if sort == BOT {
+                return Err(SignatureError::ConstraintOnBot);
+            }
+            if !self.taxonomy.contains(&sort) {
+                return Err(SignatureError::UnknownSort { sort });
+            }
+            if description.has_disjunction() {
+                return Err(SignatureError::DisjunctiveConstraint { sort });
+            }
+            // Two constraints on one sort are both required.
+            let merged = match declared.remove(&sort) {
+                Some(existing) => Description::and([existing, description]),
+                None => description,
+            };
+            declared.insert(sort, merged);
+        }
+
+        let mut constrained_above = BTreeMap::new();
+        for sort in self.taxonomy.sorts() {
+            let mut at_or_above = self.taxonomy.ancestors(sort)?;
+            at_or_above.insert(sort.clone());
+            let due: Vec<String> = at_or_above
+                .into_iter()
+                .filter(|above| declared.contains_key(above))
+                .collect();
+            if !due.is_empty() {
+                constrained_above.insert(sort.clone(), due);
+            }
+        }
+        self.constraints = declared;
+        self.constrained_above = constrained_above;
+
+        // Make a structure of every constrained sort: this is where an unknown name, a
+        // clash, or a constraint that never ends shows.
+        let sorts: Vec<String> = self.constrained_above.keys().cloned().collect();
+        for sort in sorts {
+            match Workspace::new(&self).node(&sort) {
+                Ok(_) => {}
+                Err(StructureError::Diverges { .. }) => {
+                    return Err(SignatureError::ConstraintsDiverge { sort })
+                }
+                Err(error) if error.is_clash() => {
+                    return Err(SignatureError::UnsatisfiableConstraint {
+                        sort,
+                        reason: error.to_string(),
+                    })
+                }
+                Err(error) => return Err(SignatureError::Constraint { sort, error }),
+            }
+        }
+        Ok(self)
+    }
+
+    /// The type constraint a sort itself declares, if any.
+    pub fn constraint(&self, sort: &str) -> Option<&Description> {
+        self.constraints.get(sort)
+    }
+
+    /// The sorts at or above `sort` that have constraints: all of which a structure of
+    /// `sort` must satisfy.
+    pub fn constrained_at_or_above(&self, sort: &str) -> &[String] {
+        self.constrained_above
+            .get(sort)
+            .map(Vec::as_slice)
+            .unwrap_or_default()
     }
 
     /// A Signature from a Taxonomy and an `(type, feature, restriction)` table, as
@@ -333,6 +463,10 @@ impl Signature {
         hasher.update(self.taxonomy.fingerprint()?.as_bytes());
         hasher.update(b"\n");
         hasher.update(self.intro_frame()?.fingerprint().as_bytes());
+        // Constraints are part of what a Model pins; none leaves the hash as it was.
+        for (sort, description) in &self.constraints {
+            hasher.update(format!("\ncons {sort}: {description}").as_bytes());
+        }
         Ok(hasher
             .finalize()
             .iter()

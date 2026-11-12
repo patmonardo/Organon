@@ -27,7 +27,7 @@ evidences Model).
 | type inference: the most general satisfier fills in the type and the missing features | `language::structure::Workspace` (unify by forwarding, then infer); `Description::mgsat` | *built* |
 | descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | `language::description::Description` with a parser (variables are NLTK's `?x`); no inequations | *built* |
 | satisfiable / entails / equivalent between descriptions | `Description::satisfiable`, `entails`, `equivalent`, `satisfied_by`; Box 1 does not use them yet | *built*, not wired |
-| `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | none | gap (F) |
+| `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | `Signature::with_constraints` (`Type cons Description`, no `goal`, no disjunction); enforced by the `Workspace` | *built* (F) |
 | `bot` structure is the identity of unification; subsumption order on structures | `FeatStruct` (NLTK) unify and subsumes, untyped | *built* (untyped) |
 | the compiler precomputes `sub_type`, `unify_type`, `approp` as tables | closure table and `Taxonomy::unify_table` are built (and the completeness check is a join over the closure); the approp table is not | partial (G) |
 
@@ -105,7 +105,17 @@ Each slice is small, tested, and leaves the earlier ones working.
    `equivalent`. A structure is totally well-typed by construction (`is_total` is the definition,
    tested) and exports to NLTK's `FeatStruct` (`to_featstruct`). Disjunction gives a set of
    satisfiers (capped at 1024 alternatives). Inequations are left out.
-4. **Type constraints** (`cons`) attached to sorts, evaluated with a finiteness guard (F).
+4. **Type constraints** (F): *built*. `Signature::with_constraints` attaches a `Description` to a sort;
+   every structure of the sort, and of any sort below it, must satisfy it. The `Workspace`
+   enforces them whenever a node comes to have the sort (created there, narrowed to it, or merged
+   into it), after totalizing the node, once per node and constraint, and cascading (a constraint
+   can narrow values that bring their own constraints). Checked as declared: no `bot`, no
+   disjunction (a constraint is vague, not ambiguous), names must exist, and each constrained sort
+   must be inhabited: `UnsatisfiableConstraint` when a sort's constraints clash with those it
+   inherits, and `ConstraintsDiverge` where ALE's guide says the system would hang (`a cons f:b`,
+   `b cons g:a`): a depth and node budget in the Workspace turns it into an error. Not built:
+   `goal` procedural attachments, disjunctive constraints (they would need a Workspace that
+   branches), and constraints on a Form (`MeaningSchema::signature` makes none).
 5. **Sort-aware Box 1** (the Form with a hierarchy): *built*, by a different route than first
    proposed. `MeaningSchema` is a finite, non-recursive record schema, and a Signature is not
    (lists contain lists), so it cannot be a *view* of a Signature. Instead the Form gains

@@ -43,6 +43,9 @@ pub enum StructureError {
     UnknownSort(String),
     /// A feature no sort in the Signature introduces.
     UnknownFeature(String),
+    /// Type constraints keep making new nodes without end: they have no finite
+    /// resolution. The sort is where it was noticed.
+    Diverges { sort: String },
 }
 
 impl StructureError {
@@ -67,6 +70,10 @@ impl fmt::Display for StructureError {
             }
             Self::UnknownSort(sort) => write!(f, "no sort `{sort}` in the taxonomy"),
             Self::UnknownFeature(feature) => write!(f, "no feature `{feature}` in the signature"),
+            Self::Diverges { sort } => write!(
+                f,
+                "type constraints do not terminate (noticed at sort `{sort}`)"
+            ),
         }
     }
 }
@@ -80,13 +87,22 @@ struct Work {
     sort: String,
     features: BTreeMap<String, usize>,
     forward: Option<usize>,
+    /// The sorts whose type constraints this node has been made to satisfy.
+    applied: BTreeSet<String>,
 }
+
+/// Type constraints can make nodes that make nodes. A Workspace that goes this deep, or
+/// this wide, is refused as diverging: the constraints have no finite resolution (ALE's
+/// guide: "infinite resolution paths will cause the system to hang").
+const MAX_DEPTH: usize = 256;
+const MAX_NODES: usize = 20_000;
 
 /// Where structures are built: nodes, unification, and type inference.
 #[derive(Debug, Clone)]
 pub(super) struct Workspace<'a> {
     signature: &'a Signature,
     nodes: Vec<Work>,
+    depth: usize,
 }
 
 impl<'a> Workspace<'a> {
@@ -94,6 +110,7 @@ impl<'a> Workspace<'a> {
         Self {
             signature,
             nodes: Vec::new(),
+            depth: 0,
         }
     }
 
@@ -110,10 +127,16 @@ impl<'a> Workspace<'a> {
         if !self.signature.taxonomy().contains(sort) {
             return Err(StructureError::UnknownSort(sort.to_string()));
         }
+        if self.nodes.len() >= MAX_NODES {
+            return Err(StructureError::Diverges {
+                sort: sort.to_string(),
+            });
+        }
         self.nodes.push(Work {
             sort: sort.to_string(),
             features: BTreeMap::new(),
             forward: None,
+            applied: BTreeSet::new(),
         });
         Ok(self.nodes.len() - 1)
     }
@@ -205,8 +228,10 @@ impl<'a> Workspace<'a> {
             }
             let sort = self.unify_sorts(&self.nodes[a].sort, &self.nodes[b].sort)?;
             let moved = std::mem::take(&mut self.nodes[b].features);
+            let applied = std::mem::take(&mut self.nodes[b].applied);
             self.nodes[b].forward = Some(a);
             self.nodes[a].sort = sort;
+            self.nodes[a].applied.extend(applied);
             for (feature, value) in moved {
                 match self.nodes[a].features.get(&feature) {
                     Some(&existing) => queue.push((existing, value)),
@@ -224,6 +249,60 @@ impl<'a> Workspace<'a> {
     /// fresh value node, itself enforced), and queue narrowing the values it has to the
     /// restriction. Idempotent, so it is safe to call on any change.
     fn enforce(&mut self, node: usize, queue: &mut Vec<(usize, usize)>) -> Result<()> {
+        self.depth += 1;
+        let sort = self.nodes[self.deref(node)].sort.clone();
+        let result = if self.depth > MAX_DEPTH {
+            Err(StructureError::Diverges { sort })
+        } else {
+            self.enforce_node(node, queue)
+        };
+        self.depth -= 1;
+        result
+    }
+
+    /// Totalize the node, then make it satisfy the type constraints of its sort (those of
+    /// the sorts above it too: a structure of a subsort is one of its supersorts). A
+    /// constraint can narrow the node or add to it, so go round until none is left due.
+    fn enforce_node(&mut self, node: usize, queue: &mut Vec<(usize, usize)>) -> Result<()> {
+        loop {
+            self.totalize(node, queue)?;
+            if !self.constrain(node, queue)? {
+                return Ok(());
+            }
+        }
+    }
+
+    /// Apply the type constraints due for the node's sort that it has not yet been made
+    /// to satisfy; whether there were any.
+    fn constrain(&mut self, node: usize, queue: &mut Vec<(usize, usize)>) -> Result<bool> {
+        let node = self.deref(node);
+        let signature = self.signature;
+        let sort = self.nodes[node].sort.clone();
+        let due: Vec<&str> = signature
+            .constrained_at_or_above(&sort)
+            .iter()
+            .map(String::as_str)
+            .filter(|constrained| !self.nodes[node].applied.contains(*constrained))
+            .collect();
+        if due.is_empty() {
+            return Ok(false);
+        }
+        // Settle what is waiting first, so a constraint reads a unified structure.
+        let waiting = std::mem::take(queue);
+        self.run(waiting)?;
+        for constrained in due {
+            let node = self.deref(node);
+            if !self.nodes[node].applied.insert(constrained.to_string()) {
+                continue;
+            }
+            if let Some(constraint) = signature.constraint(constrained) {
+                super::description::satisfy_constraint(self, node, constraint)?;
+            }
+        }
+        Ok(true)
+    }
+
+    fn totalize(&mut self, node: usize, queue: &mut Vec<(usize, usize)>) -> Result<()> {
         let node = self.deref(node);
         let signature = self.signature;
         let sort = self.nodes[node].sort.clone();
