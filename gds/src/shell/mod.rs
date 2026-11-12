@@ -40,7 +40,8 @@ pub use pipeline::{
     ShellGdslReturn, ShellPipelineDescriptor, ShellPipelineFacade, ShellPipelineKind,
 };
 pub use procedure::{
-    ShellPipelineProcedure, ShellProcedureBinding, ShellProcedureError, ShellProcedureEvaluator,
+    ShellPipelineProcedure, ShellProcedureBinding, ShellProcedureControl,
+    ShellProcedureControlDependencies, ShellProcedureError, ShellProcedureEvaluator,
     ShellProcedureInvocation, ShellProcedurePlanBinding, ShellProcedurePlanResult,
     ShellProcedureResult, ShellProcedureRuntime,
 };

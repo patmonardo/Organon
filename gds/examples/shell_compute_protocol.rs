@@ -17,12 +17,11 @@ use gds::core::utils::warnings::PerDatabaseUserLogStore;
 use gds::procedures::pipelines::{
     LocalPipelinesProcedureFacade, PipelineModelStore, RequestScopedDependencies,
 };
-use gds::procedures::shell::{
-    ShellProcedureControl, ShellProcedureControlDependencies, ShellProcedureResult,
-};
 use gds::projection::eval::pipeline::PipelineCatalog;
 use gds::projection::RelationshipType;
-use gds::shell::GdsShell;
+use gds::shell::{
+    GdsShell, ShellProcedureControl, ShellProcedureControlDependencies, ShellProcedureResult,
+};
 use gds::task::memory::MemoryTracker;
 use gds::task::progress::PerDatabaseTaskStore;
 use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
@@ -110,7 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 binding.len(),
                 result.len(),
                 result.invocations()[0].component().as_str(),
-                rows,
+                &rows,
             );
             println!("bfs rows: {}", rows.len());
             if let Some(sample) = rows
