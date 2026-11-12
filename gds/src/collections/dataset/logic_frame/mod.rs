@@ -31,7 +31,9 @@ use crate::collections::dataset::corpus::{
 };
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::language::module::{CorpusSelection, LanguageModule};
-use crate::collections::dataset::logic::{Formula, Logic, ModuleRefusal};
+use crate::collections::dataset::logic::{
+    Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
+};
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
@@ -49,6 +51,7 @@ pub(crate) fn lf_fingerprint(
     layers: &[LayerForm],
     logic: &Logic,
     formulas: &[Formula],
+    proofs: &[ProofTrace],
 ) -> Result<String, LogicFrameError> {
     let mut selection = CorpusSelection::of(corpus)?;
     for form in layers {
@@ -60,11 +63,44 @@ pub(crate) fn lf_fingerprint(
     for formula in formulas {
         hasher.update(format!("formula {} {}\n", formula.kind.as_str(), formula.text).as_bytes());
     }
+    for proof in proofs {
+        hasher.update(
+            format!(
+                "proof {} {} {} {} {} {} {}\n",
+                proof.layer,
+                proof.guideline,
+                proof.goal,
+                proof.calculus.as_str(),
+                proof.disjoint,
+                proof.proved,
+                proof.premises
+            )
+            .as_bytes(),
+        );
+    }
     Ok(hasher
         .finalize()
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect())
+}
+
+/// Prove again, over the Corpus and layer Forms as they are, what `proof` proved (or failed to).
+pub(crate) fn replay_proof(
+    corpus: &Corpus,
+    layers: &[LayerForm],
+    proof: &ProofTrace,
+) -> Result<Replay, LogicFrameError> {
+    let form = layers
+        .iter()
+        .find(|form| form.layer() == proof.layer)
+        .ok_or_else(|| LogicFrameError::UnknownLayer(proof.layer.clone()))?;
+    let guideline = form.guideline_version()?;
+    if guideline != proof.guideline {
+        return Ok(Replay::Stale { found: guideline });
+    }
+    let reading = FirstOrder::of(&corpus.layer_valuation(form)?, proof.disjoint)?;
+    Ok(proof.replay(&reading)?)
 }
 
 /// A LogicFrame that cannot be built or advanced.
@@ -73,6 +109,9 @@ pub enum LogicFrameError {
     MetaFrame(MetaFrameError),
     Corpus(CorpusError),
     Layer(LayerError),
+    Consequence(ConsequenceError),
+    /// A layer was named that this LogicFrame has no Form for.
+    UnknownLayer(String),
 }
 
 impl fmt::Display for LogicFrameError {
@@ -81,6 +120,10 @@ impl fmt::Display for LogicFrameError {
             Self::MetaFrame(e) => write!(f, "logic frame: {e}"),
             Self::Corpus(e) => write!(f, "logic frame: {e}"),
             Self::Layer(e) => write!(f, "logic frame: {e}"),
+            Self::Consequence(e) => write!(f, "logic frame: {e}"),
+            Self::UnknownLayer(layer) => {
+                write!(f, "logic frame: no Form was declared for layer `{layer}`")
+            }
         }
     }
 }
@@ -95,6 +138,11 @@ impl From<MetaFrameError> for LogicFrameError {
 impl From<CorpusError> for LogicFrameError {
     fn from(e: CorpusError) -> Self {
         Self::Corpus(e)
+    }
+}
+impl From<ConsequenceError> for LogicFrameError {
+    fn from(e: ConsequenceError) -> Self {
+        Self::Consequence(e)
     }
 }
 impl From<LayerError> for LogicFrameError {
@@ -148,6 +196,8 @@ pub struct LogicFrame<D = BaseFrame, M = MetaFrame> {
     logic: Logic,
     refused: Vec<ModuleRefusal>,
     formulas: Vec<Formula>,
+    /// The attempts to prove the formulas from a layer, each replayable.
+    proofs: Vec<ProofTrace>,
     /// The `lf` Beginning: where the previous stage's `lf` ended, or the Corpus's base for the first.
     beginning: String,
     /// The realized stage this Dyad came from, kept so the stage can be written to `.frame/`.
@@ -219,6 +269,65 @@ impl<D, M> LogicFrame<D, M> {
         parsed
     }
 
+    /// The proof attempts made so far, each replayable.
+    pub fn proofs(&self) -> &[ProofTrace] {
+        &self.proofs
+    }
+
+    /// A declared layer read as a first-order model: its tokens, its sorts as predicates, the tagset
+    /// as axioms. See [`FirstOrder`].
+    pub fn first_order(&self, layer: &str, disjoint: bool) -> Result<FirstOrder, LogicFrameError> {
+        let form = self
+            .layers
+            .iter()
+            .find(|form| form.layer() == layer)
+            .ok_or_else(|| LogicFrameError::UnknownLayer(layer.to_string()))?;
+        Ok(FirstOrder::of(&self.corpus.layer_valuation(form)?, disjoint)?)
+    }
+
+    /// Try to prove each parsed formula from `layer` (its facts and its tagset), keeping every
+    /// attempt, proved or not; these replace the proofs made before. A formula that did not parse is
+    /// no claim and is skipped. Returns the new proofs.
+    pub fn prove_formulas(
+        &mut self,
+        layer: &str,
+        calculus: Calculus,
+        disjoint: bool,
+    ) -> Result<&[ProofTrace], LogicFrameError> {
+        let reading = self.first_order(layer, disjoint)?;
+        let proofs = self
+            .formulas
+            .iter()
+            .filter(|formula| formula.parsed())
+            .map(|formula| reading.prove(formula, &[], calculus))
+            .collect::<Result<Vec<_>, _>>()?;
+        self.proofs = proofs;
+        Ok(&self.proofs)
+    }
+
+    /// Check every proof again against the Corpus and layer Forms as they are now.
+    pub fn replay_proofs(&self) -> Result<Vec<Replay>, LogicFrameError> {
+        self.proofs
+            .iter()
+            .map(|proof| replay_proof(&self.corpus, &self.layers, proof))
+            .collect()
+    }
+
+    /// Carry the proofs of an earlier stage into this one: those that replay over this stage's Corpus
+    /// are kept, and the rest are left behind in the stage that made them (its `lf` record still has them).
+    pub(crate) fn with_proofs(mut self, proofs: Vec<ProofTrace>) -> Self {
+        self.proofs = proofs
+            .into_iter()
+            .filter(|proof| {
+                matches!(
+                    replay_proof(&self.corpus, &self.layers, proof),
+                    Ok(Replay::Holds)
+                )
+            })
+            .collect();
+        self
+    }
+
     /// The `lf` Beginning of this stage.
     pub fn lf_beginning(&self) -> &str {
         &self.beginning
@@ -228,7 +337,13 @@ impl<D, M> LogicFrame<D, M> {
     /// each layer at its guideline), the admitted modules and their edges, and the formulas. A change to
     /// any of them is a new End.
     pub fn lf_end(&self) -> Result<String, LogicFrameError> {
-        lf_fingerprint(&self.corpus, &self.layers, &self.logic, &self.formulas)
+        lf_fingerprint(
+            &self.corpus,
+            &self.layers,
+            &self.logic,
+            &self.formulas,
+            &self.proofs,
+        )
     }
 
     /// The realized stage this LogicFrame's Dyad came from, if it was made by `build`, `open` or `then`.
@@ -336,6 +451,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
             logic: Logic::admit_all(Vec::new(), None)?.logic,
             refused: Vec::new(),
             formulas,
+            proofs: Vec::new(),
             beginning,
         };
         frame.admit_modules(language)?;
@@ -368,7 +484,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         if let Some(schema) = self.dyad.determination().schema() {
             next = next.with_schema(schema.clone());
         }
-        Self::realize(
+        Ok(Self::realize(
             self.corpus.clone(),
             self.layers.clone(),
             self.language.clone(),
@@ -377,7 +493,8 @@ impl LogicFrame<BaseFrame, MetaFrame> {
             next,
             env,
             mode,
-        )
+        )?
+        .with_proofs(self.proofs.clone()))
     }
 }
 
@@ -613,5 +730,43 @@ mod tests {
         assert_eq!(two.refused_modules()[0].reason, ModuleRefusalReason::Stale);
         // And the lf End is a new one: the Corpus base changed.
         assert_ne!(two.lf_end().unwrap(), one.lf_end().unwrap());
+    }
+
+    #[test]
+    fn proofs_are_made_from_a_layer_and_go_stale_when_its_tagset_changes() {
+        use crate::collections::dataset::logic::Calculus;
+        let form = form();
+        let mut frame = frame(&form);
+        frame.ingest_formulas(vec![ProgramFeature::new(
+            ProgramFeatureKind::Judgment,
+            "all x.(NN(x) -> word(x))".to_string(),
+            "test".to_string(),
+        )]);
+        frame.parse_formulas();
+        let before = frame.lf_end().expect("end");
+
+        let proofs = frame
+            .prove_formulas("pos", Calculus::Resolution, false)
+            .expect("proofs")
+            .to_vec();
+        assert_eq!(proofs.len(), 1);
+        assert!(proofs[0].proved, "{}", proofs[0].trace);
+        assert_ne!(frame.lf_end().expect("end"), before, "a proof is part of the End");
+        assert_eq!(frame.replay_proofs().expect("replay"), [Replay::Holds]);
+
+        // The Form of the layer changes under the proof: another guideline, so the proof is stale.
+        let (wider, _) = form
+            .extended_with([(s("JJ"), s("word"))])
+            .expect("a wider tagset");
+        let frame = frame.with_layer_form(wider);
+        assert!(matches!(
+            frame.replay_proofs().expect("replay")[0],
+            Replay::Stale { .. }
+        ));
+        // And a layer that was never declared cannot be proved from.
+        assert!(matches!(
+            frame.first_order("ner", false),
+            Err(LogicFrameError::UnknownLayer(_))
+        ));
     }
 }

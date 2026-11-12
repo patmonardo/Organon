@@ -52,8 +52,12 @@ use crate::collections::dataset::feature::featstruct::{
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::language::module::{LanguageModule, ModuleRecord};
-use crate::collections::dataset::logic::{Formula, Logic, ModuleRefusal};
-use crate::collections::dataset::logic_frame::{lf_fingerprint, LogicFrame, LogicFrameError};
+use crate::collections::dataset::logic::{
+    Calculus, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
+};
+use crate::collections::dataset::logic_frame::{
+    lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
+};
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
@@ -115,6 +119,13 @@ pub enum FrameFolderError {
     PreviewStage {
         stage: usize,
     },
+    /// A stored proof no longer replays over the stored Corpus: its premises are not what the layer
+    /// and tagset now give, or the prover now says otherwise.
+    ProofNotHolding {
+        stage: usize,
+        goal: String,
+        reason: String,
+    },
     MetaFrame(MetaFrameError),
     Malformed {
         path: PathBuf,
@@ -157,6 +168,11 @@ impl std::fmt::Display for FrameFolderError {
             Self::PreviewStage { stage } => {
                 write!(f, "stage {stage} ran in Preview mode and cannot be replayed")
             }
+            Self::ProofNotHolding {
+                stage,
+                goal,
+                reason,
+            } => write!(f, "stage {stage}: the proof of `{goal}` does not replay: {reason}"),
             Self::MetaFrame(error) => write!(f, "{error}"),
             Self::Malformed { path, reason } => write!(f, "{}: {reason}", path.display()),
         }
@@ -652,6 +668,7 @@ impl FrameFolder {
                     source: f.source.clone(),
                 })
                 .collect(),
+            proofs: frame.proofs().iter().map(ProofRecord::of).collect(),
         };
         fs::write(
             self.file("lf", "logic", stage, "json"),
@@ -720,7 +737,17 @@ impl FrameFolder {
                     .ok_or_else(|| malformed(format!("unknown formula kind `{}`", f.kind)))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let end = lf_fingerprint(&corpus, &layers, &admission.logic, &formulas)
+        let proofs = record
+            .proofs
+            .iter()
+            .cloned()
+            .map(|p| {
+                let calculus = p.calculus.clone();
+                p.into_proof()
+                    .ok_or_else(|| malformed(format!("unknown calculus `{calculus}`")))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let end = lf_fingerprint(&corpus, &layers, &admission.logic, &formulas, &proofs)
             .map_err(|error| malformed(error.to_string()))?;
         if end != record.end {
             return Err(FrameFolderError::Tampered {
@@ -737,6 +764,7 @@ impl FrameFolder {
             logic: admission.logic,
             refused: admission.refused,
             formulas,
+            proofs,
         })
     }
 
@@ -857,6 +885,31 @@ impl FrameFolder {
             // Beginning is the End before it) holds.
             if self.file("lf", "logic", index, "json").exists() {
                 let lf = self.read_lf(index)?;
+                for proof in &lf.proofs {
+                    let not_holding = |reason: String| FrameFolderError::ProofNotHolding {
+                        stage: index,
+                        goal: proof.goal.clone(),
+                        reason,
+                    };
+                    match replay_proof(&lf.corpus, &lf.layers, proof)
+                        .map_err(|error| not_holding(error.to_string()))?
+                    {
+                        Replay::Holds => {}
+                        Replay::Stale { found } => {
+                            return Err(not_holding(format!(
+                                "it rests on premises {}, not {found}",
+                                proof.premises
+                            )))
+                        }
+                        Replay::Differs { proved } => {
+                            return Err(not_holding(format!(
+                                "it was {}, and is now {}",
+                                if proof.proved { "proved" } else { "not proved" },
+                                if proved { "proved" } else { "not proved" },
+                            )))
+                        }
+                    }
+                }
                 if index > 0 {
                     if let Ok(previous) = self.read_logic_record(index - 1) {
                         if lf.record.beginning != previous.end {
@@ -951,6 +1004,54 @@ pub struct LogicRecord {
     pub edges: Vec<(String, String)>,
     pub refused: Vec<RefusedModuleRecord>,
     pub formulas: Vec<FormulaRecord>,
+    pub proofs: Vec<ProofRecord>,
+}
+
+/// A [`ProofTrace`] as stored: what was asked of which layer, the premises' fingerprint, and the outcome.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProofRecord {
+    pub layer: String,
+    pub guideline: String,
+    pub goal: String,
+    pub assumptions: Vec<String>,
+    pub disjoint: bool,
+    pub calculus: String,
+    pub proved: bool,
+    pub premises: String,
+    pub premise_count: usize,
+    pub trace: String,
+}
+
+impl ProofRecord {
+    fn of(proof: &ProofTrace) -> Self {
+        Self {
+            layer: proof.layer.clone(),
+            guideline: proof.guideline.clone(),
+            goal: proof.goal.clone(),
+            assumptions: proof.assumptions.clone(),
+            disjoint: proof.disjoint,
+            calculus: proof.calculus.as_str().to_string(),
+            proved: proof.proved,
+            premises: proof.premises.clone(),
+            premise_count: proof.premise_count,
+            trace: proof.trace.clone(),
+        }
+    }
+
+    fn into_proof(self) -> Option<ProofTrace> {
+        Some(ProofTrace {
+            layer: self.layer,
+            guideline: self.guideline,
+            goal: self.goal,
+            assumptions: self.assumptions,
+            disjoint: self.disjoint,
+            calculus: Calculus::parse(&self.calculus)?,
+            proved: self.proved,
+            premises: self.premises,
+            premise_count: self.premise_count,
+            trace: self.trace,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -979,6 +1080,8 @@ pub struct StoredLf {
     pub logic: Logic,
     pub refused: Vec<ModuleRefusal>,
     pub formulas: Vec<Formula>,
+    /// The proofs, each of which can be replayed against the stored Corpus.
+    pub proofs: Vec<ProofTrace>,
 }
 
 /// A LogicFrame resumed from disk: the Persistent Model and appearance of the last stage, and its
@@ -1001,7 +1104,7 @@ impl ResumedLogic {
         mode: EvalMode,
     ) -> Result<LogicFrame, LogicFrameError> {
         let next = self.resumed.then(spec, marks, plan)?;
-        LogicFrame::realize(
+        Ok(LogicFrame::realize(
             self.lf.corpus.clone(),
             self.lf.layers.clone(),
             self.lf.modules.clone(),
@@ -1010,7 +1113,8 @@ impl ResumedLogic {
             next,
             env,
             mode,
-        )
+        )?
+        .with_proofs(self.lf.proofs.clone()))
     }
 }
 
@@ -1587,6 +1691,67 @@ mod tests {
         folder.verify().expect("the chain verifies at both levels");
         let record = folder.read_logic_record(1).expect("record");
         assert_eq!(record.beginning, end_of_one);
+    }
+
+    #[test]
+    fn proofs_are_written_replayed_carried_and_checked_by_verify() {
+        use crate::collections::dataset::logic::Calculus;
+        use crate::form::program::{ProgramFeature, ProgramFeatureKind};
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let mut one = logic_frame();
+        one.ingest_formulas(vec![ProgramFeature::new(
+            ProgramFeatureKind::Judgment,
+            "all x.(NN(x) -> word(x))".to_string(),
+            "test".to_string(),
+        )]);
+        one.parse_formulas();
+        // The earlier formula is about `dog`, which is no sort of the layer: not provable from it.
+        let made = one
+            .prove_formulas("pos", Calculus::Resolution, false)
+            .expect("proofs")
+            .to_vec();
+        assert_eq!(
+            made.iter().map(|p| p.proved).collect::<Vec<_>>(),
+            [false, true]
+        );
+        folder.write_logic_frame(&one).expect("written");
+        folder.verify().expect("verified, and every proof replays");
+
+        // Across the process: the proofs come back as they were, and the next stage carries them.
+        let folder = FrameFolder::open(&dot.0).expect("reopened");
+        let resumed = folder.resume_logic().expect("resumed");
+        assert_eq!(resumed.lf.proofs, made);
+        let two = resumed
+            .then(
+                spec("model:second"),
+                vec![FeatureMark::contingent(additive(
+                    "long",
+                    col("chars").gt(lit(12_u32)),
+                ))],
+                |plan| plan,
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )
+            .expect("next stage");
+        assert_eq!(two.proofs(), &made[..]);
+        folder.write_logic_frame(&two).expect("stage 1");
+        folder.verify().expect("verified");
+
+        // A stored proof whose verdict was edited: the lf End no longer follows.
+        let logic = dot.0.join(".frame/lf/logic/0000.json");
+        let original = fs::read_to_string(&logic).expect("logic");
+        fs::write(
+            &logic,
+            original.replacen("\"proved\": false", "\"proved\": true", 1),
+        )
+        .expect("edited");
+        assert!(matches!(
+            folder.read_lf(0),
+            Err(FrameFolderError::Tampered { .. })
+        ));
+        fs::write(&logic, original).expect("restored");
+        folder.verify().expect("verified again");
     }
 
     #[test]

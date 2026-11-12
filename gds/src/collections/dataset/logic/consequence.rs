@@ -139,6 +139,7 @@ pub struct LayerToken {
 pub struct FirstOrder {
     layer: String,
     guideline: String,
+    disjoint: bool,
     tokens: BTreeMap<String, LayerToken>,
     facts: Vec<Expression>,
     axioms: Vec<Expression>,
@@ -294,6 +295,7 @@ impl FirstOrder {
         Ok(Self {
             layer: form.layer().to_string(),
             guideline,
+            disjoint,
             tokens,
             facts,
             axioms,
@@ -308,6 +310,11 @@ impl FirstOrder {
     /// The layer's guideline pin, `layer@fingerprint`: the Form the model was read under.
     pub fn guideline(&self) -> &str {
         &self.guideline
+    }
+
+    /// Whether the tagset's disjointness axioms are among the premises.
+    pub fn disjoint(&self) -> bool {
+        self.disjoint
     }
 
     /// The tokens by name.
@@ -377,6 +384,7 @@ impl FirstOrder {
             guideline: self.guideline.clone(),
             goal: goal.text.clone(),
             assumptions: assumptions.iter().map(|f| f.text.clone()).collect(),
+            disjoint: self.disjoint,
             calculus,
             proved: result.proved,
             premises: premise_fingerprint(&premises),
@@ -419,6 +427,8 @@ pub struct ProofTrace {
     pub goal: String,
     /// The extra assumptions, as formula text (the facts and axioms are named by `premises`).
     pub assumptions: Vec<String>,
+    /// Whether the disjointness axioms of the tagset were premises.
+    pub disjoint: bool,
     pub calculus: Calculus,
     pub proved: bool,
     /// Fingerprint of every premise: the tagset's axioms, the layer's facts, the assumptions.
