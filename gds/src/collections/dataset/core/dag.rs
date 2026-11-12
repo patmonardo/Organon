@@ -276,6 +276,38 @@ impl<N: Ord + Clone> Dag<N> {
         self.layers().into_iter().flatten().collect()
     }
 
+    /// Every node once, everything above a node before it, and among the nodes that are ready the
+    /// one with the lowest `rank` first (a node without a rank goes last, in node order). With
+    /// ranks that are the order things were written in, a node moves only as far as it must to
+    /// follow what is above it.
+    pub fn order_by(&self, rank: &BTreeMap<N, usize>) -> Vec<N> {
+        use std::cmp::Reverse;
+        use std::collections::BinaryHeap;
+        let rank_of = |node: &N| rank.get(node).copied().unwrap_or(usize::MAX);
+        let mut waiting: BTreeMap<&N, usize> = self
+            .above
+            .iter()
+            .map(|(node, aboves)| (node, aboves.len()))
+            .collect();
+        let mut ready: BinaryHeap<Reverse<(usize, &N)>> = waiting
+            .iter()
+            .filter(|(_, count)| **count == 0)
+            .map(|(node, _)| Reverse((rank_of(node), *node)))
+            .collect();
+        let mut order = Vec::with_capacity(self.above.len());
+        while let Some(Reverse((_, node))) = ready.pop() {
+            order.push(node.clone());
+            for below in &self.below[node] {
+                let count = waiting.get_mut(below).expect("known node");
+                *count -= 1;
+                if *count == 0 {
+                    ready.push(Reverse((rank_of(below), below)));
+                }
+            }
+        }
+        order
+    }
+
     /// The nodes in layers: layer 0 is the roots, and a node sits one layer past
     /// the deepest node above it. Nodes in one layer do not depend on each other,
     /// so they could run together.

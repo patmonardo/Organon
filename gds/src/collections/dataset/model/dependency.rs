@@ -20,8 +20,7 @@
 //! table answers *impact* ([`FeatureDependencies::downstream`]: what is lost if this
 //! Feature is refused).
 
-use std::cmp::Reverse;
-use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::collections::dataframe::GDSDataFrame;
@@ -196,35 +195,17 @@ impl FeatureDependencies {
     /// written Feature whose providers have all run goes next, so a Feature moves only as
     /// far as it must to follow what it reads.
     pub fn order(&self) -> Vec<usize> {
-        let position: BTreeMap<&String, usize> = self
+        let rank: BTreeMap<String, usize> = self
             .labels
             .iter()
             .enumerate()
-            .map(|(at, label)| (label, at))
+            .map(|(at, label)| (label.clone(), at))
             .collect();
-        let mut waiting: Vec<usize> = self
-            .labels
-            .iter()
-            .map(|label| self.dag.above(label).count())
-            .collect();
-        let mut ready: BinaryHeap<Reverse<usize>> = waiting
-            .iter()
-            .enumerate()
-            .filter(|(_, count)| **count == 0)
-            .map(|(at, _)| Reverse(at))
-            .collect();
-        let mut order = Vec::with_capacity(self.labels.len());
-        while let Some(Reverse(next)) = ready.pop() {
-            order.push(next);
-            for reader in self.dag.below(&self.labels[next]) {
-                let reader = position[reader];
-                waiting[reader] -= 1;
-                if waiting[reader] == 0 {
-                    ready.push(Reverse(reader));
-                }
-            }
-        }
-        order
+        self.dag
+            .order_by(&rank)
+            .into_iter()
+            .map(|label| rank[&label])
+            .collect()
     }
 
     /// Each dependency typed by the Model's Form: the provider's mark is its promise about

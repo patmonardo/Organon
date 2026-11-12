@@ -91,10 +91,24 @@ guideline changed) and `cyclic`.
 |---|---|---|---|
 | 0 | Decisions in §2 agreed; vocabulary note (`Form` reserved for the Model's Form; `LogicForm` renamed `Formula`: done) | this document signed off | Oculus §6 |
 | 1 (**done**, `language::module`) | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
-| 2 | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
+| 2 (**done**, `logic::system`) | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
 | 3 | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
 | 4 | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
 | 5 | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
+
+### Stages 1 and 2, as built
+
+`language::module` (`LanguageModule`, `CorpusSelection`, `Port`, `ModuleProvenance`, `Drift`) and
+`logic::system` (`Logic::admit_all`, `type_port`, `ModuleRefusalReason`). A module's base is the Documents
+it was fitted from (place and witness) and each layer's guideline pin; its fingerprint covers kind,
+content, ports and provenance (selection and step). A tagger is fitted from a tag layer and *provides*
+the layer's Form. The Logic admits modules in dependency order with typed edges: where two modules read a
+sort in different tagsets, the edge is typed by `Compatibility` (a non-breaking extension either way types
+it; an incompatible tagset does not). Refusals: `duplicate`, `stale`, `unprovided`, `ill-typed`, `cyclic`,
+`depends-on-refused`, kept as rows (`refusals_frame`). `Dag::order_by` is the shared stable topological
+order (the Feature dependency order now uses it). Example: `dataset_logic_modules`. Not yet: `lm`
+(n-gram) and parser adapters beyond `opaque`, module payload persistence (stage 4), constraints and
+proof (stage 3).
 
 ## 5. If only a little budget remains
 
