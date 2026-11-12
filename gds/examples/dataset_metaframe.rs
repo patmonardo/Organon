@@ -116,7 +116,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let second = expanded
         .then(
             second_spec,
-            None,
             vec![
                 // Reads token_len, which the first stage's Feature added.
                 FeatureMark::contingent(Feature::additive(
@@ -130,6 +129,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "token_len",
                     col("token_len") + lit(1_u32),
                 )),
+                // The first stage evidenced pos=noun, and the Model carries it: a mark
+                // that says verb now contradicts the essence the doing established.
+                FeatureMark::required(
+                    Feature::additive(source(), "as_verb", col("term_id").gt(lit(0_i64))),
+                    parse_featstruct("[pos='verb']").expect("featstruct"),
+                ),
             ],
             |plan| plan.project(["token", "score"]),
         )?

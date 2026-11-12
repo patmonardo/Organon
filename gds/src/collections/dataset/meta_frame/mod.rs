@@ -23,7 +23,9 @@
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
-use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
+use crate::collections::dataset::feature::featstruct::{
+    format_featstruct, unify_featstruct, FeatStruct,
+};
 use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
@@ -153,6 +155,7 @@ impl MetaFrame {
         *appearance.table_mut() = GDSDataFrame::new(collected);
 
         let image = realize_image(&self.essence, &execution, &ImageOptions::default());
+        let evidenced = evidenced_essence(&self.essence, &execution);
         let mut history = self.lineage.clone();
         history.push(StageRecord {
             model: self.model_anchor().to_string(),
@@ -161,6 +164,7 @@ impl MetaFrame {
             image,
             rows: appearance.row_count(),
             columns: appearance.column_names(),
+            essence: evidenced,
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
@@ -211,6 +215,19 @@ pub struct StageRecord {
     pub image: OntologyDataFrameImage,
     pub rows: usize,
     pub columns: Vec<String>,
+    /// The essence this stage's doing evidenced: the seed unified with the marks
+    /// of the Features that were executed. A mark whose Feature was refused is not
+    /// evidenced, so it does not persist.
+    pub essence: Option<FeatStruct>,
+}
+
+/// What persists from one stage to the next: the Model's identity and the essence
+/// its doing has evidenced. The function makes the own-character evident, so only
+/// what was executed returns; the next stage's Model begins from it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PersistentModel {
+    pub spec: ModelSpec,
+    pub essence: Option<FeatStruct>,
 }
 
 /// What was admitted and what was refused, with reasons. The refusals are the
@@ -345,13 +362,36 @@ impl MetaFrameMaterialization {
         &self.history
     }
 
+    /// The Persistent Model of this stage: the Model and the essence its doing
+    /// evidenced.
+    pub fn persistent_model(&self) -> PersistentModel {
+        PersistentModel {
+            spec: self.meta_frame.essence().spec.clone(),
+            essence: self.stage().essence.clone(),
+        }
+    }
+
     /// The closure step, `Plan(MetaFrame) -> MetaFrame'`: this appearance becomes
-    /// the source of the next MetaFrame, which carries every stage so far.
+    /// the source of the next MetaFrame, which carries every stage so far, and the
+    /// next Model begins from the essence this stage evidenced (the Return).
     ///
     /// `plan` composes the next Plan over that source. The next Model's Features
     /// may read any column this appearance kept, including columns earlier
-    /// Features added; they cannot read what an earlier Plan dropped.
+    /// Features added, and they must be consistent with the carried essence; they
+    /// cannot read what an earlier Plan dropped. Use [`Self::then_from`] to begin
+    /// from a different essence.
     pub fn then(
+        &self,
+        spec: ModelSpec,
+        marks: Vec<FeatureMark>,
+        plan: impl FnOnce(Plan) -> Plan,
+    ) -> Result<MetaFrame, MetaFrameError> {
+        self.then_from(spec, self.stage().essence.clone(), marks, plan)
+    }
+
+    /// Like [`Self::then`], but the next Model begins from `seed` instead of the
+    /// essence this stage evidenced.
+    pub fn then_from(
         &self,
         spec: ModelSpec,
         seed: Option<FeatStruct>,
@@ -433,6 +473,23 @@ impl MetaFrameMaterialization {
     pub fn into_parts(self) -> (Dataset, MetaFrame) {
         (self.appearance, self.meta_frame)
     }
+}
+
+/// The seed unified with the marks of the Features that were executed. Box 1's
+/// accumulated essence also holds the marks of Features Box 2 later refused; those
+/// were never evidenced by a doing, so they are left out.
+fn evidenced_essence(essence: &ModelEssence, execution: &Execution) -> Option<FeatStruct> {
+    let mut current = essence.seed.clone();
+    for (marked, executed) in essence.features.iter().zip(&execution.features) {
+        let Some(mark) = marked.mark.as_ref().filter(|_| executed.applied) else {
+            continue;
+        };
+        current = Some(match current {
+            None => mark.clone(),
+            Some(essence) => unify_featstruct(&essence, mark, None).unwrap_or(essence),
+        });
+    }
+    current
 }
 
 fn feature_labels(essence: &ModelEssence) -> Vec<String> {
@@ -783,7 +840,6 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                None,
                 vec![FeatureMark::contingent(additive(
                     "quad",
                     col("double") * lit(2_i64),
@@ -827,7 +883,6 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                None,
                 vec![FeatureMark::contingent(additive(
                     "quad",
                     col("double") * lit(2_i64),
@@ -851,7 +906,6 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                None,
                 vec![FeatureMark::contingent(additive(
                     "double",
                     col("value") * lit(100_i64),
@@ -891,7 +945,6 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                None,
                 vec![FeatureMark::contingent(additive(
                     "double",
                     col("value") * lit(100_i64),
@@ -972,5 +1025,92 @@ mod tests {
         let message = error.to_string();
         assert!(message.contains("Feature `flag` was refused"), "{message}");
         assert!(message.contains("nope"), "{message}");
+    }
+
+    fn parsed(text: &str) -> FeatStruct {
+        parse_featstruct(text).expect("featstruct")
+    }
+
+    #[test]
+    fn the_next_stage_begins_from_the_essence_the_last_one_evidenced() {
+        let plural = || {
+            FeatureMark::required(
+                additive("plural", col("value") + lit(1_i64)),
+                parsed("[num='pl']"),
+            )
+        };
+        let one = MetaFrame::build(
+            spec("model:numeric"),
+            seed(),
+            vec![FeatureMark::required(
+                additive("double", col("value") * lit(2_i64)),
+                parsed("[num='sg']"),
+            )],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // The doing executed `double`, so its mark joined the seed.
+        let persistent = one.persistent_model();
+        assert_eq!(persistent.essence, Some(parsed("[kind='noun', num='sg']")));
+        assert_eq!(persistent.spec.id.0, "model:numeric");
+
+        // The Return: stage two's Model begins from it, so `num='pl'` contradicts.
+        let two = one
+            .then(spec("model:second"), vec![plural()], |plan| plan)
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+        let refusal = &two.admission().refused()[0];
+        assert_eq!(refusal.feature, "plural");
+        assert_eq!(refusal.reason, RefusalReason::ContradictsEssence);
+        assert_eq!(two.history()[0].essence, persistent.essence);
+
+        // Without the Return the same mark is fine.
+        let free = one
+            .then_from(spec("model:second"), None, vec![plural()], |plan| plan)
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two, unseeded");
+        assert_eq!(free.admission().admitted(), ["plural"]);
+    }
+
+    #[test]
+    fn only_what_the_doing_evidenced_returns() {
+        let ghost = FeatureMark::required(
+            additive("ghost", col("nope") * lit(2_i64)),
+            parsed("[pos='verb']"),
+        );
+        let one = MetaFrame::build(
+            spec("model:numeric"),
+            None,
+            vec![double(), ghost],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // Box 1 believed the mark, but the Feature could not be executed, so
+        // nothing evidenced it: the function makes the own-character evident.
+        assert_eq!(
+            one.meta_frame().essence().accumulated,
+            Some(parsed("[pos='verb']"))
+        );
+        assert_eq!(one.persistent_model().essence, None);
+
+        // A later stage is therefore free to say the opposite.
+        let noun = FeatureMark::required(
+            additive("noun_flag", col("value") + lit(1_i64)),
+            parsed("[pos='noun']"),
+        );
+        let two = one
+            .then(spec("model:second"), vec![noun], |plan| plan)
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+        assert_eq!(two.admission().admitted(), ["noun_flag"]);
     }
 }

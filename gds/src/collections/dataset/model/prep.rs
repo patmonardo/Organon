@@ -147,6 +147,8 @@ impl MarkedFeature {
 #[derive(Debug, Clone)]
 pub struct ModelEssence {
     pub spec: ModelSpec,
+    /// The essence the model began with, before any Feature's mark.
+    pub seed: Option<FeatStruct>,
     /// The accumulated [`FeatStruct`] obtained by unifying the model's seed
     /// constraints with each feature's mark in turn (skipping marks that
     /// failed to unify). This is the model's resolved essence.
@@ -277,6 +279,7 @@ fn prepare_model_inner(
     features: Vec<FeatureMark>,
     model_provenance: Option<MediatorProvenance>,
 ) -> Result<ModelEssence, PreparationError> {
+    let seed = seed_constraints.clone();
     let mut accumulated = seed_constraints;
     let mut report = PreparationReport::new();
     let mut marked = Vec::with_capacity(features.len());
@@ -359,6 +362,7 @@ fn prepare_model_inner(
 
     Ok(ModelEssence {
         spec,
+        seed,
         accumulated,
         features: marked,
         report,

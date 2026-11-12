@@ -86,6 +86,29 @@ presupposed.
 3. **Model is the Ground and Plan is the Relation** (relational algebra), with
    Feature as the determinate middle. *Needs confirmation.*
 
+## Model, Valuation, and the Persistent Model
+
+*Confirmed:* a Model is a Schema plus a Valuation. The Schema is the Form
+Determination, Faculty:Meaning pairs (a relation schema's attribute:domain pairs
+in Codd's terms), and meaning projects itself into two extremes, a being and a
+doing, where relating is a doing. The Feature is the Essential Relation, and the
+Plan is both Model and Feature: it executes Features within the Model's Schema and
+Valuation, so evaluation is `M |= F`. The Valuation takes the Basis and runs its
+Essence as a doing; the function makes the own-character evident (VAK 1.12).
+
+*Built (experiment):* `model::appropriateness::MeaningSchema`, the Schema side. A
+mark is appropriate when it embeds in the schema, and appropriateness is closed
+under taking subgraphs. Not yet wired into admission.
+
+*Built:* the **Persistent Model** (the Return). Each stage records the essence its
+doing *evidenced*: the seed unified with the marks of the Features that were
+actually executed (`StageRecord::essence`, `MetaFrameMaterialization::persistent_model`).
+`then` begins the next Model from it, so a later Feature that contradicts what an
+earlier doing established is refused; `then_from` begins from a different essence.
+Only what was executed returns. Box 1's accumulated essence also holds the marks of
+Features that Box 2 then refused, but nothing evidenced those, so they do not
+persist. `ModelEssence` now keeps its `seed`.
+
 ## Staged plan
 
 1. Separate the MetaFrame from `plan/`. **Done.**
