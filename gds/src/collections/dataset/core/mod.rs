@@ -8,6 +8,7 @@
 
 pub mod artifact;
 pub mod catalog;
+pub mod dag;
 pub mod dataset;
 pub mod error;
 pub mod folder;
@@ -22,6 +23,7 @@ pub mod workspace;
 
 pub use artifact::*;
 pub use catalog::*;
+pub use dag::*;
 pub use dataset::*;
 pub use error::*;
 pub use folder::{FrameFolder, FrameFolderError};
