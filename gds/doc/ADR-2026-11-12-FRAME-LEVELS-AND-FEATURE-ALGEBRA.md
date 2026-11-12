@@ -150,7 +150,7 @@ persist. `ModelEssence` now keeps its `seed`.
 
 ## Persistence: the `.frame/` folder (built)
 
-`dataset::frame_folder::FrameFolder` persists a Dataset as a point. One hidden
+`dataset::core::folder::FrameFolder` persists a Dataset as a point. One hidden
 `.frame/` inside the dot holds the three Frames, each with its triad (`df/` dataframe,
 lazyframe, plan; `mf/` model, feature, plan, admission, image; `lf/` corpus, language,
 logic) and `history/`, with a `frame.json` manifest. `lazyframe/` and all of `lf/` are

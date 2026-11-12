@@ -10,7 +10,7 @@
 //!   cargo run -p gds --example dataset_frame_folder
 
 use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::frame_folder::FrameFolder;
+use gds::collections::dataset::core::folder::FrameFolder;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
