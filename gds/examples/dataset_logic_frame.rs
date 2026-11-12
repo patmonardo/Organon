@@ -95,7 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_layer_form(form.clone());
         println!(
             "Dyad: appearance {:?}, determination `{}`",
-            frame.dyad().appearance().table().column_names(),
+            frame.dyad().appearance().column_names(),
             frame.dyad().determination().model_anchor()
         );
 
@@ -178,7 +178,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "lf Beginning {} (the End before it)",
         &next.lf_beginning()[..16]
     );
-    println!("{}", next.dyad().appearance().table().dataframe());
+    println!("{}", next.dyad().appearance().dataframe());
     let stage = folder.write_logic_frame(&next)?;
     folder.verify()?;
     println!("stage {stage} written; the chain verifies at the Frame level and at the lf level ({} stages).", folder.stage_count()?);

@@ -13,7 +13,8 @@
 //! - the **Logic**, which admits the modules by typed edges ([`crate::collections::dataset::logic`]).
 //!
 //! The Dyad is constitutive: a LogicFrame is made from one, and never without. `LogicFrame<D, M>` is generic
-//! over the two members (defaults: our `Dataset` appearance and `MetaFrame`) so the pattern is stated once;
+//! over the two members (defaults: `GDSDataFrame`, the base Frame, and `MetaFrame`; the Dataset is the client
+//! around the frame, not the frame) so the pattern is stated once;
 //! what can be done is implemented for the pair that exists.
 //!
 //! `lf` has its own End:Beginning: [`LogicFrame::lf_end`] fingerprints the Corpus base (Documents with their
@@ -28,6 +29,7 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
+use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
@@ -107,7 +109,7 @@ impl From<LayerError> for LogicFrameError {
 
 /// The key Dyad: an appearance and the determination that made it. Neither is discarded.
 #[derive(Debug, Clone)]
-pub struct Dyad<D = Dataset, M = MetaFrame> {
+pub struct Dyad<D = GDSDataFrame, M = MetaFrame> {
     appearance: D,
     determination: M,
 }
@@ -137,7 +139,7 @@ impl<D, M> Dyad<D, M> {
 
 /// The root container of a Dyad, with the triad it yields: `<Corpus, Language, Logic>`.
 #[derive(Debug, Clone)]
-pub struct LogicFrame<D = Dataset, M = MetaFrame> {
+pub struct LogicFrame<D = GDSDataFrame, M = MetaFrame> {
     dyad: Dyad<D, M>,
     /// Every stage of the chain so far, this one last.
     history: Vec<StageRecord>,
@@ -261,7 +263,7 @@ impl<D, M> LogicFrame<D, M> {
     }
 }
 
-impl LogicFrame<Dataset, MetaFrame> {
+impl LogicFrame<GDSDataFrame, MetaFrame> {
     /// Set up a LogicFrame: the Corpus's working Dataset is the source, `plan` composes the Plan over
     /// it, the MetaFrame is built from the Model and its marked Features, and the Dyad is realized.
     pub fn build(
@@ -311,24 +313,25 @@ impl LogicFrame<Dataset, MetaFrame> {
     ) -> Result<Self, LogicFrameError> {
         let materialization = meta_frame.materialize(env, mode)?;
         let history = materialization.history().to_vec();
-        let appearance = materialization.appearance().clone();
-        let follows = appearance
+        let dataset = materialization.appearance().clone();
+        let follows = dataset
             .table()
             .column_names()
             .iter()
             .any(|name| name == DOCUMENT_COL_FILEID)
-            && appearance
+            && dataset
                 .table()
                 .column_names()
                 .iter()
                 .any(|name| name == "text");
         let corpus = if follows {
-            corpus.revise(&appearance)?
+            corpus.revise(&dataset)?
         } else {
             corpus
         };
         let mut frame = Self {
-            dyad: Dyad::new(appearance, meta_frame),
+            // The DataFrame member of the Dyad is the frame itself: the Dataset is the client around it.
+            dyad: Dyad::new(dataset.table().clone(), meta_frame),
             realized: Some(materialization),
             history,
             corpus,
@@ -363,7 +366,7 @@ impl LogicFrame<Dataset, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
-        let source = Plan::from_dataset(self.dyad.appearance().clone());
+        let source = Plan::from_dataset(Dataset::new(self.dyad.appearance().clone()));
         let mut next = MetaFrame::build(spec, self.essence().cloned(), marks, plan(source))?
             .continuing(self.history.clone());
         if let Some(schema) = self.dyad.determination().schema() {
@@ -492,7 +495,7 @@ mod tests {
 
         // The Dyad: what appeared, and what determined it. Neither is dropped.
         assert_eq!(
-            frame.dyad().appearance().table().column_names(),
+            frame.dyad().appearance().column_names(),
             ["fileid", "text", "chars"]
         );
         assert_eq!(
@@ -584,7 +587,7 @@ mod tests {
         assert_eq!(two.logic().modules().len(), 1);
         assert!(two.refused_modules().is_empty());
         assert_eq!(
-            two.dyad().appearance().table().column_names(),
+            two.dyad().appearance().column_names(),
             ["fileid", "text", "chars", "long"]
         );
         // `lf` ends differently only if something in it changed: here nothing did.

@@ -74,7 +74,7 @@ Logic            { modules: ModuleDag, constraints: Vec<Constraint>, formulas: V
    prove(&self, goal) -> ProofTrace                      // delegates to ml::nlp::inference
    explain(&self, &Refusal) -> Explanation
 Dyad<D, M>       { appearance: D, meta: M }                -- the key Dyad; realized form: MetaFrameMaterialization
-LogicFrame<D = Dataset, M = MetaFrame> {
+LogicFrame<D = GDSDataFrame, M = MetaFrame> {
     dyad: Dyad<D, M>,                                    // constitutive, never absent
     corpus: Corpus, language: Vec<LanguageModule>, logic: Logic }   // the triad the sublation yields
    open(source, model spec, marks) / run() / then(...)   // the LogicFrame sets up and controls the Dyad
@@ -112,7 +112,7 @@ proof (stage 3).
 
 ### Stage 4, as built
 
-`LogicFrame<D = Dataset, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
+`LogicFrame<D = GDSDataFrame, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
 stages, the Corpus with its layer Forms, the Language modules as given, the Logic (what was admitted, and
 the refusals) and the formulas. For the pair we have it builds (`build`, `open`), advances (`then`: the next
 Model begins from the evidenced essence and carries the Form, the Corpus follows the new appearance, modules
@@ -149,7 +149,7 @@ the Feature DAG did. Slice 3 leans on existing NLTK code and can follow. Slices 
    fingerprint, the constraint set), so a change to any of them is visible as a new End.
 4. Which `Formula`/`ProofTrace` shapes **survive**? Recommended: keep `Formula` and `LogicElement`; delete the
    row structs in `frames.rs` and let frames be projections of real outputs.
-5. **Generic or concrete?** `LogicFrame<D, M>` with defaults (`Dataset`, `MetaFrame`) matches the pattern. Recommended: declare the
+5. **Generic or concrete?** `LogicFrame<D, M>` with defaults (`GDSDataFrame`, `MetaFrame`) matches the pattern. Recommended: declare the
    parameters and the `Dyad` now, and write bounds (tiny traits for "an appearance" and "a determination") only
    when slice 4 needs them or a second pair appears (a GraphFrame as `D`), so the abstraction is paid for by a
    second use, not guessed.
