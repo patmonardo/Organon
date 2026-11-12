@@ -11,6 +11,7 @@
 
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
@@ -58,6 +59,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Feature::additive(source(), "verb_flag", col("term_id").gt(lit(0_i64))),
             verb,
         ),
+        // Unification would accept `tense` as new information; the Form does not.
+        FeatureMark::optional(
+            Feature::additive(source(), "tense_flag", col("term_id").gt(lit(1_i64))),
+            parse_featstruct("[tense='past']").expect("featstruct"),
+        ),
     ];
 
     // Plan: a relational composition over the frame the Features expand. It names
@@ -69,7 +75,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .project(["term_id", "token", "token_len"]);
     assert!(plan.is_feature_based());
 
-    let meta_frame = MetaFrame::build(spec, Some(noun), marks, plan)?;
+    // The Model's Form: the meanings a tagger faculty can disclose. It persists to
+    // every later stage.
+    let schema = MeaningSchema::new().atoms("pos", ["noun", "verb"]);
+    let meta_frame = MetaFrame::build(spec, Some(noun), marks, plan)?.with_schema(schema);
     println!("model:    {}", meta_frame.model_anchor());
     println!("features: {:?}", meta_frame.feature_anchors());
     println!();

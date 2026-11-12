@@ -30,7 +30,10 @@ use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::model::exec::{execute_essence, Execution, ExecutionAction};
+use crate::collections::dataset::model::appropriateness::{
+    Inappropriate, MeaningSchema, RealizedMeanings,
+};
+use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
     prepare_model, FeatureMark, ModelEssence, PreparationError,
@@ -69,6 +72,7 @@ pub struct MetaFrame {
     essence: ModelEssence,
     plan: Plan,
     lineage: Vec<StageRecord>,
+    schema: Option<MeaningSchema>,
 }
 
 impl MetaFrame {
@@ -104,11 +108,24 @@ impl MetaFrame {
             essence,
             plan,
             lineage: Vec::new(),
+            schema: None,
         })
     }
 
     pub fn essence(&self) -> &ModelEssence {
         &self.essence
+    }
+
+    /// Give the Model its meaning schema: the Form, which meanings its faculty can
+    /// disclose and where. A Feature whose mark is not appropriate to it is refused
+    /// as [`RefusalReason::Inappropriate`], and the schema persists to later stages.
+    pub fn with_schema(mut self, schema: MeaningSchema) -> Self {
+        self.schema = Some(schema);
+        self
+    }
+
+    pub fn schema(&self) -> Option<&MeaningSchema> {
+        self.schema.as_ref()
     }
 
     pub fn plan(&self) -> &Plan {
@@ -142,7 +159,7 @@ impl MetaFrame {
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let mut appearance = self.plan.source_dataset(env, mode)?;
 
-        let execution = execute_essence(&self.essence, appearance.lazy());
+        let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);
 
         let lowered_frame = self.plan.lower(execution.lazyframe.clone())?;
@@ -153,6 +170,10 @@ impl MetaFrame {
 
         let collected = lowered_frame.collect().map_err(frame_error)?;
         *appearance.table_mut() = GDSDataFrame::new(collected);
+        let realized = self
+            .schema
+            .as_ref()
+            .map(|schema| schema.realized_in(appearance.table()));
 
         let image = realize_image(&self.essence, &execution, &ImageOptions::default());
         let evidenced = evidenced_essence(&self.essence, &execution);
@@ -172,6 +193,7 @@ impl MetaFrame {
             mode,
             history,
             lowered,
+            realized,
         })
     }
 }
@@ -185,6 +207,10 @@ pub enum RefusalReason {
     Unrealizable,
     /// Preparation could not decide it, so it was deferred.
     Deferred,
+    /// Its mark is not appropriate to the Model's meaning schema: ill-typed in the
+    /// Model. The Form is checked before the Essence, so a mark that is both
+    /// inappropriate and contradictory is reported as this.
+    Inappropriate,
 }
 
 impl RefusalReason {
@@ -193,6 +219,7 @@ impl RefusalReason {
             Self::ContradictsEssence => "contradicts-essence",
             Self::Unrealizable => "unrealizable",
             Self::Deferred => "deferred",
+            Self::Inappropriate => "inappropriate",
         }
     }
 }
@@ -227,6 +254,9 @@ pub struct StageRecord {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PersistentModel {
     pub spec: ModelSpec,
+    /// The Form: which meanings the faculty can disclose.
+    pub schema: Option<MeaningSchema>,
+    /// The Essence its doing has evidenced.
     pub essence: Option<FeatStruct>,
 }
 
@@ -263,6 +293,10 @@ impl Admission {
                 ),
                 ExecutionAction::SkippedUnrealizable => (
                     RefusalReason::Unrealizable,
+                    executed.ground.clone().unwrap_or_default(),
+                ),
+                ExecutionAction::SkippedInappropriate => (
+                    RefusalReason::Inappropriate,
                     executed.ground.clone().unwrap_or_default(),
                 ),
                 ExecutionAction::SkippedDeferred => {
@@ -324,6 +358,7 @@ pub struct MetaFrameMaterialization {
     mode: EvalMode,
     history: Vec<StageRecord>,
     lowered: GDSPlan,
+    realized: Option<RealizedMeanings>,
 }
 
 impl MetaFrameMaterialization {
@@ -337,6 +372,21 @@ impl MetaFrameMaterialization {
 
     pub fn mode(&self) -> EvalMode {
         self.mode
+    }
+
+    /// The Valuation: the meanings the appearance actually realizes for the Model's
+    /// schema (the Arthas), when the Model has one.
+    pub fn valuation(&self) -> Option<&RealizedMeanings> {
+        self.realized.as_ref()
+    }
+
+    /// The realized meanings the schema does not license: the Valuation failing
+    /// the Form. Empty when they agree, or when the Model has no schema.
+    pub fn valuation_violations(&self) -> Vec<Inappropriate> {
+        match (self.meta_frame.schema(), &self.realized) {
+            (Some(schema), Some(realized)) => schema.violations_of(realized),
+            _ => Vec::new(),
+        }
     }
 
     /// This stage's record: the last entry of [`Self::history`].
@@ -367,6 +417,7 @@ impl MetaFrameMaterialization {
     pub fn persistent_model(&self) -> PersistentModel {
         PersistentModel {
             spec: self.meta_frame.essence().spec.clone(),
+            schema: self.meta_frame.schema().cloned(),
             essence: self.stage().essence.clone(),
         }
     }
@@ -401,6 +452,7 @@ impl MetaFrameMaterialization {
         let source = Plan::from_dataset(self.appearance.clone());
         let mut next = MetaFrame::build(spec, seed, marks, plan(source))?;
         next.lineage = self.history.clone();
+        next.schema = self.meta_frame.schema.clone();
         Ok(next)
     }
 
@@ -1112,5 +1164,178 @@ mod tests {
             .materialize(&PlanEnv::new(), EvalMode::Fit)
             .expect("stage two");
         assert_eq!(two.admission().admitted(), ["noun_flag"]);
+    }
+
+    /// What a tagger faculty can disclose.
+    fn tagger() -> MeaningSchema {
+        MeaningSchema::new()
+            .atoms("pos", ["noun", "verb"])
+            .node("agr", MeaningSchema::new().atoms("num", ["sg", "pl"]))
+    }
+
+    fn tagging(name: &str, offset: i64, mark: &str) -> FeatureMark {
+        FeatureMark::optional(additive(name, col("value") + lit(offset)), parsed(mark))
+    }
+
+    #[test]
+    fn a_model_with_a_schema_refuses_an_inappropriate_mark_as_its_own_reason() {
+        let both = FeatureMark::required(
+            additive("both", col("value") + lit(3_i64)),
+            parsed("[pos='purple']"),
+        );
+        let one = MetaFrame::build(
+            spec("model:tagger"),
+            Some(parsed("[pos='noun']")),
+            vec![
+                tagging("fits", 1, "[agr=[num='sg']]"),
+                tagging("nonsense", 2, "[tense='past']"),
+                both,
+            ],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(tagger())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // Unification accepts `tense` as new information; only the Form stops it.
+        let refused: Vec<(&str, RefusalReason)> = one
+            .admission()
+            .refused()
+            .iter()
+            .map(|r| (r.feature.as_str(), r.reason))
+            .collect();
+        assert_eq!(
+            refused,
+            [
+                ("nonsense", RefusalReason::Inappropriate),
+                // Inappropriate and contradictory: the Form is checked before the Essence.
+                ("both", RefusalReason::Inappropriate)
+            ]
+        );
+        assert_eq!(one.admission().admitted(), ["fits"]);
+        let ground = |feature: &str| {
+            one.admission()
+                .refused()
+                .iter()
+                .find(|r| r.feature == feature)
+                .map(|r| r.ground.clone())
+                .unwrap()
+        };
+        assert!(ground("nonsense").contains("`tense` is not licensed"));
+        assert!(ground("both").contains("`pos` cannot hold `purple`"));
+
+        // Only what the doing evidenced returns: the refused marks do not persist.
+        let persistent = one.persistent_model();
+        assert_eq!(
+            persistent.essence,
+            Some(parsed("[pos='noun', agr=[num='sg']]"))
+        );
+        assert_eq!(persistent.schema, Some(tagger()));
+
+        // The image records them under their own kind and constraint language.
+        let tables = &one.image().tables;
+        let kinds: Vec<&str> = tables.features.iter().map(|f| f.kind.as_str()).collect();
+        assert_eq!(
+            kinds,
+            [
+                "applied-contingent",
+                "skipped-inappropriate",
+                "skipped-inappropriate"
+            ]
+        );
+        let rows = tables
+            .constraints
+            .iter()
+            .filter(|row| row.language == "appropriateness")
+            .count();
+        assert_eq!(rows, 2);
+    }
+
+    #[test]
+    fn the_schema_persists_to_later_stages_and_can_be_replaced() {
+        let one = MetaFrame::build(
+            spec("model:tagger"),
+            None,
+            vec![double()],
+            Plan::from_dataset(numbers()),
+        )
+        .expect("MetaFrame")
+        .with_schema(tagger())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)
+        .expect("stage one");
+
+        // The Model persists with its Form: stage two inherits the schema.
+        let inherited = one
+            .then(
+                spec("model:second"),
+                vec![tagging("nonsense", 2, "[tense='past']")],
+                |plan| plan,
+            )
+            .expect("next MetaFrame")
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two");
+        assert_eq!(
+            inherited.admission().refused()[0].reason,
+            RefusalReason::Inappropriate
+        );
+
+        // A different Form for the next stage is a deliberate act.
+        let widened = one
+            .then(
+                spec("model:second"),
+                vec![tagging("nonsense", 2, "[tense='past']")],
+                |plan| plan,
+            )
+            .expect("next MetaFrame")
+            .with_schema(tagger().atoms("tense", ["past", "present"]))
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .expect("stage two, widened");
+        assert_eq!(widened.admission().admitted(), ["nonsense"]);
+    }
+
+    #[test]
+    fn the_valuation_is_the_meanings_the_appearance_realizes() {
+        let dataset = Dataset::new(
+            tbl_def!((value: i64 => [1, 2, 3]), (pos: ["noun", "verb", "purple"])).expect("table"),
+        );
+        let build = |schema: Option<MeaningSchema>| {
+            let meta_frame = MetaFrame::build(
+                spec("model:tagger"),
+                None,
+                vec![double()],
+                Plan::from_dataset(dataset.clone()),
+            )
+            .expect("MetaFrame");
+            let meta_frame = match schema {
+                Some(schema) => meta_frame.with_schema(schema),
+                None => meta_frame,
+            };
+            meta_frame
+                .materialize(&PlanEnv::new(), EvalMode::Fit)
+                .expect("materialized")
+        };
+
+        let with_schema = build(Some(tagger()));
+        let realized = with_schema.valuation().expect("a valuation");
+        assert_eq!(
+            realized.values("pos"),
+            Some(&std::collections::BTreeSet::from(
+                ["noun", "verb", "purple"].map(String::from)
+            ))
+        );
+        // The data realizes a meaning the Form does not license.
+        assert_eq!(
+            with_schema.valuation_violations(),
+            [Inappropriate::OutsideMeaning {
+                path: "pos".into(),
+                value: "purple".into()
+            }]
+        );
+
+        // Without a schema there is nothing to be a valuation of.
+        let bare = build(None);
+        assert!(bare.valuation().is_none());
+        assert!(bare.valuation_violations().is_empty());
     }
 }

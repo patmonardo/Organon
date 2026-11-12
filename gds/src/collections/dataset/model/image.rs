@@ -146,7 +146,11 @@ pub fn realize_image(
             constraints.push(OntologyImageConstraintRow {
                 ontology_id: model_id.clone(),
                 constraint_id: format!("constraint:{model_id}:unrealizable-{idx}"),
-                language: "realizability".to_string(),
+                language: match ef.action {
+                    ExecutionAction::SkippedInappropriate => "appropriateness",
+                    _ => "realizability",
+                }
+                .to_string(),
                 text: ground.clone(),
             });
         }
@@ -231,6 +235,7 @@ fn feature_row(
         ExecutionAction::SkippedImpossible => "skipped-impossible",
         ExecutionAction::SkippedDeferred => "skipped-deferred",
         ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
+        ExecutionAction::SkippedInappropriate => "skipped-inappropriate",
     };
     OntologyImageFeatureRow {
         feature_id: format!("feature:{model_id}:{index}:{}", sanitize(&label)),
@@ -273,6 +278,7 @@ fn provenance_row(
         ExecutionAction::SkippedImpossible => "skipped-impossible",
         ExecutionAction::SkippedDeferred => "skipped-deferred",
         ExecutionAction::SkippedUnrealizable => "skipped-unrealizable",
+        ExecutionAction::SkippedInappropriate => "skipped-inappropriate",
     };
     let feature_tag = ef.name.as_deref().unwrap_or("<anon>");
     OntologyImageProvenanceRow {

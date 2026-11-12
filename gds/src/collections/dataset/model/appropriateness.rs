@@ -21,6 +21,9 @@
 //! Model", beside "contradicts its essence".
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+use crate::collections::dataframe::GDSDataFrame;
 
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 
@@ -56,6 +59,58 @@ pub enum Inappropriate {
     ExpectedValue { path: String },
     /// A value this experiment does not interpret (a list, a byte range).
     Unsupported { path: String },
+}
+
+impl fmt::Display for Inappropriate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let named = |path: &str| {
+            if path.is_empty() {
+                "the mark".to_string()
+            } else {
+                format!("`{path}`")
+            }
+        };
+        match self {
+            Self::Unlicensed { path } => write!(f, "{} is not licensed", named(path)),
+            Self::OutsideMeaning { path, value } => {
+                write!(f, "{} cannot hold `{value}`", named(path))
+            }
+            Self::ExpectedNode { path } => write!(f, "{} expects a node", named(path)),
+            Self::ExpectedValue { path } => write!(f, "{} expects a plain value", named(path)),
+            Self::Unsupported { path } => {
+                write!(
+                    f,
+                    "{} holds a value this schema does not interpret",
+                    named(path)
+                )
+            }
+        }
+    }
+}
+
+/// The meanings a dataset actually realizes for a schema's attributes: the
+/// Valuation, the right-hand side, the Arthas. The schema says which meanings are
+/// possible; this says which occur. It is a partial map: an attribute the frame
+/// has no column for realizes nothing, and only closed-set (atom) attributes held
+/// in string columns are read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RealizedMeanings {
+    realized: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl RealizedMeanings {
+    /// The distinct meanings realized for `attribute`, if the frame carries it.
+    pub fn values(&self, attribute: &str) -> Option<&BTreeSet<String>> {
+        self.realized.get(attribute)
+    }
+
+    pub fn attributes(&self) -> impl Iterator<Item = &str> {
+        self.realized.keys().map(String::as_str)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.realized.is_empty()
+    }
 }
 
 impl MeaningSchema {
@@ -113,6 +168,46 @@ impl MeaningSchema {
 
     pub fn admits(&self, mark: &FeatStruct) -> bool {
         self.check(mark).is_empty()
+    }
+
+    /// The meanings `frame` realizes for this schema's closed-set attributes.
+    pub fn realized_in(&self, frame: &GDSDataFrame) -> RealizedMeanings {
+        let mut realized = BTreeMap::new();
+        for (attribute, meaning) in &self.attributes {
+            if !matches!(meaning, Meaning::Atoms(_)) {
+                continue;
+            }
+            let Some(values) = frame
+                .dataframe()
+                .column(attribute)
+                .ok()
+                .and_then(|column| column.str().ok())
+            else {
+                continue;
+            };
+            realized.insert(
+                attribute.clone(),
+                values.into_iter().flatten().map(str::to_string).collect(),
+            );
+        }
+        RealizedMeanings { realized }
+    }
+
+    /// Every realized meaning the schema does not license: the Valuation failing
+    /// the Form.
+    pub fn violations_of(&self, realized: &RealizedMeanings) -> Vec<Inappropriate> {
+        let mut found = Vec::new();
+        for (attribute, values) in &realized.realized {
+            if let Some(Meaning::Atoms(domain)) = self.attributes.get(attribute) {
+                for value in values.iter().filter(|value| !domain.contains(*value)) {
+                    found.push(Inappropriate::OutsideMeaning {
+                        path: attribute.clone(),
+                        value: value.clone(),
+                    });
+                }
+            }
+        }
+        found
     }
 
     fn check_attribute(
@@ -364,5 +459,61 @@ mod tests {
         // Unification cannot tell nonsense from information: this is why the typed layer is needed.
         assert_eq!(outcome("nonsense"), (true, false));
         assert_eq!(outcome("both"), (false, false));
+    }
+
+    #[test]
+    fn violations_read_as_sentences() {
+        let text = |violation: Inappropriate| violation.to_string();
+
+        assert_eq!(
+            text(Inappropriate::Unlicensed {
+                path: "tense".into()
+            }),
+            "`tense` is not licensed"
+        );
+        assert_eq!(
+            text(Inappropriate::OutsideMeaning {
+                path: "pos".into(),
+                value: "purple".into()
+            }),
+            "`pos` cannot hold `purple`"
+        );
+        assert_eq!(
+            text(Inappropriate::ExpectedNode {
+                path: String::new()
+            }),
+            "the mark expects a node"
+        );
+    }
+
+    #[test]
+    fn the_valuation_is_the_meanings_the_data_realizes_and_can_fail_the_form() {
+        use crate::tbl_def;
+        let frame = tbl_def!(
+            (pos: ["noun", "verb", "purple", "noun"]),
+            (n: i64 => [1, 2, 3, 4]),
+        )
+        .expect("frame");
+        let schema = tagger();
+
+        let realized = schema.realized_in(&frame);
+
+        // Only closed-set attributes the frame has a column for are read: a partial map.
+        assert_eq!(realized.attributes().collect::<Vec<_>>(), ["pos"]);
+        assert_eq!(
+            realized.values("pos"),
+            Some(&BTreeSet::from(
+                ["noun", "verb", "purple"].map(String::from)
+            ))
+        );
+        assert!(realized.values("agr").is_none());
+        // The schema says what is possible; the valuation says what occurs.
+        assert_eq!(
+            schema.violations_of(&realized),
+            [Inappropriate::OutsideMeaning {
+                path: "pos".into(),
+                value: "purple".into()
+            }]
+        );
     }
 }

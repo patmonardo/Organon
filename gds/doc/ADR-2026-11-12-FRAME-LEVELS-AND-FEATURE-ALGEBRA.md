@@ -96,9 +96,28 @@ Plan is both Model and Feature: it executes Features within the Model's Schema a
 Valuation, so evaluation is `M |= F`. The Valuation takes the Basis and runs its
 Essence as a doing; the function makes the own-character evident (VAK 1.12).
 
-*Built (experiment):* `model::appropriateness::MeaningSchema`, the Schema side. A
-mark is appropriate when it embeds in the schema, and appropriateness is closed
-under taking subgraphs. Not yet wired into admission.
+*Built:* the Schema on the Model. `model::appropriateness::MeaningSchema` is the
+Form: the attributes a faculty licenses and the meanings each may hold. A mark is
+appropriate when it embeds in the schema, and appropriateness is closed under taking
+subgraphs. `MetaFrame::with_schema` gives a Model its schema, `PersistentModel`
+carries it, and `then` inherits it (replace it with `with_schema`, deliberately).
+Box 2 refuses a Feature whose mark is not appropriate (`ExecutionAction::
+SkippedInappropriate`, `RefusalReason::Inappropriate`, image kind
+`skipped-inappropriate`, constraint language `appropriateness`). The Form is checked
+before the Essence, so a mark both inappropriate and contradictory is reported as
+inappropriate.
+
+*Built:* the Valuation as the Arthas. `MeaningSchema::realized_in(frame)` returns the
+meanings a dataset actually realizes for the schema's closed-set attributes
+(`RealizedMeanings`), a partial map, and `violations_of` says which the Form does not
+license. `MetaFrameMaterialization::valuation()` and `valuation_violations()` expose
+them. This sits beside the row-level `lab::valuation::Valuation` (a partial map from
+Feature names to typed cells, a row, region or sub-frame), which is dtype-level.
+
+The three refusal reasons are now the three moments of the Model: **inappropriate**
+(the Form, what the faculty can disclose at all), **contradicts-essence** (the
+Essence, what the doing has established), and **unrealizable** (the Valuation, what
+the data can realize).
 
 *Built:* the **Persistent Model** (the Return). Each stage records the essence its
 doing *evidenced*: the seed unified with the marks of the Features that were

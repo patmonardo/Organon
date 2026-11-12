@@ -70,6 +70,7 @@ use crate::collections::dataframe::GDSLazyFrame;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
+use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{
     MarkedFeature, Modality, ModelEssence, PreparationStep,
 };
@@ -116,6 +117,10 @@ pub enum ExecutionAction {
     /// Skipped because the feature is not additive or does not resolve against
     /// the frame; [`ExecutedFeature::ground`] says why.
     SkippedUnrealizable,
+    /// Skipped because its mark is not appropriate to the Model's meaning schema;
+    /// [`ExecutedFeature::ground`] lists the violations. The Form is checked
+    /// before the Essence, so this takes precedence over `SkippedImpossible`.
+    SkippedInappropriate,
 }
 
 impl ExecutionAction {
@@ -192,6 +197,17 @@ impl Execution {
 /// entries lowered to `filter` predicates against existing columns; see
 /// [`enforce_necessary_mark`].
 pub fn execute_marked(lf: GDSLazyFrame, marked: &MarkedFeature) -> (GDSLazyFrame, ExecutedFeature) {
+    execute_marked_in(lf, marked, None)
+}
+
+/// Like [`execute_marked`], with the Model's meaning schema. A feature whose mark
+/// is not appropriate to the schema is not executed: the Form is what the faculty
+/// can disclose at all, so it is checked before the Essence.
+pub fn execute_marked_in(
+    lf: GDSLazyFrame,
+    marked: &MarkedFeature,
+    schema: Option<&MeaningSchema>,
+) -> (GDSLazyFrame, ExecutedFeature) {
     let name = marked.feature.name().map(|s| s.to_string());
     let mark = marked.mark.clone();
     let modality = marked.modality;
@@ -217,12 +233,33 @@ pub fn execute_marked(lf: GDSLazyFrame, marked: &MarkedFeature) -> (GDSLazyFrame
         ),
     };
 
-    let (next_lf, applied, action, ground) = match modality {
-        Modality::Necessary => admit(lf, ExecutionAction::AppliedRequired),
-        Modality::Contingent => admit(lf, ExecutionAction::AppliedContingent),
-        Modality::Impossible => (lf, false, ExecutionAction::SkippedImpossible, None),
-        Modality::Possible | Modality::Unknown => {
-            (lf, false, ExecutionAction::SkippedDeferred, None)
+    let ill_typed = schema.and_then(|schema| {
+        let found = schema.check(marked.mark.as_ref()?);
+        let decided = !matches!(modality, Modality::Possible | Modality::Unknown);
+        (decided && !found.is_empty()).then(|| {
+            let violations: Vec<String> = found.iter().map(ToString::to_string).collect();
+            format!(
+                "not appropriate to the Model's meaning schema: {}",
+                violations.join("; ")
+            )
+        })
+    });
+
+    let (next_lf, applied, action, ground) = if let Some(ground) = ill_typed {
+        (
+            lf,
+            false,
+            ExecutionAction::SkippedInappropriate,
+            Some(ground),
+        )
+    } else {
+        match modality {
+            Modality::Necessary => admit(lf, ExecutionAction::AppliedRequired),
+            Modality::Contingent => admit(lf, ExecutionAction::AppliedContingent),
+            Modality::Impossible => (lf, false, ExecutionAction::SkippedImpossible, None),
+            Modality::Possible | Modality::Unknown => {
+                (lf, false, ExecutionAction::SkippedDeferred, None)
+            }
         }
     };
 
@@ -288,10 +325,20 @@ fn resolve(lf: &GDSLazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan
 /// as a global `filter` here — global essence enforcement is Box 3 / image
 /// realization concern. Box 2 only commits to *per-feature* form unfolding.
 pub fn execute_essence(essence: &ModelEssence, lf: GDSLazyFrame) -> Execution {
+    execute_essence_in(essence, lf, None)
+}
+
+/// Like [`execute_essence`], with the Model's meaning schema; see
+/// [`execute_marked_in`].
+pub fn execute_essence_in(
+    essence: &ModelEssence,
+    lf: GDSLazyFrame,
+    schema: Option<&MeaningSchema>,
+) -> Execution {
     let mut current = lf;
     let mut features = Vec::with_capacity(essence.features.len());
     for marked in &essence.features {
-        let (next, executed) = execute_marked(current, marked);
+        let (next, executed) = execute_marked_in(current, marked, schema);
         current = next;
         features.push(executed);
     }
