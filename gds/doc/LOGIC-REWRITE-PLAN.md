@@ -53,12 +53,22 @@ Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and
    `LogicForm`, NLTK `sem`) are different languages with different decision problems. The Logic API holds both as
    kinds of `Constraint`, and does not pretend they are one calculus.
 
+6. **The pipeline is primary; the Dataset is the Logic Database it leaves behind.** A programmable Corpus Logic
+   Construction Pipeline: its steps (Plans, Features, Descriptions, Language modules, constraints) are authored as
+   *data*, judged by admission, replayable over new data, and the chain of stage records is the Database's
+   history. Not a pipeline derived from a database. So a Language module's provenance names the **pipeline step
+   that produced it** (the mediator provenance already carries one) beside its Corpus selection, and the Logic API
+   takes pipeline *definitions*, not only function calls.
+7. **`LogicForm` is renamed `Formula`** (a parsed first-order formula: a `ProgramFeature` text plus NLTK's
+   `Expression`). `Form` is reserved for the Model's Form; `Formula` is NLTK's own word and removes the clash. It
+   lands with the rewrite (`logic/`, `logic_frame/`, the prelude, `shell/core.rs`), not as a separate pass.
+
 ## 3. Provisional API (to be proved by §4, not frozen)
 
 ```text
-LanguageModule   { id, kind, fingerprint, provenance: CorpusSelection, provides: Form, requires: Form }
+LanguageModule   { id, kind, fingerprint, provenance: (CorpusSelection, step), provides: Form, requires: Form }
 CorpusSelection  { fileids (or a Plan), layers (with guideline pins) }   -- fingerprinted: the base of a module
-Logic            { modules: ModuleDag, constraints: Vec<Constraint>, forms: Vec<LogicForm> }
+Logic            { modules: ModuleDag, constraints: Vec<Constraint>, formulas: Vec<Formula> }
    admit(&mut self, LanguageModule) -> Admission        // Admitted | Refused { reason, ground }
    entails(&self, &Constraint, &Constraint) -> bool
    prove(&self, goal) -> ProofTrace                      // delegates to ml::nlp::inference
