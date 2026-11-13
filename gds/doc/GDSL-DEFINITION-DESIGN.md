@@ -1,0 +1,139 @@
+# GDSL definition: design (slices 1 to 3)
+
+Status: draft for the author to correct, 2026-11-13. Nothing here is built. Layer: Kernel, and the Kernel/Agent boundary.
+Target: rationale coherence. This is deliberately a gentle, grounded step: it fixes what is already known and
+leaves open what is not. It builds on `GDSL-PROGRAM-FEATURES-SPEC.md` (the six tiers and a grammar sketch) and
+`GDSL-PLAN-LANGUAGE-PROPOSAL.md` (the design stance), which it does not repeat.
+
+Marks: **(author)** an author statement, **(spec)** from `GDSL-PROGRAM-FEATURES-SPEC.md`, **(code)** read in the
+code, **(proposed)** the implementer's proposal, to be confirmed.
+
+## 1. Position
+
+- **(author)** GDSL is *shared* between the Kernel (Rust, Determinative) and the Agent (TS, Reflective). Each has its
+  own interpreter. All Programs the Form Server receives are passed to the Shell: a Program is a Shell Script.
+- **(proposed)** So GDSL has **one definition and two interpreters.** The definition is what is shared: the abstract
+  syntax (section 3) and the static semantics (section 4). The dynamic semantics differ by side: the Kernel lowers a
+  checked Program onto Frames (section 5); the Agent's interpretation is the Agent's own and is not specified here.
+- **(proposed)** Until a parser exists (slice 4), a Program **is a record**: a list of structured features. That is
+  already the TSJSON wire form, so the whole Shell path can be implemented and tested without a parser.
+- Not a Prolog fact scripter **(author)**: a Program is *checked* (admitted or refused, with a ground) before it is
+  lowered, and lowered onto typed objects, not asserted as facts.
+
+## 2. Two things called "Program" today
+
+- **(code)** `form::program::ProgramFeatures { program_name, selected_forms, features: Vec<ProgramFeature { kind,
+  value, source }> }`: epistemic declarations. 18 kinds (`ProgramFeatureKind`). Flat, with one string `value`.
+- **(code)** `form::program::FormShape { shape, context, morph }`, with `morph.patterns` an operator chain
+  (TS: `logic/src/schema/program.ts`, `GdsFormProgram`, whose `morph.steps` are `form`, `judge`, `syllogize`). This is the
+  Form ISA: what the kernel executes. `ProgramSpec` carries both. Only `OperatorPattern` features become opcodes
+  (`ProgramFeatures::opcodes`).
+
+**(proposed)** GDSL is the *feature* level. The operator chain is its lowest target, reached through `procedure` and
+`OperatorPattern`; this note does not define the ISA.
+
+## 3. Abstract syntax (slice 1)
+
+The flat `ProgramFeature { kind, value, source }` cannot hold the grammar's blocks (`concept Name from obs { identity f;
+mark m; }`). **(proposed)** The structured record, JSON-able (it is the wire form) and one row per statement when
+stored as a frame:
+
+```
+Statement {
+  kind:    ProgramFeatureKind      // one of the 18
+  name:    String                  // the name this statement defines (empty for use/module clauses)
+  refs:    Vec<(role, name)>       // what it points at: ("from","orders"), ("for","Order"), ("on","orders_obs")
+  clauses: Vec<Clause>             // its block: (keyword, args), each a sub-feature (Condition, Inference, Subfeature)
+  source:  String                  // the GDSL phrase, kept for provenance
+}
+Program { name, selected_forms, statements: Vec<Statement> }
+```
+
+`ProgramFeature` stays as the flat, lowered view (`Statement` to `ProgramFeature` is one row per statement or clause,
+as `ProgramFeatures` is today). **(proposed)** The *language definition itself is data*: a table of constructs (section 4) shipped to both sides.
+
+## 4. Static semantics (slice 2)
+
+**(spec)** Grammar sketch, with each construct's references and clauses. **(proposed)** The columns `requires`
+and `provides` are the new content; they make the sketch checkable.
+
+| Construct | Kind | Refs (role: kind) | Clauses | Provides |
+|---|---|---|---|---|
+| `module <q.name>` | SpecificationBinding | none | none | the program identity |
+| `use <module.path>` | Import | none | none | a module dependency |
+| `source <kind> <n> : <fmt>` | Source | none | none | source `n` |
+| `appearance <n> from <s> {...}` | Observation | from: Source | `key f`, `retain fs`, `derive m = expr` | observation `n` with fields (key, retained, derived marks) |
+| `reflection <n> for <o> {...}` | Reflection | for: Observation | `stage s`, `culminate mark` | reflection `n`; rows `(entity_id, moment, stage_name, essence_mark, value)` |
+| `logogenesis <n> for <o> {...}` | Logogenesis | for: Observation; from: Reflection | `unfold law` | law form `n` |
+| `mark <n> on <o> := expr` | Mark | on: Observation | none | mark `n` |
+| `concept <N> from <o> {...}` | Concept | from: Observation | `identity f`, `mark m` | concept `N` |
+| `judgment <n> for <C> {...}` | Judgment | for: Concept | `infer label when cond` | judgment labels |
+| `syllogism <n> for <C> {...}` | Syllogism | for: Concept | `middle t`, `conclude label when cond` | conclusion labels |
+| `principle <n> for <C> {...}` | Principle | for: Concept | `require judgment-label`, `unify ...`, `infer label when cond` | a gate on `C` |
+| `query <n> := select fs from C where cond` | Query | from: Concept | none | result projection `n` |
+| `procedure <n> {...}` | Procedure | none | `emit stage dataset` | artifact stage |
+
+Checking a Program is **admission**, the mechanism we already use for Features and Language modules (the Feature
+dependency DAG, `Logic::admit_all`). **(proposed)** Statements are admitted in dependency order, each with a verdict and
+a ground:
+
+| Refusal | Ground |
+|---|---|
+| `duplicate` | a name defined twice in one namespace |
+| `unprovided` | a reference names nothing defined |
+| `ill-typed` | a reference points at the wrong kind (`appearance ... from <a Concept>`); typed by a Taxonomy of kinds |
+| `cyclic` | the references form a ring |
+| `malformed` | a required clause is missing (`concept` without `identity`), or names a field its observation does not have |
+| `depends-on-refused` | it points at a refused statement |
+
+An admitted Program is the Program the Shell runs. A refused one is returned with its rows (statement, reason, ground): the
+Agent's input for responding. Condition and `derive` expressions are a separate question (section 8, question 3).
+
+## 5. Dynamic semantics for the Kernel (slice 3)
+
+**(proposed)**, to be confirmed construct by construct. Rows marked * are the clearest.
+
+| Construct | Lowers to |
+|---|---|
+| `source` | a Corpus Source, or a Dataset table; a graph source is the Object side (GraphFrame) and out of scope here |
+| `appearance` * | a `Plan` over the source: `retain` = `Plan::project`, `derive m = expr` = an additive `Feature` |
+| `mark` * | a `FeatureMark`: the Feature plus a Mark (`FeatStruct`) whose attribute is the mark's name |
+| `concept` | a Model: `ModelSpec` with the marks as its Features and `identity` as its key |
+| `judgment`, `syllogism`, `infer` | `Formula` rows for the Logic (parsed by NLTK's logic parser) |
+| `principle` | a gate: `require l` holds only if label `l` is proved or true of the layer (`FirstOrder::holds` / `prove`) |
+| `reflection` | the 7-moment artifact table; its kernel semantics are not defined here |
+| `query` * | a `Plan` (select, filter) that yields a result frame |
+| `procedure` | an artifact stage: `LogicFrame::then`, written as an instance |
+
+The Shell path, before any parser: `Program` (record) -> check (section 4) -> lower (this section) -> `LogicFrame::build` ->
+receipt (the verdict rows). `GdsShell::submit(program)` is the one new verb.
+
+## 6. Order of work
+
+1. Define `Statement`/`Program` in Rust (`form/`) and the matching zod schema in TS; ship the construct table (section 4)
+   as data both load. The flat `ProgramFeature` stays.
+2. The checker: `Program::check() -> (admitted, refused)`, using the existing Dag, a Taxonomy of kinds and the refusal
+   vocabulary. Tiers 1 to 4 first (Source, Observation, Reflection, Mark, Concept).
+3. Lowering for the clearest rows (`appearance`, `mark`, `query`), then the rest.
+4. `GdsShell::submit`: check, lower, build, receipt. Replace the Stage 5 behaviour that treats every feature as a formula.
+5. Only then, the parser (slice 4): text to `Program`, and a printer back.
+
+## 7. The Agent side
+
+**(author)** The Agent has its own GDSL interpreter. **(not found)** I did not find a module by that name in the TS:
+`logic/src/schema/program.ts` is the boundary contract; `logic/src/relative/form/dialectic/` interprets a Dialectic IR; `model/src/sdsl/`
+is the front-end; `relative/form/dialectic/active-ground.ts` notes that GDSL "no longer contains agent/discursive kernel
+surfaces" (moved out of `@organon/gdsl`). The shared part proposed above (section 1) is the Program record and the
+construct table; the Agent's interpreter consumes the same record, and the Kernel's refusal rows are what it responds to.
+
+## 8. Open questions (for the author)
+
+1. Is the structured `Statement` (section 3) the right abstract syntax, or is `ProgramFeature` meant to grow
+   (`value` becoming structured)?
+2. The section 5 mappings: `concept` as a Model, and `principle` as a gate checked by `holds` or `prove`. Which are right?
+3. What language do `derive m = expr` and `when cond` use: Polars expressions, NLTK logic formulas, or something GDSL
+   defines? This decides static checking of expressions.
+4. Where does the TS GDSL interpreter live, and what does it interpret: the same `Program` record?
+5. How does a `procedure` reach the Form ISA (`OperatorPattern` opcodes)?
+6. `reflection` and the 7-moment table: is its semantics Kernel-side, Agent-side, or the Moment 7 meeting?
+7. Slice 4 (the parser) stays last; the text syntax is a rendering of the record. Confirm.
