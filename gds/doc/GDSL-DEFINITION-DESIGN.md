@@ -230,3 +230,34 @@ record (copied over TSJSON) to `Program` to `statements`, `refs` and `clauses` f
 12. Should the linked operations stop being a sequence and become a graph (operations as nodes, dependencies as edges), so the
     FormVM executes the Program graph of section 0 directly?
 
+## 12. Direction: the Kernel leads, the Agent Program Feature evolves (author)
+
+**(author)** The roots are explicit: the **LogicFrame is the root of the Subject Frames** (`bf`, `mf`, `lf`), and the
+**Form Server is the root of the Object Frames** (GraphFrame, TaskFrame). The new MetaFrame and LogicFrame are **not yet locked**.
+We do not ape the Agent's Program Feature (the 18 kinds): we evolve it into what the Kernel design needs.
+
+So the vocabulary should be derived from what the Kernel's two frames accept, not from the 18 kinds. **(code)** What they accept today:
+
+| Frame | Input | Object |
+|---|---|---|
+| `mf` | the Model | `ModelSpec { id, kind, input, output, description }` |
+| `mf` | its Form | `MeaningSchema` over a `Taxonomy` (sorts) and a `Signature` (appropriateness, `cons`): `Meaning::{Atoms, Number, Flag, Sort, Node}` |
+| `mf` | Features and Marks | `FeatureMark { feature (an additive named expression), mark: Option<FeatStruct>, requirement: Required or Optional }`, with a seed essence |
+| `mf` | the Plan | `Plan { source, steps }`, `Step::{Filter, Select, WithColumns, Item, Project, SelectWhere}` (control-plane steps are hints) |
+| `lf` | the Corpus | Sources (witnessed by hash), Documents (`fileid`), Annotations (layer, span, annotator, guideline), the working text Dataset |
+| `lf` | layer Forms | `LayerForm { layer, tagset (a Taxonomy), licensed sort, reading }` |
+| `lf` | Language modules | `LanguageModule { id, kind, payload, provides and requires Ports, provenance }` |
+| `lf` | formulas | `Formula` (a parsed first-order formula), proved from a layer |
+
+Against the 18 kinds, **(reading)** the overlap is partial:
+
+- Close: `Source` (Corpus Source), `Mark` (`FeatureMark`), `Judgment`, `Inference` and `Syllogism` (Formulas), `Query` (a Plan), `SpecificationBinding` (the Model identity).
+- Kernel objects with no kind yet: the **Form** itself (Taxonomy and Signature), **layer Forms**, **Language modules**, **Plan steps**, and the
+  **requirement** of a Mark.
+- Kinds with no Kernel counterpart yet: `Reflection`, `Logogenesis`, `Principle`, `Condition`, `Observation` (their Kernel meaning is not defined).
+
+**(proposed)** So the next step in this design is the construct table of section 4 *rebuilt from the Kernel side*: one
+construct per object above, with refs and clauses taken from what `MetaFrame::build` and `LogicFrame::build` accept, then
+a mapping from the 18 kinds to those constructs (some kinds merge, some are dropped, some stay as Agent-only), so the
+Agent's Program Feature can be evolved to match. The table in section 4 should be read as the Agent-side starting point, not the target.
+

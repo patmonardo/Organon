@@ -5,6 +5,9 @@ small: the lifecycle of Falsity (`ADR-2026-11-13-LIFECYCLE-OF-FALSITY.md`) is pa
 
 ## 1. Decisions taken (author)
 
+- **Roots (author, 2026-11-13).** The LogicFrame is the root of the **Subject Frames** (`bf`, `mf`, `lf`); the Form Server is the root of
+  the **Object Frames** (GraphFrame, TaskFrame). This protocol covers the Subject Frames only. The new MetaFrame and LogicFrame are not yet locked.
+
 - `core/frame.rs` defines the top-level lifecycle protocol and takes over most of what `core/folder.rs` does.
   `folder.rs` is "a weak abstraction" and becomes a util beneath it.
 - `bf`, `mf` and `lf` are each a **Begin:End Frame** with a triad of Concept sub-frames. Their roots
