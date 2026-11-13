@@ -44,7 +44,7 @@ use crate::collections::dataset::language::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
 use crate::collections::dataset::model::appropriateness::{
-    Inappropriate, MeaningSchema, RealizedMeanings,
+    Inappropriate, Meaning, MeaningSchema, RealizedMeanings,
 };
 
 /// The attribute a layer's values are held under in its Form, and the column of a layer's
@@ -58,6 +58,10 @@ pub enum LayerError {
     Frame(String),
     /// The sort the layer is to license is not in its Taxonomy.
     UnknownSort(String),
+    /// The Model's Form has no type hierarchy, so it has no tagset to give.
+    NoTagset,
+    /// The Model's Form does not license the layer as an attribute holding a sort.
+    NotLicensed(String),
     /// A stored Form's tagset no longer gives the guideline it was pinned as.
     GuidelineMismatch {
         stored: String,
@@ -71,6 +75,11 @@ impl fmt::Display for LayerError {
             Self::Taxonomy(e) => write!(f, "layer: {e}"),
             Self::Frame(e) => write!(f, "layer: {e}"),
             Self::UnknownSort(sort) => write!(f, "layer: no sort `{sort}` in the tagset"),
+            Self::NoTagset => write!(f, "layer: the Model's Form has no type hierarchy to take a tagset from"),
+            Self::NotLicensed(layer) => write!(
+                f,
+                "layer: the Model's Form does not license `{layer}` as an attribute holding a sort"
+            ),
             Self::GuidelineMismatch { stored, recomputed } => write!(
                 f,
                 "layer: the stored Form was pinned as `{stored}` but its tagset gives `{recomputed}`"
@@ -157,6 +166,18 @@ impl LayerForm {
             taxonomy,
             reading: ValueReading::Whole,
         })
+    }
+
+    /// The layer `layer` as the Model's Form licenses it: the Form's type hierarchy is the tagset,
+    /// and the sort the Form says the attribute `layer` holds is the sort the layer licenses.
+    /// A Corpus layer made under this Form presupposes the Model; a Form written by hand with
+    /// [`LayerForm::new`] is the Corpus curated before any Model exists.
+    pub fn from_form(form: &MeaningSchema, layer: &str) -> Result<Self, LayerError> {
+        let taxonomy = form.taxonomy().cloned().ok_or(LayerError::NoTagset)?;
+        match form.entries().get(layer) {
+            Some(Meaning::Sort(sort)) => LayerForm::new(layer, taxonomy, sort.clone()),
+            _ => Err(LayerError::NotLicensed(layer.to_string())),
+        }
     }
 
     /// The Form as it is stored, with its guideline pin.
@@ -596,6 +617,35 @@ mod tests {
             .into_iter()
             .map(|v| v.unwrap().to_string())
             .collect()
+    }
+
+    #[test]
+    fn a_layer_form_taken_from_the_models_form_is_the_form_written_by_hand() {
+        let by_hand = LayerForm::new("pos", tagset(), "word").unwrap();
+        let model_form = MeaningSchema::new()
+            .with_taxonomy(tagset())
+            .sort("pos", "word");
+        let from_model = LayerForm::from_form(&model_form, "pos").unwrap();
+        assert_eq!(from_model, by_hand);
+        assert_eq!(
+            from_model.guideline_version().unwrap(),
+            by_hand.guideline_version().unwrap()
+        );
+    }
+
+    #[test]
+    fn a_layer_the_models_form_does_not_license_gets_no_form() {
+        let flat = MeaningSchema::new().sort("pos", "word");
+        assert!(matches!(LayerForm::from_form(&flat, "pos"), Err(LayerError::NoTagset)));
+        let unlicensed = MeaningSchema::new().with_taxonomy(tagset()).number("pos");
+        assert!(matches!(
+            LayerForm::from_form(&unlicensed, "pos"),
+            Err(LayerError::NotLicensed(_))
+        ));
+        assert!(matches!(
+            LayerForm::from_form(&unlicensed, "ner"),
+            Err(LayerError::NotLicensed(_))
+        ));
     }
 
     #[test]

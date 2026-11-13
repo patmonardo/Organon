@@ -3,6 +3,7 @@
 //! Keep `mod.rs` structural; implementation lives in `core.rs`.
 
 pub mod appropriateness;
+pub mod builder;
 pub mod core;
 pub mod dependency;
 pub mod exec;

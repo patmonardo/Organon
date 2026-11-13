@@ -51,6 +51,11 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
    Frame names changed in the process (for example `plan_steps` is now `steps`); the old names are gone.
 Exit per slice: write, read back, `verify`, and a tamper test, all as DataFrames.
 
+## 2b. The Model Builder (2026-11-13): **first slice done**
+
+`model/builder.rs` (`FormBuilder`): the Form written one *judged* edit at a time (not a relational table builder): `root_sort`, `sort_under`, `drop_sort`, `license_sort|atoms|number|flag|node`, `drop_attribute`, `agree`. A malformed edit is refused with its ground and the Form is left as it was; an accepted one returns its `Compatibility`, read off `MeaningSchema::diff`. `FormBuilder::revising(form)` judges a revision against a Form that exists, and `MetaFrame::propose_form` says what the built Form would do to the Features already marked. `LayerForm::from_form(&form, "pos")` reads the Layer Form off the Model's Form (the Corpus presupposes the Model); `LayerForm::new` stays for a Corpus curated before any Model. `examples/dataset_meta_frame.rs` runs it end to end.
+Left: Features are not built by the builder (they have their own admission); a `ValueReading` is the Corpus's convention and is not in the Form; the Model's `ModelSpec` and seed are still struct literals.
+
 ## 3. One Judgment shape
 
 The Dataset already issues judgments in five shapes (Feature `RefusalReason`, module `ModuleRefusalReason`, `Compatibility`, layer valuation
