@@ -115,7 +115,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     println!("\n== judgments: sentences, and whether each can exist under the Model ==");
-    // three judgments and one that says something the Form does not license
+    // All three sentences are licensed by the Form (`kind` holds a sort of `thing`). Whether each can exist
+    // is a different question, asked of the Model's essence: see what is refused below, and why.
     let judgments = [("is_mammal", "mammal"), ("is_fish", "fish"), ("is_plant", "plant")];
     let everything = client_call(
         &form,
@@ -151,6 +152,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(diff) = &moved.taxonomy {
         println!("           no longer: {:?}", diff.lost_subsumptions);
         println!("           now:       {:?}", diff.gained_subsumptions);
+        println!("  which judgments does that change? (the extension of \"kind is <sort>\")");
+        for sort in ["mammal", "fish", "dog", "animal", "plant"] {
+            let why = diff.changes_extension_of(sort);
+            if why.is_empty() {
+                println!("    [kind='{sort}']  untouched");
+            } else {
+                println!("    [kind='{sort}']  changed: {}", why.join("; "));
+            }
+        }
     }
     let revised = revision.build()?;
     println!("  the constraint is not a branch: {}", revision.drop_sort("thing").unwrap_err());
@@ -174,7 +184,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("  sentence unchanged: [kind='fish'];  admitted: {:?}", kept_after.admission().admitted());
     println!("{}", kept_after.appearance().table().dataframe());
     println!(
-        "  rows kept: {} -> {}. Nothing about the Feature or the Plan changed: the branch did.",
+        "  rows kept: {} -> {}. The sentence and the Plan are the same; the branch changed, and the Feature was\n  rebuilt from the revised hierarchy (an old Feature object would still hold the old extension).",
         kept_before.appearance().row_count(),
         kept_after.appearance().row_count()
     );

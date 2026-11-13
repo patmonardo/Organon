@@ -2085,4 +2085,59 @@ mod tests {
             refusal.ground
         );
     }
+
+    /// DIAGNOSTIC (2026-11-13): records what the code does today, not what is intended. The Model's essence is one
+    /// running accumulation, marks are unified into it in the order listed, and a mark has no subject and no scope.
+    /// So two sibling judgments of one attribute (`[kind='mammal']`, `[kind='fish']`) conflict, and which one is
+    /// refused depends on which is listed first. Each, alone, is admitted. See the ADR, section "2026-11-13".
+    #[test]
+    fn diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order() {
+        use crate::collections::dataset::model::builder::FormBuilder;
+        use crate::collections::dataset::model::Modality;
+
+        let mut builder = FormBuilder::new();
+        builder.root_sort("thing").unwrap();
+        for (sort, under) in [("animal", "thing"), ("mammal", "animal"), ("fish", "animal")] {
+            builder.sort_under(sort, under).unwrap();
+        }
+        builder.license_sort("kind", "thing").unwrap();
+        let form = builder.build().unwrap();
+
+        let modalities = |order: &[(&str, &str)]| -> Vec<(String, Modality)> {
+            let marks = order
+                .iter()
+                .map(|(name, sort)| {
+                    FeatureMark::optional(
+                        additive(name, col("value").gt(lit(0_i64))),
+                        parse_featstruct(&format!("[kind='{sort}']")).expect("featstruct"),
+                    )
+                })
+                .collect();
+            let meta = MetaFrame::build(
+                spec("model:animals"),
+                Some(parse_featstruct("[kind='animal']").expect("featstruct")),
+                marks,
+                Plan::from_dataset(numbers()),
+            )
+            .expect("meta frame")
+            .with_schema(form.clone());
+            meta.essence()
+                .features
+                .iter()
+                .map(|marked| (marked.feature.name().unwrap_or("").to_string(), marked.modality))
+                .collect()
+        };
+
+        let mammal_first = modalities(&[("is_mammal", "mammal"), ("is_fish", "fish")]);
+        assert_ne!(mammal_first[0].1, Modality::Impossible);
+        assert_eq!(mammal_first[1], ("is_fish".to_string(), Modality::Impossible));
+
+        let fish_first = modalities(&[("is_fish", "fish"), ("is_mammal", "mammal")]);
+        assert_ne!(fish_first[0].1, Modality::Impossible);
+        assert_eq!(fish_first[1], ("is_mammal".to_string(), Modality::Impossible));
+
+        for alone in [("is_mammal", "mammal"), ("is_fish", "fish")] {
+            assert_ne!(modalities(&[alone])[0].1, Modality::Impossible, "{alone:?} alone is admitted");
+        }
+    }
 }

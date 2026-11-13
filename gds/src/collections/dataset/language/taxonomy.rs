@@ -101,6 +101,27 @@ pub struct TaxonomyDiff {
 }
 
 impl TaxonomyDiff {
+    /// Why "is `sort`" (the sorts at or below it) means something different in the newer hierarchy, over the
+    /// sorts both share; empty when its extension is untouched. A sort that was only *added* is not here: no
+    /// existing row can have it, so it changes no existing row's answer.
+    pub fn changes_extension_of(&self, sort: &str) -> Vec<String> {
+        let mut why = Vec::new();
+        if self.removed_sorts.contains(sort) {
+            why.push(format!("`{sort}` was removed"));
+        }
+        for (general, specific) in &self.lost_subsumptions {
+            if general == sort {
+                why.push(format!("`{specific}` is no longer under `{sort}`"));
+            }
+        }
+        for (general, specific) in &self.gained_subsumptions {
+            if general == sort {
+                why.push(format!("`{specific}` is now under `{sort}`"));
+            }
+        }
+        why
+    }
+
     /// The verdict on marks written under the older hierarchy.
     pub fn compatibility(&self) -> Compatibility {
         if !self.removed_sorts.is_empty()
@@ -639,6 +660,33 @@ mod tests {
 
     fn edges(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
         pairs.iter().map(|(a, b)| (s(a), s(b))).collect()
+    }
+
+    #[test]
+    fn a_moved_branch_changes_the_extension_of_exactly_the_sorts_it_left_and_joined() {
+        let animals = |whale_under: &str| {
+            Taxonomy::from_edges(edges(&[
+                ("animal", "thing"),
+                ("mammal", "animal"),
+                ("fish", "animal"),
+                ("dog", "mammal"),
+                ("whale", whale_under),
+                ("trout", "fish"),
+            ]))
+            .unwrap()
+        };
+        let diff = animals("fish").diff(&animals("mammal")).unwrap();
+        assert_eq!(diff.changes_extension_of("fish"), ["`whale` is no longer under `fish`"]);
+        assert_eq!(diff.changes_extension_of("mammal"), ["`whale` is now under `mammal`"]);
+        for untouched in ["animal", "dog", "trout", "thing"] {
+            assert!(diff.changes_extension_of(untouched).is_empty(), "{untouched}");
+        }
+        // adding a sort changes no existing row's answer
+        let grown = animals("fish")
+            .extended_with(edges(&[("salmon", "fish")]))
+            .unwrap()
+            .1;
+        assert!(grown.changes_extension_of("fish").is_empty());
     }
 
     /// A slice of the Penn tagset as a hierarchy; NNPS is both proper and plural.

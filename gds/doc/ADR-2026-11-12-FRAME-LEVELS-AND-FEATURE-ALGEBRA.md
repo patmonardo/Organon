@@ -484,3 +484,9 @@ type for the branches, since the Form holds the Taxonomy. (4) The Plan here expr
 one judgment from another (`dog` under `mammal` is not used as an inference step by the Plan).
 
 *Left available and untouched:* `FormedFrame` table operations (`model/formed.rs`, `model/algebra.rs`) and `FeatureSpace` operations. How they meet is open.
+
+*Correction and follow-up (same day).* An earlier line in the example said "nothing about the Feature changed"; the Feature **was rebuilt** from the revised
+hierarchy (an old Feature object keeps its old extension), and the example now says so. The `is_plant` comment wrongly said the Form does not license
+it; the Form licenses it, and it contradicts the animal seed. The central result is **order dependence**: it is now an executable diagnostic
+(`meta_frame::frame::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order`), `TaxonomyDiff::changes_extension_of` says which
+judgments a branch move changes, and `JUDGMENT-SUBJECT-AND-SCOPE.md` sketches subject and scope from that case (provisional, nothing implemented).
