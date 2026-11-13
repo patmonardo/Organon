@@ -13,7 +13,7 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_meta_frame
 
-use gds::collections::dataframe::{col, lit, GDSDataFrame, PolarsSortMultipleOptions};
+use gds::collections::dataframe::{col, lit, PolarsSortMultipleOptions};
 use gds::collections::dataset::feature::featstruct::FeatValue;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::algebra::{Keeping, Total};
