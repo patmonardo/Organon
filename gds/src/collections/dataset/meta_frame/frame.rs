@@ -41,6 +41,8 @@ use crate::collections::dataset::model::prep::{
     prepare_model, prepare_model_forced, FeatureMark, ModelEssence, PreparationError, SeedForce, Subject,
 };
 use crate::collections::dataset::model::ModelSpec;
+
+use super::seed::{check_seed, SeedCheck};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
@@ -282,6 +284,12 @@ impl MetaFrame {
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let mut appearance = self.plan.source_dataset(env, mode)?;
         let beginning = appearance.table().fingerprint();
+        // The seed against the Model's input, before any Feature or Plan: the Plan cannot change this record.
+        let seed_input = self
+            .essence
+            .seed
+            .as_ref()
+            .map(|seed| check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input"));
 
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);
@@ -314,6 +322,7 @@ impl MetaFrame {
             beginning,
             end,
             essence: evidenced,
+            seed_input,
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
@@ -389,6 +398,10 @@ pub struct StageRecord {
     /// of the Features that were executed. A mark whose Feature was refused is not
     /// evidenced, so it does not persist.
     pub essence: Option<FeatStruct>,
+    /// The Model's seed checked against the Model's **input**, the source before any Feature or Plan ran (`None` if
+    /// the Model has no seed). Recorded here so that a Plan cannot make a counterexample disappear from the
+    /// Model's record by filtering its row or dropping its column. In memory only: not yet written to `.frame/`.
+    pub seed_input: Option<Result<SeedCheck, String>>,
 }
 
 /// What persists from one stage to the next: the Model's identity and the essence

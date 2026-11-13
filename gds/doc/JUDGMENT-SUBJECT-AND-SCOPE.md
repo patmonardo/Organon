@@ -52,12 +52,27 @@ now says what the seed asserts, with `SeedForce` (`model/prep.rs`), set by `Meta
 | `Axiom` (the default) | the seed holds of **every** row | refused: it can never be true of any row (`Impossible`) | **challenges the Model**: a counterexample, with its row and ground |
 | `Focus` | the seed names what the Model is **about** | asked, since the focus does not rule it out | outside the Model's domain, **not** a counterexample |
 
-`MetaFrameMaterialization::judgments().seed` (`SeedStanding`) gives the rows outside the seed and a stated **verdict**. Under an axiom with a counterexample:
-"the axiom is falsified by N row(s) ...: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the
-Model's domain." Nothing is revised or excluded automatically: neither operation exists yet. The default is the reading the code already applied to
-questions, and is a provisional choice. An assertion about the Model (`Subject::Model`) is unified with the seed under either force. The check reads the
-appearance after the Plan, and needs the tested attribute to be a column of it; a seed that is not one attribute test is reported as unreadable.
-This is the MetaFrame accounting for its own application to the many: it cannot state a seed without stating what the seed claims of the rows.
+### The Axiom's scope (finished 2026-11-13)
+
+The seed is applied to the many in **two places, reported separately**:
+
+- **The Model's input**: the source before any Feature or Plan runs. It is checked in `materialize` and recorded on the stage
+  (`StageRecord::seed_input`), so **a Plan cannot make a counterexample disappear from the Model's record** by filtering its row or dropping its column.
+  `judgments().seed.input` and `.verdict` are this standing.
+- **The appearance** the Plan produced: `judgments().seed.appearance` and `.appearance_verdict`, reported on its own.
+- **What the Plan hid**: `hidden_by_plan` says when the input has counterexamples the appearance does not show ("the Plan removed N counterexample(s)", or
+  "the Plan dropped the tested column"), and that the input standing stands. Counted, not matched by row: rows are positions, not identities.
+
+A row whose tested value is **null**, or a frame with **no such column**, is **unknown, with a ground** (`SeedCheck::unknown`, `column_missing`); it is not
+counted as satisfying the axiom. Under an axiom with a counterexample: "the axiom is falsified by N row(s) of the input: the Model is challenged. Neither the
+rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain." Nothing is revised or excluded automatically: neither operation
+exists yet. An assertion about the Model (`Subject::Model`) is unified with the seed under either force. A seed that is not one attribute test, or a Form
+with no hierarchy, is reported as unreadable.
+
+**`Axiom` is a provisional default.** It is the reading the code already applied to questions. It can be revisited, and the choice of force is the Model's to state.
+
+*Not built:* the input standing is recorded on the stage in memory; it is **not yet written to `.frame/`** (after a resume, `judgments()` on a restored stage has
+no recorded input check and says so). A Feature-added column cannot be the tested attribute of the input check. Row identity (to say *which* input rows a Plan hid).
 
 ## Gate 2: the subject and the force survive a save (built)
 

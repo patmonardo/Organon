@@ -501,3 +501,7 @@ challenges the Model; a question that contradicts it is refused) or only names w
 asked). `judgments().seed` reports the rows outside it and a stated verdict; the oak row is the example. The default, `Axiom`, is provisional. (2) The subject
 of a mark and the force of the seed are stored in the `mf/feature` and `mf/model` frames and restored, so a saved row judgment is not turned back into a Model
 assertion. Plan inference (`dog => mammal`) is not built. See `JUDGMENT-SUBJECT-AND-SCOPE.md`.
+
+*The Axiom's scope (same day).* The seed is checked against the Model's **input** (the source, before the Plan) and recorded on the stage, so a Plan cannot make a
+counterexample disappear from the Model's record by filtering the row or dropping the column; the appearance is reported separately, with a `hidden_by_plan`
+note. A null or missing tested value is **unknown, with a ground**, not a pass. `Axiom` stays a provisional default. The input standing is not yet written to `.frame/`.

@@ -18,7 +18,8 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_judgment
 
-use gds::collections::dataframe::{col, lit};
+use gds::collections::dataframe::pl::NamedFrom;
+use gds::collections::dataframe::{col, lit, pl, GDSDataFrame};
 use gds::collections::dataset::meta_frame::{JudgmentReport, MetaFrame, Standing};
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::model::builder::FormBuilder;
@@ -201,13 +202,55 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let report = out.judgments();
         println!("\n  the seed read as {force:?}:");
         if let Some(seed) = &report.seed {
-            println!("    {}", seed.verdict);
-            for outside in seed.outside.iter().flatten() {
+            println!("    the Model's input:  {}", seed.verdict);
+            for outside in seed.input.iter().flat_map(|check| &check.outside) {
                 println!("      {}", outside.ground);
             }
+            println!("    the appearance:     {}", seed.appearance_verdict);
         }
         print_report(&report);
-        println!("    the appearance still has {} rows", out.appearance().row_count());
+        println!("    the appearance has {} rows", out.appearance().row_count());
+    }
+
+    println!("\n== a Plan cannot make the counterexample disappear from the Model's record ==");
+    let keeps_mammals = || Plan::from_dataset(things()).select_where("is_mammal");
+    for (what, plan) in [
+        ("filters the oak row away", keeps_mammals().project(["thing", "kind", "is_mammal"])),
+        ("filters the row and drops the `kind` column", keeps_mammals().project(["thing", "is_mammal"])),
+    ] {
+        let marks = vec![judgment(&form, "is_mammal", "mammal")?];
+        let out = client_call(&form, marks, plan)?.materialize(&env, EvalMode::Fit)?;
+        let seed = out.judgments().seed.expect("a seed");
+        println!("  a Plan that {what}; the appearance has {} row(s):", out.appearance().row_count());
+        println!("    the Model's input:  {}", seed.verdict);
+        println!("    the appearance:     {}", seed.appearance_verdict);
+        if let Some(hidden) = &seed.hidden_by_plan {
+            println!("    reported:           {hidden}");
+        }
+    }
+
+    println!("\n== a null or missing tested value is unknown, never a pass ==");
+    let with_null = Dataset::new(GDSDataFrame::new(pl::DataFrame::new(
+        2,
+        vec![
+            pl::Series::new("thing".into(), ["rex", "ghost"]).into(),
+            pl::Series::new("kind".into(), [Some("dog"), None]).into(),
+        ],
+    )?));
+    let without_kind = Dataset::new(tbl_def!((thing: ["rex", "ghost"]))?);
+    for (what, data) in [("a null kind", with_null), ("no `kind` column", without_kind)] {
+        let feature = FeatureMark::contingent(Feature::additive(
+            PlanSource::Value(data.clone()),
+            "len",
+            col("thing").str().len_chars(),
+        ));
+        let out = client_call(&form, vec![feature], Plan::from_dataset(data))?.materialize(&env, EvalMode::Fit)?;
+        let seed = out.judgments().seed.expect("a seed");
+        println!("  {what}:");
+        println!("    {}", seed.verdict);
+        for unknown in seed.input.iter().flat_map(|check| &check.unknown) {
+            println!("      {}", unknown.ground);
+        }
     }
 
     println!("\n== the Plan expresses the inference: keep what the judgment holds of ==");
