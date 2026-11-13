@@ -21,11 +21,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::collections::dataframe::pl::{DataType, NamedFrom, Series};
-use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::frame::{
-    strings, ConceptDriver, ConceptFrames, FrameError, FrameSchema,
-};
+use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::corpus::{
     AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame, ValueReading,
 };
@@ -43,6 +41,8 @@ const READING_WHOLE: &str = "whole";
 const READING_AFTER: &str = "after";
 
 /// What the `lf` Frame's Corpus Concept holds: the Corpus and the Forms of its annotation layers.
+///
+/// Layers are a *set* (a Corpus has at most one Form per layer), so their frames are in layer-name order; the order they were declared in is not kept.
 #[derive(Debug, Clone)]
 pub struct CorpusFrames {
     pub corpus: Corpus,
@@ -56,28 +56,7 @@ impl CorpusFrames {
 }
 
 fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::Refused {
-        concept: CorpusFrames::CONCEPT.to_string(),
-        ground: ground.into(),
-    }
-}
-
-fn text_column(
-    frame: &GDSDataFrame,
-    column: &str,
-    frame_name: &str,
-) -> Result<Vec<String>, FrameError> {
-    strings(frame, column)?
-        .into_iter()
-        .enumerate()
-        .map(|(row, value)| {
-            value.ok_or_else(|| FrameError::Schema {
-                concept: CorpusFrames::CONCEPT.to_string(),
-                frame: frame_name.to_string(),
-                ground: format!("`{column}` is null in row {row}"),
-            })
-        })
-        .collect()
+    FrameError::refused(CorpusFrames::CONCEPT, ground)
 }
 
 impl ConceptDriver for CorpusFrames {
@@ -129,7 +108,7 @@ impl ConceptDriver for CorpusFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        // Layers in name order, so the frames (and the fingerprint) do not depend on the order they were declared in.
+        let c = Self::CONCEPT;
         let mut records: Vec<LayerFormRecord> = self
             .layers
             .iter()
@@ -138,67 +117,53 @@ impl ConceptDriver for CorpusFrames {
             .map_err(|e| refused(e.to_string()))?;
         records.sort_by(|a, b| a.layer.cmp(&b.layer));
 
-        let mut forms = [vec![], vec![], vec![], vec![], vec![]];
-        let (mut tag_layer, mut tag_node, mut tag_above): (
-            Vec<String>,
-            Vec<String>,
-            Vec<Option<String>>,
-        ) = (vec![], vec![], vec![]);
+        let mut separator = Vec::with_capacity(records.len());
+        let (mut tag_layer, mut tag_node, mut tag_above) = (Vec::new(), Vec::new(), Vec::new());
         for record in &records {
-            let (reading, separator) = match record.reading {
-                ValueReading::Whole => (READING_WHOLE, None),
-                ValueReading::After(c) => (READING_AFTER, Some(c.to_string())),
-            };
-            forms[0].push(Some(record.layer.clone()));
-            forms[1].push(Some(record.licensed.clone()));
-            forms[2].push(Some(reading.to_string()));
-            forms[3].push(separator);
-            forms[4].push(Some(record.guideline_version.clone()));
-
-            let tagset = record
-                .taxonomy
-                .to_frame()
-                .map_err(|e| refused(e.to_string()))?;
-            let nodes = text_column(&tagset, "node", LAYER_TAGSETS)?;
-            let aboves = strings(&tagset, "above")?;
-            for (node, above) in nodes.into_iter().zip(aboves) {
+            separator.push(match record.reading {
+                ValueReading::Whole => None,
+                ValueReading::After(c) => Some(c.to_string()),
+            });
+            let tagset = record.taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
+            let rows = crate::collections::dataset::core::table::Rows::of(c, LAYER_TAGSETS, &tagset);
+            for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
                 tag_layer.push(record.layer.clone());
                 tag_node.push(node);
                 tag_above.push(above);
             }
         }
-        let names = ["layer", "licensed", "reading", "separator", "guideline_version"];
-        let layer_forms = crate::collections::dataframe::pl::DataFrame::new(
-            records.len(),
-            forms
-                .iter()
-                .zip(names)
-                .map(|(values, name)| Series::new(name.into(), values.clone()).into())
-                .collect(),
-        )?;
-        let tag_height = tag_layer.len();
-        let layer_tagsets = crate::collections::dataframe::pl::DataFrame::new(
-            tag_height,
-            vec![
-                Series::new("layer".into(), tag_layer).into(),
-                Series::new("node".into(), tag_node).into(),
-                Series::new("above".into(), tag_above).into(),
-            ],
-        )?;
+        let reading = records.iter().zip(&separator).map(|(_, sep)| {
+            if sep.is_some() { READING_AFTER } else { READING_WHOLE }
+        });
 
-        let frames = ConceptFrames::new()
+        Ok(ConceptFrames::new()
             .with(SOURCES, self.corpus.sources().dataframe().clone())
             .with(DOCUMENTS, self.corpus.documents().dataframe().clone())
             .with(ANNOTATIONS, self.corpus.annotations().dataframe().clone())
             .with(TEXT, self.corpus.dataset().table().clone())
-            .with(LAYER_FORMS, GDSDataFrame::new(layer_forms))
-            .with(LAYER_TAGSETS, GDSDataFrame::new(layer_tagsets));
-        Self::check(&frames)?;
-        Ok(frames)
+            .with(
+                LAYER_FORMS,
+                Table::new(c)
+                    .text("layer", records.iter().map(|r| r.layer.clone()))
+                    .text("licensed", records.iter().map(|r| r.licensed.clone()))
+                    .text("reading", reading)
+                    .opt_text("separator", separator.clone())
+                    .text("guideline_version", records.iter().map(|r| r.guideline_version.clone()))
+                    .build()?,
+            )
+            .with(
+                LAYER_TAGSETS,
+                Table::new(c)
+                    .text("layer", tag_layer)
+                    .text("node", tag_node)
+                    .opt_text("above", tag_above)
+                    .build()?,
+            ))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
+        let c = Self::CONCEPT;
         let get = |name: &str| frames.get(name).expect("checked").clone();
         let corpus = Corpus::from_frames(
             SourceFrame::from_dataframe(get(SOURCES))?,
@@ -208,33 +173,26 @@ impl ConceptDriver for CorpusFrames {
         );
 
         // The tagset rows, grouped by layer.
-        let tagsets = get(LAYER_TAGSETS);
-        let (tag_layer, tag_node) = (
-            text_column(&tagsets, "layer", LAYER_TAGSETS)?,
-            text_column(&tagsets, "node", LAYER_TAGSETS)?,
-        );
-        let tag_above = strings(&tagsets, "above")?;
+        let tagsets = frames.rows(c, LAYER_TAGSETS)?;
         let mut by_layer: BTreeMap<String, (Vec<String>, Vec<Option<String>>)> = BTreeMap::new();
-        for ((layer, node), above) in tag_layer.into_iter().zip(tag_node).zip(tag_above) {
+        for ((layer, node), above) in tagsets
+            .text("layer")?
+            .into_iter()
+            .zip(tagsets.text("node")?)
+            .zip(tagsets.opt_text("above")?)
+        {
             let entry = by_layer.entry(layer).or_default();
             entry.0.push(node);
             entry.1.push(above);
         }
 
         // One Form per `layer_forms` row, its tagset rebuilt and re-pinned.
-        let forms = get(LAYER_FORMS);
-        let columns = ["layer", "licensed", "reading", "guideline_version"]
-            .map(|name| text_column(&forms, name, LAYER_FORMS));
-        let [layer, licensed, reading, guideline] = columns;
-        let (layer, licensed, reading, guideline) = (layer?, licensed?, reading?, guideline?);
-        let separator = strings(&forms, "separator")?;
-
+        let forms = frames.rows(c, LAYER_FORMS)?;
+        let layer = forms.distinct("layer")?;
+        let (licensed, reading) = (forms.text("licensed")?, forms.text("reading")?);
+        let (separator, guideline) = (forms.opt_text("separator")?, forms.text("guideline_version")?);
         let mut layers = Vec::with_capacity(layer.len());
-        for row in 0..layer.len() {
-            let name = &layer[row];
-            if layers.iter().any(|form: &LayerForm| form.layer() == name) {
-                return Err(refused(format!("layer `{name}` is given twice in `{LAYER_FORMS}`")));
-            }
+        for (row, name) in layer.iter().enumerate() {
             let reading = match (reading[row].as_str(), separator[row].as_deref()) {
                 (READING_WHOLE, None) => ValueReading::Whole,
                 (READING_AFTER, Some(sep)) if sep.chars().count() == 1 => {
@@ -249,27 +207,20 @@ impl ConceptDriver for CorpusFrames {
             let (nodes, aboves) = by_layer
                 .remove(name)
                 .ok_or_else(|| refused(format!("layer `{name}` has no tagset rows in `{LAYER_TAGSETS}`")))?;
-            let height = nodes.len();
-            let tagset = crate::collections::dataframe::pl::DataFrame::new(
-                height,
-                vec![
-                    Series::new("node".into(), nodes).into(),
-                    Series::new("above".into(), aboves).into(),
-                ],
-            )?;
-            let taxonomy = Taxonomy::from_frame(&GDSDataFrame::new(tagset))
-                .map_err(|e| refused(format!("layer `{name}`: {e}")))?;
-            let form = LayerForm::from_record(LayerFormRecord {
-                layer: name.clone(),
-                licensed: licensed[row].clone(),
-                reading,
-                taxonomy,
-                guideline_version: guideline[row].clone(),
-            })
-            .map_err(|e| refused(e.to_string()))?;
-            layers.push(form);
+            let tagset = Table::new(c).text("node", nodes).opt_text("above", aboves).build()?;
+            let taxonomy = Taxonomy::from_frame(&tagset).map_err(|e| refused(format!("layer `{name}`: {e}")))?;
+            layers.push(
+                LayerForm::from_record(LayerFormRecord {
+                    layer: name.clone(),
+                    licensed: licensed[row].clone(),
+                    reading,
+                    taxonomy,
+                    guideline_version: guideline[row].clone(),
+                })
+                .map_err(|e| refused(e.to_string()))?,
+            );
         }
-        if let Some((orphan, _)) = by_layer.into_iter().next() {
+        if let Some(orphan) = by_layer.keys().next() {
             return Err(refused(format!(
                 "`{LAYER_TAGSETS}` has rows for layer `{orphan}`, which `{LAYER_FORMS}` does not declare"
             )));
@@ -283,6 +234,8 @@ mod tests {
     use std::collections::HashMap;
 
     use super::*;
+    use crate::collections::dataframe::{col, lit, when};
+    use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
     use crate::collections::dataset::language::tagger::LookupTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
@@ -320,25 +273,14 @@ mod tests {
         CorpusFrames::new(corpus, vec![form])
     }
 
-    /// The same frames with one frame replaced.
-    fn with(frames: &ConceptFrames, name: &str, replacement: GDSDataFrame) -> ConceptFrames {
-        let mut out = ConceptFrames::new();
-        for (existing, frame) in frames.iter() {
-            out = out.with(existing, if existing == name { replacement.clone() } else { frame.clone() });
-        }
-        out
-    }
-
     #[test]
     fn a_corpus_and_its_layer_forms_round_trip_through_six_frames() {
         let before = tagged();
-        let frames = before.to_frames().expect("frames");
         assert_eq!(
-            frames.names().collect::<Vec<_>>(),
+            before.frames().expect("frames").names().collect::<Vec<_>>(),
             ["sources", "documents", "annotations", "text", "layer_forms", "layer_tagsets"]
         );
-        let after = CorpusFrames::from_frames(&frames).expect("read back");
-
+        let after = round_trip(&before);
         assert_eq!(after.layers, before.layers);
         for (a, b) in [
             (after.corpus.sources().dataframe(), before.corpus.sources().dataframe()),
@@ -348,7 +290,6 @@ mod tests {
         ] {
             assert_eq!(a.fingerprint(), b.fingerprint());
         }
-        assert_eq!(after.fingerprint().unwrap(), before.fingerprint().unwrap());
         // The layer reads the same under the rebuilt Form.
         let valuation = after.corpus.layer_valuation(&after.layers[0]).expect("valuation");
         assert!(valuation.stale_guidelines().is_empty());
@@ -364,77 +305,41 @@ mod tests {
         assert_ne!(changed.fingerprint().unwrap(), fingerprint);
         // No layers at all: still frames (typed and empty), and another fingerprint.
         let bare = CorpusFrames::new(base.corpus.clone(), vec![]);
-        let frames = bare.to_frames().expect("frames");
-        assert_eq!(frames.get("layer_forms").unwrap().row_count(), 0);
-        assert_eq!(CorpusFrames::from_frames(&frames).expect("back").layers.len(), 0);
+        assert_eq!(bare.frames().unwrap().get("layer_forms").unwrap().row_count(), 0);
+        assert_eq!(round_trip(&bare).layers.len(), 0);
         assert_ne!(bare.fingerprint().unwrap(), fingerprint);
     }
 
     #[test]
     fn a_tagset_edited_in_its_frame_without_its_pin_is_refused() {
-        let frames = tagged().to_frames().expect("frames");
-        let tagsets = frames.get("layer_tagsets").expect("frame");
+        let frames = tagged().frames().expect("frames");
         // Someone moves VBZ from below V to below word: the same sorts, another hierarchy.
-        let nodes = strings(tagsets, "node").unwrap();
-        let mut aboves = strings(tagsets, "above").unwrap();
-        let vbz = nodes.iter().position(|n| n.as_deref() == Some("VBZ")).expect("VBZ row");
-        aboves[vbz] = Some(s("word"));
-        let layers = strings(tagsets, "layer").unwrap();
-        let edited = crate::collections::dataframe::pl::DataFrame::new(
-            nodes.len(),
-            vec![
-                Series::new("layer".into(), layers).into(),
-                Series::new("node".into(), nodes).into(),
-                Series::new("above".into(), aboves).into(),
-            ],
-        )
-        .unwrap();
-        let tampered = with(&frames, "layer_tagsets", GDSDataFrame::new(edited));
-        match CorpusFrames::from_frames(&tampered) {
-            Err(FrameError::Refused { ground, .. }) => assert!(ground.contains("pinned as"), "{ground}"),
-            other => panic!("expected a refusal, got {other:?}"),
-        }
+        let tagsets = frames.get("layer_tagsets").unwrap();
+        let edited = tagsets
+            .with_columns(&[when(col("node").eq(lit("VBZ"))).then(lit("word")).otherwise(col("above")).alias("above")])
+            .unwrap();
+        let ground = refusal::<CorpusFrames>(&frames.replacing("layer_tagsets", edited));
+        assert!(ground.contains("pinned as"), "{ground}");
     }
 
     #[test]
     fn missing_malformed_orphaned_and_doubled_frames_are_refused_with_their_grounds() {
-        let frames = tagged().to_frames().expect("frames");
+        let frames = tagged().frames().expect("frames");
 
         // A frame missing.
         let mut without = ConceptFrames::new();
         for (name, frame) in frames.iter().filter(|(name, _)| *name != "annotations") {
             without = without.with(name, frame.clone());
         }
-        assert!(matches!(
-            CorpusFrames::from_frames(&without),
-            Err(FrameError::MissingFrame { .. })
-        ));
+        assert!(refusal::<CorpusFrames>(&without).contains("`annotations` is missing"));
 
         // A column of the wrong dtype.
-        let sources = frames.get("sources").unwrap();
-        let wrong = sources
-            .with_columns(&[crate::collections::dataframe::col("len").cast(DataType::String)])
-            .unwrap();
-        let wrong = with(&frames, "sources", wrong);
-        assert!(matches!(
-            CorpusFrames::from_frames(&wrong),
-            Err(FrameError::Schema { .. })
-        ));
+        let wrong = frames.get("sources").unwrap().with_columns(&[col("len").cast(DataType::String)]).unwrap();
+        assert!(refusal::<CorpusFrames>(&frames.replacing("sources", wrong)).contains("column `len`"));
 
-        // Tagset rows for a layer that is not declared.
+        // Tagset rows for a layer that is not declared, and a layer declared twice.
         let forms = frames.get("layer_forms").unwrap();
-        let empty_forms = forms.head(0);
-        let orphaned = with(&frames, "layer_forms", empty_forms);
-        match CorpusFrames::from_frames(&orphaned) {
-            Err(FrameError::Refused { ground, .. }) => assert!(ground.contains("does not declare"), "{ground}"),
-            other => panic!("expected a refusal, got {other:?}"),
-        }
-
-        // A layer declared twice.
-        let doubled = with(&frames, "layer_forms", forms.vstack(forms).unwrap());
-        match CorpusFrames::from_frames(&doubled) {
-            Err(FrameError::Refused { ground, .. }) => assert!(ground.contains("given twice"), "{ground}"),
-            other => panic!("expected a refusal, got {other:?}"),
-        }
+        assert!(refusal::<CorpusFrames>(&frames.replacing("layer_forms", forms.head(0))).contains("does not declare"));
+        assert!(refusal::<CorpusFrames>(&frames.replacing("layer_forms", forms.vstack(forms).unwrap())).contains("`pos` is given twice"));
     }
 }

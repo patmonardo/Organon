@@ -602,8 +602,8 @@ impl FrameFolder {
         stage: usize,
         concept: &D,
     ) -> Result<ConceptPrint, FrameFolderError> {
-        let frames = concept.to_frames()?;
-        D::check(&frames)?;
+        // Only frames that read back are written: a Concept never leaves on disk what it could not read.
+        let frames = concept.frames()?;
         for (name, frame) in frames.iter() {
             parquet::write_table(
                 &self.file(level, D::CONCEPT, stage, &format!("{name}.parquet")),
@@ -1747,7 +1747,7 @@ mod tests {
         folder.verify().expect("verified");
 
         // A stored proof whose verdict was edited: the lf End no longer follows.
-        let proofs = dot.0.join(".frame/lf/logic/0000.logic_proofs.parquet");
+        let proofs = dot.0.join(".frame/lf/logic/0000.proofs.parquet");
         let original = edit_frame(&proofs, |frame| {
             frame
                 .with_columns(&[crate::collections::dataframe::lit(true).alias("proved")])
@@ -1783,7 +1783,7 @@ mod tests {
         folder.verify().expect("verified");
 
         // A stored module whose content was edited no longer gives its fingerprint.
-        let lexicon = dot.0.join(".frame/lf/language/0000.module_lexicon.parquet");
+        let lexicon = dot.0.join(".frame/lf/language/0000.lexicon.parquet");
         let original = edit_frame(&lexicon, |frame| {
             frame
                 .with_columns(&[crate::collections::dataframe::when(
@@ -1803,7 +1803,7 @@ mod tests {
         folder.verify().expect("verified again");
 
         // A formula changed in its frame: the lf End no longer follows.
-        let formulas = dot.0.join(".frame/lf/logic/0000.logic_formulas.parquet");
+        let formulas = dot.0.join(".frame/lf/logic/0000.formulas.parquet");
         let original = edit_frame(&formulas, |frame| {
             frame
                 .with_columns(&[crate::collections::dataframe::lit("all x. (dog(x) -> plant(x))").alias("text")])
@@ -2093,7 +2093,7 @@ mod tests {
         )
         .expect("restore");
         folder.verify().expect("restored");
-        fs::remove_file(folder.file("mf", "image", 0, "image_provenance.parquet")).expect("remove");
+        fs::remove_file(folder.file("mf", "image", 0, "provenance.parquet")).expect("remove");
         assert!(matches!(
             folder.verify(),
             Err(FrameFolderError::Missing { .. })

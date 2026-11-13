@@ -14,9 +14,10 @@
 //!
 //! Reading back is checking: the bytes must be a plan Polars reads, and the plan frames must be one row.
 
-use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom, Series};
+use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataframe::{GDSDataFrame, GDSPlan};
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::table::Table;
 
 /// The appearance, as the Base's `dataframe` Concept.
 #[derive(Debug, Clone)]
@@ -42,29 +43,22 @@ impl ConceptDriver for AppearanceFrames {
 
 /// A Polars plan as one row of bytes.
 fn plan_frame(plan: &GDSPlan, concept: &str) -> Result<GDSDataFrame, FrameError> {
-    let bytes = plan.to_bytes().map_err(|e| FrameError::Refused {
-        concept: concept.to_string(),
-        ground: format!("the plan cannot be serialized: {e}"),
-    })?;
-    let column = Series::new("bytes".into(), vec![bytes.as_slice()]);
-    Ok(GDSDataFrame::new(DataFrame::new(1, vec![column.into()])?))
+    let bytes = plan
+        .to_bytes()
+        .map_err(|e| FrameError::refused(concept, format!("the plan cannot be serialized: {e}")))?;
+    Table::new(concept).bytes("bytes", &bytes).build()
 }
 
 fn plan_from(frames: &ConceptFrames, concept: &str, frame: &str) -> Result<GDSPlan, FrameError> {
-    let table = frames.get(frame).expect("checked");
-    let refused = |ground: String| FrameError::Refused {
-        concept: concept.to_string(),
-        ground,
-    };
-    if table.row_count() != 1 {
-        return Err(refused(format!("`{frame}` has {} rows, not one", table.row_count())));
-    }
-    let series = table.get_column("bytes")?;
+    let rows = frames.rows(concept, frame)?;
+    rows.one()?;
+    let series = rows.frame().get_column("bytes")?;
     let bytes = series
         .binary()?
         .get(0)
-        .ok_or_else(|| refused(format!("`{frame}` has no bytes")))?;
-    GDSPlan::from_bytes(bytes).map_err(|e| refused(format!("`{frame}` is not a plan Polars reads: {e}")))
+        .ok_or_else(|| FrameError::refused(concept, format!("`{frame}` has no bytes")))?;
+    GDSPlan::from_bytes(bytes)
+        .map_err(|e| FrameError::refused(concept, format!("`{frame}` is not a plan Polars reads: {e}")))
 }
 
 /// The Features' deferred computation of the source, as the Base's `lazyframe` Concept.
@@ -112,7 +106,9 @@ impl ConceptDriver for LoweredPlanFrames {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
     use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
     use crate::tbl_def;
 
     fn table() -> GDSDataFrame {
@@ -128,41 +124,34 @@ mod tests {
 
     #[test]
     fn the_appearance_and_both_plans_round_trip_each_as_its_own_concept() {
-        let appearance = AppearanceFrames(table());
-        let back = AppearanceFrames::from_frames(&appearance.to_frames().unwrap()).unwrap();
-        assert_eq!(back.0.fingerprint(), table().fingerprint());
+        let appearance = round_trip(&AppearanceFrames(table()));
+        assert_eq!(appearance.0.fingerprint(), table().fingerprint());
 
-        let lowered = LoweredPlanFrames(plan());
-        let frames = lowered.to_frames().unwrap();
-        let back = LoweredPlanFrames::from_frames(&frames).unwrap();
-        assert_eq!(back.0.kinds(), plan().kinds());
-        assert_eq!(back.0.to_bytes().unwrap(), plan().to_bytes().unwrap());
-        assert_eq!(back.fingerprint().unwrap(), lowered.fingerprint().unwrap());
+        let lowered = round_trip(&LoweredPlanFrames(plan()));
+        assert_eq!(lowered.0.kinds(), plan().kinds());
+        assert_eq!(lowered.0.to_bytes().unwrap(), plan().to_bytes().unwrap());
         // The plan reads as a plan: it runs again.
-        let rerun = back.0.lazy().collect().expect("the stored plan runs");
-        assert_eq!(rerun.height(), 3);
+        assert_eq!(lowered.0.lazy().collect().expect("the stored plan runs").height(), 3);
 
-        let lazy = LazyPlanFrames(plan());
-        assert_eq!(LazyPlanFrames::from_frames(&lazy.to_frames().unwrap()).unwrap().0.kinds(), plan().kinds());
+        assert_eq!(round_trip(&LazyPlanFrames(plan())).0.kinds(), plan().kinds());
     }
 
     #[test]
     fn bytes_that_are_not_a_plan_and_a_plan_of_two_rows_are_refused_with_their_ground() {
-        let refusal = |frames: &ConceptFrames| match LoweredPlanFrames::from_frames(frames) {
-            Err(FrameError::Refused { ground, .. }) => ground,
-            other => panic!("expected a refusal, got {other:?}"),
-        };
         let garbage = DataFrame::new(
             1,
             vec![Series::new("bytes".into(), vec![b"not a plan".as_slice()]).into()],
         )
         .unwrap();
         let frames = ConceptFrames::new().with("plan", GDSDataFrame::new(garbage));
-        assert!(refusal(&frames).contains("is not a plan Polars reads"), "{}", refusal(&frames));
+        assert!(refusal::<LoweredPlanFrames>(&frames).contains("is not a plan Polars reads"));
 
-        let good = LoweredPlanFrames(plan()).to_frames().unwrap();
+        let good = LoweredPlanFrames(plan()).frames().unwrap();
         let frame = good.get("plan").unwrap();
-        let two = frame.vstack(frame).unwrap();
-        assert!(refusal(&ConceptFrames::new().with("plan", two)).contains("2 rows, not one"));
+        let two = good.replacing("plan", frame.vstack(frame).unwrap());
+        assert!(refusal::<LoweredPlanFrames>(&two).contains("2 rows, not one"));
+        // A frame of the wrong shape is refused before anything is read.
+        let wrong = good.replacing("plan", table());
+        assert!(refusal::<LoweredPlanFrames>(&wrong).contains("`bytes` is missing"));
     }
 }

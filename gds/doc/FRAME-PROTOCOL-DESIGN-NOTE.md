@@ -181,3 +181,33 @@ impl ConceptDriver for CorpusFrames {
 annotation layers and travel with it. I have put them in the Corpus Concept frame (`CorpusFrames`), as `write_corpus`
 does today. The alternative is to give them their own Concept in the `Language` triad (they are tagset Taxonomies). I
 would keep them with the Corpus: a layer cannot be read without its Form.
+
+## Appendix B: the driver toolkit and conventions (QA pass, 2026-11-13)
+
+A QA pass over every Concept's `frames.rs` found the drivers inconsistent: some (FeatStruct, Corpus, Model Form) decomposed their object into tidy tables with a
+checked inverse; others (Language, Image, Logic) built parallel arrays by hand, each with its own copies of the column helpers and its own idea of when to validate.
+All drivers now share one toolkit and one set of rules.
+
+**Toolkit** (`core/table.rs`, `core/frame.rs`):
+
+- `Table::new(concept)` builds a frame column by column (`text`, `opt_text`, `u64`, `opt_u64`, `opt_i64`, `bool`, `opt_bool`, `positions`, `bytes`); `build()` refuses
+  columns of uneven length.
+- `Rows::of(concept, name, frame)` reads one back (`len`, `text`, `u64`, ..., `text_pairs`, `one`, `in_order`, `distinct`); a null in a required column is a
+  `Schema` fault naming the column and row.
+- `ConceptDriver::frames()` is `to_frames`, then `check`, then `from_frames` on the result. `fingerprint()` is the fingerprint of *those* frames, and
+  `FrameFolder` writes only what `frames()` returned, so a Concept never leaves on disk what it could not read.
+- `FrameError::{refused, schema, ground}` for the three constructions; `ConceptFrames::replacing` and `ConceptFrames::rows`.
+- Tests: `testing::round_trip` and `testing::refusal` (`#[cfg(test)]`), so each driver's tests say what is stored and what is refused, not how to plumb it.
+
+**Conventions:**
+
+1. The main table is named for the Concept (`model`, `plan`, `logic`, ...); children are prefixed only where the name is ambiguous (`form_attributes`).
+2. An ordered Concept has a `position` column and is read `in_order`; a set-like Concept (Corpus layers) is written sorted by name, and the rule is documented.
+3. `Schema` means the *shape* is wrong (missing frame, dtype, null in a required column). `Refused` means the content is wrong (a pin that no longer matches, an orphan
+   row, a reference that does not resolve). Both carry a ground.
+4. Beginning and End are not in a Concept's frames; they are in the Instance.
+5. Anything derived (explain text, renderings) is not stored.
+6. Reading re-derives what was derived at writing (fingerprints of layers and modules), so an edited frame is refused on read, and `verify` finds one that still reads.
+
+Still left from this pass: the unused row scaffolds in `language/frames.rs` and `feature/frames.rs` (the old `TokenFrame` family) are legacy and not yet deleted, and the
+stage lifecycle verbs still live in `FrameFolder` and not in `core/frame.rs`.

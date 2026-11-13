@@ -6,8 +6,8 @@
 //! | frame | what it is |
 //! |---|---|
 //! | `plan` | one row: `name` (null when the Plan is unnamed) |
-//! | `plan_steps` | one row per step: `position`, `kind` (`project`, `select_where`, `raw`) and `name` |
-//! | `plan_columns` | the columns of each `project` step: `position` of the step, `column_position`, `column` |
+//! | `steps` | one row per step: `position`, `kind` (`project`, `select_where`, `raw`) and `name` |
+//! | `columns` | the columns of each `project` step: `position` of the step, `column_position`, `column` |
 //!
 //! A `select_where` step names its Feature in `name`. A `raw` step is one that carries a Polars expression (`filter`, `select`,
 //! `with_columns`, `item`) or a control-plane hint (`split`, `batch`, `dataop`); `name` is its kind, and nothing else is stored: a Plan
@@ -18,16 +18,14 @@
 
 use std::collections::BTreeMap;
 
-use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom, Series};
-use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::frame::{
-    strings, u64s, ConceptDriver, ConceptFrames, FrameError, FrameSchema,
-};
+use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::plan::{Plan, Step};
 
 const PLAN: &str = "plan";
-const STEPS: &str = "plan_steps";
-const COLUMNS: &str = "plan_columns";
+const STEPS: &str = "steps";
+const COLUMNS: &str = "columns";
 
 /// One step of a stored Plan: what survives of it. Only a Feature-based step can be run again.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,13 +74,6 @@ impl PlanFrames {
     }
 }
 
-fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::Refused {
-        concept: PlanFrames::CONCEPT.to_string(),
-        ground: ground.into(),
-    }
-}
-
 impl ConceptDriver for PlanFrames {
     const CONCEPT: &'static str = "plan";
 
@@ -106,123 +97,100 @@ impl ConceptDriver for PlanFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let plan = DataFrame::new(
-            1,
-            vec![Series::new("name".into(), vec![self.name.clone()]).into()],
-        )?;
-        let (mut position, mut kind, mut name) = (vec![], vec![], vec![]);
+        let (mut kind, mut name) = (vec![], vec![]);
         let (mut column_step, mut column_position, mut column) = (vec![], vec![], vec![]);
         for (index, step) in self.steps.iter().enumerate() {
-            position.push(index as u64);
             match step {
                 PlanStep::Project(columns) => {
-                    kind.push(Some("project".to_string()));
+                    kind.push("project".to_string());
                     name.push(None);
                     for (at, c) in columns.iter().enumerate() {
                         column_step.push(index as u64);
                         column_position.push(at as u64);
-                        column.push(Some(c.clone()));
+                        column.push(c.clone());
                     }
                 }
                 PlanStep::SelectWhere(feature) => {
-                    kind.push(Some("select_where".to_string()));
+                    kind.push("select_where".to_string());
                     name.push(Some(feature.clone()));
                 }
                 PlanStep::Raw(raw) => {
-                    kind.push(Some("raw".to_string()));
+                    kind.push("raw".to_string());
                     name.push(Some(raw.clone()));
                 }
             }
         }
-        let steps = DataFrame::new(
-            position.len(),
-            vec![
-                Series::new("position".into(), position).into(),
-                Series::new("kind".into(), kind).into(),
-                Series::new("name".into(), name).into(),
-            ],
-        )?;
-        let columns = DataFrame::new(
-            column_step.len(),
-            vec![
-                Series::new("position".into(), column_step).into(),
-                Series::new("column_position".into(), column_position).into(),
-                Series::new("column".into(), column).into(),
-            ],
-        )?;
-        let frames = ConceptFrames::new()
-            .with(PLAN, GDSDataFrame::new(plan))
-            .with(STEPS, GDSDataFrame::new(steps))
-            .with(COLUMNS, GDSDataFrame::new(columns));
-        Self::check(&frames)?;
-        Ok(frames)
+        let c = Self::CONCEPT;
+        Ok(ConceptFrames::new()
+            .with(PLAN, Table::new(c).opt_text("name", vec![self.name.clone()]).build()?)
+            .with(
+                STEPS,
+                Table::new(c)
+                    .positions("position", kind.len())
+                    .text("kind", kind)
+                    .opt_text("name", name)
+                    .build()?,
+            )
+            .with(
+                COLUMNS,
+                Table::new(c)
+                    .u64("position", column_step)
+                    .u64("column_position", column_position)
+                    .text("column", column)
+                    .build()?,
+            ))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let get = |name: &str| frames.get(name).expect("checked");
-        let plan = get(PLAN);
-        if plan.row_count() != 1 {
-            return Err(refused(format!("`{PLAN}` has {} rows, not one", plan.row_count())));
-        }
-        let name = strings(plan, "name")?.remove(0);
+        let c = Self::CONCEPT;
+        let header = frames.rows(c, PLAN)?;
+        header.one()?;
+        let name = header.opt_text("name")?.remove(0);
 
-        let steps = get(STEPS);
-        let (positions, kinds, names) = (
-            u64s(steps, "position")?,
-            strings(steps, "kind")?,
-            strings(steps, "name")?,
-        );
-        let mut columns: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
-        let (column_steps, column_positions, column_names) = (
-            u64s(get(COLUMNS), "position")?,
-            u64s(get(COLUMNS), "column_position")?,
-            strings(get(COLUMNS), "column")?,
-        );
-        for row in 0..column_steps.len() {
-            let (Some(step), Some(at), Some(column)) = (
-                column_steps[row],
-                column_positions[row],
-                column_names[row].clone(),
-            ) else {
-                return Err(refused(format!("`{COLUMNS}` has a null in row {row}")));
-            };
-            columns.entry(step).or_default().push((at, column));
+        let steps = frames.rows(c, STEPS)?;
+        steps.in_order("position")?;
+        let (kinds, names) = (steps.text("kind")?, steps.opt_text("name")?);
+
+        let columns = frames.rows(c, COLUMNS)?;
+        let mut by_step: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
+        for ((step, at), column) in columns
+            .u64("position")?
+            .into_iter()
+            .zip(columns.u64("column_position")?)
+            .zip(columns.text("column")?)
+        {
+            by_step.entry(step).or_default().push((at, column));
         }
 
-        let mut out = Vec::with_capacity(positions.len());
-        for row in 0..positions.len() {
-            if positions[row] != Some(row as u64) {
-                return Err(refused(format!(
-                    "`{STEPS}` row {row} is step {:?}: the steps are not in order from 0",
-                    positions[row]
-                )));
-            }
-            let kind = kinds[row].as_deref().ok_or_else(|| refused("a step has no kind"))?;
-            let step = match (kind, names[row].clone()) {
+        let mut out = Vec::with_capacity(kinds.len());
+        for (row, (kind, name)) in kinds.iter().zip(names).enumerate() {
+            let step = match (kind.as_str(), name) {
                 ("project", None) => {
-                    let mut own = columns.remove(&(row as u64)).unwrap_or_default();
+                    let mut own = by_step.remove(&(row as u64)).unwrap_or_default();
                     own.sort_by_key(|(at, _)| *at);
                     if own.iter().enumerate().any(|(i, (at, _))| *at != i as u64) {
-                        return Err(refused(format!("step {row}: the column positions are not 0..{}", own.len())));
+                        return Err(FrameError::refused(c, format!("step {row}: the column positions are not 0..{}", own.len())));
                     }
-                    PlanStep::Project(own.into_iter().map(|(_, c)| c).collect())
+                    PlanStep::Project(own.into_iter().map(|(_, column)| column).collect())
                 }
                 ("project", Some(extra)) => {
-                    return Err(refused(format!("step {row}: a `project` has a name `{extra}`")))
+                    return Err(FrameError::refused(c, format!("step {row}: a `project` has a name `{extra}`")))
                 }
                 ("select_where", Some(feature)) => PlanStep::SelectWhere(feature),
                 ("select_where", None) => {
-                    return Err(refused(format!("step {row}: a `select_where` names no Feature")))
+                    return Err(FrameError::refused(c, format!("step {row}: a `select_where` names no Feature")))
                 }
                 ("raw", Some(raw)) => PlanStep::Raw(raw),
-                ("raw", None) => return Err(refused(format!("step {row}: a `raw` step has no kind name"))),
-                (other, _) => return Err(refused(format!("step {row}: `{other}` is not a kind of step"))),
+                ("raw", None) => {
+                    return Err(FrameError::refused(c, format!("step {row}: a `raw` step has no kind name")))
+                }
+                (other, _) => return Err(FrameError::refused(c, format!("step {row}: `{other}` is not a kind of step"))),
             };
             out.push(step);
         }
-        if let Some(stray) = columns.keys().next() {
-            return Err(refused(format!("`{COLUMNS}` has columns for step {stray}, which is not a `project`")));
+        if let Some(stray) = by_step.keys().next() {
+            return Err(FrameError::refused(c, format!("`{COLUMNS}` has columns for step {stray}, which is not a `project`")));
         }
         Ok(Self { name, steps: out })
     }
@@ -232,6 +200,7 @@ impl ConceptDriver for PlanFrames {
 mod tests {
     use super::*;
     use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
 
     fn plan() -> PlanFrames {
         PlanFrames {
@@ -245,34 +214,24 @@ mod tests {
         }
     }
 
-    fn with(frames: &ConceptFrames, name: &str, replacement: GDSDataFrame) -> ConceptFrames {
-        let mut out = ConceptFrames::new();
-        for (existing, frame) in frames.iter() {
-            out = out.with(existing, if existing == name { replacement.clone() } else { frame.clone() });
-        }
-        out
-    }
-
     #[test]
     fn a_plan_round_trips_through_three_frames_and_says_what_cannot_be_restored() {
         let before = plan();
-        let frames = before.to_frames().expect("frames");
-        assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "plan_steps", "plan_columns"]);
-        assert_eq!(frames.get("plan_columns").unwrap().row_count(), 3);
-        let after = PlanFrames::from_frames(&frames).expect("back");
+        let frames = before.frames().expect("frames");
+        assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "steps", "columns"]);
+        assert_eq!(frames.get("columns").unwrap().row_count(), 3);
+        let after = round_trip(&before);
         assert_eq!(after, before);
         assert_eq!(after.unrestorable(), ["filter"]);
-        assert_eq!(after.fingerprint().unwrap(), before.fingerprint().unwrap());
 
         // An unnamed, empty Plan is still a Plan.
         let bare = PlanFrames { name: None, steps: vec![] };
-        assert_eq!(PlanFrames::from_frames(&bare.to_frames().unwrap()).unwrap(), bare);
+        assert_eq!(round_trip(&bare), bare);
         assert_ne!(bare.fingerprint().unwrap(), before.fingerprint().unwrap());
     }
 
     #[test]
     fn a_plan_made_of_steps_is_stored_by_what_survives_of_each() {
-        use crate::collections::dataset::plan::Plan;
         let stored = PlanFrames::of(
             &Plan::from_var("ds")
                 .named("p")
@@ -293,28 +252,16 @@ mod tests {
 
     #[test]
     fn steps_that_are_out_of_order_unnamed_or_stray_are_refused_with_their_ground() {
-        let frames = plan().to_frames().expect("frames");
-        let refusal = |frames: &ConceptFrames| match PlanFrames::from_frames(frames) {
-            Err(FrameError::Refused { ground, .. }) => ground,
-            other => panic!("expected a refusal, got {other:?}"),
+        let frames = plan().frames().expect("frames");
+        let steps = frames.get("steps").unwrap();
+        let edited = |frame: &str, edit: crate::collections::dataframe::GDSExpr| {
+            frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
-        let steps = frames.get("plan_steps").unwrap();
 
-        // A kind that is not one.
-        let broken = with(&frames, "plan_steps", steps.with_columns(&[lit("explode").alias("kind")]).unwrap());
-        assert!(refusal(&broken).contains("`explode` is not a kind of step"));
-
-        // A step out of order.
-        let shifted = steps
-            .with_columns(&[(col("position") + lit(1u64)).alias("position")])
-            .unwrap();
-        assert!(refusal(&with(&frames, "plan_steps", shifted)).contains("not in order from 0"));
-
-        // Columns for a step that is not a `project`.
-        let columns = frames.get("plan_columns").unwrap();
-        let stray = columns
-            .with_columns(&[lit(1).cast(DataType::UInt64).alias("position")])
-            .unwrap();
-        assert!(refusal(&with(&frames, "plan_columns", stray)).contains("which is not a `project`"));
+        assert!(refusal::<PlanFrames>(&edited("steps", lit("explode").alias("kind"))).contains("`explode` is not a kind of step"));
+        let shifted = steps.with_columns(&[(col("position") + lit(1u64)).alias("position")]).unwrap();
+        assert!(refusal::<PlanFrames>(&frames.replacing("steps", shifted)).contains("not in order from 0"));
+        let stray = lit(1).cast(DataType::UInt64).alias("position");
+        assert!(refusal::<PlanFrames>(&edited("columns", stray)).contains("which is not a `project`"));
     }
 }

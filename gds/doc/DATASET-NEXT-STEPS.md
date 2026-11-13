@@ -47,6 +47,8 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
    fingerprint from its stored frames (`ConceptTampered`), so a frame altered after it was written is found even if it still reads. `frame.parquet` is the manifest.
    `StageEntry` is now assembled from the frames, not stored. **Left, and a decision:** the Polars plan under `bf/` (`lazyframe/*.dsl`, `plan/*.dsl`, `plan/*.explain.txt`):
    rows, a binary column, or Feature expressions as expression trees. See the note below.
+7. **QA pass: done.** One toolkit (`core/table.rs`: `Table`, `Rows`; `ConceptDriver::frames()`) and one set of conventions for every driver; see Appendix B of the note.
+   Frame names changed in the process (for example `plan_steps` is now `steps`); the old names are gone.
 Exit per slice: write, read back, `verify`, and a tamper test, all as DataFrames.
 
 ## 3. One Judgment shape

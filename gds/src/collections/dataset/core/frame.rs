@@ -58,6 +58,34 @@ impl fmt::Display for FrameError {
 
 impl std::error::Error for FrameError {}
 
+impl FrameError {
+    /// The Concept refuses what the frames say (a fault of content). The one way to make this error.
+    pub fn refused(concept: &str, ground: impl Into<String>) -> Self {
+        Self::Refused {
+            concept: concept.to_string(),
+            ground: ground.into(),
+        }
+    }
+
+    /// A frame is not of its declared shape (a fault of shape).
+    pub fn schema(concept: &str, frame: &str, ground: impl Into<String>) -> Self {
+        Self::Schema {
+            concept: concept.to_string(),
+            frame: frame.to_string(),
+            ground: ground.into(),
+        }
+    }
+
+    /// Why, in words, whichever fault it is.
+    pub fn ground(&self) -> String {
+        match self {
+            Self::MissingFrame { frame, .. } => format!("the frame `{frame}` is missing"),
+            Self::Schema { ground, .. } | Self::Refused { ground, .. } => ground.clone(),
+            Self::Polars(message) => message.clone(),
+        }
+    }
+}
+
 impl From<PolarsError> for FrameError {
     fn from(error: PolarsError) -> Self {
         Self::Polars(error.to_string())
@@ -178,6 +206,27 @@ impl ConceptFrames {
         self
     }
 
+    /// These frames with `name` replaced by `frame` (or added): how a frame is edited without the others being touched.
+    pub fn replacing(&self, name: &str, frame: GDSDataFrame) -> Self {
+        let mut out = Self::new();
+        for (existing, current) in self.iter() {
+            out = out.with(existing, if existing == name { frame.clone() } else { current.clone() });
+        }
+        if self.get(name).is_none() {
+            out = out.with(name, frame);
+        }
+        out
+    }
+
+    /// The frame `name` as rows to read. Refused if it is missing.
+    pub fn rows<'a>(&'a self, concept: &'a str, name: &'a str) -> Result<crate::collections::dataset::core::table::Rows<'a>, FrameError> {
+        let frame = self.get(name).ok_or_else(|| FrameError::MissingFrame {
+            concept: concept.to_string(),
+            frame: name.to_string(),
+        })?;
+        Ok(crate::collections::dataset::core::table::Rows::of(concept, name, frame))
+    }
+
     pub fn get(&self, name: &str) -> Option<&GDSDataFrame> {
         self.frames
             .iter()
@@ -244,6 +293,15 @@ pub trait ConceptDriver: Sized {
     /// The Concept from frames. Refuses a frame that is missing or malformed, and anything the frames contradict.
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError>;
 
+    /// The Concept's frames, made *and checked*: of their declared shape, and such that they read back (a Concept only ever writes what it can
+    /// read). This is what callers use; `to_frames` is what a driver implements.
+    fn frames(&self) -> Result<ConceptFrames, FrameError> {
+        let frames = self.to_frames()?;
+        Self::check(&frames)?;
+        Self::from_frames(&frames)?;
+        Ok(frames)
+    }
+
     /// Every declared frame is present and of its declared shape.
     fn check(frames: &ConceptFrames) -> Result<(), FrameError> {
         for schema in Self::schemas() {
@@ -254,9 +312,7 @@ pub trait ConceptDriver: Sized {
 
     /// The Concept's content hash: that of its frames, which are checked as they are made.
     fn fingerprint(&self) -> Result<String, FrameError> {
-        let frames = self.to_frames()?;
-        Self::check(&frames)?;
-        Ok(frames.fingerprint())
+        Ok(self.frames()?.fingerprint())
     }
 }
 
@@ -512,5 +568,31 @@ mod tests {
         let frame = ConceptPrint::to_frame(&prints).unwrap();
         assert_eq!(ConceptPrint::from_frame(&frame).unwrap(), prints);
         assert_eq!(ConceptPrint::from_frame(&ConceptPrint::to_frame(&[]).unwrap()).unwrap(), vec![]);
+    }
+}
+
+/// Shared test support for the Concept drivers, so each is tested the same way.
+#[cfg(test)]
+pub(crate) mod testing {
+    use super::*;
+
+    /// A Concept read back from its own frames: made, checked, rebuilt, and given the same fingerprint it had.
+    pub fn round_trip<D: ConceptDriver>(concept: &D) -> D {
+        let frames = concept.frames().expect("the Concept's frames");
+        let back = D::from_frames(&frames).expect("read back");
+        assert_eq!(
+            back.fingerprint().expect("fingerprint"),
+            concept.fingerprint().expect("fingerprint"),
+            "a Concept read back keeps its fingerprint"
+        );
+        back
+    }
+
+    /// The ground of the refusal `frames` meet: they must be refused, by whichever fault.
+    pub fn refusal<D: ConceptDriver>(frames: &ConceptFrames) -> String {
+        match D::from_frames(frames) {
+            Err(error) => error.ground(),
+            Ok(_) => panic!("the frames were read, but they should be refused"),
+        }
     }
 }

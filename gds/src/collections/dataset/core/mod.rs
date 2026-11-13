@@ -20,6 +20,7 @@ pub mod metrics;
 pub mod plugin;
 pub mod schema;
 pub mod stdlib;
+pub mod table;
 pub mod utils;
 pub mod workspace;
 
@@ -42,4 +43,5 @@ pub use metrics::*;
 pub use plugin::*;
 pub use schema::*;
 pub use stdlib::*;
+pub use table::{Rows, Table};
 pub use workspace::*;

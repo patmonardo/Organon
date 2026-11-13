@@ -6,12 +6,12 @@
 //! | frame | what it is |
 //! |---|---|
 //! | `logic` | one row: `fingerprint` (the Logic's own) |
-//! | `logic_admitted` | the modules admitted, in dependency order: `position`, `module` |
-//! | `logic_edges` | the typed edges among them: `module`, `needs` |
-//! | `logic_refused` | the modules refused: `module`, `reason`, `ground` |
-//! | `logic_formulas` | the formulas: `position`, `kind`, `text`, `source` |
-//! | `logic_proofs` | the attempts to prove a formula from a layer: `position`, `layer`, `guideline`, `goal`, `calculus`, `disjoint`, `proved`, `premises`, `premise_count`, `trace` |
-//! | `logic_assumptions` | the extra assumptions of a proof: `proof`, `position`, `text` |
+//! | `admitted` | the modules admitted, in dependency order: `position`, `module` |
+//! | `edges` | the typed edges among them, as `(node, above)`: a module and the module it needs |
+//! | `refused` | the modules refused: `module`, `reason`, `ground` |
+//! | `formulas` | the formulas: `position`, `kind`, `text`, `source` |
+//! | `proofs` | the attempts to prove a formula from a layer: `position`, `layer`, `guideline`, `goal`, `calculus`, `disjoint`, `proved`, `premises`, `premise_count`, `trace` |
+//! | `assumptions` | the extra assumptions of a proof: `proof`, `position`, `text` |
 //!
 //! The admission outcome (admitted, edges, refused, fingerprint) is *derived* from the Language modules by admitting them again; it is stored so that
 //! reading back can compare the two, and a stored outcome that the modules do not give is refused by the caller. Here, reading back checks the
@@ -19,11 +19,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::collections::dataframe::pl::{Column, DataFrame, DataType, NamedFrom, Series};
-use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::frame::{
-    bools, strings, u64s, ConceptDriver, ConceptFrames, FrameError, FrameSchema,
-};
+use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::logic::{Calculus, Formula, ProofTrace};
 use crate::form::program::ProgramFeatureKind;
 
@@ -43,27 +41,12 @@ pub struct LogicFrames {
 }
 
 const LOGIC: &str = "logic";
-const ADMITTED: &str = "logic_admitted";
-const EDGES: &str = "logic_edges";
-const REFUSED: &str = "logic_refused";
-const FORMULAS: &str = "logic_formulas";
-const PROOFS: &str = "logic_proofs";
-const ASSUMPTIONS: &str = "logic_assumptions";
-
-fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::Refused {
-        concept: LogicFrames::CONCEPT.to_string(),
-        ground: ground.into(),
-    }
-}
-
-fn text_col(name: &str, values: Vec<Option<String>>) -> Column {
-    Series::new(name.into(), values).into()
-}
-
-fn some(values: impl IntoIterator<Item = String>) -> Vec<Option<String>> {
-    values.into_iter().map(Some).collect()
-}
+const ADMITTED: &str = "admitted";
+const EDGES: &str = "edges";
+const REFUSED: &str = "refused";
+const FORMULAS: &str = "formulas";
+const PROOFS: &str = "proofs";
+const ASSUMPTIONS: &str = "assumptions";
 
 impl ConceptDriver for LogicFrames {
     const CONCEPT: &'static str = "logic";
@@ -73,7 +56,7 @@ impl ConceptDriver for LogicFrames {
         vec![
             FrameSchema::closed(LOGIC, [("fingerprint", text())]),
             FrameSchema::closed(ADMITTED, [("position", DataType::UInt64), ("module", text())]),
-            FrameSchema::closed(EDGES, [("module", text()), ("needs", text())]),
+            FrameSchema::closed(EDGES, [("node", text()), ("above", text())]),
             FrameSchema::closed(
                 REFUSED,
                 [("module", text()), ("reason", text()), ("ground", text())],
@@ -110,204 +93,165 @@ impl ConceptDriver for LogicFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let one = DataFrame::new(
-            1,
-            vec![text_col("fingerprint", vec![Some(self.logic.clone())])],
-        )?;
-        let admitted = DataFrame::new(
-            self.admitted.len(),
-            vec![
-                Series::new("position".into(), (0..self.admitted.len() as u64).collect::<Vec<_>>()).into(),
-                text_col("module", some(self.admitted.iter().cloned())),
-            ],
-        )?;
-        let edges = DataFrame::new(
-            self.edges.len(),
-            vec![
-                text_col("module", some(self.edges.iter().map(|e| e.0.clone()))),
-                text_col("needs", some(self.edges.iter().map(|e| e.1.clone()))),
-            ],
-        )?;
-        let refusals = DataFrame::new(
-            self.refused.len(),
-            vec![
-                text_col("module", some(self.refused.iter().map(|r| r.0.clone()))),
-                text_col("reason", some(self.refused.iter().map(|r| r.1.clone()))),
-                text_col("ground", some(self.refused.iter().map(|r| r.2.clone()))),
-            ],
-        )?;
-        let formulas = DataFrame::new(
-            self.formulas.len(),
-            vec![
-                Series::new("position".into(), (0..self.formulas.len() as u64).collect::<Vec<_>>()).into(),
-                text_col("kind", some(self.formulas.iter().map(|f| f.kind.as_str().to_string()))),
-                text_col("text", some(self.formulas.iter().map(|f| f.text.clone()))),
-                text_col("source", some(self.formulas.iter().map(|f| f.source.clone()))),
-            ],
-        )?;
+        let c = Self::CONCEPT;
         let proofs = &self.proofs;
-        let proof_frame = DataFrame::new(
-            proofs.len(),
-            vec![
-                Series::new("position".into(), (0..proofs.len() as u64).collect::<Vec<_>>()).into(),
-                text_col("layer", some(proofs.iter().map(|p| p.layer.clone()))),
-                text_col("guideline", some(proofs.iter().map(|p| p.guideline.clone()))),
-                text_col("goal", some(proofs.iter().map(|p| p.goal.clone()))),
-                text_col("calculus", some(proofs.iter().map(|p| p.calculus.as_str().to_string()))),
-                Series::new("disjoint".into(), proofs.iter().map(|p| p.disjoint).collect::<Vec<_>>()).into(),
-                Series::new("proved".into(), proofs.iter().map(|p| p.proved).collect::<Vec<_>>()).into(),
-                text_col("premises", some(proofs.iter().map(|p| p.premises.clone()))),
-                Series::new("premise_count".into(), proofs.iter().map(|p| p.premise_count as u64).collect::<Vec<_>>()).into(),
-                text_col("trace", some(proofs.iter().map(|p| p.trace.clone()))),
-            ],
-        )?;
-        let (mut proof, mut position, mut assumption) = (vec![], vec![], vec![]);
-        for (at, p) in proofs.iter().enumerate() {
-            for (i, text) in p.assumptions.iter().enumerate() {
-                proof.push(at as u64);
+        let (mut owner, mut position, mut assumption) = (vec![], vec![], vec![]);
+        for (at, proof) in proofs.iter().enumerate() {
+            for (i, text) in proof.assumptions.iter().enumerate() {
+                owner.push(at as u64);
                 position.push(i as u64);
-                assumption.push(Some(text.clone()));
+                assumption.push(text.clone());
             }
         }
-        let assumptions = DataFrame::new(
-            proof.len(),
-            vec![
-                Series::new("proof".into(), proof).into(),
-                Series::new("position".into(), position).into(),
-                text_col("text", assumption),
-            ],
-        )?;
-        let frames = ConceptFrames::new()
-            .with(LOGIC, GDSDataFrame::new(one))
-            .with(ADMITTED, GDSDataFrame::new(admitted))
-            .with(EDGES, GDSDataFrame::new(edges))
-            .with(REFUSED, GDSDataFrame::new(refusals))
-            .with(FORMULAS, GDSDataFrame::new(formulas))
-            .with(PROOFS, GDSDataFrame::new(proof_frame))
-            .with(ASSUMPTIONS, GDSDataFrame::new(assumptions));
-        Self::check(&frames)?;
-        Ok(frames)
+        Ok(ConceptFrames::new()
+            .with(LOGIC, Table::new(c).text("fingerprint", [self.logic.clone()]).build()?)
+            .with(
+                ADMITTED,
+                Table::new(c)
+                    .positions("position", self.admitted.len())
+                    .text("module", self.admitted.iter().cloned())
+                    .build()?,
+            )
+            .with(
+                EDGES,
+                Table::new(c)
+                    .text("node", self.edges.iter().map(|e| e.0.clone()))
+                    .text("above", self.edges.iter().map(|e| e.1.clone()))
+                    .build()?,
+            )
+            .with(
+                REFUSED,
+                Table::new(c)
+                    .text("module", self.refused.iter().map(|r| r.0.clone()))
+                    .text("reason", self.refused.iter().map(|r| r.1.clone()))
+                    .text("ground", self.refused.iter().map(|r| r.2.clone()))
+                    .build()?,
+            )
+            .with(
+                FORMULAS,
+                Table::new(c)
+                    .positions("position", self.formulas.len())
+                    .text("kind", self.formulas.iter().map(|f| f.kind.as_str()))
+                    .text("text", self.formulas.iter().map(|f| f.text.clone()))
+                    .text("source", self.formulas.iter().map(|f| f.source.clone()))
+                    .build()?,
+            )
+            .with(
+                PROOFS,
+                Table::new(c)
+                    .positions("position", proofs.len())
+                    .text("layer", proofs.iter().map(|p| p.layer.clone()))
+                    .text("guideline", proofs.iter().map(|p| p.guideline.clone()))
+                    .text("goal", proofs.iter().map(|p| p.goal.clone()))
+                    .text("calculus", proofs.iter().map(|p| p.calculus.as_str()))
+                    .bool("disjoint", proofs.iter().map(|p| p.disjoint).collect())
+                    .bool("proved", proofs.iter().map(|p| p.proved).collect())
+                    .text("premises", proofs.iter().map(|p| p.premises.clone()))
+                    .u64("premise_count", proofs.iter().map(|p| p.premise_count as u64).collect())
+                    .text("trace", proofs.iter().map(|p| p.trace.clone()))
+                    .build()?,
+            )
+            .with(
+                ASSUMPTIONS,
+                Table::new(c)
+                    .u64("proof", owner)
+                    .u64("position", position)
+                    .text("text", assumption)
+                    .build()?,
+            ))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let get = |name: &str| frames.get(name).expect("checked");
-        let need = |value: Option<String>, what: &str| value.ok_or_else(|| refused(format!("a null {what}")));
-        let in_order = |positions: Vec<Option<u64>>, frame: &str| -> Result<(), FrameError> {
-            for (row, position) in positions.iter().enumerate() {
-                if *position != Some(row as u64) {
-                    return Err(refused(format!(
-                        "`{frame}` row {row} is position {position:?}: the rows are not in order from 0"
-                    )));
-                }
-            }
-            Ok(())
-        };
+        let c = Self::CONCEPT;
 
-        let one = get(LOGIC);
-        if one.row_count() != 1 {
-            return Err(refused(format!("`{LOGIC}` has {} rows, not one", one.row_count())));
-        }
-        let first = |column: &str| need(strings(one, column)?.remove(0), column);
-        let logic = first("fingerprint")?;
+        let header = frames.rows(c, LOGIC)?;
+        header.one()?;
+        let logic = header.text("fingerprint")?.remove(0);
 
-        let admitted_frame = get(ADMITTED);
-        in_order(u64s(admitted_frame, "position")?, ADMITTED)?;
-        let admitted = strings(admitted_frame, "module")?
+        let admitted = frames.rows(c, ADMITTED)?;
+        admitted.in_order("position")?;
+        let edges = frames.rows(c, EDGES)?.text_pairs("node", "above")?;
+
+        let refusals = frames.rows(c, REFUSED)?;
+        let refused = refusals
+            .text("module")?
             .into_iter()
-            .map(|m| need(m, "module"))
-            .collect::<Result<Vec<_>, _>>()?;
+            .zip(refusals.text("reason")?)
+            .zip(refusals.text("ground")?)
+            .map(|((module, reason), ground)| (module, reason, ground))
+            .collect();
 
-        let edge_frame = get(EDGES);
-        let edges = strings(edge_frame, "module")?
+        let formula_rows = frames.rows(c, FORMULAS)?;
+        formula_rows.in_order("position")?;
+        let mut formulas = Vec::new();
+        for ((kind, text), source) in formula_rows
+            .text("kind")?
             .into_iter()
-            .zip(strings(edge_frame, "needs")?)
-            .map(|(a, b)| Ok((need(a, "module")?, need(b, "needs")?)))
-            .collect::<Result<Vec<_>, FrameError>>()?;
-
-        let refusal_frame = get(REFUSED);
-        let refusals = strings(refusal_frame, "module")?
-            .into_iter()
-            .zip(strings(refusal_frame, "reason")?)
-            .zip(strings(refusal_frame, "ground")?)
-            .map(|((a, b), c)| Ok((need(a, "module")?, need(b, "reason")?, need(c, "ground")?)))
-            .collect::<Result<Vec<_>, FrameError>>()?;
-
-        let formula_frame = get(FORMULAS);
-        in_order(u64s(formula_frame, "position")?, FORMULAS)?;
-        let (kinds, texts, sources) = (
-            strings(formula_frame, "kind")?,
-            strings(formula_frame, "text")?,
-            strings(formula_frame, "source")?,
-        );
-        let mut formulas = Vec::with_capacity(kinds.len());
-        for row in 0..kinds.len() {
-            let kind = need(kinds[row].clone(), "kind")?;
+            .zip(formula_rows.text("text")?)
+            .zip(formula_rows.text("source")?)
+        {
             let kind = ProgramFeatureKind::parse(&kind)
-                .ok_or_else(|| refused(format!("`{kind}` is not a kind of formula")))?;
-            formulas.push(Formula::new(kind, need(texts[row].clone(), "text")?, need(sources[row].clone(), "source")?));
+                .ok_or_else(|| FrameError::refused(c, format!("`{kind}` is not a kind of formula")))?;
+            formulas.push(Formula::new(kind, text, source));
         }
 
+        let assumption_rows = frames.rows(c, ASSUMPTIONS)?;
         let mut assumptions: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
-        let assumption_frame = get(ASSUMPTIONS);
-        let (owner, at, text) = (
-            u64s(assumption_frame, "proof")?,
-            u64s(assumption_frame, "position")?,
-            strings(assumption_frame, "text")?,
-        );
-        for row in 0..owner.len() {
-            let (Some(owner), Some(at)) = (owner[row], at[row]) else {
-                return Err(refused(format!("`{ASSUMPTIONS}` has a null in row {row}")));
-            };
-            assumptions.entry(owner).or_default().push((at, need(text[row].clone(), "text")?));
+        for ((owner, at), text) in assumption_rows
+            .u64("proof")?
+            .into_iter()
+            .zip(assumption_rows.u64("position")?)
+            .zip(assumption_rows.text("text")?)
+        {
+            assumptions.entry(owner).or_default().push((at, text));
         }
 
-        let proof_frame = get(PROOFS);
-        in_order(u64s(proof_frame, "position")?, PROOFS)?;
+        let proof_rows = frames.rows(c, PROOFS)?;
+        proof_rows.in_order("position")?;
         let (layers, guidelines, goals, calculi) = (
-            strings(proof_frame, "layer")?,
-            strings(proof_frame, "guideline")?,
-            strings(proof_frame, "goal")?,
-            strings(proof_frame, "calculus")?,
+            proof_rows.text("layer")?,
+            proof_rows.text("guideline")?,
+            proof_rows.text("goal")?,
+            proof_rows.text("calculus")?,
         );
         let (disjoint, proved, premises, counts, traces) = (
-            bools(proof_frame, "disjoint")?,
-            bools(proof_frame, "proved")?,
-            strings(proof_frame, "premises")?,
-            u64s(proof_frame, "premise_count")?,
-            strings(proof_frame, "trace")?,
+            proof_rows.bool("disjoint")?,
+            proof_rows.bool("proved")?,
+            proof_rows.text("premises")?,
+            proof_rows.u64("premise_count")?,
+            proof_rows.text("trace")?,
         );
         let mut proofs = Vec::with_capacity(layers.len());
         for row in 0..layers.len() {
-            let calculus = need(calculi[row].clone(), "calculus")?;
-            let calculus = Calculus::parse(&calculus)
-                .ok_or_else(|| refused(format!("`{calculus}` is not a calculus")))?;
+            let calculus = Calculus::parse(&calculi[row])
+                .ok_or_else(|| FrameError::refused(c, format!("`{}` is not a calculus", calculi[row])))?;
             let mut own = assumptions.remove(&(row as u64)).unwrap_or_default();
             own.sort_by_key(|(at, _)| *at);
             if own.iter().enumerate().any(|(i, (at, _))| *at != i as u64) {
-                return Err(refused(format!("proof {row}: the assumptions are not in order from 0")));
+                return Err(FrameError::refused(c, format!("proof {row}: the assumptions are not in order from 0")));
             }
             proofs.push(ProofTrace {
-                layer: need(layers[row].clone(), "layer")?,
-                guideline: need(guidelines[row].clone(), "guideline")?,
-                goal: need(goals[row].clone(), "goal")?,
-                assumptions: own.into_iter().map(|(_, t)| t).collect(),
-                disjoint: disjoint[row].ok_or_else(|| refused("`disjoint` is null"))?,
+                layer: layers[row].clone(),
+                guideline: guidelines[row].clone(),
+                goal: goals[row].clone(),
+                assumptions: own.into_iter().map(|(_, text)| text).collect(),
+                disjoint: disjoint[row],
                 calculus,
-                proved: proved[row].ok_or_else(|| refused("`proved` is null"))?,
-                premises: need(premises[row].clone(), "premises")?,
-                premise_count: counts[row].ok_or_else(|| refused("`premise_count` is null"))? as usize,
-                trace: need(traces[row].clone(), "trace")?,
+                proved: proved[row],
+                premises: premises[row].clone(),
+                premise_count: counts[row] as usize,
+                trace: traces[row].clone(),
             });
         }
         if let Some(stray) = assumptions.keys().next() {
-            return Err(refused(format!("`{ASSUMPTIONS}` has assumptions for proof {stray}, which is not a proof")));
+            return Err(FrameError::refused(c, format!("`{ASSUMPTIONS}` has assumptions for proof {stray}, which is not a proof")));
         }
         Ok(Self {
             logic,
-            admitted,
+            admitted: admitted.text("module")?,
             edges,
-            refused: refusals,
+            refused,
             formulas,
             proofs,
         })
@@ -317,6 +261,8 @@ impl ConceptDriver for LogicFrames {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
 
     fn logic() -> LogicFrames {
         let proof = |goal: &str, proved: bool, assumptions: &[&str]| ProofTrace {
@@ -344,22 +290,11 @@ mod tests {
         }
     }
 
-    fn with(frames: &ConceptFrames, name: &str, replacement: GDSDataFrame) -> ConceptFrames {
-        let mut out = ConceptFrames::new();
-        for (existing, frame) in frames.iter() {
-            out = out.with(existing, if existing == name { replacement.clone() } else { frame.clone() });
-        }
-        out
-    }
-
     #[test]
     fn the_logic_its_formulas_and_its_proofs_round_trip_through_seven_frames() {
         let before = logic();
-        let frames = before.to_frames().expect("frames");
-        assert_eq!(frames.names().count(), 7);
-        let after = LogicFrames::from_frames(&frames).expect("read back");
-        assert_eq!(after, before);
-        assert_eq!(after.fingerprint().unwrap(), before.fingerprint().unwrap());
+        assert_eq!(before.frames().expect("frames").names().count(), 7);
+        assert_eq!(round_trip(&before), before);
         // A changed verdict is another fingerprint.
         let mut other = logic();
         other.proofs[1].proved = true;
@@ -373,34 +308,22 @@ mod tests {
             proofs: vec![],
             ..logic()
         };
-        assert_eq!(LogicFrames::from_frames(&bare.to_frames().unwrap()).unwrap(), bare);
+        assert_eq!(round_trip(&bare), bare);
     }
 
     #[test]
     fn frames_that_say_something_the_logic_refuses_are_refused_with_their_ground() {
-        let frames = logic().to_frames().expect("frames");
-        let refusal = |frames: &ConceptFrames| match LogicFrames::from_frames(frames) {
-            Err(FrameError::Refused { ground, .. }) => ground,
-            other => panic!("expected a refusal, got {other:?}"),
+        let frames = logic().frames().expect("frames");
+        let set = |frame: &str, edit: crate::collections::dataframe::GDSExpr| {
+            frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
-        let set = |frame: &str, column: &str, value: &str| {
-            with(&frames, frame, frames.get(frame).unwrap().with_columns(&[crate::collections::dataframe::lit(value).alias(column)]).unwrap())
-        };
-        assert!(refusal(&set("logic_formulas", "kind", "poem")).contains("`poem` is not a kind of formula"));
-        assert!(refusal(&set("logic_proofs", "calculus", "oracle")).contains("`oracle` is not a calculus"));
+        assert!(refusal::<LogicFrames>(&set("formulas", lit("poem").alias("kind"))).contains("`poem` is not a kind of formula"));
+        assert!(refusal::<LogicFrames>(&set("proofs", lit("oracle").alias("calculus"))).contains("`oracle` is not a calculus"));
 
-        // An assumption for a proof that is not there.
-        let assumptions = frames.get("logic_assumptions").unwrap();
-        let stray = assumptions
-            .with_columns(&[crate::collections::dataframe::lit(9).cast(DataType::UInt64).alias("proof")])
-            .unwrap();
-        assert!(refusal(&with(&frames, "logic_assumptions", stray)).contains("which is not a proof"));
-
-        // A proof out of order.
-        let proofs = frames.get("logic_proofs").unwrap();
-        let shifted = proofs
-            .with_columns(&[(crate::collections::dataframe::col("position") + crate::collections::dataframe::lit(1).cast(DataType::UInt64)).alias("position")])
-            .unwrap();
-        assert!(refusal(&with(&frames, "logic_proofs", shifted)).contains("not in order from 0"));
+        // An assumption for a proof that is not there, and a proof out of order.
+        let stray = set("assumptions", lit(9).cast(DataType::UInt64).alias("proof"));
+        assert!(refusal::<LogicFrames>(&stray).contains("which is not a proof"));
+        let shifted = set("proofs", (col("position") + lit(1).cast(DataType::UInt64)).alias("position"));
+        assert!(refusal::<LogicFrames>(&shifted).contains("not in order from 0"));
     }
 }
