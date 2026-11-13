@@ -9,6 +9,7 @@
 
 mod base;
 mod core;
+mod frames;
 pub mod expr;
 pub mod lazy;
 pub mod series;
@@ -16,6 +17,7 @@ pub mod streaming;
 
 pub use base::*;
 pub use core::*;
+pub use frames::{AppearanceFrames, LazyPlanFrames, LoweredPlanFrames};
 pub use expr::*;
 pub use lazy::*;
 pub use series::*;

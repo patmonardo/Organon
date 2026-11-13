@@ -41,7 +41,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::pl::{Column, DataFrame, NamedFrom, PolarsError, Series};
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
-use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::base_frame::{
+    AppearanceFrames, BaseFrame, LazyPlanFrames, LoweredPlanFrames,
+};
 use crate::collections::dataset::core::frame::{
     strings, u64s, ConceptDriver, ConceptFrames, ConceptPrint, FrameError, Instance,
 };
@@ -394,21 +396,12 @@ impl FrameFolder {
             }
         }
 
-        // bf: the Base, its three members: what appeared, the Features' deferred
+        // bf: the Base, its three members as three Concepts: what appeared, the Features' deferred
         // computation of the source, and the lowered plan that realized it.
         let base = materialization.base();
-        parquet::write_table(&self.file("bf", "dataframe", stage, "parquet"), base.dataframe())?;
-        fs::write(
-            self.file("bf", "lazyframe", stage, "dsl"),
-            base.lazyframe().plan().to_bytes()?,
-        )?;
-        fs::write(self.file("bf", "plan", stage, "dsl"), base.plan().to_bytes()?)?;
-        let explain = format!(
-            "-- authored --\n{}\n\n-- optimized --\n{}\n",
-            materialization.lowered().explain(false)?,
-            materialization.optimized()?.explain()
-        );
-        fs::write(self.file("bf", "plan", stage, "explain.txt"), explain)?;
+        prints.push(self.write_concept_files("bf", stage, &AppearanceFrames(base.dataframe().clone()))?);
+        prints.push(self.write_concept_files("bf", stage, &LazyPlanFrames(base.lazyframe().plan()))?);
+        prints.push(self.write_concept_files("bf", stage, &LoweredPlanFrames(base.plan().clone()))?);
 
         // mf: the Concept, Model, Feature and Plan, and the account of the doing.
         let persistent = materialization.persistent_model();
@@ -567,11 +560,7 @@ impl FrameFolder {
     }
 
     pub fn read_appearance(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
-        let path = self.file("bf", "dataframe", stage, "parquet");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(parquet::read_table(&path)?)
+        Ok(self.read_concept::<AppearanceFrames>("bf", stage)?.0)
     }
 
     /// The refusals of a stage as a DataFrame with `feature`, `reason`, `ground`: the Features that did not appear, from the Feature
@@ -818,11 +807,7 @@ impl FrameFolder {
 
     /// The Features' deferred computation of a stage's source, before the Plan.
     pub fn read_lazyframe(&self, stage: usize) -> Result<GDSLazyFrame, FrameFolderError> {
-        let path = self.file("bf", "lazyframe", stage, "dsl");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(GDSPlan::from_bytes(&fs::read(path)?)?.lazy())
+        Ok(self.read_concept::<LazyPlanFrames>("bf", stage)?.0.lazy())
     }
 
     /// The Base a stage left: `<GDSDataFrame, GDSLazyFrame, GDSPlan>`.
@@ -836,11 +821,7 @@ impl FrameFolder {
 
     /// The lowered Polars plan of a stage, as it was run.
     pub fn read_plan(&self, stage: usize) -> Result<GDSPlan, FrameFolderError> {
-        let path = self.file("bf", "plan", stage, "dsl");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(GDSPlan::from_bytes(&fs::read(path)?)?)
+        Ok(self.read_concept::<LoweredPlanFrames>("bf", stage)?.0)
     }
 
     pub fn read_image(&self, stage: usize) -> Result<OntologyDataFrameImage, FrameFolderError> {
@@ -873,16 +854,27 @@ impl FrameFolder {
                     reason: "the MetaFrame's instance is not the Base's: they share one appearance".to_string(),
                 });
             }
-            for (frame, folder, extension) in [("bf", "lazyframe", "dsl"), ("bf", "plan", "dsl")] {
-                let path = self.file(frame, folder, index, extension);
-                if !path.exists() {
-                    return Err(FrameFolderError::Missing { path });
-                }
+            // What appeared is still what the stage concluded as.
+            let found = self.read_appearance(index)?.fingerprint();
+            if found != base.end {
+                return Err(FrameFolderError::Tampered {
+                    stage: index,
+                    expected: base.end.clone(),
+                    found,
+                });
             }
 
             // Every Concept's frames: they read as the Concept, and give the fingerprint they had when written.
             let prints = self.read_prints(index)?;
-            let mut expected: Vec<(&str, &str)> = vec![("mf", "model"), ("mf", "feature"), ("mf", "plan"), ("mf", "image")];
+            let mut expected: Vec<(&str, &str)> = vec![
+                ("bf", "dataframe"),
+                ("bf", "lazyframe"),
+                ("bf", "plan"),
+                ("mf", "model"),
+                ("mf", "feature"),
+                ("mf", "plan"),
+                ("mf", "image"),
+            ];
             if find("lf").is_some() {
                 expected.extend([("lf", "corpus"), ("lf", "language"), ("lf", "logic")]);
             }
@@ -895,6 +887,9 @@ impl FrameFolder {
                         reason: format!("no fingerprint was recorded for `{level}/{concept}`"),
                     })?;
                 let found = match (*level, *concept) {
+                    ("bf", "dataframe") => self.stored_print::<AppearanceFrames>(level, index)?,
+                    ("bf", "lazyframe") => self.stored_print::<LazyPlanFrames>(level, index)?,
+                    ("bf", "plan") => self.stored_print::<LoweredPlanFrames>(level, index)?,
                     ("mf", "model") => self.stored_print::<ModelFrames>(level, index)?,
                     ("mf", "feature") => self.stored_print::<FeatureFrames>(level, index)?,
                     ("mf", "plan") => self.stored_print::<PlanFrames>(level, index)?,
@@ -923,14 +918,6 @@ impl FrameFolder {
                 });
             }
 
-            let found = self.read_appearance(index)?.fingerprint();
-            if found != base.end {
-                return Err(FrameFolderError::Tampered {
-                    stage: index,
-                    expected: base.end.clone(),
-                    found,
-                });
-            }
             // A Corpus written beside a stage that is not a LogicFrame's is checked too.
             if find("lf").is_none() && self.file("lf", "corpus", index, "layer_forms.parquet").exists() {
                 self.read_concept::<CorpusFrames>("lf", index)?;
@@ -1213,7 +1200,7 @@ impl FrameFolder {
                 .find(|(name, _)| *name == record.name)
                 .map(|(_, expr)| expr.clone())
                 .ok_or_else(|| FrameFolderError::Malformed {
-                    path: self.file("bf", "plan", stage, "dsl"),
+                    path: self.file("bf", "plan", stage, "plan.parquet"),
                     reason: format!(
                         "the lowered plan holds no expression for the executed Feature `{}`",
                         record.name
@@ -1450,9 +1437,9 @@ mod tests {
             folder.read_plan(0).expect("plan").kinds(),
             stage.lowered().kinds()
         );
-        let explain =
-            fs::read_to_string(folder.path().join("bf/plan/0000.explain.txt")).expect("explain");
-        assert!(explain.contains("authored") && explain.contains("optimized"));
+        // The plan is stored as a frame, and what the stage ran is derived from it when wanted.
+        let explain = folder.read_plan(0).expect("plan").explain(false).expect("explain");
+        assert_eq!(explain, stage.lowered().explain(false).expect("explain"));
         // mf: the account of the doing.
         let refusals = folder.read_refusals(0).expect("refusals");
         assert_eq!(refusals.shape(), (1, 3));
@@ -2088,7 +2075,7 @@ mod tests {
 
         // Another frame in place of the appearance.
         let other = tbl_def!((value: i64 => [9, 9, 9]), (double: i64 => [9, 9, 9])).expect("frame");
-        parquet::write_table(&folder.file("bf", "dataframe", 0, "parquet"), &other)
+        parquet::write_table(&folder.file("bf", "dataframe", 0, "dataframe.parquet"), &other)
             .expect("tamper");
         assert!(matches!(
             folder.verify(),
@@ -2101,7 +2088,7 @@ mod tests {
 
         // A stage with a file missing.
         parquet::write_table(
-            &folder.file("bf", "dataframe", 0, "parquet"),
+            &folder.file("bf", "dataframe", 0, "dataframe.parquet"),
             stage.appearance().table(),
         )
         .expect("restore");

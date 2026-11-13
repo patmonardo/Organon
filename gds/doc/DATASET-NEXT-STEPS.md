@@ -77,16 +77,10 @@ Prover9 as a `Prover` and Mace4 as a `ModelBuilder` returning a `Valuation` (a c
 0, then 1, then 2.1 and 2.2 (one Concept proves the pattern), then 3, then the rest of 2, then 4, then 5 and 6. Step 4 may move earlier if the author wants
 GDSL to drive the Dataset sooner; it does not depend on 2.
 
-## The one decision left in step 2: the Polars plan
+## The Polars plan (provisional)
 
-`.frame/` is DataFrames everywhere except three files per stage under `bf/`: the lazy plan, the lowered plan (Polars' own serialized bytes), and `explain.txt`.
-Restoring a stage recovers each executed Feature's *expression* from the lowered plan (`GDSPlan::added_columns`), so the bytes are the only persisted form of a Feature's
-expression. Options:
-
-1. **Binary column**: the plan bytes as one row of a frame. Exact and opaque; a DataFrame in letter, a blob in spirit.
-2. **Rows per plan node** (`position`, `kind`, `expression text`, inputs): Polars-native and queryable, but lossy: a stage could be inspected, not restored.
-3. **Feature expressions as expression trees** (a node and an edge table, like the feature structures): restorable and queryable, and the "tight tree store" use of Polars; it
-   needs an `Expr` decomposition for the expressions Features are built from (`col`, `lit`, operators, `str().len_chars()`, ...), and refuses one it cannot decompose.
-4. **Both 2 and 3**: store the Features' expressions as trees, derive the plan, and record the plan's explain text and node kinds as rows for inspection.
-
-My lean is 4 (restorable and inspectable, nothing opaque), with 1 as the fallback for an expression the decomposition does not cover. It is the author's call.
+The Component persistent forms are not settled (2026-11-13, author): the Dataset's persistence is simple logic for now, and richer framing (user-defined types such as a
+FormDB record, Document "Defined Types" in the Corpus) waits until those needs exist. So the Polars plan is stored the simple way: Polars' own serialized bytes in
+a `Binary` column of a one-row frame (`base_frame/frames.rs`: `LazyPlanFrames`, `LoweredPlanFrames`), each its own Concept of the Base; the appearance is the `dataframe`
+Concept; `explain` text is derived, not stored. **Nothing under `.frame/` is now anything but Parquet.** Options for later, when a plan needs to be queried or its
+Feature expressions restored without the bytes: rows per node, or Feature expressions as expression trees (a node and an edge table).
