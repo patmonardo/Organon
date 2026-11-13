@@ -103,7 +103,7 @@ pub struct TaxonomyDiff {
 /// How the *cases* of "is `sort`" (the sort and every sort below it) differ between an older and a newer
 /// hierarchy. This is the change in **possible meaning under the Form**: it counts a sort that was only added,
 /// because "kind is fish" has gained a possible case when a sort is added beneath `fish`, whether or not any
-/// row has it. For the change in **truth on these rows** see [`CasesChange::on_values`].
+/// row has it. For the change in the answer over the **values a DataFrame holds** see [`CasesChange::on_values`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CasesChange {
     /// Cases there now are (the sort itself, or a sort now at or below it) that there were not.
@@ -112,7 +112,9 @@ pub struct CasesChange {
     pub lost: BTreeSet<String>,
 }
 
-/// What a [`CasesChange`] does to a particular set of values (the kinds a DataFrame holds).
+/// What a [`CasesChange`] does to a particular set of values (the kinds a DataFrame holds). These are **kind
+/// labels, not rows**: three rows holding `whale` give `whale` once. A claim about *which rows* changed needs the
+/// DataFrame's row identity and its valuation (which row holds which value), which this does not have.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ValuesChange {
     /// Values present whose answer is now true and was not.
@@ -127,8 +129,9 @@ impl CasesChange {
         self.gained.is_empty() && self.lost.is_empty()
     }
 
-    /// The same change over the values a DataFrame actually holds: a gained case no row has changes no row.
-    /// So the possible meaning can change while the result on these rows does not.
+    /// The same change over the distinct values a DataFrame actually holds: a gained case that no value present
+    /// has changes nothing present. So the possible meaning can change while the answer over the values present
+    /// does not. Reports labels, not rows (see [`ValuesChange`]).
     pub fn on_values<'a>(&self, present: impl IntoIterator<Item = &'a str>) -> ValuesChange {
         let present: BTreeSet<&str> = present.into_iter().collect();
         ValuesChange {
@@ -733,8 +736,15 @@ mod tests {
         let fish = older.cases_changed(&newer, "fish");
         assert_eq!(fish.gained, set(&["salmon"]));
         assert!(!fish.is_unchanged(), "possible meaning changed");
-        assert!(fish.on_values(rows).is_unchanged(), "no current row has a salmon");
-        assert_eq!(fish.on_values(["dog", "salmon"]).became_true, set(&["salmon"]), "a row that does, would");
+        assert!(fish.on_values(rows).is_unchanged(), "no value present is a salmon");
+        assert_eq!(fish.on_values(["dog", "salmon"]).became_true, set(&["salmon"]), "a value that is, would flip");
+
+        // the seam: labels, not rows. Three rows holding `whale` are reported as `whale`, once.
+        let mut moved = base.to_vec();
+        moved.retain(|edge| *edge != ("whale", "fish"));
+        moved.push(("whale", "mammal"));
+        let flipped = older.cases_changed(&animals(&moved), "fish").on_values(["whale", "whale", "whale", "dog"]);
+        assert_eq!(flipped.became_false, set(&["whale"]));
 
         // a sort the older hierarchy lacked has no cases there; one removed loses all of them
         assert_eq!(older.cases("salmon"), set(&[]));

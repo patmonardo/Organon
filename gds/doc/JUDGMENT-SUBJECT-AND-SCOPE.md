@@ -46,12 +46,16 @@ When a Taxonomy changes, a judgment `[kind='S']` can change in two different sen
 | Horizon | Question | Code |
 |---|---|---|
 | **Possible meaning under the Form** | which cases can "is S" now have (S and every sort below it), whether or not any row has them? | `Taxonomy::cases_changed(&newer, "S")` gives a `CasesChange { gained, lost }`; a sort added beneath S is a gained case |
-| **Result on these rows** | which rows of this DataFrame change their answer? | `CasesChange::on_values(kinds_present)` gives a `ValuesChange { became_true, became_false }` |
+| **Answer over the values present** | which of the kinds this DataFrame holds change their answer? | `CasesChange::on_values(kinds_present)` gives a `ValuesChange { became_true, became_false }` (kind labels, not rows) |
 
-The second is the first restricted to the values the DataFrame holds, so the possible meaning can change while the result does not. In
+The second is the first restricted to the distinct values the DataFrame holds, so the possible meaning can change while the answer over the values present does not. In
 `examples/dataset_judgment.rs`, adding `salmon` under `fish` gains a case for `[kind='fish']` (and `[kind='animal']`), and changes no row, since no
-row is a salmon. Reporting only the current rows would hide that semantic change behind an unchanged result. The earlier
+row is a salmon. Reporting only the current data would hide that semantic change behind an unchanged result. The earlier
 `TaxonomyDiff::changes_extension_of` mixed the two (shared sorts only, so an added sort was ignored) and was replaced by these, with no alias.
+
+**A seam, stated.** `ValuesChange` reports kind *labels*, not row identities: three rows holding `whale` give `whale` once (pinned by a test).
+That is a sound taxonomy-level diagnostic. A claim about *which rows* changed needs the DataFrame's row identity and its valuation (which row holds
+which value). Candidate place to build it: `FormedFrame` already has a key and a typed `kind` column; not built, and not decided.
 
 ## Proposed client call and inspectable result (sketch, not implemented)
 
@@ -65,7 +69,7 @@ let stale  = model.revise(branches).affects(&report)?; // exactly the judgments 
 ```
 
 Inspectable: a table with one row per judgment, `of`, what it tests, admitted or refused and why, the hierarchy fingerprint its extension was made
-under, and after a revision both horizons: the change in possible meaning and the change on these rows. The names are placeholders; whether this is a new type or the existing
+under, and after a revision both horizons: the change in possible meaning and the change over the values present (and, once row identity exists, which rows). The names are placeholders; whether this is a new type or the existing
 `MetaFrame` path with a changed `prepare_model` is not decided.
 
 ## Not changed

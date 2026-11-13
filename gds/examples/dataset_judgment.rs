@@ -105,10 +105,11 @@ const KINDS: [&str; 5] = ["dog", "cat", "whale", "trout", "tree"];
 
 /// Two answers to "what did the revision do to `[kind='<sort>']`?":
 /// - possible meaning under the Form: the cases of "is <sort>" (the sort and every sort below it), whether or not any row has them;
-/// - the result on these rows: that difference, over the values the DataFrame holds.
+/// - the answer over the values present: that difference, restricted to the kinds the DataFrame holds. These are
+///   kind labels, not rows (three whale rows would still say `whale` once); which rows flip needs row identity.
 fn report_two_horizons(older: &MeaningSchema, newer: &MeaningSchema, rows: [&str; 5]) {
     let (before, after) = (older.taxonomy().expect("a hierarchy"), newer.taxonomy().expect("a hierarchy"));
-    println!("    {:<18} {:<36} {}", "sentence", "possible meaning (the Form)", "result on these rows");
+    println!("    {:<18} {:<36} {}", "sentence", "possible meaning (the Form)", "over the values present (kinds)");
     for sort in ["mammal", "fish", "dog", "animal", "plant"] {
         let cases = before.cases_changed(after, sort);
         let seen = cases.on_values(rows);
@@ -215,7 +216,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("  edit:    {}  ->  {}", grown.edit, grown.compatibility);
     report_two_horizons(&form, &growth.build()?, KINDS);
     println!(
-        "  `is_fish` keeps the same result on these rows, and can now mean something it could not: the\n  semantic change is real, and hidden if only the current rows are reported."
+        "  `is_fish` keeps the same answer over the values present, and can now mean something it could not: the\n  semantic change is real, and hidden if only the current data is reported."
     );
     Ok(())
 }

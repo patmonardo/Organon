@@ -489,4 +489,4 @@ one judgment from another (`dog` under `mammal` is not used as an inference step
 hierarchy (an old Feature object keeps its old extension), and the example now says so. The `is_plant` comment wrongly said the Form does not license
 it; the Form licenses it, and it contradicts the animal seed. The central result is **order dependence**: it is now an executable diagnostic
 (`meta_frame::frame::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order`), `Taxonomy::cases_changed` says, in two separate senses (possible
-meaning under the Form, and the result on these rows), which judgments a branch change affects, and `JUDGMENT-SUBJECT-AND-SCOPE.md` sketches subject and scope from that case (provisional, nothing implemented).
+meaning under the Form, and the answer over the values present: kind labels, not rows), which judgments a branch change affects, and `JUDGMENT-SUBJECT-AND-SCOPE.md` sketches subject and scope from that case (provisional, nothing implemented).
