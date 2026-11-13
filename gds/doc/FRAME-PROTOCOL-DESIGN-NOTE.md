@@ -9,7 +9,7 @@ small: the lifecycle of Falsity (`ADR-2026-11-13-LIFECYCLE-OF-FALSITY.md`) is pa
   `folder.rs` is "a weak abstraction" and becomes a util beneath it.
 - `bf`, `mf` and `lf` are each a **Begin:End Frame** with a triad of Concept sub-frames. Their roots
   (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) each manifest the root protocol; only they link
-  to `core/frame.rs`. The LogicFrame is the master: it drives the Dyad `(BaseFrame, MetaFrame)`.
+  to `core/frame.rs`. The LogicFrame is the root that drives the Dyad `(BaseFrame, MetaFrame)`.
 - Each Concept triad has a `frames.rs` that is a **driver** connecting its Concept to the frame bus.
 - Nothing under `.frame/` is JSON or TXT: only DataFrames.
 - The root layer is rigid and precise; the Concept layer is more general.
@@ -91,7 +91,7 @@ are today). The root only checks that the Concept frame is still a member of the
 | `read_modules`, taxonomies | `language/frames.rs` |
 | `LogicRecord`, `ProofRecord`, formulas | `logic/frames.rs` |
 | `Restored`, `restore`, `replay`, `build_*` | `meta_frame/frame.rs` |
-| `write_logic_frame`, `resume_logic`, `ResumedLogic` | `logic_frame/frame.rs` (the master) |
+| `write_logic_frame`, `resume_logic`, `ResumedLogic` | `logic_frame/frame.rs` (the root of the Dyad) |
 | `BaseFrame` members | `base_frame/frame.rs` |
 | `.frame/frame.json`, `history/*.json`, `mf/*.json`, `lf/*.json`, `*.txt`, `*.dsl` | DataFrames |
 
