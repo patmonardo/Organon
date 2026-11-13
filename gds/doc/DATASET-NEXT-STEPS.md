@@ -40,8 +40,13 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
 4. **Feature and Plan**: **done**. `feature/frames.rs` (`FeatureFrames`: `features` with status and ground, `dependencies`, `mark_nodes`/`mark_edges`; the admission
    frame is merged into `features`) and `plan/frames.rs` (`PlanFrames`: `plan`, `plan_steps`, `plan_columns`; *our* Plan, with raw steps recorded by kind). The
    `mf/plan/*.txt` rendering is not stored. Still to do: the Polars plan under `bf/` (`.dsl` bytes and `explain.txt`) and `mf/image`.
-5. **Language and Logic**: modules (as frames by payload kind), formulas, proofs, refusals.
-6. The instance record (`history`) and `folder.rs` reduced to the util.
+5. **Language and Logic**: **done**. `language/frames.rs` (`LanguageFrames`: eight frames, every module re-fingerprinted on read) and `logic/frames.rs` (`LogicFrames`:
+   admission outcome, formulas, proofs; the outcome is compared with re-admitting the stored modules). The Box 3 image too (`model/frames.rs`, `ImageFrames`).
+6. **The instance and the manifest: done.** `core/frame.rs` has `Instance` (a row per Frame: `level`, `beginning`, `end`, `mode`) and `ConceptPrint` (the fingerprint each
+   Concept's frames had when written); `history/NNNN.instance.parquet` is written last and `history/NNNN.concepts.parquet` before it; `verify` recomputes every Concept's
+   fingerprint from its stored frames (`ConceptTampered`), so a frame altered after it was written is found even if it still reads. `frame.parquet` is the manifest.
+   `StageEntry` is now assembled from the frames, not stored. **Left, and a decision:** the Polars plan under `bf/` (`lazyframe/*.dsl`, `plan/*.dsl`, `plan/*.explain.txt`):
+   rows, a binary column, or Feature expressions as expression trees. See the note below.
 Exit per slice: write, read back, `verify`, and a tamper test, all as DataFrames.
 
 ## 3. One Judgment shape
@@ -71,3 +76,17 @@ Prover9 as a `Prover` and Mace4 as a `ModelBuilder` returning a `Valuation` (a c
 
 0, then 1, then 2.1 and 2.2 (one Concept proves the pattern), then 3, then the rest of 2, then 4, then 5 and 6. Step 4 may move earlier if the author wants
 GDSL to drive the Dataset sooner; it does not depend on 2.
+
+## The one decision left in step 2: the Polars plan
+
+`.frame/` is DataFrames everywhere except three files per stage under `bf/`: the lazy plan, the lowered plan (Polars' own serialized bytes), and `explain.txt`.
+Restoring a stage recovers each executed Feature's *expression* from the lowered plan (`GDSPlan::added_columns`), so the bytes are the only persisted form of a Feature's
+expression. Options:
+
+1. **Binary column**: the plan bytes as one row of a frame. Exact and opaque; a DataFrame in letter, a blob in spirit.
+2. **Rows per plan node** (`position`, `kind`, `expression text`, inputs): Polars-native and queryable, but lossy: a stage could be inspected, not restored.
+3. **Feature expressions as expression trees** (a node and an edge table, like the feature structures): restorable and queryable, and the "tight tree store" use of Polars; it
+   needs an `Expr` decomposition for the expressions Features are built from (`col`, `lit`, operators, `str().len_chars()`, ...), and refuses one it cannot decompose.
+4. **Both 2 and 3**: store the Features' expressions as trees, derive the plan, and record the plan's explain text and node kinds as rows for inspection.
+
+My lean is 4 (restorable and inspectable, nothing opaque), with 1 as the fallback for an expression the decomposition does not cover. It is the author's call.

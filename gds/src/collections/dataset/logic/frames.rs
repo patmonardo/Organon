@@ -5,16 +5,13 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `logic` | one row: `beginning` and `end` (the `lf` fingerprints of the stage), `fingerprint` (the Logic's own) |
+//! | `logic` | one row: `fingerprint` (the Logic's own) |
 //! | `logic_admitted` | the modules admitted, in dependency order: `position`, `module` |
 //! | `logic_edges` | the typed edges among them: `module`, `needs` |
 //! | `logic_refused` | the modules refused: `module`, `reason`, `ground` |
 //! | `logic_formulas` | the formulas: `position`, `kind`, `text`, `source` |
 //! | `logic_proofs` | the attempts to prove a formula from a layer: `position`, `layer`, `guideline`, `goal`, `calculus`, `disjoint`, `proved`, `premises`, `premise_count`, `trace` |
 //! | `logic_assumptions` | the extra assumptions of a proof: `proof`, `position`, `text` |
-//!
-//! **Transitional:** `beginning` and `end` are the stage's `lf` instance record, not the Logic's; they sit here until the root Frame holds
-//! its instances (`core/frame.rs`).
 //!
 //! The admission outcome (admitted, edges, refused, fingerprint) is *derived* from the Language modules by admitting them again; it is stored so that
 //! reading back can compare the two, and a stored outcome that the modules do not give is refused by the caller. Here, reading back checks the
@@ -33,10 +30,6 @@ use crate::form::program::ProgramFeatureKind;
 /// What the `lf` Frame's Logic Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogicFrames {
-    /// The `lf` Beginning of the stage (transitional: see the module docs).
-    pub beginning: String,
-    /// The `lf` End of the stage (transitional).
-    pub end: String,
     /// The Logic's fingerprint: its modules in order, and their edges.
     pub logic: String,
     /// The modules admitted, in dependency order.
@@ -78,10 +71,7 @@ impl ConceptDriver for LogicFrames {
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
-            FrameSchema::closed(
-                LOGIC,
-                [("beginning", text()), ("end", text()), ("fingerprint", text())],
-            ),
+            FrameSchema::closed(LOGIC, [("fingerprint", text())]),
             FrameSchema::closed(ADMITTED, [("position", DataType::UInt64), ("module", text())]),
             FrameSchema::closed(EDGES, [("module", text()), ("needs", text())]),
             FrameSchema::closed(
@@ -122,11 +112,7 @@ impl ConceptDriver for LogicFrames {
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let one = DataFrame::new(
             1,
-            vec![
-                text_col("beginning", vec![Some(self.beginning.clone())]),
-                text_col("end", vec![Some(self.end.clone())]),
-                text_col("fingerprint", vec![Some(self.logic.clone())]),
-            ],
+            vec![text_col("fingerprint", vec![Some(self.logic.clone())])],
         )?;
         let admitted = DataFrame::new(
             self.admitted.len(),
@@ -223,7 +209,7 @@ impl ConceptDriver for LogicFrames {
             return Err(refused(format!("`{LOGIC}` has {} rows, not one", one.row_count())));
         }
         let first = |column: &str| need(strings(one, column)?.remove(0), column);
-        let (beginning, end, logic) = (first("beginning")?, first("end")?, first("fingerprint")?);
+        let logic = first("fingerprint")?;
 
         let admitted_frame = get(ADMITTED);
         in_order(u64s(admitted_frame, "position")?, ADMITTED)?;
@@ -318,8 +304,6 @@ impl ConceptDriver for LogicFrames {
             return Err(refused(format!("`{ASSUMPTIONS}` has assumptions for proof {stray}, which is not a proof")));
         }
         Ok(Self {
-            beginning,
-            end,
             logic,
             admitted,
             edges,
@@ -348,8 +332,6 @@ mod tests {
             trace: "[Atom] NN(t)\n  CLOSED".to_string(),
         };
         LogicFrames {
-            beginning: "b0".to_string(),
-            end: "e0".to_string(),
             logic: "l0".to_string(),
             admitted: vec!["tagger".to_string(), "parser".to_string()],
             edges: vec![("parser".to_string(), "tagger".to_string())],

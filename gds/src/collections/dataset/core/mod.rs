@@ -33,7 +33,9 @@ pub use dag_frame::{
 pub use dataset::*;
 pub use error::*;
 pub use folder::{FrameFolder, FrameFolderError};
-pub use frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+pub use frame::{
+    ConceptDriver, ConceptFrames, ConceptPrint, FrameError, FrameSchema, Instance, LEVELS,
+};
 pub use graph::*;
 pub use io::*;
 pub use metrics::*;

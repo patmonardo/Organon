@@ -201,7 +201,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(|m| m.id())
             .collect::<Vec<_>>(),
         resumed.lf.formulas.len(),
-        &resumed.lf.record.end[..16],
+        &resumed.lf.end[..16],
     );
     println!(
         "{} proof(s) came back; each replays over the stored Corpus when the folder is verified",

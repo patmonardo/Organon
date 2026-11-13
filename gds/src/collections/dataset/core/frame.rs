@@ -260,6 +260,164 @@ pub trait ConceptDriver: Sized {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The Idea root: an instance, and the fingerprints of its Concepts
+// ---------------------------------------------------------------------------
+
+/// The Frames of the vertical triad, by the name they are written under.
+pub const LEVELS: [&str; 3] = ["bf", "mf", "lf"];
+
+/// One Begin:End instance of a Frame at a stage: the Idea's rigid record. It says where the stage began and what it concluded as, and
+/// nothing else; everything else the stage kept is in its Concepts' frames.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Instance {
+    /// `bf`, `mf` or `lf`.
+    pub level: String,
+    /// The fingerprint of what the stage began from.
+    pub beginning: String,
+    /// The fingerprint of what it concluded as.
+    pub end: String,
+    /// The mode the stage was run in (`Fit` or `Preview`); null for a Frame that is not run (`lf`).
+    pub mode: Option<String>,
+}
+
+/// The fingerprint a Concept's frames had when the stage was written: the End of a Frame is checked against these, so that a frame altered
+/// after it was written, however well-formed, is found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConceptPrint {
+    pub level: String,
+    pub concept: String,
+    pub fingerprint: String,
+}
+
+fn instance_schema() -> FrameSchema {
+    let text = || DataType::String;
+    FrameSchema::closed(
+        "instance",
+        [("level", text()), ("beginning", text()), ("end", text()), ("mode", text())],
+    )
+}
+
+fn print_schema() -> FrameSchema {
+    let text = || DataType::String;
+    FrameSchema::closed(
+        "concepts",
+        [("level", text()), ("concept", text()), ("fingerprint", text())],
+    )
+}
+
+fn root_refused(ground: impl Into<String>) -> FrameError {
+    FrameError::Refused {
+        concept: "instance".to_string(),
+        ground: ground.into(),
+    }
+}
+
+impl Instance {
+    /// The instances of a stage as one frame, a row per Frame.
+    pub fn to_frame(instances: &[Instance]) -> Result<GDSDataFrame, FrameError> {
+        use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
+        let column = |name: &str, values: Vec<Option<String>>| -> crate::collections::dataframe::pl::Column {
+            Series::new(name.into(), values).into()
+        };
+        let frame = DataFrame::new(
+            instances.len(),
+            vec![
+                column("level", instances.iter().map(|i| Some(i.level.clone())).collect()),
+                column("beginning", instances.iter().map(|i| Some(i.beginning.clone())).collect()),
+                column("end", instances.iter().map(|i| Some(i.end.clone())).collect()),
+                column("mode", instances.iter().map(|i| i.mode.clone()).collect()),
+            ],
+        )?;
+        Ok(GDSDataFrame::new(frame))
+    }
+
+    /// The instances of a stage from their frame. Refused if a level is not one, is given twice, or the stage lacks `bf` or `mf`
+    /// (every stage has a Base and a Meta), or a Frame that is run has no mode.
+    pub fn from_frame(frame: &GDSDataFrame) -> Result<Vec<Instance>, FrameError> {
+        instance_schema().check(frame).map_err(|ground| FrameError::Schema {
+            concept: "instance".to_string(),
+            frame: "instance".to_string(),
+            ground,
+        })?;
+        let (levels, beginnings, ends, modes) = (
+            strings(frame, "level")?,
+            strings(frame, "beginning")?,
+            strings(frame, "end")?,
+            strings(frame, "mode")?,
+        );
+        let mut out: Vec<Instance> = Vec::new();
+        for row in 0..levels.len() {
+            let level = levels[row].clone().ok_or_else(|| root_refused("an instance has no level"))?;
+            if !LEVELS.contains(&level.as_str()) {
+                return Err(root_refused(format!("`{level}` is not a Frame")));
+            }
+            if out.iter().any(|i| i.level == level) {
+                return Err(root_refused(format!("the Frame `{level}` is given twice")));
+            }
+            let instance = Instance {
+                beginning: beginnings[row].clone().ok_or_else(|| root_refused(format!("`{level}` has no beginning")))?,
+                end: ends[row].clone().ok_or_else(|| root_refused(format!("`{level}` has no end")))?,
+                mode: modes[row].clone(),
+                level,
+            };
+            if instance.level != "lf" && instance.mode.is_none() {
+                return Err(root_refused(format!("`{}` is run but has no mode", instance.level)));
+            }
+            out.push(instance);
+        }
+        for required in ["bf", "mf"] {
+            if !out.iter().any(|i| i.level == required) {
+                return Err(root_refused(format!("the stage has no `{required}` instance")));
+            }
+        }
+        Ok(out)
+    }
+}
+
+impl ConceptPrint {
+    pub fn to_frame(prints: &[ConceptPrint]) -> Result<GDSDataFrame, FrameError> {
+        use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
+        let column = |name: &str, values: Vec<Option<String>>| -> crate::collections::dataframe::pl::Column {
+            Series::new(name.into(), values).into()
+        };
+        let frame = DataFrame::new(
+            prints.len(),
+            vec![
+                column("level", prints.iter().map(|p| Some(p.level.clone())).collect()),
+                column("concept", prints.iter().map(|p| Some(p.concept.clone())).collect()),
+                column("fingerprint", prints.iter().map(|p| Some(p.fingerprint.clone())).collect()),
+            ],
+        )?;
+        Ok(GDSDataFrame::new(frame))
+    }
+
+    pub fn from_frame(frame: &GDSDataFrame) -> Result<Vec<ConceptPrint>, FrameError> {
+        print_schema().check(frame).map_err(|ground| FrameError::Schema {
+            concept: "instance".to_string(),
+            frame: "concepts".to_string(),
+            ground,
+        })?;
+        let (levels, concepts, prints) = (
+            strings(frame, "level")?,
+            strings(frame, "concept")?,
+            strings(frame, "fingerprint")?,
+        );
+        (0..levels.len())
+            .map(|row| {
+                let need = |value: &Option<String>, what: &str| {
+                    value.clone().ok_or_else(|| root_refused(format!("a Concept print has no {what}")))
+                };
+                Ok(ConceptPrint {
+                    level: need(&levels[row], "level")?,
+                    concept: need(&concepts[row], "concept")?,
+                    fingerprint: need(&prints[row], "fingerprint")?,
+                })
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -318,5 +476,41 @@ mod tests {
             frames.require("demo", &schema),
             Err(FrameError::Schema { .. })
         ));
+    }
+
+    fn instance(level: &str, mode: Option<&str>) -> Instance {
+        Instance {
+            level: level.to_string(),
+            beginning: "b".to_string(),
+            end: "e".to_string(),
+            mode: mode.map(str::to_string),
+        }
+    }
+
+    #[test]
+    fn a_stages_instances_round_trip_and_the_root_is_strict() {
+        let stage = vec![instance("bf", Some("Fit")), instance("mf", Some("Fit")), instance("lf", None)];
+        let frame = Instance::to_frame(&stage).expect("frame");
+        assert_eq!(Instance::from_frame(&frame).expect("back"), stage);
+
+        let refusal = |instances: &[Instance]| match Instance::from_frame(&Instance::to_frame(instances).unwrap()) {
+            Err(FrameError::Refused { ground, .. }) => ground,
+            other => panic!("expected a refusal, got {other:?}"),
+        };
+        assert!(refusal(&[instance("xx", Some("Fit"))]).contains("`xx` is not a Frame"));
+        assert!(refusal(&[instance("bf", Some("Fit")), instance("bf", Some("Fit"))]).contains("given twice"));
+        assert!(refusal(&[instance("bf", Some("Fit"))]).contains("no `mf` instance"));
+        assert!(refusal(&[instance("bf", None), instance("mf", Some("Fit"))]).contains("has no mode"));
+    }
+
+    #[test]
+    fn concept_prints_round_trip() {
+        let prints = vec![
+            ConceptPrint { level: "mf".to_string(), concept: "model".to_string(), fingerprint: "ab".to_string() },
+            ConceptPrint { level: "lf".to_string(), concept: "corpus".to_string(), fingerprint: "cd".to_string() },
+        ];
+        let frame = ConceptPrint::to_frame(&prints).unwrap();
+        assert_eq!(ConceptPrint::from_frame(&frame).unwrap(), prints);
+        assert_eq!(ConceptPrint::from_frame(&ConceptPrint::to_frame(&[]).unwrap()).unwrap(), vec![]);
     }
 }
