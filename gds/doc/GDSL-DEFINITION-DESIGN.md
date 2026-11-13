@@ -17,8 +17,17 @@ frame stores), not what a Program is.
 
 **(code)** `FORMSHAPE-EXECUTABLE-GRAPHS.md`: the Factory (`projection/factory`) lays down the Primal Image, the GraphStore;
 the Eval (`projection/eval`) runs on it, through three ISAs (`procedure`, `ml`, `form`), the Form being the triadic synthesis of Procedure
-and ML. **(code)** Today `projection/eval/form` executes a `ProgramSpec` as an operator chain (`morph.patterns`,
-`PureFormOp`, a VM with phases); that is a sequence, not yet a graph execution.
+and ML. **(author)** The three top-level ISAs are dispatchers: `projection/eval/algorithm` dispatches to `procedures/` (algorithms),
+`projection/eval/pipeline` to `procedures/pipelines`, and `projection/eval/form` to the top-level `form/`. So the Form Server's
+logic is all in `form/`; `applications/form` and `projection/eval/form` are container dispatchers around it.
+**(code)** In `form/`: `program.rs` (ProgramSpec, ProgramFeatures), `link.rs` (`FormLinker`: deterministic linking of a GivenForm
+Program into a `LinkedExecutableForm`), `operation.rs` (the typed instruction language `FormVmOperationKind`:
+`EstablishPrinciple`, `ProjectApplication`, `DetermineGraph{binding}`, `ConstituteTask`, `ExecuteTask{runtime}`,
+`InvokeOperator{service, operator}`, `CollectEvidence`, `ReturnForm`, `DeferredCompatibility`), `vm.rs` (the root FormVM,
+lifecycle `Created, Loaded, PrincipleEstablished, Linked, ApplicationProjected, FeaturesArticulated, ReadyForEvaluation,
+Evaluating, Returned | Canceled | Faulted`; "empirical execution remains outside Form core and reports its result back into
+the lifecycle"), `server.rs` (run ids, control state, management records). Today the linked operations are a sequence
+(`sequence: u64`); a graph appears only as an operation (`DetermineGraph`), not as the shape of the Program itself.
 
 **(proposed)** What the principle asks of this design:
 
@@ -214,4 +223,10 @@ record (copied over TSJSON) to `Program` to `statements`, `refs` and `clauses` f
 9. Does the Program graph live in the same GraphStore as the data it works on (the World), or in its own?
 10. Does the checker run as graph procedures (section 0) from the start, or first as the Polars/`Dag` version, with the graph
     version added when the Factory rewrite lands?
+
+11. **Evidence.** The FormVM collects evidence as `FormVmEvidenceRef` (for example `dataset_artifact` with a
+    `dataset://form-runs/<run>/<job>` reference). **(proposed)** A Frame instance (its End fingerprint) is the natural thing for such a
+    reference to name, so a Form run's evidence is the Idea it produced. Confirm.
+12. Should the linked operations stop being a sequence and become a graph (operations as nodes, dependencies as edges), so the
+    FormVM executes the Program graph of section 0 directly?
 
