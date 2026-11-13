@@ -22,6 +22,7 @@ use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::meta_frame::{JudgmentReport, MetaFrame, Standing};
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::model::builder::FormBuilder;
+use gds::collections::dataset::model::prep::SeedForce;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
@@ -182,7 +183,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("      refused {:?} because {}", refusal.feature, refusal.ground);
         }
     }
-    println!("  (`is_plant` is licensed by the Form; the animal Model cannot be asked it.)");
+    println!("  (`is_plant` is licensed by the Form. It is refused here because the seed is read as an axiom: see the oak row, below.)");
 
     let marks = vec![judgment(&form, "is_mammal", "mammal")?, judgment(&form, "is_fish", "fish")?];
     let out = client_call(&form, marks, Plan::from_dataset(things()))?.materialize(&env, EvalMode::Fit)?;
@@ -190,7 +191,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     print_report(&out.judgments());
     println!("{}", out.appearance().table().dataframe());
 
-    println!("== the Plan expresses the inference: keep what the judgment holds of ==");
+    println!("\n== what the seed asserts: the oak row ==");
+    println!("  The seed is [kind='animal'], and the DataFrame holds `oak`, a tree. The Model has to say what the seed claims of the rows.");
+    for force in [SeedForce::Axiom, SeedForce::Focus] {
+        let marks = vec![judgment(&form, "is_mammal", "mammal")?, judgment(&form, "is_plant", "plant")?];
+        let out = client_call(&form, marks, Plan::from_dataset(things()))?
+            .with_seed_force(force)
+            .materialize(&env, EvalMode::Fit)?;
+        let report = out.judgments();
+        println!("\n  the seed read as {force:?}:");
+        if let Some(seed) = &report.seed {
+            println!("    {}", seed.verdict);
+            for outside in seed.outside.iter().flatten() {
+                println!("      {}", outside.ground);
+            }
+        }
+        print_report(&report);
+        println!("    the appearance still has {} rows", out.appearance().row_count());
+    }
+
+    println!("\n== the Plan expresses the inference: keep what the judgment holds of ==");
     let fish_plan = || Plan::from_dataset(things()).select_where("is_fish").project(["thing", "kind", "is_fish"]);
     let before = client_call(&form, vec![judgment(&form, "is_fish", "fish")?], fish_plan())?;
     let kept_before = before.materialize(&env, EvalMode::Fit)?;

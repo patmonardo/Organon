@@ -29,6 +29,7 @@ use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::language::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
+use crate::collections::dataset::model::prep::SeedForce;
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
 const MODEL: &str = "model";
@@ -49,6 +50,8 @@ pub struct ModelFrames {
     pub schema: Option<MeaningSchema>,
     /// The essence the stage began with.
     pub seed: Option<FeatStruct>,
+    /// What the seed asserts of the rows ([`SeedForce`]): kept, so a restored Model means what it meant.
+    pub seed_force: SeedForce,
     /// The essence its doing evidenced.
     pub essence: Option<FeatStruct>,
 }
@@ -252,6 +255,7 @@ impl ConceptDriver for ModelFrames {
                     ("output", text()),
                     ("description", text()),
                     ("has_schema", DataType::Boolean),
+                    ("seed_force", text()),
                 ],
             ),
             FrameSchema::closed(
@@ -305,6 +309,7 @@ impl ConceptDriver for ModelFrames {
                     .text("output", [view_name(&spec.output)])
                     .opt_text("description", vec![spec.description.clone()])
                     .bool("has_schema", vec![self.schema.is_some()])
+                    .text("seed_force", [self.seed_force.as_str().to_string()])
                     .build()?,
             )
             .with(
@@ -433,10 +438,14 @@ impl ConceptDriver for ModelFrames {
             return Err(refused(format!("a feature structure `{other}` is neither `{SEED}` nor `{ESSENCE}`")));
         }
         let read = |id: &str| structures.get(id).map_err(|ground| refused(format!("`{id}`: {ground}")));
+        let force = first("seed_force")?;
+        let seed_force = SeedForce::parse(&force)
+            .ok_or_else(|| refused(format!("`{force}` is not a force of the seed (`axiom` or `focus`)")))?;
         Ok(Self {
             spec,
             schema,
             seed: read(SEED)?,
+            seed_force,
             essence: read(ESSENCE)?,
         })
     }
@@ -496,6 +505,8 @@ mod tests {
             },
             schema: Some(form()),
             seed: Some(essence("sg")),
+            // not the default, so the round trip shows the force is stored
+            seed_force: SeedForce::Focus,
             essence: Some(essence("pl")),
         }
     }
@@ -522,6 +533,7 @@ mod tests {
             },
             schema: None,
             seed: None,
+            seed_force: SeedForce::default(),
             essence: None,
         };
         assert_eq!(round_trip(&bare), bare);
@@ -576,6 +588,24 @@ mod tests {
         let renamed = set("structure_nodes", lit("mark").alias("struct_id"))
             .replacing("structure_edges", frames.get("structure_edges").unwrap().with_columns(&[lit("mark").alias("struct_id")]).unwrap());
         assert!(refusal::<ModelFrames>(&renamed).contains("neither `seed` nor `essence`"));
+    }
+
+    #[test]
+    fn the_force_of_the_seed_is_stored_and_a_force_that_is_not_one_is_refused() {
+        let focus = model();
+        assert_eq!(round_trip(&focus).seed_force, SeedForce::Focus);
+        let axiom = ModelFrames { seed_force: SeedForce::Axiom, ..model() };
+        assert_eq!(round_trip(&axiom).seed_force, SeedForce::Axiom);
+        assert_ne!(focus.fingerprint().unwrap(), axiom.fingerprint().unwrap());
+
+        let mut frames = model().to_frames().unwrap();
+        let edited = frames.rows("model", "model").unwrap().frame().clone();
+        let edited = edited
+            .with_columns(&[lit("maybe").alias("seed_force")])
+            .unwrap();
+        frames = frames.replacing("model", edited);
+        let ground = refusal::<ModelFrames>(&frames);
+        assert!(ground.contains("is not a force of the seed"), "{ground}");
     }
 }
 
@@ -839,6 +869,7 @@ impl ConceptDriver for ImageFrames {
             },
         }))
     }
+
 }
 
 #[cfg(test)]

@@ -13,7 +13,7 @@
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct, FeatValue};
 use crate::collections::dataset::meta_frame::{MetaFrameMaterialization, RefusalReason};
 use crate::collections::dataset::model::appropriateness::unify_under;
-use crate::collections::dataset::model::prep::Subject;
+use crate::collections::dataset::model::prep::{SeedForce, Subject};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,9 +70,37 @@ pub struct JudgmentConflict {
     pub ground: String,
 }
 
+/// A row of the appearance that does not satisfy the Model's seed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutsideSeed {
+    /// The position in the appearance.
+    pub row: usize,
+    /// The value the seed tests, on that row.
+    pub value: String,
+    pub ground: String,
+}
+
+/// What the Model's seed asserts of the rows actually present, and the rows it does not hold of. The seed is
+/// applied to the many here: under [`SeedForce::Axiom`] a row outside it **challenges the Model**; under
+/// [`SeedForce::Focus`] it is outside the Model's domain, not a counterexample.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeedStanding {
+    pub force: SeedForce,
+    /// The seed, as written.
+    pub sentence: String,
+    /// The attribute and the sort the seed tests, if it is one attribute test.
+    pub tests: Option<(String, String)>,
+    /// The rows outside the seed, or the ground on which they cannot be read.
+    pub outside: Result<Vec<OutsideSeed>, String>,
+    /// What this means for the Model, stated. Nothing was changed: neither the rows nor the seed.
+    pub verdict: String,
+}
+
 /// What [`MetaFrameMaterialization::judgments`] reads back.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JudgmentReport {
+    /// The Model's seed against the rows, when the Model has one.
+    pub seed: Option<SeedStanding>,
     pub judgments: Vec<JudgmentEvaluation>,
     pub conflicts: Vec<JudgmentConflict>,
 }
@@ -90,12 +118,59 @@ fn one_test(mark: &FeatStruct) -> Option<(String, String)> {
 }
 
 impl MetaFrameMaterialization {
+    /// The Model's seed against the rows of the appearance, by its force. `None` if the Model has no seed.
+    fn seed_standing(&self) -> Option<SeedStanding> {
+        let essence = self.meta_frame().essence();
+        let seed = essence.seed.as_ref()?;
+        let force = essence.seed_force;
+        let sentence = format_featstruct(seed);
+        let tests = one_test(seed);
+        let outside = match &tests {
+            None => Err("the seed is not one attribute test, `[attribute='sort']`".to_string()),
+            Some((attribute, sort)) => rows_outside(
+                attribute,
+                sort,
+                self.meta_frame().schema(),
+                self.appearance().table().dataframe(),
+            ),
+        };
+        let verdict = match (&outside, force) {
+            (Err(ground), _) => format!("the seed cannot be read against the rows: {ground}"),
+            (Ok(rows), SeedForce::Axiom) if rows.is_empty() => {
+                format!("the axiom {sentence} holds of every row of the appearance")
+            }
+            (Ok(rows), SeedForce::Axiom) => format!(
+                "the axiom {sentence} is falsified by {} row(s) of the appearance: the Model is challenged. \
+                 Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.",
+                rows.len()
+            ),
+            (Ok(rows), SeedForce::Focus) if rows.is_empty() => {
+                format!("every row of the appearance is within the Model's focus {sentence}")
+            }
+            (Ok(rows), SeedForce::Focus) => format!(
+                "{} row(s) of the appearance are outside the Model's focus {sentence}: they are not counterexamples, \
+                 and questions about them are not refused on that ground.",
+                rows.len()
+            ),
+        };
+        Some(SeedStanding {
+            force,
+            sentence,
+            tests,
+            outside,
+            verdict,
+        })
+    }
+
     /// Every Feature whose mark is a judgment of each row ([`Subject::Row`]): admitted or refused with its
     /// ground, evaluated against the appearance, and the conflicts among them. See the module docs.
     pub fn judgments(&self) -> JudgmentReport {
         let schema = self.meta_frame().schema();
         let df = self.appearance().table().dataframe();
-        let mut report = JudgmentReport::default();
+        let mut report = JudgmentReport {
+            seed: self.seed_standing(),
+            ..JudgmentReport::default()
+        };
         // admitted judgments that are one attribute test, with their truth columns, for the conflict pass
         let mut admitted: Vec<(String, FeatStruct, String)> = Vec::new();
 
@@ -173,6 +248,37 @@ impl MetaFrameMaterialization {
     }
 }
 
+/// The rows whose `attribute` is not the sort `sort` or any sort below it, in the Form's hierarchy.
+fn rows_outside(
+    attribute: &str,
+    sort: &str,
+    schema: Option<&crate::collections::dataset::model::appropriateness::MeaningSchema>,
+    df: &crate::collections::dataframe::pl::DataFrame,
+) -> Result<Vec<OutsideSeed>, String> {
+    let taxonomy = schema
+        .and_then(|schema| schema.taxonomy())
+        .ok_or_else(|| "the Model's Form has no hierarchy to read the seed under".to_string())?;
+    if !taxonomy.contains(sort) {
+        return Err(format!("the Form's hierarchy has no sort `{sort}`"));
+    }
+    let tested = df
+        .column(attribute)
+        .ok()
+        .and_then(|column| column.str().ok())
+        .ok_or_else(|| format!("the appearance has no column `{attribute}` (the Plan did not keep it)"))?;
+    let cases = taxonomy.cases(sort);
+    Ok((0..df.height())
+        .filter_map(|row| {
+            let value = tested.get(row)?;
+            (!cases.contains(value)).then(|| OutsideSeed {
+                row,
+                value: value.to_string(),
+                ground: format!("row {row}: `{attribute}` = `{value}` is not at or below `{sort}`"),
+            })
+        })
+        .collect())
+}
+
 /// A judgment's column against the Form's reading of its sentence.
 fn evaluate(
     name: &str,
@@ -246,7 +352,7 @@ mod tests {
     use crate::collections::dataset::meta_frame::MetaFrame;
     use crate::collections::dataset::model::appropriateness::MeaningSchema;
     use crate::collections::dataset::model::builder::FormBuilder;
-    use crate::collections::dataset::model::prep::{FeatureMark, Modality};
+    use crate::collections::dataset::model::prep::{FeatureMark, Modality, SeedForce};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
     use crate::collections::dataset::Dataset;
@@ -296,6 +402,10 @@ mod tests {
     }
 
     fn materialize(form: &MeaningSchema, marks: Vec<FeatureMark>) -> MetaFrameMaterialization {
+        materialize_under(form, marks, SeedForce::default())
+    }
+
+    fn materialize_under(form: &MeaningSchema, marks: Vec<FeatureMark>, force: SeedForce) -> MetaFrameMaterialization {
         let spec = ModelSpec {
             id: ModelId("model:things".to_string()),
             kind: ModelKind::FeatureModel,
@@ -310,6 +420,7 @@ mod tests {
             Plan::from_dataset(things()),
         )
         .expect("meta frame")
+        .with_seed_force(force)
         .with_schema(form.clone())
         .materialize(&PlanEnv::new(), EvalMode::Fit)
         .expect("materialize")
@@ -389,5 +500,60 @@ mod tests {
         .unwrap();
         let reason = out.judgments().judgments[0].evaluation.clone().unwrap_err();
         assert!(reason.contains("the Plan did not keep it"), "{reason}");
+    }
+
+    #[test]
+    fn the_oak_row_challenges_an_axiom_and_is_merely_outside_a_focus() {
+        let form = animals("fish");
+        let marks = || vec![judgment(&form, "is_plant", "plant")];
+
+        // an axiom: every row is an animal. `oak` (a tree) is a counterexample, and the question is refused.
+        let axiom = materialize_under(&form, marks(), SeedForce::Axiom);
+        let standing = axiom.judgments().seed.expect("the Model has a seed");
+        assert_eq!(standing.force, SeedForce::Axiom);
+        let outside = standing.outside.expect("readable");
+        assert_eq!(outside.len(), 1);
+        assert_eq!((outside[0].row, outside[0].value.as_str()), (3, "tree"));
+        assert!(standing.verdict.contains("is falsified by 1 row(s)") && standing.verdict.contains("challenged"), "{}", standing.verdict);
+        assert!(standing.verdict.contains("Neither the rows nor the seed was changed"));
+        assert!(axiom.admission().refused().iter().any(|r| r.feature == "is_plant"));
+        assert_eq!(axiom.appearance().row_count(), 4, "the oak row is still in the appearance");
+
+        // a focus: the same row is outside the Model's domain, not a counterexample, and the question is asked
+        let focus = materialize_under(&form, marks(), SeedForce::Focus);
+        let report = focus.judgments();
+        let standing = report.seed.expect("the Model has a seed");
+        assert!(standing.verdict.contains("outside the Model's focus") && standing.verdict.contains("not counterexamples"), "{}", standing.verdict);
+        assert!(focus.admission().admitted().iter().any(|name| name == "is_plant"));
+        let plant = report.judgments[0].evaluation.as_ref().expect("evaluated");
+        assert_eq!((plant.true_rows, plant.false_rows), (1, 3)); // oak is the plant
+    }
+
+    #[test]
+    fn a_seed_that_every_row_satisfies_holds_and_a_seed_the_plan_hides_cannot_be_read() {
+        let form = animals("fish");
+        let spec = || ModelSpec {
+            id: ModelId("model:things".to_string()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Features,
+            output: ModelView::Features,
+            description: None,
+        };
+        let build = |plan: Plan| {
+            MetaFrame::build(
+                spec(),
+                Some(parse_featstruct("[kind='thing']").expect("seed")),
+                vec![judgment(&form, "is_fish", "fish")],
+                plan,
+            )
+            .unwrap()
+            .with_schema(form.clone())
+            .materialize(&PlanEnv::new(), EvalMode::Fit)
+            .unwrap()
+        };
+        let everything = build(Plan::from_dataset(things())).judgments().seed.unwrap();
+        assert!(everything.verdict.contains("holds of every row"), "{}", everything.verdict);
+        let hidden = build(Plan::from_dataset(things()).project(["thing", "is_fish"])).judgments().seed.unwrap();
+        assert!(hidden.verdict.contains("cannot be read against the rows"), "{}", hidden.verdict);
     }
 }

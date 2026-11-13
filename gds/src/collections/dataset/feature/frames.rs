@@ -835,6 +835,8 @@ pub struct FeatureEntry {
     pub name: String,
     pub modality: String,
     pub requirement: String,
+    /// What the mark is said of: `model` (an assertion about the Model) or `row` (a test applied to each row).
+    pub subject: String,
     pub status: String,
     /// The ground of a refusal; null exactly when the Feature was admitted.
     pub ground: Option<String>,
@@ -845,11 +847,11 @@ pub struct FeatureEntry {
 ///
 /// | frame | what it is |
 /// |---|---|
-/// | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `status`, `ground` |
+/// | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `subject`, `status`, `ground` |
 /// | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
 /// | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
 ///
-/// Reading back is checking: a modality, requirement or status that is not one, a refusal without a ground (or an admission with one), a name
+/// Reading back is checking: a modality, requirement, subject or status that is not one, a refusal without a ground (or an admission with one), a name
 /// given twice, a dependency on a Feature that is not there, a cycle, or a mark for a Feature that is not there are refused with a ground.
 #[derive(Debug, Clone)]
 pub struct FeatureFrames {
@@ -864,6 +866,7 @@ const MARK_EDGES: &str = "mark_edges";
 
 const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossible", "Unknown"];
 const REQUIREMENTS: [&str; 2] = ["required", "optional"];
+const SUBJECTS: [&str; 2] = ["model", "row"];
 const ADMITTED: &str = "admitted";
 const REASONS: [&str; 6] = [
     "contradicts-essence",
@@ -904,6 +907,7 @@ impl ConceptDriver for FeatureFrames {
                     ("name", text()),
                     ("modality", text()),
                     ("requirement", text()),
+                    ("subject", text()),
                     ("status", text()),
                     ("ground", text()),
                 ],
@@ -930,6 +934,7 @@ impl ConceptDriver for FeatureFrames {
                     .text("name", rows.iter().map(|r| r.name.clone()))
                     .text("modality", rows.iter().map(|r| r.modality.clone()))
                     .text("requirement", rows.iter().map(|r| r.requirement.clone()))
+                    .text("subject", rows.iter().map(|r| r.subject.clone()))
                     .text("status", rows.iter().map(|r| r.status.clone()))
                     .opt_text("ground", rows.iter().map(|r| r.ground.clone()).collect())
                     .build()?,
@@ -952,6 +957,7 @@ impl ConceptDriver for FeatureFrames {
         table.in_order("position")?;
         let names = table.distinct("name")?;
         let (modalities, requirements) = (table.text("modality")?, table.text("requirement")?);
+        let subjects = table.text("subject")?;
         let (statuses, grounds) = (table.text("status")?, table.opt_text("ground")?);
         let marks = FeatStructFrames::from_dataframes(
             frames.get(MARK_NODES).expect("checked"),
@@ -969,6 +975,7 @@ impl ConceptDriver for FeatureFrames {
             };
             let modality = one_of(&modalities[row], "modality", &MODALITIES)?;
             let requirement = one_of(&requirements[row], "requirement", &REQUIREMENTS)?;
+            let subject = one_of(&subjects[row], "subject", &SUBJECTS)?;
             let status = &statuses[row];
             if status != ADMITTED && !REASONS.contains(&status.as_str()) {
                 return Err(refused(format!("`{name}`: `{status}` is neither `admitted` nor a reason for a refusal")));
@@ -986,6 +993,7 @@ impl ConceptDriver for FeatureFrames {
                 name: name.clone(),
                 modality,
                 requirement,
+                subject,
                 status: status.clone(),
                 ground: grounds[row].clone(),
                 mark,
@@ -1168,6 +1176,7 @@ mod tests {
             name: name.to_string(),
             modality: if mark.is_some() { "Necessary" } else { "Contingent" }.to_string(),
             requirement: "optional".to_string(),
+            subject: "model".to_string(),
             status: status.to_string(),
             ground: ground.map(str::to_string),
             mark,
@@ -1219,6 +1228,17 @@ mod tests {
     }
 
     #[test]
+    fn a_judgment_of_each_row_keeps_its_subject_through_the_frames() {
+        let mut stored = features();
+        stored.features[1].subject = "row".to_string();
+        let back = round_trip(&stored);
+        let subjects: Vec<&str> = back.features.iter().map(|f| f.subject.as_str()).collect();
+        assert_eq!(subjects, ["model", "row", "model"]);
+        // the subject is part of what the frames fingerprint: a Model assertion and a row judgment differ
+        assert_ne!(stored.fingerprint().unwrap(), features().fingerprint().unwrap());
+    }
+
+    #[test]
     fn a_stored_feature_that_the_concept_refuses_is_refused_with_its_ground() {
         let frames = features().frames().expect("frames");
         let set = |column: &str, value: &str| {
@@ -1226,6 +1246,7 @@ mod tests {
         };
         assert!(refusal::<FeatureFrames>(&set("modality", "Maybe")).contains("`Maybe` is not a modality"));
         assert!(refusal::<FeatureFrames>(&set("requirement", "must")).contains("is not a requirement"));
+        assert!(refusal::<FeatureFrames>(&set("subject", "everyone")).contains("is not a subject"));
         assert!(refusal::<FeatureFrames>(&set("status", "rejected")).contains("neither `admitted`"));
         // Every row admitted: the refused one now carries a ground it should not have.
         assert!(refusal::<FeatureFrames>(&set("status", "admitted")).contains("admitted but carries a ground"));

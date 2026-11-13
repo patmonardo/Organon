@@ -495,3 +495,9 @@ meaning under the Form, and the answer over the values present: kind labels, not
 with grounds (`MetaFrameMaterialization::judgments`), including conflicts between incompatible judgments both true of one row. The diagnostic test still
 records the default (`Subject::Model`) accumulation. Details and limits (subject not persisted, rows are positions, two subjects only):
 `JUDGMENT-SUBJECT-AND-SCOPE.md`.
+
+*Two gates before inference (same day).* (1) The seed's force is now explicit, `SeedForce::{Axiom, Focus}`: whether the seed holds of every row (a row outside it
+challenges the Model; a question that contradicts it is refused) or only names what the Model is about (a row outside it is outside the domain; the question is
+asked). `judgments().seed` reports the rows outside it and a stated verdict; the oak row is the example. The default, `Axiom`, is provisional. (2) The subject
+of a mark and the force of the seed are stored in the `mf/feature` and `mf/model` frames and restored, so a saved row judgment is not turned back into a Model
+assertion. Plan inference (`dog => mammal`) is not built. See `JUDGMENT-SUBJECT-AND-SCOPE.md`.

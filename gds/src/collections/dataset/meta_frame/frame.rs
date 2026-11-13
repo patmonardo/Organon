@@ -38,7 +38,7 @@ use crate::collections::dataset::model::dependency::{
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
-    prepare_model, prepare_model_in, FeatureMark, ModelEssence, PreparationError, Subject,
+    prepare_model, prepare_model_forced, FeatureMark, ModelEssence, PreparationError, SeedForce, Subject,
 };
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::BaseFrame;
@@ -163,8 +163,27 @@ impl MetaFrame {
     /// disclose and where. A Feature whose mark is not appropriate to it is refused
     /// as [`RefusalReason::Inappropriate`], and the schema persists to later stages.
     pub fn with_schema(mut self, schema: MeaningSchema) -> Self {
-        // Box 1 runs again under the Form, so a mark the faculty cannot disclose is not
-        // folded into the essence and cannot poison the marks that are appropriate.
+        self.reprepare(Some(&schema), self.essence.seed_force);
+        self.schema = Some(schema);
+        self
+    }
+
+    /// Say what the Model's seed asserts of the rows ([`SeedForce`]). Box 1 runs again, so the order of the
+    /// builder calls does not matter.
+    pub fn with_seed_force(mut self, force: SeedForce) -> Self {
+        let schema = self.schema.clone();
+        self.reprepare(schema.as_ref(), force);
+        self
+    }
+
+    /// What the Model's seed asserts of the rows it is applied to.
+    pub fn seed_force(&self) -> SeedForce {
+        self.essence.seed_force
+    }
+
+    /// Box 1 again under `schema` and `force`, so a mark the faculty cannot disclose is not folded into the essence
+    /// and cannot poison the marks that are appropriate.
+    fn reprepare(&mut self, schema: Option<&MeaningSchema>, force: SeedForce) {
         let marks = self
             .essence
             .features
@@ -177,17 +196,16 @@ impl MetaFrame {
                 provenance: marked.provenance.clone(),
             })
             .collect();
-        if let Ok(prepared) = prepare_model_in(
+        if let Ok(prepared) = prepare_model_forced(
             self.essence.spec.clone(),
             self.essence.seed.clone(),
+            force,
             marks,
             self.essence.model_provenance.clone(),
-            Some(&schema),
+            schema,
         ) {
             self.essence = prepared;
         }
-        self.schema = Some(schema);
-        self
     }
 
     pub fn schema(&self) -> Option<&MeaningSchema> {
@@ -383,6 +401,8 @@ pub struct PersistentModel {
     pub schema: Option<MeaningSchema>,
     /// The Essence its doing has evidenced.
     pub essence: Option<FeatStruct>,
+    /// What the seed asserts of the rows; carried, so the next stage means what this one did.
+    pub seed_force: SeedForce,
 }
 
 /// What a proposed Form would do to a MetaFrame; see [`MetaFrame::propose_form`].
@@ -641,6 +661,7 @@ impl MetaFrameMaterialization {
             spec: self.meta_frame.essence().spec.clone(),
             schema: self.meta_frame.schema().cloned(),
             essence: self.stage().essence.clone(),
+            seed_force: self.meta_frame.seed_force(),
         }
     }
 
@@ -672,7 +693,8 @@ impl MetaFrameMaterialization {
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         let source = Plan::from_dataset(self.appearance.clone());
-        let mut next = MetaFrame::build(spec, seed, marks, plan(source))?;
+        let mut next =
+            MetaFrame::build(spec, seed, marks, plan(source))?.with_seed_force(self.meta_frame.seed_force());
         next.lineage = self.history.clone();
         Ok(match self.meta_frame.schema() {
             Some(schema) => next.with_schema(schema.clone()),

@@ -64,7 +64,7 @@ use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, Subject};
+use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, SeedForce, Subject};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
@@ -412,6 +412,7 @@ impl FrameFolder {
                 spec: persistent.spec,
                 schema: persistent.schema,
                 seed: materialization.meta_frame().essence().seed.clone(),
+                seed_force: persistent.seed_force,
                 essence: persistent.essence,
             },
         )?);
@@ -438,6 +439,11 @@ impl FrameFolder {
                     requirement: match marked.requirement {
                         MarkRequirement::Required => "required",
                         MarkRequirement::Optional => "optional",
+                    }
+                    .to_string(),
+                    subject: match marked.subject {
+                        Subject::Model => "model",
+                        Subject::Row => "row",
                     }
                     .to_string(),
                     status: refusal
@@ -835,6 +841,7 @@ impl FrameFolder {
             spec: model.spec,
             schema: model.schema,
             essence: model.essence,
+            seed_force: model.seed_force,
         })
     }
 
@@ -1025,7 +1032,8 @@ impl Resumed {
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         let source = Plan::from_dataset(self.appearance.clone());
-        let next = MetaFrame::build(spec, self.model.essence.clone(), marks, plan(source))?;
+        let next = MetaFrame::build(spec, self.model.essence.clone(), marks, plan(source))?
+            .with_seed_force(self.model.seed_force);
         Ok(match &self.model.schema {
             Some(schema) => next.with_schema(schema.clone()),
             None => next,
@@ -1096,6 +1104,8 @@ pub struct Restored {
     pub spec: ModelSpec,
     /// The essence the stage began with.
     pub seed: Option<FeatStruct>,
+    /// What the seed asserts of the rows ([`SeedForce`]).
+    pub seed_force: SeedForce,
     pub schema: Option<MeaningSchema>,
     /// The executed Features with their marks, in the order they ran.
     pub marks: Vec<FeatureMark>,
@@ -1134,7 +1144,8 @@ impl Restored {
         seed: Option<FeatStruct>,
         plan: Plan,
     ) -> Result<MetaFrame, FrameFolderError> {
-        let meta_frame = MetaFrame::build(self.spec.clone(), seed, self.marks.clone(), plan)?;
+        let meta_frame = MetaFrame::build(self.spec.clone(), seed, self.marks.clone(), plan)?
+            .with_seed_force(self.seed_force);
         Ok(match &self.schema {
             Some(schema) => meta_frame.with_schema(schema.clone()),
             None => meta_frame,
@@ -1212,8 +1223,10 @@ impl FrameFolder {
                     "required" => MarkRequirement::Required,
                     _ => MarkRequirement::Optional,
                 },
-                // The subject of a mark is not persisted yet: a restored mark is an assertion about the Model.
-                subject: Subject::Model,
+                subject: match record.subject.as_str() {
+                    "row" => Subject::Row,
+                    _ => Subject::Model,
+                },
                 feature: Feature::additive(
                     PlanSource::Var("restored".to_string()),
                     record.name,
@@ -1226,6 +1239,7 @@ impl FrameFolder {
             stage,
             spec: model.spec,
             seed: model.seed,
+            seed_force: model.seed_force,
             schema: model.schema,
             marks,
             steps: plan.steps,
@@ -2203,6 +2217,51 @@ mod tests {
         assert_eq!(ran.admission().admitted(), ["double", "big"]);
         assert_eq!(ran.appearance().row_count(), 3);
         assert_eq!(ran.appearance().column_names(), ["value", "double"]);
+    }
+
+    #[test]
+    fn a_row_judgment_and_the_force_of_the_seed_survive_a_save_and_a_restore() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        // a judgment of each row, under a seed that only names the Model's focus (not the default force)
+        let judged = FeatureMark::optional(additive("small", col("value").lt(lit(3_i64))), parsed("[num='sg']")).of_each_row();
+        let stage = run(MetaFrame::build(
+            spec("model:judged"),
+            Some(parsed("[num='sg']")),
+            vec![contingent("double", 0), judged],
+            Plan::from_dataset(numbers([1, 2, 3])),
+        )
+        .expect("meta frame")
+        .with_seed_force(SeedForce::Focus)
+        .with_schema(form()));
+        assert_eq!(stage.admission().admitted(), ["double", "small"]);
+        folder.write_stage(&stage).expect("stage 0");
+
+        // A new process: what the folder holds must mean what it meant.
+        let resumed = FrameFolder::open(&dot.0).expect("reopened").resume().expect("resumed");
+        let subjects: Vec<(&str, Subject)> = resumed
+            .marks()
+            .iter()
+            .map(|m| (m.feature.name().unwrap_or(""), m.subject))
+            .collect();
+        assert_eq!(subjects, [("double", Subject::Model), ("small", Subject::Row)]);
+        assert_eq!(resumed.restored().seed_force, SeedForce::Focus);
+
+        // the restored MetaFrame, and the next stage begun from the Persistent Model, keep both
+        let restored = resumed.restore(numbers([10, 20, 30])).expect("restored");
+        assert_eq!(restored.seed_force(), SeedForce::Focus);
+        let ran = run(restored);
+        assert!(ran
+            .meta_frame()
+            .essence()
+            .features
+            .iter()
+            .any(|marked| marked.subject == Subject::Row && marked.modality != crate::collections::dataset::model::prep::Modality::Necessary));
+        let next = resumed
+            .then(spec("model:next"), vec![contingent("triple", 0)], |plan| plan)
+            .expect("next stage");
+        assert_eq!(next.seed_force(), SeedForce::Focus);
+        folder.verify().expect("the stage verifies");
     }
 
     #[test]

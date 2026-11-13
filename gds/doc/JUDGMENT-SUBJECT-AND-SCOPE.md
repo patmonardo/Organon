@@ -37,10 +37,37 @@ Executable: `meta_frame::judgment::tests` (either order admits both and refuses 
 a Feature extended under the old hierarchy disagrees under the revised Form at the whale row and conflicts with a fresh sibling; a Plan that drops the
 tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_judgment.rs`.
 
-*Limits, stated.* Only two subjects (a region and the whole frame are not here). The subject is **not persisted**: `FrameFolder::restored` brings every
-mark back as `Subject::Model`. Rows are positions in the appearance after the Plan, not stable row identities. The sentence must be one attribute test, and
+*Limits, stated.* Only two subjects (a region and the whole frame are not here). Rows are positions in the appearance after the Plan, not stable row identities. The sentence must be one attribute test, and
 that attribute must be a column of the appearance. Only row judgments are reported. The Plan still only selects by a judgment; the inference
 `dog => mammal` is not built. Which of two conflicting judgments is wrong is not decided: the report names the row and both sentences.
+
+## Gate 1: what the seed asserts (built, provisional)
+
+The first slice exposed a hole, found with the `oak` row: the Model's seed (`[kind='animal']`) was never checked against the rows, while a row question
+that contradicted it (`is_plant`) was refused as impossible. The code was reading the seed as an axiom for questions and as nothing for data. The Model
+now says what the seed asserts, with `SeedForce` (`model/prep.rs`), set by `MetaFrame::with_seed_force`:
+
+| Force | Reading | A row question that contradicts the seed | A row of the data outside the seed |
+|---|---|---|---|
+| `Axiom` (the default) | the seed holds of **every** row | refused: it can never be true of any row (`Impossible`) | **challenges the Model**: a counterexample, with its row and ground |
+| `Focus` | the seed names what the Model is **about** | asked, since the focus does not rule it out | outside the Model's domain, **not** a counterexample |
+
+`MetaFrameMaterialization::judgments().seed` (`SeedStanding`) gives the rows outside the seed and a stated **verdict**. Under an axiom with a counterexample:
+"the axiom is falsified by N row(s) ...: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the
+Model's domain." Nothing is revised or excluded automatically: neither operation exists yet. The default is the reading the code already applied to
+questions, and is a provisional choice. An assertion about the Model (`Subject::Model`) is unified with the seed under either force. The check reads the
+appearance after the Plan, and needs the tested attribute to be a column of it; a seed that is not one attribute test is reported as unreadable.
+This is the MetaFrame accounting for its own application to the many: it cannot state a seed without stating what the seed claims of the rows.
+
+## Gate 2: the subject and the force survive a save (built)
+
+Restoration used to turn every row judgment back into a Model assertion, which changed its meaning across a saved boundary. Now the `mf/feature`
+frame stores each Feature's `subject` (`model` or `row`; anything else is refused on read) and the `mf/model` frame stores the `seed_force` (`axiom` or
+`focus`). Both are read by `FrameFolder::restored`, carried by `PersistentModel` (so `Resumed::then` and `MetaFrameMaterialization::then` keep the force),
+and fingerprinted with the Concept's frames. Executable: `core::folder::tests::a_row_judgment_and_the_force_of_the_seed_survive_a_save_and_a_restore`,
+`feature::frames::tests::a_judgment_of_each_row_keeps_its_subject_through_the_frames`,
+`model::frames::tests::the_force_of_the_seed_is_stored_and_a_force_that_is_not_one_is_refused`. A `.frame/` written before this has no `subject` or
+`seed_force` columns and is refused on read (no migration, by decision).
 
 ## What may be two different things in one mark
 

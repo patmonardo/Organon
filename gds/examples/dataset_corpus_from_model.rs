@@ -163,6 +163,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec,
         schema: Some(form),
         seed: None,
+        seed_force: Default::default(),
         essence: None,
     }
     .frames()?;

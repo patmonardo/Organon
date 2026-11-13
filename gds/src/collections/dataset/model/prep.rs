@@ -155,6 +155,8 @@ pub struct ModelEssence {
     pub spec: ModelSpec,
     /// The essence the model began with, before any Feature's mark.
     pub seed: Option<FeatStruct>,
+    /// What the seed asserts of the rows ([`SeedForce`]).
+    pub seed_force: SeedForce,
     /// The accumulated [`FeatStruct`] obtained by unifying the model's seed
     /// constraints with each feature's mark in turn (skipping marks that
     /// failed to unify). This is the model's resolved essence.
@@ -200,6 +202,42 @@ pub enum PreparationError {
 pub enum MarkRequirement {
     Required,
     Optional,
+}
+
+/// What the Model's seed *asserts* of the rows the Model is applied to.
+///
+/// The seed (`[kind='animal']`) was always unified with the marks of Features, but nothing said what it claims of
+/// the data. A Model that accounts for its own application to the many must say, and this names the two readings.
+/// Provisional (`doc/JUDGMENT-SUBJECT-AND-SCOPE.md`); the default is the reading the code already applied to
+/// questions, and can be revisited.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SeedForce {
+    /// The seed holds of **every** row. A row judgment that contradicts it can never be true of any row, so the
+    /// Model cannot be asked it ([`Modality::Impossible`]); and a row of the data that does not satisfy the seed
+    /// *challenges the Model*: it is reported as a counterexample (`MetaFrameMaterialization::judgments`), and
+    /// neither the row nor the seed is changed.
+    #[default]
+    Axiom,
+    /// The seed names what the Model is **about**. A row outside it is outside the Model's domain, not a
+    /// counterexample; a question that contradicts it is still meaningful, so it is not refused on that ground.
+    Focus,
+}
+
+impl SeedForce {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SeedForce::Axiom => "axiom",
+            SeedForce::Focus => "focus",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "axiom" => Some(SeedForce::Axiom),
+            "focus" => Some(SeedForce::Focus),
+            _ => None,
+        }
+    }
 }
 
 /// What a Feature's mark is *about*: the thing the sentence is said of.
@@ -317,7 +355,7 @@ pub fn prepare_model(
     seed_constraints: Option<FeatStruct>,
     features: Vec<FeatureMark>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, features, None, None)
+    prepare_model_inner(spec, seed_constraints, SeedForce::default(), features, None, None)
 }
 
 pub fn prepare_model_with_provenance(
@@ -329,6 +367,7 @@ pub fn prepare_model_with_provenance(
     prepare_model_inner(
         spec,
         seed_constraints,
+        SeedForce::default(),
         features,
         Some(model_provenance),
         None,
@@ -346,12 +385,25 @@ pub fn prepare_model_in(
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, features, model_provenance, schema)
+    prepare_model_inner(spec, seed_constraints, SeedForce::default(), features, model_provenance, schema)
+}
+
+/// Box 1 under the Model's Form, with the force of the seed named ([`SeedForce`]).
+pub fn prepare_model_forced(
+    spec: ModelSpec,
+    seed_constraints: Option<FeatStruct>,
+    seed_force: SeedForce,
+    features: Vec<FeatureMark>,
+    model_provenance: Option<MediatorProvenance>,
+    schema: Option<&MeaningSchema>,
+) -> Result<ModelEssence, PreparationError> {
+    prepare_model_inner(spec, seed_constraints, seed_force, features, model_provenance, schema)
 }
 
 fn prepare_model_inner(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
+    seed_force: SeedForce,
     features: Vec<FeatureMark>,
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
@@ -496,6 +548,11 @@ fn prepare_model_inner(
     for at in deferred {
         let name = marked[at].feature.name().map(|s| s.to_string());
         let (modality, note) = match (&accumulated, &marked[at].mark) {
+            // A Model whose seed only names its focus does not rule a question out for contradicting it.
+            (_, Some(_)) if seed_force == SeedForce::Focus => (
+                Modality::Contingent,
+                "row judgment: the seed names the Model's focus, which does not rule the question out; its answer varies by row".to_string(),
+            ),
             (_, None) => (
                 Modality::Contingent,
                 "row judgment with no mark — contingent column".to_string(),
@@ -528,6 +585,7 @@ fn prepare_model_inner(
     Ok(ModelEssence {
         spec,
         seed,
+        seed_force,
         accumulated,
         features: marked,
         report,
@@ -770,5 +828,35 @@ mod tests {
         let bare =
             prepare_model(spec(), None, vec![FeatureMark::contingent(feature("b"))]).unwrap();
         assert!(bare.features[0].mark_expr().is_none());
+    }
+
+    #[test]
+    fn a_row_question_the_seed_rules_out_is_refused_under_an_axiom_and_asked_under_a_focus() {
+        let seed = || Some(dict(&[("kind", FeatValue::text("animal"))]));
+        let question = |name: &str, sort: &str| {
+            FeatureMark::optional(feature(name), dict(&[("kind", FeatValue::text(sort))])).of_each_row()
+        };
+
+        // an axiom: every row is an animal, so "is this row a plant?" can never be true of any row
+        let axiom = prepare_model_forced(spec(), seed(), SeedForce::Axiom, vec![question("is_plant", "plant")], None, None).unwrap();
+        assert_eq!(axiom.features[0].modality, Modality::Impossible);
+        assert_eq!(axiom.seed_force, SeedForce::Axiom);
+
+        // a focus: the Model is about animals; whether a row is a plant is a meaningful question
+        let focus = prepare_model_forced(spec(), seed(), SeedForce::Focus, vec![question("is_plant", "plant")], None, None).unwrap();
+        assert_eq!(focus.features[0].modality, Modality::Contingent);
+        assert_eq!(focus.seed_force, SeedForce::Focus);
+
+        // an assertion about the Model is unified with the seed under either force
+        for force in [SeedForce::Axiom, SeedForce::Focus] {
+            let assertion = FeatureMark::optional(feature("says_plant"), dict(&[("kind", FeatValue::text("plant"))]));
+            let essence = prepare_model_forced(spec(), seed(), force, vec![assertion], None, None).unwrap();
+            assert_eq!(essence.features[0].modality, Modality::Impossible, "{force:?}");
+        }
+
+        // the default is the reading already applied to questions
+        assert_eq!(SeedForce::default(), SeedForce::Axiom);
+        assert_eq!(SeedForce::parse("focus"), Some(SeedForce::Focus));
+        assert_eq!(SeedForce::parse("maybe"), None);
     }
 }
