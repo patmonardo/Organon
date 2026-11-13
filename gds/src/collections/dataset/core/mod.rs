@@ -13,6 +13,7 @@ pub mod dag_frame;
 pub mod dataset;
 pub mod error;
 pub mod folder;
+pub mod frame;
 pub mod graph;
 pub mod io;
 pub mod metrics;
@@ -32,6 +33,7 @@ pub use dag_frame::{
 pub use dataset::*;
 pub use error::*;
 pub use folder::{FrameFolder, FrameFolderError};
+pub use frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 pub use graph::*;
 pub use io::*;
 pub use metrics::*;
