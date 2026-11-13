@@ -1,173 +1,178 @@
-//! The Model Builder, and the Corpus that presupposes it.
+//! The MetaFrame is the MetaFrame *of a DataFrame*: this is its own game, with no Corpus and no
+//! Language in it. A parts inventory is the domain.
 //!
-//! A Corpus layer is an analytic artifact: its tags are only tags under a Form that says which
-//! sorts exist and which the layer may hold. That Form is the Model's. So the order is the
-//! Model's Form first, then the Layer Form read off it, then the annotated Corpus, then the
-//! Features marked under the Form, then the MetaFrame that realizes them.
-//!
-//! The Form is written with a `FormBuilder`. It is not a table builder: each verb is a proposal
-//! the Form judges, refused with a ground if it would leave the Form malformed, and otherwise
-//! returned with its Compatibility (do the marks and tags made under the older Form still mean what
-//! they meant?).
+//! The Form defines the table (a column for each attribute it licenses, typed by what it may hold),
+//! its rows are judged by the Form (insert, update, delete), a DataFrame that already exists can be
+//! taken under a Form, and a revised Form says which rows it would refuse before it is taken. The
+//! appearance is an ordinary DataFrame, so the traditional relational processing applies to it;
+//! and one join is not traditional: through the Form's sort hierarchy, where a `bolt` is a kind of
+//! `hardware` and equality cannot see it.
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_meta_frame
 
-use std::collections::HashMap;
-
-use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::core::frame::ConceptDriver;
-use gds::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
-use gds::collections::dataset::language::tagger::LookupTagger;
-use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
+use gds::collections::dataframe::{col, lit, JoinType, PolarsSortMultipleOptions};
+use gds::collections::dataframe::pl::NamedFrom;
+use gds::collections::dataframe::{pl, GDSDataFrame};
+use gds::collections::dataset::core::dag_frame::closure;
+use gds::collections::dataset::feature::featstruct::FeatValue;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::builder::FormBuilder;
-use gds::collections::dataset::model::ModelFrames;
+use gds::collections::dataset::model::formed::{FormedFrame, Row};
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
+use gds::tbl_def;
 
 fn s(text: &str) -> String {
     text.to_string()
 }
 
+fn part(sku: i64, kind: &str, material: &str, qty: i64) -> Row {
+    Row::from([
+        (s("sku"), FeatValue::Number(sku)),
+        (s("kind"), FeatValue::text(kind)),
+        (s("material"), FeatValue::text(material)),
+        (s("qty"), FeatValue::Number(qty)),
+    ])
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("== 1. the Model's Form, one judged edit at a time ==");
+    println!("== 1. the Form: what a part is ==");
     let mut builder = FormBuilder::new();
-    let edits = [
-        builder.root_sort("word"),
-        builder.sort_under("N", "word"),
-        builder.sort_under("V", "word"),
-        builder.sort_under("DET", "word"),
-        builder.sort_under("NN", "N"),
-        builder.sort_under("VBZ", "V"),
-        builder.sort_under("DT", "DET"),
-        builder.license_sort("pos", "word"),
-    ];
-    for judgment in edits {
-        let judgment = judgment?;
-        println!("  {:<36} {}", judgment.edit, judgment.compatibility);
-    }
-
-    println!("\n== 2. what the Form refuses (and is left as it was) ==");
-    for refusal in [
-        builder.license_sort("tag", "ADJ").unwrap_err(), // a sort that is not declared yet
-        builder.sort_under("JJ", "modifier").unwrap_err(), // under a sort that is not there
-        builder.sort_under("NN", "N").unwrap_err(),      // already there
-        builder.drop_sort("word").unwrap_err(),          // an attribute still licenses it
+    builder.root_sort("part")?;
+    for (sort, under) in [
+        ("hardware", "part"),
+        ("electronic", "part"),
+        ("fastener", "hardware"),
+        ("bolt", "fastener"),
+        ("screw", "fastener"),
+        ("resistor", "electronic"),
     ] {
-        println!("  {refusal}");
+        builder.sort_under(sort, under)?;
     }
+    builder.license_sort("kind", "part")?;
+    builder.license_atoms("material", ["steel", "brass", "copper"])?;
+    builder.license_number("sku")?;
+    builder.license_number("qty")?;
+    builder.license_flag("stocked")?;
     let form = builder.build()?;
-    println!(
-        "  the Form still licenses {:?} over {} sorts",
-        form.entries().keys().collect::<Vec<_>>(),
-        form.taxonomy().map_or(0, |t| t.len())
-    );
+    println!("  {} edits, the whole as bad as: {}", builder.judgments().len(), builder.compatibility());
 
-    println!("\n== 3. the Layer Form is read off the Model's Form ==");
-    // The Form says which sorts the layer may hold; how a value writes its sort (`dog/NN`) is the
-    // Corpus's own convention, so the reading is added here, not taken from the Model.
-    let layer_form = LayerForm::from_form(&form, "pos")?.with_reading(ValueReading::After('/'));
-    println!(
-        "  layer `{}` licenses `{}`; guideline {}",
-        layer_form.layer(),
-        layer_form.licensed(),
-        layer_form.guideline_version()?
-    );
+    println!("\n== 2. the table the Form defines, and its rows judged ==");
+    let mut parts = FormedFrame::define(form.clone(), Some("sku"))?;
+    println!("  empty, typed: {:?}", parts.appearance()?.dataframe().schema());
+    for row in [
+        part(1, "bolt", "steel", 40),
+        part(2, "screw", "brass", 500),
+        part(3, "resistor", "copper", 2000),
+        part(4, "hardware", "steel", 12),
+    ] {
+        parts.insert(row)?;
+    }
+    for (what, refusal) in [
+        ("a kind the hierarchy lacks", parts.insert(part(5, "gizmo", "steel", 1)).unwrap_err()),
+        ("a material outside the atoms", parts.insert(part(6, "bolt", "wood", 1)).unwrap_err()),
+        ("a key already there", parts.insert(part(1, "bolt", "steel", 9)).unwrap_err()),
+    ] {
+        println!("  refused, {what}: {refusal}");
+    }
+    let before = parts.update(&FeatValue::Number(1), Row::from([(s("qty"), FeatValue::Number(35))]))?;
+    println!("  update sku 1: qty {:?} -> 35", before.get("qty"));
+    let gone = parts.delete(&FeatValue::Number(4))?;
+    println!("  delete sku 4 (kind {:?}); {} rows remain", gone.get("kind"), parts.len());
 
-    println!("\n== 4. the Corpus, annotated under it ==");
-    let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"])?;
-    let dictionary = LookupTagger::new(HashMap::from([
-        (s("the"), s("DT")),
-        (s("a"), s("DT")),
-        (s("dog"), s("NN")),
-        (s("cat"), s("NNP")), // a tag the Form does not have
-        (s("barks"), s("VBZ")),
-        (s("purrs"), s("VBZ")),
-    ]));
-    corpus.annotate_tags(
-        &WhitespaceTokenizer,
-        &dictionary,
-        &layer_form.provenance("lookup", "dictionary")?,
+    println!("\n== 3. a DataFrame that exists, taken under a Form ==");
+    let given = tbl_def!(
+        (sku: i64 => [10, 11]),
+        (kind: ["bolt", "capacitor"]),
+        (qty: i64 => [7, 8]),
     )?;
-    let valuation = corpus.layer_valuation(&layer_form)?;
-    println!(
-        "  accepted {} tags; refused {} (clean: {})",
-        valuation.accepted().height(),
-        valuation.refused().height(),
-        valuation.is_clean()
-    );
-    println!("{}", valuation.refused().dataframe());
+    match FormedFrame::over(form.clone(), &given, Some("sku")) {
+        Ok(_) => println!("  taken"),
+        Err(refusal) => println!("  refused: {refusal}"),
+    }
 
-    println!("== 5. the Features marked under the Form, and the MetaFrame ==");
-    let source = || PlanSource::Value(corpus.dataset().clone());
+    println!("\n== 4. a revised Form: what would it do to the rows? ==");
+    let mut revision = FormBuilder::revising(form.clone());
+    revision.sort_under("capacitor", "electronic")?;
+    let widened = parts.propose(&revision.build()?)?;
+    println!("  + capacitor: {} (rows refused: {})", widened.diff.compatibility(), widened.refused.len());
+    let mut narrower = FormBuilder::revising(form.clone());
+    narrower.drop_sort("resistor")?;
+    let narrowed = parts.propose(&narrower.build()?)?;
+    println!(
+        "  - resistor: {} (rows refused: {:?})",
+        narrowed.diff.compatibility(),
+        narrowed.refused.iter().map(|(at, _)| at).collect::<Vec<_>>()
+    );
+    println!("  adopting it: {}", parts.adopt(narrower.build()?).unwrap_err());
+    println!("  adopting the capacitor: {}", parts.adopt(revision.build()?)?.compatibility());
+
+    println!("\n== 5. the MetaFrame of this DataFrame ==");
+    let appearance = parts.appearance()?;
+    println!("{}", appearance.dataframe());
+    let source = || PlanSource::Value(Dataset::new(appearance.clone()));
     let marks = vec![
         FeatureMark::optional(
-            Feature::additive(source(), "chars", col("text").str().len_chars()),
-            parse_featstruct("[pos='NN']").expect("featstruct"),
+            Feature::additive(source(), "is_low", col("qty").lt(lit(100_i64))),
+            parse_featstruct("[kind='fastener']").expect("featstruct"),
         ),
+        // a colour is not something the Form licenses
         FeatureMark::optional(
-            Feature::additive(source(), "long", col("chars").gt(lit(11_u32))),
-            parse_featstruct("[pos='N']").expect("featstruct"),
-        ),
-        // `tense` is not an attribute the Form licenses
-        FeatureMark::optional(
-            Feature::additive(source(), "past", col("chars").gt(lit(0_u32))),
-            parse_featstruct("[tense='past']").expect("featstruct"),
+            Feature::additive(source(), "painted", col("qty").gt(lit(0_i64))),
+            parse_featstruct("[colour='red']").expect("featstruct"),
         ),
     ];
     let spec = ModelSpec {
-        id: ModelId("model:pos".to_string()),
+        id: ModelId("model:parts".to_string()),
         kind: ModelKind::FeatureModel,
         input: ModelView::Features,
         output: ModelView::Features,
         description: None,
     };
     let meta_frame = MetaFrame::build(
-        spec.clone(),
-        Some(parse_featstruct("[pos='word']").expect("featstruct")),
+        spec,
+        Some(parse_featstruct("[kind='hardware']").expect("featstruct")),
         marks,
-        Plan::from_dataset(corpus.dataset().clone()),
+        Plan::from_dataset(Dataset::new(appearance.clone())),
     )?
     .with_schema(form.clone());
     let expanded = meta_frame.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("  admitted: {:?}", expanded.admission().admitted());
     println!("{}", expanded.admission().refusals_frame()?.dataframe());
 
-    println!("== 6. revising the Form: what would it do? ==");
-    let mut revision = FormBuilder::revising(form.clone());
-    revision.sort_under("NNS", "N")?;
-    revision.drop_sort("NN")?;
-    for judgment in revision.judgments() {
-        println!("  {:<36} {}", judgment.edit, judgment.compatibility);
-    }
-    let proposal = meta_frame.propose_form(&revision.build()?)?;
-    println!(
-        "  as a whole: {}; marks that stop being appropriate: {:?}",
-        revision.compatibility(),
-        proposal.newly_inappropriate
-    );
-    let revised_layer =
-        LayerForm::from_form(&revision.build()?, "pos")?.with_reading(ValueReading::After('/'));
-    println!(
-        "  the layer under the revised Form is {} the guideline the Corpus was annotated under",
-        if revised_layer.guideline_version()? == layer_form.guideline_version()? {
-            "still"
-        } else {
-            "no longer"
-        }
-    );
+    println!("== 6. relational games on the appearance ==");
+    let by_material = appearance
+        .group_by(&["material"], &[col("qty").sum().alias("qty")])?
+        .sort(&["qty"], PolarsSortMultipleOptions::default().with_order_descending(true))?;
+    println!("quantity by material, most first:\n{}", by_material.dataframe());
 
-    println!("\n== 7. the Model as it is stored: tables ==");
-    let frames = ModelFrames {
-        spec,
-        schema: Some(form),
-        seed: None,
-        essence: None,
-    }
-    .frames()?;
-    for (name, frame) in frames.iter() {
-        println!("  {name:<18} {} rows", frame.height());
-    }
+    // A family table keyed by the sorts above the parts' kinds.
+    let families = tbl_def!(
+        (sort: ["hardware", "electronic"]),
+        (family: ["mechanical", "electrical"]),
+    )?;
+    let by_equality =
+        appearance.join(&families, &["kind"], &["sort"], JoinType::Inner.into(), None)?;
+    println!("  by equality, {} of {} parts find a family (every kind is *below* `hardware` or `electronic`, and equality cannot see that)", by_equality.height(), appearance.height());
+
+    // Through the hierarchy: every part joined to each sort at or above its kind.
+    let taxonomy = form.taxonomy().expect("the Form has a hierarchy");
+    let above = closure(&taxonomy.to_frame()?)?.select_columns(&["node", "ancestor"])?;
+    let sorts: Vec<String> = taxonomy.sorts().cloned().collect();
+    let itself = GDSDataFrame::new(pl::DataFrame::new(
+        sorts.len(),
+        vec![
+            pl::Series::new("node".into(), sorts.clone()).into(),
+            pl::Series::new("ancestor".into(), sorts).into(),
+        ],
+    )?);
+    let at_or_above = above.vstack(&itself)?;
+    let by_subsumption = appearance
+        .join(&at_or_above, &["kind"], &["node"], JoinType::Inner.into(), None)?
+        .join(&families, &["ancestor"], &["sort"], JoinType::Inner.into(), None)?
+        .group_by(&["family"], &[col("qty").sum().alias("qty")])?
+        .sort(&["family"], PolarsSortMultipleOptions::default())?;
+    println!("  through the hierarchy, quantity by family:\n{}", by_subsumption.dataframe());
     Ok(())
 }

@@ -4,7 +4,7 @@
 //! compares values for equality, and a tag is a sort in a hierarchy.
 //!
 //! Run with:
-//!   cargo run -p gds --example dataset_relational_games
+//!   cargo run -p gds --example dataset_corpus_relational_games
 
 use std::collections::HashMap;
 

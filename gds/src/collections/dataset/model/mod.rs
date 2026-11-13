@@ -7,6 +7,7 @@ pub mod builder;
 pub mod core;
 pub mod dependency;
 pub mod exec;
+pub mod formed;
 mod frames;
 pub mod image;
 mod mediator;
