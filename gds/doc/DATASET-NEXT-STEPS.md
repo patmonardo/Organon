@@ -31,8 +31,10 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
    the chain check, write-record-last) wait for a second driver, so they are designed from two Concepts and not one.
 2. **Corpus** (Appendix A of the note): **done**. `corpus/frames.rs` (`CorpusFrames`, six frames), `FrameFolder::write_concept`/`read_concept`; `layers.json` is gone,
    the tamper test edits a `layer_tagsets` row.
-3. **Model**: `model` (the spec, one row), the schema as edge and appropriateness tables (`Taxonomy::to_frame`, a `Signature` table, `cons`),
-   the essence as a `FeatStruct` node table plus an edge table (the "named subgraph").
+3. **Model**: **done**. `model/frames.rs` (`ModelFrames`: `model`, `form_attributes`, `form_relations`, `form_sorts`, `structure_nodes`, `structure_edges`);
+   feature structures as a node and an edge table (`feature/frames.rs`, `FeatStructFrames`, a tree whose reentrance is `reentrance-def` and `reentrant`
+   nodes joined on `reentrance_id`, so the round trip is exact and Polars recovers the sharing); `mf/model/*.json` is gone. (A `Signature` table for
+   `cons` is not stored yet: the Form's `Signature` is derived from its `MeaningSchema`.)
 4. **Feature and Plan**: Features as rows; our `Plan` as rows (step, kind, names, expression text); the Polars plan is *derived*, only its
    explain text and fingerprint are stored.
 5. **Language and Logic**: modules (as frames by payload kind), formulas, proofs, refusals.

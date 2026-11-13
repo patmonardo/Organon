@@ -62,7 +62,7 @@ use crate::collections::dataset::meta_frame::{
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement};
-use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::model::{ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource, Step};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
@@ -270,17 +270,6 @@ struct PlanRecord {
     steps: Vec<StepRecord>,
 }
 
-/// The Persistent Model as written to `mf/model/`.
-#[derive(Debug, Serialize, Deserialize)]
-struct ModelRecord {
-    spec: ModelSpec,
-    schema: Option<MeaningSchema>,
-    /// The essence the stage began with.
-    seed: Option<String>,
-    /// The essence its doing evidenced.
-    essence: Option<String>,
-}
-
 /// One Feature as written to `mf/feature/`.
 #[derive(Debug, Serialize, Deserialize)]
 struct FeatureRecord {
@@ -400,20 +389,15 @@ impl FrameFolder {
 
         // mf: the Concept, Model, Feature and Plan, and the account of the doing.
         let persistent = materialization.persistent_model();
-        let model = ModelRecord {
-            spec: persistent.spec,
-            schema: persistent.schema,
-            seed: materialization
-                .meta_frame()
-                .essence()
-                .seed
-                .as_ref()
-                .map(format_featstruct),
-            essence: persistent.essence.as_ref().map(format_featstruct),
-        };
-        fs::write(
-            self.file("mf", "model", stage, "json"),
-            serde_json::to_vec_pretty(&model)?,
+        self.write_concept_files(
+            "mf",
+            stage,
+            &ModelFrames {
+                spec: persistent.spec,
+                schema: persistent.schema,
+                seed: materialization.meta_frame().essence().seed.clone(),
+                essence: persistent.essence,
+            },
         )?;
         let admission = materialization.admission();
         let features: Vec<FeatureRecord> = materialization
@@ -563,6 +547,17 @@ impl FrameFolder {
                 path: self.record_path(stage),
             });
         }
+        self.write_concept_files(level, stage, concept)
+    }
+
+    /// The frames of a Concept, written under `<level>/<concept>/`, with no check that the stage has a record yet: a stage's
+    /// own Concepts are written *before* its record (the record is last, so a stage exists when its record does).
+    fn write_concept_files<D: ConceptDriver>(
+        &self,
+        level: &str,
+        stage: usize,
+        concept: &D,
+    ) -> Result<(), FrameFolderError> {
         let frames = concept.to_frames()?;
         D::check(&frames)?;
         for (name, frame) in frames.iter() {
@@ -819,20 +814,11 @@ impl FrameFolder {
 
     /// The Persistent Model a stage left: its Model, Form and evidenced essence.
     pub fn read_model(&self, stage: usize) -> Result<PersistentModel, FrameFolderError> {
-        let path = self.file("mf", "model", stage, "json");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        let record: ModelRecord = serde_json::from_slice(&fs::read(&path)?)?;
-        let essence = record
-            .essence
-            .as_deref()
-            .map(|text| parse_mark(text, &path))
-            .transpose()?;
+        let model: ModelFrames = self.read_concept("mf", stage)?;
         Ok(PersistentModel {
-            spec: record.spec,
-            schema: record.schema,
-            essence,
+            spec: model.spec,
+            schema: model.schema,
+            essence: model.essence,
         })
     }
 
@@ -851,7 +837,6 @@ impl FrameFolder {
             for (frame, folder, extension) in [
                 ("bf", "lazyframe", "dsl"),
                 ("bf", "plan", "dsl"),
-                ("mf", "model", "json"),
                 ("mf", "feature", "json"),
                 ("mf", "plan", "txt"),
                 ("mf", "plan", "json"),
@@ -863,6 +848,8 @@ impl FrameFolder {
                     return Err(FrameFolderError::Missing { path });
                 }
             }
+            // The Model's frames are read, which is to check them (their shape, their Form, their feature structures).
+            self.read_concept::<ModelFrames>("mf", index)?;
             let found = self.read_appearance(index)?.fingerprint();
             if found != record.end {
                 return Err(FrameFolderError::Tampered {
@@ -1231,9 +1218,8 @@ impl FrameFolder {
     /// persisted lowered plan: each executed Feature's expression is recovered by its
     /// name, so only what was executed returns.
     pub fn restored(&self, stage: usize) -> Result<Restored, FrameFolderError> {
-        let model_path = self.file("mf", "model", stage, "json");
         let feature_path = self.file("mf", "feature", stage, "json");
-        let model: ModelRecord = self.read_json(model_path.clone())?;
+        let model: ModelFrames = self.read_concept("mf", stage)?;
         let features: Vec<FeatureRecord> = self.read_json(feature_path.clone())?;
         let plan: PlanRecord = self.read_json(self.file("mf", "plan", stage, "json"))?;
 
@@ -1272,11 +1258,7 @@ impl FrameFolder {
         Ok(Restored {
             stage,
             spec: model.spec,
-            seed: model
-                .seed
-                .as_deref()
-                .map(|text| parse_mark(text, &model_path))
-                .transpose()?,
+            seed: model.seed,
             schema: model.schema,
             marks,
             steps: plan.steps,

@@ -185,6 +185,29 @@ impl MeaningSchema {
         self
     }
 
+    /// The licensed attributes and their meanings, by name.
+    pub fn entries(&self) -> &BTreeMap<String, Meaning> {
+        &self.attributes
+    }
+
+    /// The doings, in the order they were declared.
+    pub fn relations(&self) -> &[Relation] {
+        &self.relations
+    }
+
+    /// A schema from its parts, as they are stored: attributes, relations in order, and the root's type hierarchy.
+    pub fn from_parts(
+        attributes: BTreeMap<String, Meaning>,
+        relations: Vec<Relation>,
+        sorts: Option<Taxonomy>,
+    ) -> Self {
+        Self {
+            attributes,
+            relations,
+            sorts,
+        }
+    }
+
     /// The type hierarchy the [`Meaning::Sort`] attributes draw on.
     pub fn with_taxonomy(mut self, taxonomy: Taxonomy) -> Self {
         self.sorts = Some(taxonomy);
