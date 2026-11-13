@@ -437,9 +437,10 @@ mod tests {
         assert_eq!(builder.judgments().len(), 2);
     }
 
-    /// The author's example (2026-11-13): "that is a barking dog" and "that is a small barking dog" are
-    /// two judgments (marks), the second more specific; the Form is what licenses the path `size`
-    /// and so supplies the Artha; the concepts are the sorts of the hierarchy, where containment lives.
+    /// The author's example (2026-11-13). What this executes: subsumption and unification of two feature
+    /// structures, the Form's admission of each (`admits`, `check`), and subsumption in the Taxonomy. Reading
+    /// the marks as judgments, the Form as supplying the Artha, and the sorts as Concepts is our interpretation
+    /// of this fixture; the test does not assert it (see the ADR, section "2026-11-13", provisional).
     #[test]
     fn a_barking_dog_and_a_small_barking_dog_are_two_judgments_under_one_form() {
         use crate::collections::dataset::feature::featstruct::{
@@ -461,12 +462,12 @@ mod tests {
         let barking = parse_featstruct("[kind='dog', sound='bark']").unwrap();
         let small = parse_featstruct("[kind='dog', sound='bark', size='small']").unwrap();
 
-        // two judgments: the first subsumes the second, and unifying them gives the more specific
+        // the first mark subsumes the second, and unifying them gives the more specific one
         assert!(subsumes_featstruct(&barking, &small));
         assert!(!subsumes_featstruct(&small, &barking));
         assert_eq!(unify_featstruct(&barking, &small, None), Some(small.clone()));
 
-        // the Form supplies the Artha: with `size` licensed both are admitted; without it only the first
+        // admission: with `size` licensed both marks are admitted; without it only the first
         assert!(with_size.admits(&barking) && with_size.admits(&small));
         assert!(without_size.admits(&barking));
         assert_eq!(
@@ -474,7 +475,7 @@ mod tests {
             vec![Inappropriate::Unlicensed { path: "size".to_string() }]
         );
 
-        // the concepts are the sorts; what a dog is contained in is in the hierarchy, not in either mark
+        // subsumption in the Taxonomy
         let hierarchy = with_size.taxonomy().unwrap();
         assert!(hierarchy.subsumes("animal", "dog").unwrap());
         assert!(!hierarchy.subsumes("noise", "dog").unwrap());
