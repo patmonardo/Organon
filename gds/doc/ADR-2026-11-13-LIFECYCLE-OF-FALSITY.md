@@ -1,6 +1,7 @@
 # ADR 2026-11-13: The lifecycle of Falsity, the TruthStep, and the two Powers of Judgment
 
-Status: **draft for the author to correct.** Layer: Kernel (and its boundary with the Agent). Target: conceptual
+Status: **parked (2026-11-13).** The author judged the project not ready for this; it does not guide the Frame
+framework, which is built first without a TruthStep or ledger. Kept as notes to return to. Draft for the author to correct. Layer: Kernel (and its boundary with the Agent). Target: conceptual
 validity first. Invariants: empirical adequacy, reflexive consistency, dialectical mediation.
 
 Statements marked **(author)** are the author's own words or positions, recorded as given. Statements marked
