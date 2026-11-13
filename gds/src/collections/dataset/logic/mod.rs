@@ -6,10 +6,12 @@
 //! triad.
 pub mod consequence;
 pub mod formula;
+mod frames;
 mod manifest;
 pub mod system;
 
 pub use consequence::{Calculus, ConsequenceError, FirstOrder, LayerToken, ProofTrace, Replay};
 pub use formula::*;
+pub use frames::LogicFrames;
 pub use manifest::*;
 pub use system::{Logic, LogicAdmission, ModuleRefusal, ModuleRefusalReason, PortTyping};

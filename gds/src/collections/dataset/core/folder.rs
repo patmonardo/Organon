@@ -50,10 +50,9 @@ use crate::collections::dataset::feature::featstruct::{
 };
 use crate::collections::dataset::feature::{Feature, FeatureEntry, FeatureFrames};
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::language::module::{LanguageModule, ModuleRecord};
-use crate::collections::dataset::logic::{
-    Calculus, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
-};
+use crate::collections::dataset::language::module::LanguageModule;
+use crate::collections::dataset::language::LanguageFrames;
+use crate::collections::dataset::logic::{Formula, Logic, LogicFrames, ModuleRefusal, ProofTrace, Replay};
 use crate::collections::dataset::logic_frame::{
     lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
 };
@@ -66,7 +65,6 @@ use crate::collections::dataset::model::{ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
-use crate::form::program::ProgramFeatureKind;
 
 /// The hidden folder inside a dot.
 pub const FRAME_DIR: &str = ".frame";
@@ -567,81 +565,49 @@ impl FrameFolder {
         let lf = |error: LogicFrameError| FrameFolderError::Frame(error.to_string());
         let stage = self.write_stage(realized)?;
         self.write_corpus(stage, frame.corpus(), frame.layers())?;
-        let modules: Vec<ModuleRecord> = frame
-            .language()
-            .iter()
-            .map(LanguageModule::to_record)
-            .collect();
-        fs::write(
-            self.file("lf", "language", stage, "json"),
-            serde_json::to_vec_pretty(&modules)?,
-        )?;
-        let record = LogicRecord {
+        self.write_concept(
+            "lf",
             stage,
-            beginning: frame.lf_beginning().to_string(),
-            end: frame.lf_end().map_err(lf)?,
-            logic: frame.logic().fingerprint(),
-            admitted: frame
-                .logic()
-                .modules()
-                .iter()
-                .map(|m| m.id().to_string())
-                .collect(),
-            edges: frame.logic().dag().edges(),
-            refused: frame
-                .refused_modules()
-                .iter()
-                .map(|r| RefusedModuleRecord {
-                    module: r.module.clone(),
-                    reason: r.reason.as_str().to_string(),
-                    ground: r.ground.clone(),
-                })
-                .collect(),
-            formulas: frame
-                .formulas()
-                .iter()
-                .map(|f| FormulaRecord {
-                    kind: f.kind.as_str().to_string(),
-                    text: f.text.clone(),
-                    source: f.source.clone(),
-                })
-                .collect(),
-            proofs: frame.proofs().iter().map(ProofRecord::of).collect(),
-        };
-        fs::write(
-            self.file("lf", "logic", stage, "json"),
-            serde_json::to_vec_pretty(&record)?,
+            &LanguageFrames {
+                modules: frame.language().to_vec(),
+            },
+        )?;
+        self.write_concept(
+            "lf",
+            stage,
+            &LogicFrames {
+                beginning: frame.lf_beginning().to_string(),
+                end: frame.lf_end().map_err(lf)?,
+                logic: frame.logic().fingerprint(),
+                admitted: frame
+                    .logic()
+                    .modules()
+                    .iter()
+                    .map(|m| m.id().to_string())
+                    .collect(),
+                edges: frame.logic().dag().edges(),
+                refused: frame
+                    .refused_modules()
+                    .iter()
+                    .map(|r| (r.module.clone(), r.reason.as_str().to_string(), r.ground.clone()))
+                    .collect(),
+                formulas: frame.formulas().to_vec(),
+                proofs: frame.proofs().to_vec(),
+            },
         )?;
         Ok(stage)
     }
 
-    /// The `lf` record of a stage: its Beginning and End, the Logic's fingerprint and order, its
-    /// refusals and its formulas.
-    pub fn read_logic_record(&self, stage: usize) -> Result<LogicRecord, FrameFolderError> {
-        let path = self.file("lf", "logic", stage, "json");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(serde_json::from_slice(&fs::read(&path)?)?)
+    /// What the Logic kept at a stage: its `lf` Beginning and End, its outcome (admitted, edges, refused), the formulas and the
+    /// proofs, from the Logic Concept's frames.
+    pub fn read_logic_record(&self, stage: usize) -> Result<LogicFrames, FrameFolderError> {
+        self.read_concept("lf", stage)
     }
 
     /// The Language modules written with a stage. Each is checked: a module whose content, ports or
     /// provenance no longer give its stored fingerprint is refused.
     pub fn read_modules(&self, stage: usize) -> Result<Vec<LanguageModule>, FrameFolderError> {
-        let path = self.file("lf", "language", stage, "json");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        let records: Vec<ModuleRecord> = serde_json::from_slice(&fs::read(&path)?)?;
-        records
-            .into_iter()
-            .map(|record| {
-                LanguageModule::from_record(record).map_err(|error| FrameFolderError::Malformed {
-                    path: path.clone(),
-                    reason: error.to_string(),
-                })
-            })
-            .collect()
+        Ok(self.read_concept::<LanguageFrames>("lf", stage)?.modules)
     }
 
     /// Everything a stage kept at the `lf` level, read back and checked: the modules against their
@@ -651,7 +617,7 @@ impl FrameFolder {
         let record = self.read_logic_record(stage)?;
         let CorpusFrames { corpus, layers } = self.read_concept("lf", stage)?;
         let modules = self.read_modules(stage)?;
-        let path = self.file("lf", "logic", stage, "json");
+        let path = self.file("lf", "logic", stage, "logic.parquet");
         let malformed = |reason: String| FrameFolderError::Malformed {
             path: path.clone(),
             reason,
@@ -665,25 +631,29 @@ impl FrameFolder {
                 record.logic
             )));
         }
-        let formulas = record
-            .formulas
+        // The stored outcome is what admitting the modules gives, not only the same fingerprint.
+        let admitted: Vec<String> = admission
+            .logic
+            .modules()
             .iter()
-            .map(|f| {
-                ProgramFeatureKind::parse(&f.kind)
-                    .map(|kind| Formula::new(kind, f.text.clone(), f.source.clone()))
-                    .ok_or_else(|| malformed(format!("unknown formula kind `{}`", f.kind)))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let proofs = record
-            .proofs
+            .map(|m| m.id().to_string())
+            .collect();
+        if admitted != record.admitted || admission.logic.dag().edges() != record.edges {
+            return Err(malformed(
+                "the admitted modules or their edges are not what admitting the stored modules gives".to_string(),
+            ));
+        }
+        let refused: Vec<(String, String, String)> = admission
+            .refused
             .iter()
-            .cloned()
-            .map(|p| {
-                let calculus = p.calculus.clone();
-                p.into_proof()
-                    .ok_or_else(|| malformed(format!("unknown calculus `{calculus}`")))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+            .map(|r| (r.module.clone(), r.reason.as_str().to_string(), r.ground.clone()))
+            .collect();
+        if refused != record.refused {
+            return Err(malformed(
+                "the refused modules are not what admitting the stored modules gives".to_string(),
+            ));
+        }
+        let (formulas, proofs) = (record.formulas.clone(), record.proofs.clone());
         let end = lf_fingerprint(&corpus, &layers, &admission.logic, &formulas, &proofs)
             .map_err(|error| malformed(error.to_string()))?;
         if end != record.end {
@@ -804,7 +774,7 @@ impl FrameFolder {
             }
             // The `lf` level, where the stage has one: everything re-checked, and the lf chain (each
             // Beginning is the End before it) holds.
-            if self.file("lf", "logic", index, "json").exists() {
+            if self.file("lf", "logic", index, "logic.parquet").exists() {
                 let lf = self.read_lf(index)?;
                 for proof in &lf.proofs {
                     let not_holding = |reason: String| FrameFolderError::ProofNotHolding {
@@ -911,88 +881,10 @@ impl Resumed {
     }
 }
 
-/// A stage's `lf` record, as written to `lf/logic`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LogicRecord {
-    pub stage: usize,
-    /// The `lf` Beginning: the previous stage's `lf` End, or the Corpus's base for the first.
-    pub beginning: String,
-    /// The `lf` End: the Corpus base, the Logic and the formulas, fingerprinted.
-    pub end: String,
-    /// The Logic's fingerprint (its modules in order, and their edges).
-    pub logic: String,
-    pub admitted: Vec<String>,
-    pub edges: Vec<(String, String)>,
-    pub refused: Vec<RefusedModuleRecord>,
-    pub formulas: Vec<FormulaRecord>,
-    pub proofs: Vec<ProofRecord>,
-}
-
-/// A [`ProofTrace`] as stored: what was asked of which layer, the premises' fingerprint, and the outcome.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ProofRecord {
-    pub layer: String,
-    pub guideline: String,
-    pub goal: String,
-    pub assumptions: Vec<String>,
-    pub disjoint: bool,
-    pub calculus: String,
-    pub proved: bool,
-    pub premises: String,
-    pub premise_count: usize,
-    pub trace: String,
-}
-
-impl ProofRecord {
-    fn of(proof: &ProofTrace) -> Self {
-        Self {
-            layer: proof.layer.clone(),
-            guideline: proof.guideline.clone(),
-            goal: proof.goal.clone(),
-            assumptions: proof.assumptions.clone(),
-            disjoint: proof.disjoint,
-            calculus: proof.calculus.as_str().to_string(),
-            proved: proof.proved,
-            premises: proof.premises.clone(),
-            premise_count: proof.premise_count,
-            trace: proof.trace.clone(),
-        }
-    }
-
-    fn into_proof(self) -> Option<ProofTrace> {
-        Some(ProofTrace {
-            layer: self.layer,
-            guideline: self.guideline,
-            goal: self.goal,
-            assumptions: self.assumptions,
-            disjoint: self.disjoint,
-            calculus: Calculus::parse(&self.calculus)?,
-            proved: self.proved,
-            premises: self.premises,
-            premise_count: self.premise_count,
-            trace: self.trace,
-        })
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RefusedModuleRecord {
-    pub module: String,
-    pub reason: String,
-    pub ground: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct FormulaRecord {
-    pub kind: String,
-    pub text: String,
-    pub source: String,
-}
-
 /// What a stage kept at the `lf` level, read back and checked.
 #[derive(Debug, Clone)]
 pub struct StoredLf {
-    pub record: LogicRecord,
+    pub record: LogicFrames,
     pub corpus: Corpus,
     pub layers: Vec<LayerForm>,
     /// The modules as given.
@@ -1245,6 +1137,16 @@ mod tests {
     use crate::tbl_def;
 
     /// A temporary dot, removed when dropped.
+    /// Rewrite one stored frame: read it, apply `edit`, write it back. Returns the original, to restore.
+    fn edit_frame(
+        path: &Path,
+        edit: impl FnOnce(&GDSDataFrame) -> GDSDataFrame,
+    ) -> GDSDataFrame {
+        let original = parquet::read_table(path).expect("the stored frame");
+        parquet::write_table(path, &edit(&original)).expect("the edited frame");
+        original
+    }
+
     struct Dot(PathBuf);
 
     impl Dot {
@@ -1680,18 +1582,17 @@ mod tests {
         folder.verify().expect("verified");
 
         // A stored proof whose verdict was edited: the lf End no longer follows.
-        let logic = dot.0.join(".frame/lf/logic/0000.json");
-        let original = fs::read_to_string(&logic).expect("logic");
-        fs::write(
-            &logic,
-            original.replacen("\"proved\": false", "\"proved\": true", 1),
-        )
-        .expect("edited");
+        let proofs = dot.0.join(".frame/lf/logic/0000.logic_proofs.parquet");
+        let original = edit_frame(&proofs, |frame| {
+            frame
+                .with_columns(&[crate::collections::dataframe::lit(true).alias("proved")])
+                .expect("edited")
+        });
         assert!(matches!(
             folder.read_lf(0),
             Err(FrameFolderError::Tampered { .. })
         ));
-        fs::write(&logic, original).expect("restored");
+        parquet::write_table(&proofs, &original).expect("restored");
         folder.verify().expect("verified again");
     }
 
@@ -1717,39 +1618,45 @@ mod tests {
         folder.verify().expect("verified");
 
         // A stored module whose content was edited no longer gives its fingerprint.
-        let modules = dot.0.join(".frame/lf/language/0000.json");
-        let original = fs::read_to_string(&modules).expect("modules");
-        fs::write(&modules, original.replace("\"DT\"", "\"NN\"")).expect("edited");
+        let lexicon = dot.0.join(".frame/lf/language/0000.module_lexicon.parquet");
+        let original = edit_frame(&lexicon, |frame| {
+            frame
+                .with_columns(&[crate::collections::dataframe::when(
+                    crate::collections::dataframe::col("tag").eq(crate::collections::dataframe::lit("DT")),
+                )
+                .then(crate::collections::dataframe::lit("NN"))
+                .otherwise(crate::collections::dataframe::col("tag"))
+                .alias("tag")])
+                .expect("edited")
+        });
         assert!(matches!(
             folder.read_modules(0),
-            Err(FrameFolderError::Malformed { .. })
+            Err(FrameFolderError::Concept(FrameError::Refused { .. }))
         ));
         assert!(folder.verify().is_err());
-        fs::write(&modules, original).expect("restored");
+        parquet::write_table(&lexicon, &original).expect("restored");
         folder.verify().expect("verified again");
 
-        // A formula changed in the record: the lf End no longer follows.
-        let logic = dot.0.join(".frame/lf/logic/0000.json");
-        let original = fs::read_to_string(&logic).expect("logic");
-        fs::write(&logic, original.replace("animal(x)", "plant(x)")).expect("edited");
+        // A formula changed in its frame: the lf End no longer follows.
+        let formulas = dot.0.join(".frame/lf/logic/0000.logic_formulas.parquet");
+        let original = edit_frame(&formulas, |frame| {
+            frame
+                .with_columns(&[crate::collections::dataframe::lit("all x. (dog(x) -> plant(x))").alias("text")])
+                .expect("edited")
+        });
         assert!(matches!(
             folder.read_lf(0),
             Err(FrameFolderError::Tampered { .. })
         ));
-        fs::write(&logic, original).expect("restored");
+        parquet::write_table(&formulas, &original).expect("restored");
 
         // A stage that does not begin where the last lf ended.
-        let second = dot.0.join(".frame/lf/logic/0001.json");
-        let original = fs::read_to_string(&second).expect("logic");
-        let begins = folder.read_logic_record(1).expect("record").beginning;
-        fs::write(
-            &second,
-            original.replace(
-                &format!("\"beginning\": \"{begins}\""),
-                "\"beginning\": \"not-the-previous-end\"",
-            ),
-        )
-        .expect("edited");
+        let second = dot.0.join(".frame/lf/logic/0001.logic.parquet");
+        edit_frame(&second, |frame| {
+            frame
+                .with_columns(&[crate::collections::dataframe::lit("not-the-previous-end").alias("beginning")])
+                .expect("edited")
+        });
         assert!(matches!(
             folder.verify(),
             Err(FrameFolderError::Chain { .. })
