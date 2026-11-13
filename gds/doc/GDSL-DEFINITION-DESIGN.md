@@ -8,6 +8,33 @@ leaves open what is not. It builds on `GDSL-PROGRAM-FEATURES-SPEC.md` (the six t
 Marks: **(author)** an author statement, **(spec)** from `GDSL-PROGRAM-FEATURES-SPEC.md`, **(code)** read in the
 code, **(proposed)** the implementer's proposal, to be confirmed.
 
+## 0. Governing principle (author): a Program is a graph
+
+**(author)** A Program is a graph. The Form Program is **executed as a graph**. A Form is not dead matter to be
+parsed and filed; it is structure that runs. Everything below must be read under this principle, and where a section
+below speaks of a "record" or a "list of statements" it means the *copy form* of the graph (what travels over TSJSON, what a
+frame stores), not what a Program is.
+
+**(code)** `FORMSHAPE-EXECUTABLE-GRAPHS.md`: the Factory (`projection/factory`) lays down the Primal Image, the GraphStore;
+the Eval (`projection/eval`) runs on it, through three ISAs (`procedure`, `ml`, `form`), the Form being the triadic synthesis of Procedure
+and ML. **(code)** Today `projection/eval/form` executes a `ProgramSpec` as an operator chain (`morph.patterns`,
+`PureFormOp`, a VM with phases); that is a sequence, not yet a graph execution.
+
+**(proposed)** What the principle asks of this design:
+
+- **The Program is loaded as a GraphStore.** Statements are nodes (labelled by kind), references are relationships (typed by role:
+  `FROM`, `FOR`, `ON`), clauses are child nodes. It enters through the Factory, which is one more reason `projection/factory`
+  is to be rewritten onto the graphstore and graphframe system: a Program is among the first things it has to build.
+- **Static semantics are graph constraints.** Unprovided reference = a dangling edge; ill-typed = a relationship whose endpoint labels are wrong; cyclic = a
+  cycle; dependency order = topological layers. These are graph procedures, and the Dataset side already has their
+  Polars counterparts (`Dag` closure, layers, `order_by`, typed edges). The refusal vocabulary (section 4) is unchanged;
+  what changes is *how* it is computed (a graph computation over the Program graph, not a Rust loop over a list).
+- **Execution runs over the graph.** Control and structure belong to the graph engine (Pregel-style supersteps, procedures, the Form ISA);
+  each node's *payload* (a Plan, a Feature and its Mark, a Formula) executes in Rust and Polars, as the execution rule below says.
+  So the Dataset and Frames of the earlier sections are what the nodes *carry and produce*; the graph is what *runs*.
+- **Open, and not assumed:** which engine runs it (the Form ISA, Pregel, a Procedure pipeline), and how a superstep
+  hands a node's payload to the Dataset side. Section 5's lowering table is the node-payload half only.
+
 ## 1. Position
 
 - **(author)** GDSL is *shared* between the Kernel (Rust, Determinative) and the Agent (TS, Reflective). Each has its
@@ -15,8 +42,9 @@ code, **(proposed)** the implementer's proposal, to be confirmed.
 - **(proposed)** So GDSL has **one definition and two interpreters.** The definition is what is shared: the abstract
   syntax (section 3) and the static semantics (section 4). The dynamic semantics differ by side: the Kernel lowers a
   checked Program onto Frames (section 5); the Agent's interpretation is the Agent's own and is not specified here.
-- **(proposed)** Until a parser exists (slice 4), a Program **is a record**: a list of structured features. That is
-  already the TSJSON wire form, so the whole Shell path can be implemented and tested without a parser.
+- **(proposed)** Until a parser exists (slice 4), a Program is carried as a record: the copy form of its graph (a list of
+  structured features whose references are edges). That is already the TSJSON wire form, so the Shell path can be
+  implemented and tested without a parser.
 - Not a Prolog fact scripter **(author)**: a Program is *checked* (admitted or refused, with a ground) before it is
   lowered, and lowered onto typed objects, not asserted as facts.
 
@@ -178,4 +206,12 @@ bindings by kind (`KernelDatasetApi::from_features`, `is_fact_store_candidate`, 
 compile step already knows which store an artifact belongs to. **(proposed)** The compile step is therefore: FormDB
 record (copied over TSJSON) to `Program` to `statements`, `refs` and `clauses` frames, then check and lower
 (sections 4 and 5), all in Rust and Polars. No Cypher is run in the Dataset or Frame path.
+
+## 10. Added open questions (from section 0)
+
+8. How does the Kernel execute a Program graph: through the Form ISA, a Pregel computation, or a Procedure pipeline over the
+   GraphStore? Is "executed as a graph" the order of evaluation (topological), message passing between nodes, or both?
+9. Does the Program graph live in the same GraphStore as the data it works on (the World), or in its own?
+10. Does the checker run as graph procedures (section 0) from the start, or first as the Polars/`Dag` version, with the graph
+    version added when the Factory rewrite lands?
 
