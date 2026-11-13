@@ -1,5 +1,7 @@
 # Dataset: next steps (2026-11-13)
 
+Architectural role: [Organon as a Science Corpora Curator](SCIENCE-CORPORA-CURATOR.md) distinguishes a Source witness, a Corpus Component, and the named Dataset that conducts a logic inquiry.
+
 Scope: the Dataset only (the Subject system: `bf`, `mf`, `lf`, the Concepts under them). Not in scope, because they work and are not
 speculative: the Form Server, Program Features, GraphFrame, TaskFrame and Shell Daemons. The Dataset is the final arbiter of Meaning:
 GDSL IR arrives as records, and the Dataset decides what each statement *means* by checking it (Form before Essence), admitting or refusing it

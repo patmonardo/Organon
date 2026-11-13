@@ -61,7 +61,7 @@ use crate::collections::dataset::meta_frame::{
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement};
-use crate::collections::dataset::model::{ModelFrames, ModelSpec};
+use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
@@ -412,10 +412,7 @@ impl FrameFolder {
             },
         )?;
         self.write_concept_files("mf", stage, &PlanFrames::of(materialization.meta_frame().plan()))?;
-        fs::write(
-            self.file("mf", "image", stage, "json"),
-            serde_json::to_vec_pretty(materialization.image())?,
-        )?;
+        self.write_concept_files("mf", stage, &ImageFrames(materialization.image().clone()))?;
 
         // history: the vijnana, last, so that a stage exists when its record does.
         let entry = StageEntry {
@@ -716,11 +713,7 @@ impl FrameFolder {
     }
 
     pub fn read_image(&self, stage: usize) -> Result<OntologyDataFrameImage, FrameFolderError> {
-        let path = self.file("mf", "image", stage, "json");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(serde_json::from_slice(&fs::read(path)?)?)
+        Ok(self.read_concept::<ImageFrames>("mf", stage)?.0)
     }
 
     /// The Persistent Model a stage left: its Model, Form and evidenced essence.
@@ -748,7 +741,6 @@ impl FrameFolder {
             for (frame, folder, extension) in [
                 ("bf", "lazyframe", "dsl"),
                 ("bf", "plan", "dsl"),
-                ("mf", "image", "json"),
             ] {
                 let path = self.file(frame, folder, index, extension);
                 if !path.exists() {
@@ -759,6 +751,7 @@ impl FrameFolder {
             self.read_concept::<ModelFrames>("mf", index)?;
             self.read_concept::<FeatureFrames>("mf", index)?;
             self.read_concept::<PlanFrames>("mf", index)?;
+            self.read_concept::<ImageFrames>("mf", index)?;
             let found = self.read_appearance(index)?.fingerprint();
             if found != record.end {
                 return Err(FrameFolderError::Tampered {
@@ -1898,7 +1891,7 @@ mod tests {
         )
         .expect("restore");
         folder.verify().expect("restored");
-        fs::remove_file(folder.file("mf", "image", 0, "json")).expect("remove");
+        fs::remove_file(folder.file("mf", "image", 0, "image_provenance.parquet")).expect("remove");
         assert!(matches!(
             folder.verify(),
             Err(FrameFolderError::Missing { .. })

@@ -648,3 +648,415 @@ mod tests {
         assert!(refusal(&broken).contains("neither `seed` nor `essence`"));
     }
 }
+
+// ---------------------------------------------------------------------------
+// The Box 3 image
+// ---------------------------------------------------------------------------
+
+use crate::collections::dataset::lab::compile::{
+    OntologyDataFrameImage, OntologyDataFrameImageTables, OntologyImageConstraintRow,
+    OntologyImageFeatureRow, OntologyImageModelRow, OntologyImageProvenanceRow,
+    OntologyImageQueryRow, OntologyRuntimeMode,
+};
+
+/// The image a stage realized (Box 3): the ontology image tables of its Model and Features, as frames.
+///
+/// | frame | what it is |
+/// |---|---|
+/// | `image` | one row: `image_id`, `engine` |
+/// | `image_models`, `image_model_ontologies` | the Model rows, and the ontology ids each carries (one row per id) |
+/// | `image_features`, `image_feature_ontologies` | the Feature rows (`model_id` null for none), and their ontology ids |
+/// | `image_constraints`, `image_queries` | `ontology_id`, `constraint_id` or `query_id`, `language`, `text` |
+/// | `image_provenance` | `source`, `specification_id`, `runtime_mode`, `substrate`, `generated_at_unix_ms` |
+///
+/// Reading back is checking: a runtime mode that is not one, ontology ids for a Model or Feature that is not there, and an `image` that is not
+/// one row are refused with a ground.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageFrames(pub OntologyDataFrameImage);
+
+const IMAGE: &str = "image";
+const IMAGE_MODELS: &str = "image_models";
+const IMAGE_MODEL_ONTOLOGIES: &str = "image_model_ontologies";
+const IMAGE_FEATURES: &str = "image_features";
+const IMAGE_FEATURE_ONTOLOGIES: &str = "image_feature_ontologies";
+const IMAGE_CONSTRAINTS: &str = "image_constraints";
+const IMAGE_QUERIES: &str = "image_queries";
+const IMAGE_PROVENANCE: &str = "image_provenance";
+
+const RUNTIME_MODE: &str = "transcendental-logic";
+
+fn image_refused(ground: impl Into<String>) -> FrameError {
+    FrameError::Refused {
+        concept: ImageFrames::CONCEPT.to_string(),
+        ground: ground.into(),
+    }
+}
+
+fn texts(name: &str, values: Vec<Option<String>>) -> crate::collections::dataframe::pl::Column {
+    Series::new(name.into(), values).into()
+}
+
+fn all(values: impl IntoIterator<Item = String>) -> Vec<Option<String>> {
+    values.into_iter().map(Some).collect()
+}
+
+impl ConceptDriver for ImageFrames {
+    const CONCEPT: &'static str = "image";
+
+    fn schemas() -> Vec<FrameSchema> {
+        let text = || DataType::String;
+        vec![
+            FrameSchema::closed(IMAGE, [("image_id", text()), ("engine", text())]),
+            FrameSchema::closed(
+                IMAGE_MODELS,
+                [("model_id", text()), ("label", text()), ("kind", text())],
+            ),
+            FrameSchema::closed(IMAGE_MODEL_ONTOLOGIES, [("model_id", text()), ("ontology_id", text())]),
+            FrameSchema::closed(
+                IMAGE_FEATURES,
+                [
+                    ("feature_id", text()),
+                    ("model_id", text()),
+                    ("label", text()),
+                    ("kind", text()),
+                ],
+            ),
+            FrameSchema::closed(IMAGE_FEATURE_ONTOLOGIES, [("feature_id", text()), ("ontology_id", text())]),
+            FrameSchema::closed(
+                IMAGE_CONSTRAINTS,
+                [
+                    ("ontology_id", text()),
+                    ("constraint_id", text()),
+                    ("language", text()),
+                    ("text", text()),
+                ],
+            ),
+            FrameSchema::closed(
+                IMAGE_QUERIES,
+                [
+                    ("ontology_id", text()),
+                    ("query_id", text()),
+                    ("language", text()),
+                    ("text", text()),
+                ],
+            ),
+            FrameSchema::closed(
+                IMAGE_PROVENANCE,
+                [
+                    ("source", text()),
+                    ("specification_id", text()),
+                    ("runtime_mode", text()),
+                    ("substrate", text()),
+                    ("generated_at_unix_ms", DataType::UInt64),
+                ],
+            ),
+        ]
+    }
+
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
+        let image = &self.0;
+        let t = &image.tables;
+        let frame = |columns: Vec<crate::collections::dataframe::pl::Column>, height: usize| -> Result<GDSDataFrame, FrameError> {
+            Ok(GDSDataFrame::new(DataFrame::new(height, columns)?))
+        };
+        let (mut mo_model, mut mo_id) = (vec![], vec![]);
+        for row in &t.models {
+            for id in &row.ontology_ids {
+                mo_model.push(row.model_id.clone());
+                mo_id.push(id.clone());
+            }
+        }
+        let (mut fo_feature, mut fo_id) = (vec![], vec![]);
+        for row in &t.features {
+            for id in &row.ontology_ids {
+                fo_feature.push(row.feature_id.clone());
+                fo_id.push(id.clone());
+            }
+        }
+        let frames = ConceptFrames::new()
+            .with(
+                IMAGE,
+                frame(
+                    vec![
+                        texts("image_id", vec![Some(image.image_id.clone())]),
+                        texts("engine", vec![Some(image.engine.clone())]),
+                    ],
+                    1,
+                )?,
+            )
+            .with(
+                IMAGE_MODELS,
+                frame(
+                    vec![
+                        texts("model_id", all(t.models.iter().map(|r| r.model_id.clone()))),
+                        texts("label", all(t.models.iter().map(|r| r.label.clone()))),
+                        texts("kind", all(t.models.iter().map(|r| r.kind.clone()))),
+                    ],
+                    t.models.len(),
+                )?,
+            )
+            .with(
+                IMAGE_MODEL_ONTOLOGIES,
+                frame(
+                    vec![texts("model_id", all(mo_model.clone())), texts("ontology_id", all(mo_id))],
+                    mo_model.len(),
+                )?,
+            )
+            .with(
+                IMAGE_FEATURES,
+                frame(
+                    vec![
+                        texts("feature_id", all(t.features.iter().map(|r| r.feature_id.clone()))),
+                        texts("model_id", t.features.iter().map(|r| r.model_id.clone()).collect()),
+                        texts("label", all(t.features.iter().map(|r| r.label.clone()))),
+                        texts("kind", all(t.features.iter().map(|r| r.kind.clone()))),
+                    ],
+                    t.features.len(),
+                )?,
+            )
+            .with(
+                IMAGE_FEATURE_ONTOLOGIES,
+                frame(
+                    vec![texts("feature_id", all(fo_feature.clone())), texts("ontology_id", all(fo_id))],
+                    fo_feature.len(),
+                )?,
+            )
+            .with(
+                IMAGE_CONSTRAINTS,
+                frame(
+                    vec![
+                        texts("ontology_id", all(t.constraints.iter().map(|r| r.ontology_id.clone()))),
+                        texts("constraint_id", all(t.constraints.iter().map(|r| r.constraint_id.clone()))),
+                        texts("language", all(t.constraints.iter().map(|r| r.language.clone()))),
+                        texts("text", all(t.constraints.iter().map(|r| r.text.clone()))),
+                    ],
+                    t.constraints.len(),
+                )?,
+            )
+            .with(
+                IMAGE_QUERIES,
+                frame(
+                    vec![
+                        texts("ontology_id", all(t.queries.iter().map(|r| r.ontology_id.clone()))),
+                        texts("query_id", all(t.queries.iter().map(|r| r.query_id.clone()))),
+                        texts("language", all(t.queries.iter().map(|r| r.language.clone()))),
+                        texts("text", all(t.queries.iter().map(|r| r.text.clone()))),
+                    ],
+                    t.queries.len(),
+                )?,
+            )
+            .with(
+                IMAGE_PROVENANCE,
+                frame(
+                    vec![
+                        texts("source", all(t.provenance.iter().map(|r| r.source.clone()))),
+                        texts("specification_id", all(t.provenance.iter().map(|r| r.specification_id.clone()))),
+                        texts("runtime_mode", all(t.provenance.iter().map(|_| RUNTIME_MODE.to_string()))),
+                        texts("substrate", all(t.provenance.iter().map(|r| r.substrate.clone()))),
+                        Series::new(
+                            "generated_at_unix_ms".into(),
+                            t.provenance.iter().map(|r| r.generated_at_unix_ms).collect::<Vec<u64>>(),
+                        )
+                        .into(),
+                    ],
+                    t.provenance.len(),
+                )?,
+            );
+        Self::check(&frames)?;
+        Ok(frames)
+    }
+
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
+        Self::check(frames)?;
+        let get = |name: &str| frames.get(name).expect("checked");
+        let need = |value: Option<String>, what: &str| value.ok_or_else(|| image_refused(format!("a null {what}")));
+        let column = |frame: &str, name: &str| -> Result<Vec<String>, FrameError> {
+            strings(get(frame), name)?
+                .into_iter()
+                .map(|v| need(v, name))
+                .collect()
+        };
+
+        let head = get(IMAGE);
+        if head.row_count() != 1 {
+            return Err(image_refused(format!("`{IMAGE}` has {} rows, not one", head.row_count())));
+        }
+        let (image_id, engine) = (column(IMAGE, "image_id")?.remove(0), column(IMAGE, "engine")?.remove(0));
+
+        // Ontology ids, grouped by the owner, for each owner that must be there.
+        let group = |frame: &str, owner: &str| -> Result<BTreeMap<String, Vec<String>>, FrameError> {
+            let mut grouped: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            for (who, id) in column(frame, owner)?.into_iter().zip(column(frame, "ontology_id")?) {
+                grouped.entry(who).or_default().push(id);
+            }
+            Ok(grouped)
+        };
+        let mut model_ids = group(IMAGE_MODEL_ONTOLOGIES, "model_id")?;
+        let mut feature_ids = group(IMAGE_FEATURE_ONTOLOGIES, "feature_id")?;
+
+        let models = column(IMAGE_MODELS, "model_id")?
+            .into_iter()
+            .zip(column(IMAGE_MODELS, "label")?)
+            .zip(column(IMAGE_MODELS, "kind")?)
+            .map(|((model_id, label), kind)| OntologyImageModelRow {
+                ontology_ids: model_ids.remove(&model_id).unwrap_or_default(),
+                model_id,
+                label,
+                kind,
+            })
+            .collect();
+        if let Some(stray) = model_ids.keys().next() {
+            return Err(image_refused(format!("`{IMAGE_MODEL_ONTOLOGIES}` has ids for `{stray}`, which is not a Model of the image")));
+        }
+        let feature_frame = get(IMAGE_FEATURES);
+        let feature_models = strings(feature_frame, "model_id")?;
+        let features = column(IMAGE_FEATURES, "feature_id")?
+            .into_iter()
+            .zip(feature_models)
+            .zip(column(IMAGE_FEATURES, "label")?)
+            .zip(column(IMAGE_FEATURES, "kind")?)
+            .map(|(((feature_id, model_id), label), kind)| OntologyImageFeatureRow {
+                ontology_ids: feature_ids.remove(&feature_id).unwrap_or_default(),
+                feature_id,
+                model_id,
+                label,
+                kind,
+            })
+            .collect();
+        if let Some(stray) = feature_ids.keys().next() {
+            return Err(image_refused(format!("`{IMAGE_FEATURE_ONTOLOGIES}` has ids for `{stray}`, which is not a Feature of the image")));
+        }
+        let constraints = column(IMAGE_CONSTRAINTS, "ontology_id")?
+            .into_iter()
+            .zip(column(IMAGE_CONSTRAINTS, "constraint_id")?)
+            .zip(column(IMAGE_CONSTRAINTS, "language")?)
+            .zip(column(IMAGE_CONSTRAINTS, "text")?)
+            .map(|(((ontology_id, constraint_id), language), text)| OntologyImageConstraintRow {
+                ontology_id,
+                constraint_id,
+                language,
+                text,
+            })
+            .collect();
+        let queries = column(IMAGE_QUERIES, "ontology_id")?
+            .into_iter()
+            .zip(column(IMAGE_QUERIES, "query_id")?)
+            .zip(column(IMAGE_QUERIES, "language")?)
+            .zip(column(IMAGE_QUERIES, "text")?)
+            .map(|(((ontology_id, query_id), language), text)| OntologyImageQueryRow {
+                ontology_id,
+                query_id,
+                language,
+                text,
+            })
+            .collect();
+        let provenance_frame = get(IMAGE_PROVENANCE);
+        let stamps = u64s(provenance_frame, "generated_at_unix_ms")?;
+        let mut provenance = Vec::new();
+        for (row, (((source, specification_id), mode), substrate)) in column(IMAGE_PROVENANCE, "source")?
+            .into_iter()
+            .zip(column(IMAGE_PROVENANCE, "specification_id")?)
+            .zip(column(IMAGE_PROVENANCE, "runtime_mode")?)
+            .zip(column(IMAGE_PROVENANCE, "substrate")?)
+            .enumerate()
+        {
+            if mode != RUNTIME_MODE {
+                return Err(image_refused(format!("`{mode}` is not a runtime mode")));
+            }
+            provenance.push(OntologyImageProvenanceRow {
+                source,
+                specification_id,
+                runtime_mode: OntologyRuntimeMode::TranscendentalLogic,
+                substrate,
+                generated_at_unix_ms: stamps[row].ok_or_else(|| image_refused("a null timestamp"))?,
+            });
+        }
+        Ok(Self(OntologyDataFrameImage {
+            image_id,
+            engine,
+            tables: OntologyDataFrameImageTables {
+                models,
+                features,
+                constraints,
+                queries,
+                provenance,
+            },
+        }))
+    }
+}
+
+#[cfg(test)]
+mod image_tests {
+    use super::*;
+
+    fn image() -> ImageFrames {
+        ImageFrames(OntologyDataFrameImage {
+            image_id: "image:curation".to_string(),
+            engine: "gds".to_string(),
+            tables: OntologyDataFrameImageTables {
+                models: vec![OntologyImageModelRow {
+                    model_id: "model:curation".to_string(),
+                    label: "curation".to_string(),
+                    kind: "feature-model".to_string(),
+                    ontology_ids: vec!["o1".to_string(), "o2".to_string()],
+                }],
+                features: vec![
+                    OntologyImageFeatureRow {
+                        feature_id: "f:chars".to_string(),
+                        model_id: Some("model:curation".to_string()),
+                        label: "chars".to_string(),
+                        kind: "additive".to_string(),
+                        ontology_ids: vec![],
+                    },
+                    OntologyImageFeatureRow {
+                        feature_id: "f:long".to_string(),
+                        model_id: None,
+                        label: "long".to_string(),
+                        kind: "additive".to_string(),
+                        ontology_ids: vec!["o2".to_string()],
+                    },
+                ],
+                constraints: vec![OntologyImageConstraintRow {
+                    ontology_id: "o1".to_string(),
+                    constraint_id: "c1".to_string(),
+                    language: "featstruct".to_string(),
+                    text: "[num='sg']".to_string(),
+                }],
+                queries: vec![],
+                provenance: vec![OntologyImageProvenanceRow {
+                    source: "stage 0".to_string(),
+                    specification_id: "spec".to_string(),
+                    runtime_mode: OntologyRuntimeMode::TranscendentalLogic,
+                    substrate: "polars".to_string(),
+                    generated_at_unix_ms: 1_700_000_000_000,
+                }],
+            },
+        })
+    }
+
+    #[test]
+    fn an_image_round_trips_through_eight_frames_and_refuses_what_is_not_an_image() {
+        let before = image();
+        let frames = before.to_frames().expect("frames");
+        assert_eq!(frames.names().count(), 8);
+        assert_eq!(ImageFrames::from_frames(&frames).expect("back"), before);
+        assert_eq!(ImageFrames::from_frames(&frames).unwrap().fingerprint().unwrap(), before.fingerprint().unwrap());
+
+        // Ontology ids for a Model that is not in the image.
+        let mut other = ConceptFrames::new();
+        for (name, frame) in frames.iter() {
+            let frame = if name == "image_model_ontologies" {
+                frame
+                    .with_columns(&[crate::collections::dataframe::lit("model:ghost").alias("model_id")])
+                    .unwrap()
+            } else {
+                frame.clone()
+            };
+            other = other.with(name, frame);
+        }
+        match ImageFrames::from_frames(&other) {
+            Err(FrameError::Refused { ground, .. }) => assert!(ground.contains("model:ghost"), "{ground}"),
+            other => panic!("expected a refusal, got {other:?}"),
+        }
+    }
+}

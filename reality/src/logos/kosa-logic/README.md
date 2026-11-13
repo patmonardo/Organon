@@ -3,6 +3,11 @@
 This directory contains the official Organon study of Vasubandhu's
 *Abhidharmakośabhāṣya* (VAK), called here the **Kośa**.
 
+In the platform architecture, Kośa is the source work. The proposed
+`KOSA-LOGIC` Dataset names the logic inquiry in which this research corpus
+participates; its Corpus registration is not yet a runtime feature. See
+[Organon as a Science Corpora Curator](../../../../gds/doc/SCIENCE-CORPORA-CURATOR.md).
+
 The numbered directory and file sequence is part of the exposition. It
 preserves the systematic movement of the Kośa from Dhātu through Jñāna and
 Samāpatti.
