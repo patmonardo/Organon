@@ -115,3 +115,60 @@ are today). The root only checks that the Concept frame is still a member of the
    per level, or one table per stage?
 5. **Does the LogicFrame persist `bf` and `mf` itself,** by asking each for its Concept frames, or does each root persist
    its own and the LogicFrame only orders the writes? I assume the first.
+
+## Appendix A: the Corpus Concept frames, in detail (first driver)
+
+Where it is now: `FrameFolder::write_corpus` writes four Parquet tables and one JSON file; `read_corpus` and
+`read_layer_forms` read them. Only the JSON file is outside the rule.
+
+### A.1 Frames in `lf/corpus` (after the move)
+
+| Frame | Columns (dtype) | Key | Status |
+|---|---|---|---|
+| `sources` | `uri` (str), `hash` (str), `media_type` (str), `len` (u64) | `hash` | exists |
+| `documents` | `source` (str, the Source's content hash), `fileid` (str) | `fileid` | exists |
+| `annotations` | `document` (str), `span_start` (u64), `span_end` (u64), `span_unit` (str), `value` (str), `layer` (str), `annotator` (str), `guideline_version` (str), `derivation` (str) | none (a span may carry several annotations) | exists |
+| `text` | `fileid` (str), `text` (str), plus any Feature columns | `fileid` | exists (the working Dataset) |
+| `layer_forms` | `layer` (str), `licensed` (str), `reading` (str: `whole` or `after`), `separator` (str, null when `whole`), `guideline_version` (str) | `layer` | **new**, replaces `layers.json` |
+| `layer_tagsets` | `layer` (str), `node` (str), `above` (str) | (`layer`, `node`, `above`) | **new**, the tagset of each layer as `Taxonomy::to_frame` writes it, with `layer` added |
+
+`layer_tagsets` rows are the Dag edge table `(node, above)` that `Taxonomy::to_frame` already produces, with a `layer`
+column in front, so every layer's tagset is one group of rows. `bot` is implicit and not stored, as the Taxonomy already
+treats it.
+
+### A.2 The driver (`corpus/frames.rs`)
+
+```rust
+pub struct CorpusFrames { pub corpus: Corpus, pub layers: Vec<LayerForm> }   // what lf/corpus holds
+
+impl ConceptDriver for CorpusFrames {
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError>;      // the six frames above
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError>;
+    fn fingerprint(&self) -> Result<String, FrameError>;
+}
+```
+
+- `to_frames`: the four existing tables from `Corpus`; `layer_forms` one row per `LayerForm`; `layer_tagsets` by
+  concatenating each `layer.taxonomy().to_frame()` with a `layer` literal column.
+- `from_frames`: rebuild the four tables as `Corpus::from_frames` does today. For each `layer_forms` row, collect its
+  `layer_tagsets` rows into a `Taxonomy` (`Taxonomy::from_frame`), build the `LayerForm`, then **recompute the
+  guideline version from the tagset and compare with the stored one**. A mismatch is refused with a ground
+  (`GuidelineMismatch`), exactly as `LayerForm::from_record` does now. A tagset edited in the stored frame without
+  its pin is therefore still caught.
+- `fingerprint`: SHA-256 over the six frames' own fingerprints (`GDSDataFrame::fingerprint`), in the fixed order above.
+  This is the Concept-frame fingerprint the `lf` End is composed from. It is not `CorpusSelection::fingerprint`, which
+  pins the Documents' witnesses and the layers' guidelines as a *base*; both exist and mean different things.
+
+### A.3 What changes in tests and callers
+
+- `a_stored_layer_form_that_no_longer_gives_its_guideline_is_refused` edits the JSON text; it becomes an edit of a
+  `layer_tagsets` row (a changed `above`), with the same expected refusal.
+- `read_layer_forms` and `write_corpus` leave `folder.rs`; `FrameFolder::write_logic_frame` calls the driver.
+- `examples/dataset_corpus_curation.rs` and `dataset_logic_frame.rs` need no source change.
+
+### A.4 One question this raises
+
+`LayerForm`s belong to the `LogicFrame` (a `Vec<LayerForm>` beside the `Corpus`), but they are the Forms of the Corpus's
+annotation layers and travel with it. I have put them in the Corpus Concept frame (`CorpusFrames`), as `write_corpus`
+does today. The alternative is to give them their own Concept in the `Language` triad (they are tagset Taxonomies). I
+would keep them with the Corpus: a layer cannot be read without its Form.
