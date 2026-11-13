@@ -436,4 +436,47 @@ mod tests {
         assert_eq!(builder.compatibility(), Compatibility::Breaking);
         assert_eq!(builder.judgments().len(), 2);
     }
+
+    /// The author's example (2026-11-13): "that is a barking dog" and "that is a small barking dog" are
+    /// two judgments (marks), the second more specific; the Form is what licenses the path `size`
+    /// and so supplies the Artha; the concepts are the sorts of the hierarchy, where containment lives.
+    #[test]
+    fn a_barking_dog_and_a_small_barking_dog_are_two_judgments_under_one_form() {
+        use crate::collections::dataset::feature::featstruct::{
+            parse_featstruct, subsumes_featstruct, unify_featstruct,
+        };
+        use crate::collections::dataset::model::appropriateness::Inappropriate;
+
+        let mut concepts = FormBuilder::new();
+        concepts.root_sort("animal").unwrap();
+        concepts.sort_under("dog", "animal").unwrap();
+        concepts.root_sort("noise").unwrap();
+        concepts.sort_under("bark", "noise").unwrap();
+        concepts.license_sort("kind", "animal").unwrap();
+        concepts.license_sort("sound", "noise").unwrap();
+        let without_size = concepts.build().unwrap();
+        concepts.license_atoms("size", ["small", "large"]).unwrap();
+        let with_size = concepts.build().unwrap();
+
+        let barking = parse_featstruct("[kind='dog', sound='bark']").unwrap();
+        let small = parse_featstruct("[kind='dog', sound='bark', size='small']").unwrap();
+
+        // two judgments: the first subsumes the second, and unifying them gives the more specific
+        assert!(subsumes_featstruct(&barking, &small));
+        assert!(!subsumes_featstruct(&small, &barking));
+        assert_eq!(unify_featstruct(&barking, &small, None), Some(small.clone()));
+
+        // the Form supplies the Artha: with `size` licensed both are admitted; without it only the first
+        assert!(with_size.admits(&barking) && with_size.admits(&small));
+        assert!(without_size.admits(&barking));
+        assert_eq!(
+            without_size.check(&small),
+            vec![Inappropriate::Unlicensed { path: "size".to_string() }]
+        );
+
+        // the concepts are the sorts; what a dog is contained in is in the hierarchy, not in either mark
+        let hierarchy = with_size.taxonomy().unwrap();
+        assert!(hierarchy.subsumes("animal", "dog").unwrap());
+        assert!(!hierarchy.subsumes("noise", "dog").unwrap());
+    }
 }

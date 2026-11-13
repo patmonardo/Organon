@@ -373,3 +373,68 @@ A `ProofTrace` records the second with its premises fingerprinted, so it can be 
 part of the `lf` End and `verify` replays it. Typed feature logic keeps its own decision (`Description::entails`
 under a Signature module); the two logics are not merged. A defect found in the native resolution prover (an
 unsound Skolem constant) was fixed with the stage; see LOGIC-REWRITE-PLAN, "Stage 3, as built".
+
+## 2026-11-13: what the author said about Model, Feature and Essence (recorded, not settled)
+
+Status: **recorded for digestion.** The author is still digesting and consulting a second opinion; nothing below is a decision, and no code was
+changed because of it except one test (below). Quotes are the author's words, in the order said. The mappings are the implementer's and are marked.
+
+### Said
+
+- Feature: "Features aren't Dumb. they are simply Strings of Words. Sentences." "Marks are just strings of words. paths of dharma." "that is
+  *JUDGMENT* not a CONCEPT" (of "that is a barking dog" and "that is a small barking dog").
+- Model and Feature: "the Model does carry Meaning"; "the Form of the Model ... supplies the Artha to a Feature"; "Model is the Rupa, and the
+  Features is the Essence which is the Model's Dharma"; "the Feature is really the focus of Algebra"; "Model and Feature dont know about Plans ...
+  a Plan is a Modeled Feature".
+- Essence: "Essences are Paths that are really extracting the Meanings from Concepts in a particular 'configuration'. that is the Nothingness of
+  Essence." "an Essence is composed of the Concepts contained within it" (asked what Kant says: see below).
+- Form: "Form Determination ... is involved in whether something Comes into Existence or not. It is an Essential Predicate"; "Form is really a
+  carrier of Process which is Necessity". "Meaning belongs to Rupa ... Indriya -> Artha"; the Indriya is "a Wheel"; "Causes and Conditions are
+  its outer moment of the semi-cycle. this produces Meaning"; a Fact is "a complex wheel of causes and conditions which control Facticity".
+  "Predictive reflection plays at that nexus ... Ordinary Reflective Relations ... not Absolute Relation."
+- Second opinion (latest, not reconciled with the above): "Essence is really the MetaFrame ... it determinates itself as Ground. that is then
+  the Form. so we have two levels of Essence. Essence as MetaFrame and Essence as Feature and Model is really the Concept."
+
+### How it sits against the sections above (implementer's reading)
+
+Agrees with what this ADR already says: the Model is the basis (*āśraya*) and the Feature the support (*ālambana*); a Feature is a Mark; the algebra
+is Feature-based; the Schema is the Form Determination; the Plan comes after the Feature; and staged-plan item 2, "Feature's internal representation
+(dropping the Plan wrapper)", is the same request as "Model and Feature dont know about Plans".
+
+Differs, and is open:
+
+1. "Model is really the Concept" against the Vocabulary table, where the triad `<Model, Feature, Plan>` is *jñāna*, the Concept.
+2. "Essence is the MetaFrame" against this ADR's reading of Feature as the middle moment (Essence).
+3. The name `MeaningSchema`: the author says Meaning belongs to Rupa and Essence is higher, so it mixes terms. No word chosen; no rename.
+4. The earlier "Feature dumb, Model smart" framing in the session notes is **withdrawn** by the author.
+
+### Kant, as asked (from memory; check the pages)
+
+A68/B93: a judgment is the mediate cognition of an object, "the representation of a representation of it"; concepts relate to an object only
+through judgments. A6-7/B10: in an *analytic* judgment the predicate is contained in the subject concept; a *synthetic* judgment adds one that is
+not. This is the same contrast as Box 1's `Necessary` (a mark the essence entails) against `Contingent` (a mark that extends it), proposed above.
+
+### Worked example, checked in code
+
+`model::builder::tests::a_barking_dog_and_a_small_barking_dog_are_two_judgments_under_one_form` (run: `cargo test --lib model::builder`):
+
+- the two marks `[kind='dog', sound='bark']` and `[kind='dog', sound='bark', size='small']` are judgments; the first subsumes the second, and
+  unifying them gives the second (`subsumes_featstruct`, `unify_featstruct`);
+- the Form decides whether `size` can be said at all: with `size` licensed both marks are admitted; without it the second is refused as
+  `Unlicensed { path: "size" }`. That is "the Form supplies the Artha";
+- the Concepts are the sorts of the hierarchy (`animal` contains `dog`; `noise` does not), so containment is in the Taxonomy and not in either mark.
+
+### What the code does against these statements (found, not changed)
+
+- `Feature` holds a `Plan` (`feature/core.rs`, `plan: Plan`; `Feature::additive` builds one), and `Plan` is named in `feature/mediator.rs`,
+  `feature/role.rs` and seven `model/` files. By the author's rule, a layer violation. The author said to ignore layer violations for now.
+- `model/algebra.rs` and `model/formed.rs` were built on 2026-11-13 *before* this ADR was re-read. They are a relational algebra over **tables**
+  (join, group, keep, show, with the Form as the norm and a derived Form for each result). That answers the Open question below ("Join, Union and
+  Difference as relational operators over MetaFrames, or operations on Features?") in the table direction, **without that being decided**, and it
+  does not use `FeatureSpace` (`union`, `merge`, `keep`, `drop`, `rename`, `intersect`, `compose`, `pipeline`). Treat it as an experiment on formed
+  tables until the author decides; the Feature algebra in this ADR is the confirmed direction.
+
+### Waiting for the author
+
+Which reading of Model, Essence and Concept stands; the word for `MeaningSchema`; whether the table algebra is kept, moved onto Features, or
+dropped; and when to start dropping the Plan wrapper from `Feature`.
