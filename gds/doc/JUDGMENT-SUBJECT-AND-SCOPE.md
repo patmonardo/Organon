@@ -1,7 +1,7 @@
 # Judgment, subject and scope (design sketch)
 
-Status: **provisional.** A sketch to articulate together, starting from a diagnostic. Nothing here is implemented except the diagnostic and
-`Taxonomy::cases_changed` (with `CasesChange` and `ValuesChange`). It does not change `Feature` or `Plan`. Context: `ADR-2026-11-12-FRAME-LEVELS-AND-FEATURE-ALGEBRA.md`,
+Status: **provisional.** A sketch to articulate together, starting from a diagnostic. Built so far: the diagnostic, `Taxonomy::cases_changed` (with
+`CasesChange` and `ValuesChange`), and a first slice of subject (next section). It does not change `Feature` or `Plan`. Context: `ADR-2026-11-12-FRAME-LEVELS-AND-FEATURE-ALGEBRA.md`,
 section "2026-11-13", and `examples/dataset_judgment.rs`.
 
 ## The diagnostic (executable)
@@ -15,6 +15,32 @@ section "2026-11-13", and `examples/dataset_judgment.rs`.
 It records what the code does today, not what is intended. Cause, in `model/prep.rs` (`prepare_model_inner`): there is **one** running `accumulated`
 essence; each mark is unified into it in listed order; a mark that fails is stamped `Impossible` and the earlier marks win. A mark has no subject and
 no scope, so two judgments are always descriptions of the same thing at the same time.
+
+## First slice, built: a subject on the mark, admission without listing order, evaluation with grounds
+
+`Subject` (in `model/prep.rs`) is on `FeatureMark` and `MarkedFeature`: `Subject::Model` (the default, and what every mark was before) or
+`Subject::Row`, set with `FeatureMark::...of_each_row()`.
+
+- **`Subject::Model`**: an assertion about the Model, unified into the one accumulated essence in listed order. Unchanged; the diagnostic still
+  records it, and that is right for assertions.
+- **`Subject::Row`**: the test a Feature applies to each row. Box 1 checks it against the Model's essence **after** every Model assertion has been
+  unified, never adds it to the essence, and never stamps it `Necessary` (Box 2 enforces a `Necessary` mark by dropping rows). It is `Contingent` when
+  the Model can ask it and `Impossible` when it contradicts the Model's essence (an animal Model cannot be asked `[kind='plant']`; the Form still
+  licenses it). It is left out of the evidenced essence a stage persists. So sibling row judgments are admitted in either order.
+- **`MetaFrameMaterialization::judgments()`** (`meta_frame/judgment.rs`) reads back each row judgment: admitted, or refused with its ground; if admitted
+  and the sentence is one attribute test `[attribute='sort']`, its column against the Form's reading of the sentence over the rows, with each
+  **disagreement** (row, value, what the column says, what the Form says, ground); and **conflicts**: two judgments whose sentences cannot both hold of
+  one row (they do not unify under the Form) that are both true of it, with the row and a ground. Sentences that *can* both hold (a shared subsort) are
+  no conflict.
+
+Executable: `meta_frame::judgment::tests` (either order admits both and refuses the unaskable; fresh Features agree with the Form and do not conflict;
+a Feature extended under the old hierarchy disagrees under the revised Form at the whale row and conflicts with a fresh sibling; a Plan that drops the
+tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_judgment.rs`.
+
+*Limits, stated.* Only two subjects (a region and the whole frame are not here). The subject is **not persisted**: `FrameFolder::restored` brings every
+mark back as `Subject::Model`. Rows are positions in the appearance after the Plan, not stable row identities. The sentence must be one attribute test, and
+that attribute must be a column of the appearance. Only row judgments are reported. The Plan still only selects by a judgment; the inference
+`dog => mammal` is not built. Which of two conflicting judgments is wrong is not decided: the report names the row and both sentences.
 
 ## What may be two different things in one mark
 
@@ -57,7 +83,7 @@ row is a salmon. Reporting only the current data would hide that semantic change
 That is a sound taxonomy-level diagnostic. A claim about *which rows* changed needs the DataFrame's row identity and its valuation (which row holds
 which value). Candidate place to build it: `FormedFrame` already has a key and a typed `kind` column; not built, and not decided.
 
-## Proposed client call and inspectable result (sketch, not implemented)
+## Proposed client call and inspectable result (the earlier sketch; the built slice is above, with placeholder names here)
 
 ```rust
 let model = Model::new(spec, essence /* what the Model is about */, form);

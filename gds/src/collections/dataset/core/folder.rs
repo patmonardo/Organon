@@ -64,7 +64,7 @@ use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement};
+use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, Subject};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
@@ -1212,6 +1212,8 @@ impl FrameFolder {
                     "required" => MarkRequirement::Required,
                     _ => MarkRequirement::Optional,
                 },
+                // The subject of a mark is not persisted yet: a restored mark is an assertion about the Model.
+                subject: Subject::Model,
                 feature: Feature::additive(
                     PlanSource::Var("restored".to_string()),
                     record.name,

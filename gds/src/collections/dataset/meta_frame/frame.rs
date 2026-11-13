@@ -38,7 +38,7 @@ use crate::collections::dataset::model::dependency::{
 use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
-    prepare_model, prepare_model_in, FeatureMark, ModelEssence, PreparationError,
+    prepare_model, prepare_model_in, FeatureMark, ModelEssence, PreparationError, Subject,
 };
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::BaseFrame;
@@ -173,6 +173,7 @@ impl MetaFrame {
                 feature: marked.feature.clone(),
                 mark: marked.mark.clone(),
                 requirement: marked.requirement,
+                subject: marked.subject,
                 provenance: marked.provenance.clone(),
             })
             .collect();
@@ -770,7 +771,12 @@ fn evidenced_essence(
 ) -> Option<FeatStruct> {
     let mut current = essence.seed.clone();
     for (marked, executed) in essence.features.iter().zip(&execution.features) {
-        let Some(mark) = marked.mark.as_ref().filter(|_| executed.applied) else {
+        // a judgment of each row says nothing about what the Model is, so it evidences nothing of the Model
+        let Some(mark) = marked
+            .mark
+            .as_ref()
+            .filter(|_| executed.applied && marked.subject == Subject::Model)
+        else {
             continue;
         };
         current = Some(match current {
@@ -2086,10 +2092,12 @@ mod tests {
         );
     }
 
-    /// DIAGNOSTIC (2026-11-13): records what the code does today, not what is intended. The Model's essence is one
-    /// running accumulation, marks are unified into it in the order listed, and a mark has no subject and no scope.
-    /// So two sibling judgments of one attribute (`[kind='mammal']`, `[kind='fish']`) conflict, and which one is
-    /// refused depends on which is listed first. Each, alone, is admitted. See the ADR, section "2026-11-13".
+    /// DIAGNOSTIC (2026-11-13): records what the code does for marks of the **Model** (`Subject::Model`, the default).
+    /// The Model's essence is one running accumulation, and Model marks are unified into it in the order listed.
+    /// So two sibling marks of one attribute (`[kind='mammal']`, `[kind='fish']`) conflict, and which one is
+    /// refused depends on which is listed first; each, alone, is admitted. That is right for assertions about the
+    /// Model. A judgment of each row (`.of_each_row()`, `Subject::Row`) does not take part in the accumulation:
+    /// see `meta_frame::judgment::tests::sibling_judgments_are_admitted_in_either_order...`.
     #[test]
     fn diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order() {
         use crate::collections::dataset::model::builder::FormBuilder;

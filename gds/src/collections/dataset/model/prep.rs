@@ -123,6 +123,8 @@ pub struct MarkedFeature {
     /// Whether the model required the mark; kept so Box 1 can run again under a
     /// different Form.
     pub requirement: MarkRequirement,
+    /// What the mark is said of (see [`Subject`]).
+    pub subject: Subject,
     pub modality: Modality,
     pub derivation: PreparationStep,
     pub provenance: Option<MediatorProvenance>,
@@ -200,6 +202,25 @@ pub enum MarkRequirement {
     Optional,
 }
 
+/// What a Feature's mark is *about*: the thing the sentence is said of.
+///
+/// This is provisional (see `doc/JUDGMENT-SUBJECT-AND-SCOPE.md`): only the two subjects the diagnostic needs.
+/// A region or the whole frame are not here yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Subject {
+    /// The Model. The mark is an assertion about what the Model is, unified in listed order into the Model's
+    /// one accumulated essence. This is the default, and what every mark was before subjects existed.
+    #[default]
+    Model,
+    /// Each row. The mark is the *test* the Feature applies to a row ("this row's kind is a mammal"), so its
+    /// answer varies by row. It is checked against the Model's essence, and is never added to it: two such
+    /// judgments of one attribute (`is_mammal`, `is_fish`) do not conflict by listing order. It is stamped
+    /// [`Modality::Contingent`] when the Model can ask it, and [`Modality::Impossible`] when it contradicts the
+    /// Model's essence (an animal Model cannot be asked whether a row is a plant). Whether two incompatible
+    /// judgments are both true of one row is a question for the data: `MetaFrameMaterialization::judgments`.
+    Row,
+}
+
 /// Input to [`prepare_model`]: a feature paired with its (optional) mark and
 /// a flag declaring whether the model requires the mark to hold.
 #[derive(Debug, Clone)]
@@ -207,6 +228,8 @@ pub struct FeatureMark {
     pub feature: Feature,
     pub mark: Option<FeatStruct>,
     pub requirement: MarkRequirement,
+    /// What the mark is said of; [`Subject::Model`] unless set.
+    pub subject: Subject,
     pub provenance: Option<MediatorProvenance>,
 }
 
@@ -216,6 +239,7 @@ impl FeatureMark {
             feature,
             mark: None,
             requirement: MarkRequirement::Optional,
+            subject: Subject::Model,
             provenance: None,
         }
     }
@@ -225,6 +249,7 @@ impl FeatureMark {
             feature,
             mark: Some(mark),
             requirement: MarkRequirement::Optional,
+            subject: Subject::Model,
             provenance: None,
         }
     }
@@ -234,6 +259,7 @@ impl FeatureMark {
             feature,
             mark: Some(mark),
             requirement: MarkRequirement::Required,
+            subject: Subject::Model,
             provenance: None,
         }
     }
@@ -253,8 +279,15 @@ impl FeatureMark {
             feature,
             mark: Some(mark),
             requirement,
+            subject: Subject::Model,
             provenance: None,
         })
+    }
+
+    /// This mark is the test the Feature applies to each row ([`Subject::Row`]), not an assertion about the Model.
+    pub fn of_each_row(mut self) -> Self {
+        self.subject = Subject::Row;
+        self
     }
 
     pub fn with_provenance(mut self, provenance: MediatorProvenance) -> Self {
@@ -327,12 +360,14 @@ fn prepare_model_inner(
     let mut accumulated = seed_constraints;
     let mut report = PreparationReport::new();
     let mut marked = Vec::with_capacity(features.len());
+    let mut deferred: Vec<usize> = Vec::new();
 
     for fm in features {
         let FeatureMark {
             feature,
             mark,
             requirement,
+            subject,
             provenance,
         } = fm;
         let feature_name = feature.name().map(|s| s.to_string());
@@ -356,8 +391,30 @@ fn prepare_model_inner(
                 feature,
                 mark,
                 requirement,
+                subject,
                 modality: Modality::Unknown,
                 derivation,
+                provenance,
+            });
+            continue;
+        }
+
+        // A judgment of each row is not an assertion about the Model: it is held back and checked against the
+        // Model's essence once every assertion has been unified, so listing order cannot decide it.
+        if subject == Subject::Row {
+            let placeholder = PreparationStep {
+                feature_name: feature_name.clone(),
+                modality: Modality::Contingent,
+                note: String::new(),
+            };
+            deferred.push(marked.len());
+            marked.push(MarkedFeature {
+                feature,
+                mark,
+                requirement,
+                subject,
+                modality: Modality::Contingent,
+                derivation: placeholder,
                 provenance,
             });
             continue;
@@ -426,10 +483,46 @@ fn prepare_model_inner(
             feature,
             mark,
             requirement,
+            subject,
             modality,
             derivation,
             provenance,
         });
+    }
+
+    // The judgments of each row, against the Model's essence as it finally stands. They are never unified into
+    // it, and never `Necessary`: Box 2 enforces a `Necessary` mark by dropping rows, and a judgment whose answer
+    // varies by row must not decide which rows exist.
+    for at in deferred {
+        let name = marked[at].feature.name().map(|s| s.to_string());
+        let (modality, note) = match (&accumulated, &marked[at].mark) {
+            (_, None) => (
+                Modality::Contingent,
+                "row judgment with no mark — contingent column".to_string(),
+            ),
+            (None, Some(_)) => (
+                Modality::Contingent,
+                "row judgment: nothing in the Model's essence to contradict; its answer varies by row".to_string(),
+            ),
+            (Some(essence), Some(m)) => match unify_under(schema, essence, m) {
+                None => (
+                    Modality::Impossible,
+                    "row judgment contradicts the Model's essence: the Model cannot be asked it".to_string(),
+                ),
+                Some(_) => (
+                    Modality::Contingent,
+                    "row judgment compatible with the Model's essence; its answer varies by row".to_string(),
+                ),
+            },
+        };
+        let derivation = PreparationStep {
+            feature_name: name,
+            modality,
+            note,
+        };
+        report.push(derivation.clone());
+        marked[at].modality = modality;
+        marked[at].derivation = derivation;
     }
 
     Ok(ModelEssence {

@@ -490,3 +490,8 @@ hierarchy (an old Feature object keeps its old extension), and the example now s
 it; the Form licenses it, and it contradicts the animal seed. The central result is **order dependence**: it is now an executable diagnostic
 (`meta_frame::frame::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order`), `Taxonomy::cases_changed` says, in two separate senses (possible
 meaning under the Form, and the answer over the values present: kind labels, not rows), which judgments a branch change affects, and `JUDGMENT-SUBJECT-AND-SCOPE.md` sketches subject and scope from that case (provisional, nothing implemented).
+
+*First slice of subject (same day).* `Subject::{Model, Row}` on `FeatureMark`; row judgments are admitted in either order and evaluated against the data
+with grounds (`MetaFrameMaterialization::judgments`), including conflicts between incompatible judgments both true of one row. The diagnostic test still
+records the default (`Subject::Model`) accumulation. Details and limits (subject not persisted, rows are positions, two subjects only):
+`JUDGMENT-SUBJECT-AND-SCOPE.md`.
