@@ -169,3 +169,13 @@ derived metadata, not the data itself, so "Entity.values ~ annotation value" was
 
 Open: whether FormDB versions a Program by its fingerprint or by a name and a revision (`ConceptRevision`-like), and
 whether the Kernel ever reads FormDB directly or only receives Programs submitted by the Agent.
+
+**The execution rule (author).** The Agent maintains only highly specialized stores: the FormDB, the FactStore, the
+KnowledgeStore and so on. The Kernel **compiles** FormDB records into DataFrames, and everything is **executed in Rust
+and Polars, never in TS or Neo4j**. TS and Neo4j are authoring and storage; the Kernel reads from them and does not
+run logic in them. **(code)** The Kernel already sorts Program features into FactStore and KnowledgeStore
+bindings by kind (`KernelDatasetApi::from_features`, `is_fact_store_candidate`, `is_knowledge_store_candidate`), so the
+compile step already knows which store an artifact belongs to. **(proposed)** The compile step is therefore: FormDB
+record (copied over TSJSON) to `Program` to `statements`, `refs` and `clauses` frames, then check and lower
+(sections 4 and 5), all in Rust and Polars. No Cypher is run in the Dataset or Frame path.
+
