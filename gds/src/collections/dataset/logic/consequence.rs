@@ -32,7 +32,7 @@ use crate::collections::dataset::logic::formula::Formula;
 use crate::collections::dataset::logic::manifest::{LogicElement, LogicElementKind};
 use crate::ml::nlp::inference::api::{InferenceError, Prover};
 use crate::ml::nlp::inference::resolution::ResolutionProver;
-use crate::ml::nlp::inference::tableau::TableauProver;
+use crate::ml::nlp::inference::tableau::{TableauProver, DEPTH_LIMIT, STEP_LIMIT};
 use crate::ml::nlp::sem::evaluate::{Assignment, Denotation, EvalError, EvalValue, Model, Valuation};
 use crate::ml::nlp::sem::logic::{parse, Expression};
 
@@ -485,6 +485,12 @@ pub enum Replay {
 }
 
 impl ProofTrace {
+    /// Whether the prover stopped at a limit (steps or depth) instead of finishing its search: such a
+    /// trace is "not proved" only because it gave up, which says nothing about refutation.
+    pub fn gave_up(&self) -> bool {
+        !self.proved && (self.trace.contains(STEP_LIMIT) || self.trace.contains(DEPTH_LIMIT))
+    }
+
     /// Prove it again over `layer` as it is now.
     pub fn replay(&self, layer: &FirstOrder) -> Result<Replay, ConsequenceError> {
         let parse_formula = |text: &str| -> Result<Formula, ConsequenceError> {
@@ -728,6 +734,28 @@ mod tests {
             .unwrap();
         assert!(proof.proved, "{}", proof.trace);
         assert_eq!(proof.replay(&fo).unwrap(), Replay::Holds);
+    }
+
+    #[test]
+    fn the_tableau_gives_up_at_its_depth_limit_instead_of_overflowing_the_stack() {
+        // The full tagset with its disjointness axioms: many universal premises, each splitting the
+        // tableau again. This used to overflow the stack (the step limit is reached only after
+        // thousands of nested calls); now the search stops at its depth limit.
+        let fo = reading(true);
+        let token = fo.tokens().keys().next().expect("a token").clone();
+        let proof = fo
+            .prove(&formula(&format!("word({token})")), &[], Calculus::Tableau)
+            .expect("an attempt, not a crash");
+        assert!(proof.gave_up() || proof.proved, "{}", proof.trace);
+        // A proof that was found is not a give-up.
+        let easy = TableauProver::new()
+            .prove(
+                Some(&parse("Q(tok_a)").unwrap()),
+                &[parse("all x.(P(x) -> Q(x))").unwrap(), parse("P(tok_a)").unwrap()],
+                false,
+            )
+            .unwrap();
+        assert!(easy.proved);
     }
 
     #[test]

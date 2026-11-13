@@ -205,13 +205,33 @@ impl fmt::Display for BindingDict {
     }
 }
 
-/// Robinson most-general unification on individual variables. Mirrors
-/// NLTK `most_general_unification`.
+/// Apply `b` to `e` until nothing changes: the bindings chain (`x -> G(y)`, `y -> F(z)`), and a single
+/// pass through them is not a substitution.
+fn walk(e: &Expression, b: &BindingDict) -> Expression {
+    let mut cur = e.clone();
+    for _ in 0..=b.len() {
+        let next = substitute_bindings(&cur, b);
+        if next == cur {
+            break;
+        }
+        cur = next;
+    }
+    cur
+}
+
+/// Robinson most-general unification on individual variables.
+///
+/// Departs from NLTK's `most_general_unification` in two places, both soundness fixes. (1) Both terms are first
+/// resolved through the bindings made so far, so the occurs check sees the whole term. (2) The bindings are
+/// *threaded*: the argument of an application is unified under the bindings the function part produced. NLTK
+/// unifies both parts under the same incoming bindings and merges the results, which lets `x -> G(y)` and
+/// `y -> F(x)` coexist (a cycle): `all x.exists y.R(x,y)` then "proves" `exists y.all x.R(x,y)`.
 pub fn most_general_unification(
     a: &Expression,
     b: &Expression,
     bindings: &BindingDict,
 ) -> Result<BindingDict, BindingError> {
+    let (a, b) = (&walk(a, bindings), &walk(b, bindings));
     if a == b {
         return Ok(bindings.clone());
     }
@@ -222,9 +242,8 @@ pub fn most_general_unification(
         return mgu_var(b, a, bindings);
     }
     if let (Expression::Application(af, ax), Expression::Application(bf, bx)) = (a, b) {
-        let b1 = most_general_unification(af, bf, bindings)?;
-        let b2 = most_general_unification(ax, bx, bindings)?;
-        return b1.combine(&b2);
+        let after_function = most_general_unification(af, bf, bindings)?;
+        return most_general_unification(ax, bx, &after_function);
     }
     Err(BindingError(format!("'{}' cannot be bound to '{}'", a, b)))
 }

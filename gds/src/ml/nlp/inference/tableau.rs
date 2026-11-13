@@ -52,13 +52,25 @@ pub struct TableauProver {
     /// Maximum number of distinct fresh witnesses introduced per ∀ on a
     /// single branch. Bounds the Herbrand expansion.
     pub max_universal_instantiations: usize,
+    /// Maximum depth of the tableau (recursion depth, one per inference step on a
+    /// branch). The step limit alone is not enough: the search recurses once per
+    /// step, so 10,000 steps overflows the stack long before the limit is reached
+    /// (a tagset with its disjointness axioms did exactly that). Reaching this depth
+    /// gives up like the step limit does: not proved, with [`DEPTH_LIMIT`] in the trace.
+    pub max_depth: usize,
 }
+
+/// The trace line written when the step limit stops the search.
+pub const STEP_LIMIT: &str = "STEP LIMIT";
+/// The trace line written when the depth limit stops the search.
+pub const DEPTH_LIMIT: &str = "DEPTH LIMIT";
 
 impl Default for TableauProver {
     fn default() -> Self {
         Self {
             max_steps: 10_000,
             max_universal_instantiations: 8,
+            max_depth: 200,
         }
     }
 }
@@ -428,7 +440,12 @@ fn attempt_proof(
 ) -> Result<bool, InferenceError> {
     *steps += 1;
     if *steps > cfg.max_steps {
-        debug.line(indent, "STEP LIMIT");
+        debug.line(indent, STEP_LIMIT);
+        return Ok(false);
+    }
+    // `indent` is the depth: every recursive call passes `indent + 1`.
+    if indent > cfg.max_depth {
+        debug.line(indent, DEPTH_LIMIT);
         return Ok(false);
     }
 

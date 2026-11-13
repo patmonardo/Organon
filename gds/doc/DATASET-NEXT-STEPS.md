@@ -11,12 +11,12 @@ Everything here is a proposal for the author to reorder. Each step has an exit c
 
 The typed feature logic and the Model were refined only yesterday, so they are new. Known rough edges, all found while building:
 
-1. **`TableauProver` overflows the stack** on a tagset with the disjointness axioms (`logic/consequence.rs` notes it). It should return an
-   error, not crash. Exit: a bounded depth and a test that gives `InferenceError`.
-2. **Resolution was unsound until yesterday** (Skolem witness fixed in `ml/nlp/sem/skolemize.rs`). Add a few more soundness
-   regressions (known non-theorems must not be proved). Exit: a small table-driven test of non-theorems.
-3. **Naming**: TS `signature` (an entity's operational interface) is not our `Signature` (appropriateness); TS "Model" is the data layer. Note both in `Doctrine` or
-   the ADR so shared records do not confuse them.
+1. **`TableauProver` overflowed the stack** on a tagset with the disjointness axioms. **Done:** a `max_depth` (default 200) beside the step limit; at the
+   limit it gives up (not proved, `DEPTH LIMIT` in the trace, `ProofTrace::gave_up()`). Regression test confirmed to overflow without the guard.
+2. **Resolution was unsound** (Skolem witness, fixed yesterday). **Done:** a table-driven soundness test for both provers (`inference/mod.rs`,
+   16 non-theorems, 7 theorems). It found a *second* unsoundness at once: the unifier did not thread bindings, so `all x.exists y.R(x,y)` proved
+   `exists y.all x.R(x,y)`. Fixed in `resolution.rs` (`walk`, and the argument unified under the function part's bindings). NLTK has the same flaw.
+3. **Naming** (done, `VOCABULARY-CLASHES.md`): Signature, Model, Form, Plan, Feature, Mark, Entity, Frame, Valuation, Concept, Judgment, Kernel.
 
 ## 1. The two `mod.rs` moves (mechanical, no behaviour change)
 
