@@ -5,10 +5,11 @@
 
 use std::collections::HashMap;
 
-use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom, Series};
+use crate::collections::dataframe::pl::{Column, DataFrame, DataType, NamedFrom, Series};
 use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::core::dag::Dag;
 use crate::collections::dataset::core::frame::{
-    bools, i64s, strings, u64s, FrameError, FrameSchema,
+    bools, i64s, strings, u64s, ConceptDriver, ConceptFrames, FrameError, FrameSchema,
 };
 use crate::collections::dataset::feature::featstruct::{
     FeatDict, FeatList, FeatReentranceId, FeatStruct, FeatValue,
@@ -830,6 +831,220 @@ impl FeatStructFrames {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The Feature Concept driver
+// ---------------------------------------------------------------------------
+
+/// One Feature of a stage, as stored: what it is called, the modality its mark was stamped with, whether the Model required the mark, and how
+/// the Feature fared: `admitted`, or the reason it was refused with its ground.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeatureEntry {
+    pub name: String,
+    pub modality: String,
+    pub requirement: String,
+    pub status: String,
+    /// The ground of a refusal; null exactly when the Feature was admitted.
+    pub ground: Option<String>,
+    pub mark: Option<FeatStruct>,
+}
+
+/// What the `mf` Frame's Feature Concept holds at a stage: its Features in the order they were written, and the dependencies among them.
+///
+/// | frame | what it is |
+/// |---|---|
+/// | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `status`, `ground` |
+/// | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
+/// | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
+///
+/// Reading back is checking: a modality, requirement or status that is not one, a refusal without a ground (or an admission with one), a name
+/// given twice, a dependency on a Feature that is not there, a cycle, or a mark for a Feature that is not there are refused with a ground.
+#[derive(Debug, Clone)]
+pub struct FeatureFrames {
+    pub features: Vec<FeatureEntry>,
+    pub dependencies: Dag<String>,
+}
+
+const FEATURES: &str = "features";
+const DEPENDENCIES: &str = "dependencies";
+const MARK_NODES: &str = "mark_nodes";
+const MARK_EDGES: &str = "mark_edges";
+
+const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossible", "Unknown"];
+const REQUIREMENTS: [&str; 2] = ["required", "optional"];
+const ADMITTED: &str = "admitted";
+const REASONS: [&str; 6] = [
+    "contradicts-essence",
+    "unrealizable",
+    "deferred",
+    "inappropriate",
+    "depends-on-refused",
+    "ill-typed-dependency",
+];
+
+fn feature_refused(ground: impl Into<String>) -> FrameError {
+    FrameError::Refused {
+        concept: FeatureFrames::CONCEPT.to_string(),
+        ground: ground.into(),
+    }
+}
+
+impl FeatureFrames {
+    /// The refusals as `(feature, reason, ground)`: what did not appear, and why.
+    pub fn refusals(&self) -> Vec<(&str, &str, &str)> {
+        self.features
+            .iter()
+            .filter(|entry| entry.status != ADMITTED)
+            .map(|entry| {
+                (
+                    entry.name.as_str(),
+                    entry.status.as_str(),
+                    entry.ground.as_deref().unwrap_or(""),
+                )
+            })
+            .collect()
+    }
+}
+
+impl ConceptDriver for FeatureFrames {
+    const CONCEPT: &'static str = "feature";
+
+    fn schemas() -> Vec<FrameSchema> {
+        let text = || DataType::String;
+        let mut schemas = vec![
+            FrameSchema::closed(
+                FEATURES,
+                [
+                    ("position", DataType::UInt64),
+                    ("name", text()),
+                    ("modality", text()),
+                    ("requirement", text()),
+                    ("status", text()),
+                    ("ground", text()),
+                ],
+            ),
+            FrameSchema::closed(DEPENDENCIES, [("node", text()), ("above", text())]),
+        ];
+        schemas.extend(FeatStructFrames::schemas(MARK_NODES, MARK_EDGES));
+        schemas
+    }
+
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
+        let mut seen = std::collections::BTreeSet::new();
+        for entry in &self.features {
+            if !seen.insert(entry.name.as_str()) {
+                return Err(feature_refused(format!("the Feature `{}` is given twice", entry.name)));
+            }
+        }
+        let rows = &self.features;
+        let text = |values: Vec<Option<String>>, name: &str| -> Column { Series::new(name.into(), values).into() };
+        let features = DataFrame::new(
+            rows.len(),
+            vec![
+                Series::new("position".into(), (0..rows.len() as u64).collect::<Vec<_>>()).into(),
+                text(rows.iter().map(|r| Some(r.name.clone())).collect(), "name"),
+                text(rows.iter().map(|r| Some(r.modality.clone())).collect(), "modality"),
+                text(rows.iter().map(|r| Some(r.requirement.clone())).collect(), "requirement"),
+                text(rows.iter().map(|r| Some(r.status.clone())).collect(), "status"),
+                text(rows.iter().map(|r| r.ground.clone()).collect(), "ground"),
+            ],
+        )?;
+        let dependencies = self
+            .dependencies
+            .to_frame()
+            .map_err(|e| feature_refused(e.to_string()))?;
+        let marks: Vec<(&str, &FeatStruct)> = rows
+            .iter()
+            .filter_map(|r| r.mark.as_ref().map(|m| (r.name.as_str(), m)))
+            .collect();
+        let (nodes, edges) = FeatStructFrames::from_structs(marks).to_dataframes()?;
+        let frames = ConceptFrames::new()
+            .with(FEATURES, GDSDataFrame::new(features))
+            .with(DEPENDENCIES, dependencies)
+            .with(MARK_NODES, nodes)
+            .with(MARK_EDGES, edges);
+        Self::check(&frames)?;
+        // The frames made must read back: the same checks that refuse a stored frame refuse a bad one at the door.
+        Self::from_frames(&frames)?;
+        Ok(frames)
+    }
+
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
+        Self::check(frames)?;
+        let get = |name: &str| frames.get(name).expect("checked");
+        let table = get(FEATURES);
+        let (positions, names) = (u64s(table, "position")?, strings(table, "name")?);
+        let (modalities, requirements) = (strings(table, "modality")?, strings(table, "requirement")?);
+        let (statuses, grounds) = (strings(table, "status")?, strings(table, "ground")?);
+        let marks = FeatStructFrames::from_dataframes(get(MARK_NODES), get(MARK_EDGES))?;
+
+        let mut features = Vec::with_capacity(names.len());
+        let mut seen = std::collections::BTreeSet::new();
+        for row in 0..names.len() {
+            if positions[row] != Some(row as u64) {
+                return Err(feature_refused(format!(
+                    "`{FEATURES}` row {row} is position {:?}: the Features are not in order from 0",
+                    positions[row]
+                )));
+            }
+            let name = names[row].clone().ok_or_else(|| feature_refused("a Feature has no name"))?;
+            if !seen.insert(name.clone()) {
+                return Err(feature_refused(format!("the Feature `{name}` is given twice")));
+            }
+            let one_of = |value: &Option<String>, what: &str, allowed: &[&str]| -> Result<String, FrameError> {
+                let value = value
+                    .clone()
+                    .ok_or_else(|| feature_refused(format!("`{name}` has no {what}")))?;
+                if allowed.contains(&value.as_str()) {
+                    Ok(value)
+                } else {
+                    Err(feature_refused(format!("`{name}`: `{value}` is not a {what}")))
+                }
+            };
+            let modality = one_of(&modalities[row], "modality", &MODALITIES)?;
+            let requirement = one_of(&requirements[row], "requirement", &REQUIREMENTS)?;
+            let status = statuses[row]
+                .clone()
+                .ok_or_else(|| feature_refused(format!("`{name}` has no status")))?;
+            if status != ADMITTED && !REASONS.contains(&status.as_str()) {
+                return Err(feature_refused(format!("`{name}`: `{status}` is neither `admitted` nor a reason for a refusal")));
+            }
+            let ground = grounds[row].clone();
+            match (status.as_str(), &ground) {
+                (ADMITTED, Some(_)) => {
+                    return Err(feature_refused(format!("`{name}` was admitted but carries a ground")))
+                }
+                (ADMITTED, None) => {}
+                (_, None) => {
+                    return Err(feature_refused(format!("`{name}` was refused (`{status}`) with no ground")))
+                }
+                (_, Some(_)) => {}
+            }
+            let mark = marks
+                .get(&name)
+                .map_err(|ground| feature_refused(format!("the mark of `{name}`: {ground}")))?;
+            features.push(FeatureEntry {
+                name,
+                modality,
+                requirement,
+                status,
+                ground,
+                mark,
+            });
+        }
+        if let Some(stray) = marks.struct_ids().into_iter().find(|id| !seen.contains(id)) {
+            return Err(feature_refused(format!("there is a mark for `{stray}`, which is not a Feature")));
+        }
+        let dependencies = Dag::from_frame(get(DEPENDENCIES)).map_err(|e| feature_refused(e.to_string()))?;
+        if let Some(stray) = dependencies.nodes().find(|node| !seen.contains(*node)) {
+            return Err(feature_refused(format!("a dependency names `{stray}`, which is not a Feature")));
+        }
+        Ok(Self {
+            features,
+            dependencies,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -983,5 +1198,116 @@ mod tests {
         // An edge to a node that is not there.
         let ground = refuse(&|_, edges| edges[0].child_node_id = 123_456);
         assert!(ground.contains("not a node"), "{ground}");
+    }
+
+    fn entry(name: &str, status: &str, ground: Option<&str>, mark: Option<FeatStruct>) -> FeatureEntry {
+        FeatureEntry {
+            name: name.to_string(),
+            modality: if mark.is_some() { "Necessary" } else { "Contingent" }.to_string(),
+            requirement: "optional".to_string(),
+            status: status.to_string(),
+            ground: ground.map(str::to_string),
+            mark,
+        }
+    }
+
+    fn mark(value: &str) -> FeatStruct {
+        let mut dict = FeatDict::new();
+        dict.insert("num".to_string(), FeatValue::text(value));
+        FeatStruct::Dict(dict)
+    }
+
+    fn features() -> FeatureFrames {
+        FeatureFrames {
+            features: vec![
+                entry("chars", "admitted", None, None),
+                entry("long", "admitted", None, Some(mark("sg"))),
+                entry("ghost", "unrealizable", Some("no such column"), Some(mark("pl"))),
+            ],
+            dependencies: Dag::from_edges([
+                ("long".to_string(), "chars".to_string()),
+                ("ghost".to_string(), "long".to_string()),
+            ])
+            .expect("dag"),
+        }
+    }
+
+    fn replace(frames: &ConceptFrames, name: &str, with: GDSDataFrame) -> ConceptFrames {
+        let mut out = ConceptFrames::new();
+        for (existing, frame) in frames.iter() {
+            out = out.with(existing, if existing == name { with.clone() } else { frame.clone() });
+        }
+        out
+    }
+
+    #[test]
+    fn features_their_marks_and_their_dependencies_round_trip_through_frames() {
+        let before = features();
+        let frames = before.to_frames().expect("frames");
+        assert_eq!(
+            frames.names().collect::<Vec<_>>(),
+            ["features", "dependencies", "mark_nodes", "mark_edges"]
+        );
+        let after = FeatureFrames::from_frames(&frames).expect("back");
+        assert_eq!(after.features, before.features);
+        assert_eq!(after.dependencies.edges(), before.dependencies.edges());
+        assert_eq!(after.refusals(), [("ghost", "unrealizable", "no such column")]);
+        assert_eq!(after.fingerprint().unwrap(), before.fingerprint().unwrap());
+        // A changed mark is another fingerprint.
+        let mut other = features();
+        other.features[1].mark = Some(mark("pl"));
+        assert_ne!(other.fingerprint().unwrap(), before.fingerprint().unwrap());
+    }
+
+    #[test]
+    fn a_stored_feature_that_the_concept_refuses_is_refused_with_its_ground() {
+        let frames = features().to_frames().expect("frames");
+        let refusal = |frames: &ConceptFrames| match FeatureFrames::from_frames(frames) {
+            Err(FrameError::Refused { ground, .. }) => ground,
+            other => panic!("expected a refusal, got {other:?}"),
+        };
+        let table = frames.get("features").unwrap();
+        let set = |column: &str, value: &str| {
+            table
+                .with_columns(&[crate::collections::dataframe::lit(value).alias(column)])
+                .unwrap()
+        };
+        assert!(refusal(&replace(&frames, "features", set("modality", "Maybe"))).contains("`Maybe` is not a modality"));
+        assert!(refusal(&replace(&frames, "features", set("requirement", "must"))).contains("is not a requirement"));
+        assert!(refusal(&replace(&frames, "features", set("status", "rejected"))).contains("neither `admitted`"));
+        // Every row admitted: the refused one now carries a ground it should not have.
+        assert!(refusal(&replace(&frames, "features", set("status", "admitted"))).contains("admitted but carries a ground"));
+        // A name given twice.
+        assert!(refusal(&replace(&frames, "features", set("name", "chars"))).contains("given twice"));
+    }
+
+    #[test]
+    fn a_refusal_with_no_ground_and_a_stray_mark_or_dependency_are_refused() {
+        let mut bad = features();
+        bad.features[2].ground = None;
+        assert!(matches!(bad.to_frames(), Err(FrameError::Refused { ground, .. }) if ground.contains("with no ground")));
+
+        let mut stray_dependency = features();
+        stray_dependency.dependencies = Dag::from_edges([("long".to_string(), "nowhere".to_string())]).unwrap();
+        assert!(matches!(
+            stray_dependency.to_frames(),
+            Err(FrameError::Refused { ground, .. }) if ground.contains("`nowhere`, which is not a Feature")
+        ));
+
+        // A mark for a Feature that is not there: rename the Feature in `features` only.
+        let frames = features().to_frames().expect("frames");
+        let table = frames.get("features").unwrap();
+        let renamed = table
+            .with_columns(&[crate::collections::dataframe::when(
+                crate::collections::dataframe::col("name").eq(crate::collections::dataframe::lit("long")),
+            )
+            .then(crate::collections::dataframe::lit("short"))
+            .otherwise(crate::collections::dataframe::col("name"))
+            .alias("name")])
+            .unwrap();
+        assert!(matches!(
+            FeatureFrames::from_frames(&replace(&frames, "features", renamed)),
+            Err(FrameError::Refused { ground, .. }) if ground.contains("which is not a Feature")
+        ));
     }
 }

@@ -39,16 +39,16 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::collections::dataframe::pl::PolarsError;
+use crate::collections::dataframe::pl::{Column, DataFrame, PolarsError};
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError};
 use crate::collections::dataset::core::dag::Dag;
 use crate::collections::dataset::corpus::{Corpus, CorpusFrames, LayerForm};
 use crate::collections::dataset::feature::featstruct::{
-    format_featstruct, parse_featstruct, FeatStruct,
+    format_featstruct, FeatStruct,
 };
-use crate::collections::dataset::feature::Feature;
+use crate::collections::dataset::feature::{Feature, FeatureEntry, FeatureFrames};
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::language::module::{LanguageModule, ModuleRecord};
 use crate::collections::dataset::logic::{
@@ -63,7 +63,7 @@ use crate::collections::dataset::meta_frame::{
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement};
 use crate::collections::dataset::model::{ModelFrames, ModelSpec};
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource, Step};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
 use crate::form::program::ProgramFeatureKind;
@@ -76,7 +76,7 @@ const VERSION: u32 = 1;
 /// The three Frames and the folders of each triad.
 const LAYOUT: [(&str, &[&str]); 3] = [
     ("bf", &["dataframe", "lazyframe", "plan"]),
-    ("mf", &["model", "feature", "plan", "admission", "image"]),
+    ("mf", &["model", "feature", "plan", "image"]),
     ("lf", &["corpus", "language", "logic"]),
 ];
 
@@ -253,34 +253,6 @@ pub struct StageEntry {
     pub mode: String,
 }
 
-/// A step of a Feature-based Plan, as persisted. A raw-expression step is recorded
-/// by its kind only, so the Plan is known not to be restorable.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "op", rename_all = "snake_case")]
-enum StepRecord {
-    Project { columns: Vec<String> },
-    SelectWhere { feature: String },
-    Raw { kind: String },
-}
-
-/// The Plan as written to `mf/plan/*.json`.
-#[derive(Debug, Serialize, Deserialize)]
-struct PlanRecord {
-    name: Option<String>,
-    steps: Vec<StepRecord>,
-}
-
-/// One Feature as written to `mf/feature/`.
-#[derive(Debug, Serialize, Deserialize)]
-struct FeatureRecord {
-    name: String,
-    modality: String,
-    mark: Option<String>,
-    /// `required` or `optional`.
-    requirement: String,
-    status: String,
-}
-
 /// The `.frame/` folder of a dot.
 #[derive(Debug, Clone)]
 pub struct FrameFolder {
@@ -399,8 +371,9 @@ impl FrameFolder {
                 essence: persistent.essence,
             },
         )?;
+        // The Features with how each fared (admitted, or refused with its ground), their marks, and the dependencies among them.
         let admission = materialization.admission();
-        let features: Vec<FeatureRecord> = materialization
+        let entries: Vec<FeatureEntry> = materialization
             .meta_frame()
             .essence()
             .features
@@ -412,67 +385,35 @@ impl FrameFolder {
                     .name()
                     .map(str::to_string)
                     .unwrap_or_else(|| format!("feature-{index}"));
-                let status = admission
+                let refusal = admission
                     .refused()
                     .iter()
-                    .find(|refusal| refusal.feature == name)
-                    .map(|refusal| refusal.reason.as_str().to_string())
-                    .unwrap_or_else(|| "admitted".to_string());
-                FeatureRecord {
-                    name,
+                    .find(|refusal| refusal.feature == name);
+                FeatureEntry {
                     modality: format!("{:?}", marked.modality),
-                    mark: marked.mark.as_ref().map(format_featstruct),
                     requirement: match marked.requirement {
                         MarkRequirement::Required => "required",
                         MarkRequirement::Optional => "optional",
                     }
                     .to_string(),
-                    status,
+                    status: refusal
+                        .map(|refusal| refusal.reason.as_str().to_string())
+                        .unwrap_or_else(|| "admitted".to_string()),
+                    ground: refusal.map(|refusal| refusal.ground.clone()),
+                    mark: marked.mark.clone(),
+                    name,
                 }
             })
             .collect();
-        fs::write(
-            self.file("mf", "feature", stage, "json"),
-            serde_json::to_vec_pretty(&features)?,
+        self.write_concept_files(
+            "mf",
+            stage,
+            &FeatureFrames {
+                features: entries,
+                dependencies: materialization.meta_frame().dependencies().dag().clone(),
+            },
         )?;
-        // The Features' dependencies, as the DAG table: (feature, the Feature it needs).
-        let dependencies = materialization
-            .meta_frame()
-            .dependencies()
-            .frame()
-            .map_err(|error| FrameFolderError::Frame(error.to_string()))?;
-        parquet::write_table(
-            &self.file("mf", "feature", stage, "dependencies.parquet"),
-            &dependencies,
-        )?;
-        let plan = materialization.meta_frame().plan();
-        fs::write(self.file("mf", "plan", stage, "txt"), plan.describe_steps())?;
-        let plan_record = PlanRecord {
-            name: plan.name().map(str::to_string),
-            steps: plan
-                .steps()
-                .iter()
-                .map(|step| match step {
-                    Step::Project(columns) => StepRecord::Project {
-                        columns: columns.clone(),
-                    },
-                    Step::SelectWhere(feature) => StepRecord::SelectWhere {
-                        feature: feature.clone(),
-                    },
-                    other => StepRecord::Raw {
-                        kind: other.kind_name().to_string(),
-                    },
-                })
-                .collect(),
-        };
-        fs::write(
-            self.file("mf", "plan", stage, "json"),
-            serde_json::to_vec_pretty(&plan_record)?,
-        )?;
-        parquet::write_table(
-            &self.file("mf", "admission", stage, "parquet"),
-            &admission.refusals_frame()?,
-        )?;
+        self.write_concept_files("mf", stage, &PlanFrames::of(materialization.meta_frame().plan()))?;
         fs::write(
             self.file("mf", "image", stage, "json"),
             serde_json::to_vec_pretty(materialization.image())?,
@@ -525,13 +466,18 @@ impl FrameFolder {
         Ok(parquet::read_table(&path)?)
     }
 
-    /// The refusals of a stage as a DataFrame with `feature`, `reason`, `ground`.
+    /// The refusals of a stage as a DataFrame with `feature`, `reason`, `ground`: the Features that did not appear, from the Feature
+    /// Concept's frames.
     pub fn read_refusals(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
-        let path = self.file("mf", "admission", stage, "parquet");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(parquet::read_table(&path)?)
+        let features: FeatureFrames = self.read_concept("mf", stage)?;
+        let refusals = features.refusals();
+        let column = |name: &str, values: Vec<String>| Column::new(name.into(), values);
+        let frame = DataFrame::new_infer_height(vec![
+            column("feature", refusals.iter().map(|r| r.0.to_string()).collect()),
+            column("reason", refusals.iter().map(|r| r.1.to_string()).collect()),
+            column("ground", refusals.iter().map(|r| r.2.to_string()).collect()),
+        ])?;
+        Ok(GDSDataFrame::new(frame))
     }
 
     /// A Concept's frames, written for a stage under `<level>/<concept>/`, one Parquet file per frame. The stage must already be
@@ -769,12 +715,7 @@ impl FrameFolder {
 
     /// The dependencies among a stage's Features, as the DAG they were written as.
     pub fn read_dependencies(&self, stage: usize) -> Result<Dag<String>, FrameFolderError> {
-        let path = self.file("mf", "feature", stage, "dependencies.parquet");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Dag::from_frame(&parquet::read_table(&path)?)
-            .map_err(|error| FrameFolderError::Frame(error.to_string()))
+        Ok(self.read_concept::<FeatureFrames>("mf", stage)?.dependencies)
     }
 
     /// The Features' deferred computation of a stage's source, before the Plan.
@@ -837,10 +778,6 @@ impl FrameFolder {
             for (frame, folder, extension) in [
                 ("bf", "lazyframe", "dsl"),
                 ("bf", "plan", "dsl"),
-                ("mf", "feature", "json"),
-                ("mf", "plan", "txt"),
-                ("mf", "plan", "json"),
-                ("mf", "admission", "parquet"),
                 ("mf", "image", "json"),
             ] {
                 let path = self.file(frame, folder, index, extension);
@@ -850,6 +787,8 @@ impl FrameFolder {
             }
             // The Model's frames are read, which is to check them (their shape, their Form, their feature structures).
             self.read_concept::<ModelFrames>("mf", index)?;
+            self.read_concept::<FeatureFrames>("mf", index)?;
+            self.read_concept::<PlanFrames>("mf", index)?;
             let found = self.read_appearance(index)?.fingerprint();
             if found != record.end {
                 return Err(FrameFolderError::Tampered {
@@ -1100,13 +1039,6 @@ impl ResumedLogic {
     }
 }
 
-fn parse_mark(text: &str, path: &Path) -> Result<FeatStruct, FrameFolderError> {
-    parse_featstruct(text).map_err(|error| FrameFolderError::Malformed {
-        path: path.to_path_buf(),
-        reason: format!("`{text}` does not parse: {error:?}"),
-    })
-}
-
 /// A stage restored from disk as something that can run again: its Model (spec, Form,
 /// seed), the Features that were executed, each with the mark it carried (the seeds),
 /// and the steps of its Plan. A refused Feature is not here: it left no seed.
@@ -1119,7 +1051,7 @@ pub struct Restored {
     pub schema: Option<MeaningSchema>,
     /// The executed Features with their marks, in the order they ran.
     pub marks: Vec<FeatureMark>,
-    steps: Vec<StepRecord>,
+    steps: Vec<PlanStep>,
 }
 
 impl Restored {
@@ -1133,7 +1065,7 @@ impl Restored {
         self.steps
             .iter()
             .filter_map(|step| match step {
-                StepRecord::Raw { kind } => Some(kind.clone()),
+                PlanStep::Raw(kind) => Some(kind.clone()),
                 _ => None,
             })
             .collect()
@@ -1143,9 +1075,9 @@ impl Restored {
         self.steps
             .iter()
             .fold(Plan::from_dataset(source), |plan, step| match step {
-                StepRecord::Project { columns } => plan.project(columns.iter().cloned()),
-                StepRecord::SelectWhere { feature } => plan.select_where(feature.clone()),
-                StepRecord::Raw { .. } => plan,
+                PlanStep::Project(columns) => plan.project(columns.iter().cloned()),
+                PlanStep::SelectWhere(feature) => plan.select_where(feature.clone()),
+                PlanStep::Raw(_) => plan,
             })
     }
 
@@ -1204,28 +1136,17 @@ impl Restored {
 }
 
 impl FrameFolder {
-    fn read_json<T: serde::de::DeserializeOwned>(
-        &self,
-        path: PathBuf,
-    ) -> Result<T, FrameFolderError> {
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        Ok(serde_json::from_slice(&fs::read(path)?)?)
-    }
-
     /// A stage restored so it can run again. The Features come back from the
     /// persisted lowered plan: each executed Feature's expression is recovered by its
     /// name, so only what was executed returns.
     pub fn restored(&self, stage: usize) -> Result<Restored, FrameFolderError> {
-        let feature_path = self.file("mf", "feature", stage, "json");
         let model: ModelFrames = self.read_concept("mf", stage)?;
-        let features: Vec<FeatureRecord> = self.read_json(feature_path.clone())?;
-        let plan: PlanRecord = self.read_json(self.file("mf", "plan", stage, "json"))?;
+        let features: FeatureFrames = self.read_concept("mf", stage)?;
+        let plan: PlanFrames = self.read_concept("mf", stage)?;
 
         let added = self.read_plan(stage)?.added_columns();
         let mut marks = Vec::new();
-        for record in features.into_iter().filter(|r| r.status == "admitted") {
+        for record in features.features.into_iter().filter(|r| r.status == "admitted") {
             let expression = added
                 .iter()
                 .find(|(name, _)| *name == record.name)
@@ -1238,11 +1159,7 @@ impl FrameFolder {
                     ),
                 })?;
             marks.push(FeatureMark {
-                mark: record
-                    .mark
-                    .as_deref()
-                    .map(|text| parse_mark(text, &feature_path))
-                    .transpose()?,
+                mark: record.mark,
                 requirement: match record.requirement.as_str() {
                     "required" => MarkRequirement::Required,
                     _ => MarkRequirement::Optional,
@@ -1319,6 +1236,7 @@ impl Resumed {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::meta_frame::RefusalReason;
