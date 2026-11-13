@@ -17,7 +17,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use crate::collections::dataset::language::taxonomy::{
-    Compatibility, Taxonomy, TaxonomyError, BOT,
+    Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT,
 };
 use crate::collections::dataset::model::appropriateness::{MeaningSchema, SchemaChange, SchemaIssue};
 
@@ -30,6 +30,9 @@ pub struct FormJudgment {
     pub compatibility: Compatibility,
     /// What changed, by path.
     pub changes: Vec<SchemaChange>,
+    /// What changed in the type hierarchy (subsumptions gained and lost, sorts added and removed),
+    /// when the Form had one before and has one now.
+    pub taxonomy: Option<TaxonomyDiff>,
     /// Edges the hierarchy needed to stay bounded complete and the builder added on the
     /// proposer's behalf (`(sort, more general sort)`); empty when it asked for nothing it
     /// did not get.
@@ -195,6 +198,32 @@ impl FormBuilder {
         self.retax(edit, edges)
     }
 
+    /// Reclassify a branch: `sort` leaves its place under `from` and goes under `to`. Whatever was
+    /// said of `sort` as a kind of `from` no longer follows, which the verdict says (*Breaking*, the
+    /// Taxonomy's own diff). A move that would put a sort under one of its own descendants is refused.
+    pub fn move_sort(&mut self, sort: &str, from: &str, to: &str) -> Result<FormJudgment, FormRefusal> {
+        let edit = format!("move sort {sort} from {from} to {to}");
+        let old = (sort.to_string(), from.to_string());
+        if !self.edges.contains(&old) {
+            return Err(FormRefusal::Unknown {
+                edit,
+                what: format!("`{sort}` under `{from}`"),
+            });
+        }
+        if !self.has_sort(to) {
+            return Err(FormRefusal::Unknown {
+                edit,
+                what: format!("sort `{to}`"),
+            });
+        }
+        let mut edges: Vec<(String, String)> = self.edges.iter().filter(|edge| **edge != old).cloned().collect();
+        let new = (sort.to_string(), to.to_string());
+        if !edges.contains(&new) {
+            edges.push(new);
+        }
+        self.retax(edit, edges)
+    }
+
     fn sort_edge(
         &mut self,
         edit: String,
@@ -351,6 +380,7 @@ impl FormBuilder {
             edit,
             compatibility,
             changes: diff.changes,
+            taxonomy: diff.taxonomy,
             repairs,
         };
         self.form = candidate;
@@ -435,6 +465,31 @@ mod tests {
         builder.drop_sort("NN").unwrap();
         assert_eq!(builder.compatibility(), Compatibility::Breaking);
         assert_eq!(builder.judgments().len(), 2);
+    }
+
+    #[test]
+    fn a_branch_moved_to_another_is_breaking_and_cannot_be_put_under_its_own_descendant() {
+        let mut builder = FormBuilder::new();
+        builder.root_sort("animal").unwrap();
+        for (sort, under) in [("mammal", "animal"), ("fish", "animal"), ("dog", "mammal"), ("whale", "fish")] {
+            builder.sort_under(sort, under).unwrap();
+        }
+        builder.license_sort("kind", "animal").unwrap();
+
+        let moved = builder.move_sort("whale", "fish", "mammal").unwrap();
+        assert_eq!(moved.compatibility, Compatibility::Breaking);
+        let diff = moved.taxonomy.as_ref().unwrap();
+        assert!(diff.lost_subsumptions.contains(&("fish".to_string(), "whale".to_string())));
+        assert!(diff.gained_subsumptions.contains(&("mammal".to_string(), "whale".to_string())));
+        let hierarchy = builder.form().taxonomy().unwrap();
+        assert!(hierarchy.subsumes("mammal", "whale").unwrap());
+        assert!(!hierarchy.subsumes("fish", "whale").unwrap());
+
+        assert!(matches!(builder.move_sort("whale", "fish", "mammal"), Err(FormRefusal::Unknown { .. })));
+        assert!(matches!(builder.move_sort("mammal", "animal", "dog"), Err(FormRefusal::Taxonomy(_))));
+        assert!(matches!(builder.move_sort("dog", "mammal", "reptile"), Err(FormRefusal::Unknown { .. })));
+        // the licensed root is not a branch: it cannot be dropped while an attribute licenses it
+        assert!(matches!(builder.drop_sort("animal"), Err(FormRefusal::Malformed { .. })));
     }
 
     /// The author's example (2026-11-13). What this executes: subsumption and unification of two feature

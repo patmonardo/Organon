@@ -33,9 +33,12 @@ presupposed.
 
 *Proposed correspondences, not yet built:*
 
-- Box 1's modalities echo Kant's marks. A mark already entailed by the essence is
-  `Necessary`, as an analytic mark belongs to the concept. A mark that extends the
-  essence is `Contingent` (or `Necessary` if required), as a synthetic one does.
+- ~~Box 1's modalities echo Kant's marks (analytic and synthetic).~~ *Qualified 2026-11-13:
+  not established.* `Modality` is a status computed by unifying a mark with the essence
+  (a mark already entailed by the essence is `Necessary`; one that extends it is
+  `Contingent`, or `Necessary` if required). Whether that corresponds to Kant's
+  analytic/synthetic distinction between judgments is not claimed; the 2026-11-13 section
+  below keeps the two apart.
 - A Feature's quantity can be read from its Polars expression: *singular* when it
   is element-wise, *particular* when it is windowed (`over`), *universal* when it
   reduces to a scalar over the whole frame.
@@ -455,3 +458,29 @@ the Artha; the sorts as Concepts, with containment in the hierarchy and not in e
 Not decisions waiting on one person; statements to make, level by level, as the architecture is read and spoken: the level at which each of Concept,
 Essence, Form and Meaning is used (table above); the word for what `MeaningSchema` is, given that its name mixes terms; how table operations and
 Feature operations relate within the system; and what the Feature is once it does not hold a Plan.
+
+### One Feature as a Judgment through the MetaFrame client path (provisional slice, 2026-11-13)
+
+`examples/dataset_judgment.rs` (run: `cargo run -p gds --example dataset_judgment`). It uses only the existing path (`MetaFrame::build`,
+`with_schema`, `materialize`, then the admission and the appearance) and changes no `Feature` or `Plan` code. The one library addition is
+`FormBuilder::move_sort` (a branch reclassified, judged by the Taxonomy's diff), and `FormJudgment` now carries that diff.
+
+*What it executes.* A Model (spec, essence seed `[kind='animal']`, a Form whose `kind` holds a sort of `thing`) and a DataFrame of five things.
+Each Feature adds a boolean column for "kind is <sort>" (built from the hierarchy as it stands) and carries the mark `[kind='<sort>']`. The
+admission gives `is_mammal` admitted, and `is_fish` and `is_plant` refused with grounds. The Plan, `select_where(is_fish)` then `project`, keeps two
+rows. Then `whale` is moved from `fish` to `mammal` (`Compatibility::Breaking`; `fish` no longer subsumes `whale`, `mammal` now does);
+`MetaFrame::propose_form` is asked first (no mark stops being appropriate); the same Feature and Plan, rebuilt under the revised hierarchy, keep one row.
+
+*Not the barking dog.* The Form relates no `dog` to `bark` (two attributes, no relation); what it relates is subsumption, so the judgments are
+about `mammal` and `fish`.
+
+*Found.* (1) The Model's essence accumulates marks by unification, in order: `is_mammal`'s `[kind='mammal']` narrowed the seed, so the sibling
+`[kind='fish']` is refused as `contradicts-essence` in the same Model. Which judgment claims the attribute first decides what later ones may say.
+(2) The extension of a judgment follows the hierarchy only because the example rebuilds the Feature's Polars expression from the Form; the `Feature` itself
+bakes in the descendants it was given, so an old Feature does not follow a branch that moved. Whether a Feature should be a name and a mark whose
+extension is derived at admission from the Form is a question for the Feature articulation, not settled by this slice. (3) "Model larger than Form"
+is drawn here only by which edits are made (the constraint cannot be dropped while `kind` licenses it; branches can be moved); the code has no separate
+type for the branches, since the Form holds the Taxonomy. (4) The Plan here expresses selection by a judgment (`select_where`); it does not derive
+one judgment from another (`dog` under `mammal` is not used as an inference step by the Plan).
+
+*Left available and untouched:* `FormedFrame` table operations (`model/formed.rs`, `model/algebra.rs`) and `FeatureSpace` operations. How they meet is open.
