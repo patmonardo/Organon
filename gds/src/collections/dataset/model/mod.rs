@@ -2,6 +2,7 @@
 //!
 //! Keep `mod.rs` structural; implementation lives in `core.rs`.
 
+pub mod algebra;
 pub mod appropriateness;
 pub mod builder;
 pub mod core;

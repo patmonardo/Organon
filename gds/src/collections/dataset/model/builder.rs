@@ -101,6 +101,15 @@ impl FormBuilder {
         }
     }
 
+    /// A Form that starts with this hierarchy and licenses nothing: another table over the same sorts.
+    pub fn with_hierarchy(taxonomy: &Taxonomy) -> Self {
+        Self {
+            form: MeaningSchema::new().with_taxonomy(taxonomy.clone()),
+            edges: taxonomy.dag().edges(),
+            log: Vec::new(),
+        }
+    }
+
     /// The Form as it stands.
     pub fn form(&self) -> &MeaningSchema {
         &self.form

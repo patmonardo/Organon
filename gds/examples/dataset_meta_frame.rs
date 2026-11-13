@@ -4,19 +4,19 @@
 //! The Form defines the table (a column for each attribute it licenses, typed by what it may hold),
 //! its rows are judged by the Form (insert, update, delete), a DataFrame that already exists can be
 //! taken under a Form, and a revised Form says which rows it would refuse before it is taken. The
-//! appearance is an ordinary DataFrame, so the traditional relational processing applies to it;
-//! and one join is not traditional: through the Form's sort hierarchy, where a `bolt` is a kind of
+//! appearance is an ordinary DataFrame. The relational operators (keep, show, join, group) are
+//! bound by the Form: each is measured against it and refused with its ground if it does not allow
+//! the step, and each result is again a table with a Form of its own and the sentence that told it.
+//! One join is not traditional: through the Form's sort hierarchy, where a `bolt` is a kind of
 //! `hardware` and equality cannot see it.
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_meta_frame
 
-use gds::collections::dataframe::{col, lit, JoinType, PolarsSortMultipleOptions};
-use gds::collections::dataframe::pl::NamedFrom;
-use gds::collections::dataframe::{pl, GDSDataFrame};
-use gds::collections::dataset::core::dag_frame::closure;
+use gds::collections::dataframe::{col, lit, GDSDataFrame, PolarsSortMultipleOptions};
 use gds::collections::dataset::feature::featstruct::FeatValue;
 use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::model::algebra::{Keeping, Total};
 use gds::collections::dataset::model::builder::FormBuilder;
 use gds::collections::dataset::model::formed::{FormedFrame, Row};
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
@@ -141,38 +141,57 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("  admitted: {:?}", expanded.admission().admitted());
     println!("{}", expanded.admission().refusals_frame()?.dataframe());
 
-    println!("== 6. relational games on the appearance ==");
-    let by_material = appearance
-        .group_by(&["material"], &[col("qty").sum().alias("qty")])?
-        .sort(&["qty"], PolarsSortMultipleOptions::default().with_order_descending(true))?;
-    println!("quantity by material, most first:\n{}", by_material.dataframe());
+    println!("== 6. the relational algebra, bound by the Form ==");
+    let parts = parts.named("parts");
+    let mut kinds = FormBuilder::with_hierarchy(parts.form().taxonomy().expect("a hierarchy"));
+    kinds.license_sort("sort", "part")?;
+    kinds.license_atoms("family", ["mechanical", "electrical"])?;
+    let mut families = FormedFrame::define(kinds.build()?, Some("sort"))?.named("families");
+    for (sort, family) in [("hardware", "mechanical"), ("electronic", "electrical")] {
+        families.insert(Row::from([
+            (s("sort"), FeatValue::text(sort)),
+            (s("family"), FeatValue::text(family)),
+        ]))?;
+    }
 
-    // A family table keyed by the sorts above the parts' kinds.
-    let families = tbl_def!(
-        (sort: ["hardware", "electronic"]),
-        (family: ["mechanical", "electrical"]),
-    )?;
-    let by_equality =
-        appearance.join(&families, &["kind"], &["sort"], JoinType::Inner.into(), None)?;
-    println!("  by equality, {} of {} parts find a family (every kind is *below* `hardware` or `electronic`, and equality cannot see that)", by_equality.height(), appearance.height());
+    // What the Form does not allow is refused before Polars hears of it.
+    for refusal in [
+        parts.keeping("qty").unwrap_err(),
+        parts.keeping_value("material", FeatValue::text("wood")).unwrap_err(),
+        parts.keeping_under("kind", "gizmo").unwrap_err(),
+        parts.joined_with(&families, "qty", "family", Keeping::Matched).unwrap_err(),
+        parts.grouped(&["material"], &[Total::sum("kind")]).unwrap_err(),
+    ] {
+        println!("  refused: {refusal}");
+    }
 
-    // Through the hierarchy: every part joined to each sort at or above its kind.
-    let taxonomy = form.taxonomy().expect("the Form has a hierarchy");
-    let above = closure(&taxonomy.to_frame()?)?.select_columns(&["node", "ancestor"])?;
-    let sorts: Vec<String> = taxonomy.sorts().cloned().collect();
-    let itself = GDSDataFrame::new(pl::DataFrame::new(
-        sorts.len(),
-        vec![
-            pl::Series::new("node".into(), sorts.clone()).into(),
-            pl::Series::new("ancestor".into(), sorts).into(),
-        ],
-    )?);
-    let at_or_above = above.vstack(&itself)?;
-    let by_subsumption = appearance
-        .join(&at_or_above, &["kind"], &["node"], JoinType::Inner.into(), None)?
-        .join(&families, &["ancestor"], &["sort"], JoinType::Inner.into(), None)?
-        .group_by(&["family"], &[col("qty").sum().alias("qty")])?
-        .sort(&["family"], PolarsSortMultipleOptions::default())?;
-    println!("  through the hierarchy, quantity by family:\n{}", by_subsumption.dataframe());
+    let by_equality = parts.joined_with(&families, "kind", "sort", Keeping::Matched)?;
+    println!(
+        "\n  {}\n    {} of {} parts find a family: every kind is *below* `hardware` or `electronic`, and equality cannot see that",
+        by_equality.sentence(),
+        by_equality.len(),
+        parts.len()
+    );
+
+    let told = parts
+        .keeping_under("kind", "hardware")?
+        .joined_under(&families, "kind", "sort", Keeping::Matched)?
+        .grouped(&["family"], &[Total::Count, Total::sum("qty")])?;
+    println!("\n  {}\n{}", told.sentence(), told.appearance()?.dataframe());
+
+    let everyone = parts.joined_under(&families, "kind", "sort", Keeping::All)?;
+    println!(
+        "  {}\n    {} rows, each part once, with its family and the sort it was found under:\n{}",
+        everyone.sentence(),
+        everyone.len(),
+        everyone.appearance()?.dataframe()
+    );
+
+    // It is still a DataFrame: the engine's own verbs apply to the appearance.
+    let busiest = parts
+        .grouped(&["material"], &[Total::sum("qty")])?
+        .appearance()?
+        .sort(&["sum_qty"], PolarsSortMultipleOptions::default().with_order_descending(true))?;
+    println!("  quantity by material, most first:\n{}", busiest.dataframe());
     Ok(())
 }

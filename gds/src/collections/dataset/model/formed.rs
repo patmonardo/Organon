@@ -130,6 +130,8 @@ pub struct FormedFrame {
     form: MeaningSchema,
     key: Option<String>,
     rows: Vec<Row>,
+    /// How this table came to be, in the order it was said (see [`algebra`](super::algebra)).
+    trail: Vec<String>,
 }
 
 impl FormedFrame {
@@ -156,7 +158,33 @@ impl FormedFrame {
             form,
             key: key.map(str::to_string),
             rows: Vec::new(),
+            trail: Vec::new(),
         })
+    }
+
+    /// Give the table a name: the first words of how it is told.
+    pub fn named(mut self, name: &str) -> Self {
+        self.trail = vec![name.to_string()];
+        self
+    }
+
+    /// The steps that made this table, as said.
+    pub fn trail(&self) -> &[String] {
+        &self.trail
+    }
+
+    /// The table told as a sentence: `parts, keeping stocked, grouped by kind`.
+    pub fn sentence(&self) -> String {
+        if self.trail.is_empty() {
+            "a table".to_string()
+        } else {
+            self.trail.join(", ")
+        }
+    }
+
+    pub(crate) fn with_trail(mut self, trail: Vec<String>) -> Self {
+        self.trail = trail;
+        self
     }
 
     /// A DataFrame that exists, taken under a Form: every row is judged, and the first refused
