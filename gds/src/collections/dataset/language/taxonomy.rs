@@ -100,28 +100,51 @@ pub struct TaxonomyDiff {
     pub unify_changed: Vec<(String, String, String, String)>,
 }
 
-impl TaxonomyDiff {
-    /// Why "is `sort`" (the sorts at or below it) means something different in the newer hierarchy, over the
-    /// sorts both share; empty when its extension is untouched. A sort that was only *added* is not here: no
-    /// existing row can have it, so it changes no existing row's answer.
-    pub fn changes_extension_of(&self, sort: &str) -> Vec<String> {
-        let mut why = Vec::new();
-        if self.removed_sorts.contains(sort) {
-            why.push(format!("`{sort}` was removed"));
-        }
-        for (general, specific) in &self.lost_subsumptions {
-            if general == sort {
-                why.push(format!("`{specific}` is no longer under `{sort}`"));
-            }
-        }
-        for (general, specific) in &self.gained_subsumptions {
-            if general == sort {
-                why.push(format!("`{specific}` is now under `{sort}`"));
-            }
-        }
-        why
+/// How the *cases* of "is `sort`" (the sort and every sort below it) differ between an older and a newer
+/// hierarchy. This is the change in **possible meaning under the Form**: it counts a sort that was only added,
+/// because "kind is fish" has gained a possible case when a sort is added beneath `fish`, whether or not any
+/// row has it. For the change in **truth on these rows** see [`CasesChange::on_values`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CasesChange {
+    /// Cases there now are (the sort itself, or a sort now at or below it) that there were not.
+    pub gained: BTreeSet<String>,
+    /// Cases there were that there are no longer.
+    pub lost: BTreeSet<String>,
+}
+
+/// What a [`CasesChange`] does to a particular set of values (the kinds a DataFrame holds).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ValuesChange {
+    /// Values present whose answer is now true and was not.
+    pub became_true: BTreeSet<String>,
+    /// Values present whose answer was true and is not now.
+    pub became_false: BTreeSet<String>,
+}
+
+impl CasesChange {
+    /// The possible meaning is the same in both hierarchies.
+    pub fn is_unchanged(&self) -> bool {
+        self.gained.is_empty() && self.lost.is_empty()
     }
 
+    /// The same change over the values a DataFrame actually holds: a gained case no row has changes no row.
+    /// So the possible meaning can change while the result on these rows does not.
+    pub fn on_values<'a>(&self, present: impl IntoIterator<Item = &'a str>) -> ValuesChange {
+        let present: BTreeSet<&str> = present.into_iter().collect();
+        ValuesChange {
+            became_true: self.gained.iter().filter(|case| present.contains(case.as_str())).cloned().collect(),
+            became_false: self.lost.iter().filter(|case| present.contains(case.as_str())).cloned().collect(),
+        }
+    }
+}
+
+impl ValuesChange {
+    pub fn is_unchanged(&self) -> bool {
+        self.became_true.is_empty() && self.became_false.is_empty()
+    }
+}
+
+impl TaxonomyDiff {
     /// The verdict on marks written under the older hierarchy.
     pub fn compatibility(&self) -> Compatibility {
         if !self.removed_sorts.is_empty()
@@ -555,6 +578,26 @@ impl Taxonomy {
         Ok(self.dag.descendants(&self.known(sort)?))
     }
 
+    /// The cases of "is `sort`": the sort and every sort below it; empty if this hierarchy does not have the sort.
+    pub fn cases(&self, sort: &str) -> BTreeSet<String> {
+        if !self.contains(sort) {
+            return BTreeSet::new();
+        }
+        let mut cases = self.dag.descendants(&sort.to_string());
+        cases.insert(sort.to_string());
+        cases
+    }
+
+    /// How the cases of "is `sort`" differ in `newer` (this is the older). Counts added and removed sorts, not
+    /// only the shared ones; see [`CasesChange`].
+    pub fn cases_changed(&self, newer: &Taxonomy, sort: &str) -> CasesChange {
+        let (before, after) = (self.cases(sort), newer.cases(sort));
+        CasesChange {
+            gained: after.difference(&before).cloned().collect(),
+            lost: before.difference(&after).cloned().collect(),
+        }
+    }
+
     fn known(&self, sort: &str) -> Result<String, TaxonomyError> {
         if self.contains(sort) {
             Ok(sort.to_string())
@@ -663,30 +706,39 @@ mod tests {
     }
 
     #[test]
-    fn a_moved_branch_changes_the_extension_of_exactly_the_sorts_it_left_and_joined() {
-        let animals = |whale_under: &str| {
-            Taxonomy::from_edges(edges(&[
-                ("animal", "thing"),
-                ("mammal", "animal"),
-                ("fish", "animal"),
-                ("dog", "mammal"),
-                ("whale", whale_under),
-                ("trout", "fish"),
-            ]))
-            .unwrap()
-        };
-        let diff = animals("fish").diff(&animals("mammal")).unwrap();
-        assert_eq!(diff.changes_extension_of("fish"), ["`whale` is no longer under `fish`"]);
-        assert_eq!(diff.changes_extension_of("mammal"), ["`whale` is now under `mammal`"]);
+    fn possible_meaning_and_the_result_on_these_rows_are_two_different_answers() {
+        let animals = |edges_: &[(&str, &str)]| Taxonomy::from_edges(edges(edges_)).unwrap();
+        let base = [("animal", "thing"), ("mammal", "animal"), ("fish", "animal"), ("dog", "mammal"), ("whale", "fish"), ("trout", "fish")];
+        let older = animals(&base);
+        let rows = ["dog", "whale", "trout"]; // the kinds a DataFrame holds
+
+        // a branch moved: possible meaning and the rows both change, for exactly the sorts it left and joined
+        let mut moved = base.to_vec();
+        moved.retain(|edge| *edge != ("whale", "fish"));
+        moved.push(("whale", "mammal"));
+        let newer = animals(&moved);
+        let fish = older.cases_changed(&newer, "fish");
+        assert_eq!(fish.lost, set(&["whale"]));
+        assert!(fish.gained.is_empty());
+        assert_eq!(fish.on_values(rows).became_false, set(&["whale"]));
+        assert_eq!(older.cases_changed(&newer, "mammal").gained, set(&["whale"]));
         for untouched in ["animal", "dog", "trout", "thing"] {
-            assert!(diff.changes_extension_of(untouched).is_empty(), "{untouched}");
+            assert!(older.cases_changed(&newer, untouched).is_unchanged(), "{untouched}");
         }
-        // adding a sort changes no existing row's answer
-        let grown = animals("fish")
-            .extended_with(edges(&[("salmon", "fish")]))
-            .unwrap()
-            .1;
-        assert!(grown.changes_extension_of("fish").is_empty());
+
+        // a branch grown: the possible meaning of "is fish" changes; no current row does
+        let mut grown = base.to_vec();
+        grown.push(("salmon", "fish"));
+        let newer = animals(&grown);
+        let fish = older.cases_changed(&newer, "fish");
+        assert_eq!(fish.gained, set(&["salmon"]));
+        assert!(!fish.is_unchanged(), "possible meaning changed");
+        assert!(fish.on_values(rows).is_unchanged(), "no current row has a salmon");
+        assert_eq!(fish.on_values(["dog", "salmon"]).became_true, set(&["salmon"]), "a row that does, would");
+
+        // a sort the older hierarchy lacked has no cases there; one removed loses all of them
+        assert_eq!(older.cases("salmon"), set(&[]));
+        assert_eq!(older.cases_changed(&animals(&[("animal", "thing")]), "mammal").lost, set(&["mammal", "dog"]));
     }
 
     /// A slice of the Penn tagset as a hierarchy; NNPS is both proper and plural.

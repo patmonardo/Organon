@@ -100,6 +100,32 @@ fn client_call(
     Ok(MetaFrame::build(spec, Some(essence), marks, plan)?.with_schema(form.clone()))
 }
 
+/// The kinds the DataFrame actually holds.
+const KINDS: [&str; 5] = ["dog", "cat", "whale", "trout", "tree"];
+
+/// Two answers to "what did the revision do to `[kind='<sort>']`?":
+/// - possible meaning under the Form: the cases of "is <sort>" (the sort and every sort below it), whether or not any row has them;
+/// - the result on these rows: that difference, over the values the DataFrame holds.
+fn report_two_horizons(older: &MeaningSchema, newer: &MeaningSchema, rows: [&str; 5]) {
+    let (before, after) = (older.taxonomy().expect("a hierarchy"), newer.taxonomy().expect("a hierarchy"));
+    println!("    {:<18} {:<36} {}", "sentence", "possible meaning (the Form)", "result on these rows");
+    for sort in ["mammal", "fish", "dog", "animal", "plant"] {
+        let cases = before.cases_changed(after, sort);
+        let seen = cases.on_values(rows);
+        let possible = if cases.is_unchanged() {
+            "unchanged".to_string()
+        } else {
+            format!("gains {:?}, loses {:?}", cases.gained, cases.lost)
+        };
+        let result = if seen.is_unchanged() {
+            "unchanged".to_string()
+        } else {
+            format!("true: {:?}, false: {:?}", seen.became_true, seen.became_false)
+        };
+        println!("    {:<18} {:<36} {}", format!("[kind='{sort}']"), possible, result);
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let env = PlanEnv::new();
     let builder = the_form()?;
@@ -152,17 +178,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(diff) = &moved.taxonomy {
         println!("           no longer: {:?}", diff.lost_subsumptions);
         println!("           now:       {:?}", diff.gained_subsumptions);
-        println!("  which judgments does that change? (the extension of \"kind is <sort>\")");
-        for sort in ["mammal", "fish", "dog", "animal", "plant"] {
-            let why = diff.changes_extension_of(sort);
-            if why.is_empty() {
-                println!("    [kind='{sort}']  untouched");
-            } else {
-                println!("    [kind='{sort}']  changed: {}", why.join("; "));
-            }
-        }
     }
     let revised = revision.build()?;
+    println!("  what the revision does to each judgment, in two different senses:");
+    report_two_horizons(&form, &revised, KINDS);
+
     println!("  the constraint is not a branch: {}", revision.drop_sort("thing").unwrap_err());
 
     let proposal = before.propose_form(&revised)?;
@@ -187,6 +207,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "  rows kept: {} -> {}. The sentence and the Plan are the same; the branch changed, and the Feature was\n  rebuilt from the revised hierarchy (an old Feature object would still hold the old extension).",
         kept_before.appearance().row_count(),
         kept_after.appearance().row_count()
+    );
+
+    println!("\n== a branch grows: `salmon` is added under `fish` ==");
+    let mut growth = FormBuilder::revising(form.clone());
+    let grown = growth.sort_under("salmon", "fish")?;
+    println!("  edit:    {}  ->  {}", grown.edit, grown.compatibility);
+    report_two_horizons(&form, &growth.build()?, KINDS);
+    println!(
+        "  `is_fish` keeps the same result on these rows, and can now mean something it could not: the\n  semantic change is real, and hidden if only the current rows are reported."
     );
     Ok(())
 }

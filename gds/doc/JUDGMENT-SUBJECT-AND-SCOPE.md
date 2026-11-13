@@ -1,7 +1,7 @@
 # Judgment, subject and scope (design sketch)
 
 Status: **provisional.** A sketch to articulate together, starting from a diagnostic. Nothing here is implemented except the diagnostic and
-`TaxonomyDiff::changes_extension_of`. It does not change `Feature` or `Plan`. Context: `ADR-2026-11-12-FRAME-LEVELS-AND-FEATURE-ALGEBRA.md`,
+`Taxonomy::cases_changed` (with `CasesChange` and `ValuesChange`). It does not change `Feature` or `Plan`. Context: `ADR-2026-11-12-FRAME-LEVELS-AND-FEATURE-ALGEBRA.md`,
 section "2026-11-13", and `examples/dataset_judgment.rs`.
 
 ## The diagnostic (executable)
@@ -32,12 +32,26 @@ different predicates whose truth differs by row, and both are meaningful in one 
    (b) against the Model-level constraint (is the question one the Model can ask: `[kind='plant']` under an animal seed can never be true, a ground
    like the algebra's `NeverHolds`), and (c) against sibling judgments **only when they have the same subject and scope**. Then admission does not
    depend on which sibling was listed first. Open: for a genuine conflict (same subject and scope) is the pair reported, not the later one blamed?
-3. **A revised classification invalidates affected extensions.** `TaxonomyDiff::changes_extension_of(sort)` already says why "kind is `sort`"
-   means something different over the shared sorts (a subsumption lost or gained, a sort removed). In the example, moving `whale` from `fish` to
-   `mammal` changes `[kind='mammal']` and `[kind='fish']` and leaves `[kind='dog']`, `[kind='animal']` and `[kind='plant']` untouched. Not built:
-   a judgment recording the hierarchy fingerprint its extension was made under, so a revision marks exactly the affected judgments stale.
+3. **A revised classification invalidates affected extensions, in two senses that must be reported separately** (see the next section).
+   In the example, moving `whale` from `fish` to `mammal` changes `[kind='mammal']` and `[kind='fish']` and leaves `[kind='dog']`,
+   `[kind='animal']` and `[kind='plant']` untouched. Not built: a judgment recording the hierarchy fingerprint its extension was made
+   under, so a revision marks exactly the affected judgments stale.
 4. **Plan performs an inference among judgments**, after 1 to 3 are sound: for example from `is_dog` to `is_mammal` by subsumption, with the
    Taxonomy as the ground. Today `select_where(feature)` is selection by one judgment, which is a narrower claim.
+
+## Two horizons of change (stated 2026-11-13)
+
+When a Taxonomy changes, a judgment `[kind='S']` can change in two different senses, and both are reported, never one in place of the other:
+
+| Horizon | Question | Code |
+|---|---|---|
+| **Possible meaning under the Form** | which cases can "is S" now have (S and every sort below it), whether or not any row has them? | `Taxonomy::cases_changed(&newer, "S")` gives a `CasesChange { gained, lost }`; a sort added beneath S is a gained case |
+| **Result on these rows** | which rows of this DataFrame change their answer? | `CasesChange::on_values(kinds_present)` gives a `ValuesChange { became_true, became_false }` |
+
+The second is the first restricted to the values the DataFrame holds, so the possible meaning can change while the result does not. In
+`examples/dataset_judgment.rs`, adding `salmon` under `fish` gains a case for `[kind='fish']` (and `[kind='animal']`), and changes no row, since no
+row is a salmon. Reporting only the current rows would hide that semantic change behind an unchanged result. The earlier
+`TaxonomyDiff::changes_extension_of` mixed the two (shared sorts only, so an added sort was ignored) and was replaced by these, with no alias.
 
 ## Proposed client call and inspectable result (sketch, not implemented)
 
@@ -51,7 +65,7 @@ let stale  = model.revise(branches).affects(&report)?; // exactly the judgments 
 ```
 
 Inspectable: a table with one row per judgment, `of`, what it tests, admitted or refused and why, the hierarchy fingerprint its extension was made
-under, and after a revision `changed because ...` or `untouched`. The names are placeholders; whether this is a new type or the existing
+under, and after a revision both horizons: the change in possible meaning and the change on these rows. The names are placeholders; whether this is a new type or the existing
 `MetaFrame` path with a changed `prepare_model` is not decided.
 
 ## Not changed
