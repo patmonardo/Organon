@@ -1,0 +1,117 @@
+# Design note: the Frame protocol (`core/frame.rs`)
+
+Status: draft, 2026-11-13. Nothing here is built. Layer: Kernel. Target: rationale coherence. It is deliberately
+small: the lifecycle of Falsity (`ADR-2026-11-13-LIFECYCLE-OF-FALSITY.md`) is parked and is not assumed here.
+
+## 1. Decisions taken (author)
+
+- `core/frame.rs` defines the top-level lifecycle protocol and takes over most of what `core/folder.rs` does.
+  `folder.rs` is "a weak abstraction" and becomes a util beneath it.
+- `bf`, `mf` and `lf` are each a **Begin:End Frame** with a triad of Concept sub-frames. Their roots
+  (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) each manifest the root protocol; only they link
+  to `core/frame.rs`. The LogicFrame is the master: it drives the Dyad `(BaseFrame, MetaFrame)`.
+- Each Concept triad has a `frames.rs` that is a **driver** connecting its Concept to the frame bus.
+- Nothing under `.frame/` is JSON or TXT: only DataFrames.
+- The root layer is rigid and precise; the Concept layer is more general.
+- **Two buses, kept different** ("like vijnana vs jnana"). The **Concept Bus** (`dataset/concept_bus.rs`, existing)
+  carries Concepts, which are Datasets and are *revisable*. The **Idea Bus** is new: the RealityBus packaged for
+  instances, which are *unitary*.
+
+## 2. What `folder.rs` does today (2,239 lines, including tests)
+
+It mixes four things:
+
+1. **File layout:** `.frame/{bf,mf,lf,history}`, numbered files, `frame.json` (JSON, to go).
+2. **The stage lifecycle:** `write_stage` (the record is written last, so a stage exists when its record does; the
+   chain check `Chain`), `verify` (`Tampered`, `Missing`, the lf chain, proof replay), `resume`, `then`.
+3. **Per-Component serialization:** `write_corpus`/`read_corpus`, `read_model`, `read_modules`, `read_lf`,
+   `LogicRecord`, `ProofRecord`, ... (mostly JSON, to go).
+4. **Restoring a MetaFrame from disk:** `Restored`, `restored`, `replay`, `build`, `restore`.
+
+Only (1) belongs in a folder util, and only its Parquet reading and writing. (2) is the Idea-root protocol. (3) belongs to
+each Concept's `frames.rs`. (4) is the MetaFrame's own (`meta_frame/frame.rs`).
+
+## 3. The protocol (sketch, signatures not final)
+
+```rust
+// core/frame.rs
+
+/// Which Frame of the vertical triad.
+pub enum Level { Base, Meta, Logic }          // bf, mf, lf
+
+/// One Begin:End Frame: a unitary instance of a stage.
+pub trait Frame {
+    fn level(&self) -> Level;
+    /// The fingerprint the stage began from.
+    fn beginning(&self) -> &str;
+    /// The fingerprint it concluded as. Defined over the Concept frames below.
+    fn end(&self) -> Result<String, FrameError>;
+    /// The triad: this Frame's Concept frames, as named DataFrames.
+    fn concepts(&self) -> Result<Vec<(ConceptName, ConceptFrames)>, FrameError>;
+}
+
+/// What a Concept contributes: named DataFrames, in the Concept's own schema.
+pub struct ConceptFrames { /* name -> GDSDataFrame */ }
+```
+
+The Idea-root verbs, implemented once in `core/frame.rs` and used by all three roots:
+
+- `write(frame)`: write the Concept frames, then the instance record last.
+- `read(level, stage)`: read an instance back; every Concept frame is checked by the Concept driver.
+- `verify()`: every Concept frame still gives its fingerprint, `End` is recomputed, and each Beginning equals the
+  previous End.
+- `resume()` and `then`: the End of the last instance is the Beginning of the next.
+
+The **Idea Bus** message is the instance itself: its Beginning and End fingerprints, the level, the stage number and the
+Concept frames. It carries no correlation id, no revision and no plugin request. Its identity is the fingerprint chain.
+Once written, an instance is not revised, only chained forward.
+
+The **Concept driver** (`<concept>/frames.rs`) is the Concept's side:
+
+```rust
+pub trait ConceptDriver: Sized {
+    fn name() -> ConceptName;
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError>;
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError>;   // refuses a malformed frame, with a ground
+    fn fingerprint(&self) -> Result<String, FrameError>;                  // over its frames
+}
+```
+
+A Concept may change shape across revisions (judged by `Compatibility`, as `Taxonomy`, `LayerForm` and `MeaningSchema`
+are today). The root only checks that the Concept frame is still a member of the triad and that the chain holds.
+
+## 4. Where today's pieces go
+
+| Today | Becomes |
+|---|---|
+| `FrameFolder::write_stage`, `verify`, `resume`, `Chain`, `Tampered`, `Missing` | `core/frame.rs` (protocol) |
+| `FrameFolder::open`, `file`, Parquet read/write, numbering | `core/folder.rs` (util) |
+| `write_corpus`/`read_corpus`, `read_layer_forms` | `corpus/frames.rs` |
+| `read_model`, features, plan, image, admission, dependencies | `model/`, `feature/`, `plan/frames.rs` |
+| `read_modules`, taxonomies | `language/frames.rs` |
+| `LogicRecord`, `ProofRecord`, formulas | `logic/frames.rs` |
+| `Restored`, `restore`, `replay`, `build_*` | `meta_frame/frame.rs` |
+| `write_logic_frame`, `resume_logic`, `ResumedLogic` | `logic_frame/frame.rs` (the master) |
+| `BaseFrame` members | `base_frame/frame.rs` |
+| `.frame/frame.json`, `history/*.json`, `mf/*.json`, `lf/*.json`, `*.txt`, `*.dsl` | DataFrames |
+
+## 5. Order of work
+
+1. Move the bodies of `meta_frame/mod.rs` and `logic_frame/mod.rs` into `frame.rs` (no behaviour change; tests confirm).
+2. Write `core/frame.rs` with the protocol above and a first implementor, `BaseFrame`, since it is the simplest.
+3. Move each Concept's serialization to its `frames.rs` as DataFrames, one Concept at a time, with the old JSON deleted
+   as each moves (no back-compatibility).
+4. Reduce `folder.rs` to the util.
+
+## 6. Open questions
+
+1. **Polars plans as rows.** `bf/lazyframe` and `bf/plan` are Polars plan bytes. They must become rows (one per plan
+   node: kind, expression text, inputs) or stay as one binary column. Rows are Polars-native but lose exact round-trip
+   unless the plan can be rebuilt from them; a binary column keeps it exact.
+2. **Taxonomy and Dag** already convert to and from frames; do they keep those functions as the Concept frames, with the
+   drivers delegating?
+3. **The two `Plan`s.** `bf` has `GDSPlan` and `mf` has `Plan`: two Concept frames, as I have assumed.
+4. **Stage records.** Today a JSON record per stage; as DataFrames, one row per instance in a single `instances` table
+   per level, or one table per stage?
+5. **Does the LogicFrame persist `bf` and `mf` itself,** by asking each for its Concept frames, or does each root persist
+   its own and the LogicFrame only orders the writes? I assume the first.
