@@ -135,6 +135,30 @@ impl FrameSchema {
     }
 }
 
+/// A string column as optional values, in row order. A column of another dtype is refused (with the Polars ground).
+pub fn strings(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<String>>, FrameError> {
+    let series = frame.get_column(column)?;
+    Ok(series.str()?.into_iter().map(|v| v.map(str::to_string)).collect())
+}
+
+/// A `u64` column as optional values, in row order.
+pub fn u64s(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<u64>>, FrameError> {
+    let series = frame.get_column(column)?;
+    Ok(series.u64()?.into_iter().collect())
+}
+
+/// An `i64` column as optional values, in row order.
+pub fn i64s(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<i64>>, FrameError> {
+    let series = frame.get_column(column)?;
+    Ok(series.i64()?.into_iter().collect())
+}
+
+/// A boolean column as optional values, in row order.
+pub fn bools(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<bool>>, FrameError> {
+    let series = frame.get_column(column)?;
+    Ok(series.bool()?.into_iter().collect())
+}
+
 /// What a Concept contributes to a Frame: its named DataFrames, in the order it made them.
 #[derive(Debug, Clone, Default)]
 pub struct ConceptFrames {

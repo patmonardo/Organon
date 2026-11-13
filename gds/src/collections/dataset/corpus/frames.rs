@@ -23,7 +23,9 @@ use std::collections::BTreeMap;
 
 use crate::collections::dataframe::pl::{DataType, NamedFrom, Series};
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::frame::{
+    strings, ConceptDriver, ConceptFrames, FrameError, FrameSchema,
+};
 use crate::collections::dataset::corpus::{
     AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame, ValueReading,
 };
@@ -58,12 +60,6 @@ fn refused(ground: impl Into<String>) -> FrameError {
         concept: CorpusFrames::CONCEPT.to_string(),
         ground: ground.into(),
     }
-}
-
-fn strings(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<String>>, FrameError> {
-    let series = frame.get_column(column)?;
-    let values = series.str()?;
-    Ok(values.into_iter().map(|v| v.map(str::to_string)).collect())
 }
 
 fn text_column(
