@@ -30,6 +30,8 @@ use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::language::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::prep::SeedForce;
+use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, UnknownSeed};
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
 const MODEL: &str = "model";
@@ -38,6 +40,10 @@ const FORM_RELATIONS: &str = "form_relations";
 const FORM_SORTS: &str = "form_sorts";
 const STRUCTURE_NODES: &str = "structure_nodes";
 const STRUCTURE_EDGES: &str = "structure_edges";
+
+const SEED_INPUT: &str = "seed_input";
+const SEED_OUTSIDE: &str = "seed_outside";
+const SEED_UNKNOWN: &str = "seed_unknown";
 
 const SEED: &str = "seed";
 const ESSENCE: &str = "essence";
@@ -52,6 +58,10 @@ pub struct ModelFrames {
     pub seed: Option<FeatStruct>,
     /// What the seed asserts of the rows ([`SeedForce`]): kept, so a restored Model means what it meant.
     pub seed_force: SeedForce,
+    /// The seed checked against the Model's **input** when the stage ran (`None` if not recorded): the empirical standing of
+    /// the axiom, with the evidence it was made over (full or preview, and the fingerprint of exactly the rows seen), so it
+    /// can be verified against its source. `Err` is the ground on which the seed could not be read.
+    pub seed_input: Option<Result<SeedCheck, String>>,
     /// The essence its doing evidenced.
     pub essence: Option<FeatStruct>,
 }
@@ -240,6 +250,173 @@ fn build(
     Ok(MeaningSchema::from_parts(entries, relations, None))
 }
 
+// ---- the standing of the seed against the Model's input -----------------------------------------------------------------
+
+const CHECKED: &str = "checked";
+const UNREADABLE: &str = "unreadable";
+
+/// The standing as three frames: one summary row (none when no standing was recorded), the counterexamples, and the rows unknown.
+fn seed_input_frames(
+    concept: &str,
+    standing: &Option<Result<SeedCheck, String>>,
+) -> Result<(GDSDataFrame, GDSDataFrame, GDSDataFrame), FrameError> {
+    let mut outside = (Vec::<u64>::new(), Vec::<String>::new(), Vec::<String>::new());
+    let mut unknown = (Vec::<u64>::new(), Vec::<String>::new());
+    let summary = match standing {
+        None => Table::new(concept)
+            .text("status", Vec::<String>::new())
+            .opt_text("ground", vec![])
+            .opt_bool("preview", vec![])
+            .opt_u64("rows_checked", vec![])
+            .opt_u64("source_rows", vec![])
+            .opt_text("fingerprint", vec![])
+            .opt_u64("holds", vec![])
+            .opt_text("column_missing", vec![]),
+        Some(Err(ground)) => Table::new(concept)
+            .text("status", [UNREADABLE.to_string()])
+            .opt_text("ground", vec![Some(ground.clone())])
+            .opt_bool("preview", vec![None])
+            .opt_u64("rows_checked", vec![None])
+            .opt_u64("source_rows", vec![None])
+            .opt_text("fingerprint", vec![None])
+            .opt_u64("holds", vec![None])
+            .opt_text("column_missing", vec![None]),
+        Some(Ok(check)) => {
+            let evidence = check.evidence.as_ref().ok_or_else(|| {
+                refused("a stored standing of the seed must record the evidence it was made over (full or preview, and the fingerprint)")
+            })?;
+            for row in &check.outside {
+                outside.0.push(row.row as u64);
+                outside.1.push(row.value.clone());
+                outside.2.push(row.ground.clone());
+            }
+            for row in &check.unknown {
+                unknown.0.push(row.row as u64);
+                unknown.1.push(row.ground.clone());
+            }
+            Table::new(concept)
+                .text("status", [CHECKED.to_string()])
+                .opt_text("ground", vec![None])
+                .opt_bool("preview", vec![Some(evidence.preview)])
+                .opt_u64("rows_checked", vec![Some(check.rows as u64)])
+                .opt_u64("source_rows", vec![Some(evidence.source_rows as u64)])
+                .opt_text("fingerprint", vec![Some(evidence.fingerprint.clone())])
+                .opt_u64("holds", vec![Some(check.holds as u64)])
+                .opt_text("column_missing", vec![check.column_missing.clone()])
+        }
+    };
+    Ok((
+        summary.build()?,
+        Table::new(concept).u64("row", outside.0).text("value", outside.1).text("ground", outside.2).build()?,
+        Table::new(concept).u64("row", unknown.0).text("ground", unknown.1).build()?,
+    ))
+}
+
+/// Read the standing back, checking it as it is read: the evidence must be coherent (a full check saw the whole source; no more rows
+/// seen than the source has), every row listed must be a row that was seen, none twice or in both lists, and the counts must add up.
+fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Result<SeedCheck, String>>, FrameError> {
+    let c = ModelFrames::CONCEPT;
+    let summary = frames.rows(c, SEED_INPUT)?;
+    let (outside, unknown) = (frames.rows(c, SEED_OUTSIDE)?, frames.rows(c, SEED_UNKNOWN)?);
+    if summary.is_empty() {
+        if !outside.is_empty() || !unknown.is_empty() {
+            return Err(refused("the standing of the seed has rows, but no summary"));
+        }
+        return Ok(None);
+    }
+    summary.one()?;
+    if !has_seed {
+        return Err(refused("a standing of the seed is stored, but the Model has no seed"));
+    }
+    let status = summary.text("status")?.remove(0);
+    let ground = summary.opt_text("ground")?.remove(0);
+    if status == UNREADABLE {
+        let ground = ground.ok_or_else(|| refused("an unreadable seed is stored without its ground"))?;
+        if !outside.is_empty() || !unknown.is_empty() {
+            return Err(refused("a seed that could not be read has counterexamples or unknown rows"));
+        }
+        return Ok(Some(Err(ground)));
+    }
+    if status != CHECKED {
+        return Err(refused(format!("`{status}` is not the status of a standing (`{CHECKED}` or `{UNREADABLE}`)")));
+    }
+    if ground.is_some() {
+        return Err(refused("a checked standing carries a ground"));
+    }
+    let need = |what: &str, value: Option<u64>| value.ok_or_else(|| refused(format!("a checked standing has no `{what}`")));
+    let rows_checked = need("rows_checked", summary.opt_u64("rows_checked")?.remove(0))?;
+    let source_rows = need("source_rows", summary.opt_u64("source_rows")?.remove(0))?;
+    let holds = need("holds", summary.opt_u64("holds")?.remove(0))?;
+    let preview = summary
+        .opt_bool("preview")?
+        .remove(0)
+        .ok_or_else(|| refused("a checked standing does not say whether it was a preview"))?;
+    let fingerprint = summary
+        .opt_text("fingerprint")?
+        .remove(0)
+        .filter(|print| !print.is_empty())
+        .ok_or_else(|| refused("a checked standing has no fingerprint of the rows it saw"))?;
+    let column_missing = summary.opt_text("column_missing")?.remove(0);
+
+    if rows_checked > source_rows {
+        return Err(refused(format!("the check saw {rows_checked} rows of a source of {source_rows}")));
+    }
+    if !preview && rows_checked != source_rows {
+        return Err(refused(format!("a full check saw {rows_checked} of {source_rows} rows: only a preview sees part of the source")));
+    }
+
+    let (outside_rows, outside_values, outside_grounds) =
+        (outside.u64("row")?, outside.text("value")?, outside.text("ground")?);
+    let (unknown_rows, unknown_grounds) = (unknown.u64("row")?, unknown.text("ground")?);
+    let strictly_within = |rows: &[u64], what: &str| -> Result<(), FrameError> {
+        for pair in rows.windows(2) {
+            if pair[0] >= pair[1] {
+                return Err(refused(format!("the {what} rows are not strictly increasing ({} then {})", pair[0], pair[1])));
+            }
+        }
+        match rows.last() {
+            Some(last) if *last >= rows_checked => {
+                Err(refused(format!("a {what} row {last} is not among the {rows_checked} rows the check saw")))
+            }
+            _ => Ok(()),
+        }
+    };
+    strictly_within(&outside_rows, "counterexample")?;
+    strictly_within(&unknown_rows, "unknown")?;
+    if let Some(both) = outside_rows.iter().find(|row| unknown_rows.contains(row)) {
+        return Err(refused(format!("row {both} is both a counterexample and unknown")));
+    }
+    if column_missing.is_some() {
+        if holds != 0 || !outside_rows.is_empty() || !unknown_rows.is_empty() {
+            return Err(refused("a standing whose column is missing has rows that hold, are outside, or are listed unknown"));
+        }
+    } else if holds + outside_rows.len() as u64 + unknown_rows.len() as u64 != rows_checked {
+        return Err(refused(format!(
+            "the counts do not add up: {holds} hold, {} are outside, {} are unknown, but {rows_checked} rows were seen",
+            outside_rows.len(),
+            unknown_rows.len()
+        )));
+    }
+
+    Ok(Some(Ok(SeedCheck {
+        rows: rows_checked as usize,
+        holds: holds as usize,
+        outside: outside_rows
+            .into_iter()
+            .zip(outside_values)
+            .zip(outside_grounds)
+            .map(|((row, value), ground)| OutsideSeed { row: row as usize, value, ground })
+            .collect(),
+        unknown: unknown_rows
+            .into_iter()
+            .zip(unknown_grounds)
+            .map(|(row, ground)| UnknownSeed { row: row as usize, ground })
+            .collect(),
+        column_missing,
+        evidence: Some(Evidence { preview, rows_checked: rows_checked as usize, source_rows: source_rows as usize, fingerprint }),
+    })))
+}
+
 impl ConceptDriver for ModelFrames {
     const CONCEPT: &'static str = "model";
 
@@ -258,6 +435,21 @@ impl ConceptDriver for ModelFrames {
                     ("seed_force", text()),
                 ],
             ),
+            FrameSchema::closed(
+                SEED_INPUT,
+                [
+                    ("status", text()),
+                    ("ground", text()),
+                    ("preview", DataType::Boolean),
+                    ("rows_checked", DataType::UInt64),
+                    ("source_rows", DataType::UInt64),
+                    ("fingerprint", text()),
+                    ("holds", DataType::UInt64),
+                    ("column_missing", text()),
+                ],
+            ),
+            FrameSchema::closed(SEED_OUTSIDE, [("row", DataType::UInt64), ("value", text()), ("ground", text())]),
+            FrameSchema::closed(SEED_UNKNOWN, [("row", DataType::UInt64), ("ground", text())]),
             FrameSchema::closed(
                 FORM_ATTRIBUTES,
                 [("path", text()), ("kind", text()), ("value", text())],
@@ -298,6 +490,7 @@ impl ConceptDriver for ModelFrames {
             .filter_map(|(id, value)| value.as_ref().map(|v| (id, v)))
             .collect();
         let (nodes, edges) = FeatStructFrames::from_structs(structures).to_dataframes()?;
+        let (seed_input, seed_outside, seed_unknown) = seed_input_frames(c, &self.seed_input)?;
 
         Ok(ConceptFrames::new()
             .with(
@@ -312,6 +505,9 @@ impl ConceptDriver for ModelFrames {
                     .text("seed_force", [self.seed_force.as_str().to_string()])
                     .build()?,
             )
+            .with(SEED_INPUT, seed_input)
+            .with(SEED_OUTSIDE, seed_outside)
+            .with(SEED_UNKNOWN, seed_unknown)
             .with(
                 FORM_ATTRIBUTES,
                 Table::new(c)
@@ -441,11 +637,14 @@ impl ConceptDriver for ModelFrames {
         let force = first("seed_force")?;
         let seed_force = SeedForce::parse(&force)
             .ok_or_else(|| refused(format!("`{force}` is not a force of the seed (`axiom` or `focus`)")))?;
+        let seed = read(SEED)?;
+        let seed_input = read_seed_input(frames, seed.is_some())?;
         Ok(Self {
             spec,
             schema,
-            seed: read(SEED)?,
+            seed,
             seed_force,
+            seed_input,
             essence: read(ESSENCE)?,
         })
     }
@@ -507,6 +706,7 @@ mod tests {
             seed: Some(essence("sg")),
             // not the default, so the round trip shows the force is stored
             seed_force: SeedForce::Focus,
+            seed_input: None,
             essence: Some(essence("pl")),
         }
     }
@@ -516,7 +716,17 @@ mod tests {
         let before = model();
         assert_eq!(
             before.frames().expect("frames").names().collect::<Vec<_>>(),
-            ["model", "form_attributes", "form_relations", "form_sorts", "structure_nodes", "structure_edges"]
+            [
+                "model",
+                "seed_input",
+                "seed_outside",
+                "seed_unknown",
+                "form_attributes",
+                "form_relations",
+                "form_sorts",
+                "structure_nodes",
+                "structure_edges"
+            ]
         );
         assert_eq!(round_trip(&before), before);
     }
@@ -534,6 +744,7 @@ mod tests {
             schema: None,
             seed: None,
             seed_force: SeedForce::default(),
+            seed_input: None,
             essence: None,
         };
         assert_eq!(round_trip(&bare), bare);
@@ -607,6 +818,76 @@ mod tests {
         let ground = refusal::<ModelFrames>(&frames);
         assert!(ground.contains("is not a force of the seed"), "{ground}");
     }
+
+    // ---- the standing of the seed over the Model's input ----
+
+    /// Four rows seen of ten (a preview): 0 and 2 hold, 1 is unknown (null), 3 is a counterexample.
+    fn standing() -> SeedCheck {
+        SeedCheck {
+            rows: 4,
+            holds: 2,
+            outside: vec![OutsideSeed { row: 3, value: s("tree"), ground: s("row 3: `kind` = `tree` is not at or below `animal`") }],
+            unknown: vec![UnknownSeed { row: 1, ground: s("row 1: `kind` is null in the input, so whether the seed holds of it is unknown") }],
+            column_missing: None,
+            evidence: Some(Evidence { preview: true, rows_checked: 4, source_rows: 10, fingerprint: s("abc123") }),
+        }
+    }
+
+    fn with_standing(check: SeedCheck) -> ModelFrames {
+        ModelFrames { seed_input: Some(Ok(check)), ..model() }
+    }
+
+    #[test]
+    fn the_standing_of_the_seed_with_its_evidence_round_trips_and_is_part_of_the_fingerprint() {
+        let stored = with_standing(standing());
+        let back = round_trip(&stored);
+        assert_eq!(back, stored);
+        let check = back.seed_input.clone().unwrap().unwrap();
+        assert_eq!(check.evidence.unwrap().fingerprint, "abc123");
+        assert_ne!(stored.fingerprint().unwrap(), model().fingerprint().unwrap());
+
+        // a seed that could not be read is stored with its ground
+        let unreadable = ModelFrames { seed_input: Some(Err(s("the Model's Form has no hierarchy to read the seed under"))), ..model() };
+        assert_eq!(round_trip(&unreadable), unreadable);
+
+        // a column that was missing: every row unknown, none listed
+        let mut missing = standing();
+        missing.holds = 0;
+        missing.outside.clear();
+        missing.unknown.clear();
+        missing.column_missing = Some(s("the input has no column `kind`"));
+        assert_eq!(round_trip(&with_standing(missing.clone())), with_standing(missing));
+    }
+
+    #[test]
+    fn a_standing_the_evidence_does_not_support_is_refused_as_it_is_written_with_its_ground() {
+        let refused = |edit: &dyn Fn(&mut SeedCheck)| {
+            let mut check = standing();
+            edit(&mut check);
+            with_standing(check).frames().unwrap_err().ground().to_string()
+        };
+        assert!(refused(&|c| c.holds = 5).contains("the counts do not add up"));
+        assert!(refused(&|c| c.outside[0].row = 9).contains("is not among the 4 rows the check saw"));
+        assert!(refused(&|c| c.unknown[0].row = 3).contains("both a counterexample and unknown"));
+        assert!(refused(&|c| {
+            c.outside.push(OutsideSeed { row: 2, value: s("x"), ground: s("g") });
+            c.holds = 1;
+        })
+        .contains("not strictly increasing"));
+        assert!(refused(&|c| c.evidence.as_mut().unwrap().source_rows = 3).contains("saw 4 rows of a source of 3"));
+        assert!(refused(&|c| c.evidence.as_mut().unwrap().preview = false).contains("only a preview sees part of the source"));
+        assert!(refused(&|c| c.evidence.as_mut().unwrap().fingerprint = String::new()).contains("no fingerprint"));
+        assert!(refused(&|c| c.evidence = None).contains("must record the evidence"));
+        assert!(refused(&|c| {
+            c.column_missing = Some(s("no such column"));
+        })
+        .contains("column is missing"));
+
+        // a standing of a seed the Model does not have
+        let seedless = ModelFrames { seed: None, seed_input: Some(Ok(standing())), ..model() };
+        assert!(seedless.frames().unwrap_err().ground().contains("the Model has no seed"));
+    }
+
 }
 
 // ---------------------------------------------------------------------------

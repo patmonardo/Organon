@@ -15,7 +15,7 @@ use crate::collections::dataset::meta_frame::{MetaFrameMaterialization, RefusalR
 use crate::collections::dataset::model::appropriateness::unify_under;
 use crate::collections::dataset::model::prep::{SeedForce, Subject};
 
-use super::seed::{check_seed, hidden_by_plan, one_test, verdict, SeedCheck};
+use crate::collections::dataset::model::seed::{check_seed, hidden_by_plan, one_test, verdict, SeedCheck};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,7 +91,8 @@ pub struct SeedStanding {
     /// The seed against the appearance the Plan produced, reported separately.
     pub appearance: Result<SeedCheck, String>,
     pub appearance_verdict: String,
-    /// What the Plan hid, if it hid a counterexample the input has (by dropping the column or filtering the row).
+    /// What the Plan hid, if it hid a counterexample the input has (by dropping the column or filtering rows). A **count
+    /// comparison**: it cannot identify which rows disappeared.
     pub hidden_by_plan: Option<String>,
 }
 
@@ -122,12 +123,14 @@ impl MetaFrameMaterialization {
             self.meta_frame().schema(),
             self.appearance().table().dataframe(),
             "appearance",
+            None,
         );
+        let evidence = input.as_ref().ok().and_then(|check| check.evidence.clone());
         Some(SeedStanding {
             force,
             tests: one_test(seed),
-            verdict: verdict(force, &sentence, "input", &input),
-            appearance_verdict: verdict(force, &sentence, "appearance", &appearance),
+            verdict: verdict(force, &sentence, "input", &input, evidence.as_ref()),
+            appearance_verdict: verdict(force, &sentence, "appearance", &appearance, evidence.as_ref()),
             hidden_by_plan: hidden_by_plan(&input, &appearance),
             sentence,
             input,
@@ -517,7 +520,7 @@ mod tests {
         assert!(shown.outside.is_empty(), "the appearance no longer shows it");
         assert!(standing.appearance_verdict.contains("holds of every row of the appearance"), "{}", standing.appearance_verdict);
         let hidden = standing.hidden_by_plan.expect("the report says the Plan hid it");
-        assert!(hidden.contains("removed 1 counterexample(s)") && hidden.contains("The input standing stands"), "{hidden}");
+        assert!(hidden.contains("the Plan removed 1") && hidden.contains("The input standing stands"), "{hidden}");
         // and the record is on the stage, not recomputed from the appearance
         assert!(out.history().last().unwrap().seed_input.as_ref().unwrap().as_ref().unwrap().outside.len() == 1);
     }
@@ -596,5 +599,51 @@ mod tests {
         let standing = out.judgments().seed.unwrap();
         assert!(standing.verdict.contains("holds of every row of the input"), "{}", standing.verdict);
         assert!(standing.hidden_by_plan.is_none());
+    }
+
+    #[test]
+    fn a_preview_standing_is_over_the_preview_rows_and_says_so_and_a_full_one_does_not() {
+        let form = animals("fish");
+        let run = |env: &PlanEnv, mode: EvalMode| {
+            MetaFrame::build(
+                spec(),
+                Some(parse_featstruct("[kind='animal']").expect("seed")),
+                vec![judgment(&form, "is_mammal", "mammal")],
+                Plan::from_dataset(things()),
+            )
+            .unwrap()
+            .with_schema(form.clone())
+            .materialize(env, mode)
+            .unwrap()
+        };
+
+        // Preview: the Model is given the first 2 of 4 rows (rex the dog, moby the whale); the oak is not among them
+        let preview = run(&PlanEnv::new().with_preview_rows(2), EvalMode::Preview);
+        let standing = preview.judgments().seed.expect("a seed");
+        let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("the input check records its evidence");
+        assert!(evidence.preview && evidence.is_partial());
+        assert_eq!((evidence.rows_checked, evidence.source_rows), (2, 4));
+        assert_eq!(evidence.fingerprint, preview.history().last().unwrap().beginning, "the fingerprint of exactly the rows seen");
+        assert!(standing.verdict.contains("preview input (2 of 4 source rows)"), "{}", standing.verdict);
+        assert!(standing.verdict.contains("not over the full source"), "{}", standing.verdict);
+        assert!(standing.appearance_verdict.contains("not over the full source"), "{}", standing.appearance_verdict);
+        assert!(standing.input.as_ref().unwrap().outside.is_empty(), "the counterexample is outside what was previewed");
+
+        // Fit: all 4 rows, the oak is a counterexample, and the verdict makes no claim about a preview
+        let fit = run(&PlanEnv::new(), EvalMode::Fit);
+        let standing = fit.judgments().seed.expect("a seed");
+        let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("evidence");
+        assert!(!evidence.preview && !evidence.is_partial());
+        assert_eq!((evidence.rows_checked, evidence.source_rows), (4, 4));
+        assert_eq!(evidence.named(), "input");
+        assert!(!standing.verdict.contains("preview"), "{}", standing.verdict);
+        assert_eq!(standing.input.as_ref().unwrap().outside.len(), 1);
+    }
+
+    #[test]
+    fn hidden_by_plan_says_it_is_a_count_comparison_and_cannot_say_which_rows() {
+        let out = under_plan(things(), |plan| plan.select_where("is_mammal").project(["thing", "kind", "is_mammal"]));
+        let hidden = out.judgments().seed.unwrap().hidden_by_plan.expect("hidden");
+        assert!(hidden.starts_with("by count:") && hidden.contains("cannot say which rows"), "{hidden}");
     }
 }

@@ -65,6 +65,7 @@ use crate::collections::dataset::meta_frame::{
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, SeedForce, Subject};
+use crate::collections::dataset::model::seed::{check_seed, SeedCheck};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
@@ -129,6 +130,17 @@ pub enum FrameFolderError {
         expected: String,
         found: String,
     },
+    /// The source given is not the input a stage's standing of the seed was made over: its fingerprint (or its row count) differs.
+    SourceDiffers {
+        stage: usize,
+        expected: String,
+        found: String,
+    },
+    /// The standing of the seed recomputed over the source is not the standing that was stored.
+    StandingDiffers {
+        stage: usize,
+        reason: String,
+    },
     /// There is nothing to resume from.
     NoStages,
     /// A stage's Plan carried raw Polars expressions, which are not persisted as
@@ -157,6 +169,30 @@ pub enum FrameFolderError {
     },
 }
 
+/// A stored standing of the seed must have been made over the input its stage began from (the Beginning's fingerprint), and in
+/// the mode the stage ran in. A standing from some other input would not be this Model's record.
+pub(crate) fn standing_matches_stage(check: &SeedCheck, beginning: &str, mode: Option<&str>) -> Result<(), String> {
+    let evidence = check
+        .evidence
+        .as_ref()
+        .ok_or_else(|| "the stored standing of the seed has no evidence".to_string())?;
+    if evidence.fingerprint != beginning {
+        return Err(format!(
+            "the standing of the seed was made over input {}, but the stage began from {beginning}",
+            evidence.fingerprint
+        ));
+    }
+    let ran_in_preview = mode == Some("Preview");
+    if evidence.preview != ran_in_preview {
+        return Err(format!(
+            "the standing of the seed says {}, but the stage ran in {}",
+            if evidence.preview { "preview" } else { "full" },
+            mode.unwrap_or("an unrecorded mode")
+        ));
+    }
+    Ok(())
+}
+
 impl std::fmt::Display for FrameFolderError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -183,6 +219,17 @@ impl std::fmt::Display for FrameFolderError {
                 f,
                 "stage {stage}'s appearance changed on disk (recorded {expected}, found {found})"
             ),
+            Self::SourceDiffers {
+                stage,
+                expected,
+                found,
+            } => write!(
+                f,
+                "stage {stage}: the source is not the input the seed's standing was made over (it saw {expected}, this is {found})"
+            ),
+            Self::StandingDiffers { stage, reason } => {
+                write!(f, "stage {stage}: the seed's standing over this source is not the one stored: {reason}")
+            }
             Self::NoStages => write!(f, "the .frame has no stage to resume from"),
             Self::PlanNotRestorable { stage, steps } => write!(
                 f,
@@ -413,6 +460,8 @@ impl FrameFolder {
                 schema: persistent.schema,
                 seed: materialization.meta_frame().essence().seed.clone(),
                 seed_force: persistent.seed_force,
+                // the empirical standing of the axiom over the Model's input, with the evidence it was made over
+                seed_input: materialization.history().last().and_then(|stage| stage.seed_input.clone()),
                 essence: persistent.essence,
             },
         )?);
@@ -845,6 +894,68 @@ impl FrameFolder {
         })
     }
 
+    /// The standing of the Model's seed against the Model's input, as the stage stored it (`None` if none was recorded; `Err` is the
+    /// ground on which the seed could not be read). It carries the evidence it was made over: full or preview, and the fingerprint.
+    pub fn read_seed_input(&self, stage: usize) -> Result<Option<Result<SeedCheck, String>>, FrameFolderError> {
+        let model: ModelFrames = self.read_concept("mf", stage)?;
+        Ok(model.seed_input)
+    }
+
+    /// Verify a stage's stored standing of the seed against the source it claims to have been made over. The folder keeps only the
+    /// fingerprint of the input, not the data, so the caller supplies the source: it must have the row count and (for a preview, its
+    /// first rows must have) the fingerprint the standing recorded, and the standing recomputed over it must be the one stored.
+    pub fn verify_input_standing(&self, stage: usize, source: &Dataset) -> Result<(), FrameFolderError> {
+        let model: ModelFrames = self.read_concept("mf", stage)?;
+        let missing = |reason: &str| FrameFolderError::Malformed {
+            path: self.instance_path(stage),
+            reason: reason.to_string(),
+        };
+        let (seed, stored) = match (&model.seed, &model.seed_input) {
+            (Some(seed), Some(stored)) => (seed, stored),
+            (None, _) => return Err(missing("the Model has no seed, so there is no standing to verify")),
+            (_, None) => return Err(missing("no standing of the seed was recorded for this stage")),
+        };
+        match stored {
+            Err(ground) => {
+                let again = check_seed(seed, model.schema.as_ref(), source.table().dataframe(), "input", None);
+                if again.as_ref().err() != Some(ground) {
+                    return Err(FrameFolderError::StandingDiffers {
+                        stage,
+                        reason: "the seed could not be read when it was stored, and over this source it can".to_string(),
+                    });
+                }
+                Ok(())
+            }
+            Ok(check) => {
+                let evidence = check.evidence.clone().ok_or_else(|| missing("the stored standing has no evidence"))?;
+                if source.row_count() != evidence.source_rows {
+                    return Err(FrameFolderError::SourceDiffers {
+                        stage,
+                        expected: format!("a source of {} rows", evidence.source_rows),
+                        found: format!("a source of {} rows", source.row_count()),
+                    });
+                }
+                let seen = if evidence.preview { source.head(evidence.rows_checked) } else { source.clone() };
+                let found = seen.table().fingerprint();
+                if found != evidence.fingerprint {
+                    return Err(FrameFolderError::SourceDiffers {
+                        stage,
+                        expected: format!("rows fingerprinted {}", evidence.fingerprint),
+                        found: format!("rows fingerprinted {found}"),
+                    });
+                }
+                let again = check_seed(seed, model.schema.as_ref(), seen.table().dataframe(), "input", Some(evidence));
+                if again.as_ref() != Ok(check) {
+                    return Err(FrameFolderError::StandingDiffers {
+                        stage,
+                        reason: format!("recomputed {again:?}"),
+                    });
+                }
+                Ok(())
+            }
+        }
+    }
+
     /// Check the whole folder: every stage has its instance, each Concept's frames still give the fingerprint they had when it was
     /// written (and still read as the Concept), each appearance still has the fingerprint it was recorded with, every proof still
     /// replays, and every Frame began where its last instance ended.
@@ -914,6 +1025,14 @@ impl FrameFolder {
                         found,
                     });
                 }
+            }
+            // The stored standing of the seed was made over the input this stage began from, in the mode it ran in.
+            let model: ModelFrames = self.read_concept("mf", index)?;
+            if let Some(Ok(check)) = &model.seed_input {
+                standing_matches_stage(check, &meta.beginning, meta.mode.as_deref()).map_err(|reason| FrameFolderError::Malformed {
+                    path: self.instance_path(index),
+                    reason,
+                })?;
             }
             if let Some(stray) = prints
                 .iter()
@@ -2262,6 +2381,118 @@ mod tests {
             .expect("next stage");
         assert_eq!(next.seed_force(), SeedForce::Focus);
         folder.verify().expect("the stage verifies");
+    }
+
+    fn kinds() -> Dataset {
+        Dataset::new(tbl_def!((kind: ["dog", "tree"]), (value: i64 => [1, 2])).expect("table"))
+    }
+
+    fn animal_form() -> MeaningSchema {
+        let edges = [("animal", "thing"), ("dog", "animal"), ("tree", "thing")].map(|(a, b)| (a.to_string(), b.to_string()));
+        MeaningSchema::new()
+            .with_taxonomy(crate::collections::dataset::language::taxonomy::Taxonomy::from_edges(edges).expect("hierarchy"))
+            .sort("kind", "thing")
+    }
+
+    fn animal_axiom(data: Dataset) -> MetaFrame {
+        MetaFrame::build(
+            spec("model:kinds"),
+            Some(parsed("[kind='animal']")),
+            vec![contingent("double", 0)],
+            Plan::from_dataset(data),
+        )
+        .expect("meta frame")
+        .with_schema(animal_form())
+    }
+
+    #[test]
+    fn the_standing_of_the_seed_is_stored_with_the_stage_and_verified_against_its_source() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let stage = run(animal_axiom(kinds()));
+        folder.write_stage(&stage).expect("stage 0");
+
+        // what is stored is what the stage recorded: the counterexample (the tree), with the evidence it was made over
+        let stored = folder.read_seed_input(0).expect("read").expect("a standing was recorded");
+        assert_eq!(Some(stored.clone()), stage.history().last().unwrap().seed_input);
+        let check = stored.expect("readable");
+        assert_eq!((check.holds, check.outside.len(), check.unknown.len()), (1, 1, 0));
+        assert_eq!(check.outside[0].value, "tree");
+        let evidence = check.evidence.clone().expect("evidence");
+        assert!(!evidence.preview);
+        assert_eq!((evidence.rows_checked, evidence.source_rows), (2, 2));
+        assert_eq!(evidence.fingerprint, stage.history().last().unwrap().beginning, "the fingerprint of the input the stage began from");
+        folder.verify().expect("the folder verifies, standing included");
+
+        // against its source: the source it was made over verifies; another source does not
+        folder.verify_input_standing(0, &kinds()).expect("the same input");
+        let other = Dataset::new(tbl_def!((kind: ["dog", "cat"]), (value: i64 => [1, 2])).expect("table"));
+        assert!(matches!(folder.verify_input_standing(0, &other), Err(FrameFolderError::SourceDiffers { .. })));
+        let longer = Dataset::new(tbl_def!((kind: ["dog", "tree", "tree"]), (value: i64 => [1, 2, 3])).expect("table"));
+        assert!(matches!(folder.verify_input_standing(0, &longer), Err(FrameFolderError::SourceDiffers { .. })));
+
+        // a counterexample erased from the stored record is found at once: the counts no longer add up, so it does not read
+        let outside = dot.0.join(".frame/mf/model/0000.seed_outside.parquet");
+        let original = edit_frame(&outside, |frame| frame.head(0));
+        match folder.verify() {
+            Err(FrameFolderError::Concept(error)) => assert!(error.ground().contains("the counts do not add up"), "{}", error.ground()),
+            other => panic!("{other:?}"),
+        }
+        parquet::write_table(&outside, &original).expect("restored");
+        folder.verify().expect("verified again");
+
+        // one altered so that it still reads (the counts still add up) is found by the fingerprint the frames were written with
+        let original = edit_frame(&outside, |frame| {
+            frame
+                .with_columns(&[lit("dog").alias("value")])
+                .expect("edited")
+        });
+        assert!(matches!(folder.verify(), Err(FrameFolderError::ConceptTampered { .. })), "{:?}", folder.verify());
+        parquet::write_table(&outside, &original).expect("restored");
+        folder.verify().expect("verified a third time");
+    }
+
+    #[test]
+    fn a_preview_standing_is_stored_as_a_preview_and_verifies_against_the_full_source() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        // the Model is given only the first row (the dog); the tree is outside what was previewed
+        let preview = animal_axiom(kinds())
+            .materialize(&PlanEnv::new().with_preview_rows(1), EvalMode::Preview)
+            .expect("materialized");
+        folder.write_stage(&preview).expect("stage 0");
+
+        let check = folder.read_seed_input(0).unwrap().unwrap().expect("readable");
+        let evidence = check.evidence.clone().unwrap();
+        assert!(evidence.preview && evidence.is_partial());
+        assert_eq!((evidence.rows_checked, evidence.source_rows), (1, 2));
+        assert!(check.outside.is_empty(), "the counterexample was not in the preview");
+        folder.verify().expect("verified");
+
+        // the full source is supplied; its first row is what the preview saw
+        folder.verify_input_standing(0, &kinds()).expect("the preview verifies against the full source");
+        let changed_first = Dataset::new(tbl_def!((kind: ["cat", "tree"]), (value: i64 => [1, 2])).expect("table"));
+        assert!(matches!(folder.verify_input_standing(0, &changed_first), Err(FrameFolderError::SourceDiffers { .. })));
+    }
+
+    #[test]
+    fn a_standing_must_have_been_made_over_the_input_and_in_the_mode_its_stage_recorded() {
+        use crate::collections::dataset::model::seed::{Evidence, SeedCheck};
+        let check = |preview: bool, fingerprint: &str| SeedCheck {
+            rows: 2,
+            holds: 2,
+            outside: Vec::new(),
+            unknown: Vec::new(),
+            column_missing: None,
+            evidence: Some(Evidence { preview, rows_checked: 2, source_rows: 2, fingerprint: fingerprint.to_string() }),
+        };
+        assert!(standing_matches_stage(&check(false, "abc"), "abc", Some("Fit")).is_ok());
+        assert!(standing_matches_stage(&check(false, "abc"), "xyz", Some("Fit")).unwrap_err().contains("but the stage began from xyz"));
+        assert!(standing_matches_stage(&check(true, "abc"), "abc", Some("Fit")).unwrap_err().contains("says preview, but the stage ran in Fit"));
+        assert!(standing_matches_stage(&check(false, "abc"), "abc", Some("Preview")).unwrap_err().contains("says full"));
+        let mut bare = check(false, "abc");
+        bare.evidence = None;
+        assert!(standing_matches_stage(&bare, "abc", Some("Fit")).unwrap_err().contains("no evidence"));
     }
 
     #[test]

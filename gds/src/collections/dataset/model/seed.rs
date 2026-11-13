@@ -1,4 +1,5 @@
-//! The Model's seed checked against rows, by its force ([`SeedForce`]).
+//! The Model's seed checked against rows, by its force ([`SeedForce`]). A Model concern: these types are stored in the
+//! Model's frames (`model/frames.rs`) and read back by the MetaFrame (`meta_frame/judgment.rs`).
 //!
 //! The seed is checked against the Model's **input** (the source, before any Feature or Plan runs) and recorded
 //! on the stage, so a Plan cannot make a counterexample disappear from the Model's record by filtering its row or
@@ -32,6 +33,37 @@ pub struct UnknownSeed {
     pub ground: String,
 }
 
+/// What a check saw of the source it was given. In `Preview` mode the Model is given only the first preview rows of the
+/// source, so a standing over that input is **not** standing over the full source; and the fingerprint is of exactly the
+/// rows the check saw, so the standing can be verified against them later.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Evidence {
+    /// The stage ran in `Preview` mode.
+    pub preview: bool,
+    /// The rows the check saw.
+    pub rows_checked: usize,
+    /// The rows the whole source has (equal to `rows_checked` unless the preview truncated it).
+    pub source_rows: usize,
+    /// The fingerprint of the frame the check saw: the stage's Beginning.
+    pub fingerprint: String,
+}
+
+impl Evidence {
+    /// The check saw only part of the source.
+    pub fn is_partial(&self) -> bool {
+        self.rows_checked < self.source_rows
+    }
+
+    /// How the input is named in a verdict: `input`, or `preview input (3 of 10 source rows)` when it is partial.
+    pub fn named(&self) -> String {
+        if self.is_partial() {
+            format!("preview input ({} of {} source rows)", self.rows_checked, self.source_rows)
+        } else {
+            "input".to_string()
+        }
+    }
+}
+
 /// The seed against the rows of one frame.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SeedCheck {
@@ -44,6 +76,8 @@ pub struct SeedCheck {
     pub unknown: Vec<UnknownSeed>,
     /// The ground, when the tested attribute is not a column of the frame: every row is then unknown.
     pub column_missing: Option<String>,
+    /// What the check saw of the source (set on the Model's input check; `None` on the appearance's).
+    pub evidence: Option<Evidence>,
 }
 
 impl SeedCheck {
@@ -58,7 +92,7 @@ impl SeedCheck {
 }
 
 /// The attribute and sort of a mark that is one attribute test, `[attribute='sort']`.
-pub(super) fn one_test(mark: &FeatStruct) -> Option<(String, String)> {
+pub(crate) fn one_test(mark: &FeatStruct) -> Option<(String, String)> {
     let FeatStruct::Dict(dict) = mark else {
         return None;
     };
@@ -76,6 +110,7 @@ pub fn check_seed(
     schema: Option<&MeaningSchema>,
     df: &DataFrame,
     scope: &str,
+    evidence: Option<Evidence>,
 ) -> Result<SeedCheck, String> {
     let (attribute, sort) =
         one_test(seed).ok_or_else(|| "the seed is not one attribute test, `[attribute='sort']`".to_string())?;
@@ -93,6 +128,7 @@ pub fn check_seed(
             outside: Vec::new(),
             unknown: Vec::new(),
             column_missing: Some(format!("the {scope} has no column `{attribute}`")),
+            evidence,
         });
     };
     let tested = column
@@ -106,6 +142,7 @@ pub fn check_seed(
         outside: Vec::new(),
         unknown: Vec::new(),
         column_missing: None,
+        evidence,
     };
     for row in 0..rows {
         match tested.get(row) {
@@ -124,52 +161,76 @@ pub fn check_seed(
     Ok(check)
 }
 
-/// What the check means for the Model, stated. Nothing is changed by it: neither the rows nor the seed.
-pub fn verdict(force: SeedForce, sentence: &str, scope: &str, check: &Result<SeedCheck, String>) -> String {
+/// What the check means for the Model, stated. Nothing is changed by it: neither the rows nor the seed. `source` is the
+/// evidence of the Model's input: when that was only a preview of the source, the verdict says so, for the input and for the
+/// appearance made from it.
+pub fn verdict(
+    force: SeedForce,
+    sentence: &str,
+    scope: &str,
+    check: &Result<SeedCheck, String>,
+    source: Option<&Evidence>,
+) -> String {
     let check = match check {
         Err(ground) => return format!("the seed cannot be read against the {scope}: {ground}"),
         Ok(check) => check,
     };
+    // the input names itself (`preview input (3 of 10 source rows)`); the appearance keeps its name
+    let scope = check.evidence.as_ref().map_or_else(|| scope.to_string(), Evidence::named);
     let (outside, unknown) = (check.outside.len(), check.unknown_rows());
-    if let Some(ground) = &check.column_missing {
-        return match force {
+    let partial = source
+        .filter(|evidence| evidence.is_partial())
+        .map(|evidence| {
+            format!(
+                " This is standing over the preview of the source ({} of {} rows), not over the full source.",
+                evidence.rows_checked, evidence.source_rows
+            )
+        })
+        .unwrap_or_default();
+    let text = if let Some(ground) = &check.column_missing {
+        match force {
             SeedForce::Axiom => format!(
                 "the axiom {sentence} is neither confirmed nor falsified on the {scope}: {ground}, so all {} row(s) are unknown",
                 check.rows
             ),
-            SeedForce::Focus => format!(
-                "whether the {scope}'s rows are within the Model's focus {sentence} is unknown: {ground}"
-            ),
-        };
-    }
-    let unknown_note = if unknown > 0 {
-        format!(" {unknown} further row(s) are unknown: the tested value is null.")
+            SeedForce::Focus => format!("whether the {scope}'s rows are within the Model's focus {sentence} is unknown: {ground}"),
+        }
     } else {
-        String::new()
+        let unknown_note = if unknown > 0 {
+            format!(" {unknown} further row(s) are unknown: the tested value is null.")
+        } else {
+            String::new()
+        };
+        match force {
+            SeedForce::Axiom if outside > 0 => format!(
+                "the axiom {sentence} is falsified by {outside} row(s) of the {scope}: the Model is challenged.{unknown_note} \
+                 Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain."
+            ),
+            SeedForce::Axiom if unknown > 0 => format!(
+                "the axiom {sentence} holds of every row of the {scope} whose tested value is known; {unknown} row(s) are unknown (null), so it is not confirmed of them"
+            ),
+            SeedForce::Axiom => format!("the axiom {sentence} holds of every row of the {scope}"),
+            SeedForce::Focus if outside > 0 => format!(
+                "{outside} row(s) of the {scope} are outside the Model's focus {sentence}: they are not counterexamples, \
+                 and questions about them are not refused on that ground.{unknown_note}"
+            ),
+            SeedForce::Focus if unknown > 0 => format!(
+                "every row of the {scope} whose tested value is known is within the Model's focus {sentence}; {unknown} row(s) are unknown (null)"
+            ),
+            SeedForce::Focus => format!("every row of the {scope} is within the Model's focus {sentence}"),
+        }
     };
-    match force {
-        SeedForce::Axiom if outside > 0 => format!(
-            "the axiom {sentence} is falsified by {outside} row(s) of the {scope}: the Model is challenged.{unknown_note} \
-             Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain."
-        ),
-        SeedForce::Axiom if unknown > 0 => format!(
-            "the axiom {sentence} holds of every row of the {scope} whose tested value is known; {unknown} row(s) are unknown (null), so it is not confirmed of them"
-        ),
-        SeedForce::Axiom => format!("the axiom {sentence} holds of every row of the {scope}"),
-        SeedForce::Focus if outside > 0 => format!(
-            "{outside} row(s) of the {scope} are outside the Model's focus {sentence}: they are not counterexamples, \
-             and questions about them are not refused on that ground.{unknown_note}"
-        ),
-        SeedForce::Focus if unknown > 0 => format!(
-            "every row of the {scope} whose tested value is known is within the Model's focus {sentence}; {unknown} row(s) are unknown (null)"
-        ),
-        SeedForce::Focus => format!("every row of the {scope} is within the Model's focus {sentence}"),
+    if partial.is_empty() || text.ends_with('.') {
+        format!("{text}{partial}")
+    } else {
+        format!("{text}.{partial}")
     }
 }
 
-/// What the Plan hid: counterexamples the **input** has that the **appearance** does not show, by dropping the
-/// tested column or filtering rows. Counted, not matched by row: rows are positions, not identities. `None` when
-/// the appearance shows every counterexample the input has (or the input has none).
+/// What the Plan hid: counterexamples the **input** has that the **appearance** does not show, by dropping the tested
+/// column or filtering rows. This is a **count comparison** and nothing more: rows are positions, not identities, so it
+/// cannot say *which* rows disappeared. `None` when the appearance shows at least as many counterexamples as the input
+/// (or the input has none).
 pub fn hidden_by_plan(input: &Result<SeedCheck, String>, appearance: &Result<SeedCheck, String>) -> Option<String> {
     let seen_in_input = input.as_ref().ok()?.outside.len();
     if seen_in_input == 0 {
@@ -178,15 +239,15 @@ pub fn hidden_by_plan(input: &Result<SeedCheck, String>, appearance: &Result<See
     let appearance = appearance.as_ref().ok()?;
     if let Some(ground) = &appearance.column_missing {
         return Some(format!(
-            "the Plan dropped the tested column ({ground}): the {seen_in_input} counterexample(s) in the input are not visible in the appearance. \
-             The input standing stands."
+            "by count: the Plan dropped the tested column ({ground}), so the {seen_in_input} counterexample(s) in the input are not visible in the \
+             appearance. This cannot say which rows. The input standing stands."
         ));
     }
     let shown = appearance.outside.len();
     (shown < seen_in_input).then(|| {
         format!(
-            "the Plan removed {} counterexample(s) from the appearance: the input has {seen_in_input}, the appearance shows {shown}. \
-             The input standing stands.",
+            "by count: the input has {seen_in_input} counterexample(s) and the appearance shows {shown}, so the Plan removed {}. \
+             This cannot say which rows. The input standing stands.",
             seen_in_input - shown
         )
     })

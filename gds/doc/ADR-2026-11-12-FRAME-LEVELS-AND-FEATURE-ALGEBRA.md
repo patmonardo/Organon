@@ -504,4 +504,4 @@ assertion. Plan inference (`dog => mammal`) is not built. See `JUDGMENT-SUBJECT-
 
 *The Axiom's scope (same day).* The seed is checked against the Model's **input** (the source, before the Plan) and recorded on the stage, so a Plan cannot make a
 counterexample disappear from the Model's record by filtering the row or dropping the column; the appearance is reported separately, with a `hidden_by_plan`
-note. A null or missing tested value is **unknown, with a ground**, not a pass. `Axiom` stays a provisional default. The input standing is not yet written to `.frame/`.
+note. A null or missing tested value is **unknown, with a ground**, not a pass. `Axiom` stays a provisional default. In `Preview` the standing is over the preview rows only, and says so. The standing is now stored in `mf/model` with the evidence it was made over (full or preview, and the fingerprint of the rows seen), read back checked, and verified by `FrameFolder::verify` against the stage's Beginning and by `verify_input_standing` against a supplied source. `hidden_by_plan` is a count comparison.

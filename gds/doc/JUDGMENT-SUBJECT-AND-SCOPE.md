@@ -71,8 +71,26 @@ with no hierarchy, is reported as unreadable.
 
 **`Axiom` is a provisional default.** It is the reading the code already applied to questions. It can be revisited, and the choice of force is the Model's to state.
 
-*Not built:* the input standing is recorded on the stage in memory; it is **not yet written to `.frame/`** (after a resume, `judgments()` on a restored stage has
-no recorded input check and says so). A Feature-added column cannot be the tested attribute of the input check. Row identity (to say *which* input rows a Plan hid).
+**Preview evidence is not full evidence.** In `EvalMode::Preview` the Model is given only the first preview rows of the source (`Plan::source_dataset`
+takes `head(preview_rows)`). The input check records its **evidence** (`Evidence`: whether it was a preview, rows checked, rows the whole source has, and the
+fingerprint of exactly the rows it saw). When that is partial the verdict names it, "preview input (2 of 5 source rows)", and adds "This is standing over
+the preview of the source, not over the full source", for the input and for the appearance made from it. A counterexample outside the preview is not seen.
+
+**The standing is durable and verifiable.** It is stored with the Model in `mf/model` as three frames (`seed_input`: one summary row, `seed_outside`: the
+counterexamples, `seed_unknown`: the rows unknown), and read back **checked**: a full check saw the whole source, no more rows than the source has were seen,
+every listed row was among those seen, none is both a counterexample and unknown, and the counts add up (so a counterexample erased from the record does not
+read). `FrameFolder::verify` also requires the standing's fingerprint to be the stage's recorded Beginning and its mode the stage's mode. Because the folder
+keeps only the fingerprint of the input, not the data, `FrameFolder::verify_input_standing(stage, &source)` takes the source: it must have the recorded row
+count and fingerprint (a preview verifies against the full source by its first rows), and the standing recomputed over it must be the one stored
+(`SourceDiffers`, `StandingDiffers`). `FrameFolder::read_seed_input(stage)` reads it. A saved Model now keeps its axiom, its force, **and** this check. A `.frame`
+written before this has no such frames and is refused on read.
+
+`hidden_by_plan` is explicitly a **count comparison**: "by count: the input has N counterexample(s) and the appearance shows M". It cannot say which rows
+disappeared; rows are positions, not identities.
+
+*Not built:* a Feature-added column as the tested attribute of the input check; row identity (to say *which* input rows a Plan hid); an operation to revise
+the seed or exclude rows; verification that needs no source (only the fingerprint is kept); the standing is not carried into `judgments()` on a resumed stage
+(read it with `read_seed_input`).
 
 ## Gate 2: the subject and the force survive a save (built)
 

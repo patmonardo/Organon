@@ -164,6 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         schema: Some(form),
         seed: None,
         seed_force: Default::default(),
+        seed_input: None,
         essence: None,
     }
     .frames()?;

@@ -13,6 +13,7 @@ mod frames;
 pub mod image;
 mod mediator;
 pub mod prep;
+pub mod seed;
 
 pub use core::*;
 pub use exec::*;

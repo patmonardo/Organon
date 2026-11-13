@@ -42,7 +42,7 @@ use crate::collections::dataset::model::prep::{
 };
 use crate::collections::dataset::model::ModelSpec;
 
-use super::seed::{check_seed, SeedCheck};
+use crate::collections::dataset::model::seed::{check_seed, Evidence, SeedCheck};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
@@ -285,11 +285,20 @@ impl MetaFrame {
         let mut appearance = self.plan.source_dataset(env, mode)?;
         let beginning = appearance.table().fingerprint();
         // The seed against the Model's input, before any Feature or Plan: the Plan cannot change this record.
-        let seed_input = self
-            .essence
-            .seed
-            .as_ref()
-            .map(|seed| check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input"));
+        // In `Preview` the Model is given only the first preview rows, so the check is over that input, not the full source.
+        let source_rows = match mode {
+            EvalMode::Preview => self.plan.source_dataset(env, EvalMode::Fit)?.row_count(),
+            EvalMode::Fit => appearance.row_count(),
+        };
+        let evidence = Evidence {
+            preview: mode == EvalMode::Preview,
+            rows_checked: appearance.row_count(),
+            source_rows,
+            fingerprint: beginning.clone(),
+        };
+        let seed_input = self.essence.seed.as_ref().map(|seed| {
+            check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input", Some(evidence))
+        });
 
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);

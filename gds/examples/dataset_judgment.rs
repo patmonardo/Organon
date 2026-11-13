@@ -229,6 +229,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    println!("\n== preview evidence is not full evidence ==");
+    for (what, env, mode) in [
+        ("Preview, 2 rows", PlanEnv::new().with_preview_rows(2), EvalMode::Preview),
+        ("Fit", PlanEnv::new(), EvalMode::Fit),
+    ] {
+        let marks = vec![judgment(&form, "is_mammal", "mammal")?];
+        let out = client_call(&form, marks, Plan::from_dataset(things()))?.materialize(&env, mode)?;
+        let seed = out.judgments().seed.expect("a seed");
+        println!("  {what}:");
+        println!("    {}", seed.verdict);
+    }
+
     println!("\n== a null or missing tested value is unknown, never a pass ==");
     let with_null = Dataset::new(GDSDataFrame::new(pl::DataFrame::new(
         2,
