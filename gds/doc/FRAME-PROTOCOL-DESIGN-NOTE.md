@@ -121,6 +121,12 @@ are today). The root only checks that the Concept frame is still a member of the
 
 ## Appendix A: the Corpus Concept frames, in detail (first driver)
 
+**Built, 2026-11-13.** `core/frame.rs` has the protocol types (`FrameError`, `FrameSchema`, `ConceptFrames`, `ConceptDriver`); `corpus/frames.rs`
+has `CorpusFrames`; `FrameFolder::write_concept` and `read_concept` are the generic util, and `write_corpus`, `read_corpus` and `read_layer_forms` use them.
+The design below is what was built, with these differences: schemas are *open* for `sources`, `documents`, `annotations` and `text` (at least the
+required columns, with their dtypes) and *closed* for `layer_forms` and `layer_tagsets`; `documents` requires only `source`, as `DocumentFrame` does;
+layers are stored in name order.
+
 Where it is now: `FrameFolder::write_corpus` writes four Parquet tables and one JSON file; `read_corpus` and
 `read_layer_forms` read them. Only the JSON file is outside the rule.
 

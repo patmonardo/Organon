@@ -284,7 +284,8 @@ persisted in `.frame/lf/corpus`, and layers whose Form is a Signature (trees, re
 `FrameFolder::write_corpus(stage, &corpus, &layers)` persists a Corpus *with a stage* in
 `lf/corpus`: `NNNN.sources`, `.documents`, `.annotations` and `.text` as Parquet, and
 `NNNN.layers.json`, each layer's Form as a `LayerFormRecord` (tagset by value, licensed sort,
-reading, and the guideline it was pinned as). `read_corpus` and `read_layer_forms` return them;
+reading, and the guideline it was pinned as). *(Superseded 2026-11-13: the layer Forms are now the frames `layer_forms`
+and `layer_tagsets` of `corpus::frames::CorpusFrames`; there is no JSON under `.frame/lf/corpus`.)* `read_corpus` and `read_layer_forms` return them;
 a stored Form whose tagset no longer gives its pin is refused, and `verify` checks it.
 `examples/dataset_corpus_curation.rs` (workbench track `ds-corpus-curation`) runs the whole chain:
 folder Corpus, a tag layer whose refused annotation carries its ground, a stage served by a Model

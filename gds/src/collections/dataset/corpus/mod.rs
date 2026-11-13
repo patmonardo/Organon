@@ -6,6 +6,7 @@
 pub mod annotation;
 pub mod core;
 pub mod document;
+pub mod frames;
 pub mod layer;
 mod manifest;
 pub mod source;
@@ -13,6 +14,7 @@ pub mod source;
 pub use annotation::*;
 pub use core::*;
 pub use document::*;
+pub use frames::CorpusFrames;
 pub use layer::{LayerError, LayerForm, LayerFormRecord, LayerValuation, ValueReading};
 pub use manifest::*;
 pub use source::*;

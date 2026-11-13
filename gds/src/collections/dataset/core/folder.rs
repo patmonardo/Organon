@@ -42,10 +42,9 @@ use serde::{Deserialize, Serialize};
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError};
 use crate::collections::dataset::core::dag::Dag;
-use crate::collections::dataset::corpus::{
-    AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame,
-};
+use crate::collections::dataset::corpus::{Corpus, CorpusFrames, LayerForm};
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, parse_featstruct, FeatStruct,
 };
@@ -126,6 +125,8 @@ pub enum FrameFolderError {
         goal: String,
         reason: String,
     },
+    /// A Concept's frames could not be made or read back: its own refusal, with its ground.
+    Concept(FrameError),
     MetaFrame(MetaFrameError),
     Malformed {
         path: PathBuf,
@@ -173,6 +174,7 @@ impl std::fmt::Display for FrameFolderError {
                 goal,
                 reason,
             } => write!(f, "stage {stage}: the proof of `{goal}` does not replay: {reason}"),
+            Self::Concept(error) => write!(f, "{error}"),
             Self::MetaFrame(error) => write!(f, "{error}"),
             Self::Malformed { path, reason } => write!(f, "{}: {reason}", path.display()),
         }
@@ -202,6 +204,12 @@ impl From<PolarsError> for FrameFolderError {
 impl From<MetaFrameError> for FrameFolderError {
     fn from(error: MetaFrameError) -> Self {
         Self::MetaFrame(error)
+    }
+}
+
+impl From<FrameError> for FrameFolderError {
+    fn from(error: FrameError) -> Self {
+        Self::Concept(error)
     }
 }
 
@@ -542,79 +550,68 @@ impl FrameFolder {
         Ok(parquet::read_table(&path)?)
     }
 
-    /// The Corpus a stage worked over, with the Forms of its annotation layers, into
-    /// `lf/corpus`: the Source pool, the Documents, the Annotations and the working text
-    /// Dataset as tables, and each layer's Form (tagset and pinned guideline) as a record. The
-    /// stage must already be written: a Corpus is persisted *with* a stage, the evidence the
-    /// Model served at that point of the chain.
-    pub fn write_corpus(
+    /// A Concept's frames, written for a stage under `<level>/<concept>/`, one Parquet file per frame. The stage must already be
+    /// written: a Concept is persisted *with* a stage. The frames are checked against the Concept's schemas as they are made.
+    pub fn write_concept<D: ConceptDriver>(
         &self,
+        level: &str,
         stage: usize,
-        corpus: &Corpus,
-        layers: &[LayerForm],
+        concept: &D,
     ) -> Result<(), FrameFolderError> {
         if stage >= self.stage_count()? {
             return Err(FrameFolderError::Missing {
                 path: self.record_path(stage),
             });
         }
-        for (name, table) in [
-            ("sources", corpus.sources().dataframe()),
-            ("documents", corpus.documents().dataframe()),
-            ("annotations", corpus.annotations().dataframe()),
-            ("text", corpus.dataset().table()),
-        ] {
+        let frames = concept.to_frames()?;
+        D::check(&frames)?;
+        for (name, frame) in frames.iter() {
             parquet::write_table(
-                &self.file("lf", "corpus", stage, &format!("{name}.parquet")),
-                table,
+                &self.file(level, D::CONCEPT, stage, &format!("{name}.parquet")),
+                frame,
             )?;
         }
-        let records: Vec<LayerFormRecord> = layers
-            .iter()
-            .map(LayerForm::to_record)
-            .collect::<Result<_, _>>()
-            .map_err(|error| FrameFolderError::Frame(error.to_string()))?;
-        fs::write(
-            self.file("lf", "corpus", stage, "layers.json"),
-            serde_json::to_vec_pretty(&records)?,
-        )?;
         Ok(())
+    }
+
+    /// A Concept read back from the frames a stage kept. Reading is checking: a missing file is `Missing`, and a
+    /// frame the Concept refuses is [`FrameFolderError::Concept`] with its ground.
+    pub fn read_concept<D: ConceptDriver>(
+        &self,
+        level: &str,
+        stage: usize,
+    ) -> Result<D, FrameFolderError> {
+        let mut frames = ConceptFrames::new();
+        for schema in D::schemas() {
+            let path = self.file(level, D::CONCEPT, stage, &format!("{}.parquet", schema.name()));
+            if !path.exists() {
+                return Err(FrameFolderError::Missing { path });
+            }
+            frames = frames.with(schema.name(), parquet::read_table(&path)?);
+        }
+        Ok(D::from_frames(&frames)?)
+    }
+
+    /// The Corpus a stage worked over, with the Forms of its annotation layers, into `lf/corpus`, as the
+    /// frames of [`CorpusFrames`]. The stage must already be written.
+    pub fn write_corpus(
+        &self,
+        stage: usize,
+        corpus: &Corpus,
+        layers: &[LayerForm],
+    ) -> Result<(), FrameFolderError> {
+        self.write_concept("lf", stage, &CorpusFrames::new(corpus.clone(), layers.to_vec()))
     }
 
     /// The Corpus written with a stage.
     pub fn read_corpus(&self, stage: usize) -> Result<Corpus, FrameFolderError> {
-        let table = |name: &str| -> Result<GDSDataFrame, FrameFolderError> {
-            let path = self.file("lf", "corpus", stage, &format!("{name}.parquet"));
-            if !path.exists() {
-                return Err(FrameFolderError::Missing { path });
-            }
-            Ok(parquet::read_table(&path)?)
-        };
-        Ok(Corpus::from_frames(
-            SourceFrame::from_dataframe(table("sources")?)?,
-            DocumentFrame::from_dataframe(table("documents")?)?,
-            AnnotationFrame::from_dataframe(table("annotations")?)?,
-            Dataset::new(table("text")?),
-        ))
+        Ok(self.read_concept::<CorpusFrames>("lf", stage)?.corpus)
     }
 
-    /// The Forms of the annotation layers written with a stage. Each is checked against the
-    /// guideline it was pinned as; one whose tagset no longer gives it is refused.
+    /// The Forms of the annotation layers written with a stage, each re-pinned to the guideline it was
+    /// stored under: a tagset that no longer gives it is refused.
     pub fn read_layer_forms(&self, stage: usize) -> Result<Vec<LayerForm>, FrameFolderError> {
-        let path = self.file("lf", "corpus", stage, "layers.json");
-        if !path.exists() {
-            return Err(FrameFolderError::Missing { path });
-        }
-        let records: Vec<LayerFormRecord> = serde_json::from_slice(&fs::read(&path)?)?;
-        records
-            .into_iter()
-            .map(|record| {
-                LayerForm::from_record(record).map_err(|error| FrameFolderError::Malformed {
-                    path: path.clone(),
-                    reason: error.to_string(),
-                })
-            })
-            .collect()
+        Ok(self.read_concept::<CorpusFrames>("lf", stage)?.layers)
     }
 
     /// A LogicFrame's stage, whole: the stage of its Dyad (as [`FrameFolder::write_stage`]), the Corpus
@@ -711,8 +708,7 @@ impl FrameFolder {
     /// be the stored one), and the `lf` End recomputed from the Corpus base, the Logic and the formulas.
     pub fn read_lf(&self, stage: usize) -> Result<StoredLf, FrameFolderError> {
         let record = self.read_logic_record(stage)?;
-        let corpus = self.read_corpus(stage)?;
-        let layers = self.read_layer_forms(stage)?;
+        let CorpusFrames { corpus, layers } = self.read_concept("lf", stage)?;
         let modules = self.read_modules(stage)?;
         let path = self.file("lf", "logic", stage, "json");
         let malformed = |reason: String| FrameFolderError::Malformed {
@@ -877,9 +873,8 @@ impl FrameFolder {
             }
             // A stage that has a Corpus has all of it, and its layer Forms still give the
             // guidelines they were pinned as.
-            if self.file("lf", "corpus", index, "layers.json").exists() {
-                self.read_corpus(index)?;
-                self.read_layer_forms(index)?;
+            if self.file("lf", "corpus", index, "layer_forms.parquet").exists() {
+                self.read_concept::<CorpusFrames>("lf", index)?;
             }
             // The `lf` level, where the stage has one: everything re-checked, and the lf chain (each
             // Beginning is the End before it) holds.
@@ -1594,18 +1589,64 @@ mod tests {
             .write_corpus(0, &corpus, &[form])
             .expect("corpus written");
 
-        // Someone edits the tagset in the stored record but not its pin.
-        let path = dot.0.join(".frame/lf/corpus/0000.layers.json");
-        let edited = fs::read_to_string(&path)
-            .expect("layers")
-            .replace("\"VBZ\"", "\"VBX\"");
-        fs::write(&path, edited).expect("edited");
+        // Someone edits the tagset in the stored frame but not its pin: VBZ moves from below V to below word.
+        let path = dot.0.join(".frame/lf/corpus/0000.layer_tagsets.parquet");
+        let tagsets = parquet::read_table(&path).expect("tagsets");
+        let edited = tagsets
+            .with_columns(&[crate::collections::dataframe::when(
+                crate::collections::dataframe::col("node").eq(crate::collections::dataframe::lit("VBZ")),
+            )
+            .then(crate::collections::dataframe::lit("word"))
+            .otherwise(crate::collections::dataframe::col("above"))
+            .alias("above")])
+            .expect("edited");
+        parquet::write_table(&path, &edited).expect("written");
 
+        match folder.read_layer_forms(0) {
+            Err(FrameFolderError::Concept(FrameError::Refused { ground, .. })) => {
+                assert!(ground.contains("pinned as"), "{ground}")
+            }
+            other => panic!("expected the Concept's refusal, got {other:?}"),
+        }
+        assert!(folder.verify().is_err());
+    }
+
+    #[test]
+    fn a_stored_corpus_frame_of_the_wrong_shape_or_missing_is_refused_with_its_ground() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).expect("opened");
+        let (corpus, form) = tagged_corpus();
+        let stage = run(MetaFrame::build(
+            spec("model:curation"),
+            None,
+            vec![contingent("plus", 1)],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )
+        .expect("MetaFrame"));
+        folder.write_stage(&stage).expect("stage");
+        folder.write_corpus(0, &corpus, &[form]).expect("written");
+        folder.verify().expect("verified");
+
+        // A column dropped from the annotations: the schema refuses it, naming the frame and the column.
+        let path = dot.0.join(".frame/lf/corpus/0000.annotations.parquet");
+        let annotations = parquet::read_table(&path).expect("annotations");
+        let without = annotations
+            .select(&[crate::collections::dataframe::col("document")])
+            .expect("selected");
+        parquet::write_table(&path, &without).expect("written");
+        match folder.read_corpus(0) {
+            Err(FrameFolderError::Concept(FrameError::Schema { frame, ground, .. })) => {
+                assert_eq!(frame, "annotations");
+                assert!(ground.contains("is missing"), "{ground}");
+            }
+            other => panic!("expected a schema refusal, got {other:?}"),
+        }
+        // A frame file removed: Missing, with its path.
+        fs::remove_file(dot.0.join(".frame/lf/corpus/0000.layer_forms.parquet")).expect("removed");
         assert!(matches!(
             folder.read_layer_forms(0),
-            Err(FrameFolderError::Malformed { .. })
+            Err(FrameFolderError::Missing { .. })
         ));
-        assert!(folder.verify().is_err());
     }
 
     /// A LogicFrame over the tagged Corpus, with a tagger module admitted and a formula read.

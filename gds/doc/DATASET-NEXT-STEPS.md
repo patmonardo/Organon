@@ -18,7 +18,7 @@ The typed feature logic and the Model were refined only yesterday, so they are n
    `exists y.all x.R(x,y)`. Fixed in `resolution.rs` (`walk`, and the argument unified under the function part's bindings). NLTK has the same flaw.
 3. **Naming** (done, `VOCABULARY-CLASHES.md`): Signature, Model, Form, Plan, Feature, Mark, Entity, Frame, Valuation, Concept, Judgment, Kernel.
 
-## 1. The two `mod.rs` moves (mechanical, no behaviour change)
+## 1. The two `mod.rs` moves (mechanical, no behaviour change) (**done**)
 
 `meta_frame/mod.rs` (2,088 lines) and `logic_frame/mod.rs` (772 lines) move their bodies into `frame.rs`; `mod.rs` keeps wiring only.
 Exit: `cargo check --all-targets` and the full lib tests pass unchanged.
@@ -27,8 +27,10 @@ Exit: `cargo check --all-targets` and the full lib tests pass unchanged.
 
 Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting the old JSON as each moves:
 
-1. `core/frame.rs` (the Idea-root protocol: Beginning, End, the triad, the chain check, write-record-last) with `BaseFrame` first.
-2. **Corpus** (Appendix A of the note): `layer_forms` and `layer_tagsets` frames replace `layers.json`.
+1. `core/frame.rs`: the protocol *types* are **done** (`FrameError`, `FrameSchema`, `ConceptFrames`, `ConceptDriver`). The Idea-root verbs (Beginning, End,
+   the chain check, write-record-last) wait for a second driver, so they are designed from two Concepts and not one.
+2. **Corpus** (Appendix A of the note): **done**. `corpus/frames.rs` (`CorpusFrames`, six frames), `FrameFolder::write_concept`/`read_concept`; `layers.json` is gone,
+   the tamper test edits a `layer_tagsets` row.
 3. **Model**: `model` (the spec, one row), the schema as edge and appropriateness tables (`Taxonomy::to_frame`, a `Signature` table, `cons`),
    the essence as a `FeatStruct` node table plus an edge table (the "named subgraph").
 4. **Feature and Plan**: Features as rows; our `Plan` as rows (step, kind, names, expression text); the Polars plan is *derived*, only its
