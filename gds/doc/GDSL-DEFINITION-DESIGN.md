@@ -137,3 +137,35 @@ construct table; the Agent's interpreter consumes the same record, and the Kerne
 5. How does a `procedure` reach the Form ISA (`OperatorPattern` opcodes)?
 6. `reflection` and the 7-moment table: is its semantics Kernel-side, Agent-side, or the Moment 7 meeting?
 7. Slice 4 (the parser) stays last; the text syntax is a rendering of the record. Confirm.
+
+## 9. Where Programs are stored: FormDB (Neo4j) and the Agent's IDE
+
+**(author, speculative)** GDSL scripts define Forms, really Ontologies or Sciences. The Agent stores its Programs in
+Neo4j, in what is called the FormDB, through the form repository in the Agent Logic package (`logic/src/repository/`,
+2,826 lines, with a `neo4j-client.ts`). The Agent runs the IDE, supported by Neo4j. **(code)** `logic/doc/FORMDB-ARCHITECTURE.md`:
+FormDB stores *Rational structure*: `FormShape` with `HAS_FIELD`, `HAS_LAYOUT`, `HAS_TAG` and so on as real nodes
+and relationships; tags are separate `:FormTag` nodes; facets and signature are JSON blobs on the node. Its Entity is "a transcendental
+appearance handle" (a `formId`, dialectical state, an operational interface) and "must not store the empirical record";
+empirical particulars live in the Model layer (Prisma/Postgres), and FormDB keeps only references.
+
+**(proposed)** What this adds to the design:
+
+- **A Program is a graph; the record already is one.** A `Statement`'s `refs` are edges and its `clauses` are
+  child nodes, so the Program record maps to FormDB nodes and relationships (`FROM`, `FOR`, `ON`, `HAS_CLAUSE`) as directly as it maps
+  to two frames (a `statements` table and a `refs` edge table, the shape of our `Dag`). Static checking (section 4) runs
+  on the record and needs no Neo4j; FormDB is where the Agent keeps, versions and edits Programs.
+- **Two stores, two jobs.** FormDB is the *repository of Forms* (the library of Programs, the Agent's). `.frame/` holds the
+  *instances* that running a Program produced (the Dataset's Frames, the Kernel's). Neither depends on the other.
+- **They meet at one value: a fingerprint.** A Program has a content fingerprint over its canonical record (as a Taxonomy
+  and a Corpus selection already do). FormDB stores a Program under it; a Frame stage records the Program fingerprint it
+  began from, as part of its Beginning. A stage can then say which Form produced it, and FormDB can list the stages
+  that came from a Form, with no coupling between the stores.
+- **Name clash to avoid.** In the TS stack "Model" is the empirical data layer (Prisma/Postgres) and Form is the Rational
+  structure; in the Rust Dataset "Model" is the Form side (`ModelSpec`, `MeaningSchema`). Two systems, one word, opposite
+  sides. Any shared record must not use "Model" without saying which.
+
+This also corrects an earlier reading of mine: the TS Entity's `values` is described in `FORMDB-ARCHITECTURE.md` as references and
+derived metadata, not the data itself, so "Entity.values ~ annotation value" was too strong.
+
+Open: whether FormDB versions a Program by its fingerprint or by a name and a revision (`ConceptRevision`-like), and
+whether the Kernel ever reads FormDB directly or only receives Programs submitted by the Agent.
