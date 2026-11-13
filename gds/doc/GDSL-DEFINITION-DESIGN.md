@@ -261,3 +261,120 @@ construct per object above, with refs and clauses taken from what `MetaFrame::bu
 a mapping from the 18 kinds to those constructs (some kinds merge, some are dropped, some stay as Agent-only), so the
 Agent's Program Feature can be evolved to match. The table in section 4 should be read as the Agent-side starting point, not the target.
 
+
+## Appendix B: a speculative sketch of the Oculus in GDSL (author asked for speculation)
+
+**(speculative, proposed)** This is not a decision. It shows what the Subject path might look like, built from what the
+Kernel already accepts (section 12) and from the program that `examples/dataset_logic_frame.rs` runs today. Note how every
+reference is an edge: the Program is a graph.
+
+### B.1 Surface text (the future rendering; slice 4)
+
+```gdsl
+program organon.curation;
+
+corpus demo {                                   // lf: the Corpus
+  document "doc/0" "the dog barks";
+  document "doc/1" "a cat purrs";
+}
+
+form pos {                                      // a Taxonomy, the Form of a layer
+  sort word;
+  sort N DET V   below word;
+  sort NN        below N;
+  sort DT        below DET;
+  sort VBZ       below V;
+}
+
+layer pos on demo {                             // an annotation layer, read under its Form
+  form pos;  licensed word;  reading after '/';
+  tag lookup { the:DT  a:DT  dog:NN  cat:NN  barks:VBZ  purrs:VBZ };
+}
+
+model curation : feature_model {                // mf: the Model
+  feature chars := text.len_chars();            // an additive, named expression
+  feature long  := chars > 12  mark [size='long']  optional;
+  plan over demo;
+}
+
+module tagger : tagger from layer pos  provides pos;
+module parser : parser                 requires pos;
+
+formula all x.(NN(x) -> word(x))  on pos;       // proved from the layer, and checked against it
+formula exists x.(N(x) & V(x))    on pos;
+
+then model second {                             // the next stage: End becomes Beginning
+  feature long2 := chars > 12;
+}
+```
+
+### B.2 The graph it is
+
+Nodes are statements (labelled by kind); edges are the references. This is what the checker walks and what is stored.
+
+```text
+corpus:demo <-on- layer:pos -form-> form:pos
+model:curation -over-> corpus:demo
+module:tagger -from-> layer:pos
+module:parser -requires-> (provided by) module:tagger
+formula:f1 -on-> layer:pos     formula:f2 -on-> layer:pos
+model:second -then-> model:curation
+```
+
+### B.3 The IR as TSJSON (what the Agent sends, and what the Kernel receives)
+
+```json
+{
+  "program": "organon.curation",
+  "statements": [
+    { "kind": "corpus", "name": "demo",
+      "clauses": [ { "k": "document", "args": ["doc/0", "the dog barks"] },
+                   { "k": "document", "args": ["doc/1", "a cat purrs"] } ] },
+    { "kind": "form", "name": "pos",
+      "clauses": [ { "k": "sort", "args": ["word"] },
+                   { "k": "below", "args": ["N", "word"] }, { "k": "below", "args": ["NN", "N"] } ] },
+    { "kind": "layer", "name": "pos",
+      "refs": [ ["on", "demo"], ["form", "pos"] ],
+      "clauses": [ { "k": "licensed", "args": ["word"] }, { "k": "reading", "args": ["after", "/"] },
+                   { "k": "tag", "args": ["lookup", "the:DT", "dog:NN"] } ] },
+    { "kind": "model", "name": "curation", "refs": [ ["over", "demo"] ],
+      "clauses": [ { "k": "feature", "args": ["chars", "text.len_chars()"] },
+                   { "k": "feature", "args": ["long", "chars > 12"], "mark": "[size='long']", "requirement": "optional" } ] },
+    { "kind": "module", "name": "tagger", "refs": [ ["from", "pos"] ], "provides": ["pos"] },
+    { "kind": "module", "name": "parser", "requires": ["pos"] },
+    { "kind": "formula", "name": "f1", "refs": [ ["on", "pos"] ], "text": "all x.(NN(x) -> word(x))" }
+  ]
+}
+```
+
+### B.4 What the Kernel does with it (`GdsShell::submit`)
+
+1. **Check** (graph constraints, section 4): every reference resolves, to the right kind, with no ring. Each statement is admitted
+   or refused with a ground.
+2. **Lower** (section 5), in dependency order, onto objects that already exist: `corpus` to `Corpus::from_texts`; `layer` to
+   `LayerForm::new` and `annotate_tags`; `model` to `ModelSpec` plus `FeatureMark`s plus a `Plan`; `module` to `LanguageModule`;
+   `formula` to `Formula`; the whole to `LogicFrame::build`, `admit_modules`, `ingest_formulas`, `prove_formulas`; `then` to `LogicFrame::then`.
+3. **Return a receipt**: one row per statement, the verdicts the Agent responds to.
+
+```text
+statement          verdict   reason       ground
+corpus:demo        admitted
+form:pos           admitted
+layer:pos          admitted
+model:curation     admitted
+module:tagger      admitted
+module:parser      refused   unprovided   no admitted module provides `pos`        (if tagger were refused)
+formula:f1         admitted                proved (resolution), true of the layer
+formula:f2         admitted                not proved; false of the layer (no token is both N and V)
+```
+
+### B.5 What this sketch deliberately shows and leaves open
+
+- **Shows:** each construct is something the Kernel already has; the example program is exactly what `dataset_logic_frame.rs` does
+  in Rust; the receipt is the Kernel's judgment the Agent answers; the whole is a graph.
+- **New kinds, relative to the 18:** `corpus`, `form`, `layer`, `model`, `feature` (with its mark), `module`, `formula`. Kernel-first; the
+  Agent's kinds map onto them in section 12.
+- **Open:** the expression language of `feature ... := expr` and `mark [..]` (Polars expressions and FeatStruct text here, only as a guess);
+  whether `then` belongs in the language or in the TaskFrame/Shell Daemon that runs a Program repeatedly; how a `formula` is
+  *asserted* (`on pos` says "of this layer") versus *proved*; and whether `tag lookup {...}` (data inside a Program) belongs here or
+  in a Corpus the Program refers to.
