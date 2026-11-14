@@ -95,6 +95,9 @@ pub enum Step {
     /// Keep the rows where this boolean Feature is true. Carries no Polars
     /// expression: the Feature-based form of `Filter`.
     SelectWhere(String),
+    /// From a true row judgment of `premise`, infer a true `output` judgment at `general_sort`.
+    /// The MetaFrame must validate the taxonomy before lowering this step.
+    InferSubsort { premise: String, general_sort: String, output: String },
     Split(DatasetSplit),
     Batch(usize),
     DataOp(DatasetDataOpExpr),
@@ -109,6 +112,7 @@ impl Step {
             Step::Item(_) => "item",
             Step::Project(_) => "project",
             Step::SelectWhere(_) => "select_where",
+            Step::InferSubsort { .. } => "infer_subsort",
             Step::Split(_) => "split",
             Step::Batch(_) => "batch",
             Step::DataOp(_) => "dataop",
@@ -124,6 +128,7 @@ impl Step {
                 | Step::Item(_)
                 | Step::Project(_)
                 | Step::SelectWhere(_)
+                | Step::InferSubsort { .. }
         )
     }
 

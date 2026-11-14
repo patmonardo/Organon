@@ -26,6 +26,7 @@ use crate::collections::dataset::plan::{Plan, Step};
 const PLAN: &str = "plan";
 const STEPS: &str = "steps";
 const COLUMNS: &str = "columns";
+const INFERENCES: &str = "inferences";
 
 /// One step of a stored Plan: what survives of it. Only a Feature-based step can be run again.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +35,7 @@ pub enum PlanStep {
     Project(Vec<String>),
     /// Keep the rows where this boolean Feature is true.
     SelectWhere(String),
+    InferSubsort { premise: String, general_sort: String, output: String },
     /// A step that carries a raw expression or is a control-plane hint: recorded by its kind, not restorable.
     Raw(String),
 }
@@ -56,6 +58,9 @@ impl PlanFrames {
                 .map(|step| match step {
                     Step::Project(columns) => PlanStep::Project(columns.clone()),
                     Step::SelectWhere(feature) => PlanStep::SelectWhere(feature.clone()),
+                    Step::InferSubsort { premise, general_sort, output } => PlanStep::InferSubsort {
+                        premise: premise.clone(), general_sort: general_sort.clone(), output: output.clone(),
+                    },
                     other => PlanStep::Raw(other.kind_name().to_string()),
                 })
                 .collect(),
@@ -93,12 +98,16 @@ impl ConceptDriver for PlanFrames {
                     ("column", text()),
                 ],
             ),
+            FrameSchema::closed(INFERENCES, [
+                ("position", DataType::UInt64), ("general_sort", text()), ("output", text()),
+            ]),
         ]
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let (mut kind, mut name) = (vec![], vec![]);
         let (mut column_step, mut column_position, mut column) = (vec![], vec![], vec![]);
+        let (mut infer_step, mut infer_sort, mut infer_output) = (vec![], vec![], vec![]);
         for (index, step) in self.steps.iter().enumerate() {
             match step {
                 PlanStep::Project(columns) => {
@@ -113,6 +122,13 @@ impl ConceptDriver for PlanFrames {
                 PlanStep::SelectWhere(feature) => {
                     kind.push("select_where".to_string());
                     name.push(Some(feature.clone()));
+                }
+                PlanStep::InferSubsort { premise, general_sort, output } => {
+                    kind.push("infer_subsort".to_string());
+                    name.push(Some(premise.clone()));
+                    infer_step.push(index as u64);
+                    infer_sort.push(general_sort.clone());
+                    infer_output.push(output.clone());
                 }
                 PlanStep::Raw(raw) => {
                     kind.push("raw".to_string());
@@ -138,7 +154,12 @@ impl ConceptDriver for PlanFrames {
                     .u64("column_position", column_position)
                     .text("column", column)
                     .build()?,
-            ))
+            )
+            .with(INFERENCES, Table::new(c)
+                .u64("position", infer_step)
+                .text("general_sort", infer_sort)
+                .text("output", infer_output)
+                .build()?))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -153,6 +174,14 @@ impl ConceptDriver for PlanFrames {
         let (kinds, names) = (steps.text("kind")?, steps.opt_text("name")?);
 
         let columns = frames.rows(c, COLUMNS)?;
+        let inferences = frames.rows(c, INFERENCES)?;
+        let mut by_inference: BTreeMap<u64, (String, String)> = BTreeMap::new();
+        for ((position, general_sort), output) in inferences.u64("position")?.into_iter()
+            .zip(inferences.text("general_sort")?).zip(inferences.text("output")?) {
+            if by_inference.insert(position, (general_sort, output)).is_some() {
+                return Err(FrameError::refused(c, format!("step {position}: duplicate inference record")));
+            }
+        }
         let mut by_step: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
         for ((step, at), column) in columns
             .u64("position")?
@@ -181,6 +210,15 @@ impl ConceptDriver for PlanFrames {
                 ("select_where", None) => {
                     return Err(FrameError::refused(c, format!("step {row}: a `select_where` names no Feature")))
                 }
+                ("infer_subsort", Some(premise)) => {
+                    let (general_sort, output) = by_inference.remove(&(row as u64)).ok_or_else(||
+                        FrameError::refused(c, format!("step {row}: an inference has no target sort and output")))?;
+                    if premise.is_empty() || general_sort.is_empty() || output.is_empty() {
+                        return Err(FrameError::refused(c, format!("step {row}: an inference has an empty premise, sort, or output")));
+                    }
+                    PlanStep::InferSubsort { premise, general_sort, output }
+                }
+                ("infer_subsort", None) => return Err(FrameError::refused(c, format!("step {row}: an inference names no premise"))),
                 ("raw", Some(raw)) => PlanStep::Raw(raw),
                 ("raw", None) => {
                     return Err(FrameError::refused(c, format!("step {row}: a `raw` step has no kind name")))
@@ -191,6 +229,9 @@ impl ConceptDriver for PlanFrames {
         }
         if let Some(stray) = by_step.keys().next() {
             return Err(FrameError::refused(c, format!("`{COLUMNS}` has columns for step {stray}, which is not a `project`")));
+        }
+        if let Some(stray) = by_inference.keys().next() {
+            return Err(FrameError::refused(c, format!("`{INFERENCES}` has a record for step {stray}, which is not an inference")));
         }
         Ok(Self { name, steps: out })
     }
@@ -218,7 +259,7 @@ mod tests {
     fn a_plan_round_trips_through_three_frames_and_says_what_cannot_be_restored() {
         let before = plan();
         let frames = before.frames().expect("frames");
-        assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "steps", "columns"]);
+        assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "steps", "columns", "inferences"]);
         assert_eq!(frames.get("columns").unwrap().row_count(), 3);
         let after = round_trip(&before);
         assert_eq!(after, before);

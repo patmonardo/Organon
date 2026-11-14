@@ -85,6 +85,16 @@ count and fingerprint (a preview verifies against the full source by its first r
 (`SourceDiffers`, `StandingDiffers`). `FrameFolder::read_seed_input(stage)` reads it. A saved Model now keeps its axiom, its force, **and** this check. A `.frame`
 written before this has no such frames and is refused on read.
 
+An **unreadable** seed retains its error ground together with the same input evidence (mode, rows seen, source rows, and fingerprint). Folder verification checks
+that evidence against the stage, and `verify_input_standing` checks a supplied source before accepting the repeated error. An unreadable preview is explicitly
+reported as standing over its preview rows.
+
+**A challenged Model is explicit in the report.** `judgments().model_standing` distinguishes `NoSeed`, `Focus`, `NotFalsified` (only on a complete checked
+input), `Open` (partial preview, unknown rows, or empty input), `Challenged` (counterexamples), and `Unreadable`. When challenged,
+`judgments().tension` keeps the counterexample count beside any Features refused as contradicting the current essence. Such a refusal remains a consequence
+of the Model's current commitments; it does not deny the counterexample or identify which commitment caused the refusal. This is a report, not an automatic
+revision, exclusion, or new admission policy. The input standing and Feature admission remain stored separately and can be read across a saved stage.
+
 `hidden_by_plan` is explicitly a **count comparison**: "by count: the input has N counterexample(s) and the appearance shows M". It cannot say which rows
 disappeared; rows are positions, not identities.
 

@@ -42,7 +42,7 @@ use crate::collections::dataset::model::prep::{
 };
 use crate::collections::dataset::model::ModelSpec;
 
-use crate::collections::dataset::model::seed::{check_seed, Evidence, SeedCheck};
+use crate::collections::dataset::model::seed::{check_seed, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
@@ -297,7 +297,8 @@ impl MetaFrame {
             fingerprint: beginning.clone(),
         };
         let seed_input = self.essence.seed.as_ref().map(|seed| {
-            check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input", Some(evidence))
+            check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input", Some(evidence.clone()))
+                .map_err(|ground| SeedReadError { ground, evidence })
         });
 
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
@@ -410,7 +411,7 @@ pub struct StageRecord {
     /// The Model's seed checked against the Model's **input**, the source before any Feature or Plan ran (`None` if
     /// the Model has no seed). Recorded here so that a Plan cannot make a counterexample disappear from the
     /// Model's record by filtering its row or dropping its column. In memory only: not yet written to `.frame/`.
-    pub seed_input: Option<Result<SeedCheck, String>>,
+    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
 }
 
 /// What persists from one stage to the next: the Model's identity and the essence

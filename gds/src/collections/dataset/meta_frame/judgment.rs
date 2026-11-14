@@ -96,13 +96,54 @@ pub struct SeedStanding {
     pub hidden_by_plan: Option<String>,
 }
 
+/// Empirical standing of the Model's seed on the input it actually saw.
+/// `NotFalsified` is limited to checked rows; it does not prove a universal axiom.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModelStanding {
+    NoSeed,
+    Focus,
+    NotFalsified,
+    Open,
+    Challenged,
+    Unreadable,
+}
+
+impl ModelStanding {
+    fn from_seed(seed: Option<&SeedStanding>) -> Self {
+        let Some(seed) = seed else { return Self::NoSeed };
+        if seed.force == SeedForce::Focus { return Self::Focus; }
+        match &seed.input {
+            Err(_) => Self::Unreadable,
+            Ok(check) if !check.outside.is_empty() => Self::Challenged,
+            Ok(check) if check.rows == 0 || check.unknown_rows() > 0
+                || check.evidence.as_ref().is_some_and(|evidence| evidence.is_partial()) => Self::Open,
+            Ok(_) => Self::NotFalsified,
+        }
+    }
+}
+
+/// The empirical counterexample and the Model's own refusals remain visible together.
+/// A refusal is under the current essence; this record does not claim which part of that essence caused it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelTension {
+    pub counterexamples: usize,
+    pub refusals_under_current_essence: Vec<String>,
+    pub ground: String,
+}
+
 /// What [`MetaFrameMaterialization::judgments`] reads back.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JudgmentReport {
     /// The Model's seed against the rows, when the Model has one.
     pub seed: Option<SeedStanding>,
+    pub model_standing: ModelStanding,
+    pub tension: Option<ModelTension>,
     pub judgments: Vec<JudgmentEvaluation>,
     pub conflicts: Vec<JudgmentConflict>,
+}
+
+impl Default for ModelStanding {
+    fn default() -> Self { Self::NoSeed }
 }
 
 impl MetaFrameMaterialization {
@@ -113,11 +154,10 @@ impl MetaFrameMaterialization {
         let seed = essence.seed.as_ref()?;
         let force = essence.seed_force;
         let sentence = format_featstruct(seed);
-        let input = self
+        let recorded = self
             .history()
             .last()
-            .and_then(|stage| stage.seed_input.clone())
-            .unwrap_or_else(|| Err("no input check was recorded for this stage".to_string()));
+            .and_then(|stage| stage.seed_input.clone());
         let appearance = check_seed(
             seed,
             self.meta_frame().schema(),
@@ -125,7 +165,13 @@ impl MetaFrameMaterialization {
             "appearance",
             None,
         );
-        let evidence = input.as_ref().ok().and_then(|check| check.evidence.clone());
+        let evidence = recorded.as_ref().and_then(|result| match result {
+            Ok(check) => check.evidence.clone(),
+            Err(error) => Some(error.evidence.clone()),
+        });
+        let input = recorded
+            .map(|result| result.map_err(|error| error.ground))
+            .unwrap_or_else(|| Err("no input check was recorded for this stage".to_string()));
         Some(SeedStanding {
             force,
             tests: one_test(seed),
@@ -147,6 +193,19 @@ impl MetaFrameMaterialization {
             seed: self.seed_standing(),
             ..JudgmentReport::default()
         };
+        report.model_standing = ModelStanding::from_seed(report.seed.as_ref());
+        if report.model_standing == ModelStanding::Challenged {
+            let counterexamples = report.seed.as_ref().and_then(|seed| seed.input.as_ref().ok())
+                .map_or(0, |check| check.outside.len());
+            report.tension = Some(ModelTension {
+                counterexamples,
+                refusals_under_current_essence: self.admission().refused().iter()
+                    .filter(|refusal| refusal.reason == RefusalReason::ContradictsEssence)
+                    .map(|refusal| refusal.feature.clone())
+                    .collect(),
+                ground: "the input challenges the Model's axiom; refusals still express its current essence, not a denial of the counterexample. Neither the axiom nor the Feature admission was revised".to_string(),
+            });
+        }
         // admitted judgments that are one attribute test, with their truth columns, for the conflict pass
         let mut admitted: Vec<(String, FeatStruct, String)> = Vec::new();
 
@@ -463,12 +522,20 @@ mod tests {
         assert!(standing.verdict.contains("is falsified by 1 row(s) of the input") && standing.verdict.contains("challenged"), "{}", standing.verdict);
         assert!(standing.verdict.contains("Neither the rows nor the seed was changed"));
         assert!(axiom.admission().refused().iter().any(|r| r.feature == "is_plant"));
+        let report = axiom.judgments();
+        assert_eq!(report.model_standing, ModelStanding::Challenged);
+        let tension = report.tension.expect("counterexample and current refusal are reported together");
+        assert_eq!(tension.counterexamples, 1);
+        assert!(tension.refusals_under_current_essence.contains(&"is_plant".to_string()));
+        assert!(tension.ground.contains("not a denial of the counterexample"));
         assert_eq!(axiom.appearance().row_count(), 4, "the oak row is still in the appearance");
         assert!(standing.hidden_by_plan.is_none(), "no Plan hid it");
 
         // a focus: the same row is outside the Model's domain, not a counterexample, and the question is asked
         let focus = materialize_under(&form, marks(), SeedForce::Focus);
         let report = focus.judgments();
+        assert_eq!(report.model_standing, ModelStanding::Focus);
+        assert!(report.tension.is_none());
         let standing = report.seed.expect("the Model has a seed");
         assert!(standing.verdict.contains("outside the Model's focus") && standing.verdict.contains("not counterexamples"), "{}", standing.verdict);
         assert!(focus.admission().admitted().iter().any(|name| name == "is_plant"));
@@ -619,7 +686,9 @@ mod tests {
 
         // Preview: the Model is given the first 2 of 4 rows (rex the dog, moby the whale); the oak is not among them
         let preview = run(&PlanEnv::new().with_preview_rows(2), EvalMode::Preview);
-        let standing = preview.judgments().seed.expect("a seed");
+        let preview_report = preview.judgments();
+        assert_eq!(preview_report.model_standing, ModelStanding::Open);
+        let standing = preview_report.seed.expect("a seed");
         let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("the input check records its evidence");
         assert!(evidence.preview && evidence.is_partial());
         assert_eq!((evidence.rows_checked, evidence.source_rows), (2, 4));
@@ -631,7 +700,9 @@ mod tests {
 
         // Fit: all 4 rows, the oak is a counterexample, and the verdict makes no claim about a preview
         let fit = run(&PlanEnv::new(), EvalMode::Fit);
-        let standing = fit.judgments().seed.expect("a seed");
+        let fit_report = fit.judgments();
+        assert_eq!(fit_report.model_standing, ModelStanding::Challenged);
+        let standing = fit_report.seed.expect("a seed");
         let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("evidence");
         assert!(!evidence.preview && !evidence.is_partial());
         assert_eq!((evidence.rows_checked, evidence.source_rows), (4, 4));

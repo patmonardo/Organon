@@ -31,7 +31,7 @@ use crate::collections::dataset::language::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::prep::SeedForce;
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, UnknownSeed};
+use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, SeedReadError, UnknownSeed};
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
 const MODEL: &str = "model";
@@ -61,7 +61,7 @@ pub struct ModelFrames {
     /// The seed checked against the Model's **input** when the stage ran (`None` if not recorded): the empirical standing of
     /// the axiom, with the evidence it was made over (full or preview, and the fingerprint of exactly the rows seen), so it
     /// can be verified against its source. `Err` is the ground on which the seed could not be read.
-    pub seed_input: Option<Result<SeedCheck, String>>,
+    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
     /// The essence its doing evidenced.
     pub essence: Option<FeatStruct>,
 }
@@ -258,7 +258,7 @@ const UNREADABLE: &str = "unreadable";
 /// The standing as three frames: one summary row (none when no standing was recorded), the counterexamples, and the rows unknown.
 fn seed_input_frames(
     concept: &str,
-    standing: &Option<Result<SeedCheck, String>>,
+    standing: &Option<Result<SeedCheck, SeedReadError>>,
 ) -> Result<(GDSDataFrame, GDSDataFrame, GDSDataFrame), FrameError> {
     let mut outside = (Vec::<u64>::new(), Vec::<String>::new(), Vec::<String>::new());
     let mut unknown = (Vec::<u64>::new(), Vec::<String>::new());
@@ -272,13 +272,13 @@ fn seed_input_frames(
             .opt_text("fingerprint", vec![])
             .opt_u64("holds", vec![])
             .opt_text("column_missing", vec![]),
-        Some(Err(ground)) => Table::new(concept)
+        Some(Err(error)) => Table::new(concept)
             .text("status", [UNREADABLE.to_string()])
-            .opt_text("ground", vec![Some(ground.clone())])
-            .opt_bool("preview", vec![None])
-            .opt_u64("rows_checked", vec![None])
-            .opt_u64("source_rows", vec![None])
-            .opt_text("fingerprint", vec![None])
+            .opt_text("ground", vec![Some(error.ground.clone())])
+            .opt_bool("preview", vec![Some(error.evidence.preview)])
+            .opt_u64("rows_checked", vec![Some(error.evidence.rows_checked as u64)])
+            .opt_u64("source_rows", vec![Some(error.evidence.source_rows as u64)])
+            .opt_text("fingerprint", vec![Some(error.evidence.fingerprint.clone())])
             .opt_u64("holds", vec![None])
             .opt_text("column_missing", vec![None]),
         Some(Ok(check)) => {
@@ -314,7 +314,7 @@ fn seed_input_frames(
 
 /// Read the standing back, checking it as it is read: the evidence must be coherent (a full check saw the whole source; no more rows
 /// seen than the source has), every row listed must be a row that was seen, none twice or in both lists, and the counts must add up.
-fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Result<SeedCheck, String>>, FrameError> {
+fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Result<SeedCheck, SeedReadError>>, FrameError> {
     let c = ModelFrames::CONCEPT;
     let summary = frames.rows(c, SEED_INPUT)?;
     let (outside, unknown) = (frames.rows(c, SEED_OUTSIDE)?, frames.rows(c, SEED_UNKNOWN)?);
@@ -335,7 +335,21 @@ fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Resu
         if !outside.is_empty() || !unknown.is_empty() {
             return Err(refused("a seed that could not be read has counterexamples or unknown rows"));
         }
-        return Ok(Some(Err(ground)));
+        if summary.opt_u64("holds")?.remove(0).is_some() || summary.opt_text("column_missing")?.remove(0).is_some() {
+            return Err(refused("an unreadable seed has checked-row results"));
+        }
+        let preview = summary.opt_bool("preview")?.remove(0).ok_or_else(|| refused("an unreadable standing does not say whether it was a preview"))?;
+        let rows_checked = summary.opt_u64("rows_checked")?.remove(0).ok_or_else(|| refused("an unreadable standing has no rows checked"))?;
+        let source_rows = summary.opt_u64("source_rows")?.remove(0).ok_or_else(|| refused("an unreadable standing has no source row count"))?;
+        let fingerprint = summary.opt_text("fingerprint")?.remove(0).filter(|print| !print.is_empty())
+            .ok_or_else(|| refused("an unreadable standing has no input fingerprint"))?;
+        if rows_checked > source_rows || (!preview && rows_checked != source_rows) {
+            return Err(refused("an unreadable standing has incoherent input row counts"));
+        }
+        return Ok(Some(Err(SeedReadError {
+            ground,
+            evidence: Evidence { preview, rows_checked: rows_checked as usize, source_rows: source_rows as usize, fingerprint },
+        })));
     }
     if status != CHECKED {
         return Err(refused(format!("`{status}` is not the status of a standing (`{CHECKED}` or `{UNREADABLE}`)")));
@@ -847,7 +861,10 @@ mod tests {
         assert_ne!(stored.fingerprint().unwrap(), model().fingerprint().unwrap());
 
         // a seed that could not be read is stored with its ground
-        let unreadable = ModelFrames { seed_input: Some(Err(s("the Model's Form has no hierarchy to read the seed under"))), ..model() };
+        let unreadable = ModelFrames { seed_input: Some(Err(SeedReadError {
+            ground: s("the Model's Form has no hierarchy to read the seed under"),
+            evidence: Evidence { preview: true, rows_checked: 4, source_rows: 10, fingerprint: s("abc123") },
+        })), ..model() };
         assert_eq!(round_trip(&unreadable), unreadable);
 
         // a column that was missing: every row unknown, none listed

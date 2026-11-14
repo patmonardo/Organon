@@ -97,6 +97,12 @@ fn client_call(form: &MeaningSchema, marks: Vec<FeatureMark>, plan: Plan) -> Res
 }
 
 fn print_report(report: &JudgmentReport) {
+    println!("    Model standing: {:?}", report.model_standing);
+    if let Some(tension) = &report.tension {
+        println!("    {}", tension.ground);
+        println!("    {} counterexample(s); refusals under the current essence: {:?}",
+            tension.counterexamples, tension.refusals_under_current_essence);
+    }
     for judgment in &report.judgments {
         let standing = match &judgment.standing {
             Standing::Admitted => "admitted".to_string(),

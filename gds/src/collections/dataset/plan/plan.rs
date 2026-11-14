@@ -284,6 +284,22 @@ impl Plan {
         self.push_step(Step::SelectWhere(feature.into()))
     }
 
+    /// Author a row inference; MetaFrame checks its premise and taxonomy before it runs.
+    pub fn infer_subsort(self, premise: impl Into<String>, general_sort: impl Into<String>, output: impl Into<String>) -> Self {
+        self.push_step(Step::InferSubsort {
+            premise: premise.into(), general_sort: general_sort.into(), output: output.into(),
+        })
+    }
+
+    /// Replace only validated inference steps, retaining the authored Plan for persistence.
+    pub(crate) fn with_inference_expressions(&self, expressions: &std::collections::BTreeMap<usize, Expr>) -> Self {
+        let mut resolved = self.clone();
+        resolved.steps = self.steps.iter().enumerate().map(|(index, step)| {
+            expressions.get(&index).map_or_else(|| step.clone(), |expr| Step::WithColumns(vec![expr.clone()]))
+        }).collect();
+        resolved
+    }
+
     pub fn with_columns<I>(self, exprs: I) -> Self
     where
         I: IntoIterator<Item = Expr>,
@@ -328,6 +344,7 @@ impl Plan {
                 Step::Item(_) => "item".to_string(),
                 Step::Project(names) => format!("project [{}]", names.join(", ")),
                 Step::SelectWhere(name) => format!("select_where({name})"),
+                Step::InferSubsort { premise, general_sort, output } => format!("infer_subsort({premise} => {general_sort} as {output})"),
                 Step::Split(split) => format!("split({split:?})"),
                 Step::Batch(n) => format!("batch({n})"),
                 Step::DataOp(op) => format!("dataop({})", describe_dataop(op.op())),
@@ -433,6 +450,10 @@ impl Plan {
                 Step::SelectWhere(name) => (
                     "select_where".to_string(),
                     Some(serde_json::json!({ "feature": name })),
+                ),
+                Step::InferSubsort { premise, general_sort, output } => (
+                    "infer_subsort".to_string(),
+                    Some(serde_json::json!({ "premise": premise, "general_sort": general_sort, "output": output })),
                 ),
                 Step::Split(split) => {
                     split_hint = Some(format!("{split:?}"));
@@ -551,6 +572,9 @@ impl Plan {
     /// This is the strict path used to materialize a Plan: a step the Polars
     /// kernel cannot realize is an error, never a silent no-op.
     pub fn lower(&self, lf: GDSLazyFrame) -> Result<GDSLazyFrame, PlanError> {
+        if let Some((index, _)) = self.steps.iter().enumerate().find(|(_, step)| matches!(step, Step::InferSubsort { .. })) {
+            return Err(PlanError::Message(format!("plan step {index} (`infer_subsort`) needs a MetaFrame and its Form")));
+        }
         if let Some((index, step)) = self
             .steps
             .iter()
@@ -591,6 +615,7 @@ fn lower_tabular_steps(steps: &[Step], mut lf: GDSLazyFrame) -> GDSLazyFrame {
             Step::Item(item_expr) => lf.with_columns_exprs(vec![item_expr.clone()]),
             Step::Project(names) => lf.select_exprs(names.iter().map(|name| col(name)).collect()),
             Step::SelectWhere(name) => lf.filter(col(name)),
+            Step::InferSubsort { .. } => lf,
             Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => lf,
         };
     }
@@ -771,6 +796,7 @@ mod tests {
                 Step::Select(exprs) | Step::WithColumns(exprs) => exprs.iter().collect(),
                 Step::Project(_)
                 | Step::SelectWhere(_)
+                | Step::InferSubsort { .. }
                 | Step::Split(_)
                 | Step::Batch(_)
                 | Step::DataOp(_) => Vec::new(),

@@ -48,6 +48,13 @@ pub struct Evidence {
     pub fingerprint: String,
 }
 
+/// Why a seed could not be read, together with the input against which that was discovered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeedReadError {
+    pub ground: String,
+    pub evidence: Evidence,
+}
+
 impl Evidence {
     /// The check saw only part of the source.
     pub fn is_partial(&self) -> bool {
@@ -172,7 +179,14 @@ pub fn verdict(
     source: Option<&Evidence>,
 ) -> String {
     let check = match check {
-        Err(ground) => return format!("the seed cannot be read against the {scope}: {ground}"),
+        Err(ground) => {
+            let scope = source.map_or_else(|| scope.to_string(), Evidence::named);
+            let partial = source.filter(|evidence| evidence.is_partial()).map(|evidence| {
+                format!(" This is standing over the preview of the source ({} of {} rows), not over the full source.",
+                    evidence.rows_checked, evidence.source_rows)
+            }).unwrap_or_default();
+            return format!("the seed cannot be read against the {scope}: {ground}.{partial}");
+        }
         Ok(check) => check,
     };
     // the input names itself (`preview input (3 of 10 source rows)`); the appearance keeps its name
