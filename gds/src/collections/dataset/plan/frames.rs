@@ -6,8 +6,9 @@
 //! | frame | what it is |
 //! |---|---|
 //! | `plan` | one row: `name` (null when the Plan is unnamed) |
-//! | `steps` | one row per step: `position`, `kind` (`project`, `select_where`, `raw`) and `name` |
+//! | `steps` | one row per step: `position`, `kind` (`project`, `select_where`, `infer_subsort`, `raw`) and `name` |
 //! | `columns` | the columns of each `project` step: `position` of the step, `column_position`, `column` |
+//! | `inferences` | general sort and output column of each `infer_subsort` step; its premise is in `steps.name` |
 //!
 //! A `select_where` step names its Feature in `name`. A `raw` step is one that carries a Polars expression (`filter`, `select`,
 //! `with_columns`, `item`) or a control-plane hint (`split`, `batch`, `dataop`); `name` is its kind, and nothing else is stored: a Plan
@@ -249,6 +250,7 @@ mod tests {
             steps: vec![
                 PlanStep::Project(vec!["fileid".to_string(), "chars".to_string(), "long".to_string()]),
                 PlanStep::SelectWhere("long".to_string()),
+                PlanStep::InferSubsort { premise: "is_dog".to_string(), general_sort: "mammal".to_string(), output: "inferred_mammal".to_string() },
                 PlanStep::Raw("filter".to_string()),
                 PlanStep::Project(vec![]),
             ],
@@ -256,11 +258,12 @@ mod tests {
     }
 
     #[test]
-    fn a_plan_round_trips_through_three_frames_and_says_what_cannot_be_restored() {
+    fn a_plan_round_trips_through_four_frames_and_says_what_cannot_be_restored() {
         let before = plan();
         let frames = before.frames().expect("frames");
         assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "steps", "columns", "inferences"]);
         assert_eq!(frames.get("columns").unwrap().row_count(), 3);
+        assert_eq!(frames.get("inferences").unwrap().row_count(), 1);
         let after = round_trip(&before);
         assert_eq!(after, before);
         assert_eq!(after.unrestorable(), ["filter"]);

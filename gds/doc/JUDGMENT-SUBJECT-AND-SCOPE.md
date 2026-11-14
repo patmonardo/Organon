@@ -38,8 +38,8 @@ a Feature extended under the old hierarchy disagrees under the revised Form at t
 tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_judgment.rs`.
 
 *Limits, stated.* Only two subjects (a region and the whole frame are not here). Rows are positions in the appearance after the Plan, not stable row identities. The sentence must be one attribute test, and
-that attribute must be a column of the appearance. Only row judgments are reported. The Plan still only selects by a judgment; the inference
-`dog => mammal` is not built. Which of two conflicting judgments is wrong is not decided: the report names the row and both sentences.
+that attribute must be a column of the appearance. Only row judgments are reported. Plan now also has the bounded `infer_subsort` rule described below.
+Which of two conflicting judgments is wrong is not decided: the report names the row and both sentences.
 
 ## Gate 1: what the seed asserts (built, provisional)
 
@@ -132,8 +132,7 @@ different predicates whose truth differs by row, and both are meaningful in one 
    In the example, moving `whale` from `fish` to `mammal` changes `[kind='mammal']` and `[kind='fish']` and leaves `[kind='dog']`,
    `[kind='animal']` and `[kind='plant']` untouched. Not built: a judgment recording the hierarchy fingerprint its extension was made
    under, so a revision marks exactly the affected judgments stale.
-4. **Plan performs an inference among judgments**, after 1 to 3 are sound: for example from `is_dog` to `is_mammal` by subsumption, with the
-   Taxonomy as the ground. Today `select_where(feature)` is selection by one judgment, which is a narrower claim.
+4. **Plan performs a bounded inference among judgments (built).** `infer_subsort("is_dog", "mammal", "inferred_mammal")` requires an admitted row Feature marked by one attribute test, and the current Form must place its specific sort under the requested general sort. MetaFrame checks the warrant before lowering the Plan. On a row where the premise is true and the tested value belongs to its specific sort, the conclusion is true; otherwise it is null (undetermined by this inference). The authored step survives Plan frames and is checked again when restored and run. The stage keeps the premise, conclusion, tested attribute, both sorts, and taxonomy fingerprint in its in-memory inference record. This does not establish the Model's axiom or a general proof system; it is one local subsumption rule.
 
 ## Two horizons of change (stated 2026-11-13)
 

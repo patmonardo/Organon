@@ -615,7 +615,7 @@ fn lower_tabular_steps(steps: &[Step], mut lf: GDSLazyFrame) -> GDSLazyFrame {
             Step::Item(item_expr) => lf.with_columns_exprs(vec![item_expr.clone()]),
             Step::Project(names) => lf.select_exprs(names.iter().map(|name| col(name)).collect()),
             Step::SelectWhere(name) => lf.filter(col(name)),
-            Step::InferSubsort { .. } => lf,
+            Step::InferSubsort { .. } => panic!("infer_subsort needs MetaFrame validation before tabular lowering"),
             Step::Split(_) | Step::Batch(_) | Step::DataOp(_) => lf,
         };
     }

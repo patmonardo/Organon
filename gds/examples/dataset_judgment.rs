@@ -198,6 +198,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     print_report(&out.judgments());
     println!("{}", out.appearance().table().dataframe());
 
+    println!("\n== typed inference: dog judgment entails mammal ==");
+    let dog_plan = Plan::from_dataset(things()).infer_subsort("is_dog", "mammal", "inferred_mammal");
+    let inferred = client_call(&form, vec![judgment(&form, "is_dog", "dog")?], dog_plan)?
+        .materialize(&env, EvalMode::Fit)?;
+    let ground = &inferred.history().last().expect("stage").inferences[0];
+    println!("  {} => {} by the Form (taxonomy {})", ground.specific_sort, ground.general_sort, ground.taxonomy_fingerprint);
+    println!("  null means this inference makes no claim for that row");
+    println!("{}", inferred.appearance().table().dataframe());
+
     println!("\n== what the seed asserts: the oak row ==");
     println!("  The seed is [kind='animal'], and the DataFrame holds `oak`, a tree. The Model has to say what the seed claims of the rows.");
     for force in [SeedForce::Axiom, SeedForce::Focus] {
@@ -271,7 +280,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    println!("\n== the Plan expresses the inference: keep what the judgment holds of ==");
+    println!("\n== selection by a judgment: keep the rows where it holds ==");
     let fish_plan = || Plan::from_dataset(things()).select_where("is_fish").project(["thing", "kind", "is_fish"]);
     let before = client_call(&form, vec![judgment(&form, "is_fish", "fish")?], fish_plan())?;
     let kept_before = before.materialize(&env, EvalMode::Fit)?;

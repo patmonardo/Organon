@@ -22,7 +22,7 @@
 
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataframe::{col, lit, when, GDSDataFrame, GDSFrameError, GDSPlan};
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
 use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
@@ -42,13 +42,13 @@ use crate::collections::dataset::model::prep::{
 };
 use crate::collections::dataset::model::ModelSpec;
 
-use crate::collections::dataset::model::seed::{check_seed, Evidence, SeedCheck, SeedReadError};
+use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
 
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, Step};
 
 #[derive(Debug, thiserror::Error)]
 pub enum MetaFrameError {
@@ -72,6 +72,20 @@ pub enum MetaFrameError {
     /// provide. `refused` names any refused Feature the failure points at.
     #[error("the Plan does not resolve against the admitted Features: {reason}{refused}")]
     Unresolved { reason: String, refused: String },
+
+    #[error("Plan inference at step {step} is not warranted: {reason}")]
+    InvalidInference { step: usize, reason: String },
+}
+
+/// The checked ground of one Plan inference in a materialized stage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InferenceRecord {
+    pub premise: String,
+    pub output: String,
+    pub attribute: String,
+    pub specific_sort: String,
+    pub general_sort: String,
+    pub taxonomy_fingerprint: String,
 }
 
 /// The Concept as one deferred value: a prepared Model with its Features, and
@@ -304,8 +318,10 @@ impl MetaFrame {
         let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
         let admission = Admission::from_execution(&execution);
 
+        let (resolved_plan, inferences) = self.resolve_inferences(&admission, appearance.table().dataframe())?;
+
         let featured = execution.lazyframe.plan();
-        let lowered_frame = self.plan.lower(execution.lazyframe.clone())?;
+        let lowered_frame = resolved_plan.lower(execution.lazyframe.clone())?;
         let lowered = lowered_frame.plan();
         lowered
             .resolved()
@@ -333,6 +349,7 @@ impl MetaFrame {
             end,
             essence: evidenced,
             seed_input,
+            inferences,
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
@@ -343,6 +360,48 @@ impl MetaFrame {
             lowered,
             realized,
         })
+    }
+
+    fn resolve_inferences(&self, admission: &Admission, input: &DataFrame) -> Result<(Plan, Vec<InferenceRecord>), MetaFrameError> {
+        let mut expressions = std::collections::BTreeMap::new();
+        let mut records = Vec::new();
+        let mut used_outputs = std::collections::BTreeSet::new();
+        for (step, authored) in self.plan.steps().iter().enumerate() {
+            let Step::InferSubsort { premise, general_sort, output } = authored else { continue };
+            let fail = |reason: String| MetaFrameError::InvalidInference { step, reason };
+            if premise.is_empty() || output.is_empty() || general_sort.is_empty() {
+                return Err(fail("premise, sort, and output must be named".to_string()));
+            }
+            if !admission.admitted().iter().any(|name| name == premise) {
+                return Err(fail(format!("premise Feature `{premise}` was not admitted")));
+            }
+            let marked = self.essence.features.iter()
+                .find(|marked| marked.feature.name() == Some(premise.as_str()) && marked.subject == Subject::Row)
+                .ok_or_else(|| fail(format!("`{premise}` is not a judgment of each row")))?;
+            let (attribute, specific_sort) = marked.mark.as_ref().and_then(one_test)
+                .ok_or_else(|| fail(format!("`{premise}` is not one attribute-and-sort judgment")))?;
+            let taxonomy = self.schema.as_ref().and_then(|schema| schema.taxonomy())
+                .ok_or_else(|| fail("the Model's Form has no taxonomy".to_string()))?;
+            if !taxonomy.subsumes(general_sort, &specific_sort).map_err(|error| fail(error.to_string()))? {
+                return Err(fail(format!("`{specific_sort}` is not at or below `{general_sort}` in the Form")));
+            }
+            if output == premise || input.column(output).is_ok()
+                || self.essence.features.iter().any(|feature| feature.feature.name() == Some(output.as_str()))
+                || self.plan.added_columns().iter().any(|name| name == output)
+                || !used_outputs.insert(output.clone()) {
+                return Err(fail(format!("output `{output}` would overwrite an existing column or Feature")));
+            }
+            let cases = taxonomy.cases(&specific_sort);
+            let matches_specific = cases.iter().fold(lit(false), |any, case| any.or(col(&attribute).eq(lit(case.as_str()))));
+            let warranted = col(premise).eq(lit(true)).and(matches_specific);
+            expressions.insert(step, when(warranted).then(lit(true)).otherwise(lit(polars::prelude::NULL)).alias(output));
+            records.push(InferenceRecord {
+                premise: premise.clone(), output: output.clone(), attribute,
+                specific_sort, general_sort: general_sort.clone(),
+                taxonomy_fingerprint: taxonomy.fingerprint().map_err(|error| fail(error.to_string()))?,
+            });
+        }
+        Ok((self.plan.with_inference_expressions(&expressions), records))
     }
 }
 
@@ -412,6 +471,8 @@ pub struct StageRecord {
     /// the Model has no seed). Recorded here so that a Plan cannot make a counterexample disappear from the
     /// Model's record by filtering its row or dropping its column. In memory only: not yet written to `.frame/`.
     pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
+    /// The taxonomy grounds of Plan inferences validated for this stage.
+    pub inferences: Vec<InferenceRecord>,
 }
 
 /// What persists from one stage to the next: the Model's identity and the essence
@@ -871,11 +932,13 @@ fn unresolved(error: &str, admission: &Admission) -> MetaFrameError {
 
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataframe::pl::{NamedFrom, Series};
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::mediator::DialecticalBindingRelation;
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
+    use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::plan::PlanSource;
     use crate::tbl_def;
 
@@ -922,6 +985,39 @@ mod tests {
 
     fn column_names(dataset: &Dataset) -> Vec<String> {
         dataset.column_names()
+    }
+
+    #[test]
+    fn dog_judgment_infers_mammal_only_where_its_premise_holds() {
+        let mut form = FormBuilder::new();
+        form.root_sort("thing").unwrap();
+        form.sort_under("animal", "thing").unwrap();
+        form.sort_under("mammal", "animal").unwrap();
+        form.sort_under("dog", "mammal").unwrap();
+        form.sort_under("cat", "mammal").unwrap();
+        form.license_sort("kind", "thing").unwrap();
+        let schema = form.build().unwrap();
+        let source = Dataset::new(GDSDataFrame::new(DataFrame::new(3, vec![
+            Series::new("thing".into(), ["rex", "tom", "ghost"]).into(),
+            Series::new("kind".into(), [Some("dog"), Some("cat"), None]).into(),
+        ]).unwrap()));
+        let mark = FeatureMark::optional(
+            Feature::additive(PlanSource::Value(source.clone()), "is_dog", col("kind").eq(lit("dog"))),
+            parse_featstruct("[kind='dog']").unwrap(),
+        ).of_each_row();
+        let plan = Plan::from_dataset(source.clone()).infer_subsort("is_dog", "mammal", "inferred_mammal");
+        let frame = MetaFrame::build(spec("model:animals"), Some(parse_featstruct("[kind='animal']").unwrap()), vec![mark], plan)
+            .unwrap().with_schema(schema);
+        let out = frame.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
+        let answers: Vec<Option<bool>> = out.appearance().table().dataframe().column("inferred_mammal")
+            .unwrap().bool().unwrap().into_iter().collect();
+        assert_eq!(answers, [Some(true), None, None]);
+        assert_eq!(out.history().last().unwrap().inferences[0].specific_sort, "dog");
+        assert_eq!(out.history().last().unwrap().inferences[0].general_sort, "mammal");
+        let mut unwarranted = frame.clone();
+        unwarranted.plan = Plan::from_dataset(source).infer_subsort("is_dog", "cat", "inferred_cat");
+        assert!(matches!(unwarranted.materialize(&PlanEnv::new(), EvalMode::Fit),
+            Err(MetaFrameError::InvalidInference { .. })));
     }
 
     #[test]

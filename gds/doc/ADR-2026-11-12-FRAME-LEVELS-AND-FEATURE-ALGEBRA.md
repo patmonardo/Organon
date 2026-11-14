@@ -500,7 +500,7 @@ records the default (`Subject::Model`) accumulation. Details and limits (subject
 challenges the Model; a question that contradicts it is refused) or only names what the Model is about (a row outside it is outside the domain; the question is
 asked). `judgments().seed` reports the rows outside it and a stated verdict; the oak row is the example. The default, `Axiom`, is provisional. (2) The subject
 of a mark and the force of the seed are stored in the `mf/feature` and `mf/model` frames and restored, so a saved row judgment is not turned back into a Model
-assertion. Plan inference (`dog => mammal`) is not built. See `JUDGMENT-SUBJECT-AND-SCOPE.md`.
+assertion. A bounded Plan inference (`dog => mammal`) is now built and checked against an admitted row judgment and the Form; see `JUDGMENT-SUBJECT-AND-SCOPE.md` for its exact scope.
 
 *The Axiom's scope (same day).* The seed is checked against the Model's **input** (the source, before the Plan) and recorded on the stage, so a Plan cannot make a
 counterexample disappear from the Model's record by filtering the row or dropping the column; the appearance is reported separately, with a `hidden_by_plan`

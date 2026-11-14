@@ -127,6 +127,7 @@ impl ShellScript {
                 Step::Split(_) => Some("split"),
                 Step::Batch(_) => Some("batch"),
                 Step::DataOp(_) => Some("dataop"),
+                Step::InferSubsort { .. } => Some("infer_subsort"),
                 Step::Filter(_)
                 | Step::Select(_)
                 | Step::WithColumns(_)
