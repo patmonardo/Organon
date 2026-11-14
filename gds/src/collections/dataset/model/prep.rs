@@ -39,8 +39,8 @@
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::language::description::Description;
-use crate::collections::dataset::language::signature::Signature;
+use crate::collections::dataset::core::description::Description;
+use crate::collections::dataset::core::signature::Signature;
 use crate::collections::dataset::model::appropriateness::{unify_under, MarkError, MeaningSchema};
 use crate::collections::dataset::model::ModelSpec;
 

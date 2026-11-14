@@ -1,5 +1,6 @@
 pub mod ale;
-pub mod description;
+// Compatibility paths for consumers that formerly imported formal types here.
+pub use crate::collections::dataset::core::description;
 mod frames;
 pub mod grammar;
 pub mod lm;
@@ -7,14 +8,14 @@ mod manifest;
 pub mod module;
 pub mod parse;
 pub mod parser;
-pub mod signature;
+pub use crate::collections::dataset::core::signature;
 pub mod stats;
 pub mod stem;
 pub mod stemmer;
-pub mod structure;
+pub use crate::collections::dataset::core::structure;
 pub mod tag;
 pub mod tagger;
-pub mod taxonomy;
+pub use crate::collections::dataset::core::taxonomy;
 pub mod text;
 pub mod token;
 pub mod tokenizer;

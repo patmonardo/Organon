@@ -19,13 +19,13 @@ evidences Model).
 | bounded completeness: two types with a common subtype have a unique most general one | `Taxonomy::from_dag` refuses otherwise, naming the candidates | *built* |
 | patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the join; `repair_edges` writes the edges | *built* |
 | type unification, `unify_type` | `Taxonomy::unify` = `Dag::greatest_common_below` | *built* |
-| `T intro [F:V, ...]`: appropriateness, features with value restrictions | `language::signature::Signature` (`intro_frame`); `MeaningSchema` is still the flat predecessor | *built* as a Signature; `MeaningSchema` not yet a view of it |
+| `T intro [F:V, ...]`: appropriateness, features with value restrictions | `core::signature::Signature` (`intro_frame`); `MeaningSchema` is still the flat predecessor | *built* as a Signature; `MeaningSchema` not yet a view of it |
 | `approp(F, T)`: the restrictions from every supertype, unified; "incompatible restrictions" is an error | `Signature::approp`, derived by joins and a fold of rounds against the unify table; `IncompatibleRestrictions` | *built* |
 | each feature introduced at a unique most general type, else "multiply introduced" | `SignatureError::MultiplyIntroduced`, by joins | *built* |
 | acyclicity of appropriateness: no type may require a value of its own or a more specific type | `SignatureError::CyclicAppropriateness`, by `Dag` | *built* |
 | totally well-typed structure: every appropriate feature present, every value of the restricted type | `MeaningSchema::check` is *partial*: a mark is appropriate if it embeds | see section 3 |
-| type inference: the most general satisfier fills in the type and the missing features | `language::structure::Workspace` (unify by forwarding, then infer); `Description::mgsat` | *built* |
-| descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | `language::description::Description` with a parser (variables are NLTK's `?x`); no inequations | *built* |
+| type inference: the most general satisfier fills in the type and the missing features | `core::structure::Workspace` (unify by forwarding, then infer); `Description::mgsat` | *built* |
+| descriptions: `type \| variable \| f:d \| d,d \| d;d \| =\= d \| p==p` | `core::description::Description` with a parser (variables are NLTK's `?x`); no inequations | *built* |
 | satisfiable / entails / equivalent between descriptions | `Description::satisfiable`, `entails`, `equivalent`, `satisfied_by`; Box 1 does not use them yet | *built*, not wired |
 | `T cons Desc goal Goal`: a constraint every structure of the type satisfies, enforced once | `Signature::with_constraints` (`Type cons Description`, no `goal`, no disjunction); enforced by the `Workspace` | *built* (F) |
 | `bot` structure is the identity of unification; subsumption order on structures | `FeatStruct` (NLTK) unify and subsumes, untyped | *built* (untyped) |
@@ -95,12 +95,12 @@ Each slice is small, tested, and leaves the earlier ones working.
 1. **Taxonomy, finished** (A, B, G): *built*. Implicit `bot`; `NotBoundedComplete` names the
    repairing join; the unify table `(a, b, unifier)` is a frame, and the completeness check is
    the same join, tested against a pair loop on random hierarchies.
-2. **Signature** (C, D): *built* as `language::signature::Signature`: `Taxonomy` plus `intro`
+2. **Signature** (C, D): *built* as `core::signature::Signature`: `Taxonomy` plus `intro`
    declarations, `approp(F, T)` by join and a fold of rounds, and the three checks (incompatible
    restrictions, unique introduction, appropriateness acyclicity), each tested against a plain
    loop on random signatures. Still to do: `MeaningSchema` as a view of a Signature, not a
    parallel structure.
-3. **Description** (E): *built* as `language::description` and `language::structure`: `type`, `f:d`,
+3. **Description** (E): *built* as `core::description` and `core::structure`: `type`, `f:d`,
    `d,d`, `d;d`, variables, `p==p`, a parser, `mgsat`/`mgsats`, `satisfiable`, `entails`,
    `equivalent`. A structure is totally well-typed by construction (`is_total` is the definition,
    tested) and exports to NLTK's `FeatStruct` (`to_featstruct`). Disjunction gives a set of

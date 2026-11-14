@@ -26,8 +26,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use crate::collections::dataset::language::signature::{Signature, SignatureError};
-use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError, BOT};
+use crate::collections::dataset::core::signature::{Signature, SignatureError};
+use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError, BOT};
 
 /// An ALE signature that cannot be read or built.
 #[derive(Debug)]

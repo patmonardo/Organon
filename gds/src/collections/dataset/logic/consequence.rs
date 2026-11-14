@@ -25,7 +25,7 @@ use crate::collections::dataset::corpus::{
     ANNOTATION_COL_VALUE,
 };
 use crate::collections::dataset::language::module::ModulePayload;
-use crate::collections::dataset::language::taxonomy::{TaxonomyError, BOT};
+use crate::collections::dataset::core::taxonomy::{TaxonomyError, BOT};
 use crate::collections::dataset::language::{Description, DescriptionError};
 use crate::collections::dataset::logic::system::Logic;
 use crate::collections::dataset::logic::formula::Formula;
@@ -558,7 +558,7 @@ mod tests {
     use super::*;
     use crate::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
     use crate::collections::dataset::language::tagger::LookupTagger;
-    use crate::collections::dataset::language::taxonomy::Taxonomy;
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
     use crate::form::program::ProgramFeatureKind;
     use std::collections::HashMap;
@@ -781,7 +781,7 @@ mod tests {
         use crate::collections::dataset::language::module::{
             CorpusSelection, LanguageModule, ModuleProvenance,
         };
-        use crate::collections::dataset::language::signature::Signature;
+        use crate::collections::dataset::core::signature::Signature;
         let lists = Signature::new(
             Taxonomy::from_edges(
                 [

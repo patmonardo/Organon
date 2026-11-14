@@ -1,7 +1,6 @@
-//! `Taxonomy`: a type hierarchy as a Language module.
+//! `Taxonomy`: a type hierarchy shared by Model Forms and Language modules.
 //!
-//! A [`Vocabulary`](super::lm::Vocabulary) is linear: terms, counts, an UNK mask.
-//! A Taxonomy gives the terms an order. Each sort sits below the sorts more
+//! A Taxonomy gives terms an order. Each sort sits below the sorts more
 //! general than it (`NNP` is a kind of `NN`, `NN` of `N`), and an order is what
 //! lets a Model's Form say more than "one of these atoms": a value is
 //! *appropriate* when its sort is at or below the sort the Form asks for, and two

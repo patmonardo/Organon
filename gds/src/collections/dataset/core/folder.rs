@@ -1606,7 +1606,7 @@ mod tests {
     fn tagged_corpus() -> (Corpus, LayerForm) {
         use crate::collections::dataset::corpus::ValueReading;
         use crate::collections::dataset::language::tagger::LookupTagger;
-        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        use crate::collections::dataset::core::taxonomy::Taxonomy;
         use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
         let tagset = Taxonomy::from_edges(
             [
@@ -2048,7 +2048,7 @@ mod tests {
 
     #[test]
     fn the_hierarchy_and_the_refined_essence_survive_the_process() {
-        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        use crate::collections::dataset::core::taxonomy::Taxonomy;
         let hierarchical = || {
             MeaningSchema::new()
                 .with_taxonomy(
@@ -2399,7 +2399,7 @@ mod tests {
     fn animal_form() -> MeaningSchema {
         let edges = [("animal", "thing"), ("dog", "animal"), ("tree", "thing")].map(|(a, b)| (a.to_string(), b.to_string()));
         MeaningSchema::new()
-            .with_taxonomy(crate::collections::dataset::language::taxonomy::Taxonomy::from_edges(edges).expect("hierarchy"))
+            .with_taxonomy(crate::collections::dataset::core::taxonomy::Taxonomy::from_edges(edges).expect("hierarchy"))
             .sort("kind", "thing")
     }
 

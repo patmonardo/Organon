@@ -325,7 +325,7 @@ use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::language::module::{
     LanguageModule, ModuleRecord, PayloadRecord, PortRecord,
 };
-use crate::collections::dataset::language::taxonomy::Taxonomy;
+use crate::collections::dataset::core::taxonomy::Taxonomy;
 
 /// What the `lf` Frame's Language Concept holds at a stage: the Language modules, as given, in order.
 ///
@@ -882,11 +882,11 @@ mod driver_tests {
     use crate::collections::dataframe::{col, lit, when};
     use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
     use crate::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
-    use crate::collections::dataset::language::description::Description;
+    use crate::collections::dataset::core::description::Description;
     use crate::collections::dataset::language::module::{
         CorpusSelection, ModuleKind, ModuleProvenance, Port,
     };
-    use crate::collections::dataset::language::signature::Signature;
+    use crate::collections::dataset::core::signature::Signature;
     use crate::collections::dataset::language::tagger::LookupTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 

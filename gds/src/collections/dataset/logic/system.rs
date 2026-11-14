@@ -28,7 +28,7 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::dag::{Dag, DagError};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::{LanguageModule, Port};
-use crate::collections::dataset::language::taxonomy::Compatibility;
+use crate::collections::dataset::core::taxonomy::Compatibility;
 
 /// Why a module was not admitted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -444,7 +444,7 @@ mod tests {
     use crate::collections::dataset::language::module::{
         CorpusSelection, ModuleKind, ModuleProvenance,
     };
-    use crate::collections::dataset::language::taxonomy::Taxonomy;
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
 
     fn s(text: &str) -> String {
         text.to_string()

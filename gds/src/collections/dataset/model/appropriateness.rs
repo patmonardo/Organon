@@ -33,10 +33,10 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::language::description::{Description, DescriptionError};
-use crate::collections::dataset::language::signature::{Introduction, Signature, SignatureError};
-use crate::collections::dataset::language::structure::{NodeRef, Structure};
-use crate::collections::dataset::language::taxonomy::{
+use crate::collections::dataset::core::description::{Description, DescriptionError};
+use crate::collections::dataset::core::signature::{Introduction, Signature, SignatureError};
+use crate::collections::dataset::core::structure::{NodeRef, Structure};
+use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT,
 };
 

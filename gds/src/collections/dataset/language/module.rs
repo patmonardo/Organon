@@ -31,9 +31,9 @@ use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, ValueReading,
 };
 use crate::collections::dataset::language::lm::Vocabulary;
-use crate::collections::dataset::language::signature::{Signature, SignatureError};
+use crate::collections::dataset::core::signature::{Signature, SignatureError};
 use crate::collections::dataset::language::tagger::UnigramTagger;
-use crate::collections::dataset::language::taxonomy::{Taxonomy, TaxonomyError};
+use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 
 /// The content hash of a word-to-tag lexicon and its default tag.
@@ -744,7 +744,7 @@ impl LanguageModule {
                     let parsed: Result<Vec<_>, _> = constraints
                         .into_iter()
                         .map(|(sort, text)| {
-                            crate::collections::dataset::language::description::Description::parse(
+                            crate::collections::dataset::core::description::Description::parse(
                                 &text,
                             )
                             .map(|description| (sort, description))
@@ -753,7 +753,7 @@ impl LanguageModule {
                     let parsed = parsed.map_err(|error| {
                         ModuleError::Signature(SignatureError::Constraint {
                             sort: String::new(),
-                            error: crate::collections::dataset::language::structure::StructureError::UnknownSort(
+                            error: crate::collections::dataset::core::structure::StructureError::UnknownSort(
                                 error.to_string(),
                             ),
                         })

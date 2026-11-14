@@ -34,9 +34,9 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use crate::collections::dataset::language::signature::Signature;
-use crate::collections::dataset::language::structure::{Structure, StructureError, Workspace};
-use crate::collections::dataset::language::taxonomy::BOT;
+use crate::collections::dataset::core::signature::Signature;
+use crate::collections::dataset::core::structure::{Structure, StructureError, Workspace};
+use crate::collections::dataset::core::taxonomy::BOT;
 
 /// Disjunction multiplies: a description with more alternatives than this is refused.
 pub const MAX_ALTERNATIVES: usize = 1024;
@@ -647,7 +647,7 @@ impl Parser {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataset::language::taxonomy::Taxonomy;
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
 
     fn s(text: &str) -> String {
         text.to_string()
@@ -1045,7 +1045,7 @@ mod tests {
         cons: &[(&str, &str)],
     ) -> std::result::Result<
         Signature,
-        crate::collections::dataset::language::signature::SignatureError,
+        crate::collections::dataset::core::signature::SignatureError,
     > {
         Signature::new(
             Taxonomy::from_edges(edges.iter().map(|(a, b)| (s(a), s(b)))).unwrap(),
@@ -1171,7 +1171,7 @@ mod tests {
 
     #[test]
     fn a_bad_constraint_is_refused_when_it_is_declared() {
-        use crate::collections::dataset::language::signature::SignatureError;
+        use crate::collections::dataset::core::signature::SignatureError;
         let edges = [("a", "bot"), ("b", "bot"), ("c", "bot")];
         let intro = [("a", "f", "bot"), ("b", "g", "bot")];
 
@@ -1204,7 +1204,7 @@ mod tests {
 
     #[test]
     fn a_sort_nothing_can_satisfy_is_refused() {
-        use crate::collections::dataset::language::signature::SignatureError;
+        use crate::collections::dataset::core::signature::SignatureError;
         // A person's age is grown; an adult's is child: no adult exists.
         let error = constrained(
             &[
@@ -1227,7 +1227,7 @@ mod tests {
 
     #[test]
     fn constraints_that_make_structures_without_end_are_refused_not_hung() {
-        use crate::collections::dataset::language::signature::SignatureError;
+        use crate::collections::dataset::core::signature::SignatureError;
         // a needs an f that is a b; b needs a g that is an a: a, b, a, b, ...
         let error = constrained(
             &[("a", "bot"), ("b", "bot")],

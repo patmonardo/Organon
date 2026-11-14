@@ -42,9 +42,9 @@ use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError, DAG_N
 use crate::collections::dataset::core::dag_frame::{
     closure, reflexive_closure, DAG_ANCESTOR_COLUMN,
 };
-use crate::collections::dataset::language::description::Description;
-use crate::collections::dataset::language::structure::{StructureError, Workspace};
-use crate::collections::dataset::language::taxonomy::{
+use crate::collections::dataset::core::description::Description;
+use crate::collections::dataset::core::structure::{StructureError, Workspace};
+use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT, UNIFY_A_COLUMN, UNIFY_B_COLUMN,
     UNIFY_UNIFIER_COLUMN,
 };

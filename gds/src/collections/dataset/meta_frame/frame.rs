@@ -20,7 +20,7 @@
 //! eager: an admitted appearance is a persistent Frame, a realized determination,
 //! and the next stage reads it as such rather than as a deferred plan.
 
-use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
+use crate::collections::dataframe::pl::{Column, DataFrame, DataType, Expr, PolarsResult, Scalar};
 
 use crate::collections::dataframe::{col, lit, when, GDSDataFrame, GDSFrameError, GDSPlan};
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
@@ -28,7 +28,7 @@ use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::language::taxonomy::{Compatibility, TaxonomyError};
+use crate::collections::dataset::core::taxonomy::{Compatibility, TaxonomyError};
 use crate::collections::dataset::model::appropriateness::{
     unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings, SchemaDiff,
 };
@@ -394,7 +394,7 @@ impl MetaFrame {
             let cases = taxonomy.cases(&specific_sort);
             let matches_specific = cases.iter().fold(lit(false), |any, case| any.or(col(&attribute).eq(lit(case.as_str()))));
             let warranted = col(premise).eq(lit(true)).and(matches_specific);
-            expressions.insert(step, when(warranted).then(lit(true)).otherwise(lit(polars::prelude::NULL)).alias(output));
+            expressions.insert(step, when(warranted).then(lit(true)).otherwise(Expr::Literal(Scalar::null(DataType::Null).into())).alias(output));
             records.push(InferenceRecord {
                 premise: premise.clone(), output: output.clone(), attribute,
                 specific_sort, general_sort: general_sort.clone(),
@@ -1638,7 +1638,7 @@ mod tests {
 
     /// A tagger whose Form has a type hierarchy: `pos` is any word sort.
     fn hierarchical_tagger() -> MeaningSchema {
-        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        use crate::collections::dataset::core::taxonomy::Taxonomy;
         MeaningSchema::new()
             .with_taxonomy(
                 Taxonomy::from_edges(
@@ -2066,7 +2066,7 @@ mod tests {
 
     #[test]
     fn a_proposed_form_is_a_dry_run_that_says_what_it_would_do_to_the_features_here() {
-        use crate::collections::dataset::language::taxonomy::Taxonomy;
+        use crate::collections::dataset::core::taxonomy::Taxonomy;
         let meta_frame = MetaFrame::build(
             spec("model:tagger"),
             None,

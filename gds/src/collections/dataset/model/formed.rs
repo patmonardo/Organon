@@ -27,7 +27,7 @@ use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, Fea
 use crate::collections::dataset::model::appropriateness::{
     Inappropriate, Meaning, MeaningSchema, SchemaDiff,
 };
-use crate::collections::dataset::language::taxonomy::TaxonomyError;
+use crate::collections::dataset::core::taxonomy::TaxonomyError;
 
 /// A row: an attribute to a value (`Text`, `Number`, `Bool`, or `Null` for unsaid).
 pub type Row = FeatDict;

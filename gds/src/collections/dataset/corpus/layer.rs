@@ -40,7 +40,7 @@ use crate::collections::dataset::corpus::annotation::{
 };
 use crate::collections::dataset::corpus::core::Corpus;
 use crate::collections::dataset::feature::role::Provenance;
-use crate::collections::dataset::language::taxonomy::{
+use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
 use crate::collections::dataset::model::appropriateness::{

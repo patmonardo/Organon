@@ -27,7 +27,7 @@ use crate::collections::dataset::lab::compile::{
 };
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::FeatStructFrames;
-use crate::collections::dataset::language::taxonomy::Taxonomy;
+use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::prep::SeedForce;
 use crate::collections::dataframe::GDSDataFrame;

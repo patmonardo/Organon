@@ -508,7 +508,7 @@ mod tests {
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::language::module::Port;
     use crate::collections::dataset::language::tagger::LookupTagger;
-    use crate::collections::dataset::language::taxonomy::Taxonomy;
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
     use crate::collections::dataset::language::ModuleKind;
     use crate::collections::dataset::logic::ModuleRefusalReason;

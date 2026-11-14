@@ -216,7 +216,7 @@ the files; and migrating the older visible seven-fold `DatasetWorkspace` layout.
 
 A Feature adds columns and reads columns. When it reads a column another Feature adds it
 is below that Feature, and the dependencies form a `Dag` (`model::dependency`), the same
-shape as the Model's type hierarchy (`language::taxonomy`): the Model's DAG is the being,
+shape as the Model's type hierarchy (`core::taxonomy`): the Model's DAG is the being,
 the Feature DAG the doing.
 
 - **Order.** Features run providers first, whatever order they were written in; at each

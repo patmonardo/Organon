@@ -16,7 +16,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use crate::collections::dataset::language::taxonomy::{
+use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT,
 };
 use crate::collections::dataset::model::appropriateness::{MeaningSchema, SchemaChange, SchemaIssue};

@@ -8,9 +8,13 @@
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_frame_folder
+//! The dot stays in `gds/fixtures/collections/dataset/dataset_frame_folder`;
+//! rerun to inspect it.
+//! Use `-- --reset` to replace that example dot explicitly.
 
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::core::folder::FrameFolder;
+use gds::collections::dataset::feature::FeatureFrames;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
@@ -56,8 +60,31 @@ fn tree(path: &std::path::Path, depth: usize, out: &mut Vec<String>) {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dot = std::env::temp_dir().join("gds-example-frame-folder");
-    let _ = std::fs::remove_dir_all(&dot);
+    let dot = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_frame_folder");
+    let saved_frame = dot.join(".frame");
+    let reset = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("--reset") => true,
+        Some(other) => return Err(format!("unknown argument `{other}`; use --reset").into()),
+    };
+    if saved_frame.exists() && !reset {
+        let folder = FrameFolder::open(&dot)?;
+        folder.verify()?;
+        let stages = folder.stage_count()?;
+        println!("saved dot: {}", dot.display());
+        println!("verified stages: {stages}");
+        for stage in 0..stages {
+            let model = folder.read_model(stage)?;
+            let features: FeatureFrames = folder.read_concept("mf", stage)?;
+            println!("stage {stage}: model={} features={:?}", model.spec.id.0,
+                features.features.iter().map(|f| (&f.name, &f.status)).collect::<Vec<_>>());
+        }
+        return Ok(());
+    }
+    if reset && saved_frame.exists() {
+        std::fs::remove_dir_all(&saved_frame)?;
+    }
     std::fs::create_dir_all(&dot)?;
     println!("== a Dataset is a point: {} ==\n", dot.display());
 

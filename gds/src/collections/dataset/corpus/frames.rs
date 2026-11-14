@@ -27,7 +27,7 @@ use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::corpus::{
     AnnotationFrame, Corpus, DocumentFrame, LayerForm, LayerFormRecord, SourceFrame, ValueReading,
 };
-use crate::collections::dataset::language::taxonomy::Taxonomy;
+use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::Dataset;
 
 const SOURCES: &str = "sources";

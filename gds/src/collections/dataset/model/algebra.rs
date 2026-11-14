@@ -24,7 +24,7 @@ use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType};
 use crate::collections::dataset::core::dag::DagFrameError;
 use crate::collections::dataset::core::dag_frame::closure;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
-use crate::collections::dataset::language::taxonomy::TaxonomyError;
+use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::formed::{FormedFrame, Row, RowRefusal};
 
@@ -493,7 +493,7 @@ impl FormedFrame {
 fn form_of(
     attributes: BTreeMap<String, Meaning>,
     relations: &[Relation],
-    taxonomy: Option<&crate::collections::dataset::language::taxonomy::Taxonomy>,
+    taxonomy: Option<&crate::collections::dataset::core::taxonomy::Taxonomy>,
 ) -> MeaningSchema {
     // an agreement survives only where both its paths do
     let relations = relations

@@ -25,8 +25,8 @@ use std::fmt;
 use crate::collections::dataset::feature::featstruct::{
     FeatDict, FeatReentranceId, FeatStruct, FeatValue,
 };
-use crate::collections::dataset::language::signature::Signature;
-use crate::collections::dataset::language::taxonomy::Taxonomy;
+use crate::collections::dataset::core::signature::Signature;
+use crate::collections::dataset::core::taxonomy::Taxonomy;
 
 /// The feature that carries a node's sort in [`Structure::to_featstruct`].
 pub const SORT_KEY: &str = "*sort*";

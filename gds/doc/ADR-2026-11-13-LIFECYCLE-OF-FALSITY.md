@@ -41,7 +41,7 @@ Agent's proposal. Its lifecycle:
 | 1 | **Posited** | authored, not judged | `MetaFrame` (deferred), `LanguageModule` before admission, `Formula` parsed or not |
 | 2 | **Judged** | a verdict: `admitted`, `refused(reason, ground)`, or `deferred` | `Admission` (`meta_frame`), `Logic::admit_all` (`logic/system.rs`), `FirstOrder::prove` (`logic/consequence.rs`) |
 | 3 | **Grounded** | the verdict is recorded with its ground and the fingerprints it rests on | `mf/admission`, `StageRecord`, `ProofTrace` (premise fingerprint, calculus) |
-| 4 | **Consumed** | a refused candidate leaves no seed, or becomes a proposal, or is taken up by an Agent | `propose_form`, `Compatibility` (`language/taxonomy.rs`, `corpus/layer.rs`, `meta_frame`) |
+| 4 | **Consumed** | a refused candidate leaves no seed, or becomes a proposal, or is taken up by an Agent | `propose_form`, `Compatibility` (`core/taxonomy.rs`, `corpus/layer.rs`, `meta_frame`) |
 | 5 | **Re-judged** | the base changed, so the verdict is `stale` or `differs` and the candidate returns to 2 | `Replay::{Stale, Differs}`, `Drift`, `ModuleRefusalReason::Stale` |
 
 **Truth** is the `admitted` verdict at an End, with its grounds. It is provisional: state 5 can return it to 2.
