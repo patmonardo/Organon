@@ -266,6 +266,7 @@ impl Port {
 /// What kind of determination a module is.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ModuleKind {
+    FeatureJudgment,
     Vocabulary,
     Taxonomy,
     Signature,
@@ -279,6 +280,7 @@ pub enum ModuleKind {
 impl ModuleKind {
     pub fn as_str(&self) -> &str {
         match self {
+            Self::FeatureJudgment => "feature-judgment",
             Self::Vocabulary => "vocabulary",
             Self::Taxonomy => "taxonomy",
             Self::Signature => "signature",
@@ -326,6 +328,8 @@ impl ModuleProvenance {
 /// fingerprint the caller supplies.
 #[derive(Debug, Clone)]
 pub enum ModulePayload {
+    /// One admitted MetaFrame judgment, indexed by Corpus document.
+    FeatureJudgment(FeatureJudgment),
     Taxonomy(Taxonomy),
     Signature(Signature),
     Vocabulary(Vocabulary),
@@ -335,6 +339,23 @@ pub enum ModulePayload {
         default: String,
     },
     Opaque,
+}
+
+/// The realized values of one Feature, with the Model and stage that made them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FeatureJudgment {
+    pub model: String,
+    pub feature: String,
+    pub stage_end: String,
+    pub data_type: String,
+    pub values: BTreeMap<String, Option<String>>,
+}
+
+impl FeatureJudgment {
+    fn fingerprint(&self) -> String {
+        let bytes = serde_json::to_vec(self).expect("FeatureJudgment is serializable");
+        hex(&Sha256::digest(bytes))
+    }
 }
 
 /// An applied Corpus feature, with its base, its provenance and its Form.
@@ -350,6 +371,37 @@ pub struct LanguageModule {
 }
 
 impl LanguageModule {
+    /// Lift a realized Feature judgment into a Corpus-grounded Language module.
+    /// LogicFrame checks admission, full realization, and document alignment first.
+    pub(crate) fn from_feature_judgment(
+        id: impl Into<String>,
+        judgment: FeatureJudgment,
+        selection: CorpusSelection,
+    ) -> Self {
+        let content = judgment.fingerprint();
+        let provenance = ModuleProvenance::new(
+            selection,
+            format!("feature:{}", judgment.feature),
+            format!("model:{} stage:{}", judgment.model, judgment.stage_end),
+        );
+        let port = Port::new(judgment.feature.clone(), judgment.data_type.clone());
+        Self::new(
+            id,
+            ModuleKind::FeatureJudgment,
+            ModulePayload::FeatureJudgment(judgment),
+            content,
+            provenance,
+        )
+        .providing(port)
+    }
+
+    pub fn feature_judgment(&self) -> Option<&FeatureJudgment> {
+        match &self.payload {
+            ModulePayload::FeatureJudgment(judgment) => Some(judgment),
+            _ => None,
+        }
+    }
+
     fn new(
         id: impl Into<String>,
         kind: ModuleKind,
@@ -632,6 +684,7 @@ pub struct PortRecord {
 /// What a module is made of, as stored.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PayloadRecord {
+    FeatureJudgment(FeatureJudgment),
     Taxonomy(Taxonomy),
     Signature {
         taxonomy: Taxonomy,
@@ -671,6 +724,7 @@ impl ModuleKind {
     /// The kind named by `name` (as [`ModuleKind::as_str`] writes it).
     pub fn parse(name: &str) -> Self {
         match name {
+            "feature-judgment" => Self::FeatureJudgment,
             "vocabulary" => Self::Vocabulary,
             "taxonomy" => Self::Taxonomy,
             "signature" => Self::Signature,
@@ -692,6 +746,9 @@ impl LanguageModule {
             tagset: port.tagset.clone(),
         };
         let payload = match &self.payload {
+            ModulePayload::FeatureJudgment(judgment) => {
+                PayloadRecord::FeatureJudgment(judgment.clone())
+            }
             ModulePayload::Taxonomy(taxonomy) => PayloadRecord::Taxonomy(taxonomy.clone()),
             ModulePayload::Signature(signature) => PayloadRecord::Signature {
                 taxonomy: signature.taxonomy().clone(),
@@ -733,6 +790,7 @@ impl LanguageModule {
             tagset: port.tagset,
         };
         let payload = match record.payload {
+            PayloadRecord::FeatureJudgment(judgment) => ModulePayload::FeatureJudgment(judgment),
             PayloadRecord::Taxonomy(taxonomy) => ModulePayload::Taxonomy(taxonomy),
             PayloadRecord::Signature {
                 taxonomy,
@@ -774,6 +832,7 @@ impl LanguageModule {
         };
         // What the payload gives, where the crate can hold it: the stored content must be it.
         let held = match &payload {
+            ModulePayload::FeatureJudgment(judgment) => Some(judgment.fingerprint()),
             ModulePayload::Taxonomy(taxonomy) => taxonomy.fingerprint().ok(),
             ModulePayload::Signature(signature) => signature.fingerprint().ok(),
             ModulePayload::Vocabulary(vocabulary) => Some(vocabulary.fingerprint()),

@@ -6,25 +6,32 @@
 //! Document with its witness, each layer at its guideline), the admitted Language modules with their
 //! edges, the formulas, and the proofs of them. It reads a tagged layer as a first-order model (what is
 //! *true of the Corpus*) and asks what *follows from* the layer and its tagset, keeping each proof
-//! replayable. This runs one stage, writes it to `.frame/` whole (`lf/corpus`,
+//! replayable. The Model's Form licenses the Corpus layer, and the stage's Feature
+//! reads a count made from that layer's accepted annotations. Its admitted judgment
+//! is lifted into a Corpus-grounded Language module. The proof path still reads the
+//! layer directly; relating a proof to that judgment is later work.
+//! This runs one stage, writes it to `.frame/` whole (`lf/corpus`,
 //! `lf/language`, `lf/logic`), drops everything, resumes in a new process, advances to a second stage,
 //! and verifies the chain at both levels.
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_logic_frame
+//! The dot stays in `gds/fixtures/collections/dataset/dataset_logic_frame`.
+//! Use `-- --reset` to replace its saved stages explicitly.
 
 use std::collections::HashMap;
 
-use gds::collections::dataframe::{col, lit};
+use gds::collections::dataframe::{col, lit, JoinType};
 use gds::collections::dataset::core::folder::FrameFolder;
 use gds::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
-use gds::collections::dataset::language::module::{CorpusSelection, ModuleProvenance, Port};
+use gds::collections::dataset::language::module::CorpusSelection;
 use gds::collections::dataset::language::tagger::LookupTagger;
-use gds::collections::dataset::language::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
-use gds::collections::dataset::language::{LanguageModule, ModuleKind};
+use gds::collections::dataset::language::LanguageModule;
 use gds::collections::dataset::logic::Calculus;
-use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::model::builder::FormBuilder;
+use gds::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
 use gds::collections::dataset::prelude::*;
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
 
@@ -51,27 +58,48 @@ fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> FeatureMark {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dot = std::env::temp_dir().join("gds-example-logic-frame");
-    let _ = std::fs::remove_dir_all(&dot);
+    let dot = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_logic_frame");
+    let saved_frame = dot.join(".frame");
+    let reset = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("--reset") => true,
+        Some(other) => return Err(format!("unknown argument `{other}`; use --reset").into()),
+    };
+    if saved_frame.exists() && !reset {
+        let folder = FrameFolder::open(&dot)?;
+        folder.verify()?;
+        println!(
+            "saved dot: {} ({} verified stages)",
+            dot.display(),
+            folder.stage_count()?
+        );
+        return Ok(());
+    }
+    if reset && saved_frame.exists() {
+        std::fs::remove_dir_all(&saved_frame)?;
+    }
     std::fs::create_dir_all(&dot)?;
     let env = PlanEnv::new();
 
     {
         println!("== stage 0: build the Dyad and the triad ==");
-        let tagset = Taxonomy::from_edges(
-            [
-                ("N", "word"),
-                ("V", "word"),
-                ("DET", "word"),
-                ("NN", "N"),
-                ("VBZ", "V"),
-                ("DT", "DET"),
-            ]
-            .map(|(a, b)| (s(a), s(b))),
-        )?;
-        let form =
-            LayerForm::new("pos", tagset.clone(), "word")?.with_reading(ValueReading::After('/'));
-        let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"])?;
+        let mut builder = FormBuilder::new();
+        builder.root_sort("word")?;
+        for (sort, above) in [
+            ("N", "word"),
+            ("V", "word"),
+            ("DET", "word"),
+            ("NN", "N"),
+            ("VBZ", "V"),
+            ("DT", "DET"),
+        ] {
+            builder.sort_under(sort, above)?;
+        }
+        builder.license_sort("pos", "word")?;
+        let model_form = builder.build()?;
+        let form = LayerForm::from_form(&model_form, "pos")?.with_reading(ValueReading::After('/'));
+        let mut corpus = Corpus::from_texts(&["the dog barks", "a cat purrs", "barks purrs"])?;
         let dictionary = LookupTagger::new(HashMap::from([
             (s("the"), s("DT")),
             (s("a"), s("DT")),
@@ -86,16 +114,63 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &form.provenance("lookup", "dictionary")?,
         )?;
 
-        let mut frame = LogicFrame::build(
-            corpus,
+        // One empirical bridge: the Model's Feature reads a count of the Corpus
+        // annotations admitted under that same Form. The third document has no NN.
+        let accepted = corpus.layer_valuation(&form)?;
+        assert!(accepted.is_clean());
+        let noun_counts = accepted
+            .accepted()
+            .filter(col("value").eq(lit("NN")))?
+            .group_by(&["document"], &[col("value").count().alias("noun_count")])?
+            .rename_columns(&[("document", "fileid")])?;
+        let source =
+            corpus
+                .dataset()
+                .table()
+                .join_on(&noun_counts, &["fileid"], JoinType::Left, None)?;
+        corpus = corpus.revise(&Dataset::new(source))?;
+
+        let has_noun = FeatureMark::contingent(Feature::additive(
+            PlanSource::Value(corpus.dataset().clone()),
+            "has_noun",
+            col("noun_count").fill_null(lit(0_u32)).gt(lit(0_u32)),
+        ));
+        let meta_frame = MetaFrame::build(
             spec("model:curation"),
             None,
-            vec![adds("chars", col("text").str().len_chars())],
-            |plan| plan,
-            &env,
-            EvalMode::Fit,
+            vec![has_noun],
+            Plan::from_dataset(corpus.dataset().clone()),
         )?
-        .with_layer_form(form.clone());
+        .with_schema(model_form);
+
+        let mut frame = LogicFrame::open(corpus, meta_frame, &env, EvalMode::Fit)?
+            .with_layer_form(form.clone());
+        assert!(frame
+            .realized()
+            .expect("materialized")
+            .admission()
+            .is_admitted("has_noun"));
+        let noun_judgments: Vec<Option<bool>> = frame
+            .dyad()
+            .appearance()
+            .dataframe()
+            .dataframe()
+            .column("has_noun")?
+            .bool()?
+            .into_iter()
+            .collect();
+        assert_eq!(noun_judgments, [Some(true), Some(true), Some(false)]);
+        let noun_language = frame.language_from_feature("has_noun", "noun-judgment")?;
+        assert_eq!(
+            noun_language
+                .feature_judgment()
+                .expect("Feature judgment")
+                .values
+                .values()
+                .cloned()
+                .collect::<Vec<_>>(),
+            [Some(s("true")), Some(s("true")), Some(s("false"))]
+        );
         println!(
             "Dyad: appearance {:?}, determination `{}`",
             frame.dyad().appearance().column_names(),
@@ -110,14 +185,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "fit-unigram",
             "pos",
         )?;
-        let parser = LanguageModule::opaque(
-            "parser",
-            ModuleKind::Parser,
-            "parser-v1",
-            ModuleProvenance::new(CorpusSelection::default(), "authored", "by hand"),
-        )
-        .requiring(Port::new("pos", "word").in_tagset(tagset));
-        frame.admit_modules(vec![parser, tagger])?;
+        let vocabulary = LanguageModule::vocabulary_from(
+            "vocabulary",
+            frame.corpus(),
+            CorpusSelection::of(frame.corpus())?,
+            "fit-vocabulary",
+            &WhitespaceTokenizer,
+            1,
+        )?;
+        frame.admit_modules(vec![vocabulary, tagger, noun_language])?;
         println!(
             "Logic admitted (dependency order): {:?}",
             frame
@@ -183,6 +259,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n== a new process: resume from the folder ==");
     let folder = FrameFolder::open(&dot)?;
     let resumed = folder.resume_logic()?;
+    let restored_judgment = resumed
+        .lf
+        .logic
+        .modules()
+        .iter()
+        .find(|module| module.id() == "noun-judgment")
+        .and_then(LanguageModule::feature_judgment)
+        .expect("persisted Feature judgment");
+    assert_eq!(restored_judgment.feature, "has_noun");
+    assert_eq!(restored_judgment.values.len(), 3);
     println!(
         "stage {}: {} documents, layers {:?}, modules {:?}, {} formula(s); lf End {}",
         resumed.resumed.stage,
@@ -211,7 +297,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n== stage 1: advance the chain ==");
     let next = resumed.then(
         spec("model:second"),
-        vec![adds("long", col("chars").gt(lit(12_u32)))],
+        vec![adds("long", col("text").str().len_chars().gt(lit(12_u32)))],
         |plan| plan,
         &env,
         EvalMode::Fit,

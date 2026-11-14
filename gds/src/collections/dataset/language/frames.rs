@@ -388,6 +388,7 @@ struct Header {
     cutoff: Vec<Option<u64>>,
     unk_label: Vec<Option<String>>,
     default_tag: Vec<Option<String>>,
+    judgment: Vec<Option<String>>,
 }
 
 type Three = (Vec<String>, Vec<String>, Vec<String>);
@@ -459,10 +460,14 @@ impl Columns {
             }
         }
 
-        let (payload, cutoff, unk_label, default_tag) = match &record.payload {
+        let (payload, cutoff, unk_label, default_tag, judgment) = match &record.payload {
+            PayloadRecord::FeatureJudgment(judgment) => (
+                "feature-judgment", None, None, None,
+                Some(serde_json::to_string(judgment).map_err(|e| refused(e.to_string()))?),
+            ),
             PayloadRecord::Taxonomy(taxonomy) => {
                 self.sorts.add(id, "payload", None, taxonomy)?;
-                ("taxonomy", None, None, None)
+                ("taxonomy", None, None, None, None)
             }
             PayloadRecord::Signature {
                 taxonomy,
@@ -481,7 +486,7 @@ impl Columns {
                     self.constraints.1.push(sort.clone());
                     self.constraints.2.push(description.clone());
                 }
-                ("signature", None, None, None)
+                ("signature", None, None, None, None)
             }
             PayloadRecord::Vocabulary {
                 counts,
@@ -493,7 +498,7 @@ impl Columns {
                     self.counts.1.push(token.clone());
                     self.counts.2.push(*count as u64);
                 }
-                ("vocabulary", Some(*cutoff as u64), Some(unk_label.clone()), None)
+                ("vocabulary", Some(*cutoff as u64), Some(unk_label.clone()), None, None)
             }
             PayloadRecord::Lexicon { entries, default } => {
                 for (word, tag) in entries {
@@ -501,15 +506,16 @@ impl Columns {
                     self.lexicon.1.push(word.clone());
                     self.lexicon.2.push(tag.clone());
                 }
-                ("lexicon", None, None, Some(default.clone()))
+                ("lexicon", None, None, Some(default.clone()), None)
             }
-            PayloadRecord::Opaque => ("opaque", None, None, None),
+            PayloadRecord::Opaque => ("opaque", None, None, None, None),
         };
         let h = &mut self.header;
         h.payload.push(payload.to_string());
         h.cutoff.push(cutoff);
         h.unk_label.push(unk_label);
         h.default_tag.push(default_tag);
+        h.judgment.push(judgment);
         Ok(())
     }
 }
@@ -537,6 +543,7 @@ impl ConceptDriver for LanguageFrames {
                     ("cutoff", DataType::UInt64),
                     ("unk_label", text()),
                     ("default_tag", text()),
+                    ("judgment", text()),
                 ],
             ),
             closed(SELECTION, &["module", "kind", "key", "value"]),
@@ -608,6 +615,7 @@ impl ConceptDriver for LanguageFrames {
                     .opt_u64("cutoff", h.cutoff)
                     .opt_text("unk_label", h.unk_label)
                     .opt_text("default_tag", h.default_tag)
+                    .opt_text("judgment", h.judgment)
                     .build()?,
             )
             .with(
@@ -801,6 +809,7 @@ impl ConceptDriver for LanguageFrames {
         let (derivations, fingerprints) = (table.text("derivation")?, table.text("fingerprint")?);
         let (payloads, cutoffs) = (table.text("payload")?, table.opt_u64("cutoff")?);
         let (unks, defaults) = (table.opt_text("unk_label")?, table.opt_text("default_tag")?);
+        let judgments = table.opt_text("judgment")?;
 
         let mut modules = Vec::with_capacity(ids.len());
         for (row, id) in ids.iter().enumerate() {
@@ -822,6 +831,11 @@ impl ConceptDriver for LanguageFrames {
             }
             let held = |what: &str| refused(format!("`{id}` is a {what}, which has no tagset rows"));
             let payload = match payloads[row].as_str() {
+                "feature-judgment" => PayloadRecord::FeatureJudgment(
+                    serde_json::from_str(judgments[row].as_deref().ok_or_else(||
+                        refused(format!("`{id}` is a Feature judgment with no payload"))
+                    )?).map_err(|e| refused(format!("`{id}`: {e}")))?
+                ),
                 "taxonomy" => PayloadRecord::Taxonomy(taxonomy_of(id, "payload", None)?.ok_or_else(|| held("taxonomy"))?),
                 "signature" => PayloadRecord::Signature {
                     taxonomy: taxonomy_of(id, "payload", None)?.ok_or_else(|| held("signature"))?,

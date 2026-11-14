@@ -22,6 +22,7 @@
 //! change to any of them is a new End.
 
 use std::fmt;
+use std::collections::BTreeMap;
 
 use sha2::{Digest, Sha256};
 
@@ -30,7 +31,7 @@ use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
 use crate::collections::dataset::feature::featstruct::FeatStruct;
-use crate::collections::dataset::language::module::{CorpusSelection, LanguageModule};
+use crate::collections::dataset::language::module::{CorpusSelection, FeatureJudgment, LanguageModule};
 use crate::collections::dataset::logic::{
     Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
 };
@@ -110,6 +111,10 @@ pub enum LogicFrameError {
     Corpus(CorpusError),
     Layer(LayerError),
     Consequence(ConsequenceError),
+    /// The MetaFrame's full input is not the Corpus's working Dataset.
+    SourceMismatch { corpus: String, plan: String },
+    /// A Feature cannot be lifted as a Corpus-grounded judgment.
+    FeatureBridge(String),
     /// A layer was named that this LogicFrame has no Form for.
     UnknownLayer(String),
 }
@@ -121,6 +126,11 @@ impl fmt::Display for LogicFrameError {
             Self::Corpus(e) => write!(f, "logic frame: {e}"),
             Self::Layer(e) => write!(f, "logic frame: {e}"),
             Self::Consequence(e) => write!(f, "logic frame: {e}"),
+            Self::SourceMismatch { corpus, plan } => write!(
+                f,
+                "logic frame: MetaFrame Plan source {plan} differs from Corpus Dataset {corpus}"
+            ),
+            Self::FeatureBridge(reason) => write!(f, "logic frame: feature bridge: {reason}"),
             Self::UnknownLayer(layer) => {
                 write!(f, "logic frame: no Form was declared for layer `{layer}`")
             }
@@ -351,6 +361,83 @@ impl<D, M> LogicFrame<D, M> {
         self.realized.as_ref()
     }
 
+    /// Lift one admitted, fully materialized Feature column into Language as a
+    /// document-indexed judgment. The module retains the Model and stage identity;
+    /// the caller may then submit it to Logic alongside other modules.
+    pub fn language_from_feature(
+        &self,
+        feature: &str,
+        id: impl Into<String>,
+    ) -> Result<LanguageModule, LogicFrameError> {
+        let realized = self.realized.as_ref().ok_or_else(|| {
+            LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
+        })?;
+        if realized.mode() != EvalMode::Fit {
+            return Err(LogicFrameError::FeatureBridge(
+                "a complete Fit stage is required".into(),
+            ));
+        }
+        if !realized.admission().is_admitted(feature) {
+            return Err(LogicFrameError::FeatureBridge(format!(
+                "Feature `{feature}` was not admitted"
+            )));
+        }
+        let produces_column = realized.meta_frame().essence().features.iter().any(|mark| {
+            mark.feature.name() == Some(feature)
+                && mark.feature.plan().added_columns().iter().any(|name| name == feature)
+        });
+        if !produces_column {
+            return Err(LogicFrameError::FeatureBridge(format!(
+                "Feature `{feature}` does not produce a column of that name"
+            )));
+        }
+        let frame = realized.appearance().table();
+        let fileids = frame.get_column(DOCUMENT_COL_FILEID)
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let fileids = fileids.str()
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let column = frame.get_column(feature)
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let selection = CorpusSelection::of(&self.corpus)?;
+        let mut values = BTreeMap::new();
+        for (index, fileid) in fileids.into_iter().enumerate() {
+            let fileid = fileid.ok_or_else(|| LogicFrameError::FeatureBridge(
+                "a realized row has no document fileid".into()
+            ))?;
+            if !selection.documents().contains_key(fileid) {
+                return Err(LogicFrameError::FeatureBridge(format!(
+                    "realized row `{fileid}` has no Corpus witness"
+                )));
+            }
+            let value = column.get(index)
+                .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+            let value = if matches!(value, crate::collections::dataframe::pl::AnyValue::Null) {
+                None
+            } else {
+                Some(value.to_string())
+            };
+            if values.insert(fileid.to_string(), value).is_some() {
+                return Err(LogicFrameError::FeatureBridge(format!(
+                    "document `{fileid}` occurs more than once in the realized Feature"
+                )));
+            }
+        }
+        if values.len() != selection.documents().len() {
+            return Err(LogicFrameError::FeatureBridge(
+                "realized Feature does not cover every Corpus document".into(),
+            ));
+        }
+        let stage = realized.history().last().expect("realized stage has history");
+        let judgment = FeatureJudgment {
+            model: stage.model.clone(),
+            feature: feature.to_string(),
+            stage_end: stage.end.clone(),
+            data_type: column.dtype().to_string(),
+            values,
+        };
+        Ok(LanguageModule::from_feature_judgment(id, judgment, selection))
+    }
+
     /// Give the Logic these Language modules: it admits those whose requirements are met, in a type
     /// they accept, by admitted modules and whose base is still this Corpus, and refuses the rest with
     /// their grounds. Replaces the modules given before.
@@ -422,6 +509,20 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
+        // Check the full source even for Preview: the preview row limit belongs to
+        // materialization, not to the identity of the Corpus being modeled.
+        let source = meta_frame
+            .plan()
+            .source_dataset(env, EvalMode::Fit)
+            .map_err(MetaFrameError::from)?;
+        let corpus_fingerprint = corpus.dataset().table().fingerprint();
+        let plan_fingerprint = source.table().fingerprint();
+        if plan_fingerprint != corpus_fingerprint {
+            return Err(LogicFrameError::SourceMismatch {
+                corpus: corpus_fingerprint,
+                plan: plan_fingerprint,
+            });
+        }
         let materialization = meta_frame.materialize(env, mode)?;
         let history = materialization.history().to_vec();
         let dataset = materialization.appearance().clone();
@@ -603,6 +704,50 @@ mod tests {
     }
 
     #[test]
+    fn open_refuses_a_metaframe_sourced_from_another_corpus() {
+        let corpus = Corpus::from_texts(&["the dog barks"]).unwrap();
+        let other = Corpus::from_texts(&["a cat purrs"]).unwrap();
+        let meta = MetaFrame::build(
+            spec("model:foreign"),
+            None,
+            vec![adds("chars", col("text").str().len_chars())],
+            Plan::from_dataset(other.dataset().clone()),
+        )
+        .unwrap();
+
+        assert!(matches!(
+            LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit),
+            Err(LogicFrameError::SourceMismatch { corpus, plan }) if corpus != plan
+        ));
+    }
+
+    #[test]
+    fn open_checks_a_bound_plan_source_before_previewing() {
+        let corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).unwrap();
+        let other = Corpus::from_texts(&["the dog barks", "different text"]).unwrap();
+        let meta = MetaFrame::build(
+            spec("model:bound"),
+            None,
+            vec![adds("chars", col("text").str().len_chars())],
+            Plan::from_var("source"),
+        )
+        .unwrap();
+        let foreign = PlanEnv::new()
+            .bind_dataset("source", other.dataset().clone())
+            .with_preview_rows(1);
+        assert!(matches!(
+            LogicFrame::open(corpus.clone(), meta.clone(), &foreign, EvalMode::Preview),
+            Err(LogicFrameError::SourceMismatch { .. })
+        ));
+
+        let own = PlanEnv::new()
+            .bind_dataset("source", corpus.dataset().clone())
+            .with_preview_rows(1);
+        let frame = LogicFrame::open(corpus, meta, &own, EvalMode::Preview).unwrap();
+        assert_eq!(frame.dyad().appearance().row_count(), 1);
+    }
+
+    #[test]
     fn a_logic_frame_is_built_around_its_dyad() {
         let frame = frame(&form());
 
@@ -623,6 +768,48 @@ mod tests {
             CorpusSelection::of(frame.corpus()).unwrap().fingerprint()
         );
         assert!(frame.essence().is_none());
+    }
+
+    #[test]
+    fn an_admitted_feature_becomes_a_replayable_language_judgment() {
+        let mut frame = frame(&form());
+        let module = frame.language_from_feature("chars", "document-lengths").unwrap();
+        let judgment = module.feature_judgment().unwrap();
+        assert_eq!(judgment.model, "model:curation");
+        assert_eq!(judgment.feature, "chars");
+        assert_eq!(judgment.values.len(), 2);
+        let witnesses = frame.corpus().document_witnesses().unwrap();
+        assert_eq!(judgment.values.keys().collect::<Vec<_>>(),
+            witnesses.keys().collect::<Vec<_>>());
+        assert_eq!(module.to_record().fingerprint, module.fingerprint());
+        assert_eq!(
+            LanguageModule::from_record(module.to_record()).unwrap().feature_judgment(),
+            Some(judgment)
+        );
+        let mut altered = module.to_record();
+        let crate::collections::dataset::language::module::PayloadRecord::FeatureJudgment(
+            held,
+        ) = &mut altered.payload else { unreachable!() };
+        held.values.insert("doc/0".into(), Some("forged".into()));
+        assert!(LanguageModule::from_record(altered).is_err());
+        assert!(frame.admit_modules(vec![module]).unwrap().is_empty());
+        assert_eq!(frame.logic().modules().len(), 1);
+        assert!(matches!(
+            frame.language_from_feature("text", "forged"),
+            Err(LogicFrameError::FeatureBridge(_))
+        ));
+
+        let corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).unwrap();
+        let preview = LogicFrame::build(
+            corpus, spec("model:preview"), None,
+            vec![adds("chars", col("text").str().len_chars())],
+            |plan| plan,
+            &PlanEnv::new().with_preview_rows(1), EvalMode::Preview,
+        ).unwrap();
+        assert!(matches!(
+            preview.language_from_feature("chars", "partial"),
+            Err(LogicFrameError::FeatureBridge(_))
+        ));
     }
 
     #[test]
