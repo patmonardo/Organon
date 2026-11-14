@@ -32,7 +32,7 @@
 //! again, [`Resumed::restore`] runs it over new data under the Persistent Model, and
 //! [`FrameFolder::replay`] runs the whole stream over a new source.
 //!
-//! `lf/` is laid out but empty: the LogicFrame is not built yet.
+//! `lf/` is populated for stages written with [`FrameFolder::write_logic_frame`].
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -331,6 +331,82 @@ pub struct FrameFolder {
     frame: PathBuf,
 }
 
+/// A checked, read-only view of a persisted dot. Build it with
+/// [`FrameFolder::inspect`], then print it or examine its stages directly.
+#[derive(Debug, Clone)]
+pub struct FrameInspection {
+    pub path: PathBuf,
+    pub stages: Vec<InspectedStage>,
+}
+
+/// What one saved stage says at its Base, Meta, and optional Logic levels.
+#[derive(Debug, Clone)]
+pub struct InspectedStage {
+    pub record: StageEntry,
+    pub instances: Vec<Instance>,
+    pub features: FeatureFrames,
+    pub logic: Option<StoredLf>,
+}
+
+impl std::fmt::Display for FrameInspection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "{} ({} stage(s))", self.path.display(), self.stages.len())?;
+        for stage in &self.stages {
+            let record = &stage.record;
+            writeln!(f, "stage {:04} {} model={} rows={}",
+                record.stage, record.mode, record.model, record.rows)?;
+            for instance in &stage.instances {
+                writeln!(f, "  {} {} -> {}", instance.level, instance.beginning, instance.end)?;
+            }
+            writeln!(f, "  columns: {}", record.columns.join(", "))?;
+            if let Some(essence) = &record.essence {
+                writeln!(f, "  essence: {essence}")?;
+            }
+            for feature in &stage.features.features {
+                write!(f, "  feature {} [{}; {}] {}", feature.name,
+                    feature.subject, feature.modality, feature.status)?;
+                if let Some(mark) = &feature.mark {
+                    write!(f, " {}", format_featstruct(mark))?;
+                }
+                writeln!(f)?;
+                if let Some(ground) = &feature.ground {
+                    writeln!(f, "    ground: {ground}")?;
+                }
+            }
+            for (feature, provider) in stage.features.dependencies.edges() {
+                writeln!(f, "  feature edge: {feature} <- {provider}")?;
+            }
+            if let Some(logic) = &stage.logic {
+                writeln!(f, "  corpus: {} document(s), {} layer(s)",
+                    logic.corpus.document_count(), logic.layers.len())?;
+                for module in logic.logic.modules() {
+                    writeln!(f, "  language {} [{}] {}", module.id(),
+                        module.kind().as_str(), module.provenance().step)?;
+                    writeln!(f, "    derivation: {}", module.provenance().derivation)?;
+                    if let Some(judgment) = module.feature_judgment() {
+                        let true_rows = judgment.values.values()
+                            .filter(|value| value.as_deref() == Some("true")).count();
+                        let undetermined = judgment.values.values()
+                            .filter(|value| value.is_none()).count();
+                        writeln!(f, "    judgment {}: {} true, {} undetermined, {} document(s)",
+                            judgment.feature, true_rows, undetermined, judgment.values.len())?;
+                    }
+                }
+                for (module, provider) in logic.logic.dag().edges() {
+                    writeln!(f, "  logic edge: {module} <- {provider}")?;
+                }
+                for refusal in &logic.refused {
+                    writeln!(f, "  refused module {} [{}]: {}", refusal.module,
+                        refusal.reason.as_str(), refusal.ground)?;
+                }
+                writeln!(f, "  formulas: {}; proof attempts: {}",
+                    logic.formulas.len(), logic.proofs.len())?;
+            }
+        }
+        Ok(())
+    }
+}
+
 impl FrameFolder {
     /// Open the `.frame/` folder of `dot`, laying it out if it is not there yet.
     pub fn open(dot: impl AsRef<Path>) -> Result<Self, FrameFolderError> {
@@ -610,6 +686,30 @@ impl FrameFolder {
     /// Every stage's record, oldest first.
     pub fn records(&self) -> Result<Vec<StageEntry>, FrameFolderError> {
         (0..self.stage_count()?).map(|s| self.record(s)).collect()
+    }
+
+    /// Verify the saved dot, then read its stage chain for human inspection.
+    /// A malformed or altered Frame is returned as an error, not displayed as
+    /// though its contents were trusted.
+    pub fn inspect(&self) -> Result<FrameInspection, FrameFolderError> {
+        self.verify()?;
+        let stages = (0..self.stage_count()?)
+            .map(|stage| {
+                let instances = self.read_instances(stage)?;
+                let logic = if instances.iter().any(|instance| instance.level == "lf") {
+                    Some(self.read_lf(stage)?)
+                } else {
+                    None
+                };
+                Ok(InspectedStage {
+                    record: self.record(stage)?,
+                    instances,
+                    features: self.read_concept("mf", stage)?,
+                    logic,
+                })
+            })
+            .collect::<Result<Vec<_>, FrameFolderError>>()?;
+        Ok(FrameInspection { path: self.frame.clone(), stages })
     }
 
     pub fn read_appearance(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
@@ -1799,6 +1899,32 @@ mod tests {
         )]);
         frame.parse_formulas();
         frame
+    }
+
+    #[test]
+    fn inspection_displays_saved_levels_and_logic_without_inventing_missing_levels() {
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).unwrap();
+        let stage = run(MetaFrame::build(
+            spec("model:base"), None, vec![contingent("plus", 1)],
+            Plan::from_dataset(numbers([1, 2, 3])),
+        ).unwrap());
+        folder.write_stage(&stage).unwrap();
+        let first = folder.inspect().unwrap();
+        assert!(first.stages[0].logic.is_none());
+        let shown = first.to_string();
+        assert!(shown.contains("stage 0000 Fit model=model:base"), "{shown}");
+        assert!(shown.contains("feature plus"), "{shown}");
+        assert!(!shown.contains("  corpus:"), "{shown}");
+
+        let logic_dot = Dot::new();
+        let logic_folder = FrameFolder::open(&logic_dot.0).unwrap();
+        logic_folder.write_logic_frame(&logic_frame()).unwrap();
+        let shown = logic_folder.inspect().unwrap().to_string();
+        assert!(shown.contains("  lf "), "{shown}");
+        assert!(shown.contains("  corpus: 2 document(s)"), "{shown}");
+        assert!(shown.contains("  language tagger [tagger]"), "{shown}");
+        assert!(shown.contains("  formulas: 1; proof attempts: 0"), "{shown}");
     }
 
     #[test]

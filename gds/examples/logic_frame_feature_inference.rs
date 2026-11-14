@@ -2,14 +2,34 @@
 //! derives a broader judgment, and the LogicFrame carries both over a Corpus.
 //!
 //! Run with `cargo run -p gds --example logic_frame_feature_inference`.
+//! The dot stays in `gds/fixtures/collections/dataset/logic_frame_feature_inference`;
+//! rerun to inspect it, or use `-- --reset` to replace it explicitly.
 
 use gds::collections::dataframe::{col, lit};
+use gds::collections::dataset::core::folder::FrameFolder;
 use gds::collections::dataset::feature::featstruct::parse_featstruct;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::builder::FormBuilder;
 use gds::collections::dataset::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dot = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/logic_frame_feature_inference");
+    let saved_frame = dot.join(".frame");
+    let reset = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("--reset") => true,
+        Some(other) => return Err(format!("unknown argument `{other}`; use --reset").into()),
+    };
+    if saved_frame.exists() && !reset {
+        println!("{}", FrameFolder::open(&dot)?.inspect()?);
+        return Ok(());
+    }
+    if reset && saved_frame.exists() {
+        std::fs::remove_dir_all(&saved_frame)?;
+    }
+    std::fs::create_dir_all(&dot)?;
+
     let corpus = Corpus::from_texts(&["dog", "cat", "dog"])?;
     let mut form = FormBuilder::new();
     form.root_sort("animal")?;
@@ -59,5 +79,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Conclusion depends on: {:?}",
         frame.logic().upstream("mammals")
     );
+    let folder = FrameFolder::open(&dot)?;
+    folder.write_logic_frame(&frame)?;
+    println!("\n{}", folder.inspect()?);
     Ok(())
 }

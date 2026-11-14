@@ -68,12 +68,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     if saved_frame.exists() && !reset {
         let folder = FrameFolder::open(&dot)?;
-        folder.verify()?;
-        println!(
-            "saved dot: {} ({} verified stages)",
-            dot.display(),
-            folder.stage_count()?
-        );
+        println!("{}", folder.inspect()?);
         return Ok(());
     }
     if reset && saved_frame.exists() {
@@ -311,5 +306,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let stage = folder.write_logic_frame(&next)?;
     folder.verify()?;
     println!("stage {stage} written; the chain verifies at the Frame level and at the lf level ({} stages).", folder.stage_count()?);
+    println!("\n{}", folder.inspect()?);
     Ok(())
 }
