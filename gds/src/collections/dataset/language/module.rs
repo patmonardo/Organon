@@ -27,13 +27,13 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use crate::collections::dataset::core::signature::{Signature, SignatureError};
+use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, ValueReading,
 };
 use crate::collections::dataset::language::lm::Vocabulary;
-use crate::collections::dataset::core::signature::{Signature, SignatureError};
 use crate::collections::dataset::language::tagger::UnigramTagger;
-use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 
 /// The content hash of a word-to-tag lexicon and its default tag.
@@ -393,6 +393,42 @@ impl LanguageModule {
             provenance,
         )
         .providing(port)
+    }
+
+    /// A judgment obtained by a typed subsort step from an admitted judgment.
+    /// The premise fingerprint and Form are part of its provenance, and the
+    /// required port makes the dependency visible to Logic's admission DAG.
+    pub(crate) fn from_inferred_judgment(
+        id: impl Into<String>,
+        judgment: FeatureJudgment,
+        premise: &LanguageModule,
+        attribute: &str,
+        specific: &str,
+        general: &str,
+        taxonomy_fingerprint: &str,
+    ) -> Self {
+        let selection = premise.provenance.selection.clone();
+        let mut module = Self::from_feature_judgment(id, judgment, selection);
+        module.provenance.step = format!("infer_subsort:{}=>{}", specific, general);
+        module.provenance.derivation = format!(
+            "premise:{}@{} attribute:{} taxonomy:{}",
+            premise.id(),
+            premise.fingerprint(),
+            attribute,
+            taxonomy_fingerprint
+        );
+        module.requiring(Port::new(
+            premise
+                .feature_judgment()
+                .expect("a Feature premise")
+                .feature
+                .clone(),
+            premise
+                .feature_judgment()
+                .expect("a Feature premise")
+                .data_type
+                .clone(),
+        ))
     }
 
     pub fn feature_judgment(&self) -> Option<&FeatureJudgment> {

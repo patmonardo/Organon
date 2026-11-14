@@ -21,8 +21,8 @@
 //! witnesses, layers at their guidelines), the admitted modules and their edges, and the formulas, so a
 //! change to any of them is a new End.
 
-use std::fmt;
 use std::collections::BTreeMap;
+use std::fmt;
 
 use sha2::{Digest, Sha256};
 
@@ -31,14 +31,17 @@ use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
 use crate::collections::dataset::feature::featstruct::FeatStruct;
-use crate::collections::dataset::language::module::{CorpusSelection, FeatureJudgment, LanguageModule};
+use crate::collections::dataset::language::module::{
+    CorpusSelection, FeatureJudgment, LanguageModule,
+};
 use crate::collections::dataset::logic::{
     Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
 };
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
-use crate::collections::dataset::model::prep::FeatureMark;
+use crate::collections::dataset::model::prep::{FeatureMark, Subject};
+use crate::collections::dataset::model::seed::one_test;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::collections::dataset::Dataset;
@@ -112,7 +115,10 @@ pub enum LogicFrameError {
     Layer(LayerError),
     Consequence(ConsequenceError),
     /// The MetaFrame's full input is not the Corpus's working Dataset.
-    SourceMismatch { corpus: String, plan: String },
+    SourceMismatch {
+        corpus: String,
+        plan: String,
+    },
     /// A Feature cannot be lifted as a Corpus-grounded judgment.
     FeatureBridge(String),
     /// A layer was named that this LogicFrame has no Form for.
@@ -292,7 +298,10 @@ impl<D, M> LogicFrame<D, M> {
             .iter()
             .find(|form| form.layer() == layer)
             .ok_or_else(|| LogicFrameError::UnknownLayer(layer.to_string()))?;
-        Ok(FirstOrder::of(&self.corpus.layer_valuation(form)?, disjoint)?)
+        Ok(FirstOrder::of(
+            &self.corpus.layer_valuation(form)?,
+            disjoint,
+        )?)
     }
 
     /// Try to prove each parsed formula from `layer` (its facts and its tagset), keeping every
@@ -384,7 +393,12 @@ impl<D, M> LogicFrame<D, M> {
         }
         let produces_column = realized.meta_frame().essence().features.iter().any(|mark| {
             mark.feature.name() == Some(feature)
-                && mark.feature.plan().added_columns().iter().any(|name| name == feature)
+                && mark
+                    .feature
+                    .plan()
+                    .added_columns()
+                    .iter()
+                    .any(|name| name == feature)
         });
         if !produces_column {
             return Err(LogicFrameError::FeatureBridge(format!(
@@ -392,29 +406,36 @@ impl<D, M> LogicFrame<D, M> {
             )));
         }
         let frame = realized.appearance().table();
-        let fileids = frame.get_column(DOCUMENT_COL_FILEID)
+        let fileids = frame
+            .get_column(DOCUMENT_COL_FILEID)
             .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let fileids = fileids.str()
+        let fileids = fileids
+            .str()
             .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let column = frame.get_column(feature)
+        let column = frame
+            .get_column(feature)
             .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
         let selection = CorpusSelection::of(&self.corpus)?;
         let mut values = BTreeMap::new();
         for (index, fileid) in fileids.into_iter().enumerate() {
-            let fileid = fileid.ok_or_else(|| LogicFrameError::FeatureBridge(
-                "a realized row has no document fileid".into()
-            ))?;
+            let fileid = fileid.ok_or_else(|| {
+                LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
+            })?;
             if !selection.documents().contains_key(fileid) {
                 return Err(LogicFrameError::FeatureBridge(format!(
                     "realized row `{fileid}` has no Corpus witness"
                 )));
             }
-            let value = column.get(index)
+            let value = column
+                .get(index)
                 .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-            let value = if matches!(value, crate::collections::dataframe::pl::AnyValue::Null) {
-                None
-            } else {
-                Some(value.to_string())
+            let value = match value {
+                crate::collections::dataframe::pl::AnyValue::Null => None,
+                crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
+                crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
+                    Some(text.to_string())
+                }
+                other => Some(other.to_string()),
             };
             if values.insert(fileid.to_string(), value).is_some() {
                 return Err(LogicFrameError::FeatureBridge(format!(
@@ -427,7 +448,10 @@ impl<D, M> LogicFrame<D, M> {
                 "realized Feature does not cover every Corpus document".into(),
             ));
         }
-        let stage = realized.history().last().expect("realized stage has history");
+        let stage = realized
+            .history()
+            .last()
+            .expect("realized stage has history");
         let judgment = FeatureJudgment {
             model: stage.model.clone(),
             feature: feature.to_string(),
@@ -435,7 +459,104 @@ impl<D, M> LogicFrame<D, M> {
             data_type: column.dtype().to_string(),
             values,
         };
-        Ok(LanguageModule::from_feature_judgment(id, judgment, selection))
+        Ok(LanguageModule::from_feature_judgment(
+            id, judgment, selection,
+        ))
+    }
+
+    /// Infer a broader sort from an admitted row Feature judgment and the
+    /// realized Corpus rows. Logic owns the rule; this Frame supplies the
+    /// MetaFrame mark, Form, and document-indexed attribute witnesses.
+    pub fn infer_feature_subsort(
+        &self,
+        premise_id: &str,
+        general_sort: &str,
+        output_id: &str,
+        output_feature: &str,
+    ) -> Result<LanguageModule, LogicFrameError> {
+        let premise = self.logic.module(premise_id).ok_or_else(|| {
+            LogicFrameError::FeatureBridge(format!("premise `{premise_id}` is not admitted"))
+        })?;
+        let judgment = premise.feature_judgment().ok_or_else(|| {
+            LogicFrameError::FeatureBridge(format!("`{premise_id}` is not a Feature judgment"))
+        })?;
+        let realized = self.realized.as_ref().ok_or_else(|| {
+            LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
+        })?;
+        let current = self.language_from_feature(&judgment.feature, premise_id)?;
+        if current.feature_judgment() != Some(judgment) {
+            return Err(LogicFrameError::FeatureBridge(
+                "the admitted premise differs from the current MetaFrame judgment".into(),
+            ));
+        }
+        let marked = realized
+            .meta_frame()
+            .essence()
+            .features
+            .iter()
+            .find(|marked| {
+                marked.feature.name() == Some(&judgment.feature) && marked.subject == Subject::Row
+            })
+            .ok_or_else(|| {
+                LogicFrameError::FeatureBridge("the premise has no row judgment mark".into())
+            })?;
+        let (attribute, specific_sort) =
+            marked.mark.as_ref().and_then(one_test).ok_or_else(|| {
+                LogicFrameError::FeatureBridge(
+                    "the premise mark is not one attribute-and-sort judgment".into(),
+                )
+            })?;
+        let taxonomy = realized
+            .meta_frame()
+            .schema()
+            .and_then(|schema| schema.taxonomy())
+            .ok_or_else(|| {
+                LogicFrameError::FeatureBridge("the Model's Form has no taxonomy".into())
+            })?;
+        let frame = realized.appearance().table();
+        let fileid_column = frame
+            .get_column(DOCUMENT_COL_FILEID)
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let fileids = fileid_column
+            .str()
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let column = frame
+            .get_column(&attribute)
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let mut witnesses = BTreeMap::new();
+        for (index, fileid) in fileids.into_iter().enumerate() {
+            let fileid = fileid.ok_or_else(|| {
+                LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
+            })?;
+            let value = column
+                .get(index)
+                .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+            let value = match value {
+                crate::collections::dataframe::pl::AnyValue::Null => None,
+                crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
+                crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
+                    Some(text.to_string())
+                }
+                other => Some(other.to_string()),
+            };
+            if witnesses.insert(fileid.to_string(), value).is_some() {
+                return Err(LogicFrameError::FeatureBridge(format!(
+                    "document `{fileid}` occurs more than once in the realized attribute"
+                )));
+            }
+        }
+        self.logic
+            .infer_subsort(
+                premise_id,
+                output_id,
+                output_feature,
+                &attribute,
+                &specific_sort,
+                general_sort,
+                taxonomy,
+                &witnesses,
+            )
+            .map_err(LogicFrameError::FeatureBridge)
     }
 
     /// Give the Logic these Language modules: it admits those whose requirements are met, in a type
@@ -605,14 +726,16 @@ mod tests {
 
     use super::*;
     use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::corpus::ValueReading;
+    use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::language::module::Port;
     use crate::collections::dataset::language::tagger::LookupTagger;
-    use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
     use crate::collections::dataset::language::ModuleKind;
     use crate::collections::dataset::logic::ModuleRefusalReason;
+    use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
     use crate::collections::dataset::plan::PlanSource;
     use crate::form::program::ProgramFeatureKind;
@@ -773,23 +896,31 @@ mod tests {
     #[test]
     fn an_admitted_feature_becomes_a_replayable_language_judgment() {
         let mut frame = frame(&form());
-        let module = frame.language_from_feature("chars", "document-lengths").unwrap();
+        let module = frame
+            .language_from_feature("chars", "document-lengths")
+            .unwrap();
         let judgment = module.feature_judgment().unwrap();
         assert_eq!(judgment.model, "model:curation");
         assert_eq!(judgment.feature, "chars");
         assert_eq!(judgment.values.len(), 2);
         let witnesses = frame.corpus().document_witnesses().unwrap();
-        assert_eq!(judgment.values.keys().collect::<Vec<_>>(),
-            witnesses.keys().collect::<Vec<_>>());
+        assert_eq!(
+            judgment.values.keys().collect::<Vec<_>>(),
+            witnesses.keys().collect::<Vec<_>>()
+        );
         assert_eq!(module.to_record().fingerprint, module.fingerprint());
         assert_eq!(
-            LanguageModule::from_record(module.to_record()).unwrap().feature_judgment(),
+            LanguageModule::from_record(module.to_record())
+                .unwrap()
+                .feature_judgment(),
             Some(judgment)
         );
         let mut altered = module.to_record();
-        let crate::collections::dataset::language::module::PayloadRecord::FeatureJudgment(
-            held,
-        ) = &mut altered.payload else { unreachable!() };
+        let crate::collections::dataset::language::module::PayloadRecord::FeatureJudgment(held) =
+            &mut altered.payload
+        else {
+            unreachable!()
+        };
         held.values.insert("doc/0".into(), Some("forged".into()));
         assert!(LanguageModule::from_record(altered).is_err());
         assert!(frame.admit_modules(vec![module]).unwrap().is_empty());
@@ -801,15 +932,80 @@ mod tests {
 
         let corpus = Corpus::from_texts(&["the dog barks", "a cat purrs"]).unwrap();
         let preview = LogicFrame::build(
-            corpus, spec("model:preview"), None,
+            corpus,
+            spec("model:preview"),
+            None,
             vec![adds("chars", col("text").str().len_chars())],
             |plan| plan,
-            &PlanEnv::new().with_preview_rows(1), EvalMode::Preview,
-        ).unwrap();
+            &PlanEnv::new().with_preview_rows(1),
+            EvalMode::Preview,
+        )
+        .unwrap();
         assert!(matches!(
             preview.language_from_feature("chars", "partial"),
             Err(LogicFrameError::FeatureBridge(_))
         ));
+    }
+
+    #[test]
+    fn admitted_dog_judgment_infers_mammal_across_the_frame_boundary() {
+        let corpus = Corpus::from_texts(&["dog", "cat", "dog"]).unwrap();
+        let mut form = FormBuilder::new();
+        form.root_sort("animal").unwrap();
+        form.sort_under("mammal", "animal").unwrap();
+        form.sort_under("dog", "mammal").unwrap();
+        form.sort_under("cat", "mammal").unwrap();
+        form.license_sort("text", "animal").unwrap();
+        let mark = FeatureMark::optional(
+            Feature::additive(
+                PlanSource::Var("ds".into()),
+                "is_dog",
+                col("text").eq(lit("dog")),
+            ),
+            parse_featstruct("[text='dog']").unwrap(),
+        )
+        .of_each_row();
+        let meta = MetaFrame::build(
+            spec("model:animals"),
+            None,
+            vec![mark],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )
+        .unwrap()
+        .with_schema(form.build().unwrap());
+        let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
+        assert!(matches!(
+            frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal"),
+            Err(LogicFrameError::FeatureBridge(_))
+        ));
+        let premise = frame.language_from_feature("is_dog", "dogs").unwrap();
+        assert!(frame
+            .admit_modules(vec![premise.clone()])
+            .unwrap()
+            .is_empty());
+        let inferred = frame
+            .infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")
+            .unwrap();
+        let values = &inferred.feature_judgment().unwrap().values;
+        assert_eq!(values.get("doc/0"), Some(&Some("true".into())));
+        assert_eq!(values.get("doc/1"), Some(&None));
+        assert_eq!(values.get("doc/2"), Some(&Some("true".into())));
+        assert_eq!(inferred.requires()[0].attribute, "is_dog");
+        assert!(matches!(
+            frame.infer_feature_subsort("dogs", "cat", "cats", "is_cat"),
+            Err(LogicFrameError::FeatureBridge(_))
+        ));
+        assert_eq!(
+            LanguageModule::from_record(inferred.to_record())
+                .unwrap()
+                .feature_judgment(),
+            inferred.feature_judgment()
+        );
+        assert!(frame
+            .admit_modules(vec![premise, inferred])
+            .unwrap()
+            .is_empty());
+        assert!(frame.logic().upstream("mammals").contains("dogs"));
     }
 
     #[test]
@@ -938,7 +1134,11 @@ mod tests {
             .to_vec();
         assert_eq!(proofs.len(), 1);
         assert!(proofs[0].proved, "{}", proofs[0].trace);
-        assert_ne!(frame.lf_end().expect("end"), before, "a proof is part of the End");
+        assert_ne!(
+            frame.lf_end().expect("end"),
+            before,
+            "a proof is part of the End"
+        );
         assert_eq!(frame.replay_proofs().expect("replay"), [Replay::Holds]);
 
         // The Form of the layer changes under the proof: another guideline, so the proof is stale.

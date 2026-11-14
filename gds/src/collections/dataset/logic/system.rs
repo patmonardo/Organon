@@ -26,9 +26,9 @@ use sha2::{Digest, Sha256};
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::dag::{Dag, DagError};
+use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
-use crate::collections::dataset::language::module::{LanguageModule, Port};
-use crate::collections::dataset::core::taxonomy::Compatibility;
+use crate::collections::dataset::language::module::{FeatureJudgment, LanguageModule, Port};
 
 /// Why a module was not admitted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,6 +161,80 @@ impl LogicAdmission {
 }
 
 impl Logic {
+    /// Carry an admitted row judgment through one taxonomic subsumption.
+    /// A true conclusion requires both a true premise and a witnessed row
+    /// value within the specific sort. Other rows remain undetermined.
+    pub fn infer_subsort(
+        &self,
+        premise_id: &str,
+        output_id: &str,
+        output_feature: &str,
+        attribute: &str,
+        specific: &str,
+        general: &str,
+        taxonomy: &Taxonomy,
+        witnesses: &BTreeMap<String, Option<String>>,
+    ) -> Result<LanguageModule, String> {
+        let premise = self
+            .module(premise_id)
+            .ok_or_else(|| format!("premise module `{premise_id}` is not admitted"))?;
+        let judgment = premise
+            .feature_judgment()
+            .ok_or_else(|| format!("module `{premise_id}` is not a Feature judgment"))?;
+        if output_id.is_empty()
+            || output_id == premise_id
+            || output_feature.is_empty()
+            || output_feature == judgment.feature
+        {
+            return Err("the inferred module and Feature need distinct names".into());
+        }
+        if judgment.data_type != "bool" && judgment.data_type != "Boolean" {
+            return Err(format!("premise `{premise_id}` is not Boolean"));
+        }
+        if !taxonomy
+            .subsumes(general, specific)
+            .map_err(|e| e.to_string())?
+        {
+            return Err(format!("`{specific}` is not at or below `{general}`"));
+        }
+        if judgment.values.keys().ne(witnesses.keys()) {
+            return Err("premise and attribute witnesses cover different documents".into());
+        }
+        let cases = taxonomy.cases(specific);
+        let mut values = BTreeMap::new();
+        for (fileid, value) in &judgment.values {
+            if !matches!(value.as_deref(), None | Some("true") | Some("false")) {
+                return Err(format!("premise at `{fileid}` is not Boolean"));
+            }
+            let witnessed = witnesses.get(fileid).and_then(Option::as_deref);
+            let conclusion = if value.as_deref() == Some("true")
+                && witnessed.is_some_and(|sort| cases.contains(sort))
+            {
+                Some("true".to_string())
+            } else {
+                None
+            };
+            values.insert(fileid.clone(), conclusion);
+        }
+        let derived = FeatureJudgment {
+            model: judgment.model.clone(),
+            feature: output_feature.to_string(),
+            stage_end: judgment.stage_end.clone(),
+            data_type: judgment.data_type.clone(),
+            values,
+        };
+        let fingerprint = taxonomy.fingerprint().map_err(|e| e.to_string())?;
+        Ok(LanguageModule::from_inferred_judgment(
+            output_id,
+            derived,
+            premise,
+            attribute,
+            specific,
+            general,
+            &fingerprint,
+        ))
+    }
+
     /// Admit `modules`, written in this order. If a `corpus` is given, a module whose base is no longer
     /// that Corpus is refused as stale. Refusals are kept, in the order the modules were written.
     pub fn admit_all(
@@ -441,10 +515,10 @@ impl fmt::Display for ModuleRefusal {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::language::module::{
         CorpusSelection, ModuleKind, ModuleProvenance,
     };
-    use crate::collections::dataset::core::taxonomy::Taxonomy;
 
     fn s(text: &str) -> String {
         text.to_string()
