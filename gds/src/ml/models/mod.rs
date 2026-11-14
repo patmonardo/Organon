@@ -12,6 +12,7 @@ pub mod regression_trainer_factory;
 pub mod svm;
 pub mod training_method;
 
+pub use automl::*;
 pub use base::*;
 pub use classifier_factory::*;
 pub use classifier_trainer_factory::*;

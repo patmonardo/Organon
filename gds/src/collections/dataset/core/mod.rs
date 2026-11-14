@@ -31,21 +31,19 @@ pub mod workspace;
 pub use artifact::*;
 pub use catalog::*;
 pub use dag::*;
-pub use dag_frame::{
-    closure as dag_closure, closure_by_squaring as dag_closure_by_squaring, layers as dag_layers,
-    roll_up as dag_roll_up, DAG_ANCESTOR_COLUMN, DAG_DEPTH_COLUMN, DAG_LAYER_COLUMN,
-};
+pub use dag_frame::*;
 pub use dataset::*;
+pub use description::*;
 pub use error::*;
-pub use folder::{FrameFolder, FrameFolderError};
-pub use frame::{
-    ConceptDriver, ConceptFrames, ConceptPrint, FrameError, FrameSchema, Instance, LEVELS,
-};
+pub use folder::*;
+pub use frame::*;
 pub use graph::*;
 pub use io::*;
 pub use metrics::*;
 pub use plugin::*;
 pub use schema::*;
 pub use stdlib::*;
-pub use table::{Rows, Table};
+pub use structure::*;
+pub use table::*;
+pub use taxonomy::*;
 pub use workspace::*;
