@@ -58,11 +58,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Each Feature adds one named column. The last three are the ones that go wrong.",
     );
     let source = || PlanSource::Value(dataset.clone());
-    let token_len = Feature::additive(source(), "token_len", col("token").str().len_chars());
-    let is_long = Feature::additive(source(), "is_long", col("token_len").gt(lit(7_u32)));
+    let token_len = Feature::additive("token_len", col("token").str().len_chars());
+    let is_long = Feature::additive("is_long", col("token_len").gt(lit(7_u32)));
     let only_token = Feature::new(Plan::new(source()).select([col("token")])).named("only_token");
-    let lemma_len = Feature::additive(source(), "lemma_len", col("lemma").str().len_chars());
-    let verb_flag = Feature::additive(source(), "verb_flag", col("term_id").gt(lit(0_i64)));
+    let lemma_len = Feature::additive("lemma_len", col("lemma").str().len_chars());
+    let verb_flag = Feature::additive("verb_flag", col("term_id").gt(lit(0_i64)));
     for feature in [&token_len, &is_long, &only_token, &lemma_len, &verb_flag] {
         println!(
             "  {:<10} additive: {}",

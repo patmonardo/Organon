@@ -40,28 +40,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Features: additive columns. Two go wrong, in different ways. Even the
     // decision to keep a row is a Feature (`is_long`), so it has a name and a ground.
     let marks = vec![
-        FeatureMark::contingent(Feature::additive(
-            source(),
-            "token_len",
+        FeatureMark::contingent(Feature::additive("token_len",
             col("token").str().len_chars(),
         )),
-        FeatureMark::contingent(Feature::additive(
-            source(),
-            "is_long",
+        FeatureMark::contingent(Feature::additive("is_long",
             col("token_len").gt(lit(7_u32)),
         )),
-        FeatureMark::contingent(Feature::additive(
-            source(),
-            "lemma_len",
+        FeatureMark::contingent(Feature::additive("lemma_len",
             col("lemma").str().len_chars(),
         )),
         FeatureMark::required(
-            Feature::additive(source(), "verb_flag", col("term_id").gt(lit(0_i64))),
+            Feature::additive("verb_flag", col("term_id").gt(lit(0_i64))),
             verb,
         ),
         // Unification would accept `tense` as new information; the Form does not.
         FeatureMark::optional(
-            Feature::additive(source(), "tense_flag", col("term_id").gt(lit(1_i64))),
+            Feature::additive("tense_flag", col("term_id").gt(lit(1_i64))),
             parse_featstruct("[tense='past']").expect("featstruct"),
         ),
     ];
@@ -127,21 +121,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             second_spec,
             vec![
                 // Reads token_len, which the first stage's Feature added.
-                FeatureMark::contingent(Feature::additive(
-                    source(),
-                    "score",
+                FeatureMark::contingent(Feature::additive("score",
                     col("token_len") * lit(10_u32),
                 )),
                 // token_len already exists: a Feature adds a column, never overwrites one.
-                FeatureMark::contingent(Feature::additive(
-                    source(),
-                    "token_len",
+                FeatureMark::contingent(Feature::additive("token_len",
                     col("token_len") + lit(1_u32),
                 )),
                 // The first stage evidenced pos=noun, and the Model carries it: a mark
                 // that says verb now contradicts the essence the doing established.
                 FeatureMark::required(
-                    Feature::additive(source(), "as_verb", col("term_id").gt(lit(0_i64))),
+                    Feature::additive("as_verb", col("term_id").gt(lit(0_i64))),
                     parse_featstruct("[pos='verb']").expect("featstruct"),
                 ),
             ],

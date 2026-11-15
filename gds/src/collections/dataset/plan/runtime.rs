@@ -97,7 +97,11 @@ pub enum Step {
     SelectWhere(String),
     /// From a true row judgment of `premise`, infer a true `output` judgment at `general_sort`.
     /// The MetaFrame must validate the taxonomy before lowering this step.
-    InferSubsort { premise: String, general_sort: String, output: String },
+    InferSubsort {
+        premise: String,
+        general_sort: String,
+        output: String,
+    },
     Split(DatasetSplit),
     Batch(usize),
     DataOp(DatasetDataOpExpr),

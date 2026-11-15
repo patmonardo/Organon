@@ -36,12 +36,13 @@
 //!   is a policy decision that belongs higher up (eventually in the
 //!   `ToolChain` / Agent layer).
 
+use crate::collections::dataset::core::description::Description;
+use crate::collections::dataset::core::signature::Signature;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::core::description::Description;
-use crate::collections::dataset::core::signature::Signature;
 use crate::collections::dataset::model::appropriateness::{unify_under, MarkError, MeaningSchema};
+use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::ModelSpec;
 
 /// Modality of a feature mark within a model's classificatory commitments.
@@ -204,42 +205,6 @@ pub enum MarkRequirement {
     Optional,
 }
 
-/// What the Model's seed *asserts* of the rows the Model is applied to.
-///
-/// The seed (`[kind='animal']`) was always unified with the marks of Features, but nothing said what it claims of
-/// the data. A Model that accounts for its own application to the many must say, and this names the two readings.
-/// Provisional (`doc/JUDGMENT-SUBJECT-AND-SCOPE.md`); the default is the reading the code already applied to
-/// questions, and can be revisited.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum SeedForce {
-    /// The seed holds of **every** row. A row judgment that contradicts it can never be true of any row, so the
-    /// Model cannot be asked it ([`Modality::Impossible`]); and a row of the data that does not satisfy the seed
-    /// *challenges the Model*: it is reported as a counterexample (`MetaFrameMaterialization::judgments`), and
-    /// neither the row nor the seed is changed.
-    #[default]
-    Axiom,
-    /// The seed names what the Model is **about**. A row outside it is outside the Model's domain, not a
-    /// counterexample; a question that contradicts it is still meaningful, so it is not refused on that ground.
-    Focus,
-}
-
-impl SeedForce {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            SeedForce::Axiom => "axiom",
-            SeedForce::Focus => "focus",
-        }
-    }
-
-    pub fn parse(text: &str) -> Option<Self> {
-        match text {
-            "axiom" => Some(SeedForce::Axiom),
-            "focus" => Some(SeedForce::Focus),
-            _ => None,
-        }
-    }
-}
-
 /// What a Feature's mark is *about*: the thing the sentence is said of.
 ///
 /// This is provisional (see `doc/JUDGMENT-SUBJECT-AND-SCOPE.md`): only the two subjects the diagnostic needs.
@@ -355,7 +320,14 @@ pub fn prepare_model(
     seed_constraints: Option<FeatStruct>,
     features: Vec<FeatureMark>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, SeedForce::default(), features, None, None)
+    prepare_model_inner(
+        spec,
+        seed_constraints,
+        SeedForce::default(),
+        features,
+        None,
+        None,
+    )
 }
 
 pub fn prepare_model_with_provenance(
@@ -385,7 +357,14 @@ pub fn prepare_model_in(
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, SeedForce::default(), features, model_provenance, schema)
+    prepare_model_inner(
+        spec,
+        seed_constraints,
+        SeedForce::default(),
+        features,
+        model_provenance,
+        schema,
+    )
 }
 
 /// Box 1 under the Model's Form, with the force of the seed named ([`SeedForce`]).
@@ -397,7 +376,54 @@ pub fn prepare_model_forced(
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
-    prepare_model_inner(spec, seed_constraints, seed_force, features, model_provenance, schema)
+    prepare_model_inner(
+        spec,
+        seed_constraints,
+        seed_force,
+        features,
+        model_provenance,
+        schema,
+    )
+}
+
+impl super::plan::Plan {
+    /// Prepare the Model and its marked Features for a new stage.
+    pub(crate) fn prepare_essence(
+        &self,
+        spec: ModelSpec,
+        seed: Option<FeatStruct>,
+        marks: Vec<FeatureMark>,
+    ) -> Result<ModelEssence, PreparationError> {
+        prepare_model(spec, seed, marks)
+    }
+
+    /// Reconsider the same marks under a changed Form or seed force.
+    pub(crate) fn reprepare_essence(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        force: SeedForce,
+    ) -> Result<ModelEssence, PreparationError> {
+        let marks = essence
+            .features
+            .iter()
+            .map(|marked| FeatureMark {
+                feature: marked.feature.clone(),
+                mark: marked.mark.clone(),
+                requirement: marked.requirement,
+                subject: marked.subject,
+                provenance: marked.provenance.clone(),
+            })
+            .collect();
+        prepare_model_forced(
+            essence.spec.clone(),
+            essence.seed.clone(),
+            force,
+            marks,
+            essence.model_provenance.clone(),
+            schema,
+        )
+    }
 }
 
 fn prepare_model_inner(
@@ -593,38 +619,6 @@ fn prepare_model_inner(
     })
 }
 
-// -----------------------------------------------------------------------------
-// Model trait → essence (Box 1 ergonomic seam)
-// -----------------------------------------------------------------------------
-
-/// Box 1 entry point for any [`crate::collections::dataset::model::Model`].
-///
-/// Defined as an extension trait so the [`Model`] trait file does not need
-/// to import preparation symbols (avoiding any module-cycle suspicion). All
-/// `Model` impls receive [`Self::prepare_for`] for free; a model only has
-/// to override [`crate::collections::dataset::model::Model::essence_seed`]
-/// to contribute a starting essence.
-///
-/// Typical use:
-///
-/// ```ignore
-/// let essence = my_model.prepare_for(marks)?;        // Box 1
-/// let exec    = execute_essence(&essence, lf);       // Box 2
-/// let image   = realize_image(&essence, &exec, &opts); // Box 3
-/// ```
-pub trait ModelPrepExt {
-    /// Run Box 1 preparation against the model's
-    /// [`crate::collections::dataset::model::Model::essence_seed`] and the
-    /// supplied feature marks.
-    fn prepare_for(&self, features: Vec<FeatureMark>) -> Result<ModelEssence, PreparationError>;
-}
-
-impl<M: crate::collections::dataset::model::Model + ?Sized> ModelPrepExt for M {
-    fn prepare_for(&self, features: Vec<FeatureMark>) -> Result<ModelEssence, PreparationError> {
-        prepare_model(self.spec().clone(), self.essence_seed(), features)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -798,9 +792,12 @@ mod tests {
             seed: seed.clone(),
         };
         let entailed = dict(&[("pos", FeatValue::text("noun"))]);
-        let essence = model
-            .prepare_for(vec![FeatureMark::required(feature("a"), entailed)])
-            .unwrap();
+        let essence = prepare_model(
+            model.spec.clone(),
+            Some(model.seed.clone()),
+            vec![FeatureMark::required(feature("a"), entailed)],
+        )
+        .unwrap();
         assert_eq!(essence.features.len(), 1);
         assert_eq!(essence.features[0].modality, Modality::Necessary);
         assert_eq!(essence.accumulated.as_ref(), Some(&seed));
@@ -834,24 +831,49 @@ mod tests {
     fn a_row_question_the_seed_rules_out_is_refused_under_an_axiom_and_asked_under_a_focus() {
         let seed = || Some(dict(&[("kind", FeatValue::text("animal"))]));
         let question = |name: &str, sort: &str| {
-            FeatureMark::optional(feature(name), dict(&[("kind", FeatValue::text(sort))])).of_each_row()
+            FeatureMark::optional(feature(name), dict(&[("kind", FeatValue::text(sort))]))
+                .of_each_row()
         };
 
         // an axiom: every row is an animal, so "is this row a plant?" can never be true of any row
-        let axiom = prepare_model_forced(spec(), seed(), SeedForce::Axiom, vec![question("is_plant", "plant")], None, None).unwrap();
+        let axiom = prepare_model_forced(
+            spec(),
+            seed(),
+            SeedForce::Axiom,
+            vec![question("is_plant", "plant")],
+            None,
+            None,
+        )
+        .unwrap();
         assert_eq!(axiom.features[0].modality, Modality::Impossible);
         assert_eq!(axiom.seed_force, SeedForce::Axiom);
 
         // a focus: the Model is about animals; whether a row is a plant is a meaningful question
-        let focus = prepare_model_forced(spec(), seed(), SeedForce::Focus, vec![question("is_plant", "plant")], None, None).unwrap();
+        let focus = prepare_model_forced(
+            spec(),
+            seed(),
+            SeedForce::Focus,
+            vec![question("is_plant", "plant")],
+            None,
+            None,
+        )
+        .unwrap();
         assert_eq!(focus.features[0].modality, Modality::Contingent);
         assert_eq!(focus.seed_force, SeedForce::Focus);
 
         // an assertion about the Model is unified with the seed under either force
         for force in [SeedForce::Axiom, SeedForce::Focus] {
-            let assertion = FeatureMark::optional(feature("says_plant"), dict(&[("kind", FeatValue::text("plant"))]));
-            let essence = prepare_model_forced(spec(), seed(), force, vec![assertion], None, None).unwrap();
-            assert_eq!(essence.features[0].modality, Modality::Impossible, "{force:?}");
+            let assertion = FeatureMark::optional(
+                feature("says_plant"),
+                dict(&[("kind", FeatValue::text("plant"))]),
+            );
+            let essence =
+                prepare_model_forced(spec(), seed(), force, vec![assertion], None, None).unwrap();
+            assert_eq!(
+                essence.features[0].modality,
+                Modality::Impossible,
+                "{force:?}"
+            );
         }
 
         // the default is the reading already applied to questions

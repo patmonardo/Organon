@@ -17,7 +17,7 @@ use crate::applications::collections::results::{
 use crate::applications::services::collections_context::CollectionsContext;
 use crate::collections::catalog::CatalogError;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
+use crate::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
 
 fn ok(op: &str, data: Value) -> Value {
     json!({ "ok": true, "op": op, "data": data })
@@ -61,16 +61,15 @@ fn parse_eval_mode(op: &str, raw: Option<&str>) -> Result<EvalMode, Value> {
 
 /// Build a `Feature` from the narrow Batch 4 `FeatureSpec` grammar.
 ///
-/// The bound dataset variable name is embedded in the plan so the evaluator
-/// can look it up through `PlanEnv::bind_dataset` later.
-fn feature_from_spec(op: &str, spec: &FeatureSpec, dataset_var: &str) -> Result<Feature, Value> {
+/// The source is supplied by the caller when this Feature is evaluated.
+fn feature_from_spec(op: &str, spec: &FeatureSpec) -> Result<Feature, Value> {
     match spec.kind.as_str() {
         "identity" => {
-            let mut plan = Plan::new(PlanSource::Var(dataset_var.to_string()));
+            let mut feature = Feature::empty();
             if let Some(name) = &spec.name {
-                plan = plan.named(name.clone());
+                feature = feature.named(name.clone());
             }
-            Ok(Feature::new(plan))
+            Ok(feature)
         }
         other => Err(err(
             op,
@@ -133,12 +132,12 @@ pub(crate) fn handle_eval_feature(ctx: &CollectionsContext, request: &Value) -> 
         Err(e) => return e,
     };
 
-    let feature = match feature_from_spec(op, &cfg.feature_spec, &cfg.dataset_name) {
+    let feature = match feature_from_spec(op, &cfg.feature_spec) {
         Ok(v) => v,
         Err(e) => return e,
     };
 
-    let produced = match feature.eval_dataset(&env, mode) {
+    let produced = match feature.eval_dataset(PlanSource::var(&cfg.dataset_name), &env, mode) {
         Ok(d) => d,
         Err(e) => return err(op, "EVAL_ERROR", e.to_string()),
     };
@@ -181,12 +180,12 @@ pub(crate) fn handle_feature_attention_report(ctx: &CollectionsContext, request:
         Err(e) => return e,
     };
 
-    let feature = match feature_from_spec(op, &cfg.feature_spec, &cfg.dataset_name) {
+    let feature = match feature_from_spec(op, &cfg.feature_spec) {
         Ok(v) => v,
         Err(e) => return e,
     };
 
-    let report = feature.attention_report(Some(&env), mode);
+    let report = feature.attention_report(PlanSource::var(&cfg.dataset_name), Some(&env), mode);
     let report_value = match serde_json::to_value(report) {
         Ok(v) => v,
         Err(e) => return err(op, "SERIALIZATION_ERROR", e.to_string()),

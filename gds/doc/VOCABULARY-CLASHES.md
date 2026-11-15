@@ -26,7 +26,7 @@ Not settled; recorded so that each word has one place to point to while the auth
 
 | Word | What the code calls it today | The author's statement (own words) | Status |
 |---|---|---|---|
-| **Essence** | `ModelEssence` (`model/prep.rs`): the seed and each Feature's mark unified in turn (`accumulated`). | "Essence is the Marks"; "Essence determines what it means to be". "Essence is higher than Form." | Code agrees on the Marks. |
+| **Essence** | `ModelEssence` (`plan/prep.rs`): the seed and each Feature's mark unified in turn (`accumulated`). | "Essence is the Marks"; "Essence determines what it means to be". "Essence is higher than Form." | Code agrees on the Marks. |
 | **Schema** | `MeaningSchema` (`model/appropriateness.rs`): the attributes and the meanings each may hold, over a Taxonomy. Its doc comments call it "the Form". | "what it means to be ... ie Schema", on the Essence side. | **Unresolved: which word names `MeaningSchema`.** |
 | **Form determination** | `Modality` (`Necessary`, `Contingent`, `Possible`, `Impossible`) of each Feature, and admission (`admits`, `check`, a refusal with a ground) of rows, tags and Features. | "involved in whether something Comes into Existence or not. It is an Essential Predicate"; "Form is really a carrier of Process which is Necessity". | Code: only the first two modalities execute. |
 | **Mark** | `FeatStruct` carried by a `FeatureMark`. | (as Essence above) | Clear. |

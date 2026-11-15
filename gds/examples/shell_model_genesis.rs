@@ -171,13 +171,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "The three boxes are executable in the Dataset substrate.",
     );
     println!("descends to: {}", genesis.descends_to_example());
-    println!("  → dataset::model::prep::prepare_model   (Box 1 — Identity)");
-    println!("  → dataset::model::exec::execute_essence (Box 2 — Difference)");
-    println!("  → dataset::model::image::realize_from_essence (Box 3 — Ground)");
+    println!("  → dataset::plan::prep::prepare_model   (Box 1 — Identity)");
+    println!("  → dataset::plan::exec::execute_essence (Box 2 — Difference)");
+    println!("  → dataset::plan::image::realize_from_essence (Box 3 — Ground)");
     println!();
 
     let descent_text = format!(
-        "descends to: {}\n  Box 1 — Identity:    dataset::model::prep::prepare_model\n  Box 2 — Difference:  dataset::model::exec::execute_essence\n  Box 3 — Ground:      dataset::model::image::realize_from_essence\n",
+        "descends to: {}\n  Box 1 — Identity:    dataset::plan::prep::prepare_model\n  Box 2 — Difference:  dataset::plan::exec::execute_essence\n  Box 3 — Ground:      dataset::plan::image::realize_from_essence\n",
         genesis.descends_to_example()
     );
     let descent_path = fixture_root.join("04-descent.txt");

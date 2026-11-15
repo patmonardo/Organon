@@ -12,13 +12,13 @@ section "2026-11-13", and `examples/dataset_judgment.rs`.
 - each alone is admitted;
 - listed mammal-first, `is_fish` is `Impossible`; listed fish-first, `is_mammal` is `Impossible`.
 
-It records what the code does today, not what is intended. Cause, in `model/prep.rs` (`prepare_model_inner`): there is **one** running `accumulated`
+It records what the code does today, not what is intended. Cause, in `plan/prep.rs` (`prepare_model_inner`): there is **one** running `accumulated`
 essence; each mark is unified into it in listed order; a mark that fails is stamped `Impossible` and the earlier marks win. A mark has no subject and
 no scope, so two judgments are always descriptions of the same thing at the same time.
 
 ## First slice, built: a subject on the mark, admission without listing order, evaluation with grounds
 
-`Subject` (in `model/prep.rs`) is on `FeatureMark` and `MarkedFeature`: `Subject::Model` (the default, and what every mark was before) or
+`Subject` (in `plan/prep.rs`) is on `FeatureMark` and `MarkedFeature`: `Subject::Model` (the default, and what every mark was before) or
 `Subject::Row`, set with `FeatureMark::...of_each_row()`.
 
 - **`Subject::Model`**: an assertion about the Model, unified into the one accumulated essence in listed order. Unchanged; the diagnostic still
@@ -45,7 +45,7 @@ Which of two conflicting judgments is wrong is not decided: the report names the
 
 The first slice exposed a hole, found with the `oak` row: the Model's seed (`[kind='animal']`) was never checked against the rows, while a row question
 that contradicted it (`is_plant`) was refused as impossible. The code was reading the seed as an axiom for questions and as nothing for data. The Model
-now says what the seed asserts, with `SeedForce` (`model/prep.rs`), set by `MetaFrame::with_seed_force`:
+now says what the seed asserts, with `SeedForce` (`plan/prep.rs`), set by `MetaFrame::with_seed_force`:
 
 | Force | Reading | A row question that contradicts the seed | A row of the data outside the seed |
 |---|---|---|---|

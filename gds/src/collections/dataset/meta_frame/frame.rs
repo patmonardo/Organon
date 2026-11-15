@@ -6,9 +6,9 @@
 //! over the frame the Features expand. It is deferred: nothing runs until
 //! [`MetaFrame::materialize`].
 //!
-//! Materialization admits and records. Each Feature is admitted against the
-//! frame as Polars resolves it, the Plan is lowered on top of the admitted
-//! Features, and the result is an expanded MetaFrame: the appearance, the
+//! Plan controls materialization. Each Feature is admitted against the frame
+//! as Polars resolves it, the Plan is lowered on top of the admitted Features,
+//! and MetaFrame retains the result: the appearance, the
 //! [`Admission`] that says what was and was not admitted and why, the Box 3
 //! image, and the lowered Polars plan. Nonappearance is kept with its reasons,
 //! queryable as a DataFrame, and is never dropped silently.
@@ -22,34 +22,30 @@
 
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataframe::{GDSDataFrame, GDSPlan};
+use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
-use crate::collections::dataset::feature::mediator::{
-    FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
-};
+use crate::collections::dataset::feature::mediator::RationalMediatingFrame;
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy, TaxonomyError};
 use crate::collections::dataset::model::appropriateness::{
-    unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings, SchemaDiff,
+    Inappropriate, MeaningSchema, RealizedMeanings,
 };
-use crate::collections::dataset::model::dependency::{
+use crate::collections::dataset::model::seed::SeedForce;
+use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::plan::dependency::{
     DependencyCycle, FeatureDependencies, TypedLink,
 };
-use crate::collections::dataset::model::exec::Execution;
-use crate::collections::dataset::model::image::{realize_image, ImageOptions};
-use crate::collections::dataset::model::prep::{
-    prepare_model, prepare_model_forced, FeatureMark, ModelEssence, PreparationError, SeedForce, Subject,
-};
-use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::plan::prep::{FeatureMark, ModelEssence, PreparationError};
 
-use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
+use crate::collections::dataset::model::seed::{SeedCheck, SeedReadError};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
 
 use crate::collections::dataset::plan::{
-    Admission, EvalMode, JudgmentReport, Plan, PlanEnv, PlanError, PlannerError,
+    Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport, Plan,
+    PlanEnv, PlanError, PlannerError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -90,18 +86,8 @@ pub struct InferenceRecord {
     pub taxonomy_fingerprint: String,
 }
 
-/// A row judgment admitted by this stage, read under the Model's Form.
-/// Admission makes the judgment available for inference; its truth still
-/// depends on the rows and is checked when an inference executes.
-/// The Plan and the LogicFrame use this same ground for their inferences.
-pub struct AdmittedRowJudgment<'a> {
-    pub attribute: String,
-    pub sort: String,
-    pub taxonomy: &'a Taxonomy,
-}
-
-/// The Concept as one deferred value: a prepared Model with its Features, and
-/// the Plan composed over the frame they expand.
+/// The enclosing stage: a prepared Model with its Features and the Plan that
+/// controls their execution. MetaFrame retains the stage and its receipts.
 #[derive(Debug, Clone)]
 pub struct MetaFrame {
     essence: ModelEssence,
@@ -124,7 +110,9 @@ impl MetaFrame {
         marks: Vec<FeatureMark>,
         plan: Plan,
     ) -> Result<Self, MetaFrameError> {
-        let essence = prepare_model(spec, seed, marks).map_err(MetaFrameError::Preparation)?;
+        let essence = plan
+            .prepare_essence(spec, seed, marks)
+            .map_err(MetaFrameError::Preparation)?;
         Self::from_essence(essence, plan)
     }
 
@@ -138,11 +126,13 @@ impl MetaFrame {
             return Err(MetaFrameError::MissingFeature);
         }
         // The Features' own order: who reads a column whom adds. A ring has no order.
-        let dependencies =
-            FeatureDependencies::of(&essence.features).map_err(MetaFrameError::CyclicFeatures)?;
+        let dependencies = plan
+            .feature_dependencies(&essence)
+            .map_err(MetaFrameError::CyclicFeatures)?;
+        let anchors = plan.feature_anchors(&essence);
         let plan = plan
             .with_model_anchor(essence.spec.id.0.clone())
-            .with_feature_anchors(feature_labels(&essence));
+            .with_feature_anchors(anchors);
         Ok(Self {
             essence,
             plan,
@@ -169,18 +159,8 @@ impl MetaFrame {
     /// (the provider promises a sort at or below the one the reader requires), ill typed,
     /// or untyped. Without a Form every link is untyped.
     pub fn typed_dependencies(&self) -> Vec<TypedLink> {
-        match &self.schema {
-            Some(schema) => self.dependencies.typed(&self.essence.features, schema),
-            None => self
-                .dependencies
-                .links()
-                .iter()
-                .map(|link| TypedLink {
-                    link: link.clone(),
-                    typing: EdgeTyping::Untyped,
-                })
-                .collect(),
-        }
+        self.plan
+            .typed_dependencies(&self.essence, &self.dependencies, self.schema.as_ref())
     }
 
     pub fn essence(&self) -> &ModelEssence {
@@ -212,26 +192,7 @@ impl MetaFrame {
     /// Box 1 again under `schema` and `force`, so a mark the faculty cannot disclose is not folded into the essence
     /// and cannot poison the marks that are appropriate.
     fn reprepare(&mut self, schema: Option<&MeaningSchema>, force: SeedForce) {
-        let marks = self
-            .essence
-            .features
-            .iter()
-            .map(|marked| FeatureMark {
-                feature: marked.feature.clone(),
-                mark: marked.mark.clone(),
-                requirement: marked.requirement,
-                subject: marked.subject,
-                provenance: marked.provenance.clone(),
-            })
-            .collect();
-        if let Ok(prepared) = prepare_model_forced(
-            self.essence.spec.clone(),
-            self.essence.seed.clone(),
-            force,
-            marks,
-            self.essence.model_provenance.clone(),
-            schema,
-        ) {
+        if let Ok(prepared) = self.plan.reprepare_essence(&self.essence, schema, force) {
             self.essence = prepared;
         }
     }
@@ -241,42 +202,13 @@ impl MetaFrame {
     }
 
     /// A dry run: what giving this MetaFrame the Form `newer` would change. The Form's own
-    /// [`SchemaDiff`] against the one it has (none yet: nothing changes about nothing), and
+    /// schema difference against the one it has (none yet: nothing changes about nothing), and
     /// what it would do to the Features already here: which marks stop being appropriate and
     /// which start. Nothing is changed. This is the Model asking what a new Mark would do to
     /// it, before it accepts it (`with_schema` is the accepting).
     pub fn propose_form(&self, newer: &MeaningSchema) -> Result<FormProposal, TaxonomyError> {
-        let diff = match &self.schema {
-            Some(current) => newer.diff(current)?,
-            None => SchemaDiff {
-                changes: Vec::new(),
-                taxonomy: None,
-            },
-        };
-        let (mut newly_inappropriate, mut newly_appropriate) = (Vec::new(), Vec::new());
-        for (index, marked) in self.essence.features.iter().enumerate() {
-            let Some(mark) = &marked.mark else { continue };
-            let label = marked
-                .feature
-                .name()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("feature-{index}"));
-            let was = self
-                .schema
-                .as_ref()
-                .is_none_or(|current| current.admits(mark));
-            let now = newer.admits(mark);
-            if was && !now {
-                newly_inappropriate.push(label);
-            } else if !was && now {
-                newly_appropriate.push(label);
-            }
-        }
-        Ok(FormProposal {
-            diff,
-            newly_inappropriate,
-            newly_appropriate,
-        })
+        self.plan
+            .propose_form(&self.essence, self.schema.as_ref(), newer)
     }
 
     pub fn plan(&self) -> &Plan {
@@ -299,116 +231,61 @@ impl MetaFrame {
 
     /// Execute the MetaFrame into its expanded form.
     ///
-    /// The Features are admitted onto the source frame, the Plan is lowered on
-    /// top of them as one Polars plan, that plan is resolved before anything
-    /// runs, and it is collected once. A Plan that reads a column no admitted
-    /// Feature provides fails here, naming the refused Feature when there is one.
+    /// Delegate the stage to Plan, then retain its appearance and receipts.
+    /// A Plan that reads a column no admitted Feature provides fails with the
+    /// refused Feature named when there is one.
     pub fn materialize(
         &self,
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
-        let mut appearance = self.plan.source_dataset(env, mode)?;
-        let beginning = appearance.table().fingerprint();
-        // The seed against the Model's input, before any Feature or Plan: the Plan cannot change this record.
-        // In `Preview` the Model is given only the first preview rows, so the check is over that input, not the full source.
-        let source_rows = match mode {
-            EvalMode::Preview => self.plan.source_dataset(env, EvalMode::Fit)?.row_count(),
-            EvalMode::Fit => appearance.row_count(),
-        };
-        let evidence = Evidence {
-            preview: mode == EvalMode::Preview,
-            rows_checked: appearance.row_count(),
-            source_rows,
-            fingerprint: beginning.clone(),
-        };
-        let seed_input = self.essence.seed.as_ref().map(|seed| {
-            check_seed(seed, self.schema.as_ref(), appearance.table().dataframe(), "input", Some(evidence.clone()))
-                .map_err(|ground| SeedReadError { ground, evidence })
-        });
-
-        let planner = self.plan
-            .plan_stage(&self.essence, self.schema.as_ref(), &appearance,
-                |premise, admitted| {
-                    let AdmittedRowJudgment { attribute, sort, taxonomy } =
-                        self.admitted_row_judgment(admitted, premise)?;
-                    Ok((attribute, sort, taxonomy))
-                })
+        let stage = self
+            .plan
+            .execute_stage(&self.essence, self.schema.as_ref(), env, mode)
             .map_err(|error| match error {
-                PlannerError::Inference { step, reason } => MetaFrameError::InvalidInference { step, reason },
+                PlannerError::Inference { step, reason } => {
+                    MetaFrameError::InvalidInference { step, reason }
+                }
+                PlannerError::Unresolved { reason, refused } => {
+                    MetaFrameError::Unresolved { reason, refused }
+                }
                 PlannerError::Plan(error) => MetaFrameError::Plan(error),
             })?;
-        let lowered = planner.downloaded.clone();
-        let execution = &planner.execution;
-        let admission = Admission::from_execution(execution);
-        debug_assert_eq!(planner.admitted.as_slice(), admission.admitted());
-        let featured = execution.lazyframe.plan();
-        lowered
-            .resolved()
-            .map_err(|error| unresolved(&error.to_string(), &admission))?;
-
-        let collected = lowered.lazy().collect().map_err(frame_error)?;
-        *appearance.table_mut() = GDSDataFrame::new(collected);
-        let judgment_report = planner.analyze_judgments(
-            &self.essence, self.schema.as_ref(), &appearance, seed_input.as_ref(),
-        );
-        let end = appearance.table().fingerprint();
-        let realized = self
-            .schema
-            .as_ref()
-            .map(|schema| schema.realized_in(appearance.table()));
-
-        let image = realize_image(&self.essence, &execution, &ImageOptions::default());
-        let evidenced = evidenced_essence(&self.essence, &execution, self.schema.as_ref());
         let mut history = self.lineage.clone();
         history.push(StageRecord {
             model: self.model_anchor().to_string(),
             plan: self.plan.name().map(str::to_string),
-            admission,
-            image,
-            rows: appearance.row_count(),
-            columns: appearance.column_names(),
-            beginning,
-            end,
-            essence: evidenced,
-            seed_input,
-            inferences: planner.inferences.iter().map(|inference| InferenceRecord {
-                premise: inference.premise.clone(),
-                output: inference.output.clone(),
-                attribute: inference.attribute.clone(),
-                specific_sort: inference.specific_sort.clone(),
-                general_sort: inference.general_sort.clone(),
-                taxonomy_fingerprint: inference.taxonomy_fingerprint.clone(),
-            }).collect(),
+            admission: stage.admission,
+            image: stage.image,
+            rows: stage.appearance.row_count(),
+            columns: stage.appearance.column_names(),
+            beginning: stage.beginning,
+            end: stage.end,
+            essence: stage.evidenced_essence,
+            seed_input: stage.seed_input,
+            inferences: stage
+                .inferences
+                .into_iter()
+                .map(|inference| InferenceRecord {
+                    premise: inference.premise,
+                    output: inference.output,
+                    attribute: inference.attribute,
+                    specific_sort: inference.specific_sort,
+                    general_sort: inference.general_sort,
+                    taxonomy_fingerprint: inference.taxonomy_fingerprint,
+                })
+                .collect(),
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
-            appearance,
+            appearance: stage.appearance,
             mode,
             history,
-            featured,
-            lowered,
-            realized,
-            judgment_report,
+            featured: stage.featured,
+            lowered: stage.downloaded,
+            realized: stage.realized,
+            judgment_report: stage.judgment_report,
         })
-    }
-
-    fn admitted_row_judgment<'a>(
-        &'a self,
-        admitted: &[String],
-        feature: &str,
-    ) -> Result<AdmittedRowJudgment<'a>, String> {
-        if !admitted.iter().any(|name| name == feature) {
-            return Err(format!("premise Feature `{feature}` was not admitted"));
-        }
-        let marked = self.essence.features.iter()
-            .find(|marked| marked.feature.name() == Some(feature) && marked.subject == Subject::Row)
-            .ok_or_else(|| format!("`{feature}` is not a judgment of each row"))?;
-        let (attribute, sort) = marked.mark.as_ref().and_then(one_test)
-            .ok_or_else(|| format!("`{feature}` is not one attribute-and-sort judgment"))?;
-        let taxonomy = self.schema.as_ref().and_then(|schema| schema.taxonomy())
-            .ok_or_else(|| "the Model's Form has no taxonomy".to_string())?;
-        Ok(AdmittedRowJudgment { attribute, sort, taxonomy })
     }
 }
 
@@ -454,39 +331,6 @@ pub struct PersistentModel {
     pub seed_force: SeedForce,
 }
 
-/// What a proposed Form would do to a MetaFrame; see [`MetaFrame::propose_form`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FormProposal {
-    /// The proposed Form against the current one.
-    pub diff: SchemaDiff,
-    /// Features whose marks are appropriate now and would not be.
-    pub newly_inappropriate: Vec<String>,
-    /// Features whose marks are not appropriate now and would be.
-    pub newly_appropriate: Vec<String>,
-}
-
-impl FormProposal {
-    /// The verdict on what the Model has said under its current Form.
-    pub fn compatibility(&self) -> Compatibility {
-        if self.newly_inappropriate.is_empty() {
-            self.diff.compatibility()
-        } else {
-            Compatibility::Breaking
-        }
-    }
-}
-
-/// A Feature promised a sort for a column it added, and the data does not keep the promise.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BrokenPromise {
-    pub feature: String,
-    pub column: String,
-    /// The sort or atom the Feature's mark promised for the column.
-    pub promised: String,
-    /// The values in the column that are not at or below it.
-    pub offending: std::collections::BTreeSet<String>,
-}
-
 /// The expanded MetaFrame: the DataFrame appearance together with everything
 /// that determined it. This is the identity-in-difference LogicFrame returns:
 /// neither side is discarded.
@@ -518,45 +362,12 @@ impl MetaFrameMaterialization {
     /// the promises against what readers require before anything runs; this is the Valuation
     /// holding the provider to its word afterwards.
     pub fn broken_promises(&self) -> Vec<BrokenPromise> {
-        let Some(schema) = self.meta_frame.schema() else {
-            return Vec::new();
-        };
-        let admission = self.admission();
-        let mut broken = Vec::new();
-        for (index, marked) in self.meta_frame.essence().features.iter().enumerate() {
-            let feature = marked
-                .feature
-                .name()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("feature-{index}"));
-            if !admission.is_admitted(&feature) {
-                continue;
-            }
-            for column in marked.feature.plan().added_columns() {
-                let Some(promised) = schema.sort_said_of(marked.mark.as_ref(), &column) else {
-                    continue;
-                };
-                let Ok(values) = self.appearance.table().get_column(&column) else {
-                    continue;
-                };
-                let Ok(values) = values.str() else { continue };
-                let offending: std::collections::BTreeSet<String> = values
-                    .into_iter()
-                    .flatten()
-                    .filter(|value| !schema.keeps_promise(&column, &promised, value))
-                    .map(str::to_string)
-                    .collect();
-                if !offending.is_empty() {
-                    broken.push(BrokenPromise {
-                        feature: feature.clone(),
-                        column,
-                        promised,
-                        offending,
-                    });
-                }
-            }
-        }
-        broken
+        Plan::broken_promises(
+            self.meta_frame.essence(),
+            self.meta_frame.schema(),
+            self.admission(),
+            &self.appearance,
+        )
     }
 
     pub fn appearance(&self) -> &Dataset {
@@ -596,7 +407,12 @@ impl MetaFrameMaterialization {
 
     /// The admitted row judgment and its Form in this materialized stage.
     pub fn admitted_row_judgment(&self, feature: &str) -> Result<AdmittedRowJudgment<'_>, String> {
-        self.meta_frame.admitted_row_judgment(self.admission().admitted(), feature)
+        Plan::admitted_row_judgment(
+            self.meta_frame.essence(),
+            self.meta_frame.schema(),
+            self.admission().admitted(),
+            feature,
+        )
     }
 
     /// The Box 3 image: the Model's account of what it committed to, refusals
@@ -657,8 +473,8 @@ impl MetaFrameMaterialization {
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         let source = Plan::from_dataset(self.appearance.clone());
-        let mut next =
-            MetaFrame::build(spec, seed, marks, plan(source))?.with_seed_force(self.meta_frame.seed_force());
+        let mut next = MetaFrame::build(spec, seed, marks, plan(source))?
+            .with_seed_force(self.meta_frame.seed_force());
         next.lineage = self.history.clone();
         Ok(match self.meta_frame.schema() {
             Some(schema) => next.with_schema(schema.clone()),
@@ -718,28 +534,9 @@ impl MetaFrameMaterialization {
     /// each admitted Feature projects toward the Plan. A refused Feature is
     /// conditioned but never reaches the Plan.
     pub fn mediation(&self) -> RationalMediatingFrame {
-        let model = self.meta_frame.model_anchor();
-        let plan_id = MediatorId::plan(
-            self.meta_frame
-                .plan()
-                .name()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("{model}:plan")),
-        );
-        let mut frame = RationalMediatingFrame::new();
-        for label in feature_labels(self.meta_frame.essence()) {
-            let feature = MediatorId::feature(label.clone());
-            frame = frame.with_binding(
-                FeatureMediatingBinding::from_model(MediatorId::model(model), feature.clone())
-                    .binding,
-            );
-            if self.admission().is_admitted(&label) {
-                frame = frame.with_binding(
-                    FeatureMediatingBinding::toward_plan(feature, plan_id.clone()).binding,
-                );
-            }
-        }
-        frame
+        self.meta_frame
+            .plan()
+            .mediation(self.meta_frame.essence(), self.admission())
     }
 
     pub fn into_parts(self) -> (Dataset, MetaFrame) {
@@ -747,78 +544,17 @@ impl MetaFrameMaterialization {
     }
 }
 
-/// The seed unified with the marks of the Features that were executed. Box 1's
-/// accumulated essence also holds the marks of Features Box 2 later refused; those
-/// were never evidenced by a doing, so they are left out.
-fn evidenced_essence(
-    essence: &ModelEssence,
-    execution: &Execution,
-    schema: Option<&MeaningSchema>,
-) -> Option<FeatStruct> {
-    let mut current = essence.seed.clone();
-    for (marked, executed) in essence.features.iter().zip(&execution.features) {
-        // a judgment of each row says nothing about what the Model is, so it evidences nothing of the Model
-        let Some(mark) = marked
-            .mark
-            .as_ref()
-            .filter(|_| executed.applied && marked.subject == Subject::Model)
-        else {
-            continue;
-        };
-        current = Some(match current {
-            None => mark.clone(),
-            Some(essence) => unify_under(schema, &essence, mark).unwrap_or(essence),
-        });
-    }
-    current
-}
-
-fn feature_labels(essence: &ModelEssence) -> Vec<String> {
-    essence
-        .features
-        .iter()
-        .enumerate()
-        .map(|(index, marked)| {
-            marked
-                .feature
-                .name()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("feature-{index}"))
-        })
-        .collect()
-}
-
-fn frame_error(error: crate::collections::dataframe::pl::PolarsError) -> PlanError {
-    PlanError::Frame(GDSFrameError::from(error))
-}
-
-fn unresolved(error: &str, admission: &Admission) -> MetaFrameError {
-    let reason = error.lines().next().unwrap_or(error).to_string();
-    let refused = admission
-        .refused()
-        .iter()
-        .filter(|refusal| reason.contains(&format!("\"{}\"", refusal.feature)))
-        .map(|refusal| {
-            format!(
-                "; Feature `{}` was refused ({}): {}",
-                refusal.feature,
-                refusal.reason.as_str(),
-                refusal.ground
-            )
-        })
-        .collect::<String>();
-    MetaFrameError::Unresolved { reason, refused }
-}
-
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataset::core::taxonomy::Compatibility;
+    use crate::collections::dataset::model::appropriateness::EdgeTyping;
     use crate::collections::dataframe::pl::{NamedFrom, Series};
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::mediator::DialecticalBindingRelation;
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
     use crate::collections::dataset::model::builder::FormBuilder;
+    use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
     use crate::collections::dataset::plan::{PlanSource, RefusalReason};
     use crate::tbl_def;
 
@@ -839,7 +575,7 @@ mod tests {
     }
 
     fn additive(name: &str, expr: crate::collections::dataframe::GDSExpr) -> Feature {
-        Feature::additive(PlanSource::Var("ds".to_string()), name, expr)
+        Feature::additive(name, expr)
     }
 
     fn double() -> FeatureMark {
@@ -877,30 +613,66 @@ mod tests {
         form.sort_under("cat", "mammal").unwrap();
         form.license_sort("kind", "thing").unwrap();
         let schema = form.build().unwrap();
-        let source = Dataset::new(GDSDataFrame::new(DataFrame::new(3, vec![
-            Series::new("thing".into(), ["rex", "tom", "ghost"]).into(),
-            Series::new("kind".into(), [Some("dog"), Some("cat"), None]).into(),
-        ]).unwrap()));
+        let source = Dataset::new(GDSDataFrame::new(
+            DataFrame::new(
+                3,
+                vec![
+                    Series::new("thing".into(), ["rex", "tom", "ghost"]).into(),
+                    Series::new("kind".into(), [Some("dog"), Some("cat"), None]).into(),
+                ],
+            )
+            .unwrap(),
+        ));
         let mark = FeatureMark::optional(
-            Feature::additive(PlanSource::Value(source.clone()), "is_dog", col("kind").eq(lit("dog"))),
+            Feature::additive("is_dog",
+                col("kind").eq(lit("dog")),
+            ),
             parse_featstruct("[kind='dog']").unwrap(),
-        ).of_each_row();
-        let plan = Plan::from_dataset(source.clone()).infer_subsort("is_dog", "mammal", "inferred_mammal");
-        let frame = MetaFrame::build(spec("model:animals"), Some(parse_featstruct("[kind='animal']").unwrap()), vec![mark], plan)
-            .unwrap().with_schema(schema);
+        )
+        .of_each_row();
+        let plan =
+            Plan::from_dataset(source.clone()).infer_subsort("is_dog", "mammal", "inferred_mammal");
+        let frame = MetaFrame::build(
+            spec("model:animals"),
+            Some(parse_featstruct("[kind='animal']").unwrap()),
+            vec![mark],
+            plan,
+        )
+        .unwrap()
+        .with_schema(schema);
         let out = frame.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
         let judgment = out.admitted_row_judgment("is_dog").unwrap();
-        assert_eq!((judgment.attribute.as_str(), judgment.sort.as_str()), ("kind", "dog"));
+        assert_eq!(
+            (judgment.attribute.as_str(), judgment.sort.as_str()),
+            ("kind", "dog")
+        );
         assert!(out.admitted_row_judgment("absent").is_err());
-        let answers: Vec<Option<bool>> = out.appearance().table().dataframe().column("inferred_mammal")
-            .unwrap().bool().unwrap().into_iter().collect();
+        let answers: Vec<Option<bool>> = out
+            .appearance()
+            .table()
+            .dataframe()
+            .column("inferred_mammal")
+            .unwrap()
+            .bool()
+            .unwrap()
+            .into_iter()
+            .collect();
         assert_eq!(answers, [Some(true), None, None]);
-        assert_eq!(out.history().last().unwrap().inferences[0].specific_sort, "dog");
-        assert_eq!(out.history().last().unwrap().inferences[0].general_sort, "mammal");
+        assert_eq!(
+            out.history().last().unwrap().inferences[0].specific_sort,
+            "dog"
+        );
+        assert_eq!(
+            out.history().last().unwrap().inferences[0].general_sort,
+            "mammal"
+        );
         let mut unwarranted = frame.clone();
-        unwarranted.plan = Plan::from_dataset(source).infer_subsort("is_dog", "cat", "inferred_cat");
-        assert!(matches!(unwarranted.materialize(&PlanEnv::new(), EvalMode::Fit),
-            Err(MetaFrameError::InvalidInference { .. })));
+        unwarranted.plan =
+            Plan::from_dataset(source).infer_subsort("is_dog", "cat", "inferred_cat");
+        assert!(matches!(
+            unwarranted.materialize(&PlanEnv::new(), EvalMode::Fit),
+            Err(MetaFrameError::InvalidInference { .. })
+        ));
     }
 
     #[test]
@@ -1053,7 +825,12 @@ mod tests {
             materialized.lowered().kinds(),
             ["Select", "Filter", "HStack", "DataFrameScan"]
         );
-        let replayed = materialized.base().plan().lazy().collect().expect("Base plan replays");
+        let replayed = materialized
+            .base()
+            .plan()
+            .lazy()
+            .collect()
+            .expect("Base plan replays");
         assert_eq!(
             GDSDataFrame::new(replayed).fingerprint(),
             materialized.appearance().table().fingerprint()
@@ -1601,7 +1378,7 @@ mod tests {
 
     #[test]
     fn features_written_as_descriptions_have_their_marks_derived_from_the_form() {
-        use crate::collections::dataset::model::prep::MarkRequirement;
+        use crate::collections::dataset::plan::prep::MarkRequirement;
         let form = hierarchical_tagger();
         let signature = form.signature().expect("the Form as a Signature");
         let described = |name: &str, offset: i64, text: &str| {
@@ -2130,11 +1907,15 @@ mod tests {
     #[test]
     fn diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order() {
         use crate::collections::dataset::model::builder::FormBuilder;
-        use crate::collections::dataset::model::Modality;
+        use crate::collections::dataset::plan::prep::Modality;
 
         let mut builder = FormBuilder::new();
         builder.root_sort("thing").unwrap();
-        for (sort, under) in [("animal", "thing"), ("mammal", "animal"), ("fish", "animal")] {
+        for (sort, under) in [
+            ("animal", "thing"),
+            ("mammal", "animal"),
+            ("fish", "animal"),
+        ] {
             builder.sort_under(sort, under).unwrap();
         }
         builder.license_sort("kind", "thing").unwrap();
@@ -2161,20 +1942,35 @@ mod tests {
             meta.essence()
                 .features
                 .iter()
-                .map(|marked| (marked.feature.name().unwrap_or("").to_string(), marked.modality))
+                .map(|marked| {
+                    (
+                        marked.feature.name().unwrap_or("").to_string(),
+                        marked.modality,
+                    )
+                })
                 .collect()
         };
 
         let mammal_first = modalities(&[("is_mammal", "mammal"), ("is_fish", "fish")]);
         assert_ne!(mammal_first[0].1, Modality::Impossible);
-        assert_eq!(mammal_first[1], ("is_fish".to_string(), Modality::Impossible));
+        assert_eq!(
+            mammal_first[1],
+            ("is_fish".to_string(), Modality::Impossible)
+        );
 
         let fish_first = modalities(&[("is_fish", "fish"), ("is_mammal", "mammal")]);
         assert_ne!(fish_first[0].1, Modality::Impossible);
-        assert_eq!(fish_first[1], ("is_mammal".to_string(), Modality::Impossible));
+        assert_eq!(
+            fish_first[1],
+            ("is_mammal".to_string(), Modality::Impossible)
+        );
 
         for alone in [("is_mammal", "mammal"), ("is_fish", "fish")] {
-            assert_ne!(modalities(&[alone])[0].1, Modality::Impossible, "{alone:?} alone is admitted");
+            assert_ne!(
+                modalities(&[alone])[0].1,
+                Modality::Impossible,
+                "{alone:?} alone is admitted"
+            );
         }
     }
 }

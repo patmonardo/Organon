@@ -1,9 +1,8 @@
-//! Feature-stage mediation and neutral identifiers for Dialectical Learning.
+//! Binding identifiers, provenance, and the current frame-level relation report.
 //!
-//! Feature is the middle mediation moment: it receives conditioning from Model
-//! and transforms it toward Plan. The neutral identifiers in this file are used
-//! by the three mediator modules, but the layer-specific binding logic remains
-//! in Model, Feature, and Plan rather than in a single shared mediator base.
+//! `MetaFrameMaterialization::mediation` builds the report from actual Feature
+//! admissions. The remaining stage-specific types here are older vocabulary
+//! and do not control preparation or execution.
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FeatureId(pub String);
@@ -526,8 +525,6 @@ impl FeatureMediationMoment {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataset::model::{ModelBindingNature, ModelMediationMoment};
-    use crate::collections::dataset::plan::{PlanBindingAxis, PlanMediationMoment};
 
     #[test]
     fn mediator_kind_exposes_dialectical_evolution_path() {
@@ -617,43 +614,4 @@ mod tests {
         assert_eq!(learning.manifesting().records().len(), 1);
     }
 
-    #[test]
-    fn dialectical_learning_uses_three_distinct_mediator_modules() {
-        let model = ModelMediationMoment::new("model:syntax")
-            .with_schema_anchor("schema:agreement")
-            .condition_feature("feature:agreement");
-        let feature = FeatureMediationMoment::new("feature:agreement")
-            .with_grammar_anchor("grammar:featstruct")
-            .conditioned_by_model("model:syntax")
-            .project_to_plan("plan:agreement-logic");
-        let plan = PlanMediationMoment::new("plan:agreement-logic")
-            .with_principle_anchor("principle:model-feature-plan")
-            .synthesize_feature("feature:agreement")
-            .manifest_logic("logic:rule:agreement", DialecticalBindingRelation::Grounds);
-
-        assert_eq!(
-            model.feature_bindings[0].nature,
-            ModelBindingNature::ConditionsFeature
-        );
-        assert_eq!(
-            feature.mediating_bindings[0].orientation,
-            FeatureBindingOrientation::FromModel
-        );
-        assert_eq!(
-            feature.mediating_bindings[1].orientation,
-            FeatureBindingOrientation::TowardPlan
-        );
-        assert_eq!(
-            plan.feature_bindings[0].axis,
-            PlanBindingAxis::VerticalFeature
-        );
-        assert_eq!(
-            plan.logic_bindings[0].axis,
-            PlanBindingAxis::HorizontalLogic
-        );
-        assert_eq!(
-            plan.logic_bindings[0].record.artifact_kind,
-            ArtifactKind::Logic
-        );
-    }
 }

@@ -23,10 +23,55 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use super::plan::Plan;
+use super::prep::MarkedFeature;
+use super::prep::ModelEssence;
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError};
 use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
-use crate::collections::dataset::model::prep::MarkedFeature;
+
+impl Plan {
+    pub(crate) fn feature_dependencies(
+        &self,
+        essence: &ModelEssence,
+    ) -> Result<FeatureDependencies, DependencyCycle> {
+        FeatureDependencies::of(&essence.features)
+    }
+
+    pub(crate) fn typed_dependencies(
+        &self,
+        essence: &ModelEssence,
+        dependencies: &FeatureDependencies,
+        schema: Option<&MeaningSchema>,
+    ) -> Vec<TypedLink> {
+        match schema {
+            Some(schema) => dependencies.typed(&essence.features, schema),
+            None => dependencies
+                .links()
+                .iter()
+                .map(|link| TypedLink {
+                    link: link.clone(),
+                    typing: EdgeTyping::Untyped,
+                })
+                .collect(),
+        }
+    }
+
+    pub(crate) fn feature_anchors(&self, essence: &ModelEssence) -> Vec<String> {
+        essence
+            .features
+            .iter()
+            .enumerate()
+            .map(|(index, marked)| {
+                marked
+                    .feature
+                    .name()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("feature-{index}"))
+            })
+            .collect()
+    }
+}
 
 /// A Feature's label: its name, or `feature-<index>` if it has none. If two Features
 /// share a name, each is `name#index`, so labels are always unique.
@@ -98,7 +143,7 @@ impl FeatureDependencies {
         let labels = feature_labels(features);
         let mut providers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (index, marked) in features.iter().enumerate() {
-            for column in marked.feature.plan().added_columns() {
+            for column in marked.feature.added_columns() {
                 providers.entry(column).or_default().push(index);
             }
         }
@@ -106,7 +151,7 @@ impl FeatureDependencies {
         let mut links = Vec::new();
         for (index, marked) in features.iter().enumerate() {
             dag.add_node(labels[index].clone());
-            for column in marked.feature.plan().read_columns() {
+            for column in marked.feature.read_columns() {
                 for &provider in providers.get(&column).into_iter().flatten() {
                     if provider == index {
                         continue;
@@ -251,8 +296,8 @@ mod tests {
     use super::*;
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::model::prep::{prepare_model, FeatureMark};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark};
     use crate::collections::dataset::plan::PlanSource;
 
     fn spec() -> ModelSpec {
@@ -266,9 +311,7 @@ mod tests {
     }
 
     fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> FeatureMark {
-        FeatureMark::contingent(Feature::additive(
-            PlanSource::Var("ds".to_string()),
-            name,
+        FeatureMark::contingent(Feature::additive(name,
             expr,
         ))
     }

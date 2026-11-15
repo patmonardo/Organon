@@ -2,7 +2,7 @@
 //!
 //! This module is the second stage of the Dataset substrate's three-band form
 //! execution. It consumes a [`ModelEssence`] produced by
-//! [`crate::collections::dataset::model::prep::prepare_model`] and lowers each
+//! [`crate::collections::dataset::plan::prep::prepare_model`] and lowers each
 //! [`MarkedFeature`] onto a `GDSLazyFrame`, threading [`Modality`] through the
 //! lowering so the resulting plan is *form-aware*, not just column-additive.
 //!
@@ -51,7 +51,7 @@
 //! Features are **additive**: a Feature may only add columns. Before a
 //! Necessary or Contingent feature is lowered, Box 2 admits it: its plan must
 //! contain no `select` or `filter`, and the lowered plan must resolve against
-//! the frame as Polars sees it (see [`lower_additive`]). A feature that fails
+//! the frame as Polars sees it (see [`Plan::admit_feature`]). A feature that fails
 //! admission is skipped as [`ExecutionAction::SkippedUnrealizable`] with its
 //! ground recorded on the receipt, and the frame is left as it was, so later
 //! features still run.
@@ -67,12 +67,13 @@ use crate::collections::dataframe::col;
 use crate::collections::dataframe::lit;
 use crate::collections::dataframe::GDSLazyFrame;
 
+use super::Plan;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
-use crate::collections::dataset::model::dependency::{feature_labels, FeatureDependencies};
-use crate::collections::dataset::model::prep::{
+use crate::collections::dataset::plan::dependency::{feature_labels, FeatureDependencies};
+use crate::collections::dataset::plan::prep::{
     MarkedFeature, Modality, ModelEssence, PreparationStep,
 };
 
@@ -237,7 +238,7 @@ pub fn execute_marked_in(
     let derivation = marked.derivation.clone();
     let provenance = marked.provenance.clone();
 
-    let admit = |lf: GDSLazyFrame, applied_action: ExecutionAction| match lower_additive(
+    let admit = |lf: GDSLazyFrame, applied_action: ExecutionAction| match Plan::admit_feature(
         lf.clone(),
         &marked.feature,
     ) {
@@ -298,46 +299,6 @@ pub fn execute_marked_in(
             ground,
         },
     )
-}
-
-/// Admit one additive feature onto `lf`, or say why it cannot be.
-///
-/// A feature is admitted when its plan only adds columns (no `select`, no
-/// `filter`), none of those columns already exists in `lf` (a feature adds a
-/// column, it does not overwrite one), and the lowered plan resolves against
-/// `lf` as Polars sees it, so a feature that reads a column the frame does not
-/// have is refused here, before anything runs. The error is the ground recorded
-/// on the receipt.
-pub fn lower_additive(lf: GDSLazyFrame, feature: &Feature) -> Result<GDSLazyFrame, String> {
-    if let Some((index, kind)) = feature.plan().first_non_additive_step() {
-        return Err(format!(
-            "step {index} `{kind}` is not additive: a Feature may only add columns"
-        ));
-    }
-    let input = resolve(&lf)?;
-    if let Some(name) = feature
-        .plan()
-        .added_columns()
-        .into_iter()
-        .find(|name| input.schema().contains(name.as_str()))
-    {
-        return Err(format!(
-            "column `{name}` already exists in the frame: a Feature adds a column, it does not overwrite one"
-        ));
-    }
-    let lowered = feature.apply_to_lazyframe(lf);
-    resolve(&lowered)?;
-    Ok(lowered)
-}
-
-fn resolve(lf: &GDSLazyFrame) -> Result<crate::collections::dataframe::GDSIrPlan, String> {
-    lf.plan().resolved().map_err(|error| {
-        let reason = error.to_string();
-        format!(
-            "does not resolve against the frame: {}",
-            reason.lines().next().unwrap_or(&reason)
-        )
-    })
 }
 
 /// Execute every feature in `essence` against `lf`, providers before readers.
@@ -542,7 +503,7 @@ pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFra
 /// Equivalent to [`Feature::apply_to_lazyframe`] but returns a one-element
 /// [`Execution`] receipt so the caller has uniform downstream handling.
 pub fn execute_feature(lf: GDSLazyFrame, feature: &Feature) -> Execution {
-    let (next, applied, action, ground) = match lower_additive(lf.clone(), feature) {
+    let (next, applied, action, ground) = match Plan::admit_feature(lf.clone(), feature) {
         Ok(lowered) => (lowered, true, ExecutionAction::AppliedContingent, None),
         Err(ground) => (
             lf,
@@ -576,8 +537,8 @@ mod tests {
     use super::*;
     use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, FeatValue};
     use crate::collections::dataset::feature::mediator::{MediatorId, MediatorProvenance};
-    use crate::collections::dataset::model::prep::{prepare_model, FeatureMark};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark};
     use crate::collections::dataset::plan::{Plan, PlanSource};
     use crate::tbl;
 
@@ -783,7 +744,7 @@ mod tests {
     }
 
     fn additive(name: &str, expr: crate::collections::dataframe::GDSExpr) -> Feature {
-        Feature::additive(PlanSource::Var("x".to_string()), name, expr)
+        Feature::additive(name, expr)
     }
 
     fn column_names(lf: GDSLazyFrame) -> Vec<String> {

@@ -14,7 +14,6 @@
 use crate::collections::dataframe::pl::DataFrame;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::model::prep::SeedForce;
 
 /// A row whose tested value is known and is not at or below the seed's sort.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -265,4 +264,40 @@ pub fn hidden_by_plan(input: &Result<SeedCheck, String>, appearance: &Result<See
             seen_in_input - shown
         )
     })
+}
+
+/// What the Model's seed *asserts* of the rows the Model is applied to.
+///
+/// The seed (`[kind='animal']`) was always unified with the marks of Features, but nothing said what it claims of
+/// the data. A Model that accounts for its own application to the many must say, and this names the two readings.
+/// Provisional (`doc/JUDGMENT-SUBJECT-AND-SCOPE.md`); the default is the reading the code already applied to
+/// questions, and can be revisited.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SeedForce {
+    /// The seed holds of **every** row. A row judgment that contradicts it can never be true of any row, so the
+    /// Model cannot be asked it ([`crate::collections::dataset::plan::prep::Modality::Impossible`]); and a row of the data that does not satisfy the seed
+    /// *challenges the Model*: it is reported as a counterexample (`MetaFrameMaterialization::judgments`), and
+    /// neither the row nor the seed is changed.
+    #[default]
+    Axiom,
+    /// The seed names what the Model is **about**. A row outside it is outside the Model's domain, not a
+    /// counterexample; a question that contradicts it is still meaningful, so it is not refused on that ground.
+    Focus,
+}
+
+impl SeedForce {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SeedForce::Axiom => "axiom",
+            SeedForce::Focus => "focus",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "axiom" => Some(SeedForce::Axiom),
+            "focus" => Some(SeedForce::Focus),
+            _ => None,
+        }
+    }
 }

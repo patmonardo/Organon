@@ -41,7 +41,7 @@ use crate::collections::dataset::logic::{
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
-use crate::collections::dataset::model::prep::FeatureMark;
+use crate::collections::dataset::plan::prep::FeatureMark;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::collections::dataset::Dataset;
@@ -435,7 +435,6 @@ impl<D, M> LogicFrame<D, M> {
             mark.feature.name() == Some(feature)
                 && mark
                     .feature
-                    .plan()
                     .added_columns()
                     .iter()
                     .any(|name| name == feature)
@@ -747,9 +746,7 @@ mod tests {
     }
 
     fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> FeatureMark {
-        FeatureMark::contingent(Feature::additive(
-            PlanSource::Var("ds".to_string()),
-            name,
+        FeatureMark::contingent(Feature::additive(name,
             expr,
         ))
     }
@@ -949,9 +946,7 @@ mod tests {
         form.sort_under("cat", "mammal").unwrap();
         form.license_sort("text", "animal").unwrap();
         let mark = FeatureMark::optional(
-            Feature::additive(
-                PlanSource::Var("ds".into()),
-                "is_dog",
+            Feature::additive("is_dog",
                 col("text").eq(lit("dog")),
             ),
             parse_featstruct("[text='dog']").unwrap(),

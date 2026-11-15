@@ -114,12 +114,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source = || PlanSource::Value(Dataset::new(appearance.clone()));
     let marks = vec![
         FeatureMark::optional(
-            Feature::additive(source(), "is_low", col("qty").lt(lit(100_i64))),
+            Feature::additive("is_low", col("qty").lt(lit(100_i64))),
             parse_featstruct("[kind='fastener']").expect("featstruct"),
         ),
         // a colour is not something the Form licenses
         FeatureMark::optional(
-            Feature::additive(source(), "painted", col("qty").gt(lit(0_i64))),
+            Feature::additive("painted", col("qty").gt(lit(0_i64))),
             parse_featstruct("[colour='red']").expect("featstruct"),
         ),
     ];

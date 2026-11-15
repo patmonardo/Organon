@@ -945,7 +945,7 @@ mod tests {
         use crate::collections::dataframe::{col, lit};
         use crate::collections::dataset::feature::Feature;
         use crate::collections::dataset::meta_frame::MetaFrame;
-        use crate::collections::dataset::model::prep::FeatureMark;
+        use crate::collections::dataset::plan::prep::FeatureMark;
         use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
         use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
 
@@ -958,9 +958,7 @@ mod tests {
         assert_eq!(corpus.annotation_count(), 7);
 
         // The build request: a Feature measures each document, the Plan keeps the long ones.
-        let chars = Feature::additive(
-            PlanSource::Var("corpus".to_string()),
-            "chars",
+        let chars = Feature::additive("chars",
             col("text").str().len_chars(),
         );
         let spec = ModelSpec {

@@ -107,9 +107,9 @@ Rust plumbing, the namespace has not yet found its proper surface.
 ### Essence
 
 - `dataset::model`
-  - `dataset::model::prep`
-  - `dataset::model::exec`
-  - `dataset::model::image`
+  - `dataset::plan::prep`
+  - `dataset::plan::exec`
+  - `dataset::plan::image`
 - `dataset::feature`
   - `dataset::feature::featstruct`
   - `dataset::feature::role`
@@ -182,9 +182,9 @@ Compatibility shims remain for legacy callers where canonical and legacy names d
 
 Examples:
 
-- `dataset::model_prep` -> `dataset::model::prep`
-- `dataset::model_exec` -> `dataset::model::exec`
-- `dataset::model_image` -> `dataset::model::image`
+- `dataset::model_prep` -> `dataset::plan::prep`
+- `dataset::model_exec` -> `dataset::plan::exec`
+- `dataset::model_image` -> `dataset::plan::image`
 - `dataset::featstruct` -> `dataset::feature::featstruct`
 - `dataset::feature_role` -> `dataset::feature::role`
 - `dataset::semantic` -> `dataset::sem`
@@ -201,7 +201,7 @@ Doctrine generators must emit canonical paths by default and should emit shim pa
 
 Default references should prefer:
 
-- `dataset::model::prep` over `dataset::model_prep`
+- `dataset::plan::prep` over `dataset::model_prep`
 - `dataset::feature::role` over `dataset::feature_role`
 - `dataset::sem` over `dataset::semantic`
 

@@ -31,7 +31,7 @@
 //!
 //! Box 3 is **deterministic and total**: every input feature produces exactly
 //! one Feature row and one Provenance row. Box 2's
-//! [`crate::collections::dataset::model::exec::ExecutionAction`] flows through
+//! [`crate::collections::dataset::plan::exec::ExecutionAction`] flows through
 //! into the row `kind` so consumers can tell which features were applied,
 //! skipped as impossible, or deferred.
 //!
@@ -339,10 +339,10 @@ mod tests {
         ArtifactKind, MediatorId, MediatorProvenance,
     };
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::model::prep::{
+    use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+    use crate::collections::dataset::plan::prep::{
         prepare_model, prepare_model_with_provenance, FeatureMark,
     };
-    use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::{Plan, PlanSource};
     use crate::tbl;
 
@@ -530,14 +530,10 @@ mod tests {
             spec(),
             None,
             vec![
-                FeatureMark::contingent(Feature::additive(
-                    PlanSource::Var("x".to_string()),
-                    "double",
+                FeatureMark::contingent(Feature::additive("double",
                     col("a") * lit(2_i64),
                 )),
-                FeatureMark::contingent(Feature::additive(
-                    PlanSource::Var("x".to_string()),
-                    "ghost",
+                FeatureMark::contingent(Feature::additive("ghost",
                     col("nope") * lit(2_i64),
                 )),
             ],

@@ -3,7 +3,7 @@
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::featstruct::format_featstruct;
-use crate::collections::dataset::model::exec::{Execution, ExecutionAction};
+use crate::collections::dataset::plan::exec::{Execution, ExecutionAction};
 
 /// Why a Feature did not appear.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -142,4 +142,3 @@ impl Admission {
         Ok(GDSDataFrame::new(frame))
     }
 }
-

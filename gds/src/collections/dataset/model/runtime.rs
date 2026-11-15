@@ -62,7 +62,7 @@ pub trait Model {
 
     /// Essential relations the model brings to Box 1 preparation.
     ///
-    /// Override to seed [`crate::collections::dataset::model::prep::prepare_model`]
+    /// Override to seed [`crate::collections::dataset::plan::prep::prepare_model`]
     /// with the model's accumulated [`FeatStruct`] constraints. The default
     /// is the empty set (all features will be treated as having no prior
     /// essence to unify against).
@@ -75,7 +75,7 @@ pub trait Model {
     /// Distinct from [`Self::essential_constraints`]: returns a single
     /// [`FeatStruct`] (rather than the reentrance set) that becomes the
     /// initial accumulated essence in
-    /// [`crate::collections::dataset::model::prep::prepare_model`].
+    /// [`crate::collections::dataset::plan::prep::prepare_model`].
     fn essence_seed(&self) -> Option<FeatStruct> {
         None
     }

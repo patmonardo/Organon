@@ -23,7 +23,8 @@
 //! every structure that subsumes it (every generalization) is too. That is the
 //! sense in which the Model is the schema for *all* the subgraphs.
 //!
-//! Status: an experiment. It is not wired into [`prepare_model`](super::prep).
+//! Status: an experiment. It is not wired into
+//! [`prepare_model`](crate::collections::dataset::plan::prep::prepare_model).
 //! Refusing an inappropriate mark would be a distinct reason, "ill-typed in the
 //! Model", beside "contradicts its essence".
 
@@ -1387,7 +1388,7 @@ mod tests {
     use super::*;
     use crate::collections::dataset::feature::featstruct::{parse_featstruct, subsumes_featstruct};
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::model::prep::{prepare_model, FeatureMark, Modality};
+    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark, Modality};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::{Plan, PlanSource};
 
@@ -1771,7 +1772,7 @@ mod tests {
 
     #[test]
     fn box_1_does_not_fold_an_inappropriate_mark_into_the_essence() {
-        use crate::collections::dataset::model::prep::prepare_model_in;
+        use crate::collections::dataset::plan::prep::prepare_model_in;
 
         let feature =
             |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
@@ -1889,7 +1890,7 @@ mod tests {
         schema: Option<&MeaningSchema>,
         marks: &[(&str, &str)],
     ) -> Vec<(String, Modality, Option<FeatStruct>)> {
-        use crate::collections::dataset::model::prep::prepare_model_in;
+        use crate::collections::dataset::plan::prep::prepare_model_in;
         let feature =
             |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
         let spec = ModelSpec {
@@ -2277,7 +2278,7 @@ mod tests {
 
     #[test]
     fn described_features_run_through_box_1_like_hand_written_marks() {
-        use crate::collections::dataset::model::prep::prepare_model_in;
+        use crate::collections::dataset::plan::prep::prepare_model_in;
         let form = described();
         let signature = form.signature().unwrap();
         let feature =
@@ -2288,7 +2289,7 @@ mod tests {
                 &form,
                 &signature,
                 text,
-                crate::collections::dataset::model::prep::MarkRequirement::Optional,
+                crate::collections::dataset::plan::prep::MarkRequirement::Optional,
             )
             .expect(text)
         };

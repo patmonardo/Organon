@@ -885,7 +885,8 @@ pub fn compile_graph_form(
             .id()
             .map(|id| id.as_str().to_string())
             .unwrap_or_else(|| "unknown-feature".to_string());
-        let plan_id = feature.plan().name().unwrap_or("unnamed-plan").to_string();
+        let plan = lowering.plan();
+        let plan_id = plan.name().unwrap_or("unnamed-plan").to_string();
 
         let model_node_id = format!("graphform.model:{}", sanitize_segment(&model_id));
         let model_node = DatasetNode::new(
@@ -927,7 +928,7 @@ pub fn compile_graph_form(
         .with_meta("graphform.model.anchor", model_id.clone())
         .with_meta(
             "graphform.feature.anchor.count",
-            feature.plan().synthesis().feature_anchors.len().to_string(),
+            plan.synthesis().feature_anchors.len().to_string(),
         );
         compilation.add_node(feature_node);
         root = root.with_dep(feature_node_id.clone());
@@ -945,8 +946,7 @@ pub fn compile_graph_form(
             )
             .with_meta(
                 "graphform.plan.model_anchor",
-                feature
-                    .plan()
+                plan
                     .synthesis()
                     .model_anchor
                     .clone()
@@ -954,12 +954,11 @@ pub fn compile_graph_form(
             )
             .with_meta(
                 "graphform.plan.feature_anchors",
-                feature.plan().synthesis().feature_anchors.join(","),
+                plan.synthesis().feature_anchors.join(","),
             )
             .with_meta(
                 "graphform.plan.rational_mode",
-                feature
-                    .plan()
+                plan
                     .principle()
                     .map(|principle| principle.mode.as_str().to_string())
                     .unwrap_or_else(|| "unknown".to_string()),

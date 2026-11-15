@@ -1,0 +1,246 @@
+//! One controlled MetaFrame stage: evidence, admission, download, and receipt.
+
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataset::core::taxonomy::Taxonomy;
+use crate::collections::dataset::feature::featstruct::FeatStruct;
+use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
+use crate::collections::dataset::model::appropriateness::{
+    unify_under, MeaningSchema, RealizedMeanings,
+};
+use crate::collections::dataset::model::seed::{
+    check_seed, one_test, Evidence, SeedCheck, SeedReadError,
+};
+use crate::collections::dataset::Dataset;
+use std::collections::BTreeSet;
+
+use super::decision::Admission;
+use super::image::{realize_image, ImageOptions};
+use super::judgment::JudgmentReport;
+use super::plan::{Plan, PlanInference, PlannerError};
+use super::prep::{ModelEssence, Subject};
+use super::runtime::{EvalMode, PlanEnv, PlanError};
+
+/// A row judgment the controller admitted under the Model's Form.
+pub struct AdmittedRowJudgment<'a> {
+    pub attribute: String,
+    pub sort: String,
+    pub taxonomy: &'a Taxonomy,
+}
+
+/// A Feature promised a sort for an added column and the data did not keep it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BrokenPromise {
+    pub feature: String,
+    pub column: String,
+    pub promised: String,
+    pub offending: BTreeSet<String>,
+}
+
+/// The controller's complete result for one stage. MetaFrame retains this as
+/// its appearance and history; it does not reinterpret admission or inference.
+pub(crate) struct PlannedStage {
+    pub appearance: Dataset,
+    pub beginning: String,
+    pub end: String,
+    pub admission: Admission,
+    pub image: OntologyDataFrameImage,
+    pub featured: GDSPlan,
+    pub downloaded: GDSPlan,
+    pub realized: Option<RealizedMeanings>,
+    pub judgment_report: JudgmentReport,
+    pub evidenced_essence: Option<FeatStruct>,
+    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
+    pub inferences: Vec<PlanInference>,
+}
+
+impl Plan {
+    /// Check the admitted Features' column promises against the appearance.
+    pub(crate) fn broken_promises(
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        admission: &Admission,
+        appearance: &Dataset,
+    ) -> Vec<BrokenPromise> {
+        let Some(schema) = schema else {
+            return Vec::new();
+        };
+        let mut broken = Vec::new();
+        for (index, marked) in essence.features.iter().enumerate() {
+            let feature = marked
+                .feature
+                .name()
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("feature-{index}"));
+            if !admission.is_admitted(&feature) {
+                continue;
+            }
+            for column in marked.feature.added_columns() {
+                let Some(promised) = schema.sort_said_of(marked.mark.as_ref(), &column) else {
+                    continue;
+                };
+                let Ok(values) = appearance.table().get_column(&column) else {
+                    continue;
+                };
+                let Ok(values) = values.str() else {
+                    continue;
+                };
+                let offending: BTreeSet<String> = values
+                    .into_iter()
+                    .flatten()
+                    .filter(|value| !schema.keeps_promise(&column, &promised, value))
+                    .map(str::to_string)
+                    .collect();
+                if !offending.is_empty() {
+                    broken.push(BrokenPromise {
+                        feature: feature.clone(),
+                        column,
+                        promised,
+                        offending,
+                    });
+                }
+            }
+        }
+        broken
+    }
+
+    /// Run the stage under its prepared Model and Form, then return its receipt.
+    pub(crate) fn execute_stage(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<PlannedStage, PlannerError> {
+        let mut appearance = self.source_dataset(env, mode)?;
+        let beginning = appearance.table().fingerprint();
+        let source_rows = match mode {
+            EvalMode::Preview => self.source_dataset(env, EvalMode::Fit)?.row_count(),
+            EvalMode::Fit => appearance.row_count(),
+        };
+        let evidence = Evidence {
+            preview: mode == EvalMode::Preview,
+            rows_checked: appearance.row_count(),
+            source_rows,
+            fingerprint: beginning.clone(),
+        };
+        let seed_input = essence.seed.as_ref().map(|seed| {
+            check_seed(
+                seed,
+                schema,
+                appearance.table().dataframe(),
+                "input",
+                Some(evidence.clone()),
+            )
+            .map_err(|ground| SeedReadError { ground, evidence })
+        });
+
+        let planned = self.plan_stage(essence, schema, &appearance, |premise, admitted| {
+            let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
+            Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
+        })?;
+        let admission = Admission::from_execution(&planned.execution);
+        debug_assert_eq!(planned.admitted.as_slice(), admission.admitted());
+        let featured = planned.execution.lazyframe.plan();
+        planned
+            .downloaded
+            .resolved()
+            .map_err(|error| unresolved(&error.to_string(), &admission))?;
+
+        let collected = planned.downloaded.lazy().collect().map_err(frame_error)?;
+        *appearance.table_mut() = GDSDataFrame::new(collected);
+        let judgment_report =
+            planned.analyze_judgments(essence, schema, &appearance, seed_input.as_ref());
+        let end = appearance.table().fingerprint();
+        let realized = schema.map(|schema| schema.realized_in(appearance.table()));
+        let image = realize_image(essence, &planned.execution, &ImageOptions::default());
+        let evidenced_essence = evidenced_essence(essence, &planned.execution, schema);
+
+        Ok(PlannedStage {
+            appearance,
+            beginning,
+            end,
+            admission,
+            image,
+            featured,
+            downloaded: planned.downloaded,
+            realized,
+            judgment_report,
+            evidenced_essence,
+            seed_input,
+            inferences: planned.inferences,
+        })
+    }
+
+    pub(crate) fn admitted_row_judgment<'a>(
+        essence: &'a ModelEssence,
+        schema: Option<&'a MeaningSchema>,
+        admitted: &[String],
+        feature: &str,
+    ) -> Result<AdmittedRowJudgment<'a>, String> {
+        if !admitted.iter().any(|name| name == feature) {
+            return Err(format!("premise Feature `{feature}` was not admitted"));
+        }
+        let marked = essence
+            .features
+            .iter()
+            .find(|marked| marked.feature.name() == Some(feature) && marked.subject == Subject::Row)
+            .ok_or_else(|| format!("`{feature}` is not a judgment of each row"))?;
+        let (attribute, sort) = marked
+            .mark
+            .as_ref()
+            .and_then(one_test)
+            .ok_or_else(|| format!("`{feature}` is not one attribute-and-sort judgment"))?;
+        let taxonomy = schema
+            .and_then(|schema| schema.taxonomy())
+            .ok_or_else(|| "the Model's Form has no taxonomy".to_string())?;
+        Ok(AdmittedRowJudgment {
+            attribute,
+            sort,
+            taxonomy,
+        })
+    }
+}
+
+fn evidenced_essence(
+    essence: &ModelEssence,
+    execution: &super::exec::Execution,
+    schema: Option<&MeaningSchema>,
+) -> Option<FeatStruct> {
+    let mut current = essence.seed.clone();
+    for (marked, executed) in essence.features.iter().zip(&execution.features) {
+        let Some(mark) = marked
+            .mark
+            .as_ref()
+            .filter(|_| executed.applied && marked.subject == Subject::Model)
+        else {
+            continue;
+        };
+        current = Some(match current {
+            None => mark.clone(),
+            Some(essence) => unify_under(schema, &essence, mark).unwrap_or(essence),
+        });
+    }
+    current
+}
+
+fn frame_error(error: crate::collections::dataframe::pl::PolarsError) -> PlannerError {
+    PlannerError::Plan(PlanError::Frame(GDSFrameError::from(error)))
+}
+
+fn unresolved(error: &str, admission: &Admission) -> PlannerError {
+    let reason = error.lines().next().unwrap_or(error).to_string();
+    let refused = admission
+        .refused()
+        .iter()
+        .filter(|refusal| reason.contains(&format!("\"{}\"", refusal.feature)))
+        .map(|refusal| {
+            format!(
+                "; Feature `{}` was refused ({}): {}",
+                refusal.feature,
+                refusal.reason.as_str(),
+                refusal.ground
+            )
+        })
+        .collect::<String>();
+    PlannerError::Unresolved { reason, refused }
+}

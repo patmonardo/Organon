@@ -19,6 +19,8 @@ pub enum ModelKind {
     Custom(String),
 }
 
+/// Declared input or output representation of a model. This is a data contract,
+/// not an MVC view or a controller reference.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelView {
     Tokens,

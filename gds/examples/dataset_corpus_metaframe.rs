@@ -63,15 +63,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         output: ModelView::Features,
         description: None,
     };
-    let words = Feature::additive(
-        PlanSource::Var("corpus".to_string()),
-        "words",
+    let words = Feature::additive("words",
         col("text").str().split(lit(" ")).list().len(),
     );
     // The decision to keep a document is itself a Feature.
-    let longer = Feature::additive(
-        PlanSource::Var("corpus".to_string()),
-        "longer_than_one_word",
+    let longer = Feature::additive("longer_than_one_word",
         col("words").gt(lit(1_u32)),
     );
     let plan = Plan::from_dataset(corpus.dataset().clone())

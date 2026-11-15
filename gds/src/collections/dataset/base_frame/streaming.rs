@@ -63,8 +63,12 @@ impl StreamingDataset {
     }
 
     /// Treat a `Feature` as a streaming feature processor.
-    pub fn with_feature(self, feature: &Feature) -> Self {
-        self.with_plan(feature.plan())
+    pub fn with_feature(mut self, feature: &Feature) -> Self {
+        if let Some(batch_size) = feature.batch_hint() {
+            self.batch_size = batch_size.max(1);
+        }
+        self.transform = Some(feature.to_streaming_transform());
+        self
     }
 
     pub fn transform(&self) -> Option<&(dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync)> {

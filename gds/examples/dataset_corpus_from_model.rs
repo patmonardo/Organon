@@ -103,16 +103,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source = || PlanSource::Value(corpus.dataset().clone());
     let marks = vec![
         FeatureMark::optional(
-            Feature::additive(source(), "chars", col("text").str().len_chars()),
+            Feature::additive("chars", col("text").str().len_chars()),
             parse_featstruct("[pos='NN']").expect("featstruct"),
         ),
         FeatureMark::optional(
-            Feature::additive(source(), "long", col("chars").gt(lit(11_u32))),
+            Feature::additive("long", col("chars").gt(lit(11_u32))),
             parse_featstruct("[pos='N']").expect("featstruct"),
         ),
         // `tense` is not an attribute the Form licenses
         FeatureMark::optional(
-            Feature::additive(source(), "past", col("chars").gt(lit(0_u32))),
+            Feature::additive("past", col("chars").gt(lit(0_u32))),
             parse_featstruct("[tense='past']").expect("featstruct"),
         ),
     ];

@@ -46,7 +46,7 @@ Reference:
 - `Doctrine/REFERENCES/dataset/namespace-invariants.md`
 
 Example:
-> Canonical path: `dataset::model::prep`.
+> Canonical path: `dataset::plan::prep`.
 > Compatibility path (legacy): `dataset::model_prep`.
 > This exemplar uses canonical paths unless noted otherwise.
 

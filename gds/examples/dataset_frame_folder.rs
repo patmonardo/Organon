@@ -22,7 +22,7 @@ use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
 
 fn feature(name: &str, expr: gds::collections::dataframe::GDSExpr) -> Feature {
-    Feature::additive(PlanSource::Var("ds".to_string()), name, expr)
+    Feature::additive(name, expr)
 }
 
 fn spec(id: &str) -> ModelSpec {

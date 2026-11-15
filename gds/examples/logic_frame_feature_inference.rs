@@ -39,9 +39,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     form.license_sort("text", "animal")?;
 
     let dog = FeatureMark::optional(
-        Feature::additive(
-            PlanSource::Var("ds".into()),
-            "is_dog",
+        Feature::additive("is_dog",
             col("text").eq(lit("dog")),
         ),
         parse_featstruct("[text='dog']").expect("a literal Feature mark"),

@@ -27,7 +27,7 @@ fn spec(id: &str) -> ModelSpec {
 }
 
 fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> Feature {
-    Feature::additive(PlanSource::Var("ds".to_string()), name, expr)
+    Feature::additive(name, expr)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

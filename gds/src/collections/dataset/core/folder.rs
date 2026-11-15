@@ -64,7 +64,8 @@ use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, SeedForce, Subject};
+use crate::collections::dataset::plan::prep::{FeatureMark, MarkRequirement, Subject};
+use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
@@ -1528,9 +1529,7 @@ impl FrameFolder {
                     "row" => Subject::Row,
                     _ => Subject::Model,
                 },
-                feature: Feature::additive(
-                    PlanSource::Var("restored".to_string()),
-                    record.name,
+                feature: Feature::additive(record.name,
                     expression,
                 ),
                 provenance: None,
@@ -1656,7 +1655,7 @@ mod tests {
     }
 
     fn additive(name: &str, expr: crate::collections::dataframe::GDSExpr) -> Feature {
-        Feature::additive(PlanSource::Var("ds".to_string()), name, expr)
+        Feature::additive(name, expr)
     }
 
     fn contingent(name: &str, offset: i64) -> FeatureMark {
@@ -2653,7 +2652,7 @@ mod tests {
             .essence()
             .features
             .iter()
-            .any(|marked| marked.subject == Subject::Row && marked.modality != crate::collections::dataset::model::prep::Modality::Necessary));
+            .any(|marked| marked.subject == Subject::Row && marked.modality != crate::collections::dataset::plan::prep::Modality::Necessary));
         let next = resumed
             .then(spec("model:next"), vec![contingent("triple", 0)], |plan| plan)
             .expect("next stage");

@@ -13,7 +13,7 @@ use gds::collections::dataset::language::description::Description;
 use gds::collections::dataset::language::taxonomy::Taxonomy;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
-use gds::collections::dataset::model::prep::{prepare_model_in, FeatureMark, MarkRequirement};
+use gds::collections::dataset::plan::prep::{prepare_model_in, FeatureMark, MarkRequirement};
 use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
@@ -152,17 +152,13 @@ fn main() {
             None,
             vec![
                 FeatureMark::optional(
-                    Feature::additive(
-                        PlanSource::Var("ds".to_string()),
-                        "is_name",
+                    Feature::additive("is_name",
                         col("pos").eq(lit("NNP")),
                     ),
                     parse_featstruct(&format!("[pos='{requires}']")).expect("mark"),
                 ),
                 FeatureMark::optional(
-                    Feature::additive(
-                        PlanSource::Var("ds".to_string()),
-                        "pos",
+                    Feature::additive("pos",
                         lit(provides_in_data.to_string()),
                     ),
                     parse_featstruct(&format!("[pos='{promises}']")).expect("mark"),

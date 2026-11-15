@@ -35,15 +35,15 @@ pub use crate::collections::dataset::feature::{
     Feature, FeatureExpr, FeatureExprNs, FeatureNamespace, FeatureSpace, FeatureView,
 };
 
-pub use crate::collections::dataset::model::exec::{
+pub use crate::collections::dataset::plan::exec::{
     execute_essence, execute_feature, execute_marked, ExecutedFeature, Execution, ExecutionAction,
 };
-pub use crate::collections::dataset::model::image::{
+pub use crate::collections::dataset::plan::image::{
     realize_from_essence, realize_image, ImageOptions,
 };
-pub use crate::collections::dataset::model::prep::{
+pub use crate::collections::dataset::plan::prep::{
     prepare_model, FeatureMark, MarkRequirement, MarkedFeature, Modality, ModelEssence,
-    ModelPrepExt, PreparationError, PreparationReport, PreparationStep,
+    PreparationError, PreparationReport, PreparationStep,
 };
 pub use crate::collections::dataset::model::{
     Model, ModelAttributeUpdate, ModelContext, ModelDelta, ModelId, ModelKind, ModelReport,

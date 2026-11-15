@@ -72,6 +72,7 @@ pub struct GraphSemanticLowering {
     model: ModelSpec,
     grammar: GraphFeatureGrammarChecked,
     feature: Feature,
+    plan: Plan,
 }
 
 impl GraphSemanticLowering {
@@ -85,6 +86,10 @@ impl GraphSemanticLowering {
 
     pub fn feature(&self) -> &Feature {
         &self.feature
+    }
+
+    pub fn plan(&self) -> &Plan {
+        &self.plan
     }
 }
 
@@ -228,14 +233,12 @@ pub fn lower_graph_semantic_program(
             output: ModelView::Features,
             description: Some(format!("Graph Theory feature model for {feature_id}")),
         };
-        let feature = Feature::new(
-            Plan::from_var("graph-store")
+        let plan = Plan::from_var("graph-store")
                 .named(plan_id)
                 .with_model_anchor(model_id)
                 .with_feature_anchor(&feature_id)
-                .with_principle_triad(ConceptTriad::ModelFeaturePlan),
-        )
-        .with_id(feature_id.clone());
+                .with_principle_triad(ConceptTriad::ModelFeaturePlan);
+        let feature = Feature::empty().named(feature_id.clone()).with_id(feature_id.clone());
 
         shared_plan_templates.push(GraphSharedPlanTemplate {
             plan_id: plan_id.to_string(),
@@ -246,6 +249,7 @@ pub fn lower_graph_semantic_program(
             model,
             grammar: grammar.clone(),
             feature,
+            plan,
         });
     }
 
@@ -275,13 +279,13 @@ pub fn lower_graph_semantics(
 pub fn validate_graph_density_plan(
     model: &ModelSpec,
     feature: &Feature,
+    plan: &Plan,
     grammar: &GraphFeatureGrammarChecked,
 ) -> Result<(), GraphRationalLanguageError> {
     let feature_id = feature
         .id()
         .ok_or(GraphRationalLanguageError::MissingFeatureId)?
         .as_str();
-    let plan = feature.plan();
 
     if plan.name().is_none_or(str::is_empty) {
         return Err(GraphRationalLanguageError::MissingPlanId);
@@ -334,10 +338,11 @@ pub fn validate_graph_density_plan(
 pub fn observe_graph_density(
     model: &ModelSpec,
     feature: &Feature,
+    plan: &Plan,
     grammar: &GraphFeatureGrammarChecked,
     frame: &GraphFrame,
 ) -> Result<Plan, GraphRationalLanguageError> {
-    validate_graph_density_plan(model, feature, grammar)?;
+    validate_graph_density_plan(model, feature, plan, grammar)?;
 
     let node_count = frame.node_count()?;
     let relationship_count = frame.relationship_count()?;
@@ -354,10 +359,7 @@ pub fn observe_graph_density(
     let evidence =
         format!("nodes={node_count};relationships={relationship_count};density={density:.6}");
 
-    Ok(feature
-        .plan()
-        .clone()
-        .with_empirical_observation(feature_id, evidence))
+    Ok(plan.clone().with_empirical_observation(feature_id, evidence))
 }
 
 #[cfg(test)]
@@ -365,9 +367,9 @@ mod tests {
     use std::sync::Arc;
 
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::model::prepare_model;
-    use crate::collections::dataset::model::FeatureMark;
-    use crate::collections::dataset::model::Modality;
+    use crate::collections::dataset::plan::prepare_model;
+    use crate::collections::dataset::plan::prep::FeatureMark;
+    use crate::collections::dataset::plan::prep::Modality;
     use crate::collections::dataset::model::ModelId;
     use crate::collections::dataset::model::ModelKind;
     use crate::collections::dataset::model::ModelSpec;
@@ -408,15 +410,16 @@ mod tests {
         }
     }
 
-    fn density_feature(model_anchor: &str) -> Feature {
-        Feature::new(
-            Plan::from_var("graph-store")
+    fn density_plan(model_anchor: &str) -> Plan {
+        Plan::from_var("graph-store")
                 .named(PLAN_ID)
                 .with_model_anchor(model_anchor)
                 .with_feature_anchor(FEATURE_ID)
-                .with_principle_triad(ConceptTriad::ModelFeaturePlan),
-        )
-        .with_id(FEATURE_ID)
+                .with_principle_triad(ConceptTriad::ModelFeaturePlan)
+    }
+
+    fn density_feature() -> Feature {
+        Feature::empty().named(FEATURE_ID).with_id(FEATURE_ID)
     }
 
     fn density_grammar() -> GraphFeatureGrammarChecked {
@@ -445,9 +448,10 @@ mod tests {
     #[test]
     fn density_feature_preserves_rational_identity_through_model_preparation() {
         let model = model();
-        let feature = density_feature(MODEL_ID);
+        let feature = density_feature();
+        let plan = density_plan(MODEL_ID);
 
-        validate_graph_density_plan(&model, &feature, &density_grammar())
+        validate_graph_density_plan(&model, &feature, &plan, &density_grammar())
             .expect("rational graph plan should be valid");
         let essence = prepare_model(
             model.clone(),
@@ -458,10 +462,10 @@ mod tests {
 
         assert_eq!(essence.spec.id, model.id);
         assert_eq!(essence.features[0].feature.id(), feature.id());
-        assert_eq!(essence.features[0].feature.plan().name(), Some(PLAN_ID));
+        assert_eq!(plan.name(), Some(PLAN_ID));
         assert_eq!(essence.features[0].modality, Modality::Contingent);
         assert_eq!(
-            feature.plan().principle().expect("rational principle").mode,
+            plan.principle().expect("rational principle").mode,
             CognitionMode::Rational
         );
     }
@@ -469,9 +473,10 @@ mod tests {
     #[test]
     fn density_observation_transitions_same_plan_from_rational_to_empirical() {
         let model = model();
-        let feature = density_feature(MODEL_ID);
+        let feature = density_feature();
+        let plan = density_plan(MODEL_ID);
         let observed =
-            observe_graph_density(&model, &feature, &density_grammar(), &deterministic_frame())
+            observe_graph_density(&model, &feature, &plan, &density_grammar(), &deterministic_frame())
                 .expect("density observation should succeed");
 
         assert_eq!(observed.name(), Some(PLAN_ID));
@@ -494,7 +499,8 @@ mod tests {
     fn density_plan_rejects_a_model_anchor_mismatch() {
         let error = validate_graph_density_plan(
             &model(),
-            &density_feature("graph-theory.other-model"),
+            &density_feature(),
+            &density_plan("graph-theory.other-model"),
             &density_grammar(),
         )
         .expect_err("mismatched model anchor should fail");
@@ -526,8 +532,8 @@ mod tests {
             lowered.feature().id().expect("feature id").as_str(),
             FEATURE_ID
         );
-        assert_eq!(lowered.feature().plan().name(), Some(PLAN_ID));
-        validate_graph_density_plan(lowered.model(), lowered.feature(), lowered.grammar())
+        assert_eq!(lowered.plan().name(), Some(PLAN_ID));
+        validate_graph_density_plan(lowered.model(), lowered.feature(), lowered.plan(), lowered.grammar())
             .expect("lowered Dataset semantics should preserve rational identity");
     }
 
@@ -592,7 +598,6 @@ mod tests {
         );
         assert_eq!(
             program.lowerings()[0]
-                .feature()
                 .plan()
                 .synthesis()
                 .model_anchor,
@@ -600,7 +605,6 @@ mod tests {
         );
         assert_eq!(
             program.lowerings()[1]
-                .feature()
                 .plan()
                 .synthesis()
                 .model_anchor,

@@ -45,9 +45,7 @@ fn spec(id: &str) -> ModelSpec {
 }
 
 fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> FeatureMark {
-    FeatureMark::contingent(Feature::additive(
-        PlanSource::Var("ds".to_string()),
-        name,
+    FeatureMark::contingent(Feature::additive(name,
         expr,
     ))
 }

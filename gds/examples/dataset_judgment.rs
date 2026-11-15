@@ -24,7 +24,7 @@ use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::plan::{JudgmentReport, Standing};
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::model::builder::FormBuilder;
-use gds::collections::dataset::model::prep::SeedForce;
+use gds::collections::dataset::model::seed::SeedForce;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
@@ -61,7 +61,7 @@ fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> Result<Featu
         .iter()
         .fold(lit(false), |any, kind| any.or(col("kind").eq(lit(kind.as_str()))));
     Ok(FeatureMark::optional(
-        Feature::additive(PlanSource::Value(things()), name, holds),
+        Feature::additive(name, holds),
         parse_featstruct(&format!("[kind='{sort}']")).expect("a mark"),
     )
     .of_each_row())
@@ -267,9 +267,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?));
     let without_kind = Dataset::new(tbl_def!((thing: ["rex", "ghost"]))?);
     for (what, data) in [("a null kind", with_null), ("no `kind` column", without_kind)] {
-        let feature = FeatureMark::contingent(Feature::additive(
-            PlanSource::Value(data.clone()),
-            "len",
+        let feature = FeatureMark::contingent(Feature::additive("len",
             col("thing").str().len_chars(),
         ));
         let out = client_call(&form, vec![feature], Plan::from_dataset(data))?.materialize(&env, EvalMode::Fit)?;

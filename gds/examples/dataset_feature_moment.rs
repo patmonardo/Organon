@@ -153,14 +153,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Chain: f_pos selects and enriches, then f_token narrows to token+id
     let f_chain = f_pos.chained(&f_token);
     println!("chained name: {:?}", f_chain.name());
-    println!("chained plan steps: {}", f_chain.plan().steps().len());
+    println!("chained feature operations: {}", f_chain.operations().len());
     let chain_path = fixture_root.join("03-chain.txt");
     fs::write(
         &chain_path,
         format!(
             "chained: {:?}\nsteps: {}\nmethod: pos enriches → token narrows (chain composes)\n",
             f_chain.name(),
-            f_chain.plan().steps().len(),
+            f_chain.operations().len(),
         ),
     )?;
     println!("persisted: {}", fixture_path(&chain_path));
@@ -177,9 +177,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Feature.attention_report() describes plan steps and planned output columns.",
     );
     let env = PlanEnv::new().with_preview_rows(5);
-    let report_token = f_token.attention_report(Some(&env), EvalMode::Preview);
-    let report_role = f_role.attention_report(Some(&env), EvalMode::Preview);
-    let report_chain = f_chain.attention_report(Some(&env), EvalMode::Preview);
+    let source = PlanSource::Value(ds.clone());
+    let report_token = f_token.attention_report(source.clone(), Some(&env), EvalMode::Preview);
+    let report_role = f_role.attention_report(source.clone(), Some(&env), EvalMode::Preview);
+    let report_chain = f_chain.attention_report(source.clone(), Some(&env), EvalMode::Preview);
 
     println!("token report steps: {}", report_token.steps.len());
     println!(
@@ -219,8 +220,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "eval_dataset",
         "Feature.eval_dataset(&env, EvalMode::Preview) materializes the projection.",
     );
-    let result_token = f_token.eval_dataset(&env, EvalMode::Preview)?;
-    let result_role = f_role.eval_dataset(&env, EvalMode::Preview)?;
+    let result_token = f_token.eval_dataset(source.clone(), &env, EvalMode::Preview)?;
+    let result_role = f_role.eval_dataset(source.clone(), &env, EvalMode::Preview)?;
 
     println!(
         "token result: {} x {}",

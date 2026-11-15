@@ -15,9 +15,12 @@
 
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
 use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
-use crate::collections::dataset::model::prep::{ModelEssence, SeedForce, Subject};
+use crate::collections::dataset::model::seed::SeedForce;
+use crate::collections::dataset::plan::prep::{ModelEssence, Subject};
 
-use crate::collections::dataset::model::seed::{check_seed, hidden_by_plan, one_test, verdict, SeedCheck, SeedReadError};
+use crate::collections::dataset::model::seed::{
+    check_seed, hidden_by_plan, one_test, verdict, SeedCheck, SeedReadError,
+};
 use crate::collections::dataset::Dataset;
 
 use super::{Admission, PlannerResult, RefusalReason};
@@ -26,7 +29,10 @@ use super::{Admission, PlannerResult, RefusalReason};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Standing {
     Admitted,
-    Refused { reason: RefusalReason, ground: String },
+    Refused {
+        reason: RefusalReason,
+        ground: String,
+    },
 }
 
 /// A row on which the judgment's column and the Form's reading of its sentence differ.
@@ -115,13 +121,25 @@ pub enum ModelStanding {
 
 impl ModelStanding {
     fn from_seed(seed: Option<&SeedStanding>) -> Self {
-        let Some(seed) = seed else { return Self::NoSeed };
-        if seed.force == SeedForce::Focus { return Self::Focus; }
+        let Some(seed) = seed else {
+            return Self::NoSeed;
+        };
+        if seed.force == SeedForce::Focus {
+            return Self::Focus;
+        }
         match &seed.input {
             Err(_) => Self::Unreadable,
             Ok(check) if !check.outside.is_empty() => Self::Challenged,
-            Ok(check) if check.rows == 0 || check.unknown_rows() > 0
-                || check.evidence.as_ref().is_some_and(|evidence| evidence.is_partial()) => Self::Open,
+            Ok(check)
+                if check.rows == 0
+                    || check.unknown_rows() > 0
+                    || check
+                        .evidence
+                        .as_ref()
+                        .is_some_and(|evidence| evidence.is_partial()) =>
+            {
+                Self::Open
+            }
             Ok(_) => Self::NotFalsified,
         }
     }
@@ -148,7 +166,9 @@ pub struct JudgmentReport {
 }
 
 impl Default for ModelStanding {
-    fn default() -> Self { Self::NoSeed }
+    fn default() -> Self {
+        Self::NoSeed
+    }
 }
 
 impl PlannerResult {
@@ -183,7 +203,13 @@ impl PlannerResult {
             force,
             tests: one_test(seed),
             verdict: verdict(force, &sentence, "input", &input, evidence.as_ref()),
-            appearance_verdict: verdict(force, &sentence, "appearance", &appearance, evidence.as_ref()),
+            appearance_verdict: verdict(
+                force,
+                &sentence,
+                "appearance",
+                &appearance,
+                evidence.as_ref(),
+            ),
             hidden_by_plan: hidden_by_plan(&input, &appearance),
             sentence,
             input,
@@ -208,7 +234,10 @@ impl PlannerResult {
         };
         report.model_standing = ModelStanding::from_seed(report.seed.as_ref());
         if report.model_standing == ModelStanding::Challenged {
-            let counterexamples = report.seed.as_ref().and_then(|seed| seed.input.as_ref().ok())
+            let counterexamples = report
+                .seed
+                .as_ref()
+                .and_then(|seed| seed.input.as_ref().ok())
                 .map_or(0, |check| check.outside.len());
             report.tension = Some(ModelTension {
                 counterexamples,
@@ -230,8 +259,16 @@ impl PlannerResult {
             let Some(name) = marked.feature.name().map(str::to_string) else {
                 continue;
             };
-            let sentence = marked.mark.as_ref().map(format_featstruct).unwrap_or_default();
-            let standing = match admission.refused().iter().find(|refusal| refusal.feature == name) {
+            let sentence = marked
+                .mark
+                .as_ref()
+                .map(format_featstruct)
+                .unwrap_or_default();
+            let standing = match admission
+                .refused()
+                .iter()
+                .find(|refusal| refusal.feature == name)
+            {
                 Some(refusal) => Standing::Refused {
                     reason: refusal.reason,
                     ground: refusal.ground.clone(),
@@ -241,8 +278,12 @@ impl PlannerResult {
             let tests = marked.mark.as_ref().and_then(one_test);
 
             let evaluation = match (&standing, &tests) {
-                (Standing::Refused { .. }, _) => Err("refused, so it added no column to evaluate".to_string()),
-                (_, None) => Err("the sentence is not one attribute test, `[attribute='sort']`".to_string()),
+                (Standing::Refused { .. }, _) => {
+                    Err("refused, so it added no column to evaluate".to_string())
+                }
+                (_, None) => {
+                    Err("the sentence is not one attribute test, `[attribute='sort']`".to_string())
+                }
                 (_, Some((attribute, sort))) => {
                     let evaluated = evaluate(&name, attribute, sort, schema, df);
                     if evaluated.is_ok() {
@@ -265,7 +306,9 @@ impl PlannerResult {
         for (at, (left, left_mark, left_attribute)) in admitted.iter().enumerate() {
             for (right, right_mark, right_attribute) in &admitted[at + 1..] {
                 // sentences that can both hold of one row are no conflict; only those that cannot
-                if left_attribute != right_attribute || unify_under(schema, left_mark, right_mark).is_some() {
+                if left_attribute != right_attribute
+                    || unify_under(schema, left_mark, right_mark).is_some()
+                {
                     continue;
                 }
                 let (Ok(a), Ok(b)) = (df.column(left), df.column(right)) else {
@@ -302,9 +345,9 @@ fn evaluate(
     schema: Option<&crate::collections::dataset::model::appropriateness::MeaningSchema>,
     df: &crate::collections::dataframe::pl::DataFrame,
 ) -> Result<Evaluation, String> {
-    let taxonomy = schema
-        .and_then(|schema| schema.taxonomy())
-        .ok_or_else(|| "the Model's Form has no hierarchy to read the sentence under".to_string())?;
+    let taxonomy = schema.and_then(|schema| schema.taxonomy()).ok_or_else(|| {
+        "the Model's Form has no hierarchy to read the sentence under".to_string()
+    })?;
     if !taxonomy.contains(sort) {
         return Err(format!("the Form's hierarchy has no sort `{sort}`"));
     }
@@ -317,7 +360,9 @@ fn evaluate(
         .column(attribute)
         .ok()
         .and_then(|column| column.str().ok())
-        .ok_or_else(|| format!("the appearance has no column `{attribute}` (the Plan did not keep it)"))?;
+        .ok_or_else(|| {
+            format!("the appearance has no column `{attribute}` (the Plan did not keep it)")
+        })?;
 
     let cases = taxonomy.cases(sort);
     let mut evaluation = Evaluation {
@@ -368,8 +413,8 @@ mod tests {
     use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameMaterialization};
     use crate::collections::dataset::model::appropriateness::MeaningSchema;
     use crate::collections::dataset::model::builder::FormBuilder;
-    use crate::collections::dataset::model::prep::{FeatureMark, Modality, SeedForce};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+    use crate::collections::dataset::plan::prep::{FeatureMark, Modality};
     use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
     use crate::collections::dataset::Dataset;
     use crate::tbl_def;
@@ -407,11 +452,19 @@ mod tests {
 
     /// "kind is <sort>", its extension taken from `built_under`'s hierarchy.
     fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> FeatureMark {
-        let mut kinds: Vec<String> = built_under.taxonomy().unwrap().descendants(sort).unwrap().into_iter().collect();
+        let mut kinds: Vec<String> = built_under
+            .taxonomy()
+            .unwrap()
+            .descendants(sort)
+            .unwrap()
+            .into_iter()
+            .collect();
         kinds.push(sort.to_string());
-        let holds: GDSExpr = kinds.iter().fold(lit(false), |any, kind| any.or(col("kind").eq(lit(kind.as_str()))));
+        let holds: GDSExpr = kinds.iter().fold(lit(false), |any, kind| {
+            any.or(col("kind").eq(lit(kind.as_str())))
+        });
         FeatureMark::optional(
-            Feature::additive(PlanSource::Value(things()), name, holds),
+            Feature::additive(name, holds),
             parse_featstruct(&format!("[kind='{sort}']")).expect("mark"),
         )
         .of_each_row()
@@ -421,7 +474,11 @@ mod tests {
         materialize_under(form, marks, SeedForce::default())
     }
 
-    fn materialize_under(form: &MeaningSchema, marks: Vec<FeatureMark>, force: SeedForce) -> MetaFrameMaterialization {
+    fn materialize_under(
+        form: &MeaningSchema,
+        marks: Vec<FeatureMark>,
+        force: SeedForce,
+    ) -> MetaFrameMaterialization {
         let spec = ModelSpec {
             id: ModelId("model:things".to_string()),
             kind: ModelKind::FeatureModel,
@@ -446,30 +503,76 @@ mod tests {
     fn sibling_judgments_are_admitted_in_either_order_and_the_unaskable_one_is_refused() {
         let form = animals("fish");
         for order in [["is_mammal", "is_fish"], ["is_fish", "is_mammal"]] {
-            let sort = |name: &str| if name == "is_mammal" { "mammal" } else { "fish" };
-            let mut marks: Vec<FeatureMark> = order.iter().map(|name| judgment(&form, name, sort(name))).collect();
+            let sort = |name: &str| {
+                if name == "is_mammal" {
+                    "mammal"
+                } else {
+                    "fish"
+                }
+            };
+            let mut marks: Vec<FeatureMark> = order
+                .iter()
+                .map(|name| judgment(&form, name, sort(name)))
+                .collect();
             marks.push(judgment(&form, "is_plant", "plant"));
             let out = materialize(&form, marks);
-            let admitted: std::collections::BTreeSet<&str> = out.admission().admitted().iter().map(String::as_str).collect();
-            assert_eq!(admitted, ["is_fish", "is_mammal"].into_iter().collect(), "order {order:?}");
-            let refusal = out.admission().refused().iter().find(|refusal| refusal.feature == "is_plant").unwrap();
+            let admitted: std::collections::BTreeSet<&str> = out
+                .admission()
+                .admitted()
+                .iter()
+                .map(String::as_str)
+                .collect();
+            assert_eq!(
+                admitted,
+                ["is_fish", "is_mammal"].into_iter().collect(),
+                "order {order:?}"
+            );
+            let refusal = out
+                .admission()
+                .refused()
+                .iter()
+                .find(|refusal| refusal.feature == "is_plant")
+                .unwrap();
             assert!(refusal.ground.contains("contradicts"), "{}", refusal.ground);
-            assert!(out.meta_frame().essence().features.iter().all(|m| m.modality != Modality::Necessary));
+            assert!(out
+                .meta_frame()
+                .essence()
+                .features
+                .iter()
+                .all(|m| m.modality != Modality::Necessary));
         }
     }
 
     #[test]
-    fn each_judgment_agrees_with_the_forms_reading_and_siblings_do_not_conflict_on_fresh_features() {
+    fn each_judgment_agrees_with_the_forms_reading_and_siblings_do_not_conflict_on_fresh_features()
+    {
         let form = animals("fish");
-        let out = materialize(&form, vec![judgment(&form, "is_mammal", "mammal"), judgment(&form, "is_fish", "fish")]);
+        let out = materialize(
+            &form,
+            vec![
+                judgment(&form, "is_mammal", "mammal"),
+                judgment(&form, "is_fish", "fish"),
+            ],
+        );
         let report = out.judgments();
         assert_eq!(report.judgments.len(), 2);
         for judgment in &report.judgments {
             let evaluation = judgment.evaluation.as_ref().expect("evaluable");
             assert_eq!(evaluation.rows, 4);
-            assert!(evaluation.disagreements.is_empty(), "{:?}", judgment.feature);
+            assert!(
+                evaluation.disagreements.is_empty(),
+                "{:?}",
+                judgment.feature
+            );
         }
-        let fish = report.judgments.iter().find(|j| j.feature == "is_fish").unwrap().evaluation.as_ref().unwrap();
+        let fish = report
+            .judgments
+            .iter()
+            .find(|j| j.feature == "is_fish")
+            .unwrap()
+            .evaluation
+            .as_ref()
+            .unwrap();
         assert_eq!((fish.true_rows, fish.false_rows), (2, 2)); // whale and trout
         assert!(report.conflicts.is_empty());
     }
@@ -478,15 +581,37 @@ mod tests {
     fn a_stale_feature_disagrees_with_the_revised_form_and_conflicts_with_a_fresh_sibling() {
         let (old, revised) = (animals("fish"), animals("mammal"));
         // `is_fish` was extended under the old hierarchy; `is_mammal` under the revised one; both read under the revised Form
-        let out = materialize(&revised, vec![judgment(&old, "is_fish", "fish"), judgment(&revised, "is_mammal", "mammal")]);
+        let out = materialize(
+            &revised,
+            vec![
+                judgment(&old, "is_fish", "fish"),
+                judgment(&revised, "is_mammal", "mammal"),
+            ],
+        );
         let report = out.judgments();
 
-        let fish = report.judgments.iter().find(|j| j.feature == "is_fish").unwrap().evaluation.as_ref().unwrap();
+        let fish = report
+            .judgments
+            .iter()
+            .find(|j| j.feature == "is_fish")
+            .unwrap()
+            .evaluation
+            .as_ref()
+            .unwrap();
         assert_eq!(fish.disagreements.len(), 1);
         assert_eq!(fish.disagreements[0].value, "whale");
         assert!(fish.disagreements[0].column_says && !fish.disagreements[0].form_says);
-        assert!(fish.disagreements[0].ground.contains("is not at or below `fish`"));
-        let mammal = report.judgments.iter().find(|j| j.feature == "is_mammal").unwrap().evaluation.as_ref().unwrap();
+        assert!(fish.disagreements[0]
+            .ground
+            .contains("is not at or below `fish`"));
+        let mammal = report
+            .judgments
+            .iter()
+            .find(|j| j.feature == "is_mammal")
+            .unwrap()
+            .evaluation
+            .as_ref()
+            .unwrap();
         assert!(mammal.disagreements.is_empty());
 
         assert_eq!(report.conflicts.len(), 1);
@@ -529,17 +654,43 @@ mod tests {
         assert_eq!(standing.force, SeedForce::Axiom);
         let input = standing.input.clone().expect("readable");
         assert_eq!(input.outside.len(), 1);
-        assert_eq!((input.outside[0].row, input.outside[0].value.as_str()), (3, "tree"));
-        assert!(standing.verdict.contains("is falsified by 1 row(s) of the input") && standing.verdict.contains("challenged"), "{}", standing.verdict);
-        assert!(standing.verdict.contains("Neither the rows nor the seed was changed"));
-        assert!(axiom.admission().refused().iter().any(|r| r.feature == "is_plant"));
+        assert_eq!(
+            (input.outside[0].row, input.outside[0].value.as_str()),
+            (3, "tree")
+        );
+        assert!(
+            standing
+                .verdict
+                .contains("is falsified by 1 row(s) of the input")
+                && standing.verdict.contains("challenged"),
+            "{}",
+            standing.verdict
+        );
+        assert!(standing
+            .verdict
+            .contains("Neither the rows nor the seed was changed"));
+        assert!(axiom
+            .admission()
+            .refused()
+            .iter()
+            .any(|r| r.feature == "is_plant"));
         let report = axiom.judgments();
         assert_eq!(report.model_standing, ModelStanding::Challenged);
-        let tension = report.tension.expect("counterexample and current refusal are reported together");
+        let tension = report
+            .tension
+            .expect("counterexample and current refusal are reported together");
         assert_eq!(tension.counterexamples, 1);
-        assert!(tension.refusals_under_current_essence.contains(&"is_plant".to_string()));
-        assert!(tension.ground.contains("not a denial of the counterexample"));
-        assert_eq!(axiom.appearance().row_count(), 4, "the oak row is still in the appearance");
+        assert!(tension
+            .refusals_under_current_essence
+            .contains(&"is_plant".to_string()));
+        assert!(tension
+            .ground
+            .contains("not a denial of the counterexample"));
+        assert_eq!(
+            axiom.appearance().row_count(),
+            4,
+            "the oak row is still in the appearance"
+        );
         assert!(standing.hidden_by_plan.is_none(), "no Plan hid it");
 
         // a focus: the same row is outside the Model's domain, not a counterexample, and the question is asked
@@ -548,8 +699,17 @@ mod tests {
         assert_eq!(report.model_standing, ModelStanding::Focus);
         assert!(report.tension.is_none());
         let standing = report.seed.expect("the Model has a seed");
-        assert!(standing.verdict.contains("outside the Model's focus") && standing.verdict.contains("not counterexamples"), "{}", standing.verdict);
-        assert!(focus.admission().admitted().iter().any(|name| name == "is_plant"));
+        assert!(
+            standing.verdict.contains("outside the Model's focus")
+                && standing.verdict.contains("not counterexamples"),
+            "{}",
+            standing.verdict
+        );
+        assert!(focus
+            .admission()
+            .admitted()
+            .iter()
+            .any(|name| name == "is_plant"));
         let plant = report.judgments[0].evaluation.as_ref().expect("evaluated");
         assert_eq!((plant.true_rows, plant.false_rows), (1, 3)); // oak is the plant
     }
@@ -567,9 +727,7 @@ mod tests {
     /// An animal axiom over `data`, with a Plan of the caller's, and one Feature to keep the MetaFrame well formed.
     fn under_plan(data: Dataset, plan: impl FnOnce(Plan) -> Plan) -> MetaFrameMaterialization {
         let form = animals("fish");
-        let feature = FeatureMark::contingent(Feature::additive(
-            PlanSource::Value(data.clone()),
-            "len",
+        let feature = FeatureMark::contingent(Feature::additive("len",
             col("thing").str().len_chars(),
         ));
         MetaFrame::build(
@@ -587,32 +745,89 @@ mod tests {
     #[test]
     fn a_plan_that_filters_the_counterexample_away_does_not_remove_it_from_the_models_record() {
         // keeps only the mammal rows: the oak row (a tree) is filtered out of the appearance
-        let out = under_plan(things(), |plan| plan.select_where("is_mammal").project(["thing", "kind", "is_mammal"]));
+        let out = under_plan(things(), |plan| {
+            plan.select_where("is_mammal")
+                .project(["thing", "kind", "is_mammal"])
+        });
         assert_eq!(out.appearance().row_count(), 1);
         let standing = out.judgments().seed.expect("a seed");
 
         let input = standing.input.as_ref().expect("readable");
-        assert_eq!(input.outside.len(), 1, "the input standing still has the oak row");
-        assert!(standing.verdict.contains("falsified by 1 row(s) of the input"), "{}", standing.verdict);
+        assert_eq!(
+            input.outside.len(),
+            1,
+            "the input standing still has the oak row"
+        );
+        assert!(
+            standing
+                .verdict
+                .contains("falsified by 1 row(s) of the input"),
+            "{}",
+            standing.verdict
+        );
         let shown = standing.appearance.as_ref().expect("readable");
-        assert!(shown.outside.is_empty(), "the appearance no longer shows it");
-        assert!(standing.appearance_verdict.contains("holds of every row of the appearance"), "{}", standing.appearance_verdict);
-        let hidden = standing.hidden_by_plan.expect("the report says the Plan hid it");
-        assert!(hidden.contains("the Plan removed 1") && hidden.contains("The input standing stands"), "{hidden}");
+        assert!(
+            shown.outside.is_empty(),
+            "the appearance no longer shows it"
+        );
+        assert!(
+            standing
+                .appearance_verdict
+                .contains("holds of every row of the appearance"),
+            "{}",
+            standing.appearance_verdict
+        );
+        let hidden = standing
+            .hidden_by_plan
+            .expect("the report says the Plan hid it");
+        assert!(
+            hidden.contains("the Plan removed 1") && hidden.contains("The input standing stands"),
+            "{hidden}"
+        );
         // and the record is on the stage, not recomputed from the appearance
-        assert!(out.history().last().unwrap().seed_input.as_ref().unwrap().as_ref().unwrap().outside.len() == 1);
+        assert!(
+            out.history()
+                .last()
+                .unwrap()
+                .seed_input
+                .as_ref()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .outside
+                .len()
+                == 1
+        );
     }
 
     #[test]
     fn a_plan_that_drops_the_tested_column_does_not_remove_the_counterexample_from_the_record() {
-        let out = under_plan(things(), |plan| plan.select_where("is_mammal").project(["thing", "is_mammal"]));
+        let out = under_plan(things(), |plan| {
+            plan.select_where("is_mammal")
+                .project(["thing", "is_mammal"])
+        });
         let standing = out.judgments().seed.expect("a seed");
         assert_eq!(standing.input.as_ref().expect("readable").outside.len(), 1);
         let appearance = standing.appearance.as_ref().expect("readable");
-        assert_eq!(appearance.column_missing.as_deref(), Some("the appearance has no column `kind`"));
-        assert!(standing.appearance_verdict.contains("neither confirmed nor falsified"), "{}", standing.appearance_verdict);
-        let hidden = standing.hidden_by_plan.expect("the report says the Plan hid it");
-        assert!(hidden.contains("dropped the tested column") && hidden.contains("not visible in the appearance"), "{hidden}");
+        assert_eq!(
+            appearance.column_missing.as_deref(),
+            Some("the appearance has no column `kind`")
+        );
+        assert!(
+            standing
+                .appearance_verdict
+                .contains("neither confirmed nor falsified"),
+            "{}",
+            standing.appearance_verdict
+        );
+        let hidden = standing
+            .hidden_by_plan
+            .expect("the report says the Plan hid it");
+        assert!(
+            hidden.contains("dropped the tested column")
+                && hidden.contains("not visible in the appearance"),
+            "{hidden}"
+        );
     }
 
     #[test]
@@ -622,8 +837,16 @@ mod tests {
             crate::collections::dataframe::pl::DataFrame::new(
                 2,
                 vec![
-                    crate::collections::dataframe::pl::Series::new("thing".into(), ["rex", "ghost"]).into(),
-                    crate::collections::dataframe::pl::Series::new("kind".into(), [Some("dog"), None]).into(),
+                    crate::collections::dataframe::pl::Series::new(
+                        "thing".into(),
+                        ["rex", "ghost"],
+                    )
+                    .into(),
+                    crate::collections::dataframe::pl::Series::new(
+                        "kind".into(),
+                        [Some("dog"), None],
+                    )
+                    .into(),
                 ],
             )
             .unwrap(),
@@ -631,11 +854,28 @@ mod tests {
         let out = under_plan(with_null, |plan| plan);
         let standing = out.judgments().seed.expect("a seed");
         let input = standing.input.as_ref().expect("readable");
-        assert_eq!((input.holds, input.outside.len(), input.unknown.len()), (1, 0, 1));
-        assert!(input.unknown[0].ground.contains("is null in the input"), "{}", input.unknown[0].ground);
+        assert_eq!(
+            (input.holds, input.outside.len(), input.unknown.len()),
+            (1, 0, 1)
+        );
+        assert!(
+            input.unknown[0].ground.contains("is null in the input"),
+            "{}",
+            input.unknown[0].ground
+        );
         assert_eq!(input.unknown[0].row, 1);
-        assert!(standing.verdict.contains("not confirmed of them"), "{}", standing.verdict);
-        assert!(!standing.verdict.contains("holds of every row of the input."), "{}", standing.verdict);
+        assert!(
+            standing.verdict.contains("not confirmed of them"),
+            "{}",
+            standing.verdict
+        );
+        assert!(
+            !standing
+                .verdict
+                .contains("holds of every row of the input."),
+            "{}",
+            standing.verdict
+        );
 
         // no `kind` column at all: every row is unknown, with the ground naming the column
         let without = Dataset::new(tbl_def!((thing: ["rex", "moby"])).expect("table"));
@@ -643,9 +883,7 @@ mod tests {
         let missing = MetaFrame::build(
             spec(),
             Some(parse_featstruct("[kind='animal']").expect("seed")),
-            vec![FeatureMark::contingent(Feature::additive(
-                PlanSource::Value(without.clone()),
-                "len",
+            vec![FeatureMark::contingent(Feature::additive("len",
                 col("thing").str().len_chars(),
             ))],
             Plan::from_dataset(without),
@@ -656,9 +894,17 @@ mod tests {
         .unwrap();
         let standing = missing.judgments().seed.expect("a seed");
         let input = standing.input.as_ref().expect("readable");
-        assert_eq!(input.column_missing.as_deref(), Some("the input has no column `kind`"));
+        assert_eq!(
+            input.column_missing.as_deref(),
+            Some("the input has no column `kind`")
+        );
         assert_eq!(input.unknown_rows(), 2);
-        assert!(standing.verdict.contains("neither confirmed nor falsified") && standing.verdict.contains("all 2 row(s) are unknown"), "{}", standing.verdict);
+        assert!(
+            standing.verdict.contains("neither confirmed nor falsified")
+                && standing.verdict.contains("all 2 row(s) are unknown"),
+            "{}",
+            standing.verdict
+        );
     }
 
     #[test]
@@ -675,7 +921,11 @@ mod tests {
         .materialize(&PlanEnv::new(), EvalMode::Fit)
         .unwrap();
         let standing = out.judgments().seed.unwrap();
-        assert!(standing.verdict.contains("holds of every row of the input"), "{}", standing.verdict);
+        assert!(
+            standing.verdict.contains("holds of every row of the input"),
+            "{}",
+            standing.verdict
+        );
         assert!(standing.hidden_by_plan.is_none());
     }
 
@@ -700,32 +950,82 @@ mod tests {
         let preview_report = preview.judgments();
         assert_eq!(preview_report.model_standing, ModelStanding::Open);
         let standing = preview_report.seed.expect("a seed");
-        let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("the input check records its evidence");
+        let evidence = standing
+            .input
+            .as_ref()
+            .unwrap()
+            .evidence
+            .clone()
+            .expect("the input check records its evidence");
         assert!(evidence.preview && evidence.is_partial());
         assert_eq!((evidence.rows_checked, evidence.source_rows), (2, 4));
-        assert_eq!(evidence.fingerprint, preview.history().last().unwrap().beginning, "the fingerprint of exactly the rows seen");
-        assert!(standing.verdict.contains("preview input (2 of 4 source rows)"), "{}", standing.verdict);
-        assert!(standing.verdict.contains("not over the full source"), "{}", standing.verdict);
-        assert!(standing.appearance_verdict.contains("not over the full source"), "{}", standing.appearance_verdict);
-        assert!(standing.input.as_ref().unwrap().outside.is_empty(), "the counterexample is outside what was previewed");
+        assert_eq!(
+            evidence.fingerprint,
+            preview.history().last().unwrap().beginning,
+            "the fingerprint of exactly the rows seen"
+        );
+        assert!(
+            standing
+                .verdict
+                .contains("preview input (2 of 4 source rows)"),
+            "{}",
+            standing.verdict
+        );
+        assert!(
+            standing.verdict.contains("not over the full source"),
+            "{}",
+            standing.verdict
+        );
+        assert!(
+            standing
+                .appearance_verdict
+                .contains("not over the full source"),
+            "{}",
+            standing.appearance_verdict
+        );
+        assert!(
+            standing.input.as_ref().unwrap().outside.is_empty(),
+            "the counterexample is outside what was previewed"
+        );
 
         // Fit: all 4 rows, the oak is a counterexample, and the verdict makes no claim about a preview
         let fit = run(&PlanEnv::new(), EvalMode::Fit);
         let fit_report = fit.judgments();
         assert_eq!(fit_report.model_standing, ModelStanding::Challenged);
         let standing = fit_report.seed.expect("a seed");
-        let evidence = standing.input.as_ref().unwrap().evidence.clone().expect("evidence");
+        let evidence = standing
+            .input
+            .as_ref()
+            .unwrap()
+            .evidence
+            .clone()
+            .expect("evidence");
         assert!(!evidence.preview && !evidence.is_partial());
         assert_eq!((evidence.rows_checked, evidence.source_rows), (4, 4));
         assert_eq!(evidence.named(), "input");
-        assert!(!standing.verdict.contains("preview"), "{}", standing.verdict);
+        assert!(
+            !standing.verdict.contains("preview"),
+            "{}",
+            standing.verdict
+        );
         assert_eq!(standing.input.as_ref().unwrap().outside.len(), 1);
     }
 
     #[test]
     fn hidden_by_plan_says_it_is_a_count_comparison_and_cannot_say_which_rows() {
-        let out = under_plan(things(), |plan| plan.select_where("is_mammal").project(["thing", "kind", "is_mammal"]));
-        let hidden = out.judgments().seed.unwrap().hidden_by_plan.expect("hidden");
-        assert!(hidden.starts_with("by count:") && hidden.contains("cannot say which rows"), "{hidden}");
+        let out = under_plan(things(), |plan| {
+            plan.select_where("is_mammal")
+                .project(["thing", "kind", "is_mammal"])
+        });
+        let hidden = out
+            .judgments()
+            .seed
+            .unwrap()
+            .hidden_by_plan
+            .expect("hidden");
+        assert!(
+            hidden.starts_with("by count:") && hidden.contains("cannot say which rows"),
+            "{hidden}"
+        );
     }
 }

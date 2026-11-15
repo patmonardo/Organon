@@ -15,7 +15,7 @@ use crate::collections::dataset::{
 use crate::collections::dataframe::col;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::language::module::ModulePayload;
-use crate::collections::dataset::model::prep::FeatureMark;
+use crate::collections::dataset::plan::prep::FeatureMark;
 use crate::collections::dataset::plan::PlanSource;
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::form::{ProgramFeatureKind, ProgramFeatures};
@@ -1588,9 +1588,7 @@ impl GdsShell {
             spec,
             None,
             // A MetaFrame needs a Feature; the length of a Document is the plain curation one.
-            vec![FeatureMark::contingent(Feature::additive(
-                PlanSource::Var("ds".to_string()),
-                "chars",
+            vec![FeatureMark::contingent(Feature::additive("chars",
                 col("text").str().len_chars(),
             ))],
             |plan| plan,

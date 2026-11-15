@@ -20,7 +20,9 @@
 use std::collections::BTreeMap;
 
 use crate::collections::dataframe::pl::DataType;
-use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::frame::{
+    ConceptDriver, ConceptFrames, FrameError, FrameSchema,
+};
 use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::plan::{Plan, Step};
 
@@ -36,7 +38,11 @@ pub enum PlanStep {
     Project(Vec<String>),
     /// Keep the rows where this boolean Feature is true.
     SelectWhere(String),
-    InferSubsort { premise: String, general_sort: String, output: String },
+    InferSubsort {
+        premise: String,
+        general_sort: String,
+        output: String,
+    },
     /// A step that carries a raw expression or is a control-plane hint: recorded by its kind, not restorable.
     Raw(String),
 }
@@ -59,8 +65,14 @@ impl PlanFrames {
                 .map(|step| match step {
                     Step::Project(columns) => PlanStep::Project(columns.clone()),
                     Step::SelectWhere(feature) => PlanStep::SelectWhere(feature.clone()),
-                    Step::InferSubsort { premise, general_sort, output } => PlanStep::InferSubsort {
-                        premise: premise.clone(), general_sort: general_sort.clone(), output: output.clone(),
+                    Step::InferSubsort {
+                        premise,
+                        general_sort,
+                        output,
+                    } => PlanStep::InferSubsort {
+                        premise: premise.clone(),
+                        general_sort: general_sort.clone(),
+                        output: output.clone(),
                     },
                     other => PlanStep::Raw(other.kind_name().to_string()),
                 })
@@ -89,7 +101,11 @@ impl ConceptDriver for PlanFrames {
             FrameSchema::closed(PLAN, [("name", text())]),
             FrameSchema::closed(
                 STEPS,
-                [("position", DataType::UInt64), ("kind", text()), ("name", text())],
+                [
+                    ("position", DataType::UInt64),
+                    ("kind", text()),
+                    ("name", text()),
+                ],
             ),
             FrameSchema::closed(
                 COLUMNS,
@@ -99,9 +115,14 @@ impl ConceptDriver for PlanFrames {
                     ("column", text()),
                 ],
             ),
-            FrameSchema::closed(INFERENCES, [
-                ("position", DataType::UInt64), ("general_sort", text()), ("output", text()),
-            ]),
+            FrameSchema::closed(
+                INFERENCES,
+                [
+                    ("position", DataType::UInt64),
+                    ("general_sort", text()),
+                    ("output", text()),
+                ],
+            ),
         ]
     }
 
@@ -124,7 +145,11 @@ impl ConceptDriver for PlanFrames {
                     kind.push("select_where".to_string());
                     name.push(Some(feature.clone()));
                 }
-                PlanStep::InferSubsort { premise, general_sort, output } => {
+                PlanStep::InferSubsort {
+                    premise,
+                    general_sort,
+                    output,
+                } => {
                     kind.push("infer_subsort".to_string());
                     name.push(Some(premise.clone()));
                     infer_step.push(index as u64);
@@ -139,7 +164,12 @@ impl ConceptDriver for PlanFrames {
         }
         let c = Self::CONCEPT;
         Ok(ConceptFrames::new()
-            .with(PLAN, Table::new(c).opt_text("name", vec![self.name.clone()]).build()?)
+            .with(
+                PLAN,
+                Table::new(c)
+                    .opt_text("name", vec![self.name.clone()])
+                    .build()?,
+            )
             .with(
                 STEPS,
                 Table::new(c)
@@ -156,11 +186,14 @@ impl ConceptDriver for PlanFrames {
                     .text("column", column)
                     .build()?,
             )
-            .with(INFERENCES, Table::new(c)
-                .u64("position", infer_step)
-                .text("general_sort", infer_sort)
-                .text("output", infer_output)
-                .build()?))
+            .with(
+                INFERENCES,
+                Table::new(c)
+                    .u64("position", infer_step)
+                    .text("general_sort", infer_sort)
+                    .text("output", infer_output)
+                    .build()?,
+            ))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -177,10 +210,20 @@ impl ConceptDriver for PlanFrames {
         let columns = frames.rows(c, COLUMNS)?;
         let inferences = frames.rows(c, INFERENCES)?;
         let mut by_inference: BTreeMap<u64, (String, String)> = BTreeMap::new();
-        for ((position, general_sort), output) in inferences.u64("position")?.into_iter()
-            .zip(inferences.text("general_sort")?).zip(inferences.text("output")?) {
-            if by_inference.insert(position, (general_sort, output)).is_some() {
-                return Err(FrameError::refused(c, format!("step {position}: duplicate inference record")));
+        for ((position, general_sort), output) in inferences
+            .u64("position")?
+            .into_iter()
+            .zip(inferences.text("general_sort")?)
+            .zip(inferences.text("output")?)
+        {
+            if by_inference
+                .insert(position, (general_sort, output))
+                .is_some()
+            {
+                return Err(FrameError::refused(
+                    c,
+                    format!("step {position}: duplicate inference record"),
+                ));
             }
         }
         let mut by_step: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
@@ -200,39 +243,81 @@ impl ConceptDriver for PlanFrames {
                     let mut own = by_step.remove(&(row as u64)).unwrap_or_default();
                     own.sort_by_key(|(at, _)| *at);
                     if own.iter().enumerate().any(|(i, (at, _))| *at != i as u64) {
-                        return Err(FrameError::refused(c, format!("step {row}: the column positions are not 0..{}", own.len())));
+                        return Err(FrameError::refused(
+                            c,
+                            format!("step {row}: the column positions are not 0..{}", own.len()),
+                        ));
                     }
                     PlanStep::Project(own.into_iter().map(|(_, column)| column).collect())
                 }
                 ("project", Some(extra)) => {
-                    return Err(FrameError::refused(c, format!("step {row}: a `project` has a name `{extra}`")))
+                    return Err(FrameError::refused(
+                        c,
+                        format!("step {row}: a `project` has a name `{extra}`"),
+                    ))
                 }
                 ("select_where", Some(feature)) => PlanStep::SelectWhere(feature),
                 ("select_where", None) => {
-                    return Err(FrameError::refused(c, format!("step {row}: a `select_where` names no Feature")))
+                    return Err(FrameError::refused(
+                        c,
+                        format!("step {row}: a `select_where` names no Feature"),
+                    ))
                 }
                 ("infer_subsort", Some(premise)) => {
-                    let (general_sort, output) = by_inference.remove(&(row as u64)).ok_or_else(||
-                        FrameError::refused(c, format!("step {row}: an inference has no target sort and output")))?;
+                    let (general_sort, output) =
+                        by_inference.remove(&(row as u64)).ok_or_else(|| {
+                            FrameError::refused(
+                                c,
+                                format!("step {row}: an inference has no target sort and output"),
+                            )
+                        })?;
                     if premise.is_empty() || general_sort.is_empty() || output.is_empty() {
-                        return Err(FrameError::refused(c, format!("step {row}: an inference has an empty premise, sort, or output")));
+                        return Err(FrameError::refused(
+                            c,
+                            format!(
+                                "step {row}: an inference has an empty premise, sort, or output"
+                            ),
+                        ));
                     }
-                    PlanStep::InferSubsort { premise, general_sort, output }
+                    PlanStep::InferSubsort {
+                        premise,
+                        general_sort,
+                        output,
+                    }
                 }
-                ("infer_subsort", None) => return Err(FrameError::refused(c, format!("step {row}: an inference names no premise"))),
+                ("infer_subsort", None) => {
+                    return Err(FrameError::refused(
+                        c,
+                        format!("step {row}: an inference names no premise"),
+                    ))
+                }
                 ("raw", Some(raw)) => PlanStep::Raw(raw),
                 ("raw", None) => {
-                    return Err(FrameError::refused(c, format!("step {row}: a `raw` step has no kind name")))
+                    return Err(FrameError::refused(
+                        c,
+                        format!("step {row}: a `raw` step has no kind name"),
+                    ))
                 }
-                (other, _) => return Err(FrameError::refused(c, format!("step {row}: `{other}` is not a kind of step"))),
+                (other, _) => {
+                    return Err(FrameError::refused(
+                        c,
+                        format!("step {row}: `{other}` is not a kind of step"),
+                    ))
+                }
             };
             out.push(step);
         }
         if let Some(stray) = by_step.keys().next() {
-            return Err(FrameError::refused(c, format!("`{COLUMNS}` has columns for step {stray}, which is not a `project`")));
+            return Err(FrameError::refused(
+                c,
+                format!("`{COLUMNS}` has columns for step {stray}, which is not a `project`"),
+            ));
         }
         if let Some(stray) = by_inference.keys().next() {
-            return Err(FrameError::refused(c, format!("`{INFERENCES}` has a record for step {stray}, which is not an inference")));
+            return Err(FrameError::refused(
+                c,
+                format!("`{INFERENCES}` has a record for step {stray}, which is not an inference"),
+            ));
         }
         Ok(Self { name, steps: out })
     }
@@ -248,9 +333,17 @@ mod tests {
         PlanFrames {
             name: Some("curation".to_string()),
             steps: vec![
-                PlanStep::Project(vec!["fileid".to_string(), "chars".to_string(), "long".to_string()]),
+                PlanStep::Project(vec![
+                    "fileid".to_string(),
+                    "chars".to_string(),
+                    "long".to_string(),
+                ]),
                 PlanStep::SelectWhere("long".to_string()),
-                PlanStep::InferSubsort { premise: "is_dog".to_string(), general_sort: "mammal".to_string(), output: "inferred_mammal".to_string() },
+                PlanStep::InferSubsort {
+                    premise: "is_dog".to_string(),
+                    general_sort: "mammal".to_string(),
+                    output: "inferred_mammal".to_string(),
+                },
                 PlanStep::Raw("filter".to_string()),
                 PlanStep::Project(vec![]),
             ],
@@ -261,7 +354,10 @@ mod tests {
     fn a_plan_round_trips_through_four_frames_and_says_what_cannot_be_restored() {
         let before = plan();
         let frames = before.frames().expect("frames");
-        assert_eq!(frames.names().collect::<Vec<_>>(), ["plan", "steps", "columns", "inferences"]);
+        assert_eq!(
+            frames.names().collect::<Vec<_>>(),
+            ["plan", "steps", "columns", "inferences"]
+        );
         assert_eq!(frames.get("columns").unwrap().row_count(), 3);
         assert_eq!(frames.get("inferences").unwrap().row_count(), 1);
         let after = round_trip(&before);
@@ -269,7 +365,10 @@ mod tests {
         assert_eq!(after.unrestorable(), ["filter"]);
 
         // An unnamed, empty Plan is still a Plan.
-        let bare = PlanFrames { name: None, steps: vec![] };
+        let bare = PlanFrames {
+            name: None,
+            steps: vec![],
+        };
         assert_eq!(round_trip(&bare), bare);
         assert_ne!(bare.fingerprint().unwrap(), before.fingerprint().unwrap());
     }
@@ -299,13 +398,24 @@ mod tests {
         let frames = plan().frames().expect("frames");
         let steps = frames.get("steps").unwrap();
         let edited = |frame: &str, edit: crate::collections::dataframe::GDSExpr| {
-            frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
+            frames.replacing(
+                frame,
+                frames.get(frame).unwrap().with_columns(&[edit]).unwrap(),
+            )
         };
 
-        assert!(refusal::<PlanFrames>(&edited("steps", lit("explode").alias("kind"))).contains("`explode` is not a kind of step"));
-        let shifted = steps.with_columns(&[(col("position") + lit(1u64)).alias("position")]).unwrap();
-        assert!(refusal::<PlanFrames>(&frames.replacing("steps", shifted)).contains("not in order from 0"));
+        assert!(
+            refusal::<PlanFrames>(&edited("steps", lit("explode").alias("kind")))
+                .contains("`explode` is not a kind of step")
+        );
+        let shifted = steps
+            .with_columns(&[(col("position") + lit(1u64)).alias("position")])
+            .unwrap();
+        assert!(refusal::<PlanFrames>(&frames.replacing("steps", shifted))
+            .contains("not in order from 0"));
         let stray = lit(1).cast(DataType::UInt64).alias("position");
-        assert!(refusal::<PlanFrames>(&edited("columns", stray)).contains("which is not a `project`"));
+        assert!(
+            refusal::<PlanFrames>(&edited("columns", stray)).contains("which is not a `project`")
+        );
     }
 }

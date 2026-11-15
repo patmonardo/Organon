@@ -29,7 +29,7 @@ use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
-use crate::collections::dataset::model::prep::SeedForce;
+use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, SeedReadError, UnknownSeed};
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
