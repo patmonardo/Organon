@@ -75,7 +75,7 @@ impl Plan {
                 continue;
             }
             for column in marked.feature.added_columns() {
-                let Some(promised) = schema.sort_said_of(marked.mark.as_ref(), &column) else {
+                let Some(promised) = schema.sort_said_of(marked.structure.as_ref(), &column) else {
                     continue;
                 };
                 let Ok(values) = appearance.table().get_column(&column) else {
@@ -186,7 +186,7 @@ impl Plan {
             .find(|marked| marked.feature.name() == Some(feature) && marked.subject == Subject::Row)
             .ok_or_else(|| format!("`{feature}` is not a judgment of each row"))?;
         let (attribute, sort) = marked
-            .mark
+            .structure
             .as_ref()
             .and_then(one_test)
             .ok_or_else(|| format!("`{feature}` is not one attribute-and-sort judgment"))?;
@@ -209,7 +209,7 @@ fn evidenced_essence(
     let mut current = essence.seed.clone();
     for (marked, executed) in essence.features.iter().zip(&execution.features) {
         let Some(mark) = marked
-            .mark
+            .structure
             .as_ref()
             .filter(|_| executed.applied && marked.subject == Subject::Model)
         else {

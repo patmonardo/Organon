@@ -38,10 +38,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec("model:chain"),
         None,
         vec![
-            FeatureMark::contingent(adds("quad", col("double") * lit(2_i64))),
-            FeatureMark::contingent(adds("plus", col("value") + lit(1_i64))),
-            FeatureMark::contingent(adds("double", col("value") * lit(2_i64))),
-            FeatureMark::contingent(adds("report", col("quad") + col("plus"))),
+            JudgmentInput::contingent(adds("quad", col("double") * lit(2_i64))),
+            JudgmentInput::contingent(adds("plus", col("value") + lit(1_i64))),
+            JudgmentInput::contingent(adds("double", col("value") * lit(2_i64))),
+            JudgmentInput::contingent(adds("report", col("quad") + col("plus"))),
         ],
         Plan::from_dataset(numbers()),
     )?;
@@ -87,13 +87,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec("model:chain"),
         Some(parse_featstruct("[pos='noun']").expect("featstruct")),
         vec![
-            FeatureMark::required(
+            JudgmentInput::required(
                 adds("double", col("value") * lit(2_i64)),
                 parse_featstruct("[pos='verb']").expect("featstruct"),
             ),
-            FeatureMark::contingent(adds("quad", col("double") * lit(2_i64))),
-            FeatureMark::contingent(adds("report", col("quad") + lit(1_i64))),
-            FeatureMark::contingent(adds("plus", col("value") + lit(1_i64))),
+            JudgmentInput::contingent(adds("quad", col("double") * lit(2_i64))),
+            JudgmentInput::contingent(adds("report", col("quad") + lit(1_i64))),
+            JudgmentInput::contingent(adds("plus", col("value") + lit(1_i64))),
         ],
         Plan::from_dataset(numbers()),
     )?
@@ -107,8 +107,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec("model:ring"),
         None,
         vec![
-            FeatureMark::contingent(adds("a", col("b") + lit(1_i64))),
-            FeatureMark::contingent(adds("b", col("a") + lit(1_i64))),
+            JudgmentInput::contingent(adds("a", col("b") + lit(1_i64))),
+            JudgmentInput::contingent(adds("b", col("a") + lit(1_i64))),
         ],
         Plan::from_dataset(numbers()),
     );

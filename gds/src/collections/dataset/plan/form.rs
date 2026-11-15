@@ -41,7 +41,7 @@ impl Plan {
         };
         let (mut newly_inappropriate, mut newly_appropriate) = (Vec::new(), Vec::new());
         for (index, marked) in essence.features.iter().enumerate() {
-            let Some(mark) = &marked.mark else { continue };
+            let Some(mark) = &marked.structure else { continue };
             let label = marked
                 .feature
                 .name()

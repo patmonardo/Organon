@@ -63,7 +63,7 @@ Three things had drifted:
   through `pl` or the GDS types, and `dataset::polars_boundary` is a test that
   fails if a `polars::` path reappears there. Frames and compute are GDS types in
   public signatures: a Plan lowers onto a `GDSLazyFrame` (`Plan::lower`,
-  `Feature::apply_to_lazyframe`, Box 2 and Box 3), which is the Compute of the
+  `Plan::admit_feature`, Box 2 and Box 3), which is the Compute of the
   triple. `GDSExpr` stays a type alias of Polars' `Expr` on purpose: `Expr` is the
   shared DSL, and a newtype would mean rebuilding its whole surface. Macros in
   `dsl/macros.rs` now expand to `$crate::...::pl::Expr`, so callers no longer

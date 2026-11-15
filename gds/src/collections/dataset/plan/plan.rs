@@ -147,6 +147,19 @@ impl Plan {
         Self::new(PlanSource::value(dataset))
     }
 
+    /// Bind a Feature's named operations to a source for standalone execution.
+    /// Model admission still goes through preparation and `admit_feature`.
+    pub fn from_feature(source: PlanSource, feature: &Feature) -> Self {
+        let mut plan = Self::new(source);
+        if let Some(name) = feature.name() {
+            plan = plan.named(name);
+        }
+        for step in feature.operations() {
+            plan = plan.push_step(step.clone());
+        }
+        plan
+    }
+
     pub fn new(source: PlanSource) -> Self {
         Self {
             name: None,
@@ -174,18 +187,12 @@ impl Plan {
         &self.steps
     }
 
-    /// The first step that is not additive: a `select` drops columns and a
-    /// `filter` drops rows, so a Plan containing one cannot be a Feature.
+    /// The first step the Plan cannot admit as an additive Feature.
     pub fn first_non_additive_step(&self) -> Option<(usize, &'static str)> {
         self.steps
             .iter()
             .enumerate()
-            .find(|(_, step)| {
-                matches!(
-                    step,
-                    Step::Select(_) | Step::Filter(_) | Step::Project(_) | Step::SelectWhere(_)
-                )
-            })
+            .find(|(_, step)| !step.is_additive_feature_step())
             .map(|(index, step)| (index, step.kind_name()))
     }
 
@@ -222,25 +229,6 @@ impl Plan {
                 _ => Vec::new(),
             })
             .collect()
-    }
-
-    /// Names of the columns this Plan's `with_columns` and `item` steps read, other than
-    /// the ones it adds itself: what it needs the frame (or another Feature) to provide.
-    pub(crate) fn read_columns(&self) -> Vec<String> {
-        let added = self.added_columns();
-        let mut read: Vec<String> = self
-            .steps
-            .iter()
-            .flat_map(|step| match step {
-                Step::WithColumns(exprs) => expr_root_names(exprs),
-                Step::Item(expr) => expr_root_names(std::slice::from_ref(expr)),
-                _ => Vec::new(),
-            })
-            .filter(|name| !added.contains(name))
-            .collect();
-        read.sort();
-        read.dedup();
-        read
     }
 
     /// True when the Plan only adds columns (`with_columns`, `item`) and leaves

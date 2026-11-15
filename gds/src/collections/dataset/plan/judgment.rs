@@ -16,6 +16,7 @@
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
 use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
 use crate::collections::dataset::model::seed::SeedForce;
+use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::prep::{ModelEssence, Subject};
 
 use crate::collections::dataset::model::seed::{
@@ -23,7 +24,7 @@ use crate::collections::dataset::model::seed::{
 };
 use crate::collections::dataset::Dataset;
 
-use super::{Admission, PlannerResult, RefusalReason};
+use super::{Admission, EvalMode, PlannerResult, RefusalReason};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,6 +58,8 @@ pub struct Evaluation {
     pub false_rows: usize,
     /// Rows where the column says nothing.
     pub unsaid_rows: usize,
+    /// Rows where the column says true or false but the tested value is null.
+    pub untested_rows: usize,
     pub disagreements: Vec<Disagreement>,
 }
 
@@ -165,6 +168,53 @@ pub struct JudgmentReport {
     pub conflicts: Vec<JudgmentConflict>,
 }
 
+/// The existing grounds for one row judgment in a materialized stage.
+/// Admission, observed agreement, and the Model's own standing remain distinct.
+#[derive(Debug)]
+pub struct JudgmentWarrant<'a> {
+    pub model: &'a ModelSpec,
+    pub form: Option<&'a MeaningSchema>,
+    pub mode: EvalMode,
+    pub model_standing: ModelStanding,
+    pub seed: Option<&'a SeedStanding>,
+    pub tension: Option<&'a ModelTension>,
+    pub judgment: &'a JudgmentEvaluation,
+    pub conflicts: Vec<&'a JudgmentConflict>,
+}
+
+impl JudgmentReport {
+    pub fn warrant<'a>(
+        &'a self,
+        model: &'a ModelSpec,
+        form: Option<&'a MeaningSchema>,
+        feature: &str,
+        mode: EvalMode,
+    ) -> Result<JudgmentWarrant<'a>, String> {
+        let mut matches = self.judgments.iter().filter(|item| item.feature == feature);
+        let judgment = matches
+            .next()
+            .ok_or_else(|| format!("no row judgment named `{feature}` in this stage"))?;
+        if matches.next().is_some() {
+            return Err(format!("row judgment name `{feature}` is ambiguous in this stage"));
+        }
+        let conflicts = self
+            .conflicts
+            .iter()
+            .filter(|conflict| conflict.left == feature || conflict.right == feature)
+            .collect();
+        Ok(JudgmentWarrant {
+            model,
+            form,
+            mode,
+            model_standing: self.model_standing,
+            seed: self.seed.as_ref(),
+            tension: self.tension.as_ref(),
+            judgment,
+            conflicts,
+        })
+    }
+}
+
 impl Default for ModelStanding {
     fn default() -> Self {
         Self::NoSeed
@@ -260,7 +310,7 @@ impl PlannerResult {
                 continue;
             };
             let sentence = marked
-                .mark
+                .structure
                 .as_ref()
                 .map(format_featstruct)
                 .unwrap_or_default();
@@ -275,7 +325,7 @@ impl PlannerResult {
                 },
                 None => Standing::Admitted,
             };
-            let tests = marked.mark.as_ref().and_then(one_test);
+            let tests = marked.structure.as_ref().and_then(one_test);
 
             let evaluation = match (&standing, &tests) {
                 (Standing::Refused { .. }, _) => {
@@ -287,7 +337,7 @@ impl PlannerResult {
                 (_, Some((attribute, sort))) => {
                     let evaluated = evaluate(&name, attribute, sort, schema, df);
                     if evaluated.is_ok() {
-                        if let Some(mark) = &marked.mark {
+                        if let Some(mark) = &marked.structure {
                             admitted.push((name.clone(), mark.clone(), attribute.clone()));
                         }
                     }
@@ -370,6 +420,7 @@ fn evaluate(
         true_rows: 0,
         false_rows: 0,
         unsaid_rows: 0,
+        untested_rows: 0,
         disagreements: Vec::new(),
     };
     for row in 0..df.height() {
@@ -383,6 +434,7 @@ fn evaluate(
             evaluation.false_rows += 1;
         }
         let Some(value) = tested.get(row) else {
+            evaluation.untested_rows += 1;
             continue;
         };
         let form_says = cases.contains(value);
@@ -414,8 +466,8 @@ mod tests {
     use crate::collections::dataset::model::appropriateness::MeaningSchema;
     use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-    use crate::collections::dataset::plan::prep::{FeatureMark, Modality};
-    use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
+    use crate::collections::dataset::plan::prep::{JudgmentInput, Modality};
+    use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
     use crate::collections::dataset::Dataset;
     use crate::tbl_def;
 
@@ -451,7 +503,7 @@ mod tests {
     }
 
     /// "kind is <sort>", its extension taken from `built_under`'s hierarchy.
-    fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> FeatureMark {
+    fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> JudgmentInput {
         let mut kinds: Vec<String> = built_under
             .taxonomy()
             .unwrap()
@@ -463,20 +515,20 @@ mod tests {
         let holds: GDSExpr = kinds.iter().fold(lit(false), |any, kind| {
             any.or(col("kind").eq(lit(kind.as_str())))
         });
-        FeatureMark::optional(
+        JudgmentInput::optional(
             Feature::additive(name, holds),
             parse_featstruct(&format!("[kind='{sort}']")).expect("mark"),
         )
         .of_each_row()
     }
 
-    fn materialize(form: &MeaningSchema, marks: Vec<FeatureMark>) -> MetaFrameMaterialization {
+    fn materialize(form: &MeaningSchema, marks: Vec<JudgmentInput>) -> MetaFrameMaterialization {
         materialize_under(form, marks, SeedForce::default())
     }
 
     fn materialize_under(
         form: &MeaningSchema,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         force: SeedForce,
     ) -> MetaFrameMaterialization {
         let spec = ModelSpec {
@@ -500,6 +552,44 @@ mod tests {
     }
 
     #[test]
+    fn one_judgment_warrant_keeps_model_tension_and_observed_agreement_distinct() {
+        let form = animals("fish");
+        let out = materialize(&form, vec![judgment(&form, "is_mammal", "mammal")]);
+        let warrant = out.judgment_warrant("is_mammal").expect("named judgment");
+
+        assert_eq!(warrant.model.id.0, "model:things");
+        assert!(warrant.form.is_some());
+        assert_eq!(warrant.mode, EvalMode::Fit);
+        assert_eq!(warrant.model_standing, ModelStanding::Challenged);
+        assert!(warrant.tension.is_some());
+        assert!(matches!(&warrant.judgment.standing, Standing::Admitted));
+        assert!(warrant.judgment.evaluation.as_ref().unwrap().disagreements.is_empty());
+        assert!(warrant.conflicts.is_empty());
+        assert!(out.judgment_warrant("unknown").unwrap_err().contains("no row judgment"));
+    }
+
+    #[test]
+    fn a_null_tested_value_is_counted_as_untested_in_a_row_judgment() {
+        use crate::collections::dataframe::pl::{DataFrame, Series};
+
+        let df = DataFrame::new(
+            2,
+            vec![
+                Series::new("kind".into(), [Some("dog"), None]).into(),
+                Series::new("is_dog".into(), [Some(true), Some(false)]).into(),
+            ],
+        )
+        .unwrap();
+        let form = animals("fish");
+
+        let evaluation = evaluate("is_dog", "kind", "dog", Some(&form), &df).unwrap();
+
+        assert_eq!(evaluation.rows, 2);
+        assert_eq!(evaluation.untested_rows, 1);
+        assert!(evaluation.disagreements.is_empty());
+    }
+
+    #[test]
     fn sibling_judgments_are_admitted_in_either_order_and_the_unaskable_one_is_refused() {
         let form = animals("fish");
         for order in [["is_mammal", "is_fish"], ["is_fish", "is_mammal"]] {
@@ -510,7 +600,7 @@ mod tests {
                     "fish"
                 }
             };
-            let mut marks: Vec<FeatureMark> = order
+            let mut marks: Vec<JudgmentInput> = order
                 .iter()
                 .map(|name| judgment(&form, name, sort(name)))
                 .collect();
@@ -727,7 +817,7 @@ mod tests {
     /// An animal axiom over `data`, with a Plan of the caller's, and one Feature to keep the MetaFrame well formed.
     fn under_plan(data: Dataset, plan: impl FnOnce(Plan) -> Plan) -> MetaFrameMaterialization {
         let form = animals("fish");
-        let feature = FeatureMark::contingent(Feature::additive("len",
+        let feature = JudgmentInput::contingent(Feature::additive("len",
             col("thing").str().len_chars(),
         ));
         MetaFrame::build(
@@ -883,7 +973,7 @@ mod tests {
         let missing = MetaFrame::build(
             spec(),
             Some(parse_featstruct("[kind='animal']").expect("seed")),
-            vec![FeatureMark::contingent(Feature::additive("len",
+            vec![JudgmentInput::contingent(Feature::additive("len",
                 col("thing").str().len_chars(),
             ))],
             Plan::from_dataset(without),

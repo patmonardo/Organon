@@ -5,6 +5,11 @@ Target: rationale coherence. This is deliberately a gentle, grounded step: it fi
 leaves open what is not. It builds on `GDSL-PROGRAM-FEATURES-SPEC.md` (the six tiers and a grammar sketch) and
 `GDSL-PLAN-LANGUAGE-PROPOSAL.md` (the design stance), which it does not repeat.
 
+Terminology update (2026-11-15): this draft's identification of a Kernel `Mark` with a
+`FeatStruct` is superseded. The preparation API now calls that partial content
+`JudgmentInput.structure`. A reflective Mark is a Term of a Dharma; its assignment to
+a representation remains to be designed. See `VOCABULARY-CLASHES.md`.
+
 Marks: **(author)** an author statement, **(spec)** from `GDSL-PROGRAM-FEATURES-SPEC.md`, **(code)** read in the
 code, **(proposed)** the implementer's proposal, to be confirmed.
 

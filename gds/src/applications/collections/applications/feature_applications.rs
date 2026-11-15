@@ -17,7 +17,7 @@ use crate::applications::collections::results::{
 use crate::applications::services::collections_context::CollectionsContext;
 use crate::collections::catalog::CatalogError;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
 
 fn ok(op: &str, data: Value) -> Value {
     json!({ "ok": true, "op": op, "data": data })
@@ -137,7 +137,8 @@ pub(crate) fn handle_eval_feature(ctx: &CollectionsContext, request: &Value) -> 
         Err(e) => return e,
     };
 
-    let produced = match feature.eval_dataset(PlanSource::var(&cfg.dataset_name), &env, mode) {
+    let plan = Plan::from_feature(PlanSource::var(&cfg.dataset_name), &feature);
+    let produced = match plan.eval_dataset(&env, mode) {
         Ok(d) => d,
         Err(e) => return err(op, "EVAL_ERROR", e.to_string()),
     };
@@ -185,7 +186,8 @@ pub(crate) fn handle_feature_attention_report(ctx: &CollectionsContext, request:
         Err(e) => return e,
     };
 
-    let report = feature.attention_report(PlanSource::var(&cfg.dataset_name), Some(&env), mode);
+    let plan = Plan::from_feature(PlanSource::var(&cfg.dataset_name), &feature);
+    let report = plan.attention_report(Some(&env), mode);
     let report_value = match serde_json::to_value(report) {
         Ok(v) => v,
         Err(e) => return err(op, "SERIALIZATION_ERROR", e.to_string()),

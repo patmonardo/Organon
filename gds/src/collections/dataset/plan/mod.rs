@@ -24,7 +24,7 @@ pub use form::*;
 pub use frames::*;
 pub use judgment::*;
 pub use plan::*;
-pub(crate) use plan::{expr_output_names, expr_root_names, lower_tabular_steps};
+pub(crate) use plan::{expr_output_names, expr_root_names};
 pub use report::*;
 pub use runtime::*;
 pub use stage::{AdmittedRowJudgment, BrokenPromise};

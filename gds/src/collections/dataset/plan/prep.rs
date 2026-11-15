@@ -2,7 +2,7 @@
 //!
 //! This module is the first stage of the Dataset substrate's three-band form
 //! execution: it takes a [`ModelSpec`], its accumulated essential constraints,
-//! and the [`Feature`]s that predicate marks against it, and produces a
+//! and the [`Feature`]s with optional structural constraints, and produces a
 //! [`ModelEssence`] — the *prepared* form of the model with each feature
 //! stamped by its [`Modality`] under the model's classificatory commitments.
 //!
@@ -18,7 +18,7 @@
 //!                                   │
 //! ┌─────────────────────────────────▼────────────────────────────┐
 //! │ Box 2 — Feature execution                                    │
-//! │   Lowers MarkedFeatures to Polars Expr / LazyFrame           │
+//! │   Lowers prepared Features to Polars Expr / LazyFrame        │
 //! └─────────────────────────────────┬────────────────────────────┘
 //!                                   │
 //! ┌─────────────────────────────────▼────────────────────────────┐
@@ -28,7 +28,7 @@
 //! ```
 //!
 //! Design notes:
-//! - [`Modality`] lives on the [`MarkedFeature`] *wrapper*, not on
+//! - [`Modality`] lives on the [`PreparedFeature`] *wrapper*, not on
 //!   [`crate::collections::dataset::dsl::expressions::feature::FeatureExpr`].
 //!   The IR describes *what* to compute; modality describes *whether* to
 //!   compute it under the model's essential relations.
@@ -45,10 +45,10 @@ use crate::collections::dataset::model::appropriateness::{unify_under, MarkError
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::ModelSpec;
 
-/// Modality of a feature mark within a model's classificatory commitments.
+/// Modality of a Feature's structural constraint within a Model's commitments.
 ///
-/// Determined by [`prepare_model`] from the unification of the feature's
-/// optional [`FeatStruct`] mark against the model's accumulated constraints.
+/// Determined by [`prepare_model`] from the unification of the Feature's
+/// optional [`FeatStruct`] against the Model's accumulated constraints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Modality {
     /// The model requires this mark to hold; it unifies cleanly and the model
@@ -108,7 +108,7 @@ impl PreparationReport {
     }
 }
 
-/// A [`Feature`] stamped with its mark and modality after essence resolution.
+/// A [`Feature`] stamped with its structural constraint and modality after preparation.
 ///
 /// This is the type Box 2 (Feature execution) consumes when lowering features
 /// onto a `LazyFrame`. The lowering may pattern-match on [`Self::modality`]:
@@ -118,35 +118,19 @@ impl PreparationReport {
 /// - [`Modality::Contingent`] → emit as plain column.
 /// - [`Modality::Possible`] / [`Modality::Unknown`] → defer or skip per policy.
 #[derive(Debug, Clone)]
-pub struct MarkedFeature {
+pub struct PreparedFeature {
     pub feature: Feature,
-    pub mark: Option<FeatStruct>,
+    /// Partial structural content to check under the Form. This is not the
+    /// Feature's Mark or its complete representation.
+    pub structure: Option<FeatStruct>,
     /// Whether the model required the mark; kept so Box 1 can run again under a
     /// different Form.
-    pub requirement: MarkRequirement,
+    pub requirement: StructureRequirement,
     /// What the mark is said of (see [`Subject`]).
     pub subject: Subject,
     pub modality: Modality,
     pub derivation: PreparationStep,
     pub provenance: Option<MediatorProvenance>,
-}
-
-impl MarkedFeature {
-    /// Lift this feature's mark (if any) into a
-    /// [`crate::collections::dataset::dsl::expressions::feature::FeatureExpr::Mark`]
-    /// node so downstream IR walkers can see the essence-level commitment as a
-    /// first-class symbolic expression rather than reaching into the wrapper.
-    ///
-    /// Returns `None` if the feature carries no mark.
-    pub fn mark_expr(
-        &self,
-    ) -> Option<crate::collections::dataset::dsl::expressions::feature::FeatureExpr> {
-        self.mark.as_ref().map(|fs| {
-            crate::collections::dataset::dsl::expressions::feature::FeatureExpr::Mark(format!(
-                "{fs:?}"
-            ))
-        })
-    }
 }
 
 /// The prepared form of a [`Model`](crate::collections::dataset::model::Model):
@@ -162,7 +146,7 @@ pub struct ModelEssence {
     /// constraints with each feature's mark in turn (skipping marks that
     /// failed to unify). This is the model's resolved essence.
     pub accumulated: Option<FeatStruct>,
-    pub features: Vec<MarkedFeature>,
+    pub features: Vec<PreparedFeature>,
     pub report: PreparationReport,
     pub model_provenance: Option<MediatorProvenance>,
 }
@@ -171,7 +155,7 @@ impl ModelEssence {
     /// Iterate over executable features, i.e. those whose modality is one of
     /// [`Modality::Necessary`] or [`Modality::Contingent`]. Box 2 should
     /// drive its lowering loop from this iterator.
-    pub fn executable(&self) -> impl Iterator<Item = &MarkedFeature> {
+    pub fn executable(&self) -> impl Iterator<Item = &PreparedFeature> {
         self.features
             .iter()
             .filter(|m| matches!(m.modality, Modality::Necessary | Modality::Contingent))
@@ -179,7 +163,7 @@ impl ModelEssence {
 
     /// Iterate over features that contradicted the model's essential
     /// relations and were therefore not executable.
-    pub fn impossibilities(&self) -> impl Iterator<Item = &MarkedFeature> {
+    pub fn impossibilities(&self) -> impl Iterator<Item = &PreparedFeature> {
         self.features
             .iter()
             .filter(|m| m.modality == Modality::Impossible)
@@ -200,7 +184,7 @@ pub enum PreparationError {
 /// that fail to unify still produce [`Modality::Impossible`] (we do not abort
 /// preparation — the impossibility is reported and Box 3 records it).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MarkRequirement {
+pub enum StructureRequirement {
     Required,
     Optional,
 }
@@ -224,70 +208,73 @@ pub enum Subject {
     Row,
 }
 
-/// Input to [`prepare_model`]: a feature paired with its (optional) mark and
-/// a flag declaring whether the model requires the mark to hold.
+/// Input to [`prepare_model`]: a Feature paired with optional structural
+/// content and a declaration of whether the Model requires that content.
+/// The Feature's name is its current address; this input does not define a
+/// reflective Mark or a complete representation of one.
 #[derive(Debug, Clone)]
-pub struct FeatureMark {
+pub struct JudgmentInput {
     pub feature: Feature,
-    pub mark: Option<FeatStruct>,
-    pub requirement: MarkRequirement,
+    /// Partial structural content to check under the Form.
+    pub structure: Option<FeatStruct>,
+    pub requirement: StructureRequirement,
     /// What the mark is said of; [`Subject::Model`] unless set.
     pub subject: Subject,
     pub provenance: Option<MediatorProvenance>,
 }
 
-impl FeatureMark {
+impl JudgmentInput {
     pub fn contingent(feature: Feature) -> Self {
         Self {
             feature,
-            mark: None,
-            requirement: MarkRequirement::Optional,
+            structure: None,
+            requirement: StructureRequirement::Optional,
             subject: Subject::Model,
             provenance: None,
         }
     }
 
-    pub fn optional(feature: Feature, mark: FeatStruct) -> Self {
+    pub fn optional(feature: Feature, structure: FeatStruct) -> Self {
         Self {
             feature,
-            mark: Some(mark),
-            requirement: MarkRequirement::Optional,
+            structure: Some(structure),
+            requirement: StructureRequirement::Optional,
             subject: Subject::Model,
             provenance: None,
         }
     }
 
-    pub fn required(feature: Feature, mark: FeatStruct) -> Self {
+    pub fn required(feature: Feature, structure: FeatStruct) -> Self {
         Self {
             feature,
-            mark: Some(mark),
-            requirement: MarkRequirement::Required,
+            structure: Some(structure),
+            requirement: StructureRequirement::Required,
             subject: Subject::Model,
             provenance: None,
         }
     }
 
-    /// A feature whose mark is what a description says under the Model's Form: written
-    /// `pos:NNP`, marked `[pos='NNP']`. `signature` is the Form's, from
-    /// [`MeaningSchema::signature`], built once for many features.
+    /// Derive a Feature's structural constraint from a description under the
+    /// Model's Form: `pos:NNP` yields `[pos='NNP']`. `signature` is the
+    /// Form's, from [`MeaningSchema::signature`], built once for many Features.
     pub fn described(
         feature: Feature,
         schema: &MeaningSchema,
         signature: &Signature,
         description: &str,
-        requirement: MarkRequirement,
+        requirement: StructureRequirement,
     ) -> Result<Self, MarkError> {
-        let mark = schema.mark(signature, &Description::parse(description)?)?;
+        let structure = schema.mark(signature, &Description::parse(description)?)?;
         Ok(Self {
             feature,
-            mark: Some(mark),
+            structure: Some(structure),
             requirement,
             subject: Subject::Model,
             provenance: None,
         })
     }
 
-    /// This mark is the test the Feature applies to each row ([`Subject::Row`]), not an assertion about the Model.
+    /// Apply this Feature's structural constraint to each row ([`Subject::Row`]).
     pub fn of_each_row(mut self) -> Self {
         self.subject = Subject::Row;
         self
@@ -301,16 +288,16 @@ impl FeatureMark {
 
 /// Prepare a model for Box 2 execution.
 ///
-/// Walks `features` in order. For each feature, unifies its optional mark
+/// Walks `features` in order. For each Feature, unifies its optional structure
 /// against the running accumulated essence (seeded by `seed_constraints`) and
 /// stamps the feature with the resulting [`Modality`]:
 ///
-/// - **No mark** → [`Modality::Contingent`].
-/// - **Mark unifies, was already entailed** (no-op unification) →
+/// - **No structure** → [`Modality::Contingent`].
+/// - **Structure unifies, was already entailed** (no-op unification) →
 ///   [`Modality::Necessary`].
-/// - **Mark unifies, adds new info** → [`Modality::Necessary`] if
+/// - **Structure unifies, adds new info** → [`Modality::Necessary`] if
 ///   `requirement == Required`, else [`Modality::Contingent`].
-/// - **Mark fails to unify** → [`Modality::Impossible`].
+/// - **Structure fails to unify** → [`Modality::Impossible`].
 ///
 /// Successful unifications update the accumulated essence; failed
 /// unifications leave it unchanged so subsequent features still resolve
@@ -318,7 +305,7 @@ impl FeatureMark {
 pub fn prepare_model(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
-    features: Vec<FeatureMark>,
+    features: Vec<JudgmentInput>,
 ) -> Result<ModelEssence, PreparationError> {
     prepare_model_inner(
         spec,
@@ -333,7 +320,7 @@ pub fn prepare_model(
 pub fn prepare_model_with_provenance(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
-    features: Vec<FeatureMark>,
+    features: Vec<JudgmentInput>,
     model_provenance: MediatorProvenance,
 ) -> Result<ModelEssence, PreparationError> {
     prepare_model_inner(
@@ -353,7 +340,7 @@ pub fn prepare_model_with_provenance(
 pub fn prepare_model_in(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
-    features: Vec<FeatureMark>,
+    features: Vec<JudgmentInput>,
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
@@ -372,7 +359,7 @@ pub fn prepare_model_forced(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
     seed_force: SeedForce,
-    features: Vec<FeatureMark>,
+    features: Vec<JudgmentInput>,
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
@@ -392,7 +379,7 @@ impl super::plan::Plan {
         &self,
         spec: ModelSpec,
         seed: Option<FeatStruct>,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
     ) -> Result<ModelEssence, PreparationError> {
         prepare_model(spec, seed, marks)
     }
@@ -407,9 +394,9 @@ impl super::plan::Plan {
         let marks = essence
             .features
             .iter()
-            .map(|marked| FeatureMark {
+            .map(|marked| JudgmentInput {
                 feature: marked.feature.clone(),
-                mark: marked.mark.clone(),
+                structure: marked.structure.clone(),
                 requirement: marked.requirement,
                 subject: marked.subject,
                 provenance: marked.provenance.clone(),
@@ -430,7 +417,7 @@ fn prepare_model_inner(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
     seed_force: SeedForce,
-    features: Vec<FeatureMark>,
+    features: Vec<JudgmentInput>,
     model_provenance: Option<MediatorProvenance>,
     schema: Option<&MeaningSchema>,
 ) -> Result<ModelEssence, PreparationError> {
@@ -441,9 +428,9 @@ fn prepare_model_inner(
     let mut deferred: Vec<usize> = Vec::new();
 
     for fm in features {
-        let FeatureMark {
+        let JudgmentInput {
             feature,
-            mark,
+            structure: mark,
             requirement,
             subject,
             provenance,
@@ -465,9 +452,9 @@ fn prepare_model_inner(
                 ),
             };
             report.push(derivation.clone());
-            marked.push(MarkedFeature {
+            marked.push(PreparedFeature {
                 feature,
-                mark,
+                structure: mark,
                 requirement,
                 subject,
                 modality: Modality::Unknown,
@@ -486,9 +473,9 @@ fn prepare_model_inner(
                 note: String::new(),
             };
             deferred.push(marked.len());
-            marked.push(MarkedFeature {
+            marked.push(PreparedFeature {
                 feature,
-                mark,
+                structure: mark,
                 requirement,
                 subject,
                 modality: Modality::Contingent,
@@ -508,8 +495,8 @@ fn prepare_model_inner(
             // No accumulated essence yet: adopt the mark verbatim.
             (None, Some(m)) => {
                 let modality = match requirement {
-                    MarkRequirement::Required => Modality::Necessary,
-                    MarkRequirement::Optional => Modality::Contingent,
+                    StructureRequirement::Required => Modality::Necessary,
+                    StructureRequirement::Optional => Modality::Contingent,
                 };
                 (
                     modality,
@@ -535,8 +522,8 @@ fn prepare_model_inner(
                     ),
                     Some(unified) => {
                         let modality = match requirement {
-                            MarkRequirement::Required => Modality::Necessary,
-                            MarkRequirement::Optional => Modality::Contingent,
+                            StructureRequirement::Required => Modality::Necessary,
+                            StructureRequirement::Optional => Modality::Contingent,
                         };
                         (
                             modality,
@@ -557,9 +544,9 @@ fn prepare_model_inner(
         };
         report.push(derivation.clone());
 
-        marked.push(MarkedFeature {
+        marked.push(PreparedFeature {
             feature,
-            mark,
+            structure: mark,
             requirement,
             subject,
             modality,
@@ -573,7 +560,7 @@ fn prepare_model_inner(
     // varies by row must not decide which rows exist.
     for at in deferred {
         let name = marked[at].feature.name().map(|s| s.to_string());
-        let (modality, note) = match (&accumulated, &marked[at].mark) {
+        let (modality, note) = match (&accumulated, &marked[at].structure) {
             // A Model whose seed only names its focus does not rule a question out for contradicting it.
             (_, Some(_)) if seed_force == SeedForce::Focus => (
                 Modality::Contingent,
@@ -627,7 +614,6 @@ mod tests {
         ArtifactKind, MediatorId, MediatorProvenance,
     };
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
-    use crate::collections::dataset::plan::{Plan, PlanSource};
 
     fn spec() -> ModelSpec {
         ModelSpec {
@@ -640,7 +626,7 @@ mod tests {
     }
 
     fn feature(name: &str) -> Feature {
-        Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name)
+        Feature::empty().named(name)
     }
 
     fn dict(pairs: &[(&str, FeatValue)]) -> FeatStruct {
@@ -663,7 +649,7 @@ mod tests {
     #[test]
     fn no_mark_is_contingent() {
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::contingent(feature("f1"))]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::contingent(feature("f1"))]).unwrap();
         assert_eq!(essence.features.len(), 1);
         assert_eq!(essence.features[0].modality, Modality::Contingent);
         assert!(essence.accumulated.is_none());
@@ -675,7 +661,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             None,
-            vec![FeatureMark::required(feature("f1"), m.clone())],
+            vec![JudgmentInput::required(feature("f1"), m.clone())],
         )
         .unwrap();
         assert_eq!(essence.features[0].modality, Modality::Necessary);
@@ -688,7 +674,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             None,
-            vec![FeatureMark::contingent(feature("pos")).with_provenance(provenance.clone())],
+            vec![JudgmentInput::contingent(feature("pos")).with_provenance(provenance.clone())],
         )
         .unwrap();
 
@@ -713,7 +699,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             Some(seed.clone()),
-            vec![FeatureMark::required(feature("clash"), bad)],
+            vec![JudgmentInput::required(feature("clash"), bad)],
         )
         .unwrap();
         assert_eq!(essence.features[0].modality, Modality::Impossible);
@@ -732,7 +718,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             Some(seed.clone()),
-            vec![FeatureMark::optional(feature("f"), entailed)],
+            vec![JudgmentInput::optional(feature("f"), entailed)],
         )
         .unwrap();
         assert_eq!(essence.features[0].modality, Modality::Necessary);
@@ -748,9 +734,9 @@ mod tests {
             spec(),
             Some(seed),
             vec![
-                FeatureMark::required(feature("a"), bad),
-                FeatureMark::optional(feature("b"), ok),
-                FeatureMark::contingent(feature("c")),
+                JudgmentInput::required(feature("a"), bad),
+                JudgmentInput::optional(feature("b"), ok),
+                JudgmentInput::contingent(feature("c")),
             ],
         )
         .unwrap();
@@ -795,7 +781,7 @@ mod tests {
         let essence = prepare_model(
             model.spec.clone(),
             Some(model.seed.clone()),
-            vec![FeatureMark::required(feature("a"), entailed)],
+            vec![JudgmentInput::required(feature("a"), entailed)],
         )
         .unwrap();
         assert_eq!(essence.features.len(), 1);
@@ -804,34 +790,10 @@ mod tests {
     }
 
     #[test]
-    fn marked_feature_lifts_mark_into_feature_expr() {
-        use crate::collections::dataset::dsl::expressions::feature::FeatureExpr;
-
-        let m = dict(&[("pos", FeatValue::text("noun"))]);
-        let essence = prepare_model(
-            spec(),
-            None,
-            vec![FeatureMark::required(feature("a"), m.clone())],
-        )
-        .unwrap();
-
-        let lifted = essence.features[0].mark_expr().unwrap();
-        match &lifted {
-            FeatureExpr::Mark(mark) => assert_eq!(mark, &format!("{m:?}")),
-            other => panic!("expected FeatureExpr::Mark, got {other:?}"),
-        }
-
-        // A markless feature returns None.
-        let bare =
-            prepare_model(spec(), None, vec![FeatureMark::contingent(feature("b"))]).unwrap();
-        assert!(bare.features[0].mark_expr().is_none());
-    }
-
-    #[test]
     fn a_row_question_the_seed_rules_out_is_refused_under_an_axiom_and_asked_under_a_focus() {
         let seed = || Some(dict(&[("kind", FeatValue::text("animal"))]));
         let question = |name: &str, sort: &str| {
-            FeatureMark::optional(feature(name), dict(&[("kind", FeatValue::text(sort))]))
+            JudgmentInput::optional(feature(name), dict(&[("kind", FeatValue::text(sort))]))
                 .of_each_row()
         };
 
@@ -863,7 +825,7 @@ mod tests {
 
         // an assertion about the Model is unified with the seed under either force
         for force in [SeedForce::Axiom, SeedForce::Focus] {
-            let assertion = FeatureMark::optional(
+            let assertion = JudgmentInput::optional(
                 feature("says_plant"),
                 dict(&[("kind", FeatValue::text("plant"))]),
             );

@@ -75,8 +75,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .select_where("longer_than_one_word")
         .project(["fileid", "text", "words"]);
     let marks = vec![
-        FeatureMark::contingent(words),
-        FeatureMark::contingent(longer),
+        JudgmentInput::contingent(words),
+        JudgmentInput::contingent(longer),
     ];
     let expanded =
         MetaFrame::build(spec, None, marks, plan)?.materialize(&PlanEnv::new(), EvalMode::Fit)?;

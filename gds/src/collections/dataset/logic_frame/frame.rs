@@ -41,7 +41,7 @@ use crate::collections::dataset::logic::{
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
-use crate::collections::dataset::plan::prep::FeatureMark;
+use crate::collections::dataset::plan::prep::JudgmentInput;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::collections::dataset::Dataset;
@@ -580,7 +580,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         corpus: Corpus,
         spec: ModelSpec,
         seed: Option<FeatStruct>,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
         env: &PlanEnv,
         mode: EvalMode,
@@ -686,7 +686,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
     pub fn then(
         &self,
         spec: ModelSpec,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
         env: &PlanEnv,
         mode: EvalMode,
@@ -728,7 +728,6 @@ mod tests {
     use crate::collections::dataset::logic::ModuleRefusalReason;
     use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
-    use crate::collections::dataset::plan::PlanSource;
     use crate::form::program::ProgramFeatureKind;
 
     fn s(text: &str) -> String {
@@ -745,8 +744,8 @@ mod tests {
         }
     }
 
-    fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> FeatureMark {
-        FeatureMark::contingent(Feature::additive(name,
+    fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> JudgmentInput {
+        JudgmentInput::contingent(Feature::additive(name,
             expr,
         ))
     }
@@ -945,7 +944,7 @@ mod tests {
         form.sort_under("dog", "mammal").unwrap();
         form.sort_under("cat", "mammal").unwrap();
         form.license_sort("text", "animal").unwrap();
-        let mark = FeatureMark::optional(
+        let mark = JudgmentInput::optional(
             Feature::additive("is_dog",
                 col("text").eq(lit("dog")),
             ),

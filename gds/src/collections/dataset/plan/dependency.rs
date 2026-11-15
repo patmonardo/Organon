@@ -24,7 +24,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use super::plan::Plan;
-use super::prep::MarkedFeature;
+use super::prep::PreparedFeature;
 use super::prep::ModelEssence;
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError};
@@ -75,7 +75,7 @@ impl Plan {
 
 /// A Feature's label: its name, or `feature-<index>` if it has none. If two Features
 /// share a name, each is `name#index`, so labels are always unique.
-pub fn feature_labels(features: &[MarkedFeature]) -> Vec<String> {
+pub fn feature_labels(features: &[PreparedFeature]) -> Vec<String> {
     let names: Vec<Option<&str>> = features
         .iter()
         .map(|marked| marked.feature.name())
@@ -139,7 +139,7 @@ pub struct FeatureDependencies {
 
 impl FeatureDependencies {
     /// The dependencies among `features`, by the columns each adds and reads.
-    pub fn of(features: &[MarkedFeature]) -> Result<Self, DependencyCycle> {
+    pub fn of(features: &[PreparedFeature]) -> Result<Self, DependencyCycle> {
         let labels = feature_labels(features);
         let mut providers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (index, marked) in features.iter().enumerate() {
@@ -255,7 +255,7 @@ impl FeatureDependencies {
 
     /// Each dependency typed by the Model's Form: the provider's mark is its promise about
     /// the column, the reader's its requirement; see [`MeaningSchema::type_edge`].
-    pub fn typed(&self, features: &[MarkedFeature], schema: &MeaningSchema) -> Vec<TypedLink> {
+    pub fn typed(&self, features: &[PreparedFeature], schema: &MeaningSchema) -> Vec<TypedLink> {
         self.links
             .iter()
             .filter_map(|link| {
@@ -263,8 +263,8 @@ impl FeatureDependencies {
                 let provider = self.labels.iter().position(|l| l == &link.provider)?;
                 let typing = schema.type_edge(
                     &link.column,
-                    features[provider].mark.as_ref(),
-                    features[reader].mark.as_ref(),
+                    features[provider].structure.as_ref(),
+                    features[reader].structure.as_ref(),
                 );
                 Some(TypedLink {
                     link: link.clone(),
@@ -297,8 +297,7 @@ mod tests {
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark};
-    use crate::collections::dataset::plan::PlanSource;
+    use crate::collections::dataset::plan::prep::{prepare_model, JudgmentInput};
 
     fn spec() -> ModelSpec {
         ModelSpec {
@@ -310,13 +309,13 @@ mod tests {
         }
     }
 
-    fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> FeatureMark {
-        FeatureMark::contingent(Feature::additive(name,
+    fn adds(name: &str, expr: crate::collections::dataframe::GDSExpr) -> JudgmentInput {
+        JudgmentInput::contingent(Feature::additive(name,
             expr,
         ))
     }
 
-    fn features(marks: Vec<FeatureMark>) -> Vec<MarkedFeature> {
+    fn features(marks: Vec<JudgmentInput>) -> Vec<PreparedFeature> {
         prepare_model(spec(), None, marks)
             .expect("prepared")
             .features
@@ -415,9 +414,7 @@ mod tests {
         let set = features(vec![
             adds("x", col("value") + lit(1_i64)),
             adds("x", col("value") + lit(2_i64)),
-            FeatureMark::contingent(Feature::new(crate::collections::dataset::plan::Plan::new(
-                PlanSource::Var("ds".to_string()),
-            ))),
+            JudgmentInput::contingent(Feature::empty()),
         ]);
 
         assert_eq!(feature_labels(&set), ["x#0", "x#1", "feature-2"]);

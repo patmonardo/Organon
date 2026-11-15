@@ -8,7 +8,7 @@
 //!   4. Annotation  — addresses a Document with a provenance tuple
 //!
 //! This example focuses on Role 1 (Projection) since it is the fully typed path.
-//! It builds Features from Plans, constructs a FeatureSpace, chains two features,
+//! It builds Features from Plans, chains two features,
 //! reads attention_report, and evaluates to a Dataset.
 //!
 //! Run with:
@@ -98,44 +98,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     // -------------------------------------------------------------------
-    // Stage 2: FeatureSpace
-    // FeatureSpace is a named registry of Features sharing a schema.
-    // Insert, iterate, and describe the space.
-    // -------------------------------------------------------------------
-    stage(
-        2,
-        "FeatureSpace",
-        "FeatureSpace collects named features; supports insert, union, merge, keep.",
-    );
-    let space = FeatureSpace::new()
-        .insert("token", f_token.clone())
-        .insert("role", f_role.clone());
-    println!("feature count: {}", space.len());
-    println!(
-        "features: {:?}",
-        space.iter().map(|(n, _)| n).collect::<Vec<_>>()
-    );
-    let space_path = fixture_root.join("02-feature-space.txt");
-    let space_lines = space
-        .iter()
-        .map(|(name, _feat)| format!("  {name}: Projection"))
-        .collect::<Vec<_>>()
-        .join("\n");
-    fs::write(
-        &space_path,
-        format!("FeatureSpace (count: {})\n{}\n", space.len(), space_lines),
-    )?;
-    println!("persisted: {}", fixture_path(&space_path));
-    println!();
-
-    // -------------------------------------------------------------------
-    // Stage 3: Feature chaining
+    // Stage 2: Feature chaining
     // chain(f1, f2) composes two feature pipelines by chaining their Plans.
     // The chained feature runs f_token's Plan steps then f_role's Plan steps.
     // This is the "feature-chain" idea: text → tokens → embeddings → …
     // -------------------------------------------------------------------
     stage(
-        3,
+        2,
         "Feature chaining",
         "f_token.chain(&f_role) composes two projections: the second reads the first's output.",
     );
@@ -167,20 +136,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     // -------------------------------------------------------------------
-    // Stage 4: attention_report
+    // Stage 3: attention_report
     // attention_report describes the plan structure: source, steps, planned columns.
-    // This is the Feature's self-description before execution.
+    // The Plan describes the bound Feature before execution.
     // -------------------------------------------------------------------
     stage(
-        4,
+        3,
         "attention_report",
-        "Feature.attention_report() describes plan steps and planned output columns.",
+        "Plan.attention_report() describes bound Feature steps and planned output columns.",
     );
     let env = PlanEnv::new().with_preview_rows(5);
     let source = PlanSource::Value(ds.clone());
-    let report_token = f_token.attention_report(source.clone(), Some(&env), EvalMode::Preview);
-    let report_role = f_role.attention_report(source.clone(), Some(&env), EvalMode::Preview);
-    let report_chain = f_chain.attention_report(source.clone(), Some(&env), EvalMode::Preview);
+    let report_token =
+        Plan::from_feature(source.clone(), &f_token).attention_report(Some(&env), EvalMode::Preview);
+    let report_role =
+        Plan::from_feature(source.clone(), &f_role).attention_report(Some(&env), EvalMode::Preview);
+    let report_chain =
+        Plan::from_feature(source.clone(), &f_chain).attention_report(Some(&env), EvalMode::Preview);
 
     println!("token report steps: {}", report_token.steps.len());
     println!(
@@ -212,16 +184,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     // -------------------------------------------------------------------
-    // Stage 5: eval_dataset
+    // Stage 4: eval_dataset
     // Execute the feature pipeline and materialize a Dataset result.
     // -------------------------------------------------------------------
     stage(
-        5,
+        4,
         "eval_dataset",
-        "Feature.eval_dataset(&env, EvalMode::Preview) materializes the projection.",
+        "Plan.eval_dataset(&env, EvalMode::Preview) materializes the bound Feature.",
     );
-    let result_token = f_token.eval_dataset(source.clone(), &env, EvalMode::Preview)?;
-    let result_role = f_role.eval_dataset(source.clone(), &env, EvalMode::Preview)?;
+    let result_token =
+        Plan::from_feature(source.clone(), &f_token).eval_dataset(&env, EvalMode::Preview)?;
+    let result_role =
+        Plan::from_feature(source.clone(), &f_role).eval_dataset(&env, EvalMode::Preview)?;
 
     println!(
         "token result: {} x {}",
@@ -244,42 +218,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("persisted: {}", fixture_path(&role_result_path));
     println!();
 
-    // -------------------------------------------------------------------
-    // Stage 6: FeatureView
-    // FeatureView is a schema selector: named access into a FeatureSpace
-    // with an explicit view label.
-    // -------------------------------------------------------------------
-    stage(
-        6,
-        "FeatureView",
-        "FeatureView(feature, view) — named schema view into the feature space.",
-    );
-    let token_view = FeatureView::new("token", "projection");
-    let role_view = FeatureView::new("role", "projection");
-    println!(
-        "token view: feature={:?} view={:?}",
-        token_view.feature(),
-        token_view.view()
-    );
-    println!(
-        "role  view: feature={:?} view={:?}",
-        role_view.feature(),
-        role_view.view()
-    );
-    let view_path = fixture_root.join("06-feature-views.txt");
-    fs::write(
-        &view_path,
-        format!(
-            "token_view: feature={} view={}\nrole_view:  feature={} view={}\n\
-             note: FeatureView resolves via space.eval_view(feature, schema, view, env, mode)\n",
-            token_view.feature(),
-            token_view.view(),
-            role_view.feature(),
-            role_view.view(),
-        ),
-    )?;
-    println!("persisted: {}", fixture_path(&view_path));
-
     let manifest_path = fixture_root.join("README.txt");
     fs::write(
         &manifest_path,
@@ -289,16 +227,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
              Files:\n\
              00-frame.csv                  — immediate DataFrame body\n\
              01-features.txt               — Feature construction (Projection role)\n\
-             02-feature-space.txt          — FeatureSpace: named feature registry\n\
              03-chain.txt                  — Feature chaining (plan composition)\n\
              04-attention-reports.txt      — attention_report for token/role/chain\n\
              05-eval-token.csv             — token feature evaluated to Dataset\n\
              05-eval-role.csv              — role feature evaluated to Dataset\n\
-             06-feature-views.txt          — FeatureView: named schema selectors\n\
              README.txt                    — this manifest\n\n\
-             Feature roles demonstrated:\n\
-               Projection — Plan-backed address; .new(plan), .named(), .chain(), .eval_dataset()\n\
-               (Binder, Reentrancy, Annotation are doctrine commitments, not yet typed)\n",
+             Feature path demonstrated:\n\
+               Feature operations are bound to a source by Plan::from_feature,\n\
+               then evaluated and reported by Plan.\n",
         ),
     )?;
     println!("manifest: {}", fixture_path(&manifest_path));

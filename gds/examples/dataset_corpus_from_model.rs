@@ -102,16 +102,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("== 5. the Features marked under the Form, and the MetaFrame ==");
     let source = || PlanSource::Value(corpus.dataset().clone());
     let marks = vec![
-        FeatureMark::optional(
+        JudgmentInput::optional(
             Feature::additive("chars", col("text").str().len_chars()),
             parse_featstruct("[pos='NN']").expect("featstruct"),
         ),
-        FeatureMark::optional(
+        JudgmentInput::optional(
             Feature::additive("long", col("chars").gt(lit(11_u32))),
             parse_featstruct("[pos='N']").expect("featstruct"),
         ),
         // `tense` is not an attribute the Form licenses
-        FeatureMark::optional(
+        JudgmentInput::optional(
             Feature::additive("past", col("chars").gt(lit(0_u32))),
             parse_featstruct("[tense='past']").expect("featstruct"),
         ),

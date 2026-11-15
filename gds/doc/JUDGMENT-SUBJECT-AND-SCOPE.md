@@ -18,8 +18,8 @@ no scope, so two judgments are always descriptions of the same thing at the same
 
 ## First slice, built: a subject on the mark, admission without listing order, evaluation with grounds
 
-`Subject` (in `plan/prep.rs`) is on `FeatureMark` and `MarkedFeature`: `Subject::Model` (the default, and what every mark was before) or
-`Subject::Row`, set with `FeatureMark::...of_each_row()`.
+`Subject` (in `plan/prep.rs`) is on `JudgmentInput` and `PreparedFeature`: `Subject::Model` (the default) or
+`Subject::Row`, set with `JudgmentInput::...of_each_row()`. The optional `FeatStruct` is now named `structure`; it is partial structural content, not the reflective Mark of a Dharma.
 
 - **`Subject::Model`**: an assertion about the Model, unified into the one accumulated essence in listed order. Unchanged; the diagnostic still
   records it, and that is right for assertions.
@@ -169,4 +169,7 @@ under, and after a revision both horizons: the change in possible meaning and th
 
 ## Not changed
 
-`Feature` still holds a `Plan`; `prepare_model` still accumulates one essence; `FormedFrame` and `FeatureSpace` operations are untouched.
+At the time of this note, `Feature` held a `Plan` and `FeatureSpace` was left
+untouched. The current `Feature` stores operations without the Plan's source;
+the unused `FeatureSpace` registry was removed on 2026-11-15. `prepare_model`
+still accumulates one essence, and `FormedFrame` operations remain separate.

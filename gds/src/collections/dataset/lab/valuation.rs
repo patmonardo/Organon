@@ -172,8 +172,7 @@ impl Valuation {
 /// columns are tolerated and ignored.
 ///
 /// The schema is held as `Vec<FeatureDescriptor>` so iteration is cheap;
-/// if you have a [`crate::collections::dataset::feature::role::FeatureFrame`]
-/// you can hand its descriptors in via [`Self::with_schema_descriptors`].
+/// pass descriptors directly through [`Self::with_schema_descriptors`].
 #[derive(Debug, Clone)]
 pub struct ValuationFrame {
     df: GDSDataFrame,

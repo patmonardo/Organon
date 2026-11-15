@@ -3,7 +3,7 @@
 //! This module is the second stage of the Dataset substrate's three-band form
 //! execution. It consumes a [`ModelEssence`] produced by
 //! [`crate::collections::dataset::plan::prep::prepare_model`] and lowers each
-//! [`MarkedFeature`] onto a `GDSLazyFrame`, threading [`Modality`] through the
+//! [`PreparedFeature`] onto a `GDSLazyFrame`, threading [`Modality`] through the
 //! lowering so the resulting plan is *form-aware*, not just column-additive.
 //!
 //! Pipeline position:
@@ -36,21 +36,22 @@
 //!   above the substrate).
 //!
 //! Lowering policy by modality:
-//! - **Necessary** features run [`Feature::apply_to_lazyframe`] *and* their
+//! - **Necessary** features are admitted by the Plan *and* their
 //!   mark is lowered to a `GDSLazyFrame::filter` predicate so the runtime plan
 //!   actually enforces the essence the model committed to. Only scalar
 //!   top-level mark entries (`Text` / `Number` / `Bool`) targeting columns
 //!   present in the lazy schema are lowered; structural mark entries
 //!   (`Struct` / `List` / `Variable` / reentrances) are left untouched and
 //!   stay symbolic in the receipt.
-//! - **Contingent** features run [`Feature::apply_to_lazyframe`] without any
+//! - **Contingent** features are admitted by the Plan without any
 //!   constraint enforcement.
 //! - **Impossible** features are skipped; Box 3 records the contradiction.
 //! - **Possible / Unknown** are deferred (skipped).
 //!
 //! Features are **additive**: a Feature may only add columns. Before a
 //! Necessary or Contingent feature is lowered, Box 2 admits it: its plan must
-//! contain no `select` or `filter`, and the lowered plan must resolve against
+//! contain only column additions (plus an optional streaming `batch` hint),
+//! and the lowered plan must resolve against
 //! the frame as Polars sees it (see [`Plan::admit_feature`]). A feature that fails
 //! admission is skipped as [`ExecutionAction::SkippedUnrealizable`] with its
 //! ground recorded on the receipt, and the frame is left as it was, so later
@@ -74,7 +75,7 @@ use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
 use crate::collections::dataset::plan::dependency::{feature_labels, FeatureDependencies};
 use crate::collections::dataset::plan::prep::{
-    MarkedFeature, Modality, ModelEssence, PreparationStep,
+    PreparedFeature, Modality, ModelEssence, PreparationStep,
 };
 
 /// One feature's outcome inside an execution pass.
@@ -88,7 +89,7 @@ pub struct ExecutedFeature {
     /// Optional feature name, carried through from [`Feature::name`].
     pub name: Option<String>,
     /// The mark this feature predicates, if any.
-    pub mark: Option<FeatStruct>,
+    pub structure: Option<FeatStruct>,
     /// Modality stamp from Box 1.
     pub modality: Modality,
     /// Whether Box 2 actually applied the feature to the `GDSLazyFrame`.
@@ -214,13 +215,13 @@ impl Execution {
     }
 }
 
-/// Lower a single [`MarkedFeature`] onto `lf` according to its modality.
+/// Lower a single [`PreparedFeature`] onto `lf` according to its modality.
 ///
 /// Returns the (possibly updated) `GDSLazyFrame` and an [`ExecutedFeature`]
 /// receipt. `Necessary` features additionally have their scalar mark
 /// entries lowered to `filter` predicates against existing columns; see
 /// [`enforce_necessary_mark`].
-pub fn execute_marked(lf: GDSLazyFrame, marked: &MarkedFeature) -> (GDSLazyFrame, ExecutedFeature) {
+pub fn execute_marked(lf: GDSLazyFrame, marked: &PreparedFeature) -> (GDSLazyFrame, ExecutedFeature) {
     execute_marked_in(lf, marked, None)
 }
 
@@ -229,11 +230,11 @@ pub fn execute_marked(lf: GDSLazyFrame, marked: &MarkedFeature) -> (GDSLazyFrame
 /// can disclose at all, so it is checked before the Essence.
 pub fn execute_marked_in(
     lf: GDSLazyFrame,
-    marked: &MarkedFeature,
+    marked: &PreparedFeature,
     schema: Option<&MeaningSchema>,
 ) -> (GDSLazyFrame, ExecutedFeature) {
     let name = marked.feature.name().map(|s| s.to_string());
-    let mark = marked.mark.clone();
+    let mark = marked.structure.clone();
     let modality = marked.modality;
     let derivation = marked.derivation.clone();
     let provenance = marked.provenance.clone();
@@ -243,7 +244,7 @@ pub fn execute_marked_in(
         &marked.feature,
     ) {
         Ok(lowered) => {
-            let next = match (&marked.mark, modality) {
+            let next = match (&marked.structure, modality) {
                 (Some(m), Modality::Necessary) => enforce_necessary_mark(lowered, m),
                 _ => lowered,
             };
@@ -258,7 +259,7 @@ pub fn execute_marked_in(
     };
 
     let ill_typed = schema.and_then(|schema| {
-        let found = schema.check(marked.mark.as_ref()?);
+        let found = schema.check(marked.structure.as_ref()?);
         (!found.is_empty()).then(|| {
             let violations: Vec<String> = found.iter().map(ToString::to_string).collect();
             format!(
@@ -290,7 +291,7 @@ pub fn execute_marked_in(
         next_lf,
         ExecutedFeature {
             name,
-            mark,
+            structure: mark,
             modality,
             applied,
             derivation,
@@ -427,8 +428,8 @@ fn ill_typed_by(
         .filter_map(|(provider, column)| {
             match schema.type_edge(
                 column,
-                essence.features[provider].mark.as_ref(),
-                essence.features[index].mark.as_ref(),
+                essence.features[provider].structure.as_ref(),
+                essence.features[index].structure.as_ref(),
             ) {
                 EdgeTyping::IllTyped {
                     requires, provides, ..
@@ -443,10 +444,10 @@ fn ill_typed_by(
     (!grounds.is_empty()).then(|| grounds.join("; "))
 }
 
-fn skipped_for(marked: &MarkedFeature, action: ExecutionAction, ground: String) -> ExecutedFeature {
+fn skipped_for(marked: &PreparedFeature, action: ExecutionAction, ground: String) -> ExecutedFeature {
     ExecutedFeature {
         name: marked.feature.name().map(str::to_string),
-        mark: marked.mark.clone(),
+        structure: marked.structure.clone(),
         modality: marked.modality,
         applied: false,
         derivation: marked.derivation.clone(),
@@ -500,8 +501,8 @@ pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFra
 /// Execute a standalone [`Feature`] without modality (treated as Contingent).
 ///
 /// Convenience for callers that have a `Feature` but no `ModelEssence` yet.
-/// Equivalent to [`Feature::apply_to_lazyframe`] but returns a one-element
-/// [`Execution`] receipt so the caller has uniform downstream handling.
+/// Uses Plan admission and returns a one-element [`Execution`] receipt so
+/// the caller has uniform downstream handling.
 pub fn execute_feature(lf: GDSLazyFrame, feature: &Feature) -> Execution {
     let (next, applied, action, ground) = match Plan::admit_feature(lf.clone(), feature) {
         Ok(lowered) => (lowered, true, ExecutionAction::AppliedContingent, None),
@@ -514,7 +515,7 @@ pub fn execute_feature(lf: GDSLazyFrame, feature: &Feature) -> Execution {
     };
     let executed = ExecutedFeature {
         name: feature.name().map(|s| s.to_string()),
-        mark: None,
+        structure: None,
         modality: Modality::Contingent,
         applied,
         derivation: PreparationStep {
@@ -538,8 +539,8 @@ mod tests {
     use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, FeatValue};
     use crate::collections::dataset::feature::mediator::{MediatorId, MediatorProvenance};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark};
-    use crate::collections::dataset::plan::{Plan, PlanSource};
+    use crate::collections::dataset::plan::prep::{prepare_model, JudgmentInput};
+    use crate::collections::dataset::plan::Step;
     use crate::tbl;
 
     fn spec() -> ModelSpec {
@@ -553,7 +554,7 @@ mod tests {
     }
 
     fn feature(name: &str) -> Feature {
-        Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name)
+        Feature::empty().named(name)
     }
 
     fn dict(pairs: &[(&str, FeatValue)]) -> FeatStruct {
@@ -582,9 +583,9 @@ mod tests {
             spec(),
             Some(seed),
             vec![
-                FeatureMark::required(feature("a"), bad),
-                FeatureMark::optional(feature("b"), ok),
-                FeatureMark::contingent(feature("c")),
+                JudgmentInput::required(feature("a"), bad),
+                JudgmentInput::optional(feature("b"), ok),
+                JudgmentInput::contingent(feature("c")),
             ],
         )
         .unwrap();
@@ -615,7 +616,7 @@ mod tests {
     fn necessary_features_tagged_as_required() {
         let m = dict(&[("pos", FeatValue::text("noun"))]);
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("a"), m)]).unwrap();
         let exec = execute_essence(&essence, lf());
         assert_eq!(exec.features[0].action, ExecutionAction::AppliedRequired);
         assert_eq!(exec.features[0].modality, Modality::Necessary);
@@ -635,7 +636,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             None,
-            vec![FeatureMark::contingent(feature("solo")).with_provenance(provenance.clone())],
+            vec![JudgmentInput::contingent(feature("solo")).with_provenance(provenance.clone())],
         )
         .unwrap();
 
@@ -664,7 +665,7 @@ mod tests {
 
         let m = dict(&[("pos", FeatValue::text("noun"))]);
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("a"), m)]).unwrap();
         let exec = execute_essence(&essence, frame);
 
         let collected = exec.lazyframe.collect().unwrap();
@@ -685,7 +686,7 @@ mod tests {
 
         let m = dict(&[("k", FeatValue::Number(1)), ("ok", FeatValue::Bool(true))]);
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("a"), m)]).unwrap();
         let exec = execute_essence(&essence, frame);
 
         let collected = exec.lazyframe.collect().unwrap();
@@ -699,7 +700,7 @@ mod tests {
         // mark targets `pos`, which does not exist in the frame schema.
         let m = dict(&[("pos", FeatValue::text("noun"))]);
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("x"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("x"), m)]).unwrap();
         let exec = execute_essence(&essence, frame);
 
         // Unknown column => filter not lowered, frame still collects all rows.
@@ -721,7 +722,7 @@ mod tests {
         let m = FeatStruct::Dict(outer);
 
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("a"), m)]).unwrap();
         let exec = execute_essence(&essence, frame);
 
         let collected = exec.lazyframe.collect().unwrap();
@@ -735,7 +736,7 @@ mod tests {
         let m = dict(&[("pos", FeatValue::text("noun"))]);
         // optional => Contingent (not Necessary), so no enforcement.
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::optional(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::optional(feature("a"), m)]).unwrap();
         let exec = execute_essence(&essence, frame);
 
         let collected = exec.lazyframe.collect().unwrap();
@@ -762,8 +763,8 @@ mod tests {
             spec(),
             None,
             vec![
-                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
-                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
+                JudgmentInput::contingent(additive("double", col("a") * lit(2_i64))),
+                JudgmentInput::contingent(additive("quad", col("double") * lit(2_i64))),
             ],
         )
         .unwrap();
@@ -788,16 +789,14 @@ mod tests {
 
     #[test]
     fn a_select_feature_is_refused_with_its_ground_and_does_not_poison_the_rest() {
-        let drops_columns =
-            Feature::new(Plan::new(PlanSource::Var("x".to_string())).select([col("a")]))
-                .named("only_a");
+        let drops_columns = Feature::from_operations("only_a", vec![Step::Select(vec![col("a")])]);
         let essence = prepare_model(
             spec(),
             None,
             vec![
-                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
-                FeatureMark::contingent(drops_columns),
-                FeatureMark::contingent(additive("triple", col("a") * lit(3_i64))),
+                JudgmentInput::contingent(additive("double", col("a") * lit(2_i64))),
+                JudgmentInput::contingent(drops_columns),
+                JudgmentInput::contingent(additive("triple", col("a") * lit(3_i64))),
             ],
         )
         .unwrap();
@@ -816,13 +815,34 @@ mod tests {
     }
 
     #[test]
+    fn inference_step_in_a_feature_is_refused_before_tabular_lowering() {
+        let inference = Feature::from_operations("inference", vec![Step::InferSubsort {
+            premise: "is_dog".to_string(),
+            general_sort: "mammal".to_string(),
+            output: "is_mammal".to_string(),
+        }]);
+        let essence = prepare_model(spec(), None, vec![JudgmentInput::contingent(inference)])
+            .unwrap();
+
+        let exec = execute_essence(&essence, lf());
+
+        assert_eq!(exec.features[0].action, ExecutionAction::SkippedUnrealizable);
+        assert!(exec.features[0]
+            .ground
+            .as_deref()
+            .unwrap()
+            .contains("`infer_subsort` is not additive"));
+        assert_eq!(column_names(exec.lazyframe), ["a"]);
+    }
+
+    #[test]
     fn a_feature_reading_a_missing_column_is_refused_before_anything_runs() {
         let essence = prepare_model(
             spec(),
             None,
             vec![
-                FeatureMark::contingent(additive("ghost", col("nope") * lit(2_i64))),
-                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
+                JudgmentInput::contingent(additive("ghost", col("nope") * lit(2_i64))),
+                JudgmentInput::contingent(additive("double", col("a") * lit(2_i64))),
             ],
         )
         .unwrap();
@@ -844,7 +864,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             None,
-            vec![FeatureMark::required(
+            vec![JudgmentInput::required(
                 additive("ghost", col("nope") * lit(2_i64)),
                 dict(&[("a", FeatValue::Number(1))]),
             )],
@@ -868,9 +888,9 @@ mod tests {
             spec(),
             None,
             vec![
-                FeatureMark::contingent(additive("a", col("a") * lit(10_i64))),
-                FeatureMark::contingent(additive("double", col("a") * lit(2_i64))),
-                FeatureMark::contingent(additive("double", col("a") * lit(3_i64))),
+                JudgmentInput::contingent(additive("a", col("a") * lit(10_i64))),
+                JudgmentInput::contingent(additive("double", col("a") * lit(2_i64))),
+                JudgmentInput::contingent(additive("double", col("a") * lit(3_i64))),
             ],
         )
         .unwrap();

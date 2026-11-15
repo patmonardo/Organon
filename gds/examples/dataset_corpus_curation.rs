@@ -44,8 +44,8 @@ fn spec(id: &str) -> ModelSpec {
     }
 }
 
-fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> FeatureMark {
-    FeatureMark::contingent(Feature::additive(name,
+fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> JudgmentInput {
+    JudgmentInput::contingent(Feature::additive(name,
         expr,
     ))
 }

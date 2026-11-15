@@ -223,7 +223,7 @@ semantic pipeline.
 Skrub integration lives in the Dataset std library as a pragmatic bridge for
 "normal dataset" workflows. It should provide:
 
-- Feature and schema adapters (Skrub → Feature/FeatureSpace).
+- Feature and schema adapters (Skrub → Dataset Features and Model Form).
 - DataFrame projection helpers for tabular pipelines.
 - Low-friction preprocessing utilities (imputation, encoding, scaling).
 

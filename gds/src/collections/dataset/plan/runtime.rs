@@ -108,6 +108,12 @@ pub enum Step {
 }
 
 impl Step {
+    /// Steps a Feature may carry through Plan admission. `Batch` is a
+    /// streaming hint; it does not change the tabular result.
+    pub(crate) fn is_additive_feature_step(&self) -> bool {
+        matches!(self, Step::WithColumns(_) | Step::Item(_) | Step::Batch(_))
+    }
+
     pub fn kind_name(&self) -> &'static str {
         match self {
             Step::Filter(_) => "filter",

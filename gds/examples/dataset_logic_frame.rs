@@ -49,8 +49,8 @@ fn spec(id: &str) -> ModelSpec {
     }
 }
 
-fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> FeatureMark {
-    FeatureMark::contingent(Feature::additive(name,
+fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> JudgmentInput {
+    JudgmentInput::contingent(Feature::additive(name,
         expr,
     ))
 }
@@ -123,7 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .join_on(&noun_counts, &["fileid"], JoinType::Left, None)?;
         corpus = corpus.revise(&Dataset::new(source))?;
 
-        let has_noun = FeatureMark::contingent(Feature::additive("has_noun",
+        let has_noun = JudgmentInput::contingent(Feature::additive("has_noun",
             col("noun_count").fill_null(lit(0_u32)).gt(lit(0_u32)),
         ));
         let meta_frame = MetaFrame::build(

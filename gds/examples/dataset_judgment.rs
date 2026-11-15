@@ -53,14 +53,14 @@ fn the_form() -> Result<FormBuilder, Box<dyn std::error::Error>> {
 
 /// A judgment of each row: the sentence is the mark `[kind='<sort>']`; its column is true for the rows whose
 /// kind is that sort or any sort below it *in the hierarchy of `built_under`, as it stood when it was built*.
-fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> Result<FeatureMark, Box<dyn std::error::Error>> {
+fn judgment(built_under: &MeaningSchema, name: &str, sort: &str) -> Result<JudgmentInput, Box<dyn std::error::Error>> {
     let hierarchy = built_under.taxonomy().expect("a hierarchy");
     let mut kinds: Vec<String> = hierarchy.descendants(sort)?.into_iter().collect();
     kinds.push(sort.to_string());
     let holds = kinds
         .iter()
         .fold(lit(false), |any, kind| any.or(col("kind").eq(lit(kind.as_str()))));
-    Ok(FeatureMark::optional(
+    Ok(JudgmentInput::optional(
         Feature::additive(name, holds),
         parse_featstruct(&format!("[kind='{sort}']")).expect("a mark"),
     )
@@ -92,7 +92,7 @@ fn the_model() -> (ModelSpec, FeatStruct) {
 }
 
 /// The client call: Model and Form, judgments (already built), a Plan.
-fn client_call(form: &MeaningSchema, marks: Vec<FeatureMark>, plan: Plan) -> Result<MetaFrame, Box<dyn std::error::Error>> {
+fn client_call(form: &MeaningSchema, marks: Vec<JudgmentInput>, plan: Plan) -> Result<MetaFrame, Box<dyn std::error::Error>> {
     let (spec, essence) = the_model();
     Ok(MetaFrame::build(spec, Some(essence), marks, plan)?.with_schema(form.clone()))
 }
@@ -267,7 +267,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?));
     let without_kind = Dataset::new(tbl_def!((thing: ["rex", "ghost"]))?);
     for (what, data) in [("a null kind", with_null), ("no `kind` column", without_kind)] {
-        let feature = FeatureMark::contingent(Feature::additive("len",
+        let feature = JudgmentInput::contingent(Feature::additive("len",
             col("thing").str().len_chars(),
         ));
         let out = client_call(&form, vec![feature], Plan::from_dataset(data))?.materialize(&env, EvalMode::Fit)?;

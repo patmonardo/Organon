@@ -945,9 +945,9 @@ mod tests {
         use crate::collections::dataframe::{col, lit};
         use crate::collections::dataset::feature::Feature;
         use crate::collections::dataset::meta_frame::MetaFrame;
-        use crate::collections::dataset::plan::prep::FeatureMark;
+        use crate::collections::dataset::plan::prep::JudgmentInput;
         use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-        use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
+        use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 
         let mut corpus =
             Corpus::from_texts(&["alpha", "beta gamma", "alpha", "delta epsilon zeta"])
@@ -971,7 +971,7 @@ mod tests {
         let plan = Plan::from_dataset(corpus.dataset().clone())
             .filter(col("chars").gt(lit(5_u32)))
             .select([col("fileid"), col("text"), col("chars")]);
-        let expanded = MetaFrame::build(spec, None, vec![FeatureMark::contingent(chars)], plan)
+        let expanded = MetaFrame::build(spec, None, vec![JudgmentInput::contingent(chars)], plan)
             .expect("MetaFrame")
             .materialize(&PlanEnv::new(), EvalMode::Fit)
             .expect("materialized");

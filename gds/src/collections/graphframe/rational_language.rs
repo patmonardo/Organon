@@ -368,7 +368,7 @@ mod tests {
 
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::plan::prepare_model;
-    use crate::collections::dataset::plan::prep::FeatureMark;
+    use crate::collections::dataset::plan::prep::JudgmentInput;
     use crate::collections::dataset::plan::prep::Modality;
     use crate::collections::dataset::model::ModelId;
     use crate::collections::dataset::model::ModelKind;
@@ -456,7 +456,7 @@ mod tests {
         let essence = prepare_model(
             model.clone(),
             None,
-            vec![FeatureMark::contingent(feature.clone())],
+            vec![JudgmentInput::contingent(feature.clone())],
         )
         .expect("graph model should prepare");
 

@@ -71,7 +71,7 @@ impl Admission {
                 }
                 ExecutionAction::SkippedImpossible => (
                     RefusalReason::ContradictsEssence,
-                    match &executed.mark {
+                    match &executed.structure {
                         Some(mark) => {
                             format!("{}: {}", executed.derivation.note, format_featstruct(mark))
                         }

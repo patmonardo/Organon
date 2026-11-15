@@ -1388,9 +1388,8 @@ mod tests {
     use super::*;
     use crate::collections::dataset::feature::featstruct::{parse_featstruct, subsumes_featstruct};
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::plan::prep::{prepare_model, FeatureMark, Modality};
+    use crate::collections::dataset::plan::prep::{prepare_model, JudgmentInput, Modality};
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
-    use crate::collections::dataset::plan::{Plan, PlanSource};
 
     /// What a tagger faculty can disclose: a part of speech and its agreement.
     fn tagger() -> MeaningSchema {
@@ -1527,7 +1526,7 @@ mod tests {
         let schema = tagger();
         let seed = mark("[pos='noun']");
         let feature =
-            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+            |name: &str| Feature::empty().named(name);
         let spec = ModelSpec {
             id: ModelId("experiment.tagger".to_string()),
             kind: ModelKind::Tagger,
@@ -1546,7 +1545,7 @@ mod tests {
             Some(seed),
             marks
                 .iter()
-                .map(|(name, text)| FeatureMark::optional(feature(name), mark(text)))
+                .map(|(name, text)| JudgmentInput::optional(feature(name), mark(text)))
                 .collect(),
         )
         .expect("prepared");
@@ -1559,7 +1558,7 @@ mod tests {
                 .expect("feature");
             (
                 marked.modality != Modality::Impossible,
-                schema.admits(marked.mark.as_ref().expect("mark")),
+                schema.admits(marked.structure.as_ref().expect("mark")),
             )
         };
 
@@ -1775,7 +1774,7 @@ mod tests {
         use crate::collections::dataset::plan::prep::prepare_model_in;
 
         let feature =
-            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+            |name: &str| Feature::empty().named(name);
         let spec = ModelSpec {
             id: ModelId("experiment.tagger".to_string()),
             kind: ModelKind::Tagger,
@@ -1785,8 +1784,8 @@ mod tests {
         };
         let marks = || {
             vec![
-                FeatureMark::optional(feature("nonsense"), mark("[pos='purple']")),
-                FeatureMark::optional(feature("fine"), mark("[pos='noun']")),
+                JudgmentInput::optional(feature("nonsense"), mark("[pos='purple']")),
+                JudgmentInput::optional(feature("fine"), mark("[pos='noun']")),
             ]
         };
 
@@ -1892,7 +1891,7 @@ mod tests {
     ) -> Vec<(String, Modality, Option<FeatStruct>)> {
         use crate::collections::dataset::plan::prep::prepare_model_in;
         let feature =
-            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+            |name: &str| Feature::empty().named(name);
         let spec = ModelSpec {
             id: ModelId("experiment.tagger".to_string()),
             kind: ModelKind::Tagger,
@@ -1905,7 +1904,7 @@ mod tests {
             None,
             marks
                 .iter()
-                .map(|(name, text)| FeatureMark::optional(feature(name), mark(text)))
+                .map(|(name, text)| JudgmentInput::optional(feature(name), mark(text)))
                 .collect(),
             None,
             schema,
@@ -2282,14 +2281,14 @@ mod tests {
         let form = described();
         let signature = form.signature().unwrap();
         let feature =
-            |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
+            |name: &str| Feature::empty().named(name);
         let described = |name: &str, text: &str| {
-            FeatureMark::described(
+            JudgmentInput::described(
                 feature(name),
                 &form,
                 &signature,
                 text,
-                crate::collections::dataset::plan::prep::MarkRequirement::Optional,
+                crate::collections::dataset::plan::prep::StructureRequirement::Optional,
             )
             .expect(text)
         };

@@ -131,7 +131,7 @@ pub fn realize_image(
         .enumerate()
         .filter(|(_, ef)| ef.action == ExecutionAction::SkippedImpossible)
     {
-        if let Some(mark) = &ef.mark {
+        if let Some(mark) = &ef.structure {
             constraints.push(constraint_row(
                 &model_id,
                 &format!("contradiction-{idx}"),
@@ -341,9 +341,8 @@ mod tests {
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::prep::{
-        prepare_model, prepare_model_with_provenance, FeatureMark,
+        prepare_model, prepare_model_with_provenance, JudgmentInput,
     };
-    use crate::collections::dataset::plan::{Plan, PlanSource};
     use crate::tbl;
 
     fn spec() -> ModelSpec {
@@ -357,7 +356,7 @@ mod tests {
     }
 
     fn feature(name: &str) -> Feature {
-        Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name)
+        Feature::empty().named(name)
     }
 
     fn dict(pairs: &[(&str, FeatValue)]) -> FeatStruct {
@@ -406,9 +405,9 @@ mod tests {
             spec(),
             Some(seed),
             vec![
-                FeatureMark::required(feature("a"), bad),
-                FeatureMark::optional(feature("b"), ok),
-                FeatureMark::contingent(feature("c")),
+                JudgmentInput::required(feature("a"), bad),
+                JudgmentInput::optional(feature("b"), ok),
+                JudgmentInput::contingent(feature("c")),
             ],
         )
         .unwrap();
@@ -446,7 +445,7 @@ mod tests {
         let essence = prepare_model(
             spec(),
             Some(seed),
-            vec![FeatureMark::required(feature("clash"), bad)],
+            vec![JudgmentInput::required(feature("clash"), bad)],
         )
         .unwrap();
         let lf = tbl!((a: i64 => [1])).unwrap().lazy().into();
@@ -488,7 +487,7 @@ mod tests {
     fn realize_from_essence_threads_through() {
         let m = dict(&[("pos", FeatValue::text("noun"))]);
         let essence =
-            prepare_model(spec(), None, vec![FeatureMark::required(feature("a"), m)]).unwrap();
+            prepare_model(spec(), None, vec![JudgmentInput::required(feature("a"), m)]).unwrap();
         let lf = tbl!((a: i64 => [1])).unwrap().lazy().into();
         let (image, exec) = realize_from_essence(&essence, lf, &opts());
         assert_eq!(image.tables.features.len(), 1);
@@ -503,7 +502,7 @@ mod tests {
         let essence = prepare_model_with_provenance(
             spec(),
             None,
-            vec![FeatureMark::contingent(feature("a")).with_provenance(feature_provenance)],
+            vec![JudgmentInput::contingent(feature("a")).with_provenance(feature_provenance)],
             model_provenance,
         )
         .unwrap();
@@ -530,10 +529,10 @@ mod tests {
             spec(),
             None,
             vec![
-                FeatureMark::contingent(Feature::additive("double",
+                JudgmentInput::contingent(Feature::additive("double",
                     col("a") * lit(2_i64),
                 )),
-                FeatureMark::contingent(Feature::additive("ghost",
+                JudgmentInput::contingent(Feature::additive("ghost",
                     col("nope") * lit(2_i64),
                 )),
             ],

@@ -10,12 +10,15 @@ use crate::collections::extensions::streaming::{
     StreamingConfig, StreamingError, StreamingSupport,
 };
 
+type StreamingTransform =
+    dyn Fn(GDSLazyFrame) -> Result<GDSLazyFrame, StreamingError> + Send + Sync;
+
 /// Streaming Dataset wrapper over a Polars-backed Dataset.
 pub struct StreamingDataset {
     dataset: Dataset,
     batch_size: usize,
     streaming_config: StreamingConfig,
-    transform: Option<Box<dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync>>,
+    transform: Option<Box<StreamingTransform>>,
 }
 
 impl StreamingDataset {
@@ -41,7 +44,7 @@ impl StreamingDataset {
     where
         F: Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync + 'static,
     {
-        self.transform = Some(Box::new(transform));
+        self.transform = Some(Box::new(move |lf| Ok(transform(lf))));
         self
     }
 
@@ -58,20 +61,24 @@ impl StreamingDataset {
             self.batch_size = n.max(1);
         }
 
-        self.transform = Some(plan.to_streaming_transform());
+        let transform = plan.to_streaming_transform();
+        self.transform = Some(Box::new(move |lf| Ok(transform(lf))));
         self
     }
 
-    /// Treat a `Feature` as a streaming feature processor.
+    /// Admit the Feature through Plan for each streaming batch.
     pub fn with_feature(mut self, feature: &Feature) -> Self {
         if let Some(batch_size) = feature.batch_hint() {
             self.batch_size = batch_size.max(1);
         }
-        self.transform = Some(feature.to_streaming_transform());
+        let feature = feature.clone();
+        self.transform = Some(Box::new(move |lf| {
+            Plan::admit_feature(lf, &feature).map_err(StreamingError::StreamingFailed)
+        }));
         self
     }
 
-    pub fn transform(&self) -> Option<&(dyn Fn(GDSLazyFrame) -> GDSLazyFrame + Send + Sync)> {
+    pub fn transform(&self) -> Option<&StreamingTransform> {
         self.transform.as_deref()
     }
 
@@ -114,7 +121,7 @@ impl StreamingDataset {
 
         let mut lazy = streaming.stream_lazy();
         if let Some(transform) = self.transform.as_ref() {
-            lazy = (transform)(GDSLazyFrame::new(lazy)).into_lazyframe();
+            lazy = (transform)(GDSLazyFrame::new(lazy))?.into_lazyframe();
         }
 
         streaming.collect_streaming_lazy(lazy)
@@ -142,5 +149,30 @@ impl<'a> Iterator for StreamingBatchIter<'a> {
         let current = self.offset;
         self.offset += self.dataset.batch_size;
         Some(self.dataset.build_batch_frame(current))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::collections::dataset::plan::Step;
+    use crate::tbl;
+
+    #[test]
+    fn streaming_refuses_a_feature_inference_step_without_panicking() {
+        let dataset = Dataset::new(tbl!((id: i64 => [1, 2])).unwrap());
+        let feature = Feature::from_operations(
+            "invalid",
+            vec![Step::InferSubsort {
+                premise: "is_dog".to_string(),
+                general_sort: "mammal".to_string(),
+                output: "is_mammal".to_string(),
+            }],
+        );
+
+        let streaming = StreamingDataset::new(dataset, 1).with_feature(&feature);
+        let error = streaming.iter().next().unwrap().unwrap_err();
+
+        assert!(error.to_string().contains("infer_subsort"));
     }
 }

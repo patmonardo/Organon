@@ -119,8 +119,9 @@ impl FeatureLazyFrameNs {
         self.lf
     }
 
-    pub fn apply(&self, feature: &Feature) -> GDSLazyFrame {
-        feature.apply_to_lazyframe(self.lf.clone())
+    /// Admit the Feature through Plan before returning its lowered frame.
+    pub fn apply(&self, feature: &Feature) -> Result<GDSLazyFrame, String> {
+        Plan::admit_feature(self.lf.clone(), feature)
     }
 }
 

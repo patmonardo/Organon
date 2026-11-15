@@ -81,11 +81,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec,
         Some(noun.clone()),
         vec![
-            FeatureMark::required(token_len, noun.clone()),
-            FeatureMark::contingent(is_long),
-            FeatureMark::contingent(only_token),
-            FeatureMark::contingent(lemma_len),
-            FeatureMark::required(verb_flag, verb),
+            JudgmentInput::required(token_len, noun.clone()),
+            JudgmentInput::contingent(is_long),
+            JudgmentInput::contingent(only_token),
+            JudgmentInput::contingent(lemma_len),
+            JudgmentInput::required(verb_flag, verb),
         ],
     )
     .expect("prepared");

@@ -64,11 +64,11 @@ use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::plan::prep::{FeatureMark, MarkRequirement, Subject};
+use crate::collections::dataset::plan::prep::{JudgmentInput, StructureRequirement, Subject};
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanStep};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
 
@@ -566,8 +566,8 @@ impl FrameFolder {
                 FeatureEntry {
                     modality: format!("{:?}", marked.modality),
                     requirement: match marked.requirement {
-                        MarkRequirement::Required => "required",
-                        MarkRequirement::Optional => "optional",
+                        StructureRequirement::Required => "required",
+                        StructureRequirement::Optional => "optional",
                     }
                     .to_string(),
                     subject: match marked.subject {
@@ -579,7 +579,7 @@ impl FrameFolder {
                         .map(|refusal| refusal.reason.as_str().to_string())
                         .unwrap_or_else(|| "admitted".to_string()),
                     ground: refusal.map(|refusal| refusal.ground.clone()),
-                    mark: marked.mark.clone(),
+                    mark: marked.structure.clone(),
                     name,
                 }
             })
@@ -1328,7 +1328,7 @@ impl Resumed {
     pub fn then(
         &self,
         spec: ModelSpec,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         let source = Plan::from_dataset(self.appearance.clone());
@@ -1375,7 +1375,7 @@ impl ResumedLogic {
     pub fn then(
         &self,
         spec: ModelSpec,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
         env: &PlanEnv,
         mode: EvalMode,
@@ -1408,7 +1408,7 @@ pub struct Restored {
     pub seed_force: SeedForce,
     pub schema: Option<MeaningSchema>,
     /// The executed Features with their marks, in the order they ran.
-    pub marks: Vec<FeatureMark>,
+    pub marks: Vec<JudgmentInput>,
     steps: Vec<PlanStep>,
 }
 
@@ -1519,11 +1519,11 @@ impl FrameFolder {
                         record.name
                     ),
                 })?;
-            marks.push(FeatureMark {
-                mark: record.mark,
+            marks.push(JudgmentInput {
+                structure: record.mark,
                 requirement: match record.requirement.as_str() {
-                    "required" => MarkRequirement::Required,
-                    _ => MarkRequirement::Optional,
+                    "required" => StructureRequirement::Required,
+                    _ => StructureRequirement::Optional,
                 },
                 subject: match record.subject.as_str() {
                     "row" => Subject::Row,
@@ -1584,7 +1584,7 @@ impl Resumed {
 
     /// The executed Features of the last stage with their marks: the seeds the folder
     /// holds.
-    pub fn marks(&self) -> &[FeatureMark] {
+    pub fn marks(&self) -> &[JudgmentInput] {
         &self.restored.marks
     }
 
@@ -1606,7 +1606,7 @@ mod tests {
     use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::plan::RefusalReason;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
-    use crate::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+    use crate::collections::dataset::plan::{EvalMode, PlanEnv};
     use crate::tbl_def;
 
     /// A temporary dot, removed when dropped.
@@ -1658,12 +1658,12 @@ mod tests {
         Feature::additive(name, expr)
     }
 
-    fn contingent(name: &str, offset: i64) -> FeatureMark {
-        FeatureMark::contingent(additive(name, col("value") + lit(offset)))
+    fn contingent(name: &str, offset: i64) -> JudgmentInput {
+        JudgmentInput::contingent(additive(name, col("value") + lit(offset)))
     }
 
-    fn required(name: &str, offset: i64, mark: &str) -> FeatureMark {
-        FeatureMark::required(additive(name, col("value") + lit(offset)), parsed(mark))
+    fn required(name: &str, offset: i64, mark: &str) -> JudgmentInput {
+        JudgmentInput::required(additive(name, col("value") + lit(offset)), parsed(mark))
     }
 
     fn run(meta_frame: MetaFrame) -> MetaFrameMaterialization {
@@ -1687,7 +1687,7 @@ mod tests {
         builder.license_sort("text", "animal").unwrap();
         let form = builder.build().unwrap();
         let taxonomy_fingerprint = form.taxonomy().unwrap().fingerprint().unwrap();
-        let mark = FeatureMark::optional(additive("is_dog", col("text").eq(lit("dog"))), parsed("[text='dog']"))
+        let mark = JudgmentInput::optional(additive("is_dog", col("text").eq(lit("dog"))), parsed("[text='dog']"))
             .of_each_row();
         let meta = MetaFrame::build(spec("model:animals"), None, vec![mark],
             Plan::from_dataset(corpus.dataset().clone())).unwrap().with_schema(form);
@@ -1706,7 +1706,7 @@ mod tests {
             "inference is_mammal: premise dogs on text=dog below mammal"));
         let carried = valid.resume_logic().unwrap().then(
             spec("model:next"),
-            vec![FeatureMark::contingent(additive("again", col("text").eq(lit("dog"))))],
+            vec![JudgmentInput::contingent(additive("again", col("text").eq(lit("dog"))))],
             |plan| plan, &PlanEnv::new(), EvalMode::Fit,
         ).unwrap();
         valid.write_logic_frame(&carried).unwrap();
@@ -1792,7 +1792,7 @@ mod tests {
             Some(parsed("[num='sg']")),
             vec![contingent("double", 1), {
                 // Reads a column the frame does not have: refused as unrealizable.
-                FeatureMark::contingent(additive("ghost", col("nope") * lit(2_i64)))
+                JudgmentInput::contingent(additive("ghost", col("nope") * lit(2_i64)))
             }],
             Plan::from_dataset(numbers([1, 2, 3])),
         )
@@ -1890,7 +1890,7 @@ mod tests {
         let stage = run(MetaFrame::build(
             spec("model:curation"),
             None,
-            vec![FeatureMark::contingent(additive(
+            vec![JudgmentInput::contingent(additive(
                 "chars",
                 col("text").str().len_chars(),
             ))],
@@ -2011,7 +2011,7 @@ mod tests {
             corpus,
             spec("model:curation"),
             None,
-            vec![FeatureMark::contingent(additive(
+            vec![JudgmentInput::contingent(additive(
                 "chars",
                 col("text").str().len_chars(),
             ))],
@@ -2095,7 +2095,7 @@ mod tests {
         let two = resumed
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "long",
                     col("chars").gt(lit(12_u32)),
                 ))],
@@ -2145,7 +2145,7 @@ mod tests {
         let two = resumed
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "long",
                     col("chars").gt(lit(12_u32)),
                 ))],
@@ -2182,7 +2182,7 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "long",
                     col("chars").gt(lit(12_u32)),
                 ))],
@@ -2291,8 +2291,8 @@ mod tests {
             spec("model:chain"),
             None,
             vec![
-                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
-                FeatureMark::contingent(additive("double", col("value") * lit(2_i64))),
+                JudgmentInput::contingent(additive("quad", col("double") * lit(2_i64))),
+                JudgmentInput::contingent(additive("double", col("value") * lit(2_i64))),
                 contingent("free", 9),
             ],
             Plan::from_dataset(numbers([1, 2, 3])),
@@ -2523,10 +2523,10 @@ mod tests {
     }
 
     /// double = value + 1; big = double > 3: a Feature that reads another Feature.
-    fn double_and_big() -> Vec<FeatureMark> {
+    fn double_and_big() -> Vec<JudgmentInput> {
         vec![
             required("double", 1, "[num='sg']"),
-            FeatureMark::contingent(additive("big", col("double").gt(lit(3_i64)))),
+            JudgmentInput::contingent(additive("big", col("double").gt(lit(3_i64)))),
         ]
     }
 
@@ -2591,7 +2591,7 @@ mod tests {
             .expect("reopened")
             .resume()
             .expect("resumed");
-        let seeds: Vec<(&str, MarkRequirement)> = resumed
+        let seeds: Vec<(&str, StructureRequirement)> = resumed
             .marks()
             .iter()
             .map(|m| (m.feature.name().unwrap_or(""), m.requirement))
@@ -2599,11 +2599,11 @@ mod tests {
         assert_eq!(
             seeds,
             [
-                ("double", MarkRequirement::Required),
-                ("big", MarkRequirement::Optional)
+                ("double", StructureRequirement::Required),
+                ("big", StructureRequirement::Optional)
             ]
         );
-        assert_eq!(resumed.marks()[0].mark, Some(parsed("[num='sg']")));
+        assert_eq!(resumed.marks()[0].structure, Some(parsed("[num='sg']")));
 
         // The Restored Plan over data it has never seen.
         let restored = resumed.restore(numbers([10, 20, 30])).expect("restored");
@@ -2620,7 +2620,7 @@ mod tests {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).expect("opened");
         // a judgment of each row, under a seed that only names the Model's focus (not the default force)
-        let judged = FeatureMark::optional(additive("small", col("value").lt(lit(3_i64))), parsed("[num='sg']")).of_each_row();
+        let judged = JudgmentInput::optional(additive("small", col("value").lt(lit(3_i64))), parsed("[num='sg']")).of_each_row();
         let stage = run(MetaFrame::build(
             spec("model:judged"),
             Some(parsed("[num='sg']")),
@@ -2831,8 +2831,8 @@ mod tests {
     fn a_refused_feature_leaves_no_seed() {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).expect("opened");
-        let ghost = FeatureMark::contingent(additive("ghost", col("nope") * lit(2_i64)));
-        let nonsense = FeatureMark::optional(
+        let ghost = JudgmentInput::contingent(additive("ghost", col("nope") * lit(2_i64)));
+        let nonsense = JudgmentInput::optional(
             additive("nonsense", col("value") + lit(9_i64)),
             parsed("[tense='past']"),
         );

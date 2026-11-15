@@ -38,7 +38,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     form.sort_under("cat", "mammal")?;
     form.license_sort("text", "animal")?;
 
-    let dog = FeatureMark::optional(
+    let dog = JudgmentInput::optional(
         Feature::additive("is_dog",
             col("text").eq(lit("dog")),
         ),

@@ -35,7 +35,7 @@ use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::dependency::{
     DependencyCycle, FeatureDependencies, TypedLink,
 };
-use crate::collections::dataset::plan::prep::{FeatureMark, ModelEssence, PreparationError};
+use crate::collections::dataset::plan::prep::{JudgmentInput, ModelEssence, PreparationError};
 
 use crate::collections::dataset::model::seed::{SeedCheck, SeedReadError};
 use crate::collections::dataset::BaseFrame;
@@ -44,7 +44,8 @@ use crate::collections::dataset::Dataset;
 use crate::collections::dataframe::GDSIrPlan;
 
 use crate::collections::dataset::plan::{
-    Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport, Plan,
+    Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport,
+    JudgmentWarrant, Plan,
     PlanEnv, PlanError, PlannerError,
 };
 
@@ -107,7 +108,7 @@ impl MetaFrame {
     pub fn build(
         spec: ModelSpec,
         seed: Option<FeatStruct>,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: Plan,
     ) -> Result<Self, MetaFrameError> {
         let essence = plan
@@ -225,6 +226,8 @@ impl MetaFrame {
         &self.lineage
     }
 
+    /// Names offered to this stage, including Features later refused. These
+    /// Plan anchors are not a Model's established Marks or its admitted terms.
     pub fn feature_anchors(&self) -> &[String] {
         &self.plan.synthesis().feature_anchors
     }
@@ -352,6 +355,17 @@ impl MetaFrameMaterialization {
         self.judgment_report.clone()
     }
 
+    /// One row judgment with its admission, observed agreement, conflicts, and
+    /// the Model's standing on the same stage.
+    pub fn judgment_warrant(&self, feature: &str) -> Result<JudgmentWarrant<'_>, String> {
+        self.judgment_report.warrant(
+            &self.meta_frame.essence.spec,
+            self.meta_frame.schema(),
+            feature,
+            self.mode,
+        )
+    }
+
     pub fn meta_frame(&self) -> &MetaFrame {
         &self.meta_frame
     }
@@ -457,7 +471,7 @@ impl MetaFrameMaterialization {
     pub fn then(
         &self,
         spec: ModelSpec,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         self.then_from(spec, self.stage().essence.clone(), marks, plan)
@@ -469,7 +483,7 @@ impl MetaFrameMaterialization {
         &self,
         spec: ModelSpec,
         seed: Option<FeatStruct>,
-        marks: Vec<FeatureMark>,
+        marks: Vec<JudgmentInput>,
         plan: impl FnOnce(Plan) -> Plan,
     ) -> Result<MetaFrame, MetaFrameError> {
         let source = Plan::from_dataset(self.appearance.clone());
@@ -555,7 +569,7 @@ mod tests {
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
-    use crate::collections::dataset::plan::{PlanSource, RefusalReason};
+    use crate::collections::dataset::plan::RefusalReason;
     use crate::tbl_def;
 
     use super::*;
@@ -578,18 +592,18 @@ mod tests {
         Feature::additive(name, expr)
     }
 
-    fn double() -> FeatureMark {
-        FeatureMark::contingent(additive("double", col("value") * lit(2_i64)))
+    fn double() -> JudgmentInput {
+        JudgmentInput::contingent(additive("double", col("value") * lit(2_i64)))
     }
 
     /// A Feature that reads a column the frame does not have.
-    fn ghost() -> FeatureMark {
-        FeatureMark::contingent(additive("ghost", col("nope") * lit(2_i64)))
+    fn ghost() -> JudgmentInput {
+        JudgmentInput::contingent(additive("ghost", col("nope") * lit(2_i64)))
     }
 
     /// A Feature whose mark contradicts the seed essence `[kind=noun]`.
-    fn contradicting() -> FeatureMark {
-        FeatureMark::required(
+    fn contradicting() -> JudgmentInput {
+        JudgmentInput::required(
             additive("verbish", col("value") + lit(1_i64)),
             parse_featstruct("[kind='verb']").expect("featstruct"),
         )
@@ -623,7 +637,7 @@ mod tests {
             )
             .unwrap(),
         ));
-        let mark = FeatureMark::optional(
+        let mark = JudgmentInput::optional(
             Feature::additive("is_dog",
                 col("kind").eq(lit("dog")),
             ),
@@ -704,6 +718,9 @@ mod tests {
             meta_frame.feature_anchors(),
             &["double".to_string(), "verbish".to_string()]
         );
+        let materialized = meta_frame.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
+        assert_eq!(materialized.admission().admitted(), ["double"]);
+        assert_eq!(materialized.admission().refused()[0].feature, "verbish");
     }
 
     #[test]
@@ -941,7 +958,7 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "quad",
                     col("double") * lit(2_i64),
                 ))],
@@ -984,7 +1001,7 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "quad",
                     col("double") * lit(2_i64),
                 ))],
@@ -1007,7 +1024,7 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "double",
                     col("value") * lit(100_i64),
                 ))],
@@ -1046,7 +1063,7 @@ mod tests {
         let two = one
             .then(
                 spec("model:second"),
-                vec![FeatureMark::contingent(additive(
+                vec![JudgmentInput::contingent(additive(
                     "double",
                     col("value") * lit(100_i64),
                 ))],
@@ -1081,8 +1098,8 @@ mod tests {
     }
 
     /// A boolean Feature that reads `double`, which an earlier Feature added.
-    fn big() -> FeatureMark {
-        FeatureMark::contingent(additive("big", col("double").gt(lit(2_i64))))
+    fn big() -> JudgmentInput {
+        JudgmentInput::contingent(additive("big", col("double").gt(lit(2_i64))))
     }
 
     #[test]
@@ -1110,7 +1127,7 @@ mod tests {
 
     #[test]
     fn selecting_on_a_refused_feature_fails_naming_the_refusal() {
-        let flag = FeatureMark::contingent(additive("flag", col("nope").gt(lit(1_i64))));
+        let flag = JudgmentInput::contingent(additive("flag", col("nope").gt(lit(1_i64))));
         let meta_frame = MetaFrame::build(
             spec("model:numeric"),
             None,
@@ -1135,7 +1152,7 @@ mod tests {
     #[test]
     fn the_next_stage_begins_from_the_essence_the_last_one_evidenced() {
         let plural = || {
-            FeatureMark::required(
+            JudgmentInput::required(
                 additive("plural", col("value") + lit(1_i64)),
                 parsed("[num='pl']"),
             )
@@ -1143,7 +1160,7 @@ mod tests {
         let one = MetaFrame::build(
             spec("model:numeric"),
             seed(),
-            vec![FeatureMark::required(
+            vec![JudgmentInput::required(
                 additive("double", col("value") * lit(2_i64)),
                 parsed("[num='sg']"),
             )],
@@ -1180,7 +1197,7 @@ mod tests {
 
     #[test]
     fn only_what_the_doing_evidenced_returns() {
-        let ghost = FeatureMark::required(
+        let ghost = JudgmentInput::required(
             additive("ghost", col("nope") * lit(2_i64)),
             parsed("[pos='verb']"),
         );
@@ -1203,7 +1220,7 @@ mod tests {
         assert_eq!(one.persistent_model().essence, None);
 
         // A later stage is therefore free to say the opposite.
-        let noun = FeatureMark::required(
+        let noun = JudgmentInput::required(
             additive("noun_flag", col("value") + lit(1_i64)),
             parsed("[pos='noun']"),
         );
@@ -1222,13 +1239,13 @@ mod tests {
             .node("agr", MeaningSchema::new().atoms("num", ["sg", "pl"]))
     }
 
-    fn tagging(name: &str, offset: i64, mark: &str) -> FeatureMark {
-        FeatureMark::optional(additive(name, col("value") + lit(offset)), parsed(mark))
+    fn tagging(name: &str, offset: i64, mark: &str) -> JudgmentInput {
+        JudgmentInput::optional(additive(name, col("value") + lit(offset)), parsed(mark))
     }
 
     #[test]
     fn a_model_with_a_schema_refuses_an_inappropriate_mark_as_its_own_reason() {
-        let both = FeatureMark::required(
+        let both = JudgmentInput::required(
             additive("both", col("value") + lit(3_i64)),
             parsed("[pos='purple']"),
         );
@@ -1378,16 +1395,16 @@ mod tests {
 
     #[test]
     fn features_written_as_descriptions_have_their_marks_derived_from_the_form() {
-        use crate::collections::dataset::plan::prep::MarkRequirement;
+        use crate::collections::dataset::plan::prep::StructureRequirement;
         let form = hierarchical_tagger();
         let signature = form.signature().expect("the Form as a Signature");
         let described = |name: &str, offset: i64, text: &str| {
-            FeatureMark::described(
+            JudgmentInput::described(
                 additive(name, col("value") + lit(offset)),
                 &form,
                 &signature,
                 text,
-                MarkRequirement::Optional,
+                StructureRequirement::Optional,
             )
             .expect("described")
         };
@@ -1436,8 +1453,8 @@ mod tests {
             spec("model:chain"),
             None,
             vec![
-                FeatureMark::contingent(additive("quad", col("double") * lit(2_i64))),
-                FeatureMark::contingent(additive("double", col("value") * lit(2_i64))),
+                JudgmentInput::contingent(additive("quad", col("double") * lit(2_i64))),
+                JudgmentInput::contingent(additive("double", col("value") * lit(2_i64))),
             ],
             Plan::from_dataset(numbers()),
         )
@@ -1462,8 +1479,8 @@ mod tests {
             spec("model:ring"),
             None,
             vec![
-                FeatureMark::contingent(additive("a", col("b") + lit(1_i64))),
-                FeatureMark::contingent(additive("b", col("a") + lit(1_i64))),
+                JudgmentInput::contingent(additive("a", col("b") + lit(1_i64))),
+                JudgmentInput::contingent(additive("b", col("a") + lit(1_i64))),
             ],
             Plan::from_dataset(numbers()),
         )
@@ -1486,13 +1503,13 @@ mod tests {
             Some(seed),
             vec![
                 // `base` contradicts the essence; `mid` reads it; `top` reads `mid`.
-                FeatureMark::required(
+                JudgmentInput::required(
                     additive("base", col("value") + lit(1_i64)),
                     parsed("[pos='verb']"),
                 ),
-                FeatureMark::contingent(additive("mid", col("base") + lit(1_i64))),
-                FeatureMark::contingent(additive("top", col("mid") + lit(1_i64))),
-                FeatureMark::contingent(additive("free", col("value") + lit(9_i64))),
+                JudgmentInput::contingent(additive("mid", col("base") + lit(1_i64))),
+                JudgmentInput::contingent(additive("top", col("mid") + lit(1_i64))),
+                JudgmentInput::contingent(additive("free", col("value") + lit(9_i64))),
             ],
             Plan::from_dataset(numbers()),
         )
@@ -1579,9 +1596,9 @@ mod tests {
             spec("model:two-providers"),
             None,
             vec![
-                FeatureMark::contingent(additive("speed", col("value") * lit(2_i64))),
-                FeatureMark::contingent(additive("speed", col("value") * lit(3_i64))),
-                FeatureMark::contingent(additive("report", col("speed") + lit(1_i64))),
+                JudgmentInput::contingent(additive("speed", col("value") * lit(2_i64))),
+                JudgmentInput::contingent(additive("speed", col("value") * lit(3_i64))),
+                JudgmentInput::contingent(additive("report", col("speed") + lit(1_i64))),
             ],
             Plan::from_dataset(numbers()),
         )
@@ -1607,8 +1624,8 @@ mod tests {
         let provider = additive("pos", lit(provides.to_string()));
         let reader = additive("is_name", col("pos").eq(lit("NNP")));
         let mark = |feature, text: Option<&str>| match text {
-            Some(text) => FeatureMark::optional(feature, parsed(text)),
-            None => FeatureMark::contingent(feature),
+            Some(text) => JudgmentInput::optional(feature, parsed(text)),
+            None => JudgmentInput::contingent(feature),
         };
         MetaFrame::build(
             spec("model:typed"),
@@ -1925,7 +1942,7 @@ mod tests {
             let marks = order
                 .iter()
                 .map(|(name, sort)| {
-                    FeatureMark::optional(
+                    JudgmentInput::optional(
                         additive(name, col("value").gt(lit(0_i64))),
                         parse_featstruct(&format!("[kind='{sort}']")).expect("featstruct"),
                     )

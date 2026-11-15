@@ -32,7 +32,7 @@ pub use crate::collections::dataset::language::{
 pub use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, PlanSource, Step};
 
 pub use crate::collections::dataset::feature::{
-    Feature, FeatureExpr, FeatureExprNs, FeatureNamespace, FeatureSpace, FeatureView,
+    Feature, FeatureExpr, FeatureExprNs, FeatureNamespace,
 };
 
 pub use crate::collections::dataset::plan::exec::{
@@ -42,7 +42,7 @@ pub use crate::collections::dataset::plan::image::{
     realize_from_essence, realize_image, ImageOptions,
 };
 pub use crate::collections::dataset::plan::prep::{
-    prepare_model, FeatureMark, MarkRequirement, MarkedFeature, Modality, ModelEssence,
+    prepare_model, JudgmentInput, StructureRequirement, PreparedFeature, Modality, ModelEssence,
     PreparationError, PreparationReport, PreparationStep,
 };
 pub use crate::collections::dataset::model::{

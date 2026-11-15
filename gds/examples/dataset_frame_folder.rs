@@ -94,7 +94,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let one = MetaFrame::build(
             spec("model:counter"),
             None,
-            vec![FeatureMark::required(
+            vec![JudgmentInput::required(
                 feature("double", col("value") * lit(2_i64)),
                 parse_featstruct("[num='sg']").expect("featstruct"),
             )],
@@ -107,7 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let two = one
             .then(
                 spec("model:scorer"),
-                vec![FeatureMark::contingent(feature(
+                vec![JudgmentInput::contingent(feature(
                     "triple",
                     col("value") * lit(3_i64),
                 ))],
@@ -146,15 +146,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .then(
             spec("model:judge"),
             vec![
-                FeatureMark::required(
+                JudgmentInput::required(
                     feature("plural", col("value") + lit(1_i64)),
                     parse_featstruct("[num='pl']").expect("featstruct"),
                 ),
-                FeatureMark::required(
+                JudgmentInput::required(
                     feature("dual", col("value") + lit(2_i64)),
                     parse_featstruct("[num='dual']").expect("featstruct"),
                 ),
-                FeatureMark::contingent(feature("fine", col("value") + lit(3_i64))),
+                JudgmentInput::contingent(feature("fine", col("value") + lit(3_i64))),
             ],
             |plan| plan,
         )?

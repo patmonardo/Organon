@@ -1,7 +1,7 @@
 //! Dataset Model Moment: Box 1 preparation in depth.
 //!
 //! Model (R4) is the naming moment of the Essence fold. This example drills into
-//! `prepare_model`: how ModelSpec + FeatStruct seed + FeatureMark entries pass through
+//! `prepare_model`: how ModelSpec + FeatStruct seed + JudgmentInput entries pass through
 //! Box 1 essence resolution, producing a ModelEssence with per-feature Modality stamps.
 //!
 //! Three-box pipeline:
@@ -22,7 +22,7 @@ use gds::shell::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("== Dataset Model Moment ==");
-    println!("Box 1: prepare_model — ModelSpec + FeatStruct seed + FeatureMark → ModelEssence.");
+    println!("Box 1: prepare_model — ModelSpec + FeatStruct seed + JudgmentInput → ModelEssence.");
     println!();
 
     let fixture_root = fixture_root();
@@ -111,14 +111,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     // -------------------------------------------------------------------
-    // Stage 3: FeatureMark entries
+    // Stage 3: JudgmentInput entries
     // Each mark declares: feature (carrying a Plan), optional FeatStruct mark,
     // and whether the model requires the mark (Required) or treats it as
     // optional (Optional/contingent).
     // -------------------------------------------------------------------
     stage(
         3,
-        "FeatureMark entries",
+        "JudgmentInput entries",
         "Each feature is stamped before Box 2 execution. Three cases: contingent, optional, required.",
     );
 
@@ -161,10 +161,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mark_pos_verb = parse_featstruct("[pos='verb']").expect("valid featstruct");
 
     let feature_marks = vec![
-        FeatureMark::contingent(f_term),
-        FeatureMark::optional(f_token, mark_pos_noun.clone()),
-        FeatureMark::required(f_pos, mark_pos_noun.clone()),
-        FeatureMark::required(f_role, mark_pos_verb), // will be Impossible
+        JudgmentInput::contingent(f_term),
+        JudgmentInput::optional(f_token, mark_pos_noun.clone()),
+        JudgmentInput::required(f_pos, mark_pos_noun.clone()),
+        JudgmentInput::required(f_role, mark_pos_verb), // will be Impossible
     ];
 
     println!("feature marks: {} entries", feature_marks.len());
@@ -250,7 +250,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // -------------------------------------------------------------------
     // Stage 5: Box 2 preview — executable loop
-    // In a real Box 2 this would lower each MarkedFeature to a Polars Expr.
+    // In a real Box 2 this would lower each PreparedFeature to a Polars Expr.
     // Here we describe which features are in the executable path.
     // -------------------------------------------------------------------
     stage(
@@ -271,10 +271,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     box2_lines.push("Impossible features (Box 3 records as contradictions):".to_string());
     for mf in essence.impossibilities() {
         box2_lines.push(format!(
-            "  {:?}  {:?}  mark: {}",
+            "  {:?}  {:?}  structure: {}",
             mf.feature.name().unwrap_or("<unnamed>"),
             mf.modality,
-            mf.mark
+            mf.structure
                 .as_ref()
                 .map(|fs| format_featstruct(fs))
                 .unwrap_or_default(),

@@ -7,6 +7,11 @@
   where the algebra lives.
 - Follows: `ADR-2026-11-11-DATAFRAME-BASE-DATASET-SUPER-CLIENT.md`.
 
+2026-11-15 implementation update: the standalone `FeatureSpace` registry and
+`FeatureView` wrapper were removed. References to their operations below record
+the earlier design state; they are not current APIs. Feature admission remains
+with Plan and MetaFrame.
+
 ## Vocabulary
 
 Per the Oculus handoff, Sanskrit terms stay in documents; code uses engineering
