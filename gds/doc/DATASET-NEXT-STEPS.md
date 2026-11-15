@@ -1,5 +1,10 @@
 # Dataset: next steps (2026-11-13)
 
+**Historical planning note.** Its ALE Signature and typed structure references
+describe the retired experiment. The runtime was removed on 2026-11-15; see
+[ALE-ABORT-PLAN.md](ALE-ABORT-PLAN.md) for the current boundary. Recheck other
+implementation claims against source before using this note as a work plan.
+
 Architectural role: [Organon as a Science Corpora Curator](SCIENCE-CORPORA-CURATOR.md) distinguishes a Source witness, a Corpus Component, and the named Dataset that conducts a logic inquiry.
 
 Scope: the Dataset only (the Subject system: `bf`, `mf`, `lf`, the Concepts under them). Not in scope, because they work and are not

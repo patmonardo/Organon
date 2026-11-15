@@ -1,7 +1,7 @@
 //! Features are a DAG: the order they run in, and what a refusal costs.
 //!
 //! A Feature adds columns and reads columns. When it reads one that another Feature adds
-//! it is *below* that Feature, and the dependencies form a `Dag` (the same shape as the
+//! it is *below* that Feature, and the dependencies form a `Graph` (the same shape as the
 //! Model's type hierarchy). The MetaFrame runs Features providers first, whatever order
 //! they were written in; refuses a ring of Features when it is built; and when a
 //! Feature is refused, refuses the Features that read its column, saying why.
@@ -12,7 +12,7 @@
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::core::dag_frame::closure;
 use gds::collections::dataset::meta_frame::MetaFrame;
-use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
 

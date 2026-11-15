@@ -1,6 +1,4 @@
-pub mod ale;
 // Compatibility paths for consumers that formerly imported formal types here.
-pub use crate::collections::dataset::core::description;
 mod frames;
 pub mod grammar;
 pub mod lm;
@@ -8,11 +6,9 @@ mod manifest;
 pub mod module;
 pub mod parse;
 pub mod parser;
-pub use crate::collections::dataset::core::signature;
 pub mod stats;
 pub mod stem;
 pub mod stemmer;
-pub use crate::collections::dataset::core::structure;
 pub mod tag;
 pub mod tagger;
 pub use crate::collections::dataset::core::taxonomy;
@@ -21,7 +17,6 @@ pub mod token;
 pub mod tokenizer;
 pub mod tree;
 
-pub use description::{Description, DescriptionError};
 pub use frames::*;
 pub use grammar::*;
 pub use lm::*;
@@ -29,11 +24,9 @@ pub use manifest::*;
 pub use module::{CorpusSelection, LanguageModule, ModuleError, ModuleKind};
 pub use parse::*;
 pub use parser::*;
-pub use signature::*;
 pub use stats::*;
 pub use stem::*;
 pub use stemmer::*;
-pub use structure::{Structure, StructureError};
 pub use tag::*;
 pub use tagger::*;
 pub use taxonomy::*;

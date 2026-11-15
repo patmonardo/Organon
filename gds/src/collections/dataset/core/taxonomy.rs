@@ -7,8 +7,7 @@
 //! sorts *unify* to the most general sort that is both. A flat Vocabulary is the
 //! degenerate Taxonomy, every term directly below `bot` ([`Taxonomy::flat`]).
 //!
-//! This is Carpenter's type hierarchy, the signature half of a typed feature
-//! logic, as ALE's User's Guide states it (see `doc/ALE-MAPPING.md`):
+//! This is the sort hierarchy used by Model, Corpus, and Logic judgments:
 //!
 //! - **Rooted.** There is one most general sort, [`BOT`]. A sort that was given no
 //!   sort above it is put directly below `bot`. `bot` is the identity of
@@ -19,12 +18,12 @@
 //!   the pair, the candidates, and the join sort that would repair it
 //!   ([`TaxonomyError::repair_edges`]), as the guide does.
 //!
-//! The hierarchy is a [`Dag`]; as a table it is `(node, above)` rows, and its
+//! The hierarchy uses the shared [`Graph`] adjacency; as a table it is `(node, above)` rows, and its
 //! [`fingerprint`](Taxonomy::fingerprint) is the fingerprint of that table, so a
 //! Model can pin the exact hierarchy it was built on.
 //!
-//! Both the completeness check and the unify table ([`Taxonomy::unify_table`], ALE's
-//! precompiled `unify_type`) are joins over the closure table, not loops over pairs:
+//! Both the completeness check and the unify table ([`Taxonomy::unify_table`])
+//! are joins over the closure table, not loops over pairs:
 //! the most general common subsort of `a` and `b` is the common subsort whose own
 //! subtree is as large as the whole set of common subsorts, and a pair with common
 //! subsorts but no such sort is the violation.
@@ -33,7 +32,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::collections::dataframe::{col, GDSDataFrame, JoinType, UniqueKeepStrategy};
-use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError, DAG_NODE_COLUMN};
+use crate::collections::dataset::core::graph::{Graph, DagError, DagFrameError, DAG_NODE_COLUMN};
 use crate::collections::dataset::core::dag_frame::{
     closure, reflexive_closure, DAG_ANCESTOR_COLUMN,
 };
@@ -169,7 +168,7 @@ impl TaxonomyDiff {
 #[derive(Debug)]
 pub enum TaxonomyError {
     /// The edges are not acyclic.
-    Dag(DagError<String>),
+    Graph(DagError<String>),
     /// The hierarchy could not be read from or written to a frame.
     Frame(DagFrameError),
     /// `bot` has sorts above it, but nothing may be more general than `bot`.
@@ -222,7 +221,7 @@ impl TaxonomyError {
 impl fmt::Display for TaxonomyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Dag(e) => write!(f, "taxonomy: {e}"),
+            Self::Graph(e) => write!(f, "taxonomy: {e}"),
             Self::Frame(e) => write!(f, "taxonomy: {e}"),
             Self::BotNotTop { above } => {
                 write!(
@@ -253,7 +252,7 @@ impl std::error::Error for TaxonomyError {}
 
 impl From<DagError<String>> for TaxonomyError {
     fn from(e: DagError<String>) -> Self {
-        Self::Dag(e)
+        Self::Graph(e)
     }
 }
 
@@ -275,7 +274,7 @@ impl From<crate::collections::dataframe::pl::PolarsError> for TaxonomyError {
 /// back in, so a stored Taxonomy cannot come back as something that is not one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taxonomy {
-    dag: Dag<String>,
+    dag: Graph<String>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -309,14 +308,14 @@ impl Taxonomy {
     pub fn from_edges(
         edges: impl IntoIterator<Item = (String, String)>,
     ) -> Result<Self, TaxonomyError> {
-        Self::from_dag(Dag::from_edges(edges)?)
+        Self::from_dag(Graph::from_edges(edges)?)
     }
 
     /// A Taxonomy of sorts with nothing between them: the degenerate hierarchy a
     /// flat vocabulary is, every sort directly below `bot`. Distinct sorts clash
     /// when unified.
     pub fn flat(sorts: impl IntoIterator<Item = String>) -> Self {
-        let mut dag = Dag::new();
+        let mut dag = Graph::new();
         for sort in sorts {
             dag.add_node(sort);
         }
@@ -361,10 +360,10 @@ impl Taxonomy {
         Ok((extended, diff, repairs))
     }
 
-    /// A Taxonomy from a [`Dag`]: `bot` is added as the root and every sort with
+    /// A Taxonomy from a [`Graph`]: `bot` is added as the root and every sort with
     /// nothing above it is put directly below it, and the result is refused unless
     /// it is bounded complete.
-    pub fn from_dag(mut dag: Dag<String>) -> Result<Self, TaxonomyError> {
+    pub fn from_dag(mut dag: Graph<String>) -> Result<Self, TaxonomyError> {
         let bot = BOT.to_string();
         let above: Vec<String> = dag.above(&bot).cloned().collect();
         if !above.is_empty() {
@@ -398,7 +397,7 @@ impl Taxonomy {
 
     /// A Taxonomy from `(node, above)` rows, as [`Taxonomy::to_frame`] writes them.
     pub fn from_frame(frame: &GDSDataFrame) -> Result<Self, TaxonomyError> {
-        Self::from_dag(Dag::from_frame(frame)?)
+        Self::from_dag(Graph::from_frame(frame)?)
     }
 
     pub fn to_frame(&self) -> Result<GDSDataFrame, TaxonomyError> {
@@ -411,10 +410,10 @@ impl Taxonomy {
         Ok(self.to_frame()?.fingerprint())
     }
 
-    /// ALE's precompiled `unify_type` as a table: `(a, b, unifier)` for every pair of
+    /// A unification table: `(a, b, unifier)` for every pair of
     /// sorts with `a <= b` that have a common subsort, `a` and `b` themselves
     /// included (a sort unifies with itself). A pair that is absent clashes. The
-    /// table is `O(n^2)` in the worst case, ALE's "consistent pairs of types", so it is
+    /// table is `O(n^2)` in the worst case, so it is
     /// built once per hierarchy and joined against, not recomputed.
     pub fn unify_table(&self) -> Result<GDSDataFrame, TaxonomyError> {
         let (unifiers, ambiguous) = common_below(&self.dag)?;
@@ -527,7 +526,7 @@ impl Taxonomy {
         Ok((extended, diff))
     }
 
-    pub fn dag(&self) -> &Dag<String> {
+    pub fn dag(&self) -> &Graph<String> {
         &self.dag
     }
 
@@ -618,7 +617,7 @@ impl Taxonomy {
 /// subtree of its unifier `g`, so `g` is the common subsort whose subtree is as big
 /// as the whole set. A pair with common subsorts and no such sort has several
 /// most general ones: ambiguous.
-fn common_below(dag: &Dag<String>) -> Result<(GDSDataFrame, GDSDataFrame), TaxonomyError> {
+fn common_below(dag: &Graph<String>) -> Result<(GDSDataFrame, GDSDataFrame), TaxonomyError> {
     let edges = dag.to_frame()?;
     let below = reflexive_closure(&edges, &closure(&edges)?)?;
 
@@ -909,7 +908,7 @@ mod tests {
     fn a_cycle_is_refused() {
         assert!(matches!(
             Taxonomy::from_edges(edges(&[("a", "b"), ("b", "a")])),
-            Err(TaxonomyError::Dag(DagError::Cycle(_)))
+            Err(TaxonomyError::Graph(DagError::Cycle(_)))
         ));
     }
 
@@ -999,7 +998,7 @@ mod tests {
 
     /// The pair loop the join replaces: the first `(a, b)` with several most general
     /// common subsorts.
-    fn first_ambiguous_by_loop(dag: &Dag<String>) -> Option<(String, String)> {
+    fn first_ambiguous_by_loop(dag: &Graph<String>) -> Option<(String, String)> {
         let sorts: Vec<&String> = dag.nodes().collect();
         for (at, a) in sorts.iter().enumerate() {
             for b in &sorts[at + 1..] {
@@ -1012,14 +1011,14 @@ mod tests {
     }
 
     /// A deterministic random DAG with multiple parents, often not bounded complete.
-    fn random_dag(nodes: usize, parents: usize, mut seed: u64) -> Dag<String> {
+    fn random_dag(nodes: usize, parents: usize, mut seed: u64) -> Graph<String> {
         let mut next = move || {
             seed = seed
                 .wrapping_mul(6364136223846793005)
                 .wrapping_add(1442695040888963407);
             (seed >> 33) as usize
         };
-        let mut dag = Dag::new();
+        let mut dag = Graph::new();
         for i in 0..nodes {
             dag.add_node(format!("s{i:02}"));
             if i > 0 {
@@ -1184,7 +1183,7 @@ mod tests {
         // Nothing that is not a repair of bounded completeness is repaired: a cycle stays an error.
         assert!(matches!(
             Taxonomy::from_edges_repaired(edges(&[("a", "b"), ("b", "a")])),
-            Err(TaxonomyError::Dag(_))
+            Err(TaxonomyError::Graph(_))
         ));
     }
 }

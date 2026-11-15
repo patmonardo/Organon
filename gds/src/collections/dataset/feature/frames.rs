@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::dag::Dag;
+use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::feature::featstruct::{
@@ -856,7 +856,7 @@ pub struct FeatureEntry {
 #[derive(Debug, Clone)]
 pub struct FeatureFrames {
     pub features: Vec<FeatureEntry>,
-    pub dependencies: Dag<String>,
+    pub dependencies: Graph<String>,
 }
 
 const FEATURES: &str = "features";
@@ -1003,7 +1003,7 @@ impl ConceptDriver for FeatureFrames {
         if let Some(stray) = marks.struct_ids().into_iter().find(|id| !known.contains(id.as_str())) {
             return Err(refused(format!("there is a mark for `{stray}`, which is not a Feature")));
         }
-        let dependencies = Dag::from_frame(frames.get(DEPENDENCIES).expect("checked")).map_err(|e| refused(e.to_string()))?;
+        let dependencies = Graph::from_frame(frames.get(DEPENDENCIES).expect("checked")).map_err(|e| refused(e.to_string()))?;
         if let Some(stray) = dependencies.nodes().find(|node| !known.contains(node.as_str())) {
             return Err(refused(format!("a dependency names `{stray}`, which is not a Feature")));
         }
@@ -1196,7 +1196,7 @@ mod tests {
                 entry("long", "admitted", None, Some(mark("sg"))),
                 entry("ghost", "unrealizable", Some("no such column"), Some(mark("pl"))),
             ],
-            dependencies: Dag::from_edges([
+            dependencies: Graph::from_edges([
                 ("long".to_string(), "chars".to_string()),
                 ("ghost".to_string(), "long".to_string()),
             ])
@@ -1222,7 +1222,7 @@ mod tests {
         // No Features at all is still frames.
         let none = FeatureFrames {
             features: vec![],
-            dependencies: Dag::new(),
+            dependencies: Graph::new(),
         };
         assert_eq!(round_trip(&none).features.len(), 0);
     }
@@ -1262,7 +1262,7 @@ mod tests {
         assert!(bad.frames().unwrap_err().ground().contains("with no ground"));
 
         let mut stray_dependency = features();
-        stray_dependency.dependencies = Dag::from_edges([("long".to_string(), "nowhere".to_string())]).unwrap();
+        stray_dependency.dependencies = Graph::from_edges([("long".to_string(), "nowhere".to_string())]).unwrap();
         assert!(stray_dependency.frames().unwrap_err().ground().contains("`nowhere`, which is not a Feature"));
 
         // A mark for a Feature that is not there: rename the Feature in `features` only.

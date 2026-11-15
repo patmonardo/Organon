@@ -5,7 +5,7 @@ Facts only, with where each is defined. Say which meaning you intend when a shar
 
 | Word | Meanings |
 |---|---|
-| **Signature** | (a) ALE / typed feature logic: which features a sort may have, and `cons` constraints (`core/signature.rs`, Rust, shared substrate). (b) TS `Entity.signature`: the entity's operational interface, "for-another" (`logic/src/schema/entity.ts`). (c) TS `SignatureSchema`: a digital signature (issuer, algorithm, `signature`) (`logic/src/schema/signature.ts`). |
+| **Signature** | (a) Retired ALE typed feature logic; saved payloads receive an explicit retirement error. (b) TS `Entity.signature`: the entity's operational interface, "for-another" (`logic/src/schema/entity.ts`). (c) TS `SignatureSchema`: a digital signature (issuer, algorithm, `signature`) (`logic/src/schema/signature.ts`). |
 | **Model** | (a) Rust Dataset: the Form side, `ModelSpec`, `MeaningSchema`, the Persistent Model. (b) TS: the empirical data layer (Prisma/Postgres), as opposed to Form (`logic/doc/FORMDB-ARCHITECTURE.md`). (c) NLTK: a first-order model, a domain plus a `Valuation` (`ml/nlp/sem/evaluate.rs`). |
 | **Form** | (a) The Model's Form: a `MeaningSchema` over a Taxonomy. (b) Rust kernel `form/`: Pure Form, `FormShape`, `ProgramSpec`, the Form VM. (c) TS: `FormShape` / `FormEntity`, Rational structure in FormDB. (d) `LayerForm`: the Form of an annotation layer. |
 | **Plan** | (a) `dataset::plan::Plan`: our steps over a source (mf). (b) `GDSPlan`: the lowered Polars plan (bf). (c) `ProgramExecutionPlan`, `ShellExecutionPlan`, `TaskWorkflow`: execution plans of the Form Server and Shell. |

@@ -1,20 +1,17 @@
-//! A Feature written as a description, its Mark derived from the Model's Form.
+//! Named Features with explicit NLTK-style feature structures, judged under a Model.
 //!
-//! The Language modules: a `Taxonomy` (a type hierarchy of sorts), a Form that holds it
-//! (`pos` is any word sort), the Form written as a `Signature`, and `Description`s over it
-//! (ALE's attribute-value logic). A description's most general satisfier is the Mark of the
-//! Feature; Box 1 then unifies Marks by the hierarchy, so `pos:NNP` refines `pos:N`.
+//! A Taxonomy licenses sort values; the Model checks each Feature's partial
+//! structure and the Plan executes admitted Features.
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_language_form
 
 use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::language::description::Description;
 use gds::collections::dataset::language::taxonomy::Taxonomy;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
-use gds::collections::dataset::plan::prep::{prepare_model_in, JudgmentInput, StructureRequirement};
-use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+use gds::collections::dataset::plan::prep::{prepare_model_in, JudgmentInput};
+use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::tbl_def;
 
@@ -58,44 +55,10 @@ fn main() {
         .sort("pos", "word")
         .node("agr", MeaningSchema::new().atoms("num", ["sg", "pl"]))
         .flag("proper");
-    let signature = form.signature().expect("the Form as a Signature");
-    println!(
-        "the Form as a Signature: record has {:?}\n",
-        signature.features("record")
-    );
-
-    // Descriptions, and the Marks they say.
-    for text in [
-        "pos:NNP",
-        "pos:NNP, agr:num:sg, proper:true",
-        "[pos]==[agr,num]",
-        "pos:(NN;VB)",
-        "pos:VB, pos:NN",
-    ] {
-        let description = Description::parse(text).expect("parsed");
-        match form.marks(&signature, &description) {
-            Ok(marks) if marks.is_empty() => println!("{text:<36} no structure satisfies it"),
-            Ok(marks) => {
-                for mark in marks {
-                    println!("{text:<36} says {}", format_featstruct(&mark));
-                }
-            }
-            Err(error) => println!("{text:<36} {error}"),
-        }
-    }
-
-    // Box 1: Features written as descriptions, their Marks unified by the hierarchy.
-    let feature =
-        |name: &str| Feature::new(Plan::new(PlanSource::Var("x".to_string()))).named(name);
-    let described = |name: &str, text: &str| {
-        JudgmentInput::described(
-            feature(name),
-            &form,
-            &signature,
-            text,
-            StructureRequirement::Optional,
-        )
-        .expect("described")
+    // Box 1: explicit structures are checked against the Model and unified by the hierarchy.
+    let feature = |name: &str| Feature::empty().named(name);
+    let marked = |name: &str, content: &str| {
+        JudgmentInput::optional(feature(name), parse_featstruct(content).expect("structure"))
     };
     let spec = ModelSpec {
         id: ModelId("example.tagger".to_string()),
@@ -108,11 +71,11 @@ fn main() {
         spec,
         None,
         vec![
-            described("noun", "pos:N"),
-            described("proper", "pos:NNP, proper:true"),
-            described("plural", "pos:NNS"),
-            described("noun_again", "pos:N"),
-            described("verb", "pos:V"),
+            marked("noun", "[pos='N']"),
+            marked("proper", "[pos='NNP', proper=True]"),
+            marked("plural", "[pos='NNS']"),
+            marked("noun_again", "[pos='N']"),
+            marked("verb", "[pos='V']"),
         ],
         None,
         Some(&form),
@@ -133,7 +96,7 @@ fn main() {
     );
 
     // Typed Feature edges: one Feature adds the `pos` column, another reads it. The
-    // provider's mark is its promise about the column, the reader's its requirement.
+    // The provider's structural content promises a sort; the reader's requires one.
     println!("\ntyped Feature edges (provider promises, reader requires):");
     for (promises, requires, provides_in_data) in [
         ("NNPS", "NNP", "NNPS"),

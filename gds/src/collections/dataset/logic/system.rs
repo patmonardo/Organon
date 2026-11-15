@@ -25,7 +25,7 @@ use sha2::{Digest, Sha256};
 
 use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::dag::{Dag, DagError};
+use crate::collections::dataset::core::graph::{Graph, DagError};
 use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::{FeatureJudgment, LanguageModule, Port};
@@ -126,7 +126,7 @@ pub fn type_port(required: &Port, provided: &Port) -> PortTyping {
 pub struct Logic {
     modules: Vec<LanguageModule>,
     /// `module -> module it takes something from`.
-    dag: Dag<String>,
+    dag: Graph<String>,
 }
 
 /// What admitting a set of modules came to: the Logic they make, and each refusal.
@@ -354,7 +354,7 @@ impl Logic {
         }
 
         // A ring is refused at the module that would close it.
-        let mut dag: Dag<String> = Dag::new();
+        let mut dag: Graph<String> = Graph::new();
         for (index, module) in modules.iter().enumerate() {
             if refusals.contains_key(&index) {
                 continue;
@@ -418,7 +418,7 @@ impl Logic {
         }
 
         // The admitted modules and their edges, in dependency order (written order where free).
-        let mut admitted_dag: Dag<String> = Dag::new();
+        let mut admitted_dag: Graph<String> = Graph::new();
         let mut rank: BTreeMap<String, usize> = BTreeMap::new();
         for (index, module) in modules.iter().enumerate() {
             if refusals.contains_key(&index) {
@@ -469,7 +469,7 @@ impl Logic {
     }
 
     /// The modules as a DAG: `module -> a module it takes something from`.
-    pub fn dag(&self) -> &Dag<String> {
+    pub fn dag(&self) -> &Graph<String> {
         &self.dag
     }
 

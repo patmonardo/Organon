@@ -111,7 +111,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n== 5. the MetaFrame of this DataFrame ==");
     let appearance = parts.appearance()?;
     println!("{}", appearance.dataframe());
-    let source = || PlanSource::Value(Dataset::new(appearance.clone()));
     let marks = vec![
         JudgmentInput::optional(
             Feature::additive("is_low", col("qty").lt(lit(100_i64))),

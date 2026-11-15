@@ -1,7 +1,7 @@
 //! `LanguageModule`: an applied Corpus feature, with the base it was fitted from.
 //!
 //! A Language module is a named, versioned determination derived from a *Corpus selection*: a
-//! Vocabulary, a Taxonomy or Signature, a tagger fitted from a tag layer, a language model. It is
+//! Vocabulary, a Taxonomy, a tagger fitted from a tag layer, or a language model. It is
 //! the second moment of the LogicFrame's triad `<Corpus, Language, Logic>`: what a pipeline step
 //! makes of the Corpus, and what the Logic then relates to other modules.
 //!
@@ -27,7 +27,6 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataset::core::signature::{Signature, SignatureError};
 use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, ValueReading,
@@ -56,7 +55,8 @@ pub enum ModuleError {
     Corpus(CorpusError),
     Layer(LayerError),
     Taxonomy(TaxonomyError),
-    Signature(SignatureError),
+    /// A saved ALE Signature has no executable meaning in the current format.
+    RetiredSignature(String),
     /// The Corpus no longer matches the selection the module was to be fitted from.
     Drifted(Drift),
     /// The layer's values carry no words (it reads whole values), so no tagger can be fitted from it.
@@ -77,7 +77,7 @@ impl fmt::Display for ModuleError {
             Self::Corpus(e) => write!(f, "module: {e}"),
             Self::Layer(e) => write!(f, "module: {e}"),
             Self::Taxonomy(e) => write!(f, "module: {e}"),
-            Self::Signature(e) => write!(f, "module: {e}"),
+            Self::RetiredSignature(id) => write!(f, "module `{id}`: ALE Signature payload is retired"),
             Self::Drifted(drift) => write!(f, "module: the Corpus has drifted from its base: {drift}"),
             Self::LayerHasNoWords(layer) => write!(
                 f,
@@ -107,11 +107,6 @@ impl From<LayerError> for ModuleError {
 impl From<TaxonomyError> for ModuleError {
     fn from(e: TaxonomyError) -> Self {
         Self::Taxonomy(e)
-    }
-}
-impl From<SignatureError> for ModuleError {
-    fn from(e: SignatureError) -> Self {
-        Self::Signature(e)
     }
 }
 
@@ -269,7 +264,6 @@ pub enum ModuleKind {
     FeatureJudgment,
     Vocabulary,
     Taxonomy,
-    Signature,
     Tagger,
     Tokenizer,
     Parser,
@@ -283,7 +277,6 @@ impl ModuleKind {
             Self::FeatureJudgment => "feature-judgment",
             Self::Vocabulary => "vocabulary",
             Self::Taxonomy => "taxonomy",
-            Self::Signature => "signature",
             Self::Tagger => "tagger",
             Self::Tokenizer => "tokenizer",
             Self::Parser => "parser",
@@ -331,7 +324,6 @@ pub enum ModulePayload {
     /// One admitted MetaFrame judgment, indexed by Corpus document.
     FeatureJudgment(FeatureJudgment),
     Taxonomy(Taxonomy),
-    Signature(Signature),
     Vocabulary(Vocabulary),
     /// A word-to-tag lexicon with its default tag.
     Lexicon {
@@ -490,22 +482,6 @@ impl LanguageModule {
             id,
             ModuleKind::Taxonomy,
             ModulePayload::Taxonomy(taxonomy),
-            content,
-            provenance,
-        ))
-    }
-
-    /// A Signature as a module (its content is the Signature's fingerprint).
-    pub fn from_signature(
-        id: impl Into<String>,
-        signature: Signature,
-        provenance: ModuleProvenance,
-    ) -> Result<Self, ModuleError> {
-        let content = signature.fingerprint()?;
-        Ok(Self::new(
-            id,
-            ModuleKind::Signature,
-            ModulePayload::Signature(signature),
             content,
             provenance,
         ))
@@ -786,7 +762,6 @@ impl ModuleKind {
             "feature-judgment" => Self::FeatureJudgment,
             "vocabulary" => Self::Vocabulary,
             "taxonomy" => Self::Taxonomy,
-            "signature" => Self::Signature,
             "tagger" => Self::Tagger,
             "tokenizer" => Self::Tokenizer,
             "parser" => Self::Parser,
@@ -809,11 +784,6 @@ impl LanguageModule {
                 PayloadRecord::FeatureJudgment(judgment.clone())
             }
             ModulePayload::Taxonomy(taxonomy) => PayloadRecord::Taxonomy(taxonomy.clone()),
-            ModulePayload::Signature(signature) => PayloadRecord::Signature {
-                taxonomy: signature.taxonomy().clone(),
-                declarations: signature.declarations(),
-                constraints: signature.constraint_texts(),
-            },
             ModulePayload::Vocabulary(vocabulary) => PayloadRecord::Vocabulary {
                 counts: vocabulary.counts_sorted(),
                 cutoff: vocabulary.cutoff(),
@@ -851,34 +821,7 @@ impl LanguageModule {
         let payload = match record.payload {
             PayloadRecord::FeatureJudgment(judgment) => ModulePayload::FeatureJudgment(judgment),
             PayloadRecord::Taxonomy(taxonomy) => ModulePayload::Taxonomy(taxonomy),
-            PayloadRecord::Signature {
-                taxonomy,
-                declarations,
-                constraints,
-            } => {
-                let mut signature = Signature::new(taxonomy, declarations)?;
-                if !constraints.is_empty() {
-                    let parsed: Result<Vec<_>, _> = constraints
-                        .into_iter()
-                        .map(|(sort, text)| {
-                            crate::collections::dataset::core::description::Description::parse(
-                                &text,
-                            )
-                            .map(|description| (sort, description))
-                        })
-                        .collect();
-                    let parsed = parsed.map_err(|error| {
-                        ModuleError::Signature(SignatureError::Constraint {
-                            sort: String::new(),
-                            error: crate::collections::dataset::core::structure::StructureError::UnknownSort(
-                                error.to_string(),
-                            ),
-                        })
-                    })?;
-                    signature = signature.with_constraints(parsed)?;
-                }
-                ModulePayload::Signature(signature)
-            }
+            PayloadRecord::Signature { .. } => return Err(ModuleError::RetiredSignature(record.id)),
             PayloadRecord::Vocabulary {
                 counts,
                 cutoff,
@@ -893,7 +836,6 @@ impl LanguageModule {
         let held = match &payload {
             ModulePayload::FeatureJudgment(judgment) => Some(judgment.fingerprint()),
             ModulePayload::Taxonomy(taxonomy) => taxonomy.fingerprint().ok(),
-            ModulePayload::Signature(signature) => signature.fingerprint().ok(),
             ModulePayload::Vocabulary(vocabulary) => Some(vocabulary.fingerprint()),
             ModulePayload::Lexicon { entries, default } => {
                 Some(lexicon_fingerprint(entries, default))
@@ -1212,22 +1154,15 @@ mod tests {
     }
 
     #[test]
-    fn a_taxonomy_a_signature_and_an_opaque_module_are_modules_too() {
+    fn a_taxonomy_and_an_opaque_module_are_modules_too() {
         let provenance = ModuleProvenance::new(CorpusSelection::default(), "authored", "by hand");
         let taxonomy =
             LanguageModule::from_taxonomy("tags", tagset(&[]), provenance.clone()).unwrap();
-        let signature = LanguageModule::from_signature(
-            "sig",
-            Signature::new(tagset(&[]), []).unwrap(),
-            provenance.clone(),
-        )
-        .unwrap();
         let parser =
             LanguageModule::opaque("parser", ModuleKind::Parser, "abc123", provenance.clone())
                 .requiring(Port::new("pos", "N").in_tagset(tagset(&[])));
 
         assert_eq!(taxonomy.kind().as_str(), "taxonomy");
-        assert_eq!(signature.kind().as_str(), "signature");
         assert_eq!(parser.requires()[0].sort, "N");
         // Its Form is part of its identity: the same parser requiring another sort is another module.
         let other = LanguageModule::opaque("parser", ModuleKind::Parser, "abc123", provenance)
@@ -1255,12 +1190,6 @@ mod tests {
             )
             .unwrap(),
             LanguageModule::from_taxonomy("tags", tagset(&[]), provenance.clone()).unwrap(),
-            LanguageModule::from_signature(
-                "sig",
-                Signature::new(tagset(&[]), [(s("N"), s("len"), s("word"))]).unwrap(),
-                provenance.clone(),
-            )
-            .unwrap(),
             LanguageModule::opaque("parser", ModuleKind::Parser, "abc", provenance)
                 .requiring(Port::new("pos", "N").in_tagset(tagset(&[]))),
         ];
@@ -1272,6 +1201,24 @@ mod tests {
             assert_eq!(back.fingerprint(), module.fingerprint(), "{}", module.id());
             assert_eq!(back.kind(), module.kind());
         }
+    }
+
+    #[test]
+    fn saved_ale_signature_is_refused_explicitly() {
+        let provenance = ModuleProvenance::new(CorpusSelection::default(), "authored", "legacy");
+        let mut record = LanguageModule::from_taxonomy("legacy", tagset(&[]), provenance)
+            .unwrap()
+            .to_record();
+        record.kind = "signature".to_string();
+        record.payload = PayloadRecord::Signature {
+            taxonomy: tagset(&[]),
+            declarations: vec![],
+            constraints: vec![],
+        };
+        assert!(matches!(
+            LanguageModule::from_record(record),
+            Err(ModuleError::RetiredSignature(id)) if id == "legacy"
+        ));
     }
 
     #[test]

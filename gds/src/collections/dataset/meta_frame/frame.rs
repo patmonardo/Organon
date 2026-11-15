@@ -35,13 +35,14 @@ use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::dependency::{
     DependencyCycle, FeatureDependencies, TypedLink,
 };
-use crate::collections::dataset::plan::prep::{JudgmentInput, ModelEssence, PreparationError};
+use crate::collections::dataset::plan::prep::{JudgmentInput, ModelEssence, PreparationError, PreparedFeature};
 
 use crate::collections::dataset::model::seed::{SeedCheck, SeedReadError};
 use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
+use std::collections::HashSet;
 
 use crate::collections::dataset::plan::{
     Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport,
@@ -56,6 +57,12 @@ pub enum MetaFrameError {
 
     #[error("MetaFrame requires at least one Feature")]
     MissingFeature,
+
+    #[error("Feature at position {index} needs a name")]
+    MissingFeatureName { index: usize },
+
+    #[error("Feature name `{name}` is used more than once in this Model")]
+    DuplicateFeatureName { name: String },
 
     /// Features that read each other's columns in a ring have no order to run in.
     #[error("{0}")]
@@ -102,8 +109,8 @@ impl MetaFrame {
     /// Build a MetaFrame from a Model spec, its seed essence, the marked
     /// Features, and a Plan.
     ///
-    /// Preparation unifies each Feature's mark against the essence. A Feature
-    /// whose mark contradicts it is admitted to the MetaFrame as `Impossible`
+    /// Preparation checks each Feature's structural content against the essence. A Feature
+    /// whose content contradicts it is admitted to the MetaFrame as `Impossible`
     /// and recorded, not refused here.
     pub fn build(
         spec: ModelSpec,
@@ -117,14 +124,23 @@ impl MetaFrame {
         Self::from_essence(essence, plan)
     }
 
-    /// Admit an already-prepared essence and a Plan as a MetaFrame. The Model
-    /// and at least one Feature must be explicit; the Plan is stamped with them.
+    /// Admit an already-prepared essence and a Plan as a MetaFrame. Each Feature
+    /// needs a unique name so its judgment can be addressed and persisted. The
+    /// Mark is the Model's relation to that Feature, not the name alone.
     pub fn from_essence(essence: ModelEssence, plan: Plan) -> Result<Self, MetaFrameError> {
         if essence.spec.id.0.is_empty() {
             return Err(MetaFrameError::MissingModel);
         }
         if essence.features.is_empty() {
             return Err(MetaFrameError::MissingFeature);
+        }
+        let mut names = HashSet::new();
+        for (index, marked) in essence.features.iter().enumerate() {
+            let name = marked.feature.name().filter(|name| !name.is_empty())
+                .ok_or(MetaFrameError::MissingFeatureName { index })?;
+            if !names.insert(name) {
+                return Err(MetaFrameError::DuplicateFeatureName { name: name.to_string() });
+            }
         }
         // The Features' own order: who reads a column whom adds. A ring has no order.
         let dependencies = plan
@@ -166,6 +182,13 @@ impl MetaFrame {
 
     pub fn essence(&self) -> &ModelEssence {
         &self.essence
+    }
+
+    /// The Model's prepared judgment addressed by the Feature's name. Its Feature,
+    /// partial structure, subject, and current standing stay together here;
+    /// the Plan decides whether it can execute against a particular source.
+    pub fn judgment(&self, feature_name: &str) -> Option<&PreparedFeature> {
+        self.essence.features.iter().find(|marked| marked.feature.name() == Some(feature_name))
     }
 
     /// Give the Model its meaning schema: the Form, which meanings its faculty can
@@ -701,6 +724,32 @@ mod tests {
             MetaFrame::build(spec("model:numeric"), None, vec![], plan()),
             Err(MetaFrameError::MissingFeature)
         ));
+        assert!(matches!(
+            MetaFrame::build(
+                spec("model:numeric"),
+                None,
+                vec![JudgmentInput::contingent(Feature::empty())],
+                plan(),
+            ),
+            Err(MetaFrameError::MissingFeatureName { index: 0 })
+        ));
+        assert!(matches!(
+            MetaFrame::build(spec("model:numeric"), None, vec![double(), double()], plan()),
+            Err(MetaFrameError::DuplicateFeatureName { name }) if name == "double"
+        ));
+    }
+
+    #[test]
+    fn feature_name_addresses_the_models_prepared_judgment() {
+        let frame = MetaFrame::build(
+            spec("model:numeric"),
+            seed(),
+            vec![double(), contradicting()],
+            Plan::from_dataset(numbers()),
+        ).unwrap();
+        assert_eq!(frame.judgment("double").unwrap().feature.name(), Some("double"));
+        assert_eq!(frame.judgment("verbish").unwrap().feature.name(), Some("verbish"));
+        assert!(frame.judgment("absent").is_none());
     }
 
     #[test]
@@ -1394,27 +1443,21 @@ mod tests {
     }
 
     #[test]
-    fn features_written_as_descriptions_have_their_marks_derived_from_the_form() {
-        use crate::collections::dataset::plan::prep::StructureRequirement;
+    fn explicit_feature_structures_are_judged_under_the_form() {
         let form = hierarchical_tagger();
-        let signature = form.signature().expect("the Form as a Signature");
-        let described = |name: &str, offset: i64, text: &str| {
-            JudgmentInput::described(
+        let marked = |name: &str, offset: i64, structure: &str| {
+            JudgmentInput::optional(
                 additive(name, col("value") + lit(offset)),
-                &form,
-                &signature,
-                text,
-                StructureRequirement::Optional,
+                parsed(structure),
             )
-            .expect("described")
         };
 
         let one = MetaFrame::build(
             spec("model:tagger"),
             Some(parsed("[pos='N']")),
             vec![
-                described("proper", 1, "pos:NNP"),
-                described("verb", 2, "pos:V"),
+                marked("proper", 1, "[pos='NNP']"),
+                marked("verb", 2, "[pos='V']"),
             ],
             Plan::from_dataset(numbers()),
         )
@@ -1589,10 +1632,8 @@ mod tests {
     }
 
     #[test]
-    fn a_dependent_still_runs_when_another_provider_supplies_the_column() {
-        // Two Features add `speed`: the first is admitted, the second is refused (the
-        // column exists by then). `report` reads `speed`, and it is there.
-        let stage = MetaFrame::build(
+    fn duplicate_provider_names_are_refused_before_execution() {
+        let result = MetaFrame::build(
             spec("model:two-providers"),
             None,
             vec![
@@ -1601,18 +1642,8 @@ mod tests {
                 JudgmentInput::contingent(additive("report", col("speed") + lit(1_i64))),
             ],
             Plan::from_dataset(numbers()),
-        )
-        .expect("MetaFrame")
-        .materialize(&PlanEnv::new(), EvalMode::Fit)
-        .expect("stage");
-
-        assert_eq!(stage.admission().admitted(), ["speed", "report"]);
-        assert_eq!(stage.admission().refused().len(), 1);
-        assert_eq!(
-            stage.admission().refused()[0].reason,
-            RefusalReason::Unrealizable
         );
-        assert_eq!(values(&stage, "report"), [3, 5, 7]);
+        assert!(matches!(result, Err(MetaFrameError::DuplicateFeatureName { name }) if name == "speed"));
     }
 
     /// A provider adds `pos`; a reader reads it. The Form licenses `pos` as any word sort.

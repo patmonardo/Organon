@@ -13,21 +13,7 @@ pub struct DatasetWorkbenchTrack {
     pub status: &'static str,
 }
 
-const DATASET_TRACKS: [DatasetWorkbenchTrack; 10] = [
-    DatasetWorkbenchTrack {
-        id: "ds-create-sem-dataset",
-        title: "Create Semantic Dataset",
-        focus: "initialize dataset folder layout, semantic frame, and catalog frame",
-        exemplar: "examples/dataset_create_sem_dataset.rs",
-        status: "core",
-    },
-    DatasetWorkbenchTrack {
-        id: "ds-download-unzip-archive",
-        title: "Download and Unzip Archive",
-        focus: "stage archive bytes, cache source, and extract into raw storage",
-        exemplar: "examples/dataset_io_download_archive.rs",
-        status: "core",
-    },
+const DATASET_TRACKS: [DatasetWorkbenchTrack; 8] = [
     DatasetWorkbenchTrack {
         id: "ds-frame-dsl",
         title: "Frame DSL",

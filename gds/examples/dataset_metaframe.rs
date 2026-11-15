@@ -24,7 +24,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (term_id: i64 => [1, 2, 3]),
         (token: ["concept", "judgment", "syllogism"]),
     )?);
-    let source = || PlanSource::Value(dataset.clone());
     let noun = parse_featstruct("[pos='noun']").expect("featstruct");
     let verb = parse_featstruct("[pos='verb']").expect("featstruct");
 

@@ -27,7 +27,7 @@ use gds::collections::dataset::language::tagger::LookupTagger;
 use gds::collections::dataset::language::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 use gds::collections::dataset::meta_frame::MetaFrame;
-use gds::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
+use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 
 fn s(text: &str) -> String {

@@ -24,10 +24,7 @@ use crate::collections::dataset::corpus::{
     LayerValuation, ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START,
     ANNOTATION_COL_VALUE,
 };
-use crate::collections::dataset::language::module::ModulePayload;
 use crate::collections::dataset::core::taxonomy::{TaxonomyError, BOT};
-use crate::collections::dataset::language::{Description, DescriptionError};
-use crate::collections::dataset::logic::system::Logic;
 use crate::collections::dataset::logic::formula::Formula;
 use crate::collections::dataset::logic::manifest::{LogicElement, LogicElementKind};
 use crate::ml::nlp::inference::api::{InferenceError, Prover};
@@ -50,9 +47,6 @@ pub enum ConsequenceError {
     Unparsed { text: String, error: String },
     Eval(EvalError),
     Inference(InferenceError),
-    /// The module named is not an admitted Signature module.
-    NoSignature(String),
-    Description(DescriptionError),
 }
 
 impl fmt::Display for ConsequenceError {
@@ -71,10 +65,6 @@ impl fmt::Display for ConsequenceError {
             }
             Self::Eval(e) => write!(f, "consequence: {e}"),
             Self::Inference(e) => write!(f, "consequence: {e}"),
-            Self::NoSignature(id) => {
-                write!(f, "consequence: `{id}` is not an admitted Signature module")
-            }
-            Self::Description(e) => write!(f, "consequence: {e}"),
         }
     }
 }
@@ -91,11 +81,7 @@ impl From<EvalError> for ConsequenceError {
         Self::Eval(e)
     }
 }
-impl From<DescriptionError> for ConsequenceError {
-    fn from(e: DescriptionError) -> Self {
-        Self::Description(e)
-    }
-}
+
 impl From<InferenceError> for ConsequenceError {
     fn from(e: InferenceError) -> Self {
         Self::Inference(e)
@@ -420,25 +406,6 @@ impl FirstOrder {
     }
 }
 
-impl Logic {
-    /// Typed feature logic: whether, under the Signature of the admitted module `module` (its
-    /// appropriateness and its `cons` constraints), every structure that satisfies the description
-    /// `premise` satisfies `conclusion`. The structural counterpart of [`FirstOrder::prove`]; a sort or
-    /// feature the Signature lacks is an error.
-    pub fn entails(
-        &self,
-        module: &str,
-        premise: &str,
-        conclusion: &str,
-    ) -> Result<bool, ConsequenceError> {
-        let signature = match self.module(module).map(|m| m.payload()) {
-            Some(ModulePayload::Signature(signature)) => signature,
-            _ => return Err(ConsequenceError::NoSignature(module.to_string())),
-        };
-        let (premise, conclusion) = (Description::parse(premise)?, Description::parse(conclusion)?);
-        Ok(premise.entails(&conclusion, signature)?)
-    }
-}
 
 fn premise_fingerprint(premises: &[Expression]) -> String {
     let mut hasher = Sha256::new();
@@ -774,51 +741,6 @@ mod tests {
         assert_eq!(element.kind(), expected);
         assert!(element.form().contains("pos |-"));
         assert_eq!(element.provenance().len(), 1);
-    }
-
-    #[test]
-    fn the_logic_decides_entailment_between_descriptions_under_a_signature_module() {
-        use crate::collections::dataset::language::module::{
-            CorpusSelection, LanguageModule, ModuleProvenance,
-        };
-        use crate::collections::dataset::core::signature::Signature;
-        let lists = Signature::new(
-            Taxonomy::from_edges(
-                [
-                    ("list", "bot"),
-                    ("atom", "bot"),
-                    ("e_list", "list"),
-                    ("ne_list", "list"),
-                    ("a", "atom"),
-                    ("b", "atom"),
-                ]
-                .map(|(x, y)| (s(x), s(y))),
-            )
-            .unwrap(),
-            [("ne_list", "hd", "bot"), ("ne_list", "tl", "list")]
-                .map(|(x, y, z)| (s(x), s(y), s(z))),
-        )
-        .unwrap();
-        let module = LanguageModule::from_signature(
-            "lists",
-            lists,
-            ModuleProvenance::new(CorpusSelection::default(), "test", "lists"),
-        )
-        .unwrap();
-        let logic = Logic::admit_all(vec![module], None).unwrap().logic;
-
-        assert!(logic.entails("lists", "hd:a", "hd:atom").unwrap());
-        assert!(!logic.entails("lists", "hd:atom", "hd:a").unwrap());
-        // Appropriateness: a thing with a head is a non-empty list.
-        assert!(logic.entails("lists", "hd:a", "ne_list").unwrap());
-        assert!(matches!(
-            logic.entails("lists", "hd:a", "nonsense"),
-            Err(ConsequenceError::Description(_))
-        ));
-        assert!(matches!(
-            logic.entails("nobody", "hd:a", "hd:a"),
-            Err(ConsequenceError::NoSignature(_))
-        ));
     }
 
     #[test]

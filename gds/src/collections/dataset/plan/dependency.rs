@@ -2,7 +2,7 @@
 //!
 //! A Feature adds columns, and its expression reads columns. When it reads one that
 //! another Feature adds, it is *below* that Feature: it needs it first. Those
-//! dependencies form a [`Dag`] over the Features (an edge `feature -> provider`, the
+//! dependencies form a [`Graph`] over the Features (an edge `feature -> provider`, the
 //! same shape as the Model's type hierarchy, roots first), and three things follow
 //! from it:
 //!
@@ -27,7 +27,7 @@ use super::plan::Plan;
 use super::prep::PreparedFeature;
 use super::prep::ModelEssence;
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::dag::{Dag, DagError, DagFrameError};
+use crate::collections::dataset::core::graph::{Graph, DagError, DagFrameError};
 use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
 
 impl Plan {
@@ -134,7 +134,7 @@ pub struct TypedLink {
 pub struct FeatureDependencies {
     labels: Vec<String>,
     links: Vec<DependencyLink>,
-    dag: Dag<String>,
+    dag: Graph<String>,
 }
 
 impl FeatureDependencies {
@@ -147,7 +147,7 @@ impl FeatureDependencies {
                 providers.entry(column).or_default().push(index);
             }
         }
-        let mut dag = Dag::new();
+        let mut dag = Graph::new();
         let mut links = Vec::new();
         for (index, marked) in features.iter().enumerate() {
             dag.add_node(labels[index].clone());
@@ -183,7 +183,7 @@ impl FeatureDependencies {
     }
 
     /// The Features, as a DAG with an edge `feature -> provider` for each dependency.
-    pub fn dag(&self) -> &Dag<String> {
+    pub fn dag(&self) -> &Graph<String> {
         &self.dag
     }
 

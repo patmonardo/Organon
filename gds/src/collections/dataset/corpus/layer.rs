@@ -31,7 +31,7 @@ use sha2::{Digest, Sha256};
 
 use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType};
-use crate::collections::dataset::core::dag::DagFrameError;
+use crate::collections::dataset::core::graph::DagFrameError;
 use crate::collections::dataset::core::dag_frame::{closure, roll_up};
 use crate::collections::dataset::corpus::annotation::{
     ANNOTATION_COL_ANNOTATOR, ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_GUIDELINE_VERSION,

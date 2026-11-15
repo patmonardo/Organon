@@ -36,12 +36,10 @@
 //!   is a policy decision that belongs higher up (eventually in the
 //!   `ToolChain` / Agent layer).
 
-use crate::collections::dataset::core::description::Description;
-use crate::collections::dataset::core::signature::Signature;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::{unify_under, MarkError, MeaningSchema};
+use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::ModelSpec;
 
@@ -252,26 +250,6 @@ impl JudgmentInput {
             subject: Subject::Model,
             provenance: None,
         }
-    }
-
-    /// Derive a Feature's structural constraint from a description under the
-    /// Model's Form: `pos:NNP` yields `[pos='NNP']`. `signature` is the
-    /// Form's, from [`MeaningSchema::signature`], built once for many Features.
-    pub fn described(
-        feature: Feature,
-        schema: &MeaningSchema,
-        signature: &Signature,
-        description: &str,
-        requirement: StructureRequirement,
-    ) -> Result<Self, MarkError> {
-        let structure = schema.mark(signature, &Description::parse(description)?)?;
-        Ok(Self {
-            feature,
-            structure: Some(structure),
-            requirement,
-            subject: Subject::Model,
-            provenance: None,
-        })
     }
 
     /// Apply this Feature's structural constraint to each row ([`Subject::Row`]).

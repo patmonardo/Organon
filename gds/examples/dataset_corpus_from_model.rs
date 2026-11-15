@@ -100,7 +100,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{}", valuation.refused().dataframe());
 
     println!("== 5. the Features marked under the Form, and the MetaFrame ==");
-    let source = || PlanSource::Value(corpus.dataset().clone());
     let marks = vec![
         JudgmentInput::optional(
             Feature::additive("chars", col("text").str().len_chars()),

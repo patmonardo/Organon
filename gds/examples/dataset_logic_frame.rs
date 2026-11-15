@@ -31,7 +31,7 @@ use gds::collections::dataset::language::LanguageModule;
 use gds::collections::dataset::logic::Calculus;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::builder::FormBuilder;
-use gds::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanSource};
+use gds::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use gds::collections::dataset::prelude::*;
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
 

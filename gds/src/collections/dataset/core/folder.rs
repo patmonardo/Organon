@@ -47,7 +47,7 @@ use crate::collections::dataset::base_frame::{
 use crate::collections::dataset::core::frame::{
     strings, u64s, ConceptDriver, ConceptFrames, ConceptPrint, FrameError, Instance,
 };
-use crate::collections::dataset::core::dag::Dag;
+use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::corpus::{Corpus, CorpusFrames, LayerForm};
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, FeatStruct,
@@ -1028,7 +1028,7 @@ impl FrameFolder {
     }
 
     /// The dependencies among a stage's Features, as the DAG they were written as.
-    pub fn read_dependencies(&self, stage: usize) -> Result<Dag<String>, FrameFolderError> {
+    pub fn read_dependencies(&self, stage: usize) -> Result<Graph<String>, FrameFolderError> {
         Ok(self.read_concept::<FeatureFrames>("mf", stage)?.dependencies)
     }
 

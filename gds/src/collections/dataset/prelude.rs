@@ -13,7 +13,6 @@ pub use crate::collections::dataset::concept_bus::{
 };
 pub use crate::collections::dataset::core::catalog::DatasetCatalog;
 pub use crate::collections::dataset::core::dataset::{Dataset, DatasetFrameArtifact, DatasetOrb};
-pub use crate::collections::dataset::core::workspace::DatasetSemanticSupportFold;
 pub use crate::collections::dataset::corpus::Corpus;
 pub use crate::collections::dataset::logic::Formula;
 pub use crate::collections::dataset::logic_frame::{Dyad, LogicFrame, LogicFrameError};

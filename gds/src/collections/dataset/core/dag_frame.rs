@@ -1,7 +1,7 @@
 //! A DAG as a table: closure, layers and roll-up, with joins instead of loops.
 //!
 //! A hierarchy or a dependency order is `(node, above)` rows (see
-//! [`Dag::to_frame`](super::dag::Dag::to_frame)). Polars has no recursive query, so
+//! [`Graph::to_frame`](super::graph::Graph::to_frame)). Polars has no recursive query, so
 //! what SQL writes as a recursive CTE is a loop here, and each turn of the loop is
 //! a join:
 //!
@@ -12,12 +12,6 @@
 //!   known. It stops when a turn finds nothing, after as many turns as the longest
 //!   shortest path. A cycle needs no separate test: the loop still stops, and a
 //!   node that is its own ancestor is the cycle.
-//! - [`closure_by_squaring`] gets there in `log2` turns by joining the closure
-//!   with itself. It was meant for long chains and it **loses** everywhere it was
-//!   measured (`examples/dag_in_polars.rs`, release build): each pair is derived
-//!   once per node it passes through, so the joins carry many times more rows than
-//!   the closure has, and a chain of 300 is slower than semi-naive despite 10 turns
-//!   against 299. Kept as the experiment that lost, and as a second oracle.
 //! - [`layers`] is Kahn's algorithm as joins: each turn, the nodes with no edge
 //!   left above them are a layer, and the edges that pointed at them go away.
 //! - [`roll_up`] is the use of a closure table: join facts about nodes to the
@@ -25,11 +19,11 @@
 //!   total at once. A node below an ancestor by two routes still counts once,
 //!   because the closure is a set of pairs, not a set of paths.
 //!
-//! The in-memory [`Dag`](super::dag::Dag) is the oracle these are tested against.
+//! The in-memory [`Graph`](super::graph::Graph) is the oracle these are tested against.
 
 use crate::collections::dataframe::pl::{DataType, Expr};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType, UniqueKeepStrategy};
-use crate::collections::dataset::core::dag::{DagFrameError, DAG_ABOVE_COLUMN, DAG_NODE_COLUMN};
+use crate::collections::dataset::core::graph::{DagFrameError, DAG_ABOVE_COLUMN, DAG_NODE_COLUMN};
 
 /// The ancestor of a closure row: a node somewhere above `node`.
 pub const DAG_ANCESTOR_COLUMN: &str = "ancestor";
@@ -93,48 +87,6 @@ pub fn closure(edges: &GDSDataFrame) -> Result<GDSDataFrame> {
         }
         known.vstack_in_place(&fresh.with_columns(&[count(depth).alias(DAG_DEPTH_COLUMN)])?)?;
         delta = fresh;
-    }
-    refuse_cycles(known)
-}
-
-/// The same closure table as [`closure`], by joining it with itself: the longest
-/// way up doubles each turn, so a chain of `n` takes `log2(n)` turns. Fewer turns,
-/// not less work: see the module docs, and prefer [`closure`].
-pub fn closure_by_squaring(edges: &GDSDataFrame) -> Result<GDSDataFrame> {
-    let direct = direct_edges(edges)?;
-    let mut known = direct
-        .rename_columns(&[(DAG_ABOVE_COLUMN, DAG_ANCESTOR_COLUMN)])?
-        .with_columns(&[count(1_u32).alias(DAG_DEPTH_COLUMN)])?;
-    loop {
-        // (node -> middle) with (middle -> ancestor): a way up of the summed length.
-        // Renamed in this order: `ancestor` must be free before `node` takes it.
-        let upper = known.rename_columns(&[
-            (DAG_ANCESTOR_COLUMN, NEXT),
-            (DAG_NODE_COLUMN, DAG_ANCESTOR_COLUMN),
-            (DAG_DEPTH_COLUMN, "upper_depth"),
-        ])?;
-        let composed = known
-            .join_on(&upper, &[DAG_ANCESTOR_COLUMN], JoinType::Inner, None)?
-            .select(&[
-                col(DAG_NODE_COLUMN),
-                col(NEXT).alias(DAG_ANCESTOR_COLUMN),
-                (col(DAG_DEPTH_COLUMN) + col("upper_depth")).alias(DAG_DEPTH_COLUMN),
-            ])?
-            // Several middles reach the same ancestor; the shortest wins.
-            .group_by(
-                &[DAG_NODE_COLUMN, DAG_ANCESTOR_COLUMN],
-                &[col(DAG_DEPTH_COLUMN).min()],
-            )?;
-        let fresh = composed.join_on(
-            &known.select_columns(&[DAG_NODE_COLUMN, DAG_ANCESTOR_COLUMN])?,
-            &[DAG_NODE_COLUMN, DAG_ANCESTOR_COLUMN],
-            JoinType::Anti,
-            None,
-        )?;
-        if fresh.is_empty() {
-            break;
-        }
-        known.vstack_in_place(&fresh)?;
     }
     refuse_cycles(known)
 }
@@ -278,14 +230,14 @@ mod tests {
 
     use super::*;
     use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
-    use crate::collections::dataset::core::dag::Dag;
+    use crate::collections::dataset::core::graph::Graph;
 
     fn s(text: &str) -> String {
         text.to_string()
     }
 
-    fn animals() -> Dag<String> {
-        Dag::from_edges([
+    fn animals() -> Graph<String> {
+        Graph::from_edges([
             (s("dog"), s("mammal")),
             (s("bat"), s("mammal")),
             (s("bat"), s("flier")),
@@ -311,7 +263,7 @@ mod tests {
     }
 
     /// The same, from the in-memory DAG, by breadth-first search.
-    fn oracle(dag: &Dag<String>) -> BTreeMap<(String, String), u32> {
+    fn oracle(dag: &Graph<String>) -> BTreeMap<(String, String), u32> {
         let mut out = BTreeMap::new();
         for node in dag.nodes() {
             let mut seen: BTreeSet<&String> = BTreeSet::new();
@@ -327,14 +279,14 @@ mod tests {
     }
 
     /// A deterministic random DAG: node `i` sits below up to `parents` earlier nodes.
-    fn random_dag(nodes: usize, parents: usize, mut seed: u64) -> Dag<String> {
+    fn random_dag(nodes: usize, parents: usize, mut seed: u64) -> Graph<String> {
         let mut next = move || {
             seed = seed
                 .wrapping_mul(6364136223846793005)
                 .wrapping_add(1442695040888963407);
             (seed >> 33) as usize
         };
-        let mut dag = Dag::new();
+        let mut dag = Graph::new();
         for i in 0..nodes {
             dag.add_node(format!("n{i:03}"));
             if i > 0 {
@@ -369,10 +321,8 @@ mod tests {
             let edges = dag.to_frame().unwrap();
 
             let semi_naive = rows(&closure(&edges).unwrap());
-            let squared = rows(&closure_by_squaring(&edges).unwrap());
 
             assert_eq!(semi_naive, oracle(&dag), "semi-naive, seed {seed}");
-            assert_eq!(squared, semi_naive, "squaring, seed {seed}");
         }
     }
 
@@ -389,7 +339,7 @@ mod tests {
         let edges = GDSDataFrame::new(frame);
 
         // a -> b -> c -> b: b and c are on the cycle; a is only below it.
-        for result in [closure(&edges), closure_by_squaring(&edges), layers(&edges)] {
+        for result in [closure(&edges), layers(&edges)] {
             match result {
                 Err(DagFrameError::Cyclic { nodes }) => assert!(nodes.contains(&s("b"))),
                 other => panic!("expected Cyclic, got {other:?}"),

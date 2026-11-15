@@ -337,8 +337,8 @@ use crate::collections::dataset::core::taxonomy::Taxonomy;
 /// | `selection` | the Corpus selection a module was fitted from: `kind` (`document` or `layer`), `key` (a `fileid` or a layer), `value` (the witness hash or the guideline pin) |
 /// | `ports` | what a module `provides` or `requires`: `direction`, `position`, `attribute`, `sort` |
 /// | `sorts` | every tagset or hierarchy a module holds, as `(node, above)` edge rows: `role` (`payload`, or a port's direction with its `position`) |
-/// | `declarations` | a Signature's `(sort, feature, restriction)` declarations |
-/// | `constraints` | a Signature's `cons` constraints: `(sort, description)`, the description in its own syntax |
+/// | `declarations` | legacy ALE Signature declarations; read only for explicit retirement errors |
+/// | `constraints` | legacy ALE Signature constraints; read only for explicit retirement errors |
 /// | `counts` | a vocabulary's token counts |
 /// | `lexicon` | a lexicon's word-to-tag entries |
 ///
@@ -896,11 +896,9 @@ mod driver_tests {
     use crate::collections::dataframe::{col, lit, when};
     use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
     use crate::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
-    use crate::collections::dataset::core::description::Description;
     use crate::collections::dataset::language::module::{
         CorpusSelection, ModuleKind, ModuleProvenance, Port,
     };
-    use crate::collections::dataset::core::signature::Signature;
     use crate::collections::dataset::language::tagger::LookupTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
@@ -938,20 +936,12 @@ mod driver_tests {
             .expect("annotated");
         let all = CorpusSelection::of(&corpus).expect("selection");
         let authored = ModuleProvenance::new(CorpusSelection::default(), "authored", "by hand");
-        let signature = Signature::new(
-            tagset(),
-            [(s("N"), s("len"), s("word")), (s("V"), s("tense"), s("word"))],
-        )
-        .expect("signature")
-        .with_constraints([(s("N"), Description::parse("len:word").expect("description"))])
-        .expect("constraints");
         vec![
             LanguageModule::tagger_from_layer("tagger", &corpus, &form, all.clone(), "fit-unigram", "pos")
                 .expect("module"),
             LanguageModule::vocabulary_from("vocab", &corpus, all, "fit-vocab", &WhitespaceTokenizer, 1)
                 .expect("module"),
             LanguageModule::from_taxonomy("tags", tagset(), authored.clone()).expect("module"),
-            LanguageModule::from_signature("sig", signature, authored.clone()).expect("module"),
             LanguageModule::opaque("parser", ModuleKind::Parser, "abc", authored)
                 .requiring(Port::new("pos", "N").in_tagset(tagset()))
                 .providing(Port::new("tree", "word")),
@@ -991,9 +981,13 @@ mod driver_tests {
         assert!(refusal::<LanguageFrames>(&frames.replacing("counts", stray)).contains("`ghost`, which is not a module"));
 
         // A declaration for a module whose payload has none (the vocabulary).
-        let declarations = frames.get("declarations").unwrap();
-        let extra = declarations.head(1).with_columns(&[lit("vocab").alias("module")]).unwrap();
-        let wrong = declarations.vstack(&extra).unwrap();
+        let wrong = Table::new("language")
+            .text("module", ["vocab"])
+            .text("sort", ["N"])
+            .text("feature", ["len"])
+            .text("restriction", ["word"])
+            .build()
+            .unwrap();
         assert!(refusal::<LanguageFrames>(&frames.replacing("declarations", wrong)).contains("no such payload"));
 
         // A module given twice.
