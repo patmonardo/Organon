@@ -1,7 +1,12 @@
-use crate::collections::dataframe::col;
+use crate::collections::dataframe::pl::{DataFrame, DataType, Scalar};
+use crate::collections::dataframe::{col, lit, when};
 use crate::collections::dataframe::GDSExpr as Expr;
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame};
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
+use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
+use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::exec::{execute_essence_in, Execution};
+use crate::collections::dataset::model::prep::ModelEssence;
 use crate::collections::dataset::Dataset;
 use crate::prints::{PrintEnvelope, PrintKind, PrintProvenance};
 use serde_json::Value as JsonValue;
@@ -22,7 +27,59 @@ pub struct Plan {
     principle: Option<PlanPrinciple>,
 }
 
+/// The ground retained when a Plan resolves one authored inference.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlanInference {
+    pub premise: String,
+    pub output: String,
+    pub attribute: String,
+    pub specific_sort: String,
+    pub general_sort: String,
+    pub taxonomy_fingerprint: String,
+}
+
+/// One planned stage: Feature decisions with their grounds, validated
+/// inferences, and the executable plan downloaded to the Base.
+#[derive(Debug)]
+pub struct PlannerResult {
+    pub execution: Execution,
+    pub admitted: Vec<String>,
+    pub inferences: Vec<PlanInference>,
+    pub downloaded: GDSPlan,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum PlannerError {
+    #[error("Plan inference at step {step} is not warranted: {reason}")]
+    Inference { step: usize, reason: String },
+    #[error(transparent)]
+    Plan(#[from] PlanError),
+}
+
 impl Plan {
+    /// Plan a stage under the Model's Form. The enclosing MetaFrame supplies
+    /// the interpretation of a named row judgment; the Planner controls which
+    /// Features ran, resolves its authored inferences, and downloads to Base.
+    pub(crate) fn plan_stage<'a>(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        source: &Dataset,
+        mut judgment: impl FnMut(&str, &[String]) -> Result<(String, String, &'a Taxonomy), String>,
+    ) -> Result<PlannerResult, PlannerError> {
+        let execution = execute_essence_in(essence, source.lazy(), schema);
+        let admitted: Vec<String> = execution.features.iter().enumerate()
+            .filter(|(_, feature)| feature.applied)
+            .map(|(index, feature)| feature.name.clone().unwrap_or_else(|| format!("feature-{index}")))
+            .collect();
+        let reserved = essence.features.iter()
+            .filter_map(|marked| marked.feature.name().map(str::to_string));
+        let (resolved, inferences) = self.resolve_inferences(source.table().dataframe(), reserved, |name| judgment(name, &admitted))
+            .map_err(|(step, reason)| PlannerError::Inference { step, reason })?;
+        let downloaded = resolved.download(execution.lazyframe.clone())?;
+        Ok(PlannerResult { execution, admitted, inferences, downloaded })
+    }
+
     pub fn from_var(name: impl Into<String>) -> Self {
         Self::new(PlanSource::var(name))
     }
@@ -291,8 +348,50 @@ impl Plan {
         })
     }
 
+    /// Resolve authored inferences against judgments supplied by the enclosing Frame.
+    /// The Plan owns composition and lowering; the Frame supplies admitted marks
+    /// and the Form that gives their sorts meaning. The authored Plan is retained.
+    pub(crate) fn resolve_inferences<'a>(
+        &self,
+        input: &DataFrame,
+        reserved: impl IntoIterator<Item = String>,
+        mut judgment: impl FnMut(&str) -> Result<(String, String, &'a Taxonomy), String>,
+    ) -> Result<(Self, Vec<PlanInference>), (usize, String)> {
+        let reserved: std::collections::BTreeSet<String> = reserved.into_iter().collect();
+        let added = self.added_columns();
+        let mut expressions = std::collections::BTreeMap::new();
+        let mut records = Vec::new();
+        let mut used_outputs = std::collections::BTreeSet::new();
+        for (step, authored) in self.steps.iter().enumerate() {
+            let Step::InferSubsort { premise, general_sort, output } = authored else { continue };
+            let fail = |reason: String| (step, reason);
+            if premise.is_empty() || output.is_empty() || general_sort.is_empty() {
+                return Err(fail("premise, sort, and output must be named".to_string()));
+            }
+            let (attribute, specific_sort, taxonomy) = judgment(premise).map_err(fail)?;
+            if !taxonomy.subsumes(general_sort, &specific_sort).map_err(|error| fail(error.to_string()))? {
+                return Err(fail(format!("`{specific_sort}` is not at or below `{general_sort}` in the Form")));
+            }
+            if output == premise || input.column(output).is_ok()
+                || reserved.contains(output) || added.contains(output)
+                || !used_outputs.insert(output.clone()) {
+                return Err(fail(format!("output `{output}` would overwrite an existing column or Feature")));
+            }
+            let cases = taxonomy.cases(&specific_sort);
+            let matches_specific = cases.iter().fold(lit(false), |any, case| any.or(col(&attribute).eq(lit(case.as_str()))));
+            let warranted = col(premise).eq(lit(true)).and(matches_specific);
+            expressions.insert(step, when(warranted).then(lit(true)).otherwise(Expr::Literal(Scalar::null(DataType::Null).into())).alias(output));
+            records.push(PlanInference {
+                premise: premise.clone(), output: output.clone(), attribute,
+                specific_sort, general_sort: general_sort.clone(),
+                taxonomy_fingerprint: taxonomy.fingerprint().map_err(|error| fail(error.to_string()))?,
+            });
+        }
+        Ok((self.with_inference_expressions(&expressions), records))
+    }
+
     /// Replace only validated inference steps, retaining the authored Plan for persistence.
-    pub(crate) fn with_inference_expressions(&self, expressions: &std::collections::BTreeMap<usize, Expr>) -> Self {
+    fn with_inference_expressions(&self, expressions: &std::collections::BTreeMap<usize, Expr>) -> Self {
         let mut resolved = self.clone();
         resolved.steps = self.steps.iter().enumerate().map(|(index, step)| {
             expressions.get(&index).map_or_else(|| step.clone(), |expr| Step::WithColumns(vec![expr.clone()]))
@@ -587,6 +686,14 @@ impl Plan {
             });
         }
         Ok(lower_tabular_steps(&self.steps, lf))
+    }
+
+    /// Download this resolved MetaFrame Plan onto the Base's corresponding
+    /// `GDSPlan`. The returned plan includes the input and every admitted
+    /// Feature already present in `lf`, followed by this Plan's operations.
+    /// It remains executable and inspectable without collecting the data.
+    pub fn download(&self, lf: GDSLazyFrame) -> Result<GDSPlan, PlanError> {
+        Ok(self.lower(lf)?.plan())
     }
 
     /// Lower only the tabular steps onto `lf`.

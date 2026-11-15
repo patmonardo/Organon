@@ -20,7 +20,8 @@
 
 use gds::collections::dataframe::pl::NamedFrom;
 use gds::collections::dataframe::{col, lit, pl, GDSDataFrame};
-use gds::collections::dataset::meta_frame::{JudgmentReport, MetaFrame, Standing};
+use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::plan::{JudgmentReport, Standing};
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::model::builder::FormBuilder;
 use gds::collections::dataset::model::prep::SeedForce;

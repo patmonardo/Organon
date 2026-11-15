@@ -1,4 +1,7 @@
-//! Judgments of each row, read back from a materialized MetaFrame.
+//! The Planner's analysis of judgments after its Base plan executes.
+//!
+//! The Planner controls Feature execution, inference, download, and the
+//! resulting judgments. MetaFrame retains the report as the stage post-mortem.
 //!
 //! A Feature whose mark is [`Subject::Row`] is a *test* applied to each row ("this row's kind is a mammal").
 //! This reports, for each such Feature: whether the Model could admit it (with the ground if not), and, if it
@@ -11,11 +14,13 @@
 //! The sentence is read as one attribute test, `[attribute='sort']`; any other mark is reported as not evaluable.
 
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
-use crate::collections::dataset::meta_frame::{MetaFrameMaterialization, RefusalReason};
-use crate::collections::dataset::model::appropriateness::unify_under;
-use crate::collections::dataset::model::prep::{SeedForce, Subject};
+use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
+use crate::collections::dataset::model::prep::{ModelEssence, SeedForce, Subject};
 
-use crate::collections::dataset::model::seed::{check_seed, hidden_by_plan, one_test, verdict, SeedCheck};
+use crate::collections::dataset::model::seed::{check_seed, hidden_by_plan, one_test, verdict, SeedCheck, SeedReadError};
+use crate::collections::dataset::Dataset;
+
+use super::{Admission, PlannerResult, RefusalReason};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,7 +136,7 @@ pub struct ModelTension {
     pub ground: String,
 }
 
-/// What [`MetaFrameMaterialization::judgments`] reads back.
+/// The Planner's post-execution analysis, retained by the MetaFrame.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JudgmentReport {
     /// The Model's seed against the rows, when the Model has one.
@@ -146,22 +151,24 @@ impl Default for ModelStanding {
     fn default() -> Self { Self::NoSeed }
 }
 
-impl MetaFrameMaterialization {
+impl PlannerResult {
     /// The Model's seed against the Model's input (as recorded when the stage ran) and, separately, against the
     /// appearance, by its force. `None` if the Model has no seed.
-    fn seed_standing(&self) -> Option<SeedStanding> {
-        let essence = self.meta_frame().essence();
+    fn seed_standing(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        appearance: &Dataset,
+        seed_input: Option<&Result<SeedCheck, SeedReadError>>,
+    ) -> Option<SeedStanding> {
         let seed = essence.seed.as_ref()?;
         let force = essence.seed_force;
         let sentence = format_featstruct(seed);
-        let recorded = self
-            .history()
-            .last()
-            .and_then(|stage| stage.seed_input.clone());
+        let recorded = seed_input.cloned();
         let appearance = check_seed(
             seed,
-            self.meta_frame().schema(),
-            self.appearance().table().dataframe(),
+            schema,
+            appearance.table().dataframe(),
             "appearance",
             None,
         );
@@ -186,11 +193,17 @@ impl MetaFrameMaterialization {
 
     /// Every Feature whose mark is a judgment of each row ([`Subject::Row`]): admitted or refused with its
     /// ground, evaluated against the appearance, and the conflicts among them. See the module docs.
-    pub fn judgments(&self) -> JudgmentReport {
-        let schema = self.meta_frame().schema();
-        let df = self.appearance().table().dataframe();
+    pub fn analyze_judgments(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        appearance: &Dataset,
+        seed_input: Option<&Result<SeedCheck, SeedReadError>>,
+    ) -> JudgmentReport {
+        let admission = Admission::from_execution(&self.execution);
+        let df = appearance.table().dataframe();
         let mut report = JudgmentReport {
-            seed: self.seed_standing(),
+            seed: self.seed_standing(essence, schema, appearance, seed_input),
             ..JudgmentReport::default()
         };
         report.model_standing = ModelStanding::from_seed(report.seed.as_ref());
@@ -199,7 +212,7 @@ impl MetaFrameMaterialization {
                 .map_or(0, |check| check.outside.len());
             report.tension = Some(ModelTension {
                 counterexamples,
-                refusals_under_current_essence: self.admission().refused().iter()
+                refusals_under_current_essence: admission.refused().iter()
                     .filter(|refusal| refusal.reason == RefusalReason::ContradictsEssence)
                     .map(|refusal| refusal.feature.clone())
                     .collect(),
@@ -209,9 +222,7 @@ impl MetaFrameMaterialization {
         // admitted judgments that are one attribute test, with their truth columns, for the conflict pass
         let mut admitted: Vec<(String, FeatStruct, String)> = Vec::new();
 
-        for marked in self
-            .meta_frame()
-            .essence()
+        for marked in essence
             .features
             .iter()
             .filter(|marked| marked.subject == Subject::Row)
@@ -220,7 +231,7 @@ impl MetaFrameMaterialization {
                 continue;
             };
             let sentence = marked.mark.as_ref().map(format_featstruct).unwrap_or_default();
-            let standing = match self.admission().refused().iter().find(|refusal| refusal.feature == name) {
+            let standing = match admission.refused().iter().find(|refusal| refusal.feature == name) {
                 Some(refusal) => Standing::Refused {
                     reason: refusal.reason,
                     ground: refusal.ground.clone(),
@@ -354,7 +365,7 @@ mod tests {
     use crate::collections::dataframe::{col, lit, GDSExpr};
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::meta_frame::MetaFrame;
+    use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameMaterialization};
     use crate::collections::dataset::model::appropriateness::MeaningSchema;
     use crate::collections::dataset::model::builder::FormBuilder;
     use crate::collections::dataset::model::prep::{FeatureMark, Modality, SeedForce};

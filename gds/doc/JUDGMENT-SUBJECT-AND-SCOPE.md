@@ -27,13 +27,13 @@ no scope, so two judgments are always descriptions of the same thing at the same
   unified, never adds it to the essence, and never stamps it `Necessary` (Box 2 enforces a `Necessary` mark by dropping rows). It is `Contingent` when
   the Model can ask it and `Impossible` when it contradicts the Model's essence (an animal Model cannot be asked `[kind='plant']`; the Form still
   licenses it). It is left out of the evidenced essence a stage persists. So sibling row judgments are admitted in either order.
-- **`MetaFrameMaterialization::judgments()`** (`meta_frame/judgment.rs`) reads back each row judgment: admitted, or refused with its ground; if admitted
+- **`MetaFrameMaterialization::judgments()`** reads the Plan's retained analysis (`plan/judgment.rs`) of each row judgment: admitted, or refused with its ground; if admitted
   and the sentence is one attribute test `[attribute='sort']`, its column against the Form's reading of the sentence over the rows, with each
   **disagreement** (row, value, what the column says, what the Form says, ground); and **conflicts**: two judgments whose sentences cannot both hold of
   one row (they do not unify under the Form) that are both true of it, with the row and a ground. Sentences that *can* both hold (a shared subsort) are
   no conflict.
 
-Executable: `meta_frame::judgment::tests` (either order admits both and refuses the unaskable; fresh Features agree with the Form and do not conflict;
+Executable: `plan::judgment::tests` (either order admits both and refuses the unaskable; fresh Features agree with the Form and do not conflict;
 a Feature extended under the old hierarchy disagrees under the revised Form at the whale row and conflicts with a fresh sibling; a Plan that drops the
 tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_judgment.rs`.
 

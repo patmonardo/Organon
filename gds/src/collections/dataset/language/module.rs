@@ -349,6 +349,20 @@ pub struct FeatureJudgment {
     pub stage_end: String,
     pub data_type: String,
     pub values: BTreeMap<String, Option<String>>,
+    /// The rule and source identity for a judgment derived by Logic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inference: Option<SubsortInference>,
+}
+
+/// What must be checked again to warrant a saved subsort conclusion.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SubsortInference {
+    pub premise_id: String,
+    pub premise_fingerprint: String,
+    pub attribute: String,
+    pub specific: String,
+    pub general: String,
+    pub taxonomy_fingerprint: String,
 }
 
 impl FeatureJudgment {
@@ -408,6 +422,15 @@ impl LanguageModule {
         taxonomy_fingerprint: &str,
     ) -> Self {
         let selection = premise.provenance.selection.clone();
+        let mut judgment = judgment;
+        judgment.inference = Some(SubsortInference {
+            premise_id: premise.id().to_string(),
+            premise_fingerprint: premise.fingerprint(),
+            attribute: attribute.to_string(),
+            specific: specific.to_string(),
+            general: general.to_string(),
+            taxonomy_fingerprint: taxonomy_fingerprint.to_string(),
+        });
         let mut module = Self::from_feature_judgment(id, judgment, selection);
         module.provenance.step = format!("infer_subsort:{}=>{}", specific, general);
         module.provenance.derivation = format!(

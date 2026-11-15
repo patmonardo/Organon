@@ -58,14 +58,14 @@ use crate::collections::dataset::language::module::LanguageModule;
 use crate::collections::dataset::language::LanguageFrames;
 use crate::collections::dataset::logic::{Formula, Logic, LogicFrames, ModuleRefusal, ProofTrace, Replay};
 use crate::collections::dataset::logic_frame::{
-    lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
+    document_values, lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
 };
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::prep::{FeatureMark, MarkRequirement, SeedForce, Subject};
-use crate::collections::dataset::model::seed::{check_seed, Evidence, SeedCheck, SeedReadError};
+use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanStep};
 use crate::collections::dataset::Dataset;
@@ -390,6 +390,11 @@ impl std::fmt::Display for FrameInspection {
                             .filter(|value| value.is_none()).count();
                         writeln!(f, "    judgment {}: {} true, {} undetermined, {} document(s)",
                             judgment.feature, true_rows, undetermined, judgment.values.len())?;
+                        if let Some(rule) = &judgment.inference {
+                            writeln!(f, "    inference {}: premise {} on {}={} below {}",
+                                judgment.feature, rule.premise_id, rule.attribute,
+                                rule.specific, rule.general)?;
+                        }
                     }
                 }
                 for (module, provider) in logic.logic.dag().edges() {
@@ -879,7 +884,8 @@ impl FrameFolder {
 
     /// Everything a stage kept at the `lf` level, read back and checked: the modules against their
     /// fingerprints, the Logic re-admitted from them against the stored Corpus (its fingerprint must
-    /// be the stored one), and the `lf` End recomputed from the Corpus base, the Logic and the formulas.
+    /// be the stored one), derived judgments replayed against their originating MetaFrame rows and Form,
+    /// and the `lf` End recomputed from the Corpus base, the Logic and the formulas.
     pub fn read_lf(&self, stage: usize) -> Result<StoredLf, FrameFolderError> {
         let record = self.read_logic_record(stage)?;
         let instance = self.instance_of(stage, "lf")?;
@@ -892,6 +898,7 @@ impl FrameFolder {
         };
         let admission = Logic::admit_all(modules.clone(), Some(&corpus))
             .map_err(|error| malformed(error.to_string()))?;
+        self.replay_subsort_judgments(stage, &admission.logic).map_err(malformed)?;
         if admission.logic.fingerprint() != record.logic {
             return Err(malformed(format!(
                 "the Logic re-admitted from the stored modules gives {} but {} was stored",
@@ -943,6 +950,72 @@ impl FrameFolder {
             formulas,
             proofs,
         })
+    }
+
+    /// Recompute each admitted conclusion from its saved premise, the origin
+    /// stage's row mark and Form, and that stage's realized rows.
+    fn replay_subsort_judgments(&self, stage: usize, logic: &Logic) -> Result<(), String> {
+        for module in logic.modules() {
+            let Some(judgment) = module.feature_judgment() else { continue };
+            let Some(rule) = &judgment.inference else {
+                if module.provenance().step.starts_with("infer_subsort:") {
+                    return Err(format!("inference `{}` has no typed rule to replay", module.id()));
+                }
+                continue;
+            };
+            let fail = |reason: String| format!("inference `{}`: {reason}", module.id());
+            let premise = logic.module(&rule.premise_id)
+                .ok_or_else(|| fail(format!("premise `{}` is not admitted", rule.premise_id)))?;
+            if premise.fingerprint() != rule.premise_fingerprint {
+                return Err(fail("premise fingerprint differs".into()));
+            }
+            let premise_judgment = premise.feature_judgment()
+                .ok_or_else(|| fail("premise is not a Feature judgment".into()))?;
+            if premise_judgment.model != judgment.model || premise_judgment.stage_end != judgment.stage_end {
+                return Err(fail("conclusion names a different Model or origin stage".into()));
+            }
+            let mut origin = None;
+            for index in 0..=stage {
+                if self.instance_of(index, "mf").map_err(|e| fail(e.to_string()))?.end == judgment.stage_end {
+                    origin = Some(index);
+                    break;
+                }
+            }
+            let origin = origin.ok_or_else(|| fail(format!(
+                "originating MetaFrame End {} is absent from the saved history", judgment.stage_end)))?;
+            let model: ModelFrames = self.read_concept("mf", origin).map_err(|e| fail(e.to_string()))?;
+            if model.spec.id.0 != judgment.model {
+                return Err(fail("originating Model differs".into()));
+            }
+            let features: FeatureFrames = self.read_concept("mf", origin).map_err(|e| fail(e.to_string()))?;
+            let marked = features.features.iter().find(|entry| entry.name == premise_judgment.feature
+                && entry.subject == "row" && entry.status == "admitted")
+                .ok_or_else(|| fail("premise has no admitted row mark at its origin".into()))?;
+            if marked.mark.as_ref().and_then(one_test).as_ref()
+                != Some(&(rule.attribute.clone(), rule.specific.clone())) {
+                return Err(fail("originating row mark differs from the recorded rule".into()));
+            }
+            let taxonomy = model.schema.as_ref().and_then(MeaningSchema::taxonomy)
+                .ok_or_else(|| fail("originating Model Form has no taxonomy".into()))?;
+            if taxonomy.fingerprint().map_err(|e| fail(e.to_string()))? != rule.taxonomy_fingerprint {
+                return Err(fail("originating taxonomy fingerprint differs".into()));
+            }
+            let appearance = self.read_appearance(origin).map_err(|e| fail(e.to_string()))?;
+            let premise_values = document_values(&appearance, &premise_judgment.feature)
+                .map_err(|e| fail(e.to_string()))?;
+            if premise_values != premise_judgment.values {
+                return Err(fail("saved premise differs from the originating Feature column".into()));
+            }
+            let witnesses = document_values(&appearance, &rule.attribute).map_err(|e| fail(e.to_string()))?;
+            let recomputed = logic.infer_subsort(
+                &rule.premise_id, module.id(), &judgment.feature, &rule.attribute,
+                &rule.specific, &rule.general, taxonomy, &witnesses,
+            ).map_err(fail)?;
+            if recomputed.fingerprint() != module.fingerprint() {
+                return Err(fail("saved conclusion differs from rule replay over the originating rows".into()));
+            }
+        }
+        Ok(())
     }
 
     /// Resume a LogicFrame from the last stage: the Persistent Model and appearance (as
@@ -1531,7 +1604,8 @@ mod tests {
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::Feature;
-    use crate::collections::dataset::meta_frame::RefusalReason;
+    use crate::collections::dataset::model::builder::FormBuilder;
+    use crate::collections::dataset::plan::RefusalReason;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
     use crate::collections::dataset::plan::{EvalMode, PlanEnv, PlanSource};
     use crate::tbl_def;
@@ -1601,6 +1675,75 @@ mod tests {
 
     fn form() -> MeaningSchema {
         MeaningSchema::new().atoms("num", ["sg", "pl"])
+    }
+
+    #[test]
+    fn saved_subsort_inference_replays_and_refuses_a_false_conclusion() {
+        let corpus = Corpus::from_texts(&["dog", "cat", "dog"]).unwrap();
+        let mut builder = FormBuilder::new();
+        builder.root_sort("animal").unwrap();
+        builder.sort_under("mammal", "animal").unwrap();
+        builder.sort_under("dog", "mammal").unwrap();
+        builder.sort_under("cat", "mammal").unwrap();
+        builder.license_sort("text", "animal").unwrap();
+        let form = builder.build().unwrap();
+        let taxonomy_fingerprint = form.taxonomy().unwrap().fingerprint().unwrap();
+        let mark = FeatureMark::optional(additive("is_dog", col("text").eq(lit("dog"))), parsed("[text='dog']"))
+            .of_each_row();
+        let meta = MetaFrame::build(spec("model:animals"), None, vec![mark],
+            Plan::from_dataset(corpus.dataset().clone())).unwrap().with_schema(form);
+        let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
+        let premise = frame.language_from_feature("is_dog", "dogs").unwrap();
+        frame.admit_modules(vec![premise.clone()]).unwrap();
+        let derived = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal").unwrap();
+        frame.admit_modules(vec![premise.clone(), derived.clone()]).unwrap();
+
+        let valid_dot = Dot::new();
+        let valid = FrameFolder::open(&valid_dot.0).unwrap();
+        valid.write_logic_frame(&frame).unwrap();
+        valid.verify().expect("saved rule and row evidence replay");
+        assert_eq!(valid.read_lf(0).unwrap().logic.module("mammals").unwrap().fingerprint(), derived.fingerprint());
+        assert!(valid.inspect().unwrap().to_string().contains(
+            "inference is_mammal: premise dogs on text=dog below mammal"));
+        let carried = valid.resume_logic().unwrap().then(
+            spec("model:next"),
+            vec![FeatureMark::contingent(additive("again", col("text").eq(lit("dog"))))],
+            |plan| plan, &PlanEnv::new(), EvalMode::Fit,
+        ).unwrap();
+        valid.write_logic_frame(&carried).unwrap();
+        valid.verify().expect("the carried rule replays from its originating stage");
+
+        // Internal fingerprints and ports are consistent; only replay finds the false row.
+        let mut false_judgment = derived.feature_judgment().unwrap().clone();
+        false_judgment.values.insert("doc/1".into(), Some("true".into()));
+        let forged = LanguageModule::from_inferred_judgment("mammals", false_judgment, &premise,
+            "text", "dog", "mammal", &taxonomy_fingerprint);
+        frame.admit_modules(vec![premise.clone(), forged]).unwrap();
+        let false_dot = Dot::new();
+        let false_folder = FrameFolder::open(&false_dot.0).unwrap();
+        false_folder.write_logic_frame(&frame).unwrap();
+        match false_folder.verify() {
+            Err(FrameFolderError::Malformed { reason, .. }) =>
+                assert!(reason.contains("saved conclusion differs from rule replay"), "{reason}"),
+            other => panic!("expected inference replay refusal, got {other:?}"),
+        }
+
+        let mut false_premise_judgment = premise.feature_judgment().unwrap().clone();
+        false_premise_judgment.values.insert("doc/1".into(), Some("true".into()));
+        let forged_premise = LanguageModule::from_feature_judgment("dogs", false_premise_judgment,
+            premise.provenance().selection.clone());
+        let forged_derived = LanguageModule::from_inferred_judgment("mammals",
+            derived.feature_judgment().unwrap().clone(), &forged_premise,
+            "text", "dog", "mammal", &taxonomy_fingerprint);
+        frame.admit_modules(vec![forged_premise, forged_derived]).unwrap();
+        let premise_dot = Dot::new();
+        let premise_folder = FrameFolder::open(&premise_dot.0).unwrap();
+        premise_folder.write_logic_frame(&frame).unwrap();
+        match premise_folder.verify() {
+            Err(FrameFolderError::Malformed { reason, .. }) =>
+                assert!(reason.contains("saved premise differs from the originating Feature column"), "{reason}"),
+            other => panic!("expected premise replay refusal, got {other:?}"),
+        }
     }
 
     #[test]

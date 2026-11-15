@@ -26,6 +26,7 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
+use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
@@ -40,13 +41,52 @@ use crate::collections::dataset::logic::{
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
-use crate::collections::dataset::model::prep::{FeatureMark, Subject};
-use crate::collections::dataset::model::seed::one_test;
+use crate::collections::dataset::model::prep::FeatureMark;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::collections::dataset::Dataset;
 use crate::form::program::ProgramFeature;
 use crate::ml::nlp::sem::logic::LogicParser;
+
+/// Values of one realized attribute, keyed by Corpus document. Shared by
+/// inference at creation and by its later replay from a saved appearance.
+pub(crate) fn document_values(
+    frame: &GDSDataFrame,
+    attribute: &str,
+) -> Result<BTreeMap<String, Option<String>>, LogicFrameError> {
+    let fileid_column = frame
+        .get_column(DOCUMENT_COL_FILEID)
+        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+    let fileids = fileid_column
+        .str()
+        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+    let column = frame
+        .get_column(attribute)
+        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+    let mut values = BTreeMap::new();
+    for (index, fileid) in fileids.into_iter().enumerate() {
+        let fileid = fileid.ok_or_else(|| {
+            LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
+        })?;
+        let value = column
+            .get(index)
+            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let value = match value {
+            crate::collections::dataframe::pl::AnyValue::Null => None,
+            crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
+            crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
+                Some(text.to_string())
+            }
+            other => Some(other.to_string()),
+        };
+        if values.insert(fileid.to_string(), value).is_some() {
+            return Err(LogicFrameError::FeatureBridge(format!(
+                "document `{fileid}` occurs more than once in the realized attribute"
+            )));
+        }
+    }
+    Ok(values)
+}
 
 /// The `lf` End: a fingerprint of the Corpus base (Documents with their witnesses, each layer at its
 /// guideline), the Logic (admitted modules and their edges), and the formulas.
@@ -458,6 +498,7 @@ impl<D, M> LogicFrame<D, M> {
             stage_end: stage.end.clone(),
             data_type: column.dtype().to_string(),
             values,
+            inference: None,
         };
         Ok(LanguageModule::from_feature_judgment(
             id, judgment, selection,
@@ -489,62 +530,13 @@ impl<D, M> LogicFrame<D, M> {
                 "the admitted premise differs from the current MetaFrame judgment".into(),
             ));
         }
-        let marked = realized
-            .meta_frame()
-            .essence()
-            .features
-            .iter()
-            .find(|marked| {
-                marked.feature.name() == Some(&judgment.feature) && marked.subject == Subject::Row
-            })
-            .ok_or_else(|| {
-                LogicFrameError::FeatureBridge("the premise has no row judgment mark".into())
-            })?;
-        let (attribute, specific_sort) =
-            marked.mark.as_ref().and_then(one_test).ok_or_else(|| {
-                LogicFrameError::FeatureBridge(
-                    "the premise mark is not one attribute-and-sort judgment".into(),
-                )
-            })?;
-        let taxonomy = realized
-            .meta_frame()
-            .schema()
-            .and_then(|schema| schema.taxonomy())
-            .ok_or_else(|| {
-                LogicFrameError::FeatureBridge("the Model's Form has no taxonomy".into())
-            })?;
-        let frame = realized.appearance().table();
-        let fileid_column = frame
-            .get_column(DOCUMENT_COL_FILEID)
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let fileids = fileid_column
-            .str()
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let column = frame
-            .get_column(&attribute)
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let mut witnesses = BTreeMap::new();
-        for (index, fileid) in fileids.into_iter().enumerate() {
-            let fileid = fileid.ok_or_else(|| {
-                LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
-            })?;
-            let value = column
-                .get(index)
-                .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-            let value = match value {
-                crate::collections::dataframe::pl::AnyValue::Null => None,
-                crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
-                crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
-                    Some(text.to_string())
-                }
-                other => Some(other.to_string()),
-            };
-            if witnesses.insert(fileid.to_string(), value).is_some() {
-                return Err(LogicFrameError::FeatureBridge(format!(
-                    "document `{fileid}` occurs more than once in the realized attribute"
-                )));
-            }
-        }
+        let row_judgment = realized
+            .admitted_row_judgment(&judgment.feature)
+            .map_err(LogicFrameError::FeatureBridge)?;
+        let attribute = row_judgment.attribute;
+        let specific_sort = row_judgment.sort;
+        let taxonomy = row_judgment.taxonomy;
+        let witnesses = document_values(realized.appearance().table(), &attribute)?;
         self.logic
             .infer_subsort(
                 premise_id,
@@ -987,6 +979,11 @@ mod tests {
             .infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")
             .unwrap();
         let values = &inferred.feature_judgment().unwrap().values;
+        let rule = inferred.feature_judgment().unwrap().inference.as_ref().unwrap();
+        assert_eq!(rule.premise_id, "dogs");
+        assert_eq!(rule.attribute, "text");
+        assert_eq!(rule.specific, "dog");
+        assert_eq!(rule.general, "mammal");
         assert_eq!(values.get("doc/0"), Some(&Some("true".into())));
         assert_eq!(values.get("doc/1"), Some(&None));
         assert_eq!(values.get("doc/2"), Some(&Some("true".into())));

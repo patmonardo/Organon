@@ -222,6 +222,7 @@ impl Logic {
             stage_end: judgment.stage_end.clone(),
             data_type: judgment.data_type.clone(),
             values,
+            inference: None,
         };
         let fingerprint = taxonomy.fingerprint().map_err(|e| e.to_string())?;
         Ok(LanguageModule::from_inferred_judgment(

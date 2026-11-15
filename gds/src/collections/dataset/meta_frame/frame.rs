@@ -20,22 +20,22 @@
 //! eager: an admitted appearance is a persistent Frame, a realized determination,
 //! and the next stage reads it as such rather than as a deferred plan.
 
-use crate::collections::dataframe::pl::{Column, DataFrame, DataType, Expr, PolarsResult, Scalar};
+use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
 
-use crate::collections::dataframe::{col, lit, when, GDSDataFrame, GDSFrameError, GDSPlan};
-use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
+use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::{
     FeatureMediatingBinding, MediatorId, RationalMediatingFrame,
 };
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::core::taxonomy::{Compatibility, TaxonomyError};
+use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy, TaxonomyError};
 use crate::collections::dataset::model::appropriateness::{
     unify_under, EdgeTyping, Inappropriate, MeaningSchema, RealizedMeanings, SchemaDiff,
 };
 use crate::collections::dataset::model::dependency::{
     DependencyCycle, FeatureDependencies, TypedLink,
 };
-use crate::collections::dataset::model::exec::{execute_essence_in, Execution, ExecutionAction};
+use crate::collections::dataset::model::exec::Execution;
 use crate::collections::dataset::model::image::{realize_image, ImageOptions};
 use crate::collections::dataset::model::prep::{
     prepare_model, prepare_model_forced, FeatureMark, ModelEssence, PreparationError, SeedForce, Subject,
@@ -48,7 +48,9 @@ use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
 
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, Step};
+use crate::collections::dataset::plan::{
+    Admission, EvalMode, JudgmentReport, Plan, PlanEnv, PlanError, PlannerError,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum MetaFrameError {
@@ -86,6 +88,16 @@ pub struct InferenceRecord {
     pub specific_sort: String,
     pub general_sort: String,
     pub taxonomy_fingerprint: String,
+}
+
+/// A row judgment admitted by this stage, read under the Model's Form.
+/// Admission makes the judgment available for inference; its truth still
+/// depends on the rows and is checked when an inference executes.
+/// The Plan and the LogicFrame use this same ground for their inferences.
+pub struct AdmittedRowJudgment<'a> {
+    pub attribute: String,
+    pub sort: String,
+    pub taxonomy: &'a Taxonomy,
 }
 
 /// The Concept as one deferred value: a prepared Model with its Features, and
@@ -177,7 +189,7 @@ impl MetaFrame {
 
     /// Give the Model its meaning schema: the Form, which meanings its faculty can
     /// disclose and where. A Feature whose mark is not appropriate to it is refused
-    /// as [`RefusalReason::Inappropriate`], and the schema persists to later stages.
+    /// as [`crate::collections::dataset::plan::RefusalReason::Inappropriate`], and the schema persists to later stages.
     pub fn with_schema(mut self, schema: MeaningSchema) -> Self {
         self.reprepare(Some(&schema), self.essence.seed_force);
         self.schema = Some(schema);
@@ -315,20 +327,31 @@ impl MetaFrame {
                 .map_err(|ground| SeedReadError { ground, evidence })
         });
 
-        let execution = execute_essence_in(&self.essence, appearance.lazy(), self.schema.as_ref());
-        let admission = Admission::from_execution(&execution);
-
-        let (resolved_plan, inferences) = self.resolve_inferences(&admission, appearance.table().dataframe())?;
-
+        let planner = self.plan
+            .plan_stage(&self.essence, self.schema.as_ref(), &appearance,
+                |premise, admitted| {
+                    let AdmittedRowJudgment { attribute, sort, taxonomy } =
+                        self.admitted_row_judgment(admitted, premise)?;
+                    Ok((attribute, sort, taxonomy))
+                })
+            .map_err(|error| match error {
+                PlannerError::Inference { step, reason } => MetaFrameError::InvalidInference { step, reason },
+                PlannerError::Plan(error) => MetaFrameError::Plan(error),
+            })?;
+        let lowered = planner.downloaded.clone();
+        let execution = &planner.execution;
+        let admission = Admission::from_execution(execution);
+        debug_assert_eq!(planner.admitted.as_slice(), admission.admitted());
         let featured = execution.lazyframe.plan();
-        let lowered_frame = resolved_plan.lower(execution.lazyframe.clone())?;
-        let lowered = lowered_frame.plan();
         lowered
             .resolved()
             .map_err(|error| unresolved(&error.to_string(), &admission))?;
 
-        let collected = lowered_frame.collect().map_err(frame_error)?;
+        let collected = lowered.lazy().collect().map_err(frame_error)?;
         *appearance.table_mut() = GDSDataFrame::new(collected);
+        let judgment_report = planner.analyze_judgments(
+            &self.essence, self.schema.as_ref(), &appearance, seed_input.as_ref(),
+        );
         let end = appearance.table().fingerprint();
         let realized = self
             .schema
@@ -349,7 +372,14 @@ impl MetaFrame {
             end,
             essence: evidenced,
             seed_input,
-            inferences,
+            inferences: planner.inferences.iter().map(|inference| InferenceRecord {
+                premise: inference.premise.clone(),
+                output: inference.output.clone(),
+                attribute: inference.attribute.clone(),
+                specific_sort: inference.specific_sort.clone(),
+                general_sort: inference.general_sort.clone(),
+                taxonomy_fingerprint: inference.taxonomy_fingerprint.clone(),
+            }).collect(),
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
@@ -359,92 +389,27 @@ impl MetaFrame {
             featured,
             lowered,
             realized,
+            judgment_report,
         })
     }
 
-    fn resolve_inferences(&self, admission: &Admission, input: &DataFrame) -> Result<(Plan, Vec<InferenceRecord>), MetaFrameError> {
-        let mut expressions = std::collections::BTreeMap::new();
-        let mut records = Vec::new();
-        let mut used_outputs = std::collections::BTreeSet::new();
-        for (step, authored) in self.plan.steps().iter().enumerate() {
-            let Step::InferSubsort { premise, general_sort, output } = authored else { continue };
-            let fail = |reason: String| MetaFrameError::InvalidInference { step, reason };
-            if premise.is_empty() || output.is_empty() || general_sort.is_empty() {
-                return Err(fail("premise, sort, and output must be named".to_string()));
-            }
-            if !admission.admitted().iter().any(|name| name == premise) {
-                return Err(fail(format!("premise Feature `{premise}` was not admitted")));
-            }
-            let marked = self.essence.features.iter()
-                .find(|marked| marked.feature.name() == Some(premise.as_str()) && marked.subject == Subject::Row)
-                .ok_or_else(|| fail(format!("`{premise}` is not a judgment of each row")))?;
-            let (attribute, specific_sort) = marked.mark.as_ref().and_then(one_test)
-                .ok_or_else(|| fail(format!("`{premise}` is not one attribute-and-sort judgment")))?;
-            let taxonomy = self.schema.as_ref().and_then(|schema| schema.taxonomy())
-                .ok_or_else(|| fail("the Model's Form has no taxonomy".to_string()))?;
-            if !taxonomy.subsumes(general_sort, &specific_sort).map_err(|error| fail(error.to_string()))? {
-                return Err(fail(format!("`{specific_sort}` is not at or below `{general_sort}` in the Form")));
-            }
-            if output == premise || input.column(output).is_ok()
-                || self.essence.features.iter().any(|feature| feature.feature.name() == Some(output.as_str()))
-                || self.plan.added_columns().iter().any(|name| name == output)
-                || !used_outputs.insert(output.clone()) {
-                return Err(fail(format!("output `{output}` would overwrite an existing column or Feature")));
-            }
-            let cases = taxonomy.cases(&specific_sort);
-            let matches_specific = cases.iter().fold(lit(false), |any, case| any.or(col(&attribute).eq(lit(case.as_str()))));
-            let warranted = col(premise).eq(lit(true)).and(matches_specific);
-            expressions.insert(step, when(warranted).then(lit(true)).otherwise(Expr::Literal(Scalar::null(DataType::Null).into())).alias(output));
-            records.push(InferenceRecord {
-                premise: premise.clone(), output: output.clone(), attribute,
-                specific_sort, general_sort: general_sort.clone(),
-                taxonomy_fingerprint: taxonomy.fingerprint().map_err(|error| fail(error.to_string()))?,
-            });
+    fn admitted_row_judgment<'a>(
+        &'a self,
+        admitted: &[String],
+        feature: &str,
+    ) -> Result<AdmittedRowJudgment<'a>, String> {
+        if !admitted.iter().any(|name| name == feature) {
+            return Err(format!("premise Feature `{feature}` was not admitted"));
         }
-        Ok((self.plan.with_inference_expressions(&expressions), records))
+        let marked = self.essence.features.iter()
+            .find(|marked| marked.feature.name() == Some(feature) && marked.subject == Subject::Row)
+            .ok_or_else(|| format!("`{feature}` is not a judgment of each row"))?;
+        let (attribute, sort) = marked.mark.as_ref().and_then(one_test)
+            .ok_or_else(|| format!("`{feature}` is not one attribute-and-sort judgment"))?;
+        let taxonomy = self.schema.as_ref().and_then(|schema| schema.taxonomy())
+            .ok_or_else(|| "the Model's Form has no taxonomy".to_string())?;
+        Ok(AdmittedRowJudgment { attribute, sort, taxonomy })
     }
-}
-
-/// Why a Feature did not appear.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RefusalReason {
-    /// Its mark contradicts the Model's essence.
-    ContradictsEssence,
-    /// It is not additive, or does not resolve against the frame.
-    Unrealizable,
-    /// Preparation could not decide it, so it was deferred.
-    Deferred,
-    /// Its mark is not appropriate to the Model's meaning schema: ill-typed in the
-    /// Model. The Form is checked before the Essence, so a mark that is both
-    /// inappropriate and contradictory is reported as this.
-    Inappropriate,
-    /// A Feature it reads a column from was refused, so the column is not there. The
-    /// ground names the Feature and why it was refused.
-    DependsOnRefused,
-    /// It reads a column as one sort, but the Feature that provides it promises a
-    /// broader one: the dependency is ill typed under the Model's Form.
-    IllTypedDependency,
-}
-
-impl RefusalReason {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::ContradictsEssence => "contradicts-essence",
-            Self::Unrealizable => "unrealizable",
-            Self::Deferred => "deferred",
-            Self::Inappropriate => "inappropriate",
-            Self::DependsOnRefused => "depends-on-refused",
-            Self::IllTypedDependency => "ill-typed-dependency",
-        }
-    }
-}
-
-/// One Feature that did not appear, with the reason and its ground.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Refusal {
-    pub feature: String,
-    pub reason: RefusalReason,
-    pub ground: String,
 }
 
 /// The record one stage leaves behind: which Model ran, what it admitted and
@@ -522,102 +487,6 @@ pub struct BrokenPromise {
     pub offending: std::collections::BTreeSet<String>,
 }
 
-/// What was admitted and what was refused, with reasons. The refusals are the
-/// MetaFrame's record of determinate nonappearance: they are kept, not dropped,
-/// and [`Admission::refusals_frame`] makes them queryable with Polars.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Admission {
-    admitted: Vec<String>,
-    refused: Vec<Refusal>,
-}
-
-impl Admission {
-    fn from_execution(execution: &Execution) -> Self {
-        let mut admission = Self::default();
-        for (index, executed) in execution.features.iter().enumerate() {
-            let feature = executed
-                .name
-                .clone()
-                .unwrap_or_else(|| format!("feature-{index}"));
-            let refusal = match executed.action {
-                ExecutionAction::AppliedRequired | ExecutionAction::AppliedContingent => {
-                    admission.admitted.push(feature);
-                    continue;
-                }
-                ExecutionAction::SkippedImpossible => (
-                    RefusalReason::ContradictsEssence,
-                    match &executed.mark {
-                        Some(mark) => {
-                            format!("{}: {}", executed.derivation.note, format_featstruct(mark))
-                        }
-                        None => executed.derivation.note.clone(),
-                    },
-                ),
-                ExecutionAction::SkippedUnrealizable => (
-                    RefusalReason::Unrealizable,
-                    executed.ground.clone().unwrap_or_default(),
-                ),
-                ExecutionAction::SkippedInappropriate => (
-                    RefusalReason::Inappropriate,
-                    executed.ground.clone().unwrap_or_default(),
-                ),
-                ExecutionAction::SkippedDependency => (
-                    RefusalReason::DependsOnRefused,
-                    executed.ground.clone().unwrap_or_default(),
-                ),
-                ExecutionAction::SkippedIllTyped => (
-                    RefusalReason::IllTypedDependency,
-                    executed.ground.clone().unwrap_or_default(),
-                ),
-                ExecutionAction::SkippedDeferred => {
-                    (RefusalReason::Deferred, executed.derivation.note.clone())
-                }
-            };
-            admission.refused.push(Refusal {
-                feature,
-                reason: refusal.0,
-                ground: refusal.1,
-            });
-        }
-        admission
-    }
-
-    pub fn admitted(&self) -> &[String] {
-        &self.admitted
-    }
-
-    pub fn refused(&self) -> &[Refusal] {
-        &self.refused
-    }
-
-    pub fn is_admitted(&self, feature: &str) -> bool {
-        self.admitted.iter().any(|name| name == feature)
-    }
-
-    /// The refusals as a DataFrame with columns `feature`, `reason`, `ground`.
-    pub fn refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
-        let column = |name: &str, values: Vec<String>| Column::new(name.into(), values);
-        let frame = DataFrame::new_infer_height(vec![
-            column(
-                "feature",
-                self.refused.iter().map(|r| r.feature.clone()).collect(),
-            ),
-            column(
-                "reason",
-                self.refused
-                    .iter()
-                    .map(|r| r.reason.as_str().to_string())
-                    .collect(),
-            ),
-            column(
-                "ground",
-                self.refused.iter().map(|r| r.ground.clone()).collect(),
-            ),
-        ])?;
-        Ok(GDSDataFrame::new(frame))
-    }
-}
-
 /// The expanded MetaFrame: the DataFrame appearance together with everything
 /// that determined it. This is the identity-in-difference LogicFrame returns:
 /// neither side is discarded.
@@ -630,9 +499,15 @@ pub struct MetaFrameMaterialization {
     featured: GDSPlan,
     lowered: GDSPlan,
     realized: Option<RealizedMeanings>,
+    judgment_report: JudgmentReport,
 }
 
 impl MetaFrameMaterialization {
+    /// The Planner's final analysis of this stage's judgments.
+    pub fn judgments(&self) -> JudgmentReport {
+        self.judgment_report.clone()
+    }
+
     pub fn meta_frame(&self) -> &MetaFrame {
         &self.meta_frame
     }
@@ -717,6 +592,11 @@ impl MetaFrameMaterialization {
     /// What this stage admitted and refused.
     pub fn admission(&self) -> &Admission {
         &self.stage().admission
+    }
+
+    /// The admitted row judgment and its Form in this materialized stage.
+    pub fn admitted_row_judgment(&self, feature: &str) -> Result<AdmittedRowJudgment<'_>, String> {
+        self.meta_frame.admitted_row_judgment(self.admission().admitted(), feature)
     }
 
     /// The Box 3 image: the Model's account of what it committed to, refusals
@@ -939,7 +819,7 @@ mod tests {
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelView};
     use crate::collections::dataset::model::builder::FormBuilder;
-    use crate::collections::dataset::plan::PlanSource;
+    use crate::collections::dataset::plan::{PlanSource, RefusalReason};
     use crate::tbl_def;
 
     use super::*;
@@ -1009,6 +889,9 @@ mod tests {
         let frame = MetaFrame::build(spec("model:animals"), Some(parse_featstruct("[kind='animal']").unwrap()), vec![mark], plan)
             .unwrap().with_schema(schema);
         let out = frame.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
+        let judgment = out.admitted_row_judgment("is_dog").unwrap();
+        assert_eq!((judgment.attribute.as_str(), judgment.sort.as_str()), ("kind", "dog"));
+        assert!(out.admitted_row_judgment("absent").is_err());
         let answers: Vec<Option<bool>> = out.appearance().table().dataframe().column("inferred_mammal")
             .unwrap().bool().unwrap().into_iter().collect();
         assert_eq!(answers, [Some(true), None, None]);
@@ -1169,6 +1052,11 @@ mod tests {
         assert_eq!(
             materialized.lowered().kinds(),
             ["Select", "Filter", "HStack", "DataFrameScan"]
+        );
+        let replayed = materialized.base().plan().lazy().collect().expect("Base plan replays");
+        assert_eq!(
+            GDSDataFrame::new(replayed).fingerprint(),
+            materialized.appearance().table().fingerprint()
         );
         let names = |schema: crate::collections::dataframe::pl::SchemaRef| -> Vec<String> {
             schema.iter_names().map(|name| name.to_string()).collect()
@@ -2238,7 +2126,7 @@ mod tests {
     /// So two sibling marks of one attribute (`[kind='mammal']`, `[kind='fish']`) conflict, and which one is
     /// refused depends on which is listed first; each, alone, is admitted. That is right for assertions about the
     /// Model. A judgment of each row (`.of_each_row()`, `Subject::Row`) does not take part in the accumulation:
-    /// see `meta_frame::judgment::tests::sibling_judgments_are_admitted_in_either_order...`.
+    /// see `plan::judgment::tests::sibling_judgments_are_admitted_in_either_order...`.
     #[test]
     fn diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order() {
         use crate::collections::dataset::model::builder::FormBuilder;
