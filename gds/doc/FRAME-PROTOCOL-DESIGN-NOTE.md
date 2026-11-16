@@ -1,7 +1,11 @@
 # Design note: the Frame protocol (`core/frame.rs`)
 
-Status: draft, 2026-11-13. Nothing here is built. Layer: Kernel. Target: rationale coherence. It is deliberately
-small: the lifecycle of Falsity (`ADR-2026-11-13-LIFECYCLE-OF-FALSITY.md`) is parked and is not assumed here.
+Status: historical draft, 2026-11-13. Parts have since been implemented; the
+proposed moves below are not a statement of current code. Layer: Kernel.
+Target: rationale coherence. The lifecycle of Falsity
+(`ADR-2026-11-13-LIFECYCLE-OF-FALSITY.md`) is parked and is not assumed here.
+
+For the current implemented schema and folder layout, see `FRAME-SCHEMA-MAP.md`.
 
 ## 1. Decisions taken (author)
 

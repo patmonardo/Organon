@@ -7,9 +7,9 @@
 //! .frame/
 //! ├── frame.parquet           manifest: version, and the layout as (level, concept) rows
 //! ├── bf/  dataframe/ lazyframe/ plan/            <GDSDataFrame, GDSLazyFrame, GDSPlan>
-//! ├── mf/  model/ feature/ plan/ admission/ image/   <Model, Feature, Plan>
+//! ├── mf/  model/ feature/ plan/ image/              <Model, Feature, Plan>
 //! ├── lf/  corpus/ language/ logic/               <Corpus, Language, Logic>
-//! └── history/                one record per stage: the stream
+//! └── history/                instance and Concept fingerprints per stage
 //! ```
 //!
 //! A stage is a Frame in the sense of a *vijnana*, the Concept united with its

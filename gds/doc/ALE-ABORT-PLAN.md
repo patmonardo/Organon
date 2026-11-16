@@ -16,7 +16,8 @@ by retaining the Model's admissions, refusals, and revision evidence.
 - NLTK-style `FeatStruct` values, unification, reentrancy, and `MeaningSchema`
   checks over those values. `JudgmentInput::optional/required` supplies a partial
   structure; preparation and MetaFrame materialization record its standing.
-- Taxonomy's hierarchy operations needed by Model, Corpus, and Logic. Its sole
+- Taxonomy's concept hierarchy is retained as part of Kantian Logic, with
+  operations needed by Model, Corpus, and Logic. Its sole
   graph representation is `core/graph.rs::Graph`, backed by one adjacency map.
   `dag_frame.rs` remains for derived Polars closure and roll-up calculations;
   the slower alternate closure implementation was removed.
@@ -36,7 +37,7 @@ by retaining the Model's admissions, refusals, and revision evidence.
   serialization now use the graph in `core/graph.rs`.
 
 A saved ALE Signature is recognized as a legacy payload and explicitly refused
-with `ModuleError::RetiredSignature`. It is not silently reinterpreted. The
+with `ModuleError::RetiredSignature`. It is not silently reinterpreted.
 The separate, older `DatasetWorkspace` folder helper under `core/workspace/`
 was also removed after confirming that only its own tests and two examples used
 it. `FrameFolder` remains the Dataset persistence path. Existing dataset files
@@ -45,7 +46,8 @@ on disk were not touched.
 ## Checked
 
 `cargo check -p gds --all-targets` passed. `cargo test -p gds --lib` passed:
-4,537 tests passed, 16 ignored. `dataset_language_form` runs with explicit
+4,532 tests passed, 16 ignored after the workspace helper removal.
+`dataset_language_form` runs with explicit
 `FeatStruct` judgments, and `dataset_judgment` still runs its row admissions,
 refusals, empirical evidence, and revision comparisons. The old Language
 Signature payload refusal has a focused test. A test expecting duplicate
