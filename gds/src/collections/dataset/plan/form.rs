@@ -3,7 +3,7 @@
 use crate::collections::dataset::core::taxonomy::{Compatibility, TaxonomyError};
 use crate::collections::dataset::model::appropriateness::{MeaningSchema, SchemaDiff};
 
-use super::plan::Plan;
+use super::component::Plan;
 use super::prep::ModelEssence;
 
 /// What a proposed Form would change in the current Model and Features.

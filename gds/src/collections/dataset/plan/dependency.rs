@@ -23,7 +23,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use super::plan::Plan;
+use super::component::Plan;
 use super::prep::PreparedFeature;
 use super::prep::ModelEssence;
 use crate::collections::dataframe::GDSDataFrame;

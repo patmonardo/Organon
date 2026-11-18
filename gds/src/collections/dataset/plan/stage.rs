@@ -16,7 +16,7 @@ use std::collections::BTreeSet;
 use super::decision::Admission;
 use super::image::{realize_image, ImageOptions};
 use super::judgment::JudgmentReport;
-use super::plan::{Plan, PlanInference, PlannerError};
+use super::component::{Plan, PlanInference, PlannerError};
 use super::prep::{ModelEssence, Subject};
 use super::runtime::{EvalMode, PlanEnv, PlanError};
 

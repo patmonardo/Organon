@@ -5,7 +5,7 @@ use crate::collections::dataset::feature::mediator::{
 };
 
 use super::decision::Admission;
-use super::plan::Plan;
+use super::component::Plan;
 use super::prep::ModelEssence;
 
 impl Plan {

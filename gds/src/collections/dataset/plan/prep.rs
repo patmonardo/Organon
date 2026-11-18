@@ -351,7 +351,7 @@ pub fn prepare_model_forced(
     )
 }
 
-impl super::plan::Plan {
+impl super::component::Plan {
     /// Prepare the Model and its marked Features for a new stage.
     pub(crate) fn prepare_essence(
         &self,

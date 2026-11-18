@@ -1,10 +1,11 @@
-//! The Frame protocol: what a Frame is, and what a Component must say to be part of one.
+//! The Frame protocol: what a Frame is, and what a Pipeline Component must say to be part of one.
 //!
-//! A Frame (`bf`, `mf`, `lf`) is a Begin:End instance with a triad of Concepts. Each Concept contributes **named DataFrames** in
-//! its own schema, and nothing else: no JSON, no text. This module is the common ground of the two tiers:
+//! A Frame (`bf`, `mf`, `lf`) is a Begin:End instance defined by three Pipeline Components. Together these Frames form
+//! the object execution environment. Each Component contributes **named DataFrames** through its driver in
+//! its own schema, and nothing else to this protocol: no JSON, no text. This module is the common ground of the two tiers:
 //!
 //! - the **Idea root** (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) is rigid: it chains instances by
-//!   fingerprint, and asks each Concept for its frames;
+//!   fingerprint, and asks each Component's driver for its frames;
 //! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
 //!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them
 //!   ([`ConceptDriver::from_frames`]). The protocol's Concept name does not require a separate Rust `Concept` type.
