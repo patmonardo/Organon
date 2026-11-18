@@ -6,17 +6,23 @@
 //! - [`Variable`], [`Expression`] (single enum: variables, constants,
 //!   application, lambda, quantifiers, booleans, equality, negation).
 //! - Capture-avoiding substitution ([`Expression::replace`]).
-//! - Free variables, constants, all variables.
+//! - Free variables, individual constants, predicates, substitution variables.
+//! - All variables including binders ([`Expression::all_variables`]).
+//! - Alpha-equivalence ([`Expression::alpha_equivalent`]).
 //! - Alpha-conversion ([`Expression::alpha_convert`]).
 //! - Beta-reduction + structural simplification ([`Expression::simplify`]).
-//! - Pretty-printing matching NLTK conventions.
+//! - Scope-preserving pretty-printing (NLTK syntax, explicit parentheses).
 //! - [`LogicParser`] — recursive-descent parser with explicit precedence.
 //! - NLTK conventions for individual / function / event variables
-//!   (`u..z`, uppercase, `e\d*`).
+//!   (lowercase except `e`, uppercase, `e\d*`).
 //!
 //! Deferred (will be added in follow-on slices):
 //! - The full type system (`Type`, `ComplexType`, `typecheck`).
-//! - Skolemization (own module: `sem::skolemize`).
+//! - `normalize`, visitor hooks, and replacement of bound occurrences.
+//!
+//! Skolemization is implemented in the companion `sem::skolemize` module.
+//! Other deferred integrations:
+//!
 //! - `SubstituteBindingsI` integration with
 //!   [`crate::collections::dataset::feature::featstruct::FeatBindings`].
 //! - Quote-character handling in the parser
@@ -45,11 +51,11 @@ impl Variable {
     }
 
     /// Returns true if `name` matches NLTK's individual-variable convention:
-    /// a single letter `u..z` optionally followed by digits.
+    /// a single lowercase ASCII letter other than `e`, followed by digits.
     pub fn is_individual_name(name: &str) -> bool {
         let mut chars = name.chars();
         match chars.next() {
-            Some(c) if matches!(c, 'u'..='z') => chars.all(|c| c.is_ascii_digit()),
+            Some(c) if c.is_ascii_lowercase() && c != 'e' => chars.all(|c| c.is_ascii_digit()),
             _ => false,
         }
     }
@@ -260,7 +266,7 @@ impl Expression {
         }
     }
 
-    /// Constants used in this expression. Mirrors NLTK
+    /// Individual constants, excluding predicate heads. Mirrors NLTK
     /// `Expression.constants()`.
     pub fn constants(&self) -> BTreeSet<String> {
         let mut out = BTreeSet::new();
@@ -275,7 +281,9 @@ impl Expression {
             }
             Expression::Variable(_) => {}
             Expression::Application(f, x) => {
-                f.collect_constants(out);
+                if !matches!(**f, Expression::Variable(_) | Expression::Constant(_)) {
+                    f.collect_constants(out);
+                }
                 x.collect_constants(out);
             }
             Expression::Negated(e) => e.collect_constants(out),
@@ -294,9 +302,55 @@ impl Expression {
         }
     }
 
-    /// All variables occurring anywhere in the expression (free or bound).
-    /// Mirrors NLTK `Expression.variables()`.
+    /// Variables eligible for binding substitution, as in NLTK: free
+    /// variables plus constants/predicates whose names start with `?` or `@`.
     pub fn variables(&self) -> BTreeSet<Variable> {
+        let mut out = self.free();
+        for name in self.constants().into_iter().chain(self.predicates()) {
+            if name.starts_with(['?', '@']) {
+                out.insert(Variable::new(name));
+            }
+        }
+        out
+    }
+
+    /// Constant symbols used as predicate/function heads, as in NLTK.
+    pub fn predicates(&self) -> BTreeSet<String> {
+        let mut out = BTreeSet::new();
+        self.collect_predicates(&mut out);
+        out
+    }
+
+    fn collect_predicates(&self, out: &mut BTreeSet<String>) {
+        match self {
+            Self::Application(f, x) => {
+                if let Self::Constant(name) = &**f {
+                    out.insert(name.clone());
+                } else {
+                    f.collect_predicates(out);
+                }
+                x.collect_predicates(out);
+            }
+            Self::Negated(body)
+            | Self::Lambda(_, body)
+            | Self::Exists(_, body)
+            | Self::All(_, body)
+            | Self::Iota(_, body) => body.collect_predicates(out),
+            Self::And(a, b)
+            | Self::Or(a, b)
+            | Self::Imp(a, b)
+            | Self::Iff(a, b)
+            | Self::Equality(a, b) => {
+                a.collect_predicates(out);
+                b.collect_predicates(out);
+            }
+            Self::Variable(_) | Self::Constant(_) => {}
+        }
+    }
+
+    /// All variables, including binders. Used for capture avoidance;
+    /// deliberately distinct from NLTK's `variables()` query.
+    pub fn all_variables(&self) -> BTreeSet<Variable> {
         let mut out = BTreeSet::new();
         self.collect_variables(&mut out);
         out
@@ -334,7 +388,7 @@ impl Expression {
     // ----- substitution ----------------------------------------------------
 
     /// Capture-avoiding substitution: replace free occurrences of `var`
-    /// with `replacement`. Mirrors NLTK
+    /// with `replacement`, including named constants/predicates. Mirrors NLTK
     /// `Expression.replace(var, replacement, replace_bound=False)` for the
     /// `replace_bound=False` case (the standard one).
     pub fn replace(&self, var: &Variable, replacement: &Expression) -> Expression {
@@ -349,6 +403,7 @@ impl Expression {
     ) -> Expression {
         match self {
             Expression::Variable(v) if v == var => replacement.clone(),
+            Expression::Constant(name) if name == var.name() => replacement.clone(),
             Expression::Variable(_) | Expression::Constant(_) => self.clone(),
             Expression::Application(f, x) => Expression::app(
                 f.replace_inner(var, replacement, repl_free),
@@ -391,8 +446,21 @@ impl Expression {
     }
 
     /// α-convert: rename a binder's variable. Walks the body with
-    /// capture-avoiding substitution.
+    /// capture-avoiding substitution. Returns `None` for non-binders, invalid
+    /// names, or a target name that would capture a free variable.
     pub fn alpha_convert(&self, new_var: Variable) -> Option<Expression> {
+        let (bound, body) = match self {
+            Expression::Lambda(v, body)
+            | Expression::All(v, body)
+            | Expression::Exists(v, body)
+            | Expression::Iota(v, body) => (v, body),
+            _ => return None,
+        };
+        if !Variable::is_variable_name(new_var.name())
+            || (&new_var != bound && body.free().contains(&new_var))
+        {
+            return None;
+        }
         match self {
             Expression::Lambda(v, body) => Some(Expression::lambda(
                 new_var.clone(),
@@ -412,6 +480,65 @@ impl Expression {
             )),
             _ => None,
         }
+    }
+
+    /// Equality modulo bound-variable renaming. Rust `Eq`, `Ord` and `Hash`
+    /// remain structural so ordered collections keep a consistent contract.
+    pub fn alpha_equivalent(&self, other: &Expression) -> bool {
+        fn compare(
+            a: &Expression,
+            b: &Expression,
+            left: &mut Vec<Variable>,
+            right: &mut Vec<Variable>,
+        ) -> bool {
+            match (a, b) {
+                (Expression::Variable(x), Expression::Variable(y)) => {
+                    match (
+                        left.iter().rposition(|v| v == x),
+                        right.iter().rposition(|v| v == y),
+                    ) {
+                        (Some(i), Some(j)) => i == j,
+                        (None, None) => x == y,
+                        _ => false,
+                    }
+                }
+                (Expression::Constant(x), Expression::Constant(y)) => x == y,
+                (Expression::Lambda(x, a), Expression::Lambda(y, b))
+                | (Expression::All(x, a), Expression::All(y, b))
+                | (Expression::Exists(x, a), Expression::Exists(y, b))
+                | (Expression::Iota(x, a), Expression::Iota(y, b)) => {
+                    left.push(x.clone());
+                    right.push(y.clone());
+                    let equal = compare(a, b, left, right);
+                    left.pop();
+                    right.pop();
+                    equal
+                }
+                (Expression::Negated(a), Expression::Negated(b)) => compare(a, b, left, right),
+                (Expression::Application(a, b), Expression::Application(c, d))
+                | (Expression::And(a, b), Expression::And(c, d))
+                | (Expression::Or(a, b), Expression::Or(c, d))
+                | (Expression::Imp(a, b), Expression::Imp(c, d))
+                | (Expression::Iff(a, b), Expression::Iff(c, d))
+                | (Expression::Equality(a, b), Expression::Equality(c, d)) => {
+                    compare(a, c, left, right) && compare(b, d, left, right)
+                }
+                _ => false,
+            }
+        }
+        compare(self, other, &mut Vec::new(), &mut Vec::new())
+    }
+
+    /// Return the application head and arguments in source order.
+    pub fn uncurry(&self) -> (&Expression, Vec<&Expression>) {
+        let mut args = Vec::new();
+        let mut head = self;
+        while let Self::Application(f, x) = head {
+            args.push(&**x);
+            head = f;
+        }
+        args.reverse();
+        (head, args)
     }
 
     // ----- simplification --------------------------------------------------
@@ -463,7 +590,7 @@ fn bind_replace(
     // replacement, alpha-rename it first.
     let (binder, body_renamed) = if repl_free.contains(bv) {
         let mut used = repl_free.clone();
-        used.extend(body.variables());
+        used.extend(body.all_variables());
         used.insert(var.clone());
         used.insert(bv.clone());
         let fresh = unique_variable(Some(bv.name()), &used);
@@ -487,12 +614,56 @@ impl fmt::Display for Expression {
         match self {
             Expression::Variable(v) => write!(f, "{}", v),
             Expression::Constant(c) => write!(f, "{}", c),
-            Expression::Application(func, arg) => write!(f, "{}({})", func, arg),
-            Expression::Lambda(v, body) => write!(f, "\\{}.{}", v, body),
+            Expression::Application(func, arg) => {
+                let (head, args) = self.uncurry();
+                if matches!(head, Expression::Variable(_) | Expression::Constant(_)) {
+                    write!(f, "{}(", head)?;
+                    for (i, arg) in args.iter().enumerate() {
+                        if i > 0 {
+                            write!(f, ",")?;
+                        }
+                        write!(f, "{}", arg)?;
+                    }
+                    write!(f, ")")
+                } else {
+                    write!(f, "({})({})", func, arg)
+                }
+            }
+            Expression::Lambda(v, body) => {
+                write!(f, "\\{}.", v)?;
+                if matches!(&**body, Expression::Application(_, _))
+                    && !matches!(
+                        body.uncurry().0,
+                        Expression::Variable(_) | Expression::Constant(_)
+                    )
+                {
+                    write!(f, "({})", body)
+                } else {
+                    write!(f, "{}", body)
+                }
+            }
             Expression::Exists(v, body) => write!(f, "exists {}.{}", v, body),
             Expression::All(v, body) => write!(f, "all {}.{}", v, body),
             Expression::Iota(v, body) => write!(f, "iota {}.{}", v, body),
-            Expression::Negated(e) => write!(f, "-{}", e),
+            Expression::Negated(e) => {
+                if (matches!(&**e, Expression::Application(_, _))
+                    && !matches!(
+                        e.uncurry().0,
+                        Expression::Variable(_) | Expression::Constant(_)
+                    ))
+                    || matches!(
+                        **e,
+                        Expression::Lambda(_, _)
+                            | Expression::Exists(_, _)
+                            | Expression::All(_, _)
+                            | Expression::Iota(_, _)
+                    )
+                {
+                    write!(f, "-({})", e)
+                } else {
+                    write!(f, "-{}", e)
+                }
+            }
             Expression::And(a, b) => write!(f, "({} & {})", a, b),
             Expression::Or(a, b) => write!(f, "({} | {})", a, b),
             Expression::Imp(a, b) => write!(f, "({} -> {})", a, b),
@@ -734,11 +905,11 @@ fn tokenize(input: &str) -> Result<Vec<Tok>, LogicParseError> {
 }
 
 fn is_ident_start(c: char) -> bool {
-    c.is_ascii_alphabetic() || c == '_'
+    c.is_alphanumeric() || matches!(c, '_' | '?' | '@')
 }
 
 fn is_ident_continue(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_'
+    is_ident_start(c)
 }
 
 // ---- parser core ----------------------------------------------------------
@@ -753,13 +924,17 @@ struct Parser<'a> {
 //   imp  : 2
 //   or   : 3
 //   and  : 4
-//   eq/neq : 5
-//   (negation, application: handled at unary/postfix layers)
+//   quantifiers: 5; eq/neq: 6; application: 7; not: 8; lambda: 9
+// All binary connectives are left associative, matching NLTK.
 const PREC_IFF: u8 = 1;
 const PREC_IMP: u8 = 2;
 const PREC_OR: u8 = 3;
 const PREC_AND: u8 = 4;
-const PREC_EQ: u8 = 5;
+const PREC_QUANT: u8 = 5;
+const PREC_EQ: u8 = 6;
+const PREC_APP: u8 = 7;
+const PREC_NOT: u8 = 8;
+const PREC_LAMBDA: u8 = 9;
 
 impl<'a> Parser<'a> {
     fn peek(&self) -> Option<&Tok> {
@@ -803,9 +978,13 @@ impl<'a> Parser<'a> {
         let mut lhs = self.parse_unary()?;
         loop {
             let Some(t) = self.peek() else { break };
+            if t.kind == TokKind::LParen && PREC_APP >= min_prec {
+                lhs = self.parse_arguments(lhs)?;
+                continue;
+            }
             let (prec, right_assoc) = match &t.kind {
-                TokKind::Iff => (PREC_IFF, true),
-                TokKind::Imp => (PREC_IMP, true),
+                TokKind::Iff => (PREC_IFF, false),
+                TokKind::Imp => (PREC_IMP, false),
                 TokKind::Or => (PREC_OR, false),
                 TokKind::And => (PREC_AND, false),
                 TokKind::Eq | TokKind::Neq => (PREC_EQ, false),
@@ -838,14 +1017,25 @@ impl<'a> Parser<'a> {
         match &t.kind {
             TokKind::Not => {
                 self.bump();
-                let body = self.parse_unary()?;
+                let body = self.parse_expr(PREC_NOT)?;
                 Ok(Expression::not(body))
             }
             TokKind::Lambda => self.parse_binder(BinderKind::Lambda),
             TokKind::Exists => self.parse_binder(BinderKind::Exists),
             TokKind::All => self.parse_binder(BinderKind::All),
             TokKind::Iota => self.parse_binder(BinderKind::Iota),
-            _ => self.parse_app(),
+            _ => {
+                let head = self.parse_atom()?;
+                // NLTK consumes the first argument group of a bare symbol
+                // even in a lambda/negation body (handle_variable).
+                if matches!(head, Expression::Variable(_) | Expression::Constant(_))
+                    && self.peek().is_some_and(|t| t.kind == TokKind::LParen)
+                {
+                    self.parse_arguments(head)
+                } else {
+                    Ok(head)
+                }
+            }
         }
     }
 
@@ -853,24 +1043,16 @@ impl<'a> Parser<'a> {
         self.bump(); // consume binder keyword
                      // Allow `\x y. body` as sugar for `\x. \y. body`.
         let mut vars = Vec::new();
-        loop {
-            let Some(t) = self.peek() else {
-                return self.err_eof("variable");
-            };
-            match &t.kind {
-                TokKind::Ident(name) => {
-                    let v = Variable::new(name.clone());
-                    self.pos += 1;
-                    vars.push(v);
-                }
-                TokKind::Dot => break,
-                other => {
-                    return Err(LogicParseError::new(
-                        format!("expected variable or '.' but got {:?}", other),
-                        t.position,
-                    ));
-                }
+        while let Some(t) = self.peek() {
+            let TokKind::Ident(name) = &t.kind else { break };
+            if !Variable::is_variable_name(name) {
+                return Err(LogicParseError::new(
+                    format!("constant {:?} cannot be bound", name),
+                    t.position,
+                ));
             }
+            vars.push(Variable::new(name.clone()));
+            self.pos += 1;
         }
         if vars.is_empty() {
             return Err(LogicParseError::new(
@@ -878,8 +1060,15 @@ impl<'a> Parser<'a> {
                 self.tokens.get(self.pos).map(|t| t.position).unwrap_or(0),
             ));
         }
-        self.expect(&TokKind::Dot, "'.'")?;
-        let mut body = self.parse_expr(0)?;
+        if self.peek().is_some_and(|t| t.kind == TokKind::Dot) {
+            self.bump();
+        }
+        let min_prec = if matches!(kind, BinderKind::Lambda) {
+            PREC_LAMBDA
+        } else {
+            PREC_QUANT
+        };
+        let mut body = self.parse_expr(min_prec)?;
         for v in vars.into_iter().rev() {
             body = match kind {
                 BinderKind::Lambda => Expression::lambda(v, body),
@@ -891,28 +1080,29 @@ impl<'a> Parser<'a> {
         Ok(body)
     }
 
-    /// Parse an atom and any trailing `(...)` application chains.
-    fn parse_app(&mut self) -> Result<Expression, LogicParseError> {
-        let mut head = self.parse_atom()?;
-        while let Some(t) = self.peek() {
-            if t.kind != TokKind::LParen {
-                break;
+    /// Parse one argument group, currying multi-argument applications.
+    fn parse_arguments(&mut self, mut head: Expression) -> Result<Expression, LogicParseError> {
+        let applicable = match &head {
+            Expression::Variable(v) => Variable::is_function_name(v.name()),
+            Expression::Constant(_) | Expression::Application(_, _) | Expression::Lambda(_, _) => {
+                true
             }
-            self.bump(); // (
-                         // empty arg list not allowed: `f()` rejected.
-            let first = self.parse_expr(0)?;
-            head = Expression::app(head, first);
-            while let Some(t) = self.peek() {
-                if t.kind == TokKind::Comma {
-                    self.bump();
-                    let next = self.parse_expr(0)?;
-                    head = Expression::app(head, next);
-                } else {
-                    break;
-                }
-            }
-            self.expect(&TokKind::RParen, "')'")?;
+            _ => false,
+        };
+        if !applicable {
+            return Err(LogicParseError::new(
+                "individual variables and non-functions cannot take arguments",
+                self.peek().map(|t| t.position).unwrap_or(0),
+            ));
         }
+        self.expect(&TokKind::LParen, "'('")?;
+        let first = self.parse_expr(PREC_APP)?;
+        head = Expression::app(head, first);
+        while self.peek().is_some_and(|t| t.kind == TokKind::Comma) {
+            self.bump();
+            head = Expression::app(head, self.parse_expr(PREC_APP)?);
+        }
+        self.expect(&TokKind::RParen, "')'")?;
         Ok(head)
     }
 
@@ -970,7 +1160,8 @@ mod tests {
     fn variable_name_classification() {
         assert!(Variable::is_individual_name("x"));
         assert!(Variable::is_individual_name("z2"));
-        assert!(!Variable::is_individual_name("a"));
+        assert!(Variable::is_individual_name("a"));
+        assert!(!Variable::is_individual_name("e"));
         assert!(Variable::is_function_name("P"));
         assert!(Variable::is_function_name("F12"));
         assert!(!Variable::is_function_name("john"));
@@ -1050,11 +1241,11 @@ mod tests {
     }
 
     #[test]
-    fn parse_imp_right_associative() {
-        // a -> b -> c  ==  a -> (b -> c)
+    fn parse_imp_left_associative() {
+        // a -> b -> c  ==  (a -> b) -> c
         let e = p("walks(a) -> walks(b) -> walks(c)");
         match e {
-            Expression::Imp(_, rhs) => match *rhs {
+            Expression::Imp(lhs, _) => match *lhs {
                 Expression::Imp(_, _) => {}
                 other => panic!("expected imp, got {:?}", other),
             },
@@ -1174,7 +1365,8 @@ mod tests {
     #[test]
     fn constants_excludes_variables() {
         let cs = p("walks(john) & P(x)").constants();
-        assert!(cs.contains("walks"));
+        assert!(!cs.contains("walks"));
+        assert!(p("walks(john) & P(x)").predicates().contains("walks"));
         assert!(cs.contains("john"));
         assert!(!cs.contains("P"));
         assert!(!cs.contains("x"));
@@ -1321,5 +1513,114 @@ mod tests {
             ),
         );
         assert_eq!(format!("{}", e), "all x.(walks(x) -> runs(x))");
+    }
+
+    #[test]
+    fn reference_binder_scope_and_optional_dot() {
+        assert_eq!(
+            p("exists x.P(x) & Q(x)"),
+            Expression::and(p("exists x.P(x)"), p("Q(x)"))
+        );
+        assert_eq!(
+            p(r"\x.P(x) & Q(x)"),
+            Expression::and(p(r"\x.P(x)"), p("Q(x)"))
+        );
+        assert_eq!(p(r"\x.x = y"), Expression::eq(p(r"\x.x"), p("y")));
+        assert_eq!(p("exists x(P(x))"), p("exists x.P(x)"));
+        assert_eq!(p(r"\x(P(x))"), p(r"\x.P(x)"));
+        assert_eq!(p("exists x y.P(x,y)"), p("exists x.exists y.P(x,y)"));
+        assert_eq!(p("P <-> Q <-> R"), Expression::iff(p("P <-> Q"), p("R")));
+    }
+
+    #[test]
+    fn reference_parser_rejects_invalid_binders_and_applications() {
+        for text in [
+            r"\john.P(john)",
+            "exists john.P(john)",
+            "x(y)",
+            "e(x)",
+            "(x)(y)",
+            "P(x & y)",
+            "P()",
+            "exists .P(x)",
+        ] {
+            assert!(parse(text).is_err(), "should reject {text}");
+        }
+        assert_eq!(p("P((x & y))"), Expression::app(p("P"), p("x & y")));
+    }
+
+    #[test]
+    fn reference_variable_classification_and_queries() {
+        for name in ["a", "d3", "f", "p12", "z", "x"] {
+            assert!(Variable::is_individual_name(name), "{name}");
+            assert_eq!(p(name), Expression::var(name));
+        }
+        let e = p(r"\x.walks(x) & loves(john,y) & ?pred(@value)");
+        assert_eq!(e.constants(), ["@value".into(), "john".into()].into());
+        assert_eq!(
+            e.predicates(),
+            ["?pred".into(), "loves".into(), "walks".into()].into()
+        );
+        assert_eq!(e.variables(), [v("?pred"), v("@value"), v("y")].into());
+        assert_eq!(e.all_variables(), [v("x"), v("y")].into());
+        assert_eq!(p("123"), Expression::constant("123"));
+        assert_eq!(p("élan"), Expression::constant("élan"));
+    }
+
+    #[test]
+    fn display_preserves_lambda_application_and_binder_scope() {
+        for text in [
+            r"(\x.P(x))(john)",
+            r"(\x.\y.P(x,y))(john)(mary)",
+            r"(\x.x)(john)",
+            r"\x.((\y.P(y))(x))",
+            r"-((\x.P(x))(john))",
+            r"-(exists x.P(x))",
+            r"-(\x.P(x))",
+            r"\x.(P(x) & Q(x))",
+            "P((exists x.Q(x)))",
+        ] {
+            let expr = p(text);
+            assert_eq!(p(&expr.to_string()), expr, "roundtrip {text}");
+        }
+    }
+
+    #[test]
+    fn alpha_equivalence_respects_free_variables_and_shadowing() {
+        for (left, right) in [
+            (r"\x.P(x)", r"\y.P(y)"),
+            (r"\x.\x.P(x)", r"\y.\z.P(z)"),
+            ("all x.exists y.P(x,y)", "all y.exists z.P(y,z)"),
+        ] {
+            assert!(p(left).alpha_equivalent(&p(right)), "{left} vs {right}");
+            assert_ne!(p(left), p(right)); // Rust equality stays structural.
+        }
+        for (left, right) in [
+            (r"\x.P(y)", r"\y.P(y)"),
+            (r"\x.\y.P(x)", r"\x.\x.P(x)"),
+            ("all x.P(x)", "exists x.P(x)"),
+        ] {
+            assert!(!p(left).alpha_equivalent(&p(right)), "{left} vs {right}");
+        }
+        assert!(p(r"\x.P(x,y)").alpha_convert(v("y")).is_none());
+        assert!(p(r"\x.P(x)").alpha_convert(v("john")).is_none());
+    }
+
+    #[test]
+    fn substitution_avoids_bound_names_even_after_query_change() {
+        let expr = p(r"\x.\x2.P(x,y,x2)");
+        let replaced = expr.replace(&v("y"), &p("x"));
+        assert!(replaced.alpha_equivalent(&p(r"\z.\x2.P(z,x,x2)")));
+        let expr = p("loves(john,mary)");
+        let (head, args) = expr.uncurry();
+        assert_eq!(head, &p("loves"));
+        assert_eq!(args, vec![&p("john"), &p("mary")]);
+    }
+
+    #[test]
+    fn substitution_includes_named_constants_and_predicates() {
+        let expr = p("walks(john)");
+        assert_eq!(expr.replace(&v("john"), &p("mary")), p("walks(mary)"));
+        assert_eq!(expr.replace(&v("walks"), &p("runs")), p("runs(john)"));
     }
 }

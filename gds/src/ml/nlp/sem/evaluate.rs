@@ -23,10 +23,14 @@
 //!
 //! Standard recursive Tarski semantics:
 //!
-//! - Boolean connectives: ordinary truth tables.
+//! - Boolean connectives: ordinary truth tables for Boolean operands.
+//!   As in NLTK/Python, `and`, `or`, and implication preserve the selected
+//!   operand value for non-Boolean operands; empty values are falsey.
 //! - `P(t1, …, tn)`: collect arg values, check membership in `V(P)`.
 //! - `∀x.φ`: true iff `φ` holds for every `x ↦ u` over the domain.
-//! - `∃x.φ` / `ιx.φ`: true iff `φ` holds for some `x ↦ u`.
+//! - `∃x.φ`: true iff `φ` holds for some `x ↦ u`.
+//! - `ιx.φ`: follows NLTK's existential Boolean rule. This is **not**
+//!   unique definite-description semantics; no individual is returned.
 //! - `λx.φ`: returns a [`EvalValue::Function`] table from individuals to
 //!   semantic values.
 //! - Free variables are looked up in the [`Assignment`]; constants in
@@ -200,8 +204,23 @@ impl Valuation {
             let (sym, val) = line.split_once("=>").ok_or_else(|| {
                 EvalError::ParseError(format!("line {}: missing `=>`", lineno + 1))
             })?;
-            let symbol = sym.trim().to_string();
+            // NLTK also accepts separators such as `==>`.
+            let symbol = sym.trim_end_matches('=').trim().to_string();
             let val = val.trim();
+            if symbol.is_empty() || val.is_empty() {
+                return Err(EvalError::ParseError(format!(
+                    "line {}: symbol and value must be nonempty",
+                    lineno + 1
+                )));
+            }
+            if (val.starts_with('{') || val.ends_with('}'))
+                && !(val.starts_with('{') && val.ends_with('}'))
+            {
+                return Err(EvalError::ParseError(format!(
+                    "line {}: unmatched relation braces",
+                    lineno + 1
+                )));
+            }
             let den = if val.eq_ignore_ascii_case("true") {
                 Denotation::Boolean(true)
             } else if val.eq_ignore_ascii_case("false") {
@@ -240,11 +259,19 @@ fn parse_relation(s: &str) -> Result<BTreeSet<Vec<Individual>>, EvalError> {
             }
             chars.next(); // (
             let mut tuple_chars = String::new();
+            let mut closed = false;
             for c in chars.by_ref() {
                 if c == ')' {
+                    closed = true;
                     break;
                 }
+                if matches!(c, '(' | '{' | '}') {
+                    return Err(EvalError::ParseError("nested or malformed tuple".into()));
+                }
                 tuple_chars.push(c);
+            }
+            if !closed {
+                return Err(EvalError::ParseError("unterminated relation tuple".into()));
             }
             let elems: Vec<Individual> = tuple_chars
                 .split(',')
@@ -254,7 +281,23 @@ fn parse_relation(s: &str) -> Result<BTreeSet<Vec<Individual>>, EvalError> {
             if elems.is_empty() {
                 return Err(EvalError::ParseError("empty tuple".into()));
             }
+            if out
+                .iter()
+                .next()
+                .is_some_and(|t: &Vec<Individual>| t.len() != elems.len())
+            {
+                return Err(EvalError::ParseError(
+                    "relation tuples must have the same arity".into(),
+                ));
+            }
             out.insert(elems);
+            if let Some(&c) = chars.peek() {
+                if !c.is_whitespace() && c != ',' {
+                    return Err(EvalError::ParseError(
+                        "expected separator after tuple".into(),
+                    ));
+                }
+            }
         }
     } else {
         // Bare individuals: `{a, b, c}` → `{(a,), (b,), (c,)}`.
@@ -305,7 +348,7 @@ impl Assignment {
     }
 
     /// Bind an individual variable. NLTK only allows the binder name to
-    /// match the individual-variable convention (`u..z` + digits).
+    /// match the individual-variable convention (lowercase except `e`, plus digits).
     pub fn add(&mut self, var: impl Into<String>, value: Individual) -> Result<(), EvalError> {
         let var = var.into();
         if !Variable::is_individual_name(&var) {
@@ -320,6 +363,16 @@ impl Assignment {
 
     pub fn get(&self, var: &str) -> Option<&Individual> {
         self.map.get(var)
+    }
+
+    /// Remove one variable binding, or all bindings when `var` is `None`.
+    /// The domain remains unchanged. Mirrors NLTK `Assignment.purge`.
+    pub fn purge(&mut self, var: Option<&str>) {
+        if let Some(var) = var {
+            self.map.remove(var);
+        } else {
+            self.map.clear();
+        }
     }
 
     /// Return a new assignment with `var ↦ value` set, leaving `self`
@@ -371,6 +424,35 @@ impl Model {
         self.satisfy(&parsed, g)
     }
 
+    /// Individuals satisfying an open formula for the selected free
+    /// individual variable. Leaves the caller's assignment unchanged.
+    pub fn satisfiers(
+        &self,
+        expr: &Expression,
+        var: &Variable,
+        g: &Assignment,
+    ) -> Result<BTreeSet<Individual>, EvalError> {
+        if !Variable::is_individual_name(var.name()) {
+            return Err(EvalError::NotAnIndividualVariable(var.name().into()));
+        }
+        if !expr.free().contains(var) {
+            return Err(EvalError::Undefined(format!(
+                "{} is not free in {}",
+                var, expr
+            )));
+        }
+        let mut result = BTreeSet::new();
+        for individual in &self.domain {
+            let assignment = g.extended(var.name(), individual.clone())?;
+            // NLTK compares the result to False rather than coercing it:
+            // empty relations/functions still qualify as non-False values.
+            if self.satisfy(expr, &assignment)? != EvalValue::Bool(false) {
+                result.insert(individual.clone());
+            }
+        }
+        Ok(result)
+    }
+
     /// Recursive Tarski interpretation. Mirrors NLTK
     /// `Model.satisfy(parsed, g)`.
     pub fn satisfy(&self, expr: &Expression, g: &Assignment) -> Result<EvalValue, EvalError> {
@@ -386,31 +468,28 @@ impl Model {
             Expression::And(a, b) => {
                 let av = self.satisfy(a, g)?;
                 if !truthy(&av) {
-                    return Ok(EvalValue::Bool(false));
+                    return Ok(av);
                 }
-                let bv = self.satisfy(b, g)?;
-                Ok(EvalValue::Bool(truthy(&bv)))
+                self.satisfy(b, g)
             }
             Expression::Or(a, b) => {
                 let av = self.satisfy(a, g)?;
                 if truthy(&av) {
-                    return Ok(EvalValue::Bool(true));
+                    return Ok(av);
                 }
-                let bv = self.satisfy(b, g)?;
-                Ok(EvalValue::Bool(truthy(&bv)))
+                self.satisfy(b, g)
             }
             Expression::Imp(a, b) => {
                 let av = self.satisfy(a, g)?;
                 if !truthy(&av) {
                     return Ok(EvalValue::Bool(true));
                 }
-                let bv = self.satisfy(b, g)?;
-                Ok(EvalValue::Bool(truthy(&bv)))
+                self.satisfy(b, g)
             }
             Expression::Iff(a, b) => {
                 let av = self.satisfy(a, g)?;
                 let bv = self.satisfy(b, g)?;
-                Ok(EvalValue::Bool(truthy(&av) == truthy(&bv)))
+                Ok(EvalValue::Bool(av == bv))
             }
             Expression::Equality(a, b) => {
                 let av = self.satisfy(a, g)?;
@@ -455,13 +534,13 @@ impl Model {
         expr: &Expression,
         g: &Assignment,
     ) -> Result<EvalValue, EvalError> {
-        let (head, args) = uncurry(expr);
+        let (head, args) = expr.uncurry();
 
         // Case 1: head is a non-logical symbol (variable or constant).
         // Look up its denotation; expect a Relation; check tuple
         // membership.
         if matches!(head, Expression::Variable(_) | Expression::Constant(_)) {
-            let head_value = self.satisfy(&head, g)?;
+            let head_value = self.satisfy(head, g)?;
             let mut argvals: Vec<Individual> = Vec::with_capacity(args.len());
             for a in &args {
                 let v = self.satisfy(a, g)?;
@@ -529,24 +608,12 @@ impl Model {
 // Small helpers
 // ---------------------------------------------------------------------------
 
-/// Walk an [`Expression::Application`] tree left-spine, returning the
-/// head and the list of arguments in left-to-right order. Mirrors
-/// NLTK `ApplicationExpression.uncurry`.
-fn uncurry(expr: &Expression) -> (Expression, Vec<Expression>) {
-    let mut args = Vec::new();
-    let mut cur = expr;
-    while let Expression::Application(f, x) = cur {
-        args.push((**x).clone());
-        cur = f;
-    }
-    args.reverse();
-    (cur.clone(), args)
-}
-
 fn truthy(v: &EvalValue) -> bool {
     match v {
         EvalValue::Bool(b) => *b,
-        _ => true,
+        EvalValue::Individual(i) => !i.is_empty(),
+        EvalValue::Relation(r) => !r.is_empty(),
+        EvalValue::Function(f) => !f.is_empty(),
     }
 }
 
@@ -805,5 +872,144 @@ mod tests {
         let mut a = Assignment::new(dom);
         let err = a.add("x", "ghost".to_string()).unwrap_err();
         assert!(matches!(err, EvalError::NotInDomain(_)));
+    }
+
+    #[test]
+    fn reference_truthiness_and_iff_compare_semantic_values() {
+        let valuation =
+            Valuation::from_str("empty => {}\nfull => {one}\nalice => one\nbob => two").unwrap();
+        let model = Model::new(valuation.domain(), valuation).unwrap();
+        let g = Assignment::new(model.domain().clone());
+        assert_eq!(model.evaluate("-empty", &g).unwrap(), EvalValue::Bool(true));
+        assert_eq!(model.evaluate("-full", &g).unwrap(), EvalValue::Bool(false));
+        assert_eq!(
+            model.evaluate("alice <-> bob", &g).unwrap(),
+            EvalValue::Bool(false)
+        );
+        assert_eq!(
+            model.evaluate("empty <-> full", &g).unwrap(),
+            EvalValue::Bool(false)
+        );
+        let empty = Model::new(BTreeSet::new(), Valuation::new()).unwrap();
+        let g = Assignment::new(BTreeSet::new());
+        assert_eq!(
+            empty.evaluate(r"-(\x.x)", &g).unwrap(),
+            EvalValue::Bool(true)
+        );
+    }
+
+    #[test]
+    fn satisfiers_find_witnesses_and_preserve_assignment() {
+        let (m, g) = fol_model();
+        let original = g.clone();
+        let expr = crate::ml::nlp::sem::logic::parse("boy(x) & love(x,betty)").unwrap();
+        assert_eq!(
+            m.satisfiers(&expr, &Variable::new("x"), &g).unwrap(),
+            ["b1".into()].into()
+        );
+        assert!(matches!(
+            m.satisfiers(&expr, &Variable::new("y"), &g),
+            Err(EvalError::Undefined(_))
+        ));
+        assert!(matches!(
+            m.satisfiers(&expr, &Variable::new("P"), &g),
+            Err(EvalError::NotAnIndividualVariable(_))
+        ));
+        let bound = crate::ml::nlp::sem::logic::parse("all x.boy(x)").unwrap();
+        assert!(m.satisfiers(&bound, &Variable::new("x"), &g).is_err());
+        assert_eq!(g, original);
+    }
+
+    #[test]
+    fn quantifiers_lambdas_and_purge_leave_other_bindings_intact() {
+        let (m, g) = fol_model();
+        let original = g.clone();
+        for text in [
+            "all x.boy(x)",
+            "exists x.boy(x)",
+            "iota x.boy(x)",
+            r"\x.\y.love(x,y)",
+        ] {
+            m.evaluate(text, &g).unwrap();
+            assert_eq!(g, original);
+        }
+        let mut copy = g.clone();
+        copy.add("a", "b1".into()).unwrap();
+        copy.purge(Some("a"));
+        assert_eq!(copy, g);
+        copy.purge(None);
+        assert_eq!(copy.get("x"), None);
+        assert_eq!(copy.domain(), g.domain());
+    }
+
+    #[test]
+    fn iota_explicitly_preserves_nltk_existential_behavior() {
+        let (m, g) = fol_model();
+        assert_eq!(
+            m.evaluate("iota x.boy(x)", &g).unwrap(),
+            EvalValue::Bool(true)
+        ); // two boys
+        assert_eq!(
+            m.evaluate("iota x.(boy(x) & dog(x))", &g).unwrap(),
+            EvalValue::Bool(false)
+        );
+    }
+
+    #[test]
+    fn evaluation_short_circuits_undefined_branches() {
+        let (m, g) = prop_model();
+        for (text, expected) in [
+            ("R & unknown", false),
+            ("P | unknown", true),
+            ("R -> unknown", true),
+        ] {
+            assert_eq!(m.evaluate(text, &g).unwrap(), EvalValue::Bool(expected));
+        }
+        assert!(matches!(
+            m.evaluate("P & unknown", &g),
+            Err(EvalError::Undefined(_))
+        ));
+    }
+
+    #[test]
+    fn malformed_valuation_relations_are_rejected() {
+        for text in [
+            "=> one",
+            "alice =>",
+            "rel => {(one,two}",
+            "rel => {(one,two)}junk",
+            "rel => {(one,two),(one)}",
+            "rel => {((one,two))}",
+            "rel => {()}",
+            "rel => {(one,two)junk}",
+        ] {
+            assert!(Valuation::from_str(text).is_err(), "should reject {text}");
+        }
+    }
+
+    #[test]
+    fn reference_connectives_preserve_selected_nonboolean_operands() {
+        let (m, g) = fol_model();
+        for (expr, result) in [
+            ("boy & dog", "dog"),
+            ("boy | dog", "boy"),
+            ("boy -> dog", "dog"),
+        ] {
+            assert_eq!(
+                m.evaluate(expr, &g).unwrap(),
+                m.evaluate(result, &g).unwrap()
+            );
+        }
+        let valuation = Valuation::from_str("empty ==> {}\nfull => {one}").unwrap();
+        let m = Model::new(valuation.domain(), valuation).unwrap();
+        let g = Assignment::new(m.domain().clone());
+        assert_eq!(
+            m.evaluate("empty & unknown", &g).unwrap(),
+            EvalValue::Relation(BTreeSet::new())
+        );
+        assert_eq!(
+            m.evaluate("empty | full", &g).unwrap(),
+            m.evaluate("full", &g).unwrap()
+        );
     }
 }
