@@ -9,7 +9,7 @@
 //! The triad the sublation yields, `<Corpus, Language, Logic>`:
 //!
 //! - the **Corpus**, the evidence (and the Forms of its annotation layers);
-//! - the **Language** modules, applied Corpus features, each with its base;
+//! - the **Language**, assembled from applied Corpus modules, each with its base;
 //! - the **Logic**, which admits the modules by typed edges ([`crate::collections::dataset::logic`]).
 //!
 //! The Dyad is constitutive: a LogicFrame is made from one, and never without. `LogicFrame<D, M>` is generic
@@ -35,6 +35,7 @@ use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::language::module::{
     CorpusSelection, FeatureJudgment, LanguageModule,
 };
+use crate::collections::dataset::language::Language;
 use crate::collections::dataset::logic::{
     Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
 };
@@ -247,7 +248,7 @@ pub struct LogicFrame<D = BaseFrame, M = MetaFrame> {
     /// The Forms of the Corpus's annotation layers.
     layers: Vec<LayerForm>,
     /// The Language modules, as given.
-    language: Vec<LanguageModule>,
+    language: Language,
     /// What the Logic admitted of them, and its refusals.
     logic: Logic,
     refused: Vec<ModuleRefusal>,
@@ -278,8 +279,8 @@ impl<D, M> LogicFrame<D, M> {
         &self.layers
     }
 
-    /// The Language modules, as given (the Logic may have refused some).
-    pub fn language(&self) -> &[LanguageModule] {
+    /// Language as given, including modules Logic may have refused.
+    pub fn language(&self) -> &Language {
         &self.language
     }
 
@@ -557,8 +558,17 @@ impl<D, M> LogicFrame<D, M> {
         &mut self,
         modules: Vec<LanguageModule>,
     ) -> Result<&[ModuleRefusal], CorpusError> {
-        let admission = Logic::admit_all(modules.clone(), Some(&self.corpus))?;
-        self.language = modules;
+        self.admit_language(Language::from_modules(modules))
+    }
+
+    /// Judge a Language under this Corpus while retaining every submitted module,
+    /// including those Logic refuses.
+    pub fn admit_language(
+        &mut self,
+        language: Language,
+    ) -> Result<&[ModuleRefusal], CorpusError> {
+        let admission = Logic::admit_all(language.modules().to_vec(), Some(&self.corpus))?;
+        self.language = language;
         self.logic = admission.logic;
         self.refused = admission.refused;
         Ok(&self.refused)
@@ -660,7 +670,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
             history,
             corpus,
             layers,
-            language: Vec::new(),
+            language: Language::new(),
             logic: Logic::admit_all(Vec::new(), None)?.logic,
             refused: Vec::new(),
             formulas,
@@ -700,7 +710,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         Ok(Self::realize(
             self.corpus.clone(),
             self.layers.clone(),
-            self.language.clone(),
+            self.language.clone().into_modules(),
             self.formulas.clone(),
             self.lf_end()?,
             next,
@@ -1041,11 +1051,14 @@ mod tests {
         )
         .requiring(Port::new("pos", "N").in_tagset(form.taxonomy().clone()));
 
-        let refused = frame.admit_modules(vec![tagger, parser]).unwrap().to_vec();
+        let refused = frame
+            .admit_language(Language::from_modules(vec![tagger, parser]))
+            .unwrap()
+            .to_vec();
 
         assert_eq!(refused.len(), 1);
         assert_eq!(refused[0].reason, ModuleRefusalReason::IllTyped);
-        assert_eq!(frame.language().len(), 2);
+        assert_eq!(frame.language().modules().len(), 2);
         assert_eq!(frame.logic().modules().len(), 1);
     }
 

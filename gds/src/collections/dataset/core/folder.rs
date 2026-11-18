@@ -621,7 +621,7 @@ impl FrameFolder {
                 "lf",
                 stage,
                 &LanguageFrames {
-                    modules: frame.language().to_vec(),
+                    modules: frame.language().modules().to_vec(),
                 },
             )?);
             prints.push(self.write_concept_files(

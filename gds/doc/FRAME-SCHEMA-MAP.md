@@ -1,5 +1,8 @@
 # Current `.frame` schema map
 
+The Component ownership boundary is specified in
+[Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md).
+
 Status: implemented code as of 2026-11-15. Layer: Kernel, with Logic consequences.
 Target: conceptual validity. The empirical check is a saved stage that reads back;
 reflexive consistency is the recorded admission and refusal; mediation is the

@@ -1,15 +1,19 @@
 //! Feature module wiring.
 //!
-//! Keep `mod.rs` structural; implementation lives in `core.rs`.
+//! Keep `mod.rs` structural; the executable Feature lives in `component.rs`.
 
-pub mod core;
+mod component;
 pub mod featstruct;
 mod frames;
 pub mod mediator;
 pub mod role;
 pub mod spec;
 
-pub use core::*;
+pub use component::*;
+/// Compatibility path for callers that imported `feature::core`.
+pub mod core {
+    pub use super::component::*;
+}
 pub use frames::*;
 pub use mediator::*;
 pub use spec::*;

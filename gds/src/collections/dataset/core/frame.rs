@@ -1,12 +1,13 @@
-//! The Frame protocol: what a Frame is, and what a Concept must say to be part of one.
+//! The Frame protocol: what a Frame is, and what a Component must say to be part of one.
 //!
 //! A Frame (`bf`, `mf`, `lf`) is a Begin:End instance with a triad of Concepts. Each Concept contributes **named DataFrames** in
 //! its own schema, and nothing else: no JSON, no text. This module is the common ground of the two tiers:
 //!
 //! - the **Idea root** (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) is rigid: it chains instances by
 //!   fingerprint, and asks each Concept for its frames;
-//! - a **Concept** (a `frames.rs`) is more general: it implements [`ConceptDriver`], declares the schemas of the frames it owns,
-//!   builds them from itself ([`ConceptDriver::to_frames`]) and rebuilds itself from them ([`ConceptDriver::from_frames`]).
+//! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
+//!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them
+//!   ([`ConceptDriver::from_frames`]). The protocol's Concept name does not require a separate Rust `Concept` type.
 //!
 //! A malformed frame is **refused with a ground**, never repaired and never ignored: [`FrameError`] says which Concept, which frame,
 //! and why. Reading back is checking, as a stored Form is re-pinned to its guideline when it is read.
@@ -277,7 +278,7 @@ impl ConceptFrames {
     }
 }
 
-/// A Concept that lives in a Frame. Implemented in the Concept's `frames.rs`.
+/// A Component's boundary with its Frame, implemented in that Component's `frames.rs`.
 ///
 /// `from_frames` must check before it trusts: it starts with [`ConceptDriver::check`], and refuses what the frames contradict.
 pub trait ConceptDriver: Sized {

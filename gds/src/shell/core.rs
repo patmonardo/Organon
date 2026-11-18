@@ -516,6 +516,7 @@ impl ShellCorpusReport {
     fn from_logic_frame(logic_frame: &LogicFrame) -> Self {
         let vocabulary_size = logic_frame
             .language()
+            .modules()
             .iter()
             .filter_map(|module| match module.payload() {
                 ModulePayload::Vocabulary(vocabulary) => Some(vocabulary.len()),

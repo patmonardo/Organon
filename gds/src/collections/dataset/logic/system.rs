@@ -30,6 +30,8 @@ use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::{FeatureJudgment, LanguageModule, Port};
 
+use super::component::Logic;
+
 /// Why a module was not admitted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModuleRefusalReason {
@@ -119,14 +121,6 @@ pub fn type_port(required: &Port, provided: &Port) -> PortTyping {
             provided.sort, required.sort
         )),
     }
-}
-
-/// The modules that were admitted, in dependency order, and the typed edges among them.
-#[derive(Debug, Clone)]
-pub struct Logic {
-    modules: Vec<LanguageModule>,
-    /// `module -> module it takes something from`.
-    dag: Graph<String>,
 }
 
 /// What admitting a set of modules came to: the Logic they make, and each refusal.

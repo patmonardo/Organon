@@ -38,7 +38,7 @@ use crate::collections::dataset::corpus::annotation::{
     ANNOTATION_COL_LAYER, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START,
     ANNOTATION_COL_SPAN_UNIT, ANNOTATION_COL_VALUE,
 };
-use crate::collections::dataset::corpus::core::Corpus;
+use crate::collections::dataset::corpus::component::Corpus;
 use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,

@@ -1,4 +1,5 @@
 // Compatibility paths for consumers that formerly imported formal types here.
+mod component;
 mod frames;
 pub mod grammar;
 pub mod lm;
@@ -17,6 +18,7 @@ pub mod token;
 pub mod tokenizer;
 pub mod tree;
 
+pub use component::Language;
 pub use frames::*;
 pub use grammar::*;
 pub use lm::*;
