@@ -8,7 +8,17 @@
 //!   fingerprint, and asks each Component's driver for its frames;
 //! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
 //!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them
-//!   ([`ConceptDriver::from_frames`]). The protocol's Concept name does not require a separate Rust `Concept` type.
+//!   ([`ConceptDriver::from_frames`]). Concept determines this object system; the platform realization of its
+//!   shared Being–Essence–Concept judgment dimension remains open. This trait does not require a separate Rust `Concept` value.
+//!
+//! Terminology: `bf`, `mf`, and `lf` are root **Pipeline Frames**, each with three Components.
+//! Each Component owns a Component-defined collection of **Persisted Object Frames**: named Polars tables
+//! representing its object state. Three roots with three Components form the established 3 × 3 partial Cube.
+//! The Reality-level design pairs Kernel and Agent cubes through a shared Being–Essence–Concept judgment dimension;
+//! its realization remains open. Table counts are independent of these triads;
+//! the driver declares their actual schemas. Objects and tables need not correspond one to one.
+//! A Component's `frames.rs` is its object persistence adapter, with no independent pipeline stage lifecycle.
+//! The root manages the stage; the folder performs physical storage.
 //!
 //! A malformed frame is **refused with a ground**, never repaired and never ignored: [`FrameError`] says which Concept, which frame,
 //! and why. Reading back is checking, as a stored Form is re-pinned to its guideline when it is read.
@@ -280,6 +290,9 @@ impl ConceptFrames {
 }
 
 /// A Component's boundary with its Frame, implemented in that Component's `frames.rs`.
+///
+/// Architectural responsibility: preserve the determinations of the Component's Concept in its Object Frames.
+/// This API exposes persistence and reconstruction checks. Its relation to reflective Concept execution remains open.
 ///
 /// `from_frames` must check before it trusts: it starts with [`ConceptDriver::check`], and refuses what the frames contradict.
 pub trait ConceptDriver: Sized {

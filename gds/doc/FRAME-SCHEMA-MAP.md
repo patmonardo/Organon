@@ -8,6 +8,28 @@ Target: conceptual validity. The empirical check is a saved stage that reads bac
 reflexive consistency is the recorded admission and refusal; mediation is the
 stage chain and its revision evidence.
 
+## Pipeline Frames and Persisted Objects
+
+**Pipeline Frame → three Components → each Component's Object Frames.**
+
+BaseFrame, MetaFrame, and LogicFrame are root Pipeline Frames. Each manages its
+three Components: the established Kernel **3 × 3 plane**. Concept determines
+each Component's object system. [Reality and the Two Truth Pipeline](REALITY-ABSOLUTE-PIPELINE-DESIGN.md)
+records the proposed Kernel and Agent cubes, their shared Being–Essence–Concept
+articulation, and the distinct Kernel–Reality–Agent mediation. This map
+covers persistence; it does not claim implementation of that Reality architecture.
+
+Each Component owns a collection of named Polars tables, called **Persisted
+Object Frames**. The tables represent Persisted Objects; their schemas and
+reconstruction rules belong to the Component's `frames.rs`. `ConceptDriver`
+preserves and validates that state. The number of tables is independent of the
+Component triads, and objects and tables need not correspond one to one.
+
+`LanguageFrames`, `ModelFrames`, and the other Component persistence adapters
+construct and reconstruct object state. They have no independent pipeline stage
+lifecycle. `FrameFolder` writes and reads their tables under the owning root
+level and Component name. See the [terminology decision](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md#pipeline-frames-and-persisted-object-frames).
+
 ## Three kinds of schema
 
 1. **A Component's Rust value** lives in its domain module: for example
