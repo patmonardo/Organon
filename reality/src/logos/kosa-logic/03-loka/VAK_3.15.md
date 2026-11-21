@@ -33,41 +33,45 @@ The subject of `yāti` is the intermediate being carried forward from VAK
 3.14. `Riraṃsayā` expresses the affective means of approach, while
 `gatideśam` supplies its accusative destination.
 
+**Grammar tokens.** Sandhi is opened in verse order: `viparyastamatir yāti` becomes `viparyasta-matiḥ yāti`, and `abhikāmo ’nyaḥ` becomes `abhikāmaḥ anyaḥ` within the retained compound and following token. Compounds remain single tokens; the Sanskrit witness above remains unchanged. The intermediate being as subject and the birth-mode distinctions follow the Bhāṣya.
+
+```text
+# tokens: viparyasta-matiḥ yāti gati-deśam riraṃsayā gandha-sthāna-abhikāmaḥ anyaḥ ūrdhva-pādaḥ tu nārakaḥ
+```
+
 ## 4. Grammar
 
-The first clause describes approach to womb-birth according to the Bhāṣya:
+The first clause takes its subject from the preceding verses: the intermediate being goes to its place of destiny with inverted understanding and through longing. The Bhāṣya applies its detailed account of attraction and aversion to entry into egg- and womb-birth. The verse names the longing; the parents and the subsequent embryological debate are commentary, not overt words of the Kārikā.
 
-```text
-[antarābhavaḥ]
-    viparyasta-matiḥ
-    riraṃsayā
-    gati-deśaṃ yāti
+The second clause says that another is drawn toward scent or a place. The Bhāṣya distributes these attractions across modes of birth: scent for moisture-birth and place for spontaneous birth. The final contrast singles out the naraka-bound being, whose feet are upward. These are different determinations within the account; the verse does not say that every intermediate being has the same orientation.
+
+The feature grammar follows normalized verse order. Nominative masculine singular features constrain the expressed adjectives and subjects; the accusative `gati-deśam` is the destination of going, and instrumental `riraṃsayā` marks longing. `SUPPLIED=prose` identifies the carried-forward subject and the contextual types. The semantic expressions represent three selected cases; they do not infer that they are three distinct beings in every reading, or derive the commentary's detailed narratives.
+
+```nltk-fcfg
+% start S
+# tokens: viparyasta-matiḥ yāti gati-deśam riraṃsayā gandha-sthāna-abhikāmaḥ anyaḥ ūrdhva-pādaḥ tu nārakaḥ
+S[SEM=<(?first & ?other & ?naraka)>] -> FIRST[SEM=?first] OTHER[SEM=?other] NARAKA[SEM=?naraka]
+FIRST[SUPPLIED=prose, SEM=<(?inversion(approaching_being) & ?go(?place,approaching_being) & ?longing(approaching_being))>] -> INVERSION[CASE=nom, NUM=sg, GENDER=masc, SEM=?inversion] GO[PERS=third, NUM=sg, SEM=?go] DESTINATION[CASE=acc, SEM=?place] LONGING[CASE=ins, SEM=?longing]
+INVERSION[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.InvertedUnderstanding(x)>] -> 'viparyasta-matiḥ'
+GO[PERS=third, NUM=sg, SEM=<\p x.GoesTo(x,p)>] -> 'yāti'
+DESTINATION[CASE=acc, SEM=<destiny_place>] -> 'gati-deśam'
+LONGING[CASE=ins, SEM=<\x.MotivatedByLonging(x)>] -> 'riraṃsayā'
+OTHER[SUPPLIED=prose, SEM=<?attraction(?being)>] -> ATTRACTION[CASE=nom, NUM=sg, GENDER=masc, SEM=?attraction] OTHER_SUBJECT[CASE=nom, NUM=sg, GENDER=masc, SEM=?being]
+ATTRACTION[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.ScentOrPlaceAttraction(x)>] -> 'gandha-sthāna-abhikāmaḥ'
+OTHER_SUBJECT[CASE=nom, NUM=sg, GENDER=masc, SEM=<another_being>] -> 'anyaḥ'
+NARAKA[SEM=<?orientation(?being)>] -> FEET[CASE=nom, NUM=sg, GENDER=masc, SEM=?orientation] CONTRAST HELL_BOUND[CASE=nom, NUM=sg, GENDER=masc, SEM=?being]
+FEET[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.FeetUpward(x)>] -> 'ūrdhva-pādaḥ'
+CONTRAST -> 'tu'
+HELL_BOUND[CASE=nom, NUM=sg, GENDER=masc, SEM=<naraka_bound>] -> 'nārakaḥ'
 ```
 
-> With inverted understanding, the intermediate being goes to the place of
-> its destiny through longing.
-
-The second clause introduces another mode of approach:
-
-```text
-anyaḥ [antarābhavaḥ]
-    gandha-sthāna-abhikāmaḥ [yāti]
+```nltk-dep
+'yāti' -> 'viparyasta-matiḥ' | 'gati-deśam' | 'riraṃsayā' | 'anyaḥ' | 'nārakaḥ'
+'anyaḥ' -> 'gandha-sthāna-abhikāmaḥ'
+'nārakaḥ' -> 'ūrdhva-pādaḥ' | 'tu'
 ```
 
-> Another, attracted toward scent or a place, [goes there].
-
-The final clause specifies the naraka-bound orientation:
-
-```text
-nārakaḥ tu
-    ūrdhva-pādaḥ [yāti]
-```
-
-> But the naraka-bound intermediate being goes with feet upward.
-
-The Kārikā compresses multiple birth-modes. The Bhāṣya assigns longing under
-distortion to womb-entry, scent-attraction to moisture-birth, place-attraction
-to spontaneous birth, and distinctive orientation to different destinies.
+**Feature chart checkpoints.** `FIRST` spans [0, 4), `OTHER` [4, 6), `NARAKA` [6, 9), and the root [0, 9). The masculine singular agreement features constrain the stated clauses. The dependency block records token coverage and a proposed analysis; it does not provide a second semantic derivation.
 
 ## 5. Translation
 
@@ -78,7 +82,7 @@ to spontaneous birth, and distinctive orientation to different destinies.
 
 ### Bhāṣya-informed study translation
 
-> With inverted perception, it goes to the place of its destiny through
+> With inverted understanding, it goes to the place of its destiny through
 > longing. Another is drawn toward scent or a place; the naraka-bound,
 > however, goes feet upward.
 
@@ -99,7 +103,7 @@ to spontaneous birth, and distinctive orientation to different destinies.
 | viparyasta-buddhitva | condition of inverted understanding | Bhāṣya explanation of attraction toward a Naraka-destination |
 | gati-deśa | place of destiny | karmically projected destination toward which transit moves |
 | upapatti-deśa | place of rebirth | Bhāṣya sharpening of `gati-deśa` |
-| riraṃsā | longing to enjoy | affective attraction mediating approach to womb-birth |
+| riraṃsā | longing to enjoy | affective attraction mediating approach to egg- and womb-birth |
 | abhilāṣa | desire / attraction | Bhāṣya's more general term for destination-directed approach |
 | gandha-sthāna | scent and place | scent applies to moisture-birth; place to spontaneous birth |
 | yoni | mode of birth | determines the proximate mode under which a destination is approached |
@@ -113,84 +117,71 @@ before the new question beginning the analysis associated with VAK 3.16.
 
 ## 8. Logical Determination
 
-### Destination and presentation are distinct determinations
+**Reading the verse formula.** An intermediate being with inverted understanding goes to the destination through longing. Another is attracted toward scent or place; the naraka-bound being has its feet upward. `ScentOrPlaceAttraction` preserves the compressed verse as a single predicate. The Bhāṣya's distribution between two birth-modes is recorded separately below, rather than treating both attractions as properties of the same individual.
 
-```text
-prior karma
-    → projects gati
-    → produces capacity to see upapatti-deśa
-
-viparyasta-mati
-    → presents the destination under an attractive aspect
-
-riraṃsā / abhilāṣa
-    → supplies proximate attraction
-
-yāti
-    → realizes movement toward the projected place
+```nltk-sem
+inversion : \x.InvertedUnderstanding(x)
+going : \p x.GoesTo(x,p)
+longing : \x.MotivatedByLonging(x)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(InvertedUnderstanding(approaching_being) & GoesTo(approaching_being,destiny_place) & MotivatedByLonging(approaching_being)) & ScentOrPlaceAttraction(another_being) & FeetUpward(naraka_bound)
 
-```text
-destination-determination
-    ≠ conscious recognition of the destination as it is
+# THEORY prose_birth_mode_distribution
+# EXPECT prose_birth_mode_distribution T
+MoistureBornApproach(moisture_case) & DrawnTo(moisture_case,scent) & SpontaneousApproach(spontaneous_case) & DrawnTo(spontaneous_case,place)
 
-desire
-    mediates the projected course
-    rather than selecting an open destination
+# THEORY cold_and_heat_examples
+# EXPECT cold_and_heat_examples T
+AfflictedBy(cold_case,cold) & Seeks(cold_case,warmth) & AfflictedBy(heat_case,heat) & Seeks(heat_case,coolness)
+
+# THEORY rejected_reversed_cold_example
+# EXPECT rejected_reversed_cold_example F
+AfflictedBy(cold_case,cold) & Seeks(cold_case,coolness)
+
+# THEORY former_teachers_reported
+# EXPECT former_teachers_reported T
+ReportsPastKarmaAppearance(former_teachers,rebirth_approach) & InvertedUnderstanding(approaching_being)
 ```
 
-### Naraka is sought under the appearance of relief
-
-The Bhāṣya answers the objection “How could anyone desire a place in Naraka?”
-with two symmetrical cases:
-
-```text
-present torment by cold
-    → fire in Naraka appears as warmth
-    → movement toward apparent relief
-
-present torment by heat
-    → cold in Naraka appears as cooling
-    → movement toward apparent relief
+```nltk-valuation
+approaching_being => approaching_phase
+destiny_place => projected_place
+another_being => another_phase
+naraka_bound => naraka_phase
+moisture_case => moisture_phase
+spontaneous_case => spontaneous_phase
+scent => scent_object
+place => place_object
+cold_case => cold_afflicted
+heat_case => heat_afflicted
+cold => cold_condition
+heat => heat_condition
+warmth => warm_relief
+coolness => cool_relief
+former_teachers => former_teacher_group
+rebirth_approach => approach_account
+InvertedUnderstanding => {approaching_phase}
+GoesTo => {(approaching_phase,projected_place)}
+MotivatedByLonging => {approaching_phase}
+ScentOrPlaceAttraction => {another_phase}
+FeetUpward => {naraka_phase}
+MoistureBornApproach => {moisture_phase}
+SpontaneousApproach => {spontaneous_phase}
+DrawnTo => {(moisture_phase,scent_object),(spontaneous_phase,place_object)}
+AfflictedBy => {(cold_afflicted,cold_condition),(heat_afflicted,heat_condition)}
+Seeks => {(cold_afflicted,warm_relief),(heat_afflicted,cool_relief)}
+ReportsPastKarmaAppearance => {(former_teacher_group,approach_account)}
 ```
 
-The destination is not desired under the determination “Naraka.” It is
-approached through an inverted appearance fitted to the operative attraction.
+**What the checks say.** The model records the verse's three compressed determinations and separately illustrates the Bhāṣya's distribution and its cold–heat examples. The false reversed example checks the chosen representation of the cold-afflicted being seeking warmth; it does not establish a general law about cold, suffering, or all beings. The former teachers' account is represented as an attributed report.
 
-### Birth-mode determines approach-mode
+The predicates in the verse formula do not derive going from longing, or explain why the understanding is inverted. Nor does the model identify the three verse cases as necessarily distinct; distinct values in this valuation are illustrative. The Bhāṣya's account of how the destination appears attractive, the egg- and womb-entry narrative, and the two attributed embryological theories must be read in the paired commentary. Their inherited biological claims are not tested by this finite model.
 
-```text
-womb-birth
-    inverted presentation + longing
-
-moisture-birth
-    attraction through scent toward a rebirth-site
-
-spontaneous birth
-    attraction toward a place
-
-destiny-class
-    determines bodily orientation in transit
-```
-
-The Bhāṣya says the deva intermediate being moves upward; human, animal, and
-preta transitions move correspondingly to their destinations; the naraka-bound
-case is specifically feet-upward.
-
-### Older-teacher account
-
-The `pūrvācāryāḥ` add:
-
-```text
-condition in which the productive karma was performed
-    → re-presented appearance of oneself and others
-    → movement toward the corresponding rebirth
-```
-
-This is an attributed alternative and must not be silently promoted to
-Vasubandhu's unqualified conclusion.
+For the Organon interpretation, the passage offers a distinction between a destination and its appearance to the approaching being. That project-level reading remains in §9; the formula itself records the text's selected determinations.
 
 ## 9. Interpretive Note
 

@@ -33,40 +33,52 @@ The ablative `anicchāvasanāt` gives the reason for excluding further abodes.
 The Bhāṣya makes its subject explicit: beings in the bad destinies dwell there
 unwillingly.
 
+**Grammar tokens.** Sandhi is opened in verse order: `nānye` is normalized here as `na anye` and `svabhūmāv eva` as `sva-bhūmau eva`. Compounds remain single tokens; the Sanskrit witness above remains unchanged. The reference of “others” and the name of the four supports are resolved by the Bhāṣya, without adding Sanskrit tokens.
+
+```text
+# tokens: anicchā-avasanāt na anye catasraḥ sthitayaḥ punaḥ catvāraḥ sāsravāḥ skandhāḥ sva-bhūmau eva kevalam
+```
+
 ## 4. Grammar
 
-The first clause closes the preceding classification of being-abodes:
+The first clause closes the preceding ninefold account: there are no other abodes because residence is unwilling. The Bhāṣya identifies the “others” as the bad destinies: beings are made to remain there against their wishes. This is an exclusion from the classification of abodes, not a denial that those destinies are occupied.
 
-```text
-na anye [sattva-āvāsāḥ]
-    anicchā-avasanāt
+*Punaḥ*, “again,” introduces a different fourfold classification. The four *sthitayaḥ* are the four Bases with outflows, in their own ground. The Bhāṣya names the four as Form, Feeling, Perception, and Formations, considered as supports of Cognition. The feminine `catasraḥ` agrees with `sthitayaḥ`; masculine `catvāraḥ` agrees with `sāsravāḥ skandhāḥ`.
+
+The two restrictive expressions deserve separate attention. `Eva` restricts the support to its own ground. The delayed `kevalam` also marks the Bhāṣya's qualification of the fourfold scheme: Cognition is excluded as a separately considered support in that scheme, while the sevenfold classification includes it with the other Bases. The grammar records the textual restrictions and derives selected content; the fuller distinction between the four and seven is explained in §8.
+
+The feature grammar follows verse order. `CASE`, `NUM`, and `GENDER` express agreement in the two fourfold phrases. `SUPPLIED=prose` records the Bhāṣya's identification of the excluded cases and the four support-roles. `SEM` combines the exclusion and the group-level statements; the predicates for count and own-ground restriction are explicit interpretations, not counts derived by the parser.
+
+```nltk-fcfg
+% start S
+# tokens: anicchā-avasanāt na anye catasraḥ sthitayaḥ punaḥ catvāraḥ sāsravāḥ skandhāḥ sva-bhūmau eva kevalam
+S[SEM=<(?excluded & ?four & ?bases & ?ground)>] -> EXCLUSION[SEM=?excluded] STATIONS[SEM=?four] AGAIN BASES[SEM=?bases] GROUND[SEM=?ground] ONLY
+EXCLUSION[SUPPLIED=prose, SEM=<(?reason(?others) & ?notabode(?others))>] -> REASON[CASE=abl, SEM=?reason] NEGATION[SEM=?notabode] OTHERS[CASE=nom, NUM=pl, GENDER=masc, SEM=?others]
+REASON[CASE=abl, SEM=<\x.UnwillingResidence(x)>] -> 'anicchā-avasanāt'
+NEGATION[SEM=<\x.-SentientAbodes(x)>] -> 'na'
+OTHERS[CASE=nom, NUM=pl, GENDER=masc, SEM=<bad_destinies>] -> 'anye'
+STATIONS[SEM=<?number(?group)>] -> FOUR_FEM[CASE=nom, NUM=pl, GENDER=fem, SEM=?number] STATION_NOUN[CASE=nom, NUM=pl, GENDER=fem, SEM=?group]
+FOUR_FEM[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.FourStations(g)>] -> 'catasraḥ'
+STATION_NOUN[CASE=nom, NUM=pl, GENDER=fem, SEM=<four_supports>] -> 'sthitayaḥ'
+AGAIN -> 'punaḥ'
+BASES[SUPPLIED=prose, SEM=<(?number(?group) & ?outflows(?group))>] -> FOUR_MASC[CASE=nom, NUM=pl, GENDER=masc, SEM=?number] OUTFLOWS[CASE=nom, NUM=pl, GENDER=masc, SEM=?outflows] BASE_NOUN[CASE=nom, NUM=pl, GENDER=masc, SEM=?group]
+FOUR_MASC[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.FourBases(g)>] -> 'catvāraḥ'
+OUTFLOWS[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.WithOutflows(g)>] -> 'sāsravāḥ'
+BASE_NOUN[CASE=nom, NUM=pl, GENDER=masc, SEM=<four_supports>] -> 'skandhāḥ'
+GROUND[SEM=<?restriction(four_supports)>] -> OWN_GROUND[CASE=loc, SEM=?restriction] EVA
+OWN_GROUND[CASE=loc, SEM=<\g.OnlyOwnGround(g)>] -> 'sva-bhūmau'
+EVA -> 'eva'
+ONLY -> 'kevalam'
 ```
 
-The Bhāṣya clarifies that “no others” refers to the bad destinies. They are not
-excluded because no beings occupy them, but because their inhabitants are
-made to remain there against their wish.
-
-`Punaḥ` then opens another scriptural use of `sthiti`:
-
-```text
-catasraḥ sthitayaḥ
-    = catvāraḥ sāsravāḥ skandhāḥ
-    = svabhūmau eva kevalam
+```nltk-dep
+'anye' -> 'anicchā-avasanāt' | 'na' | 'sthitayaḥ'
+'sthitayaḥ' -> 'catasraḥ' | 'punaḥ' | 'skandhāḥ'
+'skandhāḥ' -> 'catvāraḥ' | 'sāsravāḥ' | 'sva-bhūmau' | 'kevalam'
+'sva-bhūmau' -> 'eva'
 ```
 
-The Bhāṣya identifies the four as Cognition-stations associated respectively
-with:
-
-```text
-rūpa       form
-vedanā     feeling
-saṃjñā     perception
-saṃskāra   formations
-```
-
-They are the four with-outflow Bases other than `vijñāna`. Each functions
-as a station of Cognition only in its own ground, never in
-another ground.
+**Feature chart checkpoints.** `EXCLUSION` spans [0, 3), `STATIONS` [3, 5), `BASES` [6, 9), `GROUND` [9, 11), and the root [0, 12). The two nouns receive the same group constant: that is the stipulated interpretation linking the four stations to the four Bases, not a general identity derived from number agreement. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -130,54 +142,59 @@ English word derived from Sanskrit; they are cognate inheritances.
 
 ## 8. Logical Determination
 
-VAK 3.07 makes two discriminations.
+**Reading the verse formula.** The Bhāṣya identifies the excluded “others” as bad destinies: residence there is unwilling and they are not sentient abodes. A different fourfold group consists of four stations, four Bases with outflows, restricted to their own ground. The representation uses a single group constant for the four stations and four Bases, following the commentary's identification. The formula records the two claims together; it does not independently prove that unwilling residence is the reason for exclusion.
 
-First:
-
-```text
-being located in a state
-    ≠
-dwelling there as an abode
-
-sattvāvāsa
-    requires a determinate relation to residence
-
-bad destiny
-    coerced occupancy
-    comparable to confinement
+```nltk-sem
+exclusion : UnwillingResidence(bad_destinies) & -SentientAbodes(bad_destinies)
+fourfold : FourStations(four_supports) & FourBases(four_supports) & WithOutflows(four_supports)
+own_ground : OnlyOwnGround(four_supports)
 ```
 
-The Bhāṣya's arresting causal image is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(UnwillingResidence(bad_destinies) & -SentientAbodes(bad_destinies)) & FourStations(four_supports) & (FourBases(four_supports) & WithOutflows(four_supports)) & OnlyOwnGround(four_supports)
 
-```text
-karmarākṣasaiḥ āvāsyante
-    beings are made to dwell there
-    by the rākṣasas of karma
+# THEORY four_named_supports
+# EXPECT four_named_supports T
+MemberOf(form_base,four_supports) & MemberOf(feeling_base,four_supports) & MemberOf(perception_base,four_supports) & MemberOf(formations_base,four_supports) & -MemberOf(cognition_base,four_supports)
+
+# THEORY sevenfold_includes_cognition
+# EXPECT sevenfold_includes_cognition T
+MemberOf(cognition_base,sevenfold_base_complex) & -MemberOf(cognition_base,four_supports)
+
+# THEORY rejected_bad_destinies_as_abodes
+# EXPECT rejected_bad_destinies_as_abodes F
+UnwillingResidence(bad_destinies) & SentientAbodes(bad_destinies)
+
+# THEORY rejected_cognition_as_fourth_scheme_support
+# EXPECT rejected_cognition_as_fourth_scheme_support F
+FourStations(four_supports) & MemberOf(cognition_base,four_supports)
 ```
 
-Karma appears phenomenally as an alien coercive power because the determining
-history of the present placement is not contained in the agent's present wish.
-The image does not yet replace the rational account of karma that Chapter 4
-must provide.
-
-Second, `sthiti` receives a ground-specific support sense:
-
-```text
-vijñāna
-    stands with respect to
-        rūpa
-        vedanā
-        saṃjñā
-        saṃskāra
-
-each support
-    functions only in svabhūmi
-    never in an alien ground
+```nltk-valuation
+bad_destinies => bad_destiny_group
+four_supports => support_group
+form_base => form_d
+feeling_base => feeling_d
+perception_base => perception_d
+formations_base => formations_d
+cognition_base => cognition_d
+sevenfold_base_complex => sevenfold_complex
+UnwillingResidence => {bad_destiny_group}
+SentientAbodes => {}
+FourStations => {support_group}
+FourBases => {support_group}
+WithOutflows => {support_group}
+OnlyOwnGround => {support_group}
+MemberOf => {(form_d,support_group),(feeling_d,support_group),(perception_d,support_group),(formations_d,support_group),(cognition_d,sevenfold_complex)}
 ```
 
-`Vijñāna` is not included as its own station. Cognition stands
-through relations to the other four with-outflow Bases. No determination
-floats free of the field that gives it its support-function.
+**What the checks say.** The constructed model records the four named supports and excludes the Cognition Base from that group, while including it in a separate sevenfold Base-complex representation. This difference of context matters: the Bhāṣya's challenge prevents a blanket claim that Cognition is never included in a Cognition-station. The false readings test the specific exclusions shown above.
+
+`FourStations`, `FourBases`, `WithOutflows`, and `OnlyOwnGround` are group-level predicates. The model supplies four support members but does not prove their distinctness, count them, or formalize the relation between each Base and its own ground. Nor does it derive causation from the conjunction about unwilling residence. The Bhāṣya's own-ground explanation concerns Cognition's establishment under craving in Bases of a corresponding ground; the verse formula does not model that mechanism.
+
+The Bhāṣya compares the four supports to a seat or boat distinct from the one that stands or travels. It then confronts scriptural passages that include Cognition in the sevenfold classification and qualifies the distinction: the Bases are considered together in the sevenfold account and separately in the fourfold account. The Organon interpretation of an embodied agent remains in §9.
 
 ## 9. Interpretive Note
 
@@ -211,7 +228,7 @@ discriminative comprehension
     becomes Cognition
 
 vijñāna
-    does not station itself
+    in the fourfold account is not itself a separate support
     stands through four Base-relations
 
 four stations

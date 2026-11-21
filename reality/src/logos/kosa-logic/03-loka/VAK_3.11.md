@@ -33,33 +33,42 @@ The two ablatives in the second half state independent defects: reflection is
 not established in the manner required, and—even if provisionally granted—it
 lacks the relevant similarity.
 
+**Grammar tokens.** Sandhi is opened in verse order, while compounds remain single tokens. `cānidarśanam` is normalized as `ca anidarśanam`. The Sanskrit witness above remains unchanged.
+
+```text
+# tokens: vrīhi-santāna-sādharmyāt avicchinna-bhavodbhavaḥ pratibimbam asiddhatvāt asāmyāt ca anidarśanam
+```
+
 ## 4. Grammar
 
-The first half gives the positive inference:
+The first half states uninterrupted arising of existence and gives its reason in an ablative compound: similarity to a rice-continuity. The Bhāṣya identifies the relevant similarity as the appearance of members of a serial continuity elsewhere without a break. It applies the comparison to sentient continuity; the verse does not say that a sentient being is biologically rice.
 
-```text
-vrīhi-santāna-sādharmyāt
-    avicchinnaḥ bhavasya udbhavaḥ [asti]
+The second half says the reflected image is not a probative example, giving two ablative reasons: it is unestablished and dissimilar. These are distinct lines of response. The Bhāṣya first disputes that a reflection is established as another independently arisen dharma. It then argues that, even if this were granted, a reflection is dissimilar in its continuity and causes. An opponent had offered it as an example of discontinuous arising.
+
+The feature grammar follows verse order. `CASE=abl` marks the three reason expressions; nominative neuter agreement connects the reflection and the negative example-predicate. `SUPPLIED=prose` records the sentient application and the specific defects supplied by the Bhāṣya. `SEM` combines the stated judgments and their reasons, while the resulting conjunction does not claim to formalize “because” or to prove the analogy.
+
+```nltk-fcfg
+% start S
+# tokens: vrīhi-santāna-sādharmyāt avicchinna-bhavodbhavaḥ pratibimbam asiddhatvāt asāmyāt ca anidarśanam
+S[SEM=<(?positive & ?counterexample)>] -> POSITIVE[SEM=?positive] COUNTEREXAMPLE[SEM=?counterexample]
+POSITIVE[SUPPLIED=prose, SEM=<(?similarity(sentient_continuity) & ?arising(sentient_continuity))>] -> SIMILARITY[CASE=abl, SEM=?similarity] ARISING[CASE=nom, NUM=sg, GENDER=masc, SEM=?arising]
+SIMILARITY[CASE=abl, SEM=<\x.SimilarToRiceContinuity(x)>] -> 'vrīhi-santāna-sādharmyāt'
+ARISING[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.UninterruptedArising(x)>] -> 'avicchinna-bhavodbhavaḥ'
+COUNTEREXAMPLE[SUPPLIED=prose, SEM=<(?unestablished(?image) & ?dissimilar(?image) & ?invalid(?image))>] -> IMAGE[CASE=nom, NUM=sg, GENDER=neut, SEM=?image] UNESTABLISHED[CASE=abl, SEM=?unestablished] DISSIMILAR[CASE=abl, SEM=?dissimilar] AND INVALID[CASE=nom, NUM=sg, GENDER=neut, SEM=?invalid]
+IMAGE[CASE=nom, NUM=sg, GENDER=neut, SEM=<reflection>] -> 'pratibimbam'
+UNESTABLISHED[CASE=abl, SEM=<\x.UnestablishedIndependentArising(x)>] -> 'asiddhatvāt'
+DISSIMILAR[CASE=abl, SEM=<\x.DissimilarAsExample(x)>] -> 'asāmyāt'
+AND -> 'ca'
+INVALID[CASE=nom, NUM=sg, GENDER=neut, SEM=<\x.NotProbativeExample(x)>] -> 'anidarśanam'
 ```
 
-> Because of its relevant similarity to the continuity of rice, the arising
-> of existence is uninterrupted.
-
-The second half rejects a proposed counterexample:
-
-```text
-pratibimbam
-    asiddhatvāt
-    asāmyāt ca
-    anidarśanam [asti]
+```nltk-dep
+'avicchinna-bhavodbhavaḥ' -> 'vrīhi-santāna-sādharmyāt' | 'pratibimbam'
+'pratibimbam' -> 'asiddhatvāt' | 'asāmyāt' | 'anidarśanam'
+'asāmyāt' -> 'ca'
 ```
 
-> A reflected image is not a valid example, because it is unestablished and
-> dissimilar.
-
-The Bhāṣya supplies the dialectical setting. An opponent proposes reflection
-as a case of appearance at another place without continuous succession.
-Vasubandhu denies that it proves the required discontinuity.
+**Feature chart checkpoints.** `POSITIVE` spans [0, 2), `COUNTEREXAMPLE` [2, 7), and the root [0, 7). The reflection and its predicate agree in the stated grammar. The dependency block records a proposed analysis and token coverage, not a second semantic derivation. The grammar treats the distinct reasons as predicates; it does not establish either defect by parsing.
 
 ## 5. Translation
 
@@ -108,85 +117,60 @@ critical edition.
 
 ## 8. Logical Determination
 
-### Positive model: generative continuity
+**Reading the verse formula.** The sentient continuity is taken to be relevantly similar to the rice-continuity and its arising to be uninterrupted. Reflection's independent arising is unestablished, it is dissimilar as an example, and it is not probative for the opponent's case. The Bhāṣya supplies the sentient application and explains what is unestablished and what makes the cases dissimilar.
 
-```text
-rice member₁
-    causally conditions
-rice member₂
-    causally conditions
-rice member₃
-
-different members
-    + one uninterrupted generative series
+```nltk-sem
+similarity : \x.SimilarToRiceContinuity(x)
+uninterrupted : \x.UninterruptedArising(x)
+reflection_defects : UnestablishedIndependentArising(reflection) & DissimilarAsExample(reflection)
 ```
 
-By relevant similarity:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(SimilarToRiceContinuity(sentient_continuity) & UninterruptedArising(sentient_continuity)) & (UnestablishedIndependentArising(reflection) & DissimilarAsExample(reflection) & NotProbativeExample(reflection))
 
-```text
-death-existence
-    → intermediate existence
-    → rebirth-existence
+# THEORY bhashya_serial_contrast
+# EXPECT bhashya_serial_contrast T
+CoexistsWith(reflection,original) & -SameContinuity(reflection,original) & SuccessorOf(rebirth_phase,death_phase)
 
-successive configurations
-    + one conditioned santāna
+# THEORY bhashya_two_causes
+# EXPECT bhashya_two_causes T
+DependsOn(reflection,original) & DependsOn(reflection,mirror)
+
+# THEORY rejected_reflection_as_same_series_successor
+# EXPECT rejected_reflection_as_same_series_successor F
+SameContinuity(reflection,original) & CoexistsWith(reflection,original)
+
+# THEORY unestablished_is_not_disproved
+# EXPECT unestablished_is_not_disproved T
+UnestablishedIndependentArising(reflection) & -EstablishedIndependentArising(reflection)
 ```
 
-The inference concerns the structure of succession, not the biological matter
-of rice.
-
-### Proposed countermodel: reflection
-
-```text
-original image
-    -- apparent production at a distance -->
-reflection
+```nltk-valuation
+sentient_continuity => sentient_series
+reflection => reflected_image
+original => original_image
+mirror => reflecting_surface
+death_phase => death_event
+rebirth_phase => rebirth_event
+SimilarToRiceContinuity => {sentient_series}
+UninterruptedArising => {sentient_series}
+UnestablishedIndependentArising => {reflected_image}
+DissimilarAsExample => {reflected_image}
+NotProbativeExample => {reflected_image}
+CoexistsWith => {(reflected_image,original_image)}
+SameContinuity => {}
+SuccessorOf => {(rebirth_event,death_event)}
+DependsOn => {(reflected_image,original_image),(reflected_image,reflecting_surface)}
+EstablishedIndependentArising => {}
 ```
 
-The opponent offers this as evidence that rebirth could arise directly from
-death across a discontinuity. Vasubandhu gives two levels of refusal.
+**What the checks say.** The model records the verse's two judgments and selected features of the Bhāṣya's comparison: reflection coexists with its original and depends on the original and mirror, whereas rebirth follows death. `UnestablishedIndependentArising` represents a claim about what has not been established; it does **not** mean that the independent arising has been disproved. The final check records the absence of an establishment claim in this model, not a demonstration of nonexistence.
 
-First, `asiddhatva`:
+The rice similarity and uninterrupted arising are stipulated as separate predicates. Their conjunction does not prove that the analogy warrants the conclusion. Likewise, rejecting the reflection example does not alone prove intermediate existence: the Bhāṣya presents both the positive analogy and the response to the counterexample as its reasoning, and concludes that the intermediate phase exists. The model tests this reconstruction; it cannot settle the contested metaphysics.
 
-```text
-the reflection's status
-    as a separately arisen dharmāntara
-    is not established
-```
-
-Its appearance depends upon a causal complex whose differentiated powers must
-be analyzed; it cannot simply be counted as the required instance.
-
-Second, `asāmya`, even if such arising is granted:
-
-```text
-reflection
-    does not belong to the original's santāna
-    coexists with the original
-    depends upon original + mirror
-
-rebirth-existence
-    succeeds death-existence
-    does not coexist with it as its image
-    is not produced by death + an analogous second principal support
-```
-
-Therefore reflection is `anidarśana`: it cannot prove discontinuous rebirth.
-
-### Scope of the conclusion
-
-The Bhāṣya concludes:
-
-```text
-discontinuous arising of rebirth from death
-    is not accepted by yukti
-
-therefore
-    antarābhava is rationally required
-```
-
-This completes the reasoning branch locally. The `āgama` branch announced in
-VAK 3.10 remains to follow.
+The Bhāṣya's second refusal is explicitly conditional: **even if** independent reflected arising were established, the reflection would still be dissimilar in the relevant serial and causal respects. The valuation records the dissimilarity, not a formal derivation of that conditional argument. Its optical discussion and damaged final example remain in the paired Bhāṣya study. The proof from authoritative teaching begins in 3.12.
 
 ## 9. Interpretive Note
 

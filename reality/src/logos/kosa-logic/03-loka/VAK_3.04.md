@@ -33,46 +33,63 @@ akliṣṭāvyākṛtā eva sattvākhyā nāntarābhavaḥ // 3.4 //
 deriving a new list. The verbal force of `gati`, from √`gam`, remains audible:
 a destiny is a course or going, not merely a static place.
 
+**Grammar tokens.** Sandhi is opened in verse order, while compounds remain single tokens. The metrical forms `narakādisvanāmoktā` and `sattvākhyā` are normalized with their nominative plural endings; `nāntarābhavaḥ` is opened as `na antarā-bhavaḥ`. The Sanskrit witness above remains unchanged.
+
+```text
+# tokens: narakādi-svanāmoktāḥ gatayaḥ pañca teṣu tāḥ akliṣṭa-avyākṛtāḥ eva sattva-ākhyāḥ na antarā-bhavaḥ
+```
+
 ## 4. Grammar
 
-The first half places and identifies the five destinies:
+The first half names five destinies, beginning with naraka, and locates them among the three Realms already discussed. The Bhāṣya names the five: naraka-being, animal, preta, deva, and human. *Teṣu* refers to those Realms; it does not say that the five destinies exhaust them.
 
-```text
-teṣu
-    gatayaḥ pañca
-    naraka-ādi-sva-nāma-uktāḥ
+The second half resumes the destinies with *tāḥ*. It predicates unafflicted-indeterminate status and the designation “being” of them. The restrictive *eva* qualifies their status: the verse says that the destinies are exclusively of this status, not that nothing else can have it. The final negation supplies the understood predicate “a destiny”: intermediate existence is not a destiny. It does not deny that intermediate existence exists.
+
+The Bhāṣya specifies the status as non-obscured indeterminate, then reports a contrary account that admits wholesome or afflicted destinies. The grammar derives the verse's assertion; its contested interpretation belongs to the logical and interpretive discussion.
+
+The feature grammar follows the normalized verse order. Nominative feminine plural agreement connects the destiny terms and their predicates. `REF` links the resumed *tāḥ* to that group; `SUPPLIED=prose` records the Bhāṣya's resolution of “those” as the three Realms and the contextual supply of “destiny” in the final clause. The semantic projection uses a predicate for the fivefold group and a universal statement about its members; it does not itself count five distinct members.
+
+```nltk-fcfg
+% start S
+# tokens: narakādi-svanāmoktāḥ gatayaḥ pañca teṣu tāḥ akliṣṭa-avyākṛtāḥ eva sattva-ākhyāḥ na antarā-bhavaḥ
+S[SEM=<(?first & ?second & ?excluded)>] -> FIRST[REF=?r, SEM=?first] SECOND[REF=?r, SEM=?second] EXCLUSION[SEM=?excluded]
+FIRST[REF=?r, SEM=<(?names(?group) & ?count(?group) & ?location(?group))>] -> NAMED[CASE=nom, NUM=pl, GENDER=fem, SEM=?names] DESTINIES[CASE=nom, NUM=pl, GENDER=fem, REF=?r, SEM=?group] FIVE[SEM=?count] THERE[SUPPLIED=prose, SEM=?location]
+NAMED[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.NamedFromNaraka(g)>] -> 'narakādi-svanāmoktāḥ'
+DESTINIES[CASE=nom, NUM=pl, GENDER=fem, REF=destinies, SEM=<destiny_group>] -> 'gatayaḥ'
+FIVE[SEM=<\g.FiveDestinies(g)>] -> 'pañca'
+THERE[SUPPLIED=prose, SEM=<\g.WithinRealms(g,three_realms)>] -> 'teṣu'
+SECOND[REF=?r, SEM=<?status(?group) & ?designation(?group)>] -> RESUME[CASE=nom, NUM=pl, GENDER=fem, REF=?r, SEM=?group] STATUS[CASE=nom, NUM=pl, GENDER=fem, SEM=?status] ONLY DESIGNATION[CASE=nom, NUM=pl, GENDER=fem, SEM=?designation]
+RESUME[CASE=nom, NUM=pl, GENDER=fem, REF=destinies, SEM=<destiny_group>] -> 'tāḥ'
+STATUS[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.all x.(MemberOf(x,g) -> UnafflictedIndeterminate(x))>] -> 'akliṣṭa-avyākṛtāḥ'
+ONLY -> 'eva'
+DESIGNATION[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.all x.(MemberOf(x,g) -> DesignatedBeing(x))>] -> 'sattva-ākhyāḥ'
+EXCLUSION[SEM=<?neg(?subject)>] -> NOT[SUPPLIED=prose, SEM=?neg] INTERMEDIATE[CASE=nom, NUM=sg, GENDER=masc, SEM=?subject]
+NOT[SUPPLIED=prose, SEM=<\x.-Destiny(x)>] -> 'na'
+INTERMEDIATE[CASE=nom, NUM=sg, GENDER=masc, SEM=<intermediate_existence>] -> 'antarā-bhavaḥ'
 ```
 
-“Among those” means within the three Realms just determined. The Bhāṣya
-enumerates the five as naraka-being, animal, preta, deva, and human destinies.
-
-The second half restricts their status and excludes an apparent sixth member:
-
-```text
-tāḥ gatayaḥ
-    akliṣṭa-avyākṛtāḥ eva
-    sattva-ākhyāḥ
-
-antarā-bhavaḥ
-    na [gatiḥ]
+```nltk-dep
+'gatayaḥ' -> 'narakādi-svanāmoktāḥ' | 'pañca' | 'teṣu' | 'tāḥ' | 'antarā-bhavaḥ'
+'tāḥ' -> 'akliṣṭa-avyākṛtāḥ'
+'akliṣṭa-avyākṛtāḥ' -> 'eva'
+'sattva-ākhyāḥ' -> 'tāḥ'
+'antarā-bhavaḥ' -> 'na'
 ```
 
-The Bhāṣya sharpens `akliṣṭāvyākṛta` to `anivṛtāvyākṛta`, “non-obscured
-indeterminate.” `Na antarābhavaḥ` excludes intermediate existence from the
-five destinies; it does not deny intermediate existence.
+**Feature chart checkpoints.** `FIRST` spans [0, 4), `SECOND` [4, 8), `EXCLUSION` [8, 10), and the root [0, 10). The shared reference joins the two mentions of the destinies; the feature values constrain the stated agreement. The grammar gives `eva` a position in the status phrase; the projection expresses the status for every member but does not separately formalize every possible force of exclusivity. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
 ### Literal Translation
 > Among those [Realms] are the five destinies, called by their own names
-> beginning with naraka. They alone are unafflicted-indeterminate and
+> beginning with naraka. They are exclusively unafflicted-indeterminate and
 > designated as beings; intermediate existence is not [a destiny].
 
 ### Bhāṣya-informed study translation
 
 > Among those [Realms] are five destinies, named from naraka onward. They
-> alone are unafflicted-indeterminate and designated as beings; intermediate
-> existence is not one of them.
+> are exclusively unafflicted-indeterminate and are designated as beings;
+> intermediate existence is not one of them.
 
 ## 6. Philosophical Translation
 
@@ -107,62 +124,60 @@ onto them.
 
 ## 8. Logical Determination
 
-VAK 3.04 differentiates five logical types:
+**Reading the verse formula.** There is a five-destiny group, named from naraka onward, within the three Realms. Each member of that group is unafflicted-indeterminate and designated as a being; intermediate existence is not a destiny. The universal statements say **each destiny has the stated status**. They do not say that only destinies can be unafflicted-indeterminate or designated as beings.
 
-```text
-Field
-    dhātu
-
-Result-position
-    gati
-
-Generating cause
-    karmabhava
-
-Transition between result-positions
-    antarābhava
-
-Designation of a resultant Base-complex
-    sattva
+```nltk-sem
+status : \g.all x.(MemberOf(x,g) -> UnafflictedIndeterminate(x))
+designation : \g.all x.(MemberOf(x,g) -> DesignatedBeing(x))
+exclusion : \x.-Destiny(x)
 ```
 
-Their relations must not be collapsed:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(NamedFromNaraka(destiny_group) & FiveDestinies(destiny_group) & WithinRealms(destiny_group,three_realms)) & ((all x.(MemberOf(x,destiny_group) -> UnafflictedIndeterminate(x))) & (all x.(MemberOf(x,destiny_group) -> DesignatedBeing(x)))) & -Destiny(intermediate_existence)
 
-```text
-dhātu > gati
+# THEORY bhashya_outside_destiny
+# EXPECT bhashya_outside_destiny T
+InRealms(intermediate_existence,three_realms) & -Destiny(intermediate_existence)
 
-karmabhava
-    generates
-        gati
-    but is not itself
-        gati
+# THEORY rejected_intermediate_destiny
+# EXPECT rejected_intermediate_destiny F
+Destiny(intermediate_existence) & InRealms(intermediate_existence,three_realms)
 
-antarābhava
-    conducts transition toward a gati
-    but is not itself a gati
+# THEORY alternative_reported
+# EXPECT alternative_reported T
+ReportsAlternative(others,wholesome_afflicted_destinies) & ReportsExclusiveStatus(vaibhashikas,destiny_group)
 
-vipāka-dharmas
-    receive the designation sattva
+# THEORY rejected_only_destinies_indeterminate
+# EXPECT rejected_only_destinies_indeterminate F
+all x.(UnafflictedIndeterminate(x) -> MemberOf(x,destiny_group))
 ```
 
-The Bhāṣya's Śāriputra citation is decisive: once the five Bases ripen as
-the relevant result, the designation “naraka-being” applies, but no naraka-being
-is found apart from those dharmas. The citation establishes the conditions
-under which the designation applies.
-
-The ethical classification also becomes exact:
-
-```text
-moral or afflicted act
-    cause of placement
-
-destiny
-    matured result-position
-    unafflicted and indeterminate in itself
+```nltk-valuation
+destiny_group => destiny_set
+three_realms => realm_group
+intermediate_existence => intermediate
+others => other_school
+vaibhashikas => vaibhashika_school
+wholesome_afflicted_destinies => alternative_view
+NamedFromNaraka => {destiny_set}
+FiveDestinies => {destiny_set}
+WithinRealms => {(destiny_set,realm_group)}
+MemberOf => {(hell_destiny,destiny_set),(animal_destiny,destiny_set),(preta_destiny,destiny_set),(deva_destiny,destiny_set),(human_destiny,destiny_set)}
+UnafflictedIndeterminate => {hell_destiny,animal_destiny,preta_destiny,deva_destiny,human_destiny,other_indeterminate}
+DesignatedBeing => {hell_destiny,animal_destiny,preta_destiny,deva_destiny,human_destiny}
+Destiny => {hell_destiny,animal_destiny,preta_destiny,deva_destiny,human_destiny}
+InRealms => {(intermediate,realm_group)}
+ReportsAlternative => {(other_school,alternative_view)}
+ReportsExclusiveStatus => {(vaibhashika_school,destiny_set)}
 ```
 
-Thus suffering within a destiny does not make the destiny itself an afflicted
-mental factor or a fresh unwholesome action.
+**What the checks say.** The model makes the verse's reading true, includes intermediate existence in the Realms while excluding it from destiny, and supplies an indeterminate item outside the destiny group to expose the overbroad “only destinies” reading. The final two school positions are represented as **reports**; the verse formula states the verse's position, not a resolution of their dispute.
+
+The five members are present in the valuation, but `FiveDestinies` is a primitive predicate: the formula does not itself establish their distinctness, exhaustiveness, or cardinality. The universal statements alone could be vacuously true of an empty group; this particular model supplies members, while the fivefold claim remains stipulated. `DesignatedBeing` is a compact predicate for the verse's designation and does not model the whole Śāriputra discussion of Bases and designation.
+
+The Bhāṣya distinguishes Realm, destiny, karmic becoming, and intermediate existence, and reports disagreement about whether separate mention of a cause proves exclusion. Those arguments are not derived from the grammar or settled by this finite model. The Organon transit interpretation remains in §9.
 
 ## 9. Interpretive Note
 

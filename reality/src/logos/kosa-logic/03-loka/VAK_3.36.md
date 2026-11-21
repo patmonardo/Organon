@@ -38,6 +38,15 @@ The transmitted Sanskrit has `kleśa iṣyate`; its singular sense is secured by
 the Bhāṣya's `kleśo ... veditavyaḥ`. The five `-vat` forms predicate distinct
 similarities of affliction rather than five names for one entity.
 
+**Grammar tokens.** Sandhi is opened in verse order: `cānyad` becomes `ca
+anyat`, and the `-vat` similes are marked with editorial hyphens. The
+compound `mūlavṛkṣavat` stays one token, corresponding to the root and tree
+comparisons explained in the Bhāṣya. The transmitted `kleśa` is retained.
+
+```text
+# tokens: uktaṃ ca vakṣyate ca anyat atra tu kleśa iṣyate bīja-vat nāga-vat mūla-vṛkṣa-vat tuṣa-vat tathā
+```
+
 ## 4. Grammar
 
 
@@ -80,6 +89,47 @@ affliction is to be understood
 
 `Veditavyaḥ` is supplied by the Bhāṣya; the Kārikā uses `iṣyate` to govern the
 topic and its analogical determinations.
+
+The chart separates what was stated, what will be stated, the present
+topic, and the comparative series. `TOPIC` connects the affliction admitted
+in the first line to the five comparisons. `FORM=transmitted` retains the
+witness's `kleśa` without inventing an ending. `SUPPLIED=prose` marks the
+Bhāṣya's referents and the unpacking of the root–tree compound. The
+semantic predicates identify similes, not identities between Affliction and
+seeds, nāgas, roots, trees, or husks.
+
+```nltk-fcfg
+% start S
+# tokens: uktaṃ ca vakṣyate ca anyat atra tu kleśa iṣyate bīja-vat nāga-vat mūla-vṛkṣa-vat tuṣa-vat tathā
+S[SEM=<(?scope & ?topic & ?comparisons)>] -> SCOPE[SEM=?scope] PRESENT[TOPIC=?t, SEM=?topic] COMPARISONS[TOPIC=?t, SEM=?comparisons]
+SCOPE[SUPPLIED=prose, SEM=<(PreviouslyExplained(some_members) & WillBeExplained(other_members))>] -> STATED AND FUTURE AND OTHER[CASE=nom, NUM=sg, GENDER=neut]
+STATED -> 'uktaṃ'
+AND -> 'ca'
+FUTURE -> 'vakṣyate'
+OTHER[CASE=nom, NUM=sg, GENDER=neut] -> 'anyat'
+PRESENT[TOPIC=?t, SEM=<?accepted(?affliction)>] -> HERE BUT AFFLICTION[FORM=transmitted, TOPIC=?t, SEM=?affliction] ACCEPTED[SEM=?accepted]
+HERE -> 'atra'
+BUT -> 'tu'
+AFFLICTION[FORM=transmitted, TOPIC=affliction, SEM=<affliction>] -> 'kleśa'
+ACCEPTED[SEM=<\x.PresentTopic(x)>] -> 'iṣyate'
+COMPARISONS[TOPIC=affliction, SUPPLIED=prose, SEM=<(?seed(affliction) & ?naga(affliction) & ?root_tree(affliction) & ?husk(affliction))>] -> SEED[SEM=?seed] NAGA[SEM=?naga] ROOT_TREE[SEM=?root_tree] HUSK[SEM=?husk] LIKEWISE
+SEED[SEM=<\x.LikeSeed(x)>] -> 'bīja-vat'
+NAGA[SEM=<\x.LikeNaga(x)>] -> 'nāga-vat'
+ROOT_TREE[SEM=<\x.(LikeRoot(x) & LikeTree(x))>] -> 'mūla-vṛkṣa-vat'
+HUSK[SEM=<\x.LikeHusk(x)>] -> 'tuṣa-vat'
+LIKEWISE -> 'tathā'
+```
+
+```nltk-dep
+'iṣyate' -> 'uktaṃ' | 'vakṣyate' | 'atra' | 'tu' | 'kleśa' | 'bīja-vat' | 'nāga-vat' | 'mūla-vṛkṣa-vat' | 'tuṣa-vat'
+'uktaṃ' -> 'ca'
+'vakṣyate' -> 'ca' | 'anyat'
+'tuṣa-vat' -> 'tathā'
+```
+
+The chart root spans fourteen tokens. The two occurrences of `ca` are
+separate positions; the dependency block is an unindexed structural sketch,
+not a second semantic derivation.
 
 ## 5. Translation
 
@@ -145,83 +195,91 @@ tuṣa    → preservation of Karma's reproductive capacity
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** Some members have already been explained and
+others will be explained; Affliction is the present topic and is compared to
+seed, nāga, root, tree, and husk. The chart says only that these similarities
+are asserted. The particular functions of the comparisons come from the
+Bhāṣya.
 
-### Why the Kośa changes method here
-
-The twelve limbs are not being abandoned. Their analyses are distributed
-across the architecture of the Kośa:
-
-```text
-already treated:
-    Cognition, six Essences
-
-treated later in Karma:
-    Formations, Becoming
-
-treated later in Kleśa:
-    Craving, Appropriation
-
-treated here by causal analogy:
-    Affliction as a functional class
+```nltk-sem
+scope : PreviouslyExplained(some_members) & WillBeExplained(other_members)
+topic : PresentTopic(affliction)
+comparisons : LikeSeed(affliction) & LikeNaga(affliction) & (LikeRoot(affliction) & LikeTree(affliction)) & LikeHusk(affliction)
 ```
 
-The present abstraction is therefore controlled by prior and future detailed
-analyses.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(PreviouslyExplained(some_members) & WillBeExplained(other_members)) & PresentTopic(affliction) & (LikeSeed(affliction) & LikeNaga(affliction) & (LikeRoot(affliction) & LikeTree(affliction)) & LikeHusk(affliction))
 
-### Five non-redundant causal functions
+# THEORY seed_and_tree
+# EXPECT seed_and_tree T
+GeneratesKind(affliction,affliction_kind) & GeneratesKind(affliction,karma_kind) & GeneratesKind(affliction,thing_kind) & RepeatedCauseOf(affliction,karma_kind)
 
-```text
-seed:
-    Affliction → <Affliction, Karma, Thing>
+# THEORY root_not_extracted
+# EXPECT root_not_extracted T
+UnextractedRoot(root_case) & DestinationsRecur(root_case)
 
-nāga:
-    Affliction present → birth-series does not dry up
+# THEORY husk_example
+# EXPECT husk_example T
+Karma(enclosed_karma) & JoinedToAfflictionPossession(enclosed_karma) & CapableOfAnotherBirth(enclosed_karma) & Karma(bare_karma) & KarmaAlone(bare_karma) & -CapableOfAnotherBirth(bare_karma)
 
-root:
-    root not extracted → destinations arise again
+# THEORY bare_and_enclosed_distinct
+# EXPECT bare_and_enclosed_distinct T
+all x.(KarmaAlone(x) -> -JoinedToAfflictionPossession(x))
 
-tree:
-    Affliction → repeatedly produces <Affliction, Karma, Thing>
-
-husk:
-    Karma + kleśaprāpti → capable of another-birth germination
-    Karma alone         → not so capable
+# THEORY every_karma_fertile_alone
+# EXPECT every_karma_fertile_alone F
+all x.(Karma(x) -> CapableOfAnotherBirth(x))
 ```
 
-The seed and tree analogies are close but not duplicates. Seed marks originary
-production of a differentiated series; tree marks periodic and recurrent
-production from an established system.
-
-### Karma is conditionally reproductive
-
-The husk analogy yields the strongest dependency:
-
-```text
-productive Karma(k)
-    ∧ joinedWith(k, kleśaprāpti)
-        → capableOf(k, future-birth)
-
-productive Karma(k)
-    ∧ not joinedWith(k, kleśaprāpti)
-        ↛ future-birth
+```nltk-valuation
+some_members => previous_members_d
+other_members => later_members_d
+affliction => affliction_d
+affliction_kind => affliction_kind_d
+karma_kind => karma_kind_d
+thing_kind => thing_kind_d
+root_case => root_case_d
+enclosed_karma => enclosed_karma_d
+bare_karma => bare_karma_d
+PreviouslyExplained => {previous_members_d}
+WillBeExplained => {later_members_d}
+PresentTopic => {affliction_d}
+LikeSeed => {affliction_d}
+LikeNaga => {affliction_d}
+LikeRoot => {affliction_d}
+LikeTree => {affliction_d}
+LikeHusk => {affliction_d}
+GeneratesKind => {(affliction_d,affliction_kind_d),(affliction_d,karma_kind_d),(affliction_d,thing_kind_d)}
+RepeatedCauseOf => {(affliction_d,karma_kind_d),(affliction_d,affliction_kind_d),(affliction_d,thing_kind_d)}
+UnextractedRoot => {root_case_d}
+DestinationsRecur => {root_case_d}
+Karma => {enclosed_karma_d,bare_karma_d}
+JoinedToAfflictionPossession => {enclosed_karma_d}
+CapableOfAnotherBirth => {enclosed_karma_d}
+KarmaAlone => {bare_karma_d}
 ```
 
-Affliction does not replace Karma as the carrier of productive efficacy.
-Rather, it conditions Karma's capacity to germinate into another birth.
+**What the checks say.** The five similarities remain separate predicates.
+For the seed the Bhāṣya names Affliction, Karma, and Thing as the resulting
+kinds; the tree comparison adds repeated causation. `GeneratesKind` concerns
+kinds in an illustrative model, not a claim that one individual Affliction
+generates itself. The root example records recurrence with an unextracted
+root; it does not establish a universal causal law or specify a chronology.
 
-### Recurrence depends upon retained conditions
+The husk comparison distinguishes Karma enclosed by possession of Affliction,
+which is capable of germinating into another birth, from Karma alone, which
+is not. The model illustrates that contrast with two cases; it does not prove
+that joining any Karma whatsoever to Affliction is sufficient for a birth.
+The compound underlying “possession of Affliction” and the precise force of
+the germination wording are provisionally read in the paired Bhāṣya.
 
-```text
-cutting an appearing result
-    while retaining its root
-        → recurrence
-
-removing the reproductive condition
-        → recurrence no longer follows
-```
-
-The wheel is not explained by the persistence of an unchanging Thing. It is
-explained by the retention and reactivation of causal capacity.
+The opening cross-reference is also context: the Bhāṣya says Cognition and
+the six Essences were explained, while Formations and Becoming are to be
+treated in the Karma chapter, and Craving and Appropriation in the Affliction
+chapter. The threefold summary Affliction–Karma–Thing does not replace the
+twelve members with three new ones.
 
 ## 9. Interpretive Note
 

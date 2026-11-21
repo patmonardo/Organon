@@ -31,34 +31,49 @@ nikāyaṃ jīvitaṃ cātra niśritā cittasantatiḥ // 3.3 //
 The sandhi `ārūpyadhātuḥ + asthānaḥ → ārūpyadhātur asthānaḥ` joins the
 subject and its predicate. `Cātra` resolves as `ca + atra`.
 
+**Grammar tokens.** Sandhi is opened in verse order; compounds remain single tokens. `ārūpyadhātur asthānaḥ` is normalized as `ārūpya-dhātuḥ asthānaḥ`, and `cātra` as `ca atra`. The Sanskrit witness above is unchanged.
+
+```text
+# tokens: ārūpya-dhātuḥ asthānaḥ upapattyā catur-vidhaḥ nikāyam jīvitam ca atra niśritā citta-santatiḥ
+```
+
 ## 4. Grammar
 
-The first half negates station while retaining differentiation:
+The first half makes two determinations of the Formless Realm. *Asthānaḥ* negates station; the Bhāṣya explains this as absence of spatial station. *Upapattyā* is instrumental: the Realm is fourfold through differentiation of rebirth, not through four spatial places.
 
-```text
-ārūpya-dhātuḥ
-    asthānaḥ
-    upapattyā catur-vidhaḥ
+The second half places the continuity of Consciousness here, in that Realm, and says that it depends on class and life. The accusatives *nikāyam* and *jīvitam* are the two complements of *niśritā*; the participle agrees in feminine singular with *cittasantatiḥ*. The Ābhidhārmikas expand the two supports as common class-character and life-Faculty. The Bhāṣya then subjects this account to criticism, so the expansion and the controversy remain distinct from the verse's compressed wording.
+
+The feature grammar follows the normalized verse order. `CASE`, `NUM`, and `GENDER` connect the adjectives with the Realm and the participle with the continuity; `REF` connects “here” with the Realm. `SEM` expressions combine the two predications and the two dependencies. `INTERP=prose` marks the Bhāṣya's spatial interpretation of station; `nikaya` and `life` in the verse formula retain the unexpanded words. The fourfold count is a predicate, not a list of four individuals.
+
+```nltk-fcfg
+% start S
+# tokens: ārūpya-dhātuḥ asthānaḥ upapattyā catur-vidhaḥ nikāyam jīvitam ca atra niśritā citta-santatiḥ
+S[SEM=<(?realmclaim & ?continuity)>, REF=?r] -> REALMCLAUSE[REF=?r, SEM=?realmclaim] CONTINUITY[REF=?r, SEM=?continuity]
+REALMCLAUSE[REF=?r, SEM=<(?no_station(?realm) & ?rebirth(?realm))>] -> REALM[CASE=nom, NUM=sg, GENDER=masc, REF=?r, SEM=?realm] NO_STATION[CASE=nom, NUM=sg, GENDER=masc, INTERP=prose, SEM=?no_station] REBIRTH[CASE=ins, SEM=?rebirth]
+REALM[CASE=nom, NUM=sg, GENDER=masc, REF=formless, SEM=<formless_realm>] -> 'ārūpya-dhātuḥ'
+NO_STATION[CASE=nom, NUM=sg, GENDER=masc, INTERP=prose, SEM=<\r.-HasSpatialStation(r)>] -> 'asthānaḥ'
+REBIRTH[CASE=ins, SEM=<?four(?means)>] -> UPAPATTI[CASE=ins, SEM=?means] FOUR[CASE=nom, NUM=sg, GENDER=masc, SEM=?four]
+UPAPATTI[CASE=ins, SEM=<rebirth>] -> 'upapattyā'
+FOUR[CASE=nom, NUM=sg, GENDER=masc, SEM=<\b r.FourfoldBy(r,b)>] -> 'catur-vidhaḥ'
+CONTINUITY[REF=?r, SEM=<(?objects(?supporter,?subject) & InRealm(?subject,?place))>] -> SUPPORTS[SEM=?objects] HERE[REF=?r, SEM=?place] DEPEND[CASE=nom, NUM=sg, GENDER=fem, SEM=?supporter] SUBJECT[CASE=nom, NUM=sg, GENDER=fem, SEM=?subject]
+SUPPORTS[SEM=<\P x.(P(x,nikaya) & P(x,life))>] -> CLASS[CASE=acc] LIFE[CASE=acc] AND
+CLASS[CASE=acc] -> 'nikāyam'
+LIFE[CASE=acc] -> 'jīvitam'
+AND -> 'ca'
+HERE[REF=formless, SEM=<formless_realm>] -> 'atra'
+DEPEND[CASE=nom, NUM=sg, GENDER=fem, SEM=<\x y.DependsOn(x,y)>] -> 'niśritā'
+SUBJECT[CASE=nom, NUM=sg, GENDER=fem, SEM=<consciousness_continuity>] -> 'citta-santatiḥ'
 ```
 
-`Upapattyā` is instrumental and states the basis of the fourfoldness. The
-Formless Realm is not fourfold through four spatial stations; it is fourfold
-according to modes of rebirth.
-
-The second half gives a dependency structure:
-
-```text
-citta-santatiḥ        subject
-    atra                  Realm-locator
-    nikāyam jīvitam ca
-                      objects of the dependency relation
-    niśritā            predicate
+```nltk-dep
+'ārūpya-dhātuḥ' -> 'asthānaḥ' | 'catur-vidhaḥ' | 'citta-santatiḥ'
+'catur-vidhaḥ' -> 'upapattyā'
+'citta-santatiḥ' -> 'niśritā' | 'atra'
+'niśritā' -> 'nikāyam' | 'jīvitam'
+'jīvitam' -> 'ca'
 ```
 
-The Bhāṣya specifies the compressed terms as `nikāyasabhāga` and
-`jīvitendriya`: common class-character and life-Faculty. That specification is
-the Ābhidhārmika interpretation subsequently challenged in the commentary; it
-must not be mistaken for an uncontested expansion of the verse.
+**Feature chart checkpoints.** `REALMCLAUSE` spans [0, 4), `SUPPORTS` [4, 7), `CONTINUITY` [4, 10), and the root [0, 10). Agreement features constrain the Realm's predicates and the continuity's participle; the shared `REF` relates *atra* to the Formless Realm. The dependency block records a proposed analysis and token coverage, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -122,65 +137,67 @@ produced by higher and lower locations.
 
 ## 8. Logical Determination
 
-The opening sequence now yields three progressively deeper determinations of
-the World System:
+**Reading the verse formula.** The Formless Realm has no spatial station and is fourfold by rebirth. In that Realm, the continuity of Consciousness depends on class and life. The word “spatial” follows the Bhāṣya; the formula keeps the verse's two supports under the unexpanded names `nikaya` and `life`. The formula does not assert that the Realm has four stations, nor that non-station entails an absence of conditioned continuity.
 
-```text
-VAK 3.01 — Desire Realm (kāmadhātu)
-    World differentiated through destinies and inhabited locations
-
-VAK 3.02 — Form Realm (rūpadhātu)
-    World differentiated through stations and dhyāna-grounds
-
-VAK 3.03 — Formless Realm (ārūpyadhātu)
-    station negated
-    differentiation retained through rebirth
-    consciousness-continuity retained through dependence
+```nltk-sem
+no_station : \r.-HasSpatialStation(r)
+fourfold : \b r.FourfoldBy(r,b)
+dependence : \x y.DependsOn(x,y)
 ```
 
-The decisive inference is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-HasSpatialStation(formless_realm) & FourfoldBy(formless_realm,rebirth)) & ((DependsOn(consciousness_continuity,nikaya) & DependsOn(consciousness_continuity,life)) & InRealm(consciousness_continuity,formless_realm))
 
-```text
-spatial station is negated
-    but World System persists
+# THEORY abhidharmika_expansion
+# EXPECT abhidharmika_expansion T
+ReportsExpansion(abhidharmikas,nikaya,class_character) & ReportsExpansion(abhidharmikas,life,life_faculty)
 
-therefore
-    World System ≠ merely spatial or physical container
+# THEORY rejected_spatial_station
+# EXPECT rejected_spatial_station F
+HasSpatialStation(formless_realm) & FourfoldBy(formless_realm,rebirth)
+
+# THEORY rejected_dependence_on_class_alone
+# EXPECT rejected_dependence_on_class_alone F
+DependsOn(consciousness_continuity,nikaya) & -DependsOn(consciousness_continuity,life)
+
+# THEORY reported_sautrantika
+# EXPECT reported_sautrantika T
+ReportsNoMutualSupport(sautrantikas,support_pair) & ReportsFormFreeCause(sautrantikas,consciousness_continuity)
 ```
 
-The Bhāṣya then converts classification into a problem of ground:
-
-```text
-if consciousness-continuity no longer depends upon form,
-what sustains its occurrence?
+```nltk-valuation
+formless_realm => formless_world
+rebirth => rebirth_kind
+consciousness_continuity => citta_series
+nikaya => class_term
+life => life_term
+abhidharmikas => abhidharma_school
+class_character => class_character_term
+life_faculty => life_faculty_term
+sautrantikas => sutra_school
+support_pair => support_pair_term
+HasSpatialStation => {}
+FourfoldBy => {(formless_world,rebirth_kind)}
+DependsOn => {(citta_series,class_term),(citta_series,life_term)}
+InRealm => {(citta_series,formless_world)}
+ReportsExpansion => {(abhidharma_school,class_term,class_character_term),(abhidharma_school,life_term,life_faculty_term)}
+ReportsNoMutualSupport => {(sutra_school,support_pair_term)}
+ReportsFormFreeCause => {(sutra_school,citta_series)}
 ```
 
-Two models emerge.
+**What the checks say.** The first formula is true in the constructed model. The two false readings respectively give the Realm a spatial station and omit life as a support. The reported Ābhidhārmika expansion and Sautrāntika alternative are recorded as reports, not silently installed as a single settled explanation. The latter report compresses the Bhāṣya's conditional causal account: its precise distinction between a projecting cause with and one without craving for form remains in the paired Bhāṣya study; the report predicate does not derive that account.
 
-```text
-Ābhidhārmika support-model
-    citta-santati
-        depends upon
-            nikāyasabhāga ↔ jīvitendriya
+`FourfoldBy` records the fourfold claim but does not enumerate or count the four rebirth modes. `InRealm` locates the continuity in the doctrinal Realm; it does not give it a spatial station. The finite valuation tests the chosen representation, not the truth of the doctrine or the adequacy of the Sanskrit reading.
 
-Sautrāntika genetic model
-    projecting cause not free from craving for form
-        → continuity arises with form and depends upon form
-
-    projecting cause free from craving for form
-        → continuity arises without form
-```
-
-The Sautrāntika explanation replaces a questionable reciprocal substrate with
-the causal orientation that generates the continuity. The explanatory movement
-is from static support to genesis.
+The later Bhāṣya asks why these are called *dhātu*: `svalakṣaṇadhāraṇād dhātuḥ`, a dhātu bears its own characteristic. It also distinguishes a dharma's occurring in a Realm from its being connected with that Realm through latent craving. Those are further determinations of the complete unit, not claims generated by this verse's grammar. The Organon interpretation of Principle and World System remains in §9.
 
 ## 9. Interpretive Note
 
 **Translation note.** “Spatial” reflects the Bhāṣya's explanation `adeśastha`, not a separate word
 in the Kārikā. “Common class-character” and “life-Faculty” render the
-Bhāṣya's `nikāyasabhāga` and `jīvitendriya`. The phrase “is said to” preserves
-the fact that the commentary subjects this support-model to criticism.
+Bhāṣya's `nikāyasabhāga` and `jīvitendriya`. The commentary attributes the expanded support account to the Ābhidhārmikas and subjects it to criticism; the verse translation states its dependence claim without adding an attribution absent from the verse.
 
 VAK 3.03 prevents the World System from being reduced to the physical world.
 The negation of `sthāna` does not terminate `loka`. An ordered continuum of

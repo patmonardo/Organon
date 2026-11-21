@@ -67,7 +67,7 @@ What is rightness? A sūtra says: “The complete abandonment of attachment, the
 complete abandonment of hatred, the complete abandonment of delusion—the
 complete abandonment of all afflictions—this is called rightness.”
 
-Who are the noble ones? They are those in whom the path without outflows has
+Who are the noble ones? They are those in whom the path without Influx has
 arisen. They are called noble because they have gone far from harmful
 dharmas, through acquiring final disjunction. Because they are fixed with
 respect to the exhaustion of the afflictions, they are fixed in rightness.
@@ -146,7 +146,7 @@ affliction, but their course is fixed with respect to that exhaustion. Thus
 
 The phrase rendered “gone far from harmful dharmas” is an etymological
 explanation of `ārya`, not an independent definition replacing the arising
-of the path without outflows.
+of the path without Influx.
 
 ## 6. Eventual Liberation Is Not Present Fixity
 

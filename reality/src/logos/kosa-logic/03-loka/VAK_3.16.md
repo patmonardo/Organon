@@ -35,38 +35,53 @@ The Bhāṣya explicitly carries `saṃprajānan` and the earlier actions forwar
 through each `api`. The three clear profiles are therefore cumulative, not
 three isolated moments.
 
+**Grammar tokens.** Sandhi is opened in verse order, including `viśaty ekaḥ`, `tiṣṭhaty apy`, `niṣkrāmaty api`, and `mūḍho ’nyaḥ`. The two occurrences of `aparaḥ` remain separate tokens. The Sanskrit witness above remains unchanged.
+
+```text
+# tokens: saṃprajānan viśati ekaḥ tiṣṭhati api aparaḥ aparaḥ niṣkrāmati api sarvāṇi mūḍhaḥ anyaḥ nityam aṇḍajaḥ
+```
+
 ## 4. Grammar
 
-The cumulative syntax yields four profiles:
+The verse sets out four profiles of womb-descent through entry, residence, and emergence. One is clearly aware at entry; another is also clearly aware while remaining; a further one is also clearly aware while emerging. A fourth is deluded throughout. The Bhāṣya explicitly carries the earlier stages forward through each *api*: the second is clear at entry and residence, while the third is clear at all three stages. It says the first is not clearly aware at residence or emergence.
 
-```text
-ekaḥ
-    saṃprajānan viśati
+The final phrase says that an egg-born being is always deluded in all three stages. The Bhāṣya answers the apparent timing problem: the name “egg-born” can be used prospectively for one who will be born from an egg. It is not a fifth profile.
 
-aparaḥ
-    saṃprajānan viśati
-    saṃprajānan tiṣṭhati api
+The feature grammar follows the verse order. Nominative masculine singular features constrain the profile expressions. `SUPPLIED=prose` marks the carried-forward awareness and the three stages understood with “all” and “egg-born.” `SEM` combines predicates over four profile examples, then states a universal condition for the egg-born. The examples stand for types in a constructed reading, not identified people.
 
-aparaḥ
-    saṃprajānan viśati
-    saṃprajānan tiṣṭhati
-    saṃprajānan niṣkrāmati api
-
-anyaḥ
-    sarvāṇi mūḍhaḥ [karoti]
+```nltk-fcfg
+% start S
+# tokens: saṃprajānan viśati ekaḥ tiṣṭhati api aparaḥ aparaḥ niṣkrāmati api sarvāṇi mūḍhaḥ anyaḥ nityam aṇḍajaḥ
+S[SEM=<(?one & ?two & ?three & ?four & ?egg)>] -> FIRST[SEM=?one] SECOND[SUPPLIED=prose, SEM=?two] THIRD[SUPPLIED=prose, SEM=?three] FOURTH[SUPPLIED=prose, SEM=?four] EGG_RULE[SUPPLIED=prose, SEM=?egg]
+FIRST[SEM=<?clear(?act,?person)>] -> CLEAR[CASE=nom, NUM=sg, GENDER=masc, SEM=?clear] ENTER[SEM=?act] ONE[CASE=nom, NUM=sg, GENDER=masc, SEM=?person]
+CLEAR[CASE=nom, NUM=sg, GENDER=masc, SEM=<\p x.ClearAt(x,p)>] -> 'saṃprajānan'
+ENTER[SEM=<entry>] -> 'viśati'
+ONE[CASE=nom, NUM=sg, GENDER=masc, SEM=<profile_one>] -> 'ekaḥ'
+SECOND[SUPPLIED=prose, SEM=<?remain(?person)>] -> REMAIN[SEM=?remain] ALSO OTHER_TWO[CASE=nom, NUM=sg, GENDER=masc, SEM=?person]
+REMAIN[SEM=<\x.(ClearAt(x,entry) & ClearAt(x,residence))>] -> 'tiṣṭhati'
+ALSO -> 'api'
+OTHER_TWO[CASE=nom, NUM=sg, GENDER=masc, SEM=<profile_two>] -> 'aparaḥ'
+THIRD[SUPPLIED=prose, SEM=<?emerge(?person)>] -> OTHER_THREE[CASE=nom, NUM=sg, GENDER=masc, SEM=?person] EMERGE[SEM=?emerge] ALSO
+OTHER_THREE[CASE=nom, NUM=sg, GENDER=masc, SEM=<profile_three>] -> 'aparaḥ'
+EMERGE[SEM=<\x.(ClearAt(x,entry) & ClearAt(x,residence) & ClearAt(x,emergence))>] -> 'niṣkrāmati'
+FOURTH[SUPPLIED=prose, SEM=<?all(?deluded,?person)>] -> ALL[SEM=?all] DELUDED[CASE=nom, NUM=sg, GENDER=masc, SEM=?deluded] OTHER_FOUR[CASE=nom, NUM=sg, GENDER=masc, SEM=?person]
+ALL[SEM=<\P x.(P(entry,x) & P(residence,x) & P(emergence,x))>] -> 'sarvāṇi'
+DELUDED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\p x.DeludedAt(x,p)>] -> 'mūḍhaḥ'
+OTHER_FOUR[CASE=nom, NUM=sg, GENDER=masc, SEM=<profile_four>] -> 'anyaḥ'
+EGG_RULE[SUPPLIED=prose, SEM=<?always(?egg)>] -> ALWAYS[SEM=?always] EGG[CASE=nom, NUM=sg, GENDER=masc, SEM=?egg]
+ALWAYS[SEM=<\P.all x.(P(x) -> (DeludedAt(x,entry) & DeludedAt(x,residence) & DeludedAt(x,emergence)))>] -> 'nityam'
+EGG[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.EggBorn(x)>] -> 'aṇḍajaḥ'
 ```
 
-The final compressed rule is:
-
-```text
-aṇḍajaḥ
-    nityam mūḍhaḥ
-    sarvāṇi [karoti]
+```nltk-dep
+'viśati' -> 'saṃprajānan' | 'ekaḥ' | 'tiṣṭhati' | 'niṣkrāmati' | 'mūḍhaḥ' | 'aṇḍajaḥ'
+ 'tiṣṭhati' -> 'api' | 'aparaḥ'
+ 'niṣkrāmati' -> 'api' | 'aparaḥ'
+ 'mūḍhaḥ' -> 'sarvāṇi' | 'anyaḥ'
+ 'aṇḍajaḥ' -> 'nityam'
 ```
 
-The Bhāṣya says these four womb-descents are stated in reverse order for the
-construction of the verse. Surface sequence therefore does not itself encode
-their doctrinal ranking.
+**Feature chart checkpoints.** `FIRST` spans [0, 3), `SECOND` [3, 6), `THIRD` [6, 9), `FOURTH` [9, 12), `EGG_RULE` [12, 14), and the root [0, 14). The dependency check covers vocabulary, not the individual occurrences of repeated `api` and `aparaḥ`. The grammar's carried-forward stage content is supplied in the relevant lexical semantic functions; the parser does not independently discover that interpretation of *api*.
 
 ## 5. Translation
 
@@ -117,85 +132,55 @@ VAK 3.17.
 
 ## 8. Logical Determination
 
-### The four profiles are cumulative
+**Reading the verse formula.** One profile is clearly aware at entry; the next is clear at entry and residence; the third at all three stages. A fourth is deluded at all three. The final universal says that a being designated egg-born is deluded at each stage. The accumulated stages and prospective use of “egg-born” follow the Bhāṣya. `ClearAt` and `DeludedAt` describe awareness at a stage; neither predicate is treated here as a complete theory of cognition.
 
-Let the ordered transition phases be:
-
-```text
-P = [Entry, Residence, Exit]
+```nltk-sem
+clear : \p x.ClearAt(x,p)
+all_deluded : \x.(DeludedAt(x,entry) & DeludedAt(x,residence) & DeludedAt(x,emergence))
 ```
 
-Then:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+ClearAt(profile_one,entry) & (ClearAt(profile_two,entry) & ClearAt(profile_two,residence)) & (ClearAt(profile_three,entry) & ClearAt(profile_three,residence) & ClearAt(profile_three,emergence)) & (DeludedAt(profile_four,entry) & DeludedAt(profile_four,residence) & DeludedAt(profile_four,emergence)) & (all x.(EggBorn(x) -> (DeludedAt(x,entry) & DeludedAt(x,residence) & DeludedAt(x,emergence))))
 
-```text
-Profile 1
-    Clear = [Entry]
+# THEORY first_profile_prose
+# EXPECT first_profile_prose T
+ClearAt(profile_one,entry) & -ClearAt(profile_one,residence) & -ClearAt(profile_one,emergence)
 
-Profile 2
-    Clear = [Entry, Residence]
+# THEORY egg_born_witness
+# EXPECT egg_born_witness T
+EggBorn(egg_case) & DeludedAt(egg_case,entry) & DeludedAt(egg_case,residence) & DeludedAt(egg_case,emergence)
 
-Profile 3
-    Clear = [Entry, Residence, Exit]
+# THEORY rejected_second_clear_only_residence
+# EXPECT rejected_second_clear_only_residence F
+ClearAt(profile_two,residence) & -ClearAt(profile_two,entry)
 
-Profile 4
-    Deluded = [Entry, Residence, Exit]
+# THEORY rejected_all_deluded_at_entry
+# EXPECT rejected_all_deluded_at_entry F
+all x.(DescentProfile(x) -> DeludedAt(x,entry))
 ```
 
-The `api` particles perform the cumulative work. They prevent Profile 2 from
-meaning “clear only while remaining” and Profile 3 from meaning “clear only
-while exiting.”
-
-### Delusion is structured substitution
-
-For a being of lesser status, the Bhāṣya gives such appearances as storm,
-cold, darkness, commotion, thicket, forest, hut, or tree-root. For one of
-greater status, the appearances may be park, garden, palace, pavilion, or
-couch.
-
-The form is constant:
-
-```text
-actual process
-    womb-entry / residence / emergence
-
-viparīta-saṃjñā
-    presents another environment
-
-viparīta-adhimokṣa
-    determines “this is where I enter / remain / emerge”
+```nltk-valuation
+profile_one => first_type
+profile_two => second_type
+profile_three => third_type
+profile_four => fourth_type
+egg_case => egg_type
+entry => entry_stage
+residence => residence_stage
+emergence => emergence_stage
+ClearAt => {(first_type,entry_stage),(second_type,entry_stage),(second_type,residence_stage),(third_type,entry_stage),(third_type,residence_stage),(third_type,emergence_stage)}
+DeludedAt => {(fourth_type,entry_stage),(fourth_type,residence_stage),(fourth_type,emergence_stage),(egg_type,entry_stage),(egg_type,residence_stage),(egg_type,emergence_stage)}
+EggBorn => {egg_type}
+DescentProfile => {first_type,second_type,third_type,fourth_type,egg_type}
 ```
 
-Thus:
+**What the checks say.** The model explicitly gives the second and third profiles their earlier clear stages. It supplies an egg-born example so the universal is not true merely because the model contains no egg-born case. The rejected universal makes visible the opening correction to 3.15: not every womb-descent is deluded throughout.
 
-```text
-mūḍhatā
-    = inverted recognition
-      + inverted taking-to-be
-```
+The verse formula does not assert that these four constants exhaust every being, or that clear awareness and delusion are logical opposites in all circumstances. Nor does it formalize a full temporal theory of “always”: it projects the Bhāṣya's claim over the three named stages. Finite satisfaction checks this representation, not the historical or empirical truth of the classification.
 
-### Clear awareness is locally defined
-
-The Bhāṣya defines the clear case economically:
-
-```text
-saṃprajānan
-    → viparīta-saṃjñā does not arise
-    → viparīta-adhimokṣa does not arise
-```
-
-It does not add a separate higher cognitive faculty in this unit. The study
-must preserve that restraint.
-
-### Prospective naming resolves the egg-born objection
-
-```text
-future state = egg-born
-    → prospective designation “egg-born”
-       can apply during womb-descent
-```
-
-The Bhāṣya resolves the apparent biological contradiction through the temporal
-scope of designation, not through a new birth-mechanism.
+The Bhāṣya gives a **positive** description of clear awareness—knowing entry, residence, and emergence as they occur—and also says that inverted recognition and determination do not arise. In the deluded cases it describes alternative scenes such as a forest, hut, garden, or palace. Those descriptions give the formal predicates interpretive content; the formula does not derive them. The prose at the first profile contains a disclosed e-text repair, and the exceptional beings associated with the three clear profiles are introduced in 3.17.
 
 ## 9. Interpretive Note
 

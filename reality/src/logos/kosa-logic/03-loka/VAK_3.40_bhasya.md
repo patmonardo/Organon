@@ -10,12 +10,12 @@
 > gandharva.
 
 The Bhāṣya completes the enumeration of the four nutriments, excludes the
-uncontaminated forms through the function of nutriment, and identifies the
+forms without Influx through the function of nutriment, and identifies the
 sūtra's “one seeking birth” with intermediate existence under several
 functional designations.
 
 The triadic genesis of contact, the determination of volition as mental karma,
-the exclusion of uncontaminated factors, and the explanations of the
+the exclusion of factors without Influx, and the explanations of the
 intermediate-existence names are Bhāṣya determinations.
 
 ## 2. Continuous Sanskrit
@@ -62,17 +62,17 @@ fourfold alternative require comparison with critical witnesses.
 
 ## 3. Continuous Translation
 Contact, volition, and differentiated cognition are nutriments when they are
-with outflows, and they occur in all three realms. Contact is born from the
-conjunction of the triad. Volition is mental action. Volition and
-differentiated cognition are nutriments only in their contaminated forms.
+with Influx, and they occur in all three realms. Contact is born from the
+conjunction of the triad. Volition is mental action. Contact, volition, and
+differentiated cognition are nutriments only in their forms with Influx.
 
-Why are the uncontaminated forms not nutriments? Because the meaning of
-nutriment is the fostering of becoming, while the uncontaminated dharmas arise
+Why are the forms without Influx not nutriments? Because the meaning of
+nutriment is the fostering of becoming, while the Dharmas without Influx arise
 for the exhaustion of becoming, according to the Vaibhāṣikas.
 
 Moreover, the sūtra says: “These four nutriments are for the persistence and
 maintenance of beings already arisen, and for the support of those seeking
-birth.” Uncontaminated dharmas do not function in this way and therefore are
+birth.” Dharmas without Influx do not function in this way and therefore are
 not nutriments.
 
 “Already-arisen beings” are understood as those who have been reborn. Who,
@@ -109,7 +109,7 @@ The unit has two connected arguments:
    seeking birth; the latter expression therefore requires an account of
    intermediate existence.
 
-An objector asks why uncontaminated contact, volition, and cognition are not
+An objector asks why Contact, volition, and Cognition without Influx are not
 nutriments. The Vaibhāṣikas answer through the opposition between fostering
 becoming and exhausting becoming. Vasubandhu then adds the sūtra's own
 functional definition.
@@ -142,7 +142,7 @@ The verse therefore coordinates two axes that must remain separate:
 
 ```text
 kind of nutriment
-contamination status
+Influx status
 realm of occurrence
 ```
 
@@ -172,7 +172,7 @@ thereby fall outside the technical function of nutriment.
 
 The sūtra confirms the functional criterion: nutriment maintains beings who
 have arisen and supports those oriented toward a further birth.
-Uncontaminated dharmas do neither in the relevant sense because their
+Dharmas without Influx do neither in the relevant sense because their
 operation tends toward the exhaustion of conditioned becoming.
 
 ## 7. The Birth-Seeking Intermediate Existence
@@ -268,8 +268,8 @@ not Vasubandhu's terminology.
 ## 10. Review Status
 
 This Study restores the complete natural unit at 153.04–153.20: the three
-non-material nutriments, their contaminated status and three-realm extent,
-the exclusion of uncontaminated factors, the sūtra's already-arisen and
+non-material nutriments, their with-Influx status and three-realm extent,
+the exclusion of factors without Influx, the sūtra's already-arisen and
 birth-seeking classes, four designations of intermediate existence, and the
 scriptural distinction between emergence and rebirth fetters.
 

@@ -5,9 +5,9 @@
 > vittiḥ prāk maithunāt tṛṣṇā bhogamaithunarāgiṇaḥ /
 > upādānaṃ tu bhogānāṃ prāptaye paridhāvataḥ // 3.23 //
 
-> The Feeling-stage precedes sexual coupling. Craving is the state of one
-> passionate about sensual enjoyment and sexual coupling; Appropriation is
-> the state of one who runs about to obtain enjoyments.
+> The Feeling-stage lasts until sexual passion becomes active. Craving is
+> the state of one passionate about sensual enjoyment and sexual coupling;
+> Appropriation is the state of one who runs about to obtain enjoyments.
 
 ## 2. Continuous Sanskrit
 
@@ -149,7 +149,7 @@ vak:AppropriationStage
     a vak:TemporalStage ;
     vak:hasDesignation vak:Upadana ;
     vak:hasOperation vak:SearchForCondition ;
-    vak:hasEnd vak:AttainmentOfEnjoyment ;
+    vak:hasGoal vak:AttainmentOfEnjoyment ;
     organon:extendsInAllDirections true .
 ```
 

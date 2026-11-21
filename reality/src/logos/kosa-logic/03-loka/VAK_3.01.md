@@ -32,46 +32,43 @@ the corresponding being or destiny. `Preta` is retained as a technical term rath
 being reduced to the conventional “hungry ghost.” `Tiryañc`, literally one
 that goes across or horizontally, has the established sense “animal.”
 
+**Grammar tokens.** Sandhi is opened and compounds remain intact; `saḥ` restores the nominative ending of metrical `sa`. The Bhāṣya supplies the understood locations in the semantic projection, not as an overt token.
+
+```text
+# tokens: naraka-preta-tiryañcaḥ manuṣyāḥ ṣaḍ divaukasaḥ kāmadhātuḥ saḥ naraka-dvīpa-bhedena viṃśatiḥ
+```
+
 ## 4. Grammar
 
-The verse first presents a nominative enumeration and then identifies its
-Realm:
+The nominative enumeration precedes the Realm judgment: naraka-beings, pretas, animals, humans, and six classes of heaven-dwellers constitute the Desire Realm. The second clause resumes that Realm with *saḥ*. The instrumental *naraka-dvīpa-bhedena* specifies the differentiation through which the Realm is counted; *viṃśatiḥ* requires an understood item counted. The Bhāṣya supplies *sthānāni*, locations. The first clause classifies sentient modes; the second counts locations.
 
-```text
-naraka-preta-tiryañcaḥ
-manuṣyāḥ
-ṣaṭ divaukasaḥ
-    ↓
-saḥ kāmadhātuḥ
+The feature grammar preserves verse order. `CASE`, `NUM`, and `REF` constrain the nominative Realm and its resumption; `CASE=ins` marks the means of differentiation. Lexical semantic functions combine the four nondeva modes and the six deva classes with the Realm, then combine the resumed Realm with the location count and differentiation. The group constants represent categories, not individual beings. The six and twenty are represented by predicates on those groups and the Realm; the count of locations is supplied by the Bhāṣya rather than an overt Sanskrit token.
+
+```nltk-fcfg
+% start S
+# tokens: naraka-preta-tiryañcaḥ manuṣyāḥ ṣaḍ divaukasaḥ kāmadhātuḥ saḥ naraka-dvīpa-bhedena viṃśatiḥ
+S[SEM=<(?first & ?second)>] -> FIRST[SEM=?first, REF=?r] SECOND[SEM=?second, REF=?r]
+FIRST[SEM=<?list(?realm)>, REF=?r] -> MODES[SEM=?list] REALM[CASE=nom, NUM=sg, REF=?r, SEM=?realm]
+MODES[SEM=<\r.(?a(r) & ?b(r) & ?c(r))>] -> THREE[CASE=nom, NUM=pl, SEM=?a] HUMANS[CASE=nom, NUM=pl, SEM=?b] DEVAS[CASE=nom, NUM=pl, SEM=?c]
+THREE[CASE=nom, NUM=pl, SEM=<\r.(IncludesMode(r,naraka_beings) & IncludesMode(r,pretas) & IncludesMode(r,animals))>] -> 'naraka-preta-tiryañcaḥ'
+HUMANS[CASE=nom, NUM=pl, SEM=<\r.IncludesMode(r,humans)>] -> 'manuṣyāḥ'
+DEVAS[CASE=nom, NUM=pl, SEM=<?n(?d)>] -> SIX[SEM=?n] HEAVEN[CASE=nom, NUM=pl, SEM=?d]
+SIX[SEM=<\d r.(IncludesMode(r,d) & SixClasses(d))>] -> 'ṣaḍ'
+HEAVEN[CASE=nom, NUM=pl, SEM=<devas>] -> 'divaukasaḥ'
+REALM[CASE=nom, NUM=sg, REF=kama, SEM=<desire_realm>] -> 'kāmadhātuḥ'
+SECOND[REF=?r, SEM=<?count(?pron) & ?means(?pron)>] -> PRON[CASE=nom, NUM=sg, REF=?r, SEM=?pron] MEANS[CASE=ins, SEM=?means] COUNT[SEM=?count, SUPPLIED=prose]
+PRON[CASE=nom, NUM=sg, REF=kama, SEM=<desire_realm>] -> 'saḥ'
+MEANS[CASE=ins, SEM=<\r.DifferentiatedBy(r,narakas,continents)>] -> 'naraka-dvīpa-bhedena'
+COUNT[SUPPLIED=prose, SEM=<\r.TwentyLocations(r)>] -> 'viṃśatiḥ'
 ```
 
-The Bhāṣya treats naraka-beings, pretas, animals, and humans as four `gati`, and
-the six heaven-dwellers as six `devanikāya`. These terms organize the list in
-the commentary; they are not words of the Kārikā.
-
-The second predication gives a further determination:
-
-```text
-saḥ kāmadhātuḥ
-    naraka-dvīpa-bhedena
-    viṃśatiḥ [sthānāni]
+```nltk-dep
+'kāmadhātuḥ' -> 'naraka-preta-tiryañcaḥ' | 'manuṣyāḥ' | 'divaukasaḥ' | 'saḥ'
+'divaukasaḥ' -> 'ṣaḍ'
+'saḥ' -> 'naraka-dvīpa-bhedena' | 'viṃśatiḥ'
 ```
 
-`Naraka-dvīpa-bhedena` is instrumental: the Realm is twentyfold by or through
-the differentiation of its narakas and continents. The Bhāṣya explicitly
-supplies the ellipsis `sthānāni`, “locations.” It resolves the count as:
-
-| Locations | Count |
-|---|---:|
-| great narakas | 8 |
-| continents, which locate human existence | 4 |
-| Desire Realm deva classes | 6 |
-| animal location | 1 |
-| preta location | 1 |
-| **Total** | **20** |
-
-The inhabitants named in the first half and the locations counted in the
-second half are therefore related classifications, but not identical lists.
+**Feature chart checkpoints.** The normalized stream has eight tokens: `MODES` spans [0, 4), `FIRST` [0, 5), `SECOND` [5, 8), and the root [0, 8). The shared `REF` links the Realm and pronoun; `SUPPLIED=prose` records the source of the noun understood with twenty. The dependency block records a chosen dependency analysis and token coverage, not a second semantic derivation. The Realm's identity is fixed by the lexical entries; feature agreement alone does not prove the referent.
 
 ## 5. Translation
 
@@ -125,57 +122,54 @@ Avaragodānīya, and Uttarakuru.
 
 ## 8. Logical Determination
 
-The opening question of Loka-nirdeśa arises from a presupposition of the
-preceding chapter. Citta and other dharmas had been classified according to
-restriction to the Desire, Form, and Formless Realms. The Bhāṣya now asks
-what those Realms themselves are:
+**Kārikā with Bhāṣya-supplied ellipsis.** The root SEM composes the enumeration, the six deva classes, the twenty locations, and the instrumental differentiation. `IncludesMode` relates a Realm to a sentient category; `TwentyLocations` counts locations, not categories. `DifferentiatedBy` preserves the instrumental relation without claiming a more specific causal mechanism. The six and twenty are predicates in this projection: it does not derive cardinality by counting distinct individuals in the model.
 
-```text
-classification by Realm
-    ↓ reflection
-determination of the Realm
+```nltk-sem
+modes : \r.(IncludesMode(r,naraka_beings) & IncludesMode(r,pretas) & IncludesMode(r,animals) & IncludesMode(r,humans) & IncludesMode(r,devas) & SixClasses(devas))
+count : \r.TwentyLocations(r)
+means : \r.DifferentiatedBy(r,narakas,continents)
 ```
 
-VAK 3.01 begins that determination with the Desire Realm. Its logical
-articulation is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(IncludesMode(desire_realm,naraka_beings) & IncludesMode(desire_realm,pretas) & IncludesMode(desire_realm,animals) & IncludesMode(desire_realm,humans) & (IncludesMode(desire_realm,devas) & SixClasses(devas))) & (TwentyLocations(desire_realm) & DifferentiatedBy(desire_realm,narakas,continents))
 
-```text
-Desire Realm: kāmadhātu
-    sentient articulation
-        four destinies + six deva classes
-    order of placement
-        twenty locations
-    ordered extent
-        Paranirmitavaśavartin → Avīci
-        with bhājanaloka included → vāyumaṇḍala
+# THEORY prose_distinction
+# EXPECT prose_distinction T
+SentientMode(humans) & Location(continent) & Locates(continent,humans) & -Location(humans)
 
-joined world-account
-    Desire Realm + bhājanaloka
+# THEORY rejected_humans_as_extra_location
+# EXPECT rejected_humans_as_extra_location F
+Location(humans) & SentientMode(humans)
+
+# THEORY rejected_reversed_instrumental
+# EXPECT rejected_reversed_instrumental F
+DifferentiatedBy(desire_realm,continents,narakas) & TwentyLocations(desire_realm)
 ```
 
-The Kārikā itself supplies the enumeration, the Realm judgment, the ground of
-differentiation, and the number twenty. The Bhāṣya supplies the decisive
-interpretation of the number as locations, resolves the count, includes the
-container-world, and determines the vertical limits.
-
-The Bhāṣya's joined account is neither merely a collection of beings nor
-merely a container. The **Cosmic Frame** names the supporting order:
-
-```text
-sentient orders without a Cosmic Frame
-    = unplaced plurality
-
-Cosmic Frame without sentient orders
-    = abstract container
-
-World System
-    = the Organon name for their articulated unity
+```nltk-valuation
+desire_realm => kama
+naraka_beings => hell_beings
+pretas => preta_group
+animals => animal_group
+humans => human_group
+devas => deva_group
+narakas => hells
+continents => continents_group
+continent => continent_place
+IncludesMode => {(kama,hell_beings),(kama,preta_group),(kama,animal_group),(kama,human_group),(kama,deva_group)}
+SixClasses => {deva_group}
+TwentyLocations => {kama}
+DifferentiatedBy => {(kama,hells,continents_group)}
+SentientMode => {human_group}
+Location => {continent_place}
+Locates => {(continent_place,human_group)}
 ```
 
-The Desire Realm is one determination in this account, not itself a synonym
-for *loka* or for the complete World System. This systematic unity is an
-Organon reconstruction of the Bhāṣya's articulated account, not a formula
-stated verbatim by Vasubandhu.
+The Bhāṣya resolves the twenty as eight great narakas, four continents, six deva classes, one animal location, and one preta location. The model does not enumerate those twenty locations or establish their distinctness: `TwentyLocations` records the reading as a primitive. Its single continent witnesses the distinction between a human category and a location; it does not assert that humans are absent from locations. The false `Location(humans)` is a type check on the chosen representation, not a proof that human beings are never called locations. The two arguments of `DifferentiatedBy` are ordered here only to keep the naraka and continent terms distinguishable; the verse does not assert a directional relation between them.
+
+The Bhāṣya also joins the Realm with the container-world and states its limits. Those claims are not generated by the verse grammar. The reflective movement from a previously used classifier to its determination, and the Organon account of World System and Cosmic Frame, remain interpretive work developed in §9.
 
 ## 9. Interpretive Note
 

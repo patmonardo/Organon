@@ -22,9 +22,9 @@ eko maule svaviṣayaḥ sarve 'ṣṭādaśa sāsravāḥ // 3.35 //
 |---|---|---|
 | catvāraḥ | nominative masculine plural numeral | four Mental Rangings |
 | arūpisāmante | locative singular compound | at the threshold of the Formless realm |
-| rūpagāḥ | nominative masculine plural; `rūpa` + `ga` | Form-directed; taking the fourth dhyāna as cognitive Condition |
+| rūpagāḥ | nominative masculine plural; `rūpa` + `ga` | Form-directed; taking the fourth dhyāna as Support |
 | ekaḥ | nominative masculine singular | one Mental Ranging |
-| ūrdhvagaḥ | nominative masculine singular | upward-directed; taking the Formless realm as cognitive Condition |
+| ūrdhvagaḥ | nominative masculine singular | upward-directed; taking the Formless realm as Support |
 | maule | locative singular of `maula` | in a fundamental, rather than threshold, Formless attainment |
 | svaviṣayaḥ | nominative masculine singular | having its own Condition as its range |
 | sarve | nominative masculine plural | all |
@@ -34,6 +34,15 @@ eko maule svaviṣayaḥ sarve 'ṣṭādaśa sāsravāḥ // 3.35 //
 The first three clauses complete the distribution of rangings connected with
 the Formless realm. The last clause predicates `sāsrava` of the complete
 eighteenfold class.
+
+**Grammar tokens.** Sandhi is opened in verse order: `catvāro 'rūpi-` is
+represented as `catvāraḥ arūpi-`, `eko` as `ekaḥ`, and `sarve 'ṣṭādaśa`
+as `sarve aṣṭādaśa`. Editorial hyphens expose selected compounds without
+changing the transmitted verse.
+
+```text
+# tokens: catvāraḥ arūpi-sāmante rūpa-gāḥ ekaḥ ūrdhva-gaḥ ekaḥ maule sva-viṣayaḥ sarve aṣṭādaśa sāsravāḥ
+```
 
 ## 4. Grammar
 
@@ -70,7 +79,46 @@ sarve aṣṭādaśaḥ sāsravāḥ
 ```
 
 The single ranging in the fundamental Formless attainment is a
-Dharma-Ranging whose cognitive Condition is the Formless realm itself.
+Dharma-Ranging whose Support is the Formless realm itself.
+
+The chart keeps the plural four and singular one determinations apart.
+`CASE`, `NUM`, and `GENDER` unify the four with “Form-directed,” each
+singular one with its respective predicate, and “all” with “with Influx.”
+`STATION` distinguishes threshold and fundamental attainment. The Bhāṣya
+supplies the four specific Rangings, the Dharma-Ranging, and the respective
+Supports; the group predicates record the verse's claims rather than derive
+these details.
+
+```nltk-fcfg
+% start S
+# tokens: catvāraḥ arūpi-sāmante rūpa-gāḥ ekaḥ ūrdhva-gaḥ ekaḥ maule sva-viṣayaḥ sarve aṣṭādaśa sāsravāḥ
+S[SEM=<(?four & ?up & ?fundamental & ?influx)>] -> THRESHOLD_FOUR[SEM=?four] THRESHOLD_ONE[SEM=?up] FUNDAMENTAL[SEM=?fundamental] INFLUX[SEM=?influx]
+THRESHOLD_FOUR[STATION=threshold, SUPPLIED=prose, SEM=<?predicate(?station)>] -> FOUR[CASE=nom, NUM=?n, GENDER=?g] THRESHOLD[CASE=loc, NUM=sg, SEM=?station] FORM_GOING[CASE=nom, NUM=?n, GENDER=?g, SEM=?predicate]
+FOUR[CASE=nom, NUM=pl, GENDER=masc] -> 'catvāraḥ'
+THRESHOLD[CASE=loc, NUM=sg, SEM=<formless_threshold>] -> 'arūpi-sāmante'
+FORM_GOING[CASE=nom, NUM=pl, GENDER=masc, SEM=<\s.FourFormDirected(s)>] -> 'rūpa-gāḥ'
+THRESHOLD_ONE[STATION=threshold, SUPPLIED=prose, SEM=<OneUpwardDirected(formless_threshold)>] -> ONE[CASE=nom, NUM=?n, GENDER=?g] UPWARD[CASE=nom, NUM=?n, GENDER=?g]
+ONE[CASE=nom, NUM=sg, GENDER=masc] -> 'ekaḥ'
+UPWARD[CASE=nom, NUM=sg, GENDER=masc] -> 'ūrdhva-gaḥ'
+FUNDAMENTAL[STATION=fundamental, SUPPLIED=prose, SEM=<?predicate(?station)>] -> ONE[CASE=nom, NUM=?n, GENDER=?g] FUNDAMENTAL_WORD[CASE=loc, NUM=sg, SEM=?station] OWN_CONDITION[CASE=nom, NUM=?n, GENDER=?g, SEM=?predicate]
+FUNDAMENTAL_WORD[CASE=loc, NUM=sg, SEM=<fundamental_formless>] -> 'maule'
+OWN_CONDITION[CASE=nom, NUM=sg, GENDER=masc, SEM=<\s.OneOwnCondition(s)>] -> 'sva-viṣayaḥ'
+INFLUX[SUPPLIED=prose, SEM=<?predicate(?group)>] -> ALL[CASE=nom, NUM=?n, GENDER=?g] EIGHTEEN[SEM=?group] WITH_INFLUX[CASE=nom, NUM=?n, GENDER=?g, SEM=?predicate]
+ALL[CASE=nom, NUM=pl, GENDER=masc] -> 'sarve'
+EIGHTEEN[SEM=<eighteen_rangings>] -> 'aṣṭādaśa'
+WITH_INFLUX[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.AllWithInflux(g)>] -> 'sāsravāḥ'
+```
+
+```nltk-dep
+'catvāraḥ' -> 'arūpi-sāmante' | 'rūpa-gāḥ' | 'ūrdhva-gaḥ' | 'maule' | 'sāsravāḥ'
+'ūrdhva-gaḥ' -> 'ekaḥ'
+'maule' -> 'ekaḥ' | 'sva-viṣayaḥ'
+'sāsravāḥ' -> 'sarve' | 'aṣṭādaśa'
+```
+
+The root covers eleven normalized tokens. There are two occurrences of
+`ekaḥ`; the dependency block records their spelling without positional
+indices, so it is a structural sketch rather than a distinct indexed parse.
 
 ## 5. Translation
 
@@ -83,8 +131,8 @@ Dharma-Ranging whose cognitive Condition is the Formless realm itself.
 ### Bhāṣya-informed study translation
 
 > At the threshold of the Formless realm, four are directed to the Form realm,
-> one goes higher. In the fundamental [attainment], one has its own realm as
-> object. All eighteen have Influx.
+> one goes higher. In the fundamental [attainment], one has its own Condition.
+> All eighteen have Influx.
 
 ## 6. Philosophical Translation
 
@@ -108,13 +156,13 @@ changes the mode of traversal, not the field of available Conditions.
 |---|---|---|
 | arūpisāmanta | Formless threshold | approach attainment to the Essence of Infinite Space |
 | ākāśānantyāyatanasāmantaka | threshold of the Essence of Infinite Space | Bhāṣya's exact specification of `arūpisāmanta` |
-| rūpaga | Form-directed | taking the fourth dhyāna as cognitive Condition |
-| ūrdhvaga | upward-directed | taking the Formless realm as cognitive Condition |
+| rūpaga | Form-directed | taking the fourth dhyāna as Support |
+| ūrdhvaga | upward-directed | taking the Formless realm as Support |
 | maula | fundamental attainment | fully established formless attainment, contrasted with its threshold |
-| svaviṣaya | having its own cognitive Condition as its range | taking the Formless realm itself as cognitive Condition |
-| vyavacchinnālambana | distinctly delimited cognitive Condition | ground for separately counting several Rangings |
-| paripiṇḍitālambana | collectively taken cognitive Condition | Conditions gathered rather than separately delimited |
-| saṃbhinnālambana | mixed cognitive Condition | gathered Conditions counted under one Dharma-Ranging |
+| svaviṣaya | having its own Condition | taking the Formless realm itself as Support |
+| vyavacchinnālambana | distinctly delimited Support | ground for separately counting several Rangings |
+| paripiṇḍitālambana | collectively taken Support | Conditions gathered rather than separately delimited |
+| saṃbhinnālambana | mixed Support | gathered Conditions counted under one Dharma-Ranging |
 | sāsrava | with Influx | status of all eighteen in the Vaibhāṣika classification |
 | anāsrava | without Influx | explicitly denied of these eighteen |
 | sāṃkleśika | afflicted | alternative sūtra-reading's narrower functional determination of Mental Ranging |
@@ -138,98 +186,103 @@ alternative sūtra intension:
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** At the Formless threshold there are four
+Form-directed Rangings and one upward-directed Ranging. At the fundamental
+attainment one has its own Condition. The eighteenfold group has Influx.
+The interpretation of the stations, the Supports, and the affected group is
+supplied by the Bhāṣya.
 
-### Completion of the formless distribution
-
-```text
-threshold of first formless attainment:
-    4 Form-directed
-        Form, Sound, Tangible, Dharma
-        cognitive Condition: fourth dhyāna
-
-    1 upward-directed
-        dharma
-        cognitive Condition: Formless realm
-
-fundamental formless attainment:
-    1 own-field ranging
-        dharma
-        cognitive Condition: Formless realm itself
+```nltk-sem
+threshold_four : FourFormDirected(formless_threshold)
+threshold_one : OneUpwardDirected(formless_threshold)
+fundamental : OneOwnCondition(fundamental_formless)
+influx : AllWithInflux(eighteen_rangings)
 ```
 
-The boundary station can operate across a lower and higher range. The
-fundamental station cannot take a lower realm as cognitive Condition.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+FourFormDirected(formless_threshold) & OneUpwardDirected(formless_threshold) & OneOwnCondition(fundamental_formless) & AllWithInflux(eighteen_rangings)
 
-### Subtle range does not entail freedom from Influx
+# THEORY threshold_supports
+# EXPECT threshold_supports T
+FormDirected(threshold_form) & HasSupport(threshold_form,fourth_dhyana) & UpwardDirected(threshold_dharma) & HasSupport(threshold_dharma,formless_realm)
 
-```text
-high or subtle station(x)
-    does not entail
-freedom from Influx
+# THEORY fundamental_support
+# EXPECT fundamental_support T
+DharmaRanging(fundamental_ranging) & HasSupport(fundamental_ranging,formless_realm) & -HasSupport(fundamental_ranging,fourth_dhyana)
 
-for every x in the eighteenfold Vaibhāṣika class:
-    with Influx
+# THEORY class_with_influx
+# EXPECT class_with_influx T
+all x.(TechnicalRanging(x) -> WithInflux(x))
+
+# THEORY influx_implies_affliction
+# EXPECT influx_implies_affliction F
+all x.(WithInflux(x) -> Afflicted(x))
+
+# THEORY alternative_interpretation
+# EXPECT alternative_interpretation T
+ReportsNarrowAfflictedRanging(other_interpreter) & WithInflux(wholesome_gladness) & Wholesome(wholesome_gladness) & -Afflicted(wholesome_gladness)
 ```
 
-The classification measures possible cognitive-affective operations within
-this with-Influx classification. Height, subtlety, and breadth of access do
-not by themselves alter that status.
-
-### Extension and practical intension
-
-The alternative interpretation is introduced as `apara āha`, “another says.”
-It must not be silently attributed to Vasubandhu as his unqualified position.
-It argues:
-
-```text
-Vaibhāṣika question:
-    which members occur at which stations
-    and admit which cognitive Conditions?
-
-alternative sūtra question:
-    which mode of ranging is identified for practical transformation?
+```nltk-valuation
+formless_threshold => threshold_d
+fundamental_formless => fundamental_station_d
+eighteen_rangings => group_d
+threshold_form => form_ranging_d
+threshold_dharma => higher_ranging_d
+fundamental_ranging => fundamental_ranging_d
+fourth_dhyana => fourth_d
+formless_realm => formless_d
+other_interpreter => interpreter_d
+wholesome_gladness => wholesome_gladness_d
+FourFormDirected => {threshold_d}
+OneUpwardDirected => {threshold_d}
+OneOwnCondition => {fundamental_station_d}
+AllWithInflux => {group_d}
+FormDirected => {form_ranging_d}
+UpwardDirected => {higher_ranging_d}
+DharmaRanging => {higher_ranging_d,fundamental_ranging_d}
+HasSupport => {(form_ranging_d,fourth_d),(higher_ranging_d,formless_d),(fundamental_ranging_d,formless_d)}
+TechnicalRanging => {form_ranging_d,higher_ranging_d,fundamental_ranging_d}
+WithInflux => {form_ranging_d,higher_ranging_d,fundamental_ranging_d,wholesome_gladness_d}
+Afflicted => {form_ranging_d,higher_ranging_d,fundamental_ranging_d}
+Wholesome => {wholesome_gladness_d}
+ReportsNarrowAfflictedRanging => {interpreter_d}
 ```
 
-On this reading:
+**What the checks say.** The Bhāṣya identifies four Form-directed Rangings
+at the threshold, with the fourth dhyāna as Support: Form, Sound, Tangible,
+and Dharma. One upward-directed Dharma-Ranging takes the Formless realm as
+Support. The count of four assumes separately delimited Supports; when they
+are gathered, the Bhāṣya counts one mixed-Support Dharma-Ranging. The
+valuation illustrates selected cases; its group predicates do not enumerate
+or prove the four and one.
 
-```text
-sāsrava feeling
-    ⊃
-sāṃkleśika manopavicāra
-```
+All eighteen technical Rangings are with Influx. The universal formula is
+restricted to the model's illustrative `TechnicalRanging` extension; it does
+not establish that this sample contains eighteen instances. With Influx does
+not by itself mean afflicted. The wholesome-gladness example makes that
+distinction explicit and preserves the Bhāṣya's contrast with the narrower
+sūtra interpretation offered by “another”: that account identifies the
+Mental Rangings to be countered as afflicted attraction, repulsion, and
+neutrality without discriminative consideration. It is a reported view, not
+a verdict silently attributed to Vasubandhu.
 
-Not every with-Influx occurrence of gladness, distress, or equanimity counts
-as mental ranging in the narrower sūtra sense. The relevant operations are:
-
-```text
-attraction
-repulsion
-neutrality without discriminative consideration
-```
-
-### Transformation preserves the field
-
-```text
-same six Conditions
-    + reactive ranging
-        → attraction / repulsion / unexamined neutrality
-
-same six Conditions
-    + stable dwelling
-        → equanimity + recollection + clear comprehension
-```
-
-The counter-operation does not require deletion of perception, cognition, or
-wholesome affect. It transforms the mode of traversal.
+The Bhāṣya gives the six stable dwellings as counteragents and retains the
+possibility of an Arhat's wholesome worldly gladness with Dharma as Support.
+The dense possession calculation and the stated warrant for the thirty-six
+Teacher's terms remain textually provisional in the paired study. The unit
+ends by closing the exposition of the Becoming limb called Feeling.
 
 ## 9. Interpretive Note
 
 
 **Translation note.** At the threshold of the first Formless attainment, the four
-Form, Sound, Tangible, and Dharma Rangings take the fourth dhyāna as Condition; one
-Dharma-Ranging takes the higher Formless realm as Condition. In a fundamental
+Form, Sound, Tangible, and Dharma Rangings take the fourth dhyāna as Support; one
+Dharma-Ranging takes the higher Formless realm as Support. In a fundamental
 Formless attainment, only one Dharma-Ranging occurs, taking its own Formless realm
-as Condition. The Vaibhāṣika classification holds all eighteen Mental Rangings to
+as Support. The Vaibhāṣika classification holds all eighteen Mental Rangings to
 have Influx, none without Influx. The identification of the threshold, the
 Conditions of the four, the single Dharma-Ranging, and the Vaibhāṣika scope of the
 concluding statement are determinations made explicit in the Bhāṣya.

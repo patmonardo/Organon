@@ -33,6 +33,15 @@ manovijñāna eveṣṭāḥ upekṣāyāṃ cyutodbhavau // 3.42 //
 The first line is not a generic sequence of cutting and joining. The Bhāṣya
 expands each compact member into a specific doctrinal event.
 
+**Grammar tokens.** Sandhi is opened in verse order: `manovijñāna
+eveṣṭāḥ` is represented as `mano-vijñāne eva iṣṭāḥ`. Editorial hyphens
+mark the coordinated event compound and the dual `cyutodbhavau`; the
+transmitted verse is unchanged.
+
+```text
+# tokens: cheda-saṃdhāna-vairāgya-hāni-cyuti-upapattayaḥ mano-vijñāne eva iṣṭāḥ upekṣāyām cyuti-udbhavau
+```
+
 ## 4. Grammar
 
 The first predication assigns six events to one cognitive locus:
@@ -60,6 +69,37 @@ death and arising
 The Bhāṣya equates `udbhava` here with `upapatti` and determines `upekṣā` as
 neither-painful-nor-pleasant feeling.
 
+The chart keeps the sixfold plural event compound and the death–arising
+dual distinct. The locative of Mind-Cognition governs the first predication;
+the locative of equanimity governs the dual. `SCOPE` keeps that affective
+qualification on death and arising rather than extending it to all six
+events. The Bhāṣya supplies the six expansions, the inclusion of intermediate
+linking, and the interpretation of `upekṣā` as neither-painful-nor-pleasant
+Feeling. Its discussion of concentrated and mindless states begins in 3.43.
+
+```nltk-fcfg
+% start S
+# tokens: cheda-saṃdhāna-vairāgya-hāni-cyuti-upapattayaḥ mano-vijñāne eva iṣṭāḥ upekṣāyām cyuti-udbhavau
+S[SEM=<(?six & ?transition)>] -> SIX_EVENTS[SEM=?six] TRANSITION[SEM=?transition]
+SIX_EVENTS[SUPPLIED=prose, SEM=<(?events(?group) & ?locus(?group))>] -> EVENT_LIST[NUM=pl, SEM=?group, PRED=?events] MIND_COGNITION[CASE=loc, NUM=sg, SEM=?locus] ONLY ACCEPTED[NUM=pl]
+EVENT_LIST[NUM=pl, SEM=<six_events>, PRED=<\g.SixTransformations(g)>] -> 'cheda-saṃdhāna-vairāgya-hāni-cyuti-upapattayaḥ'
+MIND_COGNITION[CASE=loc, NUM=sg, SEM=<\g.OnlyMindCognition(g)>] -> 'mano-vijñāne'
+ONLY -> 'eva'
+ACCEPTED[NUM=pl] -> 'iṣṭāḥ'
+TRANSITION[SCOPE=death_arising, SUPPLIED=prose, SEM=<?feeling(?pair)>] -> EQUANIMITY[CASE=loc, NUM=sg, SEM=?feeling] DEATH_ARISING[CASE=nom, NUM=dual, GENDER=masc, SEM=?pair]
+EQUANIMITY[CASE=loc, NUM=sg, SEM=<\p.WithNeutralFeeling(p)>] -> 'upekṣāyām'
+DEATH_ARISING[CASE=nom, NUM=dual, GENDER=masc, SEM=<death_arising_pair>] -> 'cyuti-udbhavau'
+```
+
+```nltk-dep
+'cheda-saṃdhāna-vairāgya-hāni-cyuti-upapattayaḥ' -> 'mano-vijñāne' | 'iṣṭāḥ' | 'cyuti-udbhavau'
+'mano-vijñāne' -> 'eva'
+'cyuti-udbhavau' -> 'upekṣāyām'
+```
+
+The chart root covers six normalized tokens. The dependency analysis is a
+structural proposal, not a second semantic derivation.
+
 ## 5. Translation
 
 ### Literal Translation
@@ -74,14 +114,12 @@ neither-painful-nor-pleasant feeling.
 
 ## 6. Philosophical Translation
 
-> The decisive transformations of an embodied series belong to mental
-> Cognition: ethical capacity may be severed or restored, a
-> realm may lose its hold, an attainment may decline, and one embodiment may
-> be relinquished while another is entered. At death and arising, the intense
-> polarities of pleasure and pain subside into neutral feeling. Transition
-> requires consciousness to be operative, yet not fixed in concentrated
-> station. The World changes embodiments through a determinate mental event,
-> not through either maximal cognitive intensity or the mere absence of mind.
+The verse places six transformations in Mind-Cognition, while the Bhāṣya
+specifies that death and arising occur with neither-painful-nor-pleasant
+Feeling. These are different scopes of determination: the Feeling
+qualification belongs to the final two events, not automatically to all six.
+The terminal moment is distinguished from the experiences that may precede
+it; the statement does not say that the whole process of dying is painless.
 
 ## 7. Technical Vocabulary
 
@@ -99,120 +137,115 @@ neither-painful-nor-pleasant feeling.
 | aduḥkhāsukhavedanā | neither-painful-nor-pleasant feeling | precise affective class of the transition |
 | paṭu | acute / forceful | character of pleasant and painful feeling excluded at transition |
 | apaṭu | non-acute | character of neutral feeling suited to transition |
-| ekāgracitta | concentrated / one-pointed consciousness | state in which death and rebirth do not occur |
-| samāhitacitta | consciousness collected in samādhi | Bhāṣya equivalent in the exclusion |
-| acitta | mindless state | also excluded as immediate locus of death and rebirth |
-| āśrayapratibaddhacitta | consciousness bound to its bodily support | must manifest before death from a previously mindless state |
-| visabhāgabhūmikatva | belonging to a dissimilar level | first reason concentrated mind is unsuitable for transition |
-| abhisaṃskārikatva | deliberately produced character | second reason |
-| anugrāhakatva | supportive character | third reason |
-| avyākṛta | indeterminate | status of the arhat's final mind |
-| airyāpathikacitta | mind associated with bodily deportment | one possible final indeterminate mind of an arhat |
-| vipākacitta | maturation-result consciousness | other possible final indeterminate mind of an arhat |
 
-The complete restriction is:
+
+The determinations in this unit are:
 
 ```text
-locus:       manovijñāna
-feeling:     aduḥkhāsukha / upekṣā
-excluded:    concentrated consciousness, mindless state
+six transformations: Mind-Cognition
+only death and arising: neither-painful-nor-pleasant Feeling
 ```
+
+The restrictions on concentrated and mindless states are discussed in the
+next unit, 3.43.
 
 ## 8. Logical Determination
 
-### Six events, one cognitive locus
+**Reading the verse formula.** Six transformations are accepted only in
+Mind-Cognition. Death and arising occur with equanimity, glossed by the
+Bhāṣya as neither-painful-nor-pleasant Feeling. The group-level predicates
+register these two claims at their different scopes.
 
-```text
-cutting wholesome roots
-reconnecting wholesome roots
-dispassion from realm or level
-decline from attainment
-death
-rebirth
-    → occur only in manovijñāna
+```nltk-sem
+six : SixTransformations(six_events) & OnlyMindCognition(six_events)
+transition : WithNeutralFeeling(death_arising_pair)
 ```
 
-These transformations require the integrative reach of mental differentiated
-cognition; they are not assigned to any of the five sensory cognitions.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(SixTransformations(six_events) & OnlyMindCognition(six_events)) & WithNeutralFeeling(death_arising_pair)
 
-### Transition requires a non-acute affective station
+# THEORY six_named_events
+# EXPECT six_named_events T
+all x.(Transformation(x) <-> (x = cutting | x = reconnection | x = dispassion | x = decline | x = death | x = rebirth))
 
-```text
-pleasant feeling     → acute
-painful feeling      → acute
-neutral feeling      → non-acute
+# THEORY mind_locus
+# EXPECT mind_locus T
+all x.(Transformation(x) -> (OccursIn(x,mind_cognition) & all y.(OccursIn(x,y) -> y = mind_cognition)))
 
-death / rebirth
-    → incompatible with acute vijñāna
-    → occur with neutral feeling
+# THEORY transition_feeling
+# EXPECT transition_feeling T
+all x.(DeathOrArising(x) -> FeelingAt(x,neutral_feeling)) & DeathOrArising(death) & DeathOrArising(rebirth)
+
+# THEORY neutral_feeling_for_all_six
+# EXPECT neutral_feeling_for_all_six F
+all x.(Transformation(x) -> FeelingAt(x,neutral_feeling))
+
+# THEORY intermediate_linking
+# EXPECT intermediate_linking T
+IncludedUnderRebirth(intermediate_linking) & OccursIn(intermediate_linking,mind_cognition)
+
+# THEORY bhashya_intensity
+# EXPECT bhashya_intensity T
+NonAcute(neutral_feeling) & Acute(pleasant_feeling) & Acute(painful_feeling)
 ```
 
-This is a technical compatibility claim, not the ethical claim that all dying
-persons possess cultivated equanimity.
-
-### Neither samādhi nor mindlessness is the transition event
-
-```text
-concentrated consciousness
-    → deliberately established
-    → supportive
-    → belongs to a different station
-    → no death or rebirth in that very state
-
-mindless condition
-    → no operative mental locus
-    → no death or rebirth in that very state
+```nltk-valuation
+six_events => six_group_d
+death_arising_pair => transition_pair_d
+cutting => cutting_d
+reconnection => reconnection_d
+dispassion => dispassion_d
+decline => decline_d
+death => death_d
+rebirth => rebirth_d
+intermediate_linking => intermediate_link_d
+mind_cognition => mind_cognition_d
+neutral_feeling => neutral_d
+pleasant_feeling => pleasant_d
+painful_feeling => painful_d
+SixTransformations => {six_group_d}
+OnlyMindCognition => {six_group_d}
+WithNeutralFeeling => {transition_pair_d}
+Transformation => {cutting_d,reconnection_d,dispassion_d,decline_d,death_d,rebirth_d}
+OccursIn => {(cutting_d,mind_cognition_d),(reconnection_d,mind_cognition_d),(dispassion_d,mind_cognition_d),(decline_d,mind_cognition_d),(death_d,mind_cognition_d),(rebirth_d,mind_cognition_d),(intermediate_link_d,mind_cognition_d)}
+DeathOrArising => {death_d,rebirth_d}
+FeelingAt => {(death_d,neutral_d),(rebirth_d,neutral_d),(reconnection_d,pleasant_d)}
+IncludedUnderRebirth => {intermediate_link_d}
+NonAcute => {neutral_d}
+Acute => {pleasant_d,painful_d}
 ```
 
-When bodily support begins fatal transformation during mindlessness:
+**What the checks say.** In this finite interpretation the six named
+transformations occur in Mind-Cognition and no other assigned locus. The
+Bhāṣya also includes the linking of intermediate Becoming under the rebirth
+rule. These are stipulated instances illustrating the classification; the
+model does not derive a general ontology of Cognition from the verse.
 
-```text
-bodily support alters
-    → support-bound consciousness manifests
-        → death occurs
-```
+The neutral-Feeling restriction is limited to death and arising. The
+reconnection example has a pleasant Feeling solely to demonstrate that the
+verse does not impose neutral Feeling on every event; it is not a source
+claim that reconnection occurs with pleasure. Likewise, the Bhāṣya's
+acute/non-acute explanation is represented as its own distinction, not as an
+empirical claim about every experience of dying.
 
-The restoration of consciousness is structurally prior to the death event.
-
-### Embodied transition is support-bound
-
-```text
-death-event
-    requires
-        operative manovijñāna
-        bound to the changing bodily support
-```
-
-The body and consciousness are neither independent transition-machines nor
-one undifferentiated event. Their support relation must become operative at
-the boundary.
-
-### The arhat's terminal case
-
-```text
-arhat's final extinction
-    → indeterminate consciousness
-        airyāpathika
-        or vipāka-citta
-```
-
-The Bhāṣya explains that a weak indeterminate mind is compatible with cutting
-the conscious series. This determination belongs to the commentary beyond the
-metrical assertion about death and arising generally.
+The group predicates `SixTransformations` and `WithNeutralFeeling` summarize
+the verse. The named-event biconditional makes the valuation's six members
+explicit, but the predicates themselves do not derive a cardinality. The next
+unit adds restrictions concerning concentrated and mindless states; those are
+not asserted here.
 
 ## 9. Interpretive Note
 
 **Translation note.** The six events are cutting off wholesome roots, their
-reconnection, dispassion from a realm or level, decline from an attainment, death,
-and rebirth (including the linking of Intermediate Becoming); each occurs only while
-mental Cognition is operative. Death and arising are associated with
-neither-painful-nor-pleasant feeling. They do not occur in samādhi or while Mind is
-absent; for a mindless being, Mind must first manifest as the body begins fatal
-alteration, and death follows. The expansions of the six events, the technical
-determination of equanimity, and the exclusions of concentrated and mindless states
-are Bhāṣya determinations.
+reconnection, dispassion from a realm or level, decline from an attainment,
+death, and rebirth, including the linking of Intermediate Becoming. Each is
+assigned to Mind-Cognition. Death and arising are associated with
+neither-painful-nor-pleasant Feeling. The six expansions, intermediate
+linking, and the technical reading of equanimity are Bhāṣya determinations.
+The exclusions of concentrated and mindless states belong to 3.43.
 
-At the project level, the transition is analyzed through Mind-Cognition, Feeling, concentration-status, and bodily support. This does not identify it with sensory cognition or generalize beyond the Bhāṣya's cases; the client/Agent model is an analogy only.
 
 ## 10. OWL++ Seed
 ```ttl
@@ -235,20 +268,11 @@ vak:SystemTransitionEvents
 
 vak:Death,
 vak:Rebirth
-    vak:hasFeeling vak:NeitherPainfulNorPleasant ;
-    vak:excludedFrom vak:ConcentratedConsciousness,
-        vak:MindlessState .
-
-vak:Death
-    vak:requires vak:SupportBoundConsciousness ;
-    vak:follows vak:FatalTransformationOfBodilySupport .
+    vak:hasFeeling vak:NeitherPainfulNorPleasant .
 
 organon:EmbodimentTransition
     a organon:ProjectInterpretation ;
     organon:hasController organon:MentalDifferentiatedCognition ;
     organon:hasAffectiveCondition organon:NonAcuteNeutralFeeling ;
-    organon:requires organon:ActiveConsciousness,
-        organon:BodilySupportBinding ;
-    organon:excludes organon:ConcentratedState,
-        organon:MindlessShutdown .
+    organon:requires organon:ActiveConsciousness .
 ```

@@ -40,40 +40,47 @@ prādhānyāt + tu       → prādhānyāt tv
 intended in the sūtra; it need not assert that this is the sole exhaustive
 form of dependent origination.
 
+**Grammar tokens.** Sandhi is opened in verse order: `kileṣṭo ’yaṃ` becomes `kila iṣṭaḥ ayam`, and `prādhānyāt tv aṅga-` becomes `prādhānyāt tu aṅga-`. Compounds remain single tokens; the Sanskrit witness above is unchanged. The presentation resumed by `ayam` and the three temporal references are interpreted with the Bhāṣya.
+
+```text
+# tokens: āvasthikaḥ kila iṣṭaḥ ayam prādhānyāt tu aṅga-kīrtanam pūrva-apara-anta-madhyeṣu saṃmoha-vinivṛttaye
+```
+
 ## 4. Grammar
 
-The first statement selects the model:
+The verse makes three connected determinations. First, **this** presentation of dependent arising is said to be intended as stage-based. `Kila` marks the formulation as reported. The Bhāṣya contrasts several analyses and identifies the stage-based account as the one intended in the sūtra under discussion; the verse does not thereby say that no other analysis exists.
 
-```text
-ayam [pratītyasamutpādaḥ]
-    āvasthikaḥ
-    kila iṣṭaḥ
+Second, the naming of a member is because of **predominance**. The commentary asks why one name, such as Ignorance, is used if a member is a five-Base stage. Its answer is that the predominant determination names the whole stage. Naming a stage is therefore not the same as saying that its other constituents are absent or identical to the name.
+
+Third, the presentation is directed toward removing confusion about the prior limit, subsequent limit, and middle. The locative phrase names what the confusion concerns; the dative states the purpose. The Bhāṣya gives concrete questions about past, future, and present and cites right seeing through *prajñā*.
+
+The feature grammar follows normalized verse order. Nominative masculine singular features link “stage-based,” “intended,” and “this.” `CASE=abl` marks predominance as the stated reason for naming; `CASE=loc` marks the temporal references, and `CASE=dat` the purpose. `VOICE=reported` records *kila*. `SUPPLIED=prose` identifies the resumed presentation and expands the temporal references. The `SEM` projection records the intended mode, naming principle, and purpose; it does not prove that a particular use of the model has removed confusion.
+
+```nltk-fcfg
+% start S
+# tokens: āvasthikaḥ kila iṣṭaḥ ayam prādhānyāt tu aṅga-kīrtanam pūrva-apara-anta-madhyeṣu saṃmoha-vinivṛttaye
+S[SEM=<(?mode & ?naming & ?purpose)>] -> MODE[SEM=?mode] NAMING[SEM=?naming] PURPOSE[SEM=?purpose]
+MODE[SUPPLIED=prose, VOICE=reported, SEM=<(?stage(?account) & ?intended(?account))>] -> STAGE_BASED[CASE=nom, NUM=sg, GENDER=masc, SEM=?stage] REPORT[VOICE=reported] INTENDED[CASE=nom, NUM=sg, GENDER=masc, SEM=?intended] THIS[CASE=nom, NUM=sg, GENDER=masc, SEM=?account]
+STAGE_BASED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.StageBased(x)>] -> 'āvasthikaḥ'
+REPORT[VOICE=reported] -> 'kila'
+INTENDED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.ReportedIntended(x)>] -> 'iṣṭaḥ'
+THIS[CASE=nom, NUM=sg, GENDER=masc, SEM=<stage_account>] -> 'ayam'
+NAMING[SUPPLIED=prose, SEM=<?rule(stage_account)>] -> PREDOMINANCE[CASE=abl, SEM=?rule] CONTRAST NAMING_NOUN[CASE=nom, NUM=sg, GENDER=neut]
+PREDOMINANCE[CASE=abl, SEM=<\x.MembersNamedByPredominance(x)>] -> 'prādhānyāt'
+CONTRAST -> 'tu'
+NAMING_NOUN[CASE=nom, NUM=sg, GENDER=neut] -> 'aṅga-kīrtanam'
+PURPOSE[SUPPLIED=prose, SEM=<(?purpose(stage_account) & ?scope(temporal_confusion))>] -> TEMPORAL_LIMITS[CASE=loc, NUM=pl, SEM=?scope] REMOVAL[CASE=dat, SEM=?purpose]
+TEMPORAL_LIMITS[CASE=loc, NUM=pl, SEM=<\c.(Concerns(c,prior_limit) & Concerns(c,subsequent_limit) & Concerns(c,middle))>] -> 'pūrva-apara-anta-madhyeṣu'
+REMOVAL[CASE=dat, SEM=<\x.HasPurpose(x,removal_of_confusion)>] -> 'saṃmoha-vinivṛttaye'
 ```
 
-> This dependent origination is said to be intended as stage-based.
-
-The second supplies the rule of denomination:
-
-```text
-aṅga-kīrtanam
-    tu
-    prādhānyāt
+```nltk-dep
+'ayam' -> 'āvasthikaḥ' | 'kila' | 'iṣṭaḥ' | 'aṅga-kīrtanam'
+'aṅga-kīrtanam' -> 'prādhānyāt' | 'tu' | 'saṃmoha-vinivṛttaye'
+'saṃmoha-vinivṛttaye' -> 'pūrva-apara-anta-madhyeṣu'
 ```
 
-> But the naming of each member is due to predominance.
-
-The final dative gives the purpose of the selected presentation:
-
-```text
-pūrva-apara-anta-madhyeṣu
-    saṃmoha-vinivṛttaye
-```
-
-> For the removal of confusion concerning the prior limit, subsequent limit,
-> and middle.
-
-The Bhāṣya specifies that each member is a five-Base stage and that the
-three limits are past, future, and present within the three-life articulation.
+**Feature chart checkpoints.** `MODE` spans [0, 4), `NAMING` [4, 7), `PURPOSE` [7, 9), and the root [0, 9). The reported-voice feature records *kila*; the FOL projection treats `ReportedIntended` as a predicate and does not model a speaker's speech act. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -84,9 +91,9 @@ three limits are past, future, and present within the three-life articulation.
 
 ### Bhāṣya-informed study translation
 
-> This is intended as a stage-based [account]; members are named according
-> to predominance to remove confusion about the prior limit, the later
-> limit, and the middle.
+> This is said to be intended as a stage-based [account]; members are named
+> according to predominance to remove confusion about the prior limit, the
+> later limit, and the middle.
 
 ## 6. Philosophical Translation
 
@@ -128,103 +135,77 @@ meaning of dependent origination in every context.
 
 ## 8. Logical Determination
 
-### The principle of stage-designation
+**Reading the verse formula.** The account is stage-based and said to be intended; its members are named by predominance. Its purpose is the removal of confusion concerning the prior limit, subsequent limit, and middle. `HasPurpose` records an intended purpose—it does not assert that every reader has already achieved it.
 
-```text
-five-Base stage
-    contains multiple determinations
-
-one determination governs the stage
-    = prādhānya
-
-the whole stage is named from that determination
-    = aṅga-kīrtana
+```nltk-sem
+mode : StageBased(stage_account) & ReportedIntended(stage_account)
+naming : MembersNamedByPredominance(stage_account)
+purpose : HasPurpose(stage_account,removal_of_confusion) & Concerns(temporal_confusion,prior_limit) & Concerns(temporal_confusion,subsequent_limit) & Concerns(temporal_confusion,middle)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(StageBased(stage_account) & ReportedIntended(stage_account)) & MembersNamedByPredominance(stage_account) & (HasPurpose(stage_account,removal_of_confusion) & (Concerns(temporal_confusion,prior_limit) & Concerns(temporal_confusion,subsequent_limit) & Concerns(temporal_confusion,middle)))
 
-```text
-avidyā-member
-    = five-Base stage in which avidyā predominates
+# THEORY bhashya_stage_examples
+# EXPECT bhashya_stage_examples T
+StageOf(ignorance_stage,stage_account) & FiveBaseStage(ignorance_stage) & PredominatesAt(ignorance,ignorance_stage) & DesignatedAs(ignorance_stage,ignorance) & StageOf(junction_stage,stage_account) & FiveBaseStage(junction_stage) & DesignatedAs(junction_stage,cognition)
 
-saṃskāra-member
-    = five-Base stage in which saṃskāra predominates
+# THEORY momentary_analysis
+# EXPECT momentary_analysis T
+MomentaryAnalysis(momentary_account) & TwelveMembersInOneMoment(momentary_account) & CoArisesWith(four_base_configuration,cognition) & DesignatedAs(four_base_configuration,name_form)
 
-...
+# THEORY bhashya_comparison
+# EXPECT bhashya_comparison T
+SutraByIntention(stage_account) & CharacteristicAnalysis(abhidharma_account) & ScopeIncludes(abhidharma_account,conditioned_dharmas)
 
-jarāmaraṇa-member
-    = five-Base stage in which aging-and-death predominates
+# THEORY rejected_stage_name_means_only_factor
+# EXPECT rejected_stage_name_means_only_factor F
+DesignatedAs(junction_stage,cognition) & OnlyOneBase(junction_stage)
 ```
 
-The member-name neither isolates a substance nor denies the other factors
-present in the stage. It expresses the stage's organizing determination.
-
-### Characteristic analysis and intentional presentation
-
-The Bhāṣya distinguishes two legitimate explanatory operations:
-
-```text
-Abhidharma, lākṣaṇika:
-    What belongs to dependent origination by characteristic?
-    → all conditioned dharmas
-
-Sūtra, abhiprāyika:
-    What presentation serves the intended cognitive purpose?
-    → twelve sentient-life stages across three births
+```nltk-valuation
+stage_account => stage_presentation
+removal_of_confusion => removal_purpose
+temporal_confusion => confusion_about_time
+prior_limit => past_limit
+subsequent_limit => future_limit
+middle => present_middle
+ignorance_stage => past_ignorance_stage
+junction_stage => junction_configuration
+ignorance => ignorance_name
+cognition => cognition_term
+name_form => name_form_name
+momentary_account => momentary_presentation
+four_base_configuration => four_coarising_bases
+abhidharma_account => abhidharma_presentation
+conditioned_dharmas => conditioned_field
+StageBased => {stage_presentation}
+ReportedIntended => {stage_presentation}
+MembersNamedByPredominance => {stage_presentation}
+HasPurpose => {(stage_presentation,removal_purpose)}
+Concerns => {(confusion_about_time,past_limit),(confusion_about_time,future_limit),(confusion_about_time,present_middle)}
+StageOf => {(past_ignorance_stage,stage_presentation),(junction_configuration,stage_presentation)}
+FiveBaseStage => {past_ignorance_stage,junction_configuration}
+PredominatesAt => {(ignorance_name,past_ignorance_stage)}
+DesignatedAs => {(past_ignorance_stage,ignorance_name),(junction_configuration,cognition_term),(four_coarising_bases,name_form_name)}
+MomentaryAnalysis => {momentary_presentation}
+TwelveMembersInOneMoment => {momentary_presentation}
+CoArisesWith => {(four_coarising_bases,cognition_term)}
+SutraByIntention => {stage_presentation}
+CharacteristicAnalysis => {abhidharma_presentation}
+ScopeIncludes => {(abhidharma_presentation,conditioned_field)}
+OnlyOneBase => {}
 ```
 
-The narrower sūtra model is not defective because it is selective. Its
-selection is rationally governed by the confusion it must remove:
+**What the checks say.** The stage-based examples record an Ignorance-named five-Base state and the junctional five-Base state called Cognition, following 3.21 and this Bhāṣya. The false reading shows that the name “Cognition” does not mean the junction contains only one Base. `FiveBaseStage` and `OnlyOneBase` are stipulated predicates: the model does not enumerate five Bases or derive the naming rule from their composition.
 
-```text
-determinate confusion
-    → determines pedagogical purpose
-    → purpose selects explanatory form
-```
+The **momentary** analysis is separate. In its example all twelve members are distinguished within one moment; the Bhāṣya calls the four Bases co-arising with Vijñāna Nāmarūpa. The formula records that stated relation without deciding our wider inquiry into Vijñāna : Nāmarūpa or equating the momentary and stage-based uses. The verse grammar itself states the naming principle; the two detailed analyses are supplied by the commentary.
 
-### Three temporal confusions, one three-section response
+The Bhāṣya also contrasts the sūtra's presentation according to its intended work with Abhidharma's characteristic account of all conditioned Dharmas. It describes several modes and attributes a further future-oriented reading to others. The model records selected claims, not a proof that the models are exhaustive, equivalent, or successful in every case. Its mention of a purpose does not establish that confusion has been removed.
 
-The Bhāṣya illustrates the confusions through questions concerning existence
-and identity in past, future, and present. The positive operation is causal
-comprehension:
-
-```text
-confusion about the past
-    → prior conditions: avidyā + saṃskāra
-
-confusion about the future
-    → projected result: jāti + jarāmaraṇa
-
-confusion about the present
-    → embodied mediation: vijñāna through bhava
-```
-
-Rather than answering temporal speculation with an invented biography, the
-teaching reconstructs the lawful conditions of continuity.
-
-**Project-level Atman-adhyāsa reading.** The imagined enduring Atman is
-superimposed upon conditioned continuity: “Was I? What was I? Will I be?”
-The Bhāṣya names these questions as forms of *saṃmoha* and gives the remedy
-as seeing dependent arising and what arises dependently, correctly and as
-they are, through *prajñā*. Calling this Atman-*adhyāsa* is the project's
-comparative diagnosis; the passage does not use the term *adhyāsa* or present
-an explicit refutation of every doctrine of Atman.
-
-### The Base sequence enters its governing principle
-
-VAK 3.20–3.24 gave the concrete articulation. VAK 3.25 determines how and why
-that articulation is formed:
-
-```text
-Base-continuum
-    → differentiated into stages
-    → stages named by predominance
-    → temporal model selected by purpose
-    → confusion removed through Prajñā
-```
-
-This is a reflective advance from the presented Base sequence to the principle
-of its intelligible presentation.
+For our proposed **Idea : Concept** reading, this unit supplies a discipline for interpretation: ask which analysis is being used and how a name relates to its complex state. The proposed dyads are project work, not a classification assigned to these members by the kārikā.
 
 ## 9. Interpretive Note
 

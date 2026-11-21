@@ -43,38 +43,49 @@ the Sanskrit witness.
 `Bhaviṣyad-bhava-phala` is the result produced by the karma, while the Bhāṣya
 identifies the `bhava` member with the renewal-producing karma itself.
 
+**Grammar tokens.** The normalized stream restores `saḥ`, separates `punaḥ` from `jātiḥ`, and opens the compounds indicated below. The uncertain transmitted `ā vidaḥ` remains two tokens exactly as in the working IAST; its meaning is supplied from the Bhāṣya, not silently repaired. The Sanskrit witness above remains unchanged.
+
+```text
+# tokens: saḥ bhaviṣyat bhava-phalam kurute karma tat bhavaḥ pratisaṃdhiḥ punaḥ jātiḥ jarāmaraṇam ā vidaḥ
+```
+
 ## 4. Grammar
 
-The first sentence continues the agent of 3.23:
+The first clause resumes the pursuer from 3.23: that one performs karma whose result is future existence. `Tat`, “that,” refers back to this karma, which is called **Becoming**. The Bhāṣya specifies it as karma productive of renewed existence, accumulated while pursuing Conditions. The karma and its future result are therefore related but are not interchangeable.
 
-```text
-saḥ
-    bhaviṣyad-bhava-phalaṃ karma
-    kurute
+The second clause calls the future rebirth-junction **Birth**. The Bhāṣya compares this with the junction named **Discriminative Cognition** in the present middle: the designation changes with the birth and explanatory position. The final expression assigns **Aging-and-Death** to the future range following Birth through the Feeling-stage. Its transmitted words `ā vidaḥ` are uncertain; the immediate prose supplies the boundary without establishing a critical emendation.
 
-tat [karma]
-    bhavaḥ [ucyate]
+The feature grammar follows normalized verse order. `CASE=acc` marks the karma performed, and `REF` links the neuter `tat` back to that karma. `SUPPLIED=prose` identifies the continuing pursuer, the renewal-producing sense of the karma, and the uncertain final boundary. `SEM` composes three selected judgments: karma and its future result, the Birth designation, and the Aging-and-Death designation with its prose-supplied limit. It does not turn different contextual designations into an unrestricted identity of terms.
+
+```nltk-fcfg
+% start S
+# tokens: saḥ bhaviṣyat bhava-phalam kurute karma tat bhavaḥ pratisaṃdhiḥ punaḥ jātiḥ jarāmaraṇam ā vidaḥ
+S[SEM=<(?karma & ?birth & ?aging)>] -> KARMA_CLAUSE[SEM=?karma] BIRTH_CLAUSE[SEM=?birth] AGING_CLAUSE[SEM=?aging]
+KARMA_CLAUSE[SUPPLIED=prose, SEM=<(?doing(?person,?karma) & ?result(?karma) & ?becoming(?same))>] -> PURSUER[CASE=nom, NUM=sg, GENDER=masc, SEM=?person] FUTURE RESULT[SEM=?result] DO[PERS=third, NUM=sg, SEM=?doing] KARMA[CASE=acc, NUM=sg, GENDER=neut, REF=?r, SEM=?karma] THAT[CASE=nom, NUM=sg, GENDER=neut, REF=?r, SEM=?same] BECOMING[CASE=nom, NUM=sg, GENDER=masc, SEM=?becoming]
+PURSUER[CASE=nom, NUM=sg, GENDER=masc, SEM=<pursuer>] -> 'saḥ'
+FUTURE -> 'bhaviṣyat'
+RESULT[SEM=<\k.HasResult(k,future_existence)>] -> 'bhava-phalam'
+DO[PERS=third, NUM=sg, SEM=<\x k.Performs(x,k)>] -> 'kurute'
+KARMA[CASE=acc, NUM=sg, GENDER=neut, REF=renewal, SEM=<renewal_karma>] -> 'karma'
+THAT[CASE=nom, NUM=sg, GENDER=neut, REF=renewal, SEM=<renewal_karma>] -> 'tat'
+BECOMING[CASE=nom, NUM=sg, GENDER=masc, SEM=<\k.DesignatedAs(k,becoming)>] -> 'bhavaḥ'
+BIRTH_CLAUSE[SUPPLIED=prose, SEM=<?designation(?junction)>] -> JUNCTION[CASE=nom, NUM=sg, GENDER=fem, SEM=?junction] AGAIN BIRTH[CASE=nom, NUM=sg, GENDER=fem, SEM=?designation]
+JUNCTION[CASE=nom, NUM=sg, GENDER=fem, SEM=<future_junction>] -> 'pratisaṃdhiḥ'
+AGAIN -> 'punaḥ'
+BIRTH[CASE=nom, NUM=sg, GENDER=fem, SEM=<\x.DesignatedAs(x,birth)>] -> 'jātiḥ'
+AGING_CLAUSE[SUPPLIED=prose, SEM=<(?designation(?range) & ?limit(?range))>] -> AGING[CASE=nom, NUM=sg, GENDER=neut, SEM=?range, NAME=?designation] LIMIT[SEM=?limit]
+AGING[CASE=nom, NUM=sg, GENDER=neut, SEM=<future_development>, NAME=<\x.DesignatedAs(x,aging_death)>] -> 'jarāmaraṇam'
+LIMIT[SUPPLIED=prose, SEM=<\x.ExtendsThrough(x,future_feeling_stage)>] -> 'ā' 'vidaḥ'
 ```
 
-> He produces karma whose result is future existence; that [karma] is called
-> becoming.
-
-The second half defines the final two members:
-
-```text
-pratisaṃdhiḥ
-    punaḥ jātiḥ
-
-tat ūrdhvam
-    jarāmaraṇam
-    [ā vedanā-avasthāyāḥ]
+```nltk-dep
+'kurute' -> 'saḥ' | 'bhaviṣyat' | 'bhava-phalam' | 'karma' | 'bhavaḥ'
+'bhavaḥ' -> 'tat' | 'pratisaṃdhiḥ'
+'pratisaṃdhiḥ' -> 'punaḥ' | 'jātiḥ' | 'jarāmaraṇam'
+'jarāmaraṇam' -> 'ā' | 'vidaḥ'
 ```
 
-> Rebirth-junction, in turn, is birth; what follows through the feeling-stage
-> is aging-and-death.
-
-The bracketed limit is supplied by the Bhāṣya to resolve the uncertain final
-expression.
+**Feature chart checkpoints.** `KARMA_CLAUSE` spans [0, 7), `BIRTH_CLAUSE` [7, 10), `AGING_CLAUSE` [10, 13), and the root [0, 13). Shared `REF` links `tat` to the karma; the lexical entries fix their common semantic referent. The dependency block records token coverage and a proposed analysis, not a second semantic derivation. The parser accepts the transmitted final tokens under the stated Bhāṣya interpretation; it does not establish their Sanskrit reading.
 
 ## 5. Translation
 
@@ -133,73 +144,72 @@ future-result compression:
 
 ## 8. Logical Determination
 
-### Appropriation becomes projection
+**Reading the verse formula.** The pursuer performs karma whose result is future existence, and that karma is designated Becoming. The future rebirth-junction is designated Birth. The future developmental range is designated Aging-and-Death and extends through the Feeling-stage, according to the Bhāṣya's gloss of the uncertain final words.
 
-```text
-upādāna
-    Condition pursued for acquisition
-
-        ↓ activity accumulates karma
-
-bhava
-    renewal-producing karmic power
-
-        ↓ after falling away from this life
-
-pratisaṃdhi / jāti
-    future rebirth-junction
-
-        ↓ develops through
-
-jarāmaraṇa
-    future embodied course through feeling
+```nltk-sem
+karma : Performs(pursuer,renewal_karma) & HasResult(renewal_karma,future_existence) & DesignatedAs(renewal_karma,becoming)
+birth : DesignatedAs(future_junction,birth)
+aging_death : DesignatedAs(future_development,aging_death) & ExtendsThrough(future_development,future_feeling_stage)
 ```
 
-The practical field constructed in 3.23 therefore regenerates the ontological
-conditions of another practical field.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Performs(pursuer,renewal_karma) & HasResult(renewal_karma,future_existence) & DesignatedAs(renewal_karma,becoming)) & DesignatedAs(future_junction,birth) & (DesignatedAs(future_development,aging_death) & ExtendsThrough(future_development,future_feeling_stage))
 
-### The member-names are indexical
+# THEORY bhashya_pursuit_and_projection
+# EXPECT bhashya_pursuit_and_projection T
+Pursues(pursuer,condition) & Accumulates(pursuer,renewal_karma) & Conditions(renewal_karma,future_junction)
 
-The same structural position receives different names according to its place
-within the explanatory articulation:
+# THEORY junction_by_perspective
+# EXPECT junction_by_perspective T
+DesignatedAs(present_junction,cognition) & CorrespondsTo(present_junction,future_junction) & DesignatedAs(future_junction,birth)
 
-```text
-viewed as this life's initial middle:
-    rebirth-junction = vijñāna
+# THEORY future_range
+# EXPECT future_range T
+GatheredUnder(future_name_form,future_development) & GatheredUnder(future_six_essences,future_development) & GatheredUnder(future_contact,future_development) & GatheredUnder(future_feeling_stage,future_development)
 
-viewed from this life as future result:
-    rebirth-junction = jāti
+# THEORY rejected_karma_already_result
+# EXPECT rejected_karma_already_result F
+renewal_karma = future_existence
+
+# THEORY rejected_unrestricted_junction_name
+# EXPECT rejected_unrestricted_junction_name F
+all x.(DesignatedAs(x,cognition) -> DesignatedAs(x,birth))
 ```
 
-Likewise, four stages distinguished within the present middle are compressed
-into one future-result member:
-
-```text
-nāmarūpa → ṣaḍāyatana → sparśa → vedanā
-    =
-jarāmaraṇa when viewed prospectively
+```nltk-valuation
+pursuer => seeking_being
+renewal_karma => accumulated_karma
+future_existence => future_life
+becoming => becoming_name
+future_junction => later_junction
+birth => birth_name
+future_development => later_development
+aging_death => aging_death_name
+future_feeling_stage => later_feeling
+condition => sought_condition
+present_junction => current_junction
+cognition => cognition_name
+future_name_form => later_name_form
+future_six_essences => later_six_essences
+future_contact => later_contact
+Performs => {(seeking_being,accumulated_karma)}
+HasResult => {(accumulated_karma,future_life)}
+DesignatedAs => {(accumulated_karma,becoming_name),(later_junction,birth_name),(later_development,aging_death_name),(current_junction,cognition_name)}
+ExtendsThrough => {(later_development,later_feeling)}
+Pursues => {(seeking_being,sought_condition)}
+Accumulates => {(seeking_being,accumulated_karma)}
+Conditions => {(accumulated_karma,later_junction)}
+CorrespondsTo => {(current_junction,later_junction)}
+GatheredUnder => {(later_name_form,later_development),(later_six_essences,later_development),(later_contact,later_development),(later_feeling,later_development)}
 ```
 
-The twelve members are therefore not twelve self-standing items occupying
-one invariant temporal scale. They are determinations of one conditioned
-course according to position, scale, and explanatory function.
+**What the checks say.** The model keeps the karma distinct from its future result and records the Bhāṣya's two descriptions of corresponding junctions. The false universal catches an overgeneralization: the passage does not say that everything designated Cognition is therefore designated Birth. `CorrespondsTo` is stipulated for this three-birth analysis; the model does not equate all meanings of *vijñāna* and *jāti*.
 
-### Completion of the 2 / 8 / 2 structure
+The `future_range` formula records the four stages that the Bhāṣya gathers under Aging-and-Death in the future perspective. It does not establish their boundaries or their causal links. `ExtendsThrough` reflects the prose's reading of the textually uncertain `ā vidaḥ`; the formal check cannot adjudicate that Sanskrit reading.
 
-```text
-Prior limit:
-    avidyā, saṃskāra
-
-Present middle:
-    vijñāna, nāmarūpa, ṣaḍāyatana, sparśa,
-    vedanā, tṛṣṇā, upādāna, bhava
-
-Subsequent limit:
-    jāti, jarāmaraṇa
-```
-
-The condensed enumeration is now complete. The governing principle of its
-stage-designations will be stated explicitly in 3.25.
+For our proposed **Appropriation : Becoming** dyad, the source gives a precise movement: while the pursuit described in 3.23 is underway, renewal-producing karma is accumulated and named Becoming. The dyad as **Concept** remains our interpretation; the Bhāṣya's local statement does not by itself decide the whole philosophical relation. The following unit examines the principle of naming stages by predominance.
 
 ## 9. Interpretive Note
 

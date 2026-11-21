@@ -5,7 +5,7 @@
 > iha puṣṭyartham āśrayāśritayor dvayam /
 > dvayam anyabhavākṣepanirvṛttyarthaṃ yathākramam // 3.41 //
 
-> Here, a pair [of nutriments serves] to nourish the support and what depends
+> Here, a pair [of nutriments serves] to nourish the Basis and what depends
 > on it; the other pair serves, respectively, to project and bring about
 > another becoming.
 
@@ -17,7 +17,7 @@ four-cornered cases and the nutriment of hell beings.
 The passage then disputes whom a sūtra calls the ordinary person in the
 Jambū grove.
 
-The identifications of support and supported, the four exact assignments, and
+The identifications of Basis and dependent, the four exact assignments, and
 the karma-conditioned `vijñāna`-seed are Bhāṣya determinations.
 
 ## 2. Continuous Sanskrit
@@ -156,14 +156,12 @@ recollection directed toward the mother is not lost do not rot, while those
 whose recollection is lost do rot: they remember the condition of contact
 with her.
 
-Why, then, are exactly four nutriments taught? Are not all contaminated
-dharmas nourishers of becoming? Although that is so, these four are stated
+Why, then, are exactly four nutriments taught? Are not all Dharmas with Influx nourishers of becoming? Although that is so, these four are stated
 because of their predominance.
 
-Here, two serve to nourish the support and what is supported. The other two
-serve respectively to project and produce another becoming. The support is
-the body endowed with faculties, and morsel nutriment nourishes it. What is
-supported is mind and its associated mental factors, and contact nourishes
+Here, two serve to nourish the Basis and what depends on it. The other two
+serve respectively to project and produce another becoming. The Basis is
+the body endowed with faculties, and morsel nutriment nourishes it. What depends on it is mind and its associated mental factors, and contact nourishes
 them. These first two are predominant in nourishing becoming already arisen
 here.
 
@@ -183,7 +181,7 @@ contact and the other nutriments as well.
 
 There may be increase of faculties and growth of the Great Elements dependent
 upon contact and the others without those factors being nutriments—for
-example, factors belonging to another level or factors without outflows.
+example, factors belonging to another level or factors without Influx.
 
 Even something consumed that later harms the consumer can still be nutriment
 because it gave support at its initial incidence. The Vaibhāṣikas say that
@@ -307,7 +305,7 @@ future becoming not yet arisen
     vijñāna     → produces the projected becoming
 ```
 
-The bodily support is the `sendriyakāya`, the body endowed with faculties.
+The bodily Basis is the `sendriyakāya`, the body endowed with faculties.
 What depends upon it is the `citta-caitta` complex. Contact nourishes this
 supported conscious life.
 
@@ -337,8 +335,8 @@ Ordinary morsel and technical nutriment overlap without being identical:
 
 The same method applies to the other nutriments according to context. A
 factor can contribute to bodily increase without being technical nutriment if
-it belongs to another level or is uncontaminated. Observable benefit alone
-therefore does not erase realm and contamination constraints.
+it belongs to another level or is without Influx. Observable benefit alone
+therefore does not erase realm and Influx constraints.
 
 The harmful-food discussion introduces temporal qualification. According to
 the Vaibhāṣikas, an intake may nourish at initial consumption or digestion
@@ -353,7 +351,7 @@ from projection and production of a future organization:
 
 ```text
 PresentMaintenance {
-    embodiedSupport    ← morsel nutriment
+    embodiedBasis    ← morsel nutriment
     supportedCognition ← contact nutriment
 }
 

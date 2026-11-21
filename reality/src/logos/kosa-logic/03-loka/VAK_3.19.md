@@ -35,42 +35,47 @@ The subject is `santānaḥ`, modified by `vṛddhaḥ`. `Kramāt` and
 Bhāṣya's `sa taiḥ ... paralokaṃ punar yāti` takes `kleśakarmabhiḥ` with
 its onward passage, after afflictions and karma have arisen anew.
 
+**Grammar tokens.** Sandhi is opened in verse order: `ity anādi` becomes `iti anādi-`. Compounds remain single tokens; `yathākṣepam` is represented as `yathā-ākṣepam`. The Sanskrit witness above remains unchanged. The preceding Base-continuum is the subject resumed here.
+
+```text
+# tokens: yathā-ākṣepam kramāt vṛddhaḥ santānaḥ kleśa-karmabhiḥ paralokam punaḥ yāti iti anādi-bhava-cakrakam
+```
+
 ## 4. Grammar
 
-The first construction states the development of the continuum:
+The subject is the *santāna*, the continuum discussed in 3.18. It has developed gradually, according to its projection. The Bhāṣya explains that the extent of development varies with the lifespan-producing karma; *krama* concerns the sequence of that development.
 
-```text
-santānaḥ
-    yathākṣepam
-    kramāt
-    vṛddhaḥ [bhavati]
+The continuum then goes again to another world through afflictions and karma. The Bhāṣya connects the instrumental `kleśakarmabhiḥ` with this renewed passage: after Faculties mature, afflictions become active and karma accumulates again. The final *iti* gathers that recurring process under the name “beginningless wheel of becoming.”
+
+The feature grammar follows normalized verse order. Nominative masculine singular features connect the developed continuum with its participle; `REF` links that continuum to the later movement. `CASE=ins` marks afflictions and karma as conditions of the passage, while `CASE=acc` marks the world reached. `SUPPLIED=prose` marks the identification of the subject and the instrumental relation. `SEM` records development, renewed passage, and the name of the wheel; it does not derive the Bhāṣya's entire causal cycle or its argument for cessation.
+
+```nltk-fcfg
+% start S
+# tokens: yathā-ākṣepam kramāt vṛddhaḥ santānaḥ kleśa-karmabhiḥ paralokam punaḥ yāti iti anādi-bhava-cakrakam
+S[SEM=<(?development & ?passage & ?wheel)>] -> DEVELOPMENT[REF=?r, SEM=?development] PASSAGE[REF=?r, SEM=?passage] CONCLUSION[SEM=?wheel]
+DEVELOPMENT[REF=?r, SUPPLIED=prose, SEM=<(?projection(?series) & ?gradual(?series))>] -> ACCORDING[SEM=?projection] SEQUENCE DEVELOPED[CASE=nom, NUM=sg, GENDER=masc, SEM=?gradual] CONTINUUM[CASE=nom, NUM=sg, GENDER=masc, REF=?r, SEM=?series]
+ACCORDING[SEM=<\x.DevelopsAccordingToProjection(x)>] -> 'yathā-ākṣepam'
+SEQUENCE -> 'kramāt'
+DEVELOPED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.GraduallyDeveloped(x)>] -> 'vṛddhaḥ'
+CONTINUUM[CASE=nom, NUM=sg, GENDER=masc, REF=series, SEM=<base_continuum>] -> 'santānaḥ'
+PASSAGE[REF=series, SUPPLIED=prose, SEM=<(?conditions(base_continuum) & ?go(?world,base_continuum))>] -> CONDITIONS[CASE=ins, SEM=?conditions] WORLD[CASE=acc, SEM=?world] AGAIN GO[PERS=third, NUM=sg, SEM=?go]
+CONDITIONS[CASE=ins, SEM=<\x.(PassageConditionedBy(x,afflictions) & PassageConditionedBy(x,karma))>] -> 'kleśa-karmabhiḥ'
+WORLD[CASE=acc, SEM=<another_world>] -> 'paralokam'
+AGAIN -> 'punaḥ'
+GO[PERS=third, NUM=sg, SEM=<\w x.GoesAgainTo(x,w)>] -> 'yāti'
+CONCLUSION[SEM=<(WheelOfBecoming(wheel) & Beginningless(wheel) & Describes(wheel,base_continuum))>] -> THUS WHEEL
+THUS -> 'iti'
+WHEEL -> 'anādi-bhava-cakrakam'
 ```
 
-> The continuum develops in sequence according to its projection.
-
-The second states recurrence:
-
-```text
-[saḥ santānaḥ]
-    kleśa-karmabhiḥ
-    paralokaṃ
-    punaḥ yāti
+```nltk-dep
+'yāti' -> 'santānaḥ' | 'kleśa-karmabhiḥ' | 'paralokam' | 'punaḥ' | 'anādi-bhava-cakrakam'
+'santānaḥ' -> 'vṛddhaḥ'
+'vṛddhaḥ' -> 'yathā-ākṣepam' | 'kramāt'
+'anādi-bhava-cakrakam' -> 'iti'
 ```
 
-> Through afflictions and karma it goes again to another world.
-
-The concluding `iti` gathers the entire mechanism under one name:
-
-```text
-iti
-    anādi-bhava-cakrakam
-```
-
-> Thus is the beginningless wheel of becoming.
-
-`Anādi` denies a first temporal member; it does not mean that the wheel cannot
-end. The Bhāṣya explicitly argues for its termination through exhaustion of
-its causes.
+**Feature chart checkpoints.** `DEVELOPMENT` spans [0, 4), `PASSAGE` [4, 8), `CONCLUSION` [8, 10), and the root [0, 10). The shared `REF` links development and renewed passage to the same continuum; its semantic constant is fixed in both rules. The dependency block records a proposed analysis and token coverage, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -127,95 +132,58 @@ of that material.
 
 ## 8. Logical Determination
 
-### Ordered embodied development
+**Reading the verse formula.** The Base-continuum develops gradually according to its projection and, through afflictions and karma, goes again to another world. The concluding expression names this the beginningless wheel of becoming. The formula records these determinations together; it does not by itself derive every causal connection in the commentary.
 
-The Bhāṣya answers `kena krameṇa`—“by what sequence?”—with five embryonic
-stages:
-
-```text
-kalala
-    → arbuda
-    → peśī
-    → ghana
-    → praśākhā
-    → differentiated bodily features and Faculties
+```nltk-sem
+development : \x.(DevelopsAccordingToProjection(x) & GraduallyDeveloped(x))
+passage : \x.(PassageConditionedBy(x,afflictions) & PassageConditionedBy(x,karma) & GoesAgainTo(x,another_world))
+wheel : WheelOfBecoming(wheel) & Beginningless(wheel) & Describes(wheel,base_continuum)
 ```
 
-Karmically matured bodily conditions then orient the fetus toward birth. The
-graphic account of gestation, fetal death, delivery, care, feeding, and growth
-places the previously subtle transition inside material development.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(DevelopsAccordingToProjection(base_continuum) & GraduallyDeveloped(base_continuum)) & ((PassageConditionedBy(base_continuum,afflictions) & PassageConditionedBy(base_continuum,karma)) & GoesAgainTo(base_continuum,another_world)) & (WheelOfBecoming(wheel) & Beginningless(wheel) & Describes(wheel,base_continuum))
 
-### The wheel regenerates its own conditions
+# THEORY prose_beginningless_and_terminable
+# EXPECT prose_beginningless_and_terminable T
+Beginningless(wheel) & CanCeaseWhenCausesExhausted(wheel)
 
-The decisive recursion is:
+# THEORY rejected_beginningless_means_endless
+# EXPECT rejected_beginningless_means_endless F
+all x.(Beginningless(x) -> -CanCeaseWhenCausesExhausted(x))
 
-```text
-previous kleśa + karma
-    → ākṣepa
-    → intermediate existence
-    → birth
-    → ordered growth
-    → maturation of Faculties
-    → renewed kleśa
-    → accumulation of new karma
-    → death
-    → intermediate existence, as before
-    → another world
+# THEORY prose_renewal
+# EXPECT prose_renewal T
+BirthConditionedBy(birth,afflictions) & BirthConditionedBy(birth,karma) & ConditionsRenewal(birth,renewed_afflictions) & ConditionsRenewal(birth,renewed_karma)
 ```
 
-An earlier action does not propel the series forever in isolation. Each matured
-life becomes the field in which the conditions of another life are produced.
-
-### Why no first beginning?
-
-```text
-Assume a first birth.
-
-Then:
-    no prior kleśa-karma causes exist for it.
-
-Therefore:
-    first birth would be causeless.
-
-But:
-    arising exhibits determinate causal capacities
-    and restrictions of place and time.
-
-Therefore:
-    no causeless first birth is admitted.
+```nltk-valuation
+base_continuum => base_series
+afflictions => prior_afflictions
+karma => karmic_actions
+another_world => later_world
+wheel => becoming_wheel
+birth => embodied_birth
+renewed_afflictions => later_afflictions
+renewed_karma => later_karma
+DevelopsAccordingToProjection => {base_series}
+GraduallyDeveloped => {base_series}
+PassageConditionedBy => {(base_series,prior_afflictions),(base_series,karmic_actions)}
+GoesAgainTo => {(base_series,later_world)}
+WheelOfBecoming => {becoming_wheel}
+Beginningless => {becoming_wheel}
+Describes => {(becoming_wheel,base_series)}
+CanCeaseWhenCausesExhausted => {becoming_wheel}
+BirthConditionedBy => {(embodied_birth,prior_afflictions),(embodied_birth,karmic_actions)}
+ConditionsRenewal => {(embodied_birth,later_afflictions),(embodied_birth,later_karma)}
 ```
 
-Hence the wheel is `anādi`.
+**What the checks say.** The model makes the beginningless wheel compatible with possible cessation when its causes are exhausted. The false universal tests the proposed inference “beginningless means unable to cease.” This is a stipulated countermodel, not a derivation of cessation from beginninglessness or proof that the wheel actually ceases.
 
-### Why can it end?
+The Bhāṣya distinguishes prior affliction and karma, which condition birth, from renewed affliction and karma arising in dependence on the developed life. The separate `prose_renewal` formula records that distinction but does not build an infinite series or prove its beginninglessness. The text argues against a first causeless birth and compares cessation to a sprout no longer arising when its seed is exhausted.
 
-```text
-birth depends upon causes
-
-causes exhausted
-    → no further birth
-
-as:
-seed exhausted
-    → no sprout
-```
-
-Beginning and end are therefore asymmetrical:
-
-```text
-first beginning
-    would require an uncaused arising
-
-cessation
-    requires exhaustion of conditioned causes
-```
-
-The strongest result is:
-
-```text
-saṃsāra is beginningless
-    but not necessary
-```
+The Bhāṣya also describes embryonic development and vulnerability in detail; its historical physiology is not validated by this model. The next unit, 3.20, turns explicitly to the twelve-membered formulation of dependent arising.
 
 ## 9. Interpretive Note
 

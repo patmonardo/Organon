@@ -98,8 +98,8 @@ death and arising. A person does not die or arise in rebirth while the mind is
 concentrated, because such a mind belongs to a dissimilar level, is
 deliberately produced, and is supportive. Nor do these events occur in a
 mindless state. One could not set upon a mindless person in that state. When
-that person's support begins to undergo fatal alteration, a mind bound to
-that support must necessarily become manifest and then cease; it cannot be
+that person's Basis begins to undergo fatal alteration, a mind bound to
+that Basis must necessarily become manifest and then cease; it cannot be
 otherwise. Mindlessness at rebirth is also inadmissible: there is then no
 cause for an interruption of mind, and rebirth does not occur without
 affliction.
@@ -215,12 +215,12 @@ The source's compact wording does not fully specify the referent of
 `visabhāga`, so “dissimilar level” should remain provisional rather than be
 expanded into an unargued cosmological claim.
 
-Mindlessness is excluded differently. When bodily support begins its fatal
-alteration, support-bound mind must first manifest and only then cease:
+Mindlessness is excluded differently. When bodily Basis begins its fatal
+alteration, Basis-bound mind must first manifest and only then cease:
 
 ```text
-fatal alteration of support
-    → manifestation of support-bound mind
+fatal alteration of Basis
+    → manifestation of Basis-bound mind
         → cessation of that mind
 ```
 
@@ -346,7 +346,7 @@ not terminology attributed to Vasubandhu.
 
 The unit also sharpens the meaning of projection or Outflow. Rebirth is not
 licensed by mere appearance, nor is death the disappearance of an isolated
-substance. Each transition requires a particular configuration of support,
+substance. Each transition requires a particular configuration of Basis,
 manifest cognition, affliction, and destination. The source describes the
 conditioned series; it does not posit a projector standing outside that
 series.

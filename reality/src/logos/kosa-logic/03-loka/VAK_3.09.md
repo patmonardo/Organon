@@ -33,56 +33,60 @@ antarābhavadevāś ca pretā api jarāyujāḥ // 3.9 //
 `antarābhavāḥ` and `devāḥ`. The Bhāṣya explicitly interprets `api` to mean
 that pretas are spontaneously arisen as well as womb-born.
 
+**Grammar tokens.** Sandhi and the coordinated compounds are opened in verse order: `naratiryañcaḥ` becomes `narāḥ tiryañcaḥ`, and `antarābhavadevāś ca` becomes `antarābhavāḥ devāḥ ca`. The Sanskrit witness remains unchanged. The birth-mode names referred to by “fourfold” and the spontaneous preta mode are supplied by the Bhāṣya.
+
+```text
+# tokens: caturdhā narāḥ tiryañcaḥ nārakāḥ upapādukāḥ antarābhavāḥ devāḥ ca pretāḥ api jarāyujāḥ
+```
+
 ## 4. Grammar
 
-The verse distributes the four birth-modes across classes of beings:
+*Caturdhā* distributes all four birth-modes separately to humans and animals. The Bhāṣya supplies the modes: egg-born, womb-born, moisture-born, and spontaneously arisen. The verse then applies *upapādukāḥ*, spontaneously arisen, to naraka-beings and carries that predicate forward to intermediate-existence beings and devas. The Bhāṣya makes their spontaneous birth exclusive.
 
-```text
-narāḥ
-tiryañcaḥ
-    caturdhā
+The last clause says pretas are also womb-born. The Bhāṣya interprets *api* as adding womb-birth to spontaneous birth, so the study translation states both modes. Neither the verse nor this treatment asserts egg-birth or moisture-birth for pretas. Intermediate-existence beings are included in the distribution, but 3.04 does not count intermediate existence as a destiny.
 
-nārakāḥ
-antarābhavāḥ
-devāḥ
-    upapādukāḥ
+The feature grammar follows normalized verse order. The nominative plural features constrain the stated noun–predicate combinations. `SUPPLIED=prose` marks the four names, carried-forward predication, and the interpretation of *api*. The semantic relation `HasBirthMode` associates a **class** with a mode: it says that the mode is represented in that class, not that every member is born by every mode.
 
-pretāḥ
-    api jarāyujāḥ
+```nltk-fcfg
+% start S
+# tokens: caturdhā narāḥ tiryañcaḥ nārakāḥ upapādukāḥ antarābhavāḥ devāḥ ca pretāḥ api jarāyujāḥ
+S[SEM=<(?fourfold & ?spontaneous & ?preta)>] -> FOURFOLD[SEM=?fourfold] SPONTANEOUS[SEM=?spontaneous] PRETA[SEM=?preta]
+FOURFOLD[SUPPLIED=prose, SEM=<(?modes(?human) & ?modes(?animal))>] -> FOUR_WAYS[SEM=?modes] HUMANS[CASE=nom, NUM=pl, GENDER=masc, SEM=?human] ANIMALS[CASE=nom, NUM=pl, GENDER=masc, SEM=?animal]
+FOUR_WAYS[SEM=<\g.(HasBirthMode(g,egg_birth) & HasBirthMode(g,womb_birth) & HasBirthMode(g,moisture_birth) & HasBirthMode(g,spontaneous_birth))>] -> 'caturdhā'
+HUMANS[CASE=nom, NUM=pl, GENDER=masc, SEM=<humans>] -> 'narāḥ'
+ANIMALS[CASE=nom, NUM=pl, GENDER=masc, SEM=<animals>] -> 'tiryañcaḥ'
+SPONTANEOUS[SUPPLIED=prose, SEM=<(?mode(?hell) & ?mode(?intermediate) & ?mode(?deva) & OnlySpontaneous(?hell) & OnlySpontaneous(?intermediate) & OnlySpontaneous(?deva))>] -> HELL[CASE=nom, NUM=pl, GENDER=masc, SEM=?hell] SPONT_MODE[CASE=nom, NUM=pl, GENDER=masc, SEM=?mode] INTERMEDIATE[CASE=nom, NUM=pl, GENDER=masc, SEM=?intermediate] DEVAS[CASE=nom, NUM=pl, GENDER=masc, SEM=?deva] AND
+HELL[CASE=nom, NUM=pl, GENDER=masc, SEM=<naraka_beings>] -> 'nārakāḥ'
+SPONT_MODE[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.HasBirthMode(g,spontaneous_birth)>] -> 'upapādukāḥ'
+INTERMEDIATE[CASE=nom, NUM=pl, GENDER=masc, SEM=<intermediate_beings>] -> 'antarābhavāḥ'
+DEVAS[CASE=nom, NUM=pl, GENDER=masc, SEM=<devas>] -> 'devāḥ'
+AND -> 'ca'
+PRETA[SUPPLIED=prose, SEM=<?mode(?group)>] -> PRETAS[CASE=nom, NUM=pl, GENDER=masc, SEM=?group] ALSO WOMB[CASE=nom, NUM=pl, GENDER=masc, SEM=?mode]
+PRETAS[CASE=nom, NUM=pl, GENDER=masc, SEM=<pretas>] -> 'pretāḥ'
+ALSO -> 'api'
+WOMB[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.(HasBirthMode(g,womb_birth) & HasBirthMode(g,spontaneous_birth))>] -> 'jarāyujāḥ'
 ```
 
-`Caturdhā` means that humans and animals each instantiate all four modes:
-
-```text
-aṇḍaja       egg-born
-jarāyuja     womb-born
-saṃsvedaja   moisture-born
-upapāduka    spontaneously arisen
+```nltk-dep
+'caturdhā' -> 'narāḥ' | 'tiryañcaḥ' | 'upapādukāḥ'
+'upapādukāḥ' -> 'nārakāḥ' | 'antarābhavāḥ' | 'devāḥ' | 'ca' | 'jarāyujāḥ'
+'jarāyujāḥ' -> 'pretāḥ' | 'api'
 ```
 
-The mapping is many-to-many rather than one destiny to one birth-mode:
-
-| Class | Egg | Womb | Moisture | Spontaneous |
-|---|---:|---:|---:|---:|
-| human | yes | yes | yes | yes |
-| animal | yes | yes | yes | yes |
-| naraka-being | no | no | no | yes |
-| intermediate-existence being | no | no | no | yes |
-| deva | no | no | no | yes |
-| preta | not stated here | yes | not stated here | yes, by Bhāṣya interpretation of `api` |
+**Feature chart checkpoints.** `FOURFOLD` spans [0, 3), `SPONTANEOUS` [3, 8), `PRETA` [8, 11), and the root [0, 11). Agreement features constrain the stated categories. The Bhāṣya-informed exclusivity is represented by `OnlySpontaneous`; its relation to the detailed modes is not defined by the grammar. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
 ### Literal Translation
-> Humans and animals are fourfold [by mode of birth]. Narakas are
+> Humans and animals are fourfold [by mode of birth]. Naraka-beings are
 > spontaneously arisen; so are intermediate-existence beings and devas.
 > Pretas are also womb-born.
 
 ### Bhāṣya-informed study translation
 
-> Humans and animals occur through four modes of birth; narakas,
+> Humans and animals occur through four modes of birth; naraka-beings,
 > intermediate-existence beings, and devas are spontaneously arisen. Pretas
-> too are womb-born.
+> are both womb-born and spontaneously arisen.
 
 ## 6. Philosophical Translation
 
@@ -120,64 +124,51 @@ recoverable argument but does not treat these spellings as secure readings.
 
 ## 8. Logical Determination
 
-### Destiny and birth-mode are independent axes
+**Reading the verse formula.** Each of the human and animal classes has representatives in all four birth-modes. Naraka-beings, intermediate-existence beings, and devas are spontaneously arisen, and the Bhāṣya says this mode is exclusive for those three classes. Pretas have both womb-born and spontaneously arisen members, according to the Bhāṣya's reading of *api*.
 
-```text
-Gati
-    where the resultant continuity belongs
-
-Yoni
-    how the continuity is generated there
-
-Gati × Yoni
-    typed generation within the World System
+```nltk-sem
+four_modes : \g.(HasBirthMode(g,egg_birth) & HasBirthMode(g,womb_birth) & HasBirthMode(g,moisture_birth) & HasBirthMode(g,spontaneous_birth))
+preta_modes : HasBirthMode(pretas,womb_birth) & HasBirthMode(pretas,spontaneous_birth)
 ```
 
-The many-to-many mapping blocks a naive identification of kind of being with
-one biological mechanism.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((HasBirthMode(humans,egg_birth) & HasBirthMode(humans,womb_birth) & HasBirthMode(humans,moisture_birth) & HasBirthMode(humans,spontaneous_birth)) & (HasBirthMode(animals,egg_birth) & HasBirthMode(animals,womb_birth) & HasBirthMode(animals,moisture_birth) & HasBirthMode(animals,spontaneous_birth))) & (HasBirthMode(naraka_beings,spontaneous_birth) & HasBirthMode(intermediate_beings,spontaneous_birth) & HasBirthMode(devas,spontaneous_birth) & OnlySpontaneous(naraka_beings) & OnlySpontaneous(intermediate_beings) & OnlySpontaneous(devas)) & (HasBirthMode(pretas,womb_birth) & HasBirthMode(pretas,spontaneous_birth))
 
-### Abstract ranking does not determine purposive fitness
+# THEORY rejected_pretas_only_womb
+# EXPECT rejected_pretas_only_womb F
+HasBirthMode(pretas,womb_birth) & -HasBirthMode(pretas,spontaneous_birth)
 
-The Bhāṣya asks which mode of birth is best and answers: spontaneous arising.
-It then raises the decisive problem:
+# THEORY rejected_humans_only_womb
+# EXPECT rejected_humans_only_womb F
+HasBirthMode(humans,womb_birth) & -HasBirthMode(humans,egg_birth)
 
-```text
-if the final-existence Bodhisattva
-    has mastery over birth-mode
-and spontaneous arising
-    is ranked highest,
-why choose womb-birth?
+# THEORY distinct_axes
+# EXPECT distinct_axes T
+HasBirthMode(humans,womb_birth) & HasBirthMode(pretas,womb_birth) & HasBirthMode(humans,egg_birth)
 ```
 
-The answer is purposive. Womb-birth establishes lineage, brings the Śākya
-family into Dharma, elicits trust and respect, and shows those to be trained
-that a human can attain awakening. Without this mediation, the manifestation
-might be misrecognized as a magical being, deva, or piśāca.
-
-```text
-highest-ranked mode in abstraction
-    ≠
-fitting mode for a determinate purpose
-
-purposive manifestation
-    selects the mode through which its truth can become communicable
+```nltk-valuation
+humans => human_class
+animals => animal_class
+naraka_beings => naraka_class
+intermediate_beings => intermediate_class
+devas => deva_class
+pretas => preta_class
+egg_birth => egg_mode
+womb_birth => womb_mode
+moisture_birth => moisture_mode
+spontaneous_birth => spontaneous_mode
+HasBirthMode => {(human_class,egg_mode),(human_class,womb_mode),(human_class,moisture_mode),(human_class,spontaneous_mode),(animal_class,egg_mode),(animal_class,womb_mode),(animal_class,moisture_mode),(animal_class,spontaneous_mode),(naraka_class,spontaneous_mode),(intermediate_class,spontaneous_mode),(deva_class,spontaneous_mode),(preta_class,womb_mode),(preta_class,spontaneous_mode)}
+OnlySpontaneous => {naraka_class,intermediate_class,deva_class}
 ```
 
-### Embodied remainder depends upon generation-mode
+**What the checks say.** The model witnesses the stated class–mode combinations and makes false the readings that humans or pretas are womb-born only. It records `OnlySpontaneous` as a primitive; no axiom here derives the exclusion of other modes from that predicate. Empty or omitted relation pairs are false in this finite model, but that is not a textual assertion that pretas cannot have other modes. The model stipulates the four mode names rather than proving their distinctness or count.
 
-Another reported explanation says womb-birth permits bodily relics to remain.
-Because spontaneously arisen beings lack an external seed, their bodies do not
-remain after death:
+The Bhāṣya provides examples in different registers, including reported extraordinary births; the model tests the passage's classification rather than confirming those examples biologically or historically. It then ranks spontaneous birth highest and asks why the final-existence Bodhisattva chooses womb-birth: the main explanation is its great pedagogical and social purpose. A separate relic explanation is attributed to others and criticized; the ensuing suparṇin discussion tests its bodily premise. None of these later arguments is derived by the verse grammar.
 
-```text
-upapāduka body at death
-    disappears
-    like an oil-lamp flame at the end of night
-```
-
-The Bhāṣya then records a criticism: this relic-based explanation is
-insufficient for those who accept the Buddha's sustaining extraordinary power.
-The explanation is therefore tested rather than merely accumulated.
+The structural result is a crossing of classifications: mode of birth does not simply equal destiny. This prepares the next question about intermediate existence without making the present verse an account of the entire Bhava Chakra.
 
 ## 9. Interpretive Note
 

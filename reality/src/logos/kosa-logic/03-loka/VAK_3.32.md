@@ -35,6 +35,14 @@ The sixfold division follows the source in Contact. The five-and-one division
 follows support. The eighteenfold division follows mental ranging across six
 Conditions in three affective modes.
 
+**Grammar tokens.** Sandhi is opened in verse order: `ṣaḍvedanāḥ` is
+split into `ṣaṭ vedanāḥ`, and `punaścāṣṭādaśavidhā` into `punaḥ ca
+aṣṭādaśavidhā`. The transmitted verse remains unchanged.
+
+```text
+# tokens: tajjāḥ ṣaṭ vedanāḥ pañca kāyikī caitasī parā punaḥ ca aṣṭādaśavidhā sā manopavicārataḥ
+```
+
 ## 4. Grammar
 
 
@@ -68,6 +76,45 @@ that [mental feeling] is again eighteenfold
 The Bhāṣya supplies the matrix presupposed by `aṣṭādaśavidhā`: gladness,
 distress, and equanimity, each ranging through the six Conditions.
 
+The chart preserves the plural Feeling and origin expression, the singular
+bodily and mental class terms, and the singular feminine agreement of `sā`
+with `aṣṭādaśavidhā`. `REF` connects that pronoun with mental Feeling, not
+the six Feelings as a whole. The reference to the six preceding Contacts
+and the collective interpretation of the five are supplied from the Bhāṣya.
+The grammar records the verse's group-level claims; §8 models named cases
+and the eighteenfold classification separately.
+
+```nltk-fcfg
+% start S
+# tokens: tajjāḥ ṣaṭ vedanāḥ pañca kāyikī caitasī parā punaḥ ca aṣṭādaśavidhā sā manopavicārataḥ
+S[SEM=<(?origin & ?division & ?ranging)>] -> ORIGIN[SEM=?origin] DIVISION[REF=?r, SEM=?division] RANGING[REF=?r, SEM=?ranging]
+ORIGIN[SUPPLIED=prose, SEM=<(?count(?group) & ?born(?group))>] -> BORN[CASE=nom, NUM=pl, GENDER=fem, SEM=?born] SIX[SEM=?count] FEELINGS[CASE=nom, NUM=pl, GENDER=fem, SEM=?group]
+BORN[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.BornFromContacts(g)>] -> 'tajjāḥ'
+SIX[SEM=<\g.SixFeelings(g)>] -> 'ṣaṭ'
+FEELINGS[CASE=nom, NUM=pl, GENDER=fem, SEM=<feeling_group>] -> 'vedanāḥ'
+DIVISION[SUPPLIED=prose, REF=mental, SEM=<(?bodily(feeling_group) & ?mental(mental_feeling))>] -> FIVE BODILY[CASE=nom, NUM=sg, GENDER=fem, SEM=?bodily] MENTAL[CASE=nom, NUM=sg, GENDER=fem, REF=mental, SEM=?mental] OTHER[CASE=nom, NUM=sg, GENDER=fem]
+FIVE -> 'pañca'
+BODILY[CASE=nom, NUM=sg, GENDER=fem, SEM=<\g.FiveBodilyFeelings(g)>] -> 'kāyikī'
+MENTAL[CASE=nom, NUM=sg, GENDER=fem, REF=mental, SEM=<\g.MentalFeeling(g)>] -> 'caitasī'
+OTHER[CASE=nom, NUM=sg, GENDER=fem] -> 'parā'
+RANGING[REF=?r, SEM=<(?eighteen(?referent) & ?by(?referent))>] -> AGAIN AND EIGHTEEN[CASE=nom, NUM=?n, GENDER=?g, SEM=?eighteen] THAT[CASE=nom, NUM=?n, GENDER=?g, REF=?r, SEM=?referent] BY_RANGING[SEM=?by]
+AGAIN -> 'punaḥ'
+AND -> 'ca'
+EIGHTEEN[CASE=nom, NUM=sg, GENDER=fem, SEM=<\g.Eighteenfold(g)>] -> 'aṣṭādaśavidhā'
+THAT[CASE=nom, NUM=sg, GENDER=fem, REF=mental, SEM=<mental_feeling>] -> 'sā'
+BY_RANGING[SEM=<\g.ByMentalRanging(g)>] -> 'manopavicārataḥ'
+```
+
+```nltk-dep
+'vedanāḥ' -> 'tajjāḥ' | 'ṣaṭ' | 'kāyikī' | 'caitasī' | 'aṣṭādaśavidhā'
+'kāyikī' -> 'pañca'
+'caitasī' -> 'parā'
+'aṣṭādaśavidhā' -> 'punaḥ' | 'ca' | 'sā' | 'manopavicārataḥ'
+```
+
+The root spans all twelve tokens. The dependency analysis is a proposed
+structural reading, not a second derivation of the semantics.
+
 ## 5. Translation
 
 
@@ -87,8 +134,7 @@ distress, and equanimity, each ranging through the six Conditions.
 The six Contact-born Feelings are classified by their support into five
 bodily Feelings grounded in Form Faculties and one mental Feeling grounded
 in consciousness (*citta*) alone. The mental Feeling then ranges in three
-modes across six Conditions. The Bhāṣya's two explanations of `manopavicāra`
-meet in the repeated movement of Mind under the force of Feeling.
+modes across six Conditions. The Bhāṣya offers two explanations of `manopavicāra`: the Feeling modes range through Conditions in dependence on Mind, or they make Mind range repeatedly through Conditions.
 
 ## 7. Technical Vocabulary
 
@@ -130,69 +176,105 @@ under the force of feeling,
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** Six Feelings are Contact-born; five are
+bodily and the remaining one mental. That mental Feeling is eighteenfold
+through Mental Ranging. The predicates for six, five, and eighteen record
+the claims at group level; they do not derive their cardinalities.
 
-### Three successive grounds of articulation
-
-```text
-six Contacts
-    → six Feelings                    [ground: causal relation]
-
-five Form-Faculty-supported
-    → bodily Feeling                  [ground: support]
-
-one consciousness-supported
-    → mental Feeling                  [ground: support]
-
-three modes of mental Feeling
-    × six Conditions
-    → eighteen Mental Rangings        [ground: mode + Condition]
+```nltk-sem
+origin : SixFeelings(feeling_group) & BornFromContacts(feeling_group)
+division : FiveBodilyFeelings(feeling_group) & MentalFeeling(mental_feeling)
+ranging : Eighteenfold(mental_feeling) & ByMentalRanging(mental_feeling)
 ```
 
-The eighteen are the cross-classification of two stated determinations:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(SixFeelings(feeling_group) & BornFromContacts(feeling_group)) & (FiveBodilyFeelings(feeling_group) & MentalFeeling(mental_feeling)) & (Eighteenfold(mental_feeling) & ByMentalRanging(mental_feeling))
 
-| Feeling mode \ Condition | Form | Sound | Smell | Taste | Tangible | Dharma |
-|---|---:|---:|---:|---:|---:|---:|
-| gladness | 1 | 1 | 1 | 1 | 1 | 1 |
-| distress | 1 | 1 | 1 | 1 | 1 | 1 |
-| equanimity | 1 | 1 | 1 | 1 | 1 | 1 |
+# THEORY feeling_supports
+# EXPECT feeling_supports T
+all x.(Feeling(x) -> (Bodily(x) | MentalFeeling(x))) & all x.-(Bodily(x) & MentalFeeling(x)) & all x.(Bodily(x) -> FormFacultySupported(x)) & all x.(MentalFeeling(x) -> ConsciousnessAloneSupported(x))
 
-Thus:
+# THEORY six_origins
+# EXPECT six_origins T
+BornFrom(eye_feeling,eye_contact) & BornFrom(ear_feeling,ear_contact) & BornFrom(nose_feeling,nose_contact) & BornFrom(tongue_feeling,tongue_contact) & BornFrom(body_feeling,body_contact) & BornFrom(mental_feeling,mind_contact)
 
-```text
-by intrinsic character alone: 3
-by association with Mind alone: 1
-by cognitive Condition/support alone: 6
-by all required grounds together: 3 × 6 = 18
+# THEORY modes_and_conditions
+# EXPECT modes_and_conditions T
+all x.all y.(RangingBy(x,y) <-> (FeelingMode(x) & CognitiveCondition(y)))
+
+# THEORY example_neutral_dharma
+# EXPECT example_neutral_dharma T
+FeelingMode(neutral_mode) & RangingBy(neutral_mode,dharma_condition)
+
+# THEORY opposing_temporal_accounts
+# EXPECT opposing_temporal_accounts T
+ReportsSimultaneous(vaibhasika) & ReportsSuccessive(other_teachers)
+
+# THEORY temporal_dispute_resolved_by_formula
+# EXPECT temporal_dispute_resolved_by_formula F
+ReportsSimultaneous(other_teachers) & ReportsSuccessive(vaibhasika)
 ```
 
-### Feeling determines traversal
-
-```text
-Contact field
-    → Feeling mode
-        → repeated Mental Ranging through a Condition
+```nltk-valuation
+feeling_group => group_d
+eye_feeling => eye_feeling_d
+ear_feeling => ear_feeling_d
+nose_feeling => nose_feeling_d
+tongue_feeling => tongue_feeling_d
+body_feeling => body_feeling_d
+mental_feeling => mental_feeling_d
+eye_contact => eye_contact_d
+ear_contact => ear_contact_d
+nose_contact => nose_contact_d
+tongue_contact => tongue_contact_d
+body_contact => body_contact_d
+mind_contact => mind_contact_d
+neutral_mode => equanimity_d
+dharma_condition => dharma_d
+vaibhasika => vaibhasika_d
+other_teachers => others_d
+SixFeelings => {group_d}
+BornFromContacts => {group_d}
+FiveBodilyFeelings => {group_d}
+MentalFeeling => {mental_feeling_d}
+Eighteenfold => {mental_feeling_d}
+ByMentalRanging => {mental_feeling_d}
+Feeling => {eye_feeling_d,ear_feeling_d,nose_feeling_d,tongue_feeling_d,body_feeling_d,mental_feeling_d}
+Bodily => {eye_feeling_d,ear_feeling_d,nose_feeling_d,tongue_feeling_d,body_feeling_d}
+FormFacultySupported => {eye_feeling_d,ear_feeling_d,nose_feeling_d,tongue_feeling_d,body_feeling_d}
+ConsciousnessAloneSupported => {mental_feeling_d}
+BornFrom => {(eye_feeling_d,eye_contact_d),(ear_feeling_d,ear_contact_d),(nose_feeling_d,nose_contact_d),(tongue_feeling_d,tongue_contact_d),(body_feeling_d,body_contact_d),(mental_feeling_d,mind_contact_d)}
+FeelingMode => {gladness_d,distress_d,equanimity_d}
+CognitiveCondition => {form_d,sound_d,smell_d,taste_d,tangible_d,dharma_d}
+RangingBy => {(gladness_d,form_d),(gladness_d,sound_d),(gladness_d,smell_d),(gladness_d,taste_d),(gladness_d,tangible_d),(gladness_d,dharma_d),(distress_d,form_d),(distress_d,sound_d),(distress_d,smell_d),(distress_d,taste_d),(distress_d,tangible_d),(distress_d,dharma_d),(equanimity_d,form_d),(equanimity_d,sound_d),(equanimity_d,smell_d),(equanimity_d,taste_d),(equanimity_d,tangible_d),(equanimity_d,dharma_d)}
+ReportsSimultaneous => {vaibhasika_d}
+ReportsSuccessive => {others_d}
 ```
 
-The arrow here expresses the order of determination, not an uncontested
-chronology of separate moments. Feeling is operational: it helps determine
-how Mind ranges through Conditions again.
+**What the checks say.** The valuation names six Contact-born Feelings;
+five are bodily and supported by Form Faculties, and the sixth is mental
+and supported by consciousness alone. These are stipulated examples of the
+Bhāṣya's classification, not deductions from the grammar.
 
-### The temporal relation remains disputed
+The `RangingBy` relation pairs each of three Feeling modes—gladness,
+distress, and equanimity—with each of six cognitive Conditions: Form, Sound,
+Smell, Taste, Tangible, and Dharma. The finite valuation contains 18 pairs;
+the biconditional checks the product relation, while its actual count comes
+from the three- and six-member extensions. All are associated with Mind;
+the axes do not establish that all eighteen occur in one moment or that
+any one mode predominates empirically. The Bhāṣya further distinguishes the
+fifteen Form-through-Tangible rangings, whose Conditions are specifically
+fixed and unmixed, from the three Dharma rangings, which may be mixed or
+unmixed; that distinction is not encoded in this relation.
 
-```text
-Vaibhāṣika:
-    Contact ∥ Feeling
-    relation: coexistent causality
-
-rival account:
-    Contact → Feeling
-    relation: successive moments
-```
-
-Vasubandhu tests these models against sūtra rather than allowing the treatise
-and sūtra formulations to decide by themselves. The closing argument
-establishes Contact and Feeling with Cognition; the recorded debate preserves
-the rival accounts of their temporal relation.
+The two temporal predicates record positions in the debate, not facts
+settling it. The Vaibhāṣikas argue for simultaneous Contact and Feeling;
+other teachers argue for succession. The Bhāṣya's closing argument favors
+Contact wherever Cognition occurs and Feeling co-arisen with Contact, while
+the preceding exchange preserves the objections and scriptural questions.
+Causal origin in the verse formula does not by itself decide temporal order.
 
 ## 9. Interpretive Note
 

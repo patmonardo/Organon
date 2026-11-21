@@ -37,49 +37,40 @@ The compressed verse does not restate both one-body combinations in full.
 The Bhāṣya supplies them: one body with diverse perceptions and one body with
 one perception.
 
+**Grammar tokens.** Sandhi is opened in verse order, and compounds remain single tokens. `caikakāya` and the adopted `cārūpiṇas trayaḥ` are opened as `ca eka-kāya` and `ca ārūpiṇaḥ trayaḥ`. The working witness and the disclosed repair remain in §1–2.
+
+```text
+# tokens: nānātva-kāya-saṃjñāḥ ca nānā-kāya-eka-saṃjñinaḥ viparyayāt ca eka-kāya-saṃjñāḥ ca ārūpiṇaḥ trayaḥ
+```
+
 ## 4. Grammar
 
-The verse constructs four embodied classes through two binary features:
+The verse varies body (*kāya*) and perception or recognition (*saṃjñā*) together. First it names beings with diverse bodies and diverse perceptions; then beings with diverse bodies and one perception. *Viparyayāt*, “by reversal,” opens the two cases with one body: one body with diverse perceptions, and one body with one perception. The Bhāṣya supplies this completed fourfold classification. The final expression adds three formless classes; it is based on the explicitly disclosed repair in §2.
 
-```text
-kāya
-    nānā — diverse
-    eka  — one
+“One body” here means sameness of relevant bodily characteristics within a class, not that many beings literally share one body. “One perception” likewise names a common perceptual determination, not one numerically shared act. The Bhāṣya's examples and its two accounts of perceptual diversity belong to the commentary, not to the verse's words.
 
-saṃjñā
-    nānā — diverse
-    eka  — one
+The feature grammar follows the normalized verse order. `BODY` and `PERCEPTION` expose the contrasting values, and `BODY` connects the diverse-body clauses with the reversal. `SUPPLIED=prose` marks the recovered two one-body cases. The semantic expression states the four configurations and the added threefold formless group; the names of the four configurations are labels for classes, not individual beings. The grammar does not derive their count by arithmetic.
+
+```nltk-fcfg
+% start S
+# tokens: nānātva-kāya-saṃjñāḥ ca nānā-kāya-eka-saṃjñinaḥ viparyayāt ca eka-kāya-saṃjñāḥ ca ārūpiṇaḥ trayaḥ
+S[SEM=<(?first & ?second & ?reverse & ?formless)>] -> FIRST[BODY=?b, PERCEPTION=diverse, SEM=?first] AND SECOND[BODY=?b, PERCEPTION=one, SEM=?second] REVERSAL[FROM=?b, TO=?other] AND REVERSED[BODY=?other, SUPPLIED=prose, SEM=?reverse] AND FORMLESS[SEM=?formless]
+FIRST[BODY=diverse, PERCEPTION=diverse, SEM=<(DiverseBody(class_dd) & DiversePerception(class_dd))>] -> 'nānātva-kāya-saṃjñāḥ'
+AND -> 'ca'
+SECOND[BODY=diverse, PERCEPTION=one, SEM=<(DiverseBody(class_do) & OnePerception(class_do))>] -> 'nānā-kāya-eka-saṃjñinaḥ'
+REVERSAL[FROM=diverse, TO=one] -> 'viparyayāt'
+REVERSED[BODY=one, SUPPLIED=prose, SEM=<(OneBody(class_od) & DiversePerception(class_od) & OneBody(class_oo) & OnePerception(class_oo))>] -> 'eka-kāya-saṃjñāḥ'
+FORMLESS[SEM=<?count(?group)>] -> FORMLESS_GROUP[SEM=?group] THREE[SEM=?count]
+FORMLESS_GROUP[SEM=<formless_group>] -> 'ārūpiṇaḥ'
+THREE[SEM=<\g.ThreeFormlessClasses(g)>] -> 'trayaḥ'
 ```
 
-The overt first two combinations are:
-
-```text
-nānā-kāya + nānā-saṃjñā
-nānā-kāya + eka-saṃjñā
+```nltk-dep
+'nānātva-kāya-saṃjñāḥ' -> 'ca' | 'nānā-kāya-eka-saṃjñinaḥ' | 'viparyayāt' | 'eka-kāya-saṃjñāḥ' | 'ārūpiṇaḥ'
+'ārūpiṇaḥ' -> 'trayaḥ'
 ```
 
-`Viparyayāt`, “by reversal,” directs recovery of the two one-body cases:
-
-```text
-eka-kāya + nānā-saṃjñā
-eka-kāya + eka-saṃjñā
-```
-
-The three formless classes are then added:
-
-| Body configuration | Perception configuration | Class number |
-|---|---|---:|
-| diverse | diverse | 1 |
-| diverse | one | 2 |
-| one | diverse | 3 |
-| one | one | 4 |
-| formless | first included mode | 5 |
-| formless | second included mode | 6 |
-| formless | third included mode | 7 |
-
-VAK 3.05 constructs the seven-member list. The name `vijñānasthiti`, station
-or establishment of Cognition, occurs in VAK 3.06 and the
-Bhāṣya's continuous exposition, not in the wording of this verse.
+**Feature chart checkpoints.** The first class spans [0, 1), the second [2, 3), the reversal and one-body expression [3, 6), the formless group [7, 9), and the root [0, 9). The feature link requires the two overt classes to have the body value that the reversal takes as its starting point. The one-body cases and their perceptual values are supplied together by the `REVERSED` rule; the grammar does not independently calculate the reversal of each value. The dependency check covers vocabulary, not each occurrence of the repeated `ca`, and does not derive semantics.
 
 ## 5. Translation
 
@@ -135,55 +126,54 @@ These examples belong to the commentary. They are not names present in VAK
 
 ## 8. Logical Determination
 
-The World System now has a layered address:
+**Reading the verse formula.** The four class labels represent the combinations: diverse body and diverse perception (`class_dd`); diverse body and one perception (`class_do`); one body and diverse perception (`class_od`); and one body and one perception (`class_oo`). A separate predicate records the three formless classes. The last two embodied combinations are read with the Bhāṣya, and the final phrase uses the disclosed repair.
 
-```text
-dhātu
-    domain
-
-gati
-    resultant destiny within a domain
-
-kāya-saṃjñā configuration
-    embodiment and perceptual determination within a destiny
-
-vijñānasthiti
-    station in which Cognition is established
+```nltk-sem
+first : DiverseBody(class_dd) & DiversePerception(class_dd)
+second : DiverseBody(class_do) & OnePerception(class_do)
+reversal : OneBody(class_od) & DiversePerception(class_od) & OneBody(class_oo) & OnePerception(class_oo)
 ```
 
-The verse performs a genuine feature construction:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(DiverseBody(class_dd) & DiversePerception(class_dd)) & (DiverseBody(class_do) & OnePerception(class_do)) & (OneBody(class_od) & DiversePerception(class_od) & OneBody(class_oo) & OnePerception(class_oo)) & ThreeFormlessClasses(formless_group)
 
-```text
-EmbodiedConfiguration
-    = BodyValue × PerceptionValue
+# THEORY same_body_different_perception
+# EXPECT same_body_different_perception T
+OneBody(class_od) & DiversePerception(class_od) & OneBody(class_oo) & OnePerception(class_oo)
 
-BodyValue
-    = {Diverse, One}
+# THEORY rejected_one_body_always_one_perception
+# EXPECT rejected_one_body_always_one_perception F
+all x.(OneBody(x) -> OnePerception(x))
 
-PerceptionValue
-    = {Diverse, One}
+# THEORY diverse_body_different_perception
+# EXPECT diverse_body_different_perception T
+DiverseBody(class_dd) & DiversePerception(class_dd) & DiverseBody(class_do) & OnePerception(class_do)
 
-cardinality
-    = 2 × 2
-    = 4
+# THEORY rejected_diverse_body_always_diverse_perception
+# EXPECT rejected_diverse_body_always_diverse_perception F
+all x.(DiverseBody(x) -> DiversePerception(x))
 ```
 
-Three formless modes extend the classification to seven, but they do not fit
-the embodied 2×2 matrix as though they merely had a null body-value. Their
-formlessness was already determined in VAK 3.03 through the negation of
-station and a different principle of differentiation.
-
-The Ābhāsvara example establishes an important non-entailment:
-
-```text
-same body-configuration
-    does not entail
-same perceptual determination
+```nltk-valuation
+class_dd => diverse_diverse
+class_do => diverse_one
+class_od => one_diverse
+class_oo => one_one
+formless_group => formless_classes
+DiverseBody => {diverse_diverse,diverse_one}
+OneBody => {one_diverse,one_one}
+DiversePerception => {diverse_diverse,one_diverse}
+OnePerception => {diverse_one,one_one}
+ThreeFormlessClasses => {formless_classes}
 ```
 
-Those newly arisen apprehend the cosmic fire through fear; those acquainted
-with contraction and expansion recognize the same event without fear. The
-event is common, but the recognitional relation differs.
+**What the checks say.** In the constructed model, the four stated combinations hold. The class with one-body characteristics and diverse perceptions is a counterexample to the rule that one body always entails one perception; the diverse-body, one-perception class similarly counters the second proposed rule. These are checks of the formalized classifications, not a proof that every possible type of embodiment has been classified.
+
+`ThreeFormlessClasses` records the threefold addition but does not enumerate those classes. Nor does the formula assert that the four labels are distinct or that the seven exhaust all possibilities; the matrix and total are a Bhāṣya-informed reading, not a cardinality theorem produced by this model. The verse also does not itself use the name `vijñānasthiti`; the Bhāṣya and the opening of 3.06 supply it.
+
+The Bhāṣya gives the Ābhāsvaras as an example of one body and diverse perceptions. It presents a pleasure/equanimity explanation and then a sūtra account in which the same cosmic flame is recognized differently by newly arisen and long-established beings; the closing sentence favors the latter. These are distinct commentarial accounts, not formulas generated by the verse grammar. The Organon account of embodied world and recognition remains in §9.
 
 ## 9. Interpretive Note
 

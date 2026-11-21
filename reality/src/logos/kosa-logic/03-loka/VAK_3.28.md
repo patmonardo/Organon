@@ -44,44 +44,46 @@ amitra-anṛta-ādi-vat
 | anṛta | compound member | untruth; determinate contrary of truth |
 | ādivat | indeclinable comparative suffix | as in these and similar negative compounds |
 
+**Grammar tokens.** Sandhi is opened in verse order: `hetur atra` becomes `hetuḥ atra`, and `dharmo ’nyo ’vidyāmitrānṛtādivat` is divided into its words. `samutpannam` follows the Bhāṣya-supported neuter reading identified in §1–2; the different Devanāgarī witness remains visible above.
+
+```text
+# tokens: hetuḥ atra samutpādaḥ samutpannam phalam matam vidyā-vipakṣaḥ dharmaḥ anyaḥ avidyā amitra-anṛta-ādivat
+```
+
 ## 4. Grammar
 
-The first half is a pair of nominal determinations:
+The first half gives two nominal determinations: here *samutpāda* is the cause, and *samutpanna* is regarded as the result. The Bhāṣya presents this as the sūtra-intended distinction: one member can be called a result relative to its condition and a cause relative to what it conditions. The relation of reference changes; the commentary compares one person being a son and a father in different relations.
 
-```text
-atra
-    samutpādaḥ = hetuḥ
+The second half says that Ignorance is another Dharma opposed to Knowledge, with enemy and untruth as examples of an opposed sense. The Bhāṣya argues against two readings: Ignorance as every non-knowledge item, and Ignorance as mere absence of Knowledge. It presents Ignorance as a distinct operative contrary. Those are arguments in the commentary, not conclusions established by the grammar alone.
 
-samutpannam
-    phalam matam
+The feature grammar follows normalized verse order. Nominative masculine singular features constrain the cause and *samutpāda*; nominative neuter singular features constrain the arisen, result, and “regarded.” In the second half, the masculine words describe a *dharma*, while the name *avidyā* is feminine: the grammar keeps their features distinct rather than forcing the two nouns to agree in gender. `SUPPLIED=prose` records the contextual member-role reading and the commentary's construal of the contrary. `SEM` gives the two judgments; the relational illustration and rival interpretation are studied in §8.
+
+```nltk-fcfg
+% start S
+# tokens: hetuḥ atra samutpādaḥ samutpannam phalam matam vidyā-vipakṣaḥ dharmaḥ anyaḥ avidyā amitra-anṛta-ādivat
+S[SEM=<(?roles & ?ignorance)>] -> ROLES[SEM=?roles] IGNORANCE_CLAUSE[SEM=?ignorance]
+ROLES[SUPPLIED=prose, SEM=<(?cause(?source) & ?arising(?source) & ?arisen(?result) & ?regarded(?result))>] -> CAUSE[CASE=nom, NUM=sg, GENDER=masc, SEM=?cause] HERE ARISING[CASE=nom, NUM=sg, GENDER=masc, SEM=?source, NAME=?arising] ARISEN[CASE=nom, NUM=sg, GENDER=neut, SEM=?result, NAME=?arisen] RESULT[CASE=nom, NUM=sg, GENDER=neut, SEM=?regarded] REGARDED[CASE=nom, NUM=sg, GENDER=neut]
+CAUSE[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.CauseRole(x)>] -> 'hetuḥ'
+HERE -> 'atra'
+ARISING[CASE=nom, NUM=sg, GENDER=masc, SEM=<cause_member>, NAME=<\x.DependentArisingRole(x)>] -> 'samutpādaḥ'
+ARISEN[CASE=nom, NUM=sg, GENDER=neut, SEM=<result_member>, NAME=<\x.DependentlyArisenRole(x)>] -> 'samutpannam'
+RESULT[CASE=nom, NUM=sg, GENDER=neut, SEM=<\x.RegardedAsResult(x)>] -> 'phalam'
+REGARDED[CASE=nom, NUM=sg, GENDER=neut] -> 'matam'
+IGNORANCE_CLAUSE[SUPPLIED=prose, SEM=<(?opposed(?name) & ?dharma(?name) & ?distinct(?name) & ?kind(?name) & ?analogy(?name))>] -> OPPOSED[CASE=nom, NUM=sg, GENDER=masc, SEM=?opposed] DHARMA[CASE=nom, NUM=sg, GENDER=masc, SEM=?dharma] OTHER[CASE=nom, NUM=sg, GENDER=masc, SEM=?distinct] IGNORANCE[CASE=nom, NUM=sg, GENDER=fem, SEM=?name, KIND=?kind] ANALOGY[SEM=?analogy]
+OPPOSED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.OpposedTo(x,knowledge)>] -> 'vidyā-vipakṣaḥ'
+DHARMA[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.Dharma(x)>] -> 'dharmaḥ'
+OTHER[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.DistinctContrary(x)>] -> 'anyaḥ'
+IGNORANCE[CASE=nom, NUM=sg, GENDER=fem, SEM=<ignorance>, KIND=<\x.Ignorance(x)>] -> 'avidyā'
+ANALOGY[SEM=<\x.IllustratedByOpposition(x)>] -> 'amitra-anṛta-ādivat'
 ```
 
-> Here dependent arising is the cause; the dependently arisen is regarded as
-> the result.
-
-The Bhāṣya clarifies that these are relational roles:
-
-```text
-aṅgam
-    hetubhūtam apekṣya
-    pratītyasamutpādaḥ
-
-aṅgam
-    phalabhūtam apekṣya
-    pratītyasamutpannam
+```nltk-dep
+'samutpādaḥ' -> 'hetuḥ' | 'atra' | 'samutpannam' | 'avidyā'
+'samutpannam' -> 'phalam' | 'matam'
+'avidyā' -> 'vidyā-vipakṣaḥ' | 'dharmaḥ' | 'anyaḥ' | 'amitra-anṛta-ādivat'
 ```
 
-The second half defines `avidyā`:
-
-```text
-avidyā
-    anyaḥ dharmaḥ
-    vidyā-vipakṣaḥ
-    amitra-anṛta-ādi-vat
-```
-
-> Avidyā is another dharma opposed to vidyā, as an enemy is opposed to a
-> friend and untruth to truth.
+**Feature chart checkpoints.** `ROLES` spans [0, 6), `IGNORANCE_CLAUSE` [6, 11), and the root [0, 11). The two nominal predications have separate masculine and neuter feature values; the second clause preserves the masculine *dharma* and feminine *avidyā*. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -140,83 +142,80 @@ avidyā = mere absence of vidyā
 
 ## 8. Logical Determination
 
-### Cause and result are relational functions
+**Reading the verse formula.** In the sūtra-intended distinction, a member as cause is called dependent arising, while a member as result is regarded as dependently arisen. Ignorance is a distinct Dharma opposed to Knowledge, illustrated by the relation of an enemy to a friend and untruth to truth. The first formula uses `cause_member` and `result_member` as contextual role labels; it does not say that the two must be numerically different members.
 
-Given:
-
-```text
-A → B → C
+```nltk-sem
+cause : CauseRole(cause_member) & DependentArisingRole(cause_member)
+result : DependentlyArisenRole(result_member) & RegardedAsResult(result_member)
+ignorance : OpposedTo(ignorance,knowledge) & Dharma(ignorance) & DistinctContrary(ignorance) & Ignorance(ignorance)
 ```
 
-then:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CauseRole(cause_member) & DependentArisingRole(cause_member) & DependentlyArisenRole(result_member) & RegardedAsResult(result_member)) & (OpposedTo(ignorance,knowledge) & Dharma(ignorance) & DistinctContrary(ignorance) & Ignorance(ignorance) & IllustratedByOpposition(ignorance))
 
-```text
-B relative to A
-    = samutpanna / result
+# THEORY bhashya_relative_roles
+# EXPECT bhashya_relative_roles T
+Conditions(prior_member,middle_member) & Conditions(middle_member,later_member) & ResultRelativeTo(middle_member,prior_member) & CauseRelativeTo(middle_member,later_member)
 
-B relative to C
-    = samutpāda / cause
+# THEORY rejected_same_reference_for_roles
+# EXPECT rejected_same_reference_for_roles F
+ResultRelativeTo(middle_member,prior_member) & CauseRelativeTo(middle_member,prior_member)
+
+# THEORY eye_is_not_ignorance
+# EXPECT eye_is_not_ignorance T
+NotKnowledge(eye_faculty) & -Ignorance(eye_faculty)
+
+# THEORY rejected_all_nonknowledge_is_ignorance
+# EXPECT rejected_all_nonknowledge_is_ignorance F
+all x.(NotKnowledge(x) -> Ignorance(x))
+
+# THEORY ignorance_as_condition
+# EXPECT ignorance_as_condition T
+Ignorance(ignorance) & FunctionsAsCondition(ignorance) & -MereAbsence(ignorance)
+
+# THEORY competing_explanation_reported
+# EXPECT competing_explanation_reported T
+ReportsLawfulnessReading(sautrantikas,dependent_arising) & ChallengesStageAccount(sautrantikas,stage_account)
 ```
 
-The Bhāṣya compares this with one person being a son relative to his father
-and a father relative to his child. There is no disorder because the relation
-changes:
-
-```text
-same member
-    + different apekṣā
-    → different causal role
+```nltk-valuation
+cause_member => causal_member
+result_member => resultant_member
+ignorance => ignorance_dharma
+knowledge => knowledge_term
+prior_member => prior_dharma
+middle_member => middle_dharma
+later_member => later_dharma
+eye_faculty => eye_dharma
+sautrantikas => sautrantika_school
+dependent_arising => dependent_arising_term
+stage_account => stage_presentation
+CauseRole => {causal_member}
+DependentArisingRole => {causal_member}
+DependentlyArisenRole => {resultant_member}
+RegardedAsResult => {resultant_member}
+OpposedTo => {(ignorance_dharma,knowledge_term)}
+Dharma => {ignorance_dharma}
+DistinctContrary => {ignorance_dharma}
+Ignorance => {ignorance_dharma}
+IllustratedByOpposition => {ignorance_dharma}
+Conditions => {(prior_dharma,middle_dharma),(middle_dharma,later_dharma)}
+ResultRelativeTo => {(middle_dharma,prior_dharma)}
+CauseRelativeTo => {(middle_dharma,later_dharma)}
+NotKnowledge => {eye_dharma,ignorance_dharma}
+FunctionsAsCondition => {ignorance_dharma}
+MereAbsence => {}
+ReportsLawfulnessReading => {(sautrantika_school,dependent_arising_term)}
+ChallengesStageAccount => {(sautrantika_school,stage_presentation)}
 ```
 
-This clarifies 3.26–3.27. `Vastu` can be `phala` relative to prior karma and
-`āśraya` for renewed causal production without contradiction.
+**What the checks say.** The model gives one middle member a result-role relative to an earlier member and a cause-role relative to a later one. Those relationships are stipulated together; the formula does not derive the role names from `Conditions` by a general axiom. Its false example checks the commentary's warning that the two roles are not assigned relative to the same reference in this illustration.
 
-### Ignorance is an operative contrary
+The eye-Faculty example is the Bhāṣya's counterexample to defining Ignorance as everything that is not Knowledge: the eye is not Knowledge but is not thereby Ignorance. The model also records the commentary's view that Ignorance functions as a condition and is not a mere absence. It does not prove that an absence can never function causally, or independently establish the doctrine through finite satisfaction.
 
-Three possibilities are distinguished:
-
-```text
-1. avidyā = anything other than vidyā
-   Too broad: Faculties such as the eye would become ignorance.
-
-2. avidyā = sheer absence of vidyā
-   Too weak: an absence cannot perform the conditioned functions assigned.
-
-3. avidyā = a distinct dharma opposed to vidyā
-   Accepted: an operative contrary capable of functioning as pratyaya.
-```
-
-Therefore:
-
-```text
-avidyā
-    ≠ informational zero
-
-avidyā
-    = causally active opposition within the field of knowing
-```
-
-This explains how ignorance can enter the hypothetical syllogism:
-
-```text
-If avidyā is operative,
-then saṃskāra can arise.
-```
-
-The antecedent is a positive causal condition, not the assertion of a blank.
-
-### The two halves belong together
-
-```text
-first half:
-    causal roles are relational
-
-second half:
-    the first afflictive condition must be operationally determinate
-```
-
-Together they establish that dependent origination requires both an exact
-relation and factors capable of functioning within that relation.
+The Sautrāntika reading and its challenge to the stage account are represented as **reported positions**. In the long Bhāṣya, the Sautrāntikas press the explicit sūtra definitions and understand dependent arising as lawfulness; other proponents discuss whether the law is unconditioned. The prose also debates the grammar of *pratītyasamutpāda*, the double causal formula, and the full sequence. Those arguments are not settled by this verse formula. The second half's further question—whether Ignorance is defective *prajñā*—begins in 3.29.
 
 ## 9. Interpretive Note
 

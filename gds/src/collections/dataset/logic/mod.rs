@@ -5,6 +5,7 @@
 //! Frames in [`crate::collections::dataset::logic_frame`]; this module holds the Logic member of its
 //! triad.
 pub mod consequence;
+mod counterfactual;
 pub mod formula;
 mod component;
 mod frames;
@@ -12,6 +13,9 @@ mod manifest;
 pub mod system;
 
 pub use consequence::{Calculus, ConsequenceError, FirstOrder, LayerToken, ProofTrace, Replay};
+pub use counterfactual::{
+    CounterfactualError, CounterfactualJudgment, CounterfactualWitness, CounterfactualWorld,
+};
 pub use component::Logic;
 pub use formula::*;
 pub use frames::LogicFrames;

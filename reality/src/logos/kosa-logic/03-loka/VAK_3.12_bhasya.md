@@ -5,10 +5,10 @@
 > sahaikatra dvayābhāvāt asantānād dvayodayāt /
 > kaṇṭhokteś cāsti gandharvāt pañcokteḥ gatisūtrataḥ // 3.12 //
 
-> [Reflection is not an example] because two are not together in one place,
-> because there is no continuity, and because two arise from two [causes].
-> Intermediate existence exists because of explicit statement, the
-> gandharva, the teaching of five, and the discourse on courses.
+> [Reflection is not a valid example] because the two are not together in
+> one place, because it is not of the same continuity, and because it arises
+> from two causes. Intermediate existence exists because of explicit statement,
+> the gandharva, the teaching of five, and the discourse on courses.
 
 The first half recapitulates the completed rational refutation of reflection.
 The second opens the proof from `āgama`, authoritative teaching. The Bhāṣya

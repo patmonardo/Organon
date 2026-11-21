@@ -5,9 +5,9 @@
 > āvasthikaḥ kileṣṭo 'yaṃ prādhānyāt tv aṅgakīrtanam /
 > pūrvāparāntamadhyeṣu saṃmohavinivṛttaye // 3.25 //
 
-> This is intended as a stage-based [account]; members are named according
-> to predominance to remove confusion about the prior limit, the later
-> limit, and the middle.
+> This is said to be intended as a stage-based [account]; members are named
+> according to predominance to remove confusion about the prior limit, the
+> later limit, and the middle.
 
 The Bhāṣya locates the twelve-member, three-life account among several valid
 modes of *samutpāda* analysis. It explains how complex five-Base stages

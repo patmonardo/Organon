@@ -33,6 +33,15 @@ The compound `ekāgrācittayoḥ` is resolved as `ekāgra-acittayoḥ`, not as o
 undivided category. `Etau` carries forward death and arising from the preceding
 verse.
 
+**Grammar tokens.** Sandhi is opened in verse order: `naikāgrācittayor`
+becomes `na ekāgra-acittayoḥ`, `nirvāty avyākṛtadvaye` becomes `nirvāti
+avyākṛta-dvaye`, and `manaścyutiḥ` becomes `manaḥ-cyutiḥ`. Editorial
+hyphens expose selected compounds; the transmitted verse remains unchanged.
+
+```text
+# tokens: na ekāgra-acittayoḥ etau nirvāti avyākṛta-dvaye krama-cyutau pāda-nābhi-hṛdayeṣu manaḥ-cyutiḥ
+```
+
 ## 4. Grammar
 
 The opening is grammatically dependent upon 3.42:
@@ -73,6 +82,39 @@ in gradual death,
 The destination-specific correlation is supplied by the continuing Bhāṣya;
 the three loci are alternatives, not successive stations in every death.
 
+The chart keeps the dual `etau`, referring back to death and arising,
+separate from the arhat supplied as the singular subject of `nirvāti`.
+The two locatives of the final clause describe gradual death and the listed
+loci. `SUPPLIED=prose` marks the Bhāṣya's referents and its correlation of
+loci with destinations. The semantic predicate `ListedLoci` records the
+three-place expression without interpreting it as a sequence.
+
+```nltk-fcfg
+% start S
+# tokens: na ekāgra-acittayoḥ etau nirvāti avyākṛta-dvaye krama-cyutau pāda-nābhi-hṛdayeṣu manaḥ-cyutiḥ
+S[SEM=<(?exclusion & ?arhat & ?gradual)>] -> EXCLUSION[SEM=?exclusion] ARHAT_CLAUSE[SEM=?arhat] GRADUAL_CLAUSE[SEM=?gradual]
+EXCLUSION[SUPPLIED=prose, SEM=<(?neither(?pair) & ?absent(?pair))>] -> NOT TWO_STATES[CASE=loc, NUM=dual, SEM=?neither, PRED=?absent] THESE_TWO[CASE=nom, NUM=dual, GENDER=masc, SEM=?pair]
+NOT -> 'na'
+TWO_STATES[CASE=loc, NUM=dual, SEM=<\p.NotInConcentration(p)>, PRED=<\p.NotInMindlessness(p)>] -> 'ekāgra-acittayoḥ'
+THESE_TWO[CASE=nom, NUM=dual, GENDER=masc, SEM=<death_arising_pair>] -> 'etau'
+ARHAT_CLAUSE[SUPPLIED=prose, SEM=<(?extinction(arhat) & ?minds(arhat))>] -> EXTINGUISHES[NUM=sg, SEM=?extinction] INDETERMINATE_PAIR[CASE=loc, NUM=sg, SEM=?minds]
+EXTINGUISHES[NUM=sg, SEM=<\x.FinalExtinction(x)>] -> 'nirvāti'
+INDETERMINATE_PAIR[CASE=loc, NUM=sg, SEM=<\x.OneOfTwoIndeterminateMinds(x)>] -> 'avyākṛta-dvaye'
+GRADUAL_CLAUSE[SUPPLIED=prose, SEM=<(?gradual(?event) & ?loci(?event) & ?cessation(?event))>] -> GRADUAL[CASE=loc, NUM=sg, SEM=?event, PRED=?gradual] LOCI[CASE=loc, NUM=pl, SEM=?loci] MIND_CESSATION[CASE=nom, NUM=sg, GENDER=fem, SEM=?cessation]
+GRADUAL[CASE=loc, NUM=sg, SEM=<gradual_death>, PRED=<\e.GradualDeath(e)>] -> 'krama-cyutau'
+LOCI[CASE=loc, NUM=pl, SEM=<\e.ListedLoci(e)>] -> 'pāda-nābhi-hṛdayeṣu'
+MIND_CESSATION[CASE=nom, NUM=sg, GENDER=fem, SEM=<\e.MindCessation(e)>] -> 'manaḥ-cyutiḥ'
+```
+
+```nltk-dep
+'etau' -> 'na' | 'ekāgra-acittayoḥ' | 'nirvāti' | 'manaḥ-cyutiḥ'
+'nirvāti' -> 'avyākṛta-dvaye'
+'manaḥ-cyutiḥ' -> 'krama-cyutau' | 'pāda-nābhi-hṛdayeṣu'
+```
+
+The chart root spans eight normalized tokens. The dependency block is a
+proposed structure, not a second derivation of the Bhāṣya's mapping.
+
 ## 5. Translation
 
 ### Literal Translation
@@ -90,7 +132,7 @@ the three loci are alternatives, not successive stations in every death.
 ## 6. Philosophical Translation
 
 > Embodiment does not terminate through concentration or through the bare
-> absence of mind. At the boundary, support-bound consciousness must become
+> absence of mind. At the boundary, Basis-bound consciousness must become
 > operative and then cease. For the liberated one, final extinction occurs in
 > a weak, indeterminate cognitive register suited to termination. Where death
 > is gradual, the bodily Faculty withdraws progressively and differentiated
@@ -105,7 +147,7 @@ the three loci are alternatives, not successive stations in every death.
 | ekāgra | one-pointed / concentrated | state in which death and rebirth do not occur |
 | samāhitacitta | consciousness collected in samādhi | Bhāṣya gloss of concentrated consciousness |
 | acitta | mindless state | second excluded condition |
-| āśrayapratibaddhacitta | consciousness bound to its support | must manifest before death when bodily support begins fatal change |
+| āśrayapratibaddhacitta | consciousness bound to its Basis | must manifest before death when bodily Basis begins fatal change |
 | nirvā | become extinguished | verb used of the arhat's final extinction |
 | avyākṛta | indeterminate | neither wholesome nor unwholesome cognitive status |
 | airyāpathikacitta | deportment-associated consciousness | first possible final mind of the arhat |
@@ -136,93 +178,105 @@ no further birth    → heart
 
 ## 8. Logical Determination
 
-### Two excluded states
+**Reading the verse formula.** The two events carried over from 3.42, death
+and arising, do not occur in concentration or mindlessness. An arhat's final
+extinction occurs in one of two indeterminate minds; for gradual death the
+verse names feet, navel, and heart as loci of cessation. The Bhāṣya supplies
+the referent of `etau`, the arhat, and the destination–locus correlation.
 
-```text
-death / arising
-    not in concentrated consciousness
-    not in mindlessness
+```nltk-sem
+exclusion : NotInConcentration(death_arising_pair) & NotInMindlessness(death_arising_pair)
+arhat : FinalExtinction(arhat) & OneOfTwoIndeterminateMinds(arhat)
+gradual : GradualDeath(gradual_death) & ListedLoci(gradual_death) & MindCessation(gradual_death)
 ```
 
-Concentrated consciousness is deliberately established, supportive, and
-located at a dissimilar level. Mindlessness supplies no operative cognitive
-locus. In the latter case:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(NotInConcentration(death_arising_pair) & NotInMindlessness(death_arising_pair)) & (FinalExtinction(arhat) & OneOfTwoIndeterminateMinds(arhat)) & (GradualDeath(gradual_death) & ListedLoci(gradual_death) & MindCessation(gradual_death))
 
-```text
-bodily support begins fatal alteration
-    → support-bound consciousness manifests
-        → consciousness ceases
+# THEORY excluded_states
+# EXPECT excluded_states T
+all x.(Transition(x) -> (-InState(x,concentrated_state) & -InState(x,mindless_state)))
+
+# THEORY arhat_final_mind
+# EXPECT arhat_final_mind T
+FinalMindOf(final_mind,arhat) & Indeterminate(final_mind) & (DeportmentMind(final_mind) | MaturationMind(final_mind))
+
+# THEORY principal_destination_loci
+# EXPECT principal_destination_loci T
+PrincipalLocus(lower_destination,feet) & PrincipalLocus(human_destination,navel) & PrincipalLocus(deva_destination,heart) & PrincipalLocus(arhat,heart)
+
+# THEORY alternative_arhat_locus
+# EXPECT alternative_arhat_locus T
+ReportsCrownForArhat(other_teachers) & PrincipalLocus(arhat,heart)
+
+# THEORY loci_are_universal_sequence
+# EXPECT loci_are_universal_sequence F
+all x.(Destination(x) -> (PrincipalLocus(x,feet) & PrincipalLocus(x,navel) & PrincipalLocus(x,heart)))
+
+# THEORY deva_signs_attributed
+# EXPECT deva_signs_attributed T
+ReportsFallibleSigns(commentary,preliminary_signs) & ReportsUnfailingSigns(commentary,death_signs)
 ```
 
-Thus the return of mind is a necessary intermediate determination before
-death, according to this analysis.
-
-### The arhat's final cognitive register
-
-```text
-arhat's final extinction
-    → airyāpathika-citta
-      or vipāka-citta
-    → both avyākṛta
+```nltk-valuation
+death_arising_pair => transition_pair_d
+arhat => arhat_d
+gradual_death => gradual_death_d
+concentrated_state => concentrated_d
+mindless_state => mindless_d
+final_mind => final_mind_d
+lower_destination => lower_d
+human_destination => human_d
+deva_destination => deva_d
+feet => feet_d
+navel => navel_d
+heart => heart_d
+other_teachers => others_d
+commentary => commentary_d
+preliminary_signs => preliminary_d
+death_signs => death_signs_d
+NotInConcentration => {transition_pair_d}
+NotInMindlessness => {transition_pair_d}
+FinalExtinction => {arhat_d}
+OneOfTwoIndeterminateMinds => {arhat_d}
+GradualDeath => {gradual_death_d}
+ListedLoci => {gradual_death_d}
+MindCessation => {gradual_death_d}
+Transition => {death_d,arising_d}
+InState => {(death_d,manifest_d),(arising_d,manifest_d)}
+FinalMindOf => {(final_mind_d,arhat_d)}
+Indeterminate => {final_mind_d}
+DeportmentMind => {final_mind_d}
+MaturationMind => {maturation_mind_d}
+Destination => {lower_d,human_d,deva_d}
+PrincipalLocus => {(lower_d,feet_d),(human_d,navel_d),(deva_d,heart_d),(arhat_d,heart_d)}
+ReportsCrownForArhat => {others_d}
+ReportsFallibleSigns => {(commentary_d,preliminary_d)}
+ReportsUnfailingSigns => {(commentary_d,death_signs_d)}
 ```
 
-The Bhāṣya's reason is functional:
+**What the checks say.** The finite interpretation illustrates the two
+excluded states and selects a deportment-associated final mind as one example;
+it does not exclude the maturation-result alternative. The principal
+correlation assigns feet, navel, and heart to lower, human, and deva
+destinations respectively. These are alternatives indexed by destination,
+not successive stages through which every dying being passes.
 
-```text
-weak indeterminate consciousness
-    → conducive to termination of the conscious series
-```
+For the arhat, the principal account assigns the heart; other teachers give
+the crown. The latter is represented as a **report**, rather than made
+identical with the principal assignment. The Bhāṣya also distinguishes
+sudden from gradual death, discusses impairment of vital points, and gives
+two groups of five deva signs. It says the first group is fallible and the
+second unfailing. The model records those as reported classifications, not
+as independently established observations.
 
-Wholesome and unwholesome status are not being judged inferior in general;
-the claim concerns compatibility with this terminal operation.
-
-### Sudden and gradual death
-
-```text
-sudden death:
-    bodily Faculty + mind disappear abruptly
-
-gradual death:
-    bodily Faculty withdraws progressively
-    → final cognition ceases at a determinate locus
-```
-
-The Bhāṣya compares the progressive contraction to water cast upon a heated
-stone.
-
-### Alternative loci, not universal stages
-
-The verse's three places must not be construed as:
-
-```text
-feet → navel → heart
-    for every dying being
-```
-
-The Bhāṣya instead construes:
-
-```text
-destination class
-    → corresponding terminal bodily locus
-```
-
-This is a cross-classification of destination and cessation-location. The
-arhat case retains an explicitly reported disagreement.
-
-### Vital-point impairment
-
-For ordinary gradual death, the Bhāṣya adds:
-
-```text
-excess predominance of the water, fire, or wind Principles
-    → severe impairment of vital points
-        → intense pain and loss of function
-            → death
-```
-
-The vital points are not literally cut like wood. “Cutting” names functional
-destruction. Earth is excluded under one medical explanation; an alternative
-derives the pattern by analogy with dissolution of the container-world.
+The Bhāṣya's interpretation of Basis-bound consciousness after a mindless
+state and its medical account of the Elements remain doctrinal claims of
+this unit. The exact force of several Sanskrit terms and the sharp-weapon
+comparison remain provisional in the paired study. Neither the verse formula
+nor the finite valuation adjudicates them.
 
 ## 9. Interpretive Note
 

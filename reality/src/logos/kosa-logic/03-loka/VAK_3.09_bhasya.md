@@ -5,9 +5,9 @@
 > caturdhā naratiryañco nārakā upapādukāḥ /
 > antarābhavadevāś ca pretā api jarāyujāḥ // 3.09 //
 
-> Humans and animals occur through four modes of birth; hell-beings,
+> Humans and animals occur through four modes of birth; naraka-beings,
 > intermediate-existence beings, and devas are spontaneously arisen. Pretas
-> too are womb-born.
+> are both womb-born and spontaneously arisen.
 
 The Bhāṣya interprets `api`, “also,” to mean that pretas may be spontaneously
 arisen as well as womb-born. The verse cross-classifies destiny and mode of

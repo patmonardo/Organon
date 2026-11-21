@@ -33,37 +33,45 @@ The compound `mṛtyu-upapatti-bhavayoḥ` establishes two terminal phases and
 locates the referent of `yaḥ` between them. The second half names that referent
 by excluding arrival at the destination.
 
+**Grammar tokens.** Sandhi is opened in verse order: `bhavatīha` becomes `bhavati iha`, and `nopapanno’ntarābhavaḥ` becomes `na upapannaḥ antarābhavaḥ`. Compounds remain single tokens; the Sanskrit witness above remains unchanged.
+
+```text
+# tokens: mṛtyu-upapatti-bhavayoḥ antarā bhavati iha yaḥ gamya-deśa-anupetatvāt na upapannaḥ antarābhavaḥ
+```
+
 ## 4. Grammar
 
-The relative clause and its nominal resolution may be construed as follows:
+The first half is a relative clause: *yaḥ*, “that which,” exists here between death-existence and rebirth-existence. The dual `-bhavayoḥ` names the two phases between which it occurs. The final term names the referent *antarābhavaḥ*, intermediate existence.
 
-```text
-yaḥ
-    mṛtyu-upapatti-bhavayoḥ antarā
-    iha bhavati,
+The ablative compound *gamya-deśa-anupetatvāt* gives a reason: because it has not reached the destination, it is not yet *upapanna*. The Bhāṣya explains that the intermediate configuration has already arisen, but has not arrived in the ensuing rebirth. “Arisen” and “arrived at rebirth” therefore cannot simply be treated as the same determination.
 
-saḥ, gamya-deśa-anupetatvāt,
-    na upapannaḥ:
-    antarābhavaḥ [asti].
+The feature grammar follows normalized verse order. `REF` and masculine singular features connect the relative pronoun with its named referent; `CASE=abl` records the reason phrase. `SEM` expressions combine the interval, existence, non-arrival, and naming around a single existentially bound referent. The model treats the destination as one contextual constant. It records the reason and conclusion together; it does not formalize the causal force of “because” as an unrestricted inference.
+
+```nltk-fcfg
+% start S
+# tokens: mṛtyu-upapatti-bhavayoḥ antarā bhavati iha yaḥ gamya-deśa-anupetatvāt na upapannaḥ antarābhavaḥ
+S[SEM=<exists x.(?relative(x) & ?resolution(x))>] -> RELATIVE[REF=?r, GENDER=?g, NUM=?n, SEM=?relative] RESOLUTION[REF=?r, GENDER=?g, NUM=?n, SEM=?resolution]
+RELATIVE[REF=?r, GENDER=?g, NUM=?n, SEM=<\x.(?between(x) & ?existence(x))>] -> INTERVAL[CASE=loc, NUM=dual, SEM=?between] BETWEEN EXISTENCE[PERS=third, NUM=sg, SEM=?existence] HERE RELATIVE_PRON[CASE=nom, NUM=?n, GENDER=?g, REF=?r]
+INTERVAL[CASE=loc, NUM=dual, SEM=<\x.Between(x,death_existence,rebirth_existence)>] -> 'mṛtyu-upapatti-bhavayoḥ'
+BETWEEN -> 'antarā'
+EXISTENCE[PERS=third, NUM=sg, SEM=<\x.ExistsHere(x)>] -> 'bhavati'
+HERE -> 'iha'
+RELATIVE_PRON[CASE=nom, NUM=sg, GENDER=masc, REF=intermediate] -> 'yaḥ'
+RESOLUTION[REF=?r, GENDER=?g, NUM=?n, SEM=<\x.(?reason(x) & ?notreborn(x) & ?name(x))>] -> REASON[CASE=abl, SEM=?reason] NEGATION REBORN[CASE=nom, NUM=?n, GENDER=?g, SEM=?notreborn] NAME[CASE=nom, NUM=?n, GENDER=?g, REF=?r, SEM=?name]
+REASON[CASE=abl, SEM=<\x.-Reached(x,destination)>] -> 'gamya-deśa-anupetatvāt'
+NEGATION -> 'na'
+REBORN[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.-ArrivedAtRebirth(x)>] -> 'upapannaḥ'
+NAME[CASE=nom, NUM=sg, GENDER=masc, REF=intermediate, SEM=<\x.IntermediateExistence(x)>] -> 'antarābhavaḥ'
 ```
 
-> That which exists here between death-existence and rebirth-existence—because
-> it has not reached the destination—is not yet reborn: it is intermediate
-> existence.
-
-The Bhāṣya sharpens a lexical distinction concealed by a loose translation of
-both terms as “born”:
-
-```text
-jāta
-    arisen as an intermediate configuration
-
-upapanna
-    gone into and arrived at the ensuing rebirth
+```nltk-dep
+'antarābhavaḥ' -> 'yaḥ' | 'upapannaḥ'
+'yaḥ' -> 'bhavati'
+'bhavati' -> 'mṛtyu-upapatti-bhavayoḥ' | 'antarā' | 'iha'
+'upapannaḥ' -> 'gamya-deśa-anupetatvāt' | 'na'
 ```
 
-It derives the latter force from the motion-sense of √pad. Thus existence in
-the interval does not already count as arrival in the subsequent birth.
+**Feature chart checkpoints.** `RELATIVE` spans [0, 5), `RESOLUTION` [5, 9), and the root [0, 9). Shared features link the relative and the named referent; lambda application and existential binding produce one referent in the root formula. The dependency block records token vocabulary and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -111,70 +119,58 @@ not to a silently substituted source text.
 
 ## 8. Logical Determination
 
-### The transition has three positions
+**Reading the verse formula.** There is an intermediate existence that exists here between death-existence and rebirth-existence, has not reached the destination, and has not arrived at rebirth. The same bound `x` is used throughout: these are determinations of one referent, not five unrelated events. The formula is a logical projection of the verse's definition; writing an existential formula does not independently establish that such a phase exists.
 
-```text
-maraṇabhava
-    preceding embodiment reaches death
-        ↓
-antarābhava
-    an intermediate configuration has arisen
-    destination has not yet been reached
-        ↓
-upapattibhava
-    the continuity arrives into the subsequent rebirth
+```nltk-sem
+interval : \x.Between(x,death_existence,rebirth_existence)
+nonarrival : \x.-Reached(x,destination)
+not_reborn : \x.-ArrivedAtRebirth(x)
 ```
 
-Hence:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+exists x.((Between(x,death_existence,rebirth_existence) & ExistsHere(x)) & (-Reached(x,destination) & -ArrivedAtRebirth(x) & IntermediateExistence(x)))
 
-```text
-arisen
-    does not entail
-arrived into rebirth
+# THEORY arisen_not_arrived
+# EXPECT arisen_not_arrived T
+HasArisen(intermediate_phase) & -ArrivedAtRebirth(intermediate_phase) & IntermediateExistence(intermediate_phase)
+
+# THEORY rejected_arisen_already_reborn
+# EXPECT rejected_arisen_already_reborn F
+HasArisen(intermediate_phase) & ArrivedAtRebirth(intermediate_phase)
+
+# THEORY rejected_every_nonarrival_is_intermediate
+# EXPECT rejected_every_nonarrival_is_intermediate F
+all x.(-Reached(x,destination) -> IntermediateExistence(x))
+
+# THEORY alternative_reported
+# EXPECT alternative_reported T
+ReportsDiscontinuity(other_school,rebirth_existence) & AnnouncesReasonAndTeaching(commentary)
 ```
 
-The criterion is operational rather than merely chronological:
-
-```text
-not yet at gamya-deśa
-    → not yet upapanna
-    → antarābhava
+```nltk-valuation
+death_existence => death_phase
+rebirth_existence => rebirth_phase
+destination => destination_locus
+intermediate_phase => interval_phase
+other_school => rival_school
+commentary => bhasya_account
+Between => {(interval_phase,death_phase,rebirth_phase)}
+ExistsHere => {interval_phase}
+Reached => {}
+ArrivedAtRebirth => {}
+IntermediateExistence => {interval_phase}
+HasArisen => {interval_phase}
+ReportsDiscontinuity => {(rival_school,rebirth_phase)}
+AnnouncesReasonAndTeaching => {bhasya_account}
 ```
 
-### Destination is karmically determined manifestation
+**What the checks say.** The model represents one arisen intermediate phase that has not reached its destination or arrived at rebirth. It also makes false the universal claim that every non-arrival is an intermediate existence: the model's other objects are not thereby intermediate phases. Non-arrival alone is not a sufficient definition; the interval and the account's other determinations matter.
 
-The Bhāṣya answers “What place is to be reached?” with:
+`Between` records the ordered phase relation; it does not model a physical journey. The destination is a contextual constant, not a function assigning a destination to every possible continuity. The conjunction records non-arrival and not-yet-rebirth without deriving the latter from the former. The Bhāṣya defines the destination as the place where projected `vipāka` manifests and reaches completion; that further determination is not derived by the verse grammar.
 
-```text
-gamya-deśa
-    = locus where ākṣipta-vipāka
-        becomes manifest
-        and reaches completion
-```
-
-The destination is therefore not bare geography. It is a position in the
-World System defined by the realization of a projected result.
-
-### The continuity claim remains under proof
-
-The Nikāyāntarīya thesis is:
-
-```text
-maraṇabhava
-    discontinuous production
-upapattibhava
-
-no antarābhava required
-```
-
-Vasubandhu rejects that thesis and announces two standards:
-
-```text
-yukti + āgama
-```
-
-VAK 3.10 states the definition and the dispute. The promised proof begins in
-VAK 3.11 and must not be treated as already completed here.
+The rival school is represented as **reporting** a discontinuous rebirth, while the commentary announces reasoning and authoritative teaching in response. The finite model does not prove either position. The proof begins in 3.11; 3.10 defines the proposed phase and states the dispute.
 
 ## 9. Interpretive Note
 

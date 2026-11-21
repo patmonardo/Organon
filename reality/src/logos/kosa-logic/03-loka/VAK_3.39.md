@@ -33,6 +33,14 @@ The three Essences are not named in the Kārikā. The Bhāṣya specifies them a
 odor, taste, and tangible. It also controls the dense final compound through
 the functional criterion of `anugraha`, sustaining support.
 
+**Grammar tokens.** The compounds are opened with editorial hyphens; the
+transmitted verse remains unchanged. The final compound is kept together so
+the chart does not hide its interpretive difficulty.
+
+```text
+# tokens: kavaḍīkāra āhāraḥ kāme tri-āyatana-ātmakaḥ na rūpa-āyatanam tena sva-akṣa-mukta-an-anugrahāt
+```
+
 ## 4. Grammar
 
 The first hemistich defines the realm and constitution of morsel nutriment:
@@ -61,6 +69,38 @@ tena sva-akṣa-mukta-an-anugrahāt
 The Bhāṣya explains the causal phrase by first defining nutriment as what
 supports the Faculties and their Great Elements, and then testing visible Form
 against that definition.
+
+The chart connects `āhāraḥ` with its masculine singular three-Essence
+predicate, and retains the locative desire-realm term. The final compound is
+one ablative token; `SUPPLIED=prose` marks the Bhāṣya's two tests—own Faculty
+and liberated persons—rather than pretending that the grammar has resolved
+its difficult internal structure. `TOPIC` keeps the visible-Form exclusion
+and its supplied reasons together. The Bhāṣya, not the verse alone, names
+the three Essences.
+
+```nltk-fcfg
+% start S
+# tokens: kavaḍīkāra āhāraḥ kāme tri-āyatana-ātmakaḥ na rūpa-āyatanam tena sva-akṣa-mukta-an-anugrahāt
+S[SEM=<(?morsel & ?exclusion)>] -> MORSEL[SEM=?morsel] EXCLUSION[TOPIC=?t, SEM=?exclusion]
+MORSEL[SUPPLIED=prose, SEM=<(?morsel(?subject) & ?realm(?subject) & ?three(?subject))>] -> MORSEL_WORD[FORM=transmitted] NUTRIMENT[CASE=nom, NUM=?n, GENDER=?g, SEM=?subject, PRED=?morsel] DESIRE[CASE=loc, NUM=sg, SEM=?realm] THREE_ESSENCES[CASE=nom, NUM=?n, GENDER=?g, SEM=?three]
+MORSEL_WORD[FORM=transmitted] -> 'kavaḍīkāra'
+NUTRIMENT[CASE=nom, NUM=sg, GENDER=masc, SEM=<morsel_group>, PRED=<\x.MorselNutriment(x)>] -> 'āhāraḥ'
+DESIRE[CASE=loc, NUM=sg, SEM=<\x.InDesireRealm(x)>] -> 'kāme'
+THREE_ESSENCES[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.ThreeEssences(x)>] -> 'tri-āyatana-ātmakaḥ'
+EXCLUSION[TOPIC=?t, SUPPLIED=prose, SEM=<( -MorselNutriment(?form) & ?reason(?form))>] -> NOT FORM_ESSENCE[CASE=nom, NUM=sg, GENDER=neut, TOPIC=?t, SEM=?form] THEREFORE REASON[CASE=abl, NUM=sg, SEM=?reason]
+NOT -> 'na'
+FORM_ESSENCE[CASE=nom, NUM=sg, GENDER=neut, TOPIC=visible_form, SEM=<visible_form_essence>] -> 'rūpa-āyatanam'
+THEREFORE -> 'tena'
+REASON[CASE=abl, NUM=sg, SEM=<\x.(NoOwnFacultyBenefit(x) & NoLiberatedBenefit(x))>] -> 'sva-akṣa-mukta-an-anugrahāt'
+```
+
+```nltk-dep
+'āhāraḥ' -> 'kavaḍīkāra' | 'kāme' | 'tri-āyatana-ātmakaḥ' | 'rūpa-āyatanam'
+'rūpa-āyatanam' -> 'na' | 'tena' | 'sva-akṣa-mukta-an-anugrahāt'
+```
+
+The root spans all eight tokens. The dependency analysis is a structural
+proposal, not an independent resolution of the final compound.
 
 ## 5. Translation
 
@@ -104,7 +144,7 @@ against that definition.
 | indriya | Faculty | one class of structures sustained by nutriment |
 | mahābhūta | Great Element | material basis sustained together with the Faculties |
 | sukhavedanīya sparśa | pleasant-feeling-producing contact | actual nutriment when attractive appearance occasions pleasure |
-| ālambana | cognitive Condition | role of visible Form relative to pleasant Contact |
+| ālambana | Support | role of visible Form relative to pleasant Contact |
 | mukta | liberated person | non-returner or arhat used to test the alleged sustaining power of appearance |
 
 The definition is functional:
@@ -119,82 +159,84 @@ nutriment
 
 ## 8. Logical Determination
 
-### Realm restriction
+**Reading the verse formula.** Morsel nutriment is in the desire realm and
+constituted by three Essences; visible Form is excluded, with reasons
+compressed in the final compound. The predicates for the two tests encode the
+paired Bhāṣya's reading, which remains provisional.
 
-```text
-kāmadhātu
-    → morsel nutriment present
-
-rūpadhātu | ārūpyadhātu
-    → morsel nutriment absent
+```nltk-sem
+morsel : MorselNutriment(morsel_group) & InDesireRealm(morsel_group) & ThreeEssences(morsel_group)
+exclusion : -MorselNutriment(visible_form_essence) & (NoOwnFacultyBenefit(visible_form_essence) & NoLiberatedBenefit(visible_form_essence))
 ```
 
-The Bhāṣya grounds the exclusion in dispassion toward this kind of nutriment
-among beings born in the two higher realms.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MorselNutriment(morsel_group) & InDesireRealm(morsel_group) & ThreeEssences(morsel_group)) & (-MorselNutriment(visible_form_essence) & (NoOwnFacultyBenefit(visible_form_essence) & NoLiberatedBenefit(visible_form_essence)))
 
-### Constitutive threefold classification
+# THEORY named_constituents
+# EXPECT named_constituents T
+all x.(ConstituentOf(x,morsel_group) <-> (x = odor_essence | x = taste_essence | x = tangible_essence))
 
-```text
-kavaḍīkārāhāra
-    = gandha-āyatana
-      + rasa-āyatana
-      + spraṣṭavya-āyatana
+# THEORY visible_form_excluded
+# EXPECT visible_form_excluded T
+-ConstituentOf(visible_form_essence,morsel_group) & -MorselNutriment(visible_form_essence)
+
+# THEORY support_and_nutriment
+# EXPECT support_and_nutriment T
+TakesAsSupport(pleasant_contact,visible_form) & Nutriment(pleasant_contact) & -Nutriment(visible_form)
+
+# THEORY support_implies_nutriment
+# EXPECT support_implies_nutriment F
+all x.all y.(TakesAsSupport(x,y) -> Nutriment(y))
+
+# THEORY example_liberated
+# EXPECT example_liberated T
+Liberated(viewer) & Sees(viewer,pleasing_food) & -ReceivesAffectiveBenefit(viewer,pleasing_food)
 ```
 
-The ordinary description by mouthful or nasal intake states the predominant
-case, not an exceptionless physical mechanism. Whatever materially sustains
-without literal swallowing may count as subtle nutriment, as with bathing or
-anointing.
-
-### Appearance is not sustaining function
-
-```text
-visible(x)
-    ∧ ordinarilyCalledFood(x)
-        does not entail
-nutriment(x)
+```nltk-valuation
+morsel_group => morsel_group_d
+visible_form_essence => visible_essence_d
+odor_essence => odor_d
+taste_essence => taste_d
+tangible_essence => tangible_d
+pleasant_contact => pleasant_contact_d
+visible_form => visible_form_d
+viewer => viewer_d
+pleasing_food => pleasing_food_d
+MorselNutriment => {morsel_group_d}
+InDesireRealm => {morsel_group_d}
+ThreeEssences => {morsel_group_d}
+NoOwnFacultyBenefit => {visible_essence_d}
+NoLiberatedBenefit => {visible_essence_d}
+ConstituentOf => {(odor_d,morsel_group_d),(taste_d,morsel_group_d),(tangible_d,morsel_group_d)}
+TakesAsSupport => {(pleasant_contact_d,visible_form_d)}
+Nutriment => {morsel_group_d,pleasant_contact_d}
+Liberated => {viewer_d}
+Sees => {(viewer_d,pleasing_food_d)}
+ReceivesAffectiveBenefit => {(other_viewer_d,pleasing_food_d)}
 ```
 
-The sufficient test is operational:
+**What the checks say.** The valuation explicitly lists odor, taste, and
+tangible as the three constituent Essences and excludes visible Form. The
+biconditional tests the list in this finite model; the verse's
+`ThreeEssences` predicate is stipulated rather than derived by the grammar.
+The Bhāṣya's gross/subtle examples and its function-based account are source
+claims being modeled, not empirical measurements established by the model.
 
-```text
-supports(x, Faculties + Great Elements)
-    → eligibleFor(x, nutriment)
-```
+The illustrative Contact takes visible Form as **Support** (*ālambana*),
+while the Contact is the nutriment in that explanation. A Support of an
+operation is not thereby identical to its nourishing factor. In particular,
+Contact is the second of the four nutriments; the example does not treat it
+as a constituent of morsel nutriment. The liberated viewer is a stipulated
+example of the Bhāṣya's test, not a claim that liberated persons need no
+material nutriment.
 
-Visible Form fails this test. Its relation to the Eye is as a cognitive
-Condition, not as material sustenance.
-
-### Cognitive Condition and nourishing operation must not be collapsed
-
-```text
-visible Form
-    → cognitive Condition for pleasant Contact
-
-pleasant contact
-    → nourishing operation
-
-therefore:
-    cognitive Condition of the nourishing operation
-        ≠ nourishing factor itself
-```
-
-This preserves the causal roles of `rūpa`, `sparśa`, and `vedanā` rather than
-crediting the displayed appearance with the work performed by contact.
-
-### The liberated function as a discrimination test
-
-```text
-pleasing visible Form present
-    + liberated viewer
-        → no relevant sustaining benefit
-
-therefore:
-    pleasing appearance alone is insufficient for nutriment
-```
-
-The argument distinguishes aesthetic presentation from conditioned affective
-support.
+The Bhāṣya enumerates morsel nutriment, Contact, mental volition, and
+Vijñāna as the four nutriments, but this unit develops only the first. Its
+pleasure clause and the final compound's precise interpretation remain
+provisional in the paired study.
 
 ## 9. Interpretive Note
 
@@ -203,13 +245,13 @@ nutriment occurs only in the desire realm; it may be gross or subtle, including
 sustaining influences not literally swallowed. Visible Form is not nutriment because
 it does not support even its own Faculty, the eye, in ingestion. If attractive food
 occasions pleasure through seeing, the nourishing factor is
-pleasant-feeling-producing Contact taking that Form as Condition, not visible Form
+pleasant-feeling-producing Contact taking that Form as Support, not visible Form
 itself; the liberated may see pleasing food without receiving that sustaining
 benefit. The identification of the three Essences, the gross/subtle distinction, the
 functional definition of nutriment, and the contact analysis are Bhāṣya
 determinations.
 
-The verse distinguishes the visible Condition that occasions pleasant
+The verse distinguishes the visible Support of pleasant
 Contact from the factors that materially or affectively sustain life. Visible
 appearance alone is not nutriment; the Bhāṣya's criterion is sustaining
 function. This project-level reading treats the analysis as role-sensitive
@@ -236,18 +278,18 @@ vak:MorselNutriment
     vak:hasFunction vak:SustainingFacultiesAndGreatElements .
 
 vak:VisibleForm
-    vak:hasRole vak:Condition ;
+    vak:hasRole vak:Support ;
     vak:lacksFunction vak:SustainingOwnFaculty ;
     vak:isNot vak:MorselNutriment .
 
 vak:PleasantFeelingProducingContact
-    vak:mayHaveCondition vak:VisibleForm ;
+    vak:mayHaveSupport vak:VisibleForm ;
     vak:mayHaveFunction vak:AffectiveNutriment .
 
 organon:FunctionalNutrimentDiscrimination
     a organon:ProjectInterpretation ;
     organon:distinguishes organon:DisplayedContent,
-        organon:Condition, organon:NourishingOperation,
+        organon:Support, organon:NourishingOperation,
         organon:SustainingEffect ;
     organon:rejects organon:SurfaceNounAsFinalSemanticClassification .
 ```

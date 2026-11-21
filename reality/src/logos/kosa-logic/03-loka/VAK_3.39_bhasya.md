@@ -91,11 +91,11 @@ faculty or the liberated. Nutriment is that which conduces to the sustaining
 support of the faculties and the Great Elements. At the time of ingestion,
 visible form does not support its own faculty, the Eye, or the Great Elements
 belonging to it—still less the other Faculties, since visible form is not
-their cognitive Condition.
+their Condition.
 
 Even when something visible, while being seen, produces pleasure and
 gladness, the nutriment is the pleasant-feeling-bearing Contact that has that
-visible form as its cognitive Condition, not the visible form itself. This is
+visible form as its Support, not the visible form itself. This is
 confirmed by liberated persons, non-returners and arhats: although they may
 see pleasing food, its appearance does not provide the sustaining benefit in
 question.
@@ -113,7 +113,7 @@ The passage has a clear progression:
    category.
 4. An objector asks why visible form is excluded despite the visible meal
    being ingested.
-5. The reply defines nutriment by `anugraha`, distinguishes cognitive Condition
+5. The reply defines nutriment by `anugraha`, distinguishes Support
    from nourishing factor, and uses liberated persons as a discrimination
    test.
 
@@ -186,17 +186,17 @@ The Bhāṣya defines nutriment functionally:
       of faculties and Great Elements
 ```
 
-Visible form fails this criterion. Its relation to the Eye is a cognitive
+Visible form fails this criterion. Its relation to the Eye is a
 Condition for Cognition, not material support to what is sustained. It does
 not nourish the Eye merely by being visible, nor can it nourish the other
-Faculties for which it is not a cognitive Condition.
+Faculties for which it is not a Condition.
 
 This distinguishes the apparent unity called “food” into different causal
 roles:
 
 ```text
 visible form
-    cognitive Condition
+    Support
 
 odor + taste + tangible
     material morsel nutriment
@@ -206,7 +206,7 @@ pleasant-feeling-bearing contact
 ```
 
 When attractive appearance produces pleasure, the Contact taking that form
-as its cognitive Condition is nutriment; the Condition is not thereby
+as its Support is nutriment; the Support is not thereby
 identical with the nourishing operation.
 
 ## 8. The Liberated-Person Test
@@ -227,7 +227,7 @@ insufficient to establish technical nutriment.
 The argument does not say that liberated persons need no material support or
 cannot recognize attractiveness. It tests only the claim that visible form
 itself nourishes by producing conditioned pleasure. The absence of that
-affective support reveals that the form served as cognitive Condition, while Contact had
+affective support reveals that the form served as Support, while Contact had
 performed the nourishing function in susceptible continuums.
 
 ## 9. Interpretation
@@ -246,7 +246,7 @@ functional role
 ```
 
 An artifact may display beautifully without sustaining the process that uses
-it. A displayed form can be a cognitive Condition while a distinct
+it. A displayed form can be a Support while a distinct
 Contact-event produces the operational effect. Content, presentation,
 interaction, and maintenance therefore need separate provenance and typing.
 

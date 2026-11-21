@@ -6,7 +6,7 @@
 > sa punar maraṇāt pūrva upapattikṣaṇāt paraḥ // 3.13 //
 
 > Through one projection, this [intermediate existence] has the form of the
-> coming pre-rebirth existence. That existence, in turn, follows the moment
+> coming prior-time existence. That existence, in turn, follows the moment
 > of rebirth and precedes death.
 
 The pronoun changes referent across the verse. `Asau` denotes intermediate

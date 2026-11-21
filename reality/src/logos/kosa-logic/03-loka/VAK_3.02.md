@@ -33,44 +33,44 @@ The transmitted `tvaṣṭabhūmikam` resolves as `tu + aṣṭa-bhūmikam`. The
 Bhāṣya glosses distributive `pṛthak pṛthak` with `pratyekam`, “each
 separately.”
 
+**Grammar tokens.** The normalized stream opens sandhi and retains compounds as units. `tvaṣṭabhūmikam` is resolved as `tu aṣṭa-bhūmikam`; the Sanskrit witness above remains unchanged. The comparison with the Desire Realm and the first three dhyānas are supplied from the Bhāṣya, not added as Sanskrit tokens.
+
+```text
+# tokens: ūrdhvam saptadaśa-sthānaḥ rūpa-dhātuḥ pṛthak pṛthak dhyānam tri-bhūmikam tatra caturtham tu aṣṭa-bhūmikam
+```
+
 ## 4. Grammar
 
-The first clause locates and counts the next Realm:
+The verse first says that the Form Realm is above and has seventeen stations. The Bhāṣya supplies the comparison: above the Desire Realm. It then answers how the stations are distributed: *pṛthak pṛthak* means “each separately,” and the Bhāṣya identifies the first three dhyānas as the scope of that distribution. Each has three levels; *tu* contrasts the fourth, which has eight. *Tatra*, “there,” locates these dhyānas in the Form Realm.
 
-```text
-ūrdhvam [etasmāt kāmadhātoḥ]
-    saptadaśa-sthānaḥ
-    rūpa-dhātuḥ
+The feature grammar follows the verse's word order. `CASE`, `NUM`, and `GENDER` express agreement in the two nominal predications. `REF` connects “there” to the Form Realm. `SUPPLIED=prose` marks where the Bhāṣya resolves the comparison and the first-three scope; it does not add words to the token stream. `SEM` carries meanings that combine at each phrase. The grammar models the counts as predicates; it does not itself count seventeen stations or derive the sum.
+
+```nltk-fcfg
+% start S
+# tokens: ūrdhvam saptadaśa-sthānaḥ rūpa-dhātuḥ pṛthak pṛthak dhyānam tri-bhūmikam tatra caturtham tu aṣṭa-bhūmikam
+S[SEM=<(?realmclause & ?distribution & ?fourth)>, REF=?r] -> REALMCLAUSE[REF=?r, SEM=?realmclause] DISTRIBUTION[REF=?r, SEM=?distribution] FOURTH[REF=?r, SEM=?fourth]
+REALMCLAUSE[REF=?r, SEM=<(?above(?realm) & ?stations(?realm))>] -> ABOVE[SUPPLIED=prose, SEM=?above] STATIONS[CASE=nom, NUM=sg, GENDER=masc, SEM=?stations] REALM[CASE=nom, NUM=sg, GENDER=masc, REF=?r, SEM=?realm]
+ABOVE[SUPPLIED=prose, SEM=<\r.Above(r,desire_realm)>] -> 'ūrdhvam'
+STATIONS[CASE=nom, NUM=sg, GENDER=masc, SEM=<\r.SeventeenStations(r)>] -> 'saptadaśa-sthānaḥ'
+REALM[CASE=nom, NUM=sg, GENDER=masc, REF=form, SEM=<form_realm>] -> 'rūpa-dhātuḥ'
+DISTRIBUTION[REF=?r, SEM=<?dist(?levels,?place)>] -> EACH[SUPPLIED=prose, SEM=?dist] DHYANA[CASE=nom, NUM=sg, GENDER=neut] THREE[CASE=nom, NUM=sg, GENDER=neut, SEM=?levels] THERE[REF=?r, SEM=?place]
+EACH[SUPPLIED=prose, SEM=<\P r.(P(first_dhyana) & P(second_dhyana) & P(third_dhyana) & InRealm(first_dhyana,r) & InRealm(second_dhyana,r) & InRealm(third_dhyana,r))>] -> 'pṛthak' 'pṛthak'
+DHYANA[CASE=nom, NUM=sg, GENDER=neut] -> 'dhyānam'
+THREE[CASE=nom, NUM=sg, GENDER=neut, SEM=<\d.ThreeLevels(d)>] -> 'tri-bhūmikam'
+THERE[REF=form, SEM=<form_realm>] -> 'tatra'
+FOURTH[REF=form, SEM=<?levels(?d) & InRealm(?d,form_realm)>] -> ORDINAL[CASE=nom, NUM=sg, GENDER=neut, SEM=?d] CONTRAST EIGHT[CASE=nom, NUM=sg, GENDER=neut, SEM=?levels]
+ORDINAL[CASE=nom, NUM=sg, GENDER=neut, SEM=<fourth_dhyana>] -> 'caturtham'
+CONTRAST -> 'tu'
+EIGHT[CASE=nom, NUM=sg, GENDER=neut, SEM=<\d.EightLevels(d)>] -> 'aṣṭa-bhūmikam'
 ```
 
-The Bhāṣya supplies the point of comparison: “above this Desire Realm.”
-`Saptadaśa-sthānaḥ` predicates possession of seventeen stations of
-`rūpadhātuḥ`.
-
-The second clause distributes those stations through four dhyānas:
-
-```text
-tatra
-    pṛthak pṛthak
-    [prathama-dvitīya-tṛtīyaṃ] dhyānam tri-bhūmikam
-    caturtham tu aṣṭa-bhūmikam
+```nltk-dep
+'rūpa-dhātuḥ' -> 'ūrdhvam' | 'saptadaśa-sthānaḥ' | 'dhyānam' | 'caturtham'
+'dhyānam' -> 'pṛthak' | 'tri-bhūmikam' | 'tatra'
+'caturtham' -> 'tu' | 'aṣṭa-bhūmikam'
 ```
 
-The first three dhyānas each have three levels; the contrastive `tu` marks the
-fourth as eight-levelled:
-
-| Dhyāna | Levels in the seventeen-station reckoning |
-|---|---:|
-| first | 3 |
-| second | 3 |
-| third | 3 |
-| fourth | 8 |
-| **Total** | **17** |
-
-The Bhāṣya records a Kāśmīra alternative of sixteen. On that account,
-Mahābrahmā has a more elevated `sthāna` among the Brahmapurohitas but not a
-distinct `bhūmi`. The passage reports this alternative without explicitly
-adjudicating it.
+**Feature chart checkpoints.** `REALMCLAUSE` spans [0, 3), `DISTRIBUTION` [3, 8), `FOURTH` [8, 11), and the root [0, 11). The agreement features constrain the stated rules; the shared reference links the Realm with “there.” The fourth-clause referent is fixed in its rule. The dependency block records token vocabulary and a proposed analysis, not a second semantic derivation; it does not distinguish the two occurrences of *pṛthak*.
 
 ## 5. Translation
 
@@ -144,45 +144,57 @@ The names are Bhāṣya enumeration, not wording present in the Kārikā.
 
 ## 8. Logical Determination
 
-VAK 3.01 determined the first World System through sentient orders, locations,
-Cosmic Frame, and limits. VAK 3.02 adds vertical and intensional articulation:
+**Reading the formula.** The first clause says that the Form Realm is above the Desire Realm and has seventeen stations. The next says that the first, second, and third dhyānas are each three-levelled and belong to the Form Realm. The last says that the fourth is eight-levelled and belongs there. The comparison and the scope of the first three follow the Bhāṣya. The contrastive *tu* marks the distinction in the grammar; no additional logical connective for contrast is claimed.
 
-```text
-World System
-    Desire Realm (kāmadhātu)
-        differentiated principally by destiny and placement
-    Form Realm (rūpadhātu)
-        differentiated by dhyāna
-            bhūmi
-                sthāna
-                    inhabitant
+```nltk-sem
+above : \r.Above(r,desire_realm)
+three_levels : \d.ThreeLevels(d)
+eight_levels : \d.EightLevels(d)
 ```
 
-The relation `ūrdhvam` extends the World System; it does not leave it. Higher
-world therefore remains world:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Above(form_realm,desire_realm) & SeventeenStations(form_realm)) & (ThreeLevels(first_dhyana) & ThreeLevels(second_dhyana) & ThreeLevels(third_dhyana) & InRealm(first_dhyana,form_realm) & InRealm(second_dhyana,form_realm) & InRealm(third_dhyana,form_realm)) & (EightLevels(fourth_dhyana) & InRealm(fourth_dhyana,form_realm))
 
-```text
-vertical refinement
-    ≠ release from the World System
+# THEORY reported_kashmira
+# EXPECT reported_kashmira T
+ReportsSixteen(kashmiras,form_realm) & ElevatedWithin(mahabrahma,brahmapurohitas) & -DistinctGround(mahabrahma)
 
-dhyāna-ground
-    ≠ pāramārthika principle
+# THEORY rejected_three_for_fourth
+# EXPECT rejected_three_for_fourth F
+ThreeLevels(fourth_dhyana) & EightLevels(fourth_dhyana)
+
+# THEORY counterexample_rank_entails_ground
+# EXPECT counterexample_rank_entails_ground T
+exists x.(ElevatedWithin(x,brahmapurohitas) & -DistinctGround(x))
 ```
 
-The Kāśmīra alternative then forces a crucial type distinction:
-
-```text
-greater rank of sthāna
-    does not entail
-distinctness of bhūmi
+```nltk-valuation
+form_realm => form_world
+desire_realm => desire_world
+first_dhyana => dhyana_one
+second_dhyana => dhyana_two
+third_dhyana => dhyana_three
+fourth_dhyana => dhyana_four
+kashmiras => kashmira_group
+mahabrahma => maha
+brahmapurohitas => brahma_group
+Above => {(form_world,desire_world)}
+SeventeenStations => {form_world}
+ThreeLevels => {dhyana_one,dhyana_two,dhyana_three}
+EightLevels => {dhyana_four}
+InRealm => {(dhyana_one,form_world),(dhyana_two,form_world),(dhyana_three,form_world),(dhyana_four,form_world)}
+ReportsSixteen => {(kashmira_group,form_world)}
+ElevatedWithin => {(maha,brahma_group)}
+DistinctGround => {}
 ```
 
-Cardinality depends upon the criterion of structural individuation. On the
-seventeenfold account Mahābrahmā is counted as a distinct station; on the
-Kāśmīra sixteenfold account his superior position does not produce a new
-ground. A formal World System must therefore preserve both position and the
-ground on which position depends rather than treating every named rank as a
-new ontological level.
+**What the model tests.** The verse formula is true in this deliberately constructed model. The rejected reading assigns three levels to the fourth dhyāna and is false in that model. The final formula exhibits a counterexample to the proposed inference that elevated position entails a distinct ground: Mahābrahmā is elevated within the Brahmapurohitas but is not a distinct ground. That counterexample represents the **reported Kāśmīra account**, not an adjudication between the two counts. The status of the house analogy is left open in the paired Bhāṣya study.
+
+The counts `SeventeenStations`, `ThreeLevels`, and `EightLevels` are primitive predicates here. The model does not enumerate or prove the distinctness of the seventeen stations, or derive 17 from 3 + 3 + 3 + 8. The names of those stations and the sixteenfold alternative come from the Bhāṣya, not the verse grammar. Model satisfaction checks this interpretation's behavior; it does not establish the Sanskrit reading independently.
+
+The source distinction between station and ground also matters for the Organon World System interpretation in §9: a higher position within the Realm does not by itself establish a distinct ground, nor does upward placement itself state release from World. The latter is an interpretive distinction, not an extra predicate derived from *ūrdhvam*.
 
 ## 9. Interpretive Note
 

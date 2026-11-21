@@ -43,45 +43,44 @@ na
 `Darśanāt` is elliptical. The Bhāṣya supplies `dṛṣṭayo hi kuprajñāḥ`: wrong
 views are instances of faulty prajñā.
 
+**Grammar tokens.** Sandhi is opened in verse order: `cen na` becomes `cet na`. Compounds remain single tokens; the Sanskrit witness above remains unchanged. The first ablative completes the 3.28 argument, while the following words introduce and reject a new proposal.
+
+```text
+# tokens: saṃyojana-ādi-vacanāt ku-prajñā cet na darśanāt dṛṣṭeḥ tat-saṃprayuktatvāt prajñā-upakleśa-deśanāt
+```
+
 ## 4. Grammar
 
+The opening ablative, “because it is spoken of as a fetter and the like,” completes the preceding argument that Ignorance is a distinct Dharma. The next words begin a **new proposal**: “if [Ignorance is] faulty *prajñā*?” The reply is “no,” with the case of views as the first reason. The two parts should not be fused into “because it is a fetter, is it faulty *prajñā*?”
 
-The opening ablative completes the proof that ignorance is an operative
-factor:
+The Bhāṣya explains the elliptical appeal to views: wrong view is afflicted discriminative comprehension and is associated with Ignorance. Its argument invokes a specific doctrine of association: two factors of the same kind of *prajñā* are not associated in the relevant manner. It then cites the teaching that Ignorance defiles *prajñā*. An opponent proposes another reading of that defilement; the commentary records the challenge while maintaining the received distinction.
 
-```text
-saṃyojana-ādi-vacanāt
-    [avidyā dharmāntaram]
+The feature grammar follows the normalized verse order. `CASE=abl` marks the reason-expressions, and `CASE=gen` marks “of view.” `SUPPLIED=prose` supplies Ignorance as the subject of the proposed identity and resolves `tat`, “that,” to Ignorance. The grammar records a **proposal and its rejection**, not an unqualified statement that the proposal is true. Its semantic expression records the teaching of defilement; the premise needed for the association argument is stated separately in §8.
+
+```nltk-fcfg
+% start S
+# tokens: saṃyojana-ādi-vacanāt ku-prajñā cet na darśanāt dṛṣṭeḥ tat-saṃprayuktatvāt prajñā-upakleśa-deśanāt
+S[SEM=<(?prior & ?proposal & ?association & ?teaching)>] -> PRIOR[SEM=?prior] PROPOSAL[SEM=?proposal] ASSOCIATION[SEM=?association] TEACHING[SEM=?teaching]
+PRIOR[SUPPLIED=prose, SEM=<?description(ignorance)>] -> FETTER[CASE=abl, SEM=?description]
+FETTER[CASE=abl, SEM=<\x.DescribedAsFetterEtc(x)>] -> 'saṃyojana-ādi-vacanāt'
+PROPOSAL[SUPPLIED=prose, SEM=<(?proposed(ignorance) & ?rejected(ignorance) & ?reason(ignorance))>] -> FAULTY_PRAJNA[CASE=nom, NUM=sg, GENDER=fem, SEM=?proposed] IF NOT[SEM=?rejected] VIEW_REASON[CASE=abl, SEM=?reason]
+FAULTY_PRAJNA[CASE=nom, NUM=sg, GENDER=fem, SEM=<\x.ProposedAs(x,faulty_prajna)>] -> 'ku-prajñā'
+IF -> 'cet'
+NOT[SEM=<\x.RejectedAs(x,faulty_prajna)>] -> 'na'
+VIEW_REASON[CASE=abl, SEM=<\x.ReasonFromViews(x)>] -> 'darśanāt'
+ASSOCIATION[SUPPLIED=prose, SEM=<?association(?view,ignorance)>] -> VIEW[CASE=gen, NUM=sg, GENDER=fem, SEM=?view] ASSOCIATED[CASE=abl, SEM=?association]
+VIEW[CASE=gen, NUM=sg, GENDER=fem, SEM=<wrong_view>] -> 'dṛṣṭeḥ'
+ASSOCIATED[CASE=abl, SEM=<\x y.AssociatedWith(x,y)>] -> 'tat-saṃprayuktatvāt'
+TEACHING[SUPPLIED=prose, SEM=<?defilement(ignorance)>] -> DEFILEMENT[CASE=abl, SEM=?defilement]
+DEFILEMENT[CASE=abl, SEM=<\x.TaughtToDefile(x,prajna)>] -> 'prajñā-upakleśa-deśanāt'
 ```
 
-> Because it is spoken of as a fetter and so forth, ignorance is a distinct
-> operative factor.
-
-The proposed reduction and rejection are:
-
-```text
-avidyā
-    ku-prajñā cet?
-
-na
-    darśanāt
+```nltk-dep
+'na' -> 'saṃyojana-ādi-vacanāt' | 'ku-prajñā' | 'cet' | 'darśanāt' | 'tat-saṃprayuktatvāt' | 'prajñā-upakleśa-deśanāt'
+'tat-saṃprayuktatvāt' -> 'dṛṣṭeḥ'
 ```
 
-> If ignorance is faulty discriminative comprehension? No, because of the
-> case of views.
-
-Two ablatives give the reasons:
-
-```text
-dṛṣṭeḥ
-    avidyā-saṃprayuktatvāt
-
-avidyāyāḥ
-    prajñā-upakleśatvena deśanāt
-```
-
-> Because views are associated with ignorance, and because ignorance is
-> taught as a defilement of discriminative comprehension.
+**Feature chart checkpoints.** `PRIOR` spans [0, 1), `PROPOSAL` [1, 5), `ASSOCIATION` [5, 7), `TEACHING` [7, 8), and the root [0, 8). The grammar marks the case of the stated reasons; the commentary supplies the implicit subject and the reference of `tat`. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -95,9 +94,10 @@ avidyāyāḥ
 
 ### Bhāṣya-informed study translation
 
-> Since ignorance is spoken of as a fetter and the like, [is it] faulty
-> discriminative comprehension? No: views are associated with it, and
-> ignorance is taught to defile discriminative comprehension.
+> [Ignorance is a distinct Dharma] because it is spoken of as a fetter and
+> the like. If it is faulty discriminative comprehension—no: views are
+> associated with it, and ignorance is taught to defile discriminative
+> comprehension.
 
 ## 6. Philosophical Translation
 
@@ -106,7 +106,7 @@ In the source's argument, wrong view is a determinate instance of faulty
 discriminative comprehension; ignorance is distinct from that view, is
 associated with it, and is taught as defiling *prajñā*. The Bhāṣya does not
 settle ignorance's intrinsic nature: it questions the proposed definition as
-non-disclosure and leaves Dharmatrāta's “I-am” account under discussion.
+non-discernment and leaves Dharmatrāta's “I-am” account under discussion.
 
 In the Organon's inner-instrument Techne, *prajñā* is Science of Principles.
 This names the project-level function and is not a lexical gloss. The
@@ -151,57 +151,71 @@ avidyā
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** Ignorance is described as a fetter and the like. The proposal that it is faulty discriminative comprehension is rejected with reference to views; wrong view is associated with Ignorance, and Ignorance is taught to defile *prajñā*. `ProposedAs` and `RejectedAs` mark an argument's voices: they do not assert the proposed identity.
 
-### Non-identity through association
-
-The first proof has the form:
-
-```text
-dṛṣṭi is ku-prajñā
-
-dṛṣṭi is associated with avidyā
-
-therefore:
-avidyā is not identical with ku-prajñā
-in the relevant functional analysis
+```nltk-sem
+prior : DescribedAsFetterEtc(ignorance)
+proposal : ProposedAs(ignorance,faulty_prajna) & RejectedAs(ignorance,faulty_prajna) & ReasonFromViews(ignorance)
+association : AssociatedWith(wrong_view,ignorance)
+teaching : TaughtToDefile(ignorance,prajna)
 ```
 
-The Bhāṣya's argument requires wrong view and ignorance to remain distinct
-factors in the association it cites.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+DescribedAsFetterEtc(ignorance) & (ProposedAs(ignorance,faulty_prajna) & RejectedAs(ignorance,faulty_prajna) & ReasonFromViews(ignorance)) & AssociatedWith(wrong_view,ignorance) & TaughtToDefile(ignorance,prajna)
 
-### Non-identity through defilement
+# THEORY bhashya_view_and_association
+# EXPECT bhashya_view_and_association T
+WrongView(wrong_view) & FaultyPrajna(wrong_view) & PrajnaFactor(wrong_view) & AssociatedWith(wrong_view,ignorance) & -PrajnaFactor(ignorance)
 
-The second proof turns on the relation of defiler and defiled:
+# THEORY association_premise
+# EXPECT association_premise T
+all x.all y.((PrajnaFactor(x) & PrajnaFactor(y)) -> -AssociatedWith(x,y))
 
-```text
-avidyā defiles prajñā
+# THEORY rejected_ignorance_as_prajna_factor
+# EXPECT rejected_ignorance_as_prajna_factor F
+PrajnaFactor(ignorance) & AssociatedWith(wrong_view,ignorance)
 
-the defiling factor and what it defiles
-are distinct in this relation
+# THEORY competing_defilement_reading
+# EXPECT competing_defilement_reading T
+ReportsAlternative(opponent,mixed_prajna_reading) & MaintainsDistinctKind(received_account,ignorance)
 
-therefore:
-avidyā ≠ prajñā
+# THEORY dharmatrata_unresolved
+# EXPECT dharmatrata_unresolved T
+Proposes(dharmatrata,mayata_reading) & LeftOpen(mayata_reading)
 ```
 
-The Bhāṣya formulates the reductio: if ignorance were itself prajñā, how could
-it be a defilement of prajñā?
-
-### Two levels of error
-
-```text
-level 1:
-    dṛṣṭi / ku-prajñā
-    a determinate erroneous view
-
-level 2:
-    avidyā
-    the distinct factor associated with wrong view
-    and taught as defiling prajñā
+```nltk-valuation
+ignorance => ignorance_factor
+faulty_prajna => faulty_comprehension_kind
+wrong_view => view_factor
+prajna => comprehension_term
+opponent => opposing_interlocutor
+mixed_prajna_reading => alternative_defilement_reading
+received_account => received_description
+dharmatrata => dharmatrata_teacher
+mayata_reading => mayata_proposal
+DescribedAsFetterEtc => {ignorance_factor}
+ProposedAs => {(ignorance_factor,faulty_comprehension_kind)}
+RejectedAs => {(ignorance_factor,faulty_comprehension_kind)}
+ReasonFromViews => {ignorance_factor}
+AssociatedWith => {(view_factor,ignorance_factor)}
+TaughtToDefile => {(ignorance_factor,comprehension_term)}
+WrongView => {view_factor}
+FaultyPrajna => {view_factor}
+PrajnaFactor => {view_factor}
+ReportsAlternative => {(opposing_interlocutor,alternative_defilement_reading)}
+MaintainsDistinctKind => {(received_description,ignorance_factor)}
+Proposes => {(dharmatrata_teacher,mayata_proposal)}
+LeftOpen => {mayata_proposal}
 ```
 
-These relations establish a functional distinction; they do not, by
-themselves, provide a complete account of how every wrong view arises or
-settle the intrinsic nature of ignorance.
+**What the checks say.** In this model a wrong view is a *prajñā* factor associated with Ignorance. The separately stated association premise formalizes the Bhāṣya's rule, for this argument, that two *prajñā* factors cannot be associated in that manner. Together, those premises support the conclusion that Ignorance is not a *prajñā* factor. **Association alone would not establish that conclusion**: the doctrinal restriction is essential. This formal premise also rules out self-association; the precise technical scope of *saṃprayoga* requires further study. A separate tableau proof checks the inference from these stated premises; its validity depends on accepting them.
+
+The finite model records the opponent's alternative interpretation of defilement as an attributed proposal, not as a contradiction erased from the discussion. It also records Dharmatrāta's *mayatā* proposal as left open. The exact technical scope of *saṃprayoga*, the account of non-discernment, and the damaged wording of that proposal remain provisional in the paired Bhāṣya study. Rejecting the proposed identities here does not by itself furnish a complete account of Ignorance's intrinsic nature.
+
+The relation `TaughtToDefile(ignorance,prajna)` records the cited teaching. The formula does not infer a general logical rule that a defiling factor must always be numerically distinct from what it affects; the Bhāṣya's opponent explicitly tests that interpretation. In the Organon's inner-instrument Techne, Prajñā as Science of Principles remains the project-level determination in §6, not a meaning generated by this FOL model.
 
 ## 9. Interpretive Note
 
@@ -224,7 +238,7 @@ vak:VAK_3_29
     vak:continues vak:VAK_3_28 ;
     vak:rejectsIdentity vak:AvidyaAsFaultyPrajna ;
     vak:statesRelation vak:ViewAvidyaAssociation,
-        vak:AvidyaDefilesPrajna .
+        vak:AvidyaDefilesDiscriminativeComprehension .
 
 vak:FaultyPrajna
     a vak:CognitiveDetermination ;

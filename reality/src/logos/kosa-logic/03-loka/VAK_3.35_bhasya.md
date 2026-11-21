@@ -6,8 +6,8 @@
 > eko maule svaviṣayaḥ sarve 'ṣṭādaśa sāsravāḥ // 3.35 //
 
 > At the threshold of the Formless realm, four are directed to the Form realm,
-> one goes higher. In the fundamental [attainment], one has its own realm as
-> object. All eighteen have Influx.
+> one goes higher. In the fundamental [attainment], one has its own Condition.
+> All eighteen have Influx.
 
 The Bhāṣya completes the realm-distribution of Mental Rangings, calculates
 their possession at different levels, and then records another interpreter's
@@ -101,15 +101,15 @@ unchanged.
 The Mental Rangings connected with the Formless realm are now explained. At
 the threshold of the Formless realm—here, the threshold of the Essence of
 Infinite Space—there are four: Rangings through Form, Sound, Tangible, and
-Dharma. They are Form-directed because the fourth dhyāna is their cognitive
-Condition. Where their Conditions are separately delimited, these are
-counted distinctly; where Conditions are gathered together, there is only one
-Dharma-Ranging with a mixed cognitive Condition.
+Dharma. They are Form-directed because the fourth dhyāna is their
+Support. Where their Supports are separately delimited, these are
+counted distinctly; where Supports are gathered together, there is only one
+Dharma-Ranging with a mixed Support.
 
-One is upward-directed: the single Dharma-Ranging whose cognitive Condition
+One is upward-directed: the single Dharma-Ranging whose Support
 is the Formless realm. In a fundamental Formless attainment there is only one
-Dharma-Ranging and no other. It has its own realm as Condition. Fundamental
-Formless attainments do not take a lower realm as cognitive Condition, as
+Dharma-Ranging and no other. It has its own realm as Support. Fundamental
+Formless attainments do not take a lower realm as Support, as
 will be explained later.
 
 All these eighteen Mental Rangings have Influx; not one is without Influx.
@@ -145,8 +145,8 @@ dwellings: having seen Forms with the Eye, one becomes neither glad nor
 distressed but dwells equanimously, recollected and clearly comprehending;
 and so on through Cognizing Dharmas with Mind.
 
-An Arhat may have wholesome worldly gladness with Dharma as its cognitive
-Condition. What the sūtra intends to exclude is specifically the afflicted
+An Arhat may have wholesome worldly gladness with Dharma as its
+Support. What the sūtra intends to exclude is specifically the afflicted
 state that constitutes Mental Ranging.
 
 Those same states beginning with gladness become the thirty-six Teacher's
@@ -163,7 +163,7 @@ in many ways.
 Three layers must be kept distinct:
 
 1. The Vaibhāṣika distribution completes the map of realm-connection,
-   cognitive Condition, and possession for the eighteen Mental Rangings.
+   Support, and possession for the eighteen Mental Rangings.
 2. The verse and gloss state that all eighteen in this technical class are
    `sāsrava`, with Influx.
 3. An unnamed alternative interpreter, introduced by `apara āha`, accepts
@@ -184,21 +184,21 @@ At the threshold of the Essence of Infinite Space:
     Sound
     Tangible
     Dharma
-    cognitive Condition: fourth dhyāna
+    Support: fourth dhyāna
 
 1 upward-directed Ranging
     Dharma
-    cognitive Condition: Formless realm
+    Support: Formless realm
 ```
 
-The count of four assumes separately delimited cognitive Conditions. When the
-lower Conditions are taken collectively, the analysis counts one
-mixed-Condition Dharma-Ranging instead. Counting depends on whether
-Conditions are separately delimited or collectively gathered.
+The count of four assumes separately delimited Supports. When the
+lower Supports are taken collectively, the analysis counts one
+mixed-Support Dharma-Ranging instead. Counting depends on whether
+Supports are separately delimited or collectively gathered.
 
 In a fundamental Formless attainment only one own-field Dharma-Ranging
-remains. Its cognitive Condition is the Formless realm itself, and the Bhāṣya
-announces that the impossibility of a lower-realm cognitive Condition for fundamental
+remains. Its Support is the Formless realm itself, and the Bhāṣya
+announces that the impossibility of a lower-realm Support for fundamental
 formless attainments will be demonstrated later.
 
 ## 6. With Influx and Possessed Rangings
@@ -219,7 +219,7 @@ themselves establish freedom from Influx.
 The following possession calculation adds another axis. It does not merely
 ask which Rangings can occur at a level, but which a given being is endowed
 with according to birth, acquisition of wholesome higher-level consciousness,
-dispassion, affliction, meditative level, and cognitive Condition. Its closing
+dispassion, affliction, meditative level, and Support. Its closing
 instruction—follow the remainder by this method—shows that the prose supplies
 a generative rule rather than exhaustively reciting every case.
 
@@ -321,7 +321,7 @@ Concept `<Base, Essence, Principle>`.
 ## 10. Review Status
 
 This Study covers the complete natural unit at 149.01–150.11: the threshold
-and fundamental Formless distributions, separate and collective Condition
+and fundamental Formless distributions, separate and collective Support
 counting, the Influx status of all eighteen, the dense possession
 calculation, the creative-mind exception, the alternative sūtra reading, the
 six stable dwellings, and the attachment/renunciation division into thirty-six

@@ -1,13 +1,6 @@
-//! `LanguageModel` — the intensional counterpart to `Corpus`.
+//! Statistical n-gram language models.
 //!
-//! Where a [`Corpus`] is the **extensional** product of the dataset layer
-//! (the evidentiary three-frame triad of Sources, Documents, Annotations),
-//! a `LanguageModel` is the **intensional** product: a fitted distribution
-//! over an alphabet of words conditioned on a context window of
-//! `order - 1` preceding words.
-//!
-//! A semantic dataset in use is a `Corpus` paired with one or more
-//! `LanguageModel`s — evidence on one side, meaning on the other.
+//! A model scores a word given a context of up to `order - 1` preceding words.
 //!
 //! This module mirrors the NLTK `nltk.lm` package and provides:
 //!
@@ -25,14 +18,6 @@
 //!   [`StupidBackoff`], [`InterpolatedLanguageModel`],
 //!   [`WittenBellInterpolated`], [`AbsoluteDiscountingInterpolated`],
 //!   [`KneserNeyInterpolated`].
-//!
-//! In the seven-fold semantic support contract, `lm` is the Language fold. It owns the
-//! LanguageModel SubFeatures that transform or read a `Corpus`: tokenizer,
-//! stemmer, tagger, and parser. Their value forms — token, stem, tag, parse,
-//! and tree — live beside them so a Specific Model can declare logogenesis as a
-//! concrete SubFeature composition.
-//!
-//! [`Corpus`]: crate::collections::dataset::corpus::Corpus
 
 use rand::distributions::WeightedIndex;
 use rand::prelude::{Distribution, SeedableRng, StdRng};

@@ -31,7 +31,7 @@ use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, ValueReading,
 };
-use crate::collections::dataset::language::lm::Vocabulary;
+use crate::ml::nlp::lm::Vocabulary;
 use crate::collections::dataset::language::tagger::UnigramTagger;
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 

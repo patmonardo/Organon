@@ -35,34 +35,45 @@ The syntax opposes the objector's proposed transition-principle to the positive
 account: `na ... tu ...`—not the former, but the Base-series conditioned
 by affliction and karma.
 
+**Grammar tokens.** Sandhi is opened in verse order: `nātmāsti` becomes `na ātmā asti`, and `kleśakarmābhisaṃskṛtam` is kept as one normalized compound. The Sanskrit witness above remains unchanged. The interpretation of the Base-series as a continuum follows the Bhāṣya.
+
+```text
+# tokens: na ātmā asti skandha-mātram tu kleśa-karma-abhisaṃskṛtam antarābhava-saṃtatyā kukṣim eti pradīpavat
+```
+
 ## 4. Grammar
 
-The opening is categorical:
+The first clause says `na ātmā asti`: “no ātman exists.” The Bhāṣya specifies the ātman under dispute as an inner operator imagined to discard one set of Bases and connect another. It also permits “ātman” as a figurative designation for the Bases. The denial of the operator and the acceptance of a conventional designation must both remain visible.
 
-```text
-na ātmā asti
+The contrastive *tu* turns to the positive account. `Skandhamātram` and `kleśakarmābhisaṃskṛtam` agree in nominative neuter singular: only the Bases, conditioned by affliction and karma, reach the womb through the continuity of intermediate existence, like a flame. The Bhāṣya says that the Bases are momentary and do not themselves travel; it explains the arrival through their continuum, as with a momentary flame that reaches another place through a series.
+
+The feature grammar follows normalized verse order. `CASE`, `NUM`, and `GENDER` connect the Bases with “conditioned”; the instrumental names the mediating continuity, and the accusative names the womb reached. `SUPPLIED=prose` marks the specified inner-transmigrator reading and the Base-continuum interpretation. The `SEM` projection asserts the verse's denial of that operator and its positive account; it does not prove either from parsing.
+
+```nltk-fcfg
+% start S
+# tokens: na ātmā asti skandha-mātram tu kleśa-karma-abhisaṃskṛtam antarābhava-saṃtatyā kukṣim eti pradīpavat
+S[SEM=<(?denial & ?account)>] -> DENIAL[SUPPLIED=prose, SEM=?denial] ACCOUNT[SUPPLIED=prose, SEM=?account]
+DENIAL[SUPPLIED=prose, SEM=<?neg(?exists(?self))>] -> NEG[SEM=?neg] SELF[CASE=nom, NUM=sg, GENDER=masc, SEM=?self] EXISTS[PERS=third, NUM=sg, SEM=?exists]
+NEG[SEM=<\P.-P>] -> 'na'
+SELF[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.InnerTransmigrator(x)>] -> 'ātmā'
+EXISTS[PERS=third, NUM=sg, SEM=<\P.exists x.P(x)>] -> 'asti'
+ACCOUNT[SUPPLIED=prose, SEM=<(?kind(?series) & ?formation(?series) & ?movement(?series,?womb,?continuity) & ?simile(?series))>] -> BASE[CASE=nom, NUM=sg, GENDER=neut, SEM=?series, KIND=?kind] CONTRAST FORMED[CASE=nom, NUM=sg, GENDER=neut, SEM=?formation] CONTINUITY[CASE=ins, SEM=?continuity] WOMB[CASE=acc, SEM=?womb] GO[PERS=third, NUM=sg, SEM=?movement] FLAME[SEM=?simile]
+BASE[CASE=nom, NUM=sg, GENDER=neut, SEM=<base_continuum>, KIND=<\x.BaseContinuum(x)>] -> 'skandha-mātram'
+CONTRAST -> 'tu'
+FORMED[CASE=nom, NUM=sg, GENDER=neut, SEM=<\x.(ConditionedBy(x,affliction) & ConditionedBy(x,karma))>] -> 'kleśa-karma-abhisaṃskṛtam'
+CONTINUITY[CASE=ins, SEM=<intermediate_continuity>] -> 'antarābhava-saṃtatyā'
+WOMB[CASE=acc, SEM=<womb>] -> 'kukṣim'
+GO[PERS=third, NUM=sg, SEM=<\x y z.(Reaches(x,y) & Via(x,z))>] -> 'eti'
+FLAME[SEM=<\x.FlameAnalogy(x)>] -> 'pradīpavat'
 ```
 
-> No ātman exists.
-
-In the argumentative setting, an externalist infers such a principle from the
-language of a being passing through intermediate existence. Vasubandhu answers
-with the positive subject of the remaining construction:
-
-```text
-skandha-mātram tu
-    kleśa-karma-abhisaṃskṛtam
-    antarābhava-saṃtatyā
-    kukṣim eti
-    pradīpavat
+```nltk-dep
+'asti' -> 'na' | 'ātmā' | 'eti'
+'eti' -> 'skandha-mātram' | 'tu' | 'antarābhava-saṃtatyā' | 'kukṣim' | 'pradīpavat'
+'skandha-mātram' -> 'kleśa-karma-abhisaṃskṛtam'
 ```
 
-> Rather, the Base-series alone—formed by affliction and karma—enters the
-> womb through the continuity of intermediate existence, like a flame.
-
-`Kleśakarmābhisaṃskṛtam` agrees with the neuter singular
-`skandhamātram`. The instrumental `antarābhavasaṃtatyā` states the means or
-mediating continuity; `kukṣim` is the destination of `eti`.
+**Feature chart checkpoints.** `DENIAL` spans [0, 3), `ACCOUNT` [3, 10), and the root [0, 10). The grammar constrains the agreement of the Bases and their qualifier. `InnerTransmigrator` is a deliberately specified reading of the disputed ātman, not a formal treatment of every meaning of “self.” The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -114,92 +125,65 @@ no textual variant is silently resolved here.
 
 ## 8. Logical Determination
 
-### The externalist inference
+**Reading the verse formula.** There is no inner transmigrator of the kind specified in the Bhāṣya. A Base-continuum, conditioned by affliction and karma, reaches the womb through intermediate-existence continuity, like a flame. The formula translates the verse's `nātmāsti` with the particular predicate `InnerTransmigrator`; the Sanskrit itself says “no ātman exists,” and the prose immediately identifies the target of the dispute.
 
-```text
-Premise:
-    a sentient continuity dies,
-    traverses intermediate existence,
-    and enters another birth
-
-Externalist conclusion:
-    an individually persistent principle
-    must perform the traversal
+```nltk-sem
+denial : -exists x.InnerTransmigrator(x)
+formation : \x.(ConditionedBy(x,affliction) & ConditionedBy(x,karma))
+transition : \x y z.(Reaches(x,y) & Via(x,z))
 ```
 
-Vasubandhu rejects the inference because the transition has already received a
-sufficient causal articulation.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+-exists x.InnerTransmigrator(x) & (BaseContinuum(base_continuum) & (ConditionedBy(base_continuum,affliction) & ConditionedBy(base_continuum,karma)) & (Reaches(base_continuum,womb) & Via(base_continuum,intermediate_continuity)) & FlameAnalogy(base_continuum))
 
-### Positive transition account
+# THEORY figurative_designation
+# EXPECT figurative_designation T
+FigurativelyDesignated(base_continuum,self_term) & BaseContinuum(base_continuum) & -InnerTransmigrator(base_continuum)
 
-```text
-kleśa + karma
-    form and project
-        ↓
-skandha-series
-        ↓
-antarābhava-saṃtati
-        ↓
-womb-entry
-        ↓
-new embodied Base-phase
+# THEORY momentary_member_and_continuum
+# EXPECT momentary_member_and_continuum T
+BaseEvent(base_event) & Momentary(base_event) & -TravelsBetweenLives(base_event) & Reaches(base_continuum,womb)
+
+# THEORY rejected_inner_traveler
+# EXPECT rejected_inner_traveler F
+exists x.InnerTransmigrator(x)
+
+# THEORY opponent_reported
+# EXPECT opponent_reported T
+ReportsInference(externalists,transmigration,inner_self_claim) & -exists x.InnerTransmigrator(x)
 ```
 
-The conclusion is not discontinuity. It is more highly determined continuity.
-
-### Force of `skandhamātra`
-
-At the rebirth locus:
-
-```text
-required explanatory terms
-    = skandha
-      + kleśa
-      + karma
-      + saṃtati
-      + birth-conditions
-
-additional individual transition-principle
-    contributes no required causal operation
+```nltk-valuation
+base_continuum => base_series
+intermediate_continuity => intermediate_series
+affliction => afflictions
+karma => karmic_action
+womb => womb_locus
+self_term => conventional_self
+base_event => momentary_base
+externalists => opponent_group
+transmigration => transmigration_claim
+inner_self_claim => independent_self_claim
+InnerTransmigrator => {}
+BaseContinuum => {base_series}
+ConditionedBy => {(base_series,afflictions),(base_series,karmic_action)}
+Reaches => {(base_series,womb_locus)}
+Via => {(base_series,intermediate_series)}
+FlameAnalogy => {base_series}
+FigurativelyDesignated => {(base_series,conventional_self)}
+BaseEvent => {momentary_base}
+Momentary => {momentary_base}
+TravelsBetweenLives => {}
+ReportsInference => {(opponent_group,transmigration_claim,independent_self_claim)}
 ```
 
-This is the Buddhist victory. The empirical or cosmological proprietor is not
-needed to explain moral continuity, transition, or embodiment.
+**What the checks say.** The model represents the denial of the specified inner operator alongside the positive conditioned continuum. It separately records the Bhāṣya's allowance for figurative self-designation and its distinction between a momentary Base-event and the continuum said to reach the womb. The opponent's inference is a report, not an assertion that the inferred ātman exists.
 
-### Flame-model
+The model stipulates an empty extension for `InnerTransmigrator`; its false existential checks that stipulated interpretation, not an independent proof that there is no self. `FlameAnalogy` records the comparison but does not derive causal succession, and `Via` does not model every link of the intermediate series. The scriptural quotation “when this exists, that comes to be” introduces dependent arising in the Bhāṣya; the complete account cannot be proven from this finite valuation.
 
-```text
-flame₁
-    conditions flame₂
-        conditions flame₃
-
-serial dependence
-    preserves continuity of ignition
-    through successive flame-events
-```
-
-The relevant likeness is causal succession. The detailed physics of flame is
-not itself the doctrinal conclusion.
-
-### Limit of the demonstrated conclusion
-
-This verse establishes causal sufficiency for the rebirth-process:
-
-```text
-World-process explained
-    without an added individual transition-principle
-```
-
-It does not analyze:
-
-```text
-nirodha-samāpatti
-the unconditioned determinations in dharmadhātu
-the Pāramārthika comprehension of the World System
-```
-
-Those questions cannot be decided merely by showing that an empirical
-traveler is absent from the rebirth mechanism.
+The Bhāṣya concludes that a continuum conditioned by affliction and karma reaches the womb without the proposed operator. Its `skandhamātram` explanation at 129.18 rests on a disclosed substantive repair in the paired study. The Organon's Base–Essence–Principle interpretation remains in §9, distinct from the formal projection of this local dispute.
 
 ## 9. Interpretive Note
 

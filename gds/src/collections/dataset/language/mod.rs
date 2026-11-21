@@ -2,7 +2,6 @@
 mod component;
 mod frames;
 pub mod grammar;
-pub mod lm;
 mod manifest;
 pub mod module;
 pub mod parse;
@@ -13,6 +12,7 @@ pub mod stemmer;
 pub mod tag;
 pub mod tagger;
 pub use crate::collections::dataset::core::taxonomy;
+pub use crate::ml::nlp::lm;
 pub mod text;
 pub mod token;
 pub mod tokenizer;

@@ -6,8 +6,8 @@
 > akliṣṭāvyākṛtā eva sattvākhyā nāntarābhavaḥ // 3.04 //
 
 > Among those [Realms] are five destinies, named from naraka onward. They
-> alone are unafflicted-indeterminate and designated as beings; intermediate
-> existence is not one of them.
+> are exclusively unafflicted-indeterminate and are designated as beings;
+> intermediate existence is not one of them.
 
 The qualification “according to the Vaibhāṣika determination” is required by
 the complete commentary. The Bhāṣya first argues that the destinies are

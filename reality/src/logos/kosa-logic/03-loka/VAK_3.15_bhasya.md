@@ -5,7 +5,7 @@
 > viparyastamatir yāti gatideśaṃ riraṃsayā /
 > gandhasthānābhikāmo 'nyaḥ ūrdhvapādas tu nārakaḥ // 3.15 //
 
-> With inverted perception, it goes to the place of its destiny through
+> With inverted understanding, it goes to the place of its destiny through
 > longing. Another is drawn toward scent or a place; the naraka-bound,
 > however, goes feet upward.
 

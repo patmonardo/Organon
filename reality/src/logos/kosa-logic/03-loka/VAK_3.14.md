@@ -33,34 +33,39 @@ The Bhāṣya construes the first compound distributively: visible to
 intermediate beings of the same class and visible to a purified divine eye.
 It does not make `sajāti` qualify the eye.
 
+**Grammar tokens.** The normalized stream keeps each compound as one token and restores the final visarga of the pronoun `saḥ`. The Sanskrit witness above remains unchanged. The subject is identified as intermediate existence from the preceding context; the two kinds of observer and destination-fixity follow the Bhāṣya.
+
+```text
+# tokens: sajāti-śuddha-divyākṣi-dṛśyaḥ karmarddhi-vegavān sakalākṣaḥ apratighavān anivartyaḥ saḥ gandhabhuk
+```
+
 ## 4. Grammar
 
-The verse is a sequence of predicates sharing one subject, `saḥ`, which
-refers to the intermediate being established in the preceding verses:
+A sequence of predicates describes `saḥ`, “that one”: the intermediate being introduced in the preceding verses. It is visible to intermediate beings of the same class and to those with a purified divine eye; it has the speed of karmic power, complete Faculties, and no ordinary material obstruction; it cannot be turned back; and it feeds on scent.
 
-```text
-saḥ [antarābhavaḥ]
-    sajāti-śuddha-divyākṣi-dṛśyaḥ
-    karmarddhi-vega-vān
-    sakala-akṣaḥ
-    apratigha-vān
-    anivartyaḥ
-    gandha-bhuk [asti]
+The first compound has two kinds of observer. The Bhāṣya does not make “same class” an adjective of the divine eye. It explains *anivartya* as not changing the destiny toward which this intermediate existence is projected, rather than a simple inability to reverse direction. Its explanation of scent as subtle nutriment concerns a Desire Realm intermediate being.
+
+The feature grammar follows the normalized verse order. The common nominative masculine singular features connect the predicates to the resumed subject. `REF` fixes the subject supplied from context; `SUPPLIED=prose` marks the Bhāṣya-informed meanings of the compounds. `SEM` combines the six descriptions around the same referent. The visibility predicates summarize the two kinds of access; they do not claim that every possible observer has been exhaustively classified.
+
+```nltk-fcfg
+% start S
+# tokens: sajāti-śuddha-divyākṣi-dṛśyaḥ karmarddhi-vegavān sakalākṣaḥ apratighavān anivartyaḥ saḥ gandhabhuk
+S[SEM=<?profile(?subject) & ?food(?subject)>] -> PROFILE[CASE=?c, NUM=?n, GENDER=?g, REF=?r, SEM=?profile] SUBJECT[CASE=?c, NUM=?n, GENDER=?g, REF=?r, SEM=?subject] FOOD[CASE=?c, NUM=?n, GENDER=?g, SEM=?food]
+PROFILE[CASE=?c, NUM=?n, GENDER=?g, REF=intermediate, SUPPLIED=prose, SEM=<\x.(?visibility(x) & ?speed(x) & ?faculties(x) & ?unobstructed(x) & ?fixed(x))>] -> VISIBILITY[CASE=?c, NUM=?n, GENDER=?g, SEM=?visibility] SPEED[CASE=?c, NUM=?n, GENDER=?g, SEM=?speed] FACULTIES[CASE=?c, NUM=?n, GENDER=?g, SEM=?faculties] PASSAGE[CASE=?c, NUM=?n, GENDER=?g, SEM=?unobstructed] FIXED[CASE=?c, NUM=?n, GENDER=?g, SEM=?fixed]
+VISIBILITY[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.(VisibleToSameClass(x) & VisibleToPurifiedDivineEye(x))>] -> 'sajāti-śuddha-divyākṣi-dṛśyaḥ'
+SPEED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.HasKarmicSpeed(x)>] -> 'karmarddhi-vegavān'
+FACULTIES[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.CompleteFaculties(x)>] -> 'sakalākṣaḥ'
+PASSAGE[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.Unobstructed(x)>] -> 'apratighavān'
+FIXED[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.FixedDestiny(x)>] -> 'anivartyaḥ'
+SUBJECT[CASE=nom, NUM=sg, GENDER=masc, REF=intermediate, SEM=<intermediate_being>] -> 'saḥ'
+FOOD[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.FeedsOnScent(x)>] -> 'gandhabhuk'
 ```
 
-The Bhāṣya sharpens two compounds:
-
-```text
-karmarddhi-vega
-    speed of extraordinary movement produced by karma
-
-anivartya
-    unable to turn away from the destiny
-    toward which the transition was projected
+```nltk-dep
+'saḥ' -> 'sajāti-śuddha-divyākṣi-dṛśyaḥ' | 'karmarddhi-vegavān' | 'sakalākṣaḥ' | 'apratighavān' | 'anivartyaḥ' | 'gandhabhuk'
 ```
 
-Thus `anivartya` concerns destination-fixity, not merely the inability to turn
-around spatially.
+**Feature chart checkpoints.** `PROFILE` spans [0, 5), `SUBJECT` [5, 6), `FOOD` [6, 7), and the root [0, 7). Agreement features constrain the shared subject and predicates. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -109,79 +114,61 @@ made in the official study.
 
 ## 8. Logical Determination
 
-### Visibility is access-controlled
+**Reading the verse formula.** One intermediate being is visible to its own class and to the purified divine eye; has karmic speed and complete Faculties; is unobstructed and fixed to its projected destiny; and feeds on scent. The visibility conditions are separate: same-class visibility does not mean the divine eye must belong to the same class. The Bhāṣya glosses the Faculties here as five and discusses scent specifically for the Desire Realm.
 
-```text
-CanSee(observer, antarābhava)
-    if SameIntermediateClass(observer, antarābhava)
-    or HasPurifiedDivineEye(observer)
+```nltk-sem
+visibility : \x.(VisibleToSameClass(x) & VisibleToPurifiedDivineEye(x))
+transit : \x.(HasKarmicSpeed(x) & Unobstructed(x) & FixedDestiny(x))
 ```
 
-The Bhāṣya reports, under `apare` (“others say”), a further hierarchy in which
-deva intermediate beings see all classes and other classes have successively
-restricted visibility. That hierarchy is reported rather than adopted as the
-unqualified voice of Vasubandhu.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(VisibleToSameClass(intermediate_being) & VisibleToPurifiedDivineEye(intermediate_being) & HasKarmicSpeed(intermediate_being) & CompleteFaculties(intermediate_being) & Unobstructed(intermediate_being) & FixedDestiny(intermediate_being)) & FeedsOnScent(intermediate_being)
 
-### Transit is powered and constrained by one projection
+# THEORY two_visibility_routes
+# EXPECT two_visibility_routes T
+SameIntermediateClass(class_observer,intermediate_being) & Sees(class_observer,intermediate_being) & HasPurifiedDivineEye(divine_observer) & -SameIntermediateClass(divine_observer,intermediate_being) & Sees(divine_observer,intermediate_being)
 
-```text
-ākṣepa
-    projects a determinate gati
-        ↓
-karmarddhi-vega
-    rapidly conducts the intermediate configuration
-        ↓
-apratigha
-    ordinary material resistance does not arrest transit
-        ↓
-anivartya
-    the projected gati cannot be exchanged for another
-        ↓
-upapatti-sāmagrī
-    completion of rebirth-conditions
-        ↓
-upapatti
+# THEORY rejected_eye_requires_same_class
+# EXPECT rejected_eye_requires_same_class F
+all x.(HasPurifiedDivineEye(x) -> SameIntermediateClass(x,intermediate_being))
+
+# THEORY duration_positions_reported
+# EXPECT duration_positions_reported T
+ReportsDuration(venerable_teachers,until_conditions) & ReportsDuration(vasumitra,seven_days_renewable) & ReportsDuration(other_teachers,seven_weeks) & ReportsDuration(vaibhashikas,short_time)
 ```
 
-The Bhāṣya says that even Buddhas cannot block the operative karmic movement
-because that karma is stronger with respect to this particular result. This
-is a local causal determination, not a general hierarchy placing karma above
-Buddhahood.
-
-### The transition configuration is Faculty-complete
-
-```text
-sakalākṣa
-    = samagra-pañcendriya
-    = complete possession of the five sensory Faculties
+```nltk-valuation
+intermediate_being => transition_being
+class_observer => same_class_viewer
+divine_observer => divine_eye_viewer
+venerable_teachers => venerable_group
+vasumitra => vasumitra_teacher
+other_teachers => other_group
+vaibhashikas => vaibhashika_group
+until_conditions => condition_bound
+seven_days_renewable => renewable_week
+seven_weeks => seven_week_account
+short_time => short_account
+VisibleToSameClass => {transition_being}
+VisibleToPurifiedDivineEye => {transition_being}
+HasKarmicSpeed => {transition_being}
+CompleteFaculties => {transition_being}
+Unobstructed => {transition_being}
+FixedDestiny => {transition_being}
+FeedsOnScent => {transition_being}
+SameIntermediateClass => {(same_class_viewer,transition_being)}
+Sees => {(same_class_viewer,transition_being),(divine_eye_viewer,transition_being)}
+HasPurifiedDivineEye => {divine_eye_viewer}
+ReportsDuration => {(venerable_group,condition_bound),(vasumitra_teacher,renewable_week),(other_group,seven_week_account),(vaibhashika_group,short_account)}
 ```
 
-Intermediate existence is therefore specified as a functioning sentient
-configuration, not merely an abstract interval.
+**What the checks say.** The model includes one observer of the same class and one purified-divine-eye observer who is not in that class; both see the intermediate being. The false universal catches a reading that requires every purified-divine-eye observer to be of the same class. The two unary visibility predicates in the verse formula and the relational examples are stipulated separately: the model does not define one in terms of the other or prove a universal visibility rule.
 
-### Nutriment and duration
+`CompleteFaculties`, `Unobstructed`, and `FixedDestiny` are compact predicates, not an enumeration of the five Faculties, a physical theory of passage, or a proof of karmic determinism. The formula uses a contextual individual; it does not assert that all intermediate beings in every Realm eat scent. Model satisfaction checks this representation, not the historical or empirical truth of the account.
 
-For a Desire Realm intermediate being:
-
-```text
-nutriment
-    = subtle scent
-    ≠ gross morsel-food
-```
-
-The Bhāṣya further reports that its duration has no fixed independent measure:
-
-```text
-remain in intermediate existence
-    until upapatti-sāmagrī is obtained
-
-no separately projected intermediate lifespan
-    because transition and coming birth
-    belong to one class-continuity
-```
-
-The attributed answer comes from unnamed `bhadantaḥ`; its exact authority
-remains open for direct Bhāṣya study.
+The Bhāṣya's duration question receives several attributed answers: no fixed rule until conditions are complete, seven renewable days, seven weeks, and a short time. The reports are all present as reports in the model, not asserted as a single compatible duration. The following arguments about seasonal rebirth and possible substitution of similar classes remain in the paired Bhāṣya study; the final objection appeals to one karmic projection.
 
 ## 9. Interpretive Note
 
@@ -201,7 +188,7 @@ Faculty schema
 obstruction rule
 destination constraint
 support mode
-termination condition
+reported duration conditions
 ```
 
 This is Transcendental Technē as our project characterization. The subtle
@@ -255,8 +242,7 @@ loka:IntermediateOperatingProfile a organon:TransitionProfile ;
     organon:hasFacultyProfile loka:CompleteFiveFaculties ;
     organon:hasPassageRule loka:OrdinaryMatterNonObstruction ;
     organon:hasDestinationRule loka:ProjectedDestinyFixity ;
-    organon:hasNutriment loka:SubtleScent ;
-    organon:hasTerminationCondition loka:CompleteRebirthConditions .
+    organon:hasNutriment loka:SubtleScent .
 
 loka:ClassOrPurifiedVisionAccess a organon:VisibilityRule ;
     organon:permitsObserver loka:SameClassIntermediateBeing,
@@ -266,7 +252,8 @@ loka:ProjectedDestinyFixity a organon:TransitionConstraint ;
     organon:projects loka:OneDestiny ;
     organon:allowsDestinationSwitching false .
 
-loka:IntermediateDuration a organon:ConditionBoundDuration ;
+loka:UnfixedDurationAccount a organon:ConditionBoundDuration ;
+    organon:attributedTo loka:UnnamedVenerableTeachers ;
     organon:endsWhen loka:CompleteRebirthConditions ;
     organon:hasSeparateLifespanProjection false .
 ```

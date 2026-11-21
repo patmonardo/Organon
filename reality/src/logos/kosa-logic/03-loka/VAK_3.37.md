@@ -33,6 +33,15 @@ siddhānnapānavad vastu tasmin bhavacatuṣṭaye // 3.37 //
 the grain that possesses or is enclosed by a husk: Karma joined with the
 Affliction-enclosure established in 3.36.
 
+**Grammar tokens.** Sandhi is opened in verse order: `tathaivauṣadhi-`
+becomes `tathā eva auṣadhi-`, and `siddhānna-` becomes `siddha-anna-`.
+Editorial hyphens expose the principal compounds. The verse above remains
+unchanged.
+
+```text
+# tokens: tuṣi-taṇḍula-vat karma tathā eva auṣadhi-puṣpa-vat siddha-anna-pāna-vat vastu tasmin bhava-catuṣṭaye
+```
+
 ## 4. Grammar
 
 
@@ -68,6 +77,42 @@ tasmin bhava-catuṣṭaye
 
 The Bhāṣya enumerates the four modes as Intermediate Becoming, Rebirth
 Becoming, Life-course Becoming, and Death Becoming.
+
+The feature chart keeps `karma` and `vastu` as distinct neuter singular
+subjects. `TOPIC` connects each to its own similes; the locative agreement
+of `tasmin` with `bhava-catuṣṭaye` situates the causal process in the fourfold
+Becoming; that process is supplied by the Bhāṣya context. `SUPPLIED=prose` marks the Bhāṣya's unpacking of plant and flower
+and the determination of Vastu as maturation-result. The semantic predicates
+record comparisons, not identities or a causal theory derived by grammar.
+
+```nltk-fcfg
+% start S
+# tokens: tuṣi-taṇḍula-vat karma tathā eva auṣadhi-puṣpa-vat siddha-anna-pāna-vat vastu tasmin bhava-catuṣṭaye
+S[SEM=<(?karma & ?thing & ?location)>] -> KARMA_CLAUSE[TOPIC=?k, SEM=?karma] THING_CLAUSE[TOPIC=?v, SEM=?thing] LOCATION[TOPIC=?v, SEM=?location]
+KARMA_CLAUSE[TOPIC=?k, SUPPLIED=prose, SEM=<(?grain(?subject) & ?plant_flower(?subject))>] -> GRAIN[SEM=?grain] KARMA[CASE=nom, NUM=sg, GENDER=neut, TOPIC=?k, SEM=?subject] THUS INDEED PLANT_FLOWER[SEM=?plant_flower]
+GRAIN[SEM=<\x.LikeHuskedGrain(x)>] -> 'tuṣi-taṇḍula-vat'
+KARMA[CASE=nom, NUM=sg, GENDER=neut, TOPIC=karma, SEM=<karma>] -> 'karma'
+THUS -> 'tathā'
+INDEED -> 'eva'
+PLANT_FLOWER[SEM=<\x.(LikePlant(x) & LikeFlower(x))>] -> 'auṣadhi-puṣpa-vat'
+THING_CLAUSE[TOPIC=?v, SUPPLIED=prose, SEM=<?food(?subject)>] -> FOOD_DRINK[SEM=?food] THING[CASE=nom, NUM=sg, GENDER=neut, TOPIC=?v, SEM=?subject]
+FOOD_DRINK[SEM=<\x.LikePreparedFoodDrink(x)>] -> 'siddha-anna-pāna-vat'
+THING[CASE=nom, NUM=sg, GENDER=neut, TOPIC=vastu, SEM=<vastu>] -> 'vastu'
+LOCATION[TOPIC=vastu, SUPPLIED=prose, SEM=<(FourfoldBecoming(?becoming) & LocatedIn(causal_process,?becoming))>] -> THAT[CASE=loc, NUM=?n, GENDER=?g] BECOMING[CASE=loc, NUM=?n, GENDER=?g, SEM=?becoming]
+THAT[CASE=loc, NUM=sg, GENDER=neut] -> 'tasmin'
+BECOMING[CASE=loc, NUM=sg, GENDER=neut, SEM=<becoming_group>] -> 'bhava-catuṣṭaye'
+```
+
+```nltk-dep
+'karma' -> 'tuṣi-taṇḍula-vat' | 'auṣadhi-puṣpa-vat' | 'vastu'
+'auṣadhi-puṣpa-vat' -> 'tathā' | 'eva'
+'vastu' -> 'siddha-anna-pāna-vat' | 'bhava-catuṣṭaye'
+'bhava-catuṣṭaye' -> 'tasmin'
+```
+
+The root spans nine normalized tokens. The proposed dependency analysis is
+a structural sketch; `TOPIC` identifies which comparison is attached to
+which subject, not a causal connection proven by the parser.
 
 ## 5. Translation
 
@@ -138,75 +183,90 @@ Vastu  → names the matured Thing available for experience
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** Karma is compared with a husked grain, a
+plant, and a flower; Vastu with prepared food and drink, within the
+fourfold Becoming. The chart names those comparisons without deriving the
+Bhāṣya's explanatory claims from them.
 
-### Three Karma analogies, three determinations
-
-```text
-husked grain:
-    Karma + Affliction-enclosure
-        → retains germinative capacity
-
-plant:
-    Karma ripens
-        → reaches its terminus in fruit
-        → does not repeatedly emit new vipākas after maturation
-
-flower:
-    Karma
-        → proximate cause of vipāka-arising
+```nltk-sem
+karma : LikeHuskedGrain(karma) & (LikePlant(karma) & LikeFlower(karma))
+thing : LikePreparedFoodDrink(vastu)
+location : FourfoldBecoming(becoming_group) & LocatedIn(causal_process,becoming_group)
 ```
 
-The analogies distinguish retention of capacity, terminal maturation, and
-causal proximity. They are not interchangeable images of generic growth.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LikeHuskedGrain(karma) & (LikePlant(karma) & LikeFlower(karma))) & LikePreparedFoodDrink(vastu) & (FourfoldBecoming(becoming_group) & LocatedIn(causal_process,becoming_group))
 
-### Maturation-result Thing is not recursively productive
+# THEORY causal_roles
+# EXPECT causal_roles T
+Karma(producing_karma) & MaturationResult(result_case) & ProximateCauseOf(producing_karma,result_case) & AvailableForExperience(result_case)
 
-```text
-Karma
-    → Thing called maturation-result
+# THEORY no_result_as_direct_maturation_cause
+# EXPECT no_result_as_direct_maturation_cause T
+all x.all y.((MaturationResult(x) & MaturationResult(y)) -> -DirectMaturationCause(x,y))
 
-Thing called maturation-result
-    ↛ another maturation-result merely by being a result
+# THEORY result_can_cause_result_by_itself
+# EXPECT result_can_cause_result_by_itself F
+exists x.exists y.(MaturationResult(x) & MaturationResult(y) & DirectMaturationCause(x,y))
+
+# THEORY liberation_argument
+# EXPECT liberation_argument T
+all x.(EveryResultGeneratesResult(x) -> LiberationImpossible(x))
+
+# THEORY becoming_members
+# EXPECT becoming_members T
+BecomingMember(becoming_group,intermediate) & BecomingMember(becoming_group,rebirth) & BecomingMember(becoming_group,life_course) & BecomingMember(becoming_group,death)
 ```
 
-The Bhāṣya states the modal consequence:
-
-```text
-if every maturation-result necessarily produced another,
-    then no terminal condition could occur;
-
-if no terminal condition could occur,
-    liberation would be impossible.
+```nltk-valuation
+karma => karma_kind_d
+vastu => vastu_kind_d
+causal_process => causal_process_d
+becoming_group => becoming_group_d
+producing_karma => karma_d
+result_case => result_d
+intermediate => intermediate_d
+rebirth => rebirth_d
+life_course => life_course_d
+death => death_d
+LikeHuskedGrain => {karma_kind_d}
+LikePlant => {karma_kind_d}
+LikeFlower => {karma_kind_d}
+LikePreparedFoodDrink => {vastu_kind_d}
+FourfoldBecoming => {becoming_group_d}
+LocatedIn => {(causal_process_d,becoming_group_d)}
+Karma => {karma_d}
+MaturationResult => {result_d}
+ProximateCauseOf => {(karma_d,result_d)}
+AvailableForExperience => {result_d}
+DirectMaturationCause => {(karma_d,result_d)}
+EveryResultGeneratesResult => {hypothetical_system_d}
+LiberationImpossible => {hypothetical_system_d}
+BecomingMember => {(becoming_group_d,intermediate_d),(becoming_group_d,rebirth_d),(becoming_group_d,life_course_d),(becoming_group_d,death_d)}
 ```
 
-Therefore the distinction between productive cause and consumable result is
-not taxonomic decoration. It is required for the intelligibility of release.
+**What the checks say.** The Bhāṣya compares Karma with a husked grain,
+a plant, and a flower to distinguish enclosure by Affliction, maturation,
+and proximity to result. The plant passage's negative is **conjecturally
+supplied** in the paired study; the model does not use that uncertain reading
+as a settled universal rule.
 
-### Fourfold Becoming
+The prepared-food comparison concerns Vastu specifically as
+maturation-result: it is available for experience, whereas a
+maturation-result does not itself produce another maturation-result in later
+births. The model's `DirectMaturationCause` represents this limited causal
+relation. Its negative does not say that a matured situation cannot become an
+occasion for new Affliction and Karma under further conditions.
 
-```text
-antarābhava
-    → upapattibhava
-        → pūrvakālabhava
-            → maraṇabhava
-                → [conditional transition]
-```
-
-The last arrow is not automatic. A renewed Intermediate Becoming depends on
-the Affliction–Karma conditions established in 3.36–3.37. The four modes
-classify the birth-continuum; they do not constitute a self-driving substance.
-
-### Functional determination replaces bare inventory
-
-```text
-named factor       functional determination
-------------       ------------------------
-Affliction         enables recurrence
-Karma              bears productive maturation
-Vastu              names matured result
-```
-
-Each factor remains distinct through its causal role in the whole.
+The liberation formula renders the Bhāṣya's conditional argument in a
+finite illustration: if a system necessarily produced one result from every
+result, liberation would be impossible. It is not an independent proof of
+liberation or a formal treatment of necessity. The four members in the
+valuation correspond to Intermediate, Rebirth, Life-course, and Death
+Becoming. `FourfoldBecoming` is stipulated; the FOL formula lists the four
+without itself proving an exhaustive count.
 
 ## 9. Interpretive Note
 

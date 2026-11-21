@@ -35,52 +35,58 @@ pañcapratighasaṃsparśaḥ ṣaṣṭho 'dhivacanāhvayaḥ // 3.30 //
 The supplied Devanāgarī/IAST compresses `pañca-pratigha-saṃsparśāḥ`; the
 plural predicate is understood from `pañca`, as confirmed by the Bhāṣya.
 
+**Grammar tokens.** Sandhi is opened in verse order: `tv arūpiṇaḥ` becomes `tu arūpiṇaḥ`, and `ṣaṣṭho ’dhivacanāhvayaḥ` becomes `ṣaṣṭhaḥ adhivacana-āhvayaḥ`. The compound `pañcapratighasaṃsparśaḥ` is opened at `pañca`; its transmitted singular ending remains visible as `pratigha-saṃsparśaḥ`. The Bhāṣya interprets it as five Contacts. The Sanskrit witness above is unchanged.
+
+```text
+# tokens: nāma tu arūpiṇaḥ skandhāḥ sparśāḥ ṣaṭ saṃnipātajāḥ pañca pratigha-saṃsparśaḥ ṣaṣṭhaḥ adhivacana-āhvayaḥ
+```
+
 ## 4. Grammar
 
+The first clause says that **Name** is the non-Form Bases. The Bhāṣya identifies those four as Feeling, Recognition, Formations, and Cognition; Form is the other side of Name-and-Form. This is the general classification stated here. In 3.25, the single-moment analysis instead calls the four Bases *co-arising with Vijñāna* Nāmarūpa. The two formulations must be studied in their contexts; neither should silently replace the other.
 
-The first definition is a nominal identity:
+The second clause says that there are six Contacts, born of conjunction. The Bhāṣya names the three terms of the conjunction as Faculty, Meaning, and Discriminative Cognition. It then records a dispute: some teachers take Contact to be the conjunction itself; others take it to be a distinct Dharma associated with Consciousness. The excursus is set aside without a final resolution of that dispute.
 
-```text
-nāma
-    tu
-    arūpiṇaḥ skandhāḥ
+The final clause classifies five Contacts as resistance-Contacts and the sixth as designation-Contact. The verse's transmitted `pratigha-saṃsparśaḥ` is singular in form; the Bhāṣya explicitly interprets the five as plural Contacts. The grammar retains the transmitted token and models the fivefold classification, rather than silently changing the witness's ending.
+
+The feature grammar follows normalized verse order. `CASE`, `NUM`, and `GENDER` connect the non-Form adjective with the Bases and the six Contacts with “born of conjunction.” The singular neuter *nāma* and plural masculine *skandhāḥ* retain their different features. `REF` ties the count and classifications to the same Contact group. `SUPPLIED=prose` marks the Bhāṣya-informed reading of the five and sixth. `SEM` records the selected group-level claims; §8 models the individual names and the competing views separately.
+
+```nltk-fcfg
+% start S
+# tokens: nāma tu arūpiṇaḥ skandhāḥ sparśāḥ ṣaṭ saṃnipātajāḥ pañca pratigha-saṃsparśaḥ ṣaṣṭhaḥ adhivacana-āhvayaḥ
+S[SEM=<(?name & ?contacts & ?classification)>] -> NAME[SEM=?name] CONTACTS[REF=?r, SEM=?contacts] CLASSIFICATION[REF=?r, SEM=?classification]
+NAME[SUPPLIED=prose, SEM=<?bases(?group)>] -> NAME_WORD[CASE=nom, NUM=sg, GENDER=neut, SEM=?group] CONTRAST NONFORM[CASE=nom, NUM=pl, GENDER=masc] BASES[CASE=nom, NUM=pl, GENDER=masc, SEM=?bases]
+NAME_WORD[CASE=nom, NUM=sg, GENDER=neut, SEM=<name_group>] -> 'nāma'
+CONTRAST -> 'tu'
+NONFORM[CASE=nom, NUM=pl, GENDER=masc] -> 'arūpiṇaḥ'
+BASES[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.NameIsNonFormBases(g)>] -> 'skandhāḥ'
+CONTACTS[SEM=<(?count(?group) & ?origin(?group))>, REF=?r] -> CONTACT_NOUN[CASE=nom, NUM=pl, GENDER=masc, REF=?r, SEM=?group] SIX[SEM=?count] CONJUNCTION_BORN[CASE=nom, NUM=pl, GENDER=masc, SEM=?origin]
+CONTACT_NOUN[CASE=nom, NUM=pl, GENDER=masc, REF=six_contacts, SEM=<contact_group>] -> 'sparśāḥ'
+SIX[SEM=<\g.SixContacts(g)>] -> 'ṣaṭ'
+CONJUNCTION_BORN[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.BornFromConjunction(g)>] -> 'saṃnipātajāḥ'
+CLASSIFICATION[SUPPLIED=prose, REF=six_contacts, SEM=<(?five(contact_group) & ?sixth(contact_group))>] -> FIVE RESISTANCE[CASE=nom, NUM=sg, GENDER=masc, SEM=?five] SIXTH[CASE=nom, NUM=sg, GENDER=masc] DESIGNATION[CASE=nom, NUM=sg, GENDER=masc, SEM=?sixth]
+FIVE -> 'pañca'
+RESISTANCE[CASE=nom, NUM=sg, GENDER=masc, SEM=<\g.FiveResistanceContacts(g)>] -> 'pratigha-saṃsparśaḥ'
+SIXTH[CASE=nom, NUM=sg, GENDER=masc] -> 'ṣaṣṭhaḥ'
+DESIGNATION[CASE=nom, NUM=sg, GENDER=masc, SEM=<\g.SixthDesignationContact(g)>] -> 'adhivacana-āhvayaḥ'
 ```
 
-> Name, however, is the Bases that are not Form.
-
-The second defines the contacts by origin:
-
-```text
-sparśāḥ ṣaṭ
-    saṃnipāta-jāḥ
+```nltk-dep
+'nāma' -> 'tu' | 'skandhāḥ' | 'sparśāḥ'
+'skandhāḥ' -> 'arūpiṇaḥ'
+'sparśāḥ' -> 'ṣaṭ' | 'saṃnipātajāḥ' | 'pratigha-saṃsparśaḥ' | 'adhivacana-āhvayaḥ'
+'pratigha-saṃsparśaḥ' -> 'pañca'
+'adhivacana-āhvayaḥ' -> 'ṣaṣṭhaḥ'
 ```
 
-> The six Contacts arise from conjunction.
-
-The final half divides them:
-
-```text
-pañca
-    pratigha-saṃsparśāḥ
-
-ṣaṣṭhaḥ
-    adhivacana-āhvayaḥ
-```
-
-> Five are resistance-Contacts; the sixth is called designation-Contact.
-
-The Bhāṣya specifies the conjunction as that of Faculty, Meaning, and
-Cognition, while reporting disagreement over whether Contact
-is identical with that conjunction or a distinct associated Dharma arising
-from it.
+**Feature chart checkpoints.** `NAME` spans [0, 4), `CONTACTS` [4, 7), `CLASSIFICATION` [7, 11), and the root [0, 11). `REF` connects the final classification with the six Contacts. The retained singular `pratigha-saṃsparśaḥ` is interpreted collectively through the Bhāṣya; the parser does not establish a plural Sanskrit form. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
 
 ### Literal Translation
-> Name comprises the four Bases other than Form Base. The six Contacts arise
-> from the conjunction of Faculty, Meaning, and Cognition. The
-> five Contacts are classified by resistance; the sixth is called
+> Name, however, is the non-Form Bases. Contacts are six, born of
+> conjunction; five are resistance-Contacts, and the sixth is called
 > designation-Contact.
 
 ### Bhāṣya-informed study translation
@@ -122,7 +128,7 @@ associated Dharma remains unresolved.
 | ālambana-prabhāvita | Condition-determined | one account of designation-Contact |
 | saṃprayoga-prabhāvita | determined by association | alternative account of designation-contact |
 
-The equation established by the Kārikā and Bhāṣya is:
+The Bhāṣya identifies the four non-Form Bases in this general classification:
 
 ```text
 nāma
@@ -137,62 +143,94 @@ be compared with memory-function, but it is broader than recollective memory.
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** Name is the non-Form Bases. Six Contacts are born of conjunction; five are resistance-Contacts and the sixth is designation-Contact. The formula records these as group-level claims. The Bhāṣya's named Bases, six named Contacts, and accounts of conjunction are represented separately below.
 
-### Name
-
-```text
-Name
-    = Feeling Base
-    + Recognition Base
-    + Formations Base
-    + Cognition Base
+```nltk-sem
+name : NameIsNonFormBases(name_group)
+contacts : SixContacts(contact_group) & BornFromConjunction(contact_group)
+classification : FiveResistanceContacts(contact_group) & SixthDesignationContact(contact_group)
 ```
 
-The Bhāṣya's etymologies do not replace this definition. One explains Name
-through names indicating Meaning; another says the four non-Form Bases
-incline toward another rebirth.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+NameIsNonFormBases(name_group) & (SixContacts(contact_group) & BornFromConjunction(contact_group)) & (FiveResistanceContacts(contact_group) & SixthDesignationContact(contact_group))
 
-### Contact
+# THEORY bhashya_name_bases
+# EXPECT bhashya_name_bases T
+NameBase(feeling_base) & NameBase(recognition_base) & NameBase(formations_base) & NameBase(cognition_base) & -NameBase(form_base)
 
-For the five sensory Contacts, Faculty, Meaning, and Cognition arise
-together. Mind-Contact discloses the difficulty of reducing conjunction to
-simultaneity: Mind Faculty has ceased, while the associated Dharmas and
-Mind-Cognition occupy other temporal positions. The Bhāṣya therefore
-explains conjunction through cause-effect relation or a shared effect.
+# THEORY exactly_named_nonform_bases
+# EXPECT exactly_named_nonform_bases T
+all x.(NameBase(x) <-> (x = feeling_base | x = recognition_base | x = formations_base | x = cognition_base))
 
-The teachers preserve two analyses of Contact:
+# THEORY contact_partition
+# EXPECT contact_partition T
+all x.(ContactMember(x) <-> (ResistanceContact(x) | DesignationContact(x)))
+all x.-(ResistanceContact(x) & DesignationContact(x))
 
-```text
-Contact = the conjunction itself
-Contact = a distinct Dharma associated with consciousness
+# THEORY bhashya_cognitive_triad
+# EXPECT bhashya_cognitive_triad T
+ConjunctionMember(conjunction,faculty) & ConjunctionMember(conjunction,meaning) & ConjunctionMember(conjunction,cognition)
+
+# THEORY alternative_contact_accounts
+# EXPECT alternative_contact_accounts T
+ReportsContactAsConjunction(first_teachers) & ReportsContactAsDistinctDharma(other_teachers)
+
+# THEORY blue_example
+# EXPECT blue_example T
+EyeCognizes(blue_form) & -EyeCognizes(blue_word) & MindCognizes(blue_form) & MindCognizes(blue_word)
+
+# THEORY rejected_mind_as_resistance_contact
+# EXPECT rejected_mind_as_resistance_contact F
+DesignationContact(mind_contact) & ResistanceContact(mind_contact)
 ```
 
-Neither account is silently selected as the resolution of the excursus.
-
-### Designation and Conditions
-
-The five resistance-Contacts are classified through resistant Faculty
-support. Mind-Contact can be designation-Contact: the blue example
-distinguishes Cognizing blue from Cognizing “blue.” In one explanation,
-designation is an additional cognitive Condition; another emphasizes
-Mind-Cognition's operation with reference to words and the associated
-Contact. Meaning, Condition, support, and designation remain distinct
-relations.
-
-### Further divisions
-
-```text
-six Contacts
-    → Contact with Knowledge
-    → Contact with Ignorance
-    → Contact with neither
+```nltk-valuation
+name_group => nonform_base_group
+contact_group => six_contact_group
+feeling_base => feeling_d
+recognition_base => recognition_d
+formations_base => formations_d
+cognition_base => cognition_base_d
+form_base => form_d
+conjunction => triad_d
+faculty => faculty_d
+meaning => meaning_d
+cognition => cognition_d
+first_teachers => conjunction_teachers
+other_teachers => distinct_dharma_teachers
+blue_form => blue_percept
+blue_word => blue_designation
+eye_contact => eye_contact_d
+ear_contact => ear_contact_d
+nose_contact => nose_contact_d
+tongue_contact => tongue_contact_d
+body_contact => body_contact_d
+mind_contact => mind_contact_d
+NameIsNonFormBases => {nonform_base_group}
+SixContacts => {six_contact_group}
+BornFromConjunction => {six_contact_group}
+FiveResistanceContacts => {six_contact_group}
+SixthDesignationContact => {six_contact_group}
+NameBase => {feeling_d,recognition_d,formations_d,cognition_base_d}
+ContactMember => {eye_contact_d,ear_contact_d,nose_contact_d,tongue_contact_d,body_contact_d,mind_contact_d}
+ResistanceContact => {eye_contact_d,ear_contact_d,nose_contact_d,tongue_contact_d,body_contact_d}
+DesignationContact => {mind_contact_d}
+ConjunctionMember => {(triad_d,faculty_d),(triad_d,meaning_d),(triad_d,cognition_d)}
+ReportsContactAsConjunction => {conjunction_teachers}
+ReportsContactAsDistinctDharma => {distinct_dharma_teachers}
+EyeCognizes => {blue_percept}
+MindCognizes => {blue_percept,blue_designation}
 ```
 
-The Bhāṣya assigns Contact without Influx to Knowledge, afflicted Contact to
-Ignorance, and the remainder to neither. The remainder comprises
-wholesome-with-Influx and non-obstructive-indeterminate Contacts. It also names ill-will and
-attachment Contacts from a frequently occurring portion of Contact with
-Ignorance.
+**What the checks say.** In this Bhāṣya's general classification, the model assigns Feeling, Recognition, Formations, and the Cognition Base to Name, and excludes the Form Base. This is a statement of the local classification; it does not equate every use of *vijñāna* with the Cognition Base or settle the project's Vijñāna : Nāmarūpa inquiry. The 3.25 single-moment account of the four Bases co-arising with Vijñāna is a distinct formulation.
+
+The Contact partition has five resistance-Contacts and one designation-Contact in the valuation. Separate extension-count checks verify those finite counts. The FOL partition formulas check non-overlap and coverage but do not by themselves state exact cardinalities. The group-level count predicates in the verse formula are stipulated; they are not derived by the grammar.
+
+The two views of Contact are **reports**: one identifies it with conjunction, the other treats it as a distinct Consciousness-associated Dharma. The model does not decide between them. Likewise, it records the Bhāṣya's blue example: eye-Cognition cognizes blue, while Mind-Cognition cognizes blue and its designation. The negative example is local to that contrast, not a universal claim that eyes cannot perceive written words.
+
+The commentary also gives two explanations of designation-Contact and a further division of the same six Contacts into Knowledge, Ignorance, and neither. Those discussions remain in the paired Bhāṣya rather than being collapsed into a single semantic rule here. In particular, the difficult `nāmendriyārthavaśena` compound and the cause-effect wording are provisionally read in that study; the model does not adjudicate their textual form.
 
 ## 9. Interpretive Note
 

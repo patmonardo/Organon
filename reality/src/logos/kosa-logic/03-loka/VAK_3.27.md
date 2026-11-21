@@ -38,42 +38,50 @@ again.
 The Bhāṣya identifies `kriyā` functionally with karma and expands the compact
 verse into five permitted transition-types.
 
+**Grammar tokens.** Sandhi and the coordinated `vastukleśāḥ` are opened in verse order: `caiva` becomes `ca eva`, and the compound is represented as `vastu kleśāḥ`. Both occurrences of `tataḥ` and `vastu` remain separate tokens. The Sanskrit witness above remains unchanged; the source of each `tataḥ` follows the Bhāṣya.
+
+```text
+# tokens: kleśāt kleśaḥ kriyā ca eva tataḥ vastu tataḥ punaḥ vastu kleśāḥ ca jāyante bhava-aṅgānām ayam nayaḥ
+```
+
 ## 4. Grammar
 
-The first half states two productions from affliction and the production from
-action:
+The first clause says that from affliction arise affliction and activity. The Bhāṣya identifies the activity here as karma. The first *tataḥ*, “from that,” then refers to action: Vastu arises from karma. The second *tataḥ* refers to Vastu: from Vastu arise further Vastu and affliction. The final nominal phrase calls this the *naya*, the governing rule of the members of becoming.
 
-```text
-kleśāt
-    kleśaḥ [jāyate]
-    kriyā ca eva [jāyate]
+The commentary unfolds the compressed wording into five transition-types: affliction to affliction, affliction to karma, karma to Vastu, Vastu to Vastu, and Vastu to affliction. It gives examples for each. These are possible causal patterns in the account; saying that affliction can give rise to karma does not mean that every affliction is followed by every karmic member.
 
-tataḥ [kriyātaḥ]
-    vastu [jāyate]
+The feature grammar follows the normalized verse order. `CASE=abl` marks the initial source; the two `tataḥ` tokens have separate contextual categories, resolving their different referents from the Bhāṣya. `CASE=gen` marks the members governed by the rule. `SEM` represents the five types with `AllowsTransition(source,target)` and identifies the rule. This relation records the stated pattern, not an assertion that a member of the target kind automatically occurs whenever any source member occurs.
+
+```nltk-fcfg
+% start S
+# tokens: kleśāt kleśaḥ kriyā ca eva tataḥ vastu tataḥ punaḥ vastu kleśāḥ ca jāyante bhava-aṅgānām ayam nayaḥ
+S[SEM=<(?affliction & ?karma & ?vastu & ?rule)>] -> FROM_AFFLICTION[SEM=?affliction] FROM_KARMA[SEM=?karma] FROM_VASTU[SEM=?vastu] RULE[SEM=?rule]
+FROM_AFFLICTION[SUPPLIED=prose, SEM=<(AllowsTransition(?source,?affliction) & AllowsTransition(?source,?action))>] -> AFF_SOURCE[CASE=abl, SEM=?source] AFF_RESULT[CASE=nom, NUM=sg, GENDER=masc, SEM=?affliction] ACTION[CASE=nom, NUM=sg, GENDER=fem, SEM=?action] AND EMPHASIS
+AFF_SOURCE[CASE=abl, SEM=<affliction_kind>] -> 'kleśāt'
+AFF_RESULT[CASE=nom, NUM=sg, GENDER=masc, SEM=<affliction_kind>] -> 'kleśaḥ'
+ACTION[CASE=nom, NUM=sg, GENDER=fem, SEM=<karma_kind>] -> 'kriyā'
+AND -> 'ca'
+EMPHASIS -> 'eva'
+FROM_KARMA[SUPPLIED=prose, SEM=<AllowsTransition(?source,?target)>] -> FROM_ACTION[REF=karma, SEM=?source] VASTU_TARGET[SEM=?target]
+FROM_ACTION[REF=karma, SEM=<karma_kind>] -> 'tataḥ'
+VASTU_TARGET[SEM=<vastu_kind>] -> 'vastu'
+FROM_VASTU[SUPPLIED=prose, SEM=<(AllowsTransition(?source,?basis) & AllowsTransition(?source,?affliction))>] -> FROM_BASIS[REF=vastu, SEM=?source] AGAIN VASTU_TARGET[SEM=?basis] AFF_PLURAL[CASE=nom, NUM=pl, GENDER=masc, SEM=?affliction] AND ARISE[PERS=third, NUM=pl]
+FROM_BASIS[REF=vastu, SEM=<vastu_kind>] -> 'tataḥ'
+AGAIN -> 'punaḥ'
+AFF_PLURAL[CASE=nom, NUM=pl, GENDER=masc, SEM=<affliction_kind>] -> 'kleśāḥ'
+ARISE[PERS=third, NUM=pl] -> 'jāyante'
+RULE[SUPPLIED=prose, SEM=<?rule(?this)>] -> MEMBERS[CASE=gen, NUM=pl] THIS[CASE=nom, NUM=sg, GENDER=masc, SEM=?this] RULE_NOUN[CASE=nom, NUM=sg, GENDER=masc, SEM=?rule]
+MEMBERS[CASE=gen, NUM=pl] -> 'bhava-aṅgānām'
+THIS[CASE=nom, NUM=sg, GENDER=masc, SEM=<transition_rule>] -> 'ayam'
+RULE_NOUN[CASE=nom, NUM=sg, GENDER=masc, SEM=<\x.RuleOf(x,members_of_becoming)>] -> 'nayaḥ'
 ```
 
-> From affliction arise both affliction and activity; from that activity
-> arises Vastu in its resultant-support function.
-
-The second half closes the recurrence:
-
-```text
-tataḥ punaḥ [vastunaḥ]
-    vastu
-    kleśāḥ ca
-    jāyante
+```nltk-dep
+'nayaḥ' -> 'bhava-aṅgānām' | 'ayam' | 'jāyante'
+'jāyante' -> 'kleśāt' | 'kleśaḥ' | 'kriyā' | 'ca' | 'eva' | 'tataḥ' | 'vastu' | 'punaḥ' | 'kleśāḥ'
 ```
 
-> From that Vastu-support again arise further Vastu and afflictions.
-
-The concluding nominal sentence identifies the rule:
-
-```text
-bhava-aṅgānām
-    ayam nayaḥ
-```
-
-> This is the governing rule of the members of becoming.
+**Feature chart checkpoints.** `FROM_AFFLICTION` spans [0, 5), `FROM_KARMA` [5, 7), `FROM_VASTU` [7, 13), `RULE` [13, 16), and the root [0, 16). The two source categories fix the Bhāṣya-informed referents of `tataḥ`; the parser does not infer those referents independently. Dependency checking covers vocabulary, not both occurrences of `tataḥ`, `vastu`, and `ca`, and does not derive a second semantics.
 
 ## 5. Translation
 
@@ -140,86 +148,67 @@ vastu → kleśa
 
 ## 8. Logical Determination
 
-### The boundary objection
+**Reading the verse formula.** The rule allows five kinds of transition: affliction to affliction, affliction to karma, karma to Vastu, Vastu to Vastu, and Vastu to affliction. These are relations **between kinds**. They are not propositional implications saying that every occurrence of one kind automatically produces an occurrence of every permitted target kind.
 
-Read only as a finite list:
-
-```text
-avidyā
-    has no cause explicitly enumerated before it
-
-jarāmaraṇa
-    has no result explicitly enumerated after it
+```nltk-sem
+affliction_sources : AllowsTransition(affliction_kind,affliction_kind) & AllowsTransition(affliction_kind,karma_kind)
+karma_source : AllowsTransition(karma_kind,vastu_kind)
+vastu_sources : AllowsTransition(vastu_kind,vastu_kind) & AllowsTransition(vastu_kind,affliction_kind)
 ```
 
-This seems to entail either a first beginning and final end or the need to add
-further members. But each added member would demand another ground:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AllowsTransition(affliction_kind,affliction_kind) & AllowsTransition(affliction_kind,karma_kind)) & AllowsTransition(karma_kind,vastu_kind) & (AllowsTransition(vastu_kind,vastu_kind) & AllowsTransition(vastu_kind,affliction_kind)) & RuleOf(transition_rule,members_of_becoming)
 
-```text
-add a thirteenth member
-    → it requires a fourteenth
-    → indefinite supplementation
+# THEORY bhashya_named_examples
+# EXPECT bhashya_named_examples T
+MemberTransition(craving,appropriation) & MemberTransition(appropriation,becoming) & MemberTransition(ignorance,formations) & MemberTransition(formations,cognition) & MemberTransition(becoming,birth) & MemberTransition(cognition,name_form) & MemberTransition(contact,feeling) & MemberTransition(birth,aging_death) & MemberTransition(feeling,craving)
+
+# THEORY named_examples_fit_types
+# EXPECT named_examples_fit_types T
+all x.all y.(MemberTransition(x,y) -> exists a.exists b.(KindOf(x,a) & KindOf(y,b) & AllowsTransition(a,b)))
+
+# THEORY disputed_boundary
+# EXPECT disputed_boundary T
+MayAriseFrom(ignorance,vastu_kind) & MayAriseFrom(ignorance,affliction_kind) & AfflictionReturnsFrom(aging_death,feeling)
+
+# THEORY rejected_every_affliction_produces_every_karma
+# EXPECT rejected_every_affliction_produces_every_karma F
+all x.all y.((KindOf(x,affliction_kind) & KindOf(y,karma_kind)) -> MemberTransition(x,y))
 ```
 
-Vasubandhu rejects supplementation. The answer is not a longer list but a
-higher-order rule governing the functional types already present.
-
-### The conditional grammar
-
-In hypothetical form:
-
-```text
-If a kleśa is operative,
-then either renewed kleśa or karma may arise.
-
-If karma becomes projectively efficacious,
-then a corresponding vastu arises.
-
-If a vastu has arisen,
-then further vastu-development or renewed kleśa may arise.
+```nltk-valuation
+affliction_kind => affliction_type
+karma_kind => karma_type
+vastu_kind => vastu_type
+transition_rule => rule_d
+members_of_becoming => becoming_members
+ignorance => ignorance_member
+formations => formations_member
+cognition => cognition_member
+name_form => name_form_member
+six_essences => six_essences_member
+contact => contact_member
+feeling => feeling_member
+craving => craving_member
+appropriation => appropriation_member
+becoming => becoming_member
+birth => birth_member
+aging_death => aging_death_member
+AllowsTransition => {(affliction_type,affliction_type),(affliction_type,karma_type),(karma_type,vastu_type),(vastu_type,vastu_type),(vastu_type,affliction_type)}
+RuleOf => {(rule_d,becoming_members)}
+KindOf => {(ignorance_member,affliction_type),(craving_member,affliction_type),(appropriation_member,affliction_type),(formations_member,karma_type),(becoming_member,karma_type),(cognition_member,vastu_type),(name_form_member,vastu_type),(six_essences_member,vastu_type),(contact_member,vastu_type),(feeling_member,vastu_type),(birth_member,vastu_type),(aging_death_member,vastu_type)}
+MemberTransition => {(craving_member,appropriation_member),(appropriation_member,becoming_member),(ignorance_member,formations_member),(formations_member,cognition_member),(becoming_member,birth_member),(cognition_member,name_form_member),(contact_member,feeling_member),(birth_member,aging_death_member),(feeling_member,craving_member)}
+MayAriseFrom => {(ignorance_member,vastu_type),(ignorance_member,affliction_type)}
+AfflictionReturnsFrom => {(aging_death_member,feeling_member)}
 ```
 
-Formally:
+**What the checks say.** Each named transition in the valuation fits one of the five stated type-relations. For example, Craving to Appropriation is affliction to affliction; Appropriation to Becoming is affliction to karma; and Formations to Vijñāna is karma to Vastu. The false universal shows why a permitted type-relation must not be read as a claim that **every** affliction produces **every** karmic member. The predicates and examples are stipulated from the Bhāṣya; the finite model checks their consistency, not the truth or necessity of their causal claims.
 
-```text
-K → K
-K → A
-A → V
-V → V
-V → K
-```
+The Bhāṣya gives the Vastu-to-Vastu sequence from Vijñāna through Feeling and also Birth to Aging-and-Death. The selected example relation above is not an exhaustive graph of all links. It also says Ignorance can arise from Vastu or affliction, and that affliction recurs from the Aging-and-Death Vastu under the influence of Feeling. `AfflictionReturnsFrom` records that compressed boundary explanation; it does not specify a unique immediate successor to every instance of Aging-and-Death. The source's wording and the damaged compounds remain qualified in the paired study.
 
-where:
-
-```text
-K = kleśa
-A = karmic activity
-V = Vastu (Thing/basis in its support-function)
-```
-
-These rules explain every transition required for recurrence. The listed
-endpoints are reconnectible because they belong to functional classes whose
-production rules extend beyond the boundaries of the displayed sequence.
-
-### Enumeration becomes principle
-
-```text
-3.20–3.24
-    concrete twelve-stage data
-
-3.25
-    principle of stage-naming and View selection
-
-3.26
-    functional classes and inference from the middle
-
-3.27
-    generative relations among the classes
-```
-
-Vasubandhu has moved from components to classification to executable rule.
-The `naya` explains more than the enumeration because it can generate the
-relations of the enumeration and reconnect its apparent limits.
+The boundary objection asks whether the list's first and last names require a first cause, a last result, or an endlessly extended list. The Bhāṣya answers with the rule of the member-types. The model represents that answer's selected relations; it does not prove an actually infinite causal history or that the wheel cannot cease. The possibility of cessation when causes are exhausted was addressed in 3.19.
 
 ## 9. Interpretive Note
 

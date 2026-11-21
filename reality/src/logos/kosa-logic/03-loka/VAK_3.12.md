@@ -33,39 +33,45 @@ The verse crosses an argumentative boundary at `kaṇṭhokteś cāsti`. The fir
 three ablatives complete the rejection of reflection begun in VAK 3.11; the
 remaining ablatives give textual grounds for `asti [antarābhavaḥ]`.
 
+**Grammar tokens.** Sandhi is opened in verse order: `sahaikatra` becomes `saha ekatra`, and `cāsti` becomes `ca asti`. Compounds remain single tokens; the Sanskrit witness above remains unchanged. The first half carries its omitted subject and conclusion forward from 3.11; the second has the understood subject “intermediate existence.”
+
+```text
+# tokens: saha ekatra dvaya-abhāvāt asantānāt dvaya-udayāt kaṇṭha-ukteḥ ca asti gandharvāt pañca-ukteḥ gati-sūtrataḥ
+```
+
 ## 4. Grammar
 
-The first half supplies three grounds for the ellipsed conclusion
-`pratibimbam anidarśanam` carried forward from VAK 3.11:
+The verse crosses an argumentative boundary. Its first five tokens continue 3.11's objection to reflection: the two are not together in one place, the reflection is not in the same continuity, and it arises from two causes. The subject “reflection” and the conclusion “not a valid example” are understood from the preceding verse. The Bhāṣya discusses the mirror and reflected image in the first reason; it does not simply say that an original and its reflection cannot coexist.
 
-```text
-pratibimbam anidarśanam
-    saha ekatra dvaya-abhāvāt
-    asantānāt
-    dvaya-udayāt
+*Kaṇṭhokteḥ* begins the scriptural argument; *ca asti*, “and there is,” supplies the predicate for intermediate existence. Three further ablatives name the gandharva passage, the teaching of five, and the discourse on courses. The first three reasons in the verse belong to the reflection argument; the final four belong to the appeal to teachings.
+
+The feature grammar preserves normalized verse order and marks the reason phrases as ablative. `SUPPLIED=previous` records the carried-forward reflection and conclusion; `SUPPLIED=prose` records the understood intermediate-existence subject and the commentary's identification of witnesses. `SEM` represents the reasons and citations as stated claims. It does not turn a citation into a proof by itself, or formalize the different readings of the sūtras.
+
+```nltk-fcfg
+% start S
+# tokens: saha ekatra dvaya-abhāvāt asantānāt dvaya-udayāt kaṇṭha-ukteḥ ca asti gandharvāt pañca-ukteḥ gati-sūtrataḥ
+S[SEM=<(?reflection & ?testimony)>] -> REFLECTION[SUPPLIED=previous, SEM=?reflection] TESTIMONY[SUPPLIED=prose, SEM=?testimony]
+REFLECTION[SUPPLIED=previous, SEM=<(?place(reflection) & ?series(reflection) & ?two(reflection) & NotProbativeExample(reflection))>] -> TOGETHER PLACE ABSENCE[CASE=abl, SEM=?place] NO_SERIES[CASE=abl, SEM=?series] TWO_CAUSES[CASE=abl, SEM=?two]
+TOGETHER -> 'saha'
+PLACE -> 'ekatra'
+ABSENCE[CASE=abl, SEM=<\x.NoPairTogetherInOnePlace(x)>] -> 'dvaya-abhāvāt'
+NO_SERIES[CASE=abl, SEM=<\x.NotSameContinuityAsOriginal(x)>] -> 'asantānāt'
+TWO_CAUSES[CASE=abl, SEM=<\x.AriseFromTwoCauses(x)>] -> 'dvaya-udayāt'
+TESTIMONY[SUPPLIED=prose, SEM=<(?explicit(intermediate_existence) & ?exists(intermediate_existence) & ?gandharva(intermediate_existence) & ?five(intermediate_existence) & ?courses(intermediate_existence))>] -> EXPLICIT[CASE=abl, SEM=?explicit] AND EXISTS[PERS=third, NUM=sg, SEM=?exists] GANDHARVA[CASE=abl, SEM=?gandharva] FIVE[CASE=abl, SEM=?five] COURSES[CASE=abl, SEM=?courses]
+EXPLICIT[CASE=abl, SEM=<\x.CitedFor(explicit_statement,x)>] -> 'kaṇṭha-ukteḥ'
+AND -> 'ca'
+EXISTS[PERS=third, NUM=sg, SEM=<\x.Exists(x)>] -> 'asti'
+GANDHARVA[CASE=abl, SEM=<\x.CitedFor(gandharva_passage,x)>] -> 'gandharvāt'
+FIVE[CASE=abl, SEM=<\x.CitedFor(five_teaching,x)>] -> 'pañca-ukteḥ'
+COURSES[CASE=abl, SEM=<\x.CitedFor(courses_discourse,x)>] -> 'gati-sūtrataḥ'
 ```
 
-> Reflection is not a valid example, because the pair cannot be together in
-> one place, because it is not a continuity, and because it arises from two
-> [causes].
-
-The second half has its own expressed predicate:
-
-```text
-antarābhavaḥ asti
-    kaṇṭha-ukteḥ
-    gandharvāt
-    pañca-ukteḥ
-    gati-sūtrataḥ
+```nltk-dep
+'dvaya-abhāvāt' -> 'saha' | 'ekatra' | 'asantānāt' | 'dvaya-udayāt' | 'asti'
+'asti' -> 'kaṇṭha-ukteḥ' | 'ca' | 'gandharvāt' | 'pañca-ukteḥ' | 'gati-sūtrataḥ'
 ```
 
-> Intermediate existence exists because of explicit statement, because of
-> the gandharva [passage], because five are stated, and because of the discourse
-> on courses.
-
-This division is fixed by the Bhāṣya's course of argument. Reading every
-ablative as a direct proof of intermediate existence obscures the syntax across
-the boundary between VAK 3.11 and 3.12.
+**Feature chart checkpoints.** `REFLECTION` spans [0, 5), `TESTIMONY` [5, 11), and the root [0, 11). No overt token is added for either supplied subject. The dependency block records token coverage and a proposed analysis, not a second semantic derivation; it does not itself express the carried-over subject.
 
 ## 5. Translation
 
@@ -78,10 +84,10 @@ the boundary between VAK 3.11 and 3.12.
 
 ### Bhāṣya-informed study translation
 
-> [Reflection is not an example] because two are not together in one place,
-> because there is no continuity, and because two arise from two [causes].
-> Intermediate existence exists because of explicit statement, the
-> gandharva, the teaching of five, and the discourse on courses.
+> [Reflection is not a valid example] because the two are not together in
+> one place, because it is not of the same continuity, and because it arises
+> from two causes. Intermediate existence exists because of explicit statement,
+> the gandharva, the teaching of five, and the discourse on courses.
 
 ## 6. Philosophical Translation
 
@@ -96,8 +102,8 @@ the boundary between VAK 3.11 and 3.12.
 
 | Sanskrit | Controlled rendering | Determination in this unit |
 |---|---|---|
-| saha ekatra | together in one place | spatial test within the analysis of reflection |
-| dvayābhāva | absence of the pair | original and reflection cannot occupy one locus as two bodies |
+| saha ekatra | together in one place | spatial test concerning two forms within the analysis of reflection |
+| dvayābhāva | absence of the pair | the pair of forms is not established as coexisting in one locus; the Bhāṣya discusses the mirror and the image |
 | asantāna | not of the same continuity | reflection is not a successor-member of the original's series |
 | dvayodaya | arising from two | reflection depends upon original and mirror |
 | kaṇṭhokti | explicit statement | first form of authoritative textual warrant |
@@ -117,78 +123,56 @@ not silently regularized into a critical text.
 
 ## 8. Logical Determination
 
-### Completion of the reflection refutation
+**Reading the verse formula.** The first conjunction records the three reasons offered against reflection as an example, together with the conclusion carried over from 3.11. The second states that intermediate existence exists and records four kinds of teaching cited for it. `CitedFor` means “cited in support of”; it does not mean that every school accepts the witness or that the citation proves the conclusion independently.
 
-The three reasons refine the `asiddhatva` and `asāmya` judgments of VAK 3.11:
-
-```text
-1. saha ekatra dvayābhāvāt
-   two material bodies cannot occupy one place;
-   the reflected appearance is not thereby established
-   as another body behind or upon the mirror
-
-2. asantānāt
-   reflection does not succeed the original
-   within the original's causal continuity
-
-3. dvayodayāt
-   reflection depends upon original + mirror,
-   unlike rebirth as the successor of a sentient continuity
+```nltk-sem
+reflection_reasons : NoPairTogetherInOnePlace(reflection) & NotSameContinuityAsOriginal(reflection) & AriseFromTwoCauses(reflection)
+existence_claim : Exists(intermediate_existence)
 ```
 
-Thus the reflection model cannot validate a leap from death-existence directly
-to rebirth-existence.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(NoPairTogetherInOnePlace(reflection) & NotSameContinuityAsOriginal(reflection) & AriseFromTwoCauses(reflection) & NotProbativeExample(reflection)) & (CitedFor(explicit_statement,intermediate_existence) & Exists(intermediate_existence) & CitedFor(gandharva_passage,intermediate_existence) & CitedFor(five_teaching,intermediate_existence) & CitedFor(courses_discourse,intermediate_existence))
 
-### Cumulative textual warrant
+# THEORY disputed_recension
+# EXPECT disputed_recension T
+AcceptedBy(expository_school,explicit_statement) & -AcceptedBy(opponent_school,explicit_statement) & CitedFor(explicit_statement,intermediate_existence)
 
-The `āgama` proof does not rest on a single uncontested quotation:
+# THEORY rejected_shared_acceptance
+# EXPECT rejected_shared_acceptance F
+AcceptedBy(expository_school,explicit_statement) & AcceptedBy(opponent_school,explicit_statement)
 
-```text
-explicit enumeration
-    seven existences include antarābhava
-
-gandharva passage
-    conception requires mother, parental union,
-    and a gandharva present
-
-five non-returners
-    one is antarāparinirvāyin
-
-seven courses of good persons
-    three intermediate attainments differ
-    by time, place, and degree
+# THEORY opposed_reading
+# EXPECT opposed_reading T
+ReportsReading(opponent_school,bases_dissolution) & ReportsReading(expository_school,gandharva_passage)
 ```
 
-The opponent repeatedly contests the witnesses:
-
-```text
-“our transmission does not recite that passage”
-“we read dissolution of the Bases”
-“Antarā is merely the name of certain devas”
+```nltk-valuation
+reflection => reflection_example
+intermediate_existence => intermediate_phase
+explicit_statement => seven_existence_text
+gandharva_passage => gandharva_text
+five_teaching => five_nonreturners_text
+courses_discourse => good_persons_text
+expository_school => cited_tradition
+opponent_school => opposing_tradition
+bases_dissolution => dissolution_reading
+NoPairTogetherInOnePlace => {reflection_example}
+NotSameContinuityAsOriginal => {reflection_example}
+AriseFromTwoCauses => {reflection_example}
+NotProbativeExample => {reflection_example}
+CitedFor => {(seven_existence_text,intermediate_phase),(gandharva_text,intermediate_phase),(five_nonreturners_text,intermediate_phase),(good_persons_text,intermediate_phase)}
+Exists => {intermediate_phase}
+AcceptedBy => {(cited_tradition,seven_existence_text)}
+ReportsReading => {(opposing_tradition,dissolution_reading),(cited_tradition,gandharva_text)}
 ```
 
-Vasubandhu responds by adducing another witness or testing the alternative for
-coherence. A dissolution of Bases cannot intelligibly be described as
-coming from a direction; and if `antarā` names devas, parallel expressions
-would implausibly turn the other modes of attainment into deva names as well.
+**What the checks say.** The constructed model distinguishes a teaching being cited from its being accepted by both parties. The opposing transmission does not accept the explicit seven-existence witness in this model; the Bhāṣya then adduces other passages and examines rival readings. The acceptance and non-acceptance values are stipulated for that example, not inferred merely from the presence or absence of a citation.
 
-### Proof status
+`NoPairTogetherInOnePlace` is a compact label for the disputed optical reason, not a formal theory of bodies or mirrors. The three reasons and four citations are predicates in the verse projection; the model does not derive the rejection or existence claim from them. Nor does it decide whether the transmissions or interpretations are correct.
 
-```text
-VAK 3.11–3.12a
-    yukti:
-    discontinuous rebirth lacks an adequate causal example
-
-VAK 3.12b
-    āgama:
-    convergent teachings require the intermediate phase
-
-result
-    antarābhava survives both controls
-```
-
-This establishes the Kārikā's proof-platform. A direct study of every cited
-passage and every mirror argument remains future work.
+The Bhāṣya's conclusion from *āgama* is explicitly conditional on accepting the relevant transmission as authoritative. It also discusses countertexts concerning Dūṣī Māra, immediate rebirth, and the absence of lodging in between, and says the final text admits competing readings. Those arguments are not compressed into the verse formula. The authoritative-teaching inquiry ends at this unit's boundary; 3.13 begins the form of the intermediate being.
 
 ## 9. Interpretive Note
 

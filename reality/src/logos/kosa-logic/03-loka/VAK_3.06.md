@@ -28,42 +28,49 @@ bhavāgrāsaṃjñisattvāś ca sattvāvāsā nava smṛtāḥ // 3.6 //
 | nava | numeral | nine |
 | smṛtāḥ | nominative masculine plural past passive participle of √`smṛ` | remembered, traditionally stated |
 
-The compound `vijñāna-sthiti` must retain its two parts: differentiated
-cognition and its standing or establishment. `Bhavāgrāsaṃjñisattvāḥ` resolves
+The compound `vijñāna-sthiti` must retain its two parts: Cognition and its standing or establishment. “Differentiated” is not an overt qualifier in the compound. `Bhavāgrāsaṃjñisattvāḥ` resolves
 as the coordinated additions `bhavāgra` and `asaṃjñi-sattvāḥ`.
+
+**Grammar tokens.** Sandhi is opened in verse order. The coordinated `bhavāgrāsaṃjñisattvāḥ` is resolved into `bhavāgra asaṃjñi-sattvāḥ`; the Sanskrit witness above remains unchanged. The seven classes referred to by the first expression were listed in 3.05.
+
+```text
+# tokens: vijñāna-sthitayaḥ sapta śeṣam tat-paribheda-vat bhavāgra asaṃjñi-sattvāḥ ca sattva-āvāsāḥ nava smṛtāḥ
+```
 
 ## 4. Grammar
 
-The first predication names the seven classes constructed in VAK 3.05:
+The first phrase names the seven classes listed in 3.05 as stations of Cognition. The second says that the remainder has *tat-paribheda*: the Bhāṣya explains this as conditions that disrupt Cognition, not merely further subdivisions. It identifies the remainder as the bad destinies, fourth dhyāna, and peak of existence.
 
-```text
-vijñāna-sthitayaḥ
-    sapta
+The final phrase adds the peak of existence and the *asaṃjñi-sattvas* to the seven already stated and calls the result nine abodes of beings. The Bhāṣya explains these as modes in which beings dwell willingly. The difference between an abode and a Cognition-station is therefore important: the two added cases are abodes, but are not among the seven stations. The next verse considers the excluded cases further.
+
+The feature grammar follows the normalized verse order. `CASE`, `NUM`, and `GENDER` mark agreement of “remainder” and its predicate, and of “abodes” and “remembered.” `REF` links the seven stations to the final ninefold account. The Bhāṣya supplies the referent of “that” in disruption and the connection of the seven to the nine; `INTERP=prose` makes these interpretive dependencies visible. The counts are predicates, not arithmetic derived by the parser.
+
+```nltk-fcfg
+% start S
+# tokens: vijñāna-sthitayaḥ sapta śeṣam tat-paribheda-vat bhavāgra asaṃjñi-sattvāḥ ca sattva-āvāsāḥ nava smṛtāḥ
+S[SEM=<(?stations & ?remainder & ?abodes)>] -> STATIONS[REF=?r, SEM=?stations] REMAINDER[SEM=?remainder] ABODES[REF=?r, SEM=?abodes]
+STATIONS[REF=?r, SEM=<?count(?group)>] -> STATION_GROUP[CASE=nom, NUM=pl, GENDER=fem, REF=?r, SEM=?group] SEVEN[SEM=?count]
+STATION_GROUP[CASE=nom, NUM=pl, GENDER=fem, REF=seven, SEM=<station_group>] -> 'vijñāna-sthitayaḥ'
+SEVEN[SEM=<\g.SevenStations(g)>] -> 'sapta'
+REMAINDER[SEM=<?disruption(?rest)>] -> REST[CASE=nom, NUM=sg, GENDER=neut, SEM=?rest] DISRUPTION[CASE=nom, NUM=sg, GENDER=neut, INTERP=prose, SEM=?disruption]
+REST[CASE=nom, NUM=sg, GENDER=neut, SEM=<remainder>] -> 'śeṣam'
+DISRUPTION[CASE=nom, NUM=sg, GENDER=neut, INTERP=prose, SEM=<\r.HasDisruptionOf(r,cognition)>] -> 'tat-paribheda-vat'
+ABODES[REF=seven, INTERP=prose, SEM=<(MemberOf(?peak,?abodegroup) & MemberOf(?nonperc,?abodegroup) & ?nine(?abodegroup) & IncludesGroup(?abodegroup,station_group))>] -> PEAK[SEM=?peak] NONPERCEIVERS[SEM=?nonperc] AND ABODE_NOUN[CASE=nom, NUM=pl, GENDER=masc, SEM=?abodegroup] NINE[SEM=?nine] REMEMBERED[CASE=nom, NUM=pl, GENDER=masc]
+PEAK[SEM=<peak_existence>] -> 'bhavāgra'
+NONPERCEIVERS[SEM=<nonpercipient_beings>] -> 'asaṃjñi-sattvāḥ'
+AND -> 'ca'
+ABODE_NOUN[CASE=nom, NUM=pl, GENDER=masc, SEM=<abode_group>] -> 'sattva-āvāsāḥ'
+NINE[SEM=<\g.NineAbodes(g)>] -> 'nava'
+REMEMBERED[CASE=nom, NUM=pl, GENDER=masc] -> 'smṛtāḥ'
 ```
 
-The second clause supplies the exclusion rule:
-
-```text
-śeṣam
-    tat-paribheda-vat
+```nltk-dep
+'vijñāna-sthitayaḥ' -> 'sapta' | 'śeṣam' | 'sattva-āvāsāḥ'
+'śeṣam' -> 'tat-paribheda-vat'
+'sattva-āvāsāḥ' -> 'bhavāgra' | 'asaṃjñi-sattvāḥ' | 'ca' | 'nava' | 'smṛtāḥ'
 ```
 
-The Bhāṣya determines `paribheda` actively as disruption or breaking-apart of
-`vijñāna`. The clause does not mean merely that “the remainder has further
-subdivisions.” It says the remaining cases possess conditions that disrupt the
-establishment of Cognition.
-
-The final predication constructs the broader ninefold set:
-
-```text
-sapta vijñāna-sthitayaḥ
-    + bhavāgra
-    + asaṃjñi-sattvāḥ
-    = nava sattva-āvāsāḥ
-```
-
-The seven Cognition-stations are included within the nine abodes of beings,
-but the two classifications have different criteria.
+**Feature chart checkpoints.** `STATIONS` spans [0, 2), `REMAINDER` [2, 4), `ABODES` [4, 10), and the root [0, 10). The `ABODES` rule carries the Bhāṣya-informed link to the previously named seven without adding a Sanskrit token. The dependency block checks token vocabulary and records a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -136,62 +143,51 @@ unconscious state.
 
 ## 8. Logical Determination
 
-The sevenfold classification is Dharma-first. Asked what actually constitutes
-a Cognition-station, the Bhāṣya answers:
+**Reading the verse formula.** The group named in 3.05 comprises seven stations of Cognition. The remainder has a disruption of Cognition. The abode group comprises nine abodes; it includes the seven-station group as well as the peak of existence and the *asaṃjñi-sattvas*. The referent of “that” and the group inclusion follow the Bhāṣya.
 
-```text
-in form-bearing cases
-    five associated Bases
-
-in formless cases
-    four associated Bases
+```nltk-sem
+stations : SevenStations(station_group)
+disruption : HasDisruptionOf(remainder,cognition)
+nine_abodes : NineAbodes(abode_group)
 ```
 
-A Cognition-station is the determinate Base-complex capable of sustaining
-the establishment of `vijñāna`, rather than merely a population count.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+SevenStations(station_group) & HasDisruptionOf(remainder,cognition) & (MemberOf(peak_existence,abode_group) & MemberOf(nonpercipient_beings,abode_group) & NineAbodes(abode_group) & IncludesGroup(abode_group,station_group))
 
-The exclusion criterion is functional:
+# THEORY bhashya_additions_not_stations
+# EXPECT bhashya_additions_not_stations T
+MemberOf(peak_existence,abode_group) & MemberOf(nonpercipient_beings,abode_group) & -MemberOf(peak_existence,station_group) & -MemberOf(nonpercipient_beings,station_group)
 
-```text
-bad destinies
-    painful feeling injures and disrupts Cognition
+# THEORY rejected_all_abodes_are_stations
+# EXPECT rejected_all_abodes_are_stations F
+all x.(MemberOf(x,abode_group) -> MemberOf(x,station_group))
 
-fourth dhyāna
-    the āsaṃjñika condition and asaṃjñi attainment disrupt its establishment
-
-peak of existence
-    cognition is subtle or weakly operative
-    cessation-attainment can cut consciousness-continuity
+# THEORY rejected_peak_as_station
+# EXPECT rejected_peak_as_station F
+MemberOf(peak_existence,station_group) & MemberOf(peak_existence,abode_group)
 ```
 
-The alternative Bhāṣya account adds a conative test:
-
-```text
-desire of those here to enter
-    +
-desire of those there not to leave
-    =
-stable Cognition-station
+```nltk-valuation
+station_group => seven_stations
+abode_group => nine_abodes
+remainder => excluded_remainder
+cognition => cognition_term
+peak_existence => peak
+nonpercipient_beings => nonpercipient_class
+SevenStations => {seven_stations}
+NineAbodes => {nine_abodes}
+HasDisruptionOf => {(excluded_remainder,cognition_term)}
+IncludesGroup => {(nine_abodes,seven_stations)}
+MemberOf => {(first_station,seven_stations),(first_station,nine_abodes),(peak,nine_abodes),(nonpercipient_class,nine_abodes)}
 ```
 
-This is not merely a preference survey. It interprets `sthiti` as a mode in
-which cognition can take and retain standing. The bad destinies fail both
-conditions; the fourth dhyāna contains divergent aims; at the peak of existence
-cognitive activity is weak.
+**What the checks say.** The model records the seven as included in the nine, and the two added cases as abodes outside the station group. The false universal shows that being an abode does not entail being a Cognition-station in this representation. `IncludesGroup` is stipulated: the model does not encode a general rule relating group inclusion to every `MemberOf` pair. It gives one station as an example and does not enumerate or prove the counts seven and nine, or derive 7 + 2 = 9.
 
-The two scopes are therefore:
+The Bhāṣya gives two explanations for exclusion. The first names disruptive conditions: painful feeling in bad destinies, the non-percipient condition and attainment in the fourth dhyāna, and cessation-attainment at the peak of existence, where it is said to cut the continuity of Consciousness. The second appeals to the inclination to enter and remain, with weak cognitive activity at the peak. These are distinct explanations; the formula above does not derive either one from the other. The peak is not thereby described as simply devoid of consciousness.
 
-```text
-Vijñānasthiti
-    narrower
-    Base-field sustaining Cognition
-
-Sattvāvāsa
-    broader
-    mode in which beings can dwell
-
-not every Sattvāvāsa is a Vijñānasthiti
-```
+The constitutive account is also specific: five associated Bases in form-bearing cases and four in formless cases. This tells us what constitutes a station in the Bhāṣya, while `sthiti`, standing, remains distinct from spatial `sthāna`. The project's interpretation of World and Cognition remains in §9.
 
 ## 9. Interpretive Note
 

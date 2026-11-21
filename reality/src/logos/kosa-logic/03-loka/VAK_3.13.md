@@ -33,37 +33,47 @@ The referent changes across the two halves. `Asau` points to `antarābhava`;
 required by the Bhāṣya's definition and by the natural government of `pūrvaḥ`
 and `paraḥ`.
 
+**Grammar tokens.** Sandhi is opened in verse order: `ekākṣepād asāv aiṣyat-` becomes `eka-ākṣepāt asau aiṣyat-`, and `pūrvakālabhavākṛtiḥ` remains a single compound within the final token of the first clause. The Sanskrit witness above remains unchanged. The pronoun referents and the karmic sense of projection follow the Bhāṣya.
+
+```text
+# tokens: eka-ākṣepāt asau aiṣyat-pūrvakālabhava-ākṛtiḥ saḥ punaḥ maraṇāt pūrvaḥ upapatti-kṣaṇāt paraḥ
+```
+
 ## 4. Grammar
 
-The first half determines the form of intermediate existence:
+The first half says that **this intermediate existence** has the form of the coming *pūrvakālabhava* through one projection. The Bhāṣya explains that the same karma projects the coming destiny and the intermediate existence that reaches it. Form-correspondence is not already arrival at rebirth.
 
-```text
-asau [antarābhavaḥ]
-    eka-ākṣepāt
-    aiṣyat-pūrvakālabhava-ākṛtiḥ [asti]
+The second half defines **that prior-time existence**, not the intermediate phase: it is after the rebirth-moment and before death. The referent of `saḥ` shifts to the future life-phase mentioned in the preceding compound. “Prior-time” therefore does not mean “before rebirth”; in this passage the phase is prior to death and follows the rebirth-junction.
+
+The feature grammar follows normalized verse order. The first pronoun has `REF=intermediate`; the second has `REF=life`. Shared feature variables connect each pronoun to the intended predicate, and `CASE=abl` marks the source of projection and the two temporal reference points. `SUPPLIED=prose` marks the Bhāṣya-informed referents and shared-projection reading. The formula represents the two phases as distinct constants; it does not derive their numerical distinctness or the mechanism of karma.
+
+```nltk-fcfg
+% start S
+# tokens: eka-ākṣepāt asau aiṣyat-pūrvakālabhava-ākṛtiḥ saḥ punaḥ maraṇāt pūrvaḥ upapatti-kṣaṇāt paraḥ
+S[SEM=<(?form & ?time)>] -> FORM_CLAUSE[SEM=?form] TIME_CLAUSE[SEM=?time]
+FORM_CLAUSE[SUPPLIED=prose, SEM=<(?projection(?phase) & ?form(?phase))>] -> PROJECTION[CASE=abl, SEM=?projection] THIS[CASE=nom, NUM=sg, GENDER=masc, REF=?r, SEM=?phase] COMING_FORM[REF=?r, SEM=?form]
+PROJECTION[CASE=abl, SEM=<\x.SameProjection(x,coming_life)>] -> 'eka-ākṣepāt'
+THIS[CASE=nom, NUM=sg, GENDER=masc, REF=intermediate, SEM=<intermediate_phase>] -> 'asau'
+COMING_FORM[REF=intermediate, SEM=<\x.HasFormOf(x,coming_life)>] -> 'aiṣyat-pūrvakālabhava-ākṛtiḥ'
+TIME_CLAUSE[SUPPLIED=prose, SEM=<(?before(?life) & ?after(?life))>] -> THAT[CASE=nom, NUM=sg, GENDER=masc, REF=?r, SEM=?life] AGAIN BEFORE_PART[REF=?r, SEM=?before] AFTER_PART[REF=?r, SEM=?after]
+THAT[CASE=nom, NUM=sg, GENDER=masc, REF=life, SEM=<coming_life>] -> 'saḥ'
+AGAIN -> 'punaḥ'
+BEFORE_PART[REF=life, SEM=<?before(?death)>] -> DEATH[CASE=abl, SEM=?death] BEFORE[CASE=nom, NUM=sg, GENDER=masc, SEM=?before]
+DEATH[CASE=abl, SEM=<death_moment>] -> 'maraṇāt'
+BEFORE[CASE=nom, NUM=sg, GENDER=masc, SEM=<\y x.Before(x,y)>] -> 'pūrvaḥ'
+AFTER_PART[REF=life, SEM=<?after(?rebirth)>] -> REBIRTH[CASE=abl, SEM=?rebirth] AFTER[CASE=nom, NUM=sg, GENDER=masc, SEM=?after]
+REBIRTH[CASE=abl, SEM=<rebirth_moment>] -> 'upapatti-kṣaṇāt'
+AFTER[CASE=nom, NUM=sg, GENDER=masc, SEM=<\y x.After(x,y)>] -> 'paraḥ'
 ```
 
-> Through one and the same projection, this intermediate existence has the
-> form of the coming prior-time existence.
-
-The Bhāṣya identifies the single projecting principle as the same karma that
-projects both the coming destiny and the intermediate existence directed
-toward it.
-
-The second half defines `pūrvakālabhava`:
-
-```text
-saḥ [pūrvakālabhavaḥ] punaḥ
-    maraṇāt pūrvaḥ
-    upapatti-kṣaṇāt paraḥ [asti]
+```nltk-dep
+'asau' -> 'eka-ākṣepāt' | 'aiṣyat-pūrvakālabhava-ākṛtiḥ' | 'saḥ'
+'saḥ' -> 'punaḥ' | 'pūrvaḥ' | 'paraḥ'
+'pūrvaḥ' -> 'maraṇāt'
+'paraḥ' -> 'upapatti-kṣaṇāt'
 ```
 
-> That prior-time existence, in turn, is before death and after the moment of
-> rebirth.
-
-It would invert the construction to take `saḥ` as intermediate existence and
-read the phrase as “after death and before rebirth.” That temporal definition
-belongs to VAK 3.10; it is not what the grammar of this second half states.
+**Feature chart checkpoints.** `FORM_CLAUSE` spans [0, 3), `TIME_CLAUSE` [3, 9), and the root [0, 9). The two `REF` values track different referents; the shared variable within each clause constrains that clause's analysis. The dependency block records a proposed analysis and token coverage, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -75,7 +85,7 @@ belongs to VAK 3.10; it is not what the grammar of this second half states.
 ### Bhāṣya-informed study translation
 
 > Through one projection, this [intermediate existence] has the form of the
-> coming pre-rebirth existence. That existence, in turn, follows the moment
+> coming prior-time existence. That existence, in turn, follows the moment
 > of rebirth and precedes death.
 
 ## 6. Philosophical Translation
@@ -110,65 +120,57 @@ readings silently imported into the established Sanskrit.
 
 ## 8. Logical Determination
 
-### One projection, two coordinated determinations
+**Reading the verse formula.** The intermediate phase and the coming prior-time life are coordinated by one projection, and the intermediate phase has the form of that coming life. The coming life is **before death and after the rebirth-moment**. The two pronouns have different referents: `asau` is the intermediate phase; `saḥ` is the coming life-phase.
 
-```text
-one karma
-    ├── projects future gati
-    └── projects antarābhava for attaining that gati
-
-therefore
-    antarābhava.ākṛti
-        corresponds to
-    coming pūrvakālabhava.ākṛti
+```nltk-sem
+projection : \x.SameProjection(x,coming_life)
+form : \x.HasFormOf(x,coming_life)
+before : \y x.Before(x,y)
+after : \y x.After(x,y)
 ```
 
-The intermediate form is anticipatory, not neutral:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(SameProjection(intermediate_phase,coming_life) & HasFormOf(intermediate_phase,coming_life)) & (Before(coming_life,death_moment) & After(coming_life,rebirth_moment))
 
-```text
-oriented toward future form
-    ≠ already reborn
+# THEORY prose_same_karma
+# EXPECT prose_same_karma T
+Projects(karma,intermediate_phase) & Projects(karma,future_destiny) & DirectedToward(intermediate_phase,future_destiny)
 
-form-correspondence
-    coordinates transition with its coming embodied phase
+# THEORY phases_distinguished
+# EXPECT phases_distinguished T
+intermediate_phase != coming_life & Before(intermediate_phase,rebirth_moment) & After(coming_life,rebirth_moment)
+
+# THEORY rejected_prior_life_before_rebirth
+# EXPECT rejected_prior_life_before_rebirth F
+Before(coming_life,rebirth_moment) & Before(coming_life,death_moment)
+
+# THEORY rejected_intermediate_already_life
+# EXPECT rejected_intermediate_already_life F
+intermediate_phase = coming_life
 ```
 
-### Four temporal-functional modes of `bhava`
-
-The Bhāṣya defines `bhava` generally as the five appropriated Bases and
-then discriminates four modes:
-
-```text
-upapattibhava
-    the rebirth-junction moment
-        ↓
-pūrvakālabhava
-    embodied Base-life after rebirth and before death
-        ↓
-maraṇabhava
-    the final moment of that life
-        ↓
-antarābhava
-    transition toward another rebirth among beings with form
+```nltk-valuation
+intermediate_phase => interval_phase
+coming_life => life_phase
+rebirth_moment => rebirth_junction
+death_moment => final_moment
+karma => karmic_cause
+future_destiny => projected_destiny
+SameProjection => {(interval_phase,life_phase)}
+HasFormOf => {(interval_phase,life_phase)}
+Before => {(interval_phase,rebirth_junction),(life_phase,final_moment)}
+After => {(life_phase,rebirth_junction)}
+Projects => {(karmic_cause,interval_phase),(karmic_cause,projected_destiny)}
+DirectedToward => {(interval_phase,projected_destiny)}
 ```
 
-These are functions and temporal positions within Base-continuity.
+**What the checks say.** The model distinguishes the intermediate phase from the coming life and makes false the reading that the life-phase is before rebirth. `HasFormOf` records a correspondence of form, not identity of the two phases. `SameProjection` is a compact representation of the verse; the separate Bhāṣya formula specifies karma as projecting the intermediate phase and future destiny. No axiom in this model derives the former predicate from the latter.
 
-### The burning-womb objection
+`Before` and `After` represent the Bhāṣya's temporal bounds for a life-phase; they are not a general theory of time or of interval endpoints. The model stipulates the named objects as distinct and tests the proposed reading; it does not prove the doctrinal account.
 
-The Bhāṣya considers whether an intermediate being destined for Naraka would
-burn a womb. Its answer restricts the crude physical picture:
-
-```text
-naraka-beings are not invariably aflame
-intermediate embodiment is subtle
-ordinary visibility and tangibility do not apply
-intermediate bodies do not physically adhere in the womb
-karmic obstruction prevents burning
-```
-
-This is commentary-level defense, not content stated by the Kārikā. Its exact
-physics remains a problem for direct Bhāṣya study.
+The Bhāṣya defines the four *bhava* functions as rebirth-junction, prior-time life, death-moment, and intermediate existence. Its account of the intermediate form's size and the Bodhisattva's dream further distinguishes a described form from a symbolic appearance. Those are commentary-level determinations, not consequences generated by the verse grammar.
 
 ## 9. Interpretive Note
 

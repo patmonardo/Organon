@@ -5,9 +5,10 @@
 > saṃyojanādivacanāt kuprajñā cen na darśanāt /
 > dṛṣṭes tatsaṃprayuktatvāt prajñopakleśadeśanāt // 3.29 //
 
-> Since ignorance is spoken of as a fetter and the like, [is it] faulty
-> discriminative comprehension? No: views are associated with it, and
-> ignorance is taught to defile discriminative comprehension.
+> [Ignorance is a distinct Dharma] because it is spoken of as a fetter and
+> the like. If it is faulty discriminative comprehension—no: views are
+> associated with it, and ignorance is taught to defile discriminative
+> comprehension.
 
 The Bhāṣya tests a refinement of the rejected privative definition: perhaps
 ignorance is not absence of knowing but faulty discriminative comprehension.

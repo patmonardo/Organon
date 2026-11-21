@@ -35,6 +35,14 @@ vyāpādānunayasparśau sukhavedyādayas trayaḥ // 3.31 //
 The Kārikā superimposes several classifications upon the same contact-field;
 it does not state a new temporal sequence.
 
+**Grammar tokens.** The compounds are opened with editorial hyphens; the
+transmitted verse above is unchanged. `ādayaḥ` says “beginning with”; the
+other two Feeling classes are supplied by the Bhāṣya.
+
+```text
+# tokens: vidyā-avidyā-itara-sparśāḥ amala-kliṣṭa-śeṣitāḥ vyāpāda-anunaya-sparśau sukha-vedya-ādayaḥ trayaḥ
+```
+
 ## 4. Grammar
 
 
@@ -70,6 +78,36 @@ sukha-vedya-ādayaḥ
 
 The Bhāṣya expands the latter three as pleasant, painful, and
 neither-painful-nor-pleasant feeling-bearing contact.
+
+The feature chart keeps the two plural compounds, the dual Contact
+compound, and the plural Feeling expression distinct. `NUM` and `GENDER`
+connect the Feeling expression with its numeral. `SUPPLIED=prose` marks the
+respective correlation interpreted through the Bhāṣya. The semantic
+predicates describe kinds of Contact; the group-level `ThreeFeelingKinds`
+does not itself enumerate the three kinds.
+
+```nltk-fcfg
+% start S
+# tokens: vidyā-avidyā-itara-sparśāḥ amala-kliṣṭa-śeṣitāḥ vyāpāda-anunaya-sparśau sukha-vedya-ādayaḥ trayaḥ
+S[SEM=<(?association & ?orientation & ?feeling)>] -> ASSOCIATION[SEM=?association] ORIENTATION[SEM=?orientation] FEELING[SEM=?feeling]
+ASSOCIATION[SUPPLIED=prose, SEM=<(?classes & ?statuses)>] -> CLASSES[CASE=nom, NUM=pl, GENDER=masc, SEM=?classes] STATUSES[CASE=nom, NUM=pl, GENDER=masc, SEM=?statuses]
+CLASSES[CASE=nom, NUM=pl, GENDER=masc, SEM=<(KnowledgeKind(knowledge_kind) & IgnoranceKind(ignorance_kind) & NeitherKind(neither_kind))>] -> 'vidyā-avidyā-itara-sparśāḥ'
+STATUSES[CASE=nom, NUM=pl, GENDER=masc, SEM=<(WithoutInflux(knowledge_kind) & Afflicted(ignorance_kind) & Remaining(neither_kind))>] -> 'amala-kliṣṭa-śeṣitāḥ'
+ORIENTATION[CASE=nom, NUM=dual, GENDER=masc, SEM=<(IllWillKind(ill_will_kind) & AttachmentKind(attachment_kind))>] -> 'vyāpāda-anunaya-sparśau'
+FEELING[SEM=<?count(?group)>] -> FEELING_WORD[CASE=nom, NUM=?n, GENDER=?g, SEM=?group] THREE[CASE=nom, NUM=?n, GENDER=?g, SEM=?count]
+FEELING_WORD[CASE=nom, NUM=pl, GENDER=masc, SEM=<feeling_group>] -> 'sukha-vedya-ādayaḥ'
+THREE[CASE=nom, NUM=pl, GENDER=masc, SEM=<\g.(ThreeFeelingKinds(g) & BeginsWithPleasant(g))>] -> 'trayaḥ'
+```
+
+```nltk-dep
+'vidyā-avidyā-itara-sparśāḥ' -> 'amala-kliṣṭa-śeṣitāḥ' | 'vyāpāda-anunaya-sparśau' | 'sukha-vedya-ādayaḥ'
+'sukha-vedya-ādayaḥ' -> 'trayaḥ'
+```
+
+The chart root covers all five normalized tokens. The grammar represents the
+respective mapping as a selected reading; it does not independently recover
+that correspondence from Sanskrit word order. The dependency block is a
+structural proposal, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -135,51 +173,109 @@ The field is not exhaustively divided into knowledge and ignorance.
 
 ## 8. Logical Determination
 
+**Reading the verse formula.** The first three kinds are correlated with
+without-Influx, afflicted, and remaining; the dual adds ill-will and
+attachment, and the final phrase speaks of three kinds beginning with
+pleasant-feeling-bearing Contact. The correspondence and the expansion of
+“beginning with” depend on the Bhāṣya.
 
-### One Contact, several relations
-
-The same six Contacts are repeatedly classified under distinct relations:
-
-```text
-association with vidyā or avidyā
-    → knowledge / ignorance / neither
-
-relation to Influx
-    → without Influx / afflicted / remainder
-
-association with vyāpāda or anunaya
-    → ill-will / attachment
-
-relation to feeling
-    → pleasant / painful / neither-painful-nor-pleasant
+```nltk-sem
+association : (KnowledgeKind(knowledge_kind) & IgnoranceKind(ignorance_kind) & NeitherKind(neither_kind)) & (WithoutInflux(knowledge_kind) & Afflicted(ignorance_kind) & Remaining(neither_kind))
+orientation : IllWillKind(ill_will_kind) & AttachmentKind(attachment_kind)
+feeling : ThreeFeelingKinds(feeling_group) & BeginsWithPleasant(feeling_group)
 ```
 
-This is cross-classification of the same Contact field, not a new sequence
-of sixteen successive Contacts.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((KnowledgeKind(knowledge_kind) & IgnoranceKind(ignorance_kind) & NeitherKind(neither_kind)) & (WithoutInflux(knowledge_kind) & Afflicted(ignorance_kind) & Remaining(neither_kind))) & (IllWillKind(ill_will_kind) & AttachmentKind(attachment_kind)) & (ThreeFeelingKinds(feeling_group) & BeginsWithPleasant(feeling_group))
 
-### The remainder blocks a false binary
+# THEORY association_status
+# EXPECT association_status T
+all x.(Contact(x) -> ((KnowledgeContact(x) <-> WithoutInflux(x)) & (IgnoranceContact(x) <-> Afflicted(x)) & (NeitherContact(x) <-> Remaining(x))))
 
-```text
-not associated with vidyā
-    does not entail
-associated with avidyā
+# THEORY neither_association
+# EXPECT neither_association T
+NeitherContact(other_case) & -AssociatedKnowledge(other_case) & -AssociatedIgnorance(other_case)
+
+# THEORY false_binary
+# EXPECT false_binary F
+all x.((Contact(x) & -AssociatedKnowledge(x)) -> AssociatedIgnorance(x))
+
+# THEORY restricted_orientation
+# EXPECT restricted_orientation T
+IllWillContact(ill_case) & AttachmentContact(attachment_case) & FrequentIgnorancePortion(ill_case) & FrequentIgnorancePortion(attachment_case) & all x.(FrequentIgnorancePortion(x) -> IgnoranceContact(x))
+
+# THEORY all_ignorance_is_ill_will
+# EXPECT all_ignorance_is_ill_will F
+all x.(IgnoranceContact(x) -> IllWillContact(x))
+
+# THEORY cross_classification
+# EXPECT cross_classification T
+IgnoranceContact(ill_case) & IllWillContact(ill_case) & BearsFeelingKind(ill_case,painful_feeling)
+
+# THEORY feeling_classes
+# EXPECT feeling_classes T
+FeelingKind(pleasant_feeling) & FeelingKind(painful_feeling) & FeelingKind(neutral_feeling)
 ```
 
-The Bhāṣya identifies a determinate third field: some Contact is
-wholesome-with-Influx, and other Contact is non-obstructive-indeterminate.
-
-### Contact already bears the transition toward feeling
-
-```text
-sparśa
-    classified as sukhavedanīya, duḥkhavedanīya,
-    or aduḥkhāsukhavedanīya
-        ↓
-vedanā
+```nltk-valuation
+knowledge_kind => knowledge_kind_d
+ignorance_kind => ignorance_kind_d
+neither_kind => neither_kind_d
+ill_will_kind => ill_will_kind_d
+attachment_kind => attachment_kind_d
+feeling_group => feeling_group_d
+other_case => other_d
+ill_case => ill_d
+attachment_case => attachment_d
+pleasant_feeling => pleasant_d
+painful_feeling => painful_d
+neutral_feeling => neutral_d
+KnowledgeKind => {knowledge_kind_d}
+IgnoranceKind => {ignorance_kind_d}
+NeitherKind => {neither_kind_d}
+IllWillKind => {ill_will_kind_d}
+AttachmentKind => {attachment_kind_d}
+ThreeFeelingKinds => {feeling_group_d}
+BeginsWithPleasant => {feeling_group_d}
+Contact => {knowledge_d,ignorance_d,other_d,ill_d,attachment_d}
+KnowledgeContact => {knowledge_d}
+IgnoranceContact => {ignorance_d,ill_d,attachment_d}
+NeitherContact => {other_d}
+WithoutInflux => {knowledge_kind_d,knowledge_d}
+Afflicted => {ignorance_kind_d,ignorance_d,ill_d,attachment_d}
+Remaining => {neither_kind_d,other_d}
+AssociatedKnowledge => {knowledge_d}
+AssociatedIgnorance => {ignorance_d,ill_d,attachment_d}
+IllWillContact => {ill_d}
+AttachmentContact => {attachment_d}
+FrequentIgnorancePortion => {ill_d,attachment_d}
+FeelingKind => {pleasant_d,painful_d,neutral_d}
+BearsFeelingKind => {(knowledge_d,pleasant_d),(ill_d,painful_d),(other_d,neutral_d)}
 ```
 
-The next member continues this relation: Contact is already determined
-through the kind of feeling it bears or makes possible.
+**What the checks say.** The verse formula speaks of kinds; the other
+formulas use illustrative Contact instances. Their finite valuation makes
+other Contact a counterexample to the false binary: absence of association
+with knowledge does not force association with ignorance. The ill-will
+example belongs to ignorance-Contact and also bears a Feeling classification;
+this illustrates intersecting classifications, not a sequence. The example
+with ignorance but without ill-will prevents the model from turning the
+Bhāṣya's frequently occurring portion into all ignorance-Contact.
+
+`ThreeFeelingKinds` is a stipulated group-level predicate, not a proof of
+exactly three distinct kinds. The Bhāṣya supplies pleasant, painful, and
+neither-painful-nor-pleasant; its two explanations are that Contact is
+conducive to the corresponding Feeling or that the Feeling is experienced in
+that Contact. The model does not settle between those explanations, identify
+Feeling with Contact, or derive the sample assignments from the text.
+
+The sixteen counted classifications gather six Faculty Contacts, three
+knowledge/ignorance/neither, two ill-will/attachment, three Feeling-bearing,
+and two resistance/designation. Their sum counts classifications, not
+sixteen necessarily distinct instances or successive events. Feeling itself
+is taken up in 3.32.
 
 ## 9. Interpretive Note
 

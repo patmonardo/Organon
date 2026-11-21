@@ -35,61 +35,62 @@ catasro yonayas tatra sattvānām aṇḍajādayaḥ // 3.8 //
 defines it as a four-way inclusion analysis between the seven cosmological
 Cognition-stations and the four Base-stations.
 
+**Grammar tokens.** Sandhi is opened in verse order; compounds remain single tokens. `yonayas tatra` is normalized as `yonayaḥ tatra`. The Sanskrit witness remains unchanged. The fourfold scope of the first negation and the reference of “there” to the three Realms are supplied by the Bhāṣya.
+
+```text
+# tokens: vijñānam na sthitiḥ proktam catuṣ-koṭi tu saṃgrahe catasraḥ yonayaḥ tatra sattvānām aṇḍaja-ādayaḥ
+```
+
 ## 4. Grammar
 
-The opening statement closes the preceding support analysis:
+The first clause says that Cognition is not declared a station. The preceding argument and the Bhāṣya restrict this negation to the **four separately considered Base-supports**; Cognition is included among the Bases in the sevenfold account. The particle *tu* introduces the question of inclusion, for which the verse states a four-cornered analysis.
 
-```text
-vijñānam
-    na sthitiḥ
-    proktam
+The second half returns to the three-Realm world: there are four birth-modes of beings, beginning with egg-birth. The Bhāṣya supplies their remaining names: womb-born, moisture-born, and spontaneously arisen. The historical classification is presented as the text's account of generation.
+
+The feature grammar preserves verse order. The feminine plural features connect the number four and *yonayaḥ*. `SUPPLIED=prose` marks the fourfold scope, the inclusion relation, and the reference of “there” as Bhāṣya-informed. The `SEM` values compose the selected claims. `FourCorners` and `FourBirthModes` record the verse's counts; §8 states the actual four inclusion combinations separately.
+
+```nltk-fcfg
+% start S
+# tokens: vijñānam na sthitiḥ proktam catuṣ-koṭi tu saṃgrahe catasraḥ yonayaḥ tatra sattvānām aṇḍaja-ādayaḥ
+S[SEM=<(?notstation & ?inclusion & ?birth)>] -> EXCLUSION[SEM=?notstation] INCLUSION[SEM=?inclusion] BIRTH[SEM=?birth]
+EXCLUSION[SUPPLIED=prose, SEM=<?neg(?subject)>] -> COGNITION[CASE=nom, NUM=sg, GENDER=neut, SEM=?subject] NEGATION STATION[CASE=nom, NUM=sg, GENDER=fem, SEM=?neg] DECLARED[CASE=nom, NUM=sg, GENDER=neut]
+COGNITION[CASE=nom, NUM=sg, GENDER=neut, SEM=<cognition_base>] -> 'vijñānam'
+NEGATION -> 'na'
+STATION[CASE=nom, NUM=sg, GENDER=fem, SEM=<\x.-FourfoldSupport(x)>] -> 'sthitiḥ'
+DECLARED[CASE=nom, NUM=sg, GENDER=neut] -> 'proktam'
+INCLUSION[SUPPLIED=prose, SEM=<?corners(?relation)>] -> CORNERS[SEM=?corners] CONTRAST INCLUSION_NOUN[CASE=loc, SEM=?relation]
+CORNERS[SEM=<\r.FourCorners(r)>] -> 'catuṣ-koṭi'
+CONTRAST -> 'tu'
+INCLUSION_NOUN[CASE=loc, SEM=<seven_four_inclusion>] -> 'saṃgrahe'
+BIRTH[SUPPLIED=prose, SEM=<(?four(?modes) & ?located(?modes) & ?beings(?modes) & ?begin(?modes))>] -> FOUR[CASE=nom, NUM=pl, GENDER=fem, SEM=?four] YONI[CASE=nom, NUM=pl, GENDER=fem, SEM=?modes] THERE[SEM=?located] BEINGS[CASE=gen, NUM=pl, SEM=?beings] FIRST[CASE=nom, NUM=pl, GENDER=fem, SEM=?begin]
+FOUR[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.FourBirthModes(g)>] -> 'catasraḥ'
+YONI[CASE=nom, NUM=pl, GENDER=fem, SEM=<birth_modes>] -> 'yonayaḥ'
+THERE[SEM=<\g.InThreeRealms(g)>] -> 'tatra'
+BEINGS[CASE=gen, NUM=pl, SEM=<\g.BirthModesOfBeings(g)>] -> 'sattvānām'
+FIRST[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.BeginsWithEggBirth(g)>] -> 'aṇḍaja-ādayaḥ'
 ```
 
-Cognition is not declared to be a fifth station alongside the
-four with-outflow Bases.
-
-The contrastive clause specifies the relation between the seven and the four:
-
-```text
-saṃgrahe
-    catuṣ-koṭi
+```nltk-dep
+'vijñānam' -> 'na' | 'sthitiḥ' | 'proktam' | 'catuṣ-koṭi'
+'catuṣ-koṭi' -> 'tu' | 'saṃgrahe' | 'yonayaḥ'
+'yonayaḥ' -> 'catasraḥ' | 'tatra' | 'sattvānām' | 'aṇḍaja-ādayaḥ'
 ```
 
-When their inclusion is examined, four cases arise:
-
-| Corner | Included in seven | Included in four | Bhāṣya case |
-|---|---:|---:|---|
-| 1 | yes | no | `vijñāna` occurring within the seven Cognition-stations |
-| 2 | no | yes | the other four Bases in bad destinies, fourth dhyāna, and bhavāgra |
-| 3 | yes | yes | the four Bases occurring within the seven Cognition-stations |
-| 4 | no | no | the remaining cases after the first three are set aside |
-
-The second half then opens a new determination of the already articulated
-three-Realm world:
-
-```text
-tatra
-    sattvānām
-    catasraḥ yonayaḥ
-    aṇḍaja-ādayaḥ
-```
-
-The Bhāṣya enumerates the four modes of birth: egg-born, womb-born,
-moisture-born, and spontaneously arisen.
+**Feature chart checkpoints.** `EXCLUSION` spans [0, 4), `INCLUSION` [4, 7), `BIRTH` [7, 12), and the root [0, 12). The feminine plural number and birth noun agree in the stated grammar. The dependency block records a proposed analysis and token coverage, not a second semantic derivation. The grammatical projection encodes the verse's count predicates and the contextually restricted exclusion; it does not by itself recover the four corners or enumerate the birth-modes.
 
 ## 5. Translation
 
 ### Literal Translation
-> Cognition is not declared to be a station; but when inclusion
+> Cognition is not declared to be a station [among the four]; but when inclusion
 > is examined, the relation is four-cornered. Within that
 > [three-Realm world], beings have four modes of birth, beginning with
 > egg-birth.
 
 ### Bhāṣya-informed study translation
 
-> Cognition is not declared a station; but when inclusion is examined, [the
-> relation has] four alternatives. Within the three Realms, beings have four
-> modes of birth, beginning with egg-birth.
+> Cognition is not declared a station [among the four]; but when inclusion
+> is examined, [the relation has] four alternatives. Within the three Realms,
+> beings have four modes of birth, beginning with egg-birth.
 
 ## 6. Philosophical Translation
 
@@ -142,56 +143,76 @@ as a secure critical-edition reading.
 
 ## 8. Logical Determination
 
-### Seed is not its own field
+**Reading the verse formula.** Cognition is not one of the four separately considered supports. The inclusion relation between the seven stations and the four supports has four corners. In the three Realms, beings have four birth-modes beginning with egg-birth. The scope of the exclusion and the reference to the Realms follow the Bhāṣya.
 
-The Bhāṣya gives the reason `vijñāna` is not counted as another station:
-
-```text
-vijñāna together with appropriation
-    functions as bīja — seed
-
-rūpa + vedanā + saṃjñā + saṃskāra
-    function as kṣetra — field
-
-seed
-    cannot function as its own field
+```nltk-sem
+exclusion : -FourfoldSupport(cognition_base)
+inclusion : FourCorners(seven_four_inclusion)
+birth : FourBirthModes(birth_modes) & InThreeRealms(birth_modes) & BirthModesOfBeings(birth_modes) & BeginsWithEggBirth(birth_modes)
 ```
 
-The relation is reciprocal but not symmetrical. The field supports the
-standing of cognition; cognition develops in relation to that field. Neither
-is intelligible in isolation, but their functions must not be collapsed.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+-FourfoldSupport(cognition_base) & FourCorners(seven_four_inclusion) & (FourBirthModes(birth_modes) & InThreeRealms(birth_modes) & BirthModesOfBeings(birth_modes) & BeginsWithEggBirth(birth_modes))
 
-### Neither classificatory system reduces to the other
+# THEORY four_corners
+# EXPECT four_corners T
+InSeven(seven_only) & -InFour(seven_only)
+-InSeven(four_only) & InFour(four_only)
+InSeven(both_case) & InFour(both_case)
+-InSeven(neither_case) & -InFour(neither_case)
 
-The four-corner inclusion analysis proves:
+# THEORY prose_examples
+# EXPECT prose_examples T
+CognitionWithinSeven(seven_only) & OtherBaseOutsideSeven(four_only) & OtherBaseWithinSeven(both_case)
 
-```text
-SevenCognitionStations
-    ≠ FourBaseStations
+# THEORY rejected_seven_contains_four
+# EXPECT rejected_seven_contains_four F
+all x.(InFour(x) -> InSeven(x))
 
-SevenCognitionStations
-    overlaps FourBaseStations
-    without containing or being contained by it without remainder
+# THEORY rejected_four_contains_seven
+# EXPECT rejected_four_contains_seven F
+all x.(InSeven(x) -> InFour(x))
+
+# THEORY birth_modes_named
+# EXPECT birth_modes_named T
+BirthMode(egg_birth) & BirthMode(womb_birth) & BirthMode(moisture_birth) & BirthMode(spontaneous_birth)
 ```
 
-This is a formal relation between two lawful classifications of the same
-World System. Different schemas may intersect without one being a defective
-copy of the other.
-
-### From establishment to generation
-
-Only after the standing relation is settled does the verse introduce `yoni`:
-
-```text
-being somewhere
-    ↓
-Cognition standing there
-    ↓
-sentient continuity arising there through a birth-mode
+```nltk-valuation
+cognition_base => cognition_base_d
+seven_four_inclusion => inclusion_relation
+birth_modes => birth_group
+seven_only => example_seven_only
+four_only => example_four_only
+both_case => example_both
+neither_case => example_neither
+egg_birth => egg_mode
+womb_birth => womb_mode
+moisture_birth => moisture_mode
+spontaneous_birth => spontaneous_mode
+FourfoldSupport => {}
+FourCorners => {inclusion_relation}
+FourBirthModes => {birth_group}
+InThreeRealms => {birth_group}
+BirthModesOfBeings => {birth_group}
+BeginsWithEggBirth => {birth_group}
+InSeven => {example_seven_only,example_both}
+InFour => {example_four_only,example_both}
+CognitionWithinSeven => {example_seven_only}
+OtherBaseOutsideSeven => {example_four_only}
+OtherBaseWithinSeven => {example_both}
+BirthMode => {egg_mode,womb_mode,moisture_mode,spontaneous_mode}
 ```
 
-World therefore includes not only domains, destinations, and stations, but
-lawful modes through which embodied continuities are instantiated.
+**What the checks say.** The model supplies one example for each inclusion corner: seven only, four only, both, and neither. The first two examples make both proposed universal containments false. They are witnesses constructed from the Bhāṣya's classifications, not independent proof that the source interpretations are correct. `FourCorners` is a predicate in the verse projection; the separately evaluated examples show the four combinations but do not formally define that predicate.
+
+The second corner concerns Bases **other than Cognition** in the bad destinies, fourth dhyāna, and peak of existence. It does not imply that all four are present in every case: the formless peak lacks the Form Base. The third corner similarly concerns the four support types as applicable within the seven. The fourth is what remains after the other cases are set aside.
+
+The birth-mode formula names four examples in the valuation. It does not prove they are distinct or exhaustive, and the verse's `FourBirthModes` predicate does not itself count them. Moisture-born generation belongs to the historical account in this Bhāṣya; the formal model does not verify it as a biological claim.
+
+Finally, the Bhāṣya describes Cognition **together with appropriation** as seed and the coexisting Bases as field. The distinction explains their functions in the fourfold account without making the seed a permanent self or erasing Cognition from the sevenfold account. The Organon inquiry into Vijñāna and its stations may develop this relation further; that is not derived by these formulas.
 
 ## 9. Interpretive Note
 

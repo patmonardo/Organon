@@ -33,36 +33,41 @@ The compound `cakravartti-svayaṃbhuvām` compresses three exceptional types.
 The Bhāṣya resolves it as the cakravartin and two independently awakened
 ones: the Pratyekabuddha and the Samyaksaṃbuddha.
 
+**Grammar tokens.** Sandhi is opened in verse order: `garbhāvakrāntayas tisraś` becomes `garbhāvakrāntayaḥ tisraḥ`, and `karma-jñānobhayeṣāṃ` is normalized as `karma-jñāna-ubhayeṣām`. Compounds remain single tokens; the Sanskrit witness above remains unchanged. The three individual referents and the ordered grounds follow the Bhāṣya.
+
+```text
+# tokens: garbhāvakrāntayaḥ tisraḥ cakravartti-svayaṃbhuvām karma-jñāna-ubhayeṣām vā viśadatvāt yathākramam
+```
+
 ## 4. Grammar
 
-The first half assigns the three clarified womb-descents:
+The verse continues the three clear-awareness profiles of 3.16. It assigns them, in order, to the wheel-turning ruler and the two self-arisen ones. The Bhāṣya identifies the latter as the Pratyekabuddha and the perfectly awakened Buddha. These names are **prospective**: they describe what the beings will become in the life being entered, not attainments already exercised in the womb.
 
-```text
-garbhāvakrāntayaḥ tisraḥ
-    cakravartinaḥ
-    pratyekabuddhasya
-    samyaksaṃbuddhasya
+The second half gives clarity of karma, of knowledge, and of both as the corresponding grounds. *Yathākramam*, “respectively,” orders the two sequences: ruler with clear karma, Pratyekabuddha with clear knowledge, and Buddha with both. The commentary reads the particle *vā* as introducing this explanatory formulation; it fits the same three persons to the three grounds.
+
+The feature grammar follows the normalized verse order. Nominative feminine plural features connect the number three with “womb-descents”; `CASE=gen` marks the persons and the threefold grounds, and `CASE=abl` marks clarity as the stated reason. `SUPPLIED=prose` identifies the two self-arisen ones and their ordered assignments. `SEM` combines a group count with two mappings: each descent to its named type, and each descent to its stated ground. The count is a predicate, not arithmetic computed by the parser.
+
+```nltk-fcfg
+% start S
+# tokens: garbhāvakrāntayaḥ tisraḥ cakravartti-svayaṃbhuvām karma-jñāna-ubhayeṣām vā viśadatvāt yathākramam
+S[SEM=<(?persons & ?grounds)>] -> PERSONS[REF=?r, SEM=?persons] GROUNDS[REF=?r, SEM=?grounds]
+PERSONS[REF=?r, SUPPLIED=prose, SEM=<(?count(?group) & ?assignment(?group))>] -> DESCENTS[CASE=nom, NUM=pl, GENDER=fem, REF=?r, SEM=?group] THREE[CASE=nom, NUM=pl, GENDER=fem, SEM=?count] TYPES[CASE=gen, SEM=?assignment]
+DESCENTS[CASE=nom, NUM=pl, GENDER=fem, REF=profiles, SEM=<descent_group>] -> 'garbhāvakrāntayaḥ'
+THREE[CASE=nom, NUM=pl, GENDER=fem, SEM=<\g.ThreeDescents(g)>] -> 'tisraḥ'
+TYPES[CASE=gen, SEM=<\g.(MemberOf(descent_one,g) & MemberOf(descent_two,g) & MemberOf(descent_three,g) & DescentOf(descent_one,wheel_ruler) & DescentOf(descent_two,pratyekabuddha) & DescentOf(descent_three,buddha))>] -> 'cakravartti-svayaṃbhuvām'
+GROUNDS[REF=profiles, SUPPLIED=prose, SEM=<?clarity(?ordered)>] -> GROUND_WORDS[CASE=gen, SEM=?ordered] ALTERNATIVE CLARITY[CASE=abl, SEM=?clarity] RESPECTIVELY
+GROUND_WORDS[CASE=gen, SEM=<\g.(GroundOf(descent_one,clear_karma) & GroundOf(descent_two,clear_knowledge) & GroundOf(descent_three,clear_karma) & GroundOf(descent_three,clear_knowledge))>] -> 'karma-jñāna-ubhayeṣām'
+ALTERNATIVE -> 'vā'
+CLARITY[CASE=abl, SEM=<\P.P(descent_group)>] -> 'viśadatvāt'
+RESPECTIVELY -> 'yathākramam'
 ```
 
-The second half gives their respective explanatory grounds:
-
-```text
-yathākramam
-    karmaṇaḥ viśadatvāt
-    jñānasya viśadatvāt
-    ubhayoḥ viśadatvāt
+```nltk-dep
+'garbhāvakrāntayaḥ' -> 'tisraḥ' | 'cakravartti-svayaṃbhuvām' | 'viśadatvāt'
+'viśadatvāt' -> 'karma-jñāna-ubhayeṣām' | 'vā' | 'yathākramam'
 ```
 
-The Bhāṣya correlates the two sequences:
-
-```text
-cakravartin       ↔ clear karma
-pratyekabuddha    ↔ clear knowledge
-samyaksaṃbuddha   ↔ clear karma and clear knowledge
-```
-
-The names are prospective designations: they identify what each continuity
-will become in the life now being entered.
+**Feature chart checkpoints.** `PERSONS` spans [0, 3), `GROUNDS` [3, 7), and the root [0, 7). The `REF` feature links the two ordered accounts to the same descent group. The mappings are explicitly supplied in the semantic functions: `yathākramam` signals order, but the parser does not independently calculate the pairing. The dependency block records token coverage and a proposed analysis, not a second semantic derivation.
 
 ## 5. Translation
 
@@ -115,83 +120,56 @@ in VAK 3.18 and is not absorbed here.
 
 ## 8. Logical Determination
 
-### Two correlated axes
+**Reading the verse formula.** Three descent profiles belong respectively to a future wheel-turning ruler, Pratyekabuddha, and Buddha. Their stated grounds are clarity of karma, clarity of knowledge, and clarity of both. The formula uses `descent_one`, `descent_two`, and `descent_three` as labels for the three profiles; `GroundOf` records the stated explanatory attribution, not a causal mechanism independently proven by the model.
 
-The first axis measures the temporal extent of clear awareness:
-
-```text
-E = entry
-R = residence
-X = exit
-
-cakravartin
-    ClearAt = {E}
-
-pratyekabuddha
-    ClearAt = {E, R}
-
-samyaksaṃbuddha
-    ClearAt = {E, R, X}
+```nltk-sem
+persons : \g.(DescentOf(descent_one,wheel_ruler) & DescentOf(descent_two,pratyekabuddha) & DescentOf(descent_three,buddha))
+grounds : GroundOf(descent_one,clear_karma) & GroundOf(descent_two,clear_knowledge) & GroundOf(descent_three,clear_karma) & GroundOf(descent_three,clear_knowledge)
 ```
 
-The second axis identifies the formative ground:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ThreeDescents(descent_group) & (MemberOf(descent_one,descent_group) & MemberOf(descent_two,descent_group) & MemberOf(descent_three,descent_group) & DescentOf(descent_one,wheel_ruler) & DescentOf(descent_two,pratyekabuddha) & DescentOf(descent_three,buddha))) & (GroundOf(descent_one,clear_karma) & GroundOf(descent_two,clear_knowledge) & GroundOf(descent_three,clear_karma) & GroundOf(descent_three,clear_knowledge))
 
-```text
-cakravartin
-    Ground = ClearKarma
+# THEORY bhashya_awareness_profiles
+# EXPECT bhashya_awareness_profiles T
+ClearAt(descent_one,entry) & -ClearAt(descent_one,residence) & -ClearAt(descent_one,emergence) & ClearAt(descent_two,entry) & ClearAt(descent_two,residence) & ClearAt(descent_three,entry) & ClearAt(descent_three,residence) & ClearAt(descent_three,emergence)
 
-pratyekabuddha
-    Ground = ClearKnowledge
+# THEORY rejected_reversed_assignment
+# EXPECT rejected_reversed_assignment F
+DescentOf(descent_one,buddha) & DescentOf(descent_three,wheel_ruler)
 
-samyaksaṃbuddha
-    Ground = ClearKarma ∧ ClearKnowledge
+# THEORY both_for_third
+# EXPECT both_for_third T
+GroundOf(descent_three,clear_karma) & GroundOf(descent_three,clear_knowledge)
 ```
 
-The two axes are correlated rather than competing explanations.
-
-### Clarified karma
-
-The Bhāṣya specifies:
-
-```text
-udāra-puṇya-kriyā
-    → karma-viśadatva
-    → clear womb-entry
+```nltk-valuation
+descent_group => descent_group_d
+descent_one => first_descent
+descent_two => second_descent
+descent_three => third_descent
+wheel_ruler => future_ruler
+pratyekabuddha => future_pratyekabuddha
+buddha => future_buddha
+clear_karma => karma_clarity
+clear_knowledge => knowledge_clarity
+entry => entry_stage
+residence => residence_stage
+emergence => emergence_stage
+ThreeDescents => {descent_group_d}
+MemberOf => {(first_descent,descent_group_d),(second_descent,descent_group_d),(third_descent,descent_group_d)}
+DescentOf => {(first_descent,future_ruler),(second_descent,future_pratyekabuddha),(third_descent,future_buddha)}
+GroundOf => {(first_descent,karma_clarity),(second_descent,knowledge_clarity),(third_descent,karma_clarity),(third_descent,knowledge_clarity)}
+ClearAt => {(first_descent,entry_stage),(second_descent,entry_stage),(second_descent,residence_stage),(third_descent,entry_stage),(third_descent,residence_stage),(third_descent,emergence_stage)}
 ```
 
-The cakravartin's entry-profile expresses the quality of prior meritorious
-formation.
+**What the checks say.** The model witnesses the ordered assignments and the Bhāṣya's cumulative awareness profiles; swapping the first and third persons is false in this model. The Buddha's profile has both grounds. The formula does not say that the ruler has no knowledge or that the Pratyekabuddha has no karma: it records the ground emphasized for each profile.
 
-### Clarified knowing
+`ThreeDescents` is stipulated; the model provides three members but does not prove their distinctness, cardinality, or exhaustiveness. The awareness assignments are a Bhāṣya-informed continuation of 3.16, not consequences derived by the verse grammar. The prose says the fourth, fully deluded mode belongs to the remaining beings; that remainder claim is not formalized by this model.
 
-```text
-bāhuśrutya
-    extensive learning
-
-kṛta-pravicaya
-    practiced discrimination
-
-together
-    → jñāna-viśadatva
-    → sustained transition-clarity
-```
-
-This makes clarity cultivated and intelligible. The Bhāṣya does not leave it
-as unexplained vividness.
-
-### The ordinary fourth mode follows by remainder
-
-```text
-three exceptional types
-    occupy three clarified profiles
-
-remaining beings
-    occupy Profile 4:
-    deluded through entry, residence, and emergence
-```
-
-The conclusion is expressed by the Bhāṣya, not directly enumerated in this
-Kārikā.
+The Bhāṣya glosses clear karma through exalted meritorious activity, and clear knowledge through extensive learning and practiced discrimination. These are textual explanations of the grounds; model satisfaction does not establish their causal efficacy. The source's prospective designations and the provisional reading of the compact karma expression remain important to the interpretation.
 
 ## 9. Interpretive Note
 

@@ -5,9 +5,9 @@
 > vijñānaṃ na sthitiḥ proktaṃ catuṣkoṭi tu saṃgrahe /
 > catasro yonayas tatra sattvānām aṇḍajādayaḥ // 3.08 //
 
-> Cognition is not declared a station; but when inclusion is examined, [the
-> relation has] four alternatives. Within the three Realms, beings have four
-> modes of birth, beginning with egg-birth.
+> Cognition is not declared a station [among the four]; but when inclusion
+> is examined, [the relation has] four alternatives. Within the three Realms,
+> beings have four modes of birth, beginning with egg-birth.
 
 The first half completes the relation between the seven cognition-stations
 and the four Base-supports. The second introduces a new axis: the manner
