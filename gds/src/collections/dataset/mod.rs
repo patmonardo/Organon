@@ -60,10 +60,10 @@
 //! - The root should read like an organism, not like an implementation dump:
 //!   `core`, `dsl`, domain folds, and a small `lab` for speculative machinery.
 
+pub mod base_frame;
 pub mod concept_bus;
 pub mod core;
 pub mod corpus;
-pub mod base_frame;
 pub mod dsl;
 pub mod feature;
 pub mod lab;
@@ -71,6 +71,9 @@ pub mod language;
 pub mod logic;
 pub mod logic_frame;
 pub mod meta_frame;
+pub mod node;
+pub mod link;
+pub mod path;
 pub mod model;
 pub mod oculus;
 pub mod plan;
@@ -84,12 +87,12 @@ pub mod workbench;
 //
 // Exports below use module-level glob re-exports for a uniform surface.
 
+pub use base_frame::*;
 pub use concept_bus::{
     ConceptCorrelationId, ConceptEnvelope, ConceptJudgment, ConceptReceipt, ConceptRevision,
 };
 pub use core::*;
 pub use corpus::*;
-pub use base_frame::*;
 pub use dsl::namespaces::dataop::DataOpNs;
 pub use dsl::namespaces::dataset::DatasetNs;
 pub use dsl::namespaces::expr::ExprNs;
@@ -127,7 +130,7 @@ pub use language::*;
 pub use logic::*;
 pub use logic_frame::*;
 pub use model::*;
-pub use oculus::{OculusDataFrameMediation, OculusEvaluation, OculusHandle};
+pub use oculus::*;
 pub use plan::*;
 pub use workbench::catalog::dataset_workbench_track;
 pub use workbench::catalog::dataset_workbench_tracks;

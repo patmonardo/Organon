@@ -11,6 +11,7 @@ mod base;
 mod core;
 mod frames;
 pub mod expr;
+pub mod knowledge_graph;
 pub mod lazy;
 pub mod series;
 pub mod streaming;
