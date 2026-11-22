@@ -40,7 +40,7 @@ level and Component name. See the [terminology decision](ADR-2026-11-17-FRAME-CO
 ## Three kinds of schema
 
 1. **A Component's Rust value** lives in its domain module: for example
-   `model/`, `feature/`, `plan/component.rs`, `meta_frame/frame.rs`, and
+   `model/`, `feature/`, `plan/component.rs`, `meta_frame/meta.rs`, and
    `base_frame/base.rs`. This is what the program works with.
 2. **Its persisted Polars tables** are declared by `ConceptDriver::schemas()`
    in that Component's `frames.rs`. The same driver converts with `to_frames()`

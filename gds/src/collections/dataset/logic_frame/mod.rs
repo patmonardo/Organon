@@ -1,5 +1,5 @@
-//! `logic_frame`: the LogicFrame, the root of the Subject Frames. Module wiring only; the Frame is in [`frame`].
+//! `logic_frame`: the LogicFrame, the root of the Subject Frames. Module wiring only; the Frame is in [`logic`].
 
-mod frame;
+mod logic;
 
-pub use frame::*;
+pub use logic::*;

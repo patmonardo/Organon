@@ -8,7 +8,7 @@
 
 ## The present split
 
-The MetaFrame's Model moment has no single concrete Pipeline Component. `model/core.rs` defines `ModelSpec` (identity, kind, input and output views), not the full stage Model. `plan/prep.rs::ModelEssence` combines that spec with seed, accumulated essence, prepared Features, and a preparation report. `meta_frame/frame.rs::PersistentModel` holds the spec, Form, evidenced essence, and seed force returned to the next stage. `model/frames.rs::ModelFrames` is the saved stage representation, including seed input standing and its evidence. `core/folder.rs` converts it back to `PersistentModel` on read.
+The MetaFrame's Model moment has no single concrete Pipeline Component. `model/core.rs` defines `ModelSpec` (identity, kind, input and output views), not the full stage Model. `plan/prep.rs::ModelEssence` combines that spec with seed, accumulated essence, prepared Features, and a preparation report. `meta_frame/meta.rs::PersistentModel` holds the spec, Form, evidenced essence, and seed force returned to the next stage. `model/frames.rs::ModelFrames` is the saved stage representation, including seed input standing and its evidence. `core/folder.rs` converts it back to `PersistentModel` on read.
 
 `model/runtime.rs::Model` is a different contract: an executable tagger/parser-style adapter with `apply`, optional fit/train/update/score methods, and a `ModelSpace` registry. Its `NoOp*` implementations and DSL callers belong to that compute surface. It is not the MetaFrame's concrete Model Component. `MeaningSchema`, `FeatStruct`, the Form builder, seed checks, `FormedFrame`, and algebra each carry real behavior; their size alone does not show that any of them is redundant.
 

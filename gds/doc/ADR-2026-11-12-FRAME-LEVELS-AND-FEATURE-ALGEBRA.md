@@ -493,7 +493,7 @@ one judgment from another (`dog` under `mammal` is not used as an inference step
 *Correction and follow-up (same day).* An earlier line in the example said "nothing about the Feature changed"; the Feature **was rebuilt** from the revised
 hierarchy (an old Feature object keeps its old extension), and the example now says so. The `is_plant` comment wrongly said the Form does not license
 it; the Form licenses it, and it contradicts the animal seed. The central result is **order dependence**: it is now an executable diagnostic
-(`meta_frame::frame::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order`), `Taxonomy::cases_changed` says, in two separate senses (possible
+(`meta_frame::meta::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order`), `Taxonomy::cases_changed` says, in two separate senses (possible
 meaning under the Form, and the answer over the values present: kind labels, not rows), which judgments a branch change affects, and `JUDGMENT-SUBJECT-AND-SCOPE.md` sketches subject and scope from that case (provisional, nothing implemented).
 
 *First slice of subject (same day).* `Subject::{Model, Row}` on `FeatureMark`; row judgments are admitted in either order and evaluated against the data

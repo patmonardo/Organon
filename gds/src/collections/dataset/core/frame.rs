@@ -4,7 +4,7 @@
 //! the object execution environment. Each Component contributes **named DataFrames** through its driver in
 //! its own schema, and nothing else to this protocol: no JSON, no text. This module is the common ground of the two tiers:
 //!
-//! - the **Idea root** (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) is rigid: it chains instances by
+//! - the **Idea root** (`base_frame/base.rs`, `meta_frame/meta.rs`, `logic_frame/logic.rs`) is rigid: it chains instances by
 //!   fingerprint, and asks each Component's driver for its frames;
 //! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
 //!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them

@@ -6,7 +6,7 @@
 //!
 //! The Dataset is the client around a Base (identity, profile, artifacts); MetaFrame and Plan
 //! supply the result (`MetaFrameMaterialization::base`); `.frame/bf/` persists one stage of it; and
-//! `LogicFrame<D = BaseFrame, M = MetaFrame>` takes it as the appearance of its Dyad.
+//! `LogicFrame<BF = BaseFrame, MF = MetaFrame>` takes it as the appearance of its Dyad.
 
 use std::fmt;
 

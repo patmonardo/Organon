@@ -159,38 +159,38 @@ impl From<LayerError> for LogicFrameError {
 
 /// The key Dyad: an appearance and the determination that made it. Neither is discarded.
 #[derive(Debug, Clone)]
-pub struct Dyad<D = BaseFrame, M = MetaFrame> {
-    appearance: D,
-    determination: M,
+pub struct Dyad<BF = BaseFrame, MF = MetaFrame> {
+    appearance: BF,
+    determination: MF,
 }
 
-impl<D, M> Dyad<D, M> {
-    pub fn new(appearance: D, determination: M) -> Self {
+impl<BF, MF> Dyad<BF, MF> {
+    pub fn new(appearance: BF, determination: MF) -> Self {
         Self {
             appearance,
             determination,
         }
     }
 
-    /// The DataFrame side: what appeared.
-    pub fn appearance(&self) -> &D {
+    /// The BaseFrame side: what appeared.
+    pub fn appearance(&self) -> &BF {
         &self.appearance
     }
 
     /// The MetaFrame side: what determined it.
-    pub fn determination(&self) -> &M {
+    pub fn determination(&self) -> &MF {
         &self.determination
     }
 
-    pub fn into_parts(self) -> (D, M) {
+    pub fn into_parts(self) -> (BF, MF) {
         (self.appearance, self.determination)
     }
 }
 
 /// The root container of a Dyad, with the triad it yields: `<Corpus, Language, Logic>`.
 #[derive(Debug, Clone)]
-pub struct LogicFrame<D = BaseFrame, M = MetaFrame> {
-    dyad: Dyad<D, M>,
+pub struct LogicFrame<BF = BaseFrame, MF = MetaFrame> {
+    dyad: Dyad<BF, MF>,
     /// Every stage of the chain so far, this one last.
     history: Vec<StageRecord>,
     corpus: Corpus,
@@ -210,8 +210,8 @@ pub struct LogicFrame<D = BaseFrame, M = MetaFrame> {
     realized: Option<MetaFrameMaterialization>,
 }
 
-impl<D, M> LogicFrame<D, M> {
-    pub fn dyad(&self) -> &Dyad<D, M> {
+impl<BF, MF> LogicFrame<BF, MF> {
+    pub fn dyad(&self) -> &Dyad<BF, MF> {
         &self.dyad
     }
 

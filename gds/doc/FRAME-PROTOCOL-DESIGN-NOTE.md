@@ -15,7 +15,7 @@ For the current implemented schema and folder layout, see `FRAME-SCHEMA-MAP.md`.
 - `core/frame.rs` defines the top-level lifecycle protocol and takes over most of what `core/folder.rs` does.
   `folder.rs` is "a weak abstraction" and becomes a util beneath it.
 - `bf`, `mf` and `lf` are each a **Begin:End Frame** with a triad of Concept sub-frames. Their roots
-  (`base_frame/frame.rs`, `meta_frame/frame.rs`, `logic_frame/frame.rs`) each manifest the root protocol; only they link
+  (`base_frame/base.rs`, `meta_frame/meta.rs`, `logic_frame/logic.rs`) each manifest the root protocol; only they link
   to `core/frame.rs`. The LogicFrame is the root that drives the Dyad `(BaseFrame, MetaFrame)`.
 - Each Concept triad has a `frames.rs` that is a **driver** connecting its Concept to the frame bus.
 - Nothing under `.frame/` is JSON or TXT: only DataFrames.
@@ -36,7 +36,7 @@ It mixes four things:
 4. **Restoring a MetaFrame from disk:** `Restored`, `restored`, `replay`, `build`, `restore`.
 
 Only (1) belongs in a folder util, and only its Parquet reading and writing. (2) is the Idea-root protocol. (3) belongs to
-each Concept's `frames.rs`. (4) is the MetaFrame's own (`meta_frame/frame.rs`).
+each Concept's `frames.rs`. (4) is the MetaFrame's own (`meta_frame/meta.rs`).
 
 ## 3. The protocol (sketch, signatures not final)
 
@@ -97,9 +97,9 @@ are today). The root only checks that the Concept frame is still a member of the
 | `read_model`, features, plan, image, admission, dependencies | `model/`, `feature/`, `plan/frames.rs` |
 | `read_modules`, taxonomies | `language/frames.rs` |
 | `LogicRecord`, `ProofRecord`, formulas | `logic/frames.rs` |
-| `Restored`, `restore`, `replay`, `build_*` | `meta_frame/frame.rs` |
-| `write_logic_frame`, `resume_logic`, `ResumedLogic` | `logic_frame/frame.rs` (the root of the Dyad) |
-| `BaseFrame` members | `base_frame/frame.rs` |
+| `Restored`, `restore`, `replay`, `build_*` | `meta_frame/meta.rs` |
+| `write_logic_frame`, `resume_logic`, `ResumedLogic` | `logic_frame/logic.rs` (the root of the Dyad) |
+| `BaseFrame` members | `base_frame/base.rs` |
 | `.frame/frame.json`, `history/*.json`, `mf/*.json`, `lf/*.json`, `*.txt`, `*.dsl` | DataFrames |
 
 ## 5. Order of work

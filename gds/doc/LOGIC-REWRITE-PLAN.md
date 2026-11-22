@@ -28,7 +28,7 @@ Model, `Compatibility` proposals, layers under a Form, `Corpus` persistence, and
 
 ## 2. The definitions to settle first (before any code)
 
-1. **LogicFrame is the root container of the key Dyad `(DataFrame, MetaFrame)`: `LogicFrame<D, M>`.** The Dyad
+1. **LogicFrame is the root container of the key Dyad `(BaseFrame, MetaFrame)`: `LogicFrame<BF, MF>`.** The Dyad
    is constitutive, not optional: a LogicFrame without both is not one. The LogicFrame *sets up and controls*
    it: it builds the DataFrame (source and appearance) and the MetaFrame over it, runs the materialization,
    owns the End:Beginning transition between stages (`then`), and is the only place that persists and verifies
@@ -73,9 +73,9 @@ Logic            { modules: ModuleDag, constraints: Vec<Constraint>, formulas: V
    entails(&self, &Constraint, &Constraint) -> bool
    prove(&self, goal) -> ProofTrace                      // delegates to ml::nlp::inference
    explain(&self, &Refusal) -> Explanation
-Dyad<D, M>       { appearance: D, meta: M }                -- the key Dyad; realized form: MetaFrameMaterialization
-LogicFrame<D = BaseFrame, M = MetaFrame> {
-    dyad: Dyad<D, M>,                                    // constitutive, never absent
+Dyad<BF, MF>       { appearance: BF, meta: MF }                -- the key Dyad; realized form: MetaFrameMaterialization
+LogicFrame<BF = BaseFrame, MF = MetaFrame> {
+    dyad: Dyad<BF, MF>,                                    // constitutive, never absent
     corpus: Corpus, language: Vec<LanguageModule>, logic: Logic }   // the triad the sublation yields
    open(source, model spec, marks) / run() / then(...)   // the LogicFrame sets up and controls the Dyad
    resume(...)  verify(...)                              // End:Beginning at the lf level
@@ -93,7 +93,7 @@ guideline changed) and `cyclic`.
 | 1 (**done**, `language::module`) | `LanguageModule` record and `CorpusSelection`; adapters for Taxonomy/Signature/Vocabulary/LM; fit-from-selection constructors that pin the base | a module fitted from a layer carries a fingerprint that changes when its Corpus selection or guideline changes | `corpus::layer`, `Taxonomy`, `Signature`, `language::lm` |
 | 2 (**done**, `logic::system`) | The module DAG with typed edges and admission with refusals | a Parser module is refused for a mis-typed Tagger edge, with its ground; a ring is refused at build | `core::dag`, `model::dependency`, `EdgeTyping` |
 | 3 (**done**, `logic::consequence`) | Constraints and consequence: `Description`/`cons` constraints, `Formula`s over a Valuation drawn from the layers, `prove` via the existing prover; real `ProofTrace` and `LogicElement` outputs | an entailment and a proof trace produced from a Corpus layer, replayable | `Description::entails`, `ml::nlp::sem`, `ml::nlp::inference`, `logic/manifest.rs` |
-| 4 (**done**, `logic_frame`, `FrameFolder::write_logic_frame`) | `LogicFrame<D, M>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
+| 4 (**done**, `logic_frame`, `FrameFolder::write_logic_frame`) | `LogicFrame<BF, MF>` rewrite (the Dyad as a type; the LogicFrame builds, runs and advances it) and `lf/` persistence: `lf/language`, `lf/logic`; End:Beginning at lf level (fingerprint of layers, module fingerprints and constraints); `then`, `resume`, `verify` | a LogicFrame survives a process boundary and `verify` catches a changed module | `FrameFolder`, `write_corpus` |
 | 5 (**done**) | Rewire `shell/core.rs` readiness, a workbench track and one end-to-end example (`dataset_logic_frame.rs`); delete the speculative row structs | `cargo check --all-targets` clean; the old examples unaffected | the dataset workbench |
 
 ### Stages 1 and 2, as built
@@ -112,7 +112,7 @@ proof (stage 3).
 
 ### Stage 4, as built
 
-`LogicFrame<D = BaseFrame, M = MetaFrame>` holds `Dyad<D, M>` (appearance and determination), the history of
+`LogicFrame<BF = BaseFrame, MF = MetaFrame>` holds `Dyad<BF, MF>` (appearance and determination), the history of
 stages, the Corpus with its layer Forms, the Language modules as given, the Logic (what was admitted, and
 the refusals) and the formulas. For the pair we have it builds (`build`, `open`), advances (`then`: the next
 Model begins from the evidenced essence and carries the Form, the Corpus follows the new appearance, modules
@@ -191,7 +191,7 @@ the Feature DAG did. Slice 3 leans on existing NLTK code and can follow. Slices 
    fingerprint, the constraint set), so a change to any of them is visible as a new End.
 4. Which `Formula`/`ProofTrace` shapes **survive**? Recommended: keep `Formula` and `LogicElement`; delete the
    row structs in `frames.rs` and let frames be projections of real outputs.
-5. **Generic or concrete?** `LogicFrame<D, M>` with defaults (`GDSDataFrame`, `MetaFrame`) matches the pattern. Recommended: declare the
+5. **Generic or concrete?** `LogicFrame<BF, MF>` with defaults (`BaseFrame`, `MetaFrame`) matches the pattern. Recommended: declare the
    parameters and the `Dyad` now, and write bounds (tiny traits for "an appearance" and "a determination") only
    when slice 4 needs them or a second pair appears (a GraphFrame as `D`), so the abstraction is paid for by a
    second use, not guessed.

@@ -6,8 +6,8 @@ section "2026-11-13", and `examples/dataset_judgment.rs`.
 
 ## The diagnostic (executable)
 
-`meta_frame::frame::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order` (run:
-`cargo test --lib meta_frame::frame::tests::diagnostic`). With seed `[kind='animal']`, the sentences `[kind='mammal']` and `[kind='fish']`:
+`meta_frame::meta::tests::diagnostic_sibling_judgments_of_one_attribute_conflict_by_listing_order` (run:
+`cargo test --lib meta_frame::meta::tests::diagnostic`). With seed `[kind='animal']`, the sentences `[kind='mammal']` and `[kind='fish']`:
 
 - each alone is admitted;
 - listed mammal-first, `is_fish` is `Impossible`; listed fish-first, `is_mammal` is `Impossible`.

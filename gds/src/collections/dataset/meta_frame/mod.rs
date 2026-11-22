@@ -1,5 +1,5 @@
-//! `meta_frame`: the MetaFrame, `<Model, Feature, Plan>`. Module wiring only; the Frame is in [`frame`].
+//! `meta_frame`: the MetaFrame, `<Model, Feature, Plan>`. Module wiring only; the Frame is in [`meta`].
 
-mod frame;
+mod meta;
 
-pub use frame::*;
+pub use meta::*;
