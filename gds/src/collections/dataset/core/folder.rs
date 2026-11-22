@@ -6,10 +6,10 @@
 //! ```text
 //! .frame/
 //! ├── frame.parquet           manifest: version, and the layout as (level, concept) rows
-//! ├── bf/  dataframe/ lazyframe/ plan/            <GDSDataFrame, GDSLazyFrame, GDSPlan>
-//! ├── mf/  model/ feature/ plan/ image/              <Model, Feature, Plan>
+//! ├── bf/  node/ link/ path/                     <Node, Link, Path>
+//! ├── mf/  model/ feature/ plan/                 <Model, Feature, Plan>
 //! ├── lf/  corpus/ language/ logic/               <Corpus, Language, Logic>
-//! └── history/                instance and Concept fingerprints per stage
+//! └── history/                instances, fingerprints, and stage images
 //! ```
 //!
 //! A stage is a Frame in the sense of a *vijnana*, the Concept united with its
@@ -77,18 +77,24 @@ use crate::collections::io::parquet;
 /// The hidden folder inside a dot.
 pub const FRAME_DIR: &str = ".frame";
 
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The three Frames and the folders of each triad.
 const LAYOUT: [(&str, &[&str]); 3] = [
+    ("bf", &["node", "link", "path"]),
+    ("mf", &["model", "feature", "plan"]),
+    ("lf", &["corpus", "language", "logic"]),
+];
+
+const LEGACY_LAYOUT: [(&str, &[&str]); 3] = [
     ("bf", &["dataframe", "lazyframe", "plan"]),
     ("mf", &["model", "feature", "plan", "image"]),
     ("lf", &["corpus", "language", "logic"]),
 ];
 
 /// The layout as `(level, concept)` rows: what the manifest frame holds.
-fn layout_rows() -> Vec<(String, String)> {
-    LAYOUT
+fn layout_rows(layout: &[(&str, &[&str])]) -> Vec<(String, String)> {
+    layout
         .iter()
         .flat_map(|(level, concepts)| {
             concepts
@@ -332,6 +338,7 @@ pub struct StageEntry {
 #[derive(Debug, Clone)]
 pub struct FrameFolder {
     frame: PathBuf,
+    version: u32,
 }
 
 /// A checked, read-only view of a persisted dot. Build it with
@@ -419,35 +426,42 @@ impl FrameFolder {
     /// Open the `.frame/` folder of `dot`, laying it out if it is not there yet.
     pub fn open(dot: impl AsRef<Path>) -> Result<Self, FrameFolderError> {
         let frame = dot.as_ref().join(FRAME_DIR);
-        for (name, triad) in LAYOUT {
-            for folder in triad {
-                fs::create_dir_all(frame.join(name).join(folder))?;
-            }
-        }
-        fs::create_dir_all(frame.join("history"))?;
-
-        // The manifest is a frame: one row per (level, concept) of the layout, each carrying the layout's version.
         let manifest = frame.join("frame.parquet");
-        if manifest.exists() {
+        let version = if manifest.exists() {
             let found = parquet::read_table(&manifest)?;
-            let version = u64s(&found, "version")?;
-            if let Some(other) = version.iter().flatten().find(|v| **v != VERSION as u64) {
-                return Err(FrameFolderError::Version { found: *other as u32 });
-            }
+            let versions = u64s(&found, "version")?;
+            let version = match versions.first().copied().flatten() {
+                Some(1) => 1,
+                Some(value) if value == VERSION as u64 => VERSION,
+                Some(value) => return Err(FrameFolderError::Version { found: value as u32 }),
+                None => return Err(FrameFolderError::Malformed {
+                    path: manifest,
+                    reason: "the manifest has no layout version".into(),
+                }),
+            };
+            let layout = if version == 1 { &LEGACY_LAYOUT } else { &LAYOUT };
             let (levels, concepts) = (strings(&found, "level")?, strings(&found, "concept")?);
             let stored: Vec<(String, String)> = levels
                 .into_iter()
                 .zip(concepts)
-                .map(|(l, c)| (l.unwrap_or_default(), c.unwrap_or_default()))
+                .map(|(level, concept)| (level.unwrap_or_default(), concept.unwrap_or_default()))
                 .collect();
-            if stored != layout_rows() {
+            if stored != layout_rows(layout) || versions.iter().any(|v| *v != Some(version as u64)) {
                 return Err(FrameFolderError::Malformed {
                     path: manifest,
-                    reason: "the stored layout is not this layout".to_string(),
+                    reason: "the stored layout does not match its version".into(),
                 });
             }
+            version
         } else {
-            let rows = layout_rows();
+            for (level, components) in LAYOUT {
+                for component in components {
+                    fs::create_dir_all(frame.join(level).join(component))?;
+                }
+            }
+            fs::create_dir_all(frame.join("history").join("image"))?;
+
+            let rows = layout_rows(&LAYOUT);
             let table = DataFrame::new(
                 rows.len(),
                 vec![
@@ -457,8 +471,22 @@ impl FrameFolder {
                 ],
             )?;
             parquet::write_table(&manifest, &GDSDataFrame::new(table))?;
+            VERSION
+        };
+        Ok(Self { frame, version })
+    }
+
+    fn stored_concept<'a>(&self, level: &'a str, concept: &'a str) -> (&'a str, &'a str) {
+        if self.version == 1 {
+            match (level, concept) {
+                ("bf", "node") => return ("bf", "dataframe"),
+                ("bf", "link") => return ("bf", "lazyframe"),
+                ("bf", "path") => return ("bf", "plan"),
+                ("history", "image") => return ("mf", "image"),
+                _ => {}
+            }
         }
-        Ok(Self { frame })
+        (level, concept)
     }
 
     /// The `.frame/` directory.
@@ -467,6 +495,7 @@ impl FrameFolder {
     }
 
     fn file(&self, frame: &str, folder: &str, stage: usize, extension: &str) -> PathBuf {
+        let (frame, folder) = self.stored_concept(frame, folder);
         self.frame
             .join(frame)
             .join(folder)
@@ -595,7 +624,7 @@ impl FrameFolder {
             },
         )?);
         prints.push(self.write_concept_files("mf", stage, &PlanFrames::of(materialization.meta_frame().plan()))?);
-        prints.push(self.write_concept_files("mf", stage, &ImageFrames(materialization.image().clone()))?);
+        prints.push(self.write_concept_files("history", stage, &ImageFrames(materialization.image().clone()))?);
 
         // lf: the Corpus, the Language modules and the Logic, when this stage is a LogicFrame's.
         let mut instances = vec![
@@ -771,9 +800,10 @@ impl FrameFolder {
                 frame,
             )?;
         }
+        let (level, concept) = self.stored_concept(level, D::CONCEPT);
         Ok(ConceptPrint {
             level: level.to_string(),
-            concept: D::CONCEPT.to_string(),
+            concept: concept.to_string(),
             fingerprint: frames.fingerprint(),
         })
     }
@@ -1055,7 +1085,7 @@ impl FrameFolder {
     }
 
     pub fn read_image(&self, stage: usize) -> Result<OntologyDataFrameImage, FrameFolderError> {
-        Ok(self.read_concept::<ImageFrames>("mf", stage)?.0)
+        Ok(self.read_concept::<ImageFrames>("history", stage)?.0)
     }
 
     /// The Persistent Model a stage left: its Model, Form and evidenced essence.
@@ -1163,33 +1193,34 @@ impl FrameFolder {
             // Every Concept's frames: they read as the Concept, and give the fingerprint they had when written.
             let prints = self.read_prints(index)?;
             let mut expected: Vec<(&str, &str)> = vec![
-                ("bf", "dataframe"),
-                ("bf", "lazyframe"),
-                ("bf", "plan"),
+                ("bf", "node"),
+                ("bf", "link"),
+                ("bf", "path"),
                 ("mf", "model"),
                 ("mf", "feature"),
                 ("mf", "plan"),
-                ("mf", "image"),
+                ("history", "image"),
             ];
             if find("lf").is_some() {
                 expected.extend([("lf", "corpus"), ("lf", "language"), ("lf", "logic")]);
             }
             for (level, concept) in &expected {
+                let (stored_level, stored_concept) = self.stored_concept(level, concept);
                 let recorded = prints
                     .iter()
-                    .find(|p| p.level == *level && p.concept == *concept)
+                    .find(|p| p.level == stored_level && p.concept == stored_concept)
                     .ok_or_else(|| FrameFolderError::Malformed {
                         path: self.concepts_path(index),
                         reason: format!("no fingerprint was recorded for `{level}/{concept}`"),
                     })?;
                 let found = match (*level, *concept) {
-                    ("bf", "dataframe") => self.stored_print::<Node>(level, index)?,
-                    ("bf", "lazyframe") => self.stored_print::<Link>(level, index)?,
-                    ("bf", "plan") => self.stored_print::<BasePath>(level, index)?,
+                    ("bf", "node") => self.stored_print::<Node>(level, index)?,
+                    ("bf", "link") => self.stored_print::<Link>(level, index)?,
+                    ("bf", "path") => self.stored_print::<BasePath>(level, index)?,
                     ("mf", "model") => self.stored_print::<ModelFrames>(level, index)?,
                     ("mf", "feature") => self.stored_print::<FeatureFrames>(level, index)?,
                     ("mf", "plan") => self.stored_print::<PlanFrames>(level, index)?,
-                    ("mf", "image") => self.stored_print::<ImageFrames>(level, index)?,
+                    ("history", "image") => self.stored_print::<ImageFrames>(level, index)?,
                     ("lf", "corpus") => self.stored_print::<CorpusFrames>(level, index)?,
                     ("lf", "language") => self.stored_print::<LanguageFrames>(level, index)?,
                     _ => self.stored_print::<LogicFrames>(level, index)?,
@@ -1220,7 +1251,12 @@ impl FrameFolder {
             }
             if let Some(stray) = prints
                 .iter()
-                .find(|p| !expected.iter().any(|(l, c)| *l == p.level && *c == p.concept))
+                .find(|print| {
+                    !expected.iter().any(|(level, concept)| {
+                        let (level, concept) = self.stored_concept(level, concept);
+                        level == print.level && concept == print.concept
+                    })
+                })
             {
                 return Err(FrameFolderError::Malformed {
                     path: self.concepts_path(index),
@@ -1516,7 +1552,7 @@ impl FrameFolder {
                 .find(|(name, _)| *name == record.name)
                 .map(|(_, expr)| expr.clone())
                 .ok_or_else(|| FrameFolderError::Malformed {
-                    path: self.file("bf", "plan", stage, "plan.parquet"),
+                    path: self.file("bf", "path", stage, "plan.parquet"),
                     reason: format!(
                         "the lowered plan holds no expression for the executed Feature `{}`",
                         record.name
@@ -1755,15 +1791,23 @@ mod tests {
         let folder = FrameFolder::open(&dot.0).expect("opened");
         FrameFolder::open(&dot.0).expect("reopened");
 
-        for (name, triad) in LAYOUT {
-            for member in triad {
-                assert!(
-                    folder.path().join(name).join(member).is_dir(),
-                    "{name}/{member}"
-                );
-            }
+        for (level, expected) in [
+            ("bf", ["link", "node", "path"]),
+            ("mf", ["feature", "model", "plan"]),
+            ("lf", ["corpus", "language", "logic"]),
+        ] {
+            let mut components: Vec<_> = fs::read_dir(folder.path().join(level))
+                .unwrap()
+                .map(|entry| {
+                    let entry = entry.unwrap();
+                    assert!(entry.path().is_dir());
+                    entry.file_name().into_string().unwrap()
+                })
+                .collect();
+            components.sort();
+            assert_eq!(components, expected);
         }
-        assert!(folder.path().join("history").is_dir());
+        assert!(folder.path().join("history/image").is_dir());
         assert_eq!(folder.stage_count().expect("count"), 0);
 
         // A layout from the future is refused, not silently reused.
@@ -2490,7 +2534,7 @@ mod tests {
 
         // Another frame in place of the appearance.
         let other = tbl_def!((value: i64 => [9, 9, 9]), (double: i64 => [9, 9, 9])).expect("frame");
-        parquet::write_table(&folder.file("bf", "dataframe", 0, "dataframe.parquet"), &other)
+        parquet::write_table(&folder.file("bf", "node", 0, "dataframe.parquet"), &other)
             .expect("tamper");
         assert!(matches!(
             folder.verify(),
@@ -2503,12 +2547,12 @@ mod tests {
 
         // A stage with a file missing.
         parquet::write_table(
-            &folder.file("bf", "dataframe", 0, "dataframe.parquet"),
+            &folder.file("bf", "node", 0, "dataframe.parquet"),
             stage.appearance().table(),
         )
         .expect("restore");
         folder.verify().expect("restored");
-        fs::remove_file(folder.file("mf", "image", 0, "provenance.parquet")).expect("remove");
+        fs::remove_file(folder.file("history", "image", 0, "provenance.parquet")).expect("remove");
         assert!(matches!(
             folder.verify(),
             Err(FrameFolderError::Missing { .. })

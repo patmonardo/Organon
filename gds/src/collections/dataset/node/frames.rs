@@ -5,7 +5,7 @@ use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 
 impl ConceptDriver for Node {
-    const CONCEPT: &'static str = "dataframe";
+    const CONCEPT: &'static str = "node";
 
     fn schemas() -> Vec<FrameSchema> {
         // Whatever columns the stage's appearance has.

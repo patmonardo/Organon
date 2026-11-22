@@ -6,7 +6,7 @@ use crate::collections::dataset::base_frame::{plan_frame, plan_from};
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 
 impl ConceptDriver for Link {
-    const CONCEPT: &'static str = "lazyframe";
+    const CONCEPT: &'static str = "link";
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::closed("lazyframe", [("bytes", DataType::Binary)])]

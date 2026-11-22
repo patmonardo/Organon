@@ -6,7 +6,7 @@ use crate::collections::dataset::base_frame::{plan_frame, plan_from};
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 
 impl ConceptDriver for Path {
-    const CONCEPT: &'static str = "plan";
+    const CONCEPT: &'static str = "path";
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::closed("plan", [("bytes", DataType::Binary)])]

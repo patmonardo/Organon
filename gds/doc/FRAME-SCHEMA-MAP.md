@@ -3,7 +3,7 @@
 The Component ownership boundary is specified in
 [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md).
 
-Status: implemented code as of 2026-11-15. Layer: Kernel, with Logic consequences.
+Status: implemented layout version 2. Layer: Kernel, with Logic consequences.
 Target: conceptual validity. The empirical check is a saved stage that reads back;
 reflexive consistency is the recorded admission and refusal; mediation is the
 stage chain and its revision evidence.
@@ -22,8 +22,9 @@ covers persistence; it does not claim implementation of that Reality architectur
 BaseFrame's runtime positions are Node, Link, and Path. They hold the
 DataFrame appearance, deferred Feature computation, and lowered execution plan.
 Each Component defines and reconstructs its persisted objects through its own
-`ConceptDriver`. Their saved names are `bf/dataframe`, `bf/lazyframe`, and
-`bf/plan`, respectively.
+`ConceptDriver`. Version 2 saves them under `bf/node`, `bf/link`, and `bf/path`.
+The object table names are still `dataframe`, `lazyframe`, and `plan`.
+Version 1 folders use their original directory names when opened.
 
 Each Component owns a collection of named Polars tables, called **Persisted
 Object Frames**. The tables represent Persisted Objects; their schemas and
@@ -70,13 +71,13 @@ types near the top of `feature/frames.rs` are separate scaffolds; the saved
 
 | Level / Concept | Schema owner | Tables or content |
 |---|---|---|
-| `bf/dataframe` | `node/frames.rs` | `dataframe`: the appearance; open schema because Feature columns vary |
-| `bf/lazyframe` | `link/frames.rs` | `lazyframe`: serialized deferred Polars plan in a `bytes` column |
-| `bf/plan` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
+| `bf/node` | `node/frames.rs` | `dataframe`: the appearance; open schema because Feature columns vary |
+| `bf/link` | `link/frames.rs` | `lazyframe`: serialized deferred Polars plan in a `bytes` column |
+| `bf/path` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
 | `mf/model` | `model/frames.rs` | `model`; `seed_input`, `seed_outside`, `seed_unknown`; `form_attributes`, `form_relations`, `form_sorts`; `structure_nodes`, `structure_edges` for seed and essence |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `mark_nodes`, `mark_edges` |
-| `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/plan` |
-| `mf/image` | `model/frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
+| `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
+| `history/image` | `model/frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
 | `lf/corpus` | `corpus/frames.rs` | sources, documents, annotations, text, layer forms and tagsets |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy Signature tables read only for retirement errors |
 | `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |

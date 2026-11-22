@@ -12,6 +12,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !dot.join(".frame/frame.parquet").is_file() {
         return Err(format!("{} has no saved .frame manifest", dot.display()).into());
     }
-    println!("{}", FrameFolder::open(dot)?.inspect()?);
+    let folder = FrameFolder::open(dot)?;
+    println!("{}", folder.inspect()?);
+    for stage in 0..folder.stage_count()? {
+        let base = folder.read_base(stage)?;
+        println!("Stage {stage} BaseFrame");
+        println!(
+            "  Node: {} rows, {:?}",
+            base.node().row_count(),
+            base.node().column_names()
+        );
+        println!("  Link: {:?}", base.link().lazyframe().plan().kinds());
+        println!("  Path: {:?}", base.path().plan().kinds());
+    }
     Ok(())
 }

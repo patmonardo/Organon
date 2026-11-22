@@ -1,0 +1,261 @@
+//! A source-grounded Oculus request that produces and saves a Learning stage.
+//!
+//! Run with `cargo run -p gds --example dataset_oculus -- [new-output-directory]`.
+
+use std::error::Error;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use gds::collections::dataframe::{col, lit};
+use gds::collections::dataset::core::folder::FrameFolder;
+use gds::collections::dataset::core::{
+    DatasetArtifactKind, DatasetArtifactProfile, DatasetConcept, DatasetEmpiricalConcept,
+    DatasetLanguagePlugin, DatasetPluginArtifact, DatasetPluginCapabilities, DatasetPluginError,
+    DatasetPluginErrorClass, DatasetPluginOperation, DatasetPluginPayload, DatasetPluginRequest,
+    DatasetPluginResponse, DatasetPluginValidationReport, DatasetPluginValidationRequest,
+    DatasetRationalConcept,
+};
+use gds::collections::dataset::corpus::{DocumentSection, Span, SpanUnit};
+use gds::collections::dataset::feature::featstruct::parse_featstruct;
+use gds::collections::dataset::language::Structure;
+use gds::collections::dataset::logic::Logic;
+use gds::collections::dataset::meta_frame::MetaFrame;
+use gds::collections::dataset::model::builder::FormBuilder;
+use gds::collections::dataset::oculus::OculusHandle;
+use gds::collections::dataset::prelude::*;
+
+const WORKFLOW: &str = "document-subsort";
+const OUTPUT: &str = "document-judgments";
+const MODEL: &str = "model:animals";
+const PLAN: &str = "plan:document-judgments";
+
+struct DocumentSubsort {
+    output: PathBuf,
+}
+
+impl DatasetLanguagePlugin for DocumentSubsort {
+    fn plugin_id(&self) -> &'static str {
+        "oculus.example.document-subsort"
+    }
+
+    fn language_id(&self) -> &'static str {
+        "rust"
+    }
+
+    fn capabilities(&self) -> DatasetPluginCapabilities {
+        DatasetPluginCapabilities::new(vec![DatasetPluginOperation::Execute]).with_polars_lazy(true)
+    }
+
+    fn validate(
+        &self,
+        request: &DatasetPluginValidationRequest,
+    ) -> Result<DatasetPluginValidationReport, DatasetPluginError> {
+        if request.language_id != self.language_id()
+            || request.workflow_id != WORKFLOW
+            || request.payload.downcast_ref::<Corpus>().is_none()
+        {
+            return Err(DatasetPluginError::new(
+                DatasetPluginErrorClass::InvalidPayload,
+                "document-subsort requires a Rust request carrying a Corpus",
+            ));
+        }
+        Ok(DatasetPluginValidationReport::success(
+            self.plugin_id(),
+            "Corpus supplied for Document judgments",
+        ))
+    }
+
+    fn execute(
+        &self,
+        request: &DatasetPluginRequest,
+    ) -> Result<DatasetPluginResponse, DatasetPluginError> {
+        let report = self.validate(&request.validation)?;
+        let corpus = request
+            .validation
+            .payload
+            .downcast_ref::<Corpus>()
+            .expect("validated Corpus payload");
+        evaluate(corpus.clone(), &self.output, report).map_err(|error| {
+            DatasetPluginError::new(DatasetPluginErrorClass::PluginExecution, error.to_string())
+        })
+    }
+}
+
+fn evaluate(
+    corpus: Corpus,
+    output: &Path,
+    report: DatasetPluginValidationReport,
+) -> Result<DatasetPluginResponse, Box<dyn Error>> {
+    let passage = corpus.resolve_section(
+        "01-dog.txt",
+        &DocumentSection {
+            fileid: "01-dog.txt".into(),
+            span: Span::new(0, 3, SpanUnit::Char),
+        },
+    )?;
+    let passage_source = passage.source.as_str().to_owned();
+    let passage_text = passage.text.to_owned();
+    assert_eq!((corpus.document_count(), corpus.source_count()), (3, 2));
+
+    let mut form = FormBuilder::new();
+    form.root_sort("mammal")?;
+    form.sort_under("dog", "mammal")?;
+    form.sort_under("cat", "mammal")?;
+    form.license_sort("text", "mammal")?;
+    let form = form.build()?;
+    let model = ModelSpec {
+        id: ModelId(MODEL.into()),
+        kind: ModelKind::FeatureModel,
+        input: ModelView::Features,
+        output: ModelView::Features,
+        description: None,
+    };
+    let judgment = |name: &str, value: &'static str, mark: &str| {
+        parse_featstruct(mark)
+            .map_err(|error| error.message().to_owned())
+            .map(|structure| {
+                JudgmentInput::optional(
+                    Feature::additive(name, col("text").eq(lit(value))),
+                    structure,
+                )
+                .of_each_row()
+            })
+    };
+    let plan = Plan::from_dataset(corpus.dataset().clone())
+        .named(PLAN)
+        .filter(col("is_dog").is_not_null());
+    let meta = MetaFrame::build(
+        model,
+        None,
+        vec![
+            judgment("is_dog", "dog", "[text='dog']")?,
+            judgment("is_bird", "bird", "[text='bird']")?,
+        ],
+        plan,
+    )?
+    .with_schema(form.clone());
+    let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
+    let target = frame.structure_from_feature("is_dog")?;
+    let mammal = Structure::new(
+        parse_featstruct("[text='mammal']").map_err(|error| error.message().to_owned())?,
+    );
+    assert_eq!(Logic::evaluate_structure(&form, &target, &mammal)?, target);
+
+    let premise = frame.language_from_feature("is_dog", "dogs")?;
+    assert!(frame.admit_modules(vec![premise.clone()])?.is_empty());
+    let conclusion = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")?;
+    assert!(frame
+        .admit_modules(vec![premise, conclusion.clone()])?
+        .is_empty());
+    let judgment = conclusion.feature_judgment().expect("inferred judgment");
+    let mut rows = String::from("fileid\tis_mammal\n");
+    for (fileid, value) in &judgment.values {
+        rows.push_str(&format!(
+            "{fileid}\t{}\n",
+            value.as_deref().unwrap_or("undetermined")
+        ));
+    }
+    assert_eq!(
+        rows,
+        include_str!("../fixtures/collections/dataset/dataset_oculus/expected-mammal.tsv")
+    );
+
+    let base = frame.dyad().appearance();
+    let stage = frame.realized().expect("completed stage");
+    let refused = stage.admission().refused();
+    assert_eq!(refused.len(), 1);
+    assert_eq!(refused[0].feature, "is_bird");
+    assert_eq!(refused[0].reason.as_str(), "inappropriate");
+
+    let folder = FrameFolder::open(output)?;
+    let index = folder.write_logic_frame(&frame)?;
+    let saved = folder.read_base(index)?;
+    assert_eq!(saved.fingerprint(), base.fingerprint());
+    assert_ne!(
+        saved.link().lazyframe().plan().kinds(),
+        saved.path().plan().kinds()
+    );
+
+    let resumed = folder.resume_logic()?;
+    let next = resumed.then(
+        frame.dyad().determination().essence().spec.clone(),
+        vec![JudgmentInput::contingent(Feature::additive(
+            "has_dog_judgment",
+            col("is_dog").is_not_null(),
+        ))],
+        |plan| plan.named("plan:review-judgments"),
+        &PlanEnv::new(),
+        EvalMode::Fit,
+    )?;
+    let next_index = folder.write_logic_frame(&next)?;
+    folder.verify()?;
+    let final_base = folder.read_base(next_index)?;
+
+    Ok(DatasetPluginResponse::new(
+        DatasetPluginOperation::Execute,
+        report
+            .with_fact("passage", passage_text)
+            .with_fact("source", passage_source)
+            .with_fact("structure", "dog unified with mammal to dog")
+            .with_fact(
+                "refusal",
+                format!("{}: {}", refused[0].feature, refused[0].ground),
+            )
+            .with_fact("conclusion", rows),
+    )
+    .with_artifact(DatasetPluginArtifact::new(
+        OUTPUT,
+        final_base.into_dataframe(),
+        DatasetArtifactProfile::new(DatasetArtifactKind::Corpus),
+    )))
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let mut args = std::env::args_os().skip(1);
+    let output = args.next().map(PathBuf::from).unwrap_or_else(|| {
+        std::env::temp_dir().join(format!("organon-oculus-{}", uuid::Uuid::new_v4()))
+    });
+    if args.next().is_some() {
+        return Err("usage: dataset_oculus [new-output-directory]".into());
+    }
+    // Claim a fresh directory. A previous Learning stage is never overwritten.
+    std::fs::create_dir(&output)?;
+
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_oculus/sources");
+    let corpus = Corpus::from_folder(fixture)?;
+    let source = corpus.dataset().table().clone();
+    let plugin = Arc::new(DocumentSubsort {
+        output: output.clone(),
+    });
+    let request = DatasetPluginRequest::new(
+        plugin.plugin_id(),
+        DatasetPluginOperation::Execute,
+        DatasetConcept::new(
+            DatasetRationalConcept::new(MODEL, vec!["is_dog".into(), "is_bird".into()], PLAN),
+            DatasetEmpiricalConcept::new("corpus:animals", "language:dogs", "logic:subsort"),
+        ),
+        DatasetPluginValidationRequest::new(
+            plugin.language_id(),
+            WORKFLOW,
+            DatasetPluginPayload::typed(corpus),
+        ),
+    )
+    .with_input_artifact("primary")
+    .with_output_artifact(OUTPUT);
+    let mediated = OculusHandle::new().mediate_dataframe("animals", source, plugin, &request)?;
+    println!("Oculus receipt");
+    for line in mediated.evaluation().mediation_trace() {
+        println!("  {line}");
+    }
+    for (key, value) in &mediated.evaluation().response().report.facts {
+        println!("  {key}: {value}");
+    }
+    println!("Saved folder: {}", output.display());
+    println!(
+        "Returned {} rows: {:?}",
+        mediated.output().row_count(),
+        mediated.output().column_names()
+    );
+    Ok(())
+}

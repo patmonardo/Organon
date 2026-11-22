@@ -30,7 +30,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     std::fs::create_dir_all(&dot)?;
 
-    let corpus = Corpus::from_texts(&["dog", "cat", "dog"])?;
+    let sources = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_oculus/sources");
+    let corpus = Corpus::from_folder(sources)?;
     let mut form = FormBuilder::new();
     form.root_sort("animal")?;
     form.sort_under("mammal", "animal")?;
