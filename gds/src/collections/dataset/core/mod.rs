@@ -7,6 +7,7 @@
 //! durable public types; implementation modules stay grouped under `core`.
 
 pub mod artifact;
+pub mod bus;
 pub mod catalog;
 pub mod dag_frame;
 pub mod dataset;
@@ -17,6 +18,8 @@ pub mod graph;
 pub mod io;
 pub mod metrics;
 pub mod plugin;
+#[cfg(test)]
+mod polars;
 pub mod schema;
 pub mod stdlib;
 pub mod table;
@@ -24,6 +27,7 @@ pub mod taxonomy;
 pub mod utils;
 
 pub use artifact::*;
+pub use bus::*;
 pub use catalog::*;
 pub use dag_frame::*;
 pub use dataset::*;

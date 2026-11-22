@@ -4,7 +4,7 @@
 //! Rational/Empirical Concept to evaluation and returns its mediated result.
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::concept_bus::{ConceptEnvelope, ConceptReceipt};
+use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptReceipt};
 use crate::collections::dataset::core::{
     DatasetLanguagePlugin, DatasetOrb, DatasetPluginError, DatasetPluginErrorClass,
     DatasetPluginRequest,

@@ -60,7 +60,7 @@ Three things had drifted:
   `collections::dataframe::pl`, for the Polars items nothing above it should
   spell by path (`pl::Series`, `pl::DataType`, `pl::PolarsError`, ...), like
   `import polars as pl`. The `dataset` layer and every example reach Polars only
-  through `pl` or the GDS types, and `dataset::polars_boundary` is a test that
+  through `pl` or the GDS types, and `dataset::core::polars` is a test that
   fails if a `polars::` path reappears there. Frames and compute are GDS types in
   public signatures: a Plan lowers onto a `GDSLazyFrame` (`Plan::lower`,
   `Plan::admit_feature`, Box 2 and Box 3), which is the Compute of the

@@ -8,7 +8,7 @@
 //! ```
 
 // Core SDK and Concept-return types
-pub use crate::collections::dataset::concept_bus::{
+pub use crate::collections::dataset::core::bus::{
     ConceptCorrelationId, ConceptEnvelope, ConceptJudgment, ConceptReceipt, ConceptRevision,
 };
 pub use crate::collections::dataset::core::catalog::DatasetCatalog;

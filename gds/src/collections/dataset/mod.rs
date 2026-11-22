@@ -61,7 +61,6 @@
 //!   `core`, `dsl`, domain folds, and a small `lab` for speculative machinery.
 
 pub mod base_frame;
-pub mod concept_bus;
 pub mod core;
 pub mod corpus;
 pub mod dsl;
@@ -77,8 +76,6 @@ pub mod path;
 pub mod model;
 pub mod oculus;
 pub mod plan;
-#[cfg(test)]
-mod polars_boundary;
 pub mod prelude;
 pub mod workbench;
 
@@ -88,7 +85,7 @@ pub mod workbench;
 // Exports below use module-level glob re-exports for a uniform surface.
 
 pub use base_frame::*;
-pub use concept_bus::{
+pub use core::bus::{
     ConceptCorrelationId, ConceptEnvelope, ConceptJudgment, ConceptReceipt, ConceptRevision,
 };
 pub use core::*;

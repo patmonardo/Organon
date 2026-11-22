@@ -20,7 +20,7 @@ For the current implemented schema and folder layout, see `FRAME-SCHEMA-MAP.md`.
 - Each Concept triad has a `frames.rs` that is a **driver** connecting its Concept to the frame bus.
 - Nothing under `.frame/` is JSON or TXT: only DataFrames.
 - The root layer is rigid and precise; the Concept layer is more general.
-- **Two buses, kept different** ("like vijnana vs jnana"). The **Concept Bus** (`dataset/concept_bus.rs`, existing)
+- **Two buses, kept different** ("like vijnana vs jnana"). The **Concept Bus** (`dataset/core/bus.rs`, existing)
   carries Concepts, which are Datasets and are *revisable*. The **Idea Bus** is new: the RealityBus packaged for
   instances, which are *unitary*.
 

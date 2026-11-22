@@ -152,7 +152,7 @@ mod tests {
     use super::GRAPH_FEATURE_GRAMMAR_LANGUAGE_ID;
 
     use crate::collections::dataframe::GDSDataFrame;
-    use crate::collections::dataset::concept_bus::{
+    use crate::collections::dataset::core::bus::{
         ConceptEnvelope, ConceptJudgment, ConceptRevision,
     };
     use crate::collections::dataset::core::DatasetLanguagePlugin;

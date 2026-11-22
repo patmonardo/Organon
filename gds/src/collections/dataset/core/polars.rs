@@ -79,7 +79,7 @@ fn the_dataset_layer_and_the_examples_never_name_polars_by_path() {
     let mut offences = Vec::new();
     for file in files {
         // This file quotes Polars paths to test the scanner.
-        if file.ends_with("dataset/polars_boundary.rs") {
+        if file.ends_with("dataset/core/polars.rs") {
             continue;
         }
         let source = std::fs::read_to_string(&file).expect("readable source");

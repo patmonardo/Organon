@@ -6,7 +6,7 @@
 //! here instead of writing `polars::` paths, much as Python code writes
 //! `import polars as pl`. That keeps the dependency visible in one file: a Polars
 //! upgrade that renames or moves an item is absorbed here, and a test
-//! (`dataset::polars_boundary`) fails if a `polars::` path reappears above the
+//! (`dataset::core::polars`) fails if a `polars::` path reappears above the
 //! layer.
 //!
 //! Inside this module the names are Polars' own: `pl::DataFrame` is Polars'
