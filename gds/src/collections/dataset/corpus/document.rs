@@ -81,6 +81,20 @@ impl Span {
     }
 }
 
+/// A proposed section, identified by its extent within a Document occurrence.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct DocumentSection {
+    pub fileid: String,
+    pub span: Span,
+}
+
+/// The evidence Corpus resolved for a section.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SectionEvidence<'a> {
+    pub source: ContentHash,
+    pub text: &'a str,
+}
+
 /// The distinguished Feature `source : Source` — required on every
 /// `DocumentFrame`. Stored as the source's `ContentHash` string.
 pub const DOCUMENT_COL_SOURCE: &str = "source";

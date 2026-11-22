@@ -36,6 +36,10 @@
 //!   is a policy decision that belongs higher up (eventually in the
 //!   `ToolChain` / Agent layer).
 
+use std::collections::HashSet;
+
+use super::component::Plan;
+use super::dependency::{DependencyCycle, FeatureDependencies};
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
@@ -351,15 +355,80 @@ pub fn prepare_model_forced(
     )
 }
 
-impl super::component::Plan {
-    /// Prepare the Model and its marked Features for a new stage.
-    pub(crate) fn prepare_essence(
-        &self,
-        spec: ModelSpec,
+/// The prepared Model and Features, with Plan bound to their identities and dependencies.
+#[derive(Debug, Clone)]
+pub struct PlanPreparation {
+    pub plan: Plan,
+    pub essence: ModelEssence,
+    pub dependencies: FeatureDependencies,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum PlanPreparationError {
+    #[error("a Model anchor is required")]
+    MissingModel,
+    #[error("at least one Feature is required")]
+    MissingFeature,
+    #[error("Feature at position {index} needs a name")]
+    MissingFeatureName { index: usize },
+    #[error("Feature name `{name}` is used more than once in this Model")]
+    DuplicateFeatureName { name: String },
+    #[error("{0}")]
+    CyclicFeatures(DependencyCycle),
+    #[error("model preparation failed: {0:?}")]
+    Preparation(PreparationError),
+}
+
+impl Plan {
+    /// Prepare the submitted Feature judgments against the Model and bind their
+    /// execution order to this Plan. The result is ready for stage evaluation.
+    pub fn prepare(
+        self,
+        features: Vec<JudgmentInput>,
+        model: ModelSpec,
         seed: Option<FeatStruct>,
-        marks: Vec<JudgmentInput>,
-    ) -> Result<ModelEssence, PreparationError> {
-        prepare_model(spec, seed, marks)
+    ) -> Result<PlanPreparation, PlanPreparationError> {
+        let essence = prepare_model(model, seed, features)
+            .map_err(PlanPreparationError::Preparation)?;
+        self.bind_prepared(essence)
+    }
+
+    /// Bind an already prepared Model and its Features to this Plan.
+    pub(crate) fn bind_prepared(
+        self,
+        essence: ModelEssence,
+    ) -> Result<PlanPreparation, PlanPreparationError> {
+        if essence.spec.id.0.is_empty() {
+            return Err(PlanPreparationError::MissingModel);
+        }
+        if essence.features.is_empty() {
+            return Err(PlanPreparationError::MissingFeature);
+        }
+        let mut names = HashSet::new();
+        for (index, marked) in essence.features.iter().enumerate() {
+            let name = marked
+                .feature
+                .name()
+                .filter(|name| !name.is_empty())
+                .ok_or(PlanPreparationError::MissingFeatureName { index })?;
+            if !names.insert(name) {
+                return Err(PlanPreparationError::DuplicateFeatureName {
+                    name: name.to_string(),
+                });
+            }
+        }
+        let dependencies = self
+            .feature_dependencies(&essence)
+            .map_err(PlanPreparationError::CyclicFeatures)?;
+        let anchors = self.feature_anchors(&essence);
+        let plan = self
+            .with_model_anchor(essence.spec.id.0.clone())
+            .with_feature_anchors(anchors);
+        Ok(PlanPreparation {
+            plan,
+            essence,
+            dependencies,
+        })
     }
 
     /// Reconsider the same marks under a changed Form or seed force.

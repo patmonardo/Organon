@@ -1,15 +1,19 @@
 //! One controlled MetaFrame stage: evidence, admission, download, and receipt.
 
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSPlan};
+use crate::collections::dataframe::GDSFrameError;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
+use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::model::appropriateness::{
     unify_under, MeaningSchema, RealizedMeanings,
 };
 use crate::collections::dataset::model::seed::{
     check_seed, one_test, Evidence, SeedCheck, SeedReadError,
 };
+use crate::collections::dataset::node::component::Node;
+use crate::collections::dataset::path::component::Path;
 use crate::collections::dataset::Dataset;
 use std::collections::BTreeSet;
 
@@ -44,8 +48,7 @@ pub(crate) struct PlannedStage {
     pub end: String,
     pub admission: Admission,
     pub image: OntologyDataFrameImage,
-    pub featured: GDSPlan,
-    pub downloaded: GDSPlan,
+    pub base: BaseFrame,
     pub realized: Option<RealizedMeanings>,
     pub judgment_report: JudgmentReport,
     pub evidenced_essence: Option<FeatStruct>,
@@ -59,7 +62,7 @@ impl Plan {
         essence: &ModelEssence,
         schema: Option<&MeaningSchema>,
         admission: &Admission,
-        appearance: &Dataset,
+        appearance: &Node,
     ) -> Vec<BrokenPromise> {
         let Some(schema) = schema else {
             return Vec::new();
@@ -78,7 +81,7 @@ impl Plan {
                 let Some(promised) = schema.sort_said_of(marked.structure.as_ref(), &column) else {
                     continue;
                 };
-                let Ok(values) = appearance.table().get_column(&column) else {
+                let Ok(values) = appearance.dataframe().get_column(&column) else {
                     continue;
                 };
                 let Ok(values) = values.str() else {
@@ -104,19 +107,31 @@ impl Plan {
     }
 
     /// Run the stage under its prepared Model and Form, then return its receipt.
-    pub(crate) fn execute_stage(
+    pub(crate) fn evaluate(
         &self,
         essence: &ModelEssence,
         schema: Option<&MeaningSchema>,
         env: &PlanEnv,
         mode: EvalMode,
+        expected_source: Option<&str>,
     ) -> Result<PlannedStage, PlannerError> {
-        let mut appearance = self.source_dataset(env, mode)?;
-        let beginning = appearance.table().fingerprint();
-        let source_rows = match mode {
-            EvalMode::Preview => self.source_dataset(env, EvalMode::Fit)?.row_count(),
-            EvalMode::Fit => appearance.row_count(),
+        // Bind to the full source before cutting a Preview from it.
+        let source = self.source_dataset(env, EvalMode::Fit)?;
+        if let Some(expected) = expected_source {
+            let actual = source.table().fingerprint();
+            if actual != expected {
+                return Err(PlannerError::SourceMismatch {
+                    expected: expected.to_owned(),
+                    actual,
+                });
+            }
+        }
+        let source_rows = source.row_count();
+        let mut appearance = match mode {
+            EvalMode::Preview => source.head(env.preview_rows()),
+            EvalMode::Fit => source,
         };
+        let beginning = appearance.table().fingerprint();
         let evidence = Evidence {
             preview: mode == EvalMode::Preview,
             rows_checked: appearance.row_count(),
@@ -134,20 +149,22 @@ impl Plan {
             .map_err(|ground| SeedReadError { ground, evidence })
         });
 
-        let planned = self.plan_stage(essence, schema, &appearance, |premise, admitted| {
+        let source_node = Node::new(appearance.table().clone());
+        let planned = self.plan_stage(essence, schema, &source_node, |premise, admitted| {
             let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
             Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
         })?;
         let admission = Admission::from_execution(&planned.execution);
         debug_assert_eq!(planned.admitted.as_slice(), admission.admitted());
-        let featured = planned.execution.lazyframe.plan();
-        planned
-            .downloaded
+        let link = Link::new(planned.execution.lazyframe.clone());
+        let path = Path::new(planned.downloaded.clone());
+        path.plan()
             .resolved()
             .map_err(|error| unresolved(&error.to_string(), &admission))?;
 
-        let collected = planned.downloaded.lazy().collect().map_err(frame_error)?;
-        *appearance.table_mut() = GDSDataFrame::new(collected);
+        let node = path.collect().map_err(frame_error)?;
+        *appearance.table_mut() = node.dataframe().clone();
+        let base = BaseFrame::from_components(node, link, path);
         let judgment_report =
             planned.analyze_judgments(essence, schema, &appearance, seed_input.as_ref());
         let end = appearance.table().fingerprint();
@@ -161,8 +178,7 @@ impl Plan {
             end,
             admission,
             image,
-            featured,
-            downloaded: planned.downloaded,
+            base,
             realized,
             judgment_report,
             evidenced_essence,

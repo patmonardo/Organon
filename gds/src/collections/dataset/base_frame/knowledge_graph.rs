@@ -126,30 +126,7 @@ impl KnowledgeGraph {
         start: &str,
         link_ids: impl IntoIterator<Item = &'a str>,
     ) -> Result<Path, KnowledgeGraphError> {
-        let start_node = self
-            .node(start)?
-            .ok_or_else(|| KnowledgeGraphError::UnknownNode(start.to_owned()))?;
-        let mut nodes = vec![start_node];
-        let mut links = Vec::new();
-        for id in link_ids {
-            let link = self
-                .link(id)?
-                .ok_or_else(|| KnowledgeGraphError::UnknownLink(id.to_owned()))?;
-            let current = nodes.last().expect("a Path always has a start");
-            if link.source() != current.id() {
-                return Err(KnowledgeGraphError::DisconnectedPath {
-                    link: link.id().to_owned(),
-                    expected: current.id().to_owned(),
-                    actual: link.source().to_owned(),
-                });
-            }
-            let target = self
-                .node(link.target())?
-                .ok_or_else(|| KnowledgeGraphError::UnknownNode(link.target().to_owned()))?;
-            nodes.push(target);
-            links.push(link);
-        }
-        Path::from_resolved(nodes, links)
+        Path::resolve(self.node_component(), self.link_component(), start, link_ids)
     }
 }
 

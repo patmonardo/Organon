@@ -1,9 +1,11 @@
 //! The Language moment of a LogicFrame, assembled from Corpus-derived modules.
 //!
-//! A module is one determination of Language. `Language` keeps those
-//! determinations together; Logic judges which of them can be admitted.
+//! Modules collect analysis results and their provenance. Structure is the
+//! value used by Logic's structural operations.
 
 use super::module::LanguageModule;
+use super::Structure;
+use crate::collections::dataset::plan::prep::PreparedFeature;
 
 #[derive(Debug, Clone, Default)]
 pub struct Language {
@@ -11,6 +13,11 @@ pub struct Language {
 }
 
 impl Language {
+    /// Read the structural content of a prepared Feature into Language.
+    pub fn structure_from_feature(feature: &PreparedFeature) -> Option<Structure> {
+        feature.structure.clone().map(Structure::new)
+    }
+
     pub fn new() -> Self {
         Self::default()
     }

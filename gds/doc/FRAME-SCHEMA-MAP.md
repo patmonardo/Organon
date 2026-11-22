@@ -19,6 +19,12 @@ records the proposed Kernel and Agent cubes, their shared Being–Essence–Conc
 articulation, and the distinct Kernel–Reality–Agent mediation. This map
 covers persistence; it does not claim implementation of that Reality architecture.
 
+BaseFrame's runtime positions are Node, Link, and Path. They hold the
+DataFrame appearance, deferred Feature computation, and lowered execution plan.
+Each Component defines and reconstructs its persisted objects through its own
+`ConceptDriver`. Their saved names are `bf/dataframe`, `bf/lazyframe`, and
+`bf/plan`, respectively.
+
 Each Component owns a collection of named Polars tables, called **Persisted
 Object Frames**. The tables represent Persisted Objects; their schemas and
 reconstruction rules belong to the Component's `frames.rs`. `ConceptDriver`
@@ -64,9 +70,9 @@ types near the top of `feature/frames.rs` are separate scaffolds; the saved
 
 | Level / Concept | Schema owner | Tables or content |
 |---|---|---|
-| `bf/dataframe` | `base_frame/frames.rs` | `dataframe`: the appearance; open schema because Feature columns vary |
-| `bf/lazyframe` | `base_frame/frames.rs` | `lazyframe`: serialized deferred Polars plan in a `bytes` column |
-| `bf/plan` | `base_frame/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
+| `bf/dataframe` | `node/frames.rs` | `dataframe`: the appearance; open schema because Feature columns vary |
+| `bf/lazyframe` | `link/frames.rs` | `lazyframe`: serialized deferred Polars plan in a `bytes` column |
+| `bf/plan` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
 | `mf/model` | `model/frames.rs` | `model`; `seed_input`, `seed_outside`, `seed_unknown`; `form_attributes`, `form_relations`, `form_sorts`; `structure_nodes`, `structure_edges` for seed and essence |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `mark_nodes`, `mark_edges` |
 | `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/plan` |

@@ -4,8 +4,11 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::knowledge_graph::{
     KnowledgeGraph, KnowledgeGraphError,
 };
-use crate::collections::dataset::link::LinkEntry;
-use crate::collections::dataset::node::NodeEntry;
+use crate::collections::dataset::link::{Link, LinkEntry};
+use crate::collections::dataset::node::{Node, NodeEntry};
+
+pub mod component;
+mod frames;
 
 /// Each DataFrame row is a node position; the first has no incoming Link.
 /// Repeated nodes and links are valid, and a zero-link Path retains its start.
@@ -16,6 +19,39 @@ pub struct Path {
     dataframe: GDSDataFrame,
 }
 impl Path {
+    /// Resolve a directed walk over the graph's Node and Link components.
+    pub fn resolve<'a>(
+        node: &Node,
+        link: &Link,
+        start: &str,
+        link_ids: impl IntoIterator<Item = &'a str>,
+    ) -> Result<Self, KnowledgeGraphError> {
+        let start_node = node
+            .get(start)?
+            .ok_or_else(|| KnowledgeGraphError::UnknownNode(start.to_owned()))?;
+        let mut nodes = vec![start_node];
+        let mut links = Vec::new();
+        for id in link_ids {
+            let edge = link
+                .get(id)?
+                .ok_or_else(|| KnowledgeGraphError::UnknownLink(id.to_owned()))?;
+            let current = nodes.last().expect("a Path always has a start");
+            if edge.source() != current.id() {
+                return Err(KnowledgeGraphError::DisconnectedPath {
+                    link: edge.id().to_owned(),
+                    expected: current.id().to_owned(),
+                    actual: edge.source().to_owned(),
+                });
+            }
+            let target = node
+                .get(edge.target())?
+                .ok_or_else(|| KnowledgeGraphError::UnknownNode(edge.target().to_owned()))?;
+            nodes.push(target);
+            links.push(edge);
+        }
+        Self::from_resolved(nodes, links)
+    }
+
     /// Interpret an ordered Path DataFrame against a KnowledgeGraph, retaining
     /// any additional columns after validating the nodes and Links it names.
     pub fn from_dataframe(
@@ -54,7 +90,7 @@ impl Path {
                 })?);
             }
         }
-        let mut path = graph.path(start, link_ids)?;
+        let mut path = Self::resolve(graph.node_component(), graph.link_component(), start, link_ids)?;
         for (row, node) in path.nodes.iter().enumerate() {
             if nodes.get(row) != Some(node.id()) {
                 return Err(KnowledgeGraphError::InvalidPathFrame(format!(
@@ -66,7 +102,7 @@ impl Path {
         Ok(path)
     }
 
-    pub(crate) fn from_resolved(
+    fn from_resolved(
         nodes: Vec<NodeEntry>,
         links: Vec<LinkEntry>,
     ) -> Result<Self, KnowledgeGraphError> {

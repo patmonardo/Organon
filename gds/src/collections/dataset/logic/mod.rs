@@ -16,7 +16,7 @@ pub use consequence::{Calculus, ConsequenceError, FirstOrder, LayerToken, ProofT
 pub use counterfactual::{
     CounterfactualError, CounterfactualJudgment, CounterfactualWitness, CounterfactualWorld,
 };
-pub use component::Logic;
+pub use component::{Logic, StructureRefusal};
 pub use formula::*;
 pub use frames::LogicFrames;
 pub use manifest::*;

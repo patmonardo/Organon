@@ -5,7 +5,9 @@ use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, G
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
+use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::node::component::Node;
 use crate::collections::dataset::plan::exec::{execute_essence_in, Execution};
 use crate::collections::dataset::plan::prep::ModelEssence;
 use crate::collections::dataset::Dataset;
@@ -51,6 +53,8 @@ pub struct PlannerResult {
 
 #[derive(Debug, thiserror::Error)]
 pub enum PlannerError {
+    #[error("Plan source {actual} differs from expected Dataset {expected}")]
+    SourceMismatch { expected: String, actual: String },
     #[error("Plan inference at step {step} is not warranted: {reason}")]
     Inference { step: usize, reason: String },
     #[error("the Plan does not resolve against the admitted Features: {reason}{refused}")]
@@ -98,17 +102,17 @@ impl Plan {
         })
     }
 
-    /// Plan a stage under the Model's Form. The enclosing MetaFrame supplies
-    /// the interpretation of a named row judgment; the Planner controls which
-    /// Features ran, resolves its authored inferences, and downloads to Base.
+    /// Plan a stage over a Base Node under the Model's Form. Plan controls
+    /// admission and resolves authored inferences before lowering.
     pub(crate) fn plan_stage<'a>(
         &self,
         essence: &ModelEssence,
         schema: Option<&MeaningSchema>,
-        source: &Dataset,
+        source: &Node,
         mut judgment: impl FnMut(&str, &[String]) -> Result<(String, String, &'a Taxonomy), String>,
     ) -> Result<PlannerResult, PlannerError> {
-        let execution = execute_essence_in(essence, source.lazy(), schema);
+        let input = Link::scan(source);
+        let execution = execute_essence_in(essence, input.into_lazyframe(), schema);
         let admitted: Vec<String> = execution
             .features
             .iter()
@@ -126,7 +130,7 @@ impl Plan {
             .iter()
             .filter_map(|marked| marked.feature.name().map(str::to_string));
         let (resolved, inferences) = self
-            .resolve_inferences(source.table().dataframe(), reserved, |name| {
+            .resolve_inferences(source.dataframe().dataframe(), reserved, |name| {
                 judgment(name, &admitted)
             })
             .map_err(|(step, reason)| PlannerError::Inference { step, reason })?;

@@ -2,8 +2,13 @@
 //!
 //! `system` owns the rules that admit modules and determine their typed edges.
 
+use super::{Calculus, ConsequenceError, FirstOrder, Formula, LogicAdmission, ProofTrace};
 use crate::collections::dataset::core::graph::Graph;
+use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::LanguageModule;
+use crate::collections::dataset::language::{Language, Structure};
+use crate::collections::dataset::model::appropriateness::{unify_under, Inappropriate, MeaningSchema};
+use crate::ml::nlp::sem::logic::LogicParser;
 
 /// The modules admitted in dependency order, and the typed edges among them.
 #[derive(Debug, Clone)]
@@ -11,4 +16,75 @@ pub struct Logic {
     pub(super) modules: Vec<LanguageModule>,
     /// `module -> module it takes something from`.
     pub(super) dag: Graph<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum StructureRefusal {
+    #[error("Structure violates the Model Form: {0:?}")]
+    Inappropriate(Vec<Inappropriate>),
+    #[error("the Structures cannot be unified")]
+    Conflict,
+}
+
+impl Logic {
+    /// Evaluate the compatibility of two Structures under the Model's Form.
+    pub fn evaluate_structure(
+        form: &MeaningSchema,
+        target: &Structure,
+        candidate: &Structure,
+    ) -> Result<Structure, StructureRefusal> {
+        let target = target.featstruct();
+        let candidate = candidate.featstruct();
+        let mut violations = form.check(target);
+        violations.extend(form.check(candidate));
+        if !violations.is_empty() {
+            return Err(StructureRefusal::Inappropriate(violations));
+        }
+
+        let unified = unify_under(Some(form), target, candidate).ok_or(StructureRefusal::Conflict)?;
+        let violations = form.check(&unified);
+        if violations.is_empty() {
+            Ok(Structure::new(unified))
+        } else {
+            Err(StructureRefusal::Inappropriate(violations))
+        }
+    }
+
+    /// Judge a submitted Language against the evidence of this Corpus.
+    pub fn evaluate(corpus: &Corpus, language: &Language) -> Result<LogicAdmission, CorpusError> {
+        Self::admit_all(language.modules().to_vec(), Some(corpus))
+    }
+
+    /// Parse submitted formulas, retaining each parse result or refusal.
+    pub fn parse_formulas(formulas: &mut [Formula]) -> usize {
+        let parser = LogicParser::new();
+        let mut parsed = 0;
+        for formula in formulas {
+            match parser.parse(&formula.text) {
+                Ok(expr) => {
+                    formula.expr = Some(expr);
+                    formula.error = None;
+                    parsed += 1;
+                }
+                Err(error) => {
+                    formula.expr = None;
+                    formula.error = Some(error.to_string());
+                }
+            }
+        }
+        parsed
+    }
+
+    /// Return a proof attempt for each successfully parsed formula.
+    pub fn prove_formulas(
+        reading: &FirstOrder,
+        formulas: &[Formula],
+        calculus: Calculus,
+    ) -> Result<Vec<ProofTrace>, ConsequenceError> {
+        formulas
+            .iter()
+            .filter(|formula| formula.parsed())
+            .map(|formula| reading.prove(formula, &[], calculus))
+            .collect()
+    }
 }

@@ -1,4 +1,4 @@
-//! MetaFrame: `<Model, Feature, Plan>`, the Ideal DataFrame.
+//! MetaFrame is the Learning view of Model, Feature, and Plan.
 //!
 //! A MetaFrame rationalizes the Polars DataFrame. Its Model is a prepared
 //! [`ModelEssence`] (the Model and its marked Features, resolved by unification),
@@ -6,7 +6,7 @@
 //! over the frame the Features expand. It is deferred: nothing runs until
 //! [`MetaFrame::materialize`].
 //!
-//! Plan controls materialization. Each Feature is admitted against the frame
+//! Plan prepares the submitted Features against the Model and controls materialization. Each Feature is admitted against the frame
 //! as Polars resolves it, the Plan is lowered on top of the admitted Features,
 //! and MetaFrame retains the result: the appearance, the
 //! [`Admission`] that says what was and was not admitted and why, the Box 3
@@ -20,7 +20,7 @@
 //! eager: an admitted appearance is a persistent Frame, a realized determination,
 //! and the next stage reads it as such rather than as a deferred plan.
 
-use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
+use crate::collections::dataframe::pl::PolarsResult;
 
 use crate::collections::dataframe::{GDSDataFrame, GDSPlan};
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
@@ -42,12 +42,11 @@ use crate::collections::dataset::BaseFrame;
 use crate::collections::dataset::Dataset;
 
 use crate::collections::dataframe::GDSIrPlan;
-use std::collections::HashSet;
 
 use crate::collections::dataset::plan::{
     Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport,
     JudgmentWarrant, Plan,
-    PlanEnv, PlanError, PlannerError,
+    PlanEnv, PlanError, PlanPreparation, PlanPreparationError, PlannerError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -81,6 +80,26 @@ pub enum MetaFrameError {
 
     #[error("Plan inference at step {step} is not warranted: {reason}")]
     InvalidInference { step: usize, reason: String },
+
+    #[error("Plan source {actual} differs from expected Dataset {expected}")]
+    SourceMismatch { expected: String, actual: String },
+}
+
+impl From<PlanPreparationError> for MetaFrameError {
+    fn from(error: PlanPreparationError) -> Self {
+        match error {
+            PlanPreparationError::MissingModel => Self::MissingModel,
+            PlanPreparationError::MissingFeature => Self::MissingFeature,
+            PlanPreparationError::MissingFeatureName { index } => {
+                Self::MissingFeatureName { index }
+            }
+            PlanPreparationError::DuplicateFeatureName { name } => {
+                Self::DuplicateFeatureName { name }
+            }
+            PlanPreparationError::CyclicFeatures(cycle) => Self::CyclicFeatures(cycle),
+            PlanPreparationError::Preparation(error) => Self::Preparation(error),
+        }
+    }
 }
 
 /// The checked ground of one Plan inference in a materialized stage.
@@ -118,51 +137,22 @@ impl MetaFrame {
         marks: Vec<JudgmentInput>,
         plan: Plan,
     ) -> Result<Self, MetaFrameError> {
-        let essence = plan
-            .prepare_essence(spec, seed, marks)
-            .map_err(MetaFrameError::Preparation)?;
-        Self::from_essence(essence, plan)
+        Ok(Self::from_preparation(plan.prepare(marks, spec, seed)?))
     }
 
-    /// Admit an already-prepared essence and a Plan as a MetaFrame. Each Feature
-    /// needs a unique name so its judgment can be addressed and persisted. The
-    /// Mark is the Model's relation to that Feature, not the name alone.
+    /// Observe an already-prepared Model and its Features under this Plan.
     pub fn from_essence(essence: ModelEssence, plan: Plan) -> Result<Self, MetaFrameError> {
-        if essence.spec.id.0.is_empty() {
-            return Err(MetaFrameError::MissingModel);
-        }
-        if essence.features.is_empty() {
-            return Err(MetaFrameError::MissingFeature);
-        }
-        let mut names = HashSet::new();
-        for (index, marked) in essence.features.iter().enumerate() {
-            let name = marked.feature.name().filter(|name| !name.is_empty())
-                .ok_or(MetaFrameError::MissingFeatureName { index })?;
-            if !names.insert(name) {
-                return Err(MetaFrameError::DuplicateFeatureName { name: name.to_string() });
-            }
-        }
-        // The Features' own order: who reads a column whom adds. A ring has no order.
-        let dependencies = plan
-            .feature_dependencies(&essence)
-            .map_err(MetaFrameError::CyclicFeatures)?;
-        let anchors = plan.feature_anchors(&essence);
-        let plan = plan
-            .with_model_anchor(essence.spec.id.0.clone())
-            .with_feature_anchors(anchors);
-        Ok(Self {
-            essence,
-            plan,
+        Ok(Self::from_preparation(plan.bind_prepared(essence)?))
+    }
+
+    fn from_preparation(prepared: PlanPreparation) -> Self {
+        Self {
+            essence: prepared.essence,
+            plan: prepared.plan,
             lineage: Vec::new(),
             schema: None,
-            dependencies,
-        })
-    }
-
-    /// This MetaFrame as the next stage of a chain: it carries every stage before it.
-    pub(crate) fn continuing(mut self, lineage: Vec<StageRecord>) -> Self {
-        self.lineage = lineage;
-        self
+            dependencies: prepared.dependencies,
+        }
     }
 
     /// The dependencies among the Features: which reads a column another adds, the order
@@ -265,10 +255,28 @@ impl MetaFrame {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
+        self.materialize_over(env, mode, None)
+    }
+
+    pub(crate) fn materialize_over(
+        &self,
+        env: &PlanEnv,
+        mode: EvalMode,
+        expected_source: Option<&str>,
+    ) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let stage = self
             .plan
-            .execute_stage(&self.essence, self.schema.as_ref(), env, mode)
+            .evaluate(
+                &self.essence,
+                self.schema.as_ref(),
+                env,
+                mode,
+                expected_source,
+            )
             .map_err(|error| match error {
+                PlannerError::SourceMismatch { expected, actual } => {
+                    MetaFrameError::SourceMismatch { expected, actual }
+                }
                 PlannerError::Inference { step, reason } => {
                     MetaFrameError::InvalidInference { step, reason }
                 }
@@ -283,8 +291,8 @@ impl MetaFrame {
             plan: self.plan.name().map(str::to_string),
             admission: stage.admission,
             image: stage.image,
-            rows: stage.appearance.row_count(),
-            columns: stage.appearance.column_names(),
+            rows: stage.base.row_count(),
+            columns: stage.base.column_names(),
             beginning: stage.beginning,
             end: stage.end,
             essence: stage.evidenced_essence,
@@ -307,8 +315,7 @@ impl MetaFrame {
             appearance: stage.appearance,
             mode,
             history,
-            featured: stage.featured,
-            lowered: stage.downloaded,
+            base: stage.base,
             realized: stage.realized,
             judgment_report: stage.judgment_report,
         })
@@ -366,8 +373,7 @@ pub struct MetaFrameMaterialization {
     appearance: Dataset,
     mode: EvalMode,
     history: Vec<StageRecord>,
-    featured: GDSPlan,
-    lowered: GDSPlan,
+    base: BaseFrame,
     realized: Option<RealizedMeanings>,
     judgment_report: JudgmentReport,
 }
@@ -403,7 +409,7 @@ impl MetaFrameMaterialization {
             self.meta_frame.essence(),
             self.meta_frame.schema(),
             self.admission(),
-            &self.appearance,
+            self.base.node(),
         )
     }
 
@@ -522,49 +528,31 @@ impl MetaFrameMaterialization {
     /// Every refusal across every stage as one DataFrame with columns `stage`
     /// (index into [`Self::history`]), `model`, `feature`, `reason`, `ground`.
     pub fn history_refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
-        let mut stage = Vec::new();
-        let mut model = Vec::new();
-        let mut feature = Vec::new();
-        let mut reason = Vec::new();
-        let mut ground = Vec::new();
-        for (index, record) in self.history.iter().enumerate() {
-            for refusal in record.admission.refused() {
-                stage.push(index as i64);
-                model.push(record.model.clone());
-                feature.push(refusal.feature.clone());
-                reason.push(refusal.reason.as_str().to_string());
-                ground.push(refusal.ground.clone());
-            }
-        }
-        Ok(GDSDataFrame::new(DataFrame::new_infer_height(vec![
-            Column::new("stage".into(), stage),
-            Column::new("model".into(), model),
-            Column::new("feature".into(), feature),
-            Column::new("reason".into(), reason),
-            Column::new("ground".into(), ground),
-        ])?))
+        Admission::history_refusals_frame(
+            self.history.iter().map(|stage| (stage.model.as_str(), &stage.admission)),
+        )
     }
 
     /// The Base this stage left: what appeared, the Features' deferred computation of the
     /// source, and the plan as lowered.
     pub fn base(&self) -> BaseFrame {
-        BaseFrame::new(
-            self.appearance.table().clone(),
-            self.featured.lazy(),
-            self.lowered.clone(),
-        )
+        self.base_ref().clone()
+    }
+
+    pub(crate) fn base_ref(&self) -> &BaseFrame {
+        &self.base
     }
 
     /// The Polars plan as lowered: the admitted Features, then the Plan.
     pub fn lowered(&self) -> &GDSPlan {
-        &self.lowered
+        self.base.plan()
     }
 
     /// The same plan after Polars' optimizer. Its output schema is the
     /// appearance's: optimization changes how the result is computed, not what
     /// it is.
     pub fn optimized(&self) -> PolarsResult<GDSIrPlan> {
-        self.lowered.optimized()
+        self.base.path().optimized()
     }
 
     /// The relations among the triple: the Model conditions every Feature, and
@@ -583,6 +571,7 @@ impl MetaFrameMaterialization {
 
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataframe::pl::DataFrame;
     use crate::collections::dataset::core::taxonomy::Compatibility;
     use crate::collections::dataset::model::appropriateness::EdgeTyping;
     use crate::collections::dataframe::pl::{NamedFrom, Series};

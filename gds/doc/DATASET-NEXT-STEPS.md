@@ -95,6 +95,6 @@ GDSL to drive the Dataset sooner; it does not depend on 2.
 
 The Component persistent forms are not settled (2026-11-13, author): the Dataset's persistence is simple logic for now, and richer framing (user-defined types such as a
 FormDB record, Document "Defined Types" in the Corpus) waits until those needs exist. So the Polars plan is stored the simple way: Polars' own serialized bytes in
-a `Binary` column of a one-row frame (`base_frame/frames.rs`: `LazyPlanFrames`, `LoweredPlanFrames`), each its own Concept of the Base; the appearance is the `dataframe`
-Concept; `explain` text is derived, not stored. **Nothing under `.frame/` is now anything but Parquet.** Options for later, when a plan needs to be queried or its
+a `Binary` column of a one-row frame owned by Link or Path (`link/frames.rs`, `path/frames.rs`). Node owns the appearance saved as `dataframe`.
+The `explain` text is derived at read time. **Nothing under `.frame/` is now anything but Parquet.** Options for later, when a plan needs to be queried or its
 Feature expressions restored without the bytes: rows per node, or Feature expressions as expression trees (a node and an edge table).

@@ -54,10 +54,11 @@ use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_ANNOTATOR;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_DOCUMENT;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_GUIDELINE_VERSION;
 use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_LAYER;
-use crate::collections::dataset::corpus::document::DocumentFrame;
-use crate::collections::dataset::corpus::document::SpanUnit;
 use crate::collections::dataset::corpus::document::DOCUMENT_COL_FILEID;
 use crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE;
+use crate::collections::dataset::corpus::document::{
+    DocumentFrame, DocumentSection, SectionEvidence, Span, SpanUnit,
+};
 use crate::collections::dataset::corpus::source::{
     ContentHash, Source, SourceFrame, SOURCE_COL_HASH,
 };
@@ -84,12 +85,20 @@ pub enum CorpusError {
     DuplicateFileId(String),
     /// A frame the operation needs lacks a column.
     MissingColumn(String),
+    /// A required field in a Document record is null.
+    NullDocumentField(String),
     /// A revision names a document the corpus does not have. A Plan can narrow
     /// the corpus; it cannot invent documents.
     UnknownDocument(String),
     /// A revision carries different text for a document. Text is the witness: an
     /// edit is a new Source, not a revision.
     TextChanged(String),
+    /// A proposed containment link crosses Document occurrences.
+    SectionDocumentMismatch { parent: String, section: String },
+    /// A Document's source reference is absent from its Corpus.
+    MissingSource(ContentHash),
+    /// The section cannot be read as a nonempty range of its witness.
+    InvalidSectionSpan(Span),
 }
 
 impl From<PolarsError> for CorpusError {
@@ -118,6 +127,7 @@ impl std::fmt::Display for CorpusError {
             Self::Io(e) => write!(f, "io error: {e}"),
             Self::DuplicateFileId(id) => write!(f, "duplicate document fileid `{id}`"),
             Self::MissingColumn(name) => write!(f, "missing column `{name}`"),
+            Self::NullDocumentField(name) => write!(f, "null document field `{name}`"),
             Self::UnknownDocument(id) => {
                 write!(
                     f,
@@ -130,6 +140,14 @@ impl std::fmt::Display for CorpusError {
                     "revision changes the text of document `{id}`: text is the witness"
                 )
             }
+            Self::SectionDocumentMismatch { parent, section } => {
+                write!(
+                    f,
+                    "document `{parent}` cannot contain a section of `{section}`"
+                )
+            }
+            Self::MissingSource(hash) => write!(f, "missing source `{}`", hash.as_str()),
+            Self::InvalidSectionSpan(span) => write!(f, "invalid section span {span:?}"),
         }
     }
 }
@@ -371,6 +389,18 @@ impl Corpus {
         })
     }
 
+    /// Take up the appearance when it carries the Document key and witness.
+    pub(crate) fn follow_appearance(self, appearance: &Dataset) -> Result<Self, CorpusError> {
+        let columns = appearance.table().column_names();
+        if columns.iter().any(|name| name == DOCUMENT_COL_FILEID)
+            && columns.iter().any(|name| name == "text")
+        {
+            self.revise(appearance)
+        } else {
+            Ok(self)
+        }
+    }
+
     // ---- Frame accessors --------------------------------------------------
 
     pub fn sources(&self) -> &SourceFrame {
@@ -383,6 +413,11 @@ impl Corpus {
 
     pub fn annotations(&self) -> &AnnotationFrame {
         &self.annotations
+    }
+
+    /// Identity of the full working evidence submitted for planning.
+    pub(crate) fn source_fingerprint(&self) -> String {
+        self.dataset.table().fingerprint()
     }
 
     pub fn dataset(&self) -> &Dataset {
@@ -463,6 +498,45 @@ impl Corpus {
         let fileids = string_column(self.dataset.table(), DOCUMENT_COL_FILEID)?;
         let texts = string_column(self.dataset.table(), "text")?;
         Ok(fileids.into_iter().zip(texts).collect())
+    }
+
+    /// Judge a proposed Document–Section containment link and read its evidence.
+    /// Byte spans use UTF-8 boundaries; character spans count Unicode scalar values.
+    pub fn resolve_section(
+        &self,
+        parent: &str,
+        section: &DocumentSection,
+    ) -> Result<SectionEvidence<'_>, CorpusError> {
+        if parent != section.fileid {
+            return Err(CorpusError::SectionDocumentMismatch {
+                parent: parent.to_owned(),
+                section: section.fileid.clone(),
+            });
+        }
+
+        let documents = self.documents.dataframe();
+        let document_row = unique_document_row(documents, parent)?;
+        let source =
+            ContentHash(string_at(documents, DOCUMENT_COL_SOURCE, document_row)?.to_owned());
+        let hashes = self
+            .sources
+            .dataframe()
+            .dataframe()
+            .column(SOURCE_COL_HASH)?
+            .str()?;
+        if !hashes.into_iter().any(|hash| hash == Some(source.as_str())) {
+            return Err(CorpusError::MissingSource(source));
+        }
+
+        let table = self.dataset.table();
+        let text_row = unique_document_row(table, parent)?;
+        let text = string_at(table, "text", text_row)?;
+        if sha256_hex(text.as_bytes()) != source.as_str() {
+            return Err(CorpusError::TextChanged(parent.to_owned()));
+        }
+        let span = section.span;
+        let text = section_text(text, span).ok_or(CorpusError::InvalidSectionSpan(span))?;
+        Ok(SectionEvidence { source, text })
     }
 
     /// Distinct annotation layers present in the corpus.
@@ -715,6 +789,55 @@ fn collect_text_files(
     Ok(())
 }
 
+fn unique_document_row(frame: &GDSDataFrame, fileid: &str) -> Result<usize, CorpusError> {
+    let keys = frame.dataframe().column(DOCUMENT_COL_FILEID)?.str()?;
+    let mut matches = keys
+        .into_iter()
+        .enumerate()
+        .filter_map(|(row, key)| (key == Some(fileid)).then_some(row));
+    let row = matches
+        .next()
+        .ok_or_else(|| CorpusError::UnknownDocument(fileid.to_owned()))?;
+    if matches.next().is_some() {
+        return Err(CorpusError::DuplicateFileId(fileid.to_owned()));
+    }
+    Ok(row)
+}
+
+fn string_at<'a>(
+    frame: &'a GDSDataFrame,
+    column: &str,
+    row: usize,
+) -> Result<&'a str, CorpusError> {
+    frame
+        .dataframe()
+        .column(column)?
+        .str()?
+        .get(row)
+        .ok_or_else(|| CorpusError::NullDocumentField(column.to_owned()))
+}
+
+fn section_text(text: &str, span: Span) -> Option<&str> {
+    if span.is_empty() {
+        return None;
+    }
+    let start = usize::try_from(span.start).ok()?;
+    let end = usize::try_from(span.end).ok()?;
+    match span.unit {
+        SpanUnit::Byte => text.get(start..end),
+        SpanUnit::Char => {
+            let mut boundaries = text
+                .char_indices()
+                .map(|(index, _)| index)
+                .chain(std::iter::once(text.len()));
+            let byte_start = boundaries.nth(start)?;
+            let byte_end = boundaries.nth(end - start - 1)?;
+            text.get(byte_start..byte_end)
+        }
+        _ => None,
+    }
+}
+
 fn string_column(df: &GDSDataFrame, name: &str) -> Result<Vec<String>, CorpusError> {
     let column = df
         .dataframe()
@@ -757,6 +880,33 @@ mod tests {
     use crate::collections::dataset::language::tagger::DefaultTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
+    #[test]
+    fn section_link_uses_document_identity_and_source_coordinates() {
+        let text = "Rūpa. Nāma.";
+        let corpus = Corpus::from_texts(&[text, text]).unwrap();
+        let mut section = DocumentSection {
+            fileid: "doc/0".into(),
+            span: Span::new(6, 11, SpanUnit::Char),
+        };
+
+        assert_eq!(
+            corpus.resolve_section("doc/0", &section).unwrap(),
+            SectionEvidence {
+                source: ContentHash(sha256_hex(text.as_bytes())),
+                text: "Nāma.",
+            }
+        );
+        assert!(matches!(
+            corpus.resolve_section("doc/1", &section),
+            Err(CorpusError::SectionDocumentMismatch { .. })
+        ));
+
+        section.span = Span::new(2, 5, SpanUnit::Byte);
+        assert!(matches!(
+            corpus.resolve_section("doc/0", &section),
+            Err(CorpusError::InvalidSectionSpan(_))
+        ));
+    }
     fn provenance(layer: &str) -> Provenance {
         Provenance::new(layer, "dataset", "v1", "automatic")
     }

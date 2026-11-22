@@ -41,9 +41,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::pl::{Column, DataFrame, NamedFrom, PolarsError, Series};
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
-use crate::collections::dataset::base_frame::{
-    AppearanceFrames, BaseFrame, LazyPlanFrames, LoweredPlanFrames,
-};
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::corpus::DOCUMENT_COL_FILEID;
+use crate::collections::dataset::link::component::Link;
+use crate::collections::dataset::node::component::Node;
+use crate::collections::dataset::path::component::Path as BasePath;
 use crate::collections::dataset::core::frame::{
     strings, u64s, ConceptDriver, ConceptFrames, ConceptPrint, FrameError, Instance,
 };
@@ -58,7 +60,7 @@ use crate::collections::dataset::language::module::LanguageModule;
 use crate::collections::dataset::language::LanguageFrames;
 use crate::collections::dataset::logic::{Formula, Logic, LogicFrames, ModuleRefusal, ProofTrace, Replay};
 use crate::collections::dataset::logic_frame::{
-    document_values, lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
+    lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
 };
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
@@ -526,9 +528,9 @@ impl FrameFolder {
         // bf: the Base, its three members as three Concepts: what appeared, the Features' deferred
         // computation of the source, and the lowered plan that realized it.
         let base = materialization.base();
-        prints.push(self.write_concept_files("bf", stage, &AppearanceFrames(base.dataframe().clone()))?);
-        prints.push(self.write_concept_files("bf", stage, &LazyPlanFrames(base.lazyframe().plan()))?);
-        prints.push(self.write_concept_files("bf", stage, &LoweredPlanFrames(base.plan().clone()))?);
+        prints.push(self.write_concept_files("bf", stage, base.node())?);
+        prints.push(self.write_concept_files("bf", stage, base.link())?);
+        prints.push(self.write_concept_files("bf", stage, base.path())?);
 
         // mf: the Concept, Model, Feature and Plan, and the account of the doing.
         let persistent = materialization.persistent_model();
@@ -719,7 +721,7 @@ impl FrameFolder {
     }
 
     pub fn read_appearance(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
-        Ok(self.read_concept::<AppearanceFrames>("bf", stage)?.0)
+        Ok(self.read_concept::<Node>("bf", stage)?.into_dataframe())
     }
 
     /// The refusals of a stage as a DataFrame with `feature`, `reason`, `ground`: the Features that did not appear, from the Feature
@@ -1001,16 +1003,17 @@ impl FrameFolder {
             if taxonomy.fingerprint().map_err(|e| fail(e.to_string()))? != rule.taxonomy_fingerprint {
                 return Err(fail("originating taxonomy fingerprint differs".into()));
             }
-            let appearance = self.read_appearance(origin).map_err(|e| fail(e.to_string()))?;
-            let premise_values = document_values(&appearance, &premise_judgment.feature)
-                .map_err(|e| fail(e.to_string()))?;
-            if premise_values != premise_judgment.values {
+            let appearance: Node = self.read_concept("bf", origin).map_err(|e| fail(e.to_string()))?;
+            let premise_values = appearance
+                .keyed_column(DOCUMENT_COL_FILEID, &premise_judgment.feature)
+                .map_err(fail)?;
+            if premise_values.values != premise_judgment.values {
                 return Err(fail("saved premise differs from the originating Feature column".into()));
             }
-            let witnesses = document_values(&appearance, &rule.attribute).map_err(|e| fail(e.to_string()))?;
+            let witnesses = appearance.keyed_column(DOCUMENT_COL_FILEID, &rule.attribute).map_err(fail)?;
             let recomputed = logic.infer_subsort(
                 &rule.premise_id, module.id(), &judgment.feature, &rule.attribute,
-                &rule.specific, &rule.general, taxonomy, &witnesses,
+                &rule.specific, &rule.general, taxonomy, &witnesses.values,
             ).map_err(fail)?;
             if recomputed.fingerprint() != module.fingerprint() {
                 return Err(fail("saved conclusion differs from rule replay over the originating rows".into()));
@@ -1034,21 +1037,21 @@ impl FrameFolder {
 
     /// The Features' deferred computation of a stage's source, before the Plan.
     pub fn read_lazyframe(&self, stage: usize) -> Result<GDSLazyFrame, FrameFolderError> {
-        Ok(self.read_concept::<LazyPlanFrames>("bf", stage)?.0.lazy())
+        Ok(self.read_concept::<Link>("bf", stage)?.into_lazyframe())
     }
 
-    /// The Base a stage left: `<GDSDataFrame, GDSLazyFrame, GDSPlan>`.
+    /// Reconstruct the Base's Node, Link, and Path for a saved stage.
     pub fn read_base(&self, stage: usize) -> Result<BaseFrame, FrameFolderError> {
-        Ok(BaseFrame::new(
-            self.read_appearance(stage)?,
-            self.read_lazyframe(stage)?,
-            self.read_plan(stage)?,
+        Ok(BaseFrame::from_components(
+            self.read_concept("bf", stage)?,
+            self.read_concept("bf", stage)?,
+            self.read_concept("bf", stage)?,
         ))
     }
 
     /// The lowered Polars plan of a stage, as it was run.
     pub fn read_plan(&self, stage: usize) -> Result<GDSPlan, FrameFolderError> {
-        Ok(self.read_concept::<LoweredPlanFrames>("bf", stage)?.0)
+        Ok(self.read_concept::<BasePath>("bf", stage)?.into_plan())
     }
 
     pub fn read_image(&self, stage: usize) -> Result<OntologyDataFrameImage, FrameFolderError> {
@@ -1180,9 +1183,9 @@ impl FrameFolder {
                         reason: format!("no fingerprint was recorded for `{level}/{concept}`"),
                     })?;
                 let found = match (*level, *concept) {
-                    ("bf", "dataframe") => self.stored_print::<AppearanceFrames>(level, index)?,
-                    ("bf", "lazyframe") => self.stored_print::<LazyPlanFrames>(level, index)?,
-                    ("bf", "plan") => self.stored_print::<LoweredPlanFrames>(level, index)?,
+                    ("bf", "dataframe") => self.stored_print::<Node>(level, index)?,
+                    ("bf", "lazyframe") => self.stored_print::<Link>(level, index)?,
+                    ("bf", "plan") => self.stored_print::<BasePath>(level, index)?,
                     ("mf", "model") => self.stored_print::<ModelFrames>(level, index)?,
                     ("mf", "feature") => self.stored_print::<FeatureFrames>(level, index)?,
                     ("mf", "plan") => self.stored_print::<PlanFrames>(level, index)?,

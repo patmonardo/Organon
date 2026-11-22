@@ -1,7 +1,7 @@
 //! The Base Frame: `bf` of `bf + mf = lf`.
 //!
-//! `base` defines [`BaseFrame`], the triad `<GDSDataFrame, GDSLazyFrame, GDSPlan>` as one value. The
-//! other modules are its Dataset-facing DSL surface (`core`, `expr`, `lazy`, `series`, `streaming`).
+//! `base` defines [`BaseFrame`], the DataFrame appearance and execution evidence for a stage.
+//! The Dataset-facing DSL lives in `core`, `expr`, `lazy`, `series`, and `streaming`.
 //!
 //! Keep this module root thin: activate the primary frame implementation
 //! surface from `core`, and host the Dataset-facing expr/lazy/series/
@@ -18,7 +18,7 @@ pub mod streaming;
 
 pub use base::*;
 pub use core::*;
-pub use frames::{AppearanceFrames, LazyPlanFrames, LoweredPlanFrames};
+pub(crate) use frames::{plan_frame, plan_from};
 pub use expr::*;
 pub use lazy::*;
 pub use series::*;

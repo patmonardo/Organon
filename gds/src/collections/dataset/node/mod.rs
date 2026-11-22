@@ -3,6 +3,9 @@ use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::knowledge_graph::{strings, KnowledgeGraphError};
 use std::collections::HashSet;
 
+pub mod component;
+mod frames;
+
 /// Node records live in the DataFrame; other columns retain their properties.
 #[derive(Debug, Clone)]
 pub struct Node {

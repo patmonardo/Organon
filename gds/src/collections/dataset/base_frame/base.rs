@@ -1,86 +1,96 @@
 //! `BaseFrame`: the Base of the vertical triad, `bf + mf = lf`.
 //!
-//! The Base Frame is the triad `<GDSDataFrame, GDSLazyFrame, GDSPlan>` as one value: what appeared,
-//! the deferred computation that the admitted Features made of the source, and the Polars plan as
-//! lowered with the Plan on top. The DataFrame is the appearance; the other two are how it came to
-//! be, kept as plans so they can be written down, read back and run again. A frame with no history
-//! is a Base too: its lazy frame and plan are a scan of itself.
+//! BaseFrame is the Learning view of Node, Link, and Path. Node holds the DataFrame appearance,
+//! Link holds the deferred Feature computation, and Path holds the lowered execution plan.
+//! A Base with no history uses a scan of its Node appearance for both plans.
 //!
-//! The Dataset is the client around a Base (identity, profile, artifacts); the MetaFrame lowers
-//! onto one (`MetaFrameMaterialization::base`); `.frame/bf/` persists one stage of it; and
+//! The Dataset is the client around a Base (identity, profile, artifacts); MetaFrame and Plan
+//! supply the result (`MetaFrameMaterialization::base`); `.frame/bf/` persists one stage of it; and
 //! `LogicFrame<D = BaseFrame, M = MetaFrame>` takes it as the appearance of its Dyad.
 
 use std::fmt;
 
 use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame, GDSPlan};
+use crate::collections::dataset::link::component::Link;
+use crate::collections::dataset::node::component::Node;
+use crate::collections::dataset::path::component::Path;
 
-/// One stage of the Base: `<GDSDataFrame, GDSLazyFrame, GDSPlan>`.
+/// A stage's DataFrame appearance with the computation and plan needed for replay.
 #[derive(Clone)]
 pub struct BaseFrame {
-    dataframe: GDSDataFrame,
-    lazyframe: GDSLazyFrame,
-    plan: GDSPlan,
+    node: Node,
+    link: Link,
+    path: Path,
 }
 
 impl BaseFrame {
     pub fn new(dataframe: GDSDataFrame, lazyframe: GDSLazyFrame, plan: GDSPlan) -> Self {
-        Self {
-            dataframe,
-            lazyframe,
-            plan,
-        }
+        Self::from_components(Node::new(dataframe), Link::new(lazyframe), Path::new(plan))
+    }
+
+    pub(crate) fn from_components(node: Node, link: Link, path: Path) -> Self {
+        Self { node, link, path }
     }
 
     /// A Base with no history: the lazy frame and the plan are a scan of the frame itself.
     pub fn of(dataframe: GDSDataFrame) -> Self {
-        let lazyframe = dataframe.lazy();
-        let plan = lazyframe.plan();
-        Self {
-            dataframe,
-            lazyframe,
-            plan,
-        }
+        let node = Node::new(dataframe);
+        let link = Link::scan(&node);
+        let path = Path::from_link(&link);
+        Self::from_components(node, link, path)
+    }
+
+    pub fn node(&self) -> &Node {
+        &self.node
+    }
+
+    pub fn link(&self) -> &Link {
+        &self.link
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
     }
 
     /// What appeared.
     pub fn dataframe(&self) -> &GDSDataFrame {
-        &self.dataframe
+        self.node().dataframe()
     }
 
     pub fn into_dataframe(self) -> GDSDataFrame {
-        self.dataframe
+        self.node.into_dataframe()
     }
 
     /// The deferred computation the admitted Features made of the source, before the Plan.
     pub fn lazyframe(&self) -> &GDSLazyFrame {
-        &self.lazyframe
+        self.link().lazyframe()
     }
 
     /// The Polars plan as lowered: the admitted Features, then the Plan.
     pub fn plan(&self) -> &GDSPlan {
-        &self.plan
+        self.path().plan()
     }
 
     pub fn row_count(&self) -> usize {
-        self.dataframe.row_count()
+        self.node().row_count()
     }
 
     pub fn column_names(&self) -> Vec<String> {
-        self.dataframe.column_names()
+        self.node().column_names()
     }
 
     pub fn fingerprint(&self) -> String {
-        self.dataframe.fingerprint()
+        self.node().fingerprint()
     }
 }
 
 impl fmt::Debug for BaseFrame {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("BaseFrame")
-            .field("rows", &self.dataframe.row_count())
-            .field("columns", &self.dataframe.column_names())
-            .field("lazyframe", &self.lazyframe.plan().kinds())
-            .field("plan", &self.plan.kinds())
+            .field("rows", &self.row_count())
+            .field("columns", &self.column_names())
+            .field("lazyframe", &self.lazyframe().plan().kinds())
+            .field("plan", &self.plan().kinds())
             .finish()
     }
 }

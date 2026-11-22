@@ -1,32 +1,18 @@
-//! `LogicFrame`: the root container of the key Dyad.
+//! LogicFrame is the Learning view of Corpus, Language, and Logic.
 //!
-//! The LogicFrame is the third Frame of the cube, and it is **not** a third thing beside the other two: it
-//! sets up and controls the Dyad `(BaseFrame, MetaFrame)`, the appearance and the determination that made
-//! it, and sublates it. It builds the Base (the Corpus's working frame) and the MetaFrame over it,
-//! runs the materialization, advances the chain ([`LogicFrame::then`]: the End of one stage is the
-//! Beginning of the next), and is what the `.frame/` folder persists and verifies at the `lf` level.
-//!
-//! The triad the sublation yields, `<Corpus, Language, Logic>`:
-//!
-//! - the **Corpus**, the evidence (and the Forms of its annotation layers);
-//! - the **Language**, assembled from applied Corpus modules, each with its base;
-//! - the **Logic**, which admits the modules by typed edges ([`crate::collections::dataset::logic`]).
-//!
-//! The Dyad is constitutive: a LogicFrame is made from one, and never without. `LogicFrame<D, M>` is generic
-//! over the two members (defaults: [`BaseFrame`], `<GDSDataFrame, GDSLazyFrame, GDSPlan>`, and `MetaFrame`; the
-//! Dataset is the client around the Base, not the Base) so the pattern is stated once;
-//! what can be done is implemented for the pair that exists.
+//! It retains the submitted evidence and Language alongside Logic's judgments,
+//! including refusals and proof attempts. Its BaseFrame–MetaFrame Dyad records
+//! the stage's appearance and the determination that produced it. Advancing a
+//! stage carries these results into the next Begin:End relation.
 //!
 //! `lf` has its own End:Beginning: [`LogicFrame::lf_end`] fingerprints the Corpus base (Documents with their
 //! witnesses, layers at their guidelines), the admitted modules and their edges, and the formulas, so a
 //! change to any of them is a new End.
 
-use std::collections::BTreeMap;
 use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
@@ -35,7 +21,7 @@ use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::language::module::{
     CorpusSelection, FeatureJudgment, LanguageModule,
 };
-use crate::collections::dataset::language::Language;
+use crate::collections::dataset::language::{Language, Structure};
 use crate::collections::dataset::logic::{
     Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
 };
@@ -45,49 +31,7 @@ use crate::collections::dataset::meta_frame::{
 use crate::collections::dataset::plan::prep::JudgmentInput;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
-use crate::collections::dataset::Dataset;
 use crate::form::program::ProgramFeature;
-use crate::ml::nlp::sem::logic::LogicParser;
-
-/// Values of one realized attribute, keyed by Corpus document. Shared by
-/// inference at creation and by its later replay from a saved appearance.
-pub(crate) fn document_values(
-    frame: &GDSDataFrame,
-    attribute: &str,
-) -> Result<BTreeMap<String, Option<String>>, LogicFrameError> {
-    let fileid_column = frame
-        .get_column(DOCUMENT_COL_FILEID)
-        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-    let fileids = fileid_column
-        .str()
-        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-    let column = frame
-        .get_column(attribute)
-        .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-    let mut values = BTreeMap::new();
-    for (index, fileid) in fileids.into_iter().enumerate() {
-        let fileid = fileid.ok_or_else(|| {
-            LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
-        })?;
-        let value = column
-            .get(index)
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let value = match value {
-            crate::collections::dataframe::pl::AnyValue::Null => None,
-            crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
-            crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
-                Some(text.to_string())
-            }
-            other => Some(other.to_string()),
-        };
-        if values.insert(fileid.to_string(), value).is_some() {
-            return Err(LogicFrameError::FeatureBridge(format!(
-                "document `{fileid}` occurs more than once in the realized attribute"
-            )));
-        }
-    }
-    Ok(values)
-}
 
 /// The `lf` End: a fingerprint of the Corpus base (Documents with their witnesses, each layer at its
 /// guideline), the Logic (admitted modules and their edges), and the formulas.
@@ -155,6 +99,8 @@ pub enum LogicFrameError {
     Corpus(CorpusError),
     Layer(LayerError),
     Consequence(ConsequenceError),
+    /// Continuation requires the completed MetaFrame stage.
+    MissingMaterialization,
     /// The MetaFrame's full input is not the Corpus's working Dataset.
     SourceMismatch {
         corpus: String,
@@ -173,6 +119,9 @@ impl fmt::Display for LogicFrameError {
             Self::Corpus(e) => write!(f, "logic frame: {e}"),
             Self::Layer(e) => write!(f, "logic frame: {e}"),
             Self::Consequence(e) => write!(f, "logic frame: {e}"),
+            Self::MissingMaterialization => {
+                write!(f, "logic frame: continuation requires a realized MetaFrame")
+            }
             Self::SourceMismatch { corpus, plan } => write!(
                 f,
                 "logic frame: MetaFrame Plan source {plan} differs from Corpus Dataset {corpus}"
@@ -308,22 +257,7 @@ impl<D, M> LogicFrame<D, M> {
 
     /// Read each formula with NLTK's logic parser; how many parsed.
     pub fn parse_formulas(&mut self) -> usize {
-        let parser = LogicParser::new();
-        let mut parsed = 0;
-        for formula in &mut self.formulas {
-            match parser.parse(&formula.text) {
-                Ok(expr) => {
-                    formula.expr = Some(expr);
-                    formula.error = None;
-                    parsed += 1;
-                }
-                Err(error) => {
-                    formula.expr = None;
-                    formula.error = Some(error.to_string());
-                }
-            }
-        }
-        parsed
+        Logic::parse_formulas(&mut self.formulas)
     }
 
     /// The proof attempts made so far, each replayable.
@@ -355,13 +289,7 @@ impl<D, M> LogicFrame<D, M> {
         disjoint: bool,
     ) -> Result<&[ProofTrace], LogicFrameError> {
         let reading = self.first_order(layer, disjoint)?;
-        let proofs = self
-            .formulas
-            .iter()
-            .filter(|formula| formula.parsed())
-            .map(|formula| reading.prove(formula, &[], calculus))
-            .collect::<Result<Vec<_>, _>>()?;
-        self.proofs = proofs;
+        self.proofs = Logic::prove_formulas(&reading, &self.formulas, calculus)?;
         Ok(&self.proofs)
     }
 
@@ -445,43 +373,17 @@ impl<D, M> LogicFrame<D, M> {
                 "Feature `{feature}` does not produce a column of that name"
             )));
         }
-        let frame = realized.appearance().table();
-        let fileids = frame
-            .get_column(DOCUMENT_COL_FILEID)
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let fileids = fileids
-            .str()
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-        let column = frame
-            .get_column(feature)
-            .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
+        let column = realized
+            .base_ref()
+            .node()
+            .keyed_column(DOCUMENT_COL_FILEID, feature)
+            .map_err(LogicFrameError::FeatureBridge)?;
         let selection = CorpusSelection::of(&self.corpus)?;
-        let mut values = BTreeMap::new();
-        for (index, fileid) in fileids.into_iter().enumerate() {
-            let fileid = fileid.ok_or_else(|| {
-                LogicFrameError::FeatureBridge("a realized row has no document fileid".into())
-            })?;
-            if !selection.documents().contains_key(fileid) {
-                return Err(LogicFrameError::FeatureBridge(format!(
-                    "realized row `{fileid}` has no Corpus witness"
-                )));
-            }
-            let value = column
-                .get(index)
-                .map_err(|e| LogicFrameError::FeatureBridge(e.to_string()))?;
-            let value = match value {
-                crate::collections::dataframe::pl::AnyValue::Null => None,
-                crate::collections::dataframe::pl::AnyValue::String(text) => Some(text.to_string()),
-                crate::collections::dataframe::pl::AnyValue::StringOwned(text) => {
-                    Some(text.to_string())
-                }
-                other => Some(other.to_string()),
-            };
-            if values.insert(fileid.to_string(), value).is_some() {
-                return Err(LogicFrameError::FeatureBridge(format!(
-                    "document `{fileid}` occurs more than once in the realized Feature"
-                )));
-            }
+        let values = column.values;
+        if let Some(fileid) = values.keys().find(|id| !selection.documents().contains_key(*id)) {
+            return Err(LogicFrameError::FeatureBridge(format!(
+                "realized row `{fileid}` has no Corpus witness"
+            )));
         }
         if values.len() != selection.documents().len() {
             return Err(LogicFrameError::FeatureBridge(
@@ -496,13 +398,34 @@ impl<D, M> LogicFrame<D, M> {
             model: stage.model.clone(),
             feature: feature.to_string(),
             stage_end: stage.end.clone(),
-            data_type: column.dtype().to_string(),
+            data_type: column.data_type,
             values,
             inference: None,
         };
         Ok(LanguageModule::from_feature_judgment(
             id, judgment, selection,
         ))
+    }
+
+    /// Read an admitted Feature's structural content as a Language Structure.
+    pub fn structure_from_feature(&self, feature: &str) -> Result<Structure, LogicFrameError> {
+        let realized = self.realized.as_ref().ok_or_else(|| {
+            LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
+        })?;
+        if realized.mode() != EvalMode::Fit || !realized.admission().is_admitted(feature) {
+            return Err(LogicFrameError::FeatureBridge(format!(
+                "Feature `{feature}` must be admitted in a complete Fit stage"
+            )));
+        }
+        realized
+            .meta_frame()
+            .judgment(feature)
+            .and_then(Language::structure_from_feature)
+            .ok_or_else(|| {
+                LogicFrameError::FeatureBridge(format!(
+                    "Feature `{feature}` has no structural content"
+                ))
+            })
     }
 
     /// Infer a broader sort from an admitted row Feature judgment and the
@@ -536,7 +459,11 @@ impl<D, M> LogicFrame<D, M> {
         let attribute = row_judgment.attribute;
         let specific_sort = row_judgment.sort;
         let taxonomy = row_judgment.taxonomy;
-        let witnesses = document_values(realized.appearance().table(), &attribute)?;
+        let witnesses = realized
+            .base_ref()
+            .node()
+            .keyed_column(DOCUMENT_COL_FILEID, &attribute)
+            .map_err(LogicFrameError::FeatureBridge)?;
         self.logic
             .infer_subsort(
                 premise_id,
@@ -546,7 +473,7 @@ impl<D, M> LogicFrame<D, M> {
                 &specific_sort,
                 general_sort,
                 taxonomy,
-                &witnesses,
+                &witnesses.values,
             )
             .map_err(LogicFrameError::FeatureBridge)
     }
@@ -567,7 +494,7 @@ impl<D, M> LogicFrame<D, M> {
         &mut self,
         language: Language,
     ) -> Result<&[ModuleRefusal], CorpusError> {
-        let admission = Logic::admit_all(language.modules().to_vec(), Some(&self.corpus))?;
+        let admission = Logic::evaluate(&self.corpus, &language)?;
         self.language = language;
         self.logic = admission.logic;
         self.refused = admission.refused;
@@ -631,54 +558,36 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
-        // Check the full source even for Preview: the preview row limit belongs to
-        // materialization, not to the identity of the Corpus being modeled.
-        let source = meta_frame
-            .plan()
-            .source_dataset(env, EvalMode::Fit)
-            .map_err(MetaFrameError::from)?;
-        let corpus_fingerprint = corpus.dataset().table().fingerprint();
-        let plan_fingerprint = source.table().fingerprint();
-        if plan_fingerprint != corpus_fingerprint {
-            return Err(LogicFrameError::SourceMismatch {
-                corpus: corpus_fingerprint,
-                plan: plan_fingerprint,
-            });
-        }
-        let materialization = meta_frame.materialize(env, mode)?;
+        let expected_source = corpus.source_fingerprint();
+        let materialization = meta_frame
+            .materialize_over(env, mode, Some(&expected_source))
+            .map_err(|error| match error {
+                MetaFrameError::SourceMismatch { expected, actual } => {
+                    LogicFrameError::SourceMismatch {
+                        corpus: expected,
+                        plan: actual,
+                    }
+                }
+                other => LogicFrameError::MetaFrame(other),
+            })?;
         let history = materialization.history().to_vec();
-        let dataset = materialization.appearance().clone();
-        let follows = dataset
-            .table()
-            .column_names()
-            .iter()
-            .any(|name| name == DOCUMENT_COL_FILEID)
-            && dataset
-                .table()
-                .column_names()
-                .iter()
-                .any(|name| name == "text");
-        let corpus = if follows {
-            corpus.revise(&dataset)?
-        } else {
-            corpus
-        };
-        let mut frame = Self {
+        let corpus = corpus.follow_appearance(materialization.appearance())?;
+        let language = Language::from_modules(language);
+        let admission = Logic::evaluate(&corpus, &language)?;
+        Ok(Self {
             // The appearance member of the Dyad is the Base: the Dataset is the client around it.
             dyad: Dyad::new(materialization.base(), meta_frame),
             realized: Some(materialization),
             history,
             corpus,
             layers,
-            language: Language::new(),
-            logic: Logic::admit_all(Vec::new(), None)?.logic,
-            refused: Vec::new(),
+            language,
+            logic: admission.logic,
+            refused: admission.refused,
             formulas,
             proofs: Vec::new(),
             beginning,
-        };
-        frame.admit_modules(language)?;
-        Ok(frame)
+        })
     }
 
     /// The Persistent Model of this stage: the Model, its Form, and the essence its doing evidenced.
@@ -689,8 +598,8 @@ impl LogicFrame<BaseFrame, MetaFrame> {
     }
 
     /// The closure step: this appearance is the source of the next MetaFrame, the next Model begins
-    /// from the essence this stage evidenced and carries the Form (the Return), and the Corpus follows
-    /// the new appearance. The Language modules are carried and the Logic admits them again against
+    /// from the essence this stage evidenced and carries the Form and seed force.
+    /// The Corpus follows the new appearance. The Language modules are carried and the Logic admits them again against
     /// the revised Corpus (one whose base the Corpus has left is refused as stale). The new `lf`
     /// Beginning is this stage's `lf` End.
     pub fn then(
@@ -701,12 +610,10 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
-        let source = Plan::from_dataset(Dataset::new(self.dyad.appearance().dataframe().clone()));
-        let mut next = MetaFrame::build(spec, self.essence().cloned(), marks, plan(source))?
-            .continuing(self.history.clone());
-        if let Some(schema) = self.dyad.determination().schema() {
-            next = next.with_schema(schema.clone());
-        }
+        let next = self
+            .realized()
+            .ok_or(LogicFrameError::MissingMaterialization)?
+            .then(spec, marks, plan)?;
         Ok(Self::realize(
             self.corpus.clone(),
             self.layers.clone(),
@@ -970,6 +877,16 @@ mod tests {
         .unwrap()
         .with_schema(form.build().unwrap());
         let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
+        let target = frame.structure_from_feature("is_dog").unwrap();
+        let schema = frame.dyad().determination().schema().unwrap();
+        let mammal = Structure::new(parse_featstruct("[text='mammal']").unwrap());
+        assert_eq!(Logic::evaluate_structure(schema, &target, &mammal), Ok(target.clone()));
+        let cat = Structure::new(parse_featstruct("[text='cat']").unwrap());
+        assert_eq!(
+            Logic::evaluate_structure(schema, &target, &cat),
+            Err(crate::collections::dataset::logic::StructureRefusal::Conflict)
+        );
+        assert!(frame.language().modules().is_empty());
         assert!(matches!(
             frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal"),
             Err(LogicFrameError::FeatureBridge(_))
@@ -1092,6 +1009,45 @@ mod tests {
         );
         // `lf` ends differently only if something in it changed: here nothing did.
         assert_eq!(two.lf_end().unwrap(), one.lf_end().unwrap());
+    }
+
+    #[test]
+    fn then_keeps_the_models_focus_on_the_same_witnesses() {
+        use crate::collections::dataset::model::seed::SeedForce;
+
+        let corpus = Corpus::from_texts(&["dog", "cat"]).unwrap();
+        let mut form = FormBuilder::new();
+        form.root_sort("animal").unwrap();
+        form.sort_under("dog", "animal").unwrap();
+        form.sort_under("cat", "animal").unwrap();
+        form.license_sort("text", "animal").unwrap();
+        let meta = MetaFrame::build(
+            spec("model:focus"),
+            Some(parse_featstruct("[text='dog']").unwrap()),
+            vec![adds("chars", col("text").str().len_chars())],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )
+        .unwrap()
+        .with_schema(form.build().unwrap())
+        .with_seed_force(SeedForce::Focus);
+        let env = PlanEnv::new();
+        let first = LogicFrame::open(corpus, meta, &env, EvalMode::Fit).unwrap();
+        let next = first
+            .then(
+                spec("model:next"),
+                vec![adds("long", col("chars").gt(lit(2_u32)))],
+                |plan| plan,
+                &env,
+                EvalMode::Fit,
+            )
+            .unwrap();
+
+        let report = next.realized().unwrap().judgments();
+        assert!(report.tension.is_none());
+        let standing = report.seed.unwrap();
+        assert_eq!(standing.force, SeedForce::Focus);
+        assert!(standing.verdict.contains("outside the Model's focus"));
+        assert_eq!(standing.input.unwrap().outside[0].value, "cat");
     }
 
     #[test]
