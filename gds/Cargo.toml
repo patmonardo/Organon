@@ -160,7 +160,3 @@ ml = []
 # GraphFrame surface (GraphStore-directed internal DSL + runtime frame).
 # Enabled by default; retained as an explicit feature for downstream feature sets.
 graphframe = []
-
-# Optional: enable the WIP PGQL submodule under `collections::graphframe::pgql`.
-# This is intentionally off by default and depends on GraphFrame.
-graphframe_pgql = ["graphframe"]

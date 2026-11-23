@@ -4,7 +4,7 @@
 //! - `expr.rs` / `lazy.rs`
 //! - `series.rs` / `frame.rs`
 //!
-//! Additional surfaces like `pgql/` live alongside the entrypoints.
+//! The `gql` module begins the external graph-language surface.
 
 pub mod agent_plan;
 pub mod expr;
@@ -12,14 +12,11 @@ pub mod feature_grammar;
 pub mod frame;
 pub mod functions;
 pub mod graph_form;
+pub mod gql;
 pub mod lazy;
 pub mod r#macro;
 pub mod model;
-// PGQL is work-in-progress and currently depends on crates not in the default build.
-// Keep it behind an explicit feature gate so GraphFrame can compile cleanly.
 pub mod daemon;
-#[cfg(feature = "graphframe_pgql")]
-pub mod pgql;
 pub mod plan;
 pub mod plugins;
 pub mod prelude;

@@ -13,6 +13,7 @@ pub mod expr;
 mod frames;
 pub mod kg;
 pub mod lazy;
+pub mod optimizer;
 pub mod series;
 pub mod streaming;
 
@@ -21,5 +22,6 @@ pub use core::*;
 pub use expr::*;
 pub(crate) use frames::*;
 pub use lazy::*;
+pub use optimizer::*;
 pub use series::*;
 pub use streaming::*;

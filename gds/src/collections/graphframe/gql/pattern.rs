@@ -1,0 +1,218 @@
+//! A small, explicit graph-pattern representation and parser.
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NodePattern {
+    pub variable: String,
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    Outgoing,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkPattern {
+    pub variable: Option<String>,
+    pub label: Option<String>,
+    pub direction: Direction,
+    pub target: NodePattern,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Property {
+    pub variable: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatchQuery {
+    pub start: NodePattern,
+    pub links: Vec<LinkPattern>,
+    pub projection: Property,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[error("graph query at byte {offset}: {message}")]
+pub struct GqlParseError {
+    pub offset: usize,
+    pub message: String,
+}
+
+struct Parser<'a> {
+    input: &'a str,
+    offset: usize,
+}
+
+impl<'a> Parser<'a> {
+    fn rest(&self) -> &'a str {
+        &self.input[self.offset..]
+    }
+    fn whitespace(&mut self) {
+        while let Some(c) = self.rest().chars().next() {
+            if !c.is_whitespace() {
+                break;
+            }
+            self.offset += c.len_utf8();
+        }
+    }
+    fn error(&self, message: impl Into<String>) -> GqlParseError {
+        GqlParseError {
+            offset: self.offset,
+            message: message.into(),
+        }
+    }
+    fn take(&mut self, token: &str) -> bool {
+        self.whitespace();
+        if self.rest().starts_with(token) {
+            self.offset += token.len();
+            true
+        } else {
+            false
+        }
+    }
+    fn expect(&mut self, token: &str) -> Result<(), GqlParseError> {
+        if self.take(token) {
+            Ok(())
+        } else {
+            Err(self.error(format!("expected `{token}`")))
+        }
+    }
+    fn ident(&mut self) -> Result<String, GqlParseError> {
+        self.whitespace();
+        let mut len = 0;
+        for (index, c) in self.rest().char_indices() {
+            if if index == 0 {
+                c.is_ascii_alphabetic() || c == '_'
+            } else {
+                c.is_ascii_alphanumeric() || c == '_'
+            } {
+                len = index + c.len_utf8();
+            } else {
+                break;
+            }
+        }
+        if len == 0 {
+            return Err(self.error("expected identifier"));
+        }
+        let value = self.rest()[..len].to_owned();
+        self.offset += len;
+        Ok(value)
+    }
+    fn keyword(&mut self, expected: &str) -> Result<(), GqlParseError> {
+        let offset = {
+            self.whitespace();
+            self.offset
+        };
+        if self.ident()?.eq_ignore_ascii_case(expected) {
+            Ok(())
+        } else {
+            Err(GqlParseError {
+                offset,
+                message: format!("expected `{expected}`"),
+            })
+        }
+    }
+    fn node(&mut self) -> Result<NodePattern, GqlParseError> {
+        self.expect("(")?;
+        let variable = self.ident()?;
+        let label = if self.take(":") {
+            Some(self.ident()?)
+        } else {
+            None
+        };
+        self.expect(")")?;
+        Ok(NodePattern { variable, label })
+    }
+}
+
+/// Parse `MATCH (a:A)-[:TYPE]->(b)-->(c) RETURN c.name`.
+/// Unsupported forms and trailing input are rejected; execution is separate.
+pub fn parse_match(input: &str) -> Result<MatchQuery, GqlParseError> {
+    let mut p = Parser { input, offset: 0 };
+    p.keyword("MATCH")?;
+    let start = p.node()?;
+    let mut links = Vec::new();
+    while p.take("-") {
+        let (variable, label) = if p.take("[") {
+            let variable = if p.take(":") { None } else { Some(p.ident()?) };
+            let label = if variable.is_none() {
+                Some(p.ident()?)
+            } else if p.take(":") {
+                Some(p.ident()?)
+            } else {
+                None
+            };
+            p.expect("]")?;
+            (variable, label)
+        } else {
+            (None, None)
+        };
+        p.expect("->")?;
+        let target = p.node()?;
+        links.push(LinkPattern {
+            variable,
+            label,
+            direction: Direction::Outgoing,
+            target,
+        });
+    }
+    if links.is_empty() {
+        return Err(p.error("expected a directed Link pattern"));
+    }
+    p.keyword("RETURN")?;
+    let variable = p.ident()?;
+    p.expect(".")?;
+    let name = p.ident()?;
+    p.take(";");
+    p.whitespace();
+    if !p.rest().is_empty() {
+        return Err(p.error("unsupported trailing input"));
+    }
+    if variable != start.variable
+        && !links.iter().any(|link| {
+            link.target.variable == variable || link.variable.as_deref() == Some(&variable)
+        })
+    {
+        return Err(p.error(format!("unbound variable `{variable}`")));
+    }
+    Ok(MatchQuery {
+        start,
+        links,
+        projection: Property { variable, name },
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_the_first_triadic_selection_pattern() {
+        let query = parse_match("MATCH (a:A)-[:KNOWS]->(b)-->(c) RETURN c.name").unwrap();
+        assert_eq!(
+            query.start,
+            NodePattern {
+                variable: "a".into(),
+                label: Some("A".into())
+            }
+        );
+        assert_eq!(query.links.len(), 2);
+        assert_eq!(query.links[0].label.as_deref(), Some("KNOWS"));
+        assert_eq!(query.links[1].target.variable, "c");
+        assert_eq!(
+            query.projection,
+            Property {
+                variable: "c".into(),
+                name: "name".into()
+            }
+        );
+    }
+
+    #[test]
+    fn refuses_unsupported_or_unbound_queries() {
+        assert!(parse_match("MATCH (a)-->(b) RETURN missing.name").is_err());
+        assert!(parse_match("MATCH (a)-->(b) RETURN b.name LIMIT 1").is_err());
+        assert!(parse_match("MATCH (a)<--(b) RETURN b.name").is_err());
+    }
+}
