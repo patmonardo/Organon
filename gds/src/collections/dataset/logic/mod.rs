@@ -4,20 +4,18 @@
 //! The LogicFrame itself (the Dyad and the triad `<Corpus, Language, Logic>`) lives beside the other
 //! Frames in [`crate::collections::dataset::logic_frame`]; this module holds the Logic member of its
 //! triad.
+pub mod component;
 pub mod consequence;
-mod counterfactual;
+pub mod counterfactual;
 pub mod formula;
-mod component;
 mod frames;
-mod manifest;
+pub mod manifest;
 pub mod system;
 
-pub use consequence::{Calculus, ConsequenceError, FirstOrder, LayerToken, ProofTrace, Replay};
-pub use counterfactual::{
-    CounterfactualError, CounterfactualJudgment, CounterfactualWitness, CounterfactualWorld,
-};
-pub use component::{Logic, StructureRefusal};
+pub use component::*;
+pub use consequence::*;
+pub use counterfactual::*;
 pub use formula::*;
-pub use frames::LogicFrames;
+pub use frames::*;
 pub use manifest::*;
-pub use system::{LogicAdmission, ModuleRefusal, ModuleRefusalReason, PortTyping};
+pub use system::*;

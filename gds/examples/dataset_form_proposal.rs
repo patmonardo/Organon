@@ -9,7 +9,7 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_form_proposal
 
-use gds::collections::dataset::language::taxonomy::Taxonomy;
+use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 
 fn s(text: &str) -> String {

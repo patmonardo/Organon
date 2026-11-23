@@ -7,7 +7,7 @@
 //!   cargo run -p gds --example dataset_language_form
 
 use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::language::taxonomy::Taxonomy;
+use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::appropriateness::MeaningSchema;
 use gds::collections::dataset::plan::prep::{prepare_model_in, JudgmentInput};

@@ -67,14 +67,14 @@ pub mod dsl;
 pub mod feature;
 pub mod lab;
 pub mod language;
+pub mod link;
 pub mod logic;
 pub mod logic_frame;
 pub mod meta_frame;
-pub mod node;
-pub mod link;
-pub mod path;
 pub mod model;
+pub mod node;
 pub mod oculus;
+pub mod path;
 pub mod plan;
 pub mod prelude;
 pub mod workbench;
@@ -89,7 +89,6 @@ pub use core::bus::{
     ConceptCorrelationId, ConceptEnvelope, ConceptJudgment, ConceptReceipt, ConceptRevision,
 };
 pub use core::*;
-pub use corpus::*;
 pub use dsl::namespaces::dataop::DataOpNs;
 pub use dsl::namespaces::dataset::DatasetNs;
 pub use dsl::namespaces::expr::ExprNs;
@@ -123,8 +122,6 @@ pub use lab::toolchain::{
     GdslSourceLoweringError, GenusSpecies, LogicalEngineIntent, ModelSpecRef, MvcEngineIntent,
     SdslSpecification,
 };
-pub use language::*;
-pub use logic::*;
 pub use logic_frame::*;
 pub use model::*;
 pub use oculus::*;

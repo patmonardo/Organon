@@ -24,7 +24,7 @@ use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::core::folder::FrameFolder;
 use gds::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
 use gds::collections::dataset::language::tagger::LookupTagger;
-use gds::collections::dataset::language::taxonomy::Taxonomy;
+use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};

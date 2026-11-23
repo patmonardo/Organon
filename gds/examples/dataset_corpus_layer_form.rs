@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use gds::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
 use gds::collections::dataset::feature::role::Provenance;
 use gds::collections::dataset::language::tagger::LookupTagger;
-use gds::collections::dataset::language::taxonomy::Taxonomy;
+use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
 fn s(text: &str) -> String {

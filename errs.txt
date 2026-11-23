@@ -1,0 +1,315 @@
+    Checking gds v0.2.0 (/home/pat/VSCode/Organon/gds)
+error[E0432]: unresolved import `crate::collections::dataset::base_frame::knowledge_graph`
+ --> gds/src/collections/dataset/node/object.rs:3:46
+  |
+3 | use crate::collections::dataset::base_frame::knowledge_graph::{strings, KnowledgeGraphError};
+  |                                              ^^^^^^^^^^^^^^^ could not find `knowledge_graph` in `base_frame`
+
+error[E0432]: unresolved import `crate::collections::dataset::base_frame::knowledge_graph`
+ --> gds/src/collections/dataset/link/object.rs:6:46
+  |
+6 | use crate::collections::dataset::base_frame::knowledge_graph::{strings, KnowledgeGraphError};
+  |                                              ^^^^^^^^^^^^^^^ could not find `knowledge_graph` in `base_frame`
+
+error[E0432]: unresolved import `crate::collections::dataset::base_frame::knowledge_graph`
+ --> gds/src/collections/dataset/path/object.rs:4:46
+  |
+4 | use crate::collections::dataset::base_frame::knowledge_graph::{
+  |                                              ^^^^^^^^^^^^^^^ could not find `knowledge_graph` in `base_frame`
+
+error[E0659]: `Link` is ambiguous
+ --> gds/src/collections/dataset/path/object.rs:7:41
+  |
+7 | use crate::collections::dataset::link::{Link, LinkEntry};
+  |                                         ^^^^ ambiguous name
+  |
+  = note: ambiguous because of multiple glob imports of a name in the same module
+note: `Link` could refer to the struct imported here
+ --> gds/src/collections/dataset/link/mod.rs:7:9
+  |
+7 | pub use component::*;
+  |         ^^^^^^^^^^^^
+  = help: consider adding an explicit import of `Link` to disambiguate
+note: `Link` could also refer to the struct imported here
+ --> gds/src/collections/dataset/link/mod.rs:9:9
+  |
+9 | pub use object::*;
+  |         ^^^^^^^^^
+  = help: consider adding an explicit import of `Link` to disambiguate
+
+error[E0659]: `Node` is ambiguous
+ --> gds/src/collections/dataset/path/object.rs:8:41
+  |
+8 | use crate::collections::dataset::node::{Node, NodeEntry};
+  |                                         ^^^^ ambiguous name
+  |
+  = note: ambiguous because of multiple glob imports of a name in the same module
+note: `Node` could refer to the struct imported here
+ --> gds/src/collections/dataset/node/mod.rs:7:9
+  |
+7 | pub use component::*;
+  |         ^^^^^^^^^^^^
+  = help: consider adding an explicit import of `Node` to disambiguate
+note: `Node` could also refer to the struct imported here
+ --> gds/src/collections/dataset/node/mod.rs:9:9
+  |
+9 | pub use object::*;
+  |         ^^^^^^^^^
+  = help: consider adding an explicit import of `Node` to disambiguate
+
+error[E0659]: `Node` is ambiguous
+  --> gds/src/collections/dataset/path/object.rs:21:16
+   |
+21 |         node: &Node,
+   |                ^^^^ ambiguous name
+   |
+   = note: ambiguous because of multiple glob imports of a name in the same module
+note: `Node` could refer to the struct imported here
+  --> gds/src/collections/dataset/node/mod.rs:7:9
+   |
+ 7 | pub use component::*;
+   |         ^^^^^^^^^^^^
+   = help: consider adding an explicit import of `Node` to disambiguate
+note: `Node` could also refer to the struct imported here
+  --> gds/src/collections/dataset/node/mod.rs:9:9
+   |
+ 9 | pub use object::*;
+   |         ^^^^^^^^^
+   = help: consider adding an explicit import of `Node` to disambiguate
+
+error[E0659]: `Link` is ambiguous
+  --> gds/src/collections/dataset/path/object.rs:22:16
+   |
+22 |         link: &Link,
+   |                ^^^^ ambiguous name
+   |
+   = note: ambiguous because of multiple glob imports of a name in the same module
+note: `Link` could refer to the struct imported here
+  --> gds/src/collections/dataset/link/mod.rs:7:9
+   |
+ 7 | pub use component::*;
+   |         ^^^^^^^^^^^^
+   = help: consider adding an explicit import of `Link` to disambiguate
+note: `Link` could also refer to the struct imported here
+  --> gds/src/collections/dataset/link/mod.rs:9:9
+   |
+ 9 | pub use object::*;
+   |         ^^^^^^^^^
+   = help: consider adding an explicit import of `Link` to disambiguate
+
+warning: ambiguous glob re-exports
+ --> gds/src/collections/dataset/node/mod.rs:7:9
+  |
+7 | pub use component::*;
+  |         ^^^^^^^^^^^^ the name `Node` in the type namespace is first re-exported here
+8 | pub use frames::*;
+9 | pub use object::*;
+  |         --------- but the name `Node` in the type namespace is also re-exported here
+  |
+  = note: `#[warn(ambiguous_glob_reexports)]` on by default
+
+warning: unused import: `frames::*`
+ --> gds/src/collections/dataset/node/mod.rs:8:9
+  |
+8 | pub use frames::*;
+  |         ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: ambiguous glob re-exports
+ --> gds/src/collections/dataset/link/mod.rs:7:9
+  |
+7 | pub use component::*;
+  |         ^^^^^^^^^^^^ the name `Link` in the type namespace is first re-exported here
+8 | pub use frames::*;
+9 | pub use object::*;
+  |         --------- but the name `Link` in the type namespace is also re-exported here
+
+warning: unused import: `frames::*`
+ --> gds/src/collections/dataset/link/mod.rs:8:9
+  |
+8 | pub use frames::*;
+  |         ^^^^^^^^^
+
+warning: ambiguous glob re-exports
+ --> gds/src/collections/dataset/path/mod.rs:7:9
+  |
+7 | pub use component::*;
+  |         ^^^^^^^^^^^^ the name `Path` in the type namespace is first re-exported here
+8 | pub use frames::*;
+9 | pub use object::*;
+  |         --------- but the name `Path` in the type namespace is also re-exported here
+
+warning: unused import: `frames::*`
+ --> gds/src/collections/dataset/path/mod.rs:8:9
+  |
+8 | pub use frames::*;
+  |         ^^^^^^^^^
+
+warning: unused import: `object::*`
+ --> gds/src/collections/dataset/path/mod.rs:9:9
+  |
+9 | pub use object::*;
+  |         ^^^^^^^^^
+
+warning: ambiguous glob re-exports
+   --> gds/src/collections/dataset/mod.rs:92:9
+    |
+ 92 | pub use corpus::*;
+    |         ^^^^^^^^^ the name `frames` in the type namespace is first re-exported here
+...
+126 | pub use language::*;
+    |         ----------- but the name `frames` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+   --> gds/src/collections/dataset/mod.rs:126:9
+    |
+126 | pub use language::*;
+    |         ^^^^^^^^^^^ the name `component` in the type namespace is first re-exported here
+127 | pub use logic::*;
+    |         -------- but the name `component` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+   --> gds/src/collections/dataset/mod.rs:126:9
+    |
+126 | pub use language::*;
+    |         ^^^^^^^^^^^ the name `manifest` in the type namespace is first re-exported here
+127 | pub use logic::*;
+    |         -------- but the name `manifest` in the type namespace is also re-exported here
+
+error[E0599]: no method named `get` found for reference `&collections::dataset::node::component::Node` in the current scope
+  --> gds/src/collections/dataset/path/object.rs:27:14
+   |
+26 |         let start_node = node
+27 |             .get(start)?
+   |              ^^^ method not found in `&collections::dataset::node::component::Node`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `get`, perhaps you need to implement one of them:
+           candidate #1: `CollectionsCatalog`
+           candidate #2: `ModelCatalog`
+           candidate #3: `TypedRelationshipCursor`
+           candidate #4: `abstract_projections::AbstractProjections`
+           candidate #5: `collections::traits::collections::Collections`
+           candidate #6: `ml::models::base::Features`
+           candidate #7: `property_store::PropertyStore`
+           candidate #8: `server::FormRunRegistry`
+           candidate #9: `service::GraphCatalog`
+           candidate #10: `FallibleStreamingIterator`
+           candidate #11: `Indexable`
+           candidate #12: `Key`
+           candidate #13: `SeriesTrait`
+           candidate #14: `SliceIndex`
+           candidate #15: `StaticArray`
+           candidate #16: `StreamingIterator`
+           candidate #17: `arrow2::io::parquet::read::MutStreamingIterator`
+           candidate #18: `icu_collections::codepointtrie::cptrie::TypedCodePointTrie`
+           candidate #19: `icu_properties::names::PropertyEnumToValueNameLookup`
+           candidate #20: `icu_provider::baked::DataStore`
+           candidate #21: `itertools::Itertools`
+           candidate #22: `object_store::ObjectStoreExt`
+           candidate #23: `polars_parquet::read::MutStreamingIterator`
+           candidate #24: `polars_parquet::read::deserialize::dictionary_encoded::IndexMapping`
+           candidate #25: `rustls::server::server_conn::StoresServerSessions`
+           candidate #26: `union_vectors::union_vector::UnionVectorIndex`
+           candidate #27: `value_trait::array::Indexed`
+           candidate #28: `value_trait::derived::ValueObjectAccess`
+           candidate #29: `value_trait::object::Object`
+           candidate #30: `vectors::vector::VectorIndex`
+help: trait `Key` which provides `get` is implemented but not in scope; perhaps you want to import it
+   |
+ 2 + use polars_utils::parma::raw::Key;
+   |
+
+error[E0599]: no method named `get` found for reference `&collections::dataset::link::component::Link` in the current scope
+  --> gds/src/collections/dataset/path/object.rs:33:18
+   |
+32 |             let edge = link
+33 |                 .get(id)?
+   |                  ^^^ method not found in `&collections::dataset::link::component::Link`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `get`, perhaps you need to implement one of them:
+           candidate #1: `CollectionsCatalog`
+           candidate #2: `ModelCatalog`
+           candidate #3: `TypedRelationshipCursor`
+           candidate #4: `abstract_projections::AbstractProjections`
+           candidate #5: `collections::traits::collections::Collections`
+           candidate #6: `ml::models::base::Features`
+           candidate #7: `property_store::PropertyStore`
+           candidate #8: `server::FormRunRegistry`
+           candidate #9: `service::GraphCatalog`
+           candidate #10: `FallibleStreamingIterator`
+           candidate #11: `Indexable`
+           candidate #12: `Key`
+           candidate #13: `SeriesTrait`
+           candidate #14: `SliceIndex`
+           candidate #15: `StaticArray`
+           candidate #16: `StreamingIterator`
+           candidate #17: `arrow2::io::parquet::read::MutStreamingIterator`
+           candidate #18: `icu_collections::codepointtrie::cptrie::TypedCodePointTrie`
+           candidate #19: `icu_properties::names::PropertyEnumToValueNameLookup`
+           candidate #20: `icu_provider::baked::DataStore`
+           candidate #21: `itertools::Itertools`
+           candidate #22: `object_store::ObjectStoreExt`
+           candidate #23: `polars_parquet::read::MutStreamingIterator`
+           candidate #24: `polars_parquet::read::deserialize::dictionary_encoded::IndexMapping`
+           candidate #25: `rustls::server::server_conn::StoresServerSessions`
+           candidate #26: `union_vectors::union_vector::UnionVectorIndex`
+           candidate #27: `value_trait::array::Indexed`
+           candidate #28: `value_trait::derived::ValueObjectAccess`
+           candidate #29: `value_trait::object::Object`
+           candidate #30: `vectors::vector::VectorIndex`
+help: trait `Key` which provides `get` is implemented but not in scope; perhaps you want to import it
+   |
+ 2 + use polars_utils::parma::raw::Key;
+   |
+
+error[E0599]: no method named `get` found for reference `&collections::dataset::node::component::Node` in the current scope
+  --> gds/src/collections/dataset/path/object.rs:44:18
+   |
+43 |             let target = node
+44 |                 .get(edge.target())?
+   |                  ^^^ method not found in `&collections::dataset::node::component::Node`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `get`, perhaps you need to implement one of them:
+           candidate #1: `CollectionsCatalog`
+           candidate #2: `ModelCatalog`
+           candidate #3: `TypedRelationshipCursor`
+           candidate #4: `abstract_projections::AbstractProjections`
+           candidate #5: `collections::traits::collections::Collections`
+           candidate #6: `ml::models::base::Features`
+           candidate #7: `property_store::PropertyStore`
+           candidate #8: `server::FormRunRegistry`
+           candidate #9: `service::GraphCatalog`
+           candidate #10: `FallibleStreamingIterator`
+           candidate #11: `Indexable`
+           candidate #12: `Key`
+           candidate #13: `SeriesTrait`
+           candidate #14: `SliceIndex`
+           candidate #15: `StaticArray`
+           candidate #16: `StreamingIterator`
+           candidate #17: `arrow2::io::parquet::read::MutStreamingIterator`
+           candidate #18: `icu_collections::codepointtrie::cptrie::TypedCodePointTrie`
+           candidate #19: `icu_properties::names::PropertyEnumToValueNameLookup`
+           candidate #20: `icu_provider::baked::DataStore`
+           candidate #21: `itertools::Itertools`
+           candidate #22: `object_store::ObjectStoreExt`
+           candidate #23: `polars_parquet::read::MutStreamingIterator`
+           candidate #24: `polars_parquet::read::deserialize::dictionary_encoded::IndexMapping`
+           candidate #25: `rustls::server::server_conn::StoresServerSessions`
+           candidate #26: `union_vectors::union_vector::UnionVectorIndex`
+           candidate #27: `value_trait::array::Indexed`
+           candidate #28: `value_trait::derived::ValueObjectAccess`
+           candidate #29: `value_trait::object::Object`
+           candidate #30: `vectors::vector::VectorIndex`
+help: trait `Key` which provides `get` is implemented but not in scope; perhaps you want to import it
+   |
+ 2 + use polars_utils::parma::raw::Key;
+   |
+
+Some errors have detailed explanations: E0432, E0599, E0659.
+For more information about an error, try `rustc --explain E0432`.
+warning: `gds` (lib) generated 10 warnings
+error: could not compile `gds` (lib) due to 10 previous errors; 10 warnings emitted

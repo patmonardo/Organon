@@ -1,11 +1,9 @@
 //! Path Component: an ordered directed walk with a DataFrame representation.
 use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::base_frame::knowledge_graph::{
-    KnowledgeGraph, KnowledgeGraphError,
-};
-use crate::collections::dataset::link::{Link, LinkEntry};
-use crate::collections::dataset::node::{Node, NodeEntry};
+use crate::collections::dataset::base_frame::kg::{KnowledgeGraph, KnowledgeGraphError};
+use crate::collections::dataset::link::object::{Link, LinkEntry};
+use crate::collections::dataset::node::object::{Node, NodeEntry};
 
 /// Each DataFrame row is a node position; the first has no incoming Link.
 /// Repeated nodes and links are valid, and a zero-link Path retains its start.

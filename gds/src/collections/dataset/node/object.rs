@@ -1,6 +1,6 @@
 //! Node Component: an identified, DataFrame-backed collection of nodes.
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::base_frame::knowledge_graph::{strings, KnowledgeGraphError};
+use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
 use std::collections::HashSet;
 
 /// Node records live in the DataFrame; other columns retain their properties.

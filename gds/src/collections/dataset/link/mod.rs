@@ -3,5 +3,3 @@
 pub mod component;
 mod frames;
 pub mod object;
-
-pub use object::{Link, LinkEntry};

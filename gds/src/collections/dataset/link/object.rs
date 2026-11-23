@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::base_frame::knowledge_graph::{strings, KnowledgeGraphError};
+use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
 
 #[derive(Debug, Clone)]
 pub struct Link {

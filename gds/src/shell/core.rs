@@ -5,16 +5,18 @@ use std::fmt;
 use polars::prelude::DataType;
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::corpus::CorpusError;
+use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::base_frame::DatasetDataFrameNs;
 use crate::collections::dataset::{
-    Corpus, CorpusSelection, Dataset, DatasetPipeline, EvalMode, LanguageModule, LogicFrame,
-    LogicFrameError, ModelId, ModelKind, ModelSpec, ModelView, ModuleError, PlanEnv,
-    WhitespaceTokenizer,
+    Dataset, DatasetPipeline, EvalMode, LogicFrame, LogicFrameError, ModelId, ModelKind, ModelSpec,
+    ModelView, PlanEnv,
 };
 use crate::collections::dataframe::col;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::language::module::ModulePayload;
+use crate::collections::dataset::language::{
+    CorpusSelection, LanguageModule, ModuleError, WhitespaceTokenizer,
+};
 use crate::collections::dataset::plan::prep::JudgmentInput;
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::form::{ProgramFeatureKind, ProgramFeatures};

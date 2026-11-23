@@ -7,19 +7,19 @@
 //! surface from `core`, and host the Dataset-facing expr/lazy/series/
 //! streaming body modules under one home.
 
-mod base;
-mod core;
-mod frames;
+pub mod base;
+pub mod core;
 pub mod expr;
-pub mod knowledge_graph;
+mod frames;
+pub mod kg;
 pub mod lazy;
 pub mod series;
 pub mod streaming;
 
 pub use base::*;
 pub use core::*;
-pub(crate) use frames::{plan_frame, plan_from};
 pub use expr::*;
+pub(crate) use frames::*;
 pub use lazy::*;
 pub use series::*;
 pub use streaming::*;

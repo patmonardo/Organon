@@ -19,10 +19,6 @@ pub use crate::collections::dataset::dsl::expressions::feature::FeatureExpr;
 pub use crate::collections::dataset::dsl::namespaces::feature::{
     FeatureExprNs, FeatureNs as FeatureNamespace,
 };
-pub use crate::collections::dataset::feature::spec::{
-    FeatureCondition, FeaturePath, FeaturePosition, FeatureRule, FeatureSpec, FeatureTemplate,
-    FeatureValue,
-};
 
 #[derive(Debug, Clone)]
 pub struct Feature {

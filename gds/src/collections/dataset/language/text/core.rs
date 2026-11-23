@@ -17,7 +17,7 @@
 //! Deferred (not part of "back to basics"):
 //! - `dispersion_plot`, `plot` (matplotlib),
 //! - `Text.generate` (depends on a language model — see
-//!   [`super::lm`] when revisited),
+//!   [`crate::ml::nlp::lm`] when revisited),
 //! - `TokenSearcher` regex glue (the `findall` here uses simple
 //!   regex backtracking on space-joined tokens).
 //!

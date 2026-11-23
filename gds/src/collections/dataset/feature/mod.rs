@@ -10,10 +10,8 @@ pub mod role;
 pub mod spec;
 
 pub use component::*;
-/// Compatibility path for callers that imported `feature::core`.
-pub mod core {
-    pub use super::component::*;
-}
+pub use featstruct::*;
 pub use frames::*;
 pub use mediator::*;
+pub use role::*;
 pub use spec::*;

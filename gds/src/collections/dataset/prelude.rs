@@ -21,12 +21,6 @@ pub use crate::collections::dataset::oculus::{
 };
 pub use crate::collections::dataset::{DatasetArtifactKind, DatasetArtifactProfile};
 
-// Language fold: LanguageModel and statistical LM helpers
-pub use crate::collections::dataset::language::{
-    AbsoluteDiscountingInterpolated, KneserNeyInterpolated, LanguageModel, Laplace, Lidstone,
-    LmBase, LmError, NgramCounter, StupidBackoff, Vocabulary, WittenBellInterpolated, MLE,
-};
-
 // Essence middle: Model:Feature::Plan
 pub use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, PlanSource, Step};
 

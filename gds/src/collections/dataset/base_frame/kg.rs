@@ -10,9 +10,9 @@ use std::collections::HashSet;
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataframe::GDSDataFrame;
 
-pub use crate::collections::dataset::link::{Link, LinkEntry};
-pub use crate::collections::dataset::node::{Node, NodeEntry};
-pub use crate::collections::dataset::path::Path;
+pub use crate::collections::dataset::link::object::{Link, LinkEntry};
+pub use crate::collections::dataset::node::object::{Node, NodeEntry};
+pub use crate::collections::dataset::path::object::Path;
 
 #[derive(Debug, thiserror::Error)]
 pub enum KnowledgeGraphError {
