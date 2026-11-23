@@ -27,7 +27,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::collections::dataset::language::stats::FreqDist;
+use crate::ml::nlp::stats::FreqDist;
 use crate::collections::dataset::language::text::collocations::{
     BigramAssocMeasures, BigramCollocationFinder,
 };

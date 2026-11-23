@@ -5,6 +5,7 @@ pub mod inference;
 pub mod lm;
 pub mod parse;
 pub mod sem;
+pub mod stats;
 pub mod stem;
 pub mod tag;
 pub mod tree;

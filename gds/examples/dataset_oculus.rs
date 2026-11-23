@@ -141,7 +141,7 @@ fn evaluate(
     );
     assert_eq!(Logic::evaluate_structure(&form, &target, &mammal)?, target);
 
-    let premise = frame.language_from_feature("is_dog", "dogs")?;
+    let premise = frame.structure_from_feature("is_dog").map(|structure| structure.module("dogs").expect("realized Structure produces a module"))?;
     assert!(frame.admit_modules(vec![premise.clone()])?.is_empty());
     let conclusion = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")?;
     assert!(frame

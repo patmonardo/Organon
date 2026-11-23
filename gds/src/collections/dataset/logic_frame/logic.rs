@@ -339,14 +339,8 @@ impl<BF, MF> LogicFrame<BF, MF> {
         self.realized.as_ref()
     }
 
-    /// Lift one admitted, fully materialized Feature column into Language as a
-    /// document-indexed judgment. The module retains the Model and stage identity;
-    /// the caller may then submit it to Logic alongside other modules.
-    pub fn language_from_feature(
-        &self,
-        feature: &str,
-        id: impl Into<String>,
-    ) -> Result<LanguageModule, LogicFrameError> {
+    /// Build a Language Structure from an admitted, fully realized Feature.
+    pub fn structure_from_feature(&self, feature: &str) -> Result<Structure, LogicFrameError> {
         let realized = self.realized.as_ref().ok_or_else(|| {
             LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
         })?;
@@ -402,30 +396,11 @@ impl<BF, MF> LogicFrame<BF, MF> {
             values,
             inference: None,
         };
-        Ok(LanguageModule::from_feature_judgment(
-            id, judgment, selection,
-        ))
-    }
-
-    /// Read an admitted Feature's structural content as a Language Structure.
-    pub fn structure_from_feature(&self, feature: &str) -> Result<Structure, LogicFrameError> {
-        let realized = self.realized.as_ref().ok_or_else(|| {
-            LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
-        })?;
-        if realized.mode() != EvalMode::Fit || !realized.admission().is_admitted(feature) {
-            return Err(LogicFrameError::FeatureBridge(format!(
-                "Feature `{feature}` must be admitted in a complete Fit stage"
-            )));
-        }
-        realized
+        let featstruct = realized
             .meta_frame()
             .judgment(feature)
-            .and_then(Language::structure_from_feature)
-            .ok_or_else(|| {
-                LogicFrameError::FeatureBridge(format!(
-                    "Feature `{feature}` has no structural content"
-                ))
-            })
+            .and_then(|prepared| prepared.structure.clone());
+        Ok(Structure::from_realized_feature(featstruct, judgment, selection))
     }
 
     /// Infer a broader sort from an admitted row Feature judgment and the
@@ -447,7 +422,8 @@ impl<BF, MF> LogicFrame<BF, MF> {
         let realized = self.realized.as_ref().ok_or_else(|| {
             LogicFrameError::FeatureBridge("this frame has no realized MetaFrame".into())
         })?;
-        let current = self.language_from_feature(&judgment.feature, premise_id)?;
+        let current = self.structure_from_feature(&judgment.feature)?
+            .module(premise_id).expect("realized Structure produces a module");
         if current.feature_judgment() != Some(judgment) {
             return Err(LogicFrameError::FeatureBridge(
                 "the admitted premise differs from the current MetaFrame judgment".into(),
@@ -801,8 +777,14 @@ mod tests {
     #[test]
     fn an_admitted_feature_becomes_a_replayable_language_judgment() {
         let mut frame = frame(&form());
+        let structure = frame.structure_from_feature("chars").unwrap();
+        let subset = structure.module_where("first", |id| id == "doc/0").unwrap();
+        assert_eq!(subset.feature_judgment().unwrap().values.len(), 1);
+        assert!(subset.feature_judgment().unwrap().values.contains_key("doc/0"));
+        assert_eq!(structure.feature_judgment().unwrap().values.len(), 2);
+        assert!(frame.admit_language(Language::from_modules(vec![subset])).unwrap().is_empty());
         let module = frame
-            .language_from_feature("chars", "document-lengths")
+            .structure_from_feature("chars").map(|structure| structure.module("document-lengths").expect("realized Structure produces a module"))
             .unwrap();
         let judgment = module.feature_judgment().unwrap();
         assert_eq!(judgment.model, "model:curation");
@@ -831,7 +813,7 @@ mod tests {
         assert!(frame.admit_modules(vec![module]).unwrap().is_empty());
         assert_eq!(frame.logic().modules().len(), 1);
         assert!(matches!(
-            frame.language_from_feature("text", "forged"),
+            frame.structure_from_feature("text").map(|structure| structure.module("forged").expect("realized Structure produces a module")),
             Err(LogicFrameError::FeatureBridge(_))
         ));
 
@@ -847,7 +829,7 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            preview.language_from_feature("chars", "partial"),
+            preview.structure_from_feature("chars").map(|structure| structure.module("partial").expect("realized Structure produces a module")),
             Err(LogicFrameError::FeatureBridge(_))
         ));
     }
@@ -891,7 +873,7 @@ mod tests {
             frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal"),
             Err(LogicFrameError::FeatureBridge(_))
         ));
-        let premise = frame.language_from_feature("is_dog", "dogs").unwrap();
+        let premise = frame.structure_from_feature("is_dog").map(|structure| structure.module("dogs").expect("realized Structure produces a module")).unwrap();
         assert!(frame
             .admit_modules(vec![premise.clone()])
             .unwrap()

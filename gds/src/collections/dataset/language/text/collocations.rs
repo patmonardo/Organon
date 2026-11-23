@@ -25,7 +25,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::collections::dataset::language::stats::FreqDist;
+use crate::ml::nlp::stats::FreqDist;
 
 // ---------------------------------------------------------------------------
 // Bigram finder

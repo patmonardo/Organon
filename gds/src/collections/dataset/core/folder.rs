@@ -1731,7 +1731,7 @@ mod tests {
         let meta = MetaFrame::build(spec("model:animals"), None, vec![mark],
             Plan::from_dataset(corpus.dataset().clone())).unwrap().with_schema(form);
         let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
-        let premise = frame.language_from_feature("is_dog", "dogs").unwrap();
+        let premise = frame.structure_from_feature("is_dog").map(|structure| structure.module("dogs").expect("realized Structure produces a module")).unwrap();
         frame.admit_modules(vec![premise.clone()]).unwrap();
         let derived = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal").unwrap();
         frame.admit_modules(vec![premise.clone(), derived.clone()]).unwrap();

@@ -63,7 +63,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     .with_schema(form.build()?);
     let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
 
-    let premise = frame.language_from_feature("is_dog", "dogs")?;
+    let premise = frame.structure_from_feature("is_dog").map(|structure| structure.module("dogs").expect("realized Structure produces a module"))?;
     assert!(frame.admit_modules(vec![premise.clone()])?.is_empty());
     let conclusion = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")?;
     assert!(frame

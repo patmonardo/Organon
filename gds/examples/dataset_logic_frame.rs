@@ -151,7 +151,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .into_iter()
             .collect();
         assert_eq!(noun_judgments, [Some(true), Some(true), Some(false)]);
-        let noun_language = frame.language_from_feature("has_noun", "noun-judgment")?;
+        let noun_language = frame.structure_from_feature("has_noun").map(|structure| structure.module("noun-judgment").expect("realized Structure produces a module"))?;
         assert_eq!(
             noun_language
                 .feature_judgment()

@@ -24,6 +24,8 @@ pub enum StructureRefusal {
     Inappropriate(Vec<Inappropriate>),
     #[error("the Structures cannot be unified")]
     Conflict,
+    #[error("Structure has no feature structure to evaluate")]
+    MissingFeatStruct,
 }
 
 impl Logic {
@@ -33,18 +35,18 @@ impl Logic {
         target: &Structure,
         candidate: &Structure,
     ) -> Result<Structure, StructureRefusal> {
-        let target = target.featstruct();
-        let candidate = candidate.featstruct();
-        let mut violations = form.check(target);
-        violations.extend(form.check(candidate));
+        let target_value = target.featstruct().ok_or(StructureRefusal::MissingFeatStruct)?;
+        let candidate_value = candidate.featstruct().ok_or(StructureRefusal::MissingFeatStruct)?;
+        let mut violations = form.check(target_value);
+        violations.extend(form.check(candidate_value));
         if !violations.is_empty() {
             return Err(StructureRefusal::Inappropriate(violations));
         }
 
-        let unified = unify_under(Some(form), target, candidate).ok_or(StructureRefusal::Conflict)?;
+        let unified = unify_under(Some(form), target_value, candidate_value).ok_or(StructureRefusal::Conflict)?;
         let violations = form.check(&unified);
         if violations.is_empty() {
-            Ok(Structure::new(unified))
+            Ok(target.with_featstruct(unified))
         } else {
             Err(StructureRefusal::Inappropriate(violations))
         }
