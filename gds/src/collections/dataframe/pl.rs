@@ -15,8 +15,9 @@
 //! use `pl::` for what has no GDS wrapper, such as `Series` and `DataType`.
 
 pub use polars::df;
+pub use polars_utils::pl_path::PlRefPath;
 pub use polars::prelude::{
-    AnyValue, BooleanChunked, Column, DataFrame, DataType, Expr, Field, JoinArgs, JoinCoalesce,
+    AnyValue, BooleanChunked, BooleanFunction, Column, DataFrame, DataType, Expr, Field, FunctionExpr, JoinArgs, JoinCoalesce,
     LazyFrame, LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema,
-    SchemaRef, Series,
+    SchemaRef, Series, StringFunction,
 };

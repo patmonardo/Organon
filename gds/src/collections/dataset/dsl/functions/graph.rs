@@ -1,8 +1,21 @@
 //! Parser-free graph authoring over BaseFrame's existing typed query IR.
-//! These functions only construct values; Statement and Runner own execution.
+//! Helpers construct values; Statement and Runner own execution.
+use crate::collections::dataframe::{col, GDSExpr};
 use crate::collections::dataset::base_frame::gql_ir::{
     AstNode, Direction, LinkPattern, NodePattern,
 };
+
+/// A property in a graph/LOAD binding. Compose with normal Polars scalar
+/// operators and supported functions. Binding variables must not contain dots.
+pub fn gql_col(variable: &str, property: &str) -> GDSExpr {
+    col(&format!("{variable}.{property}"))
+}
+
+/// A statement argument inside a graph expression; supplied at each execution.
+/// The variable name `$args` is reserved for this purpose.
+pub fn gql_arg(name: &str) -> GDSExpr {
+    col(&format!("$args.{name}"))
+}
 
 /// An unlabelled node pattern; use `with_label` and `with_property` to constrain it.
 pub fn node(variable: impl Into<String>) -> NodePattern {

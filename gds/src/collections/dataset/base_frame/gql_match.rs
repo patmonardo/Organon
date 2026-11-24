@@ -10,7 +10,7 @@ use super::graph_source::GraphSources;
 use super::kg::KnowledgeGraph;
 use super::source_provider::SourceArguments;
 use crate::collections::dataframe::pl::{JoinArgs, JoinCoalesce, PolarsError};
-use crate::collections::dataframe::{col, GDSLazyFrame, JoinType};
+use crate::collections::dataframe::{col, GDSExpr, GDSLazyFrame, JoinType};
 
 #[derive(Debug, thiserror::Error)]
 pub enum MatchError {
@@ -140,6 +140,56 @@ fn lower_pattern(
 }
 
 impl BoundFrame {
+    fn expression(
+        &self,
+        expression: &GDSExpr,
+        args: Option<&SourceArguments>,
+    ) -> Result<GDSExpr, MatchError> {
+        super::gql_expression::lower(
+            expression,
+            |variable, name| {
+                let (prefix, _) = self.binding(variable)?;
+                Ok(field(prefix, name))
+            },
+            args,
+        )
+    }
+
+    fn return_expressions(
+        self,
+        columns: &[super::gql_ir::ExpressionItem],
+        args: Option<&SourceArguments>,
+    ) -> Result<GDSLazyFrame, MatchError> {
+        let mut aliases = std::collections::HashSet::new();
+        if columns.is_empty() {
+            return Err(MatchError::Invalid(
+                "RETURN needs at least one expression".into(),
+            ));
+        }
+        let mut expressions = Vec::with_capacity(columns.len());
+        let mut projected = Vec::with_capacity(columns.len());
+        for column in columns {
+            if column.alias.is_empty() || !aliases.insert(&column.alias) {
+                return Err(MatchError::Invalid(
+                    "RETURN aliases must be nonempty and unique".into(),
+                ));
+            }
+            expressions.push(
+                self.expression(&column.expression, args)?
+                    .alias(&column.alias),
+            );
+            projected.push(col(&column.alias));
+        }
+        // with_columns broadcasts constants over the matched rows, including
+        // an empty match. A bare select(literal) would invent a single row.
+        let mut result = self
+            .frame
+            .with_columns_exprs(expressions)
+            .select_exprs(projected);
+        result.collect_schema()?;
+        Ok(result)
+    }
+
     fn binding(&self, variable: &str) -> Result<&(String, BindingKind), MatchError> {
         self.bindings
             .get(variable)
@@ -300,9 +350,27 @@ impl AstNode {
                 bound.frame = bound.frame.filter(predicate);
                 Ok(bound)
             }
-            Self::Project { .. } | Self::Return { .. } => Err(MatchError::Invalid(
-                "projection must be the final operation".into(),
-            )),
+            Self::Where { input, predicate } => {
+                let mut bound = input.lower_bindings(graph, args, records)?;
+                let predicate = bound.expression(predicate, args)?;
+                let schema = bound
+                    .frame
+                    .clone()
+                    .select_exprs(vec![predicate.clone().alias("__predicate")])
+                    .collect_schema()?;
+                if schema.get("__predicate")
+                    != Some(&crate::collections::dataframe::pl::DataType::Boolean)
+                {
+                    return Err(MatchError::Invalid(
+                        "WHERE requires a Boolean expression".into(),
+                    ));
+                }
+                bound.frame = bound.frame.filter(predicate);
+                Ok(bound)
+            }
+            Self::Project { .. } | Self::Return { .. } | Self::ReturnExpressions { .. } => Err(
+                MatchError::Invalid("projection must be the final operation".into()),
+            ),
         }
     }
 }
@@ -337,6 +405,9 @@ pub(crate) fn lower_query_with_bindings(
         AstNode::Return { input, columns } => input
             .lower_bindings(sources, args, records)?
             .return_columns(columns),
+        AstNode::ReturnExpressions { input, columns } => input
+            .lower_bindings(sources, args, records)?
+            .return_expressions(columns, args),
         _ => Err(MatchError::Invalid(
             "a result projection is required".into(),
         )),

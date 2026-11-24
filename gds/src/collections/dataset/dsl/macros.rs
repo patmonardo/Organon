@@ -480,8 +480,18 @@ macro_rules! stream {
 /// ```
 /// Dynamic names use `Property::new(variable, name).alias(alias)` and
 /// `AstNode::returning` directly. This macro performs no text parsing.
+/// Computed row projections use `alias = expression`, for example:
+/// `gql_return!(query; doubled = gql_col("n", "score") * lit(2i64))`.
+/// These use the existing Polars scalar DSL through `gql_col`/`gql_arg`.
 #[macro_export]
 macro_rules! gql_return {
+    ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
+        ($input).returning_exprs([
+            $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+                $expression, stringify!($alias)
+            )),+
+        ])
+    };
     ($input:expr; $($variable:ident . $property:ident as $alias:ident),+ $(,)?) => {
         ($input).returning([
             $($crate::collections::dataset::base_frame::gql_ir::Property::new(

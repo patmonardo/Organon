@@ -54,7 +54,7 @@ use crate::collections::dataset::corpus::{Corpus, CorpusFrames, LayerForm};
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, FeatStruct,
 };
-use crate::collections::dataset::feature::{Feature, FeatureEntry, FeatureFrames};
+use crate::collections::dataset::feature::{Feature, FeatureFrames};
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::language::module::LanguageModule;
 use crate::collections::dataset::language::LanguageFrames;
@@ -579,66 +579,14 @@ impl FrameFolder {
         prints.push(self.write_concept_files("bf", stage, base.path())?);
 
         // mf: the Concept, Model, Feature and Plan, and the account of the doing.
-        let persistent = materialization.persistent_model();
         prints.push(self.write_concept_files(
             "mf",
             stage,
-            &ModelFrames {
-                spec: persistent.spec,
-                schema: persistent.schema,
-                seed: materialization.meta_frame().essence().seed.clone(),
-                seed_force: persistent.seed_force,
-                // the empirical standing of the axiom over the Model's input, with the evidence it was made over
-                seed_input: materialization.history().last().and_then(|stage| stage.seed_input.clone()),
-                essence: persistent.essence,
-            },
+            &ModelFrames::from_materialization(materialization),
         )?);
-        // The Features with how each fared (admitted, or refused with its ground), their marks, and the dependencies among them.
-        let admission = materialization.admission();
-        let entries: Vec<FeatureEntry> = materialization
-            .meta_frame()
-            .essence()
-            .features
-            .iter()
-            .enumerate()
-            .map(|(index, marked)| {
-                let name = marked
-                    .feature
-                    .name()
-                    .map(str::to_string)
-                    .unwrap_or_else(|| format!("feature-{index}"));
-                let refusal = admission
-                    .refused()
-                    .iter()
-                    .find(|refusal| refusal.feature == name);
-                FeatureEntry {
-                    modality: format!("{:?}", marked.modality),
-                    requirement: match marked.requirement {
-                        StructureRequirement::Required => "required",
-                        StructureRequirement::Optional => "optional",
-                    }
-                    .to_string(),
-                    subject: match marked.subject {
-                        Subject::Model => "model",
-                        Subject::Row => "row",
-                    }
-                    .to_string(),
-                    status: refusal
-                        .map(|refusal| refusal.reason.as_str().to_string())
-                        .unwrap_or_else(|| "admitted".to_string()),
-                    ground: refusal.map(|refusal| refusal.ground.clone()),
-                    mark: marked.structure.clone(),
-                    name,
-                }
-            })
-            .collect();
+        // The Component adapter owns its Object Frames and stage interpretation.
         prints.push(self.write_concept_files(
-            "mf",
-            stage,
-            &FeatureFrames {
-                features: entries,
-                dependencies: materialization.meta_frame().dependencies().dag().clone(),
-            },
+            "mf", stage, &FeatureFrames::from_materialization(materialization),
         )?);
         prints.push(self.write_concept_files("mf", stage, &PlanFrames::of(materialization.meta_frame().plan()))?);
         prints.push(self.write_concept_files("history", stage, &ImageFrames(materialization.image().clone()))?);

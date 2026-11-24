@@ -22,8 +22,10 @@ compute::Runner, which uses the existing Polars join lowerer through
 Link -> Path -> Node -> result DataFrame. There is
 no callback standing in for statement execution and no external parser required.
 
-This is not FQ's complete AST or Operation Runner. Return currently projects
-properties, not arbitrary expressions, aggregations or scalar statements.
+This is not FQ's complete AST or Operation Runner. Return supports property
+projections and a native Polars row-expression slice, including computed
+RETURN and Boolean WHERE; see `FLOWQUERY-EXPRESSION-PARITY.md`. Aggregations,
+grouping and standalone scalar statements remain separate work.
 The existing lowerer still has its original fixed-hop, flat label/kind,
 single-graph conventions and narrow OptionalLink subset. Virtual statements
 use that lowerer; the broader Path Match cursor remains a distinct supported

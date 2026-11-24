@@ -85,6 +85,131 @@ fn node_ids(pattern: &super::pattern::PatternValue) -> Vec<String> {
 }
 
 #[test]
+fn definition_view_preserves_order_and_does_not_consume_the_match_cursor() {
+    use crate::collections::dataset::dsl::functions::graph::{
+        matching, node as query_node, outgoing,
+    };
+    let mut path = Path::from_graph(graph());
+    path.add_pattern(pattern("start", "end", Direction::Outgoing));
+    assert!(path.next_match().unwrap());
+    let frames = path.frames().unwrap();
+    let fingerprint = frames.fingerprint();
+    let definition = <Path as ConceptDriver>::graph_sources(&frames, "definition")
+        .unwrap()
+        .collect_graph()
+        .unwrap();
+    assert!(definition.nodes().row_count() > 3);
+    let query = crate::gql_return!(matching(query_node("a"), [
+        outgoing("r", query_node("b")).with_type("NEXT"),
+    ]); a.position as before, b.position as after);
+    let result = frames.query::<Path>("definition", query, None).unwrap();
+    let rows =
+        crate::collections::dataset::core::table::Rows::of("path", "result", result.dataframe());
+    assert_eq!(rows.u64("before").unwrap(), [0, 1]);
+    assert_eq!(rows.u64("after").unwrap(), [1, 2]);
+    assert_eq!(frames.fingerprint(), fingerprint);
+    assert!(path.next_match().unwrap());
+    assert!(!path.next_match().unwrap());
+    let mut restored = Path::from_frames(&frames).unwrap();
+    let mut count = 0;
+    while restored.next_match().unwrap() {
+        count += 1;
+    }
+    assert_eq!(count, 2);
+}
+
+#[test]
+fn definition_view_retains_occurrences_types_hops_and_constraint_names() {
+    use crate::collections::dataset::dsl::functions::graph::{
+        matching, node as query_node, outgoing,
+    };
+    let mut path = Path::from_graph(graph());
+    let mut chain = Pattern::new();
+    let mut start = node("repeated", None);
+    start.set_property("name", lit("Ada"));
+    chain.add_element(start.clone()).unwrap();
+    let mut edge = link(Direction::Incoming);
+    edge.set_hops(Hops { min: 2, max: -1 });
+    chain.add_element(edge).unwrap();
+    chain.add_element(start).unwrap();
+    path.add_pattern(chain);
+    path.set_optional_match(true);
+    let frames = path.frames().unwrap();
+    let query =
+        crate::gql_return!(matching(query_node("n").with_label("NodePattern"), []); n.name as name);
+    assert_eq!(
+        frames
+            .query::<Path>("definition", query, None)
+            .unwrap()
+            .row_count(),
+        2
+    );
+    let query = crate::gql_return!(matching(query_node("l").with_label("LinkPattern"), [
+        outgoing("r", query_node("t").with_label("LinkType")).with_type("HAS_TYPE"),
+    ]); l.direction as direction, l.min as min, l.max as max, t.name as kind);
+    let result = frames
+        .query::<Path>("definition", query.clone(), None)
+        .unwrap();
+    let rows =
+        crate::collections::dataset::core::table::Rows::of("path", "result", result.dataframe());
+    assert_eq!(rows.text("direction").unwrap(), ["incoming"]);
+    assert_eq!(rows.u64("min").unwrap(), [2]);
+    assert_eq!(rows.opt_i64("max").unwrap(), [Some(-1)]);
+    assert_eq!(rows.text("kind").unwrap(), ["KNOWS"]);
+    assert!(frames
+        .query::<Path>("unknown", query.clone(), None)
+        .is_err());
+    let malformed = frames.replacing(
+        "pattern_0_elements",
+        Table::new("path")
+            .u64("position", vec![0, 2, 1])
+            .text("kind", ["node", "link", "node"])
+            .build()
+            .unwrap(),
+    );
+    assert!(malformed.query::<Path>("definition", query, None).is_err());
+    let query = crate::gql_return!(matching(query_node("p").with_label("PropertyConstraint"), []); p.name as name);
+    assert_eq!(
+        frames
+            .query::<Path>("definition", query, None)
+            .unwrap()
+            .row_count(),
+        2
+    );
+}
+
+#[test]
+fn definition_view_handles_a_plain_plan_without_executing_it() {
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as query_node};
+    // The deferred strict cast fails when collected. Inspecting its definition
+    // must neither execute that plan nor require graph sources/patterns.
+    let data = Table::new("path")
+        .text("value", ["not a number"])
+        .build()
+        .unwrap();
+    let link = Link::new(data.lazy().with_columns_exprs(vec![
+        col("value").strict_cast(crate::collections::dataframe::pl::DataType::Int64),
+    ]));
+    let path = Path::from_link(&link);
+    assert!(path.collect().is_err());
+    let frames = path.frames().unwrap();
+    let graph = <Path as ConceptDriver>::graph_sources(&frames, "definition")
+        .unwrap()
+        .collect_graph()
+        .unwrap();
+    assert_eq!(graph.nodes().row_count(), 2);
+    assert_eq!(graph.links().row_count(), 1);
+    let query = crate::gql_return!(matching(query_node("p").with_label("Path"), []); p.has_graph as has_graph);
+    assert_eq!(
+        frames
+            .query::<Path>("definition", query, None)
+            .unwrap()
+            .row_count(),
+        1
+    );
+}
+
+#[test]
 fn pattern_chains_node_and_link_cursors_and_publishes_ordered_values() {
     let mut pattern = pattern("a", "b", Direction::Outgoing);
     pattern.add_element(link(Direction::Outgoing)).unwrap();

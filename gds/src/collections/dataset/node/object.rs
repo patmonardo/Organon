@@ -214,12 +214,21 @@ impl NodeObject {
         mut frame: GDSLazyFrame,
         pattern: &NodePattern,
     ) -> PolarsResult<GDSLazyFrame> {
+        use crate::collections::dataframe::pl::DataType;
         if let Some(identity) = &pattern.identity {
             let predicate = property_equality(&mut frame, "id", identity)?;
             frame = frame.filter(predicate);
         }
         if let Some(label) = &pattern.label {
-            frame = frame.filter(col("label").eq(lit(label.clone())));
+            let schema = frame.collect_schema()?;
+            let metadata = ["_labels", "_label", "labels", "label"].into_iter()
+                .find_map(|name| schema.get(name).map(|dtype| (name, dtype)));
+            let predicate = match metadata {
+                Some((name, DataType::List(_))) => col(name).list().contains(lit(label.clone()), true),
+                Some((name, DataType::String)) => col(name).eq(lit(label.clone())),
+                _ => lit(false),
+            };
+            frame = frame.filter(predicate);
         }
         for (name, expression) in &pattern.properties {
             let predicate = property_equality(&mut frame, name, expression)?;
@@ -237,15 +246,13 @@ impl NodeRecord {
             if !self.object.has_property(key) {
                 continue;
             }
-            if key == "_labels" || key == "labels" {
-                if let AnyValue::List(labels) = self.property(key)? {
-                    return Ok(labels
+            if let AnyValue::List(labels) = self.property(key)? {
+                return Ok(labels
                         .str()?
                         .into_iter()
                         .flatten()
                         .map(str::to_owned)
                         .collect());
-                }
             } else if let Some(label) = self
                 .object
                 .dataframe()

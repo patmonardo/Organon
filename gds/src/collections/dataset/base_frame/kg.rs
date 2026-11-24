@@ -77,6 +77,27 @@ pub(crate) fn strings(
 }
 
 impl KnowledgeGraph {
+    /// An empty default graph with native string identities and label lists.
+    pub fn empty() -> Result<Self, KnowledgeGraphError> {
+        use crate::collections::dataframe::pl::{DataFrame, DataType, Series};
+        let nodes = DataFrame::new(
+            0,
+            vec![
+                Series::new_empty("id".into(), &DataType::String).into(),
+                Series::new_empty("labels".into(), &DataType::List(Box::new(DataType::String)))
+                    .into(),
+            ],
+        )?;
+        let links = DataFrame::new(
+            0,
+            ["id", "source", "target", "kind"]
+                .into_iter()
+                .map(|name| Series::new_empty(name.into(), &DataType::String).into())
+                .collect(),
+        )?;
+        Self::new(GDSDataFrame::new(nodes), GDSDataFrame::new(links))
+    }
+
     /// Validate the DataFrame identities and all directed Link endpoints.
     pub fn new(nodes: GDSDataFrame, links: GDSDataFrame) -> Result<Self, KnowledgeGraphError> {
         Self::from_components(Node::new(nodes)?, Link::new(links)?)

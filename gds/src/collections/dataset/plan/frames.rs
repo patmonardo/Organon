@@ -95,6 +95,94 @@ impl PlanFrames {
 impl ConceptDriver for PlanFrames {
     const CONCEPT: &'static str = "plan";
 
+    /// The authored Plan, not its lowered operator tree. Column/sort nodes are
+    /// references in this Plan; they do not reconstruct Feature Components.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        if view != "definition" {
+            return Err(FrameError::refused(
+                Self::CONCEPT,
+                format!("unknown graph view `{view}`"),
+            ));
+        }
+        let plan = Self::from_frames(frames)?;
+        // IDs identify occurrences within one Plan view. Repeating a step or
+        // column reference must preserve its separate position.
+        let mut nodes = vec![("plan".to_string(), "Plan", plan.name, None, None)];
+        let mut links = Vec::<(String, &'static str, String)>::new();
+        for (index, step) in plan.steps.iter().enumerate() {
+            let id = format!("step:{index}");
+            let (kind, name) = match step {
+                PlanStep::Project(_) => ("project", None),
+                PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
+                PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
+                PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
+            };
+            nodes.push((
+                id.clone(),
+                "PlanStep",
+                name,
+                Some(kind.to_string()),
+                Some(index as u64),
+            ));
+            links.push(("plan".into(), "HAS_STEP", id.clone()));
+            if index > 0 {
+                links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
+            }
+            let references: Vec<(&str, &str, &str)> = match step {
+                PlanStep::Project(columns) => columns
+                    .iter()
+                    .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
+                    .collect(),
+                PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
+                PlanStep::InferSubsort {
+                    premise,
+                    general_sort,
+                    output,
+                } => vec![
+                    ("READS", "ColumnRef", premise),
+                    ("INFERS_SORT", "SortRef", general_sort),
+                    ("WRITES", "ColumnRef", output),
+                ],
+                PlanStep::Raw(_) => Vec::new(),
+            };
+            for (position, (relation, label, name)) in references.into_iter().enumerate() {
+                let reference = format!("{id}:ref:{position}");
+                nodes.push((
+                    reference.clone(),
+                    label,
+                    Some(name.to_owned()),
+                    None,
+                    Some(position as u64),
+                ));
+                links.push((id.clone(), relation, reference));
+            }
+        }
+        let nodes = Table::new(Self::CONCEPT)
+            .text("id", nodes.iter().map(|n| n.0.clone()))
+            .text("label", nodes.iter().map(|n| n.1))
+            .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
+            .opt_text("kind", nodes.iter().map(|n| n.3.clone()).collect())
+            .opt_u64("position", nodes.iter().map(|n| n.4).collect())
+            .build()?;
+        let links = Table::new(Self::CONCEPT)
+            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+            .text("source", links.iter().map(|l| l.0.clone()))
+            .text("kind", links.iter().map(|l| l.1))
+            .text("target", links.iter().map(|l| l.2.clone()))
+            .build()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
@@ -348,6 +436,113 @@ mod tests {
                 PlanStep::Project(vec![]),
             ],
         }
+    }
+
+    #[test]
+    fn definition_view_preserves_step_order_references_and_the_original_frames() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+        let original = plan();
+        let frames = original.frames().unwrap();
+        let fingerprint = frames.fingerprint();
+        let graph = PlanFrames::graph_sources(&frames, "definition")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        assert_eq!(graph.nodes().row_count(), 13);
+        let query = crate::gql_return!(matching(node("s").with_label("PlanStep"), [
+            outgoing("r", node("t").with_label("PlanStep")).with_type("NEXT"),
+        ]); s.position as before, t.position as after);
+        let result = frames
+            .query::<PlanFrames>("definition", query, None)
+            .unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of(
+            "plan",
+            "result",
+            result.dataframe(),
+        );
+        assert_eq!(rows.u64("before").unwrap(), [0, 1, 2, 3]);
+        assert_eq!(rows.u64("after").unwrap(), [1, 2, 3, 4]);
+        let query = crate::gql_return!(matching(node("s"), [
+            outgoing("r", node("c")).with_type("PROJECTS"),
+        ]); c.name as column, c.position as position);
+        let result = frames
+            .query::<PlanFrames>("definition", query, None)
+            .unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of(
+            "plan",
+            "result",
+            result.dataframe(),
+        );
+        assert_eq!(rows.text("column").unwrap(), ["fileid", "chars", "long"]);
+        assert_eq!(rows.u64("position").unwrap(), [0, 1, 2]);
+        assert_eq!(frames.fingerprint(), fingerprint);
+        assert_eq!(PlanFrames::from_frames(&frames).unwrap(), original);
+    }
+
+    #[test]
+    fn definition_view_distinguishes_declared_inference_and_opaque_raw_steps() {
+        use crate::collections::dataset::dsl::functions::graph::{
+            gql_col, matching, node, outgoing,
+        };
+        let frames = plan().frames().unwrap();
+        let query = crate::gql_return!(matching(node("s"), [
+            outgoing("r", node("t")).with_type("INFERS_SORT"),
+        ]); s.name as premise, t.name as sort);
+        let result = frames
+            .query::<PlanFrames>("definition", query, None)
+            .unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of(
+            "plan",
+            "result",
+            result.dataframe(),
+        );
+        assert_eq!(rows.text("premise").unwrap(), ["is_dog"]);
+        assert_eq!(rows.text("sort").unwrap(), ["mammal"]);
+        let query = crate::gql_return!(matching(node("s").with_label("PlanStep"), [])
+            .where_expr(gql_col("s", "kind").eq(lit("raw"))); s.name as operation);
+        let result = frames
+            .query::<PlanFrames>("definition", query.clone(), None)
+            .unwrap();
+        assert_eq!(result.row_count(), 1);
+        assert!(frames
+            .query::<PlanFrames>("unknown", query.clone(), None)
+            .is_err());
+        let bad = frames.replacing(
+            STEPS,
+            frames
+                .get(STEPS)
+                .unwrap()
+                .with_columns(&[lit("invalid").alias("kind")])
+                .unwrap(),
+        );
+        assert!(bad.query::<PlanFrames>("definition", query, None).is_err());
+    }
+
+    #[test]
+    fn definition_view_keeps_empty_plans_and_repeated_column_occurrences() {
+        let empty = PlanFrames {
+            name: None,
+            steps: vec![],
+        };
+        let graph = PlanFrames::graph_sources(&empty.frames().unwrap(), "definition")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        assert_eq!(graph.nodes().row_count(), 1);
+        assert_eq!(graph.links().row_count(), 0);
+        let repeated = PlanFrames {
+            name: None,
+            steps: vec![
+                PlanStep::Project(vec!["x".into(), "x".into()]),
+                PlanStep::Project(vec!["x".into()]),
+            ],
+        };
+        let graph = PlanFrames::graph_sources(&repeated.frames().unwrap(), "definition")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        assert_eq!(graph.nodes().row_count(), 6);
+        assert_eq!(graph.links().row_count(), 6);
     }
 
     #[test]

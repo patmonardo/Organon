@@ -95,6 +95,34 @@ Capability flags for writes/transactions are validated but there is no write
 execution API here. A native snapshot pins the immutable plan binding, not a
 transactional snapshot of external files read by those plans.
 
+The query-scoped WriteSet collector and direct in-memory Frame application
+are now ported; see `FLOWQUERY-WRITE-PARITY.md`. Provider dispatch and Runner
+write execution remain separate work, so these provider capability limits
+still apply.
+
+## First persistent Node CRUD slice
+
+`node_store.rs` persists one Polars Node table to Parquet and supports inserting,
+replacing and deleting whole rows by string ID. Reopened tables can be queried
+through `NodeSource` and the existing MATCH/RETURN execution; see
+`dataset_gql_crud`. This is not yet the FlowQuery write backend: writes are
+typed Rust calls, not GQL clauses, and query-scoped write sets,
+transactions, concurrent writers and write routing remain unimplemented. The
+read-only provider capability flags remain accurate for that provider.
+
+`link_store.rs` adds the same whole-row CRUD for Links, validating unique IDs
+and both endpoints against the Node snapshot provided on every write and open.
+`dataset_gql_link_crud` demonstrates persisted traversal. The two stores do
+not form a transaction: a Node deletion does not check persisted Links, and
+separate or stale handles can invalidate the graph. FlowQuery write clauses
+and coordinated graph mutation are still pending.
+
+Upstream FlowQuery is not read-only: `graph/write_set.ts` and
+`parsing/operations/write.ts` define graph writes, routing and transactions;
+`graph/memory_graph_store.ts` provides a memory backend. The WriteSet collector
+is ported separately; the write executor and backend are not ported to the
+Rust Runner.
+
 PhysicalNode/PhysicalLink registration and an eager VirtualStatement/scan adapter
 are now available; see `FLOWQUERY-VIRTUAL-PARITY.md` for that execution slice.
 

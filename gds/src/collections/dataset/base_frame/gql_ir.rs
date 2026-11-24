@@ -121,6 +121,25 @@ pub struct ReturnItem {
     pub alias: String,
 }
 
+/// One computed row expression and its explicit result-column name.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExpressionItem {
+    pub expression: crate::collections::dataframe::GDSExpr,
+    pub alias: String,
+}
+
+impl ExpressionItem {
+    pub fn new(
+        expression: crate::collections::dataframe::GDSExpr,
+        alias: impl Into<String>,
+    ) -> Self {
+        Self {
+            expression,
+            alias: alias.into(),
+        }
+    }
+}
+
 /// A typed query tree. A Match establishes graph bindings; Project reads a
 /// property from its input. These nodes describe work, not cursor state.
 #[derive(Debug, Clone, PartialEq)]
@@ -154,6 +173,16 @@ pub enum AstNode {
         input: Box<AstNode>,
         columns: Vec<ReturnItem>,
     },
+    /// Row-preserving computed RETURN, using graph-qualified Polars expressions.
+    ReturnExpressions {
+        input: Box<AstNode>,
+        columns: Vec<ExpressionItem>,
+    },
+    /// WHERE evaluated after its input establishes graph or record bindings.
+    Where {
+        input: Box<AstNode>,
+        predicate: crate::collections::dataframe::GDSExpr,
+    },
     /// The initial parameter-expression slice: property = $args.argument.
     ArgumentEquals {
         input: Box<AstNode>,
@@ -163,6 +192,22 @@ pub enum AstNode {
 }
 
 impl AstNode {
+    /// Filter matched graph/record rows using the graph-qualified expression DSL.
+    pub fn where_expr(self, predicate: crate::collections::dataframe::GDSExpr) -> Self {
+        Self::Where {
+            input: Box::new(self),
+            predicate,
+        }
+    }
+
+    /// Project computed row expressions. Aggregation/grouping is a separate operation.
+    pub fn returning_exprs(self, columns: impl IntoIterator<Item = ExpressionItem>) -> Self {
+        Self::ReturnExpressions {
+            input: Box::new(self),
+            columns: columns.into_iter().collect(),
+        }
+    }
+
     /// RETURN named properties from this query's bindings.
     pub fn returning(self, columns: impl IntoIterator<Item = ReturnItem>) -> Self {
         Self::Return {
@@ -178,6 +223,8 @@ impl AstNode {
             | Self::OptionalLink { input, .. }
             | Self::IsNull { input, .. }
             | Self::Return { input, .. }
+            | Self::ReturnExpressions { input, .. }
+            | Self::Where { input, .. }
             | Self::ArgumentEquals { input, .. } => Some(input.as_ref()),
         }
         .into_iter()

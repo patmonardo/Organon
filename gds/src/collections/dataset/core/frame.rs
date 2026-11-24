@@ -1,8 +1,9 @@
 //! The Frame protocol: what a Frame is, and what a Pipeline Component must say to be part of one.
 //!
 //! A Frame (`bf`, `mf`, `lf`) is a Begin:End instance defined by three Pipeline Components. Together these Frames form
-//! the object execution environment. Each Component contributes **named DataFrames** through its driver in
-//! its own schema, and nothing else to this protocol: no JSON, no text. This module is the common ground of the two tiers:
+//! the object execution environment. Each Component contributes named Object Frames through its driver in
+//! its own schema. ConceptFrames retains their BaseFrames in memory; existing adapters and IO use their
+//! DataFrame appearances. This module is the common ground of the two tiers:
 //!
 //! - the **Idea root** (`base_frame/base.rs`, `meta_frame/meta.rs`, `logic_frame/logic.rs`) is rigid: it chains instances by
 //!   fingerprint, and asks each Component's driver for its frames;
@@ -33,6 +34,10 @@ use sha2::{Digest, Sha256};
 
 use crate::collections::dataframe::pl::{DataType, PolarsError};
 use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::base_frame::{
+    BaseFrame, gql_ir::AstNode, graph_source::GraphSources,
+    source_provider::SourceArguments, statement::Statement,
+};
 
 /// Why a Concept's frames could not be made, or could not be read back.
 #[derive(Debug)]
@@ -199,10 +204,11 @@ pub fn bools(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<bool>>, Fr
     Ok(series.bool()?.into_iter().collect())
 }
 
-/// What a Concept contributes to a Frame: its named DataFrames, in the order it made them.
+/// A Component's named Object Frames, backed by BaseFrame in memory.
+/// The DataFrame accessors expose their appearances to existing adapters and IO.
 #[derive(Debug, Clone, Default)]
 pub struct ConceptFrames {
-    frames: Vec<(String, GDSDataFrame)>,
+    frames: Vec<(String, BaseFrame)>,
 }
 
 impl ConceptFrames {
@@ -211,7 +217,12 @@ impl ConceptFrames {
     }
 
     /// Add a frame. A name already present is replaced.
-    pub fn with(mut self, name: impl Into<String>, frame: GDSDataFrame) -> Self {
+    pub fn with(self, name: impl Into<String>, frame: GDSDataFrame) -> Self {
+        self.with_base(name, BaseFrame::of(frame))
+    }
+
+    /// Retain the result and its computation/Path as one named Object Frame.
+    pub fn with_base(mut self, name: impl Into<String>, frame: BaseFrame) -> Self {
         let name = name.into();
         self.frames.retain(|(existing, _)| *existing != name);
         self.frames.push((name, frame));
@@ -221,8 +232,12 @@ impl ConceptFrames {
     /// These frames with `name` replaced by `frame` (or added): how a frame is edited without the others being touched.
     pub fn replacing(&self, name: &str, frame: GDSDataFrame) -> Self {
         let mut out = Self::new();
-        for (existing, current) in self.iter() {
-            out = out.with(existing, if existing == name { frame.clone() } else { current.clone() });
+        for (existing, current) in self.bases() {
+            out = if existing == name {
+                out.with(existing, frame.clone())
+            } else {
+                out.with_base(existing, current.clone())
+            };
         }
         if self.get(name).is_none() {
             out = out.with(name, frame);
@@ -240,6 +255,10 @@ impl ConceptFrames {
     }
 
     pub fn get(&self, name: &str) -> Option<&GDSDataFrame> {
+        self.base(name).map(BaseFrame::dataframe)
+    }
+
+    pub fn base(&self, name: &str) -> Option<&BaseFrame> {
         self.frames
             .iter()
             .find(|(existing, _)| existing == name)
@@ -251,7 +270,25 @@ impl ConceptFrames {
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, &GDSDataFrame)> {
+        self.frames.iter().map(|(name, frame)| (name.as_str(), frame.dataframe()))
+    }
+
+    pub fn bases(&self) -> impl Iterator<Item = (&str, &BaseFrame)> {
         self.frames.iter().map(|(name, frame)| (name.as_str(), frame))
+    }
+
+    /// Query a Component-defined graph view; folder locations play no role.
+    /// The driver checks reconstruction before its named view is exposed.
+    pub fn query<D: ConceptDriver>(
+        &self,
+        view: &str,
+        query: AstNode,
+        args: Option<&SourceArguments>,
+    ) -> Result<BaseFrame, FrameError> {
+        D::from_frames(self)?;
+        let sources = D::graph_sources(self, view)?;
+        Statement::new(query, sources).run_base(args, None)
+            .map_err(|error| FrameError::refused(D::CONCEPT, error.to_string()))
     }
 
     /// The frame `schema` names, checked against it. Refused if it is missing or its columns are not the schema's.
@@ -296,11 +333,18 @@ impl ConceptFrames {
 ///
 /// `from_frames` must check before it trusts: it starts with [`ConceptDriver::check`], and refuses what the frames contradict.
 pub trait ConceptDriver: Sized {
-    /// The Concept's name: the folder its frames are written under.
+    /// The Component's stable name, used to namespace its Object Frames.
     const CONCEPT: &'static str;
 
     /// The frames the Concept owns, with their schemas.
     fn schemas() -> Vec<FrameSchema>;
+
+    /// Component-owned graph interpretation of its Object Frames. Tables do
+    /// not become graph Nodes/Links merely by being stored in a BaseFrame.
+    /// The default refuses an unimplemented view; Components opt in separately.
+    fn graph_sources(_frames: &ConceptFrames, view: &str) -> Result<GraphSources, FrameError> {
+        Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")))
+    }
 
     /// Optional index of Frames belonging to managed Objects. The index is
     /// a String column named `name`, sorted and unique. Plan-only legacy
@@ -521,6 +565,28 @@ mod tests {
 
     fn two_columns() -> GDSDataFrame {
         tbl_def!((name: ["a", "b"]), (size: i64 => [1, 2])).expect("table")
+    }
+
+    #[test]
+    fn named_object_frames_retain_baseframe_paths_when_other_frames_are_replaced() {
+        use crate::collections::dataframe::{col, lit};
+        use crate::collections::dataset::base_frame::kg::KnowledgeGraph;
+        use crate::collections::dataset::dsl::functions::graph::{gql_col, matching, node};
+        let nodes = tbl_def!((id:["a", "b"]), (size:i64 => [1, 2])).unwrap();
+        let empty = KnowledgeGraph::empty().unwrap();
+        let graph = KnowledgeGraph::new(nodes, empty.links().clone()).unwrap();
+        let query = matching(node("n"), []).where_expr(gql_col("n", "size").gt(lit(1i64)));
+        let query = crate::gql_return!(query; n.id as id, n.size as size);
+        let base = Statement::new(query, graph.sources()).run_base(None, None).unwrap();
+        let appearance = base.dataframe().clone();
+        let plan = base.plan().to_bytes().unwrap();
+        assert!(base.plan().kinds().contains(&"Filter"));
+        let frames = ConceptFrames::new().with_base("selected", base).with("other", two_columns());
+        let changed = frames.replacing("other", two_columns().with_columns(&[(col("size") * lit(2i64)).alias("size")]).unwrap());
+        let retained = changed.base("selected").unwrap();
+        assert_eq!(retained.plan().to_bytes().unwrap(), plan);
+        assert_eq!(retained.path().collect().unwrap().fingerprint(), appearance.fingerprint());
+        assert_eq!(frames.fingerprint(), ConceptFrames::new().with("selected", appearance).with("other", two_columns()).fingerprint());
     }
 
     #[test]

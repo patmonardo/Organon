@@ -87,3 +87,6 @@ Use the typed methods directly for dynamic property names and aliases.
 `Statement::run_base` delegates to the same Runner as `Statement::run`; both
 preserve argument and cancellation handling. The explicit binding-registry
 path remains `Runner::run_with_bindings` followed by `into_base`.
+
+Computed RETURN and Boolean WHERE now use graph-qualified native Polars row
+expressions through this same Runner. See `../FLOWQUERY-EXPRESSION-PARITY.md`.

@@ -66,6 +66,108 @@ pub struct ModelFrames {
     pub essence: Option<FeatStruct>,
 }
 
+impl ModelFrames {
+    /// The Model owns the interpretation of a materialized stage; folders only
+    /// transport the resulting Object Frames.
+    pub fn from_materialization(
+        stage: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
+    ) -> Self {
+        let persistent = stage.persistent_model();
+        Self {
+            spec: persistent.spec,
+            schema: persistent.schema,
+            seed: stage.meta_frame().essence().seed.clone(),
+            seed_force: persistent.seed_force,
+            seed_input: stage.history().last().and_then(|record| record.seed_input.clone()),
+            essence: persistent.essence,
+        }
+    }
+}
+
+/// Query projection only: the authoritative representation remains the Model's
+/// Object Frames. IDs are local to this one-Model graph and namespaced by role.
+fn form_graph(frames: &ConceptFrames) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+    use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+    let model = ModelFrames::from_frames(frames)?;
+    let c = ModelFrames::CONCEPT;
+    let mut ids = Vec::<String>::new();
+    let mut labels = Vec::<String>::new();
+    let mut names = Vec::<String>::new();
+    let mut kinds = Vec::<String>::new();
+    let mut values = Vec::<Option<String>>::new();
+    let mut lefts = Vec::<Option<String>>::new();
+    let mut rights = Vec::<Option<String>>::new();
+    let mut sources = Vec::<String>::new();
+    let mut targets = Vec::<String>::new();
+    let mut relations = Vec::<String>::new();
+    let mut add_node = |id: String, label: &str, name: String, kind: String,
+                        value: Option<String>, left: Option<String>, right: Option<String>| {
+        ids.push(id); labels.push(label.into()); names.push(name); kinds.push(kind);
+        values.push(value); lefts.push(left); rights.push(right);
+    };
+    let mut add_link = |source: String, relation: &str, target: String| {
+        sources.push(source); targets.push(target); relations.push(relation.into());
+    };
+    add_node("model".into(), "Model", model.spec.id.0.clone(), kind_name(&model.spec.kind), None, None, None);
+    let owner = |path: &str| if path.is_empty() { "model".to_string() } else { format!("attribute:{path}") };
+    let attrs = Rows::of(c, FORM_ATTRIBUTES, frames.get(FORM_ATTRIBUTES).expect("validated"));
+    let mut seen = BTreeSet::new();
+    for (index, ((path, kind), value)) in attrs.text("path")?.into_iter()
+        .zip(attrs.text("kind")?).zip(attrs.opt_text("value")?).enumerate() {
+        let id = owner(&path);
+        if seen.insert(path.clone()) {
+            add_node(id.clone(), "Attribute", path.clone(), kind.clone(), None, None, None);
+            let parent = path.rsplit_once('.').map_or("", |(parent, _)| parent);
+            add_link(owner(parent), "HAS_ATTRIBUTE", id.clone());
+        }
+        if let Some(value) = value {
+            // One node per permitted meaning occurrence: values in different
+            // attributes are not silently identified with each other.
+            let meaning = format!("meaning:{index}");
+            add_node(meaning.clone(), "Meaning", value.clone(), kind, Some(value), None, None);
+            add_link(id, "ALLOWS", meaning);
+        }
+    }
+    let rows = Rows::of(c, FORM_RELATIONS, frames.get(FORM_RELATIONS).expect("validated"));
+    for (index, (((scope, kind), left), right)) in rows.text("scope")?.into_iter()
+        .zip(rows.text("kind")?).zip(rows.text("left")?).zip(rows.text("right")?).enumerate() {
+        let id = format!("relation:{index}");
+        // Agreement is an Object node with properties. These are declared
+        // constraints, not assertions that a particular observation satisfies them.
+        add_node(id.clone(), "Relation", scope.clone(), kind, None, Some(left), Some(right));
+        add_link(owner(&scope), "HAS_RELATION", id);
+    }
+    let rows = Rows::of(c, FORM_SORTS, frames.get(FORM_SORTS).expect("validated"));
+    let mut sorts = BTreeSet::new();
+    for (sort, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
+        for name in std::iter::once(sort.clone()).chain(above.clone()) {
+            if sorts.insert(name.clone()) {
+                let id = format!("sort:{name}");
+                add_node(id.clone(), "Sort", name, "sort".into(), None, None, None);
+                add_link("model".into(), "HAS_SORT", id);
+            }
+        }
+        if let Some(above) = above {
+            add_link(format!("sort:{sort}"), "SUBTYPE_OF", format!("sort:{above}"));
+        }
+    }
+    let root_property = |value: Option<String>| std::iter::once(value)
+        .chain(std::iter::repeat_n(None, ids.len() - 1)).collect();
+    let inputs = root_property(Some(view_name(&model.spec.input)));
+    let outputs = root_property(Some(view_name(&model.spec.output)));
+    let descriptions = root_property(model.spec.description.clone());
+    let forces = root_property(Some(model.seed_force.as_str().into()));
+    let nodes = Table::new(c).text("id", ids).text("label", labels)
+        .text("name", names).text("kind", kinds).opt_text("value", values)
+        .opt_text("left", lefts).opt_text("right", rights)
+        .opt_text("input", inputs).opt_text("output", outputs)
+        .opt_text("description", descriptions).opt_text("seed_force", forces).build()?;
+    let links = Table::new(c).positions("position", sources.len())
+        .text("id", (0..sources.len()).map(|i| format!("link:{i}")))
+        .text("source", sources).text("target", targets).text("kind", relations).build()?;
+    Ok(GraphSources::new(NodeSource::from_lazy(nodes.lazy())?, LinkSource::from_lazy(links.lazy())?))
+}
+
 fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(ModelFrames::CONCEPT, ground)
 }
@@ -434,6 +536,18 @@ fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Resu
 impl ConceptDriver for ModelFrames {
     const CONCEPT: &'static str = "model";
 
+    /// Read the Model's declared Form as a graph. Seed structures and empirical
+    /// evidence stay in their Object Frames; this view does not execute a Model.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        if view != "form" {
+            return Err(refused(format!("unknown graph view `{view}`")));
+        }
+        form_graph(frames)
+    }
+
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         let mut schemas = vec![
@@ -723,6 +837,63 @@ mod tests {
             seed_input: None,
             essence: Some(essence("pl")),
         }
+    }
+
+    #[test]
+    fn form_graph_queries_nested_attributes_meanings_relations_and_sorts() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+        let before = model();
+        let frames = before.frames().unwrap();
+        let fingerprint = frames.fingerprint();
+        let graph = ModelFrames::graph_sources(&frames, "form").unwrap().collect_graph().unwrap();
+        assert!(graph.nodes().row_count() > 1);
+        let query = crate::gql_return!(matching(node("a").with_label("Attribute"), [
+            outgoing("r", node("v").with_label("Meaning")).with_type("ALLOWS"),
+        ]); a.name as attribute, v.value as meaning);
+        let result = frames.query::<ModelFrames>("form", query, None).unwrap();
+        let rows = Rows::of("model", "result", result.dataframe());
+        let pairs: BTreeSet<_> = rows.text("attribute").unwrap().into_iter()
+            .zip(rows.text("meaning").unwrap()).collect();
+        assert!(pairs.contains(&(s("subj.num"), s("sg"))));
+        assert!(pairs.contains(&(s("num"), s("pl"))));
+        let query = crate::gql_return!(matching(node("s").with_label("Sort"), [
+            outgoing("r", node("p").with_label("Sort")).with_type("SUBTYPE_OF"),
+        ]); s.name as sort, p.name as parent);
+        let result = frames.query::<ModelFrames>("form", query, None).unwrap();
+        let rows = Rows::of("model", "sorts", result.dataframe());
+        let edges: BTreeSet<_> = rows.text("sort").unwrap().into_iter()
+            .zip(rows.text("parent").unwrap()).collect();
+        // Taxonomy adds its universal `bot` sort above the authored root.
+        assert_eq!(edges, [("N", "word"), ("V", "word"), ("NN", "N"), ("VBZ", "V"), ("word", "bot")]
+            .map(|(a, b)| (s(a), s(b))).into_iter().collect());
+        let query = crate::gql_return!(matching(node("r").with_label("Relation"), []);
+            r.name as scope, r.left as left, r.right as right);
+        assert_eq!(frames.query::<ModelFrames>("form", query.clone(), None).unwrap().row_count(), 3);
+        assert!(frames.query::<ModelFrames>("unknown", query.clone(), None).is_err());
+        let bad = frames.replacing(MODEL, frames.get(MODEL).unwrap()
+            .with_columns(&[lit("invalid").alias("kind")]).unwrap());
+        assert!(bad.query::<ModelFrames>("form", query, None).is_err());
+        assert_eq!(frames.fingerprint(), fingerprint);
+        assert_eq!(ModelFrames::from_frames(&frames).unwrap(), before);
+    }
+
+    #[test]
+    fn form_graph_keeps_a_model_without_a_form_and_empty_attribute_domains() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let mut stored = model();
+        stored.schema = None;
+        let frames = stored.frames().unwrap();
+        let graph = ModelFrames::graph_sources(&frames, "form").unwrap().collect_graph().unwrap();
+        assert_eq!(graph.nodes().row_count(), 1);
+        assert_eq!(graph.links().row_count(), 0);
+        let query = crate::gql_return!(matching(node("m").with_label("Model"), []);
+            m.name as model, m.input as input, m.output as output);
+        let result = frames.query::<ModelFrames>("form", query, None).unwrap();
+        assert_eq!(Rows::of("model", "result", result.dataframe()).text("model").unwrap(), ["model:curation"]);
+        stored.schema = Some(MeaningSchema::new().atoms("empty", Vec::<String>::new()));
+        let graph = ModelFrames::graph_sources(&stored.frames().unwrap(), "form").unwrap().collect_graph().unwrap();
+        assert_eq!(graph.nodes().row_count(), 2);
+        assert_eq!(graph.links().row_count(), 1);
     }
 
     #[test]

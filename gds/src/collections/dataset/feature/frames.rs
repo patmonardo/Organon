@@ -878,6 +878,35 @@ const REASONS: [&str; 6] = [
 ];
 
 impl FeatureFrames {
+    /// Capture the Feature objects and their admission/dependency state from a
+    /// realized stage. The Component adapter owns this mapping, independently
+    /// of where or whether the resulting Object Frames are saved.
+    pub fn from_materialization(
+        materialization: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
+    ) -> Self {
+        use crate::collections::dataset::plan::prep::{StructureRequirement, Subject};
+        let admission = materialization.admission();
+        let features = materialization.meta_frame().essence().features.iter().enumerate()
+            .map(|(index, marked)| {
+                let name = marked.feature.name().map(str::to_string)
+                    .unwrap_or_else(|| format!("feature-{index}"));
+                let refusal = admission.refused().iter().find(|refusal| refusal.feature == name);
+                FeatureEntry {
+                    modality: format!("{:?}", marked.modality),
+                    requirement: match marked.requirement {
+                        StructureRequirement::Required => "required",
+                        StructureRequirement::Optional => "optional",
+                    }.to_string(),
+                    subject: match marked.subject { Subject::Model => "model", Subject::Row => "row" }.to_string(),
+                    status: refusal.map(|refusal| refusal.reason.as_str().to_string())
+                        .unwrap_or_else(|| "admitted".to_string()),
+                    ground: refusal.map(|refusal| refusal.ground.clone()),
+                    mark: marked.structure.clone(), name,
+                }
+            }).collect();
+        Self { features, dependencies: materialization.meta_frame().dependencies().dag().clone() }
+    }
+
     /// The refusals as `(feature, reason, ground)`: what did not appear, and why.
     pub fn refusals(&self) -> Vec<(&str, &str, &str)> {
         self.features
@@ -896,6 +925,39 @@ impl FeatureFrames {
 
 impl ConceptDriver for FeatureFrames {
     const CONCEPT: &'static str = "feature";
+
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        use crate::collections::dataframe::{col, concat_str, lit};
+        use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+        if view != "dependencies" {
+            return Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")));
+        }
+        Self::check(frames)?;
+        let frame = |name: &str| frames.base(name).ok_or_else(|| FrameError::MissingFrame {
+            concept: Self::CONCEPT.into(), frame: name.into(),
+        });
+        // Query the stored appearances. An Object Frame's retained Path is
+        // execution evidence, not an instruction to refresh the Component.
+        let nodes = frame(FEATURES)?.dataframe().lazy().with_columns_exprs(vec![
+            col("name").alias("id"), lit("Feature").alias("label"),
+        ]);
+        let links = frame(DEPENDENCIES)?.dataframe().lazy()
+            .filter(col("above").is_not_null())
+            .with_columns_exprs(vec![
+                // Length-prefix the first name so arbitrary names cannot
+                // collide when their directed endpoint pair is encoded.
+                concat_str(&[
+                    col("node").str().len_bytes().cast(DataType::String),
+                    lit(":"), col("node"), col("above"),
+                ], "", false).alias("id"),
+                col("node").alias("source"), col("above").alias("target"),
+                lit("DEPENDS_ON").alias("kind"),
+            ]);
+        Ok(GraphSources::new(NodeSource::from_lazy(nodes)?, LinkSource::from_lazy(links)?))
+    }
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -1225,6 +1287,42 @@ mod tests {
             dependencies: Graph::new(),
         };
         assert_eq!(round_trip(&none).features.len(), 0);
+    }
+
+    #[test]
+    fn dependency_graph_view_queries_existing_object_frames_without_folders() {
+        use crate::collections::dataset::dsl::functions::graph::{gql_col, matching, node, outgoing};
+        let before = features();
+        let frames = before.frames().unwrap();
+        assert!(frames.base(FEATURES).is_some());
+        let fingerprint = frames.fingerprint();
+        let query = matching(node("f").with_label("Feature"), [outgoing("r", node("d")).with_type("DEPENDS_ON")])
+            .where_expr(gql_col("f", "status").eq(lit("admitted")));
+        let query = crate::gql_return!(query; f.name as feature, d.name as dependency);
+        let result = frames.query::<FeatureFrames>("dependencies", query.clone(), None).unwrap();
+        assert_eq!(result.row_count(), 1);
+        assert_eq!(result.node().property("feature").unwrap().str().unwrap().get(0), Some("long"));
+        assert_eq!(result.node().property("dependency").unwrap().str().unwrap().get(0), Some("chars"));
+        assert_eq!(frames.fingerprint(), fingerprint);
+        assert_eq!(FeatureFrames::from_frames(&frames).unwrap().features[1].mark, before.features[1].mark);
+        assert!(frames.query::<FeatureFrames>("unknown", query.clone(), None).unwrap_err().ground().contains("unknown graph view"));
+        let bad = frames.replacing(FEATURES, frames.get(FEATURES).unwrap().with_columns(&[lit("invalid").alias("status")]).unwrap());
+        assert!(bad.query::<FeatureFrames>("dependencies", query, None).is_err());
+    }
+
+    #[test]
+    fn dependency_view_preserves_isolated_features_and_unambiguous_link_ids() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let stored = FeatureFrames {
+            features: ["a", "ab", "bc", "c", "isolated"].into_iter().map(|name| entry(name, "admitted", None, None)).collect(),
+            dependencies: Graph::from_edges([("a".into(), "bc".into()), ("ab".into(), "c".into())]).unwrap(),
+        };
+        let frames = stored.frames().unwrap();
+        let graph = FeatureFrames::graph_sources(&frames, "dependencies").unwrap().collect_graph().unwrap();
+        assert_eq!(graph.nodes().row_count(), 5);
+        assert_eq!(graph.links().row_count(), 2);
+        let query = crate::gql_return!(matching(node("f"), []); f.name as name);
+        assert_eq!(frames.query::<FeatureFrames>("dependencies", query, None).unwrap().row_count(), 5);
     }
 
     #[test]

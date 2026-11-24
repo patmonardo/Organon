@@ -37,6 +37,70 @@ construct and reconstruct object state. They have no independent pipeline stage
 lifecycle. `FrameFolder` writes and reads their tables under the owning root
 level and Component name. See the [terminology decision](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md#pipeline-frames-and-persisted-object-frames).
 
+### First in-memory framework migration
+
+`core/frame.rs::ConceptFrames` now retains named BaseFrames. Its DataFrame
+accessors expose their Node appearances to the existing adapters and Parquet
+IO. `with_base`/`base`/`bases` retain and inspect the computation and Path in
+memory. Replacing an unrelated table preserves those paths. Content
+fingerprints and the current saved table schemas still describe appearances;
+this step does not persist a new execution history for every Object Frame.
+
+`ConceptFrames::query::<D>(view, query, args)` is the shared GQL query entry.
+The driver validates reconstruction and supplies its Component-owned
+`graph_sources` interpretation. An arbitrary table does not automatically
+become a graph. FeatureFrames implements the first view, `dependencies`:
+Features are Nodes and their existing dependency edges are `DEPENDS_ON` Links.
+Admission/refusal fields remain properties, and isolated Features remain Nodes.
+Queries leave the Component's Object Frames unchanged. Inverse mutation of a
+view through Component validation is a subsequent step, not implied here.
+
+FeatureFrames also owns `from_materialization`; the folder now delegates that
+stage-to-Object-container conversion instead of constructing FeatureEntry
+admission/status/mark records itself. Folder placement, layout versions and
+stage IO have not changed. Run `dataset_component_frames` to materialize real
+Features, query their dependency view and reconstruct them without opening a
+folder. Continue the migration one Component/view at a time, then replace the
+shared storage/lifecycle surface without changing those Component models.
+
+ModelFrames now supplies the `form` view through the same query API. Its Model,
+attributes, permitted meanings, declared relations and taxonomy sorts are Nodes.
+`HAS_ATTRIBUTE`, `ALLOWS`, `HAS_RELATION`, `HAS_SORT` and `SUBTYPE_OF` connect
+them. Agreement Objects retain their scope and left/right path properties;
+reading a declaration does not establish satisfaction by observations. Graph IDs
+are local to a single Model view; the Model node's `name` retains its ModelId.
+The projection builds in-memory query tables from validated Object Frames. It
+does not change the persisted schemas, or expose seed/evidence as graph data.
+ModelFrames owns `from_materialization`, replacing the Model snapshot assembly
+previously in `folder.rs`. Run `dataset_model_gql` for the walkthrough. These
+Component views are read-only; WriteSet mutations still have no inverse mapping
+through the Model's validation into its Object Frames.
+
+Path implements the `definition` view: Path owns its ExecutionPlan and optional
+GraphSources, and `HAS_PATTERN`/`HAS_ELEMENT` connect its Pattern and element
+occurrences. `NEXT` preserves element order; positions preserve Pattern order.
+NodeLabel, LinkType and PropertyConstraint nodes expose declared names. Element
+properties describe direction, hop bounds, graph scope and matching flags.
+Repeated identifiers and anonymous elements retain separate occurrence IDs.
+The view does not scan the bound data graph, execute the lowered plan, or expand
+opaque expressions/optimizer trees. Existing Object Frames still own those
+executable definitions; cursors/bindings restart on reconstruction. Run
+`dataset_path_gql` to inspect a definition, match actual records and reconstruct
+the Path. Persistence schemas and folder layout have not changed.
+
+PlanFrames implements the authored Plan's `definition` view: `HAS_STEP` owns
+ordered PlanStep objects, and `NEXT` connects successive occurrences. `PROJECTS`,
+`READS`, `WRITES` and `INFERS_SORT` connect steps to column/sort references. These
+references are not reconstructed Feature Components. Raw steps expose only the
+operation names retained by existing Object Frames. View-local occurrence IDs
+preserve repeated references; queries neither run nor mutate the Plan.
+`dataset_plan_gql` inspects these Objects before materialization, then shows the
+resulting BaseFrame Path's lowered operators, optimized explanation and replay.
+Plan continues to own admission/inference and lowering; Path retains the lowered
+executable computation. No new optimizer, persistence schema or folder layout is
+introduced. Layer: Kernel. Target: conceptual validity, checked against actual
+execution, unchanged Object Frames and existing restoration rules.
+
 ## Three kinds of schema
 
 1. **A Component's Rust value** lives in its domain module: for example

@@ -17,6 +17,7 @@ pub mod expr;
 mod frames;
 pub mod gql_ir;
 pub mod gql_match;
+mod gql_expression;
 pub mod graph_source;
 pub mod kg;
 pub mod lazy;
@@ -34,6 +35,9 @@ pub mod compute;
 pub mod statement;
 pub mod virtual_statement;
 pub mod statement_source;
+pub mod node_store;
+pub mod link_store;
+pub mod write_set;
 
 pub use base::*;
 pub use core::*;
