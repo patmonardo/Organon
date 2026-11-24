@@ -502,6 +502,23 @@ impl FrameFolder {
             .join(format!("{stage:04}.{extension}"))
     }
 
+    /// Physical Object Frames of one Component at one stage. Other stages
+    /// share the directory, so discovery is restricted to this stage prefix.
+    fn concept_frame_files<D: ConceptDriver>(&self, level: &str, stage: usize) -> Result<Vec<PathBuf>, FrameFolderError> {
+        let anchor = self.file(level, D::CONCEPT, stage, "plan.parquet");
+        let directory = anchor.parent().expect("Component directory");
+        if !directory.exists() { return Ok(Vec::new()); }
+        let prefix = format!("{stage:04}.");
+        let mut files = Vec::new();
+        for entry in fs::read_dir(directory)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with(&prefix) && name.ends_with(".parquet") { files.push(entry.path()); }
+        }
+        Ok(files)
+    }
+
     /// A stage's instance record: the Idea's rigid record, written last, so a stage exists when it does.
     fn instance_path(&self, stage: usize) -> PathBuf {
         self.frame.join("history").join(format!("{stage:04}.instance.parquet"))
@@ -800,6 +817,12 @@ impl FrameFolder {
                 frame,
             )?;
         }
+        if D::object_frame_index().is_some() {
+            let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
+            for old in self.concept_frame_files::<D>(level, stage)? {
+                if !current.contains(&old) { fs::remove_file(old)?; }
+            }
+        }
         let (level, concept) = self.stored_concept(level, D::CONCEPT);
         Ok(ConceptPrint {
             level: level.to_string(),
@@ -818,7 +841,7 @@ impl FrameFolder {
         Ok(D::from_frames(&self.concept_frames::<D>(level, stage)?)?)
     }
 
-    /// The frames of a Concept as stored, unread: one Parquet file per declared frame.
+    /// The frames of a Concept as stored: fixed tables plus indexed Object Frames.
     fn concept_frames<D: ConceptDriver>(
         &self,
         level: &str,
@@ -831,6 +854,22 @@ impl FrameFolder {
                 return Err(FrameFolderError::Missing { path });
             }
             frames = frames.with(schema.name(), parquet::read_table(&path)?);
+        }
+        if let Some(index) = D::object_frame_index() {
+            let path = self.file(level, D::CONCEPT, stage, &format!("{index}.parquet"));
+            if path.exists() {
+                frames = frames.with(index, parquet::read_table(&path)?);
+                for name in D::object_frame_names(&frames)? {
+                    let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+                    if !path.exists() { return Err(FrameFolderError::Missing { path }); }
+                    frames = frames.with(name, parquet::read_table(&path)?);
+                }
+            }
+            let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
+            if self.concept_frame_files::<D>(level, stage)?.iter().any(|stored| !current.contains(stored)) {
+                if !path.exists() { return Err(FrameFolderError::Missing { path }); }
+                return Err(FrameError::refused(D::CONCEPT, "stored Object Frame is absent from its index").into());
+            }
         }
         Ok(frames)
     }
@@ -2925,4 +2964,49 @@ mod tests {
             Err(FrameFolderError::PreviewStage { stage: 0 })
         ));
     }
+    #[test]
+    fn managed_path_objects_round_trip_on_disk_and_missing_tables_are_refused() {
+        use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
+        use crate::collections::dataset::base_frame::graph_source::{GraphSources, NodeSource, LinkSource};
+        use crate::collections::dataset::path::pattern::Pattern;
+        let nodes = GDSDataFrame::new(DataFrame::new(2, vec![
+            Series::new("id".into(), ["a", "b"]).into(),
+        ]).unwrap());
+        let links = GDSDataFrame::new(DataFrame::new(1, vec![
+            Series::new("id".into(), ["ab"]).into(),
+            Series::new("source".into(), ["a"]).into(),
+            Series::new("target".into(), ["b"]).into(),
+        ]).unwrap());
+        let sources = GraphSources::new(NodeSource::from_lazy(nodes.lazy()).unwrap(), LinkSource::from_lazy(links.lazy()).unwrap());
+        let mut start = Node::new(nodes.clone());
+        start.set_identity(Some(lit("a")));
+        let mut pattern = Pattern::new();
+        pattern.add_element(start).unwrap();
+        pattern.add_element(Link::new(links.lazy())).unwrap();
+        pattern.add_element(Node::new(nodes)).unwrap();
+        let mut path = BasePath::from_graph(sources);
+        path.add_pattern(pattern);
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).unwrap();
+        folder.write_concept_files("bf", 0, &path).unwrap();
+        assert_eq!(folder.stored_print::<BasePath>("bf", 0).unwrap(), path.fingerprint().unwrap());
+        let mut restored: BasePath = folder.read_concept("bf", 0).unwrap();
+        assert_eq!(restored.patterns().patterns().len(), 1);
+        assert!(restored.next_match().unwrap());
+        assert!(!restored.next_match().unwrap());
+        let index = folder.file("bf", "path", 0, "objects.parquet");
+        fs::remove_file(&index).unwrap();
+        assert!(matches!(folder.read_concept::<BasePath>("bf", 0), Err(FrameFolderError::Missing { .. })));
+        folder.write_concept_files("bf", 0, &path).unwrap();
+        let appearance = folder.file("bf", "path", 0, "pattern_0_element_0_appearance.parquet");
+        fs::remove_file(&appearance).unwrap();
+        assert!(matches!(folder.read_concept::<BasePath>("bf", 0), Err(FrameFolderError::Missing { .. })));
+        let plan_only = BasePath::new(path.plan().clone());
+        folder.write_concept_files("bf", 0, &plan_only).unwrap();
+        let legacy: BasePath = folder.read_concept("bf", 0).unwrap();
+        assert!(legacy.graph_sources().is_none());
+        assert!(legacy.patterns().patterns().is_empty());
+        assert_eq!(folder.concept_frame_files::<BasePath>("bf", 0).unwrap().len(), 1);
+    }
+
 }

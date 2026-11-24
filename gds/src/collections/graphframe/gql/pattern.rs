@@ -1,36 +1,8 @@
 //! A small, explicit graph-pattern representation and parser.
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NodePattern {
-    pub variable: String,
-    pub label: Option<String>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Direction {
-    Outgoing,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LinkPattern {
-    pub variable: Option<String>,
-    pub label: Option<String>,
-    pub direction: Direction,
-    pub target: NodePattern,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Property {
-    pub variable: String,
-    pub name: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MatchQuery {
-    pub start: NodePattern,
-    pub links: Vec<LinkPattern>,
-    pub projection: Property,
-}
+pub use crate::collections::dataset::base_frame::gql_ir::{
+    Direction, LinkPattern, MatchQuery, NodePattern, Property,
+};
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 #[error("graph query at byte {offset}: {message}")]
@@ -122,7 +94,7 @@ impl<'a> Parser<'a> {
             None
         };
         self.expect(")")?;
-        Ok(NodePattern { variable, label })
+        Ok(NodePattern::new(variable, label))
     }
 }
 
@@ -194,7 +166,9 @@ mod tests {
             query.start,
             NodePattern {
                 variable: "a".into(),
-                label: Some("A".into())
+                label: Some("A".into()),
+                properties: Default::default(),
+                identity: None
             }
         );
         assert_eq!(query.links.len(), 2);
@@ -207,6 +181,19 @@ mod tests {
                 name: "name".into()
             }
         );
+        let tree = crate::collections::dataset::base_frame::gql_ir::AstNode::from(query);
+        match tree {
+            crate::collections::dataset::base_frame::gql_ir::AstNode::Project {
+                input,
+                property,
+            } => {
+                assert_eq!(property.variable, "c");
+                assert!(
+                    matches!(*input, crate::collections::dataset::base_frame::gql_ir::AstNode::Match { links, .. } if links.len() == 2)
+                );
+            }
+            _ => panic!("expected projection over match"),
+        }
     }
 
     #[test]

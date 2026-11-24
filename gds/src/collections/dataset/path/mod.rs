@@ -3,3 +3,10 @@
 pub mod component;
 mod frames;
 pub mod object;
+
+pub mod match_operation;
+pub mod pattern;
+pub mod patterns;
+
+#[cfg(test)]
+mod tests;

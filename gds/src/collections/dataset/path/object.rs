@@ -1,4 +1,4 @@
-//! Path Component: an ordered directed walk with a DataFrame representation.
+//! PathObject: an ordered directed walk with a DataFrame representation.
 use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::kg::{KnowledgeGraph, KnowledgeGraphError};
@@ -8,12 +8,12 @@ use crate::collections::dataset::node::object::{Node, NodeEntry};
 /// Each DataFrame row is a node position; the first has no incoming Link.
 /// Repeated nodes and links are valid, and a zero-link Path retains its start.
 #[derive(Debug, Clone)]
-pub struct Path {
+pub struct PathObject {
     nodes: Vec<NodeEntry>,
     links: Vec<LinkEntry>,
     dataframe: GDSDataFrame,
 }
-impl Path {
+impl PathObject {
     /// Resolve a directed walk over the graph's Node and Link components.
     pub fn resolve<'a>(
         node: &Node,
@@ -147,3 +147,6 @@ impl Path {
         self.links.is_empty()
     }
 }
+
+/// Compatibility name for existing KnowledgeGraph callers.
+pub type Path = PathObject;

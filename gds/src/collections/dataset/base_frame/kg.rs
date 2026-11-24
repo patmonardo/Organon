@@ -126,7 +126,12 @@ impl KnowledgeGraph {
         start: &str,
         link_ids: impl IntoIterator<Item = &'a str>,
     ) -> Result<Path, KnowledgeGraphError> {
-        Path::resolve(self.node_component(), self.link_component(), start, link_ids)
+        Path::resolve(
+            self.node_component(),
+            self.link_component(),
+            start,
+            link_ids,
+        )
     }
 }
 
@@ -162,6 +167,54 @@ mod tests {
             ]),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn indexed_links_preserve_direction_parallel_edges_and_original_rows() {
+        let graph = KnowledgeGraph::new(
+            frame(vec![("id", vec!["a", "b", "isolated"])]),
+            frame(vec![
+                ("id", vec!["ab1", "ba", "ab2", "aa"]),
+                ("source", vec!["a", "b", "a", "a"]),
+                ("target", vec!["b", "a", "b", "a"]),
+                ("kind", vec!["KNOWS", "FOLLOWS", "FRIEND", "SELF"]),
+            ]),
+        )
+        .unwrap();
+        let links = graph.link_component();
+        let outgoing: Vec<_> = links
+            .outgoing("a")
+            .map(|entry| (entry.id(), entry.row()))
+            .collect();
+        assert_eq!(outgoing, [("ab1", 0), ("ab2", 2), ("aa", 3)]);
+        let incoming: Vec<_> = links.incoming("a").map(LinkEntry::id).collect();
+        assert_eq!(incoming, ["ba", "aa"]);
+        assert_eq!(links.outgoing("isolated").count(), 0);
+        assert_eq!(links.incoming("missing").count(), 0);
+        assert!(graph.link("missing").unwrap().is_none());
+        assert!(graph.node("missing").unwrap().is_none());
+        assert_eq!(graph.node("isolated").unwrap().unwrap().row(), 2);
+        // The resolved original row still addresses its property in Polars.
+        let edge = graph.link("ab2").unwrap().unwrap();
+        assert_eq!(
+            graph
+                .links()
+                .dataframe()
+                .column("kind")
+                .unwrap()
+                .str()
+                .unwrap()
+                .get(edge.row()),
+            Some("FRIEND")
+        );
+        let path = graph.path("a", ["ab2", "ba", "aa"]).unwrap();
+        assert_eq!(
+            path.links().iter().map(LinkEntry::row).collect::<Vec<_>>(),
+            [2, 1, 3]
+        );
+        // Derived indexes belong to this immutable frame snapshot.
+        let cloned = graph.clone();
+        assert_eq!(cloned.link_component().outgoing("a").count(), 3);
     }
 
     #[test]

@@ -16,7 +16,7 @@
 
 pub use polars::df;
 pub use polars::prelude::{
-    AnyValue, BooleanChunked, Column, DataFrame, DataType, Expr, Field, JoinArgs, LazyFrame,
-    LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema, SchemaRef,
-    Series,
+    AnyValue, BooleanChunked, Column, DataFrame, DataType, Expr, Field, JoinArgs, JoinCoalesce,
+    LazyFrame, LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema,
+    SchemaRef, Series,
 };

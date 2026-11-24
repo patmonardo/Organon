@@ -1,13 +1,23 @@
-//! DataFrame-backed directed relations for a KnowledgeGraph.
+//! Polars-backed Link objects, records and vectorized selections.
+//! FQ relationship behavior lives in component.rs.
+//! Adapted in part from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use std::collections::HashSet;
+use crate::collections::dataframe::pl::{AnyValue, PolarsResult};
+use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
+use crate::collections::dataset::base_frame::gql_ir::Direction;
+use crate::collections::dataset::node::object::property_equality;
+use std::collections::HashMap;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
 
 #[derive(Debug, Clone)]
-pub struct Link {
+pub struct LinkObject {
     dataframe: GDSDataFrame,
+    entries: Vec<LinkEntry>,
+    rows_by_id: HashMap<String, usize>,
+    rows_by_source: HashMap<String, Vec<usize>>,
+    rows_by_target: HashMap<String, Vec<usize>>,
 }
 
 /// One Link's identity, directed endpoints and source DataFrame row.
@@ -32,45 +42,206 @@ impl LinkEntry {
         self.row
     }
 }
-impl Link {
+impl LinkObject {
     /// Require unique non-null string `id` and non-null string endpoints.
     /// Endpoint existence is checked by the KnowledgeGraph joining Components.
     pub fn new(dataframe: GDSDataFrame) -> Result<Self, KnowledgeGraphError> {
-        let ids = strings(&dataframe, "id", "links")?;
-        strings(&dataframe, "source", "links")?;
-        strings(&dataframe, "target", "links")?;
-        let mut seen = HashSet::new();
-        for id in &ids {
-            if !seen.insert(id) {
-                return Err(KnowledgeGraphError::DuplicateId {
-                    kind: "link",
-                    id: id.clone(),
-                });
+        let mut seen = std::collections::HashSet::new();
+        for id in strings(&dataframe, "id", "links")? {
+            if !seen.insert(id.clone()) {
+                return Err(KnowledgeGraphError::DuplicateId { kind: "link", id });
             }
         }
-        Ok(Self { dataframe })
+        Self::from_dataframe(dataframe)
+    }
+
+    /// Cursor input may repeat a Link identity. KnowledgeGraph::new remains
+    /// stricter: its graph table must contain unique identities.
+    pub fn from_dataframe(dataframe: GDSDataFrame) -> Result<Self, KnowledgeGraphError> {
+        let ids = strings(&dataframe, "id", "links")?;
+        let sources = strings(&dataframe, "source", "links")?;
+        let targets = strings(&dataframe, "target", "links")?;
+        let mut rows_by_id = HashMap::new();
+        let mut rows_by_source: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut rows_by_target: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut entries = Vec::with_capacity(ids.len());
+        for (row, ((id, source), target)) in ids.into_iter().zip(sources).zip(targets).enumerate() {
+            rows_by_id.entry(id.clone()).or_insert(row);
+            rows_by_source.entry(source.clone()).or_default().push(row);
+            rows_by_target.entry(target.clone()).or_default().push(row);
+            entries.push(LinkEntry {
+                id,
+                source,
+                target,
+                row,
+            });
+        }
+        Ok(Self {
+            dataframe,
+            entries,
+            rows_by_id,
+            rows_by_source,
+            rows_by_target,
+        })
     }
     pub fn dataframe(&self) -> &GDSDataFrame {
         &self.dataframe
     }
     pub fn entries(&self) -> Result<Vec<LinkEntry>, KnowledgeGraphError> {
-        let ids = strings(&self.dataframe, "id", "links")?;
-        let sources = strings(&self.dataframe, "source", "links")?;
-        let targets = strings(&self.dataframe, "target", "links")?;
-        Ok(ids
-            .into_iter()
-            .zip(sources)
-            .zip(targets)
-            .enumerate()
-            .map(|(row, ((id, source), target))| LinkEntry {
-                id,
-                source,
-                target,
-                row,
-            })
-            .collect())
+        Ok(self.entries.clone())
     }
     pub fn get(&self, id: &str) -> Result<Option<LinkEntry>, KnowledgeGraphError> {
-        Ok(self.entries()?.into_iter().find(|link| link.id == id))
+        Ok(self
+            .rows_by_id
+            .get(id)
+            .map(|&row| self.entries[row].clone()))
+    }
+
+    /// Directed Links leaving `source`, in original DataFrame row order.
+    /// Parallel Links and self-links retain their separate identities.
+    pub fn outgoing(&self, source: &str) -> impl Iterator<Item = &LinkEntry> {
+        self.rows_by_source
+            .get(source)
+            .into_iter()
+            .flatten()
+            .map(|&row| &self.entries[row])
+    }
+
+    /// Directed Links entering `target`, in original DataFrame row order.
+    pub fn incoming(&self, target: &str) -> impl Iterator<Item = &LinkEntry> {
+        self.rows_by_target
+            .get(target)
+            .into_iter()
+            .flatten()
+            .map(|&row| &self.entries[row])
+    }
+}
+
+/// Compatibility name for the existing KnowledgeGraph helper.
+/// The active behavior is link::component::Link.
+pub type Link = LinkObject;
+
+/// A bound relationship row. Data stays in its Polars Object.
+#[derive(Debug, Clone)]
+pub struct LinkRecord {
+    object: LinkObject,
+    row: usize,
+}
+
+impl LinkRecord {
+    pub(crate) fn new(object: LinkObject, row: usize) -> Self {
+        Self { object, row }
+    }
+    pub fn row(&self) -> usize {
+        self.row
+    }
+    pub fn object(&self) -> &LinkObject {
+        &self.object
+    }
+    pub fn id(&self) -> &str {
+        self.object.entries[self.row].id()
+    }
+    pub fn source(&self) -> &str {
+        self.object.entries[self.row].source()
+    }
+    pub fn target(&self) -> &str {
+        self.object.entries[self.row].target()
+    }
+    fn text(&self, key: &str) -> Option<&str> {
+        self.object
+            .dataframe
+            .dataframe()
+            .column(key)
+            .ok()?
+            .str()
+            .ok()?
+            .get(self.row)
+    }
+    pub fn kind(&self) -> Option<&str> {
+        self.text("_type").or_else(|| self.text("kind"))
+    }
+    pub fn namespace(&self) -> &str {
+        self.text("_graph").unwrap_or("virtual")
+    }
+    pub fn endpoint_namespace(&self, direction: Direction, anchor: bool) -> &str {
+        let source = matches!(
+            (direction, anchor),
+            (Direction::Outgoing, true) | (Direction::Incoming, false)
+        );
+        self.text(if source { "_leftGraph" } else { "_rightGraph" })
+            .unwrap_or_else(|| self.namespace())
+    }
+    pub fn anchor_id(&self, direction: Direction) -> &str {
+        match direction {
+            Direction::Outgoing => self.source(),
+            Direction::Incoming => self.target(),
+        }
+    }
+    pub fn next_id(&self, direction: Direction) -> &str {
+        match direction {
+            Direction::Outgoing => self.target(),
+            Direction::Incoming => self.source(),
+        }
+    }
+    pub fn property(&self, name: &str) -> PolarsResult<AnyValue<'_>> {
+        self.object
+            .dataframe
+            .dataframe()
+            .column(name)?
+            .get(self.row)
+    }
+    /// FQ RelationshipData.properties: exclude endpoints and provider metadata.
+    /// The stored identity remains visible, as for FQ definition rows.
+    pub fn properties(&self) -> GDSDataFrame {
+        let mut frame = self.object.dataframe.slice(self.row as i64, 1);
+        for name in ["source", "target", "kind", "_leftGraph", "_rightGraph"] {
+            if frame.dataframe().column(name).is_ok() {
+                frame = GDSDataFrame::new(frame.dataframe().drop(name).expect("column exists"));
+            }
+        }
+        frame
+    }
+    pub fn matches_properties(
+        &self,
+        properties: &std::collections::BTreeMap<String, GDSExpr>,
+    ) -> PolarsResult<bool> {
+        let mut plan = self.object.dataframe.slice(self.row as i64, 1).lazy();
+        for (key, value) in properties {
+            let predicate = property_equality(&mut plan, key, value)?;
+            plan = plan.filter(predicate);
+        }
+        Ok(plan.collect()?.height() != 0)
+    }
+}
+
+impl LinkObject {
+    pub(crate) fn collect(plan: GDSLazyFrame) -> PolarsResult<Self> {
+        Self::from_dataframe(plan.collect()?.into()).map_err(|error| {
+            crate::collections::dataframe::pl::PolarsError::ComputeError(error.to_string().into())
+        })
+    }
+    pub(crate) fn of_types(plan: GDSLazyFrame, types: &[&str]) -> GDSLazyFrame {
+        let Some((first, rest)) = types.split_first() else {
+            return plan;
+        };
+        let predicate = rest
+            .iter()
+            .fold(col("kind").eq(lit((*first).to_owned())), |p, kind| {
+                p.or(col("kind").eq(lit((*kind).to_owned())))
+            });
+        plan.filter(predicate)
+    }
+    pub(crate) fn with_property_constraint(
+        mut plan: GDSLazyFrame,
+        name: &str,
+        value: &GDSExpr,
+    ) -> PolarsResult<GDSLazyFrame> {
+        let predicate = property_equality(&mut plan, name, value)?;
+        let mut plan = plan.filter(predicate);
+        plan.collect_schema()?;
+        Ok(plan)
+    }
+    pub(crate) fn at_endpoint(plan: GDSLazyFrame, id: &str, direction: Direction) -> GDSLazyFrame {
+        plan.filter(col(direction.anchor_column()).eq(lit(id.to_owned())))
     }
 }

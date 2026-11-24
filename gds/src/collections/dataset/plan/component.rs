@@ -5,7 +5,6 @@ use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, G
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
-use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::node::component::Node;
 use crate::collections::dataset::plan::exec::{execute_essence_in, Execution};
@@ -109,10 +108,10 @@ impl Plan {
         essence: &ModelEssence,
         schema: Option<&MeaningSchema>,
         source: &Node,
+        input: GDSLazyFrame,
         mut judgment: impl FnMut(&str, &[String]) -> Result<(String, String, &'a Taxonomy), String>,
     ) -> Result<PlannerResult, PlannerError> {
-        let input = Link::scan(source);
-        let execution = execute_essence_in(essence, input.into_lazyframe(), schema);
+        let execution = execute_essence_in(essence, input, schema);
         let admitted: Vec<String> = execution
             .features
             .iter()
@@ -149,6 +148,12 @@ impl Plan {
 
     pub fn from_dataset(dataset: Dataset) -> Self {
         Self::new(PlanSource::value(dataset))
+    }
+
+    /// Continue an executed BaseFrame without replacing its query plan with a scan.
+    /// Model admission and source-fingerprint checks still apply at materialization.
+    pub fn from_base(base: crate::collections::dataset::base_frame::BaseFrame) -> Self {
+        Self::new(PlanSource::Base(base))
     }
 
     /// Bind a Feature's named operations to a source for standalone execution.
@@ -527,6 +532,7 @@ impl Plan {
 
         let src = match &self.source {
             PlanSource::Var(v) => format!("source var({v})"),
+            PlanSource::Base(base) => format!("source base({} rows)", base.row_count()),
             PlanSource::Value(ds) => ds
                 .name()
                 .map(|n| format!("source dataset({n})"))
@@ -570,6 +576,7 @@ impl Plan {
                 .cloned()
                 .ok_or_else(|| PlanError::Message(format!("unbound dataset var: {name}")))?,
             PlanSource::Value(ds) => ds.clone(),
+            PlanSource::Base(base) => Dataset::new(base.dataframe().clone()),
         };
         Ok(match mode {
             EvalMode::Preview => ds.head(env.preview_rows()),
@@ -577,11 +584,30 @@ impl Plan {
         })
     }
 
+    /// Resolve the source computation while retaining a supplied BaseFrame's Path.
+    pub(crate) fn source_lazyframe(
+        &self,
+        source: &Dataset,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> GDSLazyFrame {
+        match &self.source {
+            PlanSource::Base(base) => {
+                let lazy = base.plan().lazy();
+                match mode {
+                    EvalMode::Fit => lazy,
+                    EvalMode::Preview => lazy.head(Some(env.preview_rows())),
+                }
+            }
+            _ => source.lazy(),
+        }
+    }
+
     pub fn eval_dataset(&self, env: &PlanEnv, mode: EvalMode) -> Result<Dataset, PlanError> {
         let mut ds = self.source_dataset(env, mode)?;
 
         // One lowered Polars plan, one collect: the optimizer sees the whole chain.
-        let lf = self.lower(ds.lazy())?;
+        let lf = self.lower(self.source_lazyframe(&ds, env, mode))?;
         let df = lf.collect().map_err(GDSFrameError::from)?;
         *ds.table_mut() = GDSDataFrame::new(df);
 
@@ -605,6 +631,9 @@ impl Plan {
     pub fn attention_report(&self, env: Option<&PlanEnv>, mode: EvalMode) -> PlanAttentionReport {
         let source = match &self.source {
             PlanSource::Var(name) => serde_json::json!({"var": name}),
+            PlanSource::Base(base) => {
+                serde_json::json!({"base": true, "rows": base.row_count(), "cols": base.column_names().len()})
+            }
             PlanSource::Value(ds) => serde_json::json!({
                 "dataset": ds.name().unwrap_or("<unnamed>"),
                 "rows": ds.row_count(),

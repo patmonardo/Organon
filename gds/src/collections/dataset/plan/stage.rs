@@ -17,10 +17,10 @@ use crate::collections::dataset::path::component::Path;
 use crate::collections::dataset::Dataset;
 use std::collections::BTreeSet;
 
+use super::component::{Plan, PlanInference, PlannerError};
 use super::decision::Admission;
 use super::image::{realize_image, ImageOptions};
 use super::judgment::JudgmentReport;
-use super::component::{Plan, PlanInference, PlannerError};
 use super::prep::{ModelEssence, Subject};
 use super::runtime::{EvalMode, PlanEnv, PlanError};
 
@@ -149,11 +149,13 @@ impl Plan {
             .map_err(|ground| SeedReadError { ground, evidence })
         });
 
+        let input = self.source_lazyframe(&appearance, env, mode);
         let source_node = Node::new(appearance.table().clone());
-        let planned = self.plan_stage(essence, schema, &source_node, |premise, admitted| {
-            let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
-            Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
-        })?;
+        let planned =
+            self.plan_stage(essence, schema, &source_node, input, |premise, admitted| {
+                let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
+                Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
+            })?;
         let admission = Admission::from_execution(&planned.execution);
         debug_assert_eq!(planned.admitted.as_slice(), admission.admitted());
         let link = Link::new(planned.execution.lazyframe.clone());

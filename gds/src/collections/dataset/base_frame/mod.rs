@@ -8,14 +8,32 @@
 //! streaming body modules under one home.
 
 pub mod base;
+pub mod ast_node;
 pub mod core;
+pub mod data;
+pub mod data_cache;
+pub mod data_resolver;
 pub mod expr;
 mod frames;
+pub mod gql_ir;
+pub mod gql_match;
+pub mod graph_source;
 pub mod kg;
 pub mod lazy;
 pub mod optimizer;
 pub mod series;
 pub mod streaming;
+pub mod source_provider;
+pub mod source_context;
+pub mod source_access;
+pub mod polars_source;
+pub mod default_graph;
+pub mod database;
+pub mod bindings;
+pub mod compute;
+pub mod statement;
+pub mod virtual_statement;
+pub mod statement_source;
 
 pub use base::*;
 pub use core::*;
@@ -25,3 +43,9 @@ pub use lazy::*;
 pub use optimizer::*;
 pub use series::*;
 pub use streaming::*;
+
+#[cfg(test)]
+mod source_tests;
+
+#[cfg(test)]
+mod virtual_tests;

@@ -302,6 +302,26 @@ pub trait ConceptDriver: Sized {
     /// The frames the Concept owns, with their schemas.
     fn schemas() -> Vec<FrameSchema>;
 
+    /// Optional index of Frames belonging to managed Objects. The index is
+    /// a String column named `name`, sorted and unique. Plan-only legacy
+    /// instances may omit it. FrameFolder uses it to discover dynamic tables.
+    fn object_frame_index() -> Option<&'static str> { None }
+
+    fn object_frame_names(frames: &ConceptFrames) -> Result<Vec<String>, FrameError> {
+        let Some(index) = Self::object_frame_index() else { return Ok(Vec::new()); };
+        if frames.get(index).is_none() { return Ok(Vec::new()); }
+        frames.require(Self::CONCEPT, &FrameSchema::closed(index, [("name", DataType::String)]))?;
+        let names = frames.rows(Self::CONCEPT, index)?.text("name")?;
+        let fixed: BTreeSet<_> = Self::schemas().into_iter().map(|schema| schema.name().to_owned()).collect();
+        if names.windows(2).any(|pair| pair[0] >= pair[1]) || names.iter().any(|name| {
+            name.is_empty() || !name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                || name == index || fixed.contains(name)
+        }) {
+            return Err(FrameError::refused(Self::CONCEPT, "object frame names must be sorted, unique, safe and distinct from fixed frames"));
+        }
+        Ok(names)
+    }
+
     /// The Concept as frames. They must satisfy [`ConceptDriver::schemas`].
     fn to_frames(&self) -> Result<ConceptFrames, FrameError>;
 
@@ -321,6 +341,11 @@ pub trait ConceptDriver: Sized {
     fn check(frames: &ConceptFrames) -> Result<(), FrameError> {
         for schema in Self::schemas() {
             frames.require(Self::CONCEPT, &schema)?;
+        }
+        for name in Self::object_frame_names(frames)? {
+            if frames.get(&name).is_none() {
+                return Err(FrameError::MissingFrame { concept: Self::CONCEPT.to_owned(), frame: name });
+            }
         }
         Ok(())
     }

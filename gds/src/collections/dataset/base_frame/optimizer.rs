@@ -26,7 +26,7 @@ pub enum BaseFramePlanError {
     #[error(transparent)]
     Lower(#[from] PlanError),
     #[error("DataFrame plan resolution or optimization failed: {0}")]
-    DataFrame(#[from] polars::error::PolarsError),
+    DataFrame(#[from] crate::collections::dataframe::pl::PolarsError),
     #[error("optimization changed the output schema")]
     SchemaChanged,
 }

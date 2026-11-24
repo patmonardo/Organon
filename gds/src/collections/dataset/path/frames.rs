@@ -1,23 +1,492 @@
-//! Path's persisted objects in a BaseFrame stage.
+//! Path owns the Frames of its plan, graph sources and Pattern objects.
+//! Definitions persist; active cursors, claims and bindings start fresh.
 
-use super::component::Path;
-use crate::collections::dataframe::pl::DataType;
-use crate::collections::dataset::base_frame::{plan_frame, plan_from};
-use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use super::{
+    component::Path,
+    pattern::{Pattern, PatternElement},
+    patterns::Patterns,
+};
+use crate::collections::dataframe::pl::{DataFrame, DataType};
+use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSPlan};
+use crate::collections::dataset::{
+    base_frame::{
+        gql_ir::Direction,
+        graph_source::{GraphSources, LinkSource, NodeSource},
+        plan_frame, plan_from,
+    },
+    core::{
+        frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema},
+        table::Table,
+    },
+    link::{component::Link, data::LinkData, hops::Hops, object::LinkObject},
+    node::component::Node,
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+const CONCEPT: &str = "path";
+fn bytes_schema(name: &str) -> FrameSchema {
+    FrameSchema::closed(name, [("bytes", DataType::Binary)])
+}
+fn config_schema(name: &str) -> FrameSchema {
+    FrameSchema::closed(
+        name,
+        [
+            ("identifier", DataType::String),
+            ("graph", DataType::String),
+            ("all_labels", DataType::Boolean),
+            ("direction", DataType::String),
+            ("min", DataType::UInt64),
+            ("max", DataType::Int64),
+            ("has_identity", DataType::Boolean),
+            ("has_data", DataType::Boolean),
+        ],
+    )
+}
+fn require<'a>(
+    frames: &'a ConceptFrames,
+    schema: FrameSchema,
+    expected: &mut BTreeSet<String>,
+) -> Result<&'a GDSDataFrame, FrameError> {
+    expected.insert(schema.name().to_owned());
+    frames.require(CONCEPT, &schema)
+}
+fn read_plan(
+    frames: &ConceptFrames,
+    name: &str,
+    expected: &mut BTreeSet<String>,
+) -> Result<GDSPlan, FrameError> {
+    require(frames, bytes_schema(name), expected)?;
+    plan_from(frames, CONCEPT, name)
+}
+fn properties_plan(properties: &BTreeMap<String, GDSExpr>, identity: Option<&GDSExpr>) -> GDSPlan {
+    let mut expressions: Vec<_> = properties
+        .values()
+        .enumerate()
+        .map(|(index, expr)| expr.clone().alias(format!("property_{index}")))
+        .collect();
+    if let Some(expr) = identity {
+        expressions.push(expr.clone().alias("identity"));
+    }
+    GDSDataFrame::new(DataFrame::empty())
+        .lazy()
+        .with_columns_exprs(expressions)
+        .plan()
+}
 
 impl ConceptDriver for Path {
-    const CONCEPT: &'static str = "path";
-
+    const CONCEPT: &'static str = CONCEPT;
     fn schemas() -> Vec<FrameSchema> {
-        vec![FrameSchema::closed("plan", [("bytes", DataType::Binary)])]
+        vec![bytes_schema("plan")]
+    }
+    fn object_frame_index() -> Option<&'static str> {
+        Some("objects")
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        Ok(ConceptFrames::new().with("plan", plan_frame(self.plan(), Self::CONCEPT)?))
+        let mut frames = ConceptFrames::new().with("plan", plan_frame(self.plan(), CONCEPT)?);
+        if self.graph_sources().is_none()
+            && self.patterns().patterns().is_empty()
+            && !self.optional_match()
+        {
+            return Ok(frames);
+        }
+        frames = frames.with(
+            "managed",
+            Table::new(CONCEPT)
+                .u64("version", vec![1])
+                .bool("has_graph", vec![self.graph_sources().is_some()])
+                .build()?,
+        );
+        frames = frames.with(
+            "match",
+            Table::new(CONCEPT)
+                .bool("optional", vec![self.optional_match()])
+                .build()?,
+        );
+        if let Some(graph) = self.graph_sources() {
+            frames = frames
+                .with(
+                    "graph_nodes",
+                    plan_frame(&graph.nodes.scan().plan(), CONCEPT)?,
+                )
+                .with(
+                    "graph_links",
+                    plan_frame(&graph.links.scan().plan(), CONCEPT)?,
+                );
+        }
+        let patterns = self.patterns().patterns();
+        frames = frames.with(
+            "patterns",
+            Table::new(CONCEPT)
+                .positions("position", patterns.len())
+                .opt_text(
+                    "identifier",
+                    patterns
+                        .iter()
+                        .map(|pattern| pattern.identifier().map(str::to_owned))
+                        .collect(),
+                )
+                .build()?,
+        );
+        for (p, pattern) in patterns.iter().enumerate() {
+            let prefix = format!("pattern_{p}");
+            frames = frames.with(
+                format!("{prefix}_elements"),
+                Table::new(CONCEPT)
+                    .positions("position", pattern.chain().len())
+                    .text(
+                        "kind",
+                        pattern.chain().iter().map(|element| match element {
+                            PatternElement::Node(_) => "node",
+                            PatternElement::Link(_) => "link",
+                        }),
+                    )
+                    .build()?,
+            );
+            for (e, element) in pattern.chain().iter().enumerate() {
+                let prefix = format!("{prefix}_element_{e}");
+                let (
+                    identifier,
+                    graph,
+                    labels,
+                    all_labels,
+                    direction,
+                    hops,
+                    properties,
+                    identity,
+                    has_data,
+                ) = match element {
+                    PatternElement::Node(node) => (
+                        node.identifier(),
+                        node.graph(),
+                        node.labels(),
+                        node.all_labels(),
+                        "",
+                        Hops::default(),
+                        node.properties(),
+                        node.identity(),
+                        false,
+                    ),
+                    PatternElement::Link(link) => (
+                        link.identifier(),
+                        link.graph(),
+                        link.types(),
+                        false,
+                        match link.direction() {
+                            Direction::Outgoing => "outgoing",
+                            Direction::Incoming => "incoming",
+                        },
+                        *link.hops(),
+                        link.properties(),
+                        None,
+                        link.get_data().is_some(),
+                    ),
+                };
+                frames = frames
+                    .with(
+                        format!("{prefix}_config"),
+                        Table::new(CONCEPT)
+                            .opt_text("identifier", vec![identifier.map(str::to_owned)])
+                            .opt_text("graph", vec![graph.map(str::to_owned)])
+                            .bool("all_labels", vec![all_labels])
+                            .text("direction", [direction])
+                            .u64("min", vec![hops.min as u64])
+                            .opt_i64("max", vec![Some(hops.max)])
+                            .bool("has_identity", vec![identity.is_some()])
+                            .bool("has_data", vec![has_data])
+                            .build()?,
+                    )
+                    .with(
+                        format!("{prefix}_labels"),
+                        Table::new(CONCEPT)
+                            .text("value", labels.iter().cloned())
+                            .build()?,
+                    )
+                    .with(
+                        format!("{prefix}_properties"),
+                        Table::new(CONCEPT)
+                            .text("name", properties.keys().cloned())
+                            .build()?,
+                    )
+                    .with(
+                        format!("{prefix}_expressions"),
+                        plan_frame(&properties_plan(properties, identity), CONCEPT)?,
+                    );
+                frames = match element {
+                    PatternElement::Node(node) => {
+                        frames.with(format!("{prefix}_appearance"), node.dataframe().clone())
+                    }
+                    PatternElement::Link(link) => {
+                        let mut frames = frames.with(
+                            format!("{prefix}_plan"),
+                            plan_frame(&link.lazyframe().plan(), CONCEPT)?,
+                        );
+                        if let Some(data) = link.get_data() {
+                            frames = frames
+                                .with(format!("{prefix}_data"), data.object().dataframe().clone());
+                        }
+                        frames
+                    }
+                };
+            }
+        }
+        let names: BTreeSet<_> = frames
+            .names()
+            .filter(|name| *name != "plan")
+            .map(str::to_owned)
+            .collect();
+        frames = frames.with("objects", Table::new(CONCEPT).text("name", names).build()?);
+        Ok(frames)
     }
-
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        Ok(Self::new(plan_from(frames, Self::CONCEPT, "plan")?))
+        let mut expected = BTreeSet::new();
+        let mut path = Self::new(read_plan(frames, "plan", &mut expected)?);
+        if frames.get("managed").is_some() {
+            require(
+                frames,
+                FrameSchema::closed("objects", [("name", DataType::String)]),
+                &mut expected,
+            )?;
+            require(
+                frames,
+                FrameSchema::closed(
+                    "managed",
+                    [
+                        ("version", DataType::UInt64),
+                        ("has_graph", DataType::Boolean),
+                    ],
+                ),
+                &mut expected,
+            )?;
+            let managed = frames.rows(CONCEPT, "managed")?;
+            managed.one()?;
+            if managed.u64("version")?[0] != 1 {
+                return Err(FrameError::refused(
+                    CONCEPT,
+                    "unsupported managed-object version",
+                ));
+            }
+            if managed.bool("has_graph")?[0] {
+                let nodes =
+                    NodeSource::from_lazy(read_plan(frames, "graph_nodes", &mut expected)?.lazy())?;
+                let links =
+                    LinkSource::from_lazy(read_plan(frames, "graph_links", &mut expected)?.lazy())?;
+                path.bind_graph(GraphSources::new(nodes, links));
+            }
+            require(
+                frames,
+                FrameSchema::closed(
+                    "patterns",
+                    [
+                        ("position", DataType::UInt64),
+                        ("identifier", DataType::String),
+                    ],
+                ),
+                &mut expected,
+            )?;
+            let rows = frames.rows(CONCEPT, "patterns")?;
+            let positions = rows.u64("position")?;
+            let identifiers = rows.opt_text("identifier")?;
+            let mut patterns = Vec::new();
+            for (p, position) in positions.iter().enumerate() {
+                if *position != p as u64 {
+                    return Err(FrameError::refused(
+                        CONCEPT,
+                        "pattern positions are out of order",
+                    ));
+                }
+                let mut pattern = Pattern::new();
+                pattern.set_identifier(identifiers[p].clone());
+                let name = format!("pattern_{p}_elements");
+                require(
+                    frames,
+                    FrameSchema::closed(
+                        &name,
+                        [("position", DataType::UInt64), ("kind", DataType::String)],
+                    ),
+                    &mut expected,
+                )?;
+                let elements = frames.rows(CONCEPT, &name)?;
+                let positions = elements.u64("position")?;
+                let kinds = elements.text("kind")?;
+                for (e, position) in positions.iter().enumerate() {
+                    if *position != e as u64 {
+                        return Err(FrameError::refused(
+                            CONCEPT,
+                            "element positions are out of order",
+                        ));
+                    }
+                    let prefix = format!("pattern_{p}_element_{e}");
+                    let config_name = format!("{prefix}_config");
+                    require(frames, config_schema(&config_name), &mut expected)?;
+                    let config = frames.rows(CONCEPT, &config_name)?;
+                    config.one()?;
+                    let identifier = config.opt_text("identifier")?[0].clone();
+                    let graph = config.opt_text("graph")?[0].clone();
+                    let all_labels = config.bool("all_labels")?[0];
+                    let direction = config.text("direction")?[0].clone();
+                    let min = usize::try_from(config.u64("min")?[0])
+                        .map_err(|_| FrameError::refused(CONCEPT, "hop minimum overflows usize"))?;
+                    let max = config.opt_i64("max")?[0]
+                        .ok_or_else(|| FrameError::refused(CONCEPT, "null hop maximum"))?;
+                    if max < -1 || (max >= 0 && min as u64 > max as u64) {
+                        return Err(FrameError::refused(CONCEPT, "invalid hop bounds"));
+                    }
+                    let has_identity = config.bool("has_identity")?[0];
+                    let has_data = config.bool("has_data")?[0];
+                    let labels_name = format!("{prefix}_labels");
+                    require(
+                        frames,
+                        FrameSchema::closed(&labels_name, [("value", DataType::String)]),
+                        &mut expected,
+                    )?;
+                    let labels = frames.rows(CONCEPT, &labels_name)?.text("value")?;
+                    let properties_name = format!("{prefix}_properties");
+                    require(
+                        frames,
+                        FrameSchema::closed(&properties_name, [("name", DataType::String)]),
+                        &mut expected,
+                    )?;
+                    let names = frames.rows(CONCEPT, &properties_name)?.text("name")?;
+                    if names.windows(2).any(|pair| pair[0] >= pair[1]) {
+                        return Err(FrameError::refused(
+                            CONCEPT,
+                            "property names must be unique and sorted",
+                        ));
+                    }
+                    let expression_plan =
+                        read_plan(frames, &format!("{prefix}_expressions"), &mut expected)?;
+                    let expressions = expression_plan.added_columns();
+                    let wanted: Vec<_> = (0..names.len())
+                        .map(|i| format!("property_{i}"))
+                        .chain(has_identity.then(|| "identity".to_owned()))
+                        .collect();
+                    if expressions.iter().map(|(name, _)| name).ne(wanted.iter()) {
+                        return Err(FrameError::refused(
+                            CONCEPT,
+                            "constraint expressions do not match their names",
+                        ));
+                    }
+                    let properties = names
+                        .into_iter()
+                        .zip(expressions.iter().map(|(_, expr)| expr.clone()))
+                        .collect();
+                    match kinds[e].as_str() {
+                        "node" => {
+                            if direction != "" || has_data || min != 0 || max != 1 {
+                                return Err(FrameError::refused(
+                                    CONCEPT,
+                                    "Node has Link configuration",
+                                ));
+                            }
+                            let name = format!("{prefix}_appearance");
+                            let appearance = require(
+                                frames,
+                                FrameSchema::open(&name, Vec::<(String, DataType)>::new()),
+                                &mut expected,
+                            )?
+                            .clone();
+                            let mut node = Node::new(appearance);
+                            if let Some(identifier) = identifier {
+                                node.set_identifier(identifier);
+                            }
+                            node.set_graph(graph);
+                            node.set_labels(labels);
+                            node.set_all_labels(all_labels);
+                            node.set_properties(properties);
+                            if has_identity {
+                                node.set_identity(expressions.last().map(|(_, expr)| expr.clone()));
+                            }
+                            pattern.add_element(node)?;
+                        }
+                        "link" => {
+                            if has_identity || all_labels {
+                                return Err(FrameError::refused(
+                                    CONCEPT,
+                                    "Link has Node configuration",
+                                ));
+                            }
+                            let mut link = Link::new(
+                                read_plan(frames, &format!("{prefix}_plan"), &mut expected)?.lazy(),
+                            );
+                            if let Some(identifier) = identifier {
+                                link.set_identifier(identifier);
+                            }
+                            link.set_graph(graph);
+                            link.set_types(labels);
+                            link.set_properties(properties);
+                            link.set_hops(Hops { min, max });
+                            link.set_direction(match direction.as_str() {
+                                "outgoing" => Direction::Outgoing,
+                                "incoming" => Direction::Incoming,
+                                _ => {
+                                    return Err(FrameError::refused(
+                                        CONCEPT,
+                                        "invalid Link direction",
+                                    ))
+                                }
+                            });
+                            if has_data {
+                                let name = format!("{prefix}_data");
+                                let frame = require(
+                                    frames,
+                                    FrameSchema::open(&name, Vec::<(String, DataType)>::new()),
+                                    &mut expected,
+                                )?
+                                .clone();
+                                let object = LinkObject::from_dataframe(frame)
+                                    .map_err(|e| FrameError::refused(CONCEPT, e.to_string()))?;
+                                link.set_data(Some(LinkData::new(object)));
+                            }
+                            pattern.add_element(link)?;
+                        }
+                        _ => {
+                            return Err(FrameError::refused(
+                                CONCEPT,
+                                "unknown pattern element kind",
+                            ))
+                        }
+                    }
+                }
+                // Incomplete chains may be built interactively, but are refused
+                // at the persistence boundary. Variable-hop definitions persist
+                // even though the first traversal slice cannot execute them.
+                pattern.start_node()?;
+                pattern.end_node()?;
+                patterns.push(pattern);
+            }
+            path.set_patterns(Patterns::new(patterns));
+            // Older managed Path frames have no Match configuration table.
+            if frames.get("match").is_some() {
+                require(
+                    frames,
+                    FrameSchema::closed("match", [("optional", DataType::Boolean)]),
+                    &mut expected,
+                )?;
+                let operation = frames.rows(CONCEPT, "match")?;
+                operation.one()?;
+                path.set_optional_match(operation.bool("optional")?[0]);
+            }
+        }
+        let indexed: BTreeSet<_> = Self::object_frame_names(frames)?.into_iter().collect();
+        let wanted: BTreeSet<_> = expected
+            .iter()
+            .filter(|name| name.as_str() != "plan" && name.as_str() != "objects")
+            .cloned()
+            .collect();
+        if indexed != wanted {
+            return Err(FrameError::refused(
+                CONCEPT,
+                "object frame index does not match the managed objects",
+            ));
+        }
+        if frames.names().any(|name| !expected.contains(name)) {
+            return Err(FrameError::refused(
+                CONCEPT,
+                "unrecognized managed-object frame",
+            ));
+        }
+        Ok(path)
     }
 }

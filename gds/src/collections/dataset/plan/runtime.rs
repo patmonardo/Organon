@@ -71,6 +71,8 @@ impl PlanEnv {
 pub enum PlanSource {
     Var(String),
     Value(Dataset),
+    /// Executed appearance together with its replayable BaseFrame computation.
+    Base(crate::collections::dataset::base_frame::BaseFrame),
 }
 
 impl PlanSource {
