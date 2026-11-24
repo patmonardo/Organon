@@ -3,6 +3,7 @@
 //! lowered through Link and executed through Path on Polars.
 
 use super::compute::Runner;
+use super::BaseFrame;
 use super::{gql_ir::AstNode, graph_source::GraphSources, source_provider::*};
 use crate::collections::dataframe::GDSDataFrame;
 
@@ -26,12 +27,20 @@ impl Statement {
         args: Option<&SourceArguments>,
         signal: Option<&CancellationToken>,
     ) -> SourceResult<GDSDataFrame> {
+        self.run_base(args, signal).map(BaseFrame::into_dataframe)
+    }
+    /// Execute through the same Runner, retaining Node, Link and Path together.
+    pub fn run_base(
+        &self,
+        args: Option<&SourceArguments>,
+        signal: Option<&CancellationToken>,
+    ) -> SourceResult<BaseFrame> {
         let mut runner = Runner::new(self.clone(), args.cloned());
         if let Some(signal) = signal {
             runner = runner.with_signal(signal.clone());
         }
         runner.run()?;
-        runner.into_results()
+        runner.into_base()
     }
     pub fn run_with_bindings(
         &self,

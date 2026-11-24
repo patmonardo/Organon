@@ -19,6 +19,10 @@ impl NodePattern {
             identity: None,
         }
     }
+    pub fn with_label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
     pub fn set_property(
         &mut self,
         name: impl Into<String>,
@@ -75,10 +79,32 @@ pub struct LinkPattern {
     pub target: NodePattern,
 }
 
+impl LinkPattern {
+    pub fn with_type(mut self, kind: impl Into<String>) -> Self {
+        self.label = Some(kind.into());
+        self
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Property {
     pub variable: String,
     pub name: String,
+}
+
+impl Property {
+    pub fn new(variable: impl Into<String>, name: impl Into<String>) -> Self {
+        Self {
+            variable: variable.into(),
+            name: name.into(),
+        }
+    }
+    pub fn alias(self, alias: impl Into<String>) -> ReturnItem {
+        ReturnItem {
+            property: self,
+            alias: alias.into(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -137,6 +163,13 @@ pub enum AstNode {
 }
 
 impl AstNode {
+    /// RETURN named properties from this query's bindings.
+    pub fn returning(self, columns: impl IntoIterator<Item = ReturnItem>) -> Self {
+        Self::Return {
+            input: Box::new(self),
+            columns: columns.into_iter().collect(),
+        }
+    }
     /// Direct children in query-tree order. Match patterns are typed payloads.
     pub fn children(&self) -> impl Iterator<Item = &AstNode> {
         match self {

@@ -469,3 +469,89 @@ macro_rules! stream {
             .with_transform($transform)
     };
 }
+
+
+/// RETURN properties with explicit aliases from an existing graph-query AST.
+///
+/// ```rust
+/// use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+/// let query = matching(node("a"), [outgoing("r", node("b"))]);
+/// let query = gds::gql_return!(query; b.fileid as fileid, b.text as text);
+/// ```
+/// Dynamic names use `Property::new(variable, name).alias(alias)` and
+/// `AstNode::returning` directly. This macro performs no text parsing.
+#[macro_export]
+macro_rules! gql_return {
+    ($input:expr; $($variable:ident . $property:ident as $alias:ident),+ $(,)?) => {
+        ($input).returning([
+            $($crate::collections::dataset::base_frame::gql_ir::Property::new(
+                stringify!($variable), stringify!($property)
+            ).alias(stringify!($alias))),+
+        ])
+    };
+}
+
+/// Build a MetaFrame from a Model, additive Features, and an explicit Plan.
+///
+/// Each `name => expression` becomes a contingent additive Feature. Normal
+/// Model preparation, dependency ordering, admission and errors still apply.
+/// The macro returns `Result<MetaFrame, MetaFrameError>`; it does not materialize.
+/// An optional `seed: Option<FeatStruct>,` goes immediately after `model`.
+/// Other judgment kinds remain available through `MetaFrame::build`.
+///
+/// ```rust
+/// use gds::collections::dataframe::{col, lit};
+/// use gds::collections::dataset::prelude::*;
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// # let model = ModelSpec {
+/// #     id: ModelId("model:macro-example".into()),
+/// #     kind: ModelKind::FeatureModel,
+/// #     input: ModelView::Features, output: ModelView::Features,
+/// #     description: None,
+/// # };
+/// # let data = Dataset::new(gds::tbl_def!((value: i64 => [1, 3]))?);
+/// let meta = gds::meta_frame! {
+///     model: model,
+///     features: {
+///         "double" => col("value") * lit(2_i64),
+///         "large" => col("double").gt(lit(4_i64)),
+///     },
+///     plan: Plan::from_dataset(data).select_where("large"),
+/// }?;
+/// let result = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
+/// assert_eq!(result.base().row_count(), 1);
+/// # Ok(())
+/// # }
+/// ```
+#[macro_export]
+macro_rules! meta_frame {
+    (
+        model: $model:expr,
+        features: { $($name:expr => $expression:expr),* $(,)? },
+        plan: $plan:expr $(,)?
+    ) => {
+        $crate::meta_frame! {
+            model: $model,
+            seed: ::core::option::Option::None,
+            features: { $($name => $expression),* },
+            plan: $plan,
+        }
+    };
+    (
+        model: $model:expr,
+        seed: $seed:expr,
+        features: { $($name:expr => $expression:expr),* $(,)? },
+        plan: $plan:expr $(,)?
+    ) => {
+        $crate::collections::dataset::meta_frame::MetaFrame::build(
+            $model,
+            $seed,
+            ::std::vec![
+                $($crate::collections::dataset::plan::JudgmentInput::contingent(
+                    $crate::collections::dataset::feature::Feature::additive($name, $expression)
+                )),*
+            ],
+            $plan,
+        )
+    };
+}

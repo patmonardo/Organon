@@ -2,21 +2,19 @@
 //! The tiny fixture gives each document a self-link; no external parser is used.
 //! cargo run -p gds --example dataset_baseframe_query
 use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::base_frame::compute::Runner;
 use gds::collections::dataset::base_frame::{
-    gql_ir::{AstNode, Direction, LinkPattern, NodePattern, Property, ReturnItem},
     graph_source::{GraphSources, LinkSource, NodeSource},
     statement::Statement,
     BaseFrame,
 };
+use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
 use gds::collections::dataset::{
     corpus::Corpus,
-    feature::Feature,
     logic_frame::LogicFrame,
-    meta_frame::MetaFrame,
     model::{ModelId, ModelKind, ModelSpec, ModelView},
-    plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+    plan::{EvalMode, Plan, PlanEnv},
 };
+use gds::{gql_return, meta_frame};
 
 fn spec() -> ModelSpec {
     ModelSpec {
@@ -39,31 +37,9 @@ fn queried(corpus: &Corpus) -> Result<BaseFrame, Box<dyn std::error::Error>> {
         col("fileid").alias("target"),
     ]);
     let sources = GraphSources::new(NodeSource::from_lazy(nodes)?, LinkSource::from_lazy(links)?);
-    let ast = AstNode::Return {
-        input: Box::new(AstNode::Match {
-            start: NodePattern::new("a", None),
-            links: vec![LinkPattern {
-                variable: Some("r".into()),
-                label: None,
-                direction: Direction::Outgoing,
-                target: NodePattern::new("b", None),
-            }],
-        }),
-        columns: ["fileid", "text"]
-            .into_iter()
-            .map(|name| ReturnItem {
-                property: Property {
-                    variable: "b".into(),
-                    name: name.into(),
-                },
-                alias: name.into(),
-            })
-            .collect(),
-    };
-    let mut runner = Runner::new(Statement::new(ast, sources), None);
-    runner.run()?;
-    let base = runner.into_base()?;
-    Ok(base)
+    let query = matching(node("a"), [outgoing("r", node("b"))]);
+    let query = gql_return!(query; b.fileid as fileid, b.text as text);
+    Ok(Statement::new(query, sources).run_base(None, None)?)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -74,15 +50,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         base.row_count(),
         base.plan().kinds()
     );
-    let meta = MetaFrame::build(
-        spec(),
-        None,
-        vec![
-            JudgmentInput::contingent(Feature::additive("chars", col("text").str().len_chars())),
-            JudgmentInput::contingent(Feature::additive("long", col("chars").gt(lit(5u32)))),
-        ],
-        Plan::from_base(base).select_where("long"),
-    )?;
+    let meta = meta_frame! {
+        model: spec(),
+        features: {
+            "chars" => col("text").str().len_chars(),
+            "long" => col("chars").gt(lit(5u32)),
+        },
+        plan: Plan::from_base(base).select_where("long"),
+    }?;
     let logic = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
     let realized = logic.realized().expect("materialized LogicFrame");
     println!("MetaFrame admitted: {:?}", realized.admission().admitted());

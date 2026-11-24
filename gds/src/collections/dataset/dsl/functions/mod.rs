@@ -6,6 +6,7 @@
 pub mod core;
 pub mod expr;
 pub mod feature;
+pub mod graph;
 pub mod mode;
 pub mod model;
 pub mod program;

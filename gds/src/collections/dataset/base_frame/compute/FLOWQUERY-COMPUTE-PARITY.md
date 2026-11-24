@@ -68,3 +68,22 @@ The example constructs a tiny graph over Corpus documents, runs MATCH/RETURN,
 admits `chars` and `long` Features, filters by `long`, and opens the result as
 a LogicFrame. `compute/frame_tests.rs` checks the full handoff, replay, source
 identity refusal, and Preview behavior.
+
+
+## Small authoring helpers
+
+`dsl::functions::graph::{node, outgoing, incoming, matching}` construct the
+existing NodePattern, LinkPattern and AstNode values. `with_label`, `with_type`
+and existing property constraints refine them. `gql_return!` only expands into
+`Property::new(...).alias(...)` and `AstNode::returning(...)`:
+
+```rust,ignore
+let query = matching(node("a"), [outgoing("r", node("b"))]);
+let query = gql_return!(query; b.fileid as fileid, b.text as text);
+let base = Statement::new(query, sources).run_base(None, None)?;
+```
+
+Use the typed methods directly for dynamic property names and aliases.
+`Statement::run_base` delegates to the same Runner as `Statement::run`; both
+preserve argument and cancellation handling. The explicit binding-registry
+path remains `Runner::run_with_bindings` followed by `into_base`.
