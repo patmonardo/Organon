@@ -542,6 +542,11 @@ impl ConceptDriver for ModelFrames {
         frames: &ConceptFrames,
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        if view == "structures" {
+            return FeatStructFrames::graph_sources(
+                frames, Self::CONCEPT, STRUCTURE_NODES, STRUCTURE_EDGES,
+            );
+        }
         if view != "form" {
             return Err(refused(format!("unknown graph view `{view}`")));
         }

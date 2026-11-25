@@ -225,6 +225,14 @@ types near the top of `feature/frames.rs` are separate scaffolds; the saved
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy Signature tables read only for retirement errors |
 | `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |
 
+Query a saved stage with `FrameFolder::concept_frames` and the existing
+`ConceptFrames::query` API. Model's `structures` view reads the saved Seed
+and Essence. Feature's `marks` view reads the saved marks by Feature name.
+Both expose `FeatStructNode` occurrences and the stored `key`, `index`, and
+`value` links. Reentrance IDs are preserved as properties scoped to a
+structure. Run `cargo run -p gds --example dataset_saved_featstruct_gql`
+to follow saved attribute links across the three-stage fixture.
+
 The common node and edge schema for `FeatStruct` values is
 `FeatStructFrames::schemas()` in `feature/frames.rs`; Model uses it for seed and
 essence, Feature uses it for marks. `ModelFrames::schemas()`,
@@ -241,10 +249,13 @@ fingerprints and `history/<stage>.instance.parquet` for the Begin:End records
 last. A stage exists only when its instance record exists. `lf/` tables are
 written when the stage is saved with `write_logic_frame()`.
 
-For a concrete stage, inspect
-`gds/fixtures/collections/dataset/dataset_frame_folder/.frame/` or run
-`cargo run -p gds --example dataset_frame_inspect -- gds/fixtures/collections/dataset/dataset_frame_folder`
-from the repo root.
+Run `cargo run -p gds --example dataset_frame_inspect` to inspect the
+complete fixture under `gds/fixtures/collections/dataset/dataset_logic_frame_folder/`.
+It contains the stage produced by `dataset_logic_gql`, including Corpus,
+Language, and Logic tables. To regenerate it, run that example and copy
+the verified `.frame` from the temporary Dataset it prints.
+Pass `-- gds/fixtures/collections/dataset/dataset_frame_folder` to inspect
+the original three-stage BaseFrame–MetaFrame fixture.
 The older `FRAME-PROTOCOL-DESIGN-NOTE.md` is a draft of the intended split;
 use this map and the source above for current implementation behavior.
 

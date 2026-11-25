@@ -1,8 +1,9 @@
 //! Logic: actual module admission, Corpus truth, proof attempts and GQL receipts.
 //! cargo run -p gds --example dataset_logic_gql
+//! Saves a fresh .frame under the system temp directory for inspection.
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    core::{frame::ConceptDriver, taxonomy::Taxonomy},
+    core::{folder::FrameFolder, frame::ConceptDriver, taxonomy::Taxonomy},
     corpus::{Corpus, LayerForm, ValueReading},
     dsl::functions::graph::{gql_col, matching, node, outgoing},
     language::{
@@ -201,7 +202,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Replay::Holds means the premises and outcome agree on replay, including an unproved attempt.");
     println!("Admission verification needs the Language modules and Corpus; replay needs the layer reading.");
     println!("The graph view alone cannot certify those external grounds.");
-    println!("The view is read-only. Existing schemas and frame/folder services are unchanged.");
-    println!("No folder was opened and no files were saved by this walkthrough.");
+    println!("\n5. Save the whole stage, then reopen and verify its record.");
+    let output = std::env::temp_dir().join(format!("organon-logic-gql-{}", uuid::Uuid::new_v4()));
+    let saved_stage = {
+        let folder = FrameFolder::open(&output)?;
+        folder.write_logic_frame(&frame)?
+    };
+    let folder = FrameFolder::open(&output)?;
+    folder.verify()?;
+    println!("Verified stage {saved_stage} with Corpus, Language, and Logic tables.");
+    println!("{}", folder.inspect()?);
+    println!("Saved Dataset: {}", output.display());
+    println!(
+        "Inspect again with: cargo run -p gds --example dataset_frame_inspect -- {:?}",
+        output
+    );
     Ok(())
 }

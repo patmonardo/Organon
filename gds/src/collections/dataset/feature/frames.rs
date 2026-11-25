@@ -664,6 +664,53 @@ pub struct FeatStructFrames {
 }
 
 impl FeatStructFrames {
+    /// Project the stored structural edges. Reentrance IDs remain properties
+    /// on their saved occurrences, scoped by the structure ID.
+    pub(crate) fn graph_sources(
+        frames: &ConceptFrames,
+        concept: &str,
+        node_table: &str,
+        edge_table: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        use crate::collections::dataframe::{col, concat_str, lit};
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        let table = |name: &str| {
+            frames.get(name).ok_or_else(|| FrameError::MissingFrame {
+                concept: concept.into(),
+                frame: name.into(),
+            })
+        };
+        let id = |node: &str| {
+            concat_str(
+                &[
+                    col("struct_id").str().len_bytes().cast(DataType::String),
+                    lit(":"),
+                    col("struct_id"),
+                    lit(":"),
+                    col(node).cast(DataType::String),
+                ],
+                "",
+                false,
+            )
+        };
+        let nodes = table(node_table)?.lazy().with_columns_exprs(vec![
+            id("node_id").alias("id"),
+            lit("FeatStructNode").alias("label"),
+        ]);
+        let links = table(edge_table)?.lazy().with_columns_exprs(vec![
+            id("child_node_id").alias("id"),
+            id("parent_node_id").alias("source"),
+            id("child_node_id").alias("target"),
+            col("edge_kind").alias("kind"),
+        ]);
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes)?,
+            LinkSource::from_lazy(links)?,
+        ))
+    }
+
     /// The frames of these structures, each under its own `struct_id`.
     pub fn from_structs<'a>(structs: impl IntoIterator<Item = (&'a str, &'a FeatStruct)>) -> Self {
         let mut out = Self::default();
@@ -932,6 +979,9 @@ impl ConceptDriver for FeatureFrames {
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
         use crate::collections::dataframe::{col, concat_str, lit};
         use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+        if view == "marks" {
+            return FeatStructFrames::graph_sources(frames, Self::CONCEPT, MARK_NODES, MARK_EDGES);
+        }
         if view != "dependencies" {
             return Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")));
         }

@@ -790,7 +790,7 @@ impl FrameFolder {
     }
 
     /// The frames of a Concept as stored: fixed tables plus indexed Object Frames.
-    fn concept_frames<D: ConceptDriver>(
+    pub fn concept_frames<D: ConceptDriver>(
         &self,
         level: &str,
         stage: usize,
