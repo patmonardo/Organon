@@ -102,6 +102,35 @@ Component view; it does not write changes back through Component validation.
 The graph view is an interpretation of Component state, not its persistence
 schema. GQL does not currently manage the Folder's stage lifecycle.
 
+## GQL–ML walkthroughs
+
+These expositions stay within the BaseFrame–MetaFrame dyad. GQL supplies graph
+bindings; ML authors Model–Feature–Plan work over that input. Run each with
+`cargo run -p gds --example <name>`:
+
+| Example | What to watch |
+|---|---|
+| [`dataset_gql_metaframe`](../examples/dataset_gql_metaframe.rs) | GQL input, Feature admission/refusal, queryable mediation, and executable Path |
+| [`dataset_gql_metaframe_saved`](../examples/dataset_gql_metaframe_saved.rs) | Save, reopen, replay, inspect saved Features, and continue from the saved appearance |
+| [`dataset_gql_ml_policies`](../examples/dataset_gql_ml_policies.rs) | Actual relationship properties feeding one reusable ML recipe under two selection policies |
+| [`dataset_gql_ml_appropriateness`](../examples/dataset_gql_ml_appropriateness.rs) | Feature proposals checked against Model Form, accumulated content, and available input; the same bytes Feature admitted in a separate Model |
+
+The policy example retains each matched Link's identity. Two Links connecting
+the same Document and Topic remain separate input occurrences. All three
+Feature definitions are admitted under both policies; the Plan's row selection
+changes with the minimum score. Feature admission and row selection are
+different operations. The score is an authored review convention.
+
+The appropriateness example declares a Model-level measurement unit. Form
+licenses characters and bytes, but the first compatible proposal establishes
+characters in the accumulated content. The bytes proposal is appropriate to
+Form yet contradicts that content. A third proposal exceeds Form, and a fourth
+cannot resolve its missing input column. GQL reads the distinct decision
+grounds from the Feature Objects. These are checks of supplied structural
+proposals and executable operations; the runtime does not infer a proposal's
+meaning from its expression. Running the unchanged bytes Feature in a separate
+Model shows why admission depends on context.
+
 ## Reading order
 
 1. [`core/frame.rs`](../src/collections/dataset/core/frame.rs): `ConceptDriver`,

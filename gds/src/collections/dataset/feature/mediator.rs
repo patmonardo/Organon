@@ -321,6 +321,60 @@ impl RationalMediatingFrame {
         &self.bindings
     }
 
+    /// A read-only graph of the report's binding records. Nodes identify typed
+    /// Model/Feature/Plan endpoints; Links preserve relation names and labels.
+    /// This describes recorded mediation, not an executable Polars plan or a
+    /// complete inventory of the stage. Provenance records remain separate.
+    pub fn binding_sources(
+        &self,
+    ) -> Result<
+        crate::collections::dataset::base_frame::graph_source::GraphSources,
+        crate::collections::dataset::core::frame::FrameError,
+    > {
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        use crate::collections::dataset::core::table::Table;
+        use std::collections::BTreeSet;
+        let endpoints: BTreeSet<_> = self
+            .bindings
+            .iter()
+            .flat_map(|b| [&b.from, &b.to])
+            .collect();
+        // Type is part of identity: Model("x") is not Feature("x").
+        let id =
+            |mediator: &MediatorId| format!("{}:{}", mediator.kind().as_str(), mediator.value());
+        let nodes = Table::new("feature")
+            .text("id", endpoints.iter().map(|m| id(m)))
+            .text("name", endpoints.iter().map(|m| m.value()))
+            .text(
+                "label",
+                endpoints.iter().map(|m| match m.kind() {
+                    MediatorKind::Model => "Model",
+                    MediatorKind::Feature => "Feature",
+                    MediatorKind::Plan => "Plan",
+                }),
+            )
+            .build()?;
+        let links = Table::new("feature")
+            .text(
+                "id",
+                (0..self.bindings.len()).map(|i| format!("binding:{i}")),
+            )
+            .text("source", self.bindings.iter().map(|b| id(&b.from)))
+            .text("target", self.bindings.iter().map(|b| id(&b.to)))
+            .text("kind", self.bindings.iter().map(|b| b.relation.as_str()))
+            .opt_text(
+                "label",
+                self.bindings.iter().map(|b| b.label.clone()).collect(),
+            )
+            .build()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+
     pub fn provenance(&self) -> &[MediatorProvenance] {
         &self.provenance
     }
@@ -525,6 +579,104 @@ impl FeatureMediationMoment {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn binding_graph_preserves_typed_endpoints_and_repeated_binding_records() {
+        use crate::collections::dataset::base_frame::statement::Statement;
+        use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+        let binding = FeatureMediatingBinding::from_model(
+            MediatorId::model("same"),
+            MediatorId::feature("same"),
+        )
+        .binding
+        .with_label("declared");
+        let report = RationalMediatingFrame::new()
+            .with_binding(binding.clone())
+            .with_binding(binding)
+            .with_binding(
+                FeatureMediatingBinding::toward_plan(
+                    MediatorId::feature("same"),
+                    MediatorId::plan("same"),
+                )
+                .binding,
+            );
+        let sources = report.binding_sources().unwrap();
+        let graph = sources.collect_graph().unwrap();
+        assert_eq!(graph.nodes().row_count(), 3);
+        assert_eq!(graph.links().row_count(), 3);
+        let query = crate::gql_return!(matching(node("m").with_label("Model"), [
+            outgoing("r", node("f").with_label("Feature")).with_type("conditions"),
+        ]); m.name as model, f.name as feature, r.label as label);
+        let result = Statement::new(query, sources).run(None, None).unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of("feature", "result", &result);
+        assert_eq!(rows.text("model").unwrap(), ["same", "same"]);
+        assert_eq!(rows.text("feature").unwrap(), ["same", "same"]);
+        assert_eq!(rows.text("label").unwrap(), ["declared", "declared"]);
+        let empty = RationalMediatingFrame::new()
+            .binding_sources()
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        assert_eq!(empty.nodes().row_count(), 0);
+        assert_eq!(empty.links().row_count(), 0);
+    }
+
+    #[test]
+    fn binding_graph_reports_actual_model_feature_plan_admission_without_changing_it() {
+        use crate::collections::dataframe::{col, lit};
+        use crate::collections::dataset::{
+            base_frame::statement::Statement,
+            dsl::functions::graph::{matching, node, outgoing},
+            feature::Feature,
+            meta_frame::MetaFrame,
+            model::{ModelId, ModelKind, ModelSpec, ModelView},
+            plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+            Dataset,
+        };
+        let source = Dataset::new(crate::tbl_def!((text: ["value"])).unwrap());
+        let meta = MetaFrame::build(
+            ModelSpec {
+                id: ModelId("same".into()),
+                kind: ModelKind::FeatureModel,
+                input: ModelView::Features,
+                output: ModelView::Features,
+                description: None,
+            },
+            None,
+            vec![
+                JudgmentInput::contingent(Feature::additive("same", lit(1i64))),
+                JudgmentInput::contingent(Feature::additive("unavailable", col("missing"))),
+            ],
+            Plan::from_dataset(source).named("same"),
+        )
+        .unwrap();
+        let stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
+        let before = stage.appearance().table().fingerprint();
+        assert_eq!(stage.admission().refused().len(), 1);
+        let report = stage.mediation();
+        let sources = report.binding_sources().unwrap();
+        sources.collect_graph().unwrap();
+        let query = crate::gql_return!(matching(node("m").with_label("Model"), [
+            outgoing("r", node("f").with_label("Feature")).with_type("conditions"),
+            outgoing("s", node("p").with_label("Plan")).with_type("projects"),
+        ]); m.name as model, f.name as feature, p.name as plan);
+        let result = Statement::new(query, sources.clone())
+            .run(None, None)
+            .unwrap();
+        assert_eq!(result.row_count(), 1);
+        let query = crate::gql_return!(matching(node("m").with_label("Model"), [
+            outgoing("r", node("f").with_label("Feature")).with_type("conditions"),
+        ]); f.name as feature);
+        assert_eq!(
+            Statement::new(query, sources)
+                .run(None, None)
+                .unwrap()
+                .row_count(),
+            2
+        );
+        assert_eq!(stage.appearance().table().fingerprint(), before);
+        assert_eq!(report.bindings().len(), 3);
+    }
 
     #[test]
     fn mediator_kind_exposes_dialectical_evolution_path() {

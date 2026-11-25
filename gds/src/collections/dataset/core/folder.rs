@@ -1818,6 +1818,82 @@ mod tests {
     }
 
     #[test]
+    fn gql_fed_dyad_replays_from_disk_and_continues_from_its_saved_appearance() {
+        use crate::collections::dataset::base_frame::{kg::KnowledgeGraph, statement::Statement};
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let dot = Dot::new();
+        let expected = {
+            let nodes = tbl_def!((id: ["a", "b", "c"]),
+                (label: ["Document", "Document", "Document"]),
+                (text: ["concept", "judgment", "draft"]),
+                (status: ["published", "published", "draft"]))
+            .unwrap();
+            let graph =
+                KnowledgeGraph::new(nodes, KnowledgeGraph::empty().unwrap().links().clone())
+                    .unwrap();
+            let query = crate::gql_return!(matching(node("d").with_label("Document")
+                .with_property("status", lit("published")), []);
+                d.id as fileid, d.text as text);
+            let input = Statement::new(query, graph.sources())
+                .run_base(None, None)
+                .unwrap();
+            let stage = run(MetaFrame::build(
+                spec("saved-gql"),
+                None,
+                vec![
+                    JudgmentInput::contingent(Feature::additive(
+                        "chars",
+                        col("text").str().len_chars(),
+                    )),
+                    JudgmentInput::contingent(Feature::additive(
+                        "long",
+                        col("chars").gt(lit(7u32)),
+                    )),
+                ],
+                Plan::from_base(input)
+                    .select_where("long")
+                    .project(["fileid", "text", "chars"]),
+            )
+            .unwrap()
+            .with_schema(MeaningSchema::new().atoms("domain", ["text"])));
+            let folder = FrameFolder::open(&dot.0).unwrap();
+            folder.write_stage(&stage).unwrap();
+            folder.verify().unwrap();
+            stage.appearance().table().fingerprint()
+        };
+        let folder = FrameFolder::open(&dot.0).unwrap();
+        let base = folder.read_base(0).unwrap();
+        assert_eq!(base.fingerprint(), expected);
+        assert_eq!(base.path().collect().unwrap().fingerprint(), expected);
+        let resumed = folder.resume().unwrap();
+        assert!(resumed.model.schema.is_some());
+        let next = run(resumed
+            .then(
+                spec("scored-gql"),
+                vec![JudgmentInput::contingent(Feature::additive(
+                    "score",
+                    col("chars") * lit(2u32) + lit(1u32),
+                ))],
+                |plan| plan.project(["fileid", "text", "score"]),
+            )
+            .unwrap());
+        assert_eq!(
+            next.appearance()
+                .table()
+                .get_column("score")
+                .unwrap()
+                .u32()
+                .unwrap()
+                .get(0),
+            Some(17)
+        );
+        assert_eq!(next.history().last().unwrap().beginning, expected);
+        assert_eq!(folder.write_stage(&next).unwrap(), 1);
+        assert_eq!(folder.stage_count().unwrap(), 2);
+        folder.verify().unwrap();
+    }
+
+    #[test]
     fn a_stage_is_written_across_the_frames_and_read_back() {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).expect("opened");

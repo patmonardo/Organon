@@ -104,6 +104,28 @@ executable computation. No new optimizer, persistence schema or folder layout is
 introduced. Layer: Kernel. Target: conceptual validity, checked against actual
 execution, unchanged Object Frames and existing restoration rules.
 
+`MetaFrameMaterialization::mediation().binding_sources()` now makes the existing
+Model–Feature–Plan binding report queryable. Its graph contains typed binding
+endpoints and recorded relation names: Model `conditions` every submitted Feature,
+and admitted Features `projects` toward Plan. Refused Features retain their Model
+binding without a Plan binding. This is a view of the report, not a complete stage
+inventory or a new execution controller; report provenance stays separate.
+`dataset_gql_metaframe` carries a GQL-produced BaseFrame into `Plan::from_base`,
+executes named Features under a Model Form, queries the resulting bindings, and
+inspects/replays the Polars realization through the BaseFrame Path. The ML Plan
+and its lowered Path retain their distinct responsibilities.
+
+`MetaFrameMaterialization::inspect()` borrows that realized BaseFrame–MetaFrame
+stage and keeps both sides explicit: `base()` exposes Node/Link/Path realization,
+`meta()` exposes Model/Feature/Plan determination, and `admission()` exposes the
+recorded decisions. Display includes the output schema, authored Plan/source,
+Feature decisions with refusal grounds, derived dependency order and operators.
+Formatting does not evaluate, optimize, serialize or save a plan. Dependency
+order includes refused definitions and is not a runtime event trace. The source
+description refers to the authored source, not a retained copy of every resolved
+input or Preview slice. Begin/End fingerprints are the actual recorded receipts.
+The existing `dataset_gql_metaframe` walkthrough demonstrates this inspection.
+
 CorpusFrames supplies a read-only `provenance` view over the existing six Object
 Frames. Corpus owns Source, Document and Layer nodes; Documents are `GROUNDED_IN`
 Sources and own Annotations through `HAS_ANNOTATION`. Annotations link to layers
@@ -225,3 +247,16 @@ For a concrete stage, inspect
 from the repo root.
 The older `FRAME-PROTOCOL-DESIGN-NOTE.md` is a draft of the intended split;
 use this map and the source above for current implementation behavior.
+
+For a GQL-fed BaseFrame–MetaFrame round trip, run
+`cargo run -p gds --example dataset_gql_metaframe_saved`.
+The walkthrough saves a stage, drops the live values, reconstructs its
+BaseFrame, replays its Path, queries its saved Feature Objects, and resumes
+into a second MetaFrame. It uses a new temporary folder and removes it at exit.
+
+Path replay and stage continuation are distinct operations. In this example,
+the saved Path includes the original in-memory graph snapshot and its GQL
+selection. `Resumed::then` instead starts from the saved Node appearance;
+it does not compose the previous Path. The resumed materialization starts a
+new local history, so its inspection index can be zero even when it is saved
+in folder stage one. Neither operation merges BaseFrame and MetaFrame.
