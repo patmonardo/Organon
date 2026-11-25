@@ -25,7 +25,7 @@ for that structure; those names do not define the architectural Mark.
 
 | ALE | Organon | State |
 |---|---|---|
-| `T sub [S1, S2]`: immediate subtypes; transitive closure computed by the compiler | `Taxonomy` over `core::dag::Dag`; closure table in `core::dag_frame` | *built* |
+| `T sub [S1, S2]`: immediate subtypes; transitive closure computed by the compiler | Historical `Taxonomy` over `Dag`; current graph is `core::graph::Graph`, with derived closure in `core::dag` | *built* |
 | `bot`, the unique most general type | `BOT`, added implicitly as the root; nothing may be above it | *built* |
 | bounded completeness: two types with a common subtype have a unique most general one | `Taxonomy::from_dag` refuses otherwise, naming the candidates | *built* |
 | patch a violation by adding a join type (`e` below `a` and `b`, above `c` and `d`) | the error names the join; `repair_edges` writes the edges | *built* |

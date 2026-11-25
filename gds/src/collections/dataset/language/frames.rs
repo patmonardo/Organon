@@ -523,6 +523,165 @@ impl Columns {
 impl ConceptDriver for LanguageFrames {
     const CONCEPT: &'static str = "language";
 
+    /// Module Objects and their owned references/payload entries. Reconstruction
+    /// checks module fingerprints before any of these records are queried.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        if view != "modules" {
+            return Err(refused(format!("unknown graph view `{view}`")));
+        }
+        Self::from_frames(frames)?;
+        let c = Self::CONCEPT;
+        // IDs denote local occurrences, not identities across independent views.
+        let mut nodes = vec![(
+            "language".to_string(),
+            "Language",
+            BTreeMap::<&str, String>::new(),
+            None,
+            None,
+            None,
+        )];
+        let mut links = Vec::<(String, &'static str, String)>::new();
+        let headers = frames.rows(c, MODULES)?;
+        let ids = headers.text("id")?;
+        let cutoffs = headers.opt_u64("cutoff")?;
+        let mut owners = BTreeMap::new();
+        let properties = [
+            "kind",
+            "content",
+            "step",
+            "derivation",
+            "fingerprint",
+            "payload",
+            "unk_label",
+            "default_tag",
+        ];
+        let columns: BTreeMap<_, _> = properties
+            .into_iter()
+            .map(|name| Ok((name, headers.opt_text(name)?)))
+            .collect::<Result<_, FrameError>>()?;
+        for (position, name) in ids.iter().enumerate() {
+            let id = format!("module:{position}");
+            let mut values = BTreeMap::from([("name", name.clone())]);
+            for property in properties {
+                if let Some(value) = &columns[property][position] {
+                    values.insert(property, value.clone());
+                }
+            }
+            nodes.push((
+                id.clone(),
+                "LanguageModule",
+                values,
+                Some(position as u64),
+                None,
+                cutoffs[position],
+            ));
+            owners.insert(name.clone(), id.clone());
+            links.push(("language".into(), "HAS_MODULE", id));
+        }
+        // These are reference Objects. Their presence does not execute a module,
+        // establish a port dependency or re-check the current external Corpus.
+        for (table, label, relation, properties) in [
+            (
+                SELECTION,
+                "CorpusWitness",
+                "FITTED_FROM",
+                vec!["kind", "key", "value"],
+            ),
+            (
+                PORTS,
+                "Port",
+                "HAS_PORT",
+                vec!["direction", "attribute", "sort"],
+            ),
+            (COUNTS, "VocabularyEntry", "COUNTS", vec!["token"]),
+            (LEXICON, "LexiconEntry", "MAPS", vec!["word", "tag"]),
+        ] {
+            let rows = frames.rows(c, table)?;
+            let modules = rows.text("module")?;
+            let columns: BTreeMap<_, _> = properties
+                .iter()
+                .map(|&name| Ok((name, rows.text(name)?)))
+                .collect::<Result<_, FrameError>>()?;
+            let positions = if table == PORTS {
+                rows.u64("position")?
+            } else {
+                (0..modules.len() as u64).collect()
+            };
+            let counts = if table == COUNTS {
+                rows.u64("count")?.into_iter().map(Some).collect()
+            } else {
+                vec![None; modules.len()]
+            };
+            for (index, module) in modules.iter().enumerate() {
+                let id = format!("{table}:{index}");
+                let values = properties
+                    .iter()
+                    .map(|&property| (property, columns[property][index].clone()))
+                    .collect();
+                nodes.push((
+                    id.clone(),
+                    label,
+                    values,
+                    Some(positions[index]),
+                    counts[index],
+                    None,
+                ));
+                let owner = owners
+                    .get(module)
+                    .ok_or_else(|| refused(format!("missing module `{module}`")))?;
+                links.push((owner.clone(), relation, id));
+            }
+        }
+        let mut table = Table::new(c)
+            .text("id", nodes.iter().map(|n| n.0.clone()))
+            .text("label", nodes.iter().map(|n| n.1))
+            .opt_u64("position", nodes.iter().map(|n| n.3).collect())
+            .opt_u64("count", nodes.iter().map(|n| n.4).collect())
+            .opt_u64("cutoff", nodes.iter().map(|n| n.5).collect());
+        for property in [
+            "name",
+            "kind",
+            "content",
+            "step",
+            "derivation",
+            "fingerprint",
+            "payload",
+            "unk_label",
+            "default_tag",
+            "key",
+            "value",
+            "direction",
+            "attribute",
+            "sort",
+            "token",
+            "word",
+            "tag",
+        ] {
+            table = table.opt_text(
+                property,
+                nodes.iter().map(|n| n.2.get(property).cloned()).collect(),
+            );
+        }
+        let nodes = table.build()?;
+        let links = Table::new(c)
+            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+            .text("source", links.iter().map(|l| l.0.clone()))
+            .text("kind", links.iter().map(|l| l.1))
+            .text("target", links.iter().map(|l| l.2.clone()))
+            .build()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         let closed = |name: &str, columns: &[&str]| {
@@ -946,6 +1105,92 @@ mod driver_tests {
                 .requiring(Port::new("pos", "N").in_tagset(tagset()))
                 .providing(Port::new("tree", "word")),
         ]
+    }
+
+    #[test]
+    fn module_graph_preserves_corpus_witnesses_ports_and_fitted_entries() {
+        use crate::collections::dataset::dsl::functions::graph::{
+            gql_col, matching, node, outgoing,
+        };
+        let before = LanguageFrames { modules: modules() };
+        let frames = before.frames().unwrap();
+        let fingerprint = frames.fingerprint();
+        LanguageFrames::graph_sources(&frames, "modules")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        let query = crate::gql_return!(matching(node("m").with_label("LanguageModule"), [
+            outgoing("r", node("w").with_label("CorpusWitness")).with_type("FITTED_FROM"),
+        ]).where_expr(gql_col("w", "kind").eq(crate::collections::dataframe::lit("document")));
+            m.name as module, w.key as fileid, w.value as hash);
+        assert_eq!(
+            frames
+                .query::<LanguageFrames>("modules", query, None)
+                .unwrap()
+                .row_count(),
+            4
+        );
+        let query = crate::gql_return!(matching(node("m"), [
+            outgoing("r", node("p").with_label("Port")).with_type("HAS_PORT"),
+        ]).where_expr(gql_col("p", "direction").eq(crate::collections::dataframe::lit("requires")));
+            m.name as module, p.attribute as attribute, p.sort as sort);
+        let result = frames
+            .query::<LanguageFrames>("modules", query, None)
+            .unwrap();
+        assert_eq!(
+            Rows::of("language", "result", result.dataframe())
+                .text("attribute")
+                .unwrap(),
+            ["pos"]
+        );
+        let query = crate::gql_return!(matching(node("v").with_label("VocabularyEntry"), []); v.token as token, v.count as count);
+        assert_eq!(
+            frames
+                .query::<LanguageFrames>("modules", query, None)
+                .unwrap()
+                .row_count(),
+            6
+        );
+        assert_eq!(frames.fingerprint(), fingerprint);
+        let restored = LanguageFrames::from_frames(&frames).unwrap();
+        assert_eq!(
+            restored.modules[0].to_record(),
+            before.modules[0].to_record()
+        );
+    }
+
+    #[test]
+    fn module_graph_rechecks_fingerprints_and_preserves_an_empty_language() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let frames = (LanguageFrames { modules: modules() }).frames().unwrap();
+        let query = crate::gql_return!(matching(node("m").with_label("LanguageModule"), []); m.name as module);
+        assert!(frames
+            .query::<LanguageFrames>("unknown", query.clone(), None)
+            .is_err());
+        let edited = frames.replacing(
+            LEXICON,
+            frames
+                .get(LEXICON)
+                .unwrap()
+                .with_columns(&[crate::collections::dataframe::lit("changed").alias("tag")])
+                .unwrap(),
+        );
+        assert!(edited
+            .query::<LanguageFrames>("modules", query.clone(), None)
+            .is_err());
+        let empty = (LanguageFrames { modules: vec![] }).frames().unwrap();
+        let graph = LanguageFrames::graph_sources(&empty, "modules")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        assert_eq!(graph.nodes().row_count(), 1);
+        assert_eq!(
+            empty
+                .query::<LanguageFrames>("modules", query, None)
+                .unwrap()
+                .row_count(),
+            0
+        );
     }
 
     #[test]

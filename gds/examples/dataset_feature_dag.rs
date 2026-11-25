@@ -10,7 +10,7 @@
 //!   cargo run -p gds --example dataset_feature_dag
 
 use gds::collections::dataframe::{col, lit};
-use gds::collections::dataset::core::dag_frame::closure;
+use gds::collections::dataset::core::dag::closure;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;

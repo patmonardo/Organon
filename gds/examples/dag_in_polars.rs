@@ -22,7 +22,7 @@ use std::time::Instant;
 use gds::collections::dataframe::pl::JoinArgs;
 use gds::collections::dataframe::{col, GDSDataFrame, JoinType};
 use gds::collections::dataset::core::graph::Graph;
-use gds::collections::dataset::core::dag_frame::{
+use gds::collections::dataset::core::dag::{
     closure, layers, roll_up, DAG_ANCESTOR_COLUMN, DAG_DEPTH_COLUMN,
 };
 use gds::tbl_def;

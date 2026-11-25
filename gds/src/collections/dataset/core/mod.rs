@@ -9,7 +9,7 @@
 pub mod artifact;
 pub mod bus;
 pub mod catalog;
-pub mod dag_frame;
+pub mod dag;
 pub mod dataset;
 pub mod error;
 pub mod folder;
@@ -29,7 +29,7 @@ pub mod utils;
 pub use artifact::*;
 pub use bus::*;
 pub use catalog::*;
-pub use dag_frame::*;
+pub use dag::*;
 pub use dataset::*;
 pub use error::*;
 pub use folder::*;

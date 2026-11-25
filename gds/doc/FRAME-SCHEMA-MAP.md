@@ -1,5 +1,8 @@
 # Current `.frame` schema map
 
+For an overview of the Frame:Component twelve, Folder lifecycle, and GQL entry,
+see [Frame, Folder, and GQL](FRAME-FOLDER-GQL-GUIDE.md).
+
 The Component ownership boundary is specified in
 [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md).
 
@@ -37,7 +40,7 @@ construct and reconstruct object state. They have no independent pipeline stage
 lifecycle. `FrameFolder` writes and reads their tables under the owning root
 level and Component name. See the [terminology decision](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md#pipeline-frames-and-persisted-object-frames).
 
-### First in-memory framework migration
+### In-memory frames and Component graph views
 
 `core/frame.rs::ConceptFrames` now retains named BaseFrames. Its DataFrame
 accessors expose their Node appearances to the existing adapters and Parquet
@@ -60,8 +63,8 @@ stage-to-Object-container conversion instead of constructing FeatureEntry
 admission/status/mark records itself. Folder placement, layout versions and
 stage IO have not changed. Run `dataset_component_frames` to materialize real
 Features, query their dependency view and reconstruct them without opening a
-folder. Continue the migration one Component/view at a time, then replace the
-shared storage/lifecycle surface without changing those Component models.
+folder. Replacing the shared storage and lifecycle surface remains a possible
+future direction, not an implemented behavior or settled migration contract.
 
 ModelFrames now supplies the `form` view through the same query API. Its Model,
 attributes, permitted meanings, declared relations and taxonomy sorts are Nodes.
@@ -100,6 +103,60 @@ Plan continues to own admission/inference and lowering; Path retains the lowered
 executable computation. No new optimizer, persistence schema or folder layout is
 introduced. Layer: Kernel. Target: conceptual validity, checked against actual
 execution, unchanged Object Frames and existing restoration rules.
+
+CorpusFrames supplies a read-only `provenance` view over the existing six Object
+Frames. Corpus owns Source, Document and Layer nodes; Documents are `GROUNDED_IN`
+Sources and own Annotations through `HAS_ANNOTATION`. Annotations link to layers
+through `IN_LAYER` and retain spans, values and their full provenance tuple.
+Document and Annotation occurrence IDs are local to this view. Equal content
+hashes do not merge Document occurrences, and equal annotation values do not
+merge provenance records. Legacy Documents without fileids use content-hash keys;
+an ambiguous annotation reference is refused rather than assigned arbitrarily.
+The view checks Source/Document references and reuses layer Form reconstruction
+and guideline pin checks. Undeclared annotation layers have reference nodes but
+no invented Form. Layer membership does not establish value validity or guideline
+currency. Working text, extra Feature columns and taxonomy edges remain in their
+original Frames. Run `dataset_corpus_gql` for witnesses, two annotators and layer
+queries. Shared frame/folder code, persisted schemas and layout are unchanged.
+Layer: Kernel; target: conceptual validity, preserving empirical witnesses and
+the grounds of interpretation in queryable records.
+
+LanguageFrames supplies the `modules` view. Language owns ordered LanguageModule
+Objects; `FITTED_FROM` connects recorded Corpus witnesses, `HAS_PORT` connects
+provided/required ports, `COUNTS` exposes vocabulary observations, and `MAPS`
+exposes fitted lexicon entries. Module fingerprints are checked by the existing
+reconstruction path before querying. Witness references do not fetch or certify
+the current Corpus, and ports do not independently establish admission. Taxonomy
+and Feature-judgment payload internals remain in their original Frames. Run
+`dataset_language_gql` to fit modules, query their records, reconstruct them and
+run the restored tagger payload.
+
+LogicFrames supplies the `judgments` view. Logic owns admitted/refused
+ModuleJudgment occurrences, Formula Objects and ProofAttempt Objects; admitted
+judgments have `DEPENDS_ON` edges and proof attempts own ordered Assumptions.
+Refusal grounds, premises fingerprints, recorded proof outcomes and traces remain
+properties. Graph-reference checks reject dependencies on unadmitted modules.
+Reading a receipt does not verify admission, parse a formula or replay a proof:
+those operations need the Language/Corpus/layer inputs and stay with Logic.
+Formula source text and proof goals remain separate records; matching their text
+does not invent a Formula-to-proof identity. IDs in both views are local to one
+snapshot, not a cross-Corpus graph identity contract.
+
+LogicFrame delegates all three views through
+`query_component(LogicFrameComponent::{Corpus,Language,Logic}, view, query, args)`.
+The delegation lives in LogicFrame's existing `logic.rs`. Root Pipeline Frames
+do not acquire a `frames.rs`; that module belongs to Components.
+`component_frames` uses the same Component adapters that define persisted Objects.
+Both methods take read-only snapshots; query results are BaseFrames with executable
+Paths. Run `dataset_logic_gql` for an actual `meta_frame!` → LogicFrame process,
+module admission/refusal, model satisfaction, proof attempts, triad queries and
+proof replay. In this example, layer/tagset predicates provide the first-order
+reading; module ports do not automatically become FOL denotations. Existing
+schemas, layout, stage fingerprints and folder lifecycle are unchanged.
+
+These are Kernel changes aimed at conceptual validity: empirical inputs and
+results remain visible, judgments retain their grounds, and inspection is kept
+connected to explicit evaluation/replay rather than substituted for it.
 
 ## Three kinds of schema
 

@@ -13,17 +13,18 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::base_frame::{gql_ir::AstNode, source_provider::SourceArguments, BaseFrame};
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError};
 use crate::collections::dataset::corpus::{
-    Corpus, CorpusError, LayerError, LayerForm, DOCUMENT_COL_FILEID,
+    Corpus, CorpusError, CorpusFrames, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::language::module::{
     CorpusSelection, FeatureJudgment, LanguageModule,
 };
-use crate::collections::dataset::language::{Language, Structure};
+use crate::collections::dataset::language::{Language, LanguageFrames, Structure};
 use crate::collections::dataset::logic::{
-    Calculus, ConsequenceError, FirstOrder, Formula, Logic, ModuleRefusal, ProofTrace, Replay,
+    Calculus, ConsequenceError, FirstOrder, Formula, Logic, LogicFrames, ModuleRefusal, ProofTrace, Replay,
 };
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
@@ -208,6 +209,57 @@ pub struct LogicFrame<BF = BaseFrame, MF = MetaFrame> {
     beginning: String,
     /// The realized stage this Dyad came from, kept so the stage can be written to `.frame/`.
     realized: Option<MetaFrameMaterialization>,
+}
+
+/// Select one member of LogicFrame's Corpus–Language–Logic triad.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogicFrameComponent {
+    Corpus,
+    Language,
+    Logic,
+}
+
+impl<BF, MF> LogicFrame<BF, MF> {
+    /// A snapshot using the same Component adapters that define persisted
+    /// Objects. Calling this neither saves nor advances the LogicFrame.
+    pub fn component_frames(
+        &self,
+        component: LogicFrameComponent,
+    ) -> Result<ConceptFrames, FrameError> {
+        match component {
+            LogicFrameComponent::Corpus => {
+                CorpusFrames::new(self.corpus().clone(), self.layers().to_vec()).frames()
+            }
+            LogicFrameComponent::Language => LanguageFrames {
+                modules: self.language().modules().to_vec(),
+            }
+            .frames(),
+            LogicFrameComponent::Logic => LogicFrames::of(
+                self.logic(),
+                self.refused_modules(),
+                self.formulas().to_vec(),
+                self.proofs().to_vec(),
+            )
+            .frames(),
+        }
+    }
+
+    /// Read a Component-owned graph interpretation through the shared Frame
+    /// query API. The returned BaseFrame holds query results and their Path.
+    pub fn query_component(
+        &self,
+        component: LogicFrameComponent,
+        view: &str,
+        query: AstNode,
+        args: Option<&SourceArguments>,
+    ) -> Result<BaseFrame, FrameError> {
+        let frames = self.component_frames(component)?;
+        match component {
+            LogicFrameComponent::Corpus => frames.query::<CorpusFrames>(view, query, args),
+            LogicFrameComponent::Language => frames.query::<LanguageFrames>(view, query, args),
+            LogicFrameComponent::Logic => frames.query::<LogicFrames>(view, query, args),
+        }
+    }
 }
 
 impl<BF, MF> LogicFrame<BF, MF> {
@@ -1097,5 +1149,87 @@ mod tests {
             frame.first_order("ner", false),
             Err(LogicFrameError::UnknownLayer(_))
         ));
+    }
+}
+
+#[cfg(test)]
+mod component_query_tests {
+    use super::*;
+    use crate::collections::dataframe::col;
+    use crate::collections::dataset::{
+        corpus::Corpus,
+        dsl::functions::graph::{matching, node},
+        feature::Feature,
+        language::{CorpusSelection, LanguageModule, ModuleKind, ModuleProvenance, Port},
+        model::{ModelId, ModelKind, ModelSpec, ModelView},
+        plan::{EvalMode, JudgmentInput, PlanEnv},
+    };
+
+    #[test]
+    fn root_queries_delegate_to_all_three_components_without_changing_the_stage() {
+        let mut frame = LogicFrame::build(
+            Corpus::from_texts(&["one", "two"]).unwrap(),
+            ModelSpec {
+                id: ModelId("root-gql".into()),
+                kind: ModelKind::FeatureModel,
+                input: ModelView::Tokens,
+                output: ModelView::Features,
+                description: None,
+            },
+            None,
+            vec![JudgmentInput::contingent(Feature::additive(
+                "chars",
+                col("text").str().len_chars(),
+            ))],
+            |plan| plan,
+            &PlanEnv::new(),
+            EvalMode::Fit,
+        )
+        .unwrap();
+        let vocabulary = LanguageModule::vocabulary_from(
+            "vocabulary",
+            frame.corpus(),
+            CorpusSelection::of(frame.corpus()).unwrap(),
+            "fit",
+            &crate::collections::dataset::language::WhitespaceTokenizer,
+            1,
+        )
+        .unwrap();
+        let missing = LanguageModule::opaque(
+            "missing",
+            ModuleKind::Parser,
+            "v1",
+            ModuleProvenance::new(CorpusSelection::default(), "authored", "test"),
+        )
+        .requiring(Port::new("absent", "word"));
+        frame.admit_modules(vec![vocabulary, missing]).unwrap();
+        let end = frame.lf_end().unwrap();
+        for (component, view, label, expected) in [
+            (LogicFrameComponent::Corpus, "provenance", "Document", 2),
+            (
+                LogicFrameComponent::Language,
+                "modules",
+                "LanguageModule",
+                2,
+            ),
+            (LogicFrameComponent::Logic, "judgments", "ModuleJudgment", 2),
+        ] {
+            let before = frame.component_frames(component).unwrap().fingerprint();
+            let query = crate::gql_return!(matching(node("n").with_label(label), []); n.id as id);
+            let result = frame
+                .query_component(component, view, query.clone(), None)
+                .unwrap();
+            assert_eq!(result.row_count(), expected);
+            assert!(frame
+                .query_component(component, "unknown", query, None)
+                .is_err());
+            assert_eq!(
+                frame.component_frames(component).unwrap().fingerprint(),
+                before
+            );
+        }
+        assert_eq!(frame.lf_end().unwrap(), end);
+        assert_eq!(frame.history().len(), 1);
+        assert_eq!(frame.refused_modules().len(), 1);
     }
 }

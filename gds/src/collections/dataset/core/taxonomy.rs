@@ -33,7 +33,7 @@ use std::fmt;
 
 use crate::collections::dataframe::{col, GDSDataFrame, JoinType, UniqueKeepStrategy};
 use crate::collections::dataset::core::graph::{Graph, DagError, DagFrameError, DAG_NODE_COLUMN};
-use crate::collections::dataset::core::dag_frame::{
+use crate::collections::dataset::core::dag::{
     closure, reflexive_closure, DAG_ANCESTOR_COLUMN,
 };
 

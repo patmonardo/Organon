@@ -19,7 +19,8 @@ by retaining the Model's admissions, refusals, and revision evidence.
 - Taxonomy's concept hierarchy is retained as part of Kantian Logic, with
   operations needed by Model, Corpus, and Logic. Its sole
   graph representation is `core/graph.rs::Graph`, backed by one adjacency map.
-  `dag_frame.rs` remains for derived Polars closure and roll-up calculations;
+  `dag.rs` contains the derived Polars closure and roll-up calculations (formerly
+  `dag_frame.rs`);
   the slower alternate closure implementation was removed.
 - NLTK-style FOL/Lambda `Expression`, semantic evaluation, and provers. The
   Corpus first-order consequence path remains. No general typed FOL/Lambda
@@ -33,8 +34,9 @@ by retaining the Model's admissions, refusals, and revision evidence.
   `Workspace`), `core/signature.rs`, `language/ale.rs`, and the ALE timing example.
 - `MeaningSchema` conversion to ALE Signature and description-derived marks,
   `JudgmentInput::described`, and ALE description entailment in Logic.
-- The separate `core/dag.rs` object. Cycle checks, ordering, and frame
-  serialization now use the graph in `core/graph.rs`.
+- The former separate `core/dag.rs` object. Cycle checks, ordering, and frame
+  serialization now use the graph in `core/graph.rs`; the current `core/dag.rs`
+  is the renamed Polars calculation module, not that removed object.
 
 A saved ALE Signature is recognized as a legacy payload and explicitly refused
 with `ModuleError::RetiredSignature`. It is not silently reinterpreted.

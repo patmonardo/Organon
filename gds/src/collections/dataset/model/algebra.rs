@@ -22,7 +22,7 @@ use std::fmt;
 use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType};
 use crate::collections::dataset::core::graph::DagFrameError;
-use crate::collections::dataset::core::dag_frame::closure;
+use crate::collections::dataset::core::dag::closure;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
