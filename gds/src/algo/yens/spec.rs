@@ -202,19 +202,11 @@ pub struct YensMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn checked_u64(value: MappedNodeId) -> u64 {
-    value.get()
-}
-
-fn spec_path_to_core(path: &YensPathResult) -> PathResult {
-    let source = checked_u64(path.source_node);
-    let target = checked_u64(path.target_node);
-    let path_ids = path.node_ids.iter().copied().map(checked_u64).collect();
-
+fn mapped_path(path: &YensPathResult) -> PathResult<MappedNodeId> {
     PathResult {
-        source,
-        target,
-        path: path_ids,
+        source: path.source_node,
+        target: path.target_node,
+        path: path.node_ids.clone(),
         cost: path.total_cost,
     }
 }
@@ -252,7 +244,13 @@ impl YensResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let paths: Vec<PathResult> = self.result.paths.iter().map(spec_path_to_core).collect();
+        self.build_mapped_result().map(PathFindingResult::from)
+    }
+
+    pub(crate) fn build_mapped_result(
+        self,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
+        let paths = self.result.paths.iter().map(mapped_path).collect();
 
         let additional = HashMap::from([
             (
@@ -329,10 +327,7 @@ define_algorithm_spec! {
                 .collect()
         };
 
-        let (orientation, direction_byte) = match parsed_config.direction.to_ascii_lowercase().as_str() {
-            "incoming" => (Orientation::Reverse, 1u8),
-            _ => (Orientation::Natural, 0u8),
-        };
+        let orientation = match parsed_config.direction.to_ascii_lowercase().as_str() { "incoming" => Orientation::Reverse, _ => Orientation::Natural };
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -353,7 +348,7 @@ define_algorithm_spec! {
         let result = storage.compute_yens(
             &mut computation,
             Some(graph.as_ref()),
-            direction_byte,
+            0, // The graph view already has the requested orientation.
             &mut progress_tracker,
             &termination_flag,
         )?;

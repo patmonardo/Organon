@@ -8,6 +8,7 @@ use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
+use crate::types::graph::MappedNodeId;
 use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::DefaultGraphStore;
 use std::collections::HashMap;
@@ -24,6 +25,8 @@ use crate::task::progress::{TaskRegistryFactory, Tasks};
 pub struct PCSTreeBuilder<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     prizes: Vec<f64>,
+    prize_property: Option<String>,
+    relationship_types: HashSet<RelationshipType>,
     relationship_weight_property: Option<String>,
     concurrency: usize,
     /// Progress tracking components
@@ -36,6 +39,8 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
         Self {
             graph_store,
             prizes: Vec::new(),
+            prize_property: None,
+            relationship_types: HashSet::new(),
             relationship_weight_property: None,
             concurrency: 4,
             task_registry_factory: None,
@@ -51,6 +56,20 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
     /// Must be provided and length must match node count at execution time.
     pub fn prizes(mut self, prizes: Vec<f64>) -> Self {
         self.prizes = prizes;
+        self.prize_property = None;
+        self
+    }
+
+    /// Read prizes from a numeric node property in the graph store's mapped ID order.
+    pub fn prize_property(mut self, property: &str) -> Self {
+        self.prize_property = Some(property.to_owned());
+        self.prizes.clear();
+        self
+    }
+
+    /// Restrict the tree to these relationship types. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.relationship_types = RelationshipType::list_of(types).into_iter().collect();
         self
     }
 
@@ -81,14 +100,16 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
         self
     }
     fn validate(&self) -> Result<()> {
-        let config = PCSTreeConfig {
-            prizes: self.prizes.clone(),
-            relationship_weight_property: self.relationship_weight_property.clone(),
-        };
-
-        config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
+        if let Some(property) = &self.prize_property {
+            ConfigValidator::non_empty_string(property, "prize_property")?;
+        } else if self.prizes.is_empty() {
+            return Err(AlgorithmError::Execution(
+                "prizes must be provided and non-empty".to_owned(),
+            ));
+        }
+        if let Some(property) = &self.relationship_weight_property {
+            ConfigValidator::non_empty_string(property, "relationship_weight_property")?;
+        }
 
         if self.concurrency == 0 {
             return Err(AlgorithmError::Execution(
@@ -106,7 +127,11 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
 
         // PCST works on undirected graphs.
         // Use all relationship types by default.
-        let rel_types: HashSet<RelationshipType> = self.graph_store.relationship_types();
+        let rel_types = if self.relationship_types.is_empty() {
+            self.graph_store.relationship_types()
+        } else {
+            self.relationship_types
+        };
 
         let graph_view = if let Some(prop) = self.relationship_weight_property.as_ref() {
             let selectors: HashMap<RelationshipType, String> = rel_types
@@ -141,10 +166,35 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
             ));
         }
 
-        if self.prizes.len() != node_count {
+        let prizes = if let Some(property) = &self.prize_property {
+            let column = self
+                .graph_store
+                .node_property_values(property)
+                .map_err(|err| {
+                    AlgorithmError::Graph(format!("prize property '{property}': {err}"))
+                })?;
+            (0..node_count)
+                .map(|node_index| {
+                    let node = MappedNodeId::try_from(node_index).map_err(|_| {
+                        AlgorithmError::InvalidGraph(format!(
+                            "node index {node_index} exceeds mapped ID space"
+                        ))
+                    })?;
+                    column.double_value(node.get()).map_err(|err| {
+                        AlgorithmError::InvalidGraph(format!(
+                            "cannot read prize property '{property}' at mapped node {node}: {err}"
+                        ))
+                    })
+                })
+                .collect::<Result<Vec<_>>>()?
+        } else {
+            self.prizes
+        };
+
+        if prizes.len() != node_count {
             return Err(AlgorithmError::Execution(format!(
                 "Prize vector length ({}) must match node count ({})",
-                self.prizes.len(),
+                prizes.len(),
                 node_count
             )));
         }
@@ -156,7 +206,6 @@ impl<Store: GraphStoreRead + ?Sized> PCSTreeBuilder<Store> {
 
         // Build config + runtimes.
         // Storage runtime owns graph access and drives the algorithm.
-        let prizes = self.prizes;
         let config = PCSTreeConfig {
             prizes: prizes.clone(),
             relationship_weight_property: self.relationship_weight_property,

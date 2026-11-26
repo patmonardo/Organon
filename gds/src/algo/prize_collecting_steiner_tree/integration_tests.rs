@@ -1,6 +1,7 @@
 use crate::algo::prize_collecting_steiner_tree::{
     PCSTreeComputationRuntime, PCSTreeConfig, PCSTreeStorageRuntime, PRUNED, ROOT_NODE,
 };
+use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::progress::{TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
 
@@ -26,6 +27,30 @@ fn create_neighbors(
             Vec::new()
         }
     }
+}
+
+#[test]
+fn pcst_rejects_non_finite_prizes_before_traversal() {
+    let prizes = vec![5.0, f64::NAN];
+    let storage = PCSTreeStorageRuntime::new(
+        PCSTreeConfig {
+            prizes: prizes.clone(),
+            relationship_weight_property: None,
+        },
+        1,
+    );
+    let mut computation = PCSTreeComputationRuntime::new(prizes, 2);
+    let mut progress = TaskProgressTracker::new(Tasks::leaf("pcst".into()));
+    let result = storage.compute_prize_collecting_steiner_tree_with_neighbors(
+        &mut computation,
+        2,
+        &|_| panic!("invalid prizes must be reported before visiting edges"),
+        &mut progress,
+    );
+    assert!(matches!(
+        result,
+        Err(AlgorithmError::InvalidGraph(message)) if message.contains("mapped node 1")
+    ));
 }
 
 #[test]

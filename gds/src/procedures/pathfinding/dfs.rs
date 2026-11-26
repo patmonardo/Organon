@@ -134,9 +134,8 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     ///
     /// The algorithm starts traversal from this node.
     /// Must be a valid node ID in the graph.
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
-        self
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
     }
 
     pub fn source_node(mut self, source: MappedNodeId) -> Self {
@@ -148,16 +147,23 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     ///
     /// If specified, traversal stops when target is reached.
     /// If not specified, traverses all reachable nodes.
-    pub fn target(mut self, target: u64) -> Self {
-        self.config.target_nodes = vec![MappedNodeId::new(target)];
-        self
+    pub fn target(self, target: u64) -> Self {
+        self.target_node(MappedNodeId::new(target))
+    }
+
+    pub fn target_node(self, target: MappedNodeId) -> Self {
+        self.target_nodes(vec![target])
     }
 
     /// Set multiple target nodes
     ///
     /// Algorithm computes traversal until all targets are found or max depth reached.
-    pub fn targets(mut self, targets: Vec<u64>) -> Self {
-        self.config.target_nodes = targets.into_iter().map(MappedNodeId::new).collect();
+    pub fn targets(self, targets: Vec<u64>) -> Self {
+        self.target_nodes(targets.into_iter().map(MappedNodeId::new).collect())
+    }
+
+    pub fn target_nodes(mut self, targets: Vec<MappedNodeId>) -> Self {
+        self.config.target_nodes = targets;
         self
     }
 
@@ -189,7 +195,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
         self
     }
 
-    fn compute(self) -> Result<PathFindingResult> {
+    fn compute(self) -> Result<PathFindingResult<MappedNodeId>> {
         let relationship_count = self.graph_store.relationship_count();
         let concurrency = self.config.concurrency;
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
@@ -216,7 +222,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
         self,
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
-    ) -> Result<PathFindingResult> {
+    ) -> Result<PathFindingResult<MappedNodeId>> {
         self.config
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
@@ -244,7 +250,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
-        let node_count = graph_view.node_count() as usize;
+        let node_count = graph_view.node_count();
 
         let mut computation = DfsComputationRuntime::new(
             source_node,
@@ -260,7 +266,8 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
             progress_tracker,
             termination_flag,
         )?;
-        DfsResultBuilder::result(result, start.elapsed(), source_node, target_nodes)
+        DfsResultBuilder::new(result, start.elapsed(), source_node, target_nodes)
+            .build_mapped_result()
     }
 
     /// Execute the algorithm and return iterator over traversal results
@@ -278,6 +285,11 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     /// }
     /// ```
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return rows with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let result = self.compute()?;
         Ok(Box::new(result.paths.into_iter()))
     }
@@ -287,6 +299,18 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         Ok(self
             .compute_with_context(progress_tracker, termination_flag)?
             .paths)
@@ -321,7 +345,10 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
         Ok(Self::stats_from_result(target_nodes, result))
     }
 
-    fn stats_from_result(target_nodes: Vec<MappedNodeId>, result: PathFindingResult) -> DfsStats {
+    fn stats_from_result(
+        target_nodes: Vec<MappedNodeId>,
+        result: PathFindingResult<MappedNodeId>,
+    ) -> DfsStats {
         let nodes_visited = result.paths.len() as u64;
         let max_depth_reached = result
             .metadata
@@ -334,7 +361,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
         } else {
             target_nodes
                 .iter()
-                .map(|target| u64::from(*target))
+                .copied()
                 .filter(|target| result.paths.iter().any(|path| path.target == *target))
                 .count() as u64
         };

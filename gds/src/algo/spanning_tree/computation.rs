@@ -5,6 +5,7 @@
 //! This module implements the result type for spanning tree algorithms and
 //! provides a graph adapter for traversing the spanning tree structure.
 
+use crate::types::graph::MappedNodeId;
 use serde::{Deserialize, Serialize};
 
 /// Spanning tree result containing parent relationships and costs.
@@ -19,16 +20,16 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpanningTree {
     /// Root/head node of the spanning tree
-    pub head: u32,
+    pub head: MappedNodeId,
 
     /// Total number of nodes in the original graph
-    pub node_count: u32,
+    pub node_count: usize,
 
     /// Number of nodes actually included in the spanning tree
-    pub effective_node_count: u32,
+    pub effective_node_count: usize,
 
-    /// Parent array: parent[node_id] = parent_node_id (-1 if root)
-    pub parent: Vec<i32>,
+    /// Parent array: parent[node_id] is absent for the root and unreached nodes
+    pub parent: Vec<Option<MappedNodeId>>,
 
     /// Cost to parent for each node
     pub cost_to_parent: Vec<f64>,
@@ -45,7 +46,7 @@ impl SpanningTree {
     /// * `head` - Root node of the spanning tree
     /// * `node_count` - Total number of nodes in the original graph
     /// * `effective_node_count` - Number of nodes in the spanning tree
-    /// * `parent` - Parent array (parent[i] = parent of node i, -1 for root)
+    /// * `parent` - Parent array (parent[i] = parent of node i, None for root)
     /// * `cost_to_parent` - Cost to parent for each node
     /// * `total_weight` - Total weight of the spanning tree
     ///
@@ -53,10 +54,10 @@ impl SpanningTree {
     ///
     /// A new `SpanningTree` instance.
     pub fn new(
-        head: u32,
-        node_count: u32,
-        effective_node_count: u32,
-        parent: Vec<i32>,
+        head: MappedNodeId,
+        node_count: usize,
+        effective_node_count: usize,
+        parent: Vec<Option<MappedNodeId>>,
         cost_to_parent: Vec<f64>,
         total_weight: f64,
     ) -> Self {
@@ -75,7 +76,7 @@ impl SpanningTree {
     /// # Returns
     ///
     /// The number of nodes included in the spanning tree.
-    pub fn effective_node_count(&self) -> u32 {
+    pub fn effective_node_count(&self) -> usize {
         self.effective_node_count
     }
 
@@ -93,7 +94,7 @@ impl SpanningTree {
     /// # Returns
     ///
     /// A reference to the parent array.
-    pub fn parent_array(&self) -> &[i32] {
+    pub fn parent_array(&self) -> &[Option<MappedNodeId>] {
         &self.parent
     }
 
@@ -105,13 +106,9 @@ impl SpanningTree {
     ///
     /// # Returns
     ///
-    /// The parent node ID, or -1 if the node is the root.
-    pub fn parent(&self, node_id: u32) -> i32 {
-        if node_id < self.parent.len() as u32 {
-            self.parent[node_id as usize]
-        } else {
-            -1
-        }
+    /// The parent node ID, if the node has one.
+    pub fn parent(&self, node_id: MappedNodeId) -> Option<MappedNodeId> {
+        self.parent.get(node_id.to_usize()?).copied().flatten()
     }
 
     /// Get the cost to parent for a specific node.
@@ -123,12 +120,12 @@ impl SpanningTree {
     /// # Returns
     ///
     /// The cost to the parent node.
-    pub fn cost_to_parent(&self, node_id: u32) -> f64 {
-        if node_id < self.cost_to_parent.len() as u32 {
-            self.cost_to_parent[node_id as usize]
-        } else {
-            0.0
-        }
+    pub fn cost_to_parent(&self, node_id: MappedNodeId) -> f64 {
+        node_id
+            .to_usize()
+            .and_then(|index| self.cost_to_parent.get(index))
+            .copied()
+            .unwrap_or(0.0)
     }
 
     /// Find the head/root node for a given node.
@@ -140,10 +137,10 @@ impl SpanningTree {
     /// # Returns
     ///
     /// The head/root node of the tree containing the given node.
-    pub fn head(&self, node: u32) -> u32 {
+    pub fn head(&self, node: MappedNodeId) -> MappedNodeId {
         let mut current = node;
-        while current < self.parent.len() as u32 && self.parent[current as usize] != -1 {
-            current = self.parent[current as usize] as u32;
+        while let Some(parent) = self.parent(current) {
+            current = parent;
         }
         current
     }
@@ -159,17 +156,14 @@ impl SpanningTree {
     /// `true` if iteration completed, `false` if consumer requested early termination.
     pub fn for_each_edge<F>(&self, mut consumer: F) -> bool
     where
-        F: FnMut(u32, u32, f64) -> bool,
+        F: FnMut(MappedNodeId, MappedNodeId, f64) -> bool,
     {
-        for i in 0..self.node_count {
-            let parent = self.parent[i as usize];
-            if parent == -1 {
-                continue; // Skip root nodes
-            }
-
-            let cost = self.cost_to_parent[i as usize];
-            if !consumer(parent as u32, i, cost) {
-                return false;
+        for (index, &parent) in self.parent.iter().enumerate() {
+            if let Some(parent) = parent {
+                let node = MappedNodeId::try_from(index).expect("validated node domain");
+                if !consumer(parent, node, self.cost_to_parent[index]) {
+                    return false;
+                }
             }
         }
         true
@@ -178,7 +172,7 @@ impl SpanningTree {
 
 impl Default for SpanningTree {
     fn default() -> Self {
-        Self::new(0, 0, 0, Vec::new(), Vec::new(), 0.0)
+        Self::new(MappedNodeId::ZERO, 0, 0, Vec::new(), Vec::new(), 0.0)
     }
 }
 
@@ -195,7 +189,7 @@ pub struct SpanningGraph<'a> {
     spanning_tree: &'a SpanningTree,
 
     /// Original graph node count
-    node_count: u32,
+    node_count: usize,
 }
 
 impl<'a> SpanningGraph<'a> {
@@ -209,7 +203,7 @@ impl<'a> SpanningGraph<'a> {
     /// # Returns
     ///
     /// A new `SpanningGraph` adapter.
-    pub fn new(spanning_tree: &'a SpanningTree, node_count: u32) -> Self {
+    pub fn new(spanning_tree: &'a SpanningTree, node_count: usize) -> Self {
         Self {
             spanning_tree,
             node_count,
@@ -225,17 +219,18 @@ impl<'a> SpanningGraph<'a> {
     /// # Returns
     ///
     /// The degree of the node in the spanning tree.
-    pub fn degree(&self, node_id: u32) -> usize {
-        if node_id >= self.node_count {
+    pub fn degree(&self, node_id: MappedNodeId) -> usize {
+        if !self.contains(node_id) {
             return 0;
         }
 
         let parent = self.spanning_tree.parent(node_id);
-        if parent == -1 {
+        if parent.is_none() {
             // Root node - count children
             let mut children = 0;
-            for i in 0..self.node_count {
-                if self.spanning_tree.parent(i) == node_id as i32 {
+            for index in 0..self.node_count {
+                let i = MappedNodeId::try_from(index).expect("validated node domain");
+                if self.spanning_tree.parent(i) == Some(node_id) {
                     children += 1;
                 }
             }
@@ -256,25 +251,26 @@ impl<'a> SpanningGraph<'a> {
     /// # Returns
     ///
     /// `true` if iteration completed, `false` if consumer requested early termination.
-    pub fn for_each_relationship<F>(&self, node_id: u32, mut consumer: F) -> bool
+    pub fn for_each_relationship<F>(&self, node_id: MappedNodeId, mut consumer: F) -> bool
     where
-        F: FnMut(u32, u32, f64) -> bool,
+        F: FnMut(MappedNodeId, MappedNodeId, f64) -> bool,
     {
-        if node_id >= self.node_count {
+        if !self.contains(node_id) {
             return true;
         }
 
         let parent = self.spanning_tree.parent(node_id);
-        if parent >= 0 {
+        if let Some(parent) = parent {
             let cost = self.spanning_tree.cost_to_parent(node_id);
-            if !consumer(parent as u32, node_id, cost) {
+            if !consumer(parent, node_id, cost) {
                 return false;
             }
         }
 
         // Also iterate over children
-        for i in 0..self.node_count {
-            if self.spanning_tree.parent(i) == node_id as i32 {
+        for index in 0..self.node_count {
+            let i = MappedNodeId::try_from(index).expect("validated node domain");
+            if self.spanning_tree.parent(i) == Some(node_id) {
                 let cost = self.spanning_tree.cost_to_parent(i);
                 if !consumer(node_id, i, cost) {
                     return false;
@@ -295,22 +291,26 @@ impl<'a> SpanningGraph<'a> {
     /// # Returns
     ///
     /// `true` if the relationship exists in the spanning tree.
-    pub fn exists(&self, source_node_id: u32, target_node_id: u32) -> bool {
-        if source_node_id >= self.node_count || target_node_id >= self.node_count {
+    pub fn exists(&self, source_node_id: MappedNodeId, target_node_id: MappedNodeId) -> bool {
+        if !self.contains(source_node_id) || !self.contains(target_node_id) {
             return false;
         }
 
         // Check if target is parent of source
-        if self.spanning_tree.parent(source_node_id) == target_node_id as i32 {
+        if self.spanning_tree.parent(source_node_id) == Some(target_node_id) {
             return true;
         }
 
         // Check if source is parent of target
-        if self.spanning_tree.parent(target_node_id) == source_node_id as i32 {
+        if self.spanning_tree.parent(target_node_id) == Some(source_node_id) {
             return true;
         }
 
         false
+    }
+
+    fn contains(&self, node: MappedNodeId) -> bool {
+        node.to_usize().is_some_and(|index| index < self.node_count)
     }
 
     /// Get the node count.
@@ -318,7 +318,7 @@ impl<'a> SpanningGraph<'a> {
     /// # Returns
     ///
     /// The number of nodes in the original graph.
-    pub fn node_count(&self) -> u32 {
+    pub fn node_count(&self) -> usize {
         self.node_count
     }
 }
@@ -326,7 +326,7 @@ impl<'a> SpanningGraph<'a> {
 /// Priority queue item for Prim's algorithm
 #[derive(Debug, Clone)]
 struct QueueItem {
-    node_id: u32,
+    node_id: MappedNodeId,
     cost: f64,
 }
 
@@ -362,7 +362,7 @@ impl std::cmp::Ord for QueueItem {
 /// This is the "Subtle pole" handling ephemeral computation state.
 pub struct SpanningTreeComputationRuntime {
     /// Start node for the spanning tree
-    start_node_id: u32,
+    start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
     compute_minimum: bool,
@@ -371,10 +371,10 @@ pub struct SpanningTreeComputationRuntime {
     priority_queue: std::collections::BinaryHeap<QueueItem>,
 
     /// Visited set
-    visited: std::collections::HashSet<u32>,
+    visited: std::collections::HashSet<MappedNodeId>,
 
     /// Parent array for the spanning tree
-    parent: Vec<i32>,
+    parent: Vec<Option<MappedNodeId>>,
 
     /// Cost to parent for each node
     cost_to_parent: Vec<f64>,
@@ -383,7 +383,7 @@ pub struct SpanningTreeComputationRuntime {
     total_weight: f64,
 
     /// Effective node count (nodes in the spanning tree)
-    effective_node_count: u32,
+    effective_node_count: usize,
 
     /// Concurrency level
     #[allow(dead_code)]
@@ -404,9 +404,9 @@ impl SpanningTreeComputationRuntime {
     ///
     /// A new `SpanningTreeComputationRuntime` instance.
     pub fn new(
-        start_node_id: u32,
+        start_node_id: MappedNodeId,
         compute_minimum: bool,
-        node_count: u32,
+        node_count: usize,
         concurrency: usize,
     ) -> Self {
         Self {
@@ -414,8 +414,8 @@ impl SpanningTreeComputationRuntime {
             compute_minimum,
             priority_queue: std::collections::BinaryHeap::new(),
             visited: std::collections::HashSet::new(),
-            parent: vec![-1; node_count as usize],
-            cost_to_parent: vec![0.0; node_count as usize],
+            parent: vec![None; node_count],
+            cost_to_parent: vec![0.0; node_count],
             total_weight: 0.0,
             effective_node_count: 0,
             concurrency,
@@ -427,11 +427,11 @@ impl SpanningTreeComputationRuntime {
     /// # Arguments
     ///
     /// * `start_node_id` - Starting node for this run
-    pub fn initialize(&mut self, start_node_id: u32) {
+    pub fn initialize(&mut self, start_node_id: MappedNodeId) {
         self.start_node_id = start_node_id;
         self.priority_queue.clear();
         self.visited.clear();
-        self.parent.fill(-1);
+        self.parent.fill(None);
         self.cost_to_parent.fill(0.0);
         self.total_weight = 0.0;
         self.effective_node_count = 0;
@@ -450,10 +450,11 @@ impl SpanningTreeComputationRuntime {
     /// * `node_id` - Node ID to add
     /// * `cost` - Cost to reach this node
     /// * `parent_id` - Parent node ID
-    pub fn add_to_queue(&mut self, node_id: u32, cost: f64, parent_id: u32) {
+    pub fn add_to_queue(&mut self, node_id: MappedNodeId, cost: f64, parent_id: MappedNodeId) {
         self.priority_queue.push(QueueItem { node_id, cost });
-        self.parent[node_id as usize] = parent_id as i32;
-        self.cost_to_parent[node_id as usize] = cost;
+        let index = node_id.to_usize().expect("validated mapped node ID");
+        self.parent[index] = Some(parent_id);
+        self.cost_to_parent[index] = cost;
     }
 
     /// Update the cost for a node already in the queue.
@@ -463,12 +464,13 @@ impl SpanningTreeComputationRuntime {
     /// * `node_id` - Node ID to update
     /// * `cost` - New cost
     /// * `parent_id` - New parent node ID
-    pub fn update_cost(&mut self, node_id: u32, cost: f64, parent_id: u32) {
+    pub fn update_cost(&mut self, node_id: MappedNodeId, cost: f64, parent_id: MappedNodeId) {
         // For simplicity, we'll add a new entry to the queue
         // In a more sophisticated implementation, we'd update the existing entry
         self.priority_queue.push(QueueItem { node_id, cost });
-        self.parent[node_id as usize] = parent_id as i32;
-        self.cost_to_parent[node_id as usize] = cost;
+        let index = node_id.to_usize().expect("validated mapped node ID");
+        self.parent[index] = Some(parent_id);
+        self.cost_to_parent[index] = cost;
     }
 
     /// Pop the next node from the priority queue.
@@ -476,7 +478,7 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// The next node ID and its cost, or None if queue is empty.
-    pub fn pop_from_queue(&mut self) -> Option<(u32, f64)> {
+    pub fn pop_from_queue(&mut self) -> Option<(MappedNodeId, f64)> {
         while let Some(item) = self.priority_queue.pop() {
             if !self.visited.contains(&item.node_id) {
                 return Some((item.node_id, item.cost));
@@ -491,7 +493,7 @@ impl SpanningTreeComputationRuntime {
     ///
     /// * `node_id` - Node ID to mark as visited
     /// * `cost` - Cost to reach this node
-    pub fn mark_visited(&mut self, node_id: u32, cost: f64) {
+    pub fn mark_visited(&mut self, node_id: MappedNodeId, cost: f64) {
         self.visited.insert(node_id);
         if self.compute_minimum {
             self.total_weight += cost;
@@ -514,7 +516,7 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// `true` if the node has been visited.
-    pub fn is_visited(&self, node_id: u32) -> bool {
+    pub fn is_visited(&self, node_id: MappedNodeId) -> bool {
         self.visited.contains(&node_id)
     }
 
@@ -526,13 +528,9 @@ impl SpanningTreeComputationRuntime {
     ///
     /// # Returns
     ///
-    /// The parent node ID, or -1 if no parent.
-    pub fn parent(&self, node_id: u32) -> i32 {
-        if node_id < self.parent.len() as u32 {
-            self.parent[node_id as usize]
-        } else {
-            -1
-        }
+    /// The parent node ID, if the node has one.
+    pub fn parent(&self, node_id: MappedNodeId) -> Option<MappedNodeId> {
+        self.parent.get(node_id.to_usize()?).copied().flatten()
     }
 
     /// Get the cost to parent for a node.
@@ -544,12 +542,12 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// The cost to the parent node.
-    pub fn cost_to_parent(&self, node_id: u32) -> f64 {
-        if node_id < self.cost_to_parent.len() as u32 {
-            self.cost_to_parent[node_id as usize]
-        } else {
-            0.0
-        }
+    pub fn cost_to_parent(&self, node_id: MappedNodeId) -> f64 {
+        node_id
+            .to_usize()
+            .and_then(|index| self.cost_to_parent.get(index))
+            .copied()
+            .unwrap_or(0.0)
     }
 
     /// Get the total weight of the spanning tree.
@@ -566,7 +564,7 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// The number of nodes included in the spanning tree.
-    pub fn effective_node_count(&self) -> u32 {
+    pub fn effective_node_count(&self) -> usize {
         self.effective_node_count
     }
 
@@ -575,7 +573,7 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// A reference to the visited set.
-    pub fn visited_nodes(&self) -> &std::collections::HashSet<u32> {
+    pub fn visited_nodes(&self) -> &std::collections::HashSet<MappedNodeId> {
         &self.visited
     }
 
@@ -614,7 +612,7 @@ impl SpanningTreeComputationRuntime {
     /// # Returns
     ///
     /// The completed `SpanningTree` result.
-    pub fn build_result(&self, node_count: u32) -> SpanningTree {
+    pub fn build_result(&self, node_count: usize) -> SpanningTree {
         let cost_to_parent = if self.compute_minimum {
             self.cost_to_parent.clone()
         } else {
@@ -639,11 +637,15 @@ impl SpanningTreeComputationRuntime {
 mod computation_tests {
     use super::*;
 
+    fn mapped(id: u64) -> MappedNodeId {
+        MappedNodeId::new(id)
+    }
+
     #[test]
     fn test_computation_runtime_creation() {
-        let runtime = SpanningTreeComputationRuntime::new(0, true, 4, 1);
+        let runtime = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
 
-        assert_eq!(runtime.start_node_id, 0);
+        assert_eq!(runtime.start_node_id, mapped(0));
         assert!(runtime.compute_minimum);
         assert_eq!(runtime.parent.len(), 4);
         assert_eq!(runtime.cost_to_parent.len(), 4);
@@ -653,10 +655,10 @@ mod computation_tests {
 
     #[test]
     fn test_computation_runtime_initialization() {
-        let mut runtime = SpanningTreeComputationRuntime::new(0, true, 4, 1);
-        runtime.initialize(1);
+        let mut runtime = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
+        runtime.initialize(mapped(1));
 
-        assert_eq!(runtime.start_node_id, 1);
+        assert_eq!(runtime.start_node_id, mapped(1));
         assert!(!runtime.is_queue_empty());
         assert_eq!(runtime.visited.len(), 0);
         assert_eq!(runtime.total_weight(), 0.0);
@@ -664,48 +666,48 @@ mod computation_tests {
 
     #[test]
     fn test_computation_runtime_queue_operations() {
-        let mut runtime = SpanningTreeComputationRuntime::new(0, true, 4, 1);
-        runtime.initialize(0);
+        let mut runtime = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
+        runtime.initialize(mapped(0));
 
         // Add nodes to queue
-        runtime.add_to_queue(1, 1.0, 0);
-        runtime.add_to_queue(2, 2.0, 0);
+        runtime.add_to_queue(mapped(1), 1.0, mapped(0));
+        runtime.add_to_queue(mapped(2), 2.0, mapped(0));
 
         // Pop nodes
         let (node1, cost1) = runtime.pop_from_queue().unwrap();
-        assert_eq!(node1, 0); // Start node should be first
+        assert_eq!(node1, mapped(0)); // Start node should be first
         assert_eq!(cost1, 0.0);
 
         let (node2, cost2) = runtime.pop_from_queue().unwrap();
-        assert_eq!(node2, 1); // Lower cost should be next
+        assert_eq!(node2, mapped(1)); // Lower cost should be next
         assert_eq!(cost2, 1.0);
 
         let (node3, cost3) = runtime.pop_from_queue().unwrap();
-        assert_eq!(node3, 2); // Higher cost should be last
+        assert_eq!(node3, mapped(2)); // Higher cost should be last
         assert_eq!(cost3, 2.0);
     }
 
     #[test]
     fn test_computation_runtime_visited_tracking() {
-        let mut runtime = SpanningTreeComputationRuntime::new(0, true, 4, 1);
-        runtime.initialize(0);
+        let mut runtime = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
+        runtime.initialize(mapped(0));
 
-        assert!(!runtime.is_visited(0));
-        runtime.mark_visited(0, 0.0);
-        assert!(runtime.is_visited(0));
+        assert!(!runtime.is_visited(mapped(0)));
+        runtime.mark_visited(mapped(0), 0.0);
+        assert!(runtime.is_visited(mapped(0)));
         assert_eq!(runtime.effective_node_count(), 1);
         assert_eq!(runtime.total_weight(), 0.0);
 
-        runtime.mark_visited(1, 1.0);
-        assert!(runtime.is_visited(1));
+        runtime.mark_visited(mapped(1), 1.0);
+        assert!(runtime.is_visited(mapped(1)));
         assert_eq!(runtime.effective_node_count(), 2);
         assert_eq!(runtime.total_weight(), 1.0);
     }
 
     #[test]
     fn test_computation_runtime_weight_transformation() {
-        let runtime_min = SpanningTreeComputationRuntime::new(0, true, 4, 1);
-        let runtime_max = SpanningTreeComputationRuntime::new(0, false, 4, 1);
+        let runtime_min = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
+        let runtime_max = SpanningTreeComputationRuntime::new(mapped(0), false, 4, 1);
 
         assert_eq!(runtime_min.transform_weight(5.0), 5.0);
         assert_eq!(runtime_max.transform_weight(5.0), -5.0);
@@ -713,37 +715,37 @@ mod computation_tests {
 
     #[test]
     fn test_computation_runtime_result_building() {
-        let mut runtime = SpanningTreeComputationRuntime::new(0, true, 4, 1);
-        runtime.initialize(0);
+        let mut runtime = SpanningTreeComputationRuntime::new(mapped(0), true, 4, 1);
+        runtime.initialize(mapped(0));
 
-        runtime.mark_visited(0, 0.0);
-        runtime.mark_visited(1, 1.0);
-        runtime.parent[1] = 0;
+        runtime.mark_visited(mapped(0), 0.0);
+        runtime.mark_visited(mapped(1), 1.0);
+        runtime.parent[1] = Some(mapped(0));
         runtime.cost_to_parent[1] = 1.0;
 
         let result = runtime.build_result(4);
 
-        assert_eq!(result.head(0), 0);
+        assert_eq!(result.head(mapped(0)), mapped(0));
         assert_eq!(result.effective_node_count(), 2);
         assert_eq!(result.total_weight(), 1.0);
-        assert_eq!(result.parent(1), 0);
-        assert_eq!(result.cost_to_parent(1), 1.0);
+        assert_eq!(result.parent(mapped(1)), Some(mapped(0)));
+        assert_eq!(result.cost_to_parent(mapped(1)), 1.0);
     }
 
     #[test]
     fn maximum_tree_result_reports_original_edge_costs() {
-        let mut runtime = SpanningTreeComputationRuntime::new(0, false, 4, 1);
-        runtime.initialize(0);
+        let mut runtime = SpanningTreeComputationRuntime::new(mapped(0), false, 4, 1);
+        runtime.initialize(mapped(0));
 
-        runtime.mark_visited(0, 0.0);
-        runtime.mark_visited(1, -3.0);
-        runtime.parent[1] = 0;
+        runtime.mark_visited(mapped(0), 0.0);
+        runtime.mark_visited(mapped(1), -3.0);
+        runtime.parent[1] = Some(mapped(0));
         runtime.cost_to_parent[1] = -3.0;
 
         let result = runtime.build_result(4);
 
         assert_eq!(result.total_weight(), 3.0);
-        assert_eq!(result.cost_to_parent(1), 3.0);
+        assert_eq!(result.cost_to_parent(mapped(1)), 3.0);
     }
 }
 
@@ -751,50 +753,54 @@ mod computation_tests {
 mod tests {
     use super::*;
 
+    fn mapped(id: u64) -> MappedNodeId {
+        MappedNodeId::new(id)
+    }
+
     #[test]
     fn test_spanning_tree_creation() {
-        let parent = vec![-1, 0, 1, 0]; // Node 0 is root, 1->0, 2->1, 3->0
+        let parent = vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))]; // Node 0 is root, 1->0, 2->1, 3->0
         let cost_to_parent = vec![0.0, 1.0, 2.0, 1.5];
 
         let spanning_tree = SpanningTree::new(
-            0, // head
-            4, // node_count
-            4, // effective_node_count
+            mapped(0), // head
+            4,         // node_count
+            4,         // effective_node_count
             parent,
             cost_to_parent,
             4.5, // total_weight
         );
 
-        assert_eq!(spanning_tree.head(0), 0);
+        assert_eq!(spanning_tree.head(mapped(0)), mapped(0));
         assert_eq!(spanning_tree.effective_node_count(), 4);
         assert_eq!(spanning_tree.total_weight(), 4.5);
-        assert_eq!(spanning_tree.parent(1), 0);
-        assert_eq!(spanning_tree.parent(2), 1);
-        assert_eq!(spanning_tree.parent(3), 0);
-        assert_eq!(spanning_tree.cost_to_parent(1), 1.0);
-        assert_eq!(spanning_tree.cost_to_parent(2), 2.0);
-        assert_eq!(spanning_tree.cost_to_parent(3), 1.5);
+        assert_eq!(spanning_tree.parent(mapped(1)), Some(mapped(0)));
+        assert_eq!(spanning_tree.parent(mapped(2)), Some(mapped(1)));
+        assert_eq!(spanning_tree.parent(mapped(3)), Some(mapped(0)));
+        assert_eq!(spanning_tree.cost_to_parent(mapped(1)), 1.0);
+        assert_eq!(spanning_tree.cost_to_parent(mapped(2)), 2.0);
+        assert_eq!(spanning_tree.cost_to_parent(mapped(3)), 1.5);
     }
 
     #[test]
     fn test_spanning_tree_head_finding() {
-        let parent = vec![-1, 0, 1, 0];
+        let parent = vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))];
         let cost_to_parent = vec![0.0, 1.0, 2.0, 1.5];
 
-        let spanning_tree = SpanningTree::new(0, 4, 4, parent, cost_to_parent, 4.5);
+        let spanning_tree = SpanningTree::new(mapped(0), 4, 4, parent, cost_to_parent, 4.5);
 
-        assert_eq!(spanning_tree.head(0), 0);
-        assert_eq!(spanning_tree.head(1), 0);
-        assert_eq!(spanning_tree.head(2), 0);
-        assert_eq!(spanning_tree.head(3), 0);
+        assert_eq!(spanning_tree.head(mapped(0)), mapped(0));
+        assert_eq!(spanning_tree.head(mapped(1)), mapped(0));
+        assert_eq!(spanning_tree.head(mapped(2)), mapped(0));
+        assert_eq!(spanning_tree.head(mapped(3)), mapped(0));
     }
 
     #[test]
     fn test_spanning_tree_edge_iteration() {
-        let parent = vec![-1, 0, 1, 0];
+        let parent = vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))];
         let cost_to_parent = vec![0.0, 1.0, 2.0, 1.5];
 
-        let spanning_tree = SpanningTree::new(0, 4, 4, parent, cost_to_parent, 4.5);
+        let spanning_tree = SpanningTree::new(mapped(0), 4, 4, parent, cost_to_parent, 4.5);
 
         let mut edges = Vec::new();
         spanning_tree.for_each_edge(|source, target, cost| {
@@ -803,46 +809,46 @@ mod tests {
         });
 
         assert_eq!(edges.len(), 3);
-        assert!(edges.contains(&(0, 1, 1.0)));
-        assert!(edges.contains(&(1, 2, 2.0)));
-        assert!(edges.contains(&(0, 3, 1.5)));
+        assert!(edges.contains(&(mapped(0), mapped(1), 1.0)));
+        assert!(edges.contains(&(mapped(1), mapped(2), 2.0)));
+        assert!(edges.contains(&(mapped(0), mapped(3), 1.5)));
     }
 
     #[test]
     fn test_spanning_graph_adapter() {
-        let parent = vec![-1, 0, 1, 0];
+        let parent = vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))];
         let cost_to_parent = vec![0.0, 1.0, 2.0, 1.5];
 
-        let spanning_tree = SpanningTree::new(0, 4, 4, parent, cost_to_parent, 4.5);
+        let spanning_tree = SpanningTree::new(mapped(0), 4, 4, parent, cost_to_parent, 4.5);
         let graph = SpanningGraph::new(&spanning_tree, 4);
 
-        assert_eq!(graph.degree(0), 2); // Root has 2 children
-        assert_eq!(graph.degree(1), 1); // Node 1 has 1 parent
-        assert_eq!(graph.degree(2), 1); // Node 2 has 1 parent
-        assert_eq!(graph.degree(3), 1); // Node 3 has 1 parent
+        assert_eq!(graph.degree(mapped(0)), 2); // Root has 2 children
+        assert_eq!(graph.degree(mapped(1)), 1); // Node 1 has 1 parent
+        assert_eq!(graph.degree(mapped(2)), 1); // Node 2 has 1 parent
+        assert_eq!(graph.degree(mapped(3)), 1); // Node 3 has 1 parent
 
-        assert!(graph.exists(0, 1));
-        assert!(graph.exists(1, 2));
-        assert!(graph.exists(0, 3));
-        assert!(!graph.exists(1, 3));
+        assert!(graph.exists(mapped(0), mapped(1)));
+        assert!(graph.exists(mapped(1), mapped(2)));
+        assert!(graph.exists(mapped(0), mapped(3)));
+        assert!(!graph.exists(mapped(1), mapped(3)));
     }
 
     #[test]
     fn test_spanning_graph_relationship_iteration() {
-        let parent = vec![-1, 0, 1, 0];
+        let parent = vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))];
         let cost_to_parent = vec![0.0, 1.0, 2.0, 1.5];
 
-        let spanning_tree = SpanningTree::new(0, 4, 4, parent, cost_to_parent, 4.5);
+        let spanning_tree = SpanningTree::new(mapped(0), 4, 4, parent, cost_to_parent, 4.5);
         let graph = SpanningGraph::new(&spanning_tree, 4);
 
         let mut relationships = Vec::new();
-        graph.for_each_relationship(0, |source, target, cost| {
+        graph.for_each_relationship(mapped(0), |source, target, cost| {
             relationships.push((source, target, cost));
             true
         });
 
         assert_eq!(relationships.len(), 2);
-        assert!(relationships.contains(&(0, 1, 1.0)));
-        assert!(relationships.contains(&(0, 3, 1.5)));
+        assert!(relationships.contains(&(mapped(0), mapped(1), 1.0)));
+        assert!(relationships.contains(&(mapped(0), mapped(3), 1.5)));
     }
 }

@@ -30,8 +30,9 @@ use crate::task::progress::{TaskRegistryFactory, Tasks};
 /// Steiner Tree algorithm builder
 pub struct SteinerTreeBuilder<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
-    source_node: u64,
-    target_nodes: Vec<u64>,
+    source_node: MappedNodeId,
+    target_nodes: Vec<MappedNodeId>,
+    relationship_types: HashSet<RelationshipType>,
     relationship_weight_property: Option<String>,
     delta: f64,
     apply_rerouting: bool,
@@ -45,8 +46,9 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
-            source_node: 0,
+            source_node: MappedNodeId::ZERO,
             target_nodes: Vec::new(),
+            relationship_types: HashSet::new(),
             relationship_weight_property: None,
             delta: 1.0,
             apply_rerouting: true,
@@ -56,13 +58,27 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
         }
     }
 
-    pub fn source_node(mut self, source: u64) -> Self {
+    pub fn source_node(self, source: u64) -> Self {
+        self.source_mapped_node(MappedNodeId::new(source))
+    }
+
+    pub fn source_mapped_node(mut self, source: MappedNodeId) -> Self {
         self.source_node = source;
         self
     }
 
-    pub fn target_nodes(mut self, targets: Vec<u64>) -> Self {
+    pub fn target_nodes(self, targets: Vec<u64>) -> Self {
+        self.target_mapped_nodes(targets.into_iter().map(MappedNodeId::new).collect())
+    }
+
+    pub fn target_mapped_nodes(mut self, targets: Vec<MappedNodeId>) -> Self {
         self.target_nodes = targets;
+        self
+    }
+
+    /// Restrict the tree to these relationship types. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.relationship_types = RelationshipType::list_of(types).into_iter().collect();
         self
     }
 
@@ -102,20 +118,17 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        let config = SteinerTreeConfig {
-            source_node: MappedNodeId::new(self.source_node),
-            target_nodes: self
-                .target_nodes
-                .iter()
-                .copied()
-                .map(MappedNodeId::new)
-                .collect(),
+    fn config(&self) -> SteinerTreeConfig {
+        SteinerTreeConfig {
+            source_node: self.source_node,
+            target_nodes: self.target_nodes.clone(),
             relationship_weight_property: self.relationship_weight_property.clone(),
             delta: self.delta,
             apply_rerouting: self.apply_rerouting,
-        };
+        }
+    }
 
+    fn validate(&self, config: &SteinerTreeConfig) -> Result<()> {
         config
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
@@ -157,7 +170,8 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<(SteinerTreeResult, std::time::Duration)> {
-        self.validate()?;
+        let config = self.config();
+        self.validate(&config)?;
         if !termination.running() {
             return Err(AlgorithmError::Execution(
                 "Steiner tree computation terminated".to_string(),
@@ -167,7 +181,11 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
 
         // Steiner tree works on undirected graphs.
         // Use all relationship types by default.
-        let rel_types: HashSet<RelationshipType> = self.graph_store.relationship_types();
+        let rel_types = if self.relationship_types.is_empty() {
+            self.graph_store.relationship_types()
+        } else {
+            self.relationship_types
+        };
 
         let graph_view = if let Some(prop) = self.relationship_weight_property.as_ref() {
             let selectors: HashMap<RelationshipType, String> = rel_types
@@ -201,30 +219,6 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
             ));
         }
 
-        let source_node: MappedNodeId = MappedNodeId::try_from(self.source_node).map_err(|_| {
-            AlgorithmError::Execution(format!(
-                "source_node must fit into i64 (got {})",
-                self.source_node
-            ))
-        })?;
-        let target_nodes: Vec<MappedNodeId> = self
-            .target_nodes
-            .iter()
-            .map(|&t| {
-                MappedNodeId::try_from(t).map_err(|_| {
-                    AlgorithmError::Execution(format!("target_nodes must fit into i64 (got {t})"))
-                })
-            })
-            .collect::<Result<Vec<_>>>()?;
-
-        let config = SteinerTreeConfig {
-            source_node,
-            target_nodes,
-            relationship_weight_property: self.relationship_weight_property.clone(),
-            delta: self.delta,
-            apply_rerouting: self.apply_rerouting,
-        };
-
         let storage = SteinerTreeStorageRuntime::new(config, self.concurrency);
         let mut computation = SteinerTreeComputationRuntime::new(self.delta, node_count);
         let result = storage.compute_steiner_tree_with_context(
@@ -243,6 +237,13 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
         Ok(Box::new(rows.into_iter()))
     }
 
+    /// Stream tree edges using graph-local mapped node IDs.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = SteinerTreeRow<MappedNodeId>>>> {
+        let (result, elapsed) = self.compute()?;
+        let rows = SteinerTreeResultBuilder::new(result, elapsed).mapped_rows();
+        Ok(Box::new(rows.into_iter()))
+    }
+
     pub fn stream_with_context(
         self,
         progress_tracker: &mut dyn ProgressTracker,
@@ -250,6 +251,15 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
     ) -> Result<Vec<SteinerTreeRow>> {
         let (result, elapsed) = self.compute_with_context(progress_tracker, termination)?;
         Ok(SteinerTreeResultBuilder::new(result, elapsed).rows())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<Vec<SteinerTreeRow<MappedNodeId>>> {
+        let (result, elapsed) = self.compute_with_context(progress_tracker, termination)?;
+        Ok(SteinerTreeResultBuilder::new(result, elapsed).mapped_rows())
     }
 
     /// Stats mode: aggregated tree stats
@@ -285,7 +295,7 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
 impl SteinerTreeBuilder<DefaultGraphStore> {
     /// Mutate mode: writes results back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<SteinerTreeMutateResult> {
-        self.validate()?;
+        self.validate(&self.config())?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
         let graph_store = Arc::clone(&self.graph_store);
         let (result, elapsed) = self.compute()?;
@@ -308,7 +318,7 @@ impl SteinerTreeBuilder<DefaultGraphStore> {
 
     /// Write mode: writes results to external storage.
     pub fn write(self, property_name: &str) -> Result<WriteResult> {
-        self.validate()?;
+        self.validate(&self.config())?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
         let res = self.mutate(property_name)?;
         Ok(WriteResult::new(
@@ -339,7 +349,7 @@ mod tests {
     #[test]
     fn test_builder_defaults() {
         let builder = SteinerTreeBuilder::new(store());
-        assert_eq!(builder.source_node, 0);
+        assert_eq!(builder.source_node, MappedNodeId::ZERO);
         assert!(builder.target_nodes.is_empty());
         assert!(builder.relationship_weight_property.is_none());
         assert_eq!(builder.delta, 1.0);

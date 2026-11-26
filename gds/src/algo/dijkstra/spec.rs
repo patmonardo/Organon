@@ -285,14 +285,7 @@ impl DijkstraResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let result = self.build_mapped_result()?;
-        Ok(PathFindingResult {
-            paths: result.paths.into_iter().map(PathResult::from).collect(),
-            statistics: result.statistics,
-            histogram: result.histogram,
-            metadata: result.metadata,
-            post_processing_millis: result.post_processing_millis,
-        })
+        self.build_mapped_result().map(PathFindingResult::from)
     }
 
     pub fn build_mapped_result(self) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {

@@ -13,6 +13,7 @@ use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
 use crate::projection::Orientation;
 use crate::task::concurrency::TerminationFlag;
+use crate::types::graph::MappedNodeId;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::collections::HashSet;
@@ -25,7 +26,7 @@ use std::sync::Arc;
 pub struct SpanningTreeConfig {
     /// Starting node for the spanning tree
     #[serde(alias = "startNode", alias = "startNodeId", alias = "start_node")]
-    pub start_node_id: u32,
+    pub start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
     #[serde(alias = "computeMinimum")]
@@ -56,7 +57,7 @@ pub struct SpanningTreeConfig {
 impl Default for SpanningTreeConfig {
     fn default() -> Self {
         Self {
-            start_node_id: 0,
+            start_node_id: MappedNodeId::ZERO,
             compute_minimum: true,
             concurrency: 1,
             relationship_types: vec![],
@@ -67,6 +68,14 @@ impl Default for SpanningTreeConfig {
 }
 
 impl SpanningTreeConfig {
+    pub(crate) fn orientation(&self) -> Orientation {
+        match self.direction.to_ascii_lowercase().as_str() {
+            "incoming" => Orientation::Reverse,
+            "undirected" => Orientation::Undirected,
+            _ => Orientation::Natural,
+        }
+    }
+
     fn default_weight_property() -> String {
         "weight".to_string()
     }
@@ -142,7 +151,7 @@ pub struct SpanningTreeResult {
     pub total_weight: f64,
 
     /// Effective node count (nodes in the spanning tree)
-    pub effective_node_count: u32,
+    pub effective_node_count: usize,
 }
 
 impl SpanningTreeResult {
@@ -207,16 +216,16 @@ impl SpanningTreeResult {
     /// # Returns
     ///
     /// The number of nodes in the spanning tree.
-    pub fn effective_node_count(&self) -> u32 {
+    pub fn effective_node_count(&self) -> usize {
         self.effective_node_count
     }
 }
 
 /// Per-node spanning tree row.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SpanningTreeRow {
-    pub node: u64,
-    pub parent: Option<u64>,
+pub struct SpanningTreeRow<NodeId = u64> {
+    pub node: NodeId,
+    pub parent: Option<NodeId>,
     pub cost_to_parent: f64,
 }
 
@@ -251,45 +260,19 @@ pub struct SpanningTreeMutateResult {
     pub updated_store: Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn checked_u64(value: u32) -> u64 {
-    u64::from(value)
-}
-
-fn tree_rows(tree: &super::SpanningTree) -> Vec<SpanningTreeRow> {
-    let mut rows = Vec::with_capacity(tree.node_count as usize);
-    for node_id in 0..tree.node_count {
-        let parent = tree.parent(node_id);
-        let parent_u64 = if parent < 0 {
-            None
-        } else {
-            Some(checked_u64(parent as u32))
-        };
-        rows.push(SpanningTreeRow {
-            node: checked_u64(node_id),
-            parent: parent_u64,
-            cost_to_parent: tree.cost_to_parent(node_id),
-        });
-    }
-    rows
-}
-
-fn tree_paths(tree: &super::SpanningTree) -> Vec<PathResult> {
-    let mut paths = Vec::with_capacity(tree.node_count.saturating_sub(1) as usize);
-    for node_id in 0..tree.node_count {
-        let parent = tree.parent(node_id);
-        if parent < 0 {
-            continue;
-        }
-        let parent_u64 = checked_u64(parent as u32);
-        let node_u64 = checked_u64(node_id);
-        paths.push(PathResult {
-            source: parent_u64,
-            target: node_u64,
-            path: vec![parent_u64, node_u64],
-            cost: tree.cost_to_parent(node_id),
-        });
-    }
-    paths
+fn mapped_rows(tree: &super::SpanningTree) -> Vec<SpanningTreeRow<MappedNodeId>> {
+    tree.parent
+        .iter()
+        .enumerate()
+        .map(|(index, &parent)| {
+            let node = MappedNodeId::try_from(index).expect("validated node domain");
+            SpanningTreeRow {
+                node,
+                parent,
+                cost_to_parent: tree.cost_to_parent(node),
+            }
+        })
+        .collect()
 }
 
 /// Spanning tree result builder (facade adapter).
@@ -303,7 +286,18 @@ impl SpanningTreeResultBuilder {
     }
 
     pub fn rows(&self) -> Vec<SpanningTreeRow> {
-        tree_rows(&self.result.spanning_tree)
+        self.mapped_rows()
+            .into_iter()
+            .map(|row| SpanningTreeRow {
+                node: row.node.get(),
+                parent: row.parent.map(MappedNodeId::get),
+                cost_to_parent: row.cost_to_parent,
+            })
+            .collect()
+    }
+
+    pub fn mapped_rows(&self) -> Vec<SpanningTreeRow<MappedNodeId>> {
+        mapped_rows(&self.result.spanning_tree)
     }
 
     pub fn stats(&self) -> SpanningTreeStats {
@@ -315,7 +309,26 @@ impl SpanningTreeResultBuilder {
     }
 
     pub fn paths(&self) -> Vec<PathResult> {
-        tree_paths(&self.result.spanning_tree)
+        self.mapped_paths()
+            .into_iter()
+            .map(PathResult::from)
+            .collect()
+    }
+
+    pub(crate) fn mapped_paths(&self) -> Vec<PathResult<MappedNodeId>> {
+        let mut paths = Vec::new();
+        self.result
+            .spanning_tree
+            .for_each_edge(|source, target, cost| {
+                paths.push(PathResult {
+                    source,
+                    target,
+                    path: vec![source, target],
+                    cost,
+                });
+                true
+            });
+        paths
     }
 
     pub fn computation_time_ms(&self) -> u64 {
@@ -357,11 +370,7 @@ define_algorithm_spec! {
             graph_store.relationship_types()
         };
 
-        let (orientation, direction_byte) = match config.direction.to_ascii_lowercase().as_str() {
-            "incoming" => (Orientation::Reverse, 1u8),
-            "undirected" => (Orientation::Natural, 2u8),
-            _ => (Orientation::Natural, 0u8),
-        };
+        let orientation = config.orientation();
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -382,7 +391,7 @@ define_algorithm_spec! {
         let spanning_tree = storage
             .compute_spanning_tree_with_graph_and_termination(
                 graph.as_ref(),
-                direction_byte,
+                0, // The graph view already has the requested orientation.
                 &mut progress_tracker,
                 &termination,
             )
@@ -401,6 +410,10 @@ define_algorithm_spec! {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn mapped(id: u64) -> MappedNodeId {
+        MappedNodeId::new(id)
+    }
     use crate::algo::spanning_tree::SpanningTree;
     use crate::projection::eval::algorithm::AlgorithmSpec;
     use crate::projection::eval::algorithm::ExecutionContext;
@@ -411,7 +424,7 @@ mod tests {
     fn test_spanning_tree_config_default() {
         let config = SpanningTreeConfig::default();
 
-        assert_eq!(config.start_node_id, 0);
+        assert_eq!(config.start_node_id, mapped(0));
         assert!(config.compute_minimum);
         assert_eq!(config.concurrency, 1);
         assert!(config.relationship_types.is_empty());
@@ -443,7 +456,7 @@ mod tests {
         }))
         .unwrap();
 
-        assert_eq!(config.start_node_id, 3);
+        assert_eq!(config.start_node_id, mapped(3));
         assert!(!config.compute_minimum);
         assert_eq!(config.concurrency, 2);
         assert_eq!(config.relationship_types, vec!["ROAD"]);
@@ -454,12 +467,12 @@ mod tests {
     #[test]
     fn test_spanning_tree_result_creation() {
         let spanning_tree = SpanningTree::new(
-            0,                        // head
-            4,                        // node_count
-            4,                        // effective_node_count
-            vec![-1, 0, 1, 0],        // parent
-            vec![0.0, 1.0, 2.0, 1.5], // cost_to_parent
-            4.5,                      // total_weight
+            mapped(0),                                                     // head
+            4,                                                             // node_count
+            4,                                                             // effective_node_count
+            vec![None, Some(mapped(0)), Some(mapped(1)), Some(mapped(0))], // parent
+            vec![0.0, 1.0, 2.0, 1.5],                                      // cost_to_parent
+            4.5,                                                           // total_weight
         );
 
         let result = SpanningTreeResult::new(spanning_tree, 100);

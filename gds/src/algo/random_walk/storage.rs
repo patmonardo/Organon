@@ -1,42 +1,21 @@
 //! RandomWalk Storage
 //!
-//! Stores generated walk paths during computation.
+//! Supplies neighbors from the graph view and reports computation progress.
 
-use super::computation::RandomWalkComputationRuntime;
-use super::spec::RandomWalkResult;
+use super::computation::{RandomWalkComputationRuntime, RandomWalkResult};
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::task::concurrency::{TerminatedException, TerminationFlag};
+use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;
 use crate::types::graph::id_map::MappedNodeId;
 use crate::types::graph::Graph;
-use std::sync::Mutex;
 
-/// Storage for random walk computation
-pub struct RandomWalkStorageRuntime {
-    /// Generated walks (each walk is a sequence of node IDs)
-    pub walks: Mutex<Vec<Vec<u64>>>,
-}
-
-impl Default for RandomWalkStorageRuntime {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+/// Runs a computation against the supplied graph view.
+#[derive(Default)]
+pub struct RandomWalkStorageRuntime;
 
 impl RandomWalkStorageRuntime {
     pub fn new() -> Self {
-        Self {
-            walks: Mutex::new(Vec::new()),
-        }
-    }
-
-    pub fn add_walk(&self, walk: Vec<u64>) {
-        self.walks.lock().unwrap().push(walk);
-    }
-
-    pub fn take_walks(&self) -> Vec<Vec<u64>> {
-        let mut walks = self.walks.lock().unwrap();
-        std::mem::take(&mut *walks)
+        Self
     }
 
     pub fn compute_random_walk(
@@ -48,22 +27,14 @@ impl RandomWalkStorageRuntime {
         let node_count = graph.node_count();
         progress_tracker.begin_subtask_with_volume(node_count);
 
-        let fallback = graph.default_property_value();
-        let get_neighbors = |node_idx: usize| -> Vec<usize> {
-            let node_id = MappedNodeId::try_from(node_idx)
-                .expect("dense random-walk node index must fit a mapped node ID");
-            graph
-                .stream_relationships(node_id, fallback)
-                .filter_map(|cursor| cursor.target_id().to_usize())
-                .collect()
-        };
-
-        let result = computation.compute(node_count, get_neighbors);
-
-        progress_tracker.log_progress(node_count);
-        progress_tracker.end_subtask();
-
-        Ok(result)
+        let result = computation.compute(node_count, |node| neighbors(graph, node));
+        if result.is_ok() {
+            progress_tracker.log_progress(node_count);
+            progress_tracker.end_subtask();
+        } else {
+            progress_tracker.end_subtask_with_failure();
+        }
+        result
     }
 
     pub fn compute_random_walk_with_concurrency(
@@ -73,7 +44,7 @@ impl RandomWalkStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         concurrency: usize,
         termination: &TerminationFlag,
-    ) -> Result<RandomWalkResult, TerminatedException> {
+    ) -> Result<RandomWalkResult, AlgorithmError> {
         let node_count = graph.node_count();
         progress_tracker.begin_subtask_with_volume(node_count);
 
@@ -104,46 +75,22 @@ impl RandomWalkStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         concurrency: usize,
         termination: &TerminationFlag,
-    ) -> Result<RandomWalkResult, TerminatedException> {
-        Self::ensure_running(termination)?;
+    ) -> Result<RandomWalkResult, AlgorithmError> {
         let node_count = graph.node_count();
-
-        let fallback = graph.default_property_value();
-        let mut adjacency: Vec<Vec<usize>> = vec![Vec::new(); node_count];
-
-        for node_idx in 0..node_count {
-            Self::ensure_running(termination)?;
-            let node_id = MappedNodeId::try_from(node_idx)
-                .expect("dense random-walk node index must fit a mapped node ID");
-            for cursor in graph.stream_relationships(node_id, fallback) {
-                Self::ensure_running(termination)?;
-                if let Some(target) = cursor.target_id().to_usize() {
-                    adjacency[node_idx].push(target);
-                }
-            }
-        }
-
-        let adjacency = std::sync::Arc::new(adjacency);
-        let get_neighbors = move |node_idx: usize| -> Vec<usize> { adjacency[node_idx].clone() };
-
-        let result = computation.compute_with_concurrency(
-            node_count,
-            concurrency,
-            termination,
-            get_neighbors,
-        )?;
-
-        Self::ensure_running(termination)?;
+        let result =
+            computation.compute_with_concurrency(node_count, concurrency, termination, |node| {
+                neighbors(graph, node)
+            })?;
         progress_tracker.log_progress(node_count);
         Ok(result)
     }
+}
 
-    fn ensure_running(termination: &TerminationFlag) -> Result<(), TerminatedException> {
-        if !termination.running() {
-            return Err(TerminatedException);
-        }
-        Ok(())
-    }
+fn neighbors(graph: &dyn Graph, node: MappedNodeId) -> Vec<MappedNodeId> {
+    graph
+        .stream_relationships(node, graph.default_property_value())
+        .map(|cursor| cursor.target_id())
+        .collect()
 }
 
 #[cfg(test)]

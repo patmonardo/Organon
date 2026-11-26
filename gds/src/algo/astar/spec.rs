@@ -254,22 +254,16 @@ pub struct AStarMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn checked_u64(value: MappedNodeId) -> u64 {
-    value.get()
-}
-
-fn spec_path_to_core(
+fn mapped_path(
     path: &[MappedNodeId],
     source: MappedNodeId,
     target: MappedNodeId,
     cost: f64,
-) -> PathResult {
-    let path_ids = path.iter().copied().map(checked_u64).collect();
-
+) -> PathResult<MappedNodeId> {
     PathResult {
-        source: checked_u64(source),
-        target: checked_u64(target),
-        path: path_ids,
+        source,
+        target,
+        path: path.to_vec(),
         cost,
     }
 }
@@ -315,15 +309,38 @@ impl AStarResultBuilder {
         target_node: MappedNodeId,
         additional: HashMap<String, String>,
     ) -> Result<PathFindingResult, AlgorithmError> {
-        let mut builder = Self::new(result, execution_time, source_node, target_node);
-        builder.additional = additional;
-        builder.build_pathfinding_result()
+        Self::mapped_result_with_additional(
+            result,
+            execution_time,
+            source_node,
+            target_node,
+            additional,
+        )
+        .map(PathFindingResult::from)
     }
 
-    pub fn build_pathfinding_result(mut self) -> Result<PathFindingResult, AlgorithmError> {
+    pub(crate) fn mapped_result_with_additional(
+        result: AStarResult,
+        execution_time: Duration,
+        source_node: MappedNodeId,
+        target_node: MappedNodeId,
+        additional: HashMap<String, String>,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
+        let mut builder = Self::new(result, execution_time, source_node, target_node);
+        builder.additional = additional;
+        builder.build_mapped_result()
+    }
+
+    pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
+        self.build_mapped_result().map(PathFindingResult::from)
+    }
+
+    pub(crate) fn build_mapped_result(
+        mut self,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
         let mut paths = Vec::new();
         if let Some(path) = &self.result.path {
-            paths.push(spec_path_to_core(
+            paths.push(mapped_path(
                 path,
                 self.source_node,
                 self.target_node,
@@ -442,12 +459,11 @@ define_algorithm_spec! {
         );
 
         // Execute A* algorithm
-        let direction = AStarDirection::from_str(&parsed_config.direction);
         let result = storage
             .compute_astar_path(
                 &mut computation,
                 Some(graph.as_ref()),
-                direction as u8,
+                0, // The graph view already has the requested orientation.
                 &mut progress_tracker,
             )
             .map_err(AlgorithmError::Execution)?;

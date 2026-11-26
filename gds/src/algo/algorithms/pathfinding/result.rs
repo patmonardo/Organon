@@ -29,6 +29,18 @@ pub struct PathFindingResult<NodeId = u64> {
     pub post_processing_millis: i64,
 }
 
+impl From<PathFindingResult<MappedNodeId>> for PathFindingResult {
+    fn from(result: PathFindingResult<MappedNodeId>) -> Self {
+        Self {
+            paths: result.paths.into_iter().map(PathResult::from).collect(),
+            statistics: result.statistics,
+            histogram: result.histogram,
+            metadata: result.metadata,
+            post_processing_millis: result.post_processing_millis,
+        }
+    }
+}
+
 /// Path finding result builder (family-level alias).
 ///
 /// Prefer this name for pathfinding algorithms (e.g., Bellman-Ford, Dijkstra).

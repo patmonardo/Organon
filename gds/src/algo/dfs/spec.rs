@@ -164,12 +164,11 @@ pub struct DfsMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn spec_path_to_core(source: MappedNodeId, target: MappedNodeId, depth: f64) -> PathResult {
-    let target_u64 = target.get();
+fn mapped_path(source: MappedNodeId, target: MappedNodeId, depth: f64) -> PathResult<MappedNodeId> {
     PathResult {
-        source: source.get(),
-        target: target_u64,
-        path: vec![target_u64],
+        source,
+        target,
+        path: vec![target],
         cost: depth,
     }
 }
@@ -207,7 +206,13 @@ impl DfsResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let paths: Vec<PathResult> = self
+        self.build_mapped_result().map(PathFindingResult::from)
+    }
+
+    pub(crate) fn build_mapped_result(
+        self,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
+        let paths = self
             .result
             .visited_nodes
             .iter()
@@ -220,7 +225,7 @@ impl DfsResultBuilder {
                     .get(index)
                     .copied()
                     .unwrap_or(index as f64);
-                spec_path_to_core(self.source_node, node_id, depth)
+                mapped_path(self.source_node, node_id, depth)
             })
             .collect();
 

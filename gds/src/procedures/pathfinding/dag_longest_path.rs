@@ -16,7 +16,8 @@ use crate::projection::RelationshipType;
 use crate::task::memory::MemoryRange;
 use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::DefaultGraphStore;
-use std::collections::HashSet;
+use crate::types::ValueType;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -29,6 +30,8 @@ use crate::task::progress::{ProgressTracker, TaskProgressTracker, TaskRegistryFa
 pub struct DagLongestPathBuilder<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     concurrency: usize,
+    relationship_types: HashSet<RelationshipType>,
+    weight_property: Option<String>,
     /// Progress tracking components
     task_registry_factory: Option<Box<dyn TaskRegistryFactory>>,
     user_log_registry_factory: Option<Box<dyn TaskRegistryFactory>>, // Placeholder for now
@@ -39,6 +42,8 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
         Self {
             graph_store,
             concurrency: 4,
+            relationship_types: HashSet::new(),
+            weight_property: None,
             task_registry_factory: None,
             user_log_registry_factory: None,
         }
@@ -50,6 +55,18 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
     /// DAG longest path benefits from parallelism in large graphs.
     pub fn concurrency(mut self, concurrency: usize) -> Self {
         self.concurrency = concurrency;
+        self
+    }
+
+    /// Restrict traversal to these relationship types. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.relationship_types = RelationshipType::list_of(types).into_iter().collect();
+        self
+    }
+
+    /// Use the named numeric property as the cost on every selected relationship type.
+    pub fn weight_property(mut self, property: &str) -> Self {
+        self.weight_property = Some(property.to_owned());
         self
     }
 
@@ -74,6 +91,10 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
             return Err(AlgorithmError::Execution(
                 "concurrency must be > 0".to_string(),
             ));
+        }
+
+        if let Some(property) = &self.weight_property {
+            ConfigValidator::non_empty_string(property, "weight_property")?;
         }
 
         Ok(())
@@ -117,10 +138,47 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
         let start = Instant::now();
 
         // Longest path works on directed graphs (Natural orientation)
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
+        let mut rel_types = self.relationship_types;
+        let mut selectors = HashMap::new();
+        if let Some(property) = self.weight_property {
+            if rel_types.is_empty() {
+                rel_types = self.graph_store.relationship_types();
+            }
+            for kind in &rel_types {
+                let value_type = self
+                    .graph_store
+                    .relationship_property_type(kind, &property)
+                    .map_err(|err| {
+                        AlgorithmError::Graph(format!(
+                            "cannot select weight property '{property}' for '{kind}': {err}"
+                        ))
+                    })?;
+                if !matches!(
+                    value_type,
+                    ValueType::Byte
+                        | ValueType::Short
+                        | ValueType::Int
+                        | ValueType::Long
+                        | ValueType::Float
+                        | ValueType::Double
+                        | ValueType::BigInt
+                        | ValueType::Decimal
+                ) {
+                    return Err(AlgorithmError::InvalidGraph(format!(
+                        "weight property '{property}' on '{kind}' must be numeric, found {}",
+                        value_type.name()
+                    )));
+                }
+                selectors.insert(kind.clone(), property.clone());
+            }
+        }
         let graph_view = self
             .graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
+            .get_graph_with_types_selectors_and_orientation(
+                &rel_types,
+                &selectors,
+                Orientation::Natural,
+            )
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
         let node_count = graph_view.node_count();
@@ -130,24 +188,21 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
 
         let storage = DagLongestPathStorageRuntime::new(node_count);
         let mut runtime = DagLongestPathComputationRuntime::new(node_count);
-        let result = storage
-            .compute_dag_longest_path_with_context(
-                &mut runtime,
-                graph_view.as_ref(),
-                progress_tracker,
-                self.concurrency,
-                termination,
-            )
-            .map_err(|e| AlgorithmError::Execution(format!("DAG longest path terminated: {e}")))?;
+        let result = storage.compute_dag_longest_path_with_context(
+            &mut runtime,
+            graph_view.as_ref(),
+            progress_tracker,
+            self.concurrency,
+            termination,
+        )?;
 
         Ok((result, start.elapsed()))
     }
 
     /// Stream mode: yields path rows with source, target, costs, and node sequences
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = DagLongestPathRow>>> {
-        let (result, elapsed) = self.compute()?;
-        let rows = DagLongestPathResultBuilder::new(result, elapsed).rows();
-        Ok(Box::new(rows.into_iter()))
+        let (result, _) = self.compute()?;
+        Ok(Box::new(result.paths.into_iter()))
     }
 
     pub fn stream_with_context(
@@ -155,8 +210,8 @@ impl<Store: GraphStoreRead + ?Sized> DagLongestPathBuilder<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<Vec<DagLongestPathRow>> {
-        let (result, elapsed) = self.compute_with_context(progress_tracker, termination)?;
-        Ok(DagLongestPathResultBuilder::new(result, elapsed).rows())
+        let (result, _) = self.compute_with_context(progress_tracker, termination)?;
+        Ok(result.paths)
     }
 
     /// Stats mode: returns aggregated statistics

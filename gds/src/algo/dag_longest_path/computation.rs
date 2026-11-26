@@ -7,30 +7,31 @@
 use super::spec::{DagLongestPathResult, PathRow};
 use super::DagLongestPathStorageRuntime;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::task::concurrency::{
-    virtual_threads::Executor, Concurrency, TerminatedException, TerminationFlag,
-};
+use crate::task::concurrency::{virtual_threads::Executor, Concurrency, TerminationFlag};
 use crate::types::graph::MappedNodeId;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 pub struct DagLongestPathComputationRuntime {
-    storage: Arc<DagLongestPathStorageRuntime>,
+    storage: DagLongestPathStorageRuntime,
 }
 
 impl DagLongestPathComputationRuntime {
     pub fn new(node_count: usize) -> Self {
         Self {
-            storage: Arc::new(DagLongestPathStorageRuntime::new(node_count)),
+            storage: DagLongestPathStorageRuntime::new(node_count),
         }
     }
 
     /// Compute longest paths in DAG using parallel topological traversal with Executor
-    pub fn compute(
+    pub fn compute<Neighbors>(
         &mut self,
         node_count: usize,
-        get_neighbors: impl Fn(MappedNodeId) -> Vec<(MappedNodeId, f64)> + Send + Sync + 'static,
-    ) -> Result<DagLongestPathResult, TerminatedException> {
+        get_neighbors: impl Fn(MappedNodeId) -> Neighbors + Sync,
+    ) -> Result<DagLongestPathResult, AlgorithmError>
+    where
+        Neighbors: IntoIterator<Item = (MappedNodeId, f64)>,
+    {
         self.compute_with_concurrency(
             node_count,
             4,
@@ -39,15 +40,17 @@ impl DagLongestPathComputationRuntime {
         )
     }
 
-    pub fn compute_with_concurrency(
+    pub fn compute_with_concurrency<Neighbors>(
         &mut self,
         node_count: usize,
         concurrency: usize,
         termination: &TerminationFlag,
-        get_neighbors: impl Fn(MappedNodeId) -> Vec<(MappedNodeId, f64)> + Send + Sync + 'static,
-    ) -> Result<DagLongestPathResult, TerminatedException> {
-        self.storage = Arc::new(DagLongestPathStorageRuntime::new(node_count));
-        let get_neighbors = Arc::new(get_neighbors);
+        get_neighbors: impl Fn(MappedNodeId) -> Neighbors + Sync,
+    ) -> Result<DagLongestPathResult, AlgorithmError>
+    where
+        Neighbors: IntoIterator<Item = (MappedNodeId, f64)>,
+    {
+        self.storage = DagLongestPathStorageRuntime::new(node_count);
 
         // Phase 1: Initialize in-degrees
         for node_index in 0..node_count {
@@ -55,92 +58,75 @@ impl DagLongestPathComputationRuntime {
             let node_id = mapped_node_id(node_index);
             for (target, weight) in get_neighbors(node_id) {
                 ensure_running(termination)?;
-                let target_index = validate_neighbor(node_count, node_id, target)
-                    .map_err(|_| TerminatedException)?;
-                validate_weight(node_id, target, weight).map_err(|_| TerminatedException)?;
+                let target_index = validate_neighbor(node_count, node_id, target)?;
+                validate_weight(node_id, target, weight)?;
                 self.storage.in_degrees[target_index].fetch_add(1, Ordering::SeqCst);
             }
         }
 
-        // Phase 2: Collect initial ready nodes (in-degree 0)
-        let ready_nodes = Arc::new(Mutex::new(Vec::new()));
+        // Seed the ready queue with nodes that have no predecessors.
+        let mut roots = Vec::new();
         for node_index in 0..node_count {
             ensure_running(termination)?;
             let node_id = mapped_node_id(node_index);
             if self.storage.in_degrees[node_index].load(Ordering::SeqCst) == 0 {
-                ready_nodes.lock().unwrap().push(node_id);
-                // Initialize source node distance
+                roots.push(node_id);
                 self.storage.set_distance(node_id, 0.0);
                 self.storage.set_predecessor(node_id, node_id);
             }
         }
 
-        // Phase 3: Process nodes in parallel using work-stealing pattern
+        let ready_nodes = Mutex::new(roots);
+        let active_workers = AtomicUsize::new(0);
         let concurrency = concurrency.max(1);
         let executor = Executor::new(Concurrency::of(concurrency));
-        let counter = Arc::new(AtomicUsize::new(0));
-        let ready_nodes_copy = Arc::clone(&ready_nodes);
 
-        executor.scope(termination, |scope| {
-            scope.spawn_many(concurrency, |_worker_id| {
-                loop {
-                    if !termination.running() {
-                        return;
-                    }
-
-                    let node_id = {
-                        let mut ready = ready_nodes_copy.lock().unwrap();
-                        if ready.is_empty() {
-                            // Check if there are any pending nodes being processed
-                            let processed = counter.load(Ordering::SeqCst);
-                            if processed == 0 {
-                                None
-                            } else {
-                                // Other workers might be adding nodes; spin briefly
-                                drop(ready);
-                                std::thread::yield_now();
-                                None
+        executor
+            .scope(termination, |scope| {
+                scope.spawn_many(concurrency, |_worker_id| {
+                    while termination.running() {
+                        let node_id = {
+                            let mut ready = ready_nodes.lock().unwrap();
+                            match ready.pop() {
+                                Some(node) => {
+                                    // Claim work before another worker can observe an empty queue.
+                                    active_workers.fetch_add(1, Ordering::SeqCst);
+                                    Some(node)
+                                }
+                                None if active_workers.load(Ordering::SeqCst) == 0 => return,
+                                None => None,
                             }
-                        } else {
-                            Some(ready.pop().unwrap())
-                        }
-                    };
+                        };
+                        let Some(node_id) = node_id else {
+                            std::thread::yield_now();
+                            continue;
+                        };
 
-                    if let Some(node_id) = node_id {
-                        counter.fetch_add(1, Ordering::SeqCst);
-
-                        // Process all neighbors
+                        let source_distance = self.storage.get_distance(node_id);
                         for (target, weight) in get_neighbors(node_id) {
                             if !termination.running() {
-                                return;
+                                break;
                             }
-                            let target_index = physical_node_index(target);
-                            let source_distance = self.storage.get_distance(node_id);
-                            let potential_distance = source_distance + weight;
+
                             self.storage.compare_and_update_distance(
                                 target,
-                                potential_distance,
+                                source_distance + weight,
                                 node_id,
                             );
 
-                            // Decrement in-degree
-                            let prev_degree = self.storage.in_degrees[target_index]
-                                .fetch_sub(1, Ordering::SeqCst);
-
-                            // If in-degree reaches 0, add to ready queue
-                            if prev_degree == 1 {
-                                ready_nodes_copy.lock().unwrap().push(target);
+                            let target_index = physical_node_index(target);
+                            if self.storage.in_degrees[target_index].fetch_sub(1, Ordering::SeqCst)
+                                == 1
+                            {
+                                ready_nodes.lock().unwrap().push(target);
                             }
                         }
-
-                        counter.fetch_sub(1, Ordering::SeqCst);
-                    } else if counter.load(Ordering::SeqCst) == 0 {
-                        // No nodes ready and no nodes being processed; we're done
-                        break;
+                        active_workers.fetch_sub(1, Ordering::SeqCst);
                     }
-                }
-            });
-        })?;
+                });
+            })
+            .map_err(|_| terminated())?;
+        ensure_running(termination)?;
 
         // Phase 4: Build path results
         self.build_paths(node_count, termination)
@@ -150,7 +136,7 @@ impl DagLongestPathComputationRuntime {
         &self,
         node_count: usize,
         termination: &TerminationFlag,
-    ) -> Result<DagLongestPathResult, TerminatedException> {
+    ) -> Result<DagLongestPathResult, AlgorithmError> {
         let mut paths = Vec::new();
         let mut path_index = 0u64;
 
@@ -203,9 +189,13 @@ impl DagLongestPathComputationRuntime {
     }
 }
 
-fn ensure_running(termination: &TerminationFlag) -> Result<(), TerminatedException> {
+fn terminated() -> AlgorithmError {
+    AlgorithmError::Execution("DAG longest path computation terminated".into())
+}
+
+fn ensure_running(termination: &TerminationFlag) -> Result<(), AlgorithmError> {
     if !termination.running() {
-        return Err(TerminatedException);
+        return Err(terminated());
     }
     Ok(())
 }

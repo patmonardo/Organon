@@ -2,7 +2,7 @@ use crate::algo::steiner_tree::spec::SteinerTreeParent;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::types::graph::MappedNodeId;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 /// Pure state runtime for Steiner Tree.
 ///
@@ -20,7 +20,7 @@ pub struct SteinerTreeComputationRuntime {
     distances: Vec<f64>,
     predecessor: Vec<Option<MappedNodeId>>,
     predecessor_edge_weight: Vec<f64>,
-    bins: Vec<VecDeque<MappedNodeId>>,
+    bins: BTreeMap<usize, Vec<MappedNodeId>>,
 }
 
 impl SteinerTreeComputationRuntime {
@@ -34,7 +34,7 @@ impl SteinerTreeComputationRuntime {
             distances: vec![f64::INFINITY; node_count],
             predecessor: vec![None; node_count],
             predecessor_edge_weight: vec![0.0; node_count],
-            bins: Vec::new(),
+            bins: BTreeMap::new(),
         }
     }
 
@@ -125,27 +125,18 @@ impl SteinerTreeComputationRuntime {
     }
 
     pub fn add_to_bin(&mut self, node: MappedNodeId, bin_index: usize) {
-        while self.bins.len() <= bin_index {
-            self.bins.push(VecDeque::new());
-        }
-        self.bins[bin_index].push_back(node);
+        self.bins.entry(bin_index).or_default().push(node);
     }
 
     pub fn find_next_non_empty_bin(&self, start_index: usize) -> Option<usize> {
-        for i in start_index..self.bins.len() {
-            if !self.bins[i].is_empty() {
-                return Some(i);
-            }
-        }
-        None
+        self.bins
+            .range(start_index..)
+            .next()
+            .map(|(&index, _)| index)
     }
 
     pub fn drain_bin(&mut self, bin_index: usize) -> Vec<MappedNodeId> {
-        if bin_index < self.bins.len() {
-            self.bins[bin_index].drain(..).collect()
-        } else {
-            Vec::new()
-        }
+        self.bins.remove(&bin_index).unwrap_or_default()
     }
 
     /// Merge a predecessor-chain path into the output tree.

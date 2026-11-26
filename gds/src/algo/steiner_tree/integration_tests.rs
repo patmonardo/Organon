@@ -79,6 +79,41 @@ fn test_steiner_tree_simple_path() {
 }
 
 #[test]
+fn steiner_tree_relaxes_every_occupied_bucket() {
+    // The direct edge to node 1 is expensive. The first bin must be exhausted
+    // before the more distant entry for node 1 is considered.
+    let neighbors = create_neighbors(vec![
+        vec![(1, 1000.0), (2, 1.0)],
+        vec![(3, 1.0)],
+        vec![(1, 1.0)],
+        vec![],
+    ]);
+    for delta in [100.0, 1.0, 1e-20] {
+        let config = SteinerTreeConfig {
+            source_node: node(0),
+            target_nodes: vec![node(3)],
+            relationship_weight_property: None,
+            delta,
+            apply_rerouting: false,
+        };
+        let storage = SteinerTreeStorageRuntime::new(config, 1);
+        let mut computation = SteinerTreeComputationRuntime::new(delta, 4);
+        let mut progress = TaskProgressTracker::new(Tasks::leaf("steiner_tree".to_string()));
+        let result = storage
+            .compute_steiner_tree_with_neighbors(&mut computation, 4, &neighbors, &mut progress)
+            .unwrap();
+
+        assert_eq!(
+            result.parent_array,
+            [SteinerTreeParent::Root, parent(2), parent(0), parent(1)],
+            "delta {delta}",
+        );
+        assert_eq!(result.total_cost, 3.0);
+        assert_eq!(result.effective_target_nodes_count, 1);
+    }
+}
+
+#[test]
 fn test_steiner_tree_multiple_terminals() {
     // Tree structure:
     //     0

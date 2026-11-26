@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod tests {
     use crate::algo::dag_longest_path::DagLongestPathComputationRuntime;
+    use crate::projection::eval::algorithm::AlgorithmError;
     use crate::types::graph::MappedNodeId;
 
     fn mapped_node_id(value: u64) -> MappedNodeId {
@@ -182,15 +183,16 @@ mod tests {
     fn test_rejects_invalid_neighbor_and_weight() {
         let bad_neighbor = vec![vec![(mapped_node_id(3), 1.0)], vec![], vec![]];
         let mut runtime = DagLongestPathComputationRuntime::new(3);
-        assert!(runtime
-            .compute(3, move |node| bad_neighbor[physical_node_index(node)]
-                .clone())
-            .is_err());
+        assert!(matches!(
+            runtime.compute(3, |node| bad_neighbor[physical_node_index(node)].iter().copied()),
+            Err(AlgorithmError::InvalidGraph(message)) if message.contains("out-of-range target")
+        ));
 
         let bad_weight = vec![vec![(mapped_node_id(1), f64::NAN)], vec![]];
         let mut runtime = DagLongestPathComputationRuntime::new(2);
-        assert!(runtime
-            .compute(2, move |node| bad_weight[physical_node_index(node)].clone())
-            .is_err());
+        assert!(matches!(
+            runtime.compute(2, |node| bad_weight[physical_node_index(node)].iter().copied()),
+            Err(AlgorithmError::InvalidGraph(message)) if message.contains("non-finite weight")
+        ));
     }
 }

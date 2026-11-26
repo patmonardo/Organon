@@ -1,19 +1,16 @@
 //! K-Spanning Tree Facade
 //!
-//! Computes k spanning trees by first computing an MST using Prim's algorithm,
-//! then progressively pruning to maintain exactly k nodes.
+//! Computes a Prim tree and grows a connected subtree of up to k nodes.
 
-use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::kspanningtree::computation::KSpanningTreeComputationRuntime;
 use crate::algo::kspanningtree::storage::KSpanningTreeStorageRuntime;
 use crate::algo::kspanningtree::{
-    KSpanningTreeConfig, KSpanningTreeMutateResult, KSpanningTreeResult,
+    KSpanningTreeConfig, KSpanningTreeMappedRow, KSpanningTreeMutateResult, KSpanningTreeResult,
     KSpanningTreeResultBuilder, KSpanningTreeRow, KSpanningTreeStats,
 };
 use crate::projection::Orientation;
-use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::EmptyTaskRegistryFactory;
@@ -23,7 +20,7 @@ use crate::task::progress::Tasks;
 use crate::types::graph::MappedNodeId;
 use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::DefaultGraphStore;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -78,7 +75,11 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
         Ok(self)
     }
 
-    pub fn source_node(mut self, source: u64) -> Self {
+    pub fn source_node(self, source: u64) -> Self {
+        self.source_mapped_node(MappedNodeId::new(source))
+    }
+
+    pub fn source_mapped_node(mut self, source: MappedNodeId) -> Self {
         self.config.source_node = source;
         self
     }
@@ -159,13 +160,28 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
         }
 
         let start = Instant::now();
-        let source = MappedNodeId::new(self.config.source_node);
+        let source = self.config.source_node;
 
         // K-spanning tree typically works on undirected graphs (like MST)
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
+        let rel_types = self.graph_store.relationship_types();
+        let selectors = self
+            .config
+            .weight_property
+            .as_ref()
+            .map(|key| {
+                rel_types
+                    .iter()
+                    .map(|kind| (kind.clone(), key.clone()))
+                    .collect::<HashMap<_, _>>()
+            })
+            .unwrap_or_default();
         let graph_view = self
             .graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
+            .get_graph_with_types_selectors_and_orientation(
+                &rel_types,
+                &selectors,
+                Orientation::Undirected,
+            )
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
         let node_count = graph_view.node_count();
@@ -175,7 +191,7 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
                     parent: Vec::new(),
                     cost_to_parent: Vec::new(),
                     total_cost: 0.0,
-                    root: u64::from(source),
+                    root: source,
                     node_count,
                 },
                 start.elapsed(),
@@ -214,6 +230,15 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
     }
 
     /// Stream mode: yields (node_id, parent_id, cost) for each node in the tree
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = KSpanningTreeMappedRow>>> {
+        let (result, elapsed) = self.compute()?;
+        Ok(Box::new(
+            KSpanningTreeResultBuilder::new(result, elapsed)
+                .mapped_rows()
+                .into_iter(),
+        ))
+    }
+
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = KSpanningTreeRow>>> {
         let (result, elapsed) = self.compute()?;
         let rows = KSpanningTreeResultBuilder::new(result, elapsed).rows();
@@ -254,8 +279,9 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
         let node_count = self.graph_store.node_count();
         let relationship_count = self.graph_store.relationship_count();
 
-        // parent: i64, cost: f64
-        let arrays = node_count * (std::mem::size_of::<i64>() + std::mem::size_of::<f64>());
+        // Parent and cost arrays
+        let arrays =
+            node_count * (std::mem::size_of::<Option<MappedNodeId>>() + std::mem::size_of::<f64>());
 
         // Working storage: small multiple of node_count.
         let working = node_count * 32;
@@ -279,7 +305,7 @@ impl KSpanningTreeBuilder<DefaultGraphStore> {
         let graph_store = Arc::clone(&self.graph_store);
         let (result, elapsed) = self.compute()?;
         let builder = KSpanningTreeResultBuilder::new(result, elapsed);
-        let paths: Vec<PathResult> = builder.paths();
+        let paths = builder.mapped_paths();
 
         let updated_store = crate::algo::algorithms::pathfinding::build_path_relationship_store(
             graph_store.as_ref(),
@@ -387,29 +413,43 @@ mod tests {
 
         // K=4 should include all nodes in a 4-node path
         // If k >= node_count, the algorithm returns the full MST
-        assert!(
-            stats.node_count >= 1,
-            "Expected at least 1 node, got {}",
-            stats.node_count
-        );
+        assert_eq!(stats.node_count, 4);
     }
 
     #[test]
     fn facade_limits_to_k_nodes() {
         // 5-node path: 0-1-2-3-4, limit to k=3
-        let store = store_from_undirected_edges(5, &[(0, 1), (1, 2), (2, 3), (3, 4)]);
+        use crate::collections::backends::vec::VecDouble;
+        use crate::types::graph_store::GraphStore;
+        use crate::types::properties::relationship::DefaultDoubleRelationshipPropertyValues;
+
+        let mut store = store_from_undirected_edges(5, &[(0, 1), (1, 2), (2, 3), (3, 4)]);
+        for (key, cost) in [("weight", 0.5), ("time", 2.0)] {
+            let values = DefaultDoubleRelationshipPropertyValues::from_collection(
+                VecDouble::from(vec![cost; 8]),
+                8,
+            );
+            store
+                .add_relationship_property(RelationshipType::of("REL"), key, Arc::new(values))
+                .unwrap();
+        }
         let graph = GraphFacade::new(Arc::new(store));
 
         let rows: Vec<_> = graph
             .kspanning_tree()
-            .source_node(0)
+            .source_mapped_node(MappedNodeId::new(4))
             .k(3)
-            .stream()
+            .weight_property("time")
+            .stream_mapped()
             .unwrap()
             .collect();
 
-        // Should have at most 3 nodes
-        assert!(rows.len() <= 3);
+        let parents: Vec<_> = rows
+            .iter()
+            .map(|row| (row.node_id.get(), row.parent_id.map(MappedNodeId::get)))
+            .collect();
+        assert_eq!(parents, [(2, Some(3)), (3, Some(4)), (4, None)]);
+        assert_eq!(rows.iter().map(|row| row.cost).sum::<f64>(), 4.0);
     }
 
     #[test]
@@ -441,7 +481,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(builder.config.source_node, 1);
+        assert_eq!(builder.config.source_node, MappedNodeId::new(1));
         assert_eq!(builder.config.k, 3);
         assert_eq!(builder.config.objective, "max");
         assert_eq!(builder.config.weight_property, Some("weight".to_string()));
@@ -454,7 +494,8 @@ mod tests {
         let estimate = KSpanningTreeBuilder::new(Arc::clone(&store)).estimate_memory();
 
         let node_count = store.node_count();
-        let expected_min = node_count * (std::mem::size_of::<i64>() + std::mem::size_of::<f64>())
+        let expected_min = node_count
+            * (std::mem::size_of::<Option<MappedNodeId>>() + std::mem::size_of::<f64>())
             + node_count * 32
             + relationship_count * 16;
 

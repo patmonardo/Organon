@@ -187,6 +187,17 @@ impl PCSTreeStorageRuntime {
             ));
         }
 
+        if let Some((node_index, _)) = computation
+            .prizes()
+            .iter()
+            .enumerate()
+            .find(|(_, prize)| !prize.is_finite())
+        {
+            return Err(AlgorithmError::InvalidGraph(format!(
+                "prize must be finite for mapped node {node_index}"
+            )));
+        }
+
         computation.reset();
 
         let root = computation

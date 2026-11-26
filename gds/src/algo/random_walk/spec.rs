@@ -4,6 +4,9 @@
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::types::graph::MappedNodeId;
+
+pub use super::computation::RandomWalkResult;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -36,7 +39,7 @@ pub struct RandomWalkConfig {
     pub in_out_factor: f64,
     /// Optional list of source nodes (if empty, walks from all nodes)
     #[serde(default, alias = "sourceNodes")]
-    pub source_nodes: Vec<u64>,
+    pub source_nodes: Vec<MappedNodeId>,
     /// Random seed for reproducibility
     #[serde(default, alias = "randomSeed")]
     pub random_seed: Option<u64>,
@@ -127,18 +130,19 @@ impl crate::config::ValidatedConfig for RandomWalkConfig {
     }
 }
 
-/// Result of random walk computation
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RandomWalkResult {
-    /// Collection of walks (each walk is a sequence of node IDs)
-    pub walks: Vec<Vec<u64>>,
-}
-
 /// Result row for random walk stream mode
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RandomWalkRow {
+pub struct RandomWalkRow<NodeId = u64> {
     /// The walk as a sequence of node IDs
-    pub path: Vec<u64>,
+    pub path: Vec<NodeId>,
+}
+
+impl From<RandomWalkRow<MappedNodeId>> for RandomWalkRow {
+    fn from(row: RandomWalkRow<MappedNodeId>) -> Self {
+        Self {
+            path: row.path.into_iter().map(MappedNodeId::get).collect(),
+        }
+    }
 }
 
 /// Statistics for random walk computation
@@ -171,8 +175,8 @@ pub struct RandomWalkMutateResult {
     pub updated_store: Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn walks_to_paths(walks: &[Vec<u64>]) -> Vec<PathResult> {
-    let mut paths: Vec<PathResult> = Vec::new();
+fn walks_to_paths(walks: &[Vec<MappedNodeId>]) -> Vec<PathResult<MappedNodeId>> {
+    let mut paths = Vec::new();
     for walk in walks {
         if walk.len() < 2 {
             continue;
@@ -205,6 +209,13 @@ impl RandomWalkResultBuilder {
     }
 
     pub fn rows(&self) -> Vec<RandomWalkRow> {
+        self.mapped_rows()
+            .into_iter()
+            .map(RandomWalkRow::from)
+            .collect()
+    }
+
+    pub(crate) fn mapped_rows(&self) -> Vec<RandomWalkRow<MappedNodeId>> {
         self.result
             .walks
             .iter()
@@ -221,6 +232,13 @@ impl RandomWalkResultBuilder {
     }
 
     pub fn paths(&self) -> Vec<PathResult> {
+        self.mapped_paths()
+            .into_iter()
+            .map(PathResult::from)
+            .collect()
+    }
+
+    pub(crate) fn mapped_paths(&self) -> Vec<PathResult<MappedNodeId>> {
         walks_to_paths(&self.result.walks)
     }
 

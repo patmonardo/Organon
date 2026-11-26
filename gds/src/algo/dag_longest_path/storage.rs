@@ -4,7 +4,8 @@
 
 use super::computation::DagLongestPathComputationRuntime;
 use super::spec::DagLongestPathResult;
-use crate::task::concurrency::TerminatedException;
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;
 use crate::types::graph::{Graph, MappedNodeId};
 use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
@@ -106,8 +107,8 @@ impl DagLongestPathStorageRuntime {
         graph: &dyn Graph,
         progress_tracker: &mut dyn ProgressTracker,
         concurrency: usize,
-        termination: &crate::task::concurrency::TerminationFlag,
-    ) -> Result<DagLongestPathResult, TerminatedException> {
+        termination: &TerminationFlag,
+    ) -> Result<DagLongestPathResult, AlgorithmError> {
         let node_count = graph.node_count();
         progress_tracker.begin_subtask_with_volume(node_count);
 
@@ -137,52 +138,24 @@ impl DagLongestPathStorageRuntime {
         graph: &dyn Graph,
         progress_tracker: &mut dyn ProgressTracker,
         concurrency: usize,
-        termination: &crate::task::concurrency::TerminationFlag,
-    ) -> Result<DagLongestPathResult, TerminatedException> {
-        ensure_running(termination)?;
+        termination: &TerminationFlag,
+    ) -> Result<DagLongestPathResult, AlgorithmError> {
         let node_count = graph.node_count();
         let fallback = graph.default_property_value();
-        let mut adjacency: Vec<Vec<(MappedNodeId, f64)>> = Vec::with_capacity(node_count);
-
-        for node_index in 0..node_count {
-            ensure_running(termination)?;
-            let node_id = mapped_node_id(node_index);
-            let mut neighbors = Vec::new();
-            for cursor in graph.stream_relationships(node_id, fallback) {
-                ensure_running(termination)?;
-                neighbors.push((cursor.target_id(), cursor.property()));
-            }
-            adjacency.push(neighbors);
-        }
-
         let result = computation.compute_with_concurrency(
             node_count,
             concurrency,
             termination,
-            move |node_id| {
-                node_id
-                    .to_usize()
-                    .and_then(|idx| adjacency.get(idx).cloned())
-                    .unwrap_or_default()
+            |node_id| {
+                graph
+                    .stream_relationships(node_id, fallback)
+                    .map(|cursor| (cursor.target_id(), cursor.property()))
             },
         )?;
 
         progress_tracker.log_progress(node_count);
         Ok(result)
     }
-}
-
-fn ensure_running(
-    termination: &crate::task::concurrency::TerminationFlag,
-) -> Result<(), TerminatedException> {
-    if !termination.running() {
-        return Err(TerminatedException);
-    }
-    Ok(())
-}
-
-fn mapped_node_id(index: usize) -> MappedNodeId {
-    MappedNodeId::try_from(index).expect("graph node count must fit mapped ID space")
 }
 
 fn physical_node_index(node_id: MappedNodeId) -> usize {
@@ -195,7 +168,6 @@ fn physical_node_index(node_id: MappedNodeId) -> usize {
 mod tests {
     use super::*;
     use crate::projection::Orientation;
-    use crate::task::concurrency::TerminationFlag;
     use crate::task::progress::NoopProgressTracker;
     use crate::types::graph_store::{DefaultGraphStore, GraphStore};
     use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};

@@ -22,7 +22,7 @@ use crate::types::graph::MappedNodeId;
 /// - Result construction and validation
 pub struct SpanningTreeStorageRuntime {
     /// Start node for the spanning tree
-    pub start_node_id: u32,
+    pub start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
     pub compute_minimum: bool,
@@ -43,7 +43,7 @@ impl SpanningTreeStorageRuntime {
     /// # Returns
     ///
     /// A new `SpanningTreeStorageRuntime` instance.
-    pub fn new(start_node_id: u32, compute_minimum: bool, concurrency: usize) -> Self {
+    pub fn new(start_node_id: MappedNodeId, compute_minimum: bool, concurrency: usize) -> Self {
         Self {
             start_node_id,
             compute_minimum,
@@ -93,10 +93,8 @@ impl SpanningTreeStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<SpanningTree, AlgorithmError> {
-        let node_count = graph.map(|g| g.node_count() as u32).unwrap_or(0);
-        let progress_volume = graph
-            .map(|g| g.relationship_count())
-            .unwrap_or(node_count as usize);
+        let node_count = graph.map(|g| g.node_count()).unwrap_or(0);
+        let progress_volume = graph.map(|g| g.relationship_count()).unwrap_or(node_count);
 
         progress_tracker.begin_subtask_with_volume(progress_volume);
 
@@ -130,7 +128,7 @@ impl SpanningTreeStorageRuntime {
         termination: &TerminationFlag,
     ) -> Result<SpanningTree, AlgorithmError> {
         Self::ensure_running(termination)?;
-        let node_count = graph.map(|graph| graph.node_count() as u32).unwrap_or(0);
+        let node_count = graph.map(|graph| graph.node_count()).unwrap_or(0);
         if node_count == 0 {
             return Ok(computation.build_result(0));
         }
@@ -168,7 +166,7 @@ impl SpanningTreeStorageRuntime {
                     let current_parent = computation.parent(neighbor);
                     let current_cost_to_parent = computation.cost_to_parent(neighbor);
 
-                    if current_parent == -1 {
+                    if current_parent.is_none() {
                         computation.add_to_queue(neighbor, transformed_weight, current_node);
                     } else if transformed_weight < current_cost_to_parent {
                         computation.update_cost(neighbor, transformed_weight, current_node);
@@ -204,7 +202,7 @@ impl SpanningTreeStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<SpanningTree, AlgorithmError> {
-        let node_count = graph.node_count() as u32;
+        let node_count = graph.node_count();
 
         // Create computation runtime for this operation
         let mut computation = SpanningTreeComputationRuntime::new(
@@ -227,46 +225,34 @@ impl SpanningTreeStorageRuntime {
     fn get_neighbors_from_graph(
         &self,
         graph: &dyn Graph,
-        node_id: u32,
+        node_id: MappedNodeId,
         direction: u8,
         termination: &TerminationFlag,
-    ) -> Result<Vec<(u32, f64)>, AlgorithmError> {
+    ) -> Result<Vec<(MappedNodeId, f64)>, AlgorithmError> {
         let fallback: f64 = 1.0;
         let mut out = Vec::new();
 
-        let mut push_cursor =
-            |target_id: MappedNodeId, weight: f64| -> Result<(), AlgorithmError> {
-                let target = u32::try_from(target_id.get()).map_err(|_| {
-                    AlgorithmError::InvalidGraph(format!("Invalid neighbor node id: {target_id}"))
-                })?;
-                out.push((target, weight));
-                Ok(())
-            };
-        let mapped_node_id = MappedNodeId::new(u64::from(node_id));
-
         match direction {
             1 => {
-                for cursor in graph.stream_inverse_relationships_weighted(mapped_node_id, fallback)
-                {
+                for cursor in graph.stream_inverse_relationships_weighted(node_id, fallback) {
                     Self::ensure_running(termination)?;
-                    push_cursor(cursor.target_id(), cursor.weight())?;
+                    out.push((cursor.source_id(), cursor.weight()));
                 }
             }
             2 => {
-                for cursor in graph.stream_relationships_weighted(mapped_node_id, fallback) {
+                for cursor in graph.stream_relationships_weighted(node_id, fallback) {
                     Self::ensure_running(termination)?;
-                    push_cursor(cursor.target_id(), cursor.weight())?;
+                    out.push((cursor.target_id(), cursor.weight()));
                 }
-                for cursor in graph.stream_inverse_relationships_weighted(mapped_node_id, fallback)
-                {
+                for cursor in graph.stream_inverse_relationships_weighted(node_id, fallback) {
                     Self::ensure_running(termination)?;
-                    push_cursor(cursor.target_id(), cursor.weight())?;
+                    out.push((cursor.source_id(), cursor.weight()));
                 }
             }
             _ => {
-                for cursor in graph.stream_relationships_weighted(mapped_node_id, fallback) {
+                for cursor in graph.stream_relationships_weighted(node_id, fallback) {
                     Self::ensure_running(termination)?;
-                    push_cursor(cursor.target_id(), cursor.weight())?;
+                    out.push((cursor.target_id(), cursor.weight()));
                 }
             }
         }
@@ -283,16 +269,20 @@ impl SpanningTreeStorageRuntime {
     /// # Returns
     ///
     /// A vector of (neighbor_id, weight) pairs.
-    pub fn get_neighbors(&self, node_id: u32) -> Vec<(u32, f64)> {
+    pub fn get_neighbors(&self, node_id: MappedNodeId) -> Vec<(MappedNodeId, f64)> {
         // Mock implementation for testing
         // In a real implementation, this would access the graph store
-        match node_id {
+        let neighbors = match node_id.get() {
             0 => vec![(1, 1.0), (2, 2.0), (3, 1.5)],
             1 => vec![(0, 1.0), (2, 1.5), (3, 2.5)],
             2 => vec![(0, 2.0), (1, 1.5), (3, 1.0)],
             3 => vec![(0, 1.5), (1, 2.5), (2, 1.0)],
             _ => vec![],
-        }
+        };
+        neighbors
+            .into_iter()
+            .map(|(id, weight)| (MappedNodeId::new(id), weight))
+            .collect()
     }
 
     /// Compute spanning tree with mock graph data.
@@ -315,10 +305,10 @@ impl SpanningTreeStorageRuntime {
     /// A `Result` containing the `SpanningTree` or an error.
     pub fn compute_spanning_tree_mock(
         &self,
-        node_count: u32,
+        node_count: usize,
         progress_tracker: &mut dyn ProgressTracker,
     ) -> Result<SpanningTree, AlgorithmError> {
-        progress_tracker.begin_subtask_with_volume(node_count as usize);
+        progress_tracker.begin_subtask_with_volume(node_count);
 
         let result = (|| {
             if node_count == 0 {
@@ -356,7 +346,7 @@ impl SpanningTreeStorageRuntime {
                 progress_tracker.log_progress(1);
 
                 for (neighbor, weight) in self.get_neighbors(current_node) {
-                    if neighbor >= node_count {
+                    if neighbor.to_usize().is_none_or(|index| index >= node_count) {
                         continue;
                     }
                     Self::validate_node_in_graph(neighbor, node_count, "neighbor")?;
@@ -370,7 +360,7 @@ impl SpanningTreeStorageRuntime {
                     let current_parent = computation.parent(neighbor);
                     let current_cost_to_parent = computation.cost_to_parent(neighbor);
 
-                    if current_parent == -1 {
+                    if current_parent.is_none() {
                         computation.add_to_queue(neighbor, transformed_weight, current_node);
                     } else if transformed_weight < current_cost_to_parent {
                         computation.update_cost(neighbor, transformed_weight, current_node);
@@ -393,7 +383,7 @@ impl SpanningTreeStorageRuntime {
         }
     }
 
-    fn validate(&self, node_count: u32) -> Result<(), AlgorithmError> {
+    fn validate(&self, node_count: usize) -> Result<(), AlgorithmError> {
         if self.concurrency == 0 {
             return Err(AlgorithmError::InvalidGraph(
                 "Spanning tree requires concurrency > 0".to_string(),
@@ -403,11 +393,11 @@ impl SpanningTreeStorageRuntime {
     }
 
     fn validate_node_in_graph(
-        node_id: u32,
-        node_count: u32,
+        node_id: MappedNodeId,
+        node_count: usize,
         role: &str,
     ) -> Result<(), AlgorithmError> {
-        if node_id >= node_count {
+        if node_id.to_usize().is_none_or(|index| index >= node_count) {
             return Err(AlgorithmError::InvalidGraph(format!(
                 "{role} node id out of range: {node_id} (node_count={node_count})"
             )));
@@ -416,8 +406,8 @@ impl SpanningTreeStorageRuntime {
     }
 
     fn validate_edge_weight(
-        source_node: u32,
-        target_node: u32,
+        source_node: MappedNodeId,
+        target_node: MappedNodeId,
         weight: f64,
     ) -> Result<(), AlgorithmError> {
         if !weight.is_finite() {
@@ -441,12 +431,16 @@ impl SpanningTreeStorageRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn mapped(id: u64) -> MappedNodeId {
+        MappedNodeId::new(id)
+    }
     use crate::task::progress::{NoopProgressTracker, TaskProgressTracker, Tasks};
 
     #[test]
     fn context_computation_honors_pre_terminated_request() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
-        let mut computation = SpanningTreeComputationRuntime::new(0, true, 0, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
+        let mut computation = SpanningTreeComputationRuntime::new(mapped(0), true, 0, 1);
         let mut progress_tracker = NoopProgressTracker;
         let termination = TerminationFlag::stop_running();
 
@@ -465,16 +459,16 @@ mod tests {
 
     #[test]
     fn test_storage_runtime_creation() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
 
-        assert_eq!(runtime.start_node_id, 0);
+        assert_eq!(runtime.start_node_id, mapped(0));
         assert!(runtime.compute_minimum);
         assert_eq!(runtime.concurrency, 1);
     }
 
     #[test]
     fn test_storage_runtime_minimum_spanning_tree() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
         let mut progress_tracker =
             TaskProgressTracker::new(Tasks::leaf_with_volume("spanning_tree".to_string(), 0));
         let result = runtime
@@ -482,20 +476,20 @@ mod tests {
             .unwrap();
 
         // Verify basic properties
-        assert_eq!(result.head(0), 0);
+        assert_eq!(result.head(mapped(0)), mapped(0));
         assert_eq!(result.effective_node_count(), 4);
         assert_eq!(result.total_weight(), 3.5);
 
         // Verify tree structure (all nodes should be connected)
-        assert_eq!(result.parent(0), -1); // Root has no parent
-        assert!(result.parent(1) != -1); // Other nodes have parents
-        assert!(result.parent(2) != -1);
-        assert!(result.parent(3) != -1);
+        assert_eq!(result.parent(mapped(0)), None); // Root has no parent
+        assert!(result.parent(mapped(1)).is_some()); // Other nodes have parents
+        assert!(result.parent(mapped(2)).is_some());
+        assert!(result.parent(mapped(3)).is_some());
     }
 
     #[test]
     fn test_storage_runtime_maximum_spanning_tree() {
-        let runtime = SpanningTreeStorageRuntime::new(0, false, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), false, 1);
         let mut progress_tracker =
             TaskProgressTracker::new(Tasks::leaf_with_volume("spanning_tree".to_string(), 0));
         let result = runtime
@@ -503,21 +497,21 @@ mod tests {
             .unwrap();
 
         // Verify basic properties
-        assert_eq!(result.head(0), 0);
+        assert_eq!(result.head(mapped(0)), mapped(0));
         assert_eq!(result.effective_node_count(), 4);
         assert_eq!(result.total_weight(), 6.0);
 
         // Verify tree structure
-        assert_eq!(result.parent(0), -1); // Root has no parent
-        assert!(result.parent(1) != -1); // Other nodes have parents
-        assert!(result.parent(2) != -1);
-        assert!(result.parent(3) != -1);
+        assert_eq!(result.parent(mapped(0)), None); // Root has no parent
+        assert!(result.parent(mapped(1)).is_some()); // Other nodes have parents
+        assert!(result.parent(mapped(2)).is_some());
+        assert!(result.parent(mapped(3)).is_some());
     }
 
     #[test]
     fn test_storage_runtime_different_start_nodes() {
-        let runtime1 = SpanningTreeStorageRuntime::new(0, true, 1);
-        let runtime2 = SpanningTreeStorageRuntime::new(1, true, 1);
+        let runtime1 = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
+        let runtime2 = SpanningTreeStorageRuntime::new(mapped(1), true, 1);
 
         let mut progress_tracker1 =
             TaskProgressTracker::new(Tasks::leaf_with_volume("spanning_tree".to_string(), 0));
@@ -535,13 +529,13 @@ mod tests {
         assert_eq!(result2.effective_node_count(), 4);
 
         // Different start nodes should produce different trees
-        assert_eq!(result1.head(0), 0);
-        assert_eq!(result2.head(1), 1);
+        assert_eq!(result1.head(mapped(0)), mapped(0));
+        assert_eq!(result2.head(mapped(1)), mapped(1));
     }
 
     #[test]
     fn test_storage_runtime_edge_iteration() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
         let mut progress_tracker =
             TaskProgressTracker::new(Tasks::leaf_with_volume("spanning_tree".to_string(), 0));
         let result = runtime
@@ -565,7 +559,7 @@ mod tests {
 
     #[test]
     fn test_storage_runtime_empty_graph() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
 
         // Mock empty graph
         let mut progress_tracker =
@@ -580,7 +574,7 @@ mod tests {
 
     #[test]
     fn test_storage_runtime_single_node() {
-        let runtime = SpanningTreeStorageRuntime::new(0, true, 1);
+        let runtime = SpanningTreeStorageRuntime::new(mapped(0), true, 1);
 
         // Mock single node graph
         let mut progress_tracker =
@@ -591,22 +585,34 @@ mod tests {
 
         assert_eq!(result.effective_node_count(), 1);
         assert_eq!(result.total_weight(), 0.0);
-        assert_eq!(result.parent(0), -1); // Root has no parent
+        assert_eq!(result.parent(mapped(0)), None); // Root has no parent
     }
 
     #[test]
     fn test_storage_rejects_invalid_contracts() {
         assert!(matches!(
-            SpanningTreeStorageRuntime::new(4, true, 1).validate(4),
+            SpanningTreeStorageRuntime::new(mapped(4), true, 1).validate(4),
             Err(AlgorithmError::InvalidGraph(_))
         ));
         assert!(matches!(
-            SpanningTreeStorageRuntime::new(0, true, 0).validate(4),
+            SpanningTreeStorageRuntime::new(mapped(0), true, 0).validate(4),
             Err(AlgorithmError::InvalidGraph(_))
         ));
-        assert!(SpanningTreeStorageRuntime::validate_edge_weight(0, 1, 1.0).is_ok());
-        assert!(SpanningTreeStorageRuntime::validate_edge_weight(0, 1, -1.0).is_ok());
-        assert!(SpanningTreeStorageRuntime::validate_edge_weight(0, 1, f64::NAN).is_err());
-        assert!(SpanningTreeStorageRuntime::validate_edge_weight(0, 1, f64::INFINITY).is_err());
+        assert!(
+            SpanningTreeStorageRuntime::validate_edge_weight(mapped(0), mapped(1), 1.0).is_ok()
+        );
+        assert!(
+            SpanningTreeStorageRuntime::validate_edge_weight(mapped(0), mapped(1), -1.0).is_ok()
+        );
+        assert!(
+            SpanningTreeStorageRuntime::validate_edge_weight(mapped(0), mapped(1), f64::NAN)
+                .is_err()
+        );
+        assert!(SpanningTreeStorageRuntime::validate_edge_weight(
+            mapped(0),
+            mapped(1),
+            f64::INFINITY
+        )
+        .is_err());
     }
 }

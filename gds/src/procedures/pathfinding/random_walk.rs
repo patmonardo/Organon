@@ -3,7 +3,6 @@
 //! Generates random walks from nodes in the graph using biased sampling.
 //! Supports node2vec-style exploration with configurable return and in-out factors.
 
-use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::Result;
 use crate::algo::random_walk::{
     RandomWalkComputationRuntime, RandomWalkConfig, RandomWalkMutateResult,
@@ -100,7 +99,11 @@ impl<Store: GraphStoreRead + ?Sized> RandomWalkFacade<Store> {
         self
     }
 
-    pub fn source_nodes(mut self, nodes: Vec<u64>) -> Self {
+    pub fn source_nodes(self, nodes: Vec<u64>) -> Self {
+        self.source_mapped_nodes(nodes.into_iter().map(MappedNodeId::new).collect())
+    }
+
+    pub fn source_mapped_nodes(mut self, nodes: Vec<MappedNodeId>) -> Self {
         self.config.source_nodes = nodes;
         self
     }
@@ -177,26 +180,6 @@ impl<Store: GraphStoreRead + ?Sized> RandomWalkFacade<Store> {
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
-        let node_count = graph_view.node_count();
-        if node_count == 0 {
-            return Ok((RandomWalkResult { walks: Vec::new() }, start.elapsed()));
-        }
-
-        // Convert source nodes to internal IDs
-        let source_nodes_internal: Vec<usize> = self
-            .config
-            .source_nodes
-            .clone()
-            .into_iter()
-            .map(|node_id| {
-                MappedNodeId::new(node_id).to_usize().ok_or_else(|| {
-                    AlgorithmError::Execution(format!(
-                        "Random walk source node {node_id} exceeds the platform index domain"
-                    ))
-                })
-            })
-            .collect::<Result<_>>()?;
-
         let seed = self.config.random_seed.unwrap_or_else(|| {
             use std::time::SystemTime;
             SystemTime::now()
@@ -211,27 +194,30 @@ impl<Store: GraphStoreRead + ?Sized> RandomWalkFacade<Store> {
             self.config.walk_length,
             self.config.return_factor,
             self.config.in_out_factor,
-            source_nodes_internal,
+            self.config.source_nodes,
             seed,
         );
 
-        let result = storage
-            .compute_random_walk_with_context(
-                &runtime,
-                graph_view.as_ref(),
-                progress_tracker,
-                self.config.concurrency,
-                termination,
-            )
-            .map_err(|e| AlgorithmError::Execution(format!("Random walk terminated: {e}")))?;
+        let result = storage.compute_random_walk_with_context(
+            &runtime,
+            graph_view.as_ref(),
+            progress_tracker,
+            self.config.concurrency,
+            termination,
+        )?;
 
         Ok((result, start.elapsed()))
     }
 
     /// Stream mode: yields walk sequences
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = RandomWalkRow>>> {
+        Ok(Box::new(self.stream_mapped()?.map(RandomWalkRow::from)))
+    }
+
+    /// Return walks with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = RandomWalkRow<MappedNodeId>>>> {
         let (result, elapsed) = self.compute()?;
-        let rows = RandomWalkResultBuilder::new(result, elapsed).rows();
+        let rows = RandomWalkResultBuilder::new(result, elapsed).mapped_rows();
 
         Ok(Box::new(rows.into_iter()))
     }
@@ -241,8 +227,20 @@ impl<Store: GraphStoreRead + ?Sized> RandomWalkFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<Vec<RandomWalkRow>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination)?
+            .into_iter()
+            .map(RandomWalkRow::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<Vec<RandomWalkRow<MappedNodeId>>> {
         let (result, elapsed) = self.compute_with_context(progress_tracker, termination)?;
-        Ok(RandomWalkResultBuilder::new(result, elapsed).rows())
+        Ok(RandomWalkResultBuilder::new(result, elapsed).mapped_rows())
     }
 
     /// Stats mode: returns aggregated statistics
@@ -325,7 +323,7 @@ impl RandomWalkFacade<DefaultGraphStore> {
         let graph_store = Arc::clone(&self.graph_store);
         let (result, elapsed) = self.compute()?;
         let execution_time_ms = elapsed.as_millis() as u64;
-        let paths: Vec<PathResult> = RandomWalkResultBuilder::new(result, elapsed).paths();
+        let paths = RandomWalkResultBuilder::new(result, elapsed).mapped_paths();
 
         let updated_store = crate::algo::algorithms::pathfinding::build_path_relationship_store(
             graph_store.as_ref(),
@@ -514,7 +512,7 @@ mod tests {
         assert_eq!(facade.config.walk_length, 4);
         assert_eq!(facade.config.return_factor, 1.5);
         assert_eq!(facade.config.in_out_factor, 0.5);
-        assert_eq!(facade.config.source_nodes, vec![0]);
+        assert_eq!(facade.config.source_nodes, vec![MappedNodeId::ZERO]);
         assert_eq!(facade.config.random_seed, Some(42));
         assert_eq!(
             facade.config.concurrency,

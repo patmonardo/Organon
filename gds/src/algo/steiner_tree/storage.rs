@@ -183,9 +183,9 @@ impl SteinerTreeStorageRuntime {
             });
         }
 
-        if self.config.delta <= 0.0 {
+        if !self.config.delta.is_finite() || self.config.delta <= 0.0 {
             return Err(AlgorithmError::InvalidGraph(
-                "delta must be > 0".to_string(),
+                "delta must be finite and > 0".to_string(),
             ));
         }
 
@@ -321,57 +321,38 @@ impl SteinerTreeStorageRuntime {
         let mut scanned_relationships: usize = 0;
         const LOG_BATCH: usize = 256;
 
-        let mut frontier = computation.reset_search_with_context(merged_to_source, termination)?;
-        let mut current_bin: usize = 0;
-
-        let max_iterations = merged_to_source.len().saturating_mul(2).max(1);
-        let mut iteration = 0usize;
-
-        while !frontier.is_empty() && iteration < max_iterations {
+        let distance_bin = |distance: f64| (distance / self.config.delta) as usize;
+        for node in computation.reset_search_with_context(merged_to_source, termination)? {
             Self::ensure_running(termination)?;
+            computation.add_to_bin(node, 0);
+        }
 
-            let mut next_frontier = std::collections::VecDeque::new();
-
-            while let Some(node) = frontier.pop_front() {
+        // Relaxations can put nodes back into the current bin. Always process the
+        // lowest occupied bin, including newly queued work at the same distance.
+        while let Some(current_bin) = computation.find_next_non_empty_bin(0) {
+            for node in computation.drain_bin(current_bin) {
                 Self::ensure_running(termination)?;
-                let node_distance = computation.distance(node);
-                if node_distance >= self.config.delta * current_bin as f64 {
-                    let neighbors = get_neighbors(node)?;
-                    scanned_relationships = scanned_relationships.saturating_add(neighbors.len());
-                    if scanned_relationships >= LOG_BATCH {
+                if distance_bin(computation.distance(node)) != current_bin {
+                    continue;
+                }
+
+                for (neighbor, weight) in get_neighbors(node)? {
+                    Self::ensure_running(termination)?;
+                    scanned_relationships += 1;
+                    if scanned_relationships == LOG_BATCH {
                         progress_tracker.log_progress(scanned_relationships);
                         scanned_relationships = 0;
                     }
 
-                    for (nbr, weight) in neighbors {
-                        Self::ensure_running(termination)?;
-                        if weight.is_nan() || weight.is_infinite() || weight < 0.0 {
-                            continue;
-                        }
-                        if computation.try_relax(node, nbr, weight) {
-                            let new_dist = computation.distance(nbr);
-                            let dest_bin = (new_dist / self.config.delta) as usize;
-                            if dest_bin == current_bin {
-                                next_frontier.push_back(nbr);
-                            } else {
-                                computation.add_to_bin(nbr, dest_bin);
-                            }
-                        }
+                    if weight.is_finite()
+                        && weight >= 0.0
+                        && computation.try_relax(node, neighbor, weight)
+                    {
+                        let destination = distance_bin(computation.distance(neighbor));
+                        computation.add_to_bin(neighbor, destination);
                     }
                 }
             }
-
-            frontier = next_frontier;
-            let Some(next_bin) = computation.find_next_non_empty_bin(current_bin) else {
-                break;
-            };
-            current_bin = next_bin;
-            for node in computation.drain_bin(current_bin) {
-                Self::ensure_running(termination)?;
-                frontier.push_back(node);
-            }
-
-            iteration += 1;
         }
 
         if scanned_relationships > 0 {

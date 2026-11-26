@@ -93,8 +93,12 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         Ok(self)
     }
 
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
+    }
+
+    pub fn source_node(mut self, source: MappedNodeId) -> Self {
+        self.config.source_node = source;
         self
     }
 
@@ -155,7 +159,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         Ok(())
     }
 
-    fn compute(self) -> Result<PathFindingResult> {
+    fn compute(self) -> Result<PathFindingResult<MappedNodeId>> {
         let relationship_count = self.graph_store.relationship_count();
         let concurrency = self.config.concurrency;
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
@@ -182,7 +186,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         self,
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
-    ) -> Result<PathFindingResult> {
+    ) -> Result<PathFindingResult<MappedNodeId>> {
         self.validate()?;
 
         if !termination_flag.running() {
@@ -201,11 +205,10 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
                 .collect()
         };
 
-        let (orientation, direction_byte) =
-            match self.config.direction.to_ascii_lowercase().as_str() {
-                "incoming" => (Orientation::Reverse, 1u8),
-                _ => (Orientation::Natural, 0u8),
-            };
+        let orientation = match self.config.direction.to_ascii_lowercase().as_str() {
+            "incoming" => Orientation::Reverse,
+            _ => Orientation::Natural,
+        };
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -235,15 +238,20 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         let result = storage.compute_delta_stepping_with_context(
             &mut computation,
             Some(graph_view.as_ref()),
-            direction_byte,
+            0, // The graph view already has the requested orientation.
             progress_tracker,
             termination_flag,
         )?;
         let execution_time = start.elapsed();
-        DeltaSteppingResultBuilder::result(result, execution_time)
+        DeltaSteppingResultBuilder::new(result, execution_time).build_mapped_result()
     }
 
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return rows with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let result = self.compute()?;
         Ok(Box::new(result.paths.into_iter()))
     }
@@ -253,6 +261,18 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         Ok(self
             .compute_with_context(progress_tracker, termination_flag)?
             .paths)
@@ -272,7 +292,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         Ok(Self::stats_from_result(result))
     }
 
-    fn stats_from_result(result: PathFindingResult) -> DeltaSteppingStats {
+    fn stats_from_result(result: PathFindingResult<MappedNodeId>) -> DeltaSteppingStats {
         let computation_time_ms = result
             .metadata
             .additional

@@ -89,9 +89,8 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         Ok(self)
     }
 
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
-        self
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
     }
 
     pub fn source_node(mut self, source: MappedNodeId) -> Self {
@@ -99,9 +98,8 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         self
     }
 
-    pub fn target(mut self, target: u64) -> Self {
-        self.config.target_node = MappedNodeId::new(target);
-        self
+    pub fn target(self, target: u64) -> Self {
+        self.target_node(MappedNodeId::new(target))
     }
 
     pub fn target_node(mut self, target: MappedNodeId) -> Self {
@@ -152,7 +150,7 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         self
     }
 
-    fn compute(self) -> Result<PathFindingResult> {
+    fn compute(self) -> Result<PathFindingResult<MappedNodeId>> {
         let k = self.config.k;
         let concurrency = self.config.concurrency;
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
@@ -179,7 +177,7 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         self,
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
-    ) -> Result<PathFindingResult> {
+    ) -> Result<PathFindingResult<MappedNodeId>> {
         self.config
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
@@ -201,11 +199,10 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
                 .collect()
         };
 
-        let (orientation, direction_byte) =
-            match self.config.direction.to_ascii_lowercase().as_str() {
-                "incoming" => (Orientation::Reverse, 1u8),
-                _ => (Orientation::Natural, 0u8),
-            };
+        let orientation = match self.config.direction.to_ascii_lowercase().as_str() {
+            "incoming" => Orientation::Reverse,
+            _ => Orientation::Natural,
+        };
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -237,19 +234,25 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         let result: YensResult = storage.compute_yens(
             &mut computation,
             Some(graph_view.as_ref()),
-            direction_byte,
+            0, // The graph view already has the requested orientation.
             progress_tracker,
             termination_flag,
         )?;
-        YensResultBuilder::result(
+        YensResultBuilder::new(
             result,
             start.elapsed(),
             self.config.k,
             self.config.track_relationships,
         )
+        .build_mapped_result()
     }
 
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return rows with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let result = self.compute()?;
         Ok(Box::new(result.paths.into_iter()))
     }
@@ -259,6 +262,18 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         Ok(self
             .compute_with_context(progress_tracker, termination_flag)?
             .paths)
@@ -278,7 +293,7 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         Ok(Self::stats_from_result(result))
     }
 
-    fn stats_from_result(result: PathFindingResult) -> YensStats {
+    fn stats_from_result(result: PathFindingResult<MappedNodeId>) -> YensStats {
         let computation_time_ms = result
             .metadata
             .additional

@@ -19,8 +19,7 @@ pub struct SteinerTreeConfig {
     pub relationship_weight_property: Option<String>,
 
     /// Delta parameter for delta-stepping optimization (default: 1.0)
-    /// Smaller values: more accurate but slower
-    /// Larger values: faster but may miss optimizations
+    /// Width of the distance buckets used during shortest-path search.
     #[serde(default = "default_delta")]
     pub delta: f64,
 
@@ -49,7 +48,7 @@ impl SteinerTreeConfig {
             });
         }
 
-        if self.delta <= 0.0 || self.delta > 100.0 {
+        if !(self.delta > 0.0 && self.delta <= 100.0) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "delta".to_string(),
                 reason: "delta must be in (0.0, 100.0]".to_string(),
@@ -103,9 +102,9 @@ pub enum SteinerTreeParent {
 
 /// Result row for Steiner tree stream mode
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SteinerTreeRow {
-    pub node: u64,
-    pub parent: Option<u64>,
+pub struct SteinerTreeRow<NodeId = u64> {
+    pub node: NodeId,
+    pub parent: Option<NodeId>,
     pub cost_to_parent: f64,
 }
 
@@ -141,17 +140,19 @@ pub struct SteinerTreeMutateResult {
     pub updated_store: Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn result_rows(result: &SteinerTreeResult) -> Vec<SteinerTreeRow> {
+fn mapped_result_rows(
+    result: &SteinerTreeResult,
+) -> impl Iterator<Item = SteinerTreeRow<MappedNodeId>> + '_ {
     result
         .parent_array
         .iter()
         .enumerate()
         .filter_map(|(node_index, &parent)| {
-            let node = u64::try_from(node_index).ok()?;
+            let node = MappedNodeId::try_from(node_index).ok()?;
             match parent {
                 SteinerTreeParent::Parent(parent_id) => Some(SteinerTreeRow {
                     node,
-                    parent: Some(parent_id.get()),
+                    parent: Some(parent_id),
                     cost_to_parent: result
                         .relationship_to_parent_cost
                         .get(node_index)
@@ -166,7 +167,6 @@ fn result_rows(result: &SteinerTreeResult) -> Vec<SteinerTreeRow> {
                 SteinerTreeParent::Pruned => None,
             }
         })
-        .collect()
 }
 
 fn result_paths(result: &SteinerTreeResult) -> Vec<PathResult> {
@@ -209,7 +209,17 @@ impl SteinerTreeResultBuilder {
     }
 
     pub fn rows(&self) -> Vec<SteinerTreeRow> {
-        result_rows(&self.result)
+        mapped_result_rows(&self.result)
+            .map(|row| SteinerTreeRow {
+                node: row.node.get(),
+                parent: row.parent.map(MappedNodeId::get),
+                cost_to_parent: row.cost_to_parent,
+            })
+            .collect()
+    }
+
+    pub fn mapped_rows(&self) -> Vec<SteinerTreeRow<MappedNodeId>> {
+        mapped_result_rows(&self.result).collect()
     }
 
     pub fn stats(&self) -> SteinerTreeStats {

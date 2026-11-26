@@ -2,14 +2,12 @@
 //!
 //! Computes a minimum or maximum spanning tree rooted at a start node.
 
-use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::Result;
 use crate::algo::spanning_tree::{
     SpanningTreeComputationRuntime, SpanningTreeConfig, SpanningTreeMutateResult,
     SpanningTreeMutationSummary, SpanningTreeResult, SpanningTreeResultBuilder, SpanningTreeRow,
     SpanningTreeStats, SpanningTreeStorageRuntime, SpanningTreeWriteSummary,
 };
-use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
@@ -91,15 +89,15 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
     ///
     /// The algorithm starts the spanning tree from this node.
     /// Must be a valid node ID in the graph.
-    pub fn start_node(mut self, start_node: u64) -> Self {
-        let start_node = MappedNodeId::new(start_node);
-        self.config.start_node_id = u32::try_from(u64::from(start_node))
-            .expect("spanning-tree start node exceeds the supported u32 domain");
-        self
+    pub fn start_node(self, start_node: u64) -> Self {
+        self.start_mapped_node(MappedNodeId::new(start_node))
     }
 
-    /// Set start node ID directly
-    pub fn start_node_id(mut self, start_node: u32) -> Self {
+    pub fn start_node_id(self, start_node: u32) -> Self {
+        self.start_node(u64::from(start_node))
+    }
+
+    pub fn start_mapped_node(mut self, start_node: MappedNodeId) -> Self {
         self.config.start_node_id = start_node;
         self
     }
@@ -161,12 +159,6 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
     }
 
     fn validate(&self) -> Result<()> {
-        if self.config.start_node_id == u32::MAX {
-            return Err(AlgorithmError::Execution(
-                "start_node must fit into u32".to_string(),
-            ));
-        }
-
         self.config
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
@@ -217,12 +209,7 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
                 .collect()
         };
 
-        let (orientation, direction_byte) =
-            match self.config.direction.to_ascii_lowercase().as_str() {
-                "incoming" => (Orientation::Reverse, 1u8),
-                "undirected" => (Orientation::Natural, 2u8),
-                _ => (Orientation::Natural, 0u8),
-            };
+        let orientation = self.config.orientation();
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -242,7 +229,7 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
         let mut computation = SpanningTreeComputationRuntime::new(
             start_node_id,
             self.config.compute_minimum,
-            graph_view.node_count() as u32,
+            graph_view.node_count(),
             self.config.concurrency,
         );
 
@@ -251,7 +238,7 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
             .compute_spanning_tree_with_context(
                 &mut computation,
                 Some(graph_view.as_ref()),
-                direction_byte,
+                0, // The graph view already has the requested orientation.
                 progress_tracker,
                 termination,
             )
@@ -261,6 +248,11 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
 
         let computation_time_ms = start.elapsed().as_millis() as u64;
         Ok(SpanningTreeResult::new(tree, computation_time_ms))
+    }
+
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = SpanningTreeRow<MappedNodeId>>>> {
+        let rows = SpanningTreeResultBuilder::new(self.compute()?).mapped_rows();
+        Ok(Box::new(rows.into_iter()))
     }
 
     /// Stream mode: yield per-node rows.
@@ -316,8 +308,8 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
         // Each entry: node_id (8 bytes) + cost (8 bytes) + heap overhead (16 bytes) = 32 bytes
         let priority_queue_memory = node_count * 32;
 
-        // Tree storage: parent array (8 bytes per node) + cost array (8 bytes per node)
-        let tree_storage_memory = node_count * 8 * 2;
+        let tree_storage_memory =
+            node_count * (std::mem::size_of::<Option<MappedNodeId>>() + std::mem::size_of::<f64>());
 
         // Java memory model includes a visited bitset; round up to whole bytes.
         let visited_memory = node_count.div_ceil(8);
@@ -347,7 +339,7 @@ impl SpanningTreeFacade<DefaultGraphStore> {
         let graph_store = Arc::clone(&self.graph_store);
         let result = self.compute()?;
         let execution_time_ms = result.computation_time_ms;
-        let paths: Vec<PathResult> = SpanningTreeResultBuilder::new(result).paths();
+        let paths = SpanningTreeResultBuilder::new(result).mapped_paths();
 
         let updated_store = crate::algo::algorithms::pathfinding::build_path_relationship_store(
             graph_store.as_ref(),
@@ -402,7 +394,7 @@ mod tests {
     #[test]
     fn test_builder_defaults() {
         let builder = SpanningTreeBuilder::new(store());
-        assert_eq!(builder.config.start_node_id, 0);
+        assert_eq!(builder.config.start_node_id, MappedNodeId::ZERO);
         assert!(builder.config.compute_minimum);
         assert!(builder.config.relationship_types.is_empty());
         assert_eq!(builder.config.direction, "undirected");
@@ -438,6 +430,15 @@ mod tests {
     }
 
     #[test]
+    fn wide_start_id_is_validated_by_the_graph() {
+        let error = SpanningTreeFacade::new(store())
+            .start_node(u64::from(u32::MAX) + 1)
+            .stats()
+            .unwrap_err();
+        assert!(error.to_string().contains("start node id out of range"));
+    }
+
+    #[test]
     fn facade_honors_pre_terminated_request() {
         let mut progress_tracker = NoopProgressTracker;
         let termination = TerminationFlag::stop_running();
@@ -466,7 +467,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(facade.config.start_node_id, 0);
+        assert_eq!(facade.config.start_node_id, MappedNodeId::ZERO);
         assert!(!facade.config.compute_minimum);
         assert_eq!(facade.config.concurrency, 2);
         assert_eq!(facade.config.relationship_types, vec!["REL"]);
@@ -480,8 +481,11 @@ mod tests {
         let estimate = SpanningTreeFacade::new(store.clone()).estimate_memory();
 
         let node_count = store.node_count();
-        let expected_min =
-            node_count * 32 + node_count * 8 * 2 + node_count.div_ceil(8) + relationship_count * 16;
+        let expected_min = node_count * 32
+            + node_count
+                * (std::mem::size_of::<Option<MappedNodeId>>() + std::mem::size_of::<f64>())
+            + node_count.div_ceil(8)
+            + relationship_count * 16;
 
         assert_eq!(estimate.min(), expected_min);
         assert_eq!(estimate.max(), expected_min + expected_min / 5);

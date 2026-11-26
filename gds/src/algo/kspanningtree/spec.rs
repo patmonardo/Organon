@@ -4,6 +4,7 @@
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::types::graph::MappedNodeId;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,7 +13,7 @@ use std::time::Duration;
 pub struct KSpanningTreeConfig {
     /// Source node to start spanning tree from
     #[serde(alias = "sourceNode", alias = "sourceNodeId", alias = "source_node_id")]
-    pub source_node: u64,
+    pub source_node: MappedNodeId,
     /// Number of spanning trees to create (k)
     pub k: u64,
     /// Objective: "min" for minimum spanning tree, "max" for maximum
@@ -35,7 +36,7 @@ fn default_weight_property() -> Option<String> {
 impl Default for KSpanningTreeConfig {
     fn default() -> Self {
         Self {
-            source_node: 0,
+            source_node: MappedNodeId::ZERO,
             k: 1,
             objective: "min".to_string(),
             weight_property: None,
@@ -85,14 +86,14 @@ impl crate::config::ValidatedConfig for KSpanningTreeConfig {
 /// Result of k-spanning tree computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KSpanningTreeResult {
-    /// Parent node for each node (-1 if no parent or not in tree)
-    pub parent: Vec<i64>,
+    /// Parent node for each node, absent for the root and nodes outside the tree
+    pub parent: Vec<Option<MappedNodeId>>,
     /// Cost to reach parent (-1.0 if not in tree)
     pub cost_to_parent: Vec<f64>,
     /// Total weight of the spanning tree
     pub total_cost: f64,
     /// Root node of the tree
-    pub root: u64,
+    pub root: MappedNodeId,
     /// Effective node count (how many nodes are in the tree)
     pub node_count: usize,
 }
@@ -136,42 +137,27 @@ pub struct KSpanningTreeMutateResult {
     pub updated_store: Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn result_rows(result: &KSpanningTreeResult) -> Vec<KSpanningTreeRow> {
+/// Stream row with identities in the input graph's mapped domain.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct KSpanningTreeMappedRow {
+    pub node_id: MappedNodeId,
+    pub parent_id: Option<MappedNodeId>,
+    pub cost: f64,
+}
+
+fn mapped_rows(result: &KSpanningTreeResult) -> impl Iterator<Item = KSpanningTreeMappedRow> + '_ {
     result
         .parent
         .iter()
         .enumerate()
-        .filter_map(|(node_id, &parent_id)| {
-            if parent_id != -1 || node_id == result.root as usize {
-                Some(KSpanningTreeRow {
-                    node_id: node_id as u64,
-                    parent_id,
-                    cost: result.cost_to_parent.get(node_id).copied().unwrap_or(0.0),
-                })
-            } else {
-                None
-            }
+        .filter_map(|(index, &parent_id)| {
+            let node_id = MappedNodeId::try_from(index).expect("validated node domain");
+            (parent_id.is_some() || node_id == result.root).then(|| KSpanningTreeMappedRow {
+                node_id,
+                parent_id,
+                cost: result.cost_to_parent[index],
+            })
         })
-        .collect()
-}
-
-fn result_paths(result: &KSpanningTreeResult) -> Vec<PathResult> {
-    let mut paths: Vec<PathResult> = Vec::new();
-
-    for (node_id, &parent_id) in result.parent.iter().enumerate() {
-        if parent_id >= 0 {
-            let parent_u64 = parent_id as u64;
-            let node_u64 = node_id as u64;
-            paths.push(PathResult {
-                source: parent_u64,
-                target: node_u64,
-                path: vec![parent_u64, node_u64],
-                cost: result.cost_to_parent.get(node_id).copied().unwrap_or(0.0),
-            });
-        }
-    }
-
-    paths
 }
 
 /// K-spanning tree result builder (facade adapter).
@@ -189,27 +175,50 @@ impl KSpanningTreeResultBuilder {
     }
 
     pub fn rows(&self) -> Vec<KSpanningTreeRow> {
-        result_rows(&self.result)
+        mapped_rows(&self.result)
+            .map(|row| KSpanningTreeRow {
+                node_id: row.node_id.get(),
+                // A mapped ID in a physically allocated graph fits the legacy signed row.
+                parent_id: row.parent_id.map_or(-1, |parent| {
+                    i64::try_from(parent.get()).expect("validated node domain")
+                }),
+                cost: row.cost,
+            })
+            .collect()
     }
 
-    pub fn stats(&self) -> KSpanningTreeStats {
-        let node_count = self
-            .result
-            .parent
-            .iter()
-            .enumerate()
-            .filter(|(idx, &p)| p != -1 || *idx == self.result.root as usize)
-            .count();
-
-        KSpanningTreeStats {
-            node_count,
-            total_cost: self.result.total_cost,
-            execution_time_ms: self.execution_time.as_millis() as u64,
-        }
+    pub fn mapped_rows(&self) -> Vec<KSpanningTreeMappedRow> {
+        mapped_rows(&self.result).collect()
     }
 
     pub fn paths(&self) -> Vec<PathResult> {
-        result_paths(&self.result)
+        self.mapped_paths()
+            .into_iter()
+            .map(PathResult::from)
+            .collect()
+    }
+
+    pub(crate) fn mapped_paths(&self) -> Vec<PathResult<MappedNodeId>> {
+        mapped_rows(&self.result)
+            .filter_map(|row| {
+                let source = row.parent_id?;
+                let target = row.node_id;
+                Some(PathResult {
+                    source,
+                    target,
+                    path: vec![source, target],
+                    cost: row.cost,
+                })
+            })
+            .collect()
+    }
+
+    pub fn stats(&self) -> KSpanningTreeStats {
+        KSpanningTreeStats {
+            node_count: self.result.node_count,
+            total_cost: self.result.total_cost,
+            execution_time_ms: self.execution_time.as_millis() as u64,
+        }
     }
 
     pub fn mutation_summary(

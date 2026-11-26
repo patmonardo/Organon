@@ -108,50 +108,26 @@ impl KSpanningTreeStorageRuntime {
         let mst_result =
             self.compute_mst_using_prim(graph, is_min, progress_tracker, termination)?;
 
-        // Step 2: Initialize computation runtime with MST data
-        computation.initialize_from_mst(
-            &mst_result
-                .parent
-                .iter()
-                .map(|&x| x as i64)
-                .collect::<Vec<_>>(),
-            &mst_result.cost_to_parent,
-            mst_result.total_weight,
-            self.source_node.to_usize().ok_or_else(|| {
-                AlgorithmError::InvalidGraph(format!(
-                    "Source mapped node ID does not fit array indexing: {}",
-                    self.source_node
-                ))
-            })?,
-            node_count,
-        );
-
-        // Step 3: If k >= number of nodes, return MST as-is
-        if self.k as usize >= node_count {
-            return Ok(KSpanningTreeResult {
-                parent: mst_result.parent.iter().map(|&x| x as i64).collect(),
-                cost_to_parent: mst_result.cost_to_parent,
-                total_cost: mst_result.total_weight,
-                root: self.source_node.get(),
-                node_count,
-            });
-        }
-
-        // Step 4: Apply k-limiting logic
-        computation.apply_k_limiting(
-            self.k as usize,
+        let k = usize::try_from(self.k).unwrap_or(usize::MAX);
+        let mut children = vec![Vec::new(); node_count];
+        mst_result.for_each_edge(|parent, child, cost| {
+            let index = parent
+                .to_usize()
+                .expect("Prim returned a validated mapped node ID");
+            children[index].push((child, cost));
+            true
+        });
+        computation.compute(
+            self.source_node,
+            k,
             is_min,
-            |node_id| self.get_neighbors_from_graph(graph, node_id),
+            |node| {
+                children[node.to_usize().expect("validated mapped node ID")]
+                    .iter()
+                    .copied()
+            },
             termination,
-        )?;
-
-        Ok(KSpanningTreeResult {
-            parent: computation.get_parent().iter().map(|&x| x as i64).collect(),
-            cost_to_parent: computation.get_cost_to_parent().clone(),
-            total_cost: computation.get_total_cost(),
-            root: self.source_node.get(),
-            node_count,
-        })
+        )
     }
 
     /// Compute MST using Prim's algorithm via spanning tree storage
@@ -166,13 +142,7 @@ impl KSpanningTreeStorageRuntime {
             SpanningTreeComputationRuntime, SpanningTreeStorageRuntime,
         };
 
-        // Create spanning tree runtimes
-        let source_node = u32::try_from(self.source_node.get()).map_err(|_| {
-            AlgorithmError::InvalidGraph(format!(
-                "Source mapped node ID does not fit spanning-tree runtime: {}",
-                self.source_node
-            ))
-        })?;
+        let source_node = self.source_node;
         let spanning_tree_storage = SpanningTreeStorageRuntime::new(
             source_node,
             is_min,
@@ -181,7 +151,7 @@ impl KSpanningTreeStorageRuntime {
         let mut spanning_tree_computation = SpanningTreeComputationRuntime::new(
             source_node,
             is_min,
-            graph.node_count() as u32,
+            graph.node_count(),
             1, // concurrency
         );
 
@@ -202,23 +172,6 @@ impl KSpanningTreeStorageRuntime {
             ));
         }
         Ok(())
-    }
-
-    /// Get neighbors from graph interface
-    fn get_neighbors_from_graph(&self, graph: &dyn Graph, node_id: usize) -> Vec<(usize, f64)> {
-        let fallback = 1.0;
-        let Ok(mapped_node_id) = MappedNodeId::try_from(node_id) else {
-            return Vec::new();
-        };
-        graph
-            .stream_relationships_weighted(mapped_node_id, fallback)
-            .filter_map(|cursor| {
-                cursor
-                    .target_id()
-                    .to_usize()
-                    .map(|target| (target, cursor.weight()))
-            })
-            .collect()
     }
 }
 

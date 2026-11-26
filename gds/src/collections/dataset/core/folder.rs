@@ -2990,13 +2990,24 @@ mod tests {
     }
     #[test]
     fn parquet_link_store_properties_are_aligned_for_weighted_procedures() {
+        use crate::algo::astar::{AStarConfig, ASTARAlgorithmSpec};
         use crate::collections::dataframe::pl::df;
         use crate::collections::dataset::base_frame::{
             graph_source::{GraphSources, LinkSource, NodeSource},
             link_store::LinkStore,
             node_store::NodeStore,
         };
+        use crate::procedures::pathfinding::astar::AStarFacade;
+        use crate::procedures::pathfinding::bellman_ford::BellmanFordFacade;
+        use crate::procedures::pathfinding::dag_longest_path::DagLongestPathBuilder;
+        use crate::procedures::pathfinding::delta_stepping::DeltaSteppingFacade;
+        use crate::procedures::pathfinding::dfs::DfsFacade;
         use crate::procedures::pathfinding::dijkstra::DijkstraFacade;
+        use crate::procedures::pathfinding::prize_collecting_steiner_tree::PCSTreeBuilder;
+        use crate::procedures::pathfinding::random_walk::RandomWalkFacade;
+        use crate::procedures::pathfinding::steiner_tree::SteinerTreeBuilder;
+        use crate::procedures::pathfinding::yens::YensFacade;
+        use crate::projection::eval::algorithm::{AlgorithmError, AlgorithmSpec, ExecutionContext};
         use crate::projection::RelationshipType;
         use crate::types::graph::RelationshipIndex;
         use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
@@ -3004,7 +3015,12 @@ mod tests {
         let dot = Dot::new();
         let node_path = dot.0.join("nodes.parquet");
         let link_path = dot.0.join("links.parquet");
-        let nodes = GDSDataFrame::new(df!("id" => ["a", "b", "c"]).unwrap());
+        let nodes = GDSDataFrame::new(df!(
+            "id" => ["a", "b", "c"],
+            "latitude" => [0.0, 0.0, 0.0],
+            "longitude" => [0.0, 0.0, 0.0],
+            "prize" => [4.0, 1.0, 10.0],
+        ).unwrap());
         let links = GDSDataFrame::new(df!(
             "id" => ["bc", "ab-fast", "ab-cheap", "ac"],
             "source" => ["b", "a", "a", "a"],
@@ -3061,6 +3077,120 @@ mod tests {
             assert_eq!(projection.dataset_node_id(path.path[1]), Some("b"));
             assert_eq!(path.cost, expected);
         }
+
+        let roads = || vec!["ROAD".into()];
+        let paths = [
+            AStarFacade::new(store.clone()).source_node(c).target_node(a)
+                .direction("incoming").relationship_types(roads()).weight_property("weight")
+                .stream_mapped().unwrap().next().unwrap(),
+            BellmanFordFacade::new(store.clone()).source_node(c)
+                .direction("incoming").relationship_types(roads()).weight_property("weight")
+                .stream_mapped().unwrap().find(|path| path.target == a).unwrap(),
+            DeltaSteppingFacade::new(store.clone()).source_node(c).store_predecessors(true)
+                .direction("incoming").relationship_types(roads()).weight_property("weight")
+                .stream_mapped().unwrap().find(|path| path.target == a).unwrap(),
+            YensFacade::new(store.clone()).source_node(c).target_node(a).k(1)
+                .direction("incoming").relationship_types(roads()).weight_property("weight")
+                .stream_mapped().unwrap().next().unwrap(),
+        ];
+        for path in paths {
+            assert_eq!(path.source, c);
+            assert_eq!(path.target, a);
+            let decoded: Vec<_> = path.path.iter().map(|&id| projection.dataset_node_id(id).unwrap()).collect();
+            assert_eq!(decoded, ["c", "b", "a"]);
+            assert_eq!(path.cost, 3.0);
+        }
+        let spec_config = serde_json::to_value(AStarConfig {
+            source_node: c,
+            target_node: a,
+            direction: "incoming".into(),
+            relationship_types: roads(),
+            ..AStarConfig::default()
+        }).unwrap();
+        let spec_result = ASTARAlgorithmSpec::new("roads".into())
+            .execute(store.as_ref(), &spec_config, &ExecutionContext::new("test"))
+            .unwrap();
+        assert_eq!(spec_result.result().path.as_deref(), Some([c, projection.mapped_node_id("b").unwrap(), a].as_slice()));
+        assert_eq!(spec_result.result().total_cost, 3.0);
+        let b = projection.mapped_node_id("b").unwrap();
+        let read_store: std::sync::Arc<dyn GraphStoreRead> = store.clone();
+        let pcst = |property| {
+            PCSTreeBuilder::new(read_store.clone())
+                .prize_property("prize")
+                .relationship_types(roads())
+                .relationship_weight_property(property)
+        };
+        let selected = pcst("weight").stats().unwrap();
+        assert_eq!(selected.node_count, 3);
+        assert_eq!(selected.total_prize, 15.0);
+        assert_eq!(selected.total_cost, 3.0);
+        assert_eq!(selected.net_value, 12.0);
+        let rows: Vec<_> = pcst("time").stream().unwrap().collect();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].node, c.get());
+        assert_eq!(rows[0].parent, None);
+        for (property, bc_cost, ab_cost) in [("weight", 2.0, 1.0), ("time", 6.0, 1.0)] {
+            let rows: Vec<_> = SteinerTreeBuilder::new(read_store.clone())
+                .source_mapped_node(c)
+                .target_mapped_nodes(vec![a, b])
+                .relationship_types(roads())
+                .relationship_weight_property(property)
+                .delta(100.0)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node, row.parent, row.cost_to_parent))
+                .collect();
+            assert_eq!(
+                rows,
+                [(a, Some(b), ab_cost), (b, Some(c), bc_cost), (c, None, 0.0)]
+            );
+        }
+        for concurrency in [1, 4] {
+            for (property, costs) in [
+                ("weight", [0.0, 9.0, 11.0]),
+                ("time", [0.0, 7.0, 13.0]),
+            ] {
+                let path = DagLongestPathBuilder::new(read_store.clone())
+                    .relationship_types(roads())
+                    .weight_property(property)
+                    .concurrency(concurrency)
+                    .stream()
+                    .unwrap()
+                    .find(|path| path.target_node == c)
+                    .unwrap();
+                assert_eq!(path.node_ids, [a, b, c]);
+                assert_eq!(path.costs, costs);
+                assert_eq!(path.total_cost, costs[2]);
+            }
+        }
+        let text_weight = DagLongestPathBuilder::new(read_store.clone())
+            .relationship_types(roads())
+            .weight_property("note")
+            .stream();
+        assert!(matches!(
+            text_weight,
+            Err(AlgorithmError::InvalidGraph(message)) if message.contains("must be numeric")
+        ));
+        let walks: Vec<_> = RandomWalkFacade::new(read_store)
+            .source_mapped_nodes(vec![b])
+            .walks_per_node(2)
+            .walk_length(5)
+            .concurrency(2)
+            .stream_mapped()
+            .unwrap()
+            .collect();
+        assert_eq!(walks.len(), 2);
+        assert!(walks.iter().all(|row| row.path == [b, c]));
+        let invalid_walk = RandomWalkFacade::new(store.clone())
+            .source_nodes(vec![u64::MAX])
+            .stream_mapped();
+        assert!(matches!(
+            invalid_walk,
+            Err(AlgorithmError::InvalidGraph(_))
+        ));
+        let visited = DfsFacade::new(store).source_node(a).target_node(c)
+            .stream_mapped().unwrap().find(|row| row.target == c).unwrap();
+        assert_eq!(visited.source, a);
     }
 
     #[test]

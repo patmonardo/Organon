@@ -90,9 +90,8 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         self
     }
 
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
-        self
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
     }
 
     pub fn weight_property(mut self, property: &str) -> Self {
@@ -185,11 +184,10 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
                 .collect()
         };
 
-        let (orientation, direction_byte) =
-            match self.config.direction.to_ascii_lowercase().as_str() {
-                "incoming" => (Orientation::Reverse, 1u8),
-                _ => (Orientation::Natural, 0u8),
-            };
+        let orientation = match self.config.direction.to_ascii_lowercase().as_str() {
+            "incoming" => Orientation::Reverse,
+            _ => Orientation::Natural,
+        };
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
@@ -219,7 +217,7 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         let result: BellmanFordResult = storage.compute_bellman_ford_with_context(
             &mut computation,
             Some(graph_view.as_ref()),
-            direction_byte,
+            0, // The graph view already has the requested orientation.
             progress_tracker,
             termination_flag,
         )?;
@@ -227,8 +225,13 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
     }
 
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return rows with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let (result, elapsed) = self.compute()?;
-        let paths = BellmanFordResultBuilder::new(result, elapsed).paths();
+        let paths = BellmanFordResultBuilder::new(result, elapsed).mapped_paths();
         Ok(Box::new(paths.into_iter()))
     }
 
@@ -237,8 +240,20 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         let (result, elapsed) = self.compute_with_context(progress_tracker, termination_flag)?;
-        Ok(BellmanFordResultBuilder::new(result, elapsed).paths())
+        Ok(BellmanFordResultBuilder::new(result, elapsed).mapped_paths())
     }
 
     pub fn stats(self) -> Result<BellmanFordStats> {
@@ -296,7 +311,7 @@ impl BellmanFordFacade<DefaultGraphStore> {
         let graph_store = Arc::clone(&self.graph_store);
         let (result, elapsed) = self.compute()?;
         let builder = BellmanFordResultBuilder::new(result, elapsed);
-        let paths = builder.paths();
+        let paths = builder.mapped_paths();
 
         let updated_store = crate::algo::algorithms::pathfinding::build_path_relationship_store(
             graph_store.as_ref(),

@@ -183,34 +183,17 @@ pub struct BellmanFordMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn checked_u64(value: MappedNodeId, _context: &str) -> u64 {
-    value.get()
-}
-
-fn spec_path_to_core(path: &BellmanFordPathResult) -> PathResult {
-    let source = checked_u64(path.source_node, "source");
-    let target = checked_u64(path.target_node, "target");
-    let path_ids = path
-        .node_ids
-        .iter()
-        .copied()
-        .map(|node_id| checked_u64(node_id, "path"))
-        .collect();
-
+fn mapped_path(path: &BellmanFordPathResult) -> PathResult<MappedNodeId> {
     PathResult {
-        source,
-        target,
-        path: path_ids,
+        source: path.source_node,
+        target: path.target_node,
+        path: path.node_ids.clone(),
         cost: path.total_cost,
     }
 }
 
-fn result_paths(result: &BellmanFordResult) -> Vec<PathResult> {
-    result
-        .shortest_paths
-        .iter()
-        .map(spec_path_to_core)
-        .collect()
+fn result_paths(result: &BellmanFordResult) -> Vec<PathResult<MappedNodeId>> {
+    result.shortest_paths.iter().map(mapped_path).collect()
 }
 
 /// Bellman-Ford result builder (pathfinding-family adapter).
@@ -235,6 +218,12 @@ impl BellmanFordResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
+        self.build_mapped_result().map(PathFindingResult::from)
+    }
+
+    pub(crate) fn build_mapped_result(
+        self,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
         let paths = result_paths(&self.result);
 
         let metadata = ExecutionMetadata {
@@ -261,6 +250,13 @@ impl BellmanFordResultBuilder {
     }
 
     pub fn paths(&self) -> Vec<PathResult> {
+        self.mapped_paths()
+            .into_iter()
+            .map(PathResult::from)
+            .collect()
+    }
+
+    pub(crate) fn mapped_paths(&self) -> Vec<PathResult<MappedNodeId>> {
         result_paths(&self.result)
     }
 
@@ -353,8 +349,6 @@ define_algorithm_spec! {
                 format!("Failed to obtain graph view: {}", e)
             ))?;
 
-        let direction = BellmanDirection::from_str(&config.direction);
-
         // Progress tracking: best-effort volume (relationship count);
         // work units are counted inside the driver loop in storage.
         let volume = graph.relationship_count();
@@ -367,7 +361,7 @@ define_algorithm_spec! {
         let result = storage.compute_bellman_ford(
             &mut computation,
             Some(graph.as_ref()),
-            direction as u8,
+            0, // The graph view already has the requested orientation.
             &mut progress_tracker,
         )?;
 

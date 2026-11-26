@@ -224,20 +224,11 @@ pub struct DeltaSteppingMutateResult {
     pub updated_store: Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn spec_path_to_core(path: &DeltaSteppingPathResult) -> PathResult {
-    let source = path.source_node.get();
-    let target = path.target_node.get();
-    let path_ids = path
-        .node_ids
-        .iter()
-        .copied()
-        .map(MappedNodeId::get)
-        .collect();
-
+fn mapped_path(path: &DeltaSteppingPathResult) -> PathResult<MappedNodeId> {
     PathResult {
-        source,
-        target,
-        path: path_ids,
+        source: path.source_node,
+        target: path.target_node,
+        path: path.node_ids.clone(),
         cost: path.total_cost(),
     }
 }
@@ -264,12 +255,13 @@ impl DeltaSteppingResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let paths: Vec<PathResult> = self
-            .result
-            .shortest_paths
-            .iter()
-            .map(spec_path_to_core)
-            .collect();
+        self.build_mapped_result().map(PathFindingResult::from)
+    }
+
+    pub(crate) fn build_mapped_result(
+        self,
+    ) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
+        let paths = self.result.shortest_paths.iter().map(mapped_path).collect();
 
         let metadata = ExecutionMetadata {
             execution_time: self.execution_time,
@@ -346,8 +338,6 @@ define_algorithm_spec! {
                 format!("Failed to obtain graph view: {}", e)
             ))?;
 
-        let direction = DeltaDirection::from_str(&config.direction);
-
         // Progress tracking: best-effort volume (relationship count);
         // work units are counted inside the driver loop in storage.
         let volume = graph.relationship_count();
@@ -359,7 +349,7 @@ define_algorithm_spec! {
         let result = storage.compute_delta_stepping(
             &mut computation,
             Some(graph.as_ref()),
-            direction as u8,
+            0, // The graph view already has the requested orientation.
             &mut progress_tracker,
         )?;
 
