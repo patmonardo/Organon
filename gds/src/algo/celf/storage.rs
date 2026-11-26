@@ -11,7 +11,7 @@ use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{TerminatedException, TerminationFlag};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::{HashMap, HashSet};
 use std::marker::PhantomData;
 use std::sync::Arc;
@@ -189,16 +189,22 @@ impl SpreadPriorityQueue {
 }
 
 /// Storage runtime for CELF: handles graph access and orchestrates controller call.
-pub struct CELFStorageRuntime<'a, G: GraphStore> {
+pub struct CELFStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph: Arc<dyn Graph>,
     _marker: PhantomData<&'a G>,
 }
 
-impl<'a, G: GraphStore> CELFStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> CELFStorageRuntime<'a, G> {
     pub fn new(graph_store: &'a G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
+        Self::with_relationship_types(graph_store, &HashSet::new())
+    }
+
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+    ) -> Result<Self, AlgorithmError> {
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
+            .get_graph_with_types_and_orientation(rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
         Ok(Self {
@@ -244,15 +250,37 @@ impl<'a, G: GraphStore> CELFStorageRuntime<'a, G> {
         GreedyProgress: Fn() + Send + Sync,
         LazyProgress: Fn() + Send + Sync,
     {
-        // compute() uses parallel executors that obey the provided termination flag.
-        // No additional controller-side loops here; storage owns graph access and neighbors.
-        let neighbors = |n: usize| self.neighbors(n);
-        Ok(computation.compute_with_progress(
-            neighbors,
+        self.compute_celf_mapped_with_progress(
+            computation,
             termination,
             on_greedy_node_done,
             on_seed_selected,
-        ))
+        )
+        .map(|scores| {
+            scores
+                .into_iter()
+                .map(|(node, spread)| (node.get(), spread))
+                .collect()
+        })
+    }
+
+    pub fn compute_celf_mapped_with_progress<GreedyProgress, LazyProgress>(
+        &self,
+        computation: &CELFComputationRuntime,
+        termination: &TerminationFlag,
+        on_greedy_node_done: GreedyProgress,
+        on_seed_selected: LazyProgress,
+    ) -> Result<HashMap<MappedNodeId, f64>, TerminatedException>
+    where
+        GreedyProgress: Fn() + Send + Sync,
+        LazyProgress: Fn() + Send + Sync,
+    {
+        computation.compute_mapped(
+            |node| self.neighbors(node),
+            termination,
+            on_greedy_node_done,
+            on_seed_selected,
+        )
     }
 }
 /// Storage for Independent Cascade simulation state

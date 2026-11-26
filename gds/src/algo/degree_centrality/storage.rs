@@ -14,7 +14,7 @@ use crate::task::concurrency::virtual_threads::Executor;
 use crate::task::concurrency::{Concurrency, TerminatedException, TerminationFlag};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -42,13 +42,13 @@ impl Orientation {
     }
 }
 
-pub struct DegreeCentralityStorageRuntime<'a, G: GraphStore> {
+pub struct DegreeCentralityStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
     weighted: bool,
 }
 
-impl<'a, G: GraphStore> DegreeCentralityStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> DegreeCentralityStorageRuntime<'a, G> {
     pub fn with_settings(
         graph_store: &'a G,
         orientation: Orientation,
@@ -66,7 +66,27 @@ impl<'a, G: GraphStore> DegreeCentralityStorageRuntime<'a, G> {
         orientation: Orientation,
         relationship_weight_property: Option<&str>,
     ) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
+        Self::with_relationship_types(
+            graph_store,
+            &HashSet::new(),
+            orientation,
+            relationship_weight_property,
+        )
+    }
+
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+        orientation: Orientation,
+        relationship_weight_property: Option<&str>,
+    ) -> Result<Self, AlgorithmError> {
+        let all_types;
+        let rel_types = if rel_types.is_empty() {
+            all_types = graph_store.relationship_types();
+            &all_types
+        } else {
+            rel_types
+        };
 
         let graph = if let Some(weight_property) = relationship_weight_property {
             let selectors: HashMap<RelationshipType, String> = rel_types
@@ -76,14 +96,14 @@ impl<'a, G: GraphStore> DegreeCentralityStorageRuntime<'a, G> {
 
             graph_store
                 .get_graph_with_types_selectors_and_orientation(
-                    &rel_types,
+                    rel_types,
                     &selectors,
                     orientation.to_projection(),
                 )
                 .map_err(|e| AlgorithmError::Graph(e.to_string()))?
         } else {
             graph_store
-                .get_graph_with_types_and_orientation(&rel_types, orientation.to_projection())
+                .get_graph_with_types_and_orientation(rel_types, orientation.to_projection())
                 .map_err(|e| AlgorithmError::Graph(e.to_string()))?
         };
 
@@ -106,22 +126,14 @@ impl<'a, G: GraphStore> DegreeCentralityStorageRuntime<'a, G> {
         self.weighted
     }
 
-    fn degree_unweighted(&self, node_idx: usize) -> f64 {
-        let node_id = match MappedNodeId::try_from(node_idx as i64) {
-            Ok(id) => id,
-            Err(_) => return 0.0,
-        };
-
-        self.graph.degree(node_id) as f64
-    }
-
-    fn degree_weighted(&self, node_idx: usize) -> f64 {
-        let node_id = match MappedNodeId::try_from(node_idx as i64) {
-            Ok(id) => id,
-            Err(_) => return 0.0,
-        };
-
-        positive_weight_sum(self.graph.stream_relationships(node_id, 0.0))
+    fn degree(&self, node_index: usize) -> f64 {
+        let node =
+            MappedNodeId::try_from(node_index).expect("graph node count must fit mapped ID space");
+        if self.weighted {
+            positive_weight_sum(self.graph.stream_relationships(node, 0.0))
+        } else {
+            self.graph.degree(node) as f64
+        }
     }
 
     pub fn compute_parallel(
@@ -145,35 +157,19 @@ impl<'a, G: GraphStore> DegreeCentralityStorageRuntime<'a, G> {
 
         let executor = Executor::new(Concurrency::of(concurrency));
 
-        if self.weighted {
-            let degree = |n: usize| self.degree_weighted(n);
-            executor.parallel_for(0, batch_count, termination, |batch_idx| {
-                if !termination.running() {
-                    return;
-                }
+        let degree = |node| self.degree(node);
+        executor.parallel_for(0, batch_count, termination, |batch_idx| {
+            if !termination.running() {
+                return;
+            }
 
-                let start = batch_idx * batch_size;
-                let end = (start + batch_size).min(node_count);
+            let start = batch_idx * batch_size;
+            let end = (start + batch_size).min(node_count);
 
-                computation.compute_range(start, end, termination, &out, &degree);
+            computation.compute_range(start, end, termination, &out, &degree);
 
-                (on_nodes_done.as_ref())(end - start);
-            })?;
-        } else {
-            let degree = |n: usize| self.degree_unweighted(n);
-            executor.parallel_for(0, batch_count, termination, |batch_idx| {
-                if !termination.running() {
-                    return;
-                }
-
-                let start = batch_idx * batch_size;
-                let end = (start + batch_size).min(node_count);
-
-                computation.compute_range(start, end, termination, &out, &degree);
-
-                (on_nodes_done.as_ref())(end - start);
-            })?;
-        }
+            (on_nodes_done.as_ref())(end - start);
+        })?;
 
         let mut result = vec![0.0f64; node_count];
         for i in 0..node_count {
@@ -189,6 +185,6 @@ fn positive_weight_sum(
 ) -> f64 {
     relationships
         .map(|cursor| cursor.property())
-        .filter(|weight| *weight > 0.0)
+        .filter(|weight| weight.is_finite() && *weight > 0.0)
         .sum::<f64>()
 }

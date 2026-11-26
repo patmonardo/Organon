@@ -20,14 +20,16 @@ use crate::algo::harmonic::{
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::NodeLabel;
 use crate::projection::Orientation;
+use crate::projection::{NodeLabel, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::memory::MemoryRange;
 use crate::task::progress::ProgressTracker;
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, TaskProgressTracker, TaskRegistryFactory,
 };
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -37,13 +39,13 @@ use std::time::Instant;
 
 /// Harmonic centrality facade/builder bound to a live graph store.
 #[derive(Clone)]
-pub struct HarmonicCentralityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct HarmonicCentralityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: HarmonicConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> HarmonicCentralityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> HarmonicCentralityFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -82,9 +84,17 @@ impl<Store: GraphStore> HarmonicCentralityFacade<Store> {
     }
 
     /// Direction of traversal: "outgoing", "incoming", or "both".
+    ///
+    /// Distances contribute to the score of the node reached by each traversal.
     pub fn direction(mut self, direction: &str) -> Self {
         self.config.direction =
             parse_harmonic_direction(direction).unwrap_or(HarmonicDirection::Invalid);
+        self
+    }
+
+    /// Select relationship types to traverse. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
@@ -133,8 +143,12 @@ impl<Store: GraphStore> HarmonicCentralityFacade<Store> {
 
         let start = Instant::now();
 
-        let storage = HarmonicStorageRuntime::with_orientation(
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = HarmonicStorageRuntime::with_relationship_types(
             self.graph_store.as_ref(),
+            &rel_types,
             self.orientation()?,
         )?;
 
@@ -191,14 +205,22 @@ impl<Store: GraphStore> HarmonicCentralityFacade<Store> {
     }
 
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
-        self.validate()?;
+        Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
+            node_id: row.node_id.get(),
+            score: row.score,
+        })))
+    }
+
+    /// Stream scores keyed by graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = CentralityScore<MappedNodeId>>>> {
         let result = self.compute()?;
         let iter = result
             .centralities
             .into_iter()
             .enumerate()
             .map(|(node_id, score)| CentralityScore {
-                node_id: node_id as u64,
+                node_id: MappedNodeId::try_from(node_id)
+                    .expect("graph node count must fit mapped ID space"),
                 score,
             });
         Ok(Box::new(iter))
@@ -262,7 +284,7 @@ impl HarmonicCentralityFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -335,7 +357,10 @@ mod tests {
         assert!(result.is_ok());
         let mutation_result = result.unwrap();
         assert_eq!(mutation_result.summary.property_name, "harmonic");
-        assert!(mutation_result.updated_store.has_node_property("harmonic"));
+        assert!(GraphStoreRead::has_node_property(
+            mutation_result.updated_store.as_ref(),
+            "harmonic",
+        ));
     }
 
     #[test]

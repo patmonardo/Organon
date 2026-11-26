@@ -36,12 +36,14 @@ use crate::algo::degree_centrality::{
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::NodeLabel;
+use crate::projection::{NodeLabel, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, ProgressTracker, TaskProgressTracker, TaskRegistryFactory,
 };
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -55,13 +57,13 @@ use std::time::Instant;
 
 /// DegreeCentrality algorithm facade/builder bound to a live graph store.
 #[derive(Clone)]
-pub struct DegreeCentralityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct DegreeCentralityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: DegreeCentralityConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> DegreeCentralityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> DegreeCentralityFacade<Store> {
     /// Create a new DegreeCentrality facade bound to a graph store.
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
@@ -119,16 +121,25 @@ impl<Store: GraphStore> DegreeCentralityFacade<Store> {
         self
     }
 
-    /// Use relationship weights when computing degree (sum of weights).
+    /// Switch between counting links and summing weights.
     pub fn weighted(mut self, weighted: bool) -> Self {
         self.config.weighted = weighted;
+        if !weighted {
+            self.config.relationship_weight_property = None;
+        }
         self
     }
 
-    /// Select a relationship weight property and compute degree as sum of positive weights.
+    /// Select a relationship weight property and sum its finite positive values.
     pub fn relationship_weight_property(mut self, property_name: impl Into<String>) -> Self {
         self.config.relationship_weight_property = Some(property_name.into());
         self.config.weighted = true;
+        self
+    }
+
+    /// Select relationship types to count or sum. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
@@ -171,8 +182,12 @@ impl<Store: GraphStore> DegreeCentralityFacade<Store> {
 
         let orientation = parse_degree_orientation(&self.config.orientation)?;
 
-        let storage = DegreeCentralityStorageRuntime::with_relationship_weight_property(
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = DegreeCentralityStorageRuntime::with_relationship_types(
             self.graph_store.as_ref(),
+            &rel_types,
             orientation,
             self.config
                 .relationship_weight_property
@@ -256,13 +271,22 @@ impl<Store: GraphStore> DegreeCentralityFacade<Store> {
     /// }
     /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
+        Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
+            node_id: row.node_id.get(),
+            score: row.score,
+        })))
+    }
+
+    /// Stream scores keyed by graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = CentralityScore<MappedNodeId>>>> {
         let result = self.compute()?;
         let iter = result
             .centralities
             .into_iter()
             .enumerate()
             .map(|(node_id, score)| CentralityScore {
-                node_id: node_id as u64,
+                node_id: MappedNodeId::try_from(node_id)
+                    .expect("graph node count must fit mapped ID space"),
                 score,
             });
         Ok(Box::new(iter))
@@ -349,7 +373,7 @@ impl DegreeCentralityFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -531,7 +555,10 @@ mod tests {
         assert!(result.is_ok()); // Should succeed with valid property name
         let mutation_result = result.unwrap();
         assert_eq!(mutation_result.summary.property_name, "degree");
-        assert!(mutation_result.updated_store.has_node_property("degree"));
+        assert!(GraphStoreRead::has_node_property(
+            mutation_result.updated_store.as_ref(),
+            "degree",
+        ));
     }
 
     #[test]
@@ -546,18 +573,21 @@ mod tests {
     }
 
     #[test]
-    fn weighted_degree_ignores_non_positive_weights() {
-        let store =
-            weighted_store_from_outgoing(vec![vec![1, 2], vec![2], vec![]], vec![2.0, -3.0, 0.0]);
+    fn weighted_degree_ignores_non_positive_and_non_finite_weights() {
+        let store = weighted_store_from_outgoing(
+            vec![vec![1, 2, 2], vec![2, 2], vec![]],
+            vec![2.0, f64::INFINITY, -3.0, 0.0, f64::NAN],
+        );
 
         let scores: Vec<_> = DegreeCentralityFacade::new(store)
             .weighted(true)
+            .normalize(true)
             .stream()
             .unwrap()
             .map(|row| row.score)
             .collect();
 
-        assert_eq!(scores, vec![2.0, 0.0, 0.0]);
+        assert_eq!(scores, vec![1.0, 0.0, 0.0]);
     }
 
     #[test]

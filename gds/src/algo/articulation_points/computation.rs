@@ -156,42 +156,43 @@ impl ArticulationPointsComputationRuntime {
         relationship_count: usize,
         get_neighbors: impl Fn(usize) -> Vec<usize>,
     ) -> ArticulationPointsComputationResult {
-        self.timer = 0;
-        self.visited.clear_all();
-        self.articulation_points.clear_all();
+        self.compute_with_progress(node_count, relationship_count, get_neighbors, || {})
+    }
 
-        for i in 0..node_count {
-            self.tin.set(i, -1);
-            self.low.set(i, -1);
-            self.children.set(i, 0);
-        }
+    pub(crate) fn compute_with_progress(
+        &mut self,
+        node_count: usize,
+        relationship_count: usize,
+        get_neighbors: impl Fn(usize) -> Vec<usize>,
+        mut on_node_done: impl FnMut(),
+    ) -> ArticulationPointsComputationResult {
+        self.initialize(node_count);
+        let mut stack = Vec::new();
+        let _ = stack.try_reserve(relationship_count);
 
         for node in 0..node_count {
-            if !self.visited.get(node) {
-                self.dfs_component_root(node, relationship_count, &get_neighbors);
+            if !self.is_visited(node) {
+                self.dfs_component_root(node, &mut stack, &get_neighbors, &mut on_node_done);
             }
         }
 
-        ArticulationPointsComputationResult {
-            articulation_points: self.articulation_points.clone(),
-        }
+        self.finalize_result()
     }
 
     fn dfs_component_root(
         &mut self,
         root: usize,
-        relationship_count: usize,
+        stack: &mut Vec<StackEvent>,
         get_neighbors: &impl Fn(usize) -> Vec<usize>,
+        on_node_done: &mut impl FnMut(),
     ) {
-        let mut stack: Vec<StackEvent> = Vec::new();
-        if relationship_count > 0 {
-            // Java parity: stack sized by relationship count.
-            let _ = stack.try_reserve(relationship_count);
-        }
         stack.push(StackEvent::upcoming_visit(root, None));
 
         while let Some(event) = stack.pop() {
-            self.visit_event(event, get_neighbors, &mut stack);
+            self.visit_event(event, get_neighbors, stack);
+            if event.is_last_visit() {
+                on_node_done();
+            }
         }
 
         // Root rule: root is articulation point iff it has > 1 DFS-tree children.
@@ -200,6 +201,7 @@ impl ArticulationPointsComputationRuntime {
         } else {
             self.articulation_points.clear(root);
         }
+        on_node_done();
     }
 
     fn visit_event(

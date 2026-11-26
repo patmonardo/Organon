@@ -2,10 +2,19 @@ use crate::task::pregel::{
     ComputeContext, DefaultValue, InitContext, MasterComputeContext, Messages, PregelResult,
     PregelSchema, PregelSchemaBuilder, SyncQueueMessageIterator, Visibility,
 };
+use crate::types::graph::{Graph, MappedNodeId};
 use crate::ValueType;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use super::{HitsPregelRuntimeConfig, HitsRunResult};
+
+type HitsComputeFn = Arc<
+    dyn Fn(
+            &mut ComputeContext<HitsPregelRuntimeConfig, SyncQueueMessageIterator>,
+            &mut Messages<SyncQueueMessageIterator>,
+        ) + Send
+        + Sync,
+>;
 
 const HUB_KEY: &str = "hub";
 const AUTH_KEY: &str = "authority";
@@ -27,17 +36,19 @@ fn hits_schema(hub_property: &str, auth_property: &str) -> PregelSchema {
 /// access or execution orchestration.
 #[derive(Clone, Debug)]
 pub struct HitsComputationRuntime {
+    tolerance: f64,
     hub_property: String,
     auth_property: String,
 }
 
 impl HitsComputationRuntime {
-    pub fn new(_tolerance: f64) -> Self {
-        Self::with_properties(_tolerance, HUB_KEY.to_string(), AUTH_KEY.to_string())
+    pub fn new(tolerance: f64) -> Self {
+        Self::with_properties(tolerance, HUB_KEY.to_string(), AUTH_KEY.to_string())
     }
 
-    pub fn with_properties(_tolerance: f64, hub_property: String, auth_property: String) -> Self {
+    pub fn with_properties(tolerance: f64, hub_property: String, auth_property: String) -> Self {
         Self {
+            tolerance,
             hub_property,
             auth_property,
         }
@@ -58,15 +69,14 @@ impl HitsComputationRuntime {
         })
     }
 
-    pub fn compute_fn(
+    pub fn compute_fn(&self) -> HitsComputeFn {
+        self.compute_fn_with_reverse_view(None)
+    }
+
+    pub(crate) fn compute_fn_with_reverse_view(
         &self,
-    ) -> Arc<
-        dyn Fn(
-                &mut ComputeContext<HitsPregelRuntimeConfig, SyncQueueMessageIterator>,
-                &mut Messages<SyncQueueMessageIterator>,
-            ) + Send
-            + Sync,
-    > {
+        reverse_view: Option<Arc<dyn Graph>>,
+    ) -> HitsComputeFn {
         let hub_property = self.hub_property.clone();
         let auth_property = self.auth_property.clone();
 
@@ -79,8 +89,11 @@ impl HitsComputationRuntime {
                 let superstep = context.superstep();
 
                 if superstep == 0 {
-                    let auth = context.incoming_degree() as f64;
-                    context.set_node_value(&auth_property, auth);
+                    let degree = match &reverse_view {
+                        Some(view) => view.degree(MappedNodeId::new(context.node_id())),
+                        None => context.incoming_degree(),
+                    };
+                    context.set_node_value(&auth_property, degree as f64);
                     return;
                 }
 
@@ -96,7 +109,14 @@ impl HitsComputationRuntime {
                     // NORMALIZE_AUTHS: master normalized the authority value; send it backwards.
                     1 => {
                         let auth = context.double_node_value(&auth_property);
-                        context.send_to_incoming_neighbors(auth);
+                        if let Some(view) = &reverse_view {
+                            let node = MappedNodeId::new(context.node_id());
+                            for cursor in view.stream_relationships(node, 0.0) {
+                                context.send_to(cursor.target_id().get(), auth);
+                            }
+                        } else {
+                            context.send_to_incoming_neighbors(auth);
+                        }
                     }
                     // CALCULATE_HUBS: sum authority messages.
                     2 => {
@@ -123,22 +143,48 @@ impl HitsComputationRuntime {
         let hub_property = self.hub_property.clone();
         let auth_property = self.auth_property.clone();
 
+        let tolerance = self.tolerance;
+        let previous_scores = Mutex::new(Vec::<(f64, f64)>::new());
+
         move |context: &mut MasterComputeContext<HitsPregelRuntimeConfig>| {
             let superstep = context.superstep();
 
             match superstep % 4 {
-                // NORMALIZE_AUTHS
                 0 => {
                     normalize_property(context, &auth_property);
+                    if superstep == 0 {
+                        return false;
+                    }
+
+                    // A completed iteration has both a normalized hub and authority score.
+                    let mut previous = previous_scores.lock().unwrap();
+                    if previous.is_empty() {
+                        previous.extend((0..context.node_count()).map(|node| {
+                            (
+                                context.double_node_value(node, &hub_property),
+                                context.double_node_value(node, &auth_property),
+                            )
+                        }));
+                        return false;
+                    }
+
+                    let mut max_change = 0.0_f64;
+                    for (node, old) in previous.iter_mut().enumerate() {
+                        let hub = context.double_node_value(node, &hub_property);
+                        let auth = context.double_node_value(node, &auth_property);
+                        max_change = max_change
+                            .max((hub - old.0).abs())
+                            .max((auth - old.1).abs());
+                        *old = (hub, auth);
+                    }
+                    max_change <= tolerance
                 }
-                // NORMALIZE_HUBS + convergence check
                 2 => {
                     normalize_property(context, &hub_property);
+                    false
                 }
-                _ => {}
+                _ => false,
             }
-
-            false
         }
     }
 
@@ -154,13 +200,8 @@ impl HitsComputationRuntime {
         }
 
         // Translate pregel supersteps back into algorithm iterations.
-        let ran_supersteps = result.ran_iterations;
-        let ran_iterations = if ran_supersteps <= 1 {
-            0
-        } else {
-            // After the initial seed step, each full HITS iteration consumes 4 supersteps.
-            ((ran_supersteps - 1) / 4).max(1)
-        };
+        // After the initial seed step, each full HITS iteration consumes four supersteps.
+        let ran_iterations = result.ran_iterations.saturating_sub(1) / 4;
 
         HitsRunResult {
             hub_scores: hubs,

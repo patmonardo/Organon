@@ -1,16 +1,14 @@
 //! PageRank computation runtime
 //!
-//! Implements a standard PageRank power-iteration with:
-//! - damping factor $d$
-//! - convergence by max absolute delta < tolerance
-//! - dangling mass redistribution according to the teleport distribution
-//!   (uniform for vanilla PR, uniform-over-sources for personalized PR).
+//! PageRank and ArticleRank accumulate damped score deltas from the initial seed.
+//! Nodes without outgoing mass stop propagating their received deltas.
 
 use crate::algo::pagerank::PageRankVariant;
 use crate::collections::HugeAtomicDoubleArray;
 use crate::core::graph_dimensions::GraphDimensions;
 use crate::task::concurrency::{install_with_concurrency, Concurrency};
 use crate::task::memory::{Estimate, MemoryEstimation, MemoryRange, MemoryTree};
+use crate::types::graph::MappedNodeId;
 use rayon::prelude::*;
 use std::collections::HashSet;
 
@@ -29,7 +27,7 @@ pub struct PageRankComputationRuntime {
     max_iterations: usize,
     damping_factor: f64,
     tolerance: f64,
-    source_nodes: Option<HashSet<u64>>,
+    source_nodes: Option<HashSet<MappedNodeId>>,
     variant: PageRankVariant,
 }
 
@@ -39,6 +37,22 @@ impl PageRankComputationRuntime {
         damping_factor: f64,
         tolerance: f64,
         source_nodes: Option<HashSet<u64>>,
+        variant: PageRankVariant,
+    ) -> Self {
+        Self::new_mapped(
+            max_iterations,
+            damping_factor,
+            tolerance,
+            source_nodes.map(|nodes| nodes.into_iter().map(MappedNodeId::new).collect()),
+            variant,
+        )
+    }
+
+    pub fn new_mapped(
+        max_iterations: usize,
+        damping_factor: f64,
+        tolerance: f64,
+        source_nodes: Option<HashSet<MappedNodeId>>,
         variant: PageRankVariant,
     ) -> Self {
         Self {
@@ -70,7 +84,7 @@ impl PageRankComputationRuntime {
                     Some(source_nodes) => {
                         let valid_source_count = source_nodes
                             .iter()
-                            .filter(|node_id| (**node_id as usize) < node_count)
+                            .filter(|node| node.to_usize().is_some_and(|index| index < node_count))
                             .count();
                         if valid_source_count == 0 {
                             vec![1.0 / node_count as f64; node_count]
@@ -78,7 +92,7 @@ impl PageRankComputationRuntime {
                             let source_value = 1.0 / valid_source_count as f64;
                             (0..node_count)
                                 .map(|node_id| {
-                                    if source_nodes.contains(&(node_id as u64)) {
+                                    if source_nodes.contains(&mapped_node_id(node_id)) {
                                         source_value
                                     } else {
                                         0.0
@@ -108,14 +122,14 @@ impl PageRankComputationRuntime {
             Some(source_nodes) => {
                 let valid_source_count = source_nodes
                     .iter()
-                    .filter(|node_id| (**node_id as usize) < node_count)
+                    .filter(|node| node.to_usize().is_some_and(|index| index < node_count))
                     .count();
                 if valid_source_count == 0 {
                     return vec![fallback_value; node_count];
                 }
                 (0..node_count)
                     .map(|node_id| {
-                        if source_nodes.contains(&(node_id as u64)) {
+                        if source_nodes.contains(&mapped_node_id(node_id)) {
                             seeded_value
                         } else {
                             0.0
@@ -222,9 +236,8 @@ impl PageRankComputationRuntime {
                         return;
                     }
 
-                    let contribution = source_delta / denominator;
                     let mut push = |target: usize, weight: f64| {
-                        messages.get_and_add(target, contribution * weight);
+                        messages.get_and_add(target, source_delta * (weight / denominator));
                     };
                     stream_neighbors(source, &mut push);
                 });
@@ -306,9 +319,8 @@ impl PageRankComputationRuntime {
                         return;
                     }
 
-                    let contribution = next_rank[source] / denominator;
                     let mut push = |target: usize, weight: f64| {
-                        messages.get_and_add(target, contribution * weight);
+                        messages.get_and_add(target, next_rank[source] * (weight / denominator));
                     };
                     stream_neighbors(source, &mut push);
                 });
@@ -333,6 +345,10 @@ impl PageRankComputationRuntime {
             did_converge,
         }
     }
+}
+
+fn mapped_node_id(index: usize) -> MappedNodeId {
+    MappedNodeId::try_from(index).expect("graph node count must fit mapped ID space")
 }
 
 // -------------------------------------------------------------------------------------------------

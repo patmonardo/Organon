@@ -9,12 +9,14 @@ use crate::algo::hits::{
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::Concurrency;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{
-    EmptyTaskRegistryFactory, JobId, TaskProgressTracker, TaskRegistryFactory,
+    EmptyTaskRegistryFactory, JobId, ProgressTracker, TaskProgressTracker, TaskRegistryFactory,
 };
-use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::{DefaultGraphStore, GraphStore, GraphStoreRead};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
@@ -24,13 +26,21 @@ use std::time::Instant;
 
 /// HITS centrality facade/builder bound to a live graph store.
 #[derive(Clone)]
-pub struct HitsCentralityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct HitsCentralityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: HitsConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> HitsCentralityFacade<Store> {
+/// Hub and authority scores for a node in the projected graph.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+pub struct HitsCentralityRow {
+    pub node_id: MappedNodeId,
+    pub hub_score: f64,
+    pub authority_score: f64,
+}
+
+impl<Store: GraphStoreRead + ?Sized> HitsCentralityFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -77,6 +87,12 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
     /// Set convergence tolerance
     pub fn tolerance(mut self, tolerance: f64) -> Self {
         self.config.tolerance = tolerance;
+        self
+    }
+
+    /// Select the relationship types to traverse. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
@@ -132,7 +148,12 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
         self.validate()?;
         let start = Instant::now();
 
-        let storage = HitsStorageRuntime::with_default_projection(self.graph_store.as_ref())?;
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage =
+            HitsStorageRuntime::with_relationship_types(self.graph_store.as_ref(), &rel_types)?;
+        let node_count = storage.graph().node_count();
         let computation = HitsComputationRuntime::with_properties(
             self.config.tolerance,
             self.config.hub_property.clone(),
@@ -141,13 +162,14 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
         let concurrency = Concurrency::of(self.config.concurrency.max(1));
 
         let mut progress_tracker = TaskProgressTracker::with_registry(
-            hits_progress_task(storage.graph().node_count(), self.config.max_iterations)
+            hits_progress_task(node_count, self.config.max_iterations)
                 .base()
                 .clone(),
             concurrency,
             JobId::new(),
             self.task_registry.as_ref(),
         );
+        progress_tracker.begin_subtask_with_volume(self.config.max_iterations);
 
         let result = storage.run(
             &computation,
@@ -155,13 +177,14 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
             concurrency,
             &mut progress_tracker,
         );
+        progress_tracker.end_subtask();
 
         Ok(HitsResult {
             hub_scores: result.hub_scores,
             authority_scores: result.authority_scores,
             hub_property: self.config.hub_property.clone(),
             auth_property: self.config.auth_property.clone(),
-            node_count: self.graph_store.node_count(),
+            node_count,
             iterations: result.iterations_ran,
             converged: result.did_converge,
             execution_time: start.elapsed(),
@@ -172,7 +195,7 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
     ///
     /// Returns an iterator over (node_id, score) tuples.
     /// Note: HITS produces two scores per node (hub and authority).
-    /// This returns hub scores - use run() for both scores.
+    /// This returns hub scores. Use `stream_mapped()` for both scores keyed by node ID.
     ///
     /// ## Example
     /// ```rust,no_run
@@ -193,6 +216,23 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
                 score,
             });
         Ok(Box::new(iter))
+    }
+
+    /// Stream both scores with graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = HitsCentralityRow>>> {
+        let result = self.compute()?;
+        let rows = result
+            .hub_scores
+            .into_iter()
+            .zip(result.authority_scores)
+            .enumerate()
+            .map(|(index, (hub_score, authority_score))| HitsCentralityRow {
+                node_id: MappedNodeId::try_from(index)
+                    .expect("graph node count must fit mapped ID space"),
+                hub_score,
+                authority_score,
+            });
+        Ok(Box::new(rows))
     }
 
     /// Stats mode: Get aggregated statistics
@@ -251,6 +291,7 @@ impl<Store: GraphStore> HitsCentralityFacade<Store> {
         let executor_overhead = concurrency.saturating_mul(64 * 1024);
 
         let total_memory = public_scores_memory
+            .saturating_add(public_scores_memory) // Previous scores used to check convergence.
             .saturating_add(rust_pregel_state_memory)
             .saturating_add(vote_bits_memory)
             .saturating_add(sync_queue_memory)
@@ -276,7 +317,7 @@ impl HitsCentralityFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -331,10 +372,9 @@ mod tests {
         let facade = HitsCentralityFacade::new(store());
         let result = facade.mutate("hits_hub").unwrap();
 
-        let values = result
-            .updated_store
-            .node_property_values("hits_hub")
-            .unwrap();
+        let values =
+            GraphStoreRead::node_property_values(result.updated_store.as_ref(), "hits_hub")
+                .unwrap();
 
         assert_eq!(values.element_count(), 6);
     }

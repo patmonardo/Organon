@@ -73,7 +73,7 @@ impl ConfigValidator {
 
 /// Result type for centrality algorithms: (node_id, score)
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd, serde::Serialize)]
-pub struct CentralityScore {
-    pub node_id: u64,
+pub struct CentralityScore<NodeId = u64> {
+    pub node_id: NodeId,
     pub score: f64,
 }

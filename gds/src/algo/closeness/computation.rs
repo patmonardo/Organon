@@ -77,13 +77,13 @@ impl ClosenessCentralityComputationRuntime {
 
                             farness.get_and_add(node_id, far_delta);
                             component.get_and_add(node_id, len);
-                            (on_sources_done.as_ref())(len as usize);
                         },
                     );
 
                     if !termination.running() {
                         return;
                     }
+                    (on_sources_done.as_ref())(source_len);
                 });
             });
         })?;
@@ -290,6 +290,34 @@ mod tests {
             .unwrap();
 
         assert_scores_close(&scores, &[2.0 / 3.0, 1.0, 2.0 / 3.0]);
+    }
+
+    #[test]
+    fn farness_progress_counts_each_source_once_across_batches() {
+        let node_count = OMEGA + 3;
+        let progress = Arc::new(AtomicUsize::new(0));
+        let completed = Arc::clone(&progress);
+        let (farness, reached_sources) = ClosenessCentralityComputationRuntime::new()
+            .compute_farness_parallel(
+                node_count,
+                4,
+                &TerminationFlag::running_true(),
+                Arc::new(move |count| {
+                    completed.fetch_add(count, Ordering::Relaxed);
+                }),
+                &|node| {
+                    if node == OMEGA - 1 || node == OMEGA {
+                        vec![OMEGA + 1]
+                    } else {
+                        Vec::new()
+                    }
+                },
+            )
+            .unwrap();
+
+        assert_eq!(progress.load(Ordering::Relaxed), node_count);
+        assert_eq!(farness[OMEGA + 1], 2);
+        assert_eq!(reached_sources[OMEGA + 1], 2);
     }
 
     #[test]

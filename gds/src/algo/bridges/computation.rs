@@ -6,6 +6,7 @@
 //! Uses an explicit stack of events to avoid recursion.
 
 use crate::collections::{BitSet, HugeLongArray};
+use crate::task::concurrency::{TerminatedException, TerminationFlag};
 
 pub const STACK_EVENT_SIZE_BYTES: usize = std::mem::size_of::<StackEvent>();
 
@@ -139,11 +140,32 @@ impl BridgesComputationRuntime {
         bridges: &mut Vec<Bridge>,
         on_progress: impl Fn(),
     ) {
+        self.dfs_component_with_termination(
+            start_node,
+            get_neighbors,
+            bridges,
+            &TerminationFlag::running_true(),
+            on_progress,
+        )
+        .expect("uncancelled bridge traversal");
+    }
+
+    pub(crate) fn dfs_component_with_termination(
+        &mut self,
+        start_node: usize,
+        get_neighbors: &impl Fn(usize) -> Vec<usize>,
+        bridges: &mut Vec<Bridge>,
+        termination: &TerminationFlag,
+        on_progress: impl Fn(),
+    ) -> Result<(), TerminatedException> {
         self.stack.clear();
         self.stack
             .push(StackEvent::upcoming_visit(start_node, None));
 
         while let Some(event) = self.stack.pop() {
+            if !termination.running() {
+                return Err(TerminatedException);
+            }
             if event.last_visit {
                 // Backtracking phase (Java: lastVisit())
                 let v = match event.trigger_node {
@@ -183,6 +205,9 @@ impl BridgesComputationRuntime {
 
                 let mut parent_skipped = false;
                 for to in get_neighbors(node) {
+                    if !termination.running() {
+                        return Err(TerminatedException);
+                    }
                     if Some(to) == trigger && !parent_skipped {
                         // Skip exactly one parent edge (handles multi-edges)
                         parent_skipped = true;
@@ -199,6 +224,11 @@ impl BridgesComputationRuntime {
         }
 
         on_progress();
+        if termination.running() {
+            Ok(())
+        } else {
+            Err(TerminatedException)
+        }
     }
 }
 
@@ -211,6 +241,26 @@ impl Default for BridgesComputationRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancellation_interrupts_a_single_component() {
+        let mut runtime = BridgesComputationRuntime::new(3);
+        let termination = TerminationFlag::running_true();
+        let mut bridges = Vec::new();
+        let result = runtime.dfs_component_with_termination(
+            0,
+            &|node| {
+                assert_eq!(node, 0);
+                termination.request_termination();
+                vec![1]
+            },
+            &mut bridges,
+            &termination,
+            || {},
+        );
+        assert!(result.is_err());
+        assert!(bridges.is_empty());
+    }
 
     fn undirected_adj(edges: &[(usize, usize)], node_count: usize) -> Vec<Vec<usize>> {
         let mut adj = vec![Vec::<usize>::new(); node_count];

@@ -4,6 +4,7 @@ use crate::config::validation::ConfigError;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -15,6 +16,9 @@ use super::ArticulationPointsStorageRuntime;
 pub struct ArticulationPointsConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -25,6 +29,7 @@ impl Default for ArticulationPointsConfig {
     fn default() -> Self {
         Self {
             concurrency: default_concurrency(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -58,8 +63,8 @@ pub struct ArticulationPointsResult {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
-pub struct ArticulationPointRow {
-    pub node_id: u64,
+pub struct ArticulationPointRow<NodeId = u64> {
+    pub node_id: NodeId,
 }
 
 /// Statistics for articulation points computation.
@@ -149,7 +154,10 @@ define_algorithm_spec! {
 
         let start = Instant::now();
 
-        let storage = ArticulationPointsStorageRuntime::new(graph_store)?;
+        let rel_types = RelationshipType::list_of(&parsed_config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = ArticulationPointsStorageRuntime::with_relationship_types(graph_store, &rel_types)?;
         let node_count = storage.node_count();
 
         context.log(

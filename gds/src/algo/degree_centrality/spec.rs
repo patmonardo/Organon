@@ -9,6 +9,7 @@ use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::NodeLabel;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::Concurrency;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
@@ -32,6 +33,9 @@ pub struct DegreeCentralityConfig {
     #[serde(default, alias = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
 
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 }
@@ -51,6 +55,7 @@ impl Default for DegreeCentralityConfig {
             orientation: default_orientation(),
             weighted: false,
             relationship_weight_property: None,
+            relationship_types: Vec::new(),
             concurrency: default_concurrency(),
         }
     }
@@ -245,8 +250,12 @@ define_algorithm_spec! {
         let start = Instant::now();
         let orientation = parse_degree_orientation(&parsed.orientation)?;
 
-        let storage = DegreeCentralityStorageRuntime::with_relationship_weight_property(
+        let rel_types = RelationshipType::list_of(&parsed.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = DegreeCentralityStorageRuntime::with_relationship_types(
             graph_store,
+            &rel_types,
             orientation,
             parsed
                 .relationship_weight_property

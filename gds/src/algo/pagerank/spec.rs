@@ -5,9 +5,10 @@ use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::NodeLabel;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::Concurrency;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
+use crate::types::graph::MappedNodeId;
 use crate::types::properties::node::{DefaultDoubleNodePropertyValues, NodePropertyValues};
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -68,6 +69,9 @@ pub struct PageRankConfig {
 
     #[serde(default, alias = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_direction() -> String {
@@ -101,6 +105,7 @@ impl Default for PageRankConfig {
             damping_factor: default_damping_factor(),
             source_nodes: None,
             relationship_weight_property: None,
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -119,13 +124,13 @@ impl PageRankConfig {
                 reason: "maxIterations must be positive".to_string(),
             });
         }
-        if self.tolerance <= 0.0 {
+        if !self.tolerance.is_finite() || self.tolerance <= 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "tolerance".to_string(),
-                reason: "tolerance must be positive".to_string(),
+                reason: "tolerance must be finite and positive".to_string(),
             });
         }
-        if self.damping_factor <= 0.0 || self.damping_factor >= 1.0 {
+        if !(self.damping_factor > 0.0 && self.damping_factor < 1.0) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "dampingFactor".to_string(),
                 reason: "dampingFactor must be between 0 and 1".to_string(),
@@ -295,15 +300,21 @@ define_algorithm_spec! {
 
         let start = Instant::now();
 
-        let storage = PageRankStorageRuntime::new(
+        let rel_types = RelationshipType::list_of(&parsed.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = PageRankStorageRuntime::with_relationship_types_orientation_and_weight_property(
             graph_store,
+            &rel_types,
             parse_pagerank_orientation(&parsed.direction)?,
             parsed.relationship_weight_property.as_deref(),
         )?;
 
-        let sources = parsed.source_nodes.clone().map(|v| v.into_iter().collect());
+        let sources = parsed
+            .source_nodes
+            .map(|nodes| nodes.into_iter().map(MappedNodeId::new).collect());
 
-        let computation = PageRankComputationRuntime::new(
+        let computation = PageRankComputationRuntime::new_mapped(
             parsed.max_iterations,
             parsed.damping_factor,
             parsed.tolerance,

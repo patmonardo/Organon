@@ -3,7 +3,7 @@
 //! Java parity reference: `org.neo4j.gds.harmonic.HarmonicCentrality`.
 //!
 //! Semantics:
-//! - For each node $v$, compute $\sum_{u \ne v} 1 / d(v,u)$ where unreachable pairs contribute 0.
+//! - For each node $v$, compute $\sum_{u \ne v} 1 / d(u,v)$ where unreachable pairs contribute 0.
 //! - Uses ANP MSBFS batching; accumulates into the reached node per BFS depth.
 //! - Normalizes by `(nodeCount - 1)`.
 
@@ -13,7 +13,7 @@ use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::NodeLabel;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
 use crate::types::properties::node::{DefaultDoubleNodePropertyValues, NodePropertyValues};
@@ -49,6 +49,9 @@ pub struct HarmonicConfig {
     pub direction: HarmonicDirection,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -59,6 +62,7 @@ impl Default for HarmonicConfig {
     fn default() -> Self {
         Self {
             direction: HarmonicDirection::default(),
+            relationship_types: Vec::new(),
             concurrency: default_concurrency(),
         }
     }
@@ -257,7 +261,10 @@ define_algorithm_spec! {
             ),
         );
 
-        let storage = HarmonicStorageRuntime::with_orientation(graph_store, orientation)?;
+        let rel_types = RelationshipType::list_of(&parsed_config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = HarmonicStorageRuntime::with_relationship_types(graph_store, &rel_types, orientation)?;
         let computation = HarmonicComputationRuntime::new(storage.node_count());
 
         let mut tracker = TaskProgressTracker::with_concurrency(

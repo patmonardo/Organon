@@ -6,7 +6,7 @@ mod tests {
     use std::sync::Arc;
 
     use crate::algo::pagerank::PAGERANKAlgorithmSpec;
-    use crate::algo::pagerank::PageRankConfig;
+    use crate::algo::pagerank::{PageRankComputationRuntime, PageRankConfig, PageRankVariant};
     use crate::config::GraphStoreConfig;
     use crate::procedures::GraphFacade;
     use crate::projection::eval::algorithm::AlgorithmSpec;
@@ -44,6 +44,25 @@ mod tests {
 
     fn node(value: u64) -> MappedNodeId {
         MappedNodeId::new(value)
+    }
+
+    #[test]
+    fn pagerank_preserves_the_contribution_of_a_subnormal_weight() {
+        let computation = PageRankComputationRuntime::new_mapped(
+            1,
+            0.5,
+            1e-12,
+            Some([node(0)].into_iter().collect()),
+            PageRankVariant::PageRank,
+        );
+        for weight in [1.0, f64::from_bits(1)] {
+            let run = computation.run(2, &[weight, 0.0], 0.0, 1, &|source, push| {
+                if source == 0 {
+                    push(1, weight);
+                }
+            });
+            assert_eq!(run.scores, [0.5, 0.25]);
+        }
     }
 
     fn store_from_outgoing(outgoing: Vec<Vec<MappedNodeId>>) -> DefaultGraphStore {

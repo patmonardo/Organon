@@ -7,7 +7,7 @@
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, ProgressTracker, Task, TaskProgressTracker, Tasks,
@@ -33,6 +33,9 @@ pub struct ClosenessCentralityConfig {
 
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_direction() -> String {
@@ -48,6 +51,7 @@ impl Default for ClosenessCentralityConfig {
         Self {
             wasserman_faust: false,
             direction: default_direction(),
+            relationship_types: Vec::new(),
             concurrency: default_concurrency(),
         }
     }
@@ -205,10 +209,7 @@ pub fn closeness_progress_task(node_count: usize) -> Task {
     Tasks::task(
         "ClosenessCentrality".to_string(),
         vec![
-            Arc::new(Task::leaf(
-                "Farness computation".to_string(),
-                node_count.saturating_mul(node_count),
-            )),
+            Arc::new(Task::leaf("Farness computation".to_string(), node_count)),
             Arc::new(Task::leaf("Closeness computation".to_string(), node_count)),
         ],
     )
@@ -230,8 +231,12 @@ define_algorithm_spec! {
 
         let start = Instant::now();
 
-        let storage = ClosenessCentralityStorageRuntime::new(
+        let rel_types = RelationshipType::list_of(&parsed.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = ClosenessCentralityStorageRuntime::with_relationship_types(
             graph_store,
+            &rel_types,
             parse_closeness_orientation(&parsed.direction)?,
         )?;
         let node_count = storage.node_count();
@@ -248,7 +253,7 @@ define_algorithm_spec! {
         tracker.begin_subtask();
         tracker.begin_subtask_with_description_and_volume(
             "Farness computation",
-            node_count.saturating_mul(node_count),
+            node_count,
         );
 
         let on_farness = {

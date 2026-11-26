@@ -39,13 +39,15 @@ use crate::algo::pagerank::{
 use crate::collections::backends::vec::VecDouble;
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::Concurrency;
 use crate::task::memory::{MemoryEstimation, MemoryRange};
 use crate::task::progress::ProgressTracker;
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, TaskProgressTracker, TaskRegistryFactory,
 };
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -80,14 +82,14 @@ use std::time::Instant;
 ///     .tolerance(1e-5);
 /// ```
 #[derive(Clone)]
-pub struct PageRankFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct PageRankFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: PageRankConfig,
     /// Task registry for progress tracking
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> PageRankFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> PageRankFacade<Store> {
     /// Create a new PageRank facade bound to a live graph store.
     ///
     /// Defaults:
@@ -171,6 +173,16 @@ impl<Store: GraphStore> PageRankFacade<Store> {
         self
     }
 
+    pub fn source_mapped_nodes(self, source_nodes: Vec<MappedNodeId>) -> Self {
+        self.source_nodes(source_nodes.into_iter().map(MappedNodeId::get).collect())
+    }
+
+    /// Select the relationship types to traverse. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     /// Select the PageRank-family variant.
     pub fn variant(mut self, variant: PageRankVariant) -> Self {
         self.config.variant = variant;
@@ -249,19 +261,24 @@ impl<Store: GraphStore> PageRankFacade<Store> {
         self.validate()?;
         let start = Instant::now();
 
-        let storage = PageRankStorageRuntime::new(
-            self.graph_store.as_ref(),
-            self.orientation()?,
-            self.config.relationship_weight_property.as_deref(),
-        )?;
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage =
+            PageRankStorageRuntime::with_relationship_types_orientation_and_weight_property(
+                self.graph_store.as_ref(),
+                &rel_types,
+                self.orientation()?,
+                self.config.relationship_weight_property.as_deref(),
+            )?;
 
         let source_set = self
             .config
             .source_nodes
-            .clone()
-            .map(|v| v.into_iter().collect::<std::collections::HashSet<u64>>());
+            .as_ref()
+            .map(|nodes| nodes.iter().copied().map(MappedNodeId::new).collect());
 
-        let computation = PageRankComputationRuntime::new(
+        let computation = PageRankComputationRuntime::new_mapped(
             self.config.max_iterations,
             self.config.damping_factor,
             self.config.tolerance,
@@ -309,13 +326,22 @@ impl<Store: GraphStore> PageRankFacade<Store> {
     /// }
     /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
+        Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
+            node_id: row.node_id.get(),
+            score: row.score,
+        })))
+    }
+
+    /// Stream scores with graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = CentralityScore<MappedNodeId>>>> {
         let result = self.compute()?;
         let iter = result
             .scores
             .into_iter()
             .enumerate()
             .map(|(node_id, score)| CentralityScore {
-                node_id: node_id as u64,
+                node_id: MappedNodeId::try_from(node_id)
+                    .expect("graph node count must fit mapped ID space"),
                 score,
             });
         Ok(Box::new(iter))
@@ -383,7 +409,7 @@ impl PageRankFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -545,10 +571,11 @@ mod tests {
         assert!(result.is_ok()); // Should succeed with valid property
         let mutation_result = result.unwrap();
         assert_eq!(mutation_result.summary.property_name, "pagerank");
-        let values = mutation_result
-            .updated_store
-            .node_property_values("pagerank")
-            .unwrap();
+        let values = GraphStoreRead::node_property_values(
+            mutation_result.updated_store.as_ref(),
+            "pagerank",
+        )
+        .unwrap();
         assert_eq!(values.element_count(), 8);
     }
 

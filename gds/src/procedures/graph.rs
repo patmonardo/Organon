@@ -119,26 +119,15 @@ impl<Store: GraphStoreRead + ?Sized> GraphFacade<Store> {
     pub fn random_walk(&self) -> RandomWalkBuilder<Store> {
         RandomWalkBuilder::new(Arc::clone(&self.store))
     }
-}
 
-impl<Store: GraphStore> GraphFacade<Store> {
-    pub fn node2vec(&self) -> Node2VecBuilder<Store> {
-        Node2VecBuilder::new(Arc::clone(&self.store))
+    /// PageRank (delta-based, Java GDS aligned).
+    pub fn pagerank(&self) -> PageRankFacade<Store> {
+        PageRankFacade::new(Arc::clone(&self.store))
     }
 
-    /// FastRP node embeddings.
-    pub fn fast_rp(&self) -> FastRPBuilder<Store> {
-        FastRPBuilder::new(Arc::clone(&self.store))
-    }
-
-    /// HashGNN node embeddings.
-    pub fn hash_gnn(&self) -> HashGNNBuilder<Store> {
-        HashGNNBuilder::new(Arc::clone(&self.store))
-    }
-
-    /// GraphSAGE node embeddings (inductive representation learning).
-    pub fn graphsage(&self) -> GraphSageBuilder<Store> {
-        GraphSageBuilder::new(Arc::clone(&self.store))
+    /// Betweenness centrality (Brandes shortest-path dependency).
+    pub fn betweenness(&self) -> BetweennessCentralityFacade<Store> {
+        BetweennessCentralityFacade::new(Arc::clone(&self.store))
     }
 
     /// Degree centrality (counts connections per node).
@@ -154,16 +143,6 @@ impl<Store: GraphStore> GraphFacade<Store> {
     /// Harmonic centrality (reciprocal distances).
     pub fn harmonic(&self) -> HarmonicCentralityFacade<Store> {
         HarmonicCentralityFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Betweenness centrality (Brandes shortest-path dependency).
-    pub fn betweenness(&self) -> BetweennessCentralityFacade<Store> {
-        BetweennessCentralityFacade::new(Arc::clone(&self.store))
-    }
-
-    /// PageRank (delta-based, Java GDS aligned).
-    pub fn pagerank(&self) -> PageRankFacade<Store> {
-        PageRankFacade::new(Arc::clone(&self.store))
     }
 
     /// HITS (bidirectional authority/hub scoring).
@@ -184,6 +163,27 @@ impl<Store: GraphStore> GraphFacade<Store> {
     /// CELF (Cost-Effective Lazy Forward) influence maximization.
     pub fn celf(&self) -> CELFFacade<Store> {
         CELFFacade::new(Arc::clone(&self.store))
+    }
+}
+
+impl<Store: GraphStore> GraphFacade<Store> {
+    pub fn node2vec(&self) -> Node2VecBuilder<Store> {
+        Node2VecBuilder::new(Arc::clone(&self.store))
+    }
+
+    /// FastRP node embeddings.
+    pub fn fast_rp(&self) -> FastRPBuilder<Store> {
+        FastRPBuilder::new(Arc::clone(&self.store))
+    }
+
+    /// HashGNN node embeddings.
+    pub fn hash_gnn(&self) -> HashGNNBuilder<Store> {
+        HashGNNBuilder::new(Arc::clone(&self.store))
+    }
+
+    /// GraphSAGE node embeddings (inductive representation learning).
+    pub fn graphsage(&self) -> GraphSageBuilder<Store> {
+        GraphSageBuilder::new(Arc::clone(&self.store))
     }
 
     /// Triangle Count (per-node triangles + global triangle count).

@@ -3,8 +3,12 @@
 //! Influence Maximization under the Independent Cascade model.
 //! Finds k seed nodes that maximize expected spread via Monte Carlo simulation.
 
+use super::{CELFComputationRuntime, CELFStorageRuntime};
 use crate::config::validation::ConfigError;
-use crate::task::progress::{LeafTask, Tasks};
+use crate::define_algorithm_spec;
+use crate::projection::{eval::algorithm::AlgorithmError, RelationshipType};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -31,6 +35,9 @@ pub struct CELFConfig {
     pub random_seed: u64,
     /// Concurrency level
     pub concurrency: usize,
+    /// Link types that can carry a cascade. An empty list selects all types.
+    #[serde(alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 impl Default for CELFConfig {
@@ -42,6 +49,7 @@ impl Default for CELFConfig {
             batch_size: 10,
             random_seed: 42,
             concurrency: 4,
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -97,7 +105,7 @@ pub fn celf_progress_task(node_count: usize, seed_set_size: usize) -> LeafTask {
 /// Result of CELF computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CELFResult {
-    /// Map of seed node IDs to their spread values
+    /// Map of seed node IDs to their marginal spread values
     pub seed_set_nodes: HashMap<u64, f64>,
     pub node_count: usize,
 }
@@ -116,8 +124,8 @@ impl CELFResult {
 
 /// Result row for CELF stream mode
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct CELFRow {
-    pub node_id: u64,
+pub struct CELFRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub spread: f64,
 }
 
@@ -203,16 +211,37 @@ impl CELFResultBuilder {
     }
 }
 
-pub struct CELFAlgorithmSpec {
-    graph_name: String,
-}
+define_algorithm_spec! {
+    name: "celf",
+    output_type: CELFResult,
+    config_type: CELFConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
 
-impl CELFAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
+    execute: |_self, graph_store, config, _context| {
+        let config: CELFConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid CELF configuration: {error}")))?;
+        config.validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid CELF configuration: {error}")))?;
 
-    pub fn graph_name(&self) -> &str {
-        &self.graph_name
+        let rel_types = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = CELFStorageRuntime::with_relationship_types(graph_store, &rel_types)?;
+        let node_count = storage.node_count();
+        let seed_count = config.seed_set_size.min(node_count);
+        let mut progress = TaskProgressTracker::with_concurrency(
+            celf_progress_task(node_count, seed_count),
+            config.concurrency,
+        );
+        progress.begin_subtask_with_volume(node_count.saturating_add(seed_count.saturating_sub(1)));
+        let on_progress = || progress.clone().log_progress(1);
+        let runtime = CELFComputationRuntime::new(config, node_count);
+        let seed_set_nodes = storage.compute_celf_with_progress(
+            &runtime, &TerminationFlag::running_true(), on_progress, on_progress,
+        ).map_err(|error| AlgorithmError::Execution(format!("CELF terminated: {error}")))?;
+        progress.end_subtask();
+
+        Ok(CELFResult { seed_set_nodes, node_count })
     }
 }

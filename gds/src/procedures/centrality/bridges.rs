@@ -11,6 +11,7 @@ use crate::algo::bridges::{
     STACK_EVENT_SIZE_BYTES,
 };
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::memory::MemoryRange;
 use crate::task::progress::ProgressTracker;
@@ -18,6 +19,7 @@ use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, TaskProgressTracker, TaskRegistryFactory,
 };
 use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::relationship::DefaultRelationshipPropertyValues;
 use crate::types::properties::relationship::RelationshipPropertyValues;
@@ -27,13 +29,13 @@ use std::time::Instant;
 
 /// Bridges facade bound to a live graph store
 #[derive(Clone)]
-pub struct BridgesFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct BridgesFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: BridgesConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> BridgesFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> BridgesFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -74,6 +76,12 @@ impl<Store: GraphStore> BridgesFacade<Store> {
     /// Set concurrency level for parallel computation.
     pub fn concurrency(mut self, concurrency: usize) -> Self {
         self.config.concurrency = concurrency;
+        self
+    }
+
+    /// Select relationship types for the undirected view. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
@@ -131,6 +139,15 @@ impl<Store: GraphStore> BridgesFacade<Store> {
         let result = self.compute()?;
         let rows = BridgesResultBuilder::new(result).rows();
         Ok(Box::new(rows.into_iter()))
+    }
+
+    /// Stream results keyed by graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = BridgesRow<MappedNodeId>>>> {
+        let (bridges, _) = self.compute_bridges()?;
+        Ok(Box::new(bridges.into_iter().map(|bridge| BridgesRow {
+            from: MappedNodeId::new(bridge.from),
+            to: MappedNodeId::new(bridge.to),
+        })))
     }
 
     /// Stats mode: Get aggregated statistics
@@ -195,7 +212,11 @@ impl<Store: GraphStore> BridgesFacade<Store> {
         let start = Instant::now();
 
         // Create both runtimes (factory pattern)
-        let storage = BridgesStorageRuntime::new(&*self.graph_store)?;
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage =
+            BridgesStorageRuntime::with_relationship_types(self.graph_store.as_ref(), &rel_types)?;
         let mut computation = BridgesComputationRuntime::new_with_stack_capacity(
             storage.node_count(),
             storage.relationship_count(),
@@ -260,13 +281,18 @@ impl BridgesFacade<DefaultGraphStore> {
         let mut new_store = (*self.graph_store).clone();
         let mut edges_updated = 0u64;
 
-        for rel_type in self.graph_store.relationship_types() {
+        let selected = if self.config.relationship_types.is_empty() {
+            GraphStoreRead::relationship_types(self.graph_store.as_ref())
+        } else {
+            RelationshipType::list_of(&self.config.relationship_types)
+                .into_iter()
+                .collect()
+        };
+        for rel_type in selected {
             let mut rel_types = HashSet::new();
             rel_types.insert(rel_type.clone());
 
-            let graph = self
-                .graph_store
-                .get_graph_with_types(&rel_types)
+            let graph = GraphStoreRead::get_graph_with_types(self.graph_store.as_ref(), &rel_types)
                 .map_err(|e| {
                     AlgorithmError::Execution(format!(
                         "Bridges mutate failed to read relationships: {e}"
@@ -340,7 +366,7 @@ impl BridgesFacade<DefaultGraphStore> {
     }
 }
 
-impl<Store: GraphStore> AlgorithmRunner for BridgesFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> AlgorithmRunner for BridgesFacade<Store> {
     fn algorithm_name(&self) -> &'static str {
         "bridges"
     }
@@ -528,10 +554,12 @@ mod tests {
 
         let result = graph.bridges().mutate("is_bridge").unwrap();
         let rel_type = RelationshipType::of("REL");
-        let values = result
-            .updated_store
-            .relationship_property_values(&rel_type, "is_bridge")
-            .unwrap();
+        let values = GraphStoreRead::relationship_property_values(
+            result.updated_store.as_ref(),
+            &rel_type,
+            "is_bridge",
+        )
+        .unwrap();
 
         assert_eq!(values.element_count(), 6);
         for idx in 0..values.element_count() {

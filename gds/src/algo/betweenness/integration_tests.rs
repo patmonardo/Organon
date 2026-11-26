@@ -288,8 +288,12 @@ mod tests {
     }
 
     #[test]
-    fn incoming_direction_uses_inverse_relationships() {
+    fn incoming_direction_follows_the_reversed_view() {
         let store = store_from_directed_edges(3, &[(0, 1), (1, 2)]);
+        let storage =
+            BetweennessCentralityStorageRuntime::new(&store, Orientation::Reverse, None).unwrap();
+        assert!(storage.neighbors(0).is_empty());
+        assert_eq!(storage.neighbors(2), [1]);
         let graph = GraphFacade::new(Arc::new(store));
 
         let incoming: Vec<_> = graph
@@ -330,6 +334,11 @@ mod tests {
             &[(0, 2, 10.0), (0, 1, 1.0), (1, 2, 1.0)],
             "cost",
         );
+        let reversed =
+            BetweennessCentralityStorageRuntime::new(&store, Orientation::Reverse, Some("cost"))
+                .unwrap();
+        assert!(reversed.neighbors_weighted(0).is_empty());
+        assert_eq!(reversed.neighbors_weighted(2), [(0, 10.0), (1, 1.0)]);
         let graph = GraphFacade::new(Arc::new(store));
 
         let unweighted: Vec<_> = graph

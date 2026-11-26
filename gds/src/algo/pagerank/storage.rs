@@ -9,17 +9,18 @@ use crate::task::concurrency::Concurrency;
 use crate::task::progress::ProgressTracker;
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::ValueType;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-pub struct PageRankStorageRuntime<'a, G: GraphStore> {
+pub struct PageRankStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
     has_weights: bool,
 }
 
-impl<'a, G: GraphStore> PageRankStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> PageRankStorageRuntime<'a, G> {
     pub fn new(
         graph_store: &'a G,
         orientation: Orientation,
@@ -54,10 +55,40 @@ impl<'a, G: GraphStore> PageRankStorageRuntime<'a, G> {
         relationship_weight_property: Option<&str>,
     ) -> Result<Self, AlgorithmError> {
         let graph = if let Some(weight_property) = relationship_weight_property {
-            let selectors: HashMap<RelationshipType, String> = rel_types
-                .iter()
-                .map(|rel_type| (rel_type.clone(), weight_property.to_string()))
-                .collect();
+            let all_types;
+            let rel_types = if rel_types.is_empty() {
+                all_types = graph_store.relationship_types();
+                &all_types
+            } else {
+                rel_types
+            };
+            let mut selectors = HashMap::new();
+            for rel_type in rel_types {
+                let value_type = graph_store
+                    .relationship_property_type(rel_type, weight_property)
+                    .map_err(|err| {
+                        AlgorithmError::Graph(format!(
+                        "cannot select weight property '{weight_property}' for '{rel_type}': {err}"
+                    ))
+                    })?;
+                if !matches!(
+                    value_type,
+                    ValueType::Byte
+                        | ValueType::Short
+                        | ValueType::Int
+                        | ValueType::Long
+                        | ValueType::Float
+                        | ValueType::Double
+                        | ValueType::BigInt
+                        | ValueType::Decimal
+                ) {
+                    return Err(AlgorithmError::InvalidGraph(format!(
+                        "weight property '{weight_property}' on '{rel_type}' must be numeric, found {}",
+                        value_type.name()
+                    )));
+                }
+                selectors.insert(rel_type.clone(), weight_property.to_owned());
+            }
 
             graph_store
                 .get_graph_with_types_selectors_and_orientation(rel_types, &selectors, orientation)

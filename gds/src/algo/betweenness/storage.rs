@@ -8,7 +8,7 @@ use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminatedException, TerminationFlag};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -17,14 +17,13 @@ use crate::algo::betweenness::{
     BetweennessCentralityComputationRuntime, BetweennessSamplingStrategy,
 };
 
-pub struct BetweennessCentralityStorageRuntime<'a, G: GraphStore> {
+pub struct BetweennessCentralityStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
-    orientation: Orientation,
     has_weights: bool,
 }
 
-impl<'a, G: GraphStore> BetweennessCentralityStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> BetweennessCentralityStorageRuntime<'a, G> {
     pub fn new(
         graph_store: &'a G,
         orientation: Orientation,
@@ -32,6 +31,27 @@ impl<'a, G: GraphStore> BetweennessCentralityStorageRuntime<'a, G> {
     ) -> Result<Self, AlgorithmError> {
         let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
 
+        Self::with_relationship_types(
+            graph_store,
+            &rel_types,
+            orientation,
+            relationship_weight_property,
+        )
+    }
+
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+        orientation: Orientation,
+        relationship_weight_property: Option<&str>,
+    ) -> Result<Self, AlgorithmError> {
+        let all_types;
+        let rel_types = if rel_types.is_empty() {
+            all_types = graph_store.relationship_types();
+            &all_types
+        } else {
+            rel_types
+        };
         let has_weights = relationship_weight_property.is_some();
 
         let graph = if let Some(weight_prop) = relationship_weight_property {
@@ -41,18 +61,17 @@ impl<'a, G: GraphStore> BetweennessCentralityStorageRuntime<'a, G> {
                 .collect();
 
             graph_store
-                .get_graph_with_types_selectors_and_orientation(&rel_types, &selectors, orientation)
+                .get_graph_with_types_selectors_and_orientation(rel_types, &selectors, orientation)
                 .map_err(|e| AlgorithmError::Graph(e.to_string()))?
         } else {
             graph_store
-                .get_graph_with_types_and_orientation(&rel_types, orientation)
+                .get_graph_with_types_and_orientation(rel_types, orientation)
                 .map_err(|e| AlgorithmError::Graph(e.to_string()))?
         };
 
         Ok(Self {
             graph_store,
             graph,
-            orientation,
             has_weights,
         })
     }
@@ -83,81 +102,19 @@ impl<'a, G: GraphStore> BetweennessCentralityStorageRuntime<'a, G> {
     }
 
     pub fn neighbors(&self, node_idx: usize) -> Vec<usize> {
-        let node_id = mapped_node_id(node_idx);
-
-        let fallback = self.graph.default_property_value();
-        match self.orientation {
-            Orientation::Natural => self
-                .graph
-                .stream_relationships(node_id, fallback)
-                .map(|cursor| cursor.target_id())
-                .map(physical_node_index)
-                .collect(),
-            Orientation::Reverse => self
-                .graph
-                .stream_inverse_relationships(node_id, fallback)
-                .map(|cursor| cursor.source_id())
-                .map(physical_node_index)
-                .collect(),
-            Orientation::Undirected => {
-                let mut neighbors = Vec::new();
-                let mut outgoing_targets = HashSet::new();
-
-                for cursor in self.graph.stream_relationships(node_id, fallback) {
-                    let target = cursor.target_id();
-                    outgoing_targets.insert(target);
-                    neighbors.push(physical_node_index(target));
-                }
-
-                for cursor in self.graph.stream_inverse_relationships(node_id, fallback) {
-                    let source = cursor.source_id();
-                    if !outgoing_targets.contains(&source) {
-                        neighbors.push(physical_node_index(source));
-                    }
-                }
-
-                neighbors
-            }
-        }
+        // The graph view already applies the requested orientation.
+        self.graph
+            .stream_relationships(mapped_node_id(node_idx), 0.0)
+            .map(|cursor| physical_node_index(cursor.target_id()))
+            .collect()
     }
 
     pub fn neighbors_weighted(&self, node_idx: usize) -> Vec<(usize, f64)> {
-        let node_id = mapped_node_id(node_idx);
-
         let fallback = self.graph.default_property_value();
-        match self.orientation {
-            Orientation::Natural => self
-                .graph
-                .stream_relationships(node_id, fallback)
-                .map(|cursor| (cursor.target_id(), cursor.property()))
-                .map(|(target, weight)| (physical_node_index(target), weight))
-                .collect(),
-            Orientation::Reverse => self
-                .graph
-                .stream_inverse_relationships(node_id, fallback)
-                .map(|cursor| (cursor.source_id(), cursor.property()))
-                .map(|(source, weight)| (physical_node_index(source), weight))
-                .collect(),
-            Orientation::Undirected => {
-                let mut neighbors = Vec::new();
-                let mut outgoing_targets = HashSet::new();
-
-                for cursor in self.graph.stream_relationships(node_id, fallback) {
-                    let target = cursor.target_id();
-                    outgoing_targets.insert(target);
-                    neighbors.push((physical_node_index(target), cursor.property()));
-                }
-
-                for cursor in self.graph.stream_inverse_relationships(node_id, fallback) {
-                    let source = cursor.source_id();
-                    if !outgoing_targets.contains(&source) {
-                        neighbors.push((physical_node_index(source), cursor.property()));
-                    }
-                }
-
-                neighbors
-            }
-        }
+        self.graph
+            .stream_relationships(mapped_node_id(node_idx), fallback)
+            .map(|cursor| (physical_node_index(cursor.target_id()), cursor.property()))
+            .collect()
     }
 
     /// Select source nodes for Brandes traversal.

@@ -13,24 +13,32 @@ use crate::task::concurrency::{
 };
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-pub struct HarmonicStorageRuntime<'a, G: GraphStore> {
+pub struct HarmonicStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
 }
 
-impl<'a, G: GraphStore> HarmonicStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> HarmonicStorageRuntime<'a, G> {
     pub fn with_orientation(
         graph_store: &'a G,
         orientation: Orientation,
     ) -> Result<Self, AlgorithmError> {
         let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
+        Self::with_relationship_types(graph_store, &rel_types, orientation)
+    }
+
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+        orientation: Orientation,
+    ) -> Result<Self, AlgorithmError> {
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, orientation)
+            .get_graph_with_types_and_orientation(rel_types, orientation)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
         Ok(Self { graph_store, graph })

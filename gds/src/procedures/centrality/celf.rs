@@ -11,12 +11,14 @@ use crate::algo::celf::{
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, ProgressTracker, TaskProgressTracker, TaskRegistryFactory,
 };
-use crate::types::graph_store::GraphStore;
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::{GraphStore, GraphStoreRead};
 use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -27,13 +29,13 @@ use std::time::Instant;
 
 /// CELF facade bound to a live graph store
 #[derive(Clone)]
-pub struct CELFFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct CELFFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: CELFConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> CELFFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> CELFFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -91,6 +93,12 @@ impl<Store: GraphStore> CELFFacade<Store> {
         self
     }
 
+    /// Select relationship types that can carry a cascade. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn batch_size(mut self, size: usize) -> Self {
         self.config.batch_size = size;
         self
@@ -132,7 +140,11 @@ impl<Store: GraphStore> CELFFacade<Store> {
         self.validate()?;
         let start = Instant::now();
 
-        let storage = CELFStorageRuntime::new(&*self.graph_store)?;
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage =
+            CELFStorageRuntime::with_relationship_types(self.graph_store.as_ref(), &rel_types)?;
         let node_count = storage.node_count();
         if node_count == 0 {
             return Ok((
@@ -194,6 +206,14 @@ impl<Store: GraphStore> CELFFacade<Store> {
         Ok(Box::new(rows.into_iter()))
     }
 
+    /// Stream each selected seed and its marginal spread with a mapped node ID.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = CELFRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| CELFRow {
+            node_id: MappedNodeId::new(row.node_id),
+            spread: row.spread,
+        })))
+    }
+
     pub fn stats(&self) -> Result<CELFStats> {
         let (result, elapsed) = self.compute_seed_set()?;
         Ok(CELFResultBuilder::new(result, elapsed).stats())
@@ -246,7 +266,7 @@ impl CELFFacade<DefaultGraphStore> {
         let seed_set = result.seed_set_nodes.clone();
         let builder = CELFResultBuilder::new(result, elapsed);
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
         let mut scores = vec![0.0; node_count];
@@ -262,7 +282,7 @@ impl CELFFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -294,7 +314,7 @@ impl CELFFacade<DefaultGraphStore> {
     }
 }
 
-impl<Store: GraphStore> AlgorithmRunner for CELFFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> AlgorithmRunner for CELFFacade<Store> {
     fn algorithm_name(&self) -> &'static str {
         "celf"
     }
@@ -415,10 +435,9 @@ mod tests {
             .mutate("celf_spread")
             .unwrap();
 
-        let values = result
-            .updated_store
-            .node_property_values("celf_spread")
-            .unwrap();
+        let values =
+            GraphStoreRead::node_property_values(result.updated_store.as_ref(), "celf_spread")
+                .unwrap();
 
         assert_eq!(values.element_count(), 4);
         assert!(values.double_value(0).unwrap() > 0.0);

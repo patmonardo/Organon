@@ -32,24 +32,12 @@ impl HarmonicComputationRuntime {
         termination: &TerminationFlag,
         get_neighbors: &(impl Fn(usize) -> Vec<usize> + Send + Sync),
     ) {
-        if !termination.running() {
-            return;
-        }
-
-        msbfs.run(
+        self.run_batch_with_termination(
+            msbfs,
             source_offset,
             source_len,
-            false,
-            |n| (get_neighbors)(n),
-            |node_id, depth, sources_mask| {
-                if depth == 0 {
-                    return;
-                }
-
-                let len = sources_mask.count_ones() as f64;
-                let delta = len * (1.0 / depth as f64);
-                self.inverse_farness.get_and_add(node_id, delta);
-            },
+            termination,
+            get_neighbors,
         );
     }
 
@@ -141,5 +129,21 @@ mod tests {
         assert!((scores[0] - 0.75).abs() < 1e-12);
         assert!((scores[1] - 1.0).abs() < 1e-12);
         assert!((scores[2] - 0.75).abs() < 1e-12);
+    }
+
+    #[test]
+    fn run_batch_honors_termination_during_neighbor_access() {
+        let computation = HarmonicComputationRuntime::new(2);
+        let mut msbfs = AggregatedNeighborProcessingMsBfs::new(2);
+        let termination = TerminationFlag::running_true();
+        computation.run_batch(&mut msbfs, 0, 1, &termination, &|node| {
+            assert_eq!(
+                node, 0,
+                "cancelled traversal must stop before visiting the target"
+            );
+            termination.request_termination();
+            vec![1]
+        });
+        assert_eq!(computation.finalize(), [0.0, 0.0]);
     }
 }

@@ -2990,7 +2990,16 @@ mod tests {
     }
     #[test]
     fn parquet_link_store_properties_are_aligned_for_weighted_procedures() {
+        use crate::algo::articulation_points::ARTICULATION_POINTSAlgorithmSpec;
         use crate::algo::astar::{AStarConfig, ASTARAlgorithmSpec};
+        use crate::algo::betweenness::BETWEENNESSAlgorithmSpec;
+        use crate::algo::bridges::BRIDGESAlgorithmSpec;
+        use crate::algo::celf::CELFAlgorithmSpec;
+        use crate::algo::closeness::CLOSENESSAlgorithmSpec;
+        use crate::algo::harmonic::HARMONICAlgorithmSpec;
+        use crate::algo::hits::HITSAlgorithmSpec;
+        use crate::algo::degree_centrality::{Orientation as DegreeOrientation, DEGREE_CENTRALITYAlgorithmSpec};
+        use crate::algo::pagerank::PAGERANKAlgorithmSpec;
         use crate::collections::dataframe::pl::df;
         use crate::collections::dataset::base_frame::{
             graph_source::{GraphSources, LinkSource, NodeSource},
@@ -3007,6 +3016,7 @@ mod tests {
         use crate::procedures::pathfinding::random_walk::RandomWalkFacade;
         use crate::procedures::pathfinding::steiner_tree::SteinerTreeBuilder;
         use crate::procedures::pathfinding::yens::YensFacade;
+        use crate::procedures::GraphFacade;
         use crate::projection::eval::algorithm::{AlgorithmError, AlgorithmSpec, ExecutionContext};
         use crate::projection::RelationshipType;
         use crate::types::graph::RelationshipIndex;
@@ -3114,6 +3124,253 @@ mod tests {
         assert_eq!(spec_result.result().total_cost, 3.0);
         let b = projection.mapped_node_id("b").unwrap();
         let read_store: std::sync::Arc<dyn GraphStoreRead> = store.clone();
+        let graph = GraphFacade::new(read_store.clone());
+        for (types, probability, expected) in [
+            (roads(), 1.0, [(a, 3.0), (b, 0.0)]),
+            (vec!["OTHER".into()], 1.0, [(a, 2.0), (b, 1.0)]),
+            (roads(), 0.0, [(a, 1.0), (b, 1.0)]),
+        ] {
+            let seeds: Vec<_> = graph.celf()
+                .relationship_types(types)
+                .seed_set_size(2)
+                .propagation_probability(probability)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.spread))
+                .collect();
+            assert_eq!(seeds, expected);
+        }
+        let celf = CELFAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "seedSetSize": 2,
+                    "propagationProbability": 1.0
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(celf.result().seed_set_nodes, [(a.get(), 3.0), (b.get(), 0.0)].into());
+        let bridges: Vec<_> = graph.bridges().relationship_types(roads())
+            .stream_mapped().unwrap().map(|row| (row.from, row.to)).collect();
+        let points: Vec<_> = graph.articulation_points().relationship_types(roads())
+            .stream_mapped().unwrap().map(|row| row.node_id).collect();
+        assert_eq!(bridges, [(b, c)]);
+        assert_eq!(points, [b]);
+        assert_eq!(graph.bridges().stream_mapped().unwrap().count(), 0);
+        assert_eq!(graph.articulation_points().stream_mapped().unwrap().count(), 0);
+
+        let cut_config = serde_json::json!({ "relationshipTypes": ["ROAD"] });
+        let bridge_eval = BRIDGESAlgorithmSpec::new("roads".into())
+            .execute(store.as_ref(), &cut_config, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(bridge_eval.result().bridges.len(), 1);
+        assert_eq!((bridge_eval.result().bridges[0].from, bridge_eval.result().bridges[0].to), (b.get(), c.get()));
+        let point_eval = ARTICULATION_POINTSAlgorithmSpec::new("roads".into())
+            .execute(store.as_ref(), &cut_config, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(point_eval.result().articulation_points, [b.get()]);
+        let marks = GraphFacade::new(store.clone()).bridges().relationship_types(roads())
+            .mutate("is_road_bridge").unwrap();
+        assert_eq!(marks.summary.edges_updated, 3);
+        assert!(!marks.updated_store.has_relationship_property(&RelationshipType::of("OTHER"), "is_road_bridge"));
+        assert!(store.inverse_indexed_relationship_types().is_empty());
+        let hits = |concurrency| {
+            graph.hits()
+                .relationship_types(roads())
+                .concurrency(concurrency)
+        };
+        let rows: Vec<_> = hits(4).max_iterations(1).stream_mapped().unwrap().collect();
+        let hub_norm = 17.0_f64.sqrt();
+        let authority_norm = 65.0_f64.sqrt();
+        for (row, expected) in rows.iter().zip([
+            (a, 4.0 / hub_norm, 0.0),
+            (b, 1.0 / hub_norm, 8.0 / authority_norm),
+            (c, 0.0, 1.0 / authority_norm),
+        ]) {
+            assert_eq!(row.node_id, expected.0);
+            assert!((row.hub_score - expected.1).abs() < 1e-12);
+            assert!((row.authority_score - expected.2).abs() < 1e-12);
+        }
+        assert_eq!(rows.len(), 3);
+        let single = hits(1).max_iterations(30).tolerance(1e-8);
+        let parallel = hits(4).max_iterations(30).tolerance(1e-8);
+        let stats = parallel.stats().unwrap();
+        assert!(stats.converged && stats.iterations < 30);
+        assert!(stats.iterations > hits(4).tolerance(0.5).stats().unwrap().iterations);
+        for (left, right) in single.stream_mapped().unwrap().zip(parallel.stream_mapped().unwrap()) {
+            assert_eq!(left.node_id, right.node_id);
+            assert!((left.hub_score - right.hub_score).abs() < 1e-12);
+            assert!((left.authority_score - right.authority_score).abs() < 1e-12);
+        }
+        let spec = HITSAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({ "relationshipTypes": ["ROAD"], "maxIterations": 1 }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(spec.result().iterations, 1);
+        for ((&hub, &authority), row) in spec.result().hub_scores.iter()
+            .zip(&spec.result().authority_scores)
+            .zip(rows)
+        {
+            assert!((hub - row.hub_score).abs() < 1e-12);
+            assert!((authority - row.authority_score).abs() < 1e-12);
+        }
+        for (direction, types, closeness, harmonic) in [
+            ("outgoing", roads(), [0.0, 1.0, 2.0 / 3.0], [0.0, 0.5, 0.75]),
+            ("incoming", roads(), [2.0 / 3.0, 1.0, 0.0], [0.75, 0.5, 0.0]),
+            ("both", roads(), [2.0 / 3.0, 1.0, 2.0 / 3.0], [0.75, 1.0, 0.75]),
+            ("outgoing", Vec::new(), [0.0, 1.0, 1.0], [0.0, 0.5, 1.0]),
+        ] {
+            let closeness_rows: Vec<_> = graph
+                .closeness()
+                .relationship_types(types.clone())
+                .direction(direction)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.score))
+                .collect();
+            let harmonic_rows: Vec<_> = graph
+                .harmonic()
+                .relationship_types(types)
+                .direction(direction)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.score))
+                .collect();
+            assert_eq!(closeness_rows, [(a, closeness[0]), (b, closeness[1]), (c, closeness[2])]);
+            assert_eq!(harmonic_rows, [(a, harmonic[0]), (b, harmonic[1]), (c, harmonic[2])]);
+        }
+        let distance_config = serde_json::json!({
+            "direction": "outgoing",
+            "relationshipTypes": ["ROAD"]
+        });
+        let closeness = CLOSENESSAlgorithmSpec::new("roads".into())
+            .execute(store.as_ref(), &distance_config, &ExecutionContext::new("test"))
+            .unwrap();
+        let harmonic = HARMONICAlgorithmSpec::new("roads".into())
+            .execute(store.as_ref(), &distance_config, &ExecutionContext::new("test"))
+            .unwrap();
+        assert_eq!(closeness.result().centralities, [0.0, 1.0, 2.0 / 3.0]);
+        assert_eq!(harmonic.result().centralities, [0.0, 0.5, 0.75]);
+        let degree = GraphFacade::new(read_store.clone())
+            .degree_centrality()
+            .relationship_types(roads());
+        for (orientation, property, expected) in [
+            (DegreeOrientation::Natural, "weight", [10.0, 2.0, 0.0]),
+            (DegreeOrientation::Natural, "time", [8.0, 6.0, 0.0]),
+            (DegreeOrientation::Reverse, "weight", [0.0, 10.0, 2.0]),
+            (DegreeOrientation::Undirected, "weight", [10.0, 12.0, 2.0]),
+        ] {
+            let rows: Vec<_> = GraphFacade::new(read_store.clone())
+                .degree_centrality()
+                .relationship_types(roads())
+                .orientation(orientation)
+                .relationship_weight_property(property)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.score))
+                .collect();
+            assert_eq!(rows, [(a, expected[0]), (b, expected[1]), (c, expected[2])]);
+        }
+        let counts: Vec<_> = degree
+            .relationship_weight_property("weight")
+            .weighted(false)
+            .stream_mapped()
+            .unwrap()
+            .map(|row| (row.node_id, row.score))
+            .collect();
+        assert_eq!(counts, [(a, 2.0), (b, 1.0), (c, 0.0)]);
+        let degree = DEGREE_CENTRALITYAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "orientation": "reverse",
+                    "normalize": true,
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "time"
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(degree.result().centralities, [0.0, 1.0, 0.75]);
+        for (direction, types, sample, expected) in [
+            ("outgoing", roads(), Some(1), 1.0),
+            ("incoming", roads(), Some(1), 0.0),
+            ("incoming", roads(), None, 1.0),
+            ("both", roads(), None, 1.0),
+            ("outgoing", Vec::new(), Some(1), 0.0),
+        ] {
+            let rows: Vec<_> = GraphFacade::new(read_store.clone())
+                .betweenness()
+                .direction(direction)
+                .relationship_types(types)
+                .relationship_weight_property(Some("weight".into()))
+                .sampling_size(sample)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.score))
+                .collect();
+            assert_eq!(rows, [(a, 0.0), (b, expected), (c, 0.0)], "{direction}");
+        }
+        let betweenness = BETWEENNESSAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "direction": "outgoing",
+                    "samplingSize": 1,
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "weight"
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(betweenness.result().centralities, [0.0, 1.0, 0.0]);
+        for concurrency in [1, 4] {
+            for (property, road_weight) in [("weight", 10.0), ("time", 8.0)] {
+                let scores: std::collections::HashMap<_, _> = GraphFacade::new(read_store.clone())
+                    .pagerank()
+                    .relationship_weight_property(property)
+                    .damping_factor(0.5)
+                    .iterations(5)
+                    .concurrency(concurrency)
+                    .stream_mapped()
+                    .unwrap()
+                    .map(|row| (row.node_id, row.score))
+                    .collect();
+                let share = road_weight / (road_weight + 0.5);
+                for (node, expected) in [
+                    (a, 0.5),
+                    (b, 0.5 + 0.25 * share),
+                    (c, 1.0 - 0.125 * share),
+                ] {
+                    assert!((scores[&node] - expected).abs() < 1e-12, "{property} at {node}");
+                }
+            }
+        }
+        let pagerank = PAGERANKAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "weight",
+                    "dampingFactor": 0.5,
+                    "maxIterations": 5
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(pagerank.result().scores, [0.5, 0.75, 0.875]);
+        let text_pagerank_weight = GraphFacade::new(read_store.clone())
+            .pagerank()
+            .relationship_types(roads())
+            .relationship_weight_property("note")
+            .stream_mapped();
+        assert!(matches!(
+            text_pagerank_weight,
+            Err(AlgorithmError::InvalidGraph(message)) if message.contains("must be numeric")
+        ));
         let pcst = |property| {
             PCSTreeBuilder::new(read_store.clone())
                 .prize_property("prize")

@@ -8,22 +8,28 @@ use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{TerminatedException, TerminationFlag};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::HashSet;
 use std::sync::Arc;
 
 use super::{Bridge, BridgesComputationResult, BridgesComputationRuntime};
 
-pub struct BridgesStorageRuntime<'a, G: GraphStore> {
+pub struct BridgesStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
 }
 
-impl<'a, G: GraphStore> BridgesStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> BridgesStorageRuntime<'a, G> {
     pub fn new(graph_store: &'a G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
+        Self::with_relationship_types(graph_store, &HashSet::new())
+    }
+
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+    ) -> Result<Self, AlgorithmError> {
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
+            .get_graph_with_types_and_orientation(rel_types, Orientation::Undirected)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
         Ok(Self { graph_store, graph })
@@ -51,28 +57,10 @@ impl<'a, G: GraphStore> BridgesStorageRuntime<'a, G> {
             Err(_) => return Vec::new(),
         };
 
-        let fallback = self.graph.default_property_value();
-        let mut neighbors = Vec::new();
-        let mut outgoing_targets = HashSet::new();
-
-        for cursor in self.graph.stream_relationships(node_id, fallback) {
-            let target = cursor.target_id();
-            outgoing_targets.insert(target);
-            if let Some(target_index) = target.to_usize() {
-                neighbors.push(target_index);
-            }
-        }
-
-        for cursor in self.graph.stream_inverse_relationships(node_id, fallback) {
-            let source = cursor.source_id();
-            if !outgoing_targets.contains(&source) {
-                if let Some(source_index) = source.to_usize() {
-                    neighbors.push(source_index);
-                }
-            }
-        }
-
-        neighbors
+        self.graph
+            .stream_relationships(node_id, 0.0)
+            .filter_map(|cursor| cursor.target_id().to_usize())
+            .collect()
     }
 
     /// Storage-owned top-level controller for bridges.
@@ -127,9 +115,13 @@ impl<'a, G: GraphStore> BridgesStorageRuntime<'a, G> {
 
             if !computation.is_visited(i) {
                 let progress = Arc::clone(&on_progress);
-                computation.dfs_component_with_progress(i, &neighbors, &mut bridges, move || {
-                    (progress.as_ref())();
-                });
+                computation.dfs_component_with_termination(
+                    i,
+                    &neighbors,
+                    &mut bridges,
+                    termination,
+                    move || (progress.as_ref())(),
+                )?;
             }
         }
 

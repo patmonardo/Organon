@@ -14,7 +14,7 @@ use crate::task::concurrency::Concurrency;
 use crate::task::pregel::{Pregel, SyncQueueMessenger};
 use crate::task::progress::ProgressTracker;
 use crate::types::graph::Graph;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -68,19 +68,47 @@ impl PregelRuntimeConfig for HitsPregelRuntimeConfig {
     }
 }
 
-pub struct HitsStorageRuntime<'a, G: GraphStore> {
+pub struct HitsStorageRuntime<'a, G: GraphStoreRead + ?Sized> {
     graph_store: &'a G,
     graph: Arc<dyn Graph>,
+    reverse_view: Option<Arc<dyn Graph>>,
 }
 
-impl<'a, G: GraphStore> HitsStorageRuntime<'a, G> {
+impl<'a, G: GraphStoreRead + ?Sized> HitsStorageRuntime<'a, G> {
     pub fn with_default_projection(graph_store: &'a G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
-        let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
-            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        Self::with_relationship_types(graph_store, &HashSet::new())
+    }
 
-        Ok(Self { graph_store, graph })
+    pub fn with_relationship_types(
+        graph_store: &'a G,
+        rel_types: &HashSet<RelationshipType>,
+    ) -> Result<Self, AlgorithmError> {
+        let all_types;
+        let rel_types = if rel_types.is_empty() {
+            all_types = graph_store.relationship_types();
+            &all_types
+        } else {
+            rel_types
+        };
+        let graph = graph_store
+            .get_graph_with_types_and_orientation(rel_types, Orientation::Natural)
+            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        let reverse_view = if rel_types.is_subset(&graph_store.inverse_indexed_relationship_types())
+        {
+            None
+        } else {
+            Some(
+                graph_store
+                    .get_graph_with_types_and_orientation(rel_types, Orientation::Reverse)
+                    .map_err(|e| AlgorithmError::Graph(e.to_string()))?,
+            )
+        };
+
+        Ok(Self {
+            graph_store,
+            graph,
+            reverse_view,
+        })
     }
 
     pub fn graph_store(&self) -> &'a G {
@@ -107,7 +135,7 @@ impl<'a, G: GraphStore> HitsStorageRuntime<'a, G> {
 
         let schema = computation.schema();
         let init_fn = computation.init_fn();
-        let compute_fn = computation.compute_fn();
+        let compute_fn = computation.compute_fn_with_reverse_view(self.reverse_view.clone());
         let master_compute_fn = computation.master_compute_fn();
 
         let messenger = Arc::new(SyncQueueMessenger::new(self.graph.node_count()));

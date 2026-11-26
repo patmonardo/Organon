@@ -6,7 +6,7 @@ use crate::collections::backends::vec::VecDouble;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::NodeLabel;
+use crate::projection::{NodeLabel, RelationshipType};
 use crate::task::concurrency::Concurrency;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
 use crate::types::properties::node::{DefaultDoubleNodePropertyValues, NodePropertyValues};
@@ -30,6 +30,9 @@ pub struct HitsConfig {
 
     #[serde(default = "default_auth_property", alias = "authProperty")]
     pub auth_property: String,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_max_iterations() -> usize {
@@ -60,6 +63,7 @@ impl Default for HitsConfig {
             concurrency: default_concurrency(),
             hub_property: default_hub_property(),
             auth_property: default_auth_property(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -78,10 +82,10 @@ impl HitsConfig {
                 reason: "maxIterations must be positive".to_string(),
             });
         }
-        if self.tolerance <= 0.0 {
+        if !self.tolerance.is_finite() || self.tolerance <= 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "tolerance".to_string(),
-                reason: "tolerance must be positive".to_string(),
+                reason: "tolerance must be finite and positive".to_string(),
             });
         }
         if self.hub_property.trim().is_empty() {
@@ -204,7 +208,11 @@ define_algorithm_spec! {
 
         let start = Instant::now();
 
-        let storage = HitsStorageRuntime::with_default_projection(graph_store)?;
+        let rel_types = RelationshipType::list_of(&parsed.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = HitsStorageRuntime::with_relationship_types(graph_store, &rel_types)?;
+        let node_count = storage.graph().node_count();
         let computation = HitsComputationRuntime::with_properties(
             parsed.tolerance,
             parsed.hub_property.clone(),
@@ -213,7 +221,7 @@ define_algorithm_spec! {
         let concurrency = Concurrency::of(parsed.concurrency.max(1));
 
         let mut tracker = TaskProgressTracker::with_concurrency(
-            hits_progress_task(graph_store.node_count(), parsed.max_iterations),
+            hits_progress_task(node_count, parsed.max_iterations),
             concurrency.value(),
         );
 
@@ -228,7 +236,7 @@ define_algorithm_spec! {
             authority_scores: run.authority_scores,
             hub_property: parsed.hub_property,
             auth_property: parsed.auth_property,
-            node_count: graph_store.node_count(),
+            node_count,
             iterations: run.iterations_ran,
             converged: run.did_converge,
             execution_time: start.elapsed(),

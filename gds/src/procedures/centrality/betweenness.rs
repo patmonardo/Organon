@@ -41,13 +41,15 @@ use crate::collections::backends::vec::VecDouble;
 use crate::config::config_trait::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::NodeLabel;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::memory::MemoryRange;
 use crate::task::progress::ProgressTracker;
 use crate::task::progress::{
     EmptyTaskRegistryFactory, JobId, TaskProgressTracker, TaskRegistryFactory,
 };
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -57,13 +59,13 @@ use std::time::Instant;
 
 /// Betweenness centrality facade/builder bound to a live graph store.
 #[derive(Clone)]
-pub struct BetweennessCentralityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct BetweennessCentralityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: BetweennessCentralityConfig,
     task_registry: Arc<dyn TaskRegistryFactory>,
 }
 
-impl<Store: GraphStore> BetweennessCentralityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> BetweennessCentralityFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -121,6 +123,12 @@ impl<Store: GraphStore> BetweennessCentralityFacade<Store> {
     /// When set, betweenness runs the weighted Brandes variant (Dijkstra forward phase).
     pub fn relationship_weight_property(mut self, property: Option<String>) -> Self {
         self.config.relationship_weight_property = property.filter(|p| !p.trim().is_empty());
+        self
+    }
+
+    /// Select the relationship types to traverse. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
@@ -188,8 +196,12 @@ impl<Store: GraphStore> BetweennessCentralityFacade<Store> {
         let start = Instant::now();
         let orientation = self.orientation()?;
 
-        let storage = BetweennessCentralityStorageRuntime::new(
+        let rel_types = RelationshipType::list_of(&self.config.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = BetweennessCentralityStorageRuntime::with_relationship_types(
             &*self.graph_store,
+            &rel_types,
             orientation,
             self.config.relationship_weight_property.as_deref(),
         )?;
@@ -282,14 +294,22 @@ impl<Store: GraphStore> BetweennessCentralityFacade<Store> {
     /// }
     /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
-        self.validate()?;
+        Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
+            node_id: row.node_id.get(),
+            score: row.score,
+        })))
+    }
+
+    /// Stream scores with graph-local mapped node IDs.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = CentralityScore<MappedNodeId>>>> {
         let result = self.compute()?;
         let iter = result
             .centralities
             .into_iter()
             .enumerate()
             .map(|(node_id, score)| CentralityScore {
-                node_id: node_id as u64,
+                node_id: MappedNodeId::try_from(node_id)
+                    .expect("graph node count must fit mapped ID space"),
                 score,
             });
         Ok(Box::new(iter))
@@ -397,7 +417,7 @@ impl BetweennessCentralityFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {
@@ -477,9 +497,10 @@ mod tests {
         assert!(result.is_ok());
         let mutation_result = result.unwrap();
         assert_eq!(mutation_result.summary.property_name, "betweenness");
-        assert!(mutation_result
-            .updated_store
-            .has_node_property("betweenness"));
+        assert!(GraphStoreRead::has_node_property(
+            mutation_result.updated_store.as_ref(),
+            "betweenness",
+        ));
     }
 
     #[test]

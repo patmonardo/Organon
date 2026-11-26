@@ -5,7 +5,7 @@ use crate::config::config_trait::ValidatedConfig;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::LeafTask;
 use crate::task::progress::ProgressTracker;
@@ -30,6 +30,10 @@ pub struct BetweennessCentralityConfig {
     /// Optional relationship weight property.
     #[serde(default, alias = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
+
+    /// Relationship types in the graph view. An empty list selects all types.
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 
     /// Sampling strategy: "all" or "random_degree".
     #[serde(default = "default_sampling_strategy", alias = "samplingStrategy")]
@@ -66,6 +70,7 @@ impl Default for BetweennessCentralityConfig {
             direction: default_direction(),
             concurrency: default_concurrency(),
             relationship_weight_property: None,
+            relationship_types: Vec::new(),
             sampling_strategy: default_sampling_strategy(),
             sampling_size: None,
             random_seed: default_random_seed(),
@@ -285,8 +290,12 @@ define_algorithm_spec! {
         let start = Instant::now();
 
         let orientation = parse_betweenness_orientation(&parsed.direction)?;
-        let storage = BetweennessCentralityStorageRuntime::new(
+        let rel_types = RelationshipType::list_of(&parsed.relationship_types)
+            .into_iter()
+            .collect();
+        let storage = BetweennessCentralityStorageRuntime::with_relationship_types(
             graph_store,
+            &rel_types,
             orientation,
             parsed.relationship_weight_property.as_deref(),
         )?;
