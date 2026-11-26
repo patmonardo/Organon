@@ -93,6 +93,11 @@ static ALGORITHM_BINDINGS: &[AlgorithmBinding] = &[
     algorithm_binding!("miscellaneous", "to_undirected", handle_to_undirected),
     algorithm_binding!("miscellaneous", "scale_properties", handle_scale_properties),
     algorithm_binding!("miscellaneous", "index_inverse", handle_index_inverse),
+    algorithm_binding!(
+        "miscellaneous",
+        "indirect_exposure",
+        handle_indirect_exposure
+    ),
     algorithm_binding!("miscellaneous", "collapse_path", handle_collapse_path),
 ];
 

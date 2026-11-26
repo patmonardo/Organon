@@ -1,6 +1,9 @@
 //! ScaleProperties specification and configuration.
 //! Mirrors the Java `ScalePropertiesBaseConfig` family.
 
+use super::{ScalePropertiesComputationRuntime, ScalePropertiesStorageRuntime};
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::AlgorithmError;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -59,6 +62,27 @@ impl Default for ScalePropertiesConfig {
     }
 }
 
+impl ScalePropertiesConfig {
+    pub fn validate(&self) -> Result<(), AlgorithmError> {
+        if self.node_properties.is_empty()
+            || self
+                .node_properties
+                .iter()
+                .any(|name| name.trim().is_empty())
+        {
+            return Err(AlgorithmError::Execution(
+                "node_properties must contain non-empty names".into(),
+            ));
+        }
+        if self.concurrency == 0 || self.concurrency > 1_000_000 {
+            return Err(AlgorithmError::Execution(
+                "concurrency must be in 1..=1000000".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Result of ScaleProperties computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScalePropertiesResult {
@@ -70,8 +94,8 @@ pub struct ScalePropertiesResult {
 
 /// Stream row for ScaleProperties.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ScalePropertiesStreamRow {
-    pub node_id: u64,
+pub struct ScalePropertiesStreamRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub values: Vec<f64>,
 }
 
@@ -98,17 +122,26 @@ pub struct ScalePropertiesWriteSummary {
     pub execution_time_ms: u64,
 }
 
-/// Catalog marker for executor wiring.
-pub struct ScalePropertiesAlgorithmSpec {
-    graph_name: String,
+define_algorithm_spec! {
+    name: "scale_properties",
+    output_type: ScalePropertiesResult,
+    config_type: ScalePropertiesConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let parsed: ScalePropertiesConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Config parsing failed: {error}")))?;
+        ScalePropertiesStorageRuntime::new().compute(
+            graph_store, &parsed, &mut ScalePropertiesComputationRuntime::new(),
+        )
+    }
 }
 
-impl ScalePropertiesAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
+impl SCALE_PROPERTIESAlgorithmSpec {
     pub fn graph_name(&self) -> &str {
         &self.graph_name
     }
 }
+
+pub type ScalePropertiesAlgorithmSpec = SCALE_PROPERTIESAlgorithmSpec;

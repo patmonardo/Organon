@@ -80,36 +80,10 @@ impl<Store: GraphStore + ShellStoreControl> CollapsePathFacade<Store> {
         }
     }
 
-    fn validate(&self, config: &CollapsePathConfig) -> Result<()> {
-        if config.path_templates.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "pathTemplates must be provided".to_string(),
-            ));
-        }
-        if config.mutate_relationship_type.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "mutateRelationshipType must be provided".to_string(),
-            ));
-        }
-        if config.mutate_graph_name.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "mutateGraphName must be provided".to_string(),
-            ));
-        }
-        if config.concurrency == 0 {
-            return Err(AlgorithmError::Execution(
-                "concurrency must be greater than zero".to_string(),
-            ));
-        }
-        Ok(())
-    }
-
     fn compute(
         &self,
         config: &CollapsePathConfig,
     ) -> Result<crate::algo::walking::CollapsePathResult<Store>> {
-        self.validate(config)?;
-
         let mut computation = CollapsePathComputationRuntime::new(config.allow_self_loops);
         let storage = CollapsePathStorageRuntime::new(config.concurrency);
         let termination = TerminationFlag::running_true();
@@ -137,13 +111,8 @@ impl<Store: GraphStore + ShellStoreControl> CollapsePathFacade<Store> {
 
     pub fn stats(&self, graph_name: &str) -> Result<CollapsePathStats> {
         let config = self.config_for_graph(graph_name);
-        let result = self.compute(&config)?;
-        Ok(CollapsePathStats {
-            graph_name: graph_name.to_string(),
-            mutate_relationship_type: self.mutate_relationship_type.clone(),
-            node_count: result.node_count,
-            relationship_count: result.relationship_count,
-        })
+        CollapsePathStorageRuntime::preview(self.graph_store.as_ref(), &config)
+            .map_err(AlgorithmError::Execution)
     }
 
     pub fn graph_name(&self) -> String {

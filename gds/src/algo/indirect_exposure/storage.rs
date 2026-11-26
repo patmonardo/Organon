@@ -8,11 +8,11 @@
 
 use super::spec::{IndirectExposureConfig, IndirectExposureResult};
 use super::{IndirectExposureComputationRuntime, IndirectExposurePregelRuntimeConfig};
-use crate::projection::{Orientation, RelationshipType};
+use crate::projection::{eval::algorithm::AlgorithmError, Orientation, RelationshipType};
 use crate::task::pregel::{Pregel, PregelResult, ReducingMessenger};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use crate::ValueType;
 use std::collections::HashMap;
 use std::collections::HashSet;
@@ -24,8 +24,20 @@ pub struct IndirectExposureStorageRuntime {
 }
 
 impl IndirectExposureStorageRuntime {
-    pub fn with_default_projection<G: GraphStore>(
-        graph_store: &G,
+    pub(crate) fn execute(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &IndirectExposureConfig,
+    ) -> Result<IndirectExposureResult, AlgorithmError> {
+        config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        Self::with_default_projection(graph_store, config.relationship_weight_property.clone())
+            .and_then(|storage| storage.run(config))
+            .map_err(AlgorithmError::Execution)
+    }
+
+    pub fn with_default_projection(
+        graph_store: &(impl GraphStoreRead + ?Sized),
         weight_property: Option<String>,
     ) -> Result<Self, String> {
         let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
@@ -106,12 +118,12 @@ impl IndirectExposureStorageRuntime {
         let mut mask = vec![false; node_count];
 
         match props.value_type() {
-            ValueType::Long => {
+            ValueType::Long | ValueType::Int | ValueType::Short | ValueType::Byte => {
                 for node in 0..node_count {
                     mask[node] = props.long_value(node as u64).unwrap_or(0) == 1;
                 }
             }
-            ValueType::Double => {
+            ValueType::Double | ValueType::Float => {
                 for node in 0..node_count {
                     mask[node] =
                         (props.double_value(node as u64).unwrap_or(0.0)).round() as i64 == 1;
@@ -137,16 +149,13 @@ impl IndirectExposureStorageRuntime {
             let Ok(node_id) = MappedNodeId::try_from(node) else {
                 continue;
             };
-            let sum = self
-                .graph
-                .stream_relationships(node_id, fallback)
-                .map(|c| c.property())
-                .sum::<f64>();
-            let degree = self.graph.degree(node_id) as f64;
             let total = if self.weight_property.is_some() {
-                sum
+                self.graph
+                    .stream_relationships(node_id, fallback)
+                    .map(|cursor| cursor.property())
+                    .sum()
             } else {
-                degree
+                self.graph.degree(node_id) as f64
             };
             totals[node] = if total <= 0.0 { 1.0 } else { total };
         }

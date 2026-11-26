@@ -19,7 +19,7 @@ use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;
 use crate::types::graph::IdMap;
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::ValueType;
 use std::sync::Arc;
@@ -36,7 +36,7 @@ impl ScalePropertiesStorageRuntime {
     /// Scale the configured properties and return scaled values plus stats.
     pub fn compute(
         &self,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         config: &ScalePropertiesConfig,
         computation: &mut ScalePropertiesComputationRuntime,
     ) -> Result<ScalePropertiesResult, AlgorithmError> {
@@ -53,22 +53,13 @@ impl ScalePropertiesStorageRuntime {
 
     pub fn compute_with_controls(
         &self,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         config: &ScalePropertiesConfig,
         computation: &mut ScalePropertiesComputationRuntime,
         termination_flag: &TerminationFlag,
         progress_tracker: &mut dyn ProgressTracker,
     ) -> Result<ScalePropertiesResult, AlgorithmError> {
-        if config.node_properties.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "node_properties must not be empty".to_string(),
-            ));
-        }
-        if config.concurrency == 0 {
-            return Err(AlgorithmError::Execution(
-                "concurrency must be greater than zero".to_string(),
-            ));
-        }
+        config.validate()?;
 
         let node_count = graph_store.node_count();
         let id_map = graph_store.nodes();
@@ -94,7 +85,7 @@ impl ScalePropertiesStorageRuntime {
 
     fn compute_inner(
         &self,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         config: &ScalePropertiesConfig,
         computation: &mut ScalePropertiesComputationRuntime,
         termination_flag: &TerminationFlag,
@@ -140,7 +131,12 @@ impl ScalePropertiesStorageRuntime {
             }
 
             let property_scaler = match values.value_type() {
-                ValueType::Long | ValueType::Double => build_scalar_scaler(
+                ValueType::Long
+                | ValueType::Double
+                | ValueType::Float
+                | ValueType::Byte
+                | ValueType::Short
+                | ValueType::Int => build_scalar_scaler(
                     property_name,
                     values.clone(),
                     &config.scaler,
@@ -197,7 +193,7 @@ fn build_scalar_scaler(
     validate_scalar_values(property_name, values.as_ref(), node_count)?;
 
     let property_fn: PropertyFn = match values.value_type() {
-        ValueType::Long => {
+        ValueType::Long | ValueType::Byte | ValueType::Short | ValueType::Int => {
             let pv = values.clone();
             let name = property_name.to_string();
             Arc::new(move |node_id: u64| {
@@ -209,7 +205,7 @@ fn build_scalar_scaler(
                 }) as f64
             })
         }
-        ValueType::Double => {
+        ValueType::Double | ValueType::Float => {
             let pv = values.clone();
             let name = property_name.to_string();
             Arc::new(move |node_id: u64| {
@@ -267,8 +263,10 @@ fn validate_scalar_values(
 ) -> Result<(), AlgorithmError> {
     for node_id in 0..node_count {
         let result = match values.value_type() {
-            ValueType::Long => values.long_value(node_id as u64).map(|_| ()),
-            ValueType::Double => values.double_value(node_id as u64).map(|_| ()),
+            ValueType::Long | ValueType::Byte | ValueType::Short | ValueType::Int => {
+                values.long_value(node_id as u64).map(|_| ())
+            }
+            ValueType::Double | ValueType::Float => values.double_value(node_id as u64).map(|_| ()),
             _ => Ok(()),
         };
 

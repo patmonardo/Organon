@@ -3,13 +3,9 @@
 //! Translation source: `org.neo4j.gds.indexInverse.InverseRelationships`.
 //! Builds a graph store with inverse relationship indices populated.
 
-use super::spec::{IndexInverseConfig, IndexInverseResult};
+use super::spec::{IndexInverseConfig, IndexInverseResult, IndexInverseStats};
 use super::IndexInverseComputationRuntime;
-use crate::projection::Orientation;
-use crate::types::graph::RelationshipTopology;
 use crate::types::graph_store::{GraphName, GraphStore, ShellStoreControl};
-use crate::types::schema::RelationshipType;
-use std::collections::HashSet;
 
 pub struct IndexInverseStorageRuntime {
     concurrency: usize,
@@ -20,68 +16,41 @@ impl IndexInverseStorageRuntime {
         Self { concurrency }
     }
 
-    /// Build inverse indices for the configured relationship types.
-    ///
-    /// Note: current implementation applies to all relationship types in the
-    /// store. Relationship-type filtering can be layered later if needed.
+    /// Index the selected types in a successor store.
     pub fn compute<Store>(
         &self,
         graph_store: &Store,
         config: &IndexInverseConfig,
-        _computation: &mut IndexInverseComputationRuntime,
+        computation: &mut IndexInverseComputationRuntime,
     ) -> Result<IndexInverseResult<Store>, String>
     where
         Store: GraphStore + ShellStoreControl,
     {
-        let graph_name = GraphName::new(&config.mutate_graph_name);
-
-        let selected_types: Option<HashSet<RelationshipType>> =
-            if config.relationship_types.is_empty()
-                || config.relationship_types.iter().any(|t| t == "*")
-            {
-                None
-            } else {
-                Some(
-                    config
-                        .relationship_types
-                        .iter()
-                        .map(|t| RelationshipType::of(t))
-                        .collect(),
-                )
-            };
-
-        let all_rel_types = graph_store.relationship_types();
-        let target_types: Vec<RelationshipType> = match selected_types.as_ref() {
-            Some(set) => all_rel_types
-                .into_iter()
-                .filter(|t| set.contains(t))
-                .collect(),
-            None => all_rel_types.into_iter().collect(),
-        };
-
-        let mut topologies = std::collections::HashMap::new();
-        for rel_type in target_types {
-            let mut rel_set = HashSet::new();
-            rel_set.insert(rel_type.clone());
-
-            let graph = graph_store
-                .get_graph_with_types_and_orientation(&rel_set, Orientation::Natural)
-                .map_err(|e| e.to_string())?;
-
-            let (outgoing, incoming) = _computation.build_topology(graph.as_ref());
-            let topology = RelationshipTopology::new(outgoing, Some(incoming));
-            topologies.insert(rel_type, topology);
-        }
-
+        let selected = computation.selected_types(graph_store, config)?;
         let new_store = graph_store
-            .with_rebuilt_relationship_topologies(graph_name, topologies)
-            .map_err(|e| e.to_string())?;
+            .with_inverse_indices_filtered(
+                GraphName::new(&config.mutate_graph_name),
+                selected.as_ref(),
+            )
+            .map_err(|error| error.to_string())?;
 
         Ok(IndexInverseResult {
             graph_name: config.mutate_graph_name.clone(),
-            node_count: new_store.node_count() as u64,
-            relationship_count: new_store.relationship_count() as u64,
+            node_count: GraphStore::node_count(&new_store) as u64,
+            relationship_count: GraphStore::relationship_count(&new_store) as u64,
             graph_store: new_store,
+        })
+    }
+
+    pub(crate) fn stats(
+        graph_store: &(impl crate::types::graph_store::GraphStoreRead + ?Sized),
+        config: &IndexInverseConfig,
+    ) -> Result<IndexInverseStats, String> {
+        IndexInverseComputationRuntime::new().selected_types(graph_store, config)?;
+        Ok(IndexInverseStats {
+            graph_name: config.mutate_graph_name.clone(),
+            node_count: graph_store.node_count() as u64,
+            relationship_count: graph_store.relationship_count() as u64,
         })
     }
 
@@ -95,9 +64,8 @@ mod tests {
     use super::*;
     use crate::config::GraphStoreConfig;
     use crate::types::graph::degrees::Degrees;
-    use crate::types::graph::MappedNodeId;
-    use crate::types::graph::RelationshipTopology;
     use crate::types::graph::SimpleIdMap;
+    use crate::types::graph::{MappedNodeId, RelationshipTopology};
     use crate::types::graph_store::{
         Capabilities, DatabaseId, DatabaseInfo, DatabaseLocation, DefaultGraphStore,
     };
@@ -162,6 +130,12 @@ mod tests {
         let graph = result.graph_store.graph();
 
         assert_eq!(result.graph_name, "g_inv");
+        assert_eq!(result.relationship_count, 2);
+        let other = RelationshipType::of("R2");
+        assert!(GraphStore::has_relationship_type(
+            &result.graph_store,
+            &other
+        ));
         // Only R1 is inverse indexed; node 1 has one inverse edge, node 2 has none.
         assert_eq!(graph.degree_inverse(MappedNodeId::new(1)).unwrap(), 1);
         assert_eq!(graph.degree_inverse(MappedNodeId::new(2)).unwrap(), 0);

@@ -24,7 +24,8 @@ use super::community::{
 use super::embeddings::{FastRPBuilder, GraphSageBuilder, HashGNNBuilder, Node2VecBuilder};
 
 use super::miscellaneous::{
-    CollapsePathFacade, IndexInverseFacade, ScalePropertiesFacade, ToUndirectedFacade,
+    CollapsePathFacade, IndexInverseFacade, IndirectExposureFacade, ScalePropertiesFacade,
+    ToUndirectedFacade,
 };
 
 use super::similarity::FilteredKnnFacade;
@@ -165,6 +166,16 @@ impl<Store: GraphStoreRead + ?Sized> GraphFacade<Store> {
         CELFFacade::new(Arc::clone(&self.store))
     }
 
+    /// Scales a numeric node property (utility).
+    pub fn scale_properties(&self) -> ScalePropertiesFacade<Store> {
+        ScalePropertiesFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Computes Indirect Exposure from labeled Node properties.
+    pub fn indirect_exposure(&self) -> IndirectExposureFacade<Store> {
+        IndirectExposureFacade::new(Arc::clone(&self.store))
+    }
+
     /// Label-filtered K-nearest neighbors over one or more node properties.
     pub fn filtered_knn(&self, node_property: impl Into<String>) -> FilteredKnnFacade<Store> {
         FilteredKnnFacade::new(Arc::clone(&self.store), node_property)
@@ -270,11 +281,6 @@ impl<Store: GraphStore> GraphFacade<Store> {
     pub fn graphsage(&self) -> GraphSageBuilder<Store> {
         GraphSageBuilder::new(Arc::clone(&self.store))
     }
-
-    /// Scales a numeric node property (utility).
-    pub fn scale_properties(&self) -> ScalePropertiesFacade<Store> {
-        ScalePropertiesFacade::new(Arc::clone(&self.store))
-    }
 }
 
 impl<Store: GraphStore + ShellStoreControl> GraphFacade<Store> {
@@ -283,12 +289,12 @@ impl<Store: GraphStore + ShellStoreControl> GraphFacade<Store> {
         ToUndirectedFacade::new(Arc::clone(&self.store))
     }
 
-    /// Builds inverse indices for relationships (placeholder utility).
+    /// Builds inverse indices for relationships (utility).
     pub fn index_inverse(&self) -> IndexInverseFacade<Store> {
         IndexInverseFacade::new(Arc::clone(&self.store))
     }
 
-    /// Collapses paths into relationships (placeholder utility).
+    /// Collapses paths into relationships (utility).
     pub fn collapse_path(&self) -> CollapsePathFacade<Store> {
         CollapsePathFacade::new(Arc::clone(&self.store))
     }

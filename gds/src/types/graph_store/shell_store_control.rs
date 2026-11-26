@@ -34,6 +34,12 @@ pub trait ShellStoreControl: GraphStore + Sized {
         property_schemas: Vec<RelationshipPropertySchema>,
     ) -> GraphStoreResult<Self>;
 
+    fn with_inverse_indices_filtered(
+        &self,
+        graph_name: GraphName,
+        relationship_types: Option<&std::collections::HashSet<RelationshipType>>,
+    ) -> GraphStoreResult<Self>;
+
     fn with_rebuilt_relationship_topologies(
         &self,
         graph_name: GraphName,
@@ -70,6 +76,14 @@ impl ShellStoreControl for DefaultGraphStore {
             direction,
             property_schemas,
         )
+    }
+
+    fn with_inverse_indices_filtered(
+        &self,
+        graph_name: GraphName,
+        relationship_types: Option<&std::collections::HashSet<RelationshipType>>,
+    ) -> GraphStoreResult<Self> {
+        DefaultGraphStore::with_inverse_indices_filtered(self, graph_name, relationship_types)
     }
 
     fn with_rebuilt_relationship_topologies(

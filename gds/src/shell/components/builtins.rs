@@ -128,6 +128,7 @@ pub static ALGORITHM_BUILTINS: &[ShellComponentDescriptor] = &[
     component!(invoke Miscellaneous, "to_undirected"),
     component!(invoke Miscellaneous, "scale_properties"),
     component!(invoke Miscellaneous, "index_inverse"),
+    component!(invoke Miscellaneous, "indirect_exposure"),
     component!(invoke Miscellaneous, "collapse_path"),
 ];
 

@@ -3003,6 +3003,11 @@ mod tests {
         use crate::algo::k1coloring::K1COLORINGAlgorithmSpec;
         use crate::algo::kcore::KCOREAlgorithmSpec;
         use crate::algo::kmeans::KMEANSAlgorithmSpec;
+        use crate::algo::index_inverse::IndexInverseAlgorithmSpec;
+        use crate::algo::indirect_exposure::IndirectExposureAlgorithmSpec;
+        use crate::algo::scale_properties::ScalePropertiesAlgorithmSpec;
+        use crate::algo::undirected::ToUndirectedAlgorithmSpec;
+        use crate::algo::walking::CollapsePathAlgorithmSpec;
         use crate::algo::label_propagation::LabelPropAlgorithmSpec;
         use crate::algo::leiden::LEIDENAlgorithmSpec;
         use crate::algo::louvain::LOUVAINAlgorithmSpec;
@@ -3043,6 +3048,8 @@ mod tests {
             "id" => ["a", "b", "c"],
             "latitude" => [0.0, 0.0, 0.0],
             "longitude" => [0.0, 0.0, 0.0],
+            "score_f32" => [4.0_f32, 1.0, 10.0],
+            "sanctioned" => [1_i32, 0, 0],
             "prize" => [4.0, 1.0, 10.0],
             "seed_label" => [None, Some(10_i64), Some(20_i64)],
             "partition" => [10_i64, 10_i64, 20_i64],
@@ -3155,6 +3162,107 @@ mod tests {
         let b = projection.mapped_node_id("b").unwrap();
         let read_store: std::sync::Arc<dyn GraphStoreRead> = store.clone();
         let graph = GraphFacade::new(read_store.clone());
+        let scaling = graph.scale_properties().node_properties(vec!["score_f32".into()]);
+        let scaled: Vec<_> = scaling.stream_mapped().unwrap().collect();
+        assert_eq!(scaled.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
+        let scaled_values: Vec<_> = scaled.into_iter().map(|row| row.values).collect();
+        assert_eq!(scaled_values, [vec![1.0 / 3.0], vec![0.0], vec![1.0]]);
+        let scale_spec = ScalePropertiesAlgorithmSpec::new("roads".into());
+        let parsed = scale_spec.parse_config(&serde_json::json!({"nodeProperties": ["score_f32"]})).unwrap();
+        let evaluated = scale_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().scaled_properties, scaled_values);
+
+        let exposure = graph.indirect_exposure().relationship_weight_property(Some("weight")).stats().unwrap();
+        assert_eq!(exposure.exposures, [1.0, 0.5, 1.0]);
+        let exposure_spec = IndirectExposureAlgorithmSpec::new("roads".into());
+        let parsed = exposure_spec.parse_config(&serde_json::json!({"relationshipWeightProperty": "weight"})).unwrap();
+        let evaluated = exposure_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().exposures, exposure.exposures);
+        assert_eq!(evaluated.result().parents, exposure.parents);
+
+        let controls = GraphFacade::new(store.clone());
+        let indexed = controls.index_inverse().relationship_types(["ROAD"]).to_store("roads-indexed").unwrap();
+        let other = RelationshipType::of("OTHER");
+        assert_eq!(GraphStoreRead::relationship_count(&indexed), 4);
+        assert_eq!(GraphStoreRead::relationship_count_for_type(&indexed, &other), 1);
+        assert_eq!(GraphStoreRead::inverse_indexed_relationship_types(&indexed), [road.clone()].into_iter().collect());
+        let road_time = GraphStoreRead::get_graph_with_types_and_selectors(&indexed,
+            &[road.clone()].into_iter().collect(),
+            &[(road.clone(), "time".into())].into_iter().collect(),
+        ).unwrap();
+        let mut incoming: Vec<_> = road_time.stream_inverse_relationships(b, 0.0)
+            .map(|cursor| (cursor.source_id(), cursor.property())).collect();
+        incoming.sort_by(|left, right| left.1.total_cmp(&right.1));
+        assert_eq!(incoming, [(a, 1.0), (a, 7.0)]);
+        let indexed_ids = GraphStoreRead::relationship_property_values(&indexed, &road, "id").unwrap();
+        assert_eq!(indexed_ids.polars_column().unwrap().str().unwrap().into_iter().collect::<Vec<_>>(),
+                   [Some("ab-fast"), Some("ab-cheap"), Some("bc")]);
+        let index_spec = IndexInverseAlgorithmSpec::new("roads".into());
+        let parsed = index_spec.parse_config(&serde_json::json!({"relationshipTypes": ["ROAD"]})).unwrap();
+        let evaluated = index_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().relationship_count, 4);
+
+        let collapse = controls.collapse_path().path_templates([["ROAD", "ROAD"]])
+            .mutate_relationship_type("SHORTCUT");
+        let collapsed = collapse.to_store("roads-collapsed").unwrap();
+        let shortcut = RelationshipType::of("SHORTCUT");
+        let shortcut_graph = GraphStoreRead::get_graph_with_types(&collapsed, &[shortcut].into_iter().collect()).unwrap();
+        let endpoints: Vec<_> = shortcut_graph.stream_relationships(a, 0.0)
+            .map(|cursor| cursor.target_id()).collect();
+        assert_eq!(endpoints, [c]);
+        let collapse_spec = CollapsePathAlgorithmSpec::new("roads".into());
+        let parsed = collapse_spec.parse_config(&serde_json::json!({
+            "pathTemplates": [["ROAD", "ROAD"]],
+            "mutateRelationshipType": "SHORTCUT",
+            "mutateGraphName": "roads-collapsed",
+        })).unwrap();
+        let evaluated = collapse_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().relationship_count, GraphStoreRead::relationship_count(&collapsed) as u64);
+
+        use crate::algo::undirected::{ToUndirectedAggregations, ToUndirectedConfig};
+        let undirected = controls.to_undirected().relationship_type("ROAD")
+            .mutate_relationship_type("UNDIRECTED_ROAD").aggregation(crate::core::Aggregation::Sum)
+            .to_store("roads-undirected").unwrap();
+        let undirected_road = RelationshipType::of("UNDIRECTED_ROAD");
+        let undirected_graph = GraphStoreRead::get_graph_with_types_and_selectors(
+            &undirected, &[undirected_road.clone()].into_iter().collect(),
+            &[(undirected_road.clone(), "weight".into())].into_iter().collect(),
+        ).unwrap();
+        let into_a: Vec<_> = undirected_graph.stream_relationships(b, 0.0)
+            .filter(|cursor| cursor.target_id() == a).map(|cursor| cursor.property()).collect();
+        assert_eq!(into_a, [10.0]);
+        assert!(!GraphStoreRead::has_relationship_property(&undirected, &undirected_road, "id"));
+        let config = ToUndirectedConfig {
+            relationship_type: "ROAD".into(),
+            mutate_relationship_type: "UNDIRECTED_ROAD".into(),
+            mutate_graph_name: "roads-undirected".into(),
+            aggregation: Some(ToUndirectedAggregations::new().with_global(crate::core::Aggregation::Sum)),
+            ..ToUndirectedConfig::default()
+        };
+        let spec = ToUndirectedAlgorithmSpec::new("roads".into());
+        let parsed = spec.parse_config(&serde_json::to_value(config).unwrap()).unwrap();
+        let evaluated = spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().relationship_count, GraphStoreRead::relationship_count(&undirected) as u64);
+        assert_eq!(evaluated.result().relationship_count, 8);
+
+        use crate::applications::services::applications_dispatch::handle_algorithms;
+        use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
+        let catalog: std::sync::Arc<dyn GraphCatalog> = std::sync::Arc::new(InMemoryGraphCatalog::new());
+        catalog.set("roads", store.clone());
+        let response = handle_algorithms(&serde_json::json!({
+            "op": "indirect_exposure", "mode": "stats", "graphName": "roads",
+            "relationshipWeightProperty": "weight",
+        }), catalog.clone());
+        assert_eq!(response["ok"], true, "{response}");
+        assert_eq!(response["data"]["exposures"], serde_json::json!(exposure.exposures));
+        let response = handle_algorithms(&serde_json::json!({
+            "op": "scale_properties", "mode": "stream", "graphName": "roads",
+            "nodeProperties": ["score_f32"],
+        }), catalog.clone());
+        assert_eq!(response["ok"], true, "{response}");
+        assert_eq!(response["data"][0]["values"], serde_json::json!([1.0 / 3.0]));
+        assert_eq!(GraphStoreRead::relationship_count(store.as_ref()), 4);
+
         for (property, total_weight, expected) in [
             ("weight", 24.0, -1.0 / 72.0),
             ("time", 28.0, -9.0 / 98.0),

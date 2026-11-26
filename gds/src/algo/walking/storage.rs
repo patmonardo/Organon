@@ -5,7 +5,7 @@
 //! Responsible for constructing per-relationship-type graph views and invoking
 //! the computation runtime.
 
-use super::spec::{CollapsePathConfig, CollapsePathResult};
+use super::spec::{CollapsePathConfig, CollapsePathResult, CollapsePathStats};
 use super::CollapsePathComputationRuntime;
 use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::TerminationFlag;
@@ -57,17 +57,9 @@ impl CollapsePathStorageRuntime {
     where
         Store: GraphStore + ShellStoreControl,
     {
-        if self.concurrency == 0 || config.concurrency == 0 {
-            return Err("concurrency must be greater than zero".to_string());
-        }
-        if config.path_templates.is_empty() {
-            return Err("pathTemplates must be non-empty".to_string());
-        }
-        if config.mutate_relationship_type.is_empty() {
-            return Err("mutateRelationshipType must be provided".to_string());
-        }
-        if config.mutate_graph_name.is_empty() {
-            return Err("mutateGraphName must be provided".to_string());
+        config.validate()?;
+        if self.concurrency == 0 {
+            return Err("concurrency must be greater than zero".into());
         }
 
         let progress_volume = graph_store
@@ -102,6 +94,49 @@ impl CollapsePathStorageRuntime {
     where
         Store: GraphStore + ShellStoreControl,
     {
+        let outgoing = Self::plan_outgoing(
+            graph_store,
+            config,
+            computation,
+            termination_flag,
+            progress_tracker,
+        )?;
+        let edges_for_result: Vec<(u64, u64)> = outgoing
+            .iter()
+            .enumerate()
+            .flat_map(|(source_index, targets)| {
+                let source = u64::try_from(source_index)
+                    .expect("validated collapse-path source index must fit u64");
+                targets.iter().map(move |target| (source, target.get()))
+            })
+            .collect();
+
+        let store = graph_store
+            .with_added_relationship_type(
+                GraphName::new(&config.mutate_graph_name),
+                RelationshipType::of(&config.mutate_relationship_type),
+                outgoing,
+                Direction::Directed,
+            )
+            .map_err(|e| e.to_string())?;
+
+        Ok(CollapsePathResult {
+            graph_name: config.mutate_graph_name.clone(),
+            mutate_relationship_type: config.mutate_relationship_type.clone(),
+            node_count: GraphStore::node_count(&store) as u64,
+            relationship_count: GraphStore::relationship_count(&store) as u64,
+            edges: edges_for_result,
+            graph_store: store,
+        })
+    }
+
+    fn plan_outgoing(
+        graph_store: &(impl crate::types::graph_store::GraphStoreRead + ?Sized),
+        config: &CollapsePathConfig,
+        computation: &CollapsePathComputationRuntime,
+        termination_flag: &TerminationFlag,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) -> Result<Vec<Vec<MappedNodeId>>, String> {
         if !termination_flag.running() {
             return Err("CollapsePath terminated".to_string());
         }
@@ -150,33 +185,36 @@ impl CollapsePathStorageRuntime {
             computation.compute_with_controls(&path_template_graphs, termination_flag, |done| {
                 progress_tracker.log_progress(done)
             })?;
-        let outgoing = build_outgoing(graph_store.node_count(), edges)?;
-        let edges_for_result: Vec<(u64, u64)> = outgoing
-            .iter()
-            .enumerate()
-            .flat_map(|(source_index, targets)| {
-                let source = u64::try_from(source_index)
-                    .expect("validated collapse-path source index must fit u64");
-                targets.iter().map(move |target| (source, target.get()))
-            })
-            .collect();
+        build_outgoing(graph_store.node_count(), edges)
+    }
 
-        let store = graph_store
-            .with_added_relationship_type(
-                GraphName::new(&config.mutate_graph_name),
-                RelationshipType::of(&config.mutate_relationship_type),
-                outgoing,
-                Direction::Directed,
-            )
-            .map_err(|e| e.to_string())?;
-
-        Ok(CollapsePathResult {
+    pub(crate) fn preview(
+        graph_store: &(impl crate::types::graph_store::GraphStoreRead + ?Sized),
+        config: &CollapsePathConfig,
+    ) -> Result<CollapsePathStats, String> {
+        config.validate()?;
+        let outgoing = Self::plan_outgoing(
+            graph_store,
+            config,
+            &CollapsePathComputationRuntime::new(config.allow_self_loops),
+            &TerminationFlag::running_true(),
+            &mut crate::task::progress::NoopProgressTracker,
+        )?;
+        let output_type = RelationshipType::of(&config.mutate_relationship_type);
+        let previous = graph_store.relationship_count_for_type(&output_type);
+        let added = outgoing.iter().map(Vec::len).sum::<usize>();
+        if previous != added
+            && !graph_store
+                .relationship_property_keys_for_type(&output_type)
+                .is_empty()
+        {
+            return Err(format!("cannot replace '{output_type}' with a different relationship count while retaining its properties"));
+        }
+        Ok(CollapsePathStats {
             graph_name: config.mutate_graph_name.clone(),
             mutate_relationship_type: config.mutate_relationship_type.clone(),
-            node_count: store.node_count() as u64,
-            relationship_count: store.relationship_count() as u64,
-            edges: edges_for_result,
-            graph_store: store,
+            node_count: graph_store.node_count() as u64,
+            relationship_count: (graph_store.relationship_count() - previous + added) as u64,
         })
     }
 

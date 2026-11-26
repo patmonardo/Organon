@@ -16,7 +16,9 @@ use crate::projection::NodeLabel;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{TaskProgressTracker, Tasks};
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultDoubleArrayNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use std::collections::HashSet;
@@ -28,14 +30,14 @@ pub struct ScalePropertiesMutateResult {
 }
 
 /// ScaleProperties procedure facade (multi-property, configurable scaler).
-pub struct ScalePropertiesFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct ScalePropertiesFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     node_properties: Vec<String>,
     scaler: ScalePropertiesScaler,
     concurrency: usize,
 }
 
-impl<Store: GraphStore> ScalePropertiesFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> ScalePropertiesFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -64,7 +66,7 @@ impl<Store: GraphStore> ScalePropertiesFacade<Store> {
     }
 
     fn validate(&self) -> Result<()> {
-        self.validate_config(&self.config())
+        self.config().validate()
     }
 
     fn config(&self) -> ScalePropertiesConfig {
@@ -75,19 +77,8 @@ impl<Store: GraphStore> ScalePropertiesFacade<Store> {
         }
     }
 
-    fn validate_config(&self, config: &ScalePropertiesConfig) -> Result<()> {
-        if config.node_properties.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "node_properties must not be empty".to_string(),
-            ));
-        }
-        ConfigValidator::in_range(config.concurrency as f64, 1.0, 1_000_000.0, "concurrency")?;
-        Ok(())
-    }
-
     fn compute(&self) -> Result<ScalePropertiesResult> {
         let config = self.config();
-        self.validate_config(&config)?;
         let mut computation = ScalePropertiesComputationRuntime::new();
         let storage = ScalePropertiesStorageRuntime::new();
         let termination = TerminationFlag::running_true();
@@ -118,6 +109,17 @@ impl<Store: GraphStore> ScalePropertiesFacade<Store> {
         Ok(Box::new(iter))
     }
 
+    pub fn stream_mapped(
+        &self,
+    ) -> Result<Box<dyn Iterator<Item = ScalePropertiesStreamRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| {
+            ScalePropertiesStreamRow {
+                node_id: MappedNodeId::new(row.node_id),
+                values: row.values,
+            }
+        })))
+    }
+
     pub fn stats(&self) -> Result<ScalePropertiesStats> {
         let result = self.compute()?;
         Ok(ScalePropertiesStats {
@@ -128,7 +130,7 @@ impl<Store: GraphStore> ScalePropertiesFacade<Store> {
 
     pub fn estimate_memory(&self) -> MemoryRange {
         // Rough estimate: scaled values + stats overhead + concurrency cushion.
-        let node_count = GraphStore::node_count(self.graph_store.as_ref());
+        let node_count = self.graph_store.node_count();
         let approx_dimension = 128usize.max(self.node_properties.len());
         let scaled = node_count * approx_dimension * std::mem::size_of::<f64>();
         let stats_overhead = 128 * 1024;
@@ -160,13 +162,17 @@ impl ScalePropertiesFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!(
-                    "scaleProperties mutate failed to add property: {e}"
-                ))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!(
+                "scaleProperties mutate failed to add property: {e}"
+            ))
+        })?;
 
         let nodes_updated = node_count as u64;
         let summary = ScalePropertiesMutationSummary {

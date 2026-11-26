@@ -7,7 +7,6 @@ use crate::applications::algorithms::machinery::{
 };
 use crate::applications::algorithms::miscellaneous::{err, timings_json};
 use crate::core::loading::{CatalogLoader, GraphResources};
-use crate::procedures::miscellaneous::IndirectExposureFacade;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::{JobId, ProgressTracker, TaskRegistryFactories, Tasks};
 use crate::types::catalog::GraphCatalog;
@@ -87,7 +86,9 @@ pub fn handle_indirect_exposure(request: &Value, catalog: Arc<dyn GraphCatalog>)
                                 _tracker: &mut dyn ProgressTracker,
                                 _termination: &TerminationFlag|
                   -> Result<Option<Value>, String> {
-                let result = IndirectExposureFacade::new(Arc::clone(gr.store()))
+                let result = gr
+                    .facade()
+                    .indirect_exposure()
                     .sanctioned_property(sanctioned_property.clone())
                     .relationship_weight_property(relationship_weight_property.clone())
                     .max_iterations(max_iterations)

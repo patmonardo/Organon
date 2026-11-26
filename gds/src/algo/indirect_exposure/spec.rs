@@ -1,17 +1,24 @@
 //! Indirect Exposure specification.
 //! Translation source: `org.neo4j.gds.indirectExposure.IndirectExposureConfig`.
 
+use super::IndirectExposureStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::AlgorithmError;
 use serde::{Deserialize, Serialize};
 
 /// Configuration for indirect exposure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct IndirectExposureConfig {
     /// Name of the boolean/flag node property indicating sanctioned nodes (1 = sanctioned).
+    #[serde(alias = "sanctioned_property")]
     pub sanctioned_property: String,
     /// Optional relationship weight property name. When absent, unweighted degrees are used.
+    #[serde(alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
     /// Maximum Pregel iterations (supersteps).
+    #[serde(alias = "max_iterations")]
     pub max_iterations: usize,
     /// Concurrency hint for Pregel execution.
     pub concurrency: usize,
@@ -69,17 +76,24 @@ pub struct IndirectExposureResult {
     pub did_converge: bool,
 }
 
-/// Catalog marker.
-pub struct IndirectExposureAlgorithmSpec {
-    graph_name: String,
+define_algorithm_spec! {
+    name: "indirect_exposure",
+    output_type: IndirectExposureResult,
+    config_type: IndirectExposureConfig,
+    projection_hint: Dense,
+    modes: [Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let parsed: IndirectExposureConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Config parsing failed: {error}")))?;
+        IndirectExposureStorageRuntime::execute(graph_store, &parsed)
+    }
 }
 
-impl IndirectExposureAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
+impl INDIRECT_EXPOSUREAlgorithmSpec {
     pub fn graph_name(&self) -> &str {
         &self.graph_name
     }
 }
+
+pub type IndirectExposureAlgorithmSpec = INDIRECT_EXPOSUREAlgorithmSpec;

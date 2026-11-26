@@ -2,20 +2,28 @@
 //!
 //! Translation source: `org.neo4j.gds.walking.CollapsePathConfig`.
 
+use super::CollapsePathStorageRuntime;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::AlgorithmError;
 use serde::{Deserialize, Serialize};
 
 use crate::types::graph_store::DefaultGraphStore;
 
 /// Configuration for path-collapsing traversal.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct CollapsePathConfig {
     /// Ordered sequences of relationship-type names describing the templates to follow.
+    #[serde(alias = "path_templates")]
     pub path_templates: Vec<Vec<String>>,
     /// Relationship type name to assign to collapsed edges.
+    #[serde(alias = "mutate_relationship_type")]
     pub mutate_relationship_type: String,
     /// Target graph name for the output store.
+    #[serde(alias = "mutate_graph_name")]
     pub mutate_graph_name: String,
     /// Whether to keep self-loops (source == target) in the collapsed output.
+    #[serde(alias = "allow_self_loops")]
     pub allow_self_loops: bool,
     /// Concurrency hint; currently unused by the sequential runtime.
     pub concurrency: usize,
@@ -30,6 +38,23 @@ impl Default for CollapsePathConfig {
             allow_self_loops: false,
             concurrency: 4,
         }
+    }
+}
+
+impl CollapsePathConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.concurrency == 0 {
+            return Err("concurrency must be greater than zero".into());
+        }
+        if self.path_templates.is_empty() || self.path_templates.iter().any(Vec::is_empty) {
+            return Err("pathTemplates must contain non-empty paths".into());
+        }
+        if self.mutate_relationship_type.trim().is_empty()
+            || self.mutate_graph_name.trim().is_empty()
+        {
+            return Err("mutateRelationshipType and mutateGraphName must be provided".into());
+        }
+        Ok(())
     }
 }
 
@@ -59,17 +84,24 @@ pub struct CollapsePathStats {
     pub relationship_count: u64,
 }
 
-/// Marker type for executor catalog integration.
-pub struct CollapsePathAlgorithmSpec {
-    graph_name: String,
+define_algorithm_spec! {
+    name: "collapse_path",
+    output_type: CollapsePathStats,
+    config_type: CollapsePathConfig,
+    projection_hint: Dense,
+    modes: [Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let parsed: CollapsePathConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Config parsing failed: {error}")))?;
+        CollapsePathStorageRuntime::preview(graph_store, &parsed).map_err(AlgorithmError::Execution)
+    }
 }
 
-impl CollapsePathAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
+impl COLLAPSE_PATHAlgorithmSpec {
     pub fn graph_name(&self) -> &str {
         &self.graph_name
     }
 }
+
+pub type CollapsePathAlgorithmSpec = COLLAPSE_PATHAlgorithmSpec;

@@ -2,8 +2,13 @@
 //!
 //! Builds per-relationship-type outgoing/incoming adjacency from a graph view.
 
+use crate::projection::RelationshipType;
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use std::collections::HashSet;
+
+use super::IndexInverseConfig;
 
 #[derive(Default, Clone)]
 pub struct IndexInverseComputationRuntime;
@@ -11,6 +16,31 @@ pub struct IndexInverseComputationRuntime;
 impl IndexInverseComputationRuntime {
     pub fn new() -> Self {
         Self
+    }
+
+    pub(crate) fn selected_types(
+        &self,
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &IndexInverseConfig,
+    ) -> Result<Option<HashSet<RelationshipType>>, String> {
+        config.validate()?;
+        if config.relationship_types.is_empty() {
+            return Ok(None);
+        }
+        let mut all = false;
+        let mut selected = HashSet::new();
+        for name in &config.relationship_types {
+            if name == "*" {
+                all = true;
+            } else {
+                let kind = RelationshipType::of(name);
+                if !graph_store.has_relationship_type(&kind) {
+                    return Err(format!("Unknown relationship type '{name}'"));
+                }
+                selected.insert(kind);
+            }
+        }
+        Ok((!all).then_some(selected))
     }
 
     pub fn build_topology(
@@ -37,13 +67,8 @@ impl IndexInverseComputationRuntime {
             }
         }
 
-        for adj in outgoing.iter_mut() {
-            adj.sort_unstable();
-            adj.dedup();
-        }
         for adj in incoming.iter_mut() {
             adj.sort_unstable();
-            adj.dedup();
         }
 
         (outgoing, incoming)

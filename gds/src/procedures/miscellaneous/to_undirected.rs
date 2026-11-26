@@ -73,30 +73,6 @@ impl<Store: GraphStore + ShellStoreControl> ToUndirectedFacade<Store> {
         self
     }
 
-    fn validate(&self, config: &ToUndirectedConfig) -> Result<()> {
-        if config.relationship_type.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "relationshipType must be provided".to_string(),
-            ));
-        }
-        if config.mutate_relationship_type.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "mutateRelationshipType must be provided".to_string(),
-            ));
-        }
-        if config.mutate_graph_name.is_empty() {
-            return Err(AlgorithmError::Execution(
-                "mutateGraphName must be provided".to_string(),
-            ));
-        }
-        if config.concurrency == 0 {
-            return Err(AlgorithmError::Execution(
-                "concurrency must be greater than zero".to_string(),
-            ));
-        }
-        Ok(())
-    }
-
     fn compute(
         &self,
         config: &ToUndirectedConfig,
@@ -109,7 +85,6 @@ impl<Store: GraphStore + ShellStoreControl> ToUndirectedFacade<Store> {
             config.concurrency,
         );
 
-        self.validate(config)?;
         storage
             .compute_with_controls(
                 self.graph_store.as_ref(),
@@ -129,13 +104,8 @@ impl<Store: GraphStore + ShellStoreControl> ToUndirectedFacade<Store> {
     }
 
     pub fn stats(&self) -> Result<ToUndirectedStats> {
-        let result = self.compute(&self.config)?;
-        Ok(ToUndirectedStats {
-            graph_name: result.graph_name,
-            mutate_relationship_type: result.mutate_relationship_type,
-            node_count: result.node_count,
-            relationship_count: result.relationship_count,
-        })
+        ToUndirectedStorageRuntime::preview(self.graph_store.as_ref(), &self.config)
+            .map_err(AlgorithmError::Execution)
     }
 
     pub fn graph_name(&self) -> String {

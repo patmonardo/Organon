@@ -7,16 +7,16 @@ use crate::algo::algorithms::Result;
 use crate::algo::indirect_exposure::{
     IndirectExposureConfig, IndirectExposureResult, IndirectExposureStorageRuntime,
 };
-use crate::projection::eval::algorithm::AlgorithmError;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use std::sync::Arc;
 
-pub struct IndirectExposureFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct IndirectExposureFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: IndirectExposureConfig,
 }
 
-impl<Store: GraphStore> IndirectExposureFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> IndirectExposureFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -44,21 +44,8 @@ impl<Store: GraphStore> IndirectExposureFacade<Store> {
         self
     }
 
-    fn validate_config(&self, config: &IndirectExposureConfig) -> Result<()> {
-        config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
-    }
-
     /// Execute the indirect exposure computation and return metrics per node.
     pub fn stats(&self) -> Result<IndirectExposureResult> {
-        self.validate_config(&self.config)?;
-        let storage = IndirectExposureStorageRuntime::with_default_projection(
-            self.graph_store.as_ref(),
-            self.config.relationship_weight_property.clone(),
-        )
-        .map_err(AlgorithmError::Execution)?;
-
-        storage.run(&self.config).map_err(AlgorithmError::Execution)
+        IndirectExposureStorageRuntime::execute(self.graph_store.as_ref(), &self.config)
     }
 }

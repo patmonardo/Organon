@@ -67,12 +67,13 @@ impl<Store: GraphStore + ShellStoreControl> IndexInverseFacade<Store> {
     }
 
     pub fn stats(&self, graph_name: &str) -> Result<IndexInverseStats> {
-        let store = self.to_store(graph_name)?;
-        Ok(IndexInverseStats {
-            graph_name: graph_name.to_string(),
-            node_count: store.node_count() as u64,
-            relationship_count: store.relationship_count() as u64,
-        })
+        let config = IndexInverseConfig {
+            relationship_types: self.relationship_types.clone(),
+            concurrency: self.concurrency,
+            mutate_graph_name: graph_name.to_string(),
+        };
+        IndexInverseStorageRuntime::stats(self.graph_store.as_ref(), &config)
+            .map_err(AlgorithmError::Execution)
     }
 
     pub fn graph_name(&self) -> GraphName {

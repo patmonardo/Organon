@@ -71,25 +71,24 @@ fn process_template_with_progress(
             .map_err(|_| "CollapsePath node index exceeds mapped ID range".to_string())?;
         let mut frontier = vec![source];
 
-        for (depth, graph) in graphs.iter().enumerate() {
-            let fallback = graph.default_property_value();
-            let mut next_frontier = Vec::new();
-
-            for &node in &frontier {
-                for cursor in graph.stream_relationships(node, fallback) {
-                    next_frontier.push(cursor.target_id());
+        for graph in graphs {
+            let mut next = Vec::new();
+            for node in frontier {
+                if !termination_flag.running() {
+                    return Err("CollapsePath terminated".into());
                 }
+                next.extend(
+                    graph
+                        .stream_relationships(node, 0.0)
+                        .map(|cursor| cursor.target_id()),
+                );
             }
 
-            if next_frontier.is_empty() {
-                frontier.clear();
-                break;
-            }
-
-            frontier = next_frontier;
-
-            // If this was the final depth, stop expanding.
-            if depth + 1 == graphs.len() {
+            // Each node needs to be expanded once per source and template depth.
+            next.sort_unstable();
+            next.dedup();
+            frontier = next;
+            if frontier.is_empty() {
                 break;
             }
         }

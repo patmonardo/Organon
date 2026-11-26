@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn builtin_suite_has_unique_valid_entries() {
         let suite = BuiltinComponentSuite::algorithms();
-        assert_eq!(suite.all().len(), 47);
+        assert_eq!(suite.all().len(), 48);
         assert_eq!(suite.validate(), Ok(()));
     }
 

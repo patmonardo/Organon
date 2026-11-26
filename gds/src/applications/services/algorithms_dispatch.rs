@@ -187,6 +187,10 @@ pub fn handle_index_inverse(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
     miscellaneous::handle_index_inverse(request, catalog)
 }
 
+pub fn handle_indirect_exposure(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
+    miscellaneous::handle_indirect_exposure(request, catalog)
+}
+
 pub fn handle_collapse_path(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
     miscellaneous::handle_collapse_path(request, catalog)
 }
