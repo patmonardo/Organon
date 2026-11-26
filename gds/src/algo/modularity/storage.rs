@@ -1,33 +1,95 @@
-use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
-use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::ProgressTracker;
-use crate::types::graph::Graph;
-use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
-use std::collections::HashSet;
-use std::sync::Arc;
-
+use super::computation::check_running;
 use super::spec::{ModularityConfig, ModularityResult};
 use super::ModularityComputationRuntime;
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::{Orientation, RelationshipType};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
+use crate::types::graph::{Graph, MappedNodeId};
+use crate::types::graph_store::GraphStoreRead;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::Instant;
 
 #[derive(Clone)]
 pub struct ModularityStorageRuntime {
     graph: Arc<dyn Graph>,
+    has_weight_selector: bool,
 }
 
 impl ModularityStorageRuntime {
-    pub fn new<G: GraphStore>(graph_store: &G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
+    pub fn new(graph_store: &(impl GraphStoreRead + ?Sized)) -> Result<Self, AlgorithmError> {
+        Self::with_relationship_selection(graph_store, &HashSet::new(), None)
+    }
+
+    pub fn for_config(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &ModularityConfig,
+    ) -> Result<Self, AlgorithmError> {
+        config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        let rel_types = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        Self::with_relationship_selection(
+            graph_store,
+            &rel_types,
+            config.relationship_weight_property.as_deref(),
+        )
+    }
+
+    fn with_relationship_selection(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        rel_types: &HashSet<RelationshipType>,
+        property: Option<&str>,
+    ) -> Result<Self, AlgorithmError> {
+        let all_types;
+        let rel_types = if rel_types.is_empty() && property.is_some() {
+            all_types = graph_store.relationship_types();
+            &all_types
+        } else {
+            rel_types
+        };
+        let selectors = property.map_or_else(HashMap::new, |name| {
+            rel_types
+                .iter()
+                .map(|kind| (kind.clone(), name.to_owned()))
+                .collect()
+        });
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
-            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
-        Ok(Self { graph })
+            .get_graph_with_types_selectors_and_orientation(
+                rel_types,
+                &selectors,
+                Orientation::Undirected,
+            )
+            .map_err(|error| AlgorithmError::Graph(error.to_string()))?;
+        Ok(Self {
+            graph,
+            has_weight_selector: property.is_some(),
+        })
     }
 
     pub fn node_count(&self) -> usize {
         self.graph.node_count()
+    }
+
+    pub(crate) fn progress_task(&self) -> LeafTask {
+        Tasks::leaf_with_volume("modularity".to_owned(), self.node_count())
+    }
+
+    pub(crate) fn execute(
+        &self,
+        config: &ModularityConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<ModularityResult, AlgorithmError> {
+        self.compute_modularity(
+            &ModularityComputationRuntime::new(),
+            config,
+            progress,
+            termination,
+        )
     }
 
     pub fn compute_modularity(
@@ -37,12 +99,12 @@ impl ModularityStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<ModularityResult, AlgorithmError> {
-        let node_count = self.graph.node_count();
+        let start = Instant::now();
+        check_running(termination_flag)?;
+        let node_count = self.node_count();
         if node_count == 0 {
             return Ok(computation.compute(0, |_| None, |_| Vec::new()));
         }
-
-        progress_tracker.begin_subtask_with_volume(node_count);
 
         let community_props = self
             .graph
@@ -53,50 +115,50 @@ impl ModularityStorageRuntime {
                     config.community_property
                 ))
             })?;
-
-        let weight_fallback = 1.0;
-
-        let communities: Vec<Option<u64>> = (0..node_count)
-            .map(|node_idx| {
-                termination_flag.assert_running();
-                let node_id = i64::try_from(node_idx).map_err(|_| {
-                    AlgorithmError::Execution(format!(
-                        "node_id must fit into i64 (got {})",
-                        node_idx
-                    ))
-                })?;
-
-                match community_props.long_value(node_id as u64) {
-                    Ok(community) if community >= 0 => Ok(Some(community as u64)),
-                    _ => Ok(None),
-                }
+        let communities: Vec<_> = (0..node_count)
+            .map(|index| {
+                check_running(termination_flag)?;
+                let node = MappedNodeId::try_from(index)
+                    .expect("graph node count must fit mapped ID space");
+                Ok(community_props
+                    .long_value(node.get())
+                    .ok()
+                    .and_then(|label| u64::try_from(label).ok()))
             })
             .collect::<Result<_, AlgorithmError>>()?;
 
-        let get_community =
-            |node_idx: usize| -> Option<u64> { communities.get(node_idx).copied().flatten() };
-
-        let get_neighbors = |node_idx: usize| -> Vec<(usize, f64)> {
-            termination_flag.assert_running();
-            let Ok(node_id) = MappedNodeId::try_from(node_idx) else {
-                return Vec::new();
-            };
-            self.graph
-                .stream_relationships(node_id, weight_fallback)
-                .filter_map(|cursor| {
-                    cursor
-                        .target_id()
-                        .to_usize()
-                        .map(|target| (target, cursor.property()))
+        let fallback = if self.has_weight_selector { 0.0 } else { 1.0 };
+        progress_tracker.begin_subtask_with_volume(node_count);
+        let result = computation.compute_with_controls(
+            node_count,
+            |index| communities[index],
+            |index| {
+                let node = MappedNodeId::try_from(index)
+                    .expect("graph node count must fit mapped ID space");
+                self.graph
+                    .stream_relationships(node, fallback)
+                    .filter_map(|cursor| {
+                        cursor
+                            .target_id()
+                            .to_usize()
+                            .map(|target| (target, cursor.property()))
+                    })
+            },
+            termination_flag,
+        );
+        match result {
+            Ok(result) => {
+                progress_tracker.log_progress(node_count);
+                progress_tracker.end_subtask();
+                Ok(ModularityResult {
+                    execution_time: start.elapsed(),
+                    ..result
                 })
-                .collect()
-        };
-
-        let result = computation.compute(node_count, get_community, get_neighbors);
-
-        progress_tracker.log_progress(node_count);
-        progress_tracker.end_subtask();
-
-        Ok(result)
+            }
+            Err(error) => {
+                progress_tracker.end_subtask_with_failure();
+                Err(error)
+            }
+        }
     }
 }

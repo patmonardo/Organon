@@ -181,6 +181,26 @@ fn leiden_tracks_intermediate_communities_when_enabled() {
 }
 
 #[test]
+fn leiden_preserves_seed_ids_when_an_earlier_community_disappears() {
+    let graph = build_adj(3, &[(0, 1, 1.0)]);
+    let config = LeidenConfig {
+        seed_communities: Some(vec![10, 20, 30]),
+        include_intermediate_communities: true,
+        ..LeidenConfig::default()
+    };
+    let result = LeidenComputationRuntime::new()
+        .compute(&graph, &config, &TerminationFlag::running_true())
+        .unwrap();
+
+    assert_eq!(result.communities, [20, 20, 30]);
+    assert!(result
+        .intermediate_communities
+        .unwrap()
+        .iter()
+        .all(|level| level[2] == 30));
+}
+
+#[test]
 fn leiden_intermediate_falls_back_to_final_assignment() {
     let graph = build_adj(2, &[(0, 1, 1.0)]);
     let config = LeidenConfig::default();

@@ -1,34 +1,37 @@
 use super::similarity_metric::NodeSimilarityMetric;
+use super::NodeSimilarityComputationResult;
 use super::NodeSimilarityStorageRuntime;
-use super::{NodeSimilarityComputationResult, NodeSimilarityComputationRuntime};
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::similarity::similarity_stats;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::TaskProgressTracker;
 use crate::types::graph::MappedNodeId;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NodeSimilarityConfig {
-    #[serde(default = "default_metric")]
+    #[serde(default = "default_metric", alias = "similarityMetric")]
     pub similarity_metric: NodeSimilarityMetric,
-    #[serde(default = "default_cutoff")]
+    #[serde(default = "default_cutoff", alias = "similarityCutoff")]
     pub similarity_cutoff: f64,
-    #[serde(default = "default_top_k")]
+    #[serde(default = "default_top_k", alias = "topK")]
     pub top_k: usize,
-    #[serde(default = "default_top_n")]
+    #[serde(default = "default_top_n", alias = "topN")]
     pub top_n: usize,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+    #[serde(default, alias = "weightProperty")]
     pub weight_property: Option<String>,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_metric() -> NodeSimilarityMetric {
@@ -56,13 +59,14 @@ impl Default for NodeSimilarityConfig {
             top_n: default_top_n(),
             concurrency: default_concurrency(),
             weight_property: None,
+            relationship_types: Vec::new(),
         }
     }
 }
 
-impl crate::config::ValidatedConfig for NodeSimilarityConfig {
+impl ValidatedConfig for NodeSimilarityConfig {
     fn validate(&self) -> Result<(), ConfigError> {
-        crate::config::validate_positive(self.concurrency as f64, "concurrency")?;
+        crate::config::validate_range(self.concurrency as f64, 1.0, 1_000_000.0, "concurrency")?;
         crate::config::validate_range(self.similarity_cutoff, 0.0, 1.0, "similarityCutoff")?;
         crate::config::validate_range(self.top_k as f64, 1.0, 1_000_000.0, "topK")?;
         crate::config::validate_range(self.top_n as f64, 0.0, 1_000_000.0, "topN")?;
@@ -225,64 +229,20 @@ impl<'a> NodeSimilarityResultBuilder<'a> {
 define_algorithm_spec! {
     name: "node_similarity",
     output_type: NodeSimilarityAlgorithmResult,
-    projection_hint: Dense, // Review hint
+    config_type: NodeSimilarityConfig,
+    projection_hint: Dense,
     modes: [Stream, Stats],
     execute: |_self, graph_store, config_input, _context| {
         let parsed_config: NodeSimilarityConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to parse config: {}", e)))?;
 
-        // Create runtimes
-        let storage = NodeSimilarityStorageRuntime::new(parsed_config.concurrency);
-        let computation = NodeSimilarityComputationRuntime::new();
-
-        // For NodeSimilarity, we usually process all relationships to build vectors,
-        // or specific types if configured.
-        // Assuming all types for now as per previous simple logic, or need to parse `relationshipTypes` from config?
-        // Standard GDS config usually has `relationshipTypes`.
-        // Let's assume default view (all types, natural orientation).
-
-        // Note: for selector-based graph views, passing an empty relationship set can mean
-        // different things across GraphStore implementations. Expand to all types explicitly.
-        let rel_types: HashSet<RelationshipType> = graph_store.relationship_types();
-
-        let graph_view = if let Some(prop) = parsed_config.weight_property.as_ref() {
-            let selectors: HashMap<RelationshipType, String> = rel_types
-                .iter()
-                .cloned()
-                .map(|t| (t, prop.clone()))
-                .collect();
-            graph_store
-                .get_graph_with_types_selectors_and_orientation(
-                    &rel_types,
-                    &selectors,
-                    Orientation::Natural,
-                )
-                .map_err(|e| {
-                    AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {}", e))
-                })?
-        } else {
-            graph_store
-                .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
-                .map_err(|e| {
-                    AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {}", e))
-                })?
-        };
-
-        let termination = TerminationFlag::running_true();
-        let results = storage
-            .compute(
-                &computation,
-                graph_view.as_ref(),
-                &parsed_config,
-                &termination,
-                Arc::new(|_| {}),
-            )
-            .map_err(|e| AlgorithmError::Execution(format!("Node similarity terminated: {e}")))?;
-
-        // Convert to result type
-        let mapped_results: Vec<NodeSimilarityResult> = results.into_iter().map(NodeSimilarityResult::from).collect();
-
-        Ok(NodeSimilarityAlgorithmResult::new(mapped_results))
+        let mut progress = TaskProgressTracker::with_concurrency(
+            NodeSimilarityStorageRuntime::progress_task(graph_store.node_count()), parsed_config.concurrency,
+        );
+        let (results, _, _) = NodeSimilarityStorageRuntime::execute(
+            graph_store, &parsed_config, &mut progress, &TerminationFlag::running_true()
+        )?;
+        Ok(NodeSimilarityAlgorithmResult::new(results))
     }
 }
 

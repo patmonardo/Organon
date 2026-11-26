@@ -1,143 +1,84 @@
 use crate::algo::algorithms::similarity::build_similarity_relationship_store;
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
-use crate::algo::similarity::filtered_node_similarity::compute_filtered_node_similarity;
 use crate::algo::similarity::filtered_node_similarity::{
-    FilteredNodeSimilarityMutateResult, FilteredNodeSimilarityResultBuilder,
-    FilteredNodeSimilarityStats,
+    FilteredNodeSimilarityConfig, FilteredNodeSimilarityMutateResult,
+    FilteredNodeSimilarityResultBuilder, FilteredNodeSimilarityStats,
+    FilteredNodeSimilarityStorageRuntime,
 };
 use crate::algo::similarity::node_similarity::{
-    NodeSimilarityConfig, NodeSimilarityMetric, NodeSimilarityResult,
+    NodeSimilarityMetric, NodeSimilarityResult, NodeSimilarityStorageRuntime,
 };
-use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::{NodeLabel, RelationshipType};
+use crate::projection::NodeLabel;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
-use crate::task::progress::{ProgressTracker, Tasks};
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
-use std::collections::{HashMap, HashSet};
+use crate::task::progress::{ProgressTracker, TaskProgressTracker};
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use std::sync::Arc;
 
-// Additional imports for progress tracking and node ID mapping
-use crate::task::progress::TaskProgressTracker;
-use crate::types::graph::id_map::MappedNodeId;
-
-pub struct FilteredNodeSimilarityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct FilteredNodeSimilarityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
-    metric: NodeSimilarityMetric,
-    similarity_cutoff: f64,
-    top_k: usize,
-    top_n: usize,
-    concurrency: usize,
-    weight_property: Option<String>,
-    source_node_labels: Vec<NodeLabel>,
-    target_node_labels: Vec<NodeLabel>,
+    config: FilteredNodeSimilarityConfig,
 }
 
-impl<Store: GraphStore> FilteredNodeSimilarityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> FilteredNodeSimilarityFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
-            metric: NodeSimilarityMetric::Jaccard,
-            similarity_cutoff: 0.1,
-            top_k: 10,
-            top_n: 0,
-            concurrency: 4,
-            weight_property: None,
-            source_node_labels: Vec::new(),
-            target_node_labels: Vec::new(),
+            config: FilteredNodeSimilarityConfig::default(),
         }
     }
 
     pub fn metric(mut self, metric: NodeSimilarityMetric) -> Self {
-        self.metric = metric;
+        self.config.similarity.similarity_metric = metric;
         self
     }
 
     pub fn similarity_cutoff(mut self, cutoff: f64) -> Self {
-        self.similarity_cutoff = cutoff;
+        self.config.similarity.similarity_cutoff = cutoff;
         self
     }
 
     pub fn top_k(mut self, k: usize) -> Self {
-        self.top_k = k;
+        self.config.similarity.top_k = k;
         self
     }
 
     pub fn top_n(mut self, n: usize) -> Self {
-        self.top_n = n;
+        self.config.similarity.top_n = n;
         self
     }
 
     pub fn concurrency(mut self, concurrency: usize) -> Self {
-        self.concurrency = concurrency;
+        self.config.similarity.concurrency = concurrency;
         self
     }
 
     pub fn weight_property(mut self, property: String) -> Self {
-        self.weight_property = Some(property);
+        self.config.similarity.weight_property = Some(property);
         self
     }
 
     pub fn source_labels(mut self, labels: Vec<NodeLabel>) -> Self {
-        self.source_node_labels = labels;
+        self.config.source_labels = labels;
         self
     }
 
     pub fn target_labels(mut self, labels: Vec<NodeLabel>) -> Self {
-        self.target_node_labels = labels;
+        self.config.target_labels = labels;
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        ConfigValidator::in_range(self.similarity_cutoff, 0.0, 1.0, "similarity_cutoff")?;
-        ConfigValidator::in_range(self.top_k as f64, 1.0, 1_000_000.0, "top_k")?;
-        ConfigValidator::in_range(self.top_n as f64, 0.0, 1_000_000.0, "top_n")?;
-        ConfigValidator::in_range(self.concurrency as f64, 1.0, 1_000_000.0, "concurrency")?;
-        if let Some(prop) = &self.weight_property {
-            ConfigValidator::non_empty_string(prop, "weight_property")?;
-        }
-
-        for label in &self.source_node_labels {
-            if !GraphStore::has_node_label(self.graph_store.as_ref(), label) {
-                return Err(AlgorithmError::Execution(format!(
-                    "Unknown sourceLabels entry '{}'",
-                    label.name()
-                )));
-            }
-        }
-
-        for label in &self.target_node_labels {
-            if !GraphStore::has_node_label(self.graph_store.as_ref(), label) {
-                return Err(AlgorithmError::Execution(format!(
-                    "Unknown targetLabels entry '{}'",
-                    label.name()
-                )));
-            }
-        }
-
-        Ok(())
-    }
-
-    fn build_config(&self) -> NodeSimilarityConfig {
-        NodeSimilarityConfig {
-            similarity_metric: self.metric,
-            similarity_cutoff: self.similarity_cutoff,
-            top_k: self.top_k,
-            top_n: self.top_n,
-            concurrency: self.concurrency,
-            weight_property: self.weight_property.clone(),
-        }
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.similarity.relationship_types = types;
+        self
     }
 
     fn compute_results(&self) -> Result<Vec<NodeSimilarityResult>> {
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume(
-                "filtered_node_similarity".to_string(),
-                self.graph_store.node_count(),
-            ),
-            self.concurrency,
+            FilteredNodeSimilarityStorageRuntime::progress_task(self.graph_store.node_count()),
+            self.config.similarity.concurrency,
         );
         let termination = TerminationFlag::running_true();
         Ok(self
@@ -150,93 +91,12 @@ impl<Store: GraphStore> FilteredNodeSimilarityFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<(Vec<NodeSimilarityResult>, u64)> {
-        self.validate()?;
-
-        let rel_types: HashSet<RelationshipType> = self.graph_store.relationship_types();
-
-        let graph = if let Some(prop) = self.weight_property.as_ref() {
-            let selectors = rel_types
-                .iter()
-                .cloned()
-                .map(|t| (t, prop.clone()))
-                .collect::<HashMap<_, _>>();
-            self.graph_store
-                .get_graph_with_types_selectors_and_orientation(
-                    &rel_types,
-                    &selectors,
-                    Orientation::Natural,
-                )
-                .map_err(|e| AlgorithmError::InvalidGraph(e.to_string()))?
-        } else {
-            self.graph_store
-                .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
-                .map_err(|e| AlgorithmError::InvalidGraph(e.to_string()))?
-        };
-
-        progress_tracker.begin_subtask_with_volume(graph.node_count());
-
-        let id_map = GraphStore::nodes(self.graph_store.as_ref());
-
-        let mut source_nodes: Option<HashSet<MappedNodeId>> = if self.source_node_labels.is_empty()
-        {
-            None
-        } else {
-            let labels: HashSet<NodeLabel> = self.source_node_labels.iter().cloned().collect();
-            Some(id_map.iter_with_labels(&labels).collect())
-        };
-
-        let mut target_nodes: Option<HashSet<MappedNodeId>> = if self.target_node_labels.is_empty()
-        {
-            None
-        } else {
-            let labels: HashSet<NodeLabel> = self.target_node_labels.iter().cloned().collect();
-            Some(id_map.iter_with_labels(&labels).collect())
-        };
-
-        if source_nodes.as_ref().is_some_and(|nodes| nodes.is_empty()) {
-            return Err(AlgorithmError::Execution(
-                "sourceLabels selection is empty".to_string(),
-            ));
-        }
-        if target_nodes.as_ref().is_some_and(|nodes| nodes.is_empty()) {
-            return Err(AlgorithmError::Execution(
-                "targetLabels selection is empty".to_string(),
-            ));
-        }
-
-        if source_nodes.is_none() {
-            // If only target label is provided, treat it as both source+target filter.
-            source_nodes = target_nodes.clone();
-        }
-        if target_nodes.is_none() {
-            // If only source label is provided, treat it as both source+target filter.
-            target_nodes = source_nodes.clone();
-        }
-
-        let config = self.build_config();
-        let on_sources_done = Arc::new(|_n: usize| {});
-
-        let report = match compute_filtered_node_similarity(
-            graph.as_ref(),
-            &config,
-            source_nodes.as_ref(),
-            target_nodes.as_ref(),
+        let report = FilteredNodeSimilarityStorageRuntime::execute(
+            self.graph_store.as_ref(),
+            &self.config,
+            progress_tracker,
             termination,
-            on_sources_done,
-        ) {
-            Ok(report) => report,
-            Err(e) => {
-                progress_tracker.end_subtask_with_failure();
-                return Err(AlgorithmError::Execution(format!(
-                    "Filtered node similarity terminated: {e}"
-                )));
-            }
-        };
-
-        progress_tracker.log_progress(report.completed_sources);
-
-        progress_tracker.end_subtask();
-
+        )?;
         Ok((report.results, report.compared_nodes))
     }
 
@@ -263,11 +123,8 @@ impl<Store: GraphStore> FilteredNodeSimilarityFacade<Store> {
 
     fn compute_results_with_internal_context(&self) -> Result<(Vec<NodeSimilarityResult>, u64)> {
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume(
-                "filtered_node_similarity".to_string(),
-                self.graph_store.node_count(),
-            ),
-            self.concurrency,
+            FilteredNodeSimilarityStorageRuntime::progress_task(self.graph_store.node_count()),
+            self.config.similarity.concurrency,
         );
         let termination = TerminationFlag::running_true();
         self.compute_results_with_context(&mut progress_tracker, &termination)
@@ -285,31 +142,17 @@ impl<Store: GraphStore> FilteredNodeSimilarityFacade<Store> {
     }
 
     pub fn estimate_memory(&self) -> MemoryRange {
-        let node_count = self.graph_store.node_count();
-
-        // Worst-case is still bounded by top_k per node.
-        let pair_count = node_count.saturating_mul(self.top_k);
-
-        let results_memory = pair_count * 32;
-        let per_node_scratch = node_count * 32;
-        let weight_memory = if self.weight_property.is_some() {
-            node_count * 8
-        } else {
-            0
-        };
-
-        // Label filtering can require temporary ID sets.
-        let label_filter_memory = node_count * 8;
-
-        let total = results_memory + per_node_scratch + weight_memory + label_filter_memory;
-        let overhead = total / 5;
-        MemoryRange::of_range(total, total + overhead)
+        let metrics = NodeSimilarityStorageRuntime::estimate_memory(
+            self.graph_store.as_ref(),
+            &self.config.similarity,
+        );
+        let filter_memory = self.graph_store.node_count().saturating_mul(8);
+        metrics.add(&MemoryRange::of(filter_memory))
     }
 }
 
 impl FilteredNodeSimilarityFacade<DefaultGraphStore> {
     pub fn mutate(self, property: &str) -> Result<FilteredNodeSimilarityMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property, "property_name")?;
 
         let graph_store = Arc::clone(&self.graph_store);
@@ -337,7 +180,6 @@ impl FilteredNodeSimilarityFacade<DefaultGraphStore> {
     }
 
     pub fn write(self, property: &str) -> Result<WriteResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property, "property_name")?;
 
         let res = self.mutate(property)?;
@@ -355,13 +197,13 @@ mod tests {
 
     use crate::algo::similarity::node_similarity::NodeSimilarityResult;
     use crate::config::GraphStoreConfig;
+    use crate::projection::RelationshipType;
     use crate::types::graph::id_map::IdMap;
     use crate::types::graph::id_map::SimpleIdMap;
-    use crate::types::graph::OriginalNodeId;
     use crate::types::graph::RelationshipTopology;
+    use crate::types::graph::{MappedNodeId, OriginalNodeId};
     use crate::types::graph_store::GraphName;
     use crate::types::graph_store::{Capabilities, DatabaseId, DatabaseInfo, DatabaseLocation};
-    use crate::types::prelude::GraphStore;
     use crate::types::random::RandomGraphConfig;
     use crate::types::schema::{Direction, GraphSchema, MutableGraphSchema};
     use std::cmp::Ordering;
@@ -394,11 +236,15 @@ mod tests {
 
         let label_a = NodeLabel::of("A");
         let label_b = NodeLabel::of("B");
+        let source_label = NodeLabel::of("Source");
+        let target_label = NodeLabel::of("Target");
         let rel_type = RelationshipType::of("R");
 
         let mut schema = MutableGraphSchema::empty();
         schema.node_schema_mut().add_label(label_a.clone());
         schema.node_schema_mut().add_label(label_b.clone());
+        schema.node_schema_mut().add_label(source_label.clone());
+        schema.node_schema_mut().add_label(target_label.clone());
         schema
             .relationship_schema_mut()
             .add_relationship_type(rel_type.clone(), Direction::Directed);
@@ -416,6 +262,11 @@ mod tests {
         id_map.add_node_id_to_label(MappedNodeId::new(1), label_a.clone());
         id_map.add_node_id_to_label(MappedNodeId::new(2), label_b.clone());
         id_map.add_node_id_to_label(MappedNodeId::new(3), label_b.clone());
+
+        id_map.add_node_label(source_label.clone());
+        id_map.add_node_label(target_label.clone());
+        id_map.add_node_id_to_label(MappedNodeId::new(1), source_label.clone());
+        id_map.add_node_id_to_label(MappedNodeId::new(0), target_label.clone());
 
         // Bipartite-ish: 0->2 and 1->2 gives 0 and 1 identical neighborhoods.
         let outgoing = vec![
@@ -454,7 +305,7 @@ mod tests {
             .unwrap()
             .collect();
 
-        assert!(!results.is_empty());
+        assert_eq!(results.len(), 1);
         assert!(results
             .iter()
             .all(|r| { r.source < MappedNodeId::new(2) && r.target < MappedNodeId::new(2) }));
@@ -462,6 +313,49 @@ mod tests {
             (r.source, r.target) == (MappedNodeId::new(0), MappedNodeId::new(1))
                 || (r.source, r.target) == (MappedNodeId::new(1), MappedNodeId::new(0))
         }));
+
+        use crate::algo::similarity::filtered_node_similarity::FilteredNodeSimilarityAlgorithmSpec;
+        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
+        use crate::shell::{
+            components::builtin_component, procedure::ShellProcedureResult, ShellComponentMode,
+        };
+
+        let read_store: Arc<dyn GraphStoreRead> = store.clone();
+        let direct: Vec<_> = crate::procedures::GraphFacade::new(read_store)
+            .filtered_node_similarity()
+            .source_labels(vec![source_label])
+            .target_labels(vec![target_label])
+            .stream()
+            .unwrap()
+            .collect();
+        let expected = vec![(1, 0, 1.0)];
+        assert_eq!(sort_results(direct), expected);
+
+        let spec = FilteredNodeSimilarityAlgorithmSpec::new("g".into());
+        let parsed = spec
+            .parse_config(&serde_json::json!({
+                "sourceNodeLabels": ["Source"],
+                "targetNodeLabels": ["Target"],
+            }))
+            .unwrap();
+        let evaluated = spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test"))
+            .unwrap();
+        assert_eq!(sort_results(evaluated.into_result().similarities), expected);
+
+        let call = builtin_component("filtered_node_similarity")
+            .unwrap()
+            .call(ShellComponentMode::Stream)
+            .with_input("sourceNodeLabel", "Source")
+            .with_input("targetNodeLabel", "Target");
+        let ShellProcedureResult::FilteredNodeSimilarityStream(rows) =
+            crate::procedures::GraphFacade::new(store)
+                .invoke_shell_component(&call)
+                .unwrap()
+        else {
+            panic!("expected filtered similarity stream rows");
+        };
+        assert_eq!(sort_results(rows), expected);
     }
 
     #[test]

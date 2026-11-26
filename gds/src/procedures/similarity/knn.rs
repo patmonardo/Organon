@@ -3,20 +3,19 @@ use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::similarity::knn::storage::KnnSamplerType;
 use crate::algo::similarity::knn::{
-    KnnComputationRuntime, KnnConfig, KnnMutateResult, KnnNnDescentStats, KnnResultBuilder,
-    KnnResultRow, KnnStats, KnnStorageRuntime,
+    KnnConfig, KnnMutateResult, KnnNnDescentStats, KnnResultBuilder, KnnResultRow, KnnStats,
+    KnnStorageRuntime,
 };
 use crate::algo::similarity::knn::{KnnNodePropertySpec, SimilarityMetric};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
-use crate::task::progress::{ProgressTracker, Tasks};
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::task::progress::{ProgressTracker, TaskProgressTracker};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use std::sync::Arc;
 
-// Additional imports for progress tracking
-use crate::task::progress::TaskProgressTracker;
-
-pub struct KnnFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct KnnFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     node_property: String,
     node_properties: Vec<KnnNodePropertySpec>,
@@ -33,7 +32,7 @@ pub struct KnnFacade<Store: GraphStore = DefaultGraphStore> {
     update_threshold: u64,
 }
 
-impl<Store: GraphStore> KnnFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> KnnFacade<Store> {
     pub fn new(graph_store: Arc<Store>, node_property: impl Into<String>) -> Self {
         Self {
             graph_store,
@@ -124,9 +123,17 @@ impl<Store: GraphStore> KnnFacade<Store> {
     }
 
     fn build_config(&self) -> KnnConfig {
+        let mut properties = self.node_properties.clone();
+        let primary = self.node_property.trim();
+        if !properties.is_empty()
+            && !primary.is_empty()
+            && !properties.iter().any(|p| p.name == primary)
+        {
+            properties.insert(0, KnnNodePropertySpec::new(primary, self.metric));
+        }
         KnnConfig {
             node_property: self.node_property.clone(),
-            node_properties: self.node_properties.clone(),
+            node_properties: properties,
             k: self.k,
             sampled_k: self.sampled_k,
             max_iterations: self.max_iterations,
@@ -142,12 +149,17 @@ impl<Store: GraphStore> KnnFacade<Store> {
     }
 
     fn compute_rows_and_nn_stats(self) -> Result<(Vec<KnnResultRow>, KnnNnDescentStats)> {
-        let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("knn".to_string(), self.graph_store.node_count()),
-            self.concurrency,
+        let config = self.build_config();
+        let mut progress = TaskProgressTracker::with_concurrency(
+            KnnStorageRuntime::progress_task(&config),
+            config.concurrency,
         );
-        let termination = TerminationFlag::running_true();
-        self.compute_rows_and_nn_stats_with_context(&mut progress_tracker, &termination)
+        KnnStorageRuntime::execute(
+            self.graph_store.as_ref(),
+            &config,
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 
     fn compute_rows_and_nn_stats_with_context(
@@ -155,68 +167,12 @@ impl<Store: GraphStore> KnnFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<(Vec<KnnResultRow>, KnnNnDescentStats)> {
-        let config = self.build_config();
-        let computation = KnnComputationRuntime::new();
-        let storage = KnnStorageRuntime::new(config.concurrency);
-
-        let (results, nn_stats) = if config.node_properties.is_empty() {
-            storage.compute_single_with_stats(
-                &computation,
-                self.graph_store.as_ref(),
-                &config.node_property,
-                config.k,
-                config
-                    .sampled_k
-                    .unwrap_or_else(|| (config.k + 1) / 2)
-                    .min(config.k),
-                config.max_iterations,
-                config.similarity_cutoff,
-                config.similarity_metric,
-                config.perturbation_rate,
-                config.random_joins,
-                config.update_threshold,
-                config.random_seed,
-                config.initial_sampler,
-                progress_tracker,
-                termination,
-            )?
-        } else {
-            // Multi-property mode should include the primary property passed to `new(...)`.
-            // The `node_properties` list represents additional per-property metric specs.
-            let mut combined: Vec<KnnNodePropertySpec> =
-                Vec::with_capacity(config.node_properties.len() + 1);
-
-            let primary = config.node_property.trim();
-            if !primary.is_empty() && !config.node_properties.iter().any(|p| p.name == primary) {
-                combined.push(KnnNodePropertySpec::new(primary, config.similarity_metric));
-            }
-            combined.extend(config.node_properties.iter().cloned());
-
-            storage.compute_multi_with_stats(
-                &computation,
-                self.graph_store.as_ref(),
-                &combined,
-                config.k,
-                config
-                    .sampled_k
-                    .unwrap_or_else(|| (config.k + 1) / 2)
-                    .min(config.k),
-                config.max_iterations,
-                config.similarity_cutoff,
-                config.perturbation_rate,
-                config.random_joins,
-                config.update_threshold,
-                config.random_seed,
-                config.initial_sampler,
-                progress_tracker,
-                termination,
-            )?
-        };
-
-        Ok((
-            results.into_iter().map(KnnResultRow::from).collect(),
-            nn_stats,
-        ))
+        KnnStorageRuntime::execute(
+            self.graph_store.as_ref(),
+            &self.build_config(),
+            progress_tracker,
+            termination,
+        )
     }
 
     fn compute_rows(self) -> Result<Vec<KnnResultRow>> {
@@ -226,6 +182,14 @@ impl<Store: GraphStore> KnnFacade<Store> {
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = KnnResultRow>>> {
         let rows = self.compute_rows()?;
         Ok(Box::new(rows.into_iter()))
+    }
+
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = KnnResultRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| KnnResultRow {
+            source: MappedNodeId::new(row.source),
+            target: MappedNodeId::new(row.target),
+            similarity: row.similarity,
+        })))
     }
 
     pub fn stream_with_context(
@@ -327,7 +291,6 @@ impl KnnFacade<DefaultGraphStore> {
 mod tests {
     use super::*;
     use crate::types::prelude::DefaultGraphStore;
-    use crate::types::prelude::GraphStore;
     use crate::types::random::RandomGraphConfig;
     use std::cmp::Ordering;
 

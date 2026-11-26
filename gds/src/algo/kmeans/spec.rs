@@ -1,7 +1,11 @@
 //! K-Means config + result types.
 
+use super::KMeansStorageRuntime;
 use crate::config::validation::ConfigError;
-use crate::task::progress::{Task, Tasks};
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::task::concurrency::{Concurrency, TerminationFlag};
+use crate::task::progress::{EmptyTaskRegistryFactory, JobId, Task, TaskProgressTracker, Tasks};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -21,38 +25,37 @@ impl Default for KMeansSamplerType {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct KMeansConfig {
-    #[serde(default)]
     pub k: usize,
 
-    #[serde(default, rename = "maxIterations")]
+    #[serde(rename = "maxIterations")]
     pub max_iterations: u32,
 
     /// Java parity: `deltaSwaps` in [0,1].
     ///
     /// Stop when `iteration > 1 && swaps <= nodeCount * delta_threshold`.
-    #[serde(default, rename = "deltaThreshold")]
+    #[serde(rename = "deltaThreshold")]
     pub delta_threshold: f64,
 
-    #[serde(default, rename = "numberOfRestarts")]
+    #[serde(rename = "numberOfRestarts")]
     pub number_of_restarts: u32,
 
-    #[serde(default, rename = "computeSilhouette")]
+    #[serde(rename = "computeSilhouette")]
     pub compute_silhouette: bool,
 
-    #[serde(default)]
     pub concurrency: usize,
 
-    #[serde(default, rename = "nodeProperty")]
+    #[serde(rename = "nodeProperty")]
     pub node_property: String,
 
-    #[serde(default, rename = "samplerType")]
+    #[serde(rename = "samplerType")]
     pub sampler_type: KMeansSamplerType,
 
-    #[serde(default, rename = "seedCentroids")]
+    #[serde(rename = "seedCentroids")]
     pub seed_centroids: Vec<Vec<f64>>,
 
-    #[serde(default, rename = "randomSeed")]
+    #[serde(rename = "randomSeed")]
     pub random_seed: Option<u64>,
 }
 
@@ -237,5 +240,31 @@ impl KMeansResultBuilder {
 
     pub fn execution_time_ms(&self) -> u64 {
         self.result.execution_time.as_millis() as u64
+    }
+}
+
+define_algorithm_spec! {
+    name: "kmeans",
+    output_type: KMeansResult,
+    config_type: KMeansConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let parsed: KMeansConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Config parsing failed: {error}")))?;
+        let task = kmeans_progress_task(
+            graph_store.node_count(),
+            parsed.number_of_restarts,
+            parsed.compute_silhouette,
+        );
+        let mut progress = TaskProgressTracker::with_registry(
+            task,
+            Concurrency::of(parsed.concurrency.max(1)),
+            JobId::new(),
+            &EmptyTaskRegistryFactory,
+        );
+        KMeansStorageRuntime::new()
+            .execute(graph_store, &parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

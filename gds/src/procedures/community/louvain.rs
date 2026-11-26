@@ -16,6 +16,8 @@ use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{ProgressTracker, TaskRegistry, Tasks};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -26,20 +28,20 @@ use std::time::Instant;
 
 /// Per-node Louvain assignment row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct LouvainRow {
-    pub node_id: u64,
+pub struct LouvainRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub community_id: u64,
 }
 
 /// Louvain algorithm facade.
 #[derive(Clone)]
-pub struct LouvainFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct LouvainFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: LouvainConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> LouvainFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> LouvainFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -123,6 +125,18 @@ impl<Store: GraphStore> LouvainFacade<Store> {
         self
     }
 
+    /// Select Link types for the undirected graph view. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
+    /// Use the selected Link column as weights. Null values carry zero weight.
+    pub fn relationship_weight_property(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_owned());
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
@@ -139,6 +153,20 @@ impl<Store: GraphStore> LouvainFacade<Store> {
                 community_id,
             });
         Ok(Box::new(iter))
+    }
+
+    /// Stream graph-local node IDs alongside their numeric community labels.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = LouvainRow<MappedNodeId>>>> {
+        let result = self.compute()?;
+        Ok(Box::new(result.data.into_iter().enumerate().map(
+            |(index, community_id)| {
+                LouvainRow {
+                    node_id: MappedNodeId::try_from(index)
+                        .expect("graph node count must fit mapped ID space"),
+                    community_id,
+                }
+            },
+        )))
     }
 
     pub fn stream_with_context(
@@ -202,8 +230,7 @@ impl<Store: GraphStore> LouvainFacade<Store> {
     fn compute(&self) -> Result<LouvainResult> {
         self.validate()?;
 
-        let storage =
-            LouvainStorageRuntime::new(self.graph_store.as_ref(), self.config.concurrency)?;
+        let storage = LouvainStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
         let termination_flag = TerminationFlag::default();
 
         let mut progress_tracker = super::progress_tracker(
@@ -224,8 +251,7 @@ impl<Store: GraphStore> LouvainFacade<Store> {
         termination_flag: &TerminationFlag,
     ) -> Result<LouvainResult> {
         self.validate()?;
-        let storage =
-            LouvainStorageRuntime::new(self.graph_store.as_ref(), self.config.concurrency)?;
+        let storage = LouvainStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
         self.compute_with_storage_context(&storage, progress_tracker, termination_flag)
     }
 
@@ -272,7 +298,7 @@ impl LouvainFacade<DefaultGraphStore> {
 
         let result = self.compute()?;
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
         let longs: Vec<i64> = result.data.into_iter().map(|c| c as i64).collect();
@@ -281,7 +307,7 @@ impl LouvainFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels: HashSet<NodeLabel> = new_store.node_labels();
+        let labels: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels, property_name.to_string(), values)
             .map_err(|e| {

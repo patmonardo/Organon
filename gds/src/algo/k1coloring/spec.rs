@@ -1,6 +1,5 @@
 //! K1-Coloring algorithm specification
 
-use crate::algo::k1coloring::K1ColoringComputationRuntime;
 use crate::algo::k1coloring::K1ColoringStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::core::utils::partition::DEFAULT_BATCH_SIZE;
@@ -15,7 +14,7 @@ use crate::task::progress::TaskProgressTracker;
 use crate::task::progress::Tasks;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct K1ColoringConfig {
@@ -27,6 +26,9 @@ pub struct K1ColoringConfig {
 
     #[serde(default = "default_min_batch_size", rename = "minBatchSize")]
     pub min_batch_size: usize,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -47,6 +49,7 @@ impl Default for K1ColoringConfig {
             concurrency: default_concurrency(),
             max_iterations: default_max_iterations(),
             min_batch_size: default_min_batch_size(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -82,22 +85,9 @@ impl crate::config::ValidatedConfig for K1ColoringConfig {
 }
 
 pub fn k1coloring_progress_task(node_count: usize, max_iterations: u64) -> Task {
-    let supplier = Arc::new(move || {
-        vec![
-            Arc::new(
-                Tasks::leaf_with_volume("color nodes".to_string(), node_count)
-                    .base()
-                    .clone(),
-            ),
-            Arc::new(
-                Tasks::leaf_with_volume("validate nodes".to_string(), node_count)
-                    .base()
-                    .clone(),
-            ),
-        ]
-    });
-
-    Tasks::iterative_dynamic("k1coloring".to_string(), supplier, max_iterations as usize)
+    let iterations = usize::try_from(max_iterations).unwrap_or(usize::MAX);
+    let volume = node_count.saturating_mul(iterations).saturating_mul(2);
+    Tasks::leaf_with_volume("k1coloring".to_owned(), volume)
         .base()
         .clone()
 }
@@ -182,43 +172,18 @@ define_algorithm_spec! {
     output_type: K1ColoringResult,
     config_type: K1ColoringConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: K1ColoringConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = Instant::now();
-
-        let storage = K1ColoringStorageRuntime::new(graph_store)?;
-        let node_count = storage.node_count();
-
-        let task = k1coloring_progress_task(node_count, parsed.max_iterations);
-        let registry_factory = EmptyTaskRegistryFactory;
+        let storage = K1ColoringStorageRuntime::for_config(graph_store, &parsed)?;
         let mut progress = TaskProgressTracker::with_registry(
-            task,
-            Concurrency::of(parsed.concurrency.max(1)),
+            storage.progress_task(&parsed),
+            Concurrency::of(parsed.concurrency),
             JobId::new(),
-            &registry_factory,
+            &EmptyTaskRegistryFactory,
         );
-        let termination_flag = TerminationFlag::default();
-
-        let mut runtime = K1ColoringComputationRuntime::new(node_count as usize, parsed.max_iterations)
-            .concurrency(parsed.concurrency);
-
-        let mut result = storage.compute_k1coloring(
-            &mut runtime,
-            &parsed,
-            &mut progress,
-            &termination_flag,
-        )?;
-
-        result.node_count = storage.node_count();
-        result.execution_time = start.elapsed();
-
-        Ok(result)
+        storage.execute(&parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

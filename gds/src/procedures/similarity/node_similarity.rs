@@ -2,103 +2,77 @@ use crate::algo::algorithms::similarity::build_similarity_relationship_store;
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::similarity::node_similarity::{
-    NodeSimilarityComputationRuntime, NodeSimilarityConfig, NodeSimilarityMetric,
-    NodeSimilarityMutateResult, NodeSimilarityResult, NodeSimilarityResultBuilder,
-    NodeSimilarityStats, NodeSimilarityStorageRuntime,
+    NodeSimilarityConfig, NodeSimilarityMetric, NodeSimilarityMutateResult, NodeSimilarityResult,
+    NodeSimilarityResultBuilder, NodeSimilarityStats, NodeSimilarityStorageRuntime,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
-use crate::task::progress::{ProgressTracker, Tasks};
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
-use std::collections::{HashMap, HashSet};
+use crate::task::progress::{ProgressTracker, TaskProgressTracker};
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use std::sync::Arc;
 
-// Additional imports for progress tracking and similarity stats
-use crate::task::progress::TaskProgressTracker;
-
-pub struct NodeSimilarityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct NodeSimilarityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
-    metric: NodeSimilarityMetric,
-    similarity_cutoff: f64,
-    top_k: usize,
-    top_n: usize,
-    concurrency: usize,
-    weight_property: Option<String>,
+    config: NodeSimilarityConfig,
 }
 
-impl<Store: GraphStore> NodeSimilarityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> NodeSimilarityFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
-            metric: NodeSimilarityMetric::Jaccard, // Default
-            similarity_cutoff: 0.1,                // Default from GDS
-            top_k: 10,
-            top_n: 0,
-            concurrency: 4,
-            weight_property: None,
+            config: NodeSimilarityConfig::default(),
         }
     }
 
     pub fn metric(mut self, metric: NodeSimilarityMetric) -> Self {
-        self.metric = metric;
+        self.config.similarity_metric = metric;
         self
     }
 
     pub fn similarity_cutoff(mut self, cutoff: f64) -> Self {
-        self.similarity_cutoff = cutoff;
+        self.config.similarity_cutoff = cutoff;
         self
     }
 
     pub fn top_k(mut self, k: usize) -> Self {
-        self.top_k = k;
+        self.config.top_k = k;
         self
     }
 
     pub fn top_n(mut self, n: usize) -> Self {
-        self.top_n = n;
+        self.config.top_n = n;
         self
     }
 
     pub fn concurrency(mut self, concurrency: usize) -> Self {
-        self.concurrency = concurrency;
+        self.config.concurrency = concurrency;
         self
     }
 
     pub fn weight_property(mut self, property: String) -> Self {
-        self.weight_property = Some(property);
+        self.config.weight_property = Some(property);
+        self
+    }
+
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
         self
     }
 
     fn validate(&self) -> Result<()> {
-        ConfigValidator::in_range(self.similarity_cutoff, 0.0, 1.0, "similarity_cutoff")?;
-        ConfigValidator::in_range(self.top_k as f64, 1.0, 1_000_000.0, "top_k")?;
-        ConfigValidator::in_range(self.top_n as f64, 0.0, 1_000_000.0, "top_n")?;
-        ConfigValidator::in_range(self.concurrency as f64, 1.0, 1_000_000.0, "concurrency")?;
-        if let Some(prop) = &self.weight_property {
-            ConfigValidator::non_empty_string(prop, "weight_property")?;
-        }
-        Ok(())
-    }
-
-    fn build_config(&self) -> NodeSimilarityConfig {
-        NodeSimilarityConfig {
-            similarity_metric: self.metric,
-            similarity_cutoff: self.similarity_cutoff,
-            top_k: self.top_k,
-            top_n: self.top_n,
-            concurrency: self.concurrency,
-            weight_property: self.weight_property.clone(),
-        }
+        self.config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))
     }
 
     fn compute_results(&self) -> Result<(Vec<NodeSimilarityResult>, std::time::Duration)> {
         let node_count = self.graph_store.node_count();
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("node_similarity".to_string(), node_count),
-            self.concurrency,
+            NodeSimilarityStorageRuntime::progress_task(node_count),
+            self.config.concurrency,
         );
         let termination = TerminationFlag::running_true();
 
@@ -112,69 +86,12 @@ impl<Store: GraphStore> NodeSimilarityFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination: &TerminationFlag,
     ) -> Result<(Vec<NodeSimilarityResult>, std::time::Duration, u64)> {
-        self.validate()?;
-        let rel_types: HashSet<RelationshipType> = self.graph_store.relationship_types();
-
-        let graph = if let Some(prop) = self.weight_property.as_ref() {
-            // Provide an explicit selector for every relationship type so DefaultGraph
-            // will NOT auto-select unrelated properties when the requested key is missing.
-            let selectors = rel_types
-                .iter()
-                .cloned()
-                .map(|t| (t, prop.clone()))
-                .collect::<HashMap<_, _>>();
-
-            self.graph_store
-                .get_graph_with_types_selectors_and_orientation(
-                    &rel_types,
-                    &selectors,
-                    Orientation::Natural,
-                )
-                .map_err(|e| AlgorithmError::InvalidGraph(e.to_string()))?
-        } else {
-            self.graph_store
-                .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
-                .map_err(|e| AlgorithmError::InvalidGraph(e.to_string()))?
-        };
-
-        let node_count = graph.node_count();
-        progress_tracker.begin_subtask_with_volume(node_count);
-
-        let config = self.build_config();
-        let storage = NodeSimilarityStorageRuntime::new(config.concurrency);
-        let computation = NodeSimilarityComputationRuntime::new();
-        let on_sources_done = Arc::new(|_n: usize| {});
-
-        let start = std::time::Instant::now();
-        let report = match storage.compute_report(
-            &computation,
-            graph.as_ref(),
-            &config,
+        NodeSimilarityStorageRuntime::execute(
+            self.graph_store.as_ref(),
+            &self.config,
+            progress_tracker,
             termination,
-            on_sources_done,
-        ) {
-            Ok(report) => report,
-            Err(e) => {
-                progress_tracker.end_subtask_with_failure();
-                return Err(AlgorithmError::Execution(format!(
-                    "Node similarity terminated: {e}"
-                )));
-            }
-        };
-
-        progress_tracker.log_progress(report.completed_sources);
-
-        progress_tracker.end_subtask();
-
-        Ok((
-            report
-                .results
-                .into_iter()
-                .map(NodeSimilarityResult::from)
-                .collect(),
-            start.elapsed(),
-            report.compared_nodes,
-        ))
+        )
     }
 
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = NodeSimilarityResult>>> {
@@ -195,8 +112,8 @@ impl<Store: GraphStore> NodeSimilarityFacade<Store> {
     pub fn stats(self) -> Result<NodeSimilarityStats> {
         let node_count = self.graph_store.node_count();
         let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("node_similarity".to_string(), node_count),
-            self.concurrency,
+            NodeSimilarityStorageRuntime::progress_task(node_count),
+            self.config.concurrency,
         );
         let termination = TerminationFlag::running_true();
         self.stats_with_context(&mut progress_tracker, &termination)
@@ -213,25 +130,7 @@ impl<Store: GraphStore> NodeSimilarityFacade<Store> {
     }
 
     pub fn estimate_memory(&self) -> MemoryRange {
-        let node_count = self.graph_store.node_count();
-
-        // Worst-case output is bounded by top_k per node.
-        let pair_count = node_count.saturating_mul(self.top_k);
-
-        // Results + scratch arrays for weights/accumulators.
-        let results_memory = pair_count * 32;
-        let per_node_scratch = node_count * 32;
-
-        // Weight property access can add additional per-node scratch.
-        let weight_memory = if self.weight_property.is_some() {
-            node_count * 8
-        } else {
-            0
-        };
-
-        let total = results_memory + per_node_scratch + weight_memory;
-        let overhead = total / 5;
-        MemoryRange::of_range(total, total + overhead)
+        NodeSimilarityStorageRuntime::estimate_memory(self.graph_store.as_ref(), &self.config)
     }
 }
 
@@ -280,7 +179,6 @@ impl NodeSimilarityFacade<DefaultGraphStore> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::prelude::GraphStore;
     use crate::types::random::RandomGraphConfig;
     use std::cmp::Ordering;
 

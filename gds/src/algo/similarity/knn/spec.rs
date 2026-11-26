@@ -1,13 +1,12 @@
 use super::metrics::{KnnNodePropertySpec, SimilarityMetric};
 use super::KnnSamplerType;
 use super::KnnStorageRuntime;
-use super::{KnnComputationResult, KnnComputationRuntime, KnnNnDescentStats};
+use super::{KnnComputationResult, KnnNnDescentStats};
 use crate::algo::algorithms::similarity::similarity_stats;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
-use crate::task::progress::Tasks;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -16,46 +15,47 @@ use std::time::Duration;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KnnConfig {
     /// Single-property mode (backwards-compatible).
+    #[serde(default, alias = "nodeProperty")]
     pub node_property: String,
 
     /// Multi-property mode: if non-empty, this takes precedence over `node_property`.
-    #[serde(default)]
+    #[serde(default, alias = "nodeProperties")]
     pub node_properties: Vec<KnnNodePropertySpec>,
-    #[serde(default = "default_k")]
+    #[serde(default = "default_k", alias = "topK")]
     pub k: usize,
 
     /// NN-Descent sampledK (how many "new" neighbors to explore per iteration).
     ///
     /// If omitted, defaults to `ceil(k / 2)`.
-    #[serde(default)]
+    #[serde(default, alias = "sampledK")]
     pub sampled_k: Option<usize>,
 
     /// Max iterations for NN-Descent.
-    #[serde(default = "default_max_iterations")]
+    #[serde(default = "default_max_iterations", alias = "maxIterations")]
     pub max_iterations: usize,
 
     /// Initial sampling strategy.
-    #[serde(default)]
+    #[serde(default, alias = "initialSampler")]
     pub initial_sampler: KnnSamplerType,
 
     /// Optional random seed (used for sampling and random joins).
-    #[serde(default)]
+    #[serde(default, alias = "randomSeed")]
     pub random_seed: Option<u64>,
 
     /// Perturbation rate for accepting non-improving neighbors.
-    #[serde(default = "default_perturbation_rate")]
+    #[serde(default = "default_perturbation_rate", alias = "perturbationRate")]
     pub perturbation_rate: f64,
 
     /// Random joins per node per iteration.
-    #[serde(default = "default_random_joins")]
+    #[serde(default = "default_random_joins", alias = "randomJoins")]
     pub random_joins: usize,
 
     /// Convergence update threshold (stop when updates per-iteration <= threshold).
-    #[serde(default = "default_update_threshold")]
+    #[serde(default = "default_update_threshold", alias = "updateThreshold")]
     pub update_threshold: u64,
-    #[serde(default)]
+    #[serde(default, alias = "similarityMetric")]
     pub similarity_metric: SimilarityMetric,
-    #[serde(default = "default_cutoff")]
+    #[serde(default = "default_cutoff", alias = "similarityCutoff")]
     pub similarity_cutoff: f64,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
@@ -104,7 +104,7 @@ impl Default for KnnConfig {
 }
 
 impl KnnConfig {
-    fn validate(&self) -> Result<(), AlgorithmError> {
+    pub(crate) fn validate(&self) -> Result<(), AlgorithmError> {
         if self.k == 0 {
             return Err(AlgorithmError::InvalidGraph("`k` must be > 0".to_string()));
         }
@@ -114,7 +114,7 @@ impl KnnConfig {
             ));
         }
         if self.node_properties.is_empty() {
-            if self.node_property.is_empty() {
+            if self.node_property.trim().is_empty() {
                 return Err(AlgorithmError::InvalidGraph(
                     "Missing `node_property` (or provide `node_properties`)".to_string(),
                 ));
@@ -133,9 +133,9 @@ impl KnnConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KnnResultRow {
-    pub source: u64,
-    pub target: u64,
+pub struct KnnResultRow<NodeId = u64> {
+    pub source: NodeId,
+    pub target: NodeId,
     pub similarity: f64,
 }
 
@@ -273,67 +273,19 @@ impl<'a> KnnResultBuilder<'a> {
 define_algorithm_spec! {
     name: "knn",
     output_type: KnnAlgorithmResult,
+    config_type: KnnConfig,
     projection_hint: Dense,
     modes: [Stream, Stats],
     execute: |_self, graph_store, config_input, _context| {
         let parsed: KnnConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to parse config: {e}")))?;
 
-        parsed.validate()?;
-
-        let storage = KnnStorageRuntime::new(parsed.concurrency);
-        let computation = KnnComputationRuntime::new();
-
-        let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("knn".to_string(), graph_store.node_count()),
-            parsed.concurrency,
+        let mut progress = TaskProgressTracker::with_concurrency(
+            KnnStorageRuntime::progress_task(&parsed), parsed.concurrency,
         );
-        let termination = TerminationFlag::running_true();
-
-        let results = if parsed.node_properties.is_empty() {
-            storage.compute_single(
-                &computation,
-                graph_store,
-                &parsed.node_property,
-                parsed.k,
-                parsed
-                    .sampled_k
-                    .unwrap_or_else(|| (parsed.k + 1) / 2)
-                    .min(parsed.k),
-                parsed.max_iterations,
-                parsed.similarity_cutoff,
-                parsed.similarity_metric,
-                parsed.perturbation_rate,
-                parsed.random_joins,
-                parsed.update_threshold,
-                parsed.random_seed,
-                parsed.initial_sampler,
-                &mut progress_tracker,
-                &termination,
-            )?
-        } else {
-            storage.compute_multi(
-                &computation,
-                graph_store,
-                &parsed.node_properties,
-                parsed.k,
-                parsed
-                    .sampled_k
-                    .unwrap_or_else(|| (parsed.k + 1) / 2)
-                    .min(parsed.k),
-                parsed.max_iterations,
-                parsed.similarity_cutoff,
-                parsed.perturbation_rate,
-                parsed.random_joins,
-                parsed.update_threshold,
-                parsed.random_seed,
-                parsed.initial_sampler,
-                &mut progress_tracker,
-                &termination,
-            )?
-        };
-
-        let rows: Vec<KnnResultRow> = results.into_iter().map(KnnResultRow::from).collect();
+        let (rows, _) = KnnStorageRuntime::execute(
+            graph_store, &parsed, &mut progress, &TerminationFlag::running_true(),
+        )?;
         Ok(KnnAlgorithmResult::new(rows))
     }
 }

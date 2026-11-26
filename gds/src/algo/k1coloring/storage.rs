@@ -3,17 +3,18 @@
 //! The algorithm operates over an undirected graph view; storage is a thin adapter
 //! that provides neighbor iteration helpers.
 
-use super::spec::{K1ColoringConfig, K1ColoringResult};
+use super::spec::{k1coloring_progress_task, K1ColoringConfig, K1ColoringResult};
 use super::K1ColoringComputationRuntime;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::ProgressTracker;
+use crate::task::progress::{ProgressTracker, Task};
 use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::HashSet;
 use std::sync::Arc;
+use std::time::Instant;
 
 use crate::types::graph::Graph;
 
@@ -23,10 +24,29 @@ pub struct K1ColoringStorageRuntime {
 }
 
 impl K1ColoringStorageRuntime {
-    pub fn new<G: GraphStore>(graph_store: &G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
+    pub fn new(graph_store: &(impl GraphStoreRead + ?Sized)) -> Result<Self, AlgorithmError> {
+        Self::with_types(graph_store, &HashSet::new())
+    }
+
+    pub fn for_config(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &K1ColoringConfig,
+    ) -> Result<Self, AlgorithmError> {
+        config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        let rel_types = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        Self::with_types(graph_store, &rel_types)
+    }
+
+    fn with_types(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        rel_types: &HashSet<RelationshipType>,
+    ) -> Result<Self, AlgorithmError> {
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
+            .get_graph_with_types_and_orientation(rel_types, Orientation::Undirected)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
         Ok(Self { graph })
     }
@@ -36,7 +56,23 @@ impl K1ColoringStorageRuntime {
     }
 
     pub fn node_count(&self) -> usize {
-        self.graph.node_count() as usize
+        self.graph.node_count()
+    }
+
+    pub(crate) fn progress_task(&self, config: &K1ColoringConfig) -> Task {
+        k1coloring_progress_task(self.node_count(), config.max_iterations)
+    }
+
+    pub(crate) fn execute(
+        &self,
+        config: &K1ColoringConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<K1ColoringResult, AlgorithmError> {
+        let mut computation =
+            K1ColoringComputationRuntime::new(self.node_count(), config.max_iterations)
+                .concurrency(config.concurrency);
+        self.compute_k1coloring(&mut computation, config, progress, termination)
     }
 
     /// Controller entrypoint: owns graph access, progress/termination, and delegates state to computation.
@@ -47,26 +83,18 @@ impl K1ColoringStorageRuntime {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<K1ColoringResult, AlgorithmError> {
-        let node_count = self.graph.node_count() as usize;
-        if node_count == 0 {
-            return Ok(K1ColoringResult {
-                colors: Vec::new(),
-                ran_iterations: 0,
-                did_converge: true,
-                node_count: 0,
-                execution_time: std::time::Duration::default(),
-            });
+        let start = Instant::now();
+        if !termination_flag.running() {
+            return Err(AlgorithmError::Execution("k1coloring terminated".into()));
         }
-
+        let node_count = self.node_count();
         progress_tracker.begin_subtask();
 
-        let fallback = self.graph.default_property_value();
-        let graph = Arc::clone(&self.graph);
-        let neighbors = move |node_idx: usize| -> Vec<usize> {
+        let neighbors = |node_idx: usize| -> Vec<usize> {
             let node_id = MappedNodeId::try_from(node_idx)
                 .expect("graph node count must fit the mapped ID domain");
-            graph
-                .stream_relationships(node_id, fallback)
+            self.graph
+                .stream_relationships(node_id, 0.0)
                 .map(|cursor| cursor.target_id())
                 .map(|target| {
                     target
@@ -77,19 +105,13 @@ impl K1ColoringStorageRuntime {
         };
 
         let run = computation.compute(node_count, neighbors, termination_flag, |step| {
-            if step.colored > 0 {
-                progress_tracker
-                    .begin_subtask_with_description_and_volume("color nodes", step.colored);
-                progress_tracker.log_progress(step.colored);
-                progress_tracker.end_subtask_with_description("color nodes");
-            }
-            if step.validated > 0 {
-                progress_tracker
-                    .begin_subtask_with_description_and_volume("validate nodes", step.validated);
-                progress_tracker.log_progress(step.validated);
-                progress_tracker.end_subtask_with_description("validate nodes");
-            }
+            progress_tracker.log_progress(step.colored.saturating_add(step.validated));
         });
+
+        if !termination_flag.running() {
+            progress_tracker.end_subtask_with_failure();
+            return Err(AlgorithmError::Execution("k1coloring terminated".into()));
+        }
 
         progress_tracker.end_subtask();
 
@@ -98,7 +120,7 @@ impl K1ColoringStorageRuntime {
             ran_iterations: run.ran_iterations,
             did_converge: run.did_converge,
             node_count,
-            execution_time: std::time::Duration::default(),
+            execution_time: start.elapsed(),
         })
     }
 }

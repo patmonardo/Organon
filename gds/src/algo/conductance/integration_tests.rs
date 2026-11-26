@@ -67,16 +67,16 @@ fn conductance_matches_expected_small_graph() {
     // 2 -> 0 (external for community 1)
     let mut store = make_store(vec![vec![node(1)], vec![node(2)], vec![node(0)]]);
 
-    // community ids: [0,0,1]
+    // Community IDs can be sparse and need not fit the mapped Node ID domain.
     store
-        .add_node_property_i64("community".to_string(), vec![0, 0, 1])
+        .add_node_property_i64("community".to_string(), vec![0, 0, i64::MAX])
         .expect("add community property");
 
     let config = ConductanceConfig {
         concurrency: 2,
         min_batch_size: 1,
-        has_relationship_weight_property: false,
         community_property: "community".to_string(),
+        ..ConductanceConfig::default()
     };
 
     let storage = ConductanceStorageRuntime::new();
@@ -102,8 +102,16 @@ fn conductance_matches_expected_small_graph() {
 
     // Community 0: internal=1, external=1 => 0.5
     assert!((result.community_conductances.get(&0).unwrap() - 0.5).abs() < 1e-12);
-    // Community 1: internal=0, external=1 => 1.0
-    assert!((result.community_conductances.get(&1).unwrap() - 1.0).abs() < 1e-12);
+    // Largest community ID: internal=0, external=1 => 1.0
+    assert!(
+        (result
+            .community_conductances
+            .get(&(i64::MAX as u64))
+            .unwrap()
+            - 1.0)
+            .abs()
+            < 1e-12
+    );
     // Global avg: (0.5 + 1.0) / 2 = 0.75
     assert!((result.global_average_conductance - 0.75).abs() < 1e-12);
 }
@@ -119,8 +127,8 @@ fn negative_target_community_counts_as_external() {
     let config = ConductanceConfig {
         concurrency: 2,
         min_batch_size: 1,
-        has_relationship_weight_property: false,
         community_property: "community".to_string(),
+        ..ConductanceConfig::default()
     };
 
     let storage = ConductanceStorageRuntime::new();

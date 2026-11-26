@@ -6,15 +6,15 @@
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::modularity::{
-    ModularityComputationRuntime, ModularityConfig, ModularityMutateResult,
-    ModularityMutationSummary, ModularityResult, ModularityResultBuilder, ModularityStats,
-    ModularityStorageRuntime,
+    ModularityConfig, ModularityMutateResult, ModularityMutationSummary, ModularityResult,
+    ModularityResultBuilder, ModularityStats, ModularityStorageRuntime,
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
-use crate::task::progress::{TaskRegistry, Tasks};
+use crate::task::progress::TaskRegistry;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -22,7 +22,6 @@ use crate::types::schema::NodeLabel;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// Result row for modularity stream mode
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -35,13 +34,13 @@ pub struct ModularityRow {
 
 /// Modularity algorithm facade
 #[derive(Clone)]
-pub struct ModularityFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct ModularityFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: ModularityConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> ModularityFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> ModularityFacade<Store> {
     pub fn new(graph_store: Arc<Store>, community_property: String) -> Self {
         Self {
             graph_store,
@@ -87,6 +86,18 @@ impl<Store: GraphStore> ModularityFacade<Store> {
         self
     }
 
+    /// Select Link types to include. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
+    /// Read weights from this Link column. Null values contribute zero weight.
+    pub fn relationship_weight_property(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_owned());
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
@@ -99,30 +110,18 @@ impl<Store: GraphStore> ModularityFacade<Store> {
     }
 
     fn compute(&self) -> Result<ModularityResult> {
-        self.validate()?;
-        let start = Instant::now();
-
-        let storage = ModularityStorageRuntime::new(self.graph_store.as_ref())?;
-        let computation = ModularityComputationRuntime::new();
-        let termination_flag = TerminationFlag::default();
-
-        let mut progress_tracker = super::progress_tracker(
-            Tasks::leaf_with_volume("modularity".to_string(), storage.node_count()),
+        let storage =
+            ModularityStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
+        let mut progress = super::progress_tracker(
+            storage.progress_task(),
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let result = storage.compute_modularity(
-            &computation,
+        storage.execute(
             &self.config,
-            &mut progress_tracker,
-            &termination_flag,
-        )?;
-
-        Ok(ModularityResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 
     /// Stream mode: yields modularity per community
@@ -192,17 +191,18 @@ impl ModularityFacade<DefaultGraphStore> {
 
         let result = self.compute()?;
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
-        let community_props = self
-            .graph_store
-            .node_property_values(&self.config.community_property)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!(
-                    "Modularity mutate failed to load community property: {e}"
-                ))
-            })?;
+        let community_props = GraphStoreRead::node_property_values(
+            self.graph_store.as_ref(),
+            &self.config.community_property,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!(
+                "Modularity mutate failed to load community property: {e}"
+            ))
+        })?;
 
         let modularity_map: HashMap<u64, f64> = result
             .community_modularities
@@ -234,7 +234,7 @@ impl ModularityFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels_set: HashSet<NodeLabel> = new_store.node_labels();
+        let labels_set: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels_set, property_name.to_string(), values)
             .map_err(|e| {

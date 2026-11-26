@@ -1,4 +1,6 @@
 use super::spec::{CommunityModularity, ModularityResult};
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::task::concurrency::TerminationFlag;
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -23,23 +25,33 @@ impl ModularityComputationRuntime {
         get_community: impl Fn(usize) -> Option<u64>,
         get_neighbors: impl Fn(usize) -> Vec<(usize, f64)>,
     ) -> ModularityResult {
-        if node_count == 0 {
-            return ModularityResult {
-                node_count,
-                total_relationship_weight: 0.0,
-                total_modularity: 0.0,
-                community_count: 0,
-                community_modularities: Vec::new(),
-                execution_time: Duration::default(),
-            };
-        }
+        self.compute_with_controls(
+            node_count,
+            get_community,
+            get_neighbors,
+            &TerminationFlag::running_true(),
+        )
+        .expect("valid modularity inputs")
+    }
 
+    pub(crate) fn compute_with_controls<Neighbors>(
+        &self,
+        node_count: usize,
+        get_community: impl Fn(usize) -> Option<u64>,
+        get_neighbors: impl Fn(usize) -> Neighbors,
+        termination: &TerminationFlag,
+    ) -> Result<ModularityResult, AlgorithmError>
+    where
+        Neighbors: IntoIterator<Item = (usize, f64)>,
+    {
+        check_running(termination)?;
         // Map arbitrary community ids to dense indices.
         let mut community_to_index: HashMap<u64, usize> = HashMap::new();
         let mut index_to_community: Vec<u64> = Vec::new();
 
         let mut node_community_index: Vec<Option<usize>> = vec![None; node_count];
         for node in 0..node_count {
+            check_running(termination)?;
             if let Some(comm) = get_community(node) {
                 let idx = *community_to_index.entry(comm).or_insert_with(|| {
                     let next = index_to_community.len();
@@ -52,42 +64,53 @@ impl ModularityComputationRuntime {
 
         let community_count = index_to_community.len();
         if community_count == 0 {
-            return ModularityResult {
+            return Ok(ModularityResult {
                 node_count,
                 total_relationship_weight: 0.0,
                 total_modularity: 0.0,
                 community_count: 0,
                 community_modularities: Vec::new(),
                 execution_time: Duration::default(),
-            };
+            });
         }
 
         let mut inside_weight: Vec<f64> = vec![0.0; community_count];
         let mut community_degree: Vec<f64> = vec![0.0; community_count];
         let mut total_relationship_weight = 0.0;
 
-        for node in 0..node_count {
-            let Some(node_comm_idx) = node_community_index[node] else {
-                // Nodes without a community are ignored (parity with Java behavior where missing/invalid seed is mapped out).
+        for (node, community) in node_community_index.iter().copied().enumerate() {
+            check_running(termination)?;
+            let Some(community) = community else {
                 continue;
             };
 
-            let neighbors = get_neighbors(node);
-            let mut node_degree = 0.0;
-
-            for (nbr, w) in neighbors {
-                node_degree += w;
-                if nbr < node_count {
-                    if let Some(nbr_comm_idx) = node_community_index[nbr] {
-                        if nbr_comm_idx == node_comm_idx {
-                            inside_weight[node_comm_idx] += w;
-                        }
-                    }
+            // Both endpoints must belong to the scored subgraph.
+            let mut degree = 0.0;
+            for (neighbor, weight) in get_neighbors(node) {
+                check_running(termination)?;
+                let Some(neighbor_community) =
+                    node_community_index.get(neighbor).copied().flatten()
+                else {
+                    continue;
+                };
+                if !weight.is_finite() || weight < 0.0 {
+                    return Err(AlgorithmError::InvalidGraph(format!(
+                        "modularity requires finite non-negative weights, found {weight} on {node} to {neighbor}"
+                    )));
+                }
+                degree += weight;
+                if neighbor_community == community {
+                    inside_weight[community] += weight;
                 }
             }
 
-            community_degree[node_comm_idx] += node_degree;
-            total_relationship_weight += node_degree;
+            community_degree[community] += degree;
+            total_relationship_weight += degree;
+        }
+        if !total_relationship_weight.is_finite() {
+            return Err(AlgorithmError::InvalidGraph(
+                "modularity total relationship weight exceeds the finite range".into(),
+            ));
         }
 
         // Using the standard modularity decomposition:
@@ -107,14 +130,22 @@ impl ModularityComputationRuntime {
             });
         }
 
-        ModularityResult {
+        Ok(ModularityResult {
             node_count,
             total_relationship_weight,
             total_modularity,
             community_count,
             community_modularities,
             execution_time: Duration::default(),
-        }
+        })
+    }
+}
+
+pub(super) fn check_running(termination: &TerminationFlag) -> Result<(), AlgorithmError> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err(AlgorithmError::Execution("modularity terminated".into()))
     }
 }
 

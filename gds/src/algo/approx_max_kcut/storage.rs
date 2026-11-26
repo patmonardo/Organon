@@ -1,18 +1,16 @@
-//! ApproxMaxKCut storage runtime.
-//!
-//! Acts as the controller: obtains the undirected (natural) graph view, builds
-//! adjacency once, tracks progress, and hands neighbors to the computation
-//! runtime.
+//! Projects the selected Links and runs the search over their stored directions.
 
+use super::computation::check_running;
 use super::spec::{ApproxMaxKCutConfig, ApproxMaxKCutResult};
 use super::ApproxMaxKCutComputationRuntime;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;
-use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
-use std::collections::HashSet;
+use crate::types::graph::{Graph, MappedNodeId};
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::ValueType;
+use std::collections::{HashMap, HashSet};
+use std::time::Instant;
 
 #[derive(Debug, Default, Clone)]
 pub struct ApproxMaxKCutStorageRuntime;
@@ -22,85 +20,140 @@ impl ApproxMaxKCutStorageRuntime {
         Self
     }
 
+    pub(crate) fn execute(
+        &self,
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &ApproxMaxKCutConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<ApproxMaxKCutResult, String> {
+        self.compute_approx_max_kcut(
+            &mut ApproxMaxKCutComputationRuntime::new(config.clone()),
+            graph_store,
+            config,
+            progress,
+            termination,
+        )
+    }
+
     pub fn compute_approx_max_kcut(
         &self,
         computation: &mut ApproxMaxKCutComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         config: &ApproxMaxKCutConfig,
-        progress_tracker: &mut dyn ProgressTracker,
-        termination_flag: &TerminationFlag,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
     ) -> Result<ApproxMaxKCutResult, String> {
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
-        let graph_view = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
-            .map_err(|e| format!("failed to build graph view: {e}"))?;
-
-        let node_count = graph_view.node_count();
+        let start = Instant::now();
         config
-            .validate_for_node_count(node_count)
-            .map_err(|e| format!("invalid config: {e}"))?;
+            .validate_for_node_count(graph_store.node_count())
+            .map_err(|error| format!("Invalid config: {error}"))?;
+        check_running(termination)?;
 
-        if node_count == 0 {
-            return Ok(ApproxMaxKCutResult {
-                communities: Vec::new(),
-                cut_cost: 0.0,
-                k: config.k,
-                node_count,
-                execution_time: std::time::Duration::default(),
-            });
-        }
-
-        let default_weight = if config.has_relationship_weight_property {
-            graph_view.default_property_value()
-        } else {
-            1.0
-        };
-
-        progress_tracker.begin_subtask_with_description("ApproxMaxKCut");
-        progress_tracker
-            .begin_subtask_with_description_and_volume("place nodes randomly", node_count);
-        let mut adjacency: Vec<Vec<(usize, f64)>> = vec![Vec::new(); node_count];
-        for node_id in 0..node_count {
-            termination_flag.assert_running();
-            let mapped_node_id = MappedNodeId::try_from(node_id)
-                .map_err(|_| format!("node index {node_id} exceeds the mapped ID domain"))?;
-
-            for cursor in graph_view.stream_relationships(mapped_node_id, default_weight) {
-                let target = cursor.target_id().to_usize().ok_or_else(|| {
-                    format!(
-                        "mapped target {} exceeds the dense index domain",
-                        cursor.target_id()
-                    )
-                })?;
-
-                let weight = if config.has_relationship_weight_property {
-                    cursor.property()
-                } else {
-                    1.0
-                };
-
-                adjacency[node_id].push((target, weight));
+        let mut rel_types: HashSet<_> = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        let mut selectors = HashMap::new();
+        if let Some(property) = &config.relationship_weight_property {
+            if rel_types.is_empty() {
+                rel_types = graph_store.relationship_types();
             }
-
-            progress_tracker.log_progress(1);
+            for kind in &rel_types {
+                let value_type = graph_store
+                    .relationship_property_type(kind, property)
+                    .map_err(|error| {
+                        format!("failed to load Link weight '{property}' for {kind}: {error}")
+                    })?;
+                if !matches!(
+                    value_type,
+                    ValueType::Byte
+                        | ValueType::Short
+                        | ValueType::Int
+                        | ValueType::Long
+                        | ValueType::BigInt
+                        | ValueType::Float
+                        | ValueType::Double
+                        | ValueType::Null
+                ) {
+                    return Err(format!(
+                        "Link weight '{property}' for {kind} must be numeric, found {value_type}"
+                    ));
+                }
+                selectors.insert(kind.clone(), property.clone());
+            }
         }
-        progress_tracker.end_subtask_with_description("place nodes randomly");
+        let graph = graph_store
+            .get_graph_with_types_selectors_and_orientation(
+                &rel_types,
+                &selectors,
+                Orientation::Natural,
+            )
+            .map_err(|error| format!("failed to build graph view: {error}"))?;
 
-        let get_neighbors =
-            |node: usize| -> Vec<(usize, f64)> { adjacency.get(node).cloned().unwrap_or_default() };
-
-        let search_description = if config.vns_max_neighborhood_order > 0 {
-            "variable neighborhood search"
-        } else {
-            "local search"
+        progress.begin_subtask_with_description("ApproxMaxKCut");
+        progress.begin_subtask_with_description_and_volume("read adjacency", graph.node_count());
+        let adjacency = match read_adjacency(graph.as_ref(), config, progress, termination) {
+            Ok(adjacency) => {
+                progress.end_subtask_with_description("read adjacency");
+                adjacency
+            }
+            Err(error) => {
+                progress.end_subtask_with_failure_and_description("read adjacency");
+                return Err(error);
+            }
         };
-        progress_tracker.begin_subtask_with_description_and_volume(search_description, node_count);
-        let result = computation.compute(node_count, get_neighbors);
-        termination_flag.assert_running();
-        progress_tracker.log_progress(node_count);
-        progress_tracker.end_subtask_with_description(search_description);
-        progress_tracker.end_subtask_with_description("ApproxMaxKCut");
 
-        Ok(result)
+        progress.begin_subtask();
+        let result =
+            computation.compute_adjacency(adjacency, termination, || progress.log_progress(1));
+        match result {
+            Ok(result) => {
+                progress.end_subtask();
+                progress.end_subtask_with_description("ApproxMaxKCut");
+                Ok(ApproxMaxKCutResult {
+                    execution_time: start.elapsed(),
+                    ..result
+                })
+            }
+            Err(error) => {
+                progress.end_subtask_with_failure();
+                Err(error)
+            }
+        }
     }
+}
+
+fn read_adjacency(
+    graph: &dyn Graph,
+    config: &ApproxMaxKCutConfig,
+    progress: &mut dyn ProgressTracker,
+    termination: &TerminationFlag,
+) -> Result<Vec<Vec<(usize, f64)>>, String> {
+    let has_selector = config.relationship_weight_property.is_some();
+    let use_weights = has_selector || config.has_relationship_weight_property;
+    let fallback = if config.has_relationship_weight_property && !has_selector {
+        graph.default_property_value()
+    } else {
+        0.0
+    };
+    let node_count = graph.node_count();
+    let mut adjacency = Vec::with_capacity(node_count);
+    for index in 0..node_count {
+        check_running(termination)?;
+        let node = MappedNodeId::try_from(index)
+            .map_err(|_| format!("node index {index} exceeds the mapped ID domain"))?;
+        let mut neighbors = Vec::with_capacity(graph.degree(node));
+        for cursor in graph.stream_relationships(node, fallback) {
+            check_running(termination)?;
+            let target = cursor.target_id();
+            let target = target
+                .to_usize()
+                .ok_or_else(|| format!("mapped target {target} exceeds the dense index domain"))?;
+            let weight = if use_weights { cursor.property() } else { 1.0 };
+            neighbors.push((target, weight));
+        }
+        adjacency.push(neighbors);
+        progress.log_progress(1);
+    }
+    Ok(adjacency)
 }

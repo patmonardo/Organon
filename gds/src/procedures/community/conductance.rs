@@ -5,23 +5,25 @@
 
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
+use crate::algo::conductance::computation::community_id;
 use crate::algo::conductance::{
-    conductance_progress_task, ConductanceComputationRuntime, ConductanceConfig,
-    ConductanceMutateResult, ConductanceMutationSummary, ConductanceResult,
-    ConductanceResultBuilder, ConductanceStats, ConductanceStorageRuntime,
+    conductance_progress_task, ConductanceConfig, ConductanceMutateResult,
+    ConductanceMutationSummary, ConductanceResult, ConductanceResultBuilder, ConductanceStats,
+    ConductanceStorageRuntime,
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::task::progress::TaskRegistry;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultDoubleNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// Result row for conductance stream mode
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -34,13 +36,13 @@ pub struct ConductanceRow {
 
 /// Conductance algorithm facade
 #[derive(Clone)]
-pub struct ConductanceFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct ConductanceFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: ConductanceConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> ConductanceFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> ConductanceFacade<Store> {
     pub fn new(graph_store: Arc<Store>, community_property: String) -> Self {
         Self {
             graph_store,
@@ -86,6 +88,16 @@ impl<Store: GraphStore> ConductanceFacade<Store> {
         self
     }
 
+    pub fn relationship_weight_column(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_string());
+        self
+    }
+
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn concurrency(mut self, concurrency: usize) -> Self {
         self.config.concurrency = concurrency;
         self
@@ -101,58 +113,26 @@ impl<Store: GraphStore> ConductanceFacade<Store> {
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        self.config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
-    }
-
-    fn compute(&self) -> Result<ConductanceResult> {
-        self.validate()?;
-        let start = Instant::now();
-
-        let node_count = self.graph_store.node_count();
-        if node_count == 0 {
-            return Ok(ConductanceResult {
-                community_conductances: std::collections::HashMap::new(),
-                global_average_conductance: 0.0,
-                community_count: 0,
-                node_count: 0,
-                execution_time: start.elapsed(),
-            });
-        }
-
-        let config = self.config.clone();
-
-        let base_task = conductance_progress_task(node_count);
-        let mut progress_tracker = super::progress_tracker_for_task(
+    pub fn run(&self) -> Result<ConductanceResult> {
+        let base_task = conductance_progress_task(self.graph_store.node_count());
+        let mut progress = super::progress_tracker_for_task(
             base_task,
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let termination_flag = TerminationFlag::running_true();
-        let storage = ConductanceStorageRuntime::new();
-        let mut runtime = ConductanceComputationRuntime::new();
-        let result = storage
-            .compute_conductance(
-                &mut runtime,
+        ConductanceStorageRuntime::new()
+            .execute(
                 self.graph_store.as_ref(),
-                &config,
-                &mut progress_tracker,
-                &termination_flag,
+                &self.config,
+                &mut progress,
+                &TerminationFlag::running_true(),
             )
-            .map_err(AlgorithmError::Execution)?;
-
-        Ok(ConductanceResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+            .map_err(AlgorithmError::Execution)
     }
 
     /// Stream mode: yields conductance per community
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = ConductanceRow>>> {
-        let result = self.compute()?;
+        let result = self.run()?;
 
         let mut rows: Vec<ConductanceRow> = result
             .community_conductances
@@ -171,7 +151,7 @@ impl<Store: GraphStore> ConductanceFacade<Store> {
 
     /// Stats mode: returns aggregated statistics
     pub fn stats(&self) -> Result<ConductanceStats> {
-        let result = self.compute()?;
+        let result = self.run()?;
         Ok(ConductanceResultBuilder::new(result).stats())
     }
 
@@ -201,10 +181,9 @@ impl<Store: GraphStore> ConductanceFacade<Store> {
 impl ConductanceFacade<DefaultGraphStore> {
     /// Mutate mode: writes conductance scores back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<ConductanceMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
 
-        let result = self.compute()?;
+        let result = self.run()?;
         let conductances = result.community_conductances;
 
         let node_count = self.graph_store.node_count();
@@ -219,24 +198,13 @@ impl ConductanceFacade<DefaultGraphStore> {
                 ))
             })?;
 
-        let mut values_vec: Vec<f64> = Vec::with_capacity(node_count);
-        for node_id in 0..node_count as u64 {
-            if !community_props.has_value(node_id) {
-                values_vec.push(0.0);
-                continue;
-            }
-
-            let community_id = match community_props.long_value(node_id) {
-                Ok(v) if v >= 0 => v as u64,
-                _ => {
-                    values_vec.push(0.0);
-                    continue;
-                }
-            };
-
-            let value = conductances.get(&community_id).copied().unwrap_or(0.0);
-            values_vec.push(value);
-        }
+        let values_vec: Vec<f64> = (0..nodes_updated)
+            .map(|node| {
+                community_id(community_props.as_ref(), MappedNodeId::new(node))
+                    .and_then(|id| conductances.get(&id).copied())
+                    .unwrap_or(0.0)
+            })
+            .collect();
 
         let backend = VecDouble::from(values_vec);
         let values = DefaultDoubleNodePropertyValues::from_collection(backend, node_count);
@@ -244,11 +212,15 @@ impl ConductanceFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels_set: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels_set, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!("Conductance mutate failed to add property: {e}"))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels_set,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!("Conductance mutate failed to add property: {e}"))
+        })?;
 
         let summary = ConductanceMutationSummary {
             nodes_updated,

@@ -33,6 +33,12 @@ pub struct LouvainConfig {
     #[serde(default, alias = "seedProperty")]
     pub seed_property: Option<String>,
 
+    #[serde(default, alias = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+
     #[serde(default = "default_gamma")]
     pub gamma: f64,
 
@@ -77,6 +83,8 @@ impl Default for LouvainConfig {
             tolerance: default_tolerance(),
             include_intermediate_communities: default_include_intermediate_communities(),
             seed_property: None,
+            relationship_weight_property: None,
+            relationship_types: Vec::new(),
             gamma: default_gamma(),
             theta: default_theta(),
         }
@@ -95,6 +103,16 @@ impl LouvainConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "seedProperty".to_string(),
                 reason: "seed_property cannot be empty".to_string(),
+            });
+        }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|property| property.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".to_string(),
+                reason: "relationship_weight_property cannot be empty".to_string(),
             });
         }
         Ok(())
@@ -229,7 +247,7 @@ define_algorithm_spec! {
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
 
         let start = std::time::Instant::now();
-        let storage = LouvainStorageRuntime::new(graph_store, parsed.concurrency)?;
+        let storage = LouvainStorageRuntime::for_config(graph_store, &parsed)?;
         let mut computation = LouvainComputationRuntime::new();
         let termination_flag = TerminationFlag::default();
         let mut progress = TaskProgressTracker::with_concurrency(

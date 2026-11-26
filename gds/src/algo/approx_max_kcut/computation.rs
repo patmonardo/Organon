@@ -1,6 +1,7 @@
 //! ApproxMaxKCut computation runtime.
 
 use super::spec::{ApproxMaxKCutConfig, ApproxMaxKCutResult};
+use crate::task::concurrency::TerminationFlag;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use std::time::Duration;
@@ -19,37 +20,69 @@ impl ApproxMaxKCutComputationRuntime {
     where
         F: Fn(usize) -> Vec<(usize, f64)>,
     {
+        let adjacency = (0..node_count)
+            .map(|node| {
+                get_neighbors(node)
+                    .into_iter()
+                    .filter(|&(dst, _)| dst < node_count)
+                    .collect()
+            })
+            .collect();
+        self.compute_adjacency(adjacency, &TerminationFlag::running_true(), || {})
+            .expect("invalid input to approximate max k-cut")
+    }
+
+    pub(crate) fn compute_adjacency(
+        &self,
+        mut adjacency: Vec<Vec<(usize, f64)>>,
+        termination: &TerminationFlag,
+        mut on_iteration_complete: impl FnMut(),
+    ) -> Result<ApproxMaxKCutResult, String> {
+        check_running(termination)?;
+        let node_count = adjacency.len();
         if node_count == 0 {
-            return ApproxMaxKCutResult {
+            return Ok(ApproxMaxKCutResult {
                 communities: Vec::new(),
                 cut_cost: 0.0,
                 k: self.config.k,
                 node_count,
                 execution_time: Duration::default(),
-            };
+            });
         }
 
-        let k = self.config.k.max(2) as usize;
+        let k = usize::from(self.config.k.max(2));
         let iterations = self.config.iterations.max(1);
-
-        let mut adjacency: Vec<Vec<(usize, f64)>> = Vec::with_capacity(node_count);
-        for node in 0..node_count {
-            let mut neigh = get_neighbors(node);
-            neigh.retain(|(t, _w)| *t < node_count);
-            adjacency.push(neigh);
-        }
-
-        let mut reverse: Vec<Vec<(usize, f64)>> = vec![Vec::new(); node_count];
-        for (src, edges) in adjacency.iter().enumerate() {
-            for &(dst, w) in edges {
-                reverse[dst].push((src, w));
+        let mut reverse = vec![Vec::new(); node_count];
+        let mut absolute_weight = 0.0;
+        for (src, edges) in adjacency.iter_mut().enumerate() {
+            check_running(termination)?;
+            // Self-loops contribute zero to every possible cut.
+            edges.retain(|&(dst, _)| dst != src);
+            for &(dst, weight) in edges.iter() {
+                check_running(termination)?;
+                if !weight.is_finite() {
+                    return Err(format!(
+                        "relationship {src}->{dst} weight must be finite, found {weight}"
+                    ));
+                }
+                let incoming = reverse.get_mut(dst).ok_or_else(|| {
+                    format!("relationship {src}->{dst} is outside node count {node_count}")
+                })?;
+                absolute_weight += weight.abs();
+                incoming.push((src, weight));
             }
+        }
+        if !absolute_weight.is_finite() {
+            return Err("total absolute relationship weight must be finite".into());
         }
 
         let mut min_sizes = self.config.min_community_sizes.clone();
         min_sizes.resize(k, 0);
-        let total_min: usize = min_sizes.iter().sum();
-        if total_min > node_count {
+        if min_sizes
+            .iter()
+            .fold(0usize, |total, &size| total.saturating_add(size))
+            > node_count
+        {
             min_sizes.fill(0);
         }
 
@@ -61,10 +94,17 @@ impl ApproxMaxKCutComputationRuntime {
         };
 
         for iter in 0..iterations {
+            check_running(termination)?;
             let mut rng = StdRng::seed_from_u64(self.config.random_seed.wrapping_add(iter as u64));
             let mut communities = random_assignment(node_count, k, &mut rng);
             let mut sizes = compute_sizes(k, &communities);
-            enforce_min_sizes(&mut communities, &mut sizes, &min_sizes, &mut rng);
+            enforce_min_sizes(
+                &mut communities,
+                &mut sizes,
+                &min_sizes,
+                &mut rng,
+                termination,
+            )?;
 
             local_search(
                 &adjacency,
@@ -73,9 +113,10 @@ impl ApproxMaxKCutComputationRuntime {
                 self.config.minimize,
                 &mut communities,
                 &mut sizes,
-            );
+                termination,
+            )?;
 
-            let mut cost = cut_cost(&adjacency, &communities);
+            let mut cost = cut_cost(&adjacency, &communities, termination)?;
             if self.config.vns_max_neighborhood_order > 0 {
                 let improved = variable_neighborhood_search(
                     &adjacency,
@@ -84,33 +125,40 @@ impl ApproxMaxKCutComputationRuntime {
                     self.config.minimize,
                     self.config.vns_max_neighborhood_order,
                     &mut rng,
-                    &communities,
-                    &sizes,
-                    cost,
-                );
+                    CandidateSolution {
+                        communities,
+                        sizes,
+                        cost,
+                    },
+                    termination,
+                )?;
                 communities = improved.communities;
                 cost = improved.cost;
             }
 
-            let is_better = if self.config.minimize {
-                cost < best_cost
-            } else {
-                cost > best_cost
-            };
-
-            if is_better {
+            if is_better(cost, best_cost, self.config.minimize) {
                 best_cost = cost;
                 best_communities.clone_from(&communities);
             }
+            on_iteration_complete();
         }
+        check_running(termination)?;
 
-        ApproxMaxKCutResult {
+        Ok(ApproxMaxKCutResult {
             communities: best_communities,
             cut_cost: best_cost,
             k: self.config.k,
             node_count,
             execution_time: Duration::default(),
-        }
+        })
+    }
+}
+
+pub(crate) fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("approximate max k-cut terminated".into())
     }
 }
 
@@ -127,23 +175,19 @@ fn variable_neighborhood_search(
     minimize: bool,
     max_neighborhood_order: usize,
     rng: &mut StdRng,
-    communities: &[u8],
-    sizes: &[usize],
-    cost: f64,
-) -> CandidateSolution {
-    let mut best = CandidateSolution {
-        communities: communities.to_vec(),
-        sizes: sizes.to_vec(),
-        cost,
-    };
+    mut best: CandidateSolution,
+    termination: &TerminationFlag,
+) -> Result<CandidateSolution, String> {
     let mut current_order = 0;
 
     while current_order < max_neighborhood_order {
+        check_running(termination)?;
         let mut neighbor_communities = best.communities.clone();
         let mut neighbor_sizes = best.sizes.clone();
         let mut perturb_success = true;
 
         for order in 0..current_order {
+            check_running(termination)?;
             perturb_success = perturb_solution(
                 &mut neighbor_communities,
                 &mut neighbor_sizes,
@@ -152,7 +196,7 @@ fn variable_neighborhood_search(
             );
             if !perturb_success {
                 if order == 0 {
-                    return best;
+                    return Ok(best);
                 }
                 break;
             }
@@ -165,8 +209,9 @@ fn variable_neighborhood_search(
             minimize,
             &mut neighbor_communities,
             &mut neighbor_sizes,
-        );
-        let neighbor_cost = cut_cost(adjacency, &neighbor_communities);
+            termination,
+        )?;
+        let neighbor_cost = cut_cost(adjacency, &neighbor_communities, termination)?;
 
         if is_better(neighbor_cost, best.cost, minimize) {
             best = CandidateSolution {
@@ -182,7 +227,7 @@ fn variable_neighborhood_search(
         }
     }
 
-    best
+    Ok(best)
 }
 
 fn perturb_solution(
@@ -243,41 +288,34 @@ fn enforce_min_sizes(
     sizes: &mut [usize],
     min_sizes: &[usize],
     rng: &mut StdRng,
-) {
-    let k = sizes.len();
+    termination: &TerminationFlag,
+) -> Result<(), String> {
+    if sizes.iter().zip(min_sizes).all(|(size, min)| size >= min) {
+        return Ok(());
+    }
 
+    let k = sizes.len();
+    let mut members = vec![Vec::new(); k];
+    for (node, &community) in communities.iter().enumerate() {
+        check_running(termination)?;
+        members[usize::from(community)].push(node);
+    }
     for target in 0..k {
         while sizes[target] < min_sizes[target] {
-            let mut source = None;
-            let mut attempts = 0;
-            while source.is_none() && attempts < k {
-                let candidate = rng.gen_range(0..k);
-                if candidate != target && sizes[candidate] > min_sizes[candidate] {
-                    source = Some(candidate);
-                }
-                attempts += 1;
-            }
+            check_running(termination)?;
+            let start = rng.gen_range(0..k);
+            let source = (0..k)
+                .map(|offset| (start + offset) % k)
+                .find(|&candidate| sizes[candidate] > min_sizes[candidate])
+                .ok_or_else(|| "could not meet the minimum community sizes".to_string())?;
 
-            let Some(source) = source else {
-                break;
-            };
-
-            let mut moved = false;
-            for idx in 0..communities.len() {
-                if communities[idx] as usize == source {
-                    communities[idx] = target as u8;
-                    sizes[source] -= 1;
-                    sizes[target] += 1;
-                    moved = true;
-                    break;
-                }
-            }
-
-            if !moved {
-                break;
-            }
+            let node = members[source].pop().expect("a donor has surplus members");
+            communities[node] = target as u8;
+            sizes[source] -= 1;
+            sizes[target] += 1;
         }
     }
+    Ok(())
 }
 
 fn local_search(
@@ -287,7 +325,8 @@ fn local_search(
     minimize: bool,
     communities: &mut [u8],
     sizes: &mut [usize],
-) {
+    termination: &TerminationFlag,
+) -> Result<(), String> {
     let node_count = communities.len();
     let k = sizes.len();
     let max_passes = (node_count.max(1)).min(10_000);
@@ -296,6 +335,7 @@ fn local_search(
         let mut did_change = false;
 
         for node in 0..node_count {
+            check_running(termination)?;
             let from = communities[node] as usize;
             if from >= k {
                 continue;
@@ -341,11 +381,17 @@ fn local_search(
             break;
         }
     }
+    Ok(())
 }
 
-fn cut_cost(adjacency: &[Vec<(usize, f64)>], communities: &[u8]) -> f64 {
+fn cut_cost(
+    adjacency: &[Vec<(usize, f64)>],
+    communities: &[u8],
+    termination: &TerminationFlag,
+) -> Result<f64, String> {
     let mut cost = 0.0;
     for (src, edges) in adjacency.iter().enumerate() {
+        check_running(termination)?;
         let c_src = communities[src];
         for &(dst, w) in edges {
             if dst < communities.len() && c_src != communities[dst] {
@@ -353,7 +399,7 @@ fn cut_cost(adjacency: &[Vec<(usize, f64)>], communities: &[u8]) -> f64 {
             }
         }
     }
-    cost
+    Ok(cost)
 }
 
 fn move_delta(

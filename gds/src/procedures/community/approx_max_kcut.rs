@@ -11,38 +11,38 @@ use crate::algo::approx_max_kcut::spec::{
     ApproxMaxKCutStats,
 };
 use crate::algo::approx_max_kcut::storage::ApproxMaxKCutStorageRuntime;
-use crate::algo::approx_max_kcut::ApproxMaxKCutComputationRuntime;
 use crate::collections::backends::vec::VecLong;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::task::progress::TaskRegistry;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// Result row for approx max k-cut stream mode
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
-pub struct ApproxMaxKCutRow {
+pub struct ApproxMaxKCutRow<NodeId = u64> {
     /// Node ID
-    pub node_id: u64,
+    pub node_id: NodeId,
     /// Assigned community (0 to k-1)
     pub community: u8,
 }
 
 /// ApproxMaxKCut algorithm facade
 #[derive(Clone)]
-pub struct ApproxMaxKCutFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct ApproxMaxKCutFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: ApproxMaxKCutConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> ApproxMaxKCutFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> ApproxMaxKCutFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -107,6 +107,16 @@ impl<Store: GraphStore> ApproxMaxKCutFacade<Store> {
         self
     }
 
+    pub fn relationship_weight_column(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_owned());
+        self
+    }
+
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn min_community_sizes(mut self, sizes: Vec<usize>) -> Self {
         self.config.min_community_sizes = sizes;
         self
@@ -132,68 +142,31 @@ impl<Store: GraphStore> ApproxMaxKCutFacade<Store> {
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        self.config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
-    }
-
-    fn compute(&self) -> Result<ApproxMaxKCutResult> {
-        self.validate()?;
-        let start = Instant::now();
-        let node_count = self.graph_store.node_count();
-        self.config
-            .validate_for_node_count(node_count)
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        if node_count == 0 {
-            return Ok(ApproxMaxKCutResult {
-                communities: Vec::new(),
-                cut_cost: 0.0,
-                k: self.config.k,
-                node_count: 0,
-                execution_time: start.elapsed(),
-            });
-        }
-
-        let progress_task = approx_max_kcut_progress_task(
-            node_count,
+    /// Run mode: returns the full algorithm result.
+    pub fn run(&self) -> Result<ApproxMaxKCutResult> {
+        let task = approx_max_kcut_progress_task(
+            self.graph_store.node_count(),
             self.config.iterations,
             self.config.vns_max_neighborhood_order,
         );
-        let mut progress_tracker = super::progress_tracker_for_task(
-            progress_task,
+        let mut progress = super::progress_tracker_for_task(
+            task,
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-        let termination_flag = TerminationFlag::running_true();
-
-        let config = self.config.clone();
-
-        let storage = ApproxMaxKCutStorageRuntime::new();
-        let mut runtime = ApproxMaxKCutComputationRuntime::new(config.clone());
-        let result = storage
-            .compute_approx_max_kcut(
-                &mut runtime,
+        ApproxMaxKCutStorageRuntime::new()
+            .execute(
                 self.graph_store.as_ref(),
-                &config,
-                &mut progress_tracker,
-                &termination_flag,
+                &self.config,
+                &mut progress,
+                &TerminationFlag::running_true(),
             )
-            .map_err(AlgorithmError::Execution)?;
-
-        Ok(ApproxMaxKCutResult {
-            communities: result.communities,
-            cut_cost: result.cut_cost,
-            k: config.k,
-            node_count,
-            execution_time: start.elapsed(),
-        })
+            .map_err(AlgorithmError::Execution)
     }
 
     /// Stream mode: yields community assignment per node
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = ApproxMaxKCutRow>>> {
-        let result = self.compute()?;
+        let result = self.run()?;
 
         Ok(Box::new(result.communities.into_iter().enumerate().map(
             |(node_idx, community)| ApproxMaxKCutRow {
@@ -203,15 +176,19 @@ impl<Store: GraphStore> ApproxMaxKCutFacade<Store> {
         )))
     }
 
-    /// Stats mode: returns aggregated statistics
-    pub fn stats(&self) -> Result<ApproxMaxKCutStats> {
-        let result = self.compute()?;
-        Ok(ApproxMaxKCutResultBuilder::new(result).stats())
+    pub fn stream_mapped(
+        &self,
+    ) -> Result<Box<dyn Iterator<Item = ApproxMaxKCutRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| ApproxMaxKCutRow {
+            node_id: MappedNodeId::new(row.node_id),
+            community: row.community,
+        })))
     }
 
-    /// Run mode: returns the full algorithm result.
-    pub fn run(&self) -> Result<ApproxMaxKCutResult> {
-        self.compute()
+    /// Stats mode: returns aggregated statistics
+    pub fn stats(&self) -> Result<ApproxMaxKCutStats> {
+        let result = self.run()?;
+        Ok(ApproxMaxKCutResultBuilder::new(result).stats())
     }
 
     /// Estimate memory usage.
@@ -256,10 +233,9 @@ impl<Store: GraphStore> ApproxMaxKCutFacade<Store> {
 impl ApproxMaxKCutFacade<DefaultGraphStore> {
     /// Mutate mode: writes labels back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<ApproxMaxKCutMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
 
-        let result = self.compute()?;
+        let result = self.run()?;
         let communities = result.communities;
         let node_count = result.node_count;
 
@@ -272,13 +248,15 @@ impl ApproxMaxKCutFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels_set: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels_set, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!(
-                    "ApproxMaxKCut mutate failed to add property: {e}"
-                ))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels_set,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!("ApproxMaxKCut mutate failed to add property: {e}"))
+        })?;
 
         let summary = ApproxMaxKCutMutationSummary {
             nodes_updated,
@@ -309,7 +287,6 @@ mod tests {
     use crate::config::GraphStoreConfig;
     use crate::procedures::GraphFacade;
     use crate::projection::RelationshipType;
-    use crate::types::graph::MappedNodeId;
     use crate::types::graph::OriginalNodeId;
     use crate::types::graph::{RelationshipTopology, SimpleIdMap};
     use crate::types::graph_store::{

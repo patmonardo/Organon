@@ -1,19 +1,16 @@
-//! K-Means storage runtime.
-//!
-//! Acts as the controller: owns the undirected graph view, materializes the
-//! feature vectors from the configured node property, wires progress, enforces
-//! termination, and delegates pure computation to `KMeansComputationRuntime`.
+//! Reads dense Node feature vectors and delegates clustering to the computation runtime.
 
+use super::computation::check_running;
 use super::spec::{KMeansConfig, KMeansResult};
 use super::KMeansComputationRuntime;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;
-use crate::types::prelude::GraphStore;
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::properties::node::NodePropertyValues;
 use crate::types::ValueType;
-use std::collections::HashSet;
+use std::time::Instant;
 
 #[derive(Debug, Default, Clone)]
 pub struct KMeansStorageRuntime;
@@ -23,173 +20,167 @@ impl KMeansStorageRuntime {
         Self
     }
 
+    pub(crate) fn execute(
+        &self,
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &KMeansConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<KMeansResult, AlgorithmError> {
+        self.compute_kmeans(
+            &mut KMeansComputationRuntime::new(),
+            graph_store,
+            config,
+            progress,
+            termination,
+        )
+    }
+
     pub fn compute_kmeans(
         &self,
         computation: &mut KMeansComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         config: &KMeansConfig,
-        progress_tracker: &mut dyn ProgressTracker,
-        termination_flag: &TerminationFlag,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
     ) -> Result<KMeansResult, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
-        let graph_view = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
-            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
-
-        let node_count = graph_view.node_count();
+        let start = Instant::now();
+        config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        check_running(termination).map_err(AlgorithmError::Execution)?;
+        let node_count = graph_store.node_count();
         if node_count == 0 {
+            let result = computation
+                .compute_with_controls(&[], config, termination)
+                .map_err(AlgorithmError::Execution)?;
             return Ok(KMeansResult {
-                communities: Vec::new(),
-                distance_from_center: Vec::new(),
-                centers: Vec::new(),
-                average_distance_to_centroid: 0.0,
-                silhouette: config.compute_silhouette.then_some(Vec::new()),
-                average_silhouette: 0.0,
-                ran_iterations: 0,
-                restarts: 0,
-                node_count: 0,
-                execution_time: std::time::Duration::default(),
+                execution_time: start.elapsed(),
+                ..result
             });
         }
 
         if config.k > node_count {
-            progress_tracker
+            progress
                 .log_warning("Number of requested clusters is larger than the number of nodes.");
         }
-
-        if !graph_view
-            .available_node_properties()
-            .contains(&config.node_property)
-        {
-            return Err(AlgorithmError::Execution(format!(
-                "node_property '{}' not found on graph",
-                config.node_property
-            )));
-        }
-
-        let pv = graph_view
-            .node_properties(&config.node_property)
-            .ok_or_else(|| {
+        let values = graph_store
+            .node_property_values(&config.node_property)
+            .map_err(|error| {
                 AlgorithmError::Execution(format!(
-                    "node_property '{}' not available",
+                    "failed to load node_property '{}': {error}",
                     config.node_property
                 ))
             })?;
 
-        let dims = pv.dimension().ok_or_else(|| {
-            AlgorithmError::Execution(format!(
-                "node_property '{}' has no dimension (no values?)",
-                config.node_property
-            ))
-        })?;
-
-        if !config.seed_centroids.is_empty() {
-            if config.seed_centroids.len() != config.k {
-                return Err(AlgorithmError::Execution(format!(
-                    "seed_centroids must contain exactly k={} centroids, got {}",
-                    config.k,
-                    config.seed_centroids.len()
-                )));
+        progress.begin_subtask_with_description("KMeans");
+        progress.begin_subtask_with_description_and_volume("read feature properties", node_count);
+        let points = match read_features(values.as_ref(), node_count, config, progress, termination)
+        {
+            Ok(points) => {
+                progress.end_subtask_with_description("read feature properties");
+                points
             }
-            for (i, c) in config.seed_centroids.iter().enumerate() {
-                if c.len() != dims {
-                    return Err(AlgorithmError::Execution(format!(
-                        "seed_centroids[{}] dimension mismatch: expected {}, got {}",
-                        i,
-                        dims,
-                        c.len()
-                    )));
-                }
-                if c.iter().any(|value| value.is_nan()) {
-                    return Err(AlgorithmError::Execution(format!(
-                        "seed_centroids[{}] contains NaN values",
-                        i
-                    )));
-                }
+            Err(error) => {
+                progress.end_subtask_with_failure_and_description("read feature properties");
+                return Err(AlgorithmError::Execution(error));
             }
-        }
+        };
 
-        progress_tracker.begin_subtask_with_description("KMeans");
-        progress_tracker
-            .begin_subtask_with_description_and_volume("read feature properties", node_count);
-
-        let mut points: Vec<Vec<f64>> = Vec::with_capacity(node_count);
-        for i in 0..node_count {
-            termination_flag.assert_running();
-
-            let arr: Vec<f64> = match pv.value_type() {
-                ValueType::DoubleArray => match pv.double_array_value(i as u64) {
-                    Ok(value) => value,
-                    Err(e) => {
-                        progress_tracker.end_subtask_with_failure();
-                        return Err(AlgorithmError::Execution(format!(
-                            "failed to read node_property '{}' for node {}: {}",
-                            config.node_property, i, e
-                        )));
-                    }
-                },
-                ValueType::FloatArray => match pv.float_array_value(i as u64) {
-                    Ok(value) => value.into_iter().map(|x| x as f64).collect(),
-                    Err(e) => {
-                        progress_tracker.end_subtask_with_failure();
-                        return Err(AlgorithmError::Execution(format!(
-                            "failed to read node_property '{}' for node {}: {}",
-                            config.node_property, i, e
-                        )));
-                    }
-                },
-                other => {
-                    progress_tracker.end_subtask_with_failure();
-                    return Err(AlgorithmError::Execution(format!(
-                        "node_property '{}' must be FLOAT_ARRAY or DOUBLE_ARRAY, got {}",
-                        config.node_property,
-                        other.name()
-                    )));
-                }
-            };
-
-            if arr.len() != dims {
-                progress_tracker.end_subtask_with_failure();
-                return Err(AlgorithmError::Execution(format!(
-                    "node_property '{}' dimension mismatch at node {}: expected {}, got {}",
-                    config.node_property,
-                    i,
-                    dims,
-                    arr.len()
-                )));
+        progress.begin_subtask_with_description("KMeans iteration");
+        let result = match computation.compute_with_controls(&points, config, termination) {
+            Ok(result) => result,
+            Err(error) => {
+                progress.end_subtask_with_failure_and_description("KMeans iteration");
+                return Err(AlgorithmError::Execution(error));
             }
-
-            if arr.iter().any(|value| value.is_nan()) {
-                progress_tracker.end_subtask_with_failure();
-                return Err(AlgorithmError::Execution(format!(
-                    "node_property '{}' contains NaN values at node {}",
-                    config.node_property, i
-                )));
-            }
-
-            points.push(arr);
-            progress_tracker.log_progress(1);
-        }
-        progress_tracker.end_subtask_with_description("read feature properties");
-
-        progress_tracker.begin_subtask_with_description_and_volume(
-            "KMeans iteration",
-            node_count.saturating_mul(config.number_of_restarts.max(1) as usize),
-        );
-
-        let mut result = computation.compute(&points, config);
-        result.node_count = node_count;
-        progress_tracker.log_progress(node_count.saturating_mul(result.restarts.max(1) as usize));
-        progress_tracker.end_subtask_with_description("KMeans iteration");
+        };
+        progress.log_progress(node_count.saturating_mul(result.restarts as usize));
+        progress.end_subtask_with_description("KMeans iteration");
 
         if config.compute_silhouette {
-            progress_tracker.begin_subtask_with_description_and_volume("Silhouette", node_count);
-            progress_tracker.log_progress(node_count);
-            progress_tracker.end_subtask_with_description("Silhouette");
+            progress.begin_subtask_with_description_and_volume("Silhouette", node_count);
+            progress.log_progress(node_count);
+            progress.end_subtask_with_description("Silhouette");
         }
+        progress.end_subtask_with_description("KMeans");
 
-        progress_tracker.end_subtask_with_description("KMeans");
-
-        Ok(result)
+        Ok(KMeansResult {
+            execution_time: start.elapsed(),
+            ..result
+        })
     }
+}
+
+fn read_features(
+    values: &dyn NodePropertyValues,
+    node_count: usize,
+    config: &KMeansConfig,
+    progress: &mut dyn ProgressTracker,
+    termination: &TerminationFlag,
+) -> Result<Vec<Vec<f64>>, String> {
+    let property = &config.node_property;
+    let value_type = values.value_type();
+    if !matches!(value_type, ValueType::DoubleArray | ValueType::FloatArray) {
+        return Err(format!(
+            "node_property '{property}' must be FLOAT_ARRAY or DOUBLE_ARRAY, got {value_type}"
+        ));
+    }
+
+    let mut points: Vec<Vec<f64>> = Vec::with_capacity(node_count);
+    for index in 0..node_count {
+        check_running(termination)?;
+        let node = MappedNodeId::try_from(index)
+            .map_err(|_| format!("node index {index} exceeds the mapped ID domain"))?;
+        let point = if value_type == ValueType::DoubleArray {
+            values.double_array_value(node.get())
+        } else {
+            values
+                .float_array_value(node.get())
+                .map(|array| array.into_iter().map(f64::from).collect())
+        }
+        .map_err(|error| {
+            format!("failed to read node_property '{property}' for node {node}: {error}")
+        })?;
+
+        if point.is_empty() || point.iter().any(|value| !value.is_finite()) {
+            return Err(format!(
+                "node_property '{property}' for node {node} must be a non-empty, finite vector"
+            ));
+        }
+        let dimensions = points.first().map_or(point.len(), Vec::len);
+        if point.len() != dimensions {
+            return Err(format!(
+                "node_property '{property}' dimension mismatch at node {node}: expected {dimensions}, got {}",
+                point.len()
+            ));
+        }
+        points.push(point);
+        progress.log_progress(1);
+    }
+
+    if !config.seed_centroids.is_empty() {
+        if config.seed_centroids.len() != config.k {
+            return Err(format!(
+                "seed_centroids must contain exactly k={} centroids, got {}",
+                config.k,
+                config.seed_centroids.len()
+            ));
+        }
+        let dimensions = points[0].len();
+        for (index, center) in config.seed_centroids.iter().enumerate() {
+            if center.len() != dimensions {
+                return Err(format!(
+                    "seed_centroids[{index}] dimension mismatch: expected {dimensions}, got {}",
+                    center.len()
+                ));
+            }
+            if center.iter().any(|value| !value.is_finite()) {
+                return Err(format!(
+                    "seed_centroids[{index}] must contain finite values"
+                ));
+            }
+        }
+    }
+    Ok(points)
 }

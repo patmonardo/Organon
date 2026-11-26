@@ -13,7 +13,7 @@ use crate::task::concurrency::{install_with_concurrency, Concurrency, Terminatio
 use crate::task::progress::{NoopProgressTracker, ProgressTracker};
 use rayon::prelude::*;
 use std::cmp;
-use std::sync::atomic::{AtomicIsize, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 pub const CHUNK_SIZE: usize = 64;
@@ -61,6 +61,7 @@ impl KCoreComputationRuntime {
         self.rebuild_count
     }
 
+    /// Decomposes a stable, undirected adjacency, counting parallel links separately.
     pub fn compute<F>(&mut self, node_count: usize, neighbors: F) -> KCoreComputationResult
     where
         F: Fn(usize) -> Vec<usize> + Sync,
@@ -91,6 +92,7 @@ impl KCoreComputationRuntime {
             self.rebuild_count = 0;
         }
 
+        check_running(termination_flag)?;
         if node_count == 0 {
             return Ok(KCoreComputationResult {
                 core_values: Vec::new(),
@@ -106,21 +108,29 @@ impl KCoreComputationRuntime {
         let degree_zero = AtomicUsize::new(0);
 
         install_with_concurrency(concurrency, || {
-            (0..node_count).into_par_iter().for_each(|v| {
+            (0..node_count).into_par_iter().try_for_each(|v| {
+                check_running(termination_flag)?;
+                let targets = neighbors(v);
+                if let Some(&target) = targets.iter().find(|&&target| target >= node_count) {
+                    return Err(format!(
+                        "relationship {v}->{target} is outside node count {node_count}"
+                    ));
+                }
+                let degree = i64::try_from(targets.len())
+                    .map_err(|_| format!("degree of node {v} exceeds the supported range"))?;
                 core.set(v, UNASSIGNED_LONG);
-                let degree = neighbors(v).len();
-                current_degrees.set(v, degree as i64);
+                current_degrees.set(v, degree);
 
                 if degree == 0 {
                     core.set(v, 0);
                     degree_zero.fetch_add(1, Ordering::Relaxed);
                 }
-            });
-        });
+                Ok(())
+            })
+        })?;
 
         let rebuild_limit = ((REBUILD_CONSTANT * node_count as f64).ceil() as usize).max(1);
-        let remaining_nodes =
-            AtomicIsize::new((node_count - degree_zero.load(Ordering::Relaxed)) as isize);
+        let remaining_nodes = AtomicUsize::new(node_count - degree_zero.load(Ordering::Relaxed));
         progress_tracker.log_progress(degree_zero.load(Ordering::Relaxed));
 
         let node_index = Arc::new(AtomicUsize::new(0));
@@ -128,8 +138,8 @@ impl KCoreComputationRuntime {
         let current_degrees = Arc::new(current_degrees);
         let core = Arc::new(core);
 
-        let mut scanning_degree: i32 = 1;
-        let mut degeneracy: i32 = 0;
+        let mut scanning_degree: i64 = 1;
+        let mut degeneracy: i64 = 0;
 
         let mut node_provider = Arc::new(NodeProvider::full(node_count));
 
@@ -149,16 +159,17 @@ impl KCoreComputationRuntime {
         let mut has_rebuild = false;
 
         while remaining_nodes_arc.load(Ordering::Relaxed) > 0 {
-            termination_flag.assert_running();
+            check_running(termination_flag)?;
 
-            let remaining_now = remaining_nodes_arc.load(Ordering::Relaxed) as usize;
+            let remaining_now = remaining_nodes_arc.load(Ordering::Relaxed);
             if !has_rebuild && remaining_now < rebuild_limit {
                 node_provider = Arc::new(rebuild(
                     node_count,
                     remaining_now,
                     self.concurrency.max(1),
                     Arc::clone(&core),
-                ));
+                    termination_flag,
+                )?);
                 for t in tasks.iter_mut() {
                     t.update_node_provider(Arc::clone(&node_provider));
                 }
@@ -176,7 +187,7 @@ impl KCoreComputationRuntime {
                 t.set_phase(KCorePhase::Scan);
             }
 
-            run_tasks(&mut tasks, concurrency, &neighbors);
+            run_tasks(&mut tasks, concurrency, &neighbors, termination_flag)?;
 
             let next_scanning_degree = tasks
                 .iter()
@@ -192,20 +203,27 @@ impl KCoreComputationRuntime {
                     t.set_phase(KCorePhase::Act);
                 }
 
-                run_tasks(&mut tasks, concurrency, &neighbors);
+                run_tasks(&mut tasks, concurrency, &neighbors, termination_flag)?;
                 progress_tracker.log_progress(tasks.iter().map(KCoreTask::last_act_count).sum());
                 scanning_degree += 1;
             } else if next_scanning_degree > -1 {
                 scanning_degree = next_scanning_degree;
             } else {
-                // No active nodes found but remaining > 0 would be inconsistent.
-                break;
+                return Err(
+                    "k-core scan found no active nodes while peeling was incomplete".into(),
+                );
             }
         }
 
+        let degeneracy = i32::try_from(degeneracy)
+            .map_err(|_| "core values exceed the supported i32 range".to_string())?;
         let mut out = Vec::with_capacity(node_count);
-        for i in 0..node_count {
-            out.push(core.get(i) as i32);
+        for node in 0..node_count {
+            check_running(termination_flag)?;
+            out.push(
+                i32::try_from(core.get(node))
+                    .map_err(|_| "core values exceed the supported i32 range".to_string())?,
+            );
         }
 
         Ok(KCoreComputationResult {
@@ -215,13 +233,28 @@ impl KCoreComputationRuntime {
     }
 }
 
-fn run_tasks<F>(tasks: &mut [KCoreTask], concurrency: Concurrency, neighbors: &F)
+pub(crate) fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("k-core decomposition terminated".into())
+    }
+}
+
+fn run_tasks<F>(
+    tasks: &mut [KCoreTask],
+    concurrency: Concurrency,
+    neighbors: &F,
+    termination: &TerminationFlag,
+) -> Result<(), String>
 where
     F: Fn(usize) -> Vec<usize> + Sync,
 {
     install_with_concurrency(concurrency, || {
-        tasks.par_iter_mut().for_each(|t| t.run(neighbors));
-    });
+        tasks
+            .par_iter_mut()
+            .try_for_each(|task| task.run(neighbors, termination))
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -270,9 +303,9 @@ struct KCoreTask {
     core: Arc<HugeAtomicLongArray>,
     examination_stack: HugeLongArrayStack,
     node_index: Arc<AtomicUsize>,
-    remaining_nodes: Arc<AtomicIsize>,
-    smallest_active_degree: i32,
-    scanning_degree: i32,
+    remaining_nodes: Arc<AtomicUsize>,
+    smallest_active_degree: i64,
+    scanning_degree: i64,
     phase: KCorePhase,
     node_provider: Arc<NodeProvider>,
     chunk_size: usize,
@@ -284,7 +317,7 @@ impl KCoreTask {
         current_degrees: Arc<HugeAtomicLongArray>,
         core: Arc<HugeAtomicLongArray>,
         node_index: Arc<AtomicUsize>,
-        remaining_nodes: Arc<AtomicIsize>,
+        remaining_nodes: Arc<AtomicUsize>,
         chunk_size: usize,
         node_provider: Arc<NodeProvider>,
     ) -> Self {
@@ -309,7 +342,7 @@ impl KCoreTask {
         // keep existing stack allocation
     }
 
-    fn set_scanning_degree(&mut self, scanning_degree: i32) {
+    fn set_scanning_degree(&mut self, scanning_degree: i64) {
         self.scanning_degree = scanning_degree;
     }
 
@@ -317,7 +350,7 @@ impl KCoreTask {
         self.phase = phase;
     }
 
-    fn smallest_active_degree(&self) -> i32 {
+    fn smallest_active_degree(&self) -> i64 {
         self.smallest_active_degree
     }
 
@@ -325,23 +358,24 @@ impl KCoreTask {
         self.last_act_count
     }
 
-    fn run<F>(&mut self, neighbors: &F)
+    fn run<F>(&mut self, neighbors: &F, termination: &TerminationFlag) -> Result<(), String>
     where
         F: Fn(usize) -> Vec<usize> + Sync,
     {
         match self.phase {
-            KCorePhase::Scan => self.scan(),
-            KCorePhase::Act => self.act(neighbors),
+            KCorePhase::Scan => self.scan(termination),
+            KCorePhase::Act => self.act(neighbors, termination),
         }
     }
 
-    fn scan(&mut self) {
+    fn scan(&mut self, termination: &TerminationFlag) -> Result<(), String> {
         let upper_bound = self.node_provider.size();
         self.smallest_active_degree = -1;
         self.last_act_count = 0;
         self.examination_stack.clear();
 
         loop {
+            check_running(termination)?;
             let offset = self
                 .node_index
                 .fetch_add(self.chunk_size, Ordering::Relaxed);
@@ -352,7 +386,10 @@ impl KCoreTask {
             let current_chunk = cmp::min(offset + self.chunk_size, upper_bound);
             for index_id in offset..current_chunk {
                 let node_id = self.node_provider.node(index_id);
-                let node_degree = self.current_degrees.get(node_id) as i32;
+                if self.core.get(node_id) != UNASSIGNED_LONG {
+                    continue;
+                }
+                let node_degree = self.current_degrees.get(node_id);
 
                 if node_degree >= self.scanning_degree {
                     if node_degree == self.scanning_degree {
@@ -366,43 +403,53 @@ impl KCoreTask {
                 }
             }
         }
+        Ok(())
     }
 
-    fn act<F>(&mut self, neighbors: &F)
+    fn act<F>(&mut self, neighbors: &F, termination: &TerminationFlag) -> Result<(), String>
     where
         F: Fn(usize) -> Vec<usize> + Sync,
     {
-        let mut nodes_examined: isize = 0;
+        let mut nodes_examined: usize = 0;
 
         while !self.examination_stack.is_empty() {
+            check_running(termination)?;
             let node_id = self.examination_stack.pop() as usize;
-            self.core.set(node_id, self.scanning_degree as i64);
+            self.core.set(node_id, self.scanning_degree);
             nodes_examined += 1;
 
-            self.relax(node_id, neighbors);
+            self.relax(node_id, neighbors, termination)?;
         }
 
         if nodes_examined > 0 {
             self.remaining_nodes
                 .fetch_sub(nodes_examined, Ordering::Relaxed);
         }
-        self.last_act_count = nodes_examined as usize;
+        self.last_act_count = nodes_examined;
+        Ok(())
     }
 
-    fn relax<F>(&mut self, node_id: usize, neighbors: &F)
+    fn relax<F>(
+        &mut self,
+        node_id: usize,
+        neighbors: &F,
+        termination: &TerminationFlag,
+    ) -> Result<(), String>
     where
         F: Fn(usize) -> Vec<usize> + Sync,
     {
         for target in neighbors(node_id) {
+            check_running(termination)?;
             if self.core.get(target) != UNASSIGNED_LONG {
                 continue;
             }
 
             let old = self.current_degrees.get_and_add(target, -1);
-            if old == (self.scanning_degree as i64 + 1) {
+            if old == self.scanning_degree + 1 {
                 self.examination_stack.push(target as i64);
             }
         }
+        Ok(())
     }
 }
 
@@ -411,7 +458,8 @@ fn rebuild(
     number_of_remaining_nodes: usize,
     concurrency: usize,
     core: Arc<HugeAtomicLongArray>,
-) -> NodeProvider {
+    termination: &TerminationFlag,
+) -> Result<NodeProvider, String> {
     let node_order = Arc::new(HugeAtomicLongArray::new(number_of_remaining_nodes));
     let atomic_index = Arc::new(AtomicUsize::new(0));
 
@@ -430,10 +478,12 @@ fn rebuild(
     );
 
     install_with_concurrency(Concurrency::from_usize(concurrency), || {
-        tasks.par_iter_mut().for_each(|t| t.run());
-    });
+        tasks
+            .par_iter_mut()
+            .try_for_each(|task| task.run(termination))
+    })?;
 
-    NodeProvider::reduced(number_of_remaining_nodes, node_order)
+    Ok(NodeProvider::reduced(number_of_remaining_nodes, node_order))
 }
 
 struct RebuildTask {
@@ -461,11 +511,12 @@ impl RebuildTask {
         }
     }
 
-    fn run(&mut self) {
+    fn run(&mut self, termination: &TerminationFlag) -> Result<(), String> {
         let start_node = self.partition.start_node();
         let end_node = start_node + self.partition.node_count();
 
         for node_id in start_node..end_node {
+            check_running(termination)?;
             if self.core.get(node_id) == UNASSIGNED_LONG {
                 self.local_queue.add(node_id as i64);
             }
@@ -477,9 +528,11 @@ impl RebuildTask {
             .fetch_add(local_queue_size, Ordering::Relaxed);
 
         while !self.local_queue.is_empty() {
+            check_running(termination)?;
             let node_id = self.local_queue.remove();
             self.node_order.set(current_index, node_id);
             current_index += 1;
         }
+        Ok(())
     }
 }

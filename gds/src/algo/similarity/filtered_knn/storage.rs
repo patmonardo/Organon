@@ -1,4 +1,7 @@
-use super::{FilteredKnnComputationResult, FilteredKnnComputationRuntime};
+use super::{
+    FilteredKnnComputationResult, FilteredKnnComputationRuntime, FilteredKnnConfig,
+    FilteredKnnResultRow,
+};
 use crate::algo::similarity::knn::metrics::{
     KnnNodePropertySpec, SimilarityComputer, SimilarityMetric,
 };
@@ -10,9 +13,8 @@ use crate::projection::NodeLabel;
 use crate::task::concurrency::virtual_threads::Executor;
 use crate::task::concurrency::Concurrency;
 use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::ProgressTracker;
-use crate::types::graph::MappedNodeId;
-use crate::types::graph_store::GraphStore;
+use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::properties::node::NodePropertyValues;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -27,10 +29,76 @@ impl FilteredKnnStorageRuntime {
     }
 
     #[allow(clippy::too_many_arguments)]
+    pub(crate) fn progress_task(config: &FilteredKnnConfig) -> LeafTask {
+        Tasks::leaf_with_volume("filteredknn".to_owned(), config.max_iterations.max(1))
+    }
+
+    pub(crate) fn execute(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &FilteredKnnConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<(Vec<FilteredKnnResultRow>, KnnNnDescentStats), AlgorithmError> {
+        config.validate()?;
+        let storage = Self::new(config.concurrency);
+        let computation = FilteredKnnComputationRuntime::new();
+        let sampled_k = config
+            .sampled_k
+            .unwrap_or_else(|| config.k.div_ceil(2))
+            .min(config.k);
+        let (results, stats) = if config.node_properties.is_empty() {
+            storage.compute_single_with_stats(
+                &computation,
+                graph_store,
+                &config.node_property,
+                config.k,
+                sampled_k,
+                config.max_iterations,
+                config.similarity_cutoff,
+                config.similarity_metric,
+                config.perturbation_rate,
+                config.random_joins,
+                config.update_threshold,
+                config.random_seed,
+                config.initial_sampler,
+                &config.source_node_labels,
+                &config.target_node_labels,
+                progress,
+                termination,
+            )?
+        } else {
+            storage.compute_multi_with_stats(
+                &computation,
+                graph_store,
+                &config.node_properties,
+                config.k,
+                sampled_k,
+                config.max_iterations,
+                config.similarity_cutoff,
+                config.perturbation_rate,
+                config.random_joins,
+                config.update_threshold,
+                config.random_seed,
+                config.initial_sampler,
+                &config.source_node_labels,
+                &config.target_node_labels,
+                progress,
+                termination,
+            )?
+        };
+        Ok((
+            results
+                .into_iter()
+                .map(FilteredKnnResultRow::from)
+                .collect(),
+            stats,
+        ))
+    }
+
     pub fn compute_single(
         &self,
         computation: &FilteredKnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_property: &str,
         k: usize,
         sampled_k: usize,
@@ -74,7 +142,7 @@ impl FilteredKnnStorageRuntime {
     pub fn compute_single_with_stats(
         &self,
         computation: &FilteredKnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_property: &str,
         k: usize,
         sampled_k: usize,
@@ -162,7 +230,7 @@ impl FilteredKnnStorageRuntime {
     pub fn compute_multi(
         &self,
         computation: &FilteredKnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_properties: &[KnnNodePropertySpec],
         k: usize,
         sampled_k: usize,
@@ -204,7 +272,7 @@ impl FilteredKnnStorageRuntime {
     pub fn compute_multi_with_stats(
         &self,
         computation: &FilteredKnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_properties: &[KnnNodePropertySpec],
         k: usize,
         sampled_k: usize,
@@ -306,7 +374,7 @@ impl FilteredKnnStorageRuntime {
 
     #[allow(clippy::type_complexity)]
     fn build_filters(
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         source_node_labels: &[NodeLabel],
         target_node_labels: &[NodeLabel],
     ) -> Result<(Option<Vec<bool>>, Option<Vec<bool>>), AlgorithmError> {
@@ -316,7 +384,7 @@ impl FilteredKnnStorageRuntime {
     }
 
     fn build_label_filter(
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         labels: &[NodeLabel],
     ) -> Result<Option<Vec<bool>>, AlgorithmError> {
         if labels.is_empty() || labels.iter().any(|l| l.is_all_nodes()) {
@@ -335,22 +403,13 @@ impl FilteredKnnStorageRuntime {
             }
         }
 
-        let node_count = graph_store.node_count();
-        let id_map = graph_store.nodes();
-        let label_set: HashSet<NodeLabel> = labels.iter().cloned().collect();
-
-        let mut allowed = vec![false; node_count];
-        for (mapped, allowed_slot) in allowed.iter_mut().enumerate().take(node_count) {
-            let mapped_node_id =
-                MappedNodeId::try_from(mapped).expect("graph node count must fit mapped node IDs");
-            let mut ok = false;
-            for label in &label_set {
-                if id_map.has_label(mapped_node_id, label) {
-                    ok = true;
-                    break;
-                }
-            }
-            *allowed_slot = ok;
+        let label_set: HashSet<_> = labels.iter().cloned().collect();
+        let mut allowed = vec![false; graph_store.node_count()];
+        for mapped in graph_store.nodes().iter_with_labels(&label_set) {
+            let index = mapped
+                .to_usize()
+                .expect("mapped node ID must fit the dense index domain");
+            allowed[index] = true;
         }
 
         Ok(Some(allowed))
@@ -361,6 +420,7 @@ impl FilteredKnnStorageRuntime {
 mod tests {
     use super::*;
     use crate::task::progress::{TaskProgressTracker, Tasks};
+    use crate::types::graph::MappedNodeId;
     use crate::types::prelude::DefaultGraphStore;
     use crate::types::random::RandomGraphConfig;
 
@@ -429,6 +489,36 @@ mod tests {
             )
             .unwrap();
 
+        assert!(!rows.is_empty());
+        for index in 0..node_count {
+            let node = MappedNodeId::try_from(index).unwrap();
+            if id_map.has_label(node, &a) {
+                let self_is_target = id_map.has_label(node, &b);
+                let expected = 3.min(b_count - usize::from(self_is_target));
+                let actual = rows.iter().filter(|row| row.source == node.get()).count();
+                assert_eq!(actual, expected, "candidate count for node {node}");
+            }
+        }
+
+        // A sparse target mask still fills the available slot for either sampler.
+        let mut sources = vec![false; node_count];
+        sources[0] = true;
+        let mut targets = vec![false; node_count];
+        targets[1] = true;
+        for sampler in [KnnSamplerType::Uniform, KnnSamplerType::RandomWalk] {
+            let initial = KnnStorageRuntime::build_initial_neighbors(
+                &store,
+                node_count,
+                1,
+                sampler,
+                7,
+                Some(Arc::new(sources.clone())),
+                Some(Arc::new(targets.clone())),
+            );
+            assert_eq!(initial[0], [1]);
+            assert!(initial[1..].iter().all(Vec::is_empty));
+        }
+
         for row in &rows {
             assert!(
                 id_map.has_label(MappedNodeId::new(row.source), &a),
@@ -441,5 +531,72 @@ mod tests {
                 row.target
             );
         }
+
+        use crate::algo::similarity::filtered_knn::FilteredKnnAlgorithmSpec;
+        use crate::procedures::GraphFacade;
+        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
+        use crate::shell::{
+            components::builtin_component, procedure::ShellProcedureResult, ShellComponentMode,
+        };
+
+        let sort = |rows: Vec<FilteredKnnResultRow>| {
+            let mut scores: Vec<_> = rows
+                .into_iter()
+                .map(|row| (row.source, row.target, row.similarity))
+                .collect();
+            scores.sort_by_key(|row| (row.0, row.1));
+            scores
+        };
+        let expected = sort(rows.into_iter().map(FilteredKnnResultRow::from).collect());
+
+        let store = Arc::new(store);
+        let read_store: Arc<dyn GraphStoreRead> = store.clone();
+        let native = GraphFacade::new(read_store)
+            .filtered_knn("random_score")
+            .source_labels(vec![a])
+            .target_labels(vec![b])
+            .k(3)
+            .sampled_k(2)
+            .max_iterations(2)
+            .random_seed(Some(7))
+            .stream()
+            .unwrap()
+            .collect();
+        assert_eq!(sort(native), expected);
+
+        let spec = FilteredKnnAlgorithmSpec::new("labeled".into());
+        let parsed = spec
+            .parse_config(&serde_json::json!({
+                "nodeProperties": [{"name": "random_score"}],
+                "sourceNodeLabels": ["A"],
+                "targetNodeLabels": ["B"],
+                "topK": 3,
+                "sampledK": 2,
+                "maxIterations": 2,
+                "randomSeed": 7,
+            }))
+            .unwrap();
+        let evaluated = spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test"))
+            .unwrap();
+        assert_eq!(sort(evaluated.into_result().rows), expected);
+
+        let call = builtin_component("filtered_knn")
+            .unwrap()
+            .call(ShellComponentMode::Stream)
+            .with_input("nodeProperties", ["random_score"])
+            .with_input("sourceNodeLabel", "A")
+            .with_input("targetNodeLabel", "B")
+            .with_input("topK", 3_u64)
+            .with_input("sampledK", 2_u64)
+            .with_input("maxIterations", 2_u64)
+            .with_input("randomSeed", 7_u64);
+        let ShellProcedureResult::FilteredKnnStream(rows) = GraphFacade::new(store)
+            .invoke_shell_component(&call)
+            .unwrap()
+        else {
+            panic!("expected filtered KNN stream rows");
+        };
+        assert_eq!(sort(rows), expected);
     }
 }

@@ -88,7 +88,9 @@ impl LabelPropComputationRuntime {
     where
         F: Fn(usize) -> Vec<(usize, f64)> + Sync,
     {
-        let node_count = node_count as usize;
+        let node_count =
+            usize::try_from(node_count).map_err(|_| "node count exceeds dense index space")?;
+        check_running(termination_flag)?;
         if node_count == 0 {
             return Ok(LabelPropResult {
                 labels: Vec::new(),
@@ -109,20 +111,21 @@ impl LabelPropComputationRuntime {
             ));
         }
 
-        let initial_labels: Vec<u64> = if let Some(init) = self.initial_labels.take() {
-            if init.len() != node_count {
+        let labels = HugeAtomicLongArray::new(node_count);
+        if let Some(initial) = &self.initial_labels {
+            if initial.len() != node_count {
                 return Err(format!(
                     "initial label count ({}) must match node count ({node_count})",
-                    init.len()
+                    initial.len()
                 ));
             }
-            init
-        } else {
-            (0..node_count as u64).collect()
-        };
-
-        let labels = HugeAtomicLongArray::new(node_count);
-        for (node, label) in initial_labels.into_iter().enumerate() {
+        }
+        for node in 0..node_count {
+            check_running(termination_flag)?;
+            let label = self
+                .initial_labels
+                .as_ref()
+                .map_or(node as u64, |initial| initial[node]);
             let label = i64::try_from(label)
                 .map_err(|_| format!("initial label {label} exceeds signed label range"))?;
             labels.set(node, label);
@@ -135,7 +138,7 @@ impl LabelPropComputationRuntime {
         let mut did_converge = false;
 
         while ran_iterations < self.max_iterations {
-            termination_flag.assert_running();
+            check_running(termination_flag)?;
             let any_changed = AtomicBool::new(false);
             let relationships_processed = AtomicUsize::new(0);
 
@@ -153,6 +156,9 @@ impl LabelPropComputationRuntime {
                         for (target, rel_weight) in neighbors {
                             let node_weight = *self.node_weights.get(target).unwrap_or(&1.0);
                             let vote_weight = rel_weight * node_weight;
+                            if !vote_weight.is_finite() || vote_weight <= 0.0 {
+                                continue;
+                            }
                             let candidate_label = labels.get(target) as u64;
                             tally.add_vote(candidate_label, vote_weight);
                         }
@@ -173,6 +179,7 @@ impl LabelPropComputationRuntime {
                 })
                 .map_err(|_| "label propagation terminated during iteration".to_string())?;
 
+            check_running(termination_flag)?;
             ran_iterations += 1;
             progress_tracker.log_progress(relationships_processed.load(Ordering::Relaxed));
             if !any_changed.load(Ordering::Relaxed) {
@@ -181,6 +188,7 @@ impl LabelPropComputationRuntime {
             }
         }
 
+        check_running(termination_flag)?;
         let labels = (0..node_count)
             .map(|node| labels.get(node) as u64)
             .collect();
@@ -210,5 +218,28 @@ impl VoteTally {
 
     fn add_vote(&mut self, label: u64, weight: f64) {
         *self.votes.entry(label).or_insert(0.0) += weight;
+    }
+}
+
+pub(super) fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("label propagation terminated".to_owned())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_weight_votes_leave_explicit_seeds_intact_on_rerun() {
+        let mut runtime = LabelPropComputationRuntime::new(2, 1).with_seeds(vec![10, 20]);
+        for _ in 0..2 {
+            let result = runtime.compute(2, |index| vec![(1 - index, 0.0)]);
+            assert_eq!(result.labels, [10, 20]);
+            assert!(result.did_converge);
+        }
     }
 }

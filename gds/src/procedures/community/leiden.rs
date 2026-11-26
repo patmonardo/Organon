@@ -13,38 +13,39 @@
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::leiden::{
-    LeidenComputationRuntime, LeidenConfig, LeidenMutateResult, LeidenMutationSummary,
-    LeidenResult, LeidenResultBuilder, LeidenStats, LeidenStorageRuntime,
+    LeidenConfig, LeidenMutateResult, LeidenMutationSummary, LeidenResult, LeidenResultBuilder,
+    LeidenStats, LeidenStorageRuntime,
 };
 use crate::collections::backends::vec::VecLong;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
-use crate::task::progress::{ProgressTracker, TaskRegistry, Tasks};
+use crate::task::progress::{ProgressTracker, TaskRegistry};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// Per-node Leiden assignment row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct LeidenRow {
-    pub node_id: u64,
+pub struct LeidenRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub community_id: u64,
 }
 
 /// Leiden algorithm facade.
 #[derive(Clone)]
-pub struct LeidenFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct LeidenFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: LeidenConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> LeidenFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> LeidenFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -136,6 +137,26 @@ impl<Store: GraphStore> LeidenFacade<Store> {
 
     pub fn seed_communities(mut self, seed_communities: Vec<u64>) -> Self {
         self.config.seed_communities = Some(seed_communities);
+        self.config.seed_property = None;
+        self
+    }
+
+    /// Read initial labels from a Node column. Nulls get unique generated labels.
+    pub fn seed_property(mut self, property: &str) -> Self {
+        self.config.seed_property = Some(property.to_owned());
+        self.config.seed_communities = None;
+        self
+    }
+
+    /// Select Link types for the undirected graph view. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
+    /// Use the selected Link column as weights. Null values carry zero weight.
+    pub fn relationship_weight_property(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_owned());
         self
     }
 
@@ -156,24 +177,17 @@ impl<Store: GraphStore> LeidenFacade<Store> {
     }
 
     fn compute(&self) -> Result<LeidenResult> {
-        self.validate()?;
-
-        let storage = LeidenStorageRuntime::new(self.graph_store.as_ref())?;
-        let node_count = storage.node_count();
-
-        let base_task = Tasks::leaf_with_volume(
-            "leiden".to_string(),
-            node_count.saturating_add(self.config.max_iterations),
-        );
-        let mut progress_tracker = super::progress_tracker(
-            base_task,
+        let storage = LeidenStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
+        let mut progress = super::progress_tracker(
+            storage.progress_task(&self.config),
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let termination_flag = TerminationFlag::default();
-
-        self.compute_with_storage_context(&storage, &mut progress_tracker, &termination_flag)
+        storage.execute(
+            &self.config,
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 
     fn compute_with_context(
@@ -181,32 +195,8 @@ impl<Store: GraphStore> LeidenFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<LeidenResult> {
-        self.validate()?;
-        let storage = LeidenStorageRuntime::new(self.graph_store.as_ref())?;
-        self.compute_with_storage_context(&storage, progress_tracker, termination_flag)
-    }
-
-    fn compute_with_storage_context(
-        &self,
-        storage: &LeidenStorageRuntime,
-        progress_tracker: &mut dyn ProgressTracker,
-        termination_flag: &TerminationFlag,
-    ) -> Result<LeidenResult> {
-        let start = Instant::now();
-
-        let mut computation = LeidenComputationRuntime::new();
-
-        let result = storage.compute_leiden(
-            &mut computation,
-            &self.config,
-            progress_tracker,
-            termination_flag,
-        )?;
-
-        Ok(LeidenResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+        let storage = LeidenStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
+        storage.execute(&self.config, progress_tracker, termination_flag)
     }
 
     /// Stream mode: yields `(node_id, community_id)` for every node.
@@ -221,6 +211,14 @@ impl<Store: GraphStore> LeidenFacade<Store> {
                 community_id,
             });
         Ok(Box::new(iter))
+    }
+
+    /// Stream graph-local node IDs alongside their numeric community labels.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = LeidenRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| LeidenRow {
+            node_id: MappedNodeId::new(row.node_id),
+            community_id: row.community_id,
+        })))
     }
 
     pub fn stream_with_context(
@@ -300,7 +298,7 @@ impl LeidenFacade<DefaultGraphStore> {
 
         let result = self.compute()?;
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
         let longs: Vec<i64> = result.communities.into_iter().map(|c| c as i64).collect();
@@ -309,7 +307,7 @@ impl LeidenFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels_set: HashSet<NodeLabel> = new_store.node_labels();
+        let labels_set: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels_set, property_name.to_string(), values)
             .map_err(|e| {
@@ -355,6 +353,7 @@ mod tests {
             include_intermediate_communities: false,
             random_seed: 123,
             seed_communities: None,
+            ..LeidenConfig::default()
         };
 
         assert_eq!(config.gamma, 1.5);

@@ -118,7 +118,9 @@ impl LouvainComputationRuntime {
         };
 
         for _level in 0..self.max_levels {
-            termination_flag.assert_running();
+            if !termination_flag.running() {
+                return Err("Louvain terminated".into());
+            }
             let level_result = modopt.compute_with_controls(
                 &working_graph,
                 &modopt_config,
@@ -216,6 +218,9 @@ fn aggregate(
         new_adj[source].push((target, weight));
     }
 
+    for neighbors in &mut new_adj {
+        neighbors.sort_unstable_by_key(|&(target, _)| target);
+    }
     (
         ModularityOptimizationInput::new(new_node_count, new_adj),
         node_mapping,

@@ -1,4 +1,3 @@
-use super::ConductanceComputationRuntime;
 use super::ConductanceStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
@@ -32,6 +31,13 @@ pub struct ConductanceConfig {
     #[serde(default, alias = "hasRelationshipWeightProperty")]
     pub has_relationship_weight_property: bool,
 
+    /// Selects the same named weight column on each selected relationship type.
+    #[serde(default, rename = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+
     /// Node property key storing community IDs (non-negative long values).
     #[serde(default, alias = "communityProperty")]
     pub community_property: String,
@@ -51,6 +57,8 @@ impl Default for ConductanceConfig {
             concurrency: default_concurrency(),
             min_batch_size: default_min_batch_size(),
             has_relationship_weight_property: false,
+            relationship_weight_property: None,
+            relationship_types: Vec::new(),
             community_property: String::new(),
         }
     }
@@ -58,7 +66,7 @@ impl Default for ConductanceConfig {
 
 impl ConductanceConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
-        if self.community_property.is_empty() {
+        if self.community_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "communityProperty".to_string(),
                 reason: "community_property cannot be empty".to_string(),
@@ -74,6 +82,16 @@ impl ConductanceConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minBatchSize".to_string(),
                 reason: "min_batch_size must be positive".to_string(),
+            });
+        }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".into(),
+                reason: "relationship_weight_property cannot be empty".into(),
             });
         }
         Ok(())
@@ -184,41 +202,21 @@ impl ConductanceResultBuilder {
 define_algorithm_spec! {
     name: "conductance",
     output_type: ConductanceResult,
+    config_type: ConductanceConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: ConductanceConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
-        let progress_task = conductance_progress_task(graph_store.node_count());
-        let registry_factory = EmptyTaskRegistryFactory;
         let mut progress = TaskProgressTracker::with_registry(
-            progress_task,
+            conductance_progress_task(graph_store.node_count()),
             Concurrency::of(parsed.concurrency.max(1)),
             JobId::new(),
-            &registry_factory,
+            &EmptyTaskRegistryFactory,
         );
-        let termination_flag = TerminationFlag::default();
-
-        let storage = ConductanceStorageRuntime::new();
-        let mut runtime = ConductanceComputationRuntime::new();
-        let mut result = storage
-            .compute_conductance(
-                &mut runtime,
-                graph_store,
-                &parsed,
-                &mut progress,
-                &termination_flag,
-            )
-            .map_err(AlgorithmError::Execution)?;
-
-        result.node_count = graph_store.node_count();
-        result.execution_time = start.elapsed();
-        Ok(result)
+        ConductanceStorageRuntime::new()
+            .execute(graph_store, &parsed, &mut progress, &TerminationFlag::running_true())
+            .map_err(AlgorithmError::Execution)
     }
 }

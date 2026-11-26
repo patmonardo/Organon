@@ -48,6 +48,14 @@ mod tests {
     }
 
     fn store_from_outgoing(outgoing: Vec<Vec<(MappedNodeId, f64)>>) -> DefaultGraphStore {
+        let original_ids = (0..outgoing.len()).map(|id| id as i64).collect();
+        store_with_original_ids(outgoing, original_ids)
+    }
+
+    fn store_with_original_ids(
+        outgoing: Vec<Vec<(MappedNodeId, f64)>>,
+        original_ids: Vec<i64>,
+    ) -> DefaultGraphStore {
         let node_count = outgoing.len();
 
         let mut out_ids: Vec<Vec<MappedNodeId>> = vec![Vec::new(); node_count];
@@ -84,9 +92,6 @@ mod tests {
         relationship_topologies
             .insert(rel_type, RelationshipTopology::new(out_ids, Some(incoming)));
 
-        let original_ids: Vec<i64> = (0..node_count)
-            .map(|node| i64::try_from(node).expect("fixture node must fit the original ID domain"))
-            .collect();
         let id_map = SimpleIdMap::from_original_ids(original_ids);
 
         DefaultGraphStore::new(
@@ -280,14 +285,25 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "The execution has been terminated.")]
+    fn label_propagation_assigns_unique_labels_with_negative_original_ids() {
+        let store = store_with_original_ids(vec![vec![]; 3], vec![-3, 0, 12]);
+        let result = GraphFacade::new(Arc::new(store))
+            .label_propagation()
+            .run()
+            .unwrap();
+        assert_eq!(result.labels, [0, 1, 2]);
+    }
+
+    #[test]
     fn label_propagation_run_with_context_honors_termination() {
         let store = store_from_outgoing(vec![vec![(node(1), 1.0)], vec![(node(0), 1.0)]]);
         let graph = GraphFacade::new(Arc::new(store));
         let mut progress = TaskProgressTracker::new(Tasks::leaf("label_propagation".to_string()));
 
-        let _ = graph
+        let error = graph
             .label_propagation()
-            .run_with_context(&mut progress, &TerminationFlag::stop_running());
+            .run_with_context(&mut progress, &TerminationFlag::stop_running())
+            .unwrap_err();
+        assert!(error.to_string().contains("terminated"));
     }
 }

@@ -1,106 +1,210 @@
-//! Leiden storage/runtime adapter.
-//!
-//! Controller responsibilities:
-//! - obtain the undirected projection from `GraphStore`
-//! - build adjacency lists (weight fallback 1.0) with progress/termination
-//! - call the pure computation runtime
+//! Builds the undirected graph input and runs the Leiden kernel.
 
 use super::spec::{LeidenConfig, LeidenResult};
 use super::{AdjacencyGraph, LeidenComputationRuntime};
+use crate::algo::algorithms::community::seed_labels::initial_seed_labels;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::Orientation;
-use crate::projection::RelationshipType;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::ProgressTracker;
-use crate::types::graph::MappedNodeId;
-use crate::types::prelude::GraphStore;
-use std::collections::HashSet;
+use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
+use crate::types::graph::{Graph, MappedNodeId};
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::properties::node::NodePropertyValues;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
-
-use crate::types::graph::Graph;
+use std::time::Instant;
 
 #[derive(Clone)]
 pub struct LeidenStorageRuntime {
     graph: Arc<dyn Graph>,
+    seed_values: Option<Arc<dyn NodePropertyValues>>,
+    has_weight_selector: bool,
 }
 
 impl LeidenStorageRuntime {
-    pub fn new<G: GraphStore>(graph_store: &G) -> Result<Self, AlgorithmError> {
-        let rel_types: HashSet<RelationshipType> = HashSet::new();
+    pub fn new(graph_store: &(impl GraphStoreRead + ?Sized)) -> Result<Self, AlgorithmError> {
+        Self::for_config(graph_store, &LeidenConfig::default())
+    }
+
+    pub fn for_config(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &LeidenConfig,
+    ) -> Result<Self, AlgorithmError> {
+        config
+            .validate_for_node_count(graph_store.node_count())
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        let mut rel_types: HashSet<_> = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        let selectors = if let Some(property) = &config.relationship_weight_property {
+            if rel_types.is_empty() {
+                rel_types = graph_store.relationship_types();
+            }
+            rel_types
+                .iter()
+                .map(|kind| (kind.clone(), property.clone()))
+                .collect()
+        } else {
+            HashMap::new()
+        };
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Undirected)
-            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
-        Ok(Self { graph })
+            .get_graph_with_types_selectors_and_orientation(
+                &rel_types,
+                &selectors,
+                Orientation::Undirected,
+            )
+            .map_err(|error| AlgorithmError::Graph(error.to_string()))?;
+        let seed_values = config
+            .seed_property
+            .as_deref()
+            .map(|property| {
+                graph_store.node_property_values(property).map_err(|error| {
+                    AlgorithmError::Graph(format!("Leiden seed property '{property}': {error}"))
+                })
+            })
+            .transpose()?;
+        Ok(Self {
+            graph,
+            seed_values,
+            has_weight_selector: config.relationship_weight_property.is_some(),
+        })
     }
 
     pub fn node_count(&self) -> usize {
-        self.graph.node_count() as usize
+        self.graph.node_count()
+    }
+
+    pub(crate) fn progress_task(&self, config: &LeidenConfig) -> LeafTask {
+        Tasks::leaf_with_volume(
+            "leiden".to_owned(),
+            self.node_count().saturating_add(config.max_iterations),
+        )
+    }
+
+    pub(crate) fn execute(
+        &self,
+        config: &LeidenConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<LeidenResult, AlgorithmError> {
+        self.compute_leiden(
+            &mut LeidenComputationRuntime::new(),
+            config,
+            progress,
+            termination,
+        )
     }
 
     pub fn compute_leiden(
         &self,
         computation: &mut LeidenComputationRuntime,
         config: &LeidenConfig,
-        progress_tracker: &mut dyn ProgressTracker,
-        termination_flag: &TerminationFlag,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
     ) -> Result<LeidenResult, AlgorithmError> {
-        let node_count = self.graph.node_count();
+        let start = Instant::now();
+        check_running(termination)?;
         config
-            .validate_for_node_count(node_count)
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-        if node_count == 0 {
-            return Ok(LeidenResult {
-                communities: Vec::new(),
-                community_count: 0,
-                modularity: 0.0,
-                levels: 0,
-                ran_levels: 0,
-                converged: true,
-                did_converge: true,
-                modularities: Vec::new(),
-                intermediate_communities: config.include_intermediate_communities.then(Vec::new),
-                node_count: 0,
-                execution_time: std::time::Duration::default(),
-            });
-        }
-        let mut adj: Vec<Vec<(usize, f64)>> = vec![Vec::new(); node_count];
+            .validate_for_node_count(self.node_count())
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
 
-        // Weight fallback matches the procedures layer behavior: unweighted edges => 1.0.
-        let weight_fallback = 1.0;
-
-        // Single subtask covering adjacency build + iteration progress (levels).
-        progress_tracker
-            .begin_subtask_with_volume(node_count.saturating_add(config.max_iterations));
-        for node_id in 0..node_count {
-            termination_flag.assert_running();
-            let mapped_node_id = MappedNodeId::try_from(node_id).map_err(|_| {
+        let seeded_config;
+        let config = if let Some(property) = &config.seed_property {
+            let values = self.seed_values.as_deref().ok_or_else(|| {
                 AlgorithmError::Execution(format!(
-                    "node index {node_id} exceeds the mapped ID domain"
+                    "Leiden graph view has no seed property '{property}'"
                 ))
             })?;
-            let stream = self
-                .graph
-                .stream_relationships_weighted(mapped_node_id, weight_fallback);
-            for cursor in stream {
-                let target = cursor.target_id().to_usize().ok_or_else(|| {
-                    AlgorithmError::Execution(format!(
-                        "mapped target {} exceeds the dense index domain",
-                        cursor.target_id()
-                    ))
-                })?;
-                adj[node_id].push((target, cursor.weight()));
+            seeded_config = LeidenConfig {
+                seed_communities: Some(initial_seed_labels(
+                    self.graph.as_ref(),
+                    Some(values),
+                    termination,
+                )?),
+                seed_property: None,
+                ..config.clone()
+            };
+            &seeded_config
+        } else {
+            config
+        };
+
+        progress.begin_subtask_with_volume(self.node_count().saturating_add(config.max_iterations));
+        let result = self
+            .weighted_input(progress, termination)
+            .and_then(|input| {
+                computation
+                    .compute(&input, config, termination)
+                    .map_err(AlgorithmError::Execution)
+            });
+        match result {
+            Ok(result) => {
+                progress.log_progress(result.levels);
+                progress.end_subtask();
+                Ok(LeidenResult {
+                    execution_time: start.elapsed(),
+                    ..LeidenComputationRuntime::into_result(result)
+                })
             }
-            progress_tracker.log_progress(1);
+            Err(error) => {
+                progress.end_subtask_with_failure();
+                Err(error)
+            }
         }
+    }
 
-        let input = AdjacencyGraph::new(node_count, adj);
-        let result = computation
-            .compute(&input, config, termination_flag)
-            .map_err(|e| AlgorithmError::Execution(format!("leiden compute failed: {e}")))?;
+    fn weighted_input(
+        &self,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<AdjacencyGraph, AlgorithmError> {
+        let node_count = self.node_count();
+        let fallback = if self.has_weight_selector { 0.0 } else { 1.0 };
+        let mut adjacency = Vec::with_capacity(node_count);
+        let mut total_weight = 0.0;
+        for index in 0..node_count {
+            check_running(termination)?;
+            let source =
+                MappedNodeId::try_from(index).expect("graph node count must fit mapped ID space");
+            let mut neighbors = Vec::new();
+            for cursor in self.graph.stream_relationships_weighted(source, fallback) {
+                check_running(termination)?;
+                let target = cursor.target_id();
+                let weight = cursor.weight();
+                if !weight.is_finite() || weight < 0.0 {
+                    return Err(AlgorithmError::InvalidGraph(format!(
+                        "Leiden requires finite non-negative weights, found {weight} on {source} to {target}"
+                    )));
+                }
+                if weight > 0.0 {
+                    let target = target
+                        .to_usize()
+                        .filter(|&index| index < node_count)
+                        .ok_or_else(|| {
+                            AlgorithmError::InvalidGraph(format!(
+                                "mapped target {target} is outside the graph"
+                            ))
+                        })?;
+                    neighbors.push((target, weight));
+                    total_weight += weight;
+                }
+            }
+            adjacency.push(neighbors);
+            progress.log_progress(1);
+        }
+        if !total_weight.is_finite() {
+            return Err(AlgorithmError::InvalidGraph(
+                "Leiden total relationship weight exceeds the finite range".into(),
+            ));
+        }
+        Ok(AdjacencyGraph::new(node_count, adjacency))
+    }
+}
 
-        progress_tracker.log_progress(result.levels);
-        progress_tracker.end_subtask();
-
-        Ok(LeidenComputationRuntime::into_result(result))
+fn check_running(termination: &TerminationFlag) -> Result<(), AlgorithmError> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err(AlgorithmError::Execution("Leiden terminated".into()))
     }
 }

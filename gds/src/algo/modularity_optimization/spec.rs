@@ -1,15 +1,11 @@
-use super::ModularityOptimizationComputationRuntime;
 use super::ModularityOptimizationStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::task::concurrency::Concurrency;
-use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::EmptyTaskRegistryFactory;
-use crate::task::progress::JobId;
-use crate::task::progress::Task;
+use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::TaskProgressTracker;
 use crate::task::progress::Tasks;
+use crate::task::progress::{EmptyTaskRegistryFactory, JobId, Task};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -34,6 +30,9 @@ pub struct ModularityOptimizationConfig {
 
     #[serde(default, rename = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -65,6 +64,7 @@ impl Default for ModularityOptimizationConfig {
             tolerance: default_tolerance(),
             gamma: default_gamma(),
             relationship_weight_property: None,
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -89,16 +89,16 @@ impl ModularityOptimizationConfig {
                 reason: "max_iterations must be positive".to_string(),
             });
         }
-        if self.tolerance < 0.0 {
+        if !self.tolerance.is_finite() || self.tolerance < 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "tolerance".to_string(),
-                reason: "tolerance must be non-negative".to_string(),
+                reason: "tolerance must be finite and non-negative".to_string(),
             });
         }
-        if self.gamma <= 0.0 {
+        if !self.gamma.is_finite() || self.gamma <= 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "gamma".to_string(),
-                reason: "gamma must be positive".to_string(),
+                reason: "gamma must be finite and positive".to_string(),
             });
         }
         if matches!(&self.relationship_weight_property, Some(property) if property.trim().is_empty())
@@ -123,14 +123,7 @@ pub fn modularity_optimization_progress_task(
     relationship_count: usize,
     max_iterations: usize,
 ) -> Task {
-    let supplier = Arc::new(move || {
-        vec![Arc::new(
-            Tasks::leaf_with_volume("optimizeForColor".to_string(), relationship_count)
-                .base()
-                .clone(),
-        )]
-    });
-
+    let work = relationship_count.saturating_mul(max_iterations);
     Tasks::task(
         "ModularityOptimization".to_string(),
         vec![
@@ -140,13 +133,9 @@ pub fn modularity_optimization_progress_task(
                     .clone(),
             ),
             Arc::new(
-                Tasks::iterative_dynamic(
-                    "compute modularity".to_string(),
-                    supplier,
-                    max_iterations,
-                )
-                .base()
-                .clone(),
+                Tasks::leaf_with_volume("compute modularity".to_string(), work)
+                    .base()
+                    .clone(),
             ),
         ],
     )
@@ -217,44 +206,20 @@ impl ModularityOptimizationResultBuilder {
 define_algorithm_spec! {
     name: "modularity_optimization",
     output_type: ModularityOptimizationResult,
+    config_type: ModularityOptimizationConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: ModularityOptimizationConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
         let storage = ModularityOptimizationStorageRuntime::new(graph_store, &parsed)?;
-        let mut computation = ModularityOptimizationComputationRuntime::new();
-        let termination_flag = TerminationFlag::default();
-        let base_task = modularity_optimization_progress_task(
-            storage.node_count(),
-            storage.relationship_count(),
-            parsed.max_iterations,
-        );
-        let registry_factory = EmptyTaskRegistryFactory;
         let mut progress = TaskProgressTracker::with_registry(
-            base_task,
-            Concurrency::of(parsed.concurrency.max(1)),
+            storage.progress_task(&parsed),
+            Concurrency::of(parsed.concurrency),
             JobId::new(),
-            &registry_factory,
+            &EmptyTaskRegistryFactory,
         );
-
-        let result = storage.compute_modularity_optimization(
-            &mut computation,
-            &parsed,
-            &mut progress,
-            &termination_flag,
-        )?;
-
-        Ok(ModularityOptimizationResult {
-            node_count: storage.node_count(),
-            execution_time: start.elapsed(),
-            ..result
-        })
+        storage.execute(&parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

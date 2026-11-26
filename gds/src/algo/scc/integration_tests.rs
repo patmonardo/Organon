@@ -121,6 +121,20 @@ mod tests {
     }
 
     #[test]
+    fn scc_keeps_deep_cycle_iterative() {
+        let node_count = 4096_u64;
+        let outgoing = (0..node_count)
+            .map(|id| vec![node((id + 1) % node_count)])
+            .collect();
+        let graph = GraphFacade::new(Arc::new(store_from_outgoing(outgoing)));
+        let result = graph.scc().run().unwrap();
+
+        assert_eq!(result.components.len() as u64, node_count);
+        assert_eq!(result.component_count, 1);
+        assert!(result.components.into_iter().all(|label| label == 0));
+    }
+
+    #[test]
     fn scc_two_disjoint_cycles_are_two_components() {
         // (0 <-> 1) and (2 <-> 3)
         let store = store_from_outgoing(vec![

@@ -4,12 +4,11 @@ use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
-use crate::task::progress::{TaskProgressTracker, Tasks};
+use crate::task::progress::TaskProgressTracker;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use super::KCoreComputationRuntime;
 use super::KCoreStorageRuntime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -17,6 +16,9 @@ pub struct KCoreConfig {
     /// Parallel worker count for scan/act phases.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -27,6 +29,7 @@ impl Default for KCoreConfig {
     fn default() -> Self {
         Self {
             concurrency: default_concurrency(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -120,34 +123,11 @@ define_algorithm_spec! {
         let parsed: KCoreConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
 
-        parsed
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = Instant::now();
-
-        let storage = KCoreStorageRuntime::new(graph_store)?;
-        let node_count = storage.node_count();
-
+        let storage = KCoreStorageRuntime::for_config(graph_store, &parsed)?;
         let mut progress = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("KCoreDecomposition".to_string(), node_count),
+            storage.progress_task(),
             parsed.concurrency,
         );
-        let termination_flag = TerminationFlag::default();
-
-        let mut runtime = KCoreComputationRuntime::new().concurrency(parsed.concurrency);
-        let result = storage.compute_kcore(
-            &mut runtime,
-            &parsed,
-            &mut progress,
-            &termination_flag,
-        )?;
-
-        Ok(KCoreResult {
-            core_values: result.core_values,
-            degeneracy: result.degeneracy,
-            node_count,
-            execution_time: start.elapsed(),
-        })
+        storage.execute(&parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

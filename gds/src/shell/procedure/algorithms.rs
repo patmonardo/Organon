@@ -62,6 +62,7 @@ use crate::task::memory::MemoryRange;
 use crate::types::prelude::DefaultGraphStore;
 use std::sync::Arc;
 
+use super::inputs::find_named_input;
 use super::inputs::optional_bool;
 use super::inputs::optional_f64;
 use super::inputs::optional_f64_array;
@@ -1898,12 +1899,27 @@ fn bind_approx_max_kcut(
     if let Some(minimize) = optional_bool(call, "minimize", &[])? {
         procedure = procedure.minimize(minimize);
     }
-    if let Some(use_weights) = optional_bool(
+    if let Some(weight) = find_named_input(
         call,
         "relationshipWeightProperty",
         &["relationship_weight_property", "useWeights"],
-    )? {
-        procedure = procedure.relationship_weight_property(use_weights);
+    ) {
+        procedure = match weight {
+            serde_json::Value::Bool(enabled) => procedure.relationship_weight_property(*enabled),
+            serde_json::Value::String(column) if !column.trim().is_empty() => {
+                procedure.relationship_weight_column(column)
+            }
+            _ => {
+                return Err(ShellProcedureError::InvalidInput {
+                    input: "relationshipWeightProperty",
+                    expected: "a boolean or a non-empty weight column name",
+                })
+            }
+        };
+    }
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
     if let Some(sizes) = optional_u64_array(call, "minCommunitySizes", &["min_community_sizes"])? {
         let sizes = sizes
@@ -1941,12 +1957,27 @@ fn bind_conductance(
     let community_property = required_string(call, "communityProperty", &["community_property"])?;
     let mut procedure = graph.conductance(community_property);
 
-    if let Some(use_weights) = optional_bool(
+    if let Some(weight) = find_named_input(
         call,
         "relationshipWeightProperty",
         &["relationship_weight_property", "useWeights"],
-    )? {
-        procedure = procedure.relationship_weight_property(use_weights);
+    ) {
+        procedure = match weight {
+            serde_json::Value::Bool(enabled) => procedure.relationship_weight_property(*enabled),
+            serde_json::Value::String(column) if !column.trim().is_empty() => {
+                procedure.relationship_weight_column(column)
+            }
+            _ => {
+                return Err(ShellProcedureError::InvalidInput {
+                    input: "relationshipWeightProperty",
+                    expected: "a boolean or a non-empty weight column name",
+                })
+            }
+        };
+    }
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
     if let Some(concurrency) = optional_usize(call, "concurrency", &[])? {
         procedure = procedure.concurrency(concurrency);
@@ -1978,6 +2009,11 @@ fn bind_k1coloring(
         procedure = procedure.batch_size(batch_size);
     }
 
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
+    }
+
     Ok(procedure)
 }
 
@@ -1989,6 +2025,11 @@ fn bind_kcore(
 
     if let Some(concurrency) = optional_usize(call, "concurrency", &[])? {
         procedure = procedure.concurrency(concurrency);
+    }
+
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
 
     Ok(procedure)
@@ -2193,6 +2234,11 @@ fn bind_triangle(
     }
     if let Some(max_degree) = optional_u64(call, "maxDegree", &["max_degree"])? {
         procedure = procedure.max_degree(max_degree);
+    }
+
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
 
     Ok(procedure)
@@ -2409,6 +2455,10 @@ fn bind_filtered_node_similarity(
         &["targetNodeLabel", "target_node_labels", "target_node_label"],
     )? {
         procedure = procedure.target_labels(labels.into_iter().map(NodeLabel::of).collect());
+    }
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
     Ok(procedure)
 }
@@ -2679,6 +2729,10 @@ fn configure_node_similarity(
     }
     if let Some(property) = optional_str(call, "weightProperty", &["weight_property"])? {
         procedure = procedure.weight_property(property.to_string());
+    }
+    if let Some(types) = optional_string_array(call, "relationshipTypes", &["relationship_types"])?
+    {
+        procedure = procedure.relationship_types(types);
     }
     Ok(procedure)
 }

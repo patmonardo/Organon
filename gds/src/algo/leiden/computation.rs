@@ -70,6 +70,7 @@ impl LeidenComputationRuntime {
         config: &LeidenConfig,
         termination_flag: &TerminationFlag,
     ) -> Result<LeidenComputationResult, String> {
+        check_running(termination_flag)?;
         let n = graph.node_count;
         if n == 0 {
             return Ok(LeidenComputationResult {
@@ -121,7 +122,7 @@ impl LeidenComputationRuntime {
         let mut converged = false;
 
         for _level in 0..config.max_iterations {
-            termination_flag.assert_running();
+            check_running(termination_flag)?;
             levels += 1;
 
             // Recompute total edge weight for this working graph level.
@@ -143,7 +144,9 @@ impl LeidenComputationRuntime {
                 termination_flag,
             )?;
 
-            working_communities = renumber_communities(working_communities);
+            if seed_mapper.reverse.is_empty() {
+                working_communities = renumber_communities(working_communities);
+            }
 
             let new_modularity = modularity(&working_graph, &working_communities, m, config.gamma);
             let improvement = new_modularity - last_modularity;
@@ -215,7 +218,11 @@ impl LeidenComputationRuntime {
             }
 
             working_graph = next_graph;
-            working_communities = renumber_communities(next_partition);
+            working_communities = if seed_mapper.reverse.is_empty() {
+                renumber_communities(next_partition)
+            } else {
+                next_partition
+            };
         }
 
         let final_modularity = last_modularity;
@@ -257,6 +264,14 @@ impl Default for LeidenComputationRuntime {
 
 fn node_volumes_for(graph: &AdjacencyGraph) -> Vec<f64> {
     (0..graph.node_count).map(|i| graph.degree(i)).collect()
+}
+
+fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("Leiden terminated".into())
+    }
 }
 
 fn starting_communities(node_count: usize, config: &LeidenConfig) -> Vec<u64> {
@@ -342,7 +357,7 @@ fn local_move_phase(
     let mut swaps = 0usize;
 
     while let Some(node) = queue.pop_front() {
-        termination_flag.assert_running();
+        check_running(termination_flag)?;
         in_queue[node] = false;
 
         let current = communities[node];
@@ -379,7 +394,7 @@ fn local_move_phase(
             let delta = (w_to_candidate - w_to_current) / m
                 - gamma * (k_i * (d_b - d_a) + k_i * k_i) / (2.0 * m * m);
 
-            if delta > best_delta {
+            if delta > best_delta || (delta == best_delta && candidate < best) {
                 best_delta = delta;
                 best = candidate;
             }
@@ -440,7 +455,7 @@ fn refinement_phase(
     let mut singleton = vec![true; n];
 
     for node in 0..n {
-        termination_flag.assert_running();
+        check_running(termination_flag)?;
         if !singleton[node]
             || !is_well_connected_refined_community(
                 node,
@@ -598,6 +613,9 @@ fn aggregate_graph(graph: &AdjacencyGraph, communities: &[u64]) -> (AdjacencyGra
         adj[source].push((target, weight));
     }
 
+    for neighbors in &mut adj {
+        neighbors.sort_unstable_by_key(|&(target, _)| target);
+    }
     (AdjacencyGraph::new(k, adj), node_to_agg)
 }
 

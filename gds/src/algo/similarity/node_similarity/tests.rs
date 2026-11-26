@@ -67,3 +67,65 @@ fn test_weighted_jaccard() {
     let sim = metric.compute_weighted_similarity(&v1, &v2, &w1, &w2);
     assert!((sim - 0.3).abs() < 1e-6);
 }
+
+#[test]
+fn finds_shared_neighbors_without_an_inverse_index_and_breaks_ties_by_id() {
+    use super::{
+        NodeSimilarityComputationRuntime, NodeSimilarityConfig, NodeSimilarityStorageRuntime,
+    };
+    use crate::config::GraphStoreConfig;
+    use crate::projection::RelationshipType;
+    use crate::task::concurrency::TerminationFlag;
+    use crate::types::graph::{MappedNodeId, RelationshipTopology, SimpleIdMap};
+    use crate::types::graph_store::{
+        Capabilities, DatabaseId, DatabaseInfo, DatabaseLocation, DefaultGraphStore, GraphName,
+    };
+    use crate::types::prelude::GraphStore;
+    use crate::types::schema::GraphSchema;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    let neighbor = MappedNodeId::new(3);
+    let store = DefaultGraphStore::new(
+        GraphStoreConfig::default(),
+        GraphName::new("similarity"),
+        DatabaseInfo::new(
+            DatabaseId::new("db"),
+            DatabaseLocation::remote("localhost", 7687, None, None),
+        ),
+        GraphSchema::empty(),
+        Capabilities::default(),
+        SimpleIdMap::from_original_ids(0_i64..4),
+        HashMap::from([(
+            RelationshipType::of("R"),
+            RelationshipTopology::new(
+                vec![vec![neighbor], vec![neighbor], vec![neighbor], vec![]],
+                None,
+            ),
+        )]),
+    );
+    let graph = store.get_graph();
+    assert_eq!(graph.degree_inverse(neighbor), None);
+
+    for concurrency in [1, 4] {
+        let config = NodeSimilarityConfig {
+            concurrency,
+            top_k: 1,
+            top_n: 1,
+            ..NodeSimilarityConfig::default()
+        };
+        let results = NodeSimilarityStorageRuntime::new(concurrency)
+            .compute(
+                &NodeSimilarityComputationRuntime::new(),
+                graph.as_ref(),
+                &config,
+                &TerminationFlag::running_true(),
+                Arc::new(|_| {}),
+            )
+            .unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].source, MappedNodeId::new(0));
+        assert_eq!(results[0].target, MappedNodeId::new(1));
+        assert_eq!(results[0].similarity, 1.0);
+    }
+}

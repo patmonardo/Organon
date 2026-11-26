@@ -15,7 +15,7 @@ use crate::core::utils::paged::HugeAtomicBitSet;
 use crate::task::concurrency::virtual_threads::Executor;
 use crate::task::concurrency::virtual_threads::WorkerContext;
 use crate::task::concurrency::Concurrency;
-use crate::task::concurrency::TerminationFlag;
+use crate::task::concurrency::{TerminatedException, TerminationFlag};
 use crate::task::memory::{Estimate, MemoryEstimation, MemoryRange, MemoryTree};
 
 pub const INITIAL_FORBIDDEN_COLORS: usize = 1000;
@@ -56,6 +56,7 @@ impl K1ColoringComputationRuntime {
         self
     }
 
+    /// Colors an undirected adjacency. Neighbor indices must belong to the input graph.
     pub fn compute<F, P>(
         &mut self,
         node_count: usize,
@@ -85,7 +86,7 @@ impl K1ColoringComputationRuntime {
 
         let colors = HugeAtomicLongArray::new(node_count);
         for i in 0..node_count {
-            colors.set(i, INITIAL_FORBIDDEN_COLORS as i64);
+            colors.set(i, -1);
         }
 
         let mut current_nodes = HugeAtomicBitSet::new(node_count);
@@ -108,7 +109,13 @@ impl K1ColoringComputationRuntime {
                 }
             });
 
-            self.run_coloring(&colors, &nodes_to_color, &neighbors, termination_flag);
+            if self
+                .run_coloring(&colors, &nodes_to_color, &neighbors, termination_flag)
+                .is_err()
+                || !termination_flag.running()
+            {
+                break;
+            }
 
             progress(K1IterationProgress {
                 iteration: ran_iterations,
@@ -117,13 +124,20 @@ impl K1ColoringComputationRuntime {
             });
 
             next_nodes.clear();
-            self.run_validation(
-                &colors,
-                &nodes_to_color,
-                &neighbors,
-                &next_nodes,
-                termination_flag,
-            );
+            if self
+                .run_validation(
+                    &colors,
+                    &nodes_to_color,
+                    &neighbors,
+                    &current_nodes,
+                    &next_nodes,
+                    termination_flag,
+                )
+                .is_err()
+                || !termination_flag.running()
+            {
+                break;
+            }
 
             progress(K1IterationProgress {
                 iteration: ran_iterations,
@@ -141,7 +155,7 @@ impl K1ColoringComputationRuntime {
 
         let mut out = vec![0u64; node_count];
         for i in 0..node_count {
-            out[i] = colors.get(i) as u64;
+            out[i] = u64::try_from(colors.get(i)).unwrap_or(INITIAL_FORBIDDEN_COLORS as u64);
         }
 
         K1ColoringRunResult {
@@ -157,12 +171,13 @@ impl K1ColoringComputationRuntime {
         nodes: &[usize],
         neighbors: &F,
         termination_flag: &TerminationFlag,
-    ) where
+    ) -> Result<(), TerminatedException>
+    where
         F: Fn(usize) -> Vec<usize> + Sync,
     {
         let executor = Executor::new(Concurrency::of(self.concurrency));
         let forbidden_colors = WorkerContext::new(|| BitSet::new(INITIAL_FORBIDDEN_COLORS));
-        let _ = executor.parallel_for(0, nodes.len(), termination_flag, |index| {
+        executor.parallel_for(0, nodes.len(), termination_flag, |index| {
             let node_id = nodes[index];
             forbidden_colors.with(|forbidden| {
                 forbidden.clear_all();
@@ -183,7 +198,7 @@ impl K1ColoringComputationRuntime {
                 }
                 colors.set(node_id, next_color as i64);
             });
-        });
+        })
     }
 
     fn run_validation<F>(
@@ -191,13 +206,15 @@ impl K1ColoringComputationRuntime {
         colors: &HugeAtomicLongArray,
         nodes: &[usize],
         neighbors: &F,
+        current_nodes: &HugeAtomicBitSet,
         next_nodes: &HugeAtomicBitSet,
         termination_flag: &TerminationFlag,
-    ) where
+    ) -> Result<(), TerminatedException>
+    where
         F: Fn(usize) -> Vec<usize> + Sync,
     {
         let executor = Executor::new(Concurrency::of(self.concurrency));
-        let _ = executor.parallel_for(0, nodes.len(), termination_flag, |index| {
+        executor.parallel_for(0, nodes.len(), termination_flag, |index| {
             let source = nodes[index];
             let source_color = colors.get(source);
             for target in neighbors(source) {
@@ -205,12 +222,16 @@ impl K1ColoringComputationRuntime {
                     continue;
                 }
 
-                if source_color == colors.get(target) && !next_nodes.get(target) {
+                // If both endpoints are active, only the larger ID retries.
+                // Against an inactive neighbor, the active endpoint retries.
+                if source_color == colors.get(target)
+                    && (source > target || !current_nodes.get(target))
+                {
                     next_nodes.set(source);
                     break;
                 }
             }
-        });
+        })
     }
 }
 
@@ -266,4 +287,36 @@ fn sum_ranges(children: &[MemoryTree]) -> MemoryRange {
     children
         .iter()
         .fold(MemoryRange::empty(), |acc, t| acc.add(t.memory_usage()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validation_chooses_one_endpoint_and_handles_inactive_neighbors() {
+        let runtime = K1ColoringComputationRuntime::new(2, 3).concurrency(4);
+        let colors = HugeAtomicLongArray::new(2);
+        let active = HugeAtomicBitSet::new(2);
+        let next = HugeAtomicBitSet::new(2);
+        let neighbors = |node| vec![1 - node];
+        let termination = TerminationFlag::running_true();
+
+        active.set(0);
+        active.set(1);
+        runtime
+            .run_validation(&colors, &[0, 1], &neighbors, &active, &next, &termination)
+            .unwrap();
+        assert!(!next.get(0));
+        assert!(next.get(1));
+
+        active.clear();
+        active.set(0);
+        next.clear();
+        runtime
+            .run_validation(&colors, &[0], &neighbors, &active, &next, &termination)
+            .unwrap();
+        assert!(next.get(0));
+        assert!(!next.get(1));
+    }
 }

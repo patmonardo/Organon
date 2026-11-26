@@ -1,6 +1,6 @@
 use super::spec::{ConductanceConfig, ConductanceResult};
 use crate::core::utils::partition::{DegreeFunction, DegreePartition, PartitionUtils};
-use crate::task::concurrency::virtual_threads::RunWithConcurrency;
+use crate::task::concurrency::virtual_threads::Executor;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
@@ -24,6 +24,7 @@ impl ConductanceComputationRuntime {
         config: &ConductanceConfig,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<LocalCounts>, String> {
+        check_running(termination_flag)?;
         let node_count = graph.node_count();
         if node_count == 0 {
             return Ok(Vec::new());
@@ -44,94 +45,49 @@ impl ConductanceComputationRuntime {
             Some(config.min_batch_size.max(1)),
         );
 
-        let slots: Arc<Vec<parking_lot::Mutex<Option<LocalCounts>>>> = Arc::new(
-            (0..degree_partitions.len())
-                .map(|_| parking_lot::Mutex::new(None))
-                .collect(),
-        );
+        let has_weights = config.has_relationship_weight_property
+            || config.relationship_weight_property.is_some();
+        let partitions = Executor::new(concurrency)
+            .parallel_map(0, degree_partitions.len(), termination_flag, |index| {
+                let graph = Graph::concurrent_view(graph.as_ref());
+                let partition = degree_partitions[index].as_partition();
+                let mut local = LocalCounts {
+                    internal: HashMap::new(),
+                    external: HashMap::new(),
+                };
+                for node in partition.iter() {
+                    check_running(termination_flag)?;
+                    let source = MappedNodeId::try_from(node)
+                        .map_err(|_| format!("node index {node} exceeds the mapped ID domain"))?;
+                    let Some(source_community) = community_id(community_properties.as_ref(), source)
+                    else {
+                        continue;
+                    };
 
-        let has_weights = config.has_relationship_weight_property;
-        let fallback = 0.0;
-
-        let tasks: Vec<Box<dyn FnOnce() + Send>> = degree_partitions
-            .into_iter()
-            .enumerate()
-            .map(|(task_index, partition)| {
-                let graph_copy = Graph::concurrent_view(graph.as_ref());
-                let community_properties = Arc::clone(&community_properties);
-                let slots = Arc::clone(&slots);
-                let termination_flag = termination_flag.clone();
-
-                Box::new(move || {
-                    let mut local_internal: HashMap<u64, f64> = HashMap::new();
-                    let mut local_external: HashMap<u64, f64> = HashMap::new();
-
-                    for node in partition.as_partition().iter() {
-                        if !termination_flag.running() {
-                            break;
+                    let internal = local.internal.entry(source_community).or_insert(0.0);
+                    let external = local.external.entry(source_community).or_insert(0.0);
+                    for cursor in graph.stream_relationships(source, 0.0) {
+                        check_running(termination_flag)?;
+                        let target = cursor.target_id();
+                        let weight = if has_weights { cursor.property() } else { 1.0 };
+                        if !weight.is_finite() || weight < 0.0 {
+                            return Err(format!(
+                                "relationship {source}->{target} weight must be finite and non-negative, found {weight}"
+                            ));
                         }
-
-                        let Ok(source_node) = MappedNodeId::try_from(node) else {
-                            continue;
-                        };
-                        let Ok(source_community_raw) =
-                            community_properties.long_value(source_node.get())
-                        else {
-                            continue;
-                        };
-                        let Ok(source_community) = u64::try_from(source_community_raw) else {
-                            continue;
-                        };
-
-                        // Java parity: once a community is seen, both counts exist (0.0 allowed).
-                        local_internal.entry(source_community).or_insert(0.0);
-                        local_external.entry(source_community).or_insert(0.0);
-
-                        for cursor in graph_copy.stream_relationships(source_node, fallback) {
-                            if !termination_flag.running() {
-                                break;
-                            }
-
-                            let target = cursor.target_id();
-                            let weight = if has_weights { cursor.property() } else { 1.0 };
-
-                            let target_community = community_properties
-                                .long_value(target.get())
-                                .ok()
-                                .and_then(|value| u64::try_from(value).ok());
-
-                            if target_community == Some(source_community) {
-                                *local_internal.entry(source_community).or_insert(0.0) += weight;
-                            } else {
-                                *local_external.entry(source_community).or_insert(0.0) += weight;
-                            }
+                        if community_id(community_properties.as_ref(), target) == Some(source_community)
+                        {
+                            *internal += weight;
+                        } else {
+                            *external += weight;
                         }
                     }
-
-                    *slots[task_index].lock() = Some(LocalCounts {
-                        internal: local_internal,
-                        external: local_external,
-                    });
-                }) as Box<dyn FnOnce() + Send>
+                }
+                Ok(local)
             })
-            .collect();
-
-        if !tasks.is_empty() {
-            RunWithConcurrency::builder()
-                .concurrency(concurrency)
-                .tasks(tasks)
-                .termination_flag(termination_flag.clone())
-                .run()?;
-        }
-
-        // Collect local maps from slots in a deterministic order.
-        let mut out = Vec::with_capacity(slots.len());
-        for slot in slots.iter() {
-            if let Some(local) = slot.lock().take() {
-                out.push(local);
-            }
-        }
-        Ok(out)
+            .map_err(|_| "conductance terminated".to_string())?;
+        check_running(termination_flag)?;
+        partitions.into_iter().collect()
     }
 
     pub fn accumulate_counts(&mut self, locals: Vec<LocalCounts>) -> RelationshipCounts {
@@ -180,16 +136,24 @@ impl ConductanceComputationRuntime {
             execution_time: Duration::default(),
         }
     }
+}
 
-    pub fn community_capacity(&self, locals: &[LocalCounts]) -> usize {
-        locals
-            .iter()
-            .flat_map(|local| local.internal.keys().chain(local.external.keys()))
-            .copied()
-            .max()
-            .map(|community| community as usize + 1)
-            .unwrap_or(0)
+fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("conductance terminated".into())
     }
+}
+
+pub(crate) fn community_id(values: &dyn NodePropertyValues, node: MappedNodeId) -> Option<u64> {
+    if !values.has_value(node.get()) {
+        return None;
+    }
+    values
+        .long_value(node.get())
+        .ok()
+        .and_then(|id| u64::try_from(id).ok())
 }
 
 struct GraphDegrees {
@@ -212,6 +176,24 @@ pub struct LocalCounts {
 pub struct RelationshipCounts {
     internal: HashMap<u64, f64>,
     external: HashMap<u64, f64>,
+}
+
+impl RelationshipCounts {
+    pub(crate) fn community_count(&self) -> usize {
+        self.external.len()
+    }
+
+    pub(crate) fn validate_volumes(&self) -> Result<(), String> {
+        for (&community, &external) in &self.external {
+            let internal = self.internal[&community];
+            if !(internal + external).is_finite() {
+                return Err(format!(
+                    "total weight for community {community} must be finite"
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]

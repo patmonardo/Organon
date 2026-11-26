@@ -127,6 +127,22 @@ mod tests {
     }
 
     #[test]
+    fn kcore_returns_a_cancellation_error() {
+        use crate::task::concurrency::TerminationFlag;
+        use crate::task::progress::NoopProgressTracker;
+
+        let error = KCoreComputationRuntime::new()
+            .compute_with_controls(
+                2,
+                |_| panic!("a cancelled run must not read adjacency"),
+                &mut NoopProgressTracker,
+                &TerminationFlag::stop_running(),
+            )
+            .unwrap_err();
+        assert!(error.contains("terminated"));
+    }
+
+    #[test]
     fn kcore_triangle_is_2_core() {
         let outgoing = vec![
             vec![node(1), node(2)],

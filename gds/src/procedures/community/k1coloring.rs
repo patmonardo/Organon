@@ -10,39 +10,39 @@
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::k1coloring::{
-    k1coloring_progress_task, K1ColoringComputationRuntime, K1ColoringConfig,
-    K1ColoringMutateResult, K1ColoringMutationSummary, K1ColoringResult, K1ColoringResultBuilder,
-    K1ColoringStats, K1ColoringStorageRuntime, INITIAL_FORBIDDEN_COLORS,
+    K1ColoringConfig, K1ColoringMutateResult, K1ColoringMutationSummary, K1ColoringResult,
+    K1ColoringResultBuilder, K1ColoringStats, K1ColoringStorageRuntime, INITIAL_FORBIDDEN_COLORS,
 };
 use crate::collections::backends::vec::VecLong;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::task::progress::TaskRegistry;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// Per-node color assignment row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct K1ColoringRow {
-    pub node_id: u64,
+pub struct K1ColoringRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub color_id: u64,
 }
 
 /// K1-Coloring algorithm facade.
 #[derive(Clone)]
-pub struct K1ColoringFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct K1ColoringFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: K1ColoringConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> K1ColoringFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> K1ColoringFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -95,60 +95,35 @@ impl<Store: GraphStore> K1ColoringFacade<Store> {
         self
     }
 
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        self.config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
-    }
-
-    fn compute(&self) -> Result<K1ColoringResult> {
-        self.validate()?;
-        let start = Instant::now();
-
-        let config = self.config.clone();
-
-        let storage = K1ColoringStorageRuntime::new(self.graph_store.as_ref())?;
-        let node_count = storage.node_count();
-        if node_count == 0 {
-            return Ok(K1ColoringResult {
-                colors: Vec::new(),
-                ran_iterations: 0,
-                did_converge: true,
-                node_count: 0,
-                execution_time: start.elapsed(),
-            });
-        }
-
-        let base_task = k1coloring_progress_task(node_count, self.config.max_iterations);
-        let mut progress_tracker = super::progress_tracker_for_task(
-            base_task,
+    /// Full result: returns the procedure-level K1Coloring result.
+    pub fn run(&self) -> Result<K1ColoringResult> {
+        let storage =
+            K1ColoringStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
+        let mut progress = super::progress_tracker_for_task(
+            storage.progress_task(&self.config),
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let termination_flag = TerminationFlag::running_true();
-
-        let mut runtime = K1ColoringComputationRuntime::new(node_count, self.config.max_iterations)
-            .concurrency(self.config.concurrency);
-
-        let mut result = storage.compute_k1coloring(
-            &mut runtime,
-            &config,
-            &mut progress_tracker,
-            &termination_flag,
-        )?;
-        result.execution_time = start.elapsed();
-        Ok(result)
+        storage.execute(
+            &self.config,
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 
     /// Stream mode: yields `(node_id, color_id)` for every node.
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = K1ColoringRow>>> {
-        let result = self.compute()?;
+        let result = self.run()?;
         let iter = result
             .colors
             .into_iter()
@@ -160,15 +135,22 @@ impl<Store: GraphStore> K1ColoringFacade<Store> {
         Ok(Box::new(iter))
     }
 
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = K1ColoringRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| K1ColoringRow {
+            node_id: MappedNodeId::new(row.node_id),
+            color_id: row.color_id,
+        })))
+    }
+
     /// Stats mode: yields convergence info + number of distinct colors used.
     pub fn stats(&self) -> Result<K1ColoringStats> {
-        let result = self.compute()?;
+        let result = self.run()?;
         Ok(K1ColoringResultBuilder::new(result).stats())
     }
 
     /// Estimate memory usage.
     pub fn estimate_memory(&self) -> Result<MemoryRange> {
-        let node_count = GraphStore::node_count(self.graph_store.as_ref());
+        let node_count = self.graph_store.node_count();
         let concurrency = self.config.concurrency.max(1);
 
         let colors = Estimate::size_of_long_array(node_count);
@@ -183,21 +165,14 @@ impl<Store: GraphStore> K1ColoringFacade<Store> {
 
         Ok(MemoryRange::of(total))
     }
-
-    /// Full result: returns the procedure-level K1Coloring result.
-    pub fn run(&self) -> Result<K1ColoringResult> {
-        let result = self.compute()?;
-        Ok(result)
-    }
 }
 
 impl K1ColoringFacade<DefaultGraphStore> {
     /// Mutate mode: writes color assignments back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<K1ColoringMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
 
-        let result = self.compute()?;
+        let result = self.run()?;
 
         let node_count = self.graph_store.node_count();
         let nodes_updated = node_count as u64;
@@ -209,11 +184,15 @@ impl K1ColoringFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels_set: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels_set, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!("K1Coloring mutate failed to add property: {e}"))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels_set,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!("K1Coloring mutate failed to add property: {e}"))
+        })?;
 
         let summary = K1ColoringMutationSummary {
             nodes_updated,

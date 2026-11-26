@@ -168,15 +168,16 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "The execution has been terminated.")]
     fn louvain_run_with_context_honors_termination() {
         let store = store_from_outgoing(vec![vec![node(1)], vec![node(0)]]);
         let graph = GraphFacade::new(Arc::new(store));
         let mut progress = TaskProgressTracker::new(Tasks::leaf("louvain".to_string()));
 
-        let _ = graph
+        let error = graph
             .louvain()
-            .run_with_context(&mut progress, &TerminationFlag::stop_running());
+            .run_with_context(&mut progress, &TerminationFlag::stop_running())
+            .unwrap_err();
+        assert!(error.to_string().contains("terminated"));
     }
 
     #[test]

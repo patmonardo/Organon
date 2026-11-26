@@ -123,6 +123,21 @@ fn triangle_max_degree_marks_excluded_nodes() {
 }
 
 #[test]
+fn triangle_returns_error_when_terminated() {
+    let error = TriangleComputationRuntime::new()
+        .compute_with_controls(
+            3,
+            |_| panic!("already terminated"),
+            u64::MAX,
+            2,
+            &mut NoopProgressTracker,
+            &TerminationFlag::stop_running(),
+        )
+        .unwrap_err();
+    assert!(error.contains("terminated"));
+}
+
+#[test]
 fn triangle_stats_include_node_count() {
     let mut rt = TriangleComputationRuntime::new();
     let neighbors = |n: usize| match n {

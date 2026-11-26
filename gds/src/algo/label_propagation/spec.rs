@@ -26,6 +26,12 @@ pub struct LabelPropConfig {
 
     #[serde(default, rename = "seedProperty")]
     pub seed_property: Option<String>,
+
+    #[serde(default, alias = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -43,6 +49,8 @@ impl Default for LabelPropConfig {
             max_iterations: default_max_iterations(),
             node_weight_property: None,
             seed_property: None,
+            relationship_weight_property: None,
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -76,6 +84,16 @@ impl LabelPropConfig {
                     reason: "seed_property cannot be empty".to_string(),
                 });
             }
+        }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|property| property.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".to_string(),
+                reason: "relationship_weight_property cannot be empty".to_string(),
+            });
         }
         Ok(())
     }
@@ -178,7 +196,7 @@ define_algorithm_spec! {
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
 
         let start = Instant::now();
-        let storage = LabelPropStorageRuntime::new(graph_store)?;
+        let storage = LabelPropStorageRuntime::for_config(graph_store, &parsed)?;
         let node_count = storage.node_count();
 
         let mut progress = TaskProgressTracker::with_concurrency(

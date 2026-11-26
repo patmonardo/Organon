@@ -3,6 +3,7 @@
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
 use crate::task::progress::Tasks;
@@ -23,6 +24,9 @@ pub struct SccConfig {
     /// Concurrency hint used by surrounding task/progress plumbing.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -33,6 +37,7 @@ impl Default for SccConfig {
     fn default() -> Self {
         Self {
             concurrency: default_concurrency(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -155,10 +160,14 @@ define_algorithm_spec! {
         );
         let termination_flag = TerminationFlag::default();
 
+        let rel_types = RelationshipType::list_of(&parsed_config.relationship_types)
+            .into_iter()
+            .collect();
         let result = storage
-            .compute_scc(
+            .compute_scc_with_relationship_types(
                 &mut computation,
                 graph_store,
+                &rel_types,
                 &mut progress_tracker,
                 &termination_flag,
             )

@@ -12,7 +12,7 @@ fn assigns_all_nodes() {
         min_community_sizes: vec![0, 0, 0],
         concurrency: 4,
         min_batch_size: 1,
-        vns_max_neighborhood_order: 0,
+        ..ApproxMaxKCutConfig::default()
     };
     let runtime = ApproxMaxKCutComputationRuntime::new(config);
 
@@ -142,6 +142,42 @@ fn preserves_negative_minimized_cut_cost() {
     let result = runtime.compute(2, |node| adjacency[node].clone());
 
     assert_eq!(result.cut_cost, -12.0);
+}
+
+#[test]
+fn single_restart_respects_minimum_sizes_for_each_seed() {
+    for random_seed in 0..64 {
+        let result = ApproxMaxKCutComputationRuntime::new(ApproxMaxKCutConfig {
+            iterations: 1,
+            random_seed,
+            min_community_sizes: vec![1, 1],
+            ..ApproxMaxKCutConfig::default()
+        })
+        .compute(2, |_| Vec::new());
+        assert_ne!(
+            result.communities[0], result.communities[1],
+            "seed {random_seed}"
+        );
+    }
+}
+
+#[test]
+fn self_loops_do_not_change_cut_moves() {
+    for random_seed in 0..16 {
+        let result = ApproxMaxKCutComputationRuntime::new(ApproxMaxKCutConfig {
+            iterations: 1,
+            random_seed,
+            ..ApproxMaxKCutConfig::default()
+        })
+        .compute(2, |node| {
+            if node == 0 {
+                vec![(0, -100.0), (1, 1.0)]
+            } else {
+                vec![(1, -100.0)]
+            }
+        });
+        assert_eq!(result.cut_cost, 1.0, "seed {random_seed}");
+    }
 }
 
 #[test]

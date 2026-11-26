@@ -1,6 +1,5 @@
 //! ApproxMaxKCut algorithm specification.
 
-use super::ApproxMaxKCutComputationRuntime;
 use super::ApproxMaxKCutStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
@@ -22,13 +21,22 @@ pub struct ApproxMaxKCutConfig {
     pub k: u8,
     #[serde(default = "default_iterations")]
     pub iterations: usize,
-    #[serde(default = "default_random_seed")]
+    #[serde(default = "default_random_seed", alias = "randomSeed")]
     pub random_seed: u64,
     #[serde(default = "default_minimize")]
     pub minimize: bool,
-    #[serde(default = "default_has_relationship_weight_property")]
+    #[serde(
+        default = "default_has_relationship_weight_property",
+        alias = "hasRelationshipWeightProperty"
+    )]
     pub has_relationship_weight_property: bool,
-    #[serde(default = "default_min_community_sizes")]
+
+    #[serde(default, rename = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+    #[serde(default = "default_min_community_sizes", alias = "minCommunitySizes")]
     pub min_community_sizes: Vec<usize>,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
@@ -85,6 +93,8 @@ impl Default for ApproxMaxKCutConfig {
             random_seed: default_random_seed(),
             minimize: default_minimize(),
             has_relationship_weight_property: default_has_relationship_weight_property(),
+            relationship_weight_property: None,
+            relationship_types: Vec::new(),
             min_community_sizes: default_min_community_sizes(),
             concurrency: default_concurrency(),
             min_batch_size: default_min_batch_size(),
@@ -129,6 +139,16 @@ impl ApproxMaxKCutConfig {
                 ),
             });
         }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".into(),
+                reason: "relationship weight column cannot be empty".into(),
+            });
+        }
         Ok(())
     }
 
@@ -140,7 +160,14 @@ impl ApproxMaxKCutConfig {
                 reason: format!("k ({}) must not exceed node count ({node_count})", self.k),
             });
         }
-        let total_min: usize = self.min_community_sizes.iter().sum();
+        let total_min = self
+            .min_community_sizes
+            .iter()
+            .try_fold(0usize, |total, &size| total.checked_add(size))
+            .ok_or_else(|| ConfigError::InvalidParameter {
+                parameter: "minCommunitySizes".into(),
+                reason: "sum of min_community_sizes exceeds the supported size".into(),
+            })?;
         if total_min > node_count {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minCommunitySizes".to_string(),
@@ -164,30 +191,26 @@ pub fn approx_max_kcut_progress_task(
     iterations: usize,
     vns_max_neighborhood_order: usize,
 ) -> Task {
-    let iteration_supplier = Arc::new(move || {
-        let search_description = if vns_max_neighborhood_order > 0 {
-            "variable neighborhood search"
-        } else {
-            "local search"
-        };
-
+    let search = if vns_max_neighborhood_order > 0 {
+        "variable neighborhood search"
+    } else {
+        "local search"
+    };
+    Tasks::task(
+        "ApproxMaxKCut".to_owned(),
         vec![
             Arc::new(
-                Tasks::leaf_with_volume("place nodes randomly".to_string(), node_count)
+                Tasks::leaf_with_volume("read adjacency".to_owned(), node_count)
                     .base()
                     .clone(),
             ),
             Arc::new(
-                Tasks::leaf_with_volume(search_description.to_string(), node_count)
+                Tasks::leaf_with_volume(search.to_owned(), iterations)
                     .base()
                     .clone(),
             ),
-        ]
-    });
-
-    Tasks::iterative_fixed("ApproxMaxKCut".to_string(), iteration_supplier, iterations)
-        .base()
-        .clone()
+        ],
+    )
 }
 
 /// Result for approx max k-cut computation.
@@ -259,46 +282,22 @@ impl ApproxMaxKCutResultBuilder {
 define_algorithm_spec! {
     name: "approx_max_kcut",
     output_type: ApproxMaxKCutResult,
+    config_type: ApproxMaxKCutConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: ApproxMaxKCutConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate_for_node_count(graph_store.node_count())
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
-        let progress_task = approx_max_kcut_progress_task(
-            graph_store.node_count(),
-            parsed.iterations,
-            parsed.vns_max_neighborhood_order,
-        );
-        let registry_factory = EmptyTaskRegistryFactory;
+        let task = approx_max_kcut_progress_task(graph_store.node_count(), parsed.iterations, parsed.vns_max_neighborhood_order);
         let mut progress = TaskProgressTracker::with_registry(
-            progress_task,
+            task,
             Concurrency::of(parsed.concurrency.max(1)),
             JobId::new(),
-            &registry_factory,
+            &EmptyTaskRegistryFactory,
         );
-        let termination_flag = TerminationFlag::default();
-
-        let storage = ApproxMaxKCutStorageRuntime::new();
-        let mut runtime = ApproxMaxKCutComputationRuntime::new(parsed.clone());
-        let mut result = storage
-            .compute_approx_max_kcut(
-                &mut runtime,
-                graph_store,
-                &parsed,
-                &mut progress,
-                &termination_flag,
-            )
-            .map_err(AlgorithmError::Execution)?;
-
-        result.node_count = graph_store.node_count();
-        result.k = parsed.k;
-        result.execution_time = start.elapsed();
-        Ok(result)
+        ApproxMaxKCutStorageRuntime::new()
+            .execute(graph_store, &parsed, &mut progress, &TerminationFlag::running_true())
+            .map_err(AlgorithmError::Execution)
     }
 }

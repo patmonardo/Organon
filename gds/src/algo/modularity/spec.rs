@@ -1,11 +1,9 @@
-use super::ModularityComputationRuntime;
 use super::ModularityStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
-use crate::task::progress::Tasks;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,6 +15,12 @@ pub struct ModularityConfig {
 
     #[serde(default, rename = "communityProperty")]
     pub community_property: String,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+
+    #[serde(default, alias = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -28,6 +32,8 @@ impl Default for ModularityConfig {
         Self {
             concurrency: default_concurrency(),
             community_property: String::new(),
+            relationship_types: Vec::new(),
+            relationship_weight_property: None,
         }
     }
 }
@@ -44,6 +50,16 @@ impl ModularityConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "communityProperty".to_string(),
                 reason: "community_property cannot be empty".to_string(),
+            });
+        }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|property| property.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".to_owned(),
+                reason: "property name must be non-empty".to_owned(),
             });
         }
         Ok(())
@@ -65,7 +81,7 @@ pub struct CommunityModularity {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModularityResult {
     pub node_count: usize,
-    /// Sum of all observed relationship weights across node adjacency (i.e. $2m$ for undirected graphs).
+    /// Sum of adjacency weights between labeled nodes ($2m$ for an undirected graph).
     pub total_relationship_weight: f64,
     pub total_modularity: f64,
     pub community_count: usize,
@@ -132,35 +148,18 @@ impl ModularityResultBuilder {
 define_algorithm_spec! {
     name: "modularity",
     output_type: ModularityResult,
+    config_type: ModularityConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: ModularityConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
-        let storage = ModularityStorageRuntime::new(graph_store)?;
-        let computation = ModularityComputationRuntime::new();
-        let termination_flag = TerminationFlag::default();
+        let storage = ModularityStorageRuntime::for_config(graph_store, &parsed)?;
         let mut progress = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("modularity".to_string(), storage.node_count()),
+            storage.progress_task(),
             parsed.concurrency,
         );
-
-        let result = storage.compute_modularity(
-            &computation,
-            &parsed,
-            &mut progress,
-            &termination_flag,
-        )?;
-
-        Ok(ModularityResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+        storage.execute(&parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

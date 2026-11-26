@@ -2991,16 +2991,30 @@ mod tests {
     #[test]
     fn parquet_link_store_properties_are_aligned_for_weighted_procedures() {
         use crate::algo::articulation_points::ARTICULATION_POINTSAlgorithmSpec;
+        use crate::algo::approx_max_kcut::APPROX_MAX_KCUTAlgorithmSpec;
         use crate::algo::astar::{AStarConfig, ASTARAlgorithmSpec};
         use crate::algo::betweenness::BETWEENNESSAlgorithmSpec;
         use crate::algo::bridges::BRIDGESAlgorithmSpec;
         use crate::algo::celf::CELFAlgorithmSpec;
+        use crate::algo::conductance::CONDUCTANCEAlgorithmSpec;
         use crate::algo::closeness::CLOSENESSAlgorithmSpec;
         use crate::algo::harmonic::HARMONICAlgorithmSpec;
         use crate::algo::hits::HITSAlgorithmSpec;
+        use crate::algo::k1coloring::K1COLORINGAlgorithmSpec;
+        use crate::algo::kcore::KCOREAlgorithmSpec;
+        use crate::algo::kmeans::KMEANSAlgorithmSpec;
+        use crate::algo::label_propagation::LabelPropAlgorithmSpec;
+        use crate::algo::leiden::LEIDENAlgorithmSpec;
+        use crate::algo::louvain::LOUVAINAlgorithmSpec;
+        use crate::algo::similarity::node_similarity::NodeSimilarityAlgorithmSpec;
+        use crate::algo::similarity::knn::{KnnAlgorithmSpec, SimilarityMetric as KnnMetric};
+        use crate::algo::modularity::MODULARITYAlgorithmSpec;
+        use crate::algo::modularity_optimization::MODULARITY_OPTIMIZATIONAlgorithmSpec;
+        use crate::algo::wcc::WCCAlgorithmSpec;
+        use crate::algo::triangle::TRIANGLEAlgorithmSpec;
         use crate::algo::degree_centrality::{Orientation as DegreeOrientation, DEGREE_CENTRALITYAlgorithmSpec};
         use crate::algo::pagerank::PAGERANKAlgorithmSpec;
-        use crate::collections::dataframe::pl::df;
+        use crate::collections::dataframe::pl::{df, NamedFrom, Series};
         use crate::collections::dataset::base_frame::{
             graph_source::{GraphSources, LinkSource, NodeSource},
             link_store::LinkStore,
@@ -3017,7 +3031,7 @@ mod tests {
         use crate::procedures::pathfinding::steiner_tree::SteinerTreeBuilder;
         use crate::procedures::pathfinding::yens::YensFacade;
         use crate::procedures::GraphFacade;
-        use crate::projection::eval::algorithm::{AlgorithmError, AlgorithmSpec, ExecutionContext};
+        use crate::projection::eval::algorithm::{AlgorithmError, AlgorithmSpec, ConsumerError, ExecutionContext, ExecutionMode};
         use crate::projection::RelationshipType;
         use crate::types::graph::RelationshipIndex;
         use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
@@ -3030,6 +3044,19 @@ mod tests {
             "latitude" => [0.0, 0.0, 0.0],
             "longitude" => [0.0, 0.0, 0.0],
             "prize" => [4.0, 1.0, 10.0],
+            "seed_label" => [None, Some(10_i64), Some(20_i64)],
+            "partition" => [10_i64, 10_i64, 20_i64],
+            "embedding" => [
+                Series::new("".into(), [0.0, 0.0]),
+                Series::new("".into(), [2.0, 0.0]),
+                Series::new("".into(), [10.0, 10.0]),
+            ],
+            "ragged_embedding" => [
+                Series::new("".into(), [0.0, 0.0]),
+                Series::new("".into(), [2.0]),
+                Series::new("".into(), [10.0, 10.0]),
+            ],
+            "vote_strength" => [1.0, 1.0, 18.0],
         ).unwrap());
         let links = GDSDataFrame::new(df!(
             "id" => ["bc", "ab-fast", "ab-cheap", "ac"],
@@ -3038,6 +3065,9 @@ mod tests {
             "kind" => ["ROAD", "ROAD", "ROAD", "OTHER"],
             "weight" => [2.0, 9.0, 1.0, 0.5],
             "time" => [6.0, 1.0, 7.0, 0.5],
+            "optional_weight" => [None, Some(9.0), Some(1.0), Some(0.5)],
+            "disabled_weight" => [None::<f64>, None, None, None],
+            "negative_weight" => [-2.0, 9.0, 1.0, 0.5],
             "note" => [None, Some("fast"), Some("cheap"), None],
         ).unwrap());
         parquet::write_table(&node_path, &nodes).unwrap();
@@ -3125,6 +3155,485 @@ mod tests {
         let b = projection.mapped_node_id("b").unwrap();
         let read_store: std::sync::Arc<dyn GraphStoreRead> = store.clone();
         let graph = GraphFacade::new(read_store.clone());
+        for (property, total_weight, expected) in [
+            ("weight", 24.0, -1.0 / 72.0),
+            ("time", 28.0, -9.0 / 98.0),
+        ] {
+            let result = graph.modularity("partition".into())
+                .relationship_types(roads())
+                .relationship_weight_property(property)
+                .run()
+                .unwrap();
+            assert_eq!(result.community_count, 2);
+            assert_eq!(result.total_relationship_weight, total_weight);
+            assert!((result.total_modularity - expected).abs() < 1e-12);
+        }
+        let partial = graph.modularity("seed_label".into())
+            .relationship_types(roads())
+            .relationship_weight_property("weight")
+            .run()
+            .unwrap();
+        assert_eq!(partial.total_relationship_weight, 4.0);
+        assert_eq!(partial.total_modularity, -0.5);
+        let modularity_spec = MODULARITYAlgorithmSpec::new("roads".into());
+        let parsed = modularity_spec.parse_config(&serde_json::json!({
+            "communityProperty": "seed_label",
+            "relationshipTypes": ["ROAD"],
+            "relationshipWeightProperty": "weight",
+        })).unwrap();
+        let evaluated = modularity_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test"))
+            .unwrap();
+        assert_eq!(evaluated.result().total_modularity, partial.total_modularity);
+        assert_eq!(evaluated.result().community_modularities, partial.community_modularities);
+        let similarity = || graph.node_similarity().similarity_cutoff(0.0);
+        let neighborhood_rows: Vec<_> = similarity().stream().unwrap().collect();
+        assert_eq!(neighborhood_rows.len(), 1);
+        assert_eq!((neighborhood_rows[0].source, neighborhood_rows[0].target), (a, b));
+        assert_eq!(neighborhood_rows[0].similarity, 0.5);
+        assert_eq!(similarity().relationship_types(roads()).stream().unwrap().count(), 0);
+        for (column, expected) in [("weight", 1.0 / 24.0), ("time", 1.0 / 28.0)] {
+            let rows: Vec<_> = similarity().weight_property(column.into()).stream().unwrap().collect();
+            assert_eq!(rows.len(), 1);
+            assert!((rows[0].similarity - expected).abs() < 1e-12);
+        }
+
+        let similarity_spec = NodeSimilarityAlgorithmSpec::new("roads".into());
+        let parsed = similarity_spec.parse_config(&serde_json::json!({
+            "similarityCutoff": 0.0,
+            "weightProperty": "time",
+        })).unwrap();
+        let evaluated = similarity_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        let direct = similarity().weight_property("time".into()).stream().unwrap().next().unwrap();
+        let rows = &evaluated.result().similarities;
+        assert_eq!(rows.len(), 1);
+        assert_eq!((rows[0].source, rows[0].target, rows[0].similarity),
+                   (direct.source, direct.target, direct.similarity));
+
+        let call = crate::shell::components::builtin_component("node_similarity").unwrap()
+            .call(crate::shell::ShellComponentMode::Stream)
+            .with_input("similarityCutoff", 0.0)
+            .with_input("weightProperty", "time");
+        let crate::shell::procedure::ShellProcedureResult::NodeSimilarityStream(shell_rows) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
+        else {
+            panic!("expected node similarity stream rows");
+        };
+        assert_eq!(shell_rows.len(), 1);
+        assert_eq!((shell_rows[0].source, shell_rows[0].target, shell_rows[0].similarity),
+                   (direct.source, direct.target, direct.similarity));
+
+        let filtered = || graph.filtered_node_similarity().similarity_cutoff(0.0);
+        let filtered_pair = filtered().weight_property("time".into()).stream().unwrap().next().unwrap();
+        assert_eq!((filtered_pair.source, filtered_pair.target, filtered_pair.similarity),
+                   (direct.source, direct.target, direct.similarity));
+        assert_eq!(filtered().relationship_types(roads()).stream().unwrap().count(), 0);
+
+        let knn = || graph.knn("embedding").metric(KnnMetric::Euclidean).k(2);
+        let embedding_rows: Vec<_> = knn().stream_mapped().unwrap().collect();
+        assert_eq!(embedding_rows.len(), 6);
+        assert_eq!(
+            embedding_rows.iter().find(|row| row.source == a && row.target == b).unwrap().similarity,
+            1.0 / 3.0,
+        );
+
+        let properties = serde_json::json!([
+            {"name": "embedding", "metric": "EUCLIDEAN"},
+            {"name": "prize", "metric": "DEFAULT"},
+        ]);
+        let combined: Vec<_> = knn().add_property("prize", KnnMetric::Default).stream().unwrap().collect();
+        let collect_scores = |rows: Vec<crate::algo::similarity::knn::KnnResultRow>| {
+            let mut scores: Vec<_> = rows.into_iter().map(|row| (row.source, row.target, row.similarity)).collect();
+            scores.sort_by_key(|row| (row.0, row.1));
+            scores
+        };
+        let combined = collect_scores(combined);
+        let ab = combined.iter().find(|row| row.0 == a.get() && row.1 == b.get()).unwrap();
+        assert_eq!(ab.2, (1.0 / 3.0 + 1.0 / 4.0) / 2.0);
+
+        let spec = KnnAlgorithmSpec::new("roads".into());
+        let parsed = spec.parse_config(&serde_json::json!({
+            "nodeProperties": properties.clone(),
+            "topK": 2,
+        })).unwrap();
+        let evaluated = spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(collect_scores(evaluated.into_result().rows), combined);
+
+        let call = crate::shell::components::builtin_component("knn").unwrap()
+            .call(crate::shell::ShellComponentMode::Stream)
+            .with_input("nodeProperties", properties)
+            .with_input("topK", 2_u64);
+        let crate::shell::procedure::ShellProcedureResult::KnnStream(rows) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
+        else {
+            panic!("expected KNN stream rows");
+        };
+        assert_eq!(collect_scores(rows), combined);
+
+        let filtered_embedding: Vec<_> = graph.filtered_knn("embedding")
+            .metric(KnnMetric::Euclidean).k(2).stream_mapped().unwrap().collect();
+        let mut filtered_scores: Vec<_> = filtered_embedding.into_iter()
+            .map(|row| (row.source, row.target, row.similarity)).collect();
+        let mut embedding_scores: Vec<_> = embedding_rows.into_iter()
+            .map(|row| (row.source, row.target, row.similarity)).collect();
+        filtered_scores.sort_by_key(|row| (row.0, row.1));
+        embedding_scores.sort_by_key(|row| (row.0, row.1));
+        assert_eq!(filtered_scores, embedding_scores);
+
+        let centroids = || vec![vec![0.0, 0.0], vec![10.0, 10.0]];
+        let kmeans = graph.kmeans().node_property("embedding").seed_centroids(centroids())
+            .max_iterations(1).compute_silhouette(true);
+        let clustered = kmeans.run().unwrap();
+        assert_eq!(clustered.centers, [vec![1.0, 0.0], vec![10.0, 10.0]]);
+        assert_eq!(clustered.communities, [0, 0, 1]);
+        assert_eq!(clustered.distance_from_center, [1.0, 1.0, 0.0]);
+        let cluster_rows: Vec<_> = kmeans.stream_mapped().unwrap().collect();
+        assert_eq!(cluster_rows.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
+        let ragged = graph.kmeans().node_property("ragged_embedding").run().unwrap_err();
+        assert!(ragged.to_string().contains("dimension mismatch"));
+
+        let kmeans_spec = KMEANSAlgorithmSpec::new("roads".into());
+        let parsed = kmeans_spec.parse_config(&serde_json::json!({
+            "nodeProperty": "embedding",
+            "seedCentroids": centroids(),
+            "maxIterations": 1,
+            "computeSilhouette": true,
+        })).unwrap();
+        let evaluated = kmeans_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().centers, clustered.centers);
+        assert_eq!(evaluated.result().distance_from_center, clustered.distance_from_center);
+        assert_eq!(evaluated.result().silhouette, clustered.silhouette);
+
+        let kmeans_call = crate::shell::components::builtin_component("kmeans").unwrap()
+            .call(crate::shell::ShellComponentMode::Stream)
+            .with_input("nodeProperty", "embedding")
+            .with_input("seedCentroids", serde_json::json!(centroids()))
+            .with_input("maxIterations", 1_u64);
+        let crate::shell::procedure::ShellProcedureResult::KMeansStream(shell_rows) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&kmeans_call).unwrap()
+        else {
+            panic!("expected K-Means stream rows");
+        };
+        assert_eq!(shell_rows.iter().map(|row| row.distance_from_center).collect::<Vec<_>>(),
+                   clustered.distance_from_center);
+
+        let cut = || graph.approx_max_kcut().relationship_types(roads()).min_community_sizes(vec![1, 1]);
+        for (column, expected) in [("weight", 12.0), ("time", 14.0), ("optional_weight", 10.0)] {
+            assert_eq!(cut().relationship_weight_column(column).run().unwrap().cut_cost, expected);
+        }
+        let signed = cut().minimize(true).relationship_weight_column("negative_weight").run().unwrap();
+        assert_eq!(signed.cut_cost, -2.0);
+        let time_cut = cut().relationship_weight_column("time");
+        let direct = time_cut.run().unwrap();
+        let cut_rows: Vec<_> = time_cut.stream_mapped().unwrap().collect();
+        assert_eq!(cut_rows.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
+        let cut_spec = APPROX_MAX_KCUTAlgorithmSpec::new("roads".into());
+        let parsed = cut_spec.parse_config(&serde_json::json!({
+            "relationshipTypes": ["ROAD"],
+            "relationshipWeightProperty": "time",
+            "minCommunitySizes": [1, 1],
+        })).unwrap();
+        let evaluated = cut_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().communities, direct.communities);
+        assert_eq!(evaluated.result().cut_cost, direct.cut_cost);
+        let cut_call = crate::shell::components::builtin_component("approx_max_kcut").unwrap()
+            .call(crate::shell::ShellComponentMode::Stats)
+            .with_input("relationshipTypes", ["ROAD"])
+            .with_input("relationshipWeightProperty", "time")
+            .with_input("minCommunitySizes", [1_u64, 1]);
+        let crate::shell::procedure::ShellProcedureResult::ApproxMaxKCutStats(shell_stats) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&cut_call).unwrap()
+        else {
+            panic!("expected approximate max k-cut stats");
+        };
+        assert_eq!(shell_stats.cut_cost, direct.cut_cost);
+
+        let all_cores = graph.kcore().run().unwrap();
+        assert_eq!(all_cores.core_values, [2, 2, 2]);
+        let road_core = graph.kcore().relationship_types(roads());
+        let cores = road_core.run().unwrap();
+        assert_eq!(cores.degeneracy, 2);
+        assert_eq!(cores.core_values, [2, 2, 1]);
+        let core_rows: Vec<_> = road_core.stream_mapped().unwrap().collect();
+        assert_eq!(
+            core_rows.iter().map(|row| (row.node_id, row.core_value)).collect::<Vec<_>>(),
+            [(a, 2), (b, 2), (c, 1)],
+        );
+        let core_spec = KCOREAlgorithmSpec::new("roads".into());
+        let parsed = core_spec.parse_config(&serde_json::json!({
+            "relationshipTypes": ["ROAD"],
+        })).unwrap();
+        let evaluated = core_spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().degeneracy, cores.degeneracy);
+        assert_eq!(evaluated.result().core_values, cores.core_values);
+        let core_call = crate::shell::components::builtin_component("kcore").unwrap()
+            .call(crate::shell::ShellComponentMode::Stream)
+            .with_input("relationshipTypes", ["ROAD"]);
+        let crate::shell::procedure::ShellProcedureResult::KCoreStream(shell_rows) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&core_call).unwrap()
+        else {
+            panic!("expected K-Core stream rows");
+        };
+        assert_eq!(shell_rows.iter().map(|row| row.core_value).collect::<Vec<_>>(), cores.core_values);
+
+        let coloring = graph.k1coloring().concurrency(1);
+        assert_eq!(coloring.stats().unwrap().color_count, 3);
+        let road_coloring = graph.k1coloring().concurrency(1).relationship_types(roads());
+        let colors = road_coloring.run().unwrap();
+        assert!(colors.did_converge);
+        let rows: Vec<_> = road_coloring.stream_mapped().unwrap().collect();
+        assert_eq!(rows.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
+        assert_eq!(rows[0].color_id, rows[2].color_id);
+        assert_ne!(rows[0].color_id, rows[1].color_id);
+        let coloring_spec = K1COLORINGAlgorithmSpec::new("roads".into());
+        let parsed = coloring_spec.parse_config(&serde_json::json!({
+            "relationshipTypes": ["ROAD"],
+            "concurrency": 1,
+        })).unwrap();
+        let evaluated = coloring_spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().colors, colors.colors);
+        let coloring_call = crate::shell::components::builtin_component("k1coloring").unwrap()
+            .call(crate::shell::ShellComponentMode::Stats)
+            .with_input("relationshipTypes", ["ROAD"])
+            .with_input("concurrency", 1_u64);
+        let crate::shell::procedure::ShellProcedureResult::K1ColoringStats(shell_stats) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&coloring_call).unwrap()
+        else {
+            panic!("expected K1 coloring stats");
+        };
+        assert_eq!(shell_stats.color_count, 2);
+
+        let triangles = graph.triangle().run().unwrap();
+        assert_eq!(triangles.global_triangles, 1);
+        assert_eq!(triangles.local_triangles, [1, 1, 1]);
+        let triangle_rows: Vec<_> = graph.triangle().stream_mapped().unwrap().collect();
+        assert_eq!(
+            triangle_rows.iter().map(|row| (row.node_id, row.triangles)).collect::<Vec<_>>(),
+            [(a, 1), (b, 1), (c, 1)],
+        );
+        let road_triangles = graph.triangle().relationship_types(roads()).run().unwrap();
+        assert_eq!(road_triangles.global_triangles, 0);
+        assert_eq!(road_triangles.local_triangles, [0, 0, 0]);
+        let triangle_spec = TRIANGLEAlgorithmSpec::new("roads".into());
+        let parsed = triangle_spec.parse_config(&serde_json::json!({
+            "relationshipTypes": ["ROAD"],
+        })).unwrap();
+        let evaluated = triangle_spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().local_triangles, road_triangles.local_triangles);
+        assert_eq!(evaluated.result().global_triangles, road_triangles.global_triangles);
+
+        let triangle_call = crate::shell::components::builtin_component("triangle").unwrap()
+            .call(crate::shell::ShellComponentMode::Stats)
+            .with_input("relationshipTypes", ["ROAD"]);
+        let crate::shell::procedure::ShellProcedureResult::TriangleStats(shell_stats) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&triangle_call).unwrap()
+        else {
+            panic!("expected triangle stats");
+        };
+        assert_eq!(shell_stats.global_triangles, road_triangles.global_triangles);
+
+        let conductance = || graph.conductance("partition".into()).relationship_types(roads());
+        for (column, expected) in [(None, 1.0 / 3.0), (Some("weight"), 1.0 / 6.0),
+                                   (Some("time"), 3.0 / 7.0), (Some("optional_weight"), 0.0)] {
+            let mut procedure = conductance();
+            if let Some(column) = column {
+                procedure = procedure.relationship_weight_column(column);
+            }
+            let rows: Vec<_> = procedure.stream().unwrap().collect();
+            assert_eq!(rows.iter().map(|row| row.community).collect::<Vec<_>>(), [10, 20]);
+            assert!((rows[0].conductance - expected).abs() < 1e-12);
+            assert!(rows[1].conductance.is_nan());
+        }
+        let error = conductance().relationship_weight_column("negative_weight").run().unwrap_err();
+        assert!(error.to_string().contains("weight must be finite and non-negative"));
+        let error = conductance().relationship_weight_column("note").run().unwrap_err();
+        assert!(error.to_string().contains("must be numeric"));
+        let spec = CONDUCTANCEAlgorithmSpec::new("roads".into());
+        let parsed = spec.parse_config(&serde_json::json!({
+            "communityProperty": "partition",
+            "relationshipTypes": ["ROAD"],
+            "relationshipWeightProperty": "time",
+        })).unwrap();
+        let evaluated = spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        let direct = conductance().relationship_weight_column("time").run().unwrap();
+        assert_eq!(evaluated.result().community_count, direct.community_count);
+        assert_eq!(evaluated.result().community_conductances[&10], direct.community_conductances[&10]);
+        assert!(evaluated.result().community_conductances[&20].is_nan());
+
+        let call = crate::shell::components::builtin_component("conductance").unwrap()
+            .call(crate::shell::ShellComponentMode::Stream)
+            .with_input("communityProperty", "partition")
+            .with_input("relationshipTypes", ["ROAD"])
+            .with_input("relationshipWeightProperty", "time");
+        let crate::shell::procedure::ShellProcedureResult::ConductanceStream(shell_rows) =
+            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
+        else {
+            panic!("expected conductance stream rows");
+        };
+        assert_eq!(shell_rows[0].conductance, direct.community_conductances[&10]);
+
+        let optimize = || graph.modularity_optimization().relationship_types(roads());
+        let disabled = optimize().relationship_weight_property("disabled_weight").run().unwrap();
+        assert_eq!(disabled.communities, [0, 1, 2]);
+        assert_eq!(disabled.ran_iterations, 0);
+        let error = optimize().relationship_weight_property("negative_weight").run().unwrap_err();
+        assert!(error.to_string().contains("weight must be finite and non-negative"));
+        let optimizer = optimize().relationship_weight_property("optional_weight");
+        let optimized = optimizer.run().unwrap();
+        let rows: Vec<_> = optimizer.stream_mapped().unwrap().collect();
+        assert_eq!(rows.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
+        assert_eq!(rows[0].community_id, rows[1].community_id);
+        assert_ne!(rows[0].community_id, rows[2].community_id);
+        assert_eq!(optimized.modularity, 0.0);
+        let optimization_spec = MODULARITY_OPTIMIZATIONAlgorithmSpec::new("roads".into());
+        let parsed = optimization_spec.parse_config(&serde_json::json!({
+            "relationshipTypes": ["ROAD"],
+            "relationshipWeightProperty": "optional_weight",
+        })).unwrap();
+        let evaluated = optimization_spec
+            .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
+        assert_eq!(evaluated.result().communities, optimized.communities);
+        assert_eq!(evaluated.result().modularity, optimized.modularity);
+        let leiden = || graph.leiden().relationship_types(roads());
+        let seeds: Vec<_> = leiden()
+            .seed_property("seed_label")
+            .relationship_weight_property("disabled_weight")
+            .stream_mapped()
+            .unwrap()
+            .map(|row| (row.node_id, row.community_id))
+            .collect();
+        assert_eq!(seeds, [(a, 21), (b, 10), (c, 20)]);
+        let weighted = leiden()
+            .seed_communities(vec![10, 20, 30])
+            .relationship_weight_property("optional_weight")
+            .run()
+            .unwrap();
+        assert_eq!(weighted.communities, [20, 20, 30]);
+        let leiden_spec = LEIDENAlgorithmSpec::new("roads".into());
+        let leiden_eval = leiden_spec.execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "optional_weight",
+                    "seedCommunities": [10, 20, 30]
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(leiden_eval.result().communities, weighted.communities);
+        assert_eq!(leiden_eval.result().modularity, weighted.modularity);
+        assert!(matches!(
+            leiden_spec.consume_result(leiden_eval, &ExecutionMode::WriteNodeProperty),
+            Err(ConsumerError::UnsupportedMode(ExecutionMode::WriteNodeProperty))
+        ));
+        let louvain = || graph.louvain().relationship_types(roads()).seed_property("seed_label");
+        for workers in [1, 4] {
+            let initial: Vec<_> = louvain()
+                .relationship_weight_property("disabled_weight")
+                .concurrency(workers)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.community_id))
+                .collect();
+            assert_eq!(initial, [(a, 21), (b, 10), (c, 20)]);
+            let weighted = louvain()
+                .relationship_weight_property("optional_weight")
+                .concurrency(workers)
+                .run()
+                .unwrap();
+            assert_eq!(weighted.data[0], weighted.data[1]);
+            assert_ne!(weighted.data[0], weighted.data[2]);
+            assert_eq!(weighted.data[2], 20);
+        }
+        let louvain_eval = LOUVAINAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "disabled_weight",
+                    "seedProperty": "seed_label"
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(louvain_eval.result().data, [21, 10, 20]);
+        let propagation = || {
+            graph.label_propagation()
+                .seed_property("seed_label")
+                .node_weight_property("vote_strength")
+                .concurrency(1)
+                .max_iterations(1)
+        };
+        for (property, expected) in [("weight", 10), ("time", 20)] {
+            let row = propagation()
+                .relationship_weight_property(property)
+                .stream_mapped()
+                .unwrap()
+                .find(|row| row.node_id == a)
+                .unwrap();
+            assert_eq!(row.label_id, expected, "{property}");
+        }
+        let labels: Vec<_> = propagation()
+            .relationship_types(roads())
+            .relationship_weight_property("optional_weight")
+            .stream_mapped()
+            .unwrap()
+            .map(|row| (row.node_id, row.label_id))
+            .collect();
+        assert_eq!(labels, [(a, 10), (b, 10), (c, 20)]);
+        let label_prop = LabelPropAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "optional_weight",
+                    "seedProperty": "seed_label",
+                    "nodeWeightProperty": "vote_strength",
+                    "concurrency": 1,
+                    "maxIterations": 1
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(label_prop.result().labels, [10, 10, 20]);
+        for concurrency in [1, 4] {
+            for (property, expected) in [
+                ("weight", [a, a, c]),
+                ("time", [a, a, a]),
+                ("optional_weight", [a, a, c]),
+            ] {
+                let components: Vec<_> = graph.wcc()
+                    .relationship_types(roads())
+                    .relationship_weight_property(property)
+                    .threshold(5.0)
+                    .concurrency(concurrency)
+                    .min_batch_size(1)
+                    .stream_mapped()
+                    .unwrap()
+                    .map(|row| (row.node_id, row.component_id))
+                    .collect();
+                assert_eq!(
+                    components,
+                    [(a, expected[0].get()), (b, expected[1].get()), (c, expected[2].get())],
+                    "{property} at concurrency {concurrency}",
+                );
+            }
+        }
+        let wcc = WCCAlgorithmSpec::new("roads".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({
+                    "relationshipTypes": ["ROAD"],
+                    "relationshipWeightProperty": "optional_weight",
+                    "threshold": 5.0
+                }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(wcc.result().components, [a.get(), a.get(), c.get()]);
+        assert_eq!(wcc.result().component_count, 2);
         for (types, probability, expected) in [
             (roads(), 1.0, [(a, 3.0), (b, 0.0)]),
             (vec!["OTHER".into()], 1.0, [(a, 2.0), (b, 1.0)]),
@@ -3448,6 +3957,70 @@ mod tests {
         let visited = DfsFacade::new(store).source_node(a).target_node(c)
             .stream_mapped().unwrap().find(|row| row.target == c).unwrap();
         assert_eq!(visited.source, a);
+    }
+
+    #[test]
+    fn parquet_scc_respects_direction_and_link_selection() {
+        use crate::algo::scc::SCCAlgorithmSpec;
+        use crate::collections::dataframe::pl::df;
+        use crate::collections::dataset::base_frame::{
+            graph_source::{GraphSources, LinkSource, NodeSource},
+            link_store::LinkStore,
+            node_store::NodeStore,
+        };
+        use crate::procedures::GraphFacade;
+        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
+        use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
+
+        let dot = Dot::new();
+        let node_path = dot.0.join("nodes.parquet");
+        let link_path = dot.0.join("links.parquet");
+        let nodes = GDSDataFrame::new(df!("id" => ["a", "b", "c", "isolated"]).unwrap());
+        let links = GDSDataFrame::new(df!(
+            "id" => ["ab", "bc", "ba"],
+            "source" => ["a", "b", "b"],
+            "target" => ["b", "c", "a"],
+            "kind" => ["FORWARD", "FORWARD", "RETURN"],
+        ).unwrap());
+        parquet::write_table(&node_path, &nodes).unwrap();
+        parquet::write_table(&link_path, &links).unwrap();
+        let nodes = NodeStore::open(&node_path).unwrap();
+        let links = LinkStore::open(&link_path, nodes.nodes()).unwrap();
+        let sources = GraphSources::new(
+            NodeSource::from_lazy(nodes.nodes().lazy()).unwrap(),
+            LinkSource::from_lazy(links.links().lazy()).unwrap(),
+        );
+        let projected = sources
+            .collect_graph_store(GraphSnapshotIdentity::new("routes", "scc", 0))
+            .unwrap();
+        let [a, b, c, isolated] =
+            ["a", "b", "c", "isolated"].map(|id| projected.mapped_node_id(id).unwrap());
+        let store = projected.store();
+        let read_store: std::sync::Arc<dyn GraphStoreRead> = store.clone();
+        assert!(read_store.inverse_indexed_relationship_types().is_empty());
+        let graph = GraphFacade::new(read_store);
+        for (types, labels) in [
+            (vec!["FORWARD".to_owned()], [a, b, c, isolated]),
+            (Vec::new(), [a, a, c, isolated]),
+        ] {
+            let result: Vec<_> = graph.scc()
+                .relationship_types(types)
+                .stream_mapped()
+                .unwrap()
+                .map(|row| (row.node_id, row.component_id))
+                .collect();
+            assert_eq!(result, [a, b, c, isolated].into_iter().zip(labels).collect::<Vec<_>>());
+        }
+        assert_eq!(graph.wcc().stats().unwrap().component_count, 2);
+
+        let filtered = SCCAlgorithmSpec::new("routes".into())
+            .execute(
+                store.as_ref(),
+                &serde_json::json!({ "relationshipTypes": ["FORWARD"] }),
+                &ExecutionContext::new("test"),
+            )
+            .unwrap();
+        assert_eq!(filtered.result().components, [a.get(), b.get(), c.get(), isolated.get()]);
     }
 
     #[test]

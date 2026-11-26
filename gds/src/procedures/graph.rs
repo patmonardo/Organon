@@ -17,8 +17,8 @@ use super::centrality::{
 
 use super::community::{
     ApproxMaxKCutFacade, ConductanceFacade, K1ColoringFacade, KCoreFacade, KMeansFacade,
-    LabelPropagationFacade, LeidenFacade, LouvainFacade, ModularityFacade, SccFacade,
-    TriangleFacade, WccFacade,
+    LabelPropagationFacade, LeidenFacade, LouvainFacade, ModularityFacade,
+    ModularityOptimizationFacade, SccFacade, TriangleFacade, WccFacade,
 };
 
 use super::embeddings::{FastRPBuilder, GraphSageBuilder, HashGNNBuilder, Node2VecBuilder};
@@ -164,6 +164,91 @@ impl<Store: GraphStoreRead + ?Sized> GraphFacade<Store> {
     pub fn celf(&self) -> CELFFacade<Store> {
         CELFFacade::new(Arc::clone(&self.store))
     }
+
+    /// Label-filtered K-nearest neighbors over one or more node properties.
+    pub fn filtered_knn(&self, node_property: impl Into<String>) -> FilteredKnnFacade<Store> {
+        FilteredKnnFacade::new(Arc::clone(&self.store), node_property)
+    }
+
+    /// K-nearest neighbors over one or more node properties.
+    pub fn knn(&self, node_property: impl Into<String>) -> KnnFacade<Store> {
+        KnnFacade::new(Arc::clone(&self.store), node_property)
+    }
+
+    /// Label-filtered Node Similarity.
+    pub fn filtered_node_similarity(&self) -> FilteredNodeSimilarityFacade<Store> {
+        FilteredNodeSimilarityFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Node Similarity (Jaccard, Cosine, Overlap).
+    pub fn node_similarity(&self) -> NodeSimilarityFacade<Store> {
+        NodeSimilarityFacade::new(Arc::clone(&self.store))
+    }
+
+    /// K-Means clustering (community detection on feature vectors).
+    pub fn kmeans(&self) -> KMeansFacade<Store> {
+        KMeansFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Approximate maximum k-cut partitioning.
+    pub fn approx_max_kcut(&self) -> ApproxMaxKCutFacade<Store> {
+        ApproxMaxKCutFacade::new(Arc::clone(&self.store))
+    }
+
+    /// K-Core Decomposition (core values).
+    pub fn kcore(&self) -> KCoreFacade<Store> {
+        KCoreFacade::new(Arc::clone(&self.store))
+    }
+
+    /// K1-Coloring (greedy graph coloring).
+    pub fn k1coloring(&self) -> K1ColoringFacade<Store> {
+        K1ColoringFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Triangle Count (per-node triangles + global triangle count).
+    pub fn triangle(&self) -> TriangleFacade<Store> {
+        TriangleFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Weakly Connected Components (undirected connectivity).
+    pub fn wcc(&self) -> WccFacade<Store> {
+        WccFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Strongly Connected Components (directed graph SCCs).
+    pub fn scc(&self) -> SccFacade<Store> {
+        SccFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Label Propagation (community detection via label voting).
+    pub fn label_propagation(&self) -> LabelPropagationFacade<Store> {
+        LabelPropagationFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Louvain community detection (modularity optimization).
+    pub fn louvain(&self) -> LouvainFacade<Store> {
+        LouvainFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Leiden community detection (modularity refinement with connected components).
+    pub fn leiden(&self) -> LeidenFacade<Store> {
+        LeidenFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Single-level community detection by modularity optimization.
+    pub fn modularity_optimization(&self) -> ModularityOptimizationFacade<Store> {
+        ModularityOptimizationFacade::new(Arc::clone(&self.store))
+    }
+
+    /// Conductance community quality metric.
+    pub fn conductance(&self, community_property: String) -> ConductanceFacade<Store> {
+        ConductanceFacade::new(Arc::clone(&self.store), community_property)
+    }
+
+    /// Modularity community quality metric.
+    pub fn modularity(&self, community_property: String) -> ModularityFacade<Store> {
+        ModularityFacade::new(Arc::clone(&self.store), community_property)
+    }
 }
 
 impl<Store: GraphStore> GraphFacade<Store> {
@@ -184,86 +269,6 @@ impl<Store: GraphStore> GraphFacade<Store> {
     /// GraphSAGE node embeddings (inductive representation learning).
     pub fn graphsage(&self) -> GraphSageBuilder<Store> {
         GraphSageBuilder::new(Arc::clone(&self.store))
-    }
-
-    /// Triangle Count (per-node triangles + global triangle count).
-    pub fn triangle(&self) -> TriangleFacade<Store> {
-        TriangleFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Strongly Connected Components (directed graph SCCs).
-    pub fn scc(&self) -> SccFacade<Store> {
-        SccFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Weakly Connected Components (undirected connectivity).
-    pub fn wcc(&self) -> WccFacade<Store> {
-        WccFacade::new(Arc::clone(&self.store))
-    }
-
-    /// K1-Coloring (greedy graph coloring).
-    pub fn k1coloring(&self) -> K1ColoringFacade<Store> {
-        K1ColoringFacade::new(Arc::clone(&self.store))
-    }
-
-    /// K-Core Decomposition (core values).
-    pub fn kcore(&self) -> KCoreFacade<Store> {
-        KCoreFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Label Propagation (community detection via label voting).
-    pub fn label_propagation(&self) -> LabelPropagationFacade<Store> {
-        LabelPropagationFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Louvain community detection (modularity optimization).
-    pub fn louvain(&self) -> LouvainFacade<Store> {
-        LouvainFacade::new(Arc::clone(&self.store))
-    }
-
-    /// K-Means clustering (community detection on feature vectors).
-    pub fn kmeans(&self) -> KMeansFacade<Store> {
-        KMeansFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Leiden community detection (modularity refinement with connected components).
-    pub fn leiden(&self) -> LeidenFacade<Store> {
-        LeidenFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Conductance community quality metric.
-    pub fn conductance(&self, community_property: String) -> ConductanceFacade<Store> {
-        ConductanceFacade::new(Arc::clone(&self.store), community_property)
-    }
-
-    /// Approximate maximum k-cut partitioning.
-    pub fn approx_max_kcut(&self) -> ApproxMaxKCutFacade<Store> {
-        ApproxMaxKCutFacade::new(Arc::clone(&self.store))
-    }
-
-    /// Modularity community quality metric.
-    pub fn modularity(&self, community_property: String) -> ModularityFacade<Store> {
-        ModularityFacade::new(Arc::clone(&self.store), community_property)
-    }
-
-    /// Node Similarity (Jaccard, Cosine, Overlap).
-    pub fn node_similarity(&self) -> NodeSimilarityFacade<Store> {
-        NodeSimilarityFacade::new(Arc::clone(&self.store))
-    }
-
-    /// K-nearest neighbors over one or more node properties.
-    pub fn knn(&self, node_property: impl Into<String>) -> KnnFacade<Store> {
-        KnnFacade::new(Arc::clone(&self.store), node_property)
-    }
-
-    /// Label-filtered K-nearest neighbors over one or more node properties.
-    pub fn filtered_knn(&self, node_property: impl Into<String>) -> FilteredKnnFacade<Store> {
-        FilteredKnnFacade::new(Arc::clone(&self.store), node_property)
-    }
-
-    /// Label-filtered Node Similarity.
-    pub fn filtered_node_similarity(&self) -> FilteredNodeSimilarityFacade<Store> {
-        FilteredNodeSimilarityFacade::new(Arc::clone(&self.store))
     }
 
     /// Scales a numeric node property (utility).

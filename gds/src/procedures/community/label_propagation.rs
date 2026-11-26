@@ -21,6 +21,8 @@ use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{ProgressTracker, TaskRegistry, Tasks};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -31,20 +33,20 @@ use std::time::Instant;
 
 /// Per-node label assignment row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct LabelPropagationRow {
-    pub node_id: u64,
+pub struct LabelPropagationRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub label_id: u64,
 }
 
 /// Label Propagation algorithm facade.
 #[derive(Clone)]
-pub struct LabelPropagationFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct LabelPropagationFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: LabelPropConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> LabelPropagationFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> LabelPropagationFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -102,6 +104,18 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
         self
     }
 
+    /// Select relationship types for voting. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
+    /// Use the selected Link column as vote weights. Null weights cast no vote.
+    pub fn relationship_weight_property(mut self, property: &str) -> Self {
+        self.config.relationship_weight_property = Some(property.to_owned());
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
@@ -116,7 +130,7 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
     fn compute(&self) -> Result<LabelPropResult> {
         self.validate()?;
 
-        let storage = LabelPropStorageRuntime::new(self.graph_store.as_ref())?;
+        let storage = LabelPropStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
         let node_count = storage.node_count();
 
         let base_task = Tasks::leaf_with_volume(
@@ -145,7 +159,7 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
         termination_flag: &TerminationFlag,
     ) -> Result<LabelPropResult> {
         self.validate()?;
-        let storage = LabelPropStorageRuntime::new(self.graph_store.as_ref())?;
+        let storage = LabelPropStorageRuntime::for_config(self.graph_store.as_ref(), &self.config)?;
         self.compute_with_storage_context(&storage, progress_tracker, termination_flag)
     }
 
@@ -175,18 +189,21 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
         })
     }
 
-    /// Stream mode: yields `(node_id, label_id)` for every node.
+    /// Stream node IDs and their label IDs as numbers.
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = LabelPropagationRow>>> {
-        let result = self.compute()?;
-        let iter = result
-            .labels
-            .into_iter()
-            .enumerate()
-            .map(|(node_id, label_id)| LabelPropagationRow {
-                node_id: node_id as u64,
-                label_id,
-            });
-        Ok(Box::new(iter))
+        Ok(Box::new(self.stream_mapped()?.map(|row| {
+            LabelPropagationRow {
+                node_id: row.node_id.get(),
+                label_id: row.label_id,
+            }
+        })))
+    }
+
+    /// Stream mapped node IDs paired with their numeric labels.
+    pub fn stream_mapped(
+        &self,
+    ) -> Result<Box<dyn Iterator<Item = LabelPropagationRow<MappedNodeId>>>> {
+        Ok(Box::new(mapped_rows(self.compute()?)))
     }
 
     pub fn stream_with_context(
@@ -195,13 +212,10 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<LabelPropagationRow>> {
         let result = self.compute_with_context(progress_tracker, termination_flag)?;
-        Ok(result
-            .labels
-            .into_iter()
-            .enumerate()
-            .map(|(node_id, label_id)| LabelPropagationRow {
-                node_id: node_id as u64,
-                label_id,
+        Ok(mapped_rows(result)
+            .map(|row| LabelPropagationRow {
+                node_id: row.node_id.get(),
+                label_id: row.label_id,
             })
             .collect())
     }
@@ -253,6 +267,18 @@ impl<Store: GraphStore> LabelPropagationFacade<Store> {
     }
 }
 
+fn mapped_rows(result: LabelPropResult) -> impl Iterator<Item = LabelPropagationRow<MappedNodeId>> {
+    result
+        .labels
+        .into_iter()
+        .enumerate()
+        .map(|(index, label_id)| LabelPropagationRow {
+            node_id: MappedNodeId::try_from(index)
+                .expect("graph node count must fit mapped ID space"),
+            label_id,
+        })
+}
+
 impl LabelPropagationFacade<DefaultGraphStore> {
     /// Mutate mode: writes labels back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<LabelPropMutateResult> {
@@ -261,7 +287,7 @@ impl LabelPropagationFacade<DefaultGraphStore> {
 
         let result = self.compute()?;
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
         let longs: Vec<i64> = result.labels.into_iter().map(|l| l as i64).collect();
@@ -270,7 +296,7 @@ impl LabelPropagationFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels_set: HashSet<NodeLabel> = new_store.node_labels();
+        let labels_set: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels_set, property_name.to_string(), values)
             .map_err(|e| {

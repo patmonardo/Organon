@@ -1,14 +1,21 @@
+use crate::config::ValidatedConfig;
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::virtual_threads::{Executor, WorkerContext};
 use crate::task::concurrency::{Concurrency, TerminatedException, TerminationFlag};
+use crate::task::memory::MemoryRange;
+use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
 use crate::types::graph::graph::Graph;
 use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use super::{
     NodeSimilarityComputationReport, NodeSimilarityComputationResult,
-    NodeSimilarityComputationRuntime,
+    NodeSimilarityComputationRuntime, NodeSimilarityConfig, NodeSimilarityResult,
 };
 
 pub struct NodeSimilarityStorageRuntime {
@@ -18,6 +25,105 @@ pub struct NodeSimilarityStorageRuntime {
 impl NodeSimilarityStorageRuntime {
     pub fn new(concurrency: usize) -> Self {
         Self { concurrency }
+    }
+
+    pub(crate) fn progress_task(node_count: usize) -> LeafTask {
+        Tasks::leaf_with_volume("node_similarity".into(), node_count)
+    }
+
+    pub(crate) fn graph_for_config(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &NodeSimilarityConfig,
+    ) -> Result<Arc<dyn Graph>, AlgorithmError> {
+        config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(format!("Invalid config: {error}")))?;
+        let mut types: HashSet<_> = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
+        if types.is_empty() {
+            types = graph_store.relationship_types();
+        }
+        let selectors = config.weight_property.as_ref().map_or_else(
+            std::collections::HashMap::new,
+            |property| {
+                types
+                    .iter()
+                    .map(|kind| (kind.clone(), property.clone()))
+                    .collect()
+            },
+        );
+        graph_store
+            .get_graph_with_types_selectors_and_orientation(
+                &types,
+                &selectors,
+                Orientation::Natural,
+            )
+            .map_err(|error| AlgorithmError::InvalidGraph(error.to_string()))
+    }
+
+    pub(crate) fn estimate_memory(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &NodeSimilarityConfig,
+    ) -> MemoryRange {
+        let node_count = graph_store.node_count();
+        let relationship_count = graph_store.relationship_count();
+        let pair_count = node_count.saturating_mul(config.top_k);
+        let results_memory = pair_count.saturating_mul(32);
+        let vector_headers = node_count.saturating_mul(2 * std::mem::size_of::<Vec<usize>>());
+        let vector_entries = relationship_count.saturating_mul(2 * std::mem::size_of::<usize>());
+        let weight_memory = if config.weight_property.is_some() {
+            node_count
+                .saturating_mul(std::mem::size_of::<Vec<f64>>())
+                .saturating_add(relationship_count.saturating_mul(std::mem::size_of::<f64>()))
+        } else {
+            0
+        };
+
+        let total = results_memory
+            .saturating_add(vector_headers)
+            .saturating_add(vector_entries)
+            .saturating_add(weight_memory);
+        MemoryRange::of_range(total, total.saturating_add(total / 5))
+    }
+
+    pub(crate) fn execute(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &NodeSimilarityConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<(Vec<NodeSimilarityResult>, Duration, u64), AlgorithmError> {
+        let graph = Self::graph_for_config(graph_store, config)?;
+        progress.begin_subtask_with_volume(graph.node_count());
+        let start = Instant::now();
+        let result = Self::new(config.concurrency).compute_report(
+            &NodeSimilarityComputationRuntime::new(),
+            graph.as_ref(),
+            config,
+            termination,
+            Arc::new(|_| {}),
+        );
+        match result {
+            Ok(report) => {
+                progress.log_progress(report.completed_sources);
+                progress.end_subtask();
+                Ok((
+                    report
+                        .results
+                        .into_iter()
+                        .map(NodeSimilarityResult::from)
+                        .collect(),
+                    start.elapsed(),
+                    report.compared_nodes,
+                ))
+            }
+            Err(error) => {
+                progress.end_subtask_with_failure();
+                Err(AlgorithmError::Execution(format!(
+                    "Node similarity terminated: {error}"
+                )))
+            }
+        }
     }
 
     pub fn compute(
@@ -114,6 +220,18 @@ impl NodeSimilarityStorageRuntime {
         let use_weights = config.weight_property.is_some();
         let (vectors, weights) =
             build_vectors(graph, node_count, use_weights, &executor, termination)?;
+        // Index exactly the outgoing neighborhood vectors used by the metrics.
+        let mut reverse = vec![Vec::new(); node_count];
+        for (source, neighbors) in vectors.iter().enumerate() {
+            if !termination.running() {
+                return Err(TerminatedException);
+            }
+            let source =
+                MappedNodeId::try_from(source).expect("graph node index must fit MappedNodeId");
+            for &target in neighbors {
+                reverse[target].push(source);
+            }
+        }
         let weights_ref = weights.as_deref();
 
         let target_mask_ref = target_mask.as_deref();
@@ -152,7 +270,7 @@ impl NodeSimilarityStorageRuntime {
                         }
 
                         let candidates = enumerate_candidates(
-                            graph,
+                            &reverse,
                             source,
                             source_vec,
                             target_mask_ref,
@@ -195,132 +313,76 @@ fn build_vectors(
     executor: &Executor,
     termination: &TerminationFlag,
 ) -> Result<(Vec<Vec<usize>>, Option<Vec<Vec<f64>>>), TerminatedException> {
-    // Use 1.0 as the fallback weight so missing/unselected properties behave as unweighted.
-    let fallback_weight = 1.0;
+    // Preserve unit fallback for Links with a missing weight value.
+    let rows = executor.parallel_map(0, node_count, termination, |index| {
+        let node = MappedNodeId::try_from(index).expect("graph node index must fit MappedNodeId");
+        let links = graph.stream_relationships(node, 1.0);
+        let target_index = |target: MappedNodeId| {
+            target
+                .to_usize()
+                .expect("mapped target ID must fit vector storage")
+        };
 
-    if with_weights {
-        let slots: Vec<parking_lot::Mutex<Option<(Vec<usize>, Vec<f64>)>>> = (0..node_count)
-            .map(|_| parking_lot::Mutex::new(None))
-            .collect();
-
-        executor.scope(termination, |scope| {
-            scope.spawn_many(node_count, |node| {
-                if !termination.running() {
-                    return;
-                }
-
-                let node_id =
-                    MappedNodeId::try_from(node).expect("graph node index must fit MappedNodeId");
-                let mut pairs: Vec<(usize, f64)> = graph
-                    .stream_relationships(node_id, fallback_weight)
-                    .map(|cursor| {
-                        (
-                            cursor
-                                .target_id()
-                                .to_usize()
-                                .expect("mapped target ID must fit vector storage"),
-                            cursor.property(),
-                        )
-                    })
-                    .collect();
-
-                pairs.sort_unstable_by_key(|(t, _)| *t);
-
-                let mut neighbors = Vec::with_capacity(pairs.len());
-                let mut node_weights = Vec::with_capacity(pairs.len());
-                for (t, w) in pairs {
-                    neighbors.push(t);
-                    node_weights.push(w);
-                }
-                *slots[node].lock() = Some((neighbors, node_weights));
-            });
-        })?;
-
-        let mut vectors = Vec::with_capacity(node_count);
-        let mut weights = Vec::with_capacity(node_count);
-        for slot in slots {
-            let (v, w) = slot.into_inner().unwrap_or_default();
-            vectors.push(v);
-            weights.push(w);
+        if !with_weights {
+            let mut neighbors: Vec<_> = links.map(|link| target_index(link.target_id())).collect();
+            neighbors.sort_unstable();
+            neighbors.dedup();
+            return (neighbors, Vec::new());
         }
 
+        let mut links: Vec<_> = links
+            .map(|link| (target_index(link.target_id()), link.property()))
+            .collect();
+        // Stable ordering preserves a given projection's summation order for parallel Links.
+        links.sort_by_key(|&(target, _)| target);
+        let mut neighbors = Vec::with_capacity(links.len());
+        let mut weights: Vec<f64> = Vec::with_capacity(links.len());
+        for (target, weight) in links {
+            if neighbors.last() == Some(&target) {
+                *weights.last_mut().expect("each neighbor has a weight") += weight;
+            } else {
+                neighbors.push(target);
+                weights.push(weight);
+            }
+        }
+        (neighbors, weights)
+    })?;
+
+    if with_weights {
+        let (vectors, weights) = rows.into_iter().unzip();
         Ok((vectors, Some(weights)))
     } else {
-        let slots: Vec<parking_lot::Mutex<Option<Vec<usize>>>> = (0..node_count)
-            .map(|_| parking_lot::Mutex::new(None))
-            .collect();
-
-        executor.scope(termination, |scope| {
-            scope.spawn_many(node_count, |node| {
-                if !termination.running() {
-                    return;
-                }
-
-                let node_id =
-                    MappedNodeId::try_from(node).expect("graph node index must fit MappedNodeId");
-                let mut neighbors: Vec<usize> = graph
-                    .stream_relationships(node_id, fallback_weight)
-                    .map(|cursor| {
-                        cursor
-                            .target_id()
-                            .to_usize()
-                            .expect("mapped target ID must fit vector storage")
-                    })
-                    .collect();
-                neighbors.sort_unstable();
-                *slots[node].lock() = Some(neighbors);
-            });
-        })?;
-
-        let vectors: Vec<Vec<usize>> = slots
-            .into_iter()
-            .map(|slot| slot.into_inner().unwrap_or_default())
-            .collect();
-
-        Ok((vectors, None))
+        Ok((
+            rows.into_iter().map(|(neighbors, _)| neighbors).collect(),
+            None,
+        ))
     }
 }
 
 fn enumerate_candidates(
-    graph: &dyn Graph,
+    reverse: &[Vec<MappedNodeId>],
     source: MappedNodeId,
     source_vector: &[usize],
     target_mask: Option<&[bool]>,
     enforce_ordering: bool,
 ) -> HashSet<MappedNodeId> {
-    // Use a HashSet to dedupe candidates across multiple shared neighbors.
-    // Use 1.0 fallback for property access; candidate enumeration is topology-only.
-    let fallback_weight = 1.0;
-    let mut candidates: HashSet<MappedNodeId> = HashSet::new();
-
-    // Inverse traversal for each neighbor to find nodes that share that neighbor.
-    // (This matches the classic two-hop candidate enumeration in Node Similarity.)
+    let mut candidates = HashSet::new();
     for &neighbor in source_vector {
-        let neighbor_id =
-            MappedNodeId::try_from(neighbor).expect("stored neighbor index must fit MappedNodeId");
-        let inverse = graph.stream_inverse_relationships(neighbor_id, fallback_weight);
-        for inv_rel in inverse {
-            let potential_target = inv_rel.source_id();
-            if potential_target == source {
-                continue;
-            }
-
-            if enforce_ordering && potential_target <= source {
+        for &target in &reverse[neighbor] {
+            if target == source || (enforce_ordering && target < source) {
                 continue;
             }
 
             if let Some(mask) = target_mask {
-                let idx = potential_target
+                let index = target
                     .to_usize()
                     .expect("mapped target ID must fit target mask storage");
-                if idx >= mask.len() || !mask[idx] {
+                if !mask.get(index).copied().unwrap_or(false) {
                     continue;
                 }
             }
-
-            candidates.insert(potential_target);
+            candidates.insert(target);
         }
     }
-
     candidates
 }

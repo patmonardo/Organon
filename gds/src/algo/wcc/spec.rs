@@ -5,6 +5,7 @@ use super::WccStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
 use crate::task::progress::Tasks;
@@ -29,6 +30,12 @@ pub struct WccConfig {
     /// Optional node property containing initial component ids.
     #[serde(default, alias = "seedProperty")]
     pub seed_property: Option<String>,
+
+    #[serde(default, alias = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -46,6 +53,8 @@ impl Default for WccConfig {
             min_batch_size: default_min_batch_size(),
             threshold: None,
             seed_property: None,
+            relationship_weight_property: None,
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -72,6 +81,16 @@ impl WccConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "seed_property".to_string(),
                 reason: "seed_property must be non-empty".to_string(),
+            });
+        }
+        if self
+            .relationship_weight_property
+            .as_deref()
+            .is_some_and(|property| property.trim().is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "relationshipWeightProperty".to_string(),
+                reason: "relationshipWeightProperty must be non-empty".to_string(),
             });
         }
         Ok(())
@@ -185,10 +204,15 @@ define_algorithm_spec! {
         );
         let termination_flag = TerminationFlag::default();
 
+        let rel_types = RelationshipType::list_of(&parsed_config.relationship_types)
+            .into_iter()
+            .collect();
         let result = storage
-            .compute_wcc(
+            .compute_wcc_with_selection(
                 &mut computation,
                 graph_store,
+                &rel_types,
+                parsed_config.relationship_weight_property.as_deref(),
                 &mut progress_tracker,
                 &termination_flag,
             )

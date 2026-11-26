@@ -1,10 +1,36 @@
+use super::FilteredNodeSimilarityStorageRuntime;
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::similarity::similarity_stats;
-use crate::algo::similarity::node_similarity::NodeSimilarityResult;
+use crate::algo::similarity::node_similarity::{
+    NodeSimilarityAlgorithmResult, NodeSimilarityConfig, NodeSimilarityResult,
+};
+use crate::config::{validation::ConfigError, ValidatedConfig};
+use crate::define_algorithm_spec;
+use crate::projection::{eval::algorithm::AlgorithmError, NodeLabel};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::TaskProgressTracker;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+pub struct FilteredNodeSimilarityConfig {
+    #[serde(flatten)]
+    pub similarity: NodeSimilarityConfig,
+
+    #[serde(default, rename = "sourceNodeLabels", alias = "source_node_labels")]
+    pub source_labels: Vec<NodeLabel>,
+
+    #[serde(default, rename = "targetNodeLabels", alias = "target_node_labels")]
+    pub target_labels: Vec<NodeLabel>,
+}
+
+impl ValidatedConfig for FilteredNodeSimilarityConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
+        self.similarity.validate()
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FilteredNodeSimilarityStats {
@@ -125,3 +151,26 @@ impl<'a> FilteredNodeSimilarityResultBuilder<'a> {
         }
     }
 }
+
+define_algorithm_spec! {
+    name: "filtered_node_similarity",
+    output_type: NodeSimilarityAlgorithmResult,
+    config_type: FilteredNodeSimilarityConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let parsed: FilteredNodeSimilarityConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(format!("Config parsing failed: {error}")))?;
+        let mut progress = TaskProgressTracker::with_concurrency(
+            FilteredNodeSimilarityStorageRuntime::progress_task(graph_store.node_count()),
+            parsed.similarity.concurrency,
+        );
+        let report = FilteredNodeSimilarityStorageRuntime::execute(
+            graph_store, &parsed, &mut progress, &TerminationFlag::running_true()
+        )?;
+        Ok(NodeSimilarityAlgorithmResult::new(report.results))
+    }
+}
+
+pub type FilteredNodeSimilarityAlgorithmSpec = FILTERED_NODE_SIMILARITYAlgorithmSpec;

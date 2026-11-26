@@ -149,3 +149,35 @@ fn kmeans_restarts_report_configured_count() {
     assert_eq!(result.restarts, 3);
     assert_eq!(result.communities.len(), points.len());
 }
+
+#[test]
+fn reports_distances_to_returned_centers_at_iteration_limit() {
+    let result = KMeansComputationRuntime::new().compute(
+        &[vec![0.0], vec![2.0], vec![10.0]],
+        &KMeansConfig {
+            max_iterations: 1,
+            seed_centroids: vec![vec![0.0], vec![10.0]],
+            ..KMeansConfig::default()
+        },
+    );
+    assert_eq!(result.centers, [vec![1.0], vec![10.0]]);
+    assert_eq!(result.communities, [0, 0, 1]);
+    assert_eq!(result.distance_from_center, [1.0, 1.0, 0.0]);
+    assert_eq!(result.average_distance_to_centroid, 2.0 / 3.0);
+}
+
+#[test]
+fn silhouette_is_zero_when_only_one_cluster_is_occupied() {
+    let result = KMeansComputationRuntime::new().compute(
+        &[vec![0.0], vec![1.0], vec![2.0]],
+        &KMeansConfig {
+            max_iterations: 1,
+            compute_silhouette: true,
+            seed_centroids: vec![vec![0.0], vec![0.0]],
+            ..KMeansConfig::default()
+        },
+    );
+    assert_eq!(result.communities, [0, 0, 0]);
+    assert_eq!(result.silhouette.unwrap(), [0.0; 3]);
+    assert_eq!(result.average_silhouette, 0.0);
+}

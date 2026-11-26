@@ -1,14 +1,15 @@
 use super::metrics::{KnnNodePropertySpec, SimilarityComputer, SimilarityMetric};
+use super::spec::{KnnConfig, KnnResultRow};
 use super::{KnnComputationResult, KnnComputationRuntime, KnnNnDescentConfig, KnnNnDescentStats};
 use crate::ml::core::samplers::RandomWalkSampler;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::virtual_threads::Executor;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
-use crate::task::progress::ProgressTracker;
+use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
-use crate::types::graph_store::GraphStore;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::properties::node::NodePropertyValues;
-use rand::{RngCore, SeedableRng};
+use rand::{seq::index::sample, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
@@ -30,10 +31,66 @@ impl KnnStorageRuntime {
         Self { concurrency }
     }
 
+    pub(crate) fn progress_task(config: &KnnConfig) -> LeafTask {
+        Tasks::leaf_with_volume("knn".to_owned(), config.max_iterations.max(1))
+    }
+
+    pub(crate) fn execute(
+        graph_store: &(impl GraphStoreRead + ?Sized),
+        config: &KnnConfig,
+        progress: &mut dyn ProgressTracker,
+        termination: &TerminationFlag,
+    ) -> Result<(Vec<KnnResultRow>, KnnNnDescentStats), AlgorithmError> {
+        config.validate()?;
+        let storage = Self::new(config.concurrency);
+        let computation = KnnComputationRuntime::new();
+        let sampled_k = config
+            .sampled_k
+            .unwrap_or_else(|| config.k.div_ceil(2))
+            .min(config.k);
+        let (results, stats) = if config.node_properties.is_empty() {
+            storage.compute_single_with_stats(
+                &computation,
+                graph_store,
+                &config.node_property,
+                config.k,
+                sampled_k,
+                config.max_iterations,
+                config.similarity_cutoff,
+                config.similarity_metric,
+                config.perturbation_rate,
+                config.random_joins,
+                config.update_threshold,
+                config.random_seed,
+                config.initial_sampler,
+                progress,
+                termination,
+            )?
+        } else {
+            storage.compute_multi_with_stats(
+                &computation,
+                graph_store,
+                &config.node_properties,
+                config.k,
+                sampled_k,
+                config.max_iterations,
+                config.similarity_cutoff,
+                config.perturbation_rate,
+                config.random_joins,
+                config.update_threshold,
+                config.random_seed,
+                config.initial_sampler,
+                progress,
+                termination,
+            )?
+        };
+        Ok((results.into_iter().map(KnnResultRow::from).collect(), stats))
+    }
+
     pub fn compute_single(
         &self,
         computation: &KnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_property: &str,
         k: usize,
         sampled_k: usize,
@@ -73,7 +130,7 @@ impl KnnStorageRuntime {
     pub fn compute_single_with_stats(
         &self,
         computation: &KnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_property: &str,
         k: usize,
         sampled_k: usize,
@@ -152,7 +209,7 @@ impl KnnStorageRuntime {
     pub fn compute_multi(
         &self,
         computation: &KnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_properties: &[KnnNodePropertySpec],
         k: usize,
         sampled_k: usize,
@@ -190,7 +247,7 @@ impl KnnStorageRuntime {
     pub fn compute_multi_with_stats(
         &self,
         computation: &KnnComputationRuntime,
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_properties: &[KnnNodePropertySpec],
         k: usize,
         sampled_k: usize,
@@ -283,7 +340,7 @@ impl KnnStorageRuntime {
     }
 
     pub(crate) fn build_initial_neighbors(
-        graph_store: &impl GraphStore,
+        graph_store: &(impl GraphStoreRead + ?Sized),
         node_count: usize,
         k: usize,
         sampler: KnnSamplerType,
@@ -291,10 +348,35 @@ impl KnnStorageRuntime {
         source_allowed: Option<Arc<Vec<bool>>>,
         target_allowed: Option<Arc<Vec<bool>>>,
     ) -> Vec<Vec<u64>> {
-        let bounded_k = k.min(node_count.saturating_sub(1));
+        let target_indices = target_allowed.as_deref().map(|mask| {
+            mask.iter()
+                .take(node_count)
+                .enumerate()
+                .filter_map(|(index, &allowed)| allowed.then_some(index))
+                .collect::<Vec<_>>()
+        });
+        let bounded_k = k
+            .min(node_count.saturating_sub(1))
+            .min(target_indices.as_ref().map_or(node_count, Vec::len));
         if bounded_k == 0 {
             return vec![Vec::new(); node_count];
         }
+
+        let sample_targets = |source, desired, seed| {
+            if let Some(indices) = &target_indices {
+                sample_candidate_indices(
+                    indices.len(),
+                    indices.binary_search(&source).ok(),
+                    desired,
+                    seed,
+                    source as u64,
+                )
+                .map(|offset| indices[offset] as u64)
+                .collect()
+            } else {
+                sample_uniform_neighbors(node_count, source as u64, desired, seed)
+            }
+        };
 
         match sampler {
             KnnSamplerType::Uniform => (0..node_count)
@@ -304,16 +386,7 @@ impl KnnStorageRuntime {
                             return Vec::new();
                         }
                     }
-                    sample_uniform_neighbors(node_count, source as u64, bounded_k, random_seed)
-                        .into_iter()
-                        .filter(|&t| {
-                            if let Some(allowed) = target_allowed.as_ref() {
-                                allowed.get(t as usize).copied().unwrap_or(true)
-                            } else {
-                                true
-                            }
-                        })
-                        .collect::<Vec<_>>()
+                    sample_targets(source, bounded_k, random_seed)
                 })
                 .collect(),
             KnnSamplerType::RandomWalk => {
@@ -322,7 +395,7 @@ impl KnnStorageRuntime {
                     Arc::clone(&graph),
                     |node| graph.degree(MappedNodeId::new(node)) as f64,
                     // Java uses 3*k walk length multiplier.
-                    3 * bounded_k,
+                    bounded_k.saturating_mul(3),
                     // Heuristic defaults inspired by the Java implementation.
                     0.4,
                     0.6,
@@ -347,7 +420,7 @@ impl KnnStorageRuntime {
                                 continue;
                             }
                             if let Some(allowed) = target_allowed.as_ref() {
-                                if !allowed.get(v as usize).copied().unwrap_or(true) {
+                                if !allowed.get(v as usize).copied().unwrap_or(false) {
                                     continue;
                                 }
                             }
@@ -361,22 +434,17 @@ impl KnnStorageRuntime {
 
                         if out.len() < bounded_k {
                             // Fill from uniform samples if the walk was too short / had duplicates.
-                            for t in sample_uniform_neighbors(
-                                node_count,
-                                source as u64,
-                                bounded_k * 2,
+                            // At most `out.len()` uniformly sampled candidates can already be in the walk.
+                            for target in sample_targets(
+                                source,
+                                bounded_k,
                                 random_seed.wrapping_add(source as u64),
                             ) {
-                                if out.len() == bounded_k {
-                                    break;
-                                }
-                                if seen.insert(t) {
-                                    if let Some(allowed) = target_allowed.as_ref() {
-                                        if !allowed.get(t as usize).copied().unwrap_or(true) {
-                                            continue;
-                                        }
+                                if seen.insert(target) {
+                                    out.push(target);
+                                    if out.len() == bounded_k {
+                                        break;
                                     }
-                                    out.push(t);
                                 }
                             }
                         }
@@ -399,23 +467,42 @@ pub(crate) fn sample_uniform_neighbors(
         return Vec::new();
     }
 
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (source.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-    let mut out = Vec::with_capacity(desired.min(node_count.saturating_sub(1)));
-    let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let source_index =
+        usize::try_from(source).expect("sample source must fit the dense index domain");
+    sample_candidate_indices(node_count, Some(source_index), desired, seed, source)
+        .map(|index| index as u64)
+        .collect()
+}
 
-    let max_tries = desired.saturating_mul(50).max(100);
-    for _ in 0..max_tries {
-        if out.len() == desired {
-            break;
-        }
-        let mut candidate = (rng.next_u32() as usize % node_count) as u64;
-        if candidate == source {
-            candidate = (candidate + 1) % (node_count as u64);
-        }
-        if seen.insert(candidate) {
-            out.push(candidate);
-        }
+fn sample_candidate_indices(
+    pool_len: usize,
+    excluded: Option<usize>,
+    desired: usize,
+    seed: u64,
+    source: u64,
+) -> impl Iterator<Item = usize> {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ source.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    let candidate_count = pool_len - usize::from(excluded.is_some());
+    sample(&mut rng, candidate_count, desired.min(candidate_count))
+        .into_iter()
+        .map(move |index| index + usize::from(excluded.is_some_and(|excluded| index >= excluded)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sample_uniform_neighbors;
+
+    #[test]
+    fn uniform_sampler_can_return_every_other_node() {
+        let mut sampled = sample_uniform_neighbors(4, 1, 8, 7);
+        sampled.sort_unstable();
+        assert_eq!(sampled, [0, 2, 3]);
     }
 
-    out
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn uniform_sampler_reaches_indices_above_u32() {
+        let sampled = sample_uniform_neighbors(1usize << 36, 0, 4, 7);
+        assert!(sampled.iter().any(|&node| node > u64::from(u32::MAX)));
+    }
 }

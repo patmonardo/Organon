@@ -45,6 +45,23 @@ fn modularity_non_empty_graph_without_relationships_preserves_java_nan() {
 }
 
 #[test]
+fn modularity_counts_only_links_between_labeled_nodes() {
+    let result = ModularityComputationRuntime::new().compute(
+        3,
+        |node| (node != 2).then_some(7),
+        |node| match node {
+            0 => vec![(1, 1.0), (2, 5.0)],
+            1 => vec![(0, 1.0)],
+            _ => vec![(0, 5.0)],
+        },
+    );
+
+    assert_eq!(result.total_relationship_weight, 2.0);
+    assert_eq!(result.community_count, 1);
+    assert_eq!(result.total_modularity, 0.0);
+}
+
+#[test]
 fn modularity_stats_include_node_count() {
     use super::spec::{CommunityModularity, ModularityResultBuilder};
     use std::time::Duration;

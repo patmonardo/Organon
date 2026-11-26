@@ -35,11 +35,7 @@ pub struct GraphIntersect<'a, P: AdjacencyProvider> {
 
 impl<'a, P: AdjacencyProvider> GraphIntersect<'a, P> {
     pub fn new(provider: &'a P, config: RelationshipIntersectConfig) -> Self {
-        let max_degree = if config.max_degree == u64::MAX {
-            usize::MAX
-        } else {
-            config.max_degree as usize
-        };
+        let max_degree = usize::try_from(config.max_degree).unwrap_or(usize::MAX);
         Self {
             provider,
             max_degree,

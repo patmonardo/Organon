@@ -15,9 +15,12 @@ use crate::algo::scc::{
 };
 use crate::collections::backends::vec::VecLong;
 use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;
 use crate::task::progress::{TaskRegistry, Tasks};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
 use crate::types::prelude::{DefaultGraphStore, GraphStore};
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
@@ -27,20 +30,20 @@ use std::sync::Arc;
 
 /// Per-node SCC assignment row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct SccRow {
-    pub node_id: u64,
-    pub component_id: u64,
+pub struct SccRow<NodeId = u64> {
+    pub node_id: NodeId,
+    pub component_id: NodeId,
 }
 
 /// SCC algorithm facade.
 #[derive(Clone)]
-pub struct SccFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct SccFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: SccConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> SccFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> SccFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -83,6 +86,12 @@ impl<Store: GraphStore> SccFacade<Store> {
         self
     }
 
+    /// Select the Link types to traverse. An empty list selects all types.
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
@@ -107,10 +116,14 @@ impl<Store: GraphStore> SccFacade<Store> {
             super::progress_tracker(leaf, config.concurrency, self.task_registry.as_ref());
         let termination_flag = TerminationFlag::running_true();
 
+        let rel_types = RelationshipType::list_of(&config.relationship_types)
+            .into_iter()
+            .collect();
         let result = storage
-            .compute_scc(
+            .compute_scc_with_relationship_types(
                 &mut computation,
                 self.graph_store.as_ref(),
+                &rel_types,
                 &mut progress_tracker,
                 &termination_flag,
             )
@@ -129,14 +142,23 @@ impl<Store: GraphStore> SccFacade<Store> {
 
     /// Stream mode: yields `(node_id, component_id)` for every node.
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = SccRow>>> {
+        Ok(Box::new(self.stream_mapped()?.map(|row| SccRow {
+            node_id: row.node_id.get(),
+            component_id: row.component_id.get(),
+        })))
+    }
+
+    /// Stream mapped node IDs with their mapped component representatives.
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = SccRow<MappedNodeId>>>> {
         let result = self.compute()?;
         let iter = result
             .components
             .into_iter()
             .enumerate()
             .map(|(node_id, component_id)| SccRow {
-                node_id: node_id as u64,
-                component_id,
+                node_id: MappedNodeId::try_from(node_id)
+                    .expect("graph node count must fit mapped ID space"),
+                component_id: MappedNodeId::new(component_id),
             });
         Ok(Box::new(iter))
     }
@@ -188,7 +210,7 @@ impl SccFacade<DefaultGraphStore> {
 
         let result = self.compute()?;
 
-        let node_count = self.graph_store.node_count();
+        let node_count = GraphStoreRead::node_count(self.graph_store.as_ref());
         let nodes_updated = node_count as u64;
 
         let longs: Vec<i64> = result.components.into_iter().map(|c| c as i64).collect();
@@ -197,7 +219,7 @@ impl SccFacade<DefaultGraphStore> {
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
 
         let mut new_store = self.graph_store.as_ref().clone();
-        let labels_set: HashSet<NodeLabel> = new_store.node_labels();
+        let labels_set: HashSet<NodeLabel> = GraphStore::node_labels(&new_store);
         new_store
             .add_node_property(labels_set, property_name.to_string(), values)
             .map_err(|e| {

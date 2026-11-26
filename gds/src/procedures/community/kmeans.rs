@@ -18,37 +18,38 @@ use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 pub use crate::algo::kmeans::KMeansSamplerType;
 use crate::algo::kmeans::{
-    kmeans_progress_task, KMeansComputationRuntime, KMeansConfig, KMeansMutateResult,
-    KMeansMutationSummary, KMeansResult, KMeansResultBuilder, KMeansStats, KMeansStorageRuntime,
+    kmeans_progress_task, KMeansConfig, KMeansMutateResult, KMeansMutationSummary, KMeansResult,
+    KMeansResultBuilder, KMeansStats, KMeansStorageRuntime,
 };
 use crate::collections::backends::vec::VecLong;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::task::progress::TaskRegistry;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
-pub struct KMeansRow {
-    pub node_id: u64,
+pub struct KMeansRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub community_id: u64,
     pub distance_from_center: f64,
 }
 
 #[derive(Clone)]
-pub struct KMeansFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct KMeansFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: KMeansConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> KMeansFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> KMeansFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -150,44 +151,27 @@ impl<Store: GraphStore> KMeansFacade<Store> {
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
     }
 
-    fn compute(&self) -> Result<KMeansResult> {
-        self.validate()?;
-        let start = Instant::now();
-
-        let config = self.config.clone();
-        let node_count = self.graph_store.node_count();
-
-        let progress_task = kmeans_progress_task(
-            node_count,
-            config.number_of_restarts,
-            config.compute_silhouette,
+    pub fn run(&self) -> Result<KMeansResult> {
+        let task = kmeans_progress_task(
+            self.graph_store.node_count(),
+            self.config.number_of_restarts,
+            self.config.compute_silhouette,
         );
-        let mut progress_tracker = super::progress_tracker_for_task(
-            progress_task,
-            config.concurrency,
+        let mut progress = super::progress_tracker_for_task(
+            task,
+            self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let termination_flag = TerminationFlag::running_true();
-        let storage = KMeansStorageRuntime::new();
-        let mut runtime = KMeansComputationRuntime::new();
-
-        let result = storage.compute_kmeans(
-            &mut runtime,
+        KMeansStorageRuntime::new().execute(
             self.graph_store.as_ref(),
-            &config,
-            &mut progress_tracker,
-            &termination_flag,
-        )?;
-
-        Ok(KMeansResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+            &self.config,
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = KMeansRow>>> {
-        let result = self.compute()?;
+        let result = self.run()?;
         let iter = result
             .communities
             .into_iter()
@@ -203,8 +187,16 @@ impl<Store: GraphStore> KMeansFacade<Store> {
         Ok(Box::new(iter))
     }
 
+    pub fn stream_mapped(&self) -> Result<Box<dyn Iterator<Item = KMeansRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| KMeansRow {
+            node_id: MappedNodeId::new(row.node_id),
+            community_id: row.community_id,
+            distance_from_center: row.distance_from_center,
+        })))
+    }
+
     pub fn stats(&self) -> Result<KMeansStats> {
-        let result = self.compute()?;
+        let result = self.run()?;
         Ok(KMeansResultBuilder::new(result).stats())
     }
 
@@ -260,20 +252,14 @@ impl<Store: GraphStore> KMeansFacade<Store> {
             total.saturating_add(task_memory),
         ))
     }
-
-    pub fn run(&self) -> Result<KMeansResult> {
-        let result = self.compute()?;
-        Ok(result)
-    }
 }
 
 impl KMeansFacade<DefaultGraphStore> {
     /// Mutate mode: writes community assignments back to the graph store.
     pub fn mutate(self, property_name: &str) -> Result<KMeansMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
 
-        let result = self.compute()?;
+        let result = self.run()?;
 
         let node_count = self.graph_store.node_count();
         let nodes_updated = node_count as u64;
@@ -285,11 +271,15 @@ impl KMeansFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels_set: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels_set, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!("KMeans mutate failed to add property: {e}"))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels_set,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!("KMeans mutate failed to add property: {e}"))
+        })?;
 
         let summary = KMeansMutationSummary {
             nodes_updated,
@@ -358,9 +348,14 @@ mod tests {
             node_count,
         );
         let values: Arc<dyn NodePropertyValues> = Arc::new(values);
-        store
-            .add_node_property(store.node_labels(), "p".to_string(), values)
-            .unwrap();
+        let labels = store.node_labels();
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut store,
+            labels,
+            "p".to_string(),
+            values,
+        )
+        .unwrap();
         store
     }
 

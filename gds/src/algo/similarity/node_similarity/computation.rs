@@ -35,7 +35,7 @@ impl Ord for ScoredNode {
         self.similarity
             .partial_cmp(&other.similarity)
             .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| self.target.cmp(&other.target))
+            .then_with(|| other.target.cmp(&self.target))
     }
 }
 
@@ -86,7 +86,7 @@ impl NodeSimilarityComputationRuntime {
                     if heap.len() < limit {
                         heap.push(item);
                     } else if let Some(min_top) = heap.peek() {
-                        if similarity > min_top.0.similarity {
+                        if item.0 > min_top.0 {
                             heap.pop();
                             heap.push(item);
                         }
@@ -123,7 +123,7 @@ impl NodeSimilarityComputationRuntime {
                     if heap.len() < limit {
                         heap.push(item);
                     } else if let Some(min_top) = heap.peek() {
-                        if similarity > min_top.0.similarity {
+                        if item.0 > min_top.0 {
                             heap.pop();
                             heap.push(item);
                         }
@@ -173,8 +173,8 @@ impl NodeSimilarityComputationRuntime {
                 self.similarity
                     .partial_cmp(&other.similarity)
                     .unwrap_or(std::cmp::Ordering::Equal)
-                    .then_with(|| self.source.cmp(&other.source))
-                    .then_with(|| self.target.cmp(&other.target))
+                    .then_with(|| other.source.cmp(&self.source))
+                    .then_with(|| other.target.cmp(&self.target))
             }
         }
 
@@ -190,7 +190,7 @@ impl NodeSimilarityComputationRuntime {
             if heap.len() < top_n {
                 heap.push(item);
             } else if let Some(min_top) = heap.peek() {
-                if r.similarity > min_top.0.similarity {
+                if item.0 > min_top.0 {
                     heap.pop();
                     heap.push(item);
                 }

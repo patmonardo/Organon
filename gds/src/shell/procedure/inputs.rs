@@ -380,7 +380,7 @@ pub(super) fn optional_f64_matrix(
         .map(Some)
 }
 
-fn find_named_input<'a>(
+pub(super) fn find_named_input<'a>(
     call: &'a ShellComponentCall,
     name: &str,
     aliases: &[&str],

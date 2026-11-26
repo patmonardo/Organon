@@ -87,20 +87,8 @@ impl WccComputationRuntime {
             });
         }
 
-        let dss = Arc::new(match self.seed_property_values.clone() {
-            Some(seed_values) => {
-                HugeAtomicDisjointSetStruct::with_communities(node_count, |node| {
-                    let property_index = u64::try_from(node)
-                        .expect("graph node count must fit node property index space");
-                    if seed_values.has_value(property_index) {
-                        seed_values.long_value(property_index).unwrap_or(-1)
-                    } else {
-                        -1
-                    }
-                })
-            }
-            None => HugeAtomicDisjointSetStruct::new(node_count),
-        });
+        ensure_running(termination_flag)?;
+        let dss = Arc::new(HugeAtomicDisjointSetStruct::new(node_count));
         let threshold = self.threshold;
         let concurrency = self.concurrency;
         let min_batch_size = self.min_batch_size;
@@ -127,7 +115,12 @@ impl WccComputationRuntime {
             )?;
         }
 
-        let (components, component_count) = components_from_dss(node_count, &dss);
+        let (components, component_count) = components_from_dss(
+            node_count,
+            &dss,
+            self.seed_property_values.as_deref(),
+            termination_flag,
+        )?;
         Ok(WccComputationResult {
             components,
             component_count,
@@ -137,7 +130,6 @@ impl WccComputationRuntime {
 
 const NEIGHBOR_ROUNDS: usize = 2;
 const SAMPLING_SIZE: usize = 1024;
-const RUN_CHECK_NODE_COUNT: usize = 1024;
 
 fn sampled_strategy(
     graph: &dyn Graph,
@@ -162,14 +154,14 @@ fn sampled_strategy(
 
             let mut processed: usize = 0;
             for node in partition.iter() {
-                if node % RUN_CHECK_NODE_COUNT == 0 {
-                    termination_flag.assert_running();
+                if !termination_flag.running() {
+                    return processed;
                 }
                 let node_id = mapped_node_id(node);
 
                 let mut remaining = NEIGHBOR_ROUNDS;
                 if let Some(t) = threshold {
-                    for cursor in g.stream_relationships(node_id, t + 1.0) {
+                    for cursor in g.stream_relationships(node_id, f64::NAN) {
                         if remaining == 0 {
                             break;
                         }
@@ -195,6 +187,7 @@ fn sampled_strategy(
         })
         .map_err(|e| format!("terminated: {e}"))?;
 
+    ensure_running(termination_flag)?;
     progress_tracker.log_progress(sampled_progress.into_iter().sum());
 
     // 2) Approximate largest component.
@@ -210,8 +203,8 @@ fn sampled_strategy(
 
             let mut processed: usize = 0;
             for node in partition.iter() {
-                if node % RUN_CHECK_NODE_COUNT == 0 {
-                    termination_flag.assert_running();
+                if !termination_flag.running() {
+                    return processed;
                 }
                 let node_id = mapped_node_id(node);
 
@@ -223,7 +216,7 @@ fn sampled_strategy(
                 if degree > NEIGHBOR_ROUNDS {
                     if let Some(t) = threshold {
                         let mut skipped = 0usize;
-                        for cursor in g.stream_relationships(node_id, t + 1.0) {
+                        for cursor in g.stream_relationships(node_id, f64::NAN) {
                             if cursor.property() > t {
                                 skipped += 1;
                                 if skipped > NEIGHBOR_ROUNDS {
@@ -246,7 +239,7 @@ fn sampled_strategy(
 
                 if use_inverse {
                     if let Some(t) = threshold {
-                        for cursor in g.stream_inverse_relationships(node_id, t + 1.0) {
+                        for cursor in g.stream_inverse_relationships(node_id, f64::NAN) {
                             if cursor.property() > t {
                                 dss.union(node, physical_node_index(cursor.source_id()));
                             }
@@ -263,6 +256,7 @@ fn sampled_strategy(
         })
         .map_err(|e| format!("terminated: {e}"))?;
 
+    ensure_running(termination_flag)?;
     progress_tracker.log_progress(linked_progress.into_iter().sum());
 
     Ok(())
@@ -291,13 +285,13 @@ fn unsampled_strategy(
 
             let mut count = 0usize;
             for node in partition.iter() {
-                if node % RUN_CHECK_NODE_COUNT == 0 {
-                    termination_flag.assert_running();
+                if !termination_flag.running() {
+                    return count;
                 }
                 let node_id = mapped_node_id(node);
 
                 if let Some(t) = threshold {
-                    for cursor in g.stream_relationships(node_id, t + 1.0) {
+                    for cursor in g.stream_relationships(node_id, f64::NAN) {
                         if cursor.property() > t {
                             dss.union(node, physical_node_index(cursor.target_id()));
                         }
@@ -315,25 +309,75 @@ fn unsampled_strategy(
         })
         .map_err(|e| format!("terminated: {e}"))?;
 
+    ensure_running(termination_flag)?;
     progress_tracker.log_progress(processed.into_iter().sum());
 
     Ok(())
 }
 
+fn ensure_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("WCC computation terminated".into())
+    }
+}
+
 fn components_from_dss(
     node_count: usize,
-    dss: &Arc<HugeAtomicDisjointSetStruct>,
-) -> (Vec<u64>, usize) {
-    let mut components = vec![0u64; node_count];
-    let mut unique_components: HashSet<usize> = HashSet::new();
+    dss: &HugeAtomicDisjointSetStruct,
+    seed_values: Option<&dyn NodePropertyValues>,
+    termination: &TerminationFlag,
+) -> Result<(Vec<u64>, usize), String> {
+    let mut labels = HashMap::<usize, u64>::new();
+    let mut max_seed = 0_i64;
 
-    for i in 0..node_count {
-        let root = dss.set_id_of(i);
-        unique_components.insert(root);
-        components[i] = u64::try_from(root).expect("component root must fit result ID space");
+    // Resolve seed labels after union-find finishes. Use the smallest existing
+    // label in each connected component and reserve fresh labels for unseeded ones.
+    if let Some(values) = seed_values {
+        for index in 0..node_count {
+            ensure_running(termination)?;
+            let node = mapped_node_id(index);
+            if !values.has_value(node.get()) {
+                continue;
+            }
+
+            let seed = values
+                .long_value(node.get())
+                .map_err(|err| format!("Invalid WCC seed at mapped node {node}: {err}"))?;
+            if seed >= 0 {
+                max_seed = max_seed.max(seed);
+                let label = seed as u64;
+                labels
+                    .entry(dss.set_id_of(index))
+                    .and_modify(|current| *current = (*current).min(label))
+                    .or_insert(label);
+            }
+        }
     }
 
-    (components, unique_components.len())
+    let mut components = Vec::with_capacity(node_count);
+    let mut unique = HashSet::new();
+    for index in 0..node_count {
+        ensure_running(termination)?;
+        let root = dss.set_id_of(index);
+        let component = if seed_values.is_none() {
+            mapped_node_id(root).get()
+        } else if let Some(&label) = labels.get(&root) {
+            label
+        } else {
+            max_seed = max_seed
+                .checked_add(1)
+                .ok_or("WCC ran out of seed labels")?;
+            let label = max_seed as u64;
+            labels.insert(root, label);
+            label
+        };
+        unique.insert(component);
+        components.push(component);
+    }
+
+    Ok((components, unique.len()))
 }
 
 fn find_largest_component(node_count: usize, dss: &Arc<HugeAtomicDisjointSetStruct>) -> usize {

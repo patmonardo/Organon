@@ -1,11 +1,9 @@
-use super::LeidenComputationRuntime;
 use super::LeidenStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
-use crate::task::progress::Tasks;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -50,6 +48,15 @@ pub struct LeidenConfig {
     /// If present, must be empty (treated as None) or match `node_count`.
     #[serde(default, alias = "seedCommunities")]
     pub seed_communities: Option<Vec<u64>>,
+
+    #[serde(default, alias = "seedProperty")]
+    pub seed_property: Option<String>,
+
+    #[serde(default, alias = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
+
+    #[serde(default, alias = "relationshipWeightProperty")]
+    pub relationship_weight_property: Option<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -91,6 +98,9 @@ impl Default for LeidenConfig {
             include_intermediate_communities: default_include_intermediate_communities(),
             random_seed: default_random_seed(),
             seed_communities: None,
+            seed_property: None,
+            relationship_types: Vec::new(),
+            relationship_weight_property: None,
         }
     }
 }
@@ -125,6 +135,34 @@ impl LeidenConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "maxIterations".to_string(),
                 reason: "max_iterations must be between 1 and 1000".to_string(),
+            });
+        }
+        for (key, property) in [
+            ("seedProperty", &self.seed_property),
+            (
+                "relationshipWeightProperty",
+                &self.relationship_weight_property,
+            ),
+        ] {
+            if property
+                .as_deref()
+                .is_some_and(|value| value.trim().is_empty())
+            {
+                return Err(ConfigError::InvalidParameter {
+                    parameter: key.to_owned(),
+                    reason: "property name must be non-empty".to_owned(),
+                });
+            }
+        }
+        if self.seed_property.is_some()
+            && self
+                .seed_communities
+                .as_ref()
+                .is_some_and(|seeds| !seeds.is_empty())
+        {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "seedProperty".to_owned(),
+                reason: "choose either a seed property or explicit seed communities".to_owned(),
             });
         }
         Ok(())
@@ -270,38 +308,16 @@ define_algorithm_spec! {
     output_type: LeidenResult,
     config_type: LeidenConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config, _context| {
         let parsed: LeidenConfig = serde_json::from_value(config.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Config parsing failed: {e}")))?;
-        parsed
-            .validate_for_node_count(graph_store.node_count())
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
-        let storage = LeidenStorageRuntime::new(graph_store)?;
-        let node_count = storage.node_count();
+        let storage = LeidenStorageRuntime::for_config(graph_store, &parsed)?;
         let mut progress = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume(
-                "leiden".to_string(),
-                node_count.saturating_add(parsed.max_iterations),
-            ),
+            storage.progress_task(&parsed),
             parsed.concurrency,
         );
-        let termination_flag = TerminationFlag::default();
-        let mut computation = LeidenComputationRuntime::new();
-
-        let result = storage.compute_leiden(
-            &mut computation,
-            &parsed,
-            &mut progress,
-            &termination_flag,
-        )?;
-
-        Ok(LeidenResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+        storage.execute(&parsed, &mut progress, &TerminationFlag::running_true())
     }
 }

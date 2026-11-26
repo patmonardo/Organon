@@ -28,6 +28,17 @@ fn modopt_separates_isolated_node() {
 }
 
 #[test]
+fn modopt_is_invariant_under_uniform_weight_scaling() {
+    for weight in [1e-200, 1.0, 1e200] {
+        let input = ModularityOptimizationInput::new(2, vec![vec![(1, weight)], vec![(0, weight)]]);
+        let result = ModularityOptimizationComputationRuntime::new()
+            .compute(&input, &ModularityOptimizationConfig::default());
+        assert_eq!(normalized_partition(&result.communities), [0, 0]);
+        assert_eq!(result.modularity, 0.0);
+    }
+}
+
+#[test]
 fn modopt_preserves_partition_independent_of_representative_label() {
     let mut rt = ModularityOptimizationComputationRuntime::new();
     let cfg = ModularityOptimizationConfig::default();
@@ -102,13 +113,15 @@ fn modopt_preserves_seeded_communities_without_relationships() {
 }
 
 #[test]
-#[should_panic(expected = "The execution has been terminated.")]
 fn modopt_honors_termination_during_computation() {
     let mut rt = ModularityOptimizationComputationRuntime::new();
     let cfg = ModularityOptimizationConfig::default();
     let input = ModularityOptimizationInput::new(2, vec![vec![(1, 1.0)], vec![(0, 1.0)]]);
 
-    let _ = rt.compute_with_controls(&input, &cfg, None, &TerminationFlag::stop_running(), |_| {});
+    let error = rt
+        .compute_with_controls(&input, &cfg, None, &TerminationFlag::stop_running(), |_| {})
+        .unwrap_err();
+    assert!(error.contains("terminated"));
 }
 
 #[test]

@@ -2,6 +2,7 @@ pub mod companion;
 pub mod consecutive_values;
 pub mod incremental_values;
 pub mod result;
+pub(crate) mod seed_labels;
 pub mod statistics;
 
 pub use companion::*;

@@ -1,11 +1,9 @@
-use super::TriangleComputationRuntime;
 use super::TriangleStorageRuntime;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::TaskProgressTracker;
-use crate::task::progress::Tasks;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,6 +18,9 @@ pub struct TriangleConfig {
     /// Skip nodes with degree > max_degree (performance / approximation).
     #[serde(default = "default_max_degree", alias = "maxDegree")]
     pub max_degree: u64,
+
+    #[serde(default, rename = "relationshipTypes")]
+    pub relationship_types: Vec<String>,
 }
 
 fn default_concurrency() -> usize {
@@ -53,6 +54,7 @@ impl Default for TriangleConfig {
         Self {
             concurrency: default_concurrency(),
             max_degree: default_max_degree(),
+            relationship_types: Vec::new(),
         }
     }
 }
@@ -138,38 +140,18 @@ define_algorithm_spec! {
     output_type: TriangleResult,
     config_type: TriangleConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats],
 
     execute: |_self, graph_store, config_input, _context| {
         let parsed_config: TriangleConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to parse config: {}", e)))?;
 
-        parsed_config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
-
-        let start = std::time::Instant::now();
-        let storage = TriangleStorageRuntime::new();
-        let mut computation = TriangleComputationRuntime::new();
-        let mut progress_tracker = TaskProgressTracker::with_concurrency(
-            Tasks::leaf_with_volume("triangle".to_string(), graph_store.node_count()),
+        let mut progress = TaskProgressTracker::with_concurrency(
+            TriangleStorageRuntime::progress_task(graph_store.node_count()),
             parsed_config.concurrency,
         );
-        let termination_flag = TerminationFlag::default();
-
-        let result = storage
-            .compute_triangle(
-                &mut computation,
-                graph_store,
-                &parsed_config,
-                &mut progress_tracker,
-                &termination_flag,
-            )
-            .map_err(AlgorithmError::Execution)?;
-
-        Ok(TriangleResult {
-            execution_time: start.elapsed(),
-            ..result
-        })
+        TriangleStorageRuntime::new()
+            .execute(graph_store, &parsed_config, &mut progress, &TerminationFlag::running_true())
+            .map_err(AlgorithmError::Execution)
     }
 }

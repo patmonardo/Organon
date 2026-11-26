@@ -69,7 +69,7 @@ impl ModularityColorLayout {
             termination_flag,
             |_| {},
         );
-        termination_flag.assert_running();
+        check_running(termination_flag)?;
 
         for source in 0..input.node_count {
             for &(target, _) in &input.adj[source] {
@@ -138,6 +138,7 @@ impl ModularityOptimizationComputationRuntime {
         termination_flag: &TerminationFlag,
         mut on_iteration_complete: impl FnMut(usize),
     ) -> Result<ModularityOptimizationResult, String> {
+        check_running(termination_flag)?;
         if let Some(communities) = initial_communities {
             if communities.len() != input.node_count {
                 return Err(format!(
@@ -146,10 +147,9 @@ impl ModularityOptimizationComputationRuntime {
                     input.node_count
                 ));
             }
-            if communities
-                .iter()
-                .any(|community| *community as usize >= input.node_count)
-            {
+            if communities.iter().any(|&community| {
+                usize::try_from(community).map_or(true, |id| id >= input.node_count)
+            }) {
                 return Err("initial community ids must be dense node indices".to_string());
             }
         }
@@ -167,6 +167,9 @@ impl ModularityOptimizationComputationRuntime {
 
         let degrees = input.degrees();
         let two_m = input.total_relationship_weight(&degrees);
+        if !two_m.is_finite() || two_m < 0.0 {
+            return Err("total relationship weight must be finite and non-negative".into());
+        }
         if two_m == 0.0 {
             return Ok(ModularityOptimizationResult {
                 communities: initial_communities
@@ -202,12 +205,12 @@ impl ModularityOptimizationComputationRuntime {
         let mut previous_modularity = f64::NEG_INFINITY;
 
         for iter in 0..config.max_iterations {
-            termination_flag.assert_running();
+            check_running(termination_flag)?;
             ran_iterations = iter + 1;
             let mut moved_any = false;
 
             for nodes in &color_layout.groups {
-                termination_flag.assert_running();
+                check_running(termination_flag)?;
                 let proposals = executor
                     .parallel_map(0, nodes.len(), termination_flag, |index| {
                         move_proposal(
@@ -222,7 +225,7 @@ impl ModularityOptimizationComputationRuntime {
                     })
                     .map_err(|_| "modularity optimization terminated".to_string())?;
 
-                termination_flag.assert_running();
+                check_running(termination_flag)?;
                 let mut community_weight_deltas = vec![0.0; input.node_count];
                 for proposal in proposals {
                     if proposal.next == proposal.current {
@@ -303,12 +306,10 @@ fn move_proposal(
         if candidate == current {
             continue;
         }
-        let gain = 2.0 * (candidate_influence - current_influence) / two_m
-            + 2.0
-                * gamma
-                * node_weight
-                * (current_weight_without_node - community_weights[candidate])
-                / (two_m * two_m);
+        // Normalize before multiplying so uniformly scaling weights keeps gains comparable.
+        let influence = (candidate_influence - current_influence) / two_m;
+        let community_mass = (current_weight_without_node - community_weights[candidate]) / two_m;
+        let gain = 2.0 * (influence + gamma * ((node_weight / two_m) * community_mass));
         if gain > best_gain || (gain == best_gain && gain != 0.0 && candidate < next) {
             best_gain = gain;
             next = candidate;
@@ -320,6 +321,14 @@ fn move_proposal(
         current,
         next,
         node_weight,
+    }
+}
+
+fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("modularity optimization terminated".into())
     }
 }
 

@@ -4,10 +4,10 @@
 //! - Supports UNIFORM and KMEANSPP initialization.
 //! - Uses swaps-based iteration stopping (Java `KmeansIterationStopper`).
 //! - Supports seeded centroids (fully specified).
-//! - Optional per-node silhouette (centroid-based approximation).
+//! - Optional pairwise per-node silhouette.
 
 use super::spec::{KMeansConfig, KMeansResult, KMeansSamplerType};
-use crate::task::concurrency::{install_with_concurrency, Concurrency};
+use crate::task::concurrency::{install_with_concurrency, Concurrency, TerminationFlag};
 use rand::prelude::*;
 use rand::seq::index::sample;
 use rayon::prelude::*;
@@ -25,9 +25,20 @@ impl KMeansComputationRuntime {
     }
 
     pub fn compute(&mut self, points: &[Vec<f64>], config: &KMeansConfig) -> KMeansResult {
+        self.compute_with_controls(points, config, &TerminationFlag::running_true())
+            .expect("default k-means computation should not terminate")
+    }
+
+    pub(crate) fn compute_with_controls(
+        &mut self,
+        points: &[Vec<f64>],
+        config: &KMeansConfig,
+        termination: &TerminationFlag,
+    ) -> Result<KMeansResult, String> {
+        check_running(termination)?;
         let n = points.len();
         if n == 0 {
-            return KMeansResult {
+            return Ok(KMeansResult {
                 communities: Vec::new(),
                 distance_from_center: Vec::new(),
                 centers: Vec::new(),
@@ -38,7 +49,7 @@ impl KMeansComputationRuntime {
                 restarts: 0,
                 node_count: 0,
                 execution_time: Duration::default(),
-            };
+            });
         }
 
         let dims = points[0].len();
@@ -55,19 +66,26 @@ impl KMeansComputationRuntime {
                 max_iterations,
                 config.delta_threshold,
                 concurrency,
-            );
+                termination,
+            )?;
             let avg_dist = average(&distances);
             let (silhouette, avg_sil) = if config.compute_silhouette {
                 let nodes_in_cluster = compute_nodes_in_cluster(&communities, k);
-                let s =
-                    silhouette_pairwise(points, &communities, &nodes_in_cluster, k, concurrency);
+                let s = silhouette_pairwise(
+                    points,
+                    &communities,
+                    &nodes_in_cluster,
+                    k,
+                    concurrency,
+                    termination,
+                )?;
                 let a = average(&s);
                 (Some(s), a)
             } else {
                 (None, 0.0)
             };
 
-            return KMeansResult {
+            return Ok(KMeansResult {
                 communities,
                 distance_from_center: distances,
                 centers,
@@ -78,7 +96,7 @@ impl KMeansComputationRuntime {
                 restarts: 1,
                 node_count: n,
                 execution_time: Duration::default(),
-            };
+            });
         }
 
         // Java parity: when k >= n, each node is its own cluster.
@@ -88,14 +106,20 @@ impl KMeansComputationRuntime {
             let centers: Vec<Vec<f64>> = points.to_vec();
             let (silhouette, avg_sil) = if config.compute_silhouette {
                 let nodes_in_cluster: Vec<usize> = vec![1; n];
-                let s =
-                    silhouette_pairwise(points, &communities, &nodes_in_cluster, n, concurrency);
+                let s = silhouette_pairwise(
+                    points,
+                    &communities,
+                    &nodes_in_cluster,
+                    n,
+                    concurrency,
+                    termination,
+                )?;
                 let a = average(&s);
                 (Some(s), a)
             } else {
                 (None, 0.0)
             };
-            return KMeansResult {
+            return Ok(KMeansResult {
                 communities,
                 distance_from_center: distances,
                 centers,
@@ -106,13 +130,14 @@ impl KMeansComputationRuntime {
                 restarts: 1,
                 node_count: n,
                 execution_time: Duration::default(),
-            };
+            });
         }
 
         let restarts = config.number_of_restarts.max(1);
         let mut best: Option<(Vec<u64>, Vec<f64>, Vec<Vec<f64>>, f64, u32)> = None;
 
         for restart in 0..restarts {
+            check_running(termination)?;
             let seed = config
                 .random_seed
                 .unwrap_or(0xC0FFEE)
@@ -136,7 +161,8 @@ impl KMeansComputationRuntime {
                 max_iterations,
                 config.delta_threshold,
                 concurrency,
-            );
+                termination,
+            )?;
             let avg_dist = average(&distances);
 
             match &best {
@@ -148,33 +174,25 @@ impl KMeansComputationRuntime {
         }
 
         let (communities, distances, centers, avg_dist, ran_iterations) =
-            best.unwrap_or_else(|| {
-                let mut centers = Vec::with_capacity(k);
-                for i in 0..k {
-                    centers.push(points[i].clone());
-                }
-                ensure_center_dims(&mut centers, dims);
-                let (communities, distances, ran_iterations) = kmeans_swaps_loop(
-                    points,
-                    &mut centers,
-                    max_iterations,
-                    config.delta_threshold,
-                    concurrency,
-                );
-                let avg_dist = average(&distances);
-                (communities, distances, centers, avg_dist, ran_iterations)
-            });
+            best.ok_or_else(|| "k-means did not produce an initialization".to_string())?;
 
         let (silhouette, avg_sil) = if config.compute_silhouette {
             let nodes_in_cluster = compute_nodes_in_cluster(&communities, k);
-            let s = silhouette_pairwise(points, &communities, &nodes_in_cluster, k, concurrency);
+            let s = silhouette_pairwise(
+                points,
+                &communities,
+                &nodes_in_cluster,
+                k,
+                concurrency,
+                termination,
+            )?;
             let a = average(&s);
             (Some(s), a)
         } else {
             (None, 0.0)
         };
 
-        KMeansResult {
+        Ok(KMeansResult {
             communities,
             distance_from_center: distances,
             centers,
@@ -185,7 +203,15 @@ impl KMeansComputationRuntime {
             restarts,
             node_count: n,
             execution_time: Duration::default(),
-        }
+        })
+    }
+}
+
+pub(crate) fn check_running(termination: &TerminationFlag) -> Result<(), String> {
+    if termination.running() {
+        Ok(())
+    } else {
+        Err("k-means terminated".into())
     }
 }
 
@@ -195,7 +221,8 @@ fn kmeans_swaps_loop(
     max_iterations: u32,
     delta_threshold: f64,
     concurrency: Concurrency,
-) -> (Vec<u64>, Vec<f64>, u32) {
+    termination: &TerminationFlag,
+) -> Result<(Vec<u64>, Vec<f64>, u32), String> {
     let n = points.len();
     let k = centers.len().max(1);
     let dims = centers[0].len();
@@ -203,32 +230,28 @@ fn kmeans_swaps_loop(
     let swaps_bound: u64 = ((n as f64) * delta_threshold) as u64;
 
     let mut communities = vec![UNASSIGNED; n];
-    let mut distances = vec![0.0f64; n];
     let mut ran_iterations = 0u32;
 
+    let mut next_communities = vec![0u64; n];
     for iteration in 1..=max_iterations {
+        check_running(termination)?;
         let swaps = AtomicU64::new(0);
-        let mut next_communities = vec![0u64; n];
-        let mut next_distances = vec![0.0f64; n];
-
         install_with_concurrency(concurrency, || {
             next_communities
                 .par_iter_mut()
-                .zip(next_distances.par_iter_mut())
                 .enumerate()
-                .for_each(|(i, (comm_out, dist_out))| {
-                    let (best_c, best_d2) = closest_centroid(&points[i], centers);
-                    let prev = communities[i];
-                    if prev != best_c {
+                .try_for_each(|(i, output)| {
+                    check_running(termination)?;
+                    let (best, _) = closest_centroid(&points[i], centers);
+                    if communities[i] != best {
                         swaps.fetch_add(1, Ordering::Relaxed);
                     }
-                    *comm_out = best_c;
-                    *dist_out = best_d2.sqrt();
-                });
-        });
+                    *output = best;
+                    Ok::<_, String>(())
+                })
+        })?;
 
-        communities = next_communities;
-        distances = next_distances;
+        std::mem::swap(&mut communities, &mut next_communities);
 
         recompute_centroids(points, &communities, centers, k, dims, concurrency);
 
@@ -242,7 +265,17 @@ fn kmeans_swaps_loop(
         }
     }
 
-    (communities, distances, ran_iterations)
+    let distances = install_with_concurrency(concurrency, || {
+        points
+            .par_iter()
+            .zip(&communities)
+            .map(|(point, &cluster)| {
+                check_running(termination)?;
+                Ok(squared_euclidean(point, &centers[cluster as usize]).sqrt())
+            })
+            .collect::<Result<Vec<_>, String>>()
+    })?;
+    Ok((communities, distances, ran_iterations))
 }
 
 fn recompute_centroids(
@@ -428,25 +461,35 @@ fn silhouette_pairwise(
     nodes_in_cluster: &[usize],
     k: usize,
     concurrency: Concurrency,
-) -> Vec<f64> {
+    termination: &TerminationFlag,
+) -> Result<Vec<f64>, String> {
+    check_running(termination)?;
     let n = points.len();
-    if n == 0 || k <= 1 {
-        return vec![0.0; n];
+    if nodes_in_cluster
+        .iter()
+        .filter(|&&count| count > 0)
+        .take(2)
+        .count()
+        < 2
+    {
+        return Ok(vec![0.0; n]);
     }
 
     install_with_concurrency(concurrency, || {
         (0..n)
             .into_par_iter()
             .map(|i| {
+                check_running(termination)?;
                 let ci = communities[i] as usize;
                 let cluster_size = nodes_in_cluster.get(ci).copied().unwrap_or(0);
                 if cluster_size <= 1 {
-                    return 0.0;
+                    return Ok(0.0);
                 }
 
                 // Accumulate distances per cluster.
                 let mut cluster_dist = vec![0.0f64; k];
                 for j in 0..n {
+                    check_running(termination)?;
                     if j == i {
                         continue;
                     }
@@ -465,11 +508,7 @@ fn silhouette_pairwise(
                     .fold(f64::INFINITY, f64::min);
 
                 let denom = ai.max(bi);
-                if denom > 0.0 {
-                    (bi - ai) / denom
-                } else {
-                    0.0
-                }
+                Ok(if denom > 0.0 { (bi - ai) / denom } else { 0.0 })
             })
             .collect()
     })

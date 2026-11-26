@@ -170,6 +170,33 @@ mod tests {
     }
 
     #[test]
+    fn wcc_resolves_seed_labels_after_parallel_unions() {
+        let mut store = store_from_outgoing(vec![
+            vec![node(1), node(2)],
+            vec![node(0)],
+            vec![node(3)],
+            vec![],
+            vec![],
+            vec![],
+        ]);
+        store
+            .add_node_property_i64("seed".into(), vec![9, 9, -1, 7, -1, -1])
+            .unwrap();
+        let graph = GraphFacade::new(Arc::new(store));
+
+        for concurrency in [1, 4] {
+            let result = graph
+                .wcc()
+                .seed_property("seed")
+                .concurrency(concurrency)
+                .run()
+                .unwrap();
+            assert_eq!(result.components, [7, 7, 7, 7, 10, 11]);
+            assert_eq!(result.component_count, 3);
+        }
+    }
+
+    #[test]
     fn wcc_stats_include_node_count() {
         let store = store_from_outgoing(vec![vec![node(1)], vec![], vec![node(3)], vec![]]);
         let graph = GraphFacade::new(Arc::new(store));

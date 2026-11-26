@@ -5,7 +5,6 @@
 use crate::algo::algorithms::Result;
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
 use crate::algo::modularity_optimization::{
-    modularity_optimization_progress_task, ModularityOptimizationComputationRuntime,
     ModularityOptimizationConfig, ModularityOptimizationMutateResult,
     ModularityOptimizationMutationSummary, ModularityOptimizationResult,
     ModularityOptimizationResultBuilder, ModularityOptimizationStats,
@@ -16,28 +15,29 @@ use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::task::progress::TaskRegistry;
-use crate::types::prelude::{DefaultGraphStore, GraphStore};
+use crate::types::graph::MappedNodeId;
+use crate::types::graph_store::GraphStoreRead;
+use crate::types::prelude::DefaultGraphStore;
 use crate::types::properties::node::DefaultLongNodePropertyValues;
 use crate::types::properties::node::NodePropertyValues;
 use crate::types::schema::NodeLabel;
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-pub struct ModularityOptimizationRow {
-    pub node_id: u64,
+pub struct ModularityOptimizationRow<NodeId = u64> {
+    pub node_id: NodeId,
     pub community_id: u64,
 }
 
 #[derive(Clone)]
-pub struct ModularityOptimizationFacade<Store: GraphStore = DefaultGraphStore> {
+pub struct ModularityOptimizationFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: ModularityOptimizationConfig,
     task_registry: Option<TaskRegistry>,
 }
 
-impl<Store: GraphStore> ModularityOptimizationFacade<Store> {
+impl<Store: GraphStoreRead + ?Sized> ModularityOptimizationFacade<Store> {
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
@@ -105,49 +105,29 @@ impl<Store: GraphStore> ModularityOptimizationFacade<Store> {
         self
     }
 
+    pub fn relationship_types(mut self, types: Vec<String>) -> Self {
+        self.config.relationship_types = types;
+        self
+    }
+
     pub fn task_registry(mut self, task_registry: TaskRegistry) -> Self {
         self.task_registry = Some(task_registry);
         self
     }
 
-    fn validate(&self) -> Result<()> {
-        self.config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))
-    }
-
     fn compute(&self) -> Result<ModularityOptimizationResult> {
-        self.validate()?;
-        let start = Instant::now();
-
         let storage =
             ModularityOptimizationStorageRuntime::new(self.graph_store.as_ref(), &self.config)?;
-        let mut computation = ModularityOptimizationComputationRuntime::new();
-        let termination_flag = TerminationFlag::default();
-
-        let base_task = modularity_optimization_progress_task(
-            storage.node_count(),
-            storage.relationship_count(),
-            self.config.max_iterations,
-        );
         let mut progress_tracker = super::progress_tracker_for_task(
-            base_task,
+            storage.progress_task(&self.config),
             self.config.concurrency,
             self.task_registry.as_ref(),
         );
-
-        let result = storage.compute_modularity_optimization(
-            &mut computation,
+        storage.execute(
             &self.config,
             &mut progress_tracker,
-            &termination_flag,
-        )?;
-
-        Ok(ModularityOptimizationResult {
-            node_count: storage.node_count(),
-            execution_time: start.elapsed(),
-            ..result
-        })
+            &TerminationFlag::running_true(),
+        )
     }
 
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = ModularityOptimizationRow>>> {
@@ -161,6 +141,17 @@ impl<Store: GraphStore> ModularityOptimizationFacade<Store> {
                 community_id,
             });
         Ok(Box::new(iter))
+    }
+
+    pub fn stream_mapped(
+        &self,
+    ) -> Result<Box<dyn Iterator<Item = ModularityOptimizationRow<MappedNodeId>>>> {
+        Ok(Box::new(self.stream()?.map(|row| {
+            ModularityOptimizationRow {
+                node_id: MappedNodeId::new(row.node_id),
+                community_id: row.community_id,
+            }
+        })))
     }
 
     pub fn stats(&self) -> Result<ModularityOptimizationStats> {
@@ -210,7 +201,6 @@ impl<Store: GraphStore> ModularityOptimizationFacade<Store> {
 
 impl ModularityOptimizationFacade<DefaultGraphStore> {
     pub fn mutate(self, property_name: &str) -> Result<ModularityOptimizationMutateResult> {
-        self.validate()?;
         ConfigValidator::non_empty_string(property_name, "property_name")?;
 
         let result = self.compute()?;
@@ -224,13 +214,17 @@ impl ModularityOptimizationFacade<DefaultGraphStore> {
 
         let mut new_store = self.graph_store.as_ref().clone();
         let labels: HashSet<NodeLabel> = new_store.node_labels();
-        new_store
-            .add_node_property(labels, property_name.to_string(), values)
-            .map_err(|e| {
-                AlgorithmError::Execution(format!(
-                    "ModularityOptimization mutate failed to add property: {e}"
-                ))
-            })?;
+        crate::types::prelude::GraphStore::add_node_property(
+            &mut new_store,
+            labels,
+            property_name.to_string(),
+            values,
+        )
+        .map_err(|e| {
+            AlgorithmError::Execution(format!(
+                "ModularityOptimization mutate failed to add property: {e}"
+            ))
+        })?;
 
         let summary = ModularityOptimizationMutationSummary {
             nodes_updated,
