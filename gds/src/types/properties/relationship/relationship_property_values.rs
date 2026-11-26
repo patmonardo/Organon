@@ -1,3 +1,4 @@
+use crate::collections::dataframe::pl::Column;
 use crate::types::graph::RelationshipIndex;
 use crate::types::properties::{PropertyValues, PropertyValuesResult};
 use crate::types::ValueType;
@@ -18,6 +19,11 @@ pub trait RelationshipPropertyValues: PropertyValues + std::fmt::Debug + Send + 
         &self,
         rel_index: RelationshipIndex,
     ) -> PropertyValuesResult<Box<dyn std::any::Any>>;
+
+    /// Borrow the native Polars column in relationship-index order, when available.
+    fn polars_column(&self) -> Option<&Column> {
+        None
+    }
 
     /// Returns the number of relationship elements with properties.
     fn relationship_count(&self) -> usize {

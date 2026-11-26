@@ -278,17 +278,22 @@ impl ConceptFrames {
     }
 
     /// Query a Component-defined graph view; folder locations play no role.
-    /// The driver checks reconstruction before its named view is exposed.
     pub fn query<D: ConceptDriver>(
         &self,
         view: &str,
         query: AstNode,
         args: Option<&SourceArguments>,
     ) -> Result<BaseFrame, FrameError> {
-        D::from_frames(self)?;
-        let sources = D::graph_sources(self, view)?;
-        Statement::new(query, sources).run_base(args, None)
+        let sources = self.graph_sources::<D>(view)?;
+        Statement::new(query, sources)
+            .run_base(args, None)
             .map_err(|error| FrameError::refused(D::CONCEPT, error.to_string()))
+    }
+
+    /// Expose a named graph view after the Component driver checks reconstruction.
+    pub fn graph_sources<D: ConceptDriver>(&self, view: &str) -> Result<GraphSources, FrameError> {
+        D::from_frames(self)?;
+        D::graph_sources(self, view)
     }
 
     /// The frame `schema` names, checked against it. Refused if it is missing or its columns are not the schema's.

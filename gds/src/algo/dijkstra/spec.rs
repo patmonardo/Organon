@@ -117,6 +117,19 @@ impl DijkstraDirection {
 }
 
 impl DijkstraConfig {
+    pub(crate) fn validate_targets(&self, node_count: usize) -> Result<(), AlgorithmError> {
+        if let Some(target) = self
+            .target_nodes
+            .iter()
+            .find(|target| target.to_usize().is_none_or(|index| index >= node_count))
+        {
+            return Err(AlgorithmError::InvalidGraph(format!(
+                "target node id out of range: {target} (node_count={node_count})"
+            )));
+        }
+        Ok(())
+    }
+
     /// Validate configuration parameters
     pub fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
@@ -241,19 +254,11 @@ pub struct DijkstraMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn checked_u64(value: MappedNodeId) -> u64 {
-    value.get()
-}
-
-fn spec_path_to_core(path: &DijkstraPathResult) -> PathResult {
-    let source = checked_u64(path.source_node);
-    let target = checked_u64(path.target_node);
-    let path_ids = path.node_ids.iter().copied().map(checked_u64).collect();
-
+fn spec_path_to_core(path: &DijkstraPathResult) -> PathResult<MappedNodeId> {
     PathResult {
-        source,
-        target,
-        path: path_ids,
+        source: path.source_node,
+        target: path.target_node,
+        path: path.node_ids.clone(),
         cost: path.total_cost(),
     }
 }
@@ -280,7 +285,18 @@ impl DijkstraResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let paths: Vec<PathResult> = self
+        let result = self.build_mapped_result()?;
+        Ok(PathFindingResult {
+            paths: result.paths.into_iter().map(PathResult::from).collect(),
+            statistics: result.statistics,
+            histogram: result.histogram,
+            metadata: result.metadata,
+            post_processing_millis: result.post_processing_millis,
+        })
+    }
+
+    pub fn build_mapped_result(self) -> Result<PathFindingResult<MappedNodeId>, AlgorithmError> {
+        let paths = self
             .result
             .path_finding_result
             .paths()
@@ -395,13 +411,7 @@ define_algorithm_spec! {
             .map_err(|e| AlgorithmError::InvalidGraph(
                 format!("Failed to obtain graph view: {}", e)
             ))?;
-
-        let direction = DijkstraDirection::from_str(&config.direction);
-        let direction_byte = match direction {
-            DijkstraDirection::Incoming => 1u8,
-            _ => 0u8,
-        };
-
+        config.validate_targets(graph.node_count())?;
         // Progress tracking: volume is best-effort (relationship count);
         // work units are counted inside the driver loop in storage.
         let volume = graph.relationship_count();
@@ -414,7 +424,7 @@ define_algorithm_spec! {
             &mut computation,
             targets,
             Some(graph.as_ref()),
-            direction_byte,
+            0, // Traverse outgoing edges of the already oriented graph view.
             &mut progress_tracker,
         )?;
 

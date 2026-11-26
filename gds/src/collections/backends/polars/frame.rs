@@ -12,8 +12,7 @@ use super::PolarsBackendDescriptor;
 
 /// A backend-owned relational plan.
 ///
-/// Keeping the lazy plan here lets Dataset and a future CoreGraphStore share
-/// physical execution without depending on one another.
+/// The plan can supply materialized frames to Dataset and the graph-store loader.
 #[derive(Clone)]
 pub struct PolarsFrameBackend {
     descriptor: PolarsBackendDescriptor,

@@ -136,9 +136,8 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     ///
     /// The algorithm starts traversal from this node.
     /// Must be a valid node ID in the graph.
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
-        self
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
     }
 
     pub fn source_node(mut self, source: MappedNodeId) -> Self {
@@ -150,16 +149,23 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     ///
     /// If specified, traversal stops when target is reached.
     /// If not specified, traverses all reachable nodes.
-    pub fn target(mut self, target: u64) -> Self {
-        self.config.target_nodes = vec![MappedNodeId::new(target)];
-        self
+    pub fn target(self, target: u64) -> Self {
+        self.target_node(MappedNodeId::new(target))
+    }
+
+    pub fn target_node(self, target: MappedNodeId) -> Self {
+        self.target_nodes(vec![target])
     }
 
     /// Set multiple target nodes
     ///
     /// Algorithm computes traversal until all targets are found or max depth reached.
-    pub fn targets(mut self, targets: Vec<u64>) -> Self {
-        self.config.target_nodes = targets.into_iter().map(MappedNodeId::new).collect();
+    pub fn targets(self, targets: Vec<u64>) -> Self {
+        self.target_nodes(targets.into_iter().map(MappedNodeId::new).collect())
+    }
+
+    pub fn target_nodes(mut self, targets: Vec<MappedNodeId>) -> Self {
+        self.config.target_nodes = targets;
         self
     }
 
@@ -266,7 +272,7 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
 
-        let node_count = graph_view.node_count() as usize;
+        let node_count = graph_view.node_count();
         let mut computation = BfsComputationRuntime::new(
             source_node,
             self.config.track_paths,
@@ -299,10 +305,16 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     /// }
     /// ```
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return traversal rows with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let source_node = self.config.source_node;
         let target_nodes = self.config.target_nodes.clone();
         let (result, elapsed) = self.compute()?;
-        let paths = BfsResultBuilder::new(result, elapsed, source_node, target_nodes).paths();
+        let paths =
+            BfsResultBuilder::new(result, elapsed, source_node, target_nodes).mapped_paths();
         Ok(Box::new(paths.into_iter()))
     }
 
@@ -311,10 +323,22 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         let source_node = self.config.source_node;
         let target_nodes = self.config.target_nodes.clone();
         let (result, elapsed) = self.compute_with_context(progress_tracker, termination_flag)?;
-        Ok(BfsResultBuilder::new(result, elapsed, source_node, target_nodes).paths())
+        Ok(BfsResultBuilder::new(result, elapsed, source_node, target_nodes).mapped_paths())
     }
 
     /// Stats mode: Get aggregated statistics
@@ -399,7 +423,7 @@ impl BfsFacade<DefaultGraphStore> {
         let target_nodes = self.config.target_nodes.clone();
         let (result, elapsed) = self.compute()?;
         let builder = BfsResultBuilder::new(result, elapsed, source_node, target_nodes);
-        let paths = builder.paths();
+        let paths = builder.mapped_paths();
 
         let updated_store = crate::algo::algorithms::pathfinding::build_path_relationship_store(
             graph_store.as_ref(),

@@ -5,11 +5,25 @@
 //! `collect_graph` to validate those data invariants before treating arbitrary
 //! external sources as a KnowledgeGraph. Sources describe one graph namespace.
 
-use super::kg::{KnowledgeGraph, KnowledgeGraphError};
-use crate::collections::dataframe::pl::{DataType, PolarsError, PolarsResult};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use super::kg::{strings, KnowledgeGraph, KnowledgeGraphError};
+use crate::collections::backends::polars::{
+    PolarsNodePropertyValues, PolarsRelationshipPropertyValues,
+};
+use crate::collections::dataframe::pl::{DataType, IdxCa, IdxSize, PolarsError, PolarsResult};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::link::component::Link as Computation;
 use crate::collections::dataset::{link::object::Link, node::object::Node};
+use crate::config::GraphStoreConfig;
+use crate::projection::RelationshipType;
+use crate::types::graph::id_map::{MappedNodeId, OriginalNodeId};
+use crate::types::graph_store::{
+    Capabilities, DatabaseId, DatabaseInfo, DatabaseLocation, DefaultGraphStore,
+    GraphSnapshotIdentity, GraphStoreError, GraphStoreRead, TypedRelationshipInput,
+};
+use crate::types::schema::{Direction, MutableGraphSchema};
 
 fn check(mut frame: GDSLazyFrame, keys: &[&str]) -> PolarsResult<GDSLazyFrame> {
     let schema = frame.collect_schema()?;
@@ -116,6 +130,40 @@ pub struct GraphSources {
     pub links: LinkSource,
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum GraphStoreProjectionError {
+    #[error(transparent)]
+    Source(#[from] KnowledgeGraphError),
+    #[error(transparent)]
+    Store(#[from] GraphStoreError),
+}
+
+/// An immutable graph projection with a reversible mapping for Dataset node IDs.
+/// The numeric IDs are local to this snapshot.
+#[derive(Debug, Clone)]
+pub struct GraphStoreProjection {
+    store: Arc<DefaultGraphStore>,
+    node_ids: Vec<Arc<str>>,
+    original_ids: HashMap<Arc<str>, OriginalNodeId>,
+}
+
+impl GraphStoreProjection {
+    pub fn store(&self) -> Arc<DefaultGraphStore> {
+        self.store.clone()
+    }
+
+    pub fn mapped_node_id(&self, dataset_id: &str) -> Option<MappedNodeId> {
+        let original = *self.original_ids.get(dataset_id)?;
+        self.store.nodes().to_mapped_node_id(original)
+    }
+
+    pub fn dataset_node_id(&self, mapped: MappedNodeId) -> Option<&str> {
+        let original = self.store.nodes().to_original_node_id(mapped)?;
+        let row = usize::try_from(original.get()).ok()?;
+        self.node_ids.get(row).map(AsRef::as_ref)
+    }
+}
+
 impl GraphSources {
     pub fn new(nodes: NodeSource, links: LinkSource) -> Self {
         Self { nodes, links }
@@ -126,6 +174,119 @@ impl GraphSources {
             GDSDataFrame::new(self.nodes.scan().collect()?),
             GDSDataFrame::new(self.links.scan().collect()?),
         )
+    }
+
+    /// Collect the Node and Link computations into a store for graph algorithms.
+    /// Link types use `_type` then `kind`, with an empty type for untyped Links.
+    /// Node and Link properties retain their native Polars column types.
+    pub fn collect_graph_store(
+        &self,
+        identity: GraphSnapshotIdentity,
+    ) -> Result<GraphStoreProjection, GraphStoreProjectionError> {
+        let graph = self.collect_graph()?;
+        let node_ids: Vec<Arc<str>> = strings(graph.nodes(), "id", "nodes")?
+            .into_iter()
+            .map(Arc::from)
+            .collect();
+        let node_count = i64::try_from(node_ids.len()).map_err(|_| {
+            GraphStoreError::InvalidOperation("Dataset node count exceeds GDS ID space".to_owned())
+        })?;
+        let numeric_ids = (0..node_count).map(OriginalNodeId::new);
+        let original_ids: HashMap<_, _> =
+            node_ids.iter().cloned().zip(numeric_ids.clone()).collect();
+        let links = graph.links().dataframe();
+        let link_type = |name| {
+            links
+                .column(name)
+                .ok()
+                .filter(|column| column.dtype() != &DataType::Null)
+                .map(|column| column.str())
+                .transpose()
+                .map_err(KnowledgeGraphError::from)
+        };
+        let (types, kinds) = (link_type("_type")?, link_type("kind")?);
+        let mut schema = MutableGraphSchema::empty();
+        let mut link_rows_by_type =
+            HashMap::<RelationshipType, Vec<(OriginalNodeId, usize)>>::new();
+        let relationships = graph
+            .link_component()
+            .entries()?
+            .into_iter()
+            .map(|link| {
+                let kind = types
+                    .and_then(|types| types.get(link.row()))
+                    .or_else(|| kinds.and_then(|kinds| kinds.get(link.row())))
+                    .unwrap_or_default();
+                let relationship_type = RelationshipType::of(kind);
+                let source = original_ids[link.source()];
+                link_rows_by_type
+                    .entry(relationship_type.clone())
+                    .or_default()
+                    .push((source, link.row()));
+                schema
+                    .relationship_schema_mut()
+                    .add_relationship_type(relationship_type.clone(), Direction::Directed);
+                TypedRelationshipInput {
+                    relationship_type,
+                    source,
+                    target: original_ids[link.target()],
+                }
+            })
+            .collect::<Vec<_>>();
+        let database_info = DatabaseInfo::new(
+            DatabaseId::new(identity.graph_name().value()),
+            DatabaseLocation::InMemory,
+        );
+        let mut store = DefaultGraphStore::try_from_inputs(
+            GraphStoreConfig::default(),
+            identity,
+            database_info,
+            schema.build(),
+            Capabilities::default(),
+            numeric_ids,
+            relationships,
+            &HashSet::new(),
+        )?;
+        // The constructor maps node IDs in input order, which is the row order
+        // of the collected Node table and its property columns.
+        for column in graph.nodes().dataframe().columns() {
+            crate::types::graph_store::GraphStore::add_node_property(
+                &mut store,
+                HashSet::new(),
+                column.name().as_str(),
+                Arc::new(PolarsNodePropertyValues::new(column.clone())),
+            )?;
+        }
+        for (kind, mut rows) in link_rows_by_type {
+            // RelationshipTopology stores each type in source-node order and
+            // preserves input order within each source, including parallel links.
+            rows.sort_by_key(|&(source, _)| source);
+            let indices = rows
+                .into_iter()
+                .map(|(_, row)| IdxSize::try_from(row))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|_| {
+                    GraphStoreError::InvalidOperation(
+                        "Dataset link row exceeds Polars index space".to_owned(),
+                    )
+                })?;
+            let links = links
+                .take(&IdxCa::from_vec("".into(), indices))
+                .map_err(KnowledgeGraphError::from)?;
+            for column in links.columns() {
+                crate::types::graph_store::GraphStore::add_relationship_property(
+                    &mut store,
+                    kind.clone(),
+                    column.name().as_str(),
+                    Arc::new(PolarsRelationshipPropertyValues::new(column.clone())),
+                )?;
+            }
+        }
+        Ok(GraphStoreProjection {
+            store: Arc::new(store),
+            node_ids,
+            original_ids,
+        })
     }
 }
 
@@ -143,6 +304,8 @@ mod tests {
     use super::*;
     use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
     use crate::collections::graphframe::gql::parse_match;
+    use crate::collections::graphframe::GraphFrame;
+    use crate::procedures::pathfinding::bfs::BfsFacade;
 
     fn frame(columns: Vec<(&str, Vec<&str>)>) -> GDSLazyFrame {
         GDSDataFrame::new(
@@ -276,5 +439,53 @@ mod tests {
             sources.collect_graph(),
             Err(KnowledgeGraphError::MissingEndpoint { .. })
         ));
+        assert!(matches!(
+            sources.collect_graph_store(GraphSnapshotIdentity::new("graph", "invalid", 0)),
+            Err(GraphStoreProjectionError::Source(
+                KnowledgeGraphError::MissingEndpoint { .. }
+            ))
+        ));
+    }
+
+    #[test]
+    fn dataset_graph_sources_supply_bfs_and_resolve_dataset_ids() {
+        let sources = GraphSources::new(
+            NodeSource::from_lazy(frame(vec![("id", vec!["c", "a", "b", "isolated"])])).unwrap(),
+            LinkSource::from_lazy(frame(vec![
+                ("id", vec!["ab-1", "ab-2", "bc", "ca"]),
+                ("source", vec!["a", "a", "b", "c"]),
+                ("target", vec!["b", "b", "c", "a"]),
+                ("kind", vec!["CITES", "CITES", "MENTIONS", "FILTERED"]),
+            ]))
+            .unwrap()
+            .filter(col("id").neq(lit("ca"))),
+        );
+        let projection = sources
+            .collect_graph_store(GraphSnapshotIdentity::new("citations", "test", 0))
+            .unwrap();
+        let store = projection.store();
+        let graph = GraphFrame::new(store.clone()).unwrap();
+        assert_eq!(graph.node_count().unwrap(), 4);
+        assert_eq!(graph.relationship_count().unwrap(), 3);
+        assert_eq!(
+            store.relationship_count_for_type(&RelationshipType::of("CITES")),
+            2
+        );
+        assert_eq!(
+            store.relationship_count_for_type(&RelationshipType::of("MENTIONS")),
+            1
+        );
+        let reached: Vec<_> = BfsFacade::new(store)
+            .source_node(projection.mapped_node_id("a").unwrap())
+            .target_node(projection.mapped_node_id("c").unwrap())
+            .stream_mapped()
+            .unwrap()
+            .map(|result| {
+                let id = projection.dataset_node_id(result.target).unwrap();
+                (id, result.cost)
+            })
+            .collect();
+        assert_eq!(reached, [("a", 0.0), ("b", 1.0), ("c", 2.0)]);
+        assert_eq!(projection.mapped_node_id("missing"), None);
     }
 }

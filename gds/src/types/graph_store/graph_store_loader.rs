@@ -1,4 +1,4 @@
-//! Staged CoreGraphStore loading from Polars frames and persistent snapshots.
+//! Staged DefaultGraphStore loading from Polars frames and persistent snapshots.
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -8,21 +8,90 @@ use crate::config::GraphStoreConfig;
 use crate::projection::RelationshipType;
 use crate::types::graph::id_map::OriginalNodeId;
 use crate::types::schema::GraphSchema;
+use chrono::{DateTime, Utc};
 
-use super::{
-    Capabilities, CoreGraphStore, CoreGraphStoreError, DatabaseInfo, GraphSnapshotIdentity,
-    TypedRelationshipInput,
-};
+use super::{Capabilities, DatabaseInfo, DefaultGraphStore, GraphName, GraphStoreError};
+
+/// Immutable identity of one graph snapshot.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GraphSnapshotIdentity {
+    graph_name: GraphName,
+    snapshot_id: String,
+    version: u64,
+    created_at: DateTime<Utc>,
+}
+
+impl GraphSnapshotIdentity {
+    pub fn new(
+        graph_name: impl Into<GraphName>,
+        snapshot_id: impl Into<String>,
+        version: u64,
+    ) -> Self {
+        Self::at(graph_name, snapshot_id, version, Utc::now())
+    }
+
+    pub fn at(
+        graph_name: impl Into<GraphName>,
+        snapshot_id: impl Into<String>,
+        version: u64,
+        created_at: DateTime<Utc>,
+    ) -> Self {
+        Self {
+            graph_name: graph_name.into(),
+            snapshot_id: snapshot_id.into(),
+            version,
+            created_at,
+        }
+    }
+
+    pub fn graph_name(&self) -> &GraphName {
+        &self.graph_name
+    }
+
+    pub fn snapshot_id(&self) -> &str {
+        &self.snapshot_id
+    }
+
+    pub const fn version(&self) -> u64 {
+        self.version
+    }
+
+    pub const fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+}
+
+/// One typed relationship expressed with external node identities.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypedRelationshipInput {
+    pub relationship_type: RelationshipType,
+    pub source: OriginalNodeId,
+    pub target: OriginalNodeId,
+}
+
+impl TypedRelationshipInput {
+    pub fn new(
+        relationship_type: impl Into<String>,
+        source: impl Into<OriginalNodeId>,
+        target: impl Into<OriginalNodeId>,
+    ) -> Self {
+        Self {
+            relationship_type: RelationshipType::of(relationship_type),
+            source: source.into(),
+            target: target.into(),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CoreGraphLoadColumns {
+pub struct GraphStoreLoadColumns {
     pub node_id: String,
     pub relationship_type: String,
     pub source: String,
     pub target: String,
 }
 
-impl CoreGraphLoadColumns {
+impl GraphStoreLoadColumns {
     pub fn new(
         node_id: impl Into<String>,
         relationship_type: impl Into<String>,
@@ -38,21 +107,21 @@ impl CoreGraphLoadColumns {
     }
 }
 
-impl Default for CoreGraphLoadColumns {
+impl Default for GraphStoreLoadColumns {
     fn default() -> Self {
         Self::new("node_id", "relationship_type", "source", "target")
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct CoreGraphLoadSpec {
-    pub columns: CoreGraphLoadColumns,
+pub struct GraphStoreLoadSpec {
+    pub columns: GraphStoreLoadColumns,
     pub inverse_indexed_types: HashSet<RelationshipType>,
     pub require_declared_relationship_types: bool,
 }
 
-impl CoreGraphLoadSpec {
-    pub fn new(columns: CoreGraphLoadColumns) -> Self {
+impl GraphStoreLoadSpec {
+    pub fn new(columns: GraphStoreLoadColumns) -> Self {
         Self {
             columns,
             inverse_indexed_types: HashSet::new(),
@@ -74,14 +143,14 @@ impl CoreGraphLoadSpec {
     }
 }
 
-impl Default for CoreGraphLoadSpec {
+impl Default for GraphStoreLoadSpec {
     fn default() -> Self {
-        Self::new(CoreGraphLoadColumns::default())
+        Self::new(GraphStoreLoadColumns::default())
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CoreGraphLoadReport {
+pub struct GraphStoreLoadReport {
     pub snapshot_id: String,
     pub snapshot_version: u64,
     pub node_rows: usize,
@@ -91,33 +160,33 @@ pub struct CoreGraphLoadReport {
 }
 
 #[derive(Debug, Clone)]
-pub struct LoadedCoreGraphStore {
-    store: CoreGraphStore,
-    report: CoreGraphLoadReport,
+pub struct LoadedGraphStore {
+    store: DefaultGraphStore,
+    report: GraphStoreLoadReport,
 }
 
-impl LoadedCoreGraphStore {
-    pub fn store(&self) -> &CoreGraphStore {
+impl LoadedGraphStore {
+    pub fn store(&self) -> &DefaultGraphStore {
         &self.store
     }
 
-    pub fn report(&self) -> &CoreGraphLoadReport {
+    pub fn report(&self) -> &GraphStoreLoadReport {
         &self.report
     }
 
-    pub fn into_parts(self) -> (CoreGraphStore, CoreGraphLoadReport) {
+    pub fn into_parts(self) -> (DefaultGraphStore, GraphStoreLoadReport) {
         (self.store, self.report)
     }
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum CoreGraphLoadError {
+pub enum GraphStoreLoadError {
     #[error("Polars graph load failed: {0}")]
     Polars(#[from] polars::error::PolarsError),
     #[error("persistent graph frame failed verification: {0}")]
     Persistent(#[from] PersistentFrameError),
-    #[error("CoreGraphStore construction failed: {0}")]
-    Store(#[from] CoreGraphStoreError),
+    #[error("DefaultGraphStore construction failed: {0}")]
+    Store(#[from] GraphStoreError),
     #[error("graph load column '{column}' contains null at row {row}")]
     NullValue { column: String, row: usize },
     #[error("relationship type '{0}' is absent from the graph schema")]
@@ -135,9 +204,9 @@ pub enum CoreGraphLoadError {
 }
 
 #[derive(Debug, Default, Clone, Copy)]
-pub struct CoreGraphLoader;
+pub struct GraphStoreLoader;
 
-impl CoreGraphLoader {
+impl GraphStoreLoader {
     #[allow(clippy::too_many_arguments)]
     pub fn load_frames(
         config: GraphStoreConfig,
@@ -147,11 +216,11 @@ impl CoreGraphLoader {
         capabilities: Capabilities,
         node_frame: &GDSDataFrame,
         relationship_frame: &GDSDataFrame,
-        spec: &CoreGraphLoadSpec,
-    ) -> Result<LoadedCoreGraphStore, CoreGraphLoadError> {
+        spec: &GraphStoreLoadSpec,
+    ) -> Result<LoadedGraphStore, GraphStoreLoadError> {
         schema
             .validate()
-            .map_err(|error| CoreGraphLoadError::Schema(error.to_string()))?;
+            .map_err(|error| GraphStoreLoadError::Schema(error.to_string()))?;
         let node_ids = read_required_i64(node_frame, &spec.columns.node_id)?
             .into_iter()
             .map(OriginalNodeId::new)
@@ -171,7 +240,7 @@ impl CoreGraphLoader {
             if spec.require_declared_relationship_types
                 && !declared_types.contains(&relationship_type)
             {
-                return Err(CoreGraphLoadError::UndeclaredRelationshipType(
+                return Err(GraphStoreLoadError::UndeclaredRelationshipType(
                     relationship_type.name().to_string(),
                 ));
             }
@@ -187,7 +256,7 @@ impl CoreGraphLoader {
 
         let snapshot_id = identity.snapshot_id().to_string();
         let snapshot_version = identity.version();
-        let store = CoreGraphStore::try_from_inputs(
+        let store = DefaultGraphStore::try_from_inputs(
             config,
             identity,
             database_info,
@@ -204,8 +273,8 @@ impl CoreGraphLoader {
             .collect::<Vec<_>>();
         inverse_indexed_types.sort();
 
-        Ok(LoadedCoreGraphStore {
-            report: CoreGraphLoadReport {
+        Ok(LoadedGraphStore {
+            report: GraphStoreLoadReport {
                 snapshot_id,
                 snapshot_version,
                 node_rows: node_frame.height(),
@@ -226,8 +295,8 @@ impl CoreGraphLoader {
         capabilities: Capabilities,
         node_snapshot: &PersistentPolarsFrame,
         relationship_snapshot: &PersistentPolarsFrame,
-        spec: &CoreGraphLoadSpec,
-    ) -> Result<LoadedCoreGraphStore, CoreGraphLoadError> {
+        spec: &GraphStoreLoadSpec,
+    ) -> Result<LoadedGraphStore, GraphStoreLoadError> {
         validate_snapshot_version(node_snapshot, identity.version())?;
         validate_snapshot_version(relationship_snapshot, identity.version())?;
         node_snapshot.verify()?;
@@ -250,10 +319,10 @@ impl CoreGraphLoader {
 fn validate_snapshot_version(
     snapshot: &PersistentPolarsFrame,
     expected: u64,
-) -> Result<(), CoreGraphLoadError> {
+) -> Result<(), GraphStoreLoadError> {
     let manifest = snapshot.manifest();
     if manifest.snapshot_version != expected {
-        return Err(CoreGraphLoadError::SnapshotVersionMismatch {
+        return Err(GraphStoreLoadError::SnapshotVersionMismatch {
             artifact_id: manifest.artifact_id.clone(),
             expected,
             actual: manifest.snapshot_version,
@@ -262,7 +331,7 @@ fn validate_snapshot_version(
     Ok(())
 }
 
-fn read_required_i64(frame: &GDSDataFrame, column: &str) -> Result<Vec<i64>, CoreGraphLoadError> {
+fn read_required_i64(frame: &GDSDataFrame, column: &str) -> Result<Vec<i64>, GraphStoreLoadError> {
     frame
         .dataframe()
         .column(column)?
@@ -270,7 +339,7 @@ fn read_required_i64(frame: &GDSDataFrame, column: &str) -> Result<Vec<i64>, Cor
         .into_iter()
         .enumerate()
         .map(|(row, value)| {
-            value.ok_or_else(|| CoreGraphLoadError::NullValue {
+            value.ok_or_else(|| GraphStoreLoadError::NullValue {
                 column: column.to_string(),
                 row,
             })
@@ -281,7 +350,7 @@ fn read_required_i64(frame: &GDSDataFrame, column: &str) -> Result<Vec<i64>, Cor
 fn read_required_string(
     frame: &GDSDataFrame,
     column: &str,
-) -> Result<Vec<String>, CoreGraphLoadError> {
+) -> Result<Vec<String>, GraphStoreLoadError> {
     frame
         .dataframe()
         .column(column)?
@@ -291,7 +360,7 @@ fn read_required_string(
         .map(|(row, value)| {
             value
                 .map(str::to_string)
-                .ok_or_else(|| CoreGraphLoadError::NullValue {
+                .ok_or_else(|| GraphStoreLoadError::NullValue {
                     column: column.to_string(),
                     row,
                 })
@@ -341,25 +410,45 @@ mod tests {
     }
 
     #[test]
-    fn loads_validated_core_graph_from_polars_frames() {
+    fn loads_validated_default_graph_from_polars_frames() {
         let (nodes, relationships) = frames();
-        let loaded = CoreGraphLoader::load_frames(
+        let identity = GraphSnapshotIdentity::new("knowledge", "load-4", 4);
+        let loaded = GraphStoreLoader::load_frames(
             GraphStoreConfig::default(),
-            GraphSnapshotIdentity::new("knowledge", "load-4", 4),
+            identity.clone(),
             database_info(),
             schema(),
             Capabilities::new(),
             &nodes,
             &relationships,
-            &CoreGraphLoadSpec::default()
+            &GraphStoreLoadSpec::default()
                 .with_inverse_indexed_types(HashSet::from([RelationshipType::of("CITES")])),
         )
         .unwrap();
 
         assert_eq!(loaded.store().node_count(), 3);
         assert_eq!(loaded.store().relationship_count(), 2);
+        assert_eq!(loaded.store().source_snapshot(), Some(&identity));
+        assert!(loaded
+            .store()
+            .inverse_indexed_relationship_types()
+            .contains(&RelationshipType::of("CITES")));
         assert_eq!(loaded.report().relationships_by_type["CITES"], 2);
         assert_eq!(loaded.report().snapshot_version, 4);
+        let (mut store, _) = loaded.into_parts();
+        store
+            .add_node_property_f64("score".to_owned(), vec![1.0, 2.0, 3.0])
+            .unwrap();
+        let id_map = store.nodes();
+        let second = id_map.to_mapped_node_id(OriginalNodeId::new(20)).unwrap();
+        assert_eq!(
+            store
+                .node_property_values("score")
+                .unwrap()
+                .double_value(second.get())
+                .unwrap(),
+            2.0
+        );
     }
 
     #[test]
@@ -378,7 +467,7 @@ mod tests {
             )
             .unwrap();
 
-        let loaded = CoreGraphLoader::load_persistent(
+        let loaded = GraphStoreLoader::load_persistent(
             GraphStoreConfig::default(),
             GraphSnapshotIdentity::new("knowledge", "load-5", 5),
             database_info(),
@@ -386,7 +475,7 @@ mod tests {
             Capabilities::new(),
             &nodes,
             &relationships,
-            &CoreGraphLoadSpec::default(),
+            &GraphStoreLoadSpec::default(),
         )
         .unwrap();
         assert_eq!(loaded.store().get_graph().relationship_count(), 2);
@@ -396,7 +485,7 @@ mod tests {
     #[test]
     fn rejects_relationship_type_absent_from_schema() {
         let (nodes, relationships) = frames();
-        let error = CoreGraphLoader::load_frames(
+        let error = GraphStoreLoader::load_frames(
             GraphStoreConfig::default(),
             GraphSnapshotIdentity::new("knowledge", "load-bad", 1),
             database_info(),
@@ -404,12 +493,12 @@ mod tests {
             Capabilities::new(),
             &nodes,
             &relationships,
-            &CoreGraphLoadSpec::default(),
+            &GraphStoreLoadSpec::default(),
         )
         .unwrap_err();
         assert!(matches!(
             error,
-            CoreGraphLoadError::UndeclaredRelationshipType(ref kind) if kind == "CITES"
+            GraphStoreLoadError::UndeclaredRelationshipType(ref kind) if kind == "CITES"
         ));
     }
 }

@@ -2,9 +2,9 @@
 
 ## Status
 
-`DefaultGraphStore` is RAM-only Bootstrap infrastructure for developing and testing
-graph and ML algorithms. It is not a persistent GraphStore, CoreGraphStore, or the
-planned Rust counterpart of Java HugeGraphStore.
+`DefaultGraphStore` is the in-memory graph store for GDS algorithms and
+procedures. Its relationship topology uses compressed sparse rows. The store
+holds graph, node, and relationship properties through the existing Types API.
 
 Layer: Kernel.
 
@@ -25,9 +25,8 @@ Target: empirical adequacy during algorithm development.
 
 ## Non-Goals
 
-- Persistence, transactions, crash recovery, and durable concurrent writes.
+- Persistent graph mutations, transactions, crash recovery, and durable concurrent writes.
 - Production memory accounting or HugeGraphStore-scale storage.
-- A final CoreGraphStore ownership or locking model.
 - Global NodeId type migration.
 
 Operational code must not rely on `Arc::get_mut` for catalog mutation. Unique `Arc`
@@ -35,25 +34,30 @@ ownership is an incidental condition that normal readers invalidate.
 
 ## Node Identifier Discipline
 
-Until the ID model is revised, new graph APIs should use `MappedNodeId` and
-`OriginalNodeId` to express meaning. `usize` is reserved for allocation and indexing.
-Conversions at storage, serialization, and dataframe boundaries should be checked.
-Existing mixed `u32`, `u64`, `i64`, and `usize` surfaces are Bootstrap debt, not a
-contract to reproduce.
+- `OriginalNodeId(i64)` is the numeric identity supplied to the GDS store.
+  `IdMap` converts between original and mapped IDs.
+- `MappedNodeId(u64)` is the dense integer ID inside one graph. Use it for
+  algorithm inputs, traversal state, and results. Convert to `usize` with a
+  checked conversion when indexing storage. Use `RelationshipIndex` for edges.
+- Dataset Node IDs are strings. `GraphSources` assigns numeric IDs to one
+  projection and keeps the mapping to Dataset IDs for decoding results.
+- BFS and Dijkstra accept typed source and target IDs and expose
+  `stream_mapped()`. Their existing `stream()` rows contain raw mapped IDs.
+- Node prediction Pipeline stream rows expose original IDs. Their builders
+  map prediction IDs back through the graph before emitting rows.
 
 ## Persistence Boundary
 
-Persistent GraphStore work belongs to the Polars/Collections GraphFrame direction
-described in [POLARS-COLLECTIONS-API.md](POLARS-COLLECTIONS-API.md). CoreGraphStore
-and HugeGraphStore work may replace this snapshot model rather than preserve its
-implementation details.
+`GraphStoreLoader` can load topology from Polars frames or verified Parquet
+snapshots. Dataset `GraphSources` uses the same store constructor for its Node
+and Link views. Mutations on the in-memory graph do not write back to the input
+frames.
 
 ## Invariants
 
 - **Empirical adequacy:** algorithm effects are directly testable in the latest
   catalog snapshot.
-- **Reflexive consistency:** RAM-only behavior is described as Bootstrap behavior,
-  not presented as production persistence.
-- **Dialectical mediation:** the temporary store supports present algorithm work
-  while remaining explicitly subordinate to the persistent Polars/CoreGraphStore
-  architecture.
+- **Reflexive consistency:** the loader records the source snapshot and catalog
+  readers retain the graph version they acquired.
+- **Dialectical mediation:** Dataset supplies the source graph and the store
+  provides the graph view used by GDS procedures.

@@ -2989,12 +2989,92 @@ mod tests {
         ));
     }
     #[test]
+    fn parquet_link_store_properties_are_aligned_for_weighted_procedures() {
+        use crate::collections::dataframe::pl::df;
+        use crate::collections::dataset::base_frame::{
+            graph_source::{GraphSources, LinkSource, NodeSource},
+            link_store::LinkStore,
+            node_store::NodeStore,
+        };
+        use crate::procedures::pathfinding::dijkstra::DijkstraFacade;
+        use crate::projection::RelationshipType;
+        use crate::types::graph::RelationshipIndex;
+        use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
+
+        let dot = Dot::new();
+        let node_path = dot.0.join("nodes.parquet");
+        let link_path = dot.0.join("links.parquet");
+        let nodes = GDSDataFrame::new(df!("id" => ["a", "b", "c"]).unwrap());
+        let links = GDSDataFrame::new(df!(
+            "id" => ["bc", "ab-fast", "ab-cheap", "ac"],
+            "source" => ["b", "a", "a", "a"],
+            "target" => ["c", "b", "b", "c"],
+            "kind" => ["ROAD", "ROAD", "ROAD", "OTHER"],
+            "weight" => [2.0, 9.0, 1.0, 0.5],
+            "time" => [6.0, 1.0, 7.0, 0.5],
+            "note" => [None, Some("fast"), Some("cheap"), None],
+        ).unwrap());
+        parquet::write_table(&node_path, &nodes).unwrap();
+        let mut link_store = LinkStore::create(&link_path, links.slice(0, 0), &nodes).unwrap();
+        for row in 0..4 {
+            link_store.insert(&links.slice(row, 1), &nodes).unwrap();
+        }
+        let nodes = NodeStore::open(&node_path).unwrap();
+        let links = LinkStore::open(&link_path, nodes.nodes()).unwrap();
+        let sources = GraphSources::new(
+            NodeSource::from_lazy(nodes.nodes().lazy()).unwrap(),
+            LinkSource::from_lazy(links.links().lazy()).unwrap(),
+        );
+        let projection = sources
+            .collect_graph_store(GraphSnapshotIdentity::new("roads", "test", 0))
+            .unwrap();
+        let store = projection.store();
+        let road = RelationshipType::of("ROAD");
+        let ids = store.relationship_property_values(&road, "id").unwrap();
+        let ids = ids.polars_column().unwrap().str().unwrap();
+        assert_eq!(ids.into_iter().collect::<Vec<_>>(), [Some("ab-fast"), Some("ab-cheap"), Some("bc")]);
+        let weight = store.relationship_property_values(&road, "weight").unwrap();
+        assert_eq!(weight.double_value(RelationshipIndex::new(0)).unwrap(), 9.0);
+        assert_eq!(weight.double_value(RelationshipIndex::new(1)).unwrap(), 1.0);
+        let note = store.relationship_property_values(&road, "note").unwrap();
+        let notes = note.polars_column().unwrap().str().unwrap();
+        assert_eq!(notes.into_iter().collect::<Vec<_>>(), [Some("fast"), Some("cheap"), None]);
+        assert_eq!(store.relationship_property_values(&RelationshipType::of("OTHER"), "weight")
+            .unwrap().double_value(RelationshipIndex::new(0)).unwrap(), 0.5);
+
+        let a = projection.mapped_node_id("a").unwrap();
+        let c = projection.mapped_node_id("c").unwrap();
+        for (source, target, direction, property, expected) in [
+            (a, c, "outgoing", "weight", 3.0),
+            (a, c, "outgoing", "time", 7.0),
+            (c, a, "incoming", "weight", 3.0),
+        ] {
+            let path = DijkstraFacade::new(store.clone())
+                .source_node(source)
+                .target_node(target)
+                .direction(direction)
+                .relationship_types(vec!["ROAD".into()])
+                .weight_property(property)
+                .stream_mapped().unwrap().next().unwrap();
+            assert_eq!(path.source, source);
+            assert_eq!(path.target, target);
+            assert_eq!(projection.dataset_node_id(path.path[1]), Some("b"));
+            assert_eq!(path.cost, expected);
+        }
+    }
+
+    #[test]
     fn managed_path_objects_round_trip_on_disk_and_missing_tables_are_refused() {
-        use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
+        use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom, Series};
         use crate::collections::dataset::base_frame::graph_source::{GraphSources, NodeSource, LinkSource};
         use crate::collections::dataset::path::pattern::Pattern;
+        use crate::procedures::community::wcc::WccFacade;
+        use crate::projection::RelationshipType;
+        use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
         let nodes = GDSDataFrame::new(DataFrame::new(2, vec![
-            Series::new("id".into(), ["a", "b"]).into(),
+            Series::new("id".into(), ["b", "a"]).into(),
+            Series::new("community".into(), [None, Some(7_i64)]).into(),
+            Series::new("title".into(), [Some("Bee"), None]).into(),
         ]).unwrap());
         let links = GDSDataFrame::new(DataFrame::new(1, vec![
             Series::new("id".into(), ["ab"]).into(),
@@ -3015,6 +3095,34 @@ mod tests {
         folder.write_concept_files("bf", 0, &path).unwrap();
         assert_eq!(folder.stored_print::<BasePath>("bf", 0).unwrap(), path.fingerprint().unwrap());
         let mut restored: BasePath = folder.read_concept("bf", 0).unwrap();
+        let loaded_graph = restored.graph_sources().unwrap()
+            .collect_graph_store(GraphSnapshotIdentity::new("graph", "stored-path", 0)).unwrap();
+        let a = loaded_graph.mapped_node_id("a").unwrap().get();
+        let b = loaded_graph.mapped_node_id("b").unwrap().get();
+        let store = loaded_graph.store();
+        let communities = store.node_property_values("community").unwrap();
+        assert_eq!(communities.long_value(a).unwrap(), 7);
+        assert!(!communities.has_value(b));
+        let titles = store.node_property_values("title").unwrap();
+        let titles = titles.polars_column().unwrap();
+        assert_eq!(titles.dtype(), &DataType::String);
+        assert_eq!(titles.str().unwrap().get(b as usize), Some("Bee"));
+        assert_eq!(titles.str().unwrap().get(a as usize), None);
+        let assigned: Vec<_> = WccFacade::new(store).seed_property("community")
+            .stream().unwrap().map(|row| row.component_id).collect();
+        assert_eq!(assigned, [7, 7]);
+        let projection = folder
+            .concept_frames::<BasePath>("bf", 0)
+            .unwrap()
+            .graph_sources::<BasePath>("definition")
+            .unwrap()
+            .collect_graph_store(GraphSnapshotIdentity::new("path-definition", "test", 0))
+            .unwrap();
+        assert!(projection.mapped_node_id("path").is_some());
+        assert_eq!(
+            projection.store().relationship_count_for_type(&RelationshipType::of("USES_GRAPH")),
+            1
+        );
         assert_eq!(restored.patterns().patterns().len(), 1);
         assert!(restored.next_match().unwrap());
         assert!(!restored.next_match().unwrap());

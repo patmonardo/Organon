@@ -37,23 +37,20 @@ impl StreamResultBuilder<NodeClassificationPipelineResult, NodeClassificationStr
         let predicted_classes = result.predicted_classes();
         let predicted_probabilities = result.predicted_probabilities();
 
-        let node_ids: Vec<u64> = result
+        let node_ids: Vec<MappedNodeId> = result
             .predicted_node_ids()
-            .map(|node_ids| node_ids.to_vec())
+            .map(|node_ids| node_ids.iter().copied().map(MappedNodeId::new).collect())
             .unwrap_or_else(|| {
                 (0..graph.node_count())
                     .map(|node_index| {
-                        u64::from(
-                            MappedNodeId::try_from(node_index)
-                                .expect("graph node count exceeds the mapped node ID domain"),
-                        )
+                        MappedNodeId::try_from(node_index)
+                            .expect("graph node count exceeds the mapped node ID domain")
                     })
                     .collect()
             });
 
         let mut rows = Vec::with_capacity(node_ids.len());
-        for (row_id, node_id) in node_ids.into_iter().enumerate() {
-            let mapped_node_id = MappedNodeId::new(node_id);
+        for (row_id, mapped_node_id) in node_ids.into_iter().enumerate() {
             let original = graph
                 .to_original_node_id(mapped_node_id)
                 .expect("prediction returned an unknown mapped node ID");

@@ -4,10 +4,10 @@ use super::DatabaseId;
 use std::fmt;
 
 /// Location information for a database.
-///
-/// Currently supports remote locations with host, port, and optional credentials.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DatabaseLocation {
+    /// An in-process graph snapshot.
+    InMemory,
     /// Remote database location
     Remote {
         /// Host address
@@ -47,6 +47,7 @@ impl DatabaseLocation {
 impl fmt::Display for DatabaseLocation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InMemory => f.write_str(":memory:"),
             Self::Remote {
                 host,
                 port,

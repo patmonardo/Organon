@@ -1,3 +1,4 @@
+use crate::collections::dataframe::pl::Column;
 use crate::types::properties::{PropertyValues, PropertyValuesResult};
 use crate::types::ValueType;
 // Note: GdsValue and Arc are used in the trait definitions but not in the module itself
@@ -28,6 +29,12 @@ pub trait NodePropertyValues: PropertyValues + std::fmt::Debug + Send + Sync {
 
     /// Returns the object value for the given node (generic accessor).
     fn get_object(&self, node_id: u64) -> PropertyValuesResult<Box<dyn std::any::Any>>;
+
+    /// Borrow the native column when the property is Polars-backed. The exact
+    /// dtype and nulls are available here, including types outside `ValueType`.
+    fn polars_column(&self) -> Option<&Column> {
+        None
+    }
 
     /// Returns the number of nodes that have property values.
     fn node_count(&self) -> usize {

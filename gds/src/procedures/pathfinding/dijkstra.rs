@@ -155,25 +155,31 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     ///
     /// The algorithm starts path computation from this node.
     /// Must be a valid node ID in the graph.
-    pub fn source(mut self, source: u64) -> Self {
-        self.config.source_node = MappedNodeId::new(source);
-        self
+    pub fn source(self, source: u64) -> Self {
+        self.source_node(MappedNodeId::new(source))
     }
 
     /// Set single target node
     ///
     /// If specified, algorithm stops when target is reached.
     /// If not specified, computes paths to all reachable nodes.
-    pub fn target(mut self, target: u64) -> Self {
-        self.config.target_nodes = vec![MappedNodeId::new(target)];
-        self
+    pub fn target(self, target: u64) -> Self {
+        self.target_node(MappedNodeId::new(target))
+    }
+
+    pub fn target_node(self, target: MappedNodeId) -> Self {
+        self.target_nodes(vec![target])
     }
 
     /// Set multiple target nodes
     ///
     /// Algorithm computes shortest paths to all specified targets.
-    pub fn targets(mut self, targets: Vec<u64>) -> Self {
-        self.config.target_nodes = targets.into_iter().map(MappedNodeId::new).collect();
+    pub fn targets(self, targets: Vec<u64>) -> Self {
+        self.target_nodes(targets.into_iter().map(MappedNodeId::new).collect())
+    }
+
+    pub fn target_nodes(mut self, targets: Vec<MappedNodeId>) -> Self {
+        self.config.target_nodes = targets;
         self
     }
 
@@ -238,7 +244,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         self
     }
 
-    fn compute(self) -> Result<PathFindingResult> {
+    fn compute(self) -> Result<PathFindingResult<MappedNodeId>> {
         let concurrency = self.config.concurrency;
         let mut progress_tracker =
             TaskProgressTracker::with_concurrency(Tasks::leaf("dijkstra".to_string()), concurrency);
@@ -262,7 +268,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         self,
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
-    ) -> Result<PathFindingResult> {
+    ) -> Result<PathFindingResult<MappedNodeId>> {
         self.config
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
@@ -309,27 +315,28 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
             .iter()
             .map(|t| (t.clone(), self.weight_property.clone()))
             .collect();
-        let (orientation, direction_byte) = match self.config.direction.as_str() {
-            "incoming" => (Orientation::Reverse, 1u8),
-            "both" => (Orientation::Undirected, 0u8),
-            _ => (Orientation::Natural, 0u8),
+        let orientation = match self.config.direction.as_str() {
+            "incoming" => Orientation::Reverse,
+            "both" => Orientation::Undirected,
+            _ => Orientation::Natural,
         };
 
         let graph_view = self
             .graph_store
             .get_graph_with_types_selectors_and_orientation(&rel_types, &selectors, orientation)
             .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        self.config.validate_targets(graph_view.node_count())?;
 
         let start = std::time::Instant::now();
         let result: DijkstraResult = storage.compute_dijkstra_with_context(
             &mut computation,
             targets,
             Some(graph_view.as_ref()),
-            direction_byte,
+            0, // Traverse outgoing edges of the already oriented graph view.
             progress_tracker,
             termination_flag,
         )?;
-        DijkstraResultBuilder::result(result, start.elapsed())
+        DijkstraResultBuilder::new(result, start.elapsed()).build_mapped_result()
     }
 
     /// Execute the algorithm and return iterator over path results
@@ -347,6 +354,11 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     /// }
     /// ```
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
+        Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
+    }
+
+    /// Return paths with IDs in the input store's mapped node domain.
+    pub fn stream_mapped(self) -> Result<Box<dyn Iterator<Item = PathResult<MappedNodeId>>>> {
         let result = self.compute()?;
         Ok(Box::new(result.paths.into_iter()))
     }
@@ -356,6 +368,18 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         progress_tracker: &mut dyn ProgressTracker,
         termination_flag: &TerminationFlag,
     ) -> Result<Vec<PathResult>> {
+        Ok(self
+            .stream_mapped_with_context(progress_tracker, termination_flag)?
+            .into_iter()
+            .map(PathResult::from)
+            .collect())
+    }
+
+    pub fn stream_mapped_with_context(
+        self,
+        progress_tracker: &mut dyn ProgressTracker,
+        termination_flag: &TerminationFlag,
+    ) -> Result<Vec<PathResult<MappedNodeId>>> {
         Ok(self
             .compute_with_context(progress_tracker, termination_flag)?
             .paths)
@@ -390,7 +414,10 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         Ok(Self::stats_from_result(result, has_targets))
     }
 
-    fn stats_from_result(result: PathFindingResult, has_targets: bool) -> DijkstraStats {
+    fn stats_from_result(
+        result: PathFindingResult<MappedNodeId>,
+        has_targets: bool,
+    ) -> DijkstraStats {
         let nodes_expanded = result
             .metadata
             .additional
@@ -578,6 +605,16 @@ mod tests {
         assert_eq!(builder.config.direction, "incoming");
         assert!(builder.config.track_relationships);
         assert_eq!(builder.config.concurrency, 8);
+    }
+
+    #[test]
+    fn mapped_stream_rejects_targets_outside_the_graph() {
+        let result = DijkstraFacade::new(store())
+            .source_node(MappedNodeId::ZERO)
+            .target_node(MappedNodeId::new(u64::MAX))
+            .stream_mapped();
+        assert!(matches!(result, Err(AlgorithmError::InvalidGraph(message))
+            if message.contains("target node id out of range")));
     }
 
     #[test]

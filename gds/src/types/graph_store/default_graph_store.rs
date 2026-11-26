@@ -1,7 +1,7 @@
 use super::{
-    Capabilities, DatabaseInfo, DeletionResult, GraphName, GraphStore, GraphStoreError,
-    GraphStoreResult, GraphViewError, GraphViewResult, GraphViewSpec, InducedSubgraphResult,
-    ProjectedPropertiesResult,
+    Capabilities, DatabaseInfo, DeletionResult, GraphName, GraphSnapshotIdentity, GraphStore,
+    GraphStoreError, GraphStoreResult, GraphViewError, GraphViewResult, GraphViewSpec,
+    InducedSubgraphResult, ProjectedPropertiesResult, TypedRelationshipInput,
 };
 use crate::collections::backends::arrow::{ArrowDoubleArray, ArrowLongArray};
 use crate::collections::backends::factory::{
@@ -15,7 +15,7 @@ use crate::collections::backends::vec::{
 use crate::config::GraphStoreConfig;
 use crate::projection::Orientation;
 use crate::projection::{NodeLabel, RelationshipType};
-use crate::types::graph::id_map::{MappedNodeId, OriginalNodeId, RelationshipIndex};
+use crate::types::graph::id_map::{MappedNodeId, OriginalNodeId, PartialIdMap, RelationshipIndex};
 use crate::types::graph::{
     id_map::{IdMap, SimpleIdMap},
     DefaultGraph, Graph, GraphCharacteristics, GraphCharacteristicsBuilder, RelationshipTopology,
@@ -130,11 +130,10 @@ impl RelationshipPropertyValues for ReindexedRelationshipPropertyValues {
     }
 }
 
-/// RAM-only Bootstrap [`GraphStore`] for deterministic algorithm development and tests.
+/// In-memory [`GraphStore`] for GDS algorithms and procedures.
 ///
 /// Cloning creates a shallow snapshot fork for `Arc`-backed ID maps, topologies, and
-/// property values, while metadata maps, sets, and vectors are copied. This type is
-/// neither persistent storage nor the future production CoreGraphStore/HugeGraphStore.
+/// property values, while metadata maps, sets, and vectors are copied.
 #[derive(Debug, Clone)]
 pub struct DefaultGraphStore {
     config: Arc<GraphStoreConfig>,
@@ -144,6 +143,7 @@ pub struct DefaultGraphStore {
     capabilities: Capabilities,
     creation_time: DateTime<Utc>,
     modification_time: DateTime<Utc>,
+    source_snapshot: Option<GraphSnapshotIdentity>,
     id_map: Arc<SimpleIdMap>,
     relationship_topologies: HashMap<RelationshipType, Arc<RelationshipTopology>>,
     ordered_relationship_types: Vec<RelationshipType>,
@@ -220,6 +220,7 @@ impl DefaultGraphStore {
             capabilities,
             creation_time: now,
             modification_time: now,
+            source_snapshot: None,
             id_map,
             relationship_topologies,
             ordered_relationship_types: Vec::new(),
@@ -237,6 +238,78 @@ impl DefaultGraphStore {
         store.rebuild_relationship_metadata();
         store.refresh_relationship_property_state();
         Ok(store)
+    }
+
+    /// Load directed topology from node IDs and typed relationships.
+    /// Within each type, relationship indices follow mapped source-node order
+    /// and preserve input order for relationships with the same source.
+    #[allow(clippy::too_many_arguments)]
+    pub fn try_from_inputs(
+        config: GraphStoreConfig,
+        identity: GraphSnapshotIdentity,
+        database_info: DatabaseInfo,
+        schema: GraphSchema,
+        capabilities: Capabilities,
+        node_ids: impl IntoIterator<Item = impl Into<OriginalNodeId>>,
+        relationships: impl IntoIterator<Item = TypedRelationshipInput>,
+        inverse_indexed_types: &HashSet<RelationshipType>,
+    ) -> GraphStoreResult<Self> {
+        if identity.graph_name().value().is_empty() || identity.snapshot_id().is_empty() {
+            return Err(GraphStoreError::InvalidOperation(
+                "graph snapshot requires a graph name and snapshot ID".to_owned(),
+            ));
+        }
+        let id_map = SimpleIdMap::try_from_original_ids(node_ids)
+            .map_err(|error| GraphStoreError::InvalidOperation(error.to_string()))?;
+        let resolve = |id| {
+            id_map.to_mapped_node_id(id).ok_or_else(|| {
+                GraphStoreError::InvalidOperation(format!("unknown original node ID {id}"))
+            })
+        };
+        let mut edges_by_type: HashMap<_, Vec<_>> = HashMap::new();
+        for edge in relationships {
+            edges_by_type
+                .entry(edge.relationship_type)
+                .or_default()
+                .push((resolve(edge.source)?, resolve(edge.target)?));
+        }
+
+        let mut topologies = HashMap::with_capacity(edges_by_type.len());
+        for (kind, edges) in edges_by_type {
+            let mut outgoing = vec![Vec::new(); id_map.node_count()];
+            let mut incoming = inverse_indexed_types
+                .contains(&kind)
+                .then(|| vec![Vec::new(); id_map.node_count()]);
+            for (source, target) in edges {
+                // The ID map assigned these IDs from the same node domain.
+                outgoing[source.to_usize().expect("mapped source index")].push(target);
+                if let Some(incoming) = &mut incoming {
+                    incoming[target.to_usize().expect("mapped target index")].push(source);
+                }
+            }
+            let topology = RelationshipTopology::try_new(outgoing, incoming)
+                .map_err(|error| GraphStoreError::InvalidOperation(error.to_string()))?;
+            topologies.insert(kind, topology);
+        }
+
+        let mut store = Self::try_new(
+            config,
+            identity.graph_name().clone(),
+            database_info,
+            schema,
+            capabilities,
+            id_map,
+            topologies,
+        )?;
+        store.creation_time = identity.created_at();
+        store.modification_time = identity.created_at();
+        store.source_snapshot = Some(identity);
+        Ok(store)
+    }
+
+    /// The input snapshot recorded when the store was loaded.
+    pub fn source_snapshot(&self) -> Option<&GraphSnapshotIdentity> {
+        self.source_snapshot.as_ref()
     }
 
     /// Builds a [`DefaultGraph`] view over the current store contents.
@@ -477,7 +550,7 @@ impl DefaultGraphStore {
                 continue;
             }
 
-            let outgoing = topology.outgoing_lists().to_vec();
+            let outgoing = topology.outgoing_lists().map(<[_]>::to_vec).collect();
             let mut incoming: Vec<Vec<MappedNodeId>> = vec![Vec::new(); node_count];
 
             for source in 0..node_count {
@@ -705,14 +778,12 @@ impl DefaultGraphStore {
             HashMap::new();
 
         for (rel_type, topology) in &self.relationship_topologies {
-            let outgoing_lists = topology.outgoing_lists();
-
             // Compute in/out degrees and unique successor (when out_degree==1).
             let mut out_degree: Vec<usize> = vec![0; node_count];
             let mut in_degree: Vec<usize> = vec![0; node_count];
             let mut succ: Vec<Option<MappedNodeId>> = vec![None; node_count];
 
-            for (u, neighbors) in outgoing_lists.iter().enumerate() {
+            for (u, neighbors) in topology.outgoing_lists().enumerate() {
                 out_degree[u] = neighbors.len();
                 if neighbors.len() == 1 {
                     succ[u] = Some(neighbors[0]);
@@ -793,7 +864,7 @@ impl DefaultGraphStore {
 
             // Rebuild outgoing adjacency, skipping removed unique edges and adding collapsed edges.
             let mut new_outgoing: Vec<Vec<MappedNodeId>> = vec![Vec::new(); node_count];
-            for (u, neighbors) in outgoing_lists.iter().enumerate() {
+            for (u, neighbors) in topology.outgoing_lists().enumerate() {
                 if out_degree[u] == 1 && remove_unique_outgoing[u] {
                     continue;
                 }
@@ -2224,7 +2295,7 @@ fn orient_topology(
     let node_count = topology.node_capacity();
     let mut buckets = vec![Vec::<(MappedNodeId, RelationshipIndex)>::new(); node_count];
 
-    for (source_index, targets) in topology.outgoing_lists().iter().enumerate() {
+    for (source_index, targets) in topology.outgoing_lists().enumerate() {
         let source = MappedNodeId::try_from(source_index)
             .expect("validated topology node capacity must fit mapped ID space");
         for (neighbor_offset, &target) in targets.iter().enumerate() {

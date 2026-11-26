@@ -141,12 +141,11 @@ impl GraphViewSpec {
 /// - **Topology**: Manages relationship connectivity
 /// - **Graph**: Provides filtered views of the data
 ///
-/// # Bootstrap ownership
+/// # Snapshot ownership
 ///
 /// `Send + Sync` permits immutable sharing of a store. Mutating methods require an
 /// exclusive `&mut self`; shared catalog mutation is implemented by replacing a
 /// successor snapshot rather than by locking or mutating through a shared handle.
-/// Persistent and production-scale ownership semantics belong to CoreGraphStore.
 pub trait GraphStore: Send + Sync {
     // =============================================================================
     // Database & Metadata

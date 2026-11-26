@@ -54,15 +54,21 @@ impl fmt::Display for RelationshipTopologyError {
 
 impl Error for RelationshipTopologyError {}
 
-/// In-memory adjacency representation used by the default graph implementation.
+/// In-memory compressed sparse row adjacency used by the default graph.
 #[derive(Debug, Clone)]
 pub struct RelationshipTopology {
-    outgoing: Vec<Vec<MappedNodeId>>,
-    incoming: Option<Vec<Vec<MappedNodeId>>>,
-    incoming_relationship_indices: Option<Vec<Vec<RelationshipIndex>>>,
+    outgoing: Vec<MappedNodeId>,
+    inverse: Option<InverseTopology>,
     offsets: Vec<usize>,
     relationship_count: usize,
     has_parallel_edges: bool,
+}
+
+#[derive(Debug, Clone)]
+struct InverseTopology {
+    offsets: Vec<usize>,
+    neighbors: Vec<MappedNodeId>,
+    relationship_indices: Vec<RelationshipIndex>,
 }
 
 impl RelationshipTopology {
@@ -99,14 +105,16 @@ impl RelationshipTopology {
                     .ok_or(RelationshipTopologyError::RelationshipCountOverflow)?;
                 let relationship_index = RelationshipIndex::try_from(physical_index)
                     .map_err(|_| RelationshipTopologyError::RelationshipCountOverflow)?;
-                relationship_indices
-                    .entry((source, target))
-                    .or_default()
-                    .push_back(relationship_index);
+                if incoming.is_some() {
+                    relationship_indices
+                        .entry((source, target))
+                        .or_default()
+                        .push_back(relationship_index);
+                }
             }
         }
 
-        let incoming_relationship_indices = if let Some(incoming_lists) = incoming.as_ref() {
+        let inverse = if let Some(incoming_lists) = incoming {
             if incoming_lists.len() != node_count {
                 return Err(RelationshipTopologyError::InverseNodeCountMismatch {
                     outgoing: node_count,
@@ -114,12 +122,14 @@ impl RelationshipTopology {
                 });
             }
 
-            let mut inverse_indices = Vec::with_capacity(node_count);
-            for (target_index, sources) in incoming_lists.iter().enumerate() {
+            let mut inverse_offsets = Vec::with_capacity(node_count + 1);
+            inverse_offsets.push(0);
+            let mut neighbors = Vec::new();
+            let mut inverse_indices = Vec::new();
+            for (target_index, sources) in incoming_lists.into_iter().enumerate() {
                 let target = MappedNodeId::try_from(target_index)
                     .map_err(|_| RelationshipTopologyError::RelationshipCountOverflow)?;
-                let mut row_indices = Vec::with_capacity(sources.len());
-                for &source in sources {
+                for source in sources {
                     let relationship_index = relationship_indices
                         .get_mut(&(source, target))
                         .and_then(VecDeque::pop_front)
@@ -127,9 +137,10 @@ impl RelationshipTopology {
                             source,
                             target,
                         })?;
-                    row_indices.push(relationship_index);
+                    neighbors.push(source);
+                    inverse_indices.push(relationship_index);
                 }
-                inverse_indices.push(row_indices);
+                inverse_offsets.push(neighbors.len());
             }
 
             if let Some((&(source, target), _)) = relationship_indices
@@ -141,7 +152,11 @@ impl RelationshipTopology {
                     target,
                 });
             }
-            Some(inverse_indices)
+            Some(InverseTopology {
+                offsets: inverse_offsets,
+                neighbors,
+                relationship_indices: inverse_indices,
+            })
         } else {
             None
         };
@@ -154,9 +169,8 @@ impl RelationshipTopology {
         });
 
         Ok(Self {
-            outgoing,
-            incoming,
-            incoming_relationship_indices,
+            outgoing: outgoing.into_iter().flatten().collect(),
+            inverse,
             offsets,
             relationship_count,
             has_parallel_edges,
@@ -179,9 +193,7 @@ impl RelationshipTopology {
 
     /// Returns the outgoing adjacency for the given node, if available.
     pub fn outgoing(&self, node: MappedNodeId) -> Option<&[MappedNodeId]> {
-        self.outgoing
-            .get(node.to_usize()?)
-            .map(|neighbors| neighbors.as_slice())
+        self.outgoing.get(row(&self.offsets, node)?)
     }
 
     pub fn relationship_index(
@@ -189,51 +201,54 @@ impl RelationshipTopology {
         source: MappedNodeId,
         neighbor_offset: usize,
     ) -> Option<RelationshipIndex> {
-        let source_index = source.to_usize()?;
-        let row_start = *self.offsets.get(source_index)?;
-        let row_end = *self.offsets.get(source_index.checked_add(1)?)?;
-        let physical_index = row_start.checked_add(neighbor_offset)?;
-        (physical_index < row_end)
+        let row = row(&self.offsets, source)?;
+        let physical_index = row.start.checked_add(neighbor_offset)?;
+        (physical_index < row.end)
             .then(|| RelationshipIndex::try_from(physical_index).ok())
             .flatten()
     }
 
     /// Returns all outgoing adjacency lists.
-    pub fn outgoing_lists(&self) -> &[Vec<MappedNodeId>] {
-        &self.outgoing
+    pub fn outgoing_lists(&self) -> impl ExactSizeIterator<Item = &[MappedNodeId]> {
+        self.offsets
+            .windows(2)
+            .map(|bounds| &self.outgoing[bounds[0]..bounds[1]])
     }
 
     /// Returns the incoming adjacency for the given node when an inverse index exists.
     pub fn incoming(&self, node: MappedNodeId) -> Option<&[MappedNodeId]> {
-        self.incoming
-            .as_ref()
-            .and_then(|lists| lists.get(node.to_usize()?))
-            .map(|neighbors| neighbors.as_slice())
+        let inverse = self.inverse.as_ref()?;
+        inverse.neighbors.get(row(&inverse.offsets, node)?)
     }
 
     pub fn incoming_relationship_indices(
         &self,
         node: MappedNodeId,
     ) -> Option<&[RelationshipIndex]> {
-        self.incoming_relationship_indices
-            .as_ref()
-            .and_then(|indices| indices.get(node.to_usize()?))
-            .map(Vec::as_slice)
+        let inverse = self.inverse.as_ref()?;
+        inverse
+            .relationship_indices
+            .get(row(&inverse.offsets, node)?)
     }
 
     /// Returns true when an inverse index is available.
     pub fn is_inverse_indexed(&self) -> bool {
-        self.incoming.is_some()
+        self.inverse.is_some()
     }
 
     /// Returns the total number of nodes tracked by this topology.
     pub fn node_capacity(&self) -> usize {
-        self.outgoing.len()
+        self.offsets.len() - 1
     }
 
     pub fn neighbor_cursor(self: &Arc<Self>) -> TopologyNeighborCursor {
         TopologyNeighborCursor::new(Arc::clone(self))
     }
+}
+
+fn row(offsets: &[usize], node: MappedNodeId) -> Option<std::ops::Range<usize>> {
+    let index = node.to_usize()?;
+    Some(*offsets.get(index)?..*offsets.get(index.checked_add(1)?)?)
 }
 
 #[cfg(test)]

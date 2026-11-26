@@ -16,9 +16,9 @@ use std::time::Duration;
 
 /// Path finding algorithm result
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PathFindingResult {
+pub struct PathFindingResult<NodeId = u64> {
     /// Paths found during execution
-    pub paths: Vec<PathResult>,
+    pub paths: Vec<PathResult<NodeId>>,
     /// Statistical summary
     pub statistics: Option<StatisticalSummary>,
     /// Histogram of path costs
@@ -32,15 +32,27 @@ pub struct PathFindingResult {
 /// Path finding result builder (family-level alias).
 ///
 /// Prefer this name for pathfinding algorithms (e.g., Bellman-Ford, Dijkstra).
-pub type PathFindingResultBuilder = PathResultBuilder;
+pub type PathFindingResultBuilder<NodeId = u64> = PathResultBuilder<NodeId>;
 
-/// Path result for individual paths
+/// Individual path over one node ID domain. The default is the numeric row
+/// format used by existing procedure and application callers.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PathResult {
-    pub source: u64,
-    pub target: u64,
-    pub path: Vec<u64>,
+pub struct PathResult<NodeId = u64> {
+    pub source: NodeId,
+    pub target: NodeId,
+    pub path: Vec<NodeId>,
     pub cost: f64,
+}
+
+impl From<PathResult<MappedNodeId>> for PathResult {
+    fn from(result: PathResult<MappedNodeId>) -> Self {
+        Self {
+            source: result.source.get(),
+            target: result.target.get(),
+            path: result.path.into_iter().map(MappedNodeId::get).collect(),
+            cost: result.cost,
+        }
+    }
 }
 
 /// Path finding result builder
@@ -49,8 +61,8 @@ pub struct PathResult {
 ///
 /// Provides result building for path finding algorithms with histogram computation
 /// and path statistics.
-pub struct PathResultBuilder {
-    paths: Option<Vec<PathResult>>,
+pub struct PathResultBuilder<NodeId = u64> {
+    paths: Option<Vec<PathResult<NodeId>>>,
     statistics: Option<StatisticalSummary>,
     histogram: Option<Histogram>,
     metadata: Option<ExecutionMetadata>,
@@ -59,7 +71,7 @@ pub struct PathResultBuilder {
     post_processing_millis: i64,
 }
 
-impl PathResultBuilder {
+impl<NodeId> PathResultBuilder<NodeId> {
     /// Create a new path result builder
     pub fn new() -> Self {
         Self {
@@ -74,7 +86,7 @@ impl PathResultBuilder {
     }
 
     /// Set pre-computed paths
-    pub fn with_paths(mut self, paths: Vec<PathResult>) -> Self {
+    pub fn with_paths(mut self, paths: Vec<PathResult<NodeId>>) -> Self {
         self.paths = Some(paths);
         self
     }
@@ -98,8 +110,8 @@ impl PathResultBuilder {
     }
 }
 
-impl ResultBuilder<PathFindingResult> for PathResultBuilder {
-    fn build(mut self) -> Result<PathFindingResult, ResultBuilderError> {
+impl<NodeId> ResultBuilder<PathFindingResult<NodeId>> for PathResultBuilder<NodeId> {
+    fn build(mut self) -> Result<PathFindingResult<NodeId>, ResultBuilderError> {
         use std::time::Instant;
 
         let post_processing_start = Instant::now();
@@ -160,24 +172,24 @@ impl ResultBuilder<PathFindingResult> for PathResultBuilder {
     }
 }
 
-impl Default for PathResultBuilder {
+impl<NodeId> Default for PathResultBuilder<NodeId> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-pub fn build_path_relationship_store(
+pub fn build_path_relationship_store<NodeId: Copy + Into<MappedNodeId>>(
     graph_store: &DefaultGraphStore,
     relationship_type: &str,
-    paths: &[PathResult],
+    paths: &[PathResult<NodeId>],
 ) -> Result<Arc<DefaultGraphStore>, AlgorithmError> {
     let node_count = graph_store.node_count();
     let mut outgoing: Vec<Vec<MappedNodeId>> = vec![Vec::new(); node_count];
     let mut costs_by_source: Vec<Vec<f64>> = vec![Vec::new(); node_count];
 
     for path in paths {
-        let source_id = MappedNodeId::new(path.source);
-        let target_id = MappedNodeId::new(path.target);
+        let source_id = path.source.into();
+        let target_id = path.target.into();
         let Some(source) = source_id.to_usize() else {
             continue;
         };

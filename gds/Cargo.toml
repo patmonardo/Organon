@@ -149,6 +149,9 @@ regex = "1.10"
 either = "1.10"
 sha2 = "0.10"
 
+[dev-dependencies]
+relate = "1.3.0"
+
 [features]
 default = ["dataset", "graphframe"]
 node = ["dep:napi", "dep:napi-derive"]

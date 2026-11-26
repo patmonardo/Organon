@@ -296,8 +296,7 @@ impl GraphTaskRuntimeProfile {
 
 impl GraphTaskDaemonRuntimeBundle {
     pub fn for_profile(store: Arc<DefaultGraphStore>, profile: GraphTaskRuntimeProfile) -> Self {
-        // Profile-specific runtime specialization is centralized here so
-        // enterprise CoreGraphStore wiring can evolve without daemon API churn.
+        // Centralize profile-specific runtime specialization here.
         match profile {
             GraphTaskRuntimeProfile::Analytics
             | GraphTaskRuntimeProfile::Pipelines

@@ -4,6 +4,33 @@ This directory is the new Doctrine-aligned runnable curriculum. The archived
 pre-Doctrine examples live in `gds/examples.old` and are preserved as historical
 source material.
 
+## Relate experiment
+
+The GDS Kernel uses Relate 1.3.0 as a development dependency for this probe.
+The probe creates a small in-memory property graph through `relate::Database`
+and checks one-hop and two-hop Cypher matches. It prints the name of Organon's
+`GraphStoreRead` trait. The Cypher queries use the embedded Relate connection.
+
+```sh
+cargo run --locked -p gds --example relate_dependency_probe
+```
+
+The separate [Relate CLI](https://relatedb.ai/docs/reference/cli/serve/) can
+serve a fresh in-memory store over Bolt and HTTP on loopback.
+
+```sh
+relate serve --database :memory: --bolt 7687 --http 7474
+```
+
+In another terminal, send a Cypher statement to the HTTP endpoint. Use the
+password that Relate prints at startup with its default authentication.
+
+```sh
+curl --fail-with-body -u relate -H 'Content-Type: application/json' \
+  --data '{"statement":"RETURN 1 AS n"}' \
+  http://127.0.0.1:7474/db/neo4j/query/v2
+```
+
 ## Naming Contract
 
 New examples use short Doctrine names. Do not use the old `collections_` prefix.

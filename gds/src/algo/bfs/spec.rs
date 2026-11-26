@@ -171,17 +171,7 @@ pub struct BfsMutateResult {
     pub updated_store: std::sync::Arc<crate::types::prelude::DefaultGraphStore>,
 }
 
-fn spec_path_to_core(source: MappedNodeId, target: MappedNodeId, depth: f64) -> PathResult {
-    let target_u64 = target.get();
-    PathResult {
-        source: source.get(),
-        target: target_u64,
-        path: vec![target_u64],
-        cost: depth,
-    }
-}
-
-fn result_paths(result: &BfsResult, source_node: MappedNodeId) -> Vec<PathResult> {
+fn result_paths(result: &BfsResult, source_node: MappedNodeId) -> Vec<PathResult<MappedNodeId>> {
     result
         .visited_nodes
         .iter()
@@ -193,7 +183,12 @@ fn result_paths(result: &BfsResult, source_node: MappedNodeId) -> Vec<PathResult
                 .get(index)
                 .copied()
                 .unwrap_or(index as f64);
-            spec_path_to_core(source_node, node_id, depth)
+            PathResult {
+                source: source_node,
+                target: node_id,
+                path: vec![node_id],
+                cost: depth,
+            }
         })
         .collect()
 }
@@ -231,7 +226,7 @@ impl BfsResultBuilder {
     }
 
     pub fn build_pathfinding_result(self) -> Result<PathFindingResult, AlgorithmError> {
-        let paths = result_paths(&self.result, self.source_node);
+        let paths = self.paths();
 
         let mut additional = HashMap::new();
         additional.insert(
@@ -255,6 +250,13 @@ impl BfsResultBuilder {
     }
 
     pub fn paths(&self) -> Vec<PathResult> {
+        self.mapped_paths()
+            .into_iter()
+            .map(PathResult::from)
+            .collect()
+    }
+
+    pub fn mapped_paths(&self) -> Vec<PathResult<MappedNodeId>> {
         result_paths(&self.result, self.source_node)
     }
 

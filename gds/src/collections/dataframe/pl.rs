@@ -18,6 +18,6 @@ pub use polars::df;
 pub use polars_utils::pl_path::PlRefPath;
 pub use polars::prelude::{
     AnyValue, BooleanChunked, BooleanFunction, Column, DataFrame, DataType, Expr, Field, FunctionExpr, JoinArgs, JoinCoalesce,
-    LazyFrame, LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema,
+    IdxCa, IdxSize, LazyFrame, LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema,
     SchemaRef, Series, StringFunction,
 };
