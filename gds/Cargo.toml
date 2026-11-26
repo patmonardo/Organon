@@ -11,6 +11,11 @@ name = "gds"
 crate-type = ["cdylib", "rlib"]
 doctest = false
 
+[[bin]]
+name = "workbench"
+path = "src/bin/workbench.rs"
+required-features = ["workbench"]
+
 [dependencies]
 # Node/N-API bindings are only needed when building the Node addon surface.
 # Keeping them behind a feature avoids requiring a Node host runtime for
@@ -156,6 +161,9 @@ dataset = []
 # Example-facing ML guard. The ML modules are compiled as part of the crate today,
 # but examples use this feature cfg to switch between smoke text and full demos.
 ml = []
+
+# Build the interactive CLI only when explicitly requested.
+workbench = []
 
 # GraphFrame surface (GraphStore-directed internal DSL + runtime frame).
 # Enabled by default; retained as an explicit feature for downstream feature sets.
