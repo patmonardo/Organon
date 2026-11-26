@@ -113,7 +113,7 @@ binding to a judgment that can be reopened and inspected.
 | How do we bind Nodes and follow Links? | [Nodes](../examples/dataset_gql_nodes.rs), [Links](../examples/dataset_gql_links.rs), [expressions](../examples/dataset_gql_expressions.rs) |
 | What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples/dataset_gql_write_set.rs), [Node table CRUD](../examples/dataset_gql_crud.rs), [Link table CRUD](../examples/dataset_gql_link_crud.rs) |
 | What determines a Feature's admission or realization? | [MetaFrame mediation](../examples/dataset_gql_metaframe.rs), [appropriateness](../examples/dataset_gql_ml_appropriateness.rs), [policies](../examples/dataset_gql_ml_policies.rs), [Form revision](../examples/dataset_gql_ml_form_revision.rs), [two Bases](../examples/dataset_gql_ml_two_bases.rs) |
-| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_gql_metaframe_saved.rs), [LogicFrame save and verification](../examples/dataset_logic_gql.rs) |
+| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_gql_metaframe_saved.rs), [LogicFrame save and verification](../examples/dataset_gql_logic.rs) |
 
 The write-set lesson applies create, update, and delete batches to an in-memory
 graph, reads each result through GQL, and separately saves each version as a pair

@@ -1,11 +1,17 @@
 //! Logic: actual module admission, Corpus truth, proof attempts and GQL receipts.
 //! Question: How do we follow the evidence for a saved Logic judgment?
 //! Query Corpus, Language, and Logic in RAM, then ask the same questions on disk.
-//! cargo run -p gds --example dataset_logic_gql
+//! Layer: Logic. Target: conceptual validity and reproducible proof evidence.
+//! cargo run -p gds --example dataset_gql_logic
 //! Saves a fresh .frame under the system temp directory for inspection.
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    core::{folder::FrameFolder, frame::ConceptDriver, taxonomy::Taxonomy},
+    base_frame::{graph_source::GraphSources, statement::Statement},
+    core::{
+        folder::FrameFolder,
+        frame::{ConceptDriver, ConceptFrames},
+        taxonomy::Taxonomy,
+    },
     corpus::{Corpus, CorpusFrames, LayerForm, ValueReading},
     dsl::functions::graph::{gql_col, matching, node, outgoing},
     language::{
@@ -20,6 +26,74 @@ use gds::collections::dataset::{
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
 use gds::{gql_return, meta_frame};
 use std::collections::HashMap;
+
+fn stage_report(sources: GraphSources) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    sources.collect_graph()?;
+    let components = gql_return!(matching(node("f").with_label("LogicFrame"), [
+        outgoing("r", node("component")),
+    ]); f.beginning as beginning, f.end as end, r.kind as relation, component.label as component);
+    let judgments = gql_return!(matching(node("f").with_label("LogicFrame"), [
+        outgoing("l", node("logic").with_label("Logic")).with_type("HAS_LOGIC"),
+        outgoing("j", node("judgment").with_label("ModuleJudgment")).with_type("HAS_JUDGMENT"),
+        outgoing("m", node("module").with_label("LanguageModule")).with_type("JUDGES_MODULE"),
+    ]); module.name as module, module.kind as kind, judgment.status as status);
+    let grounds = gql_return!(matching(node("f").with_label("LogicFrame"), [
+        outgoing("l", node("logic").with_label("Logic")).with_type("HAS_LOGIC"),
+        outgoing("p", node("proof").with_label("ProofAttempt")).with_type("HAS_PROOF"),
+        outgoing("b", node("basis").with_label("PremiseBasis")).with_type("USES_PREMISES"),
+        outgoing("r", node("layer").with_label("Layer")).with_type("REFERENCES_LAYER"),
+    ]); proof.goal as goal, proof.proved as proved, layer.name as corpus_layer,
+        basis.premise_count as premise_count);
+    let dyad = gql_return!(matching(node("f").with_label("LogicFrame"), [
+        outgoing("d", node("dyad").with_label("Dyad")).with_type("HAS_DYAD"),
+        outgoing("r", node("member")),
+    ]); r.kind as relation, member.label as frame, member.beginning as beginning, member.end as end);
+    let mut fingerprints = Vec::new();
+    for (title, query, expected) in [
+        ("LogicFrame and what it holds", components, 4),
+        ("The BaseFrame–MetaFrame Dyad", dyad, 2),
+        ("Logic judgments of Language modules", judgments, 3),
+        ("Proof attempts and their recorded Corpus layer", grounds, 2),
+    ] {
+        let result = Statement::new(query, sources.clone()).run_base(None, None)?;
+        assert_eq!(result.row_count(), expected, "{title}");
+        println!("{title}\n{}", result.dataframe().dataframe());
+        fingerprints.push(result.fingerprint());
+    }
+    Ok(fingerprints)
+}
+
+fn proof_evidence(frames: &ConceptFrames) -> Result<[String; 2], Box<dyn std::error::Error>> {
+    let basis_query = gql_return!(matching(node("p").with_label("ProofAttempt"), [
+        outgoing("r", node("b").with_label("PremiseBasis")).with_type("USES_PREMISES"),
+    ]); p.position as attempt, p.goal as goal, p.proved as proved, p.gave_up as gave_up,
+        b.id as basis, b.layer as layer, b.premise_count as premise_count);
+    let basis = frames.query::<LogicFrames>("proof_evidence", basis_query, None)?;
+    assert_eq!(basis.row_count(), 2);
+    let ids = basis.node().property("basis")?;
+    assert_eq!(ids.str()?.get(0), ids.str()?.get(1));
+    let proved = basis.node().property("proved")?;
+    let outcomes: Vec<_> = proved.bool()?.into_iter().collect();
+    assert!(outcomes.contains(&Some(true)) && outcomes.contains(&Some(false)));
+    println!(
+        "Two attempts share a recorded premise basis\n{}",
+        basis.dataframe().dataframe()
+    );
+    let counts = basis.node().property("premise_count")?;
+    println!("Premise counts in table order\n{counts}");
+
+    let trace_query = gql_return!(matching(
+        node("p").with_label("ProofAttempt").with_property("goal", lit("all x.(NN(x) -> word(x))")), [
+        outgoing("r", node("line").with_label("TraceLine")).with_type("HAS_TRACE_LINE"),
+    ]); line.position as line, line.text as prover_output);
+    let trace = frames.query::<LogicFrames>("proof_evidence", trace_query, None)?;
+    assert!(trace.row_count() > 0);
+    println!(
+        "Prover output for the first goal, with original line positions\n{}",
+        trace.dataframe().dataframe()
+    );
+    Ok([basis.fingerprint(), trace.fingerprint()])
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("1. Logic judges Language against Corpus evidence.");
@@ -210,6 +284,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .dataframe()
     );
     println!("GQL inspected receipts. Those reads did not re-admit modules or re-run proofs.");
+    println!("\nFollow the attempts to their premise basis and inspect the stored prover output.");
+    let live_evidence = proof_evidence(&frames)?;
+    println!("\nRead the whole LogicFrame as one Stage graph.");
+    let live_stage = stage_report(frame.stage_sources()?)?;
 
     println!("\n4. Reconstruct the records, then explicitly replay each proof attempt.");
     let restored = LogicFrames::from_frames(&frames)?;
@@ -242,6 +320,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Recorded proof outcomes:\n{}",
         proofs.dataframe().dataframe()
     );
+    let saved_evidence = proof_evidence(&logic)?;
+    assert_eq!(live_evidence, saved_evidence);
+    println!("Live and saved proof evidence queries agree.");
+    let reopened_stage = stage_report(LogicFrame::saved_stage_sources(&folder, saved_stage)?)?;
+    assert_eq!(live_stage, reopened_stage);
+    println!("All four LogicFrame Stage queries match after reopening.");
     println!("The query reads recorded outcomes. Verification uses Corpus and Language to check their grounds.");
     println!("Saved Dataset: {}", output.display());
     println!(

@@ -229,10 +229,11 @@ impl ConceptDriver for CorpusFrames {
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
     {
-        if view != "provenance" {
-            return Err(refused(format!("unknown graph view `{view}`")));
+        match view {
+            "provenance" => provenance_graph(frames, false),
+            "layer_form" => provenance_graph(frames, true),
+            _ => Err(refused(format!("unknown graph view `{view}`"))),
         }
-        provenance_graph(frames)
     }
 }
 
@@ -240,8 +241,7 @@ fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(CorpusFrames::CONCEPT, ground)
 }
 
-/// One occurrence in the read-only provenance projection. Additional Document
-/// Features, working text and taxonomy tables stay in their Object Frames.
+/// One occurrence in the read-only Corpus projection.
 struct ProvenanceNode {
     id: String,
     label: &'static str,
@@ -262,6 +262,7 @@ impl ProvenanceNode {
 
 fn provenance_graph(
     frames: &ConceptFrames,
+    include_forms: bool,
 ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
     use crate::collections::dataset::base_frame::graph_source::{
         GraphSources, LinkSource, NodeSource,
@@ -339,6 +340,31 @@ fn provenance_graph(
         layers.insert(name.clone());
         links.push(("corpus".into(), "HAS_LAYER", id));
     }
+    let mut forms = BTreeMap::new();
+    // Sort identities are local to a layer, even when two tagsets use the same names.
+    let sort_id = |layer: &str, sort: &str| format!("sort:{}:{layer}:{sort}", layer.len());
+    if include_forms {
+        for form in &component.layers {
+            let layer = form.layer();
+            let layer_id = format!("layer:{layer}");
+            forms.insert(layer, form);
+            for sort in form.taxonomy().sorts() {
+                let id = sort_id(layer, sort);
+                let mut node = ProvenanceNode::new(id.clone(), "Sort");
+                node.text.extend([("name", sort.clone()), ("layer", layer.to_owned())]);
+                nodes.push(node);
+                links.push((layer_id.clone(), "HAS_SORT", id));
+            }
+            links.push((layer_id, "LICENSES_SORT", sort_id(layer, form.licensed())));
+            for (child, parent) in form.taxonomy().dag().edges() {
+                links.push((
+                    sort_id(layer, &child),
+                    "SUBTYPE_OF",
+                    sort_id(layer, &parent),
+                ));
+            }
+        }
+    }
     let rows = frames.rows(c, ANNOTATIONS)?;
     let columns = [
         "document",
@@ -385,6 +411,13 @@ fn provenance_graph(
         for column in columns {
             node.text.insert(column, texts[column][i].clone());
         }
+        if let Some(form) = forms.get(layer.as_str()) {
+            let sort = form.read_sort(&texts["value"][i]);
+            node.text.insert("read_sort", sort.to_owned());
+            if form.taxonomy().contains(sort) {
+                links.push((id.clone(), "READS_AS", sort_id(layer, sort)));
+            }
+        }
         node.numbers
             .extend([("span_start", starts[i]), ("span_end", ends[i])]);
         nodes.push(node);
@@ -394,7 +427,7 @@ fn provenance_graph(
     let mut table = Table::new(c)
         .text("id", nodes.iter().map(|n| n.id.clone()))
         .text("label", nodes.iter().map(|n| n.label));
-    for property in [
+    let properties = [
         "name",
         "fileid",
         "hash",
@@ -410,7 +443,11 @@ fn provenance_graph(
         "licensed",
         "reading",
         "separator",
-    ] {
+    ];
+    for property in properties
+        .into_iter()
+        .chain(include_forms.then_some("read_sort"))
+    {
         table = table.opt_text(
             property,
             nodes
@@ -532,6 +569,43 @@ mod tests {
         assert!(tampered
             .query::<CorpusFrames>("provenance", query, None)
             .is_err());
+    }
+
+    #[test]
+    fn layer_form_view_preserves_an_annotation_whose_reading_has_no_sort_node() {
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+
+        let frames = tagged().frames().unwrap();
+        let annotations = frames.get(ANNOTATIONS).unwrap();
+        let frames = frames.replacing(
+            ANNOTATIONS,
+            annotations
+                .with_columns(&[when(col("value").eq(lit("dog/NN")))
+                    .then(lit("dog/UNLISTED"))
+                    .otherwise(col("value"))
+                    .alias("value")])
+                .unwrap(),
+        );
+        let graph = CorpusFrames::graph_sources(&frames, "layer_form")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        let unknown = graph
+            .nodes()
+            .filter(col("value").eq(lit("dog/UNLISTED")))
+            .unwrap();
+        assert_eq!(unknown.row_count(), 1);
+        let id = unknown.dataframe().column("id").unwrap().str().unwrap().get(0).unwrap();
+        let links = graph
+            .links()
+            .filter(col("kind").eq(lit("READS_AS")).and(col("source").eq(lit(id))))
+            .unwrap();
+        assert_eq!(links.row_count(), 0);
+        let query = crate::gql_return!(matching(node("a").with_label("Annotation")
+            .with_property("value", lit("dog/UNLISTED")), []); a.read_sort as reading);
+        let result = frames.query::<CorpusFrames>("layer_form", query, None).unwrap();
+        let reading = result.node().property("reading").unwrap();
+        assert_eq!(reading.str().unwrap().get(0), Some("UNLISTED"));
     }
 
     #[test]

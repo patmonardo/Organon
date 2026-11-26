@@ -1,0 +1,970 @@
+dataset_gql_crud:
+What does an analytical write leave on disk?
+
+1. CREATE a, then MATCH its title after reopening:
+shape: (1, 1)
+┌───────┐
+│ title │
+│ ---   │
+│ str   │
+╞═══════╡
+│ first │
+└───────┘
+2. UPDATE the title at the same identity:
+shape: (1, 1)
+┌─────────┐
+│ title   │
+│ ---     │
+│ str     │
+╞═════════╡
+│ updated │
+└─────────┘
+3. DELETE a, then MATCH after reopening:
+shape: (0, 1)
+┌───────┐
+│ title │
+│ ---   │
+│ str   │
+╞═══════╡
+└───────┘
+Each write saves the current table. The snapshot sequence lives in the lesson output.
+Parquet file: /tmp/organon-gql-crud-360f660a-22bb-4133-897b-2f3988302ffa.parquet
+dataset_gql_expressions:
+What can a query compute from a graph binding?
+
+Enabled Features with score >= 7; computed name, score * 2 + 1 and name length:
+shape: (1, 3)
+┌──────┬──────────┬───────┐
+│ name ┆ adjusted ┆ chars │
+│ ---  ┆ ---      ┆ ---   │
+│ str  ┆ i64      ┆ u32   │
+╞══════╪══════════╪═══════╡
+│ TAGS ┆ 17       ┆ 4     │
+└──────┴──────────┴───────┘
+TAGS comes from score 8: 8 * 2 + 1 gives 17. Its name has four characters.
+Source properties remain available:
+shape: (3, 5)
+┌─────────────────────────────────┬─────────────┬─────────┬────────┬───────┐
+│ id                              ┆ labels      ┆ enabled ┆ name   ┆ score │
+│ ---                             ┆ ---         ┆ ---     ┆ ---    ┆ ---   │
+│ str                             ┆ list[str]   ┆ bool    ┆ str    ┆ i64   │
+╞═════════════════════════════════╪═════════════╪═════════╪════════╪═══════╡
+│ 5d5bc2c2-c66d-4ecb-870d-a56e3b… ┆ ["Feature"] ┆ true    ┆ words  ┆ 2     │
+│ d1bfc2d9-3a4a-4a94-99a3-a58467… ┆ ["Feature"] ┆ true    ┆ tags   ┆ 8     │
+│ b4f1e10a-0b18-4e23-98c4-07cfc2… ┆ ["Feature"] ┆ false   ┆ syntax ┆ 12    │
+└─────────────────────────────────┴─────────────┴─────────┴────────┴───────┘
+dataset_gql_link_crud:
+What gives a saved relationship its standing?
+
+1. CREATE the USES Link, then traverse it:
+shape: (1, 3)
+┌────────┬─────────┬─────────────┐
+│ origin ┆ note    ┆ destination │
+│ ---    ┆ ---     ┆ ---         │
+│ str    ┆ str     ┆ str         │
+╞════════╪═════════╪═════════════╡
+│ Model  ┆ initial ┆ Feature     │
+└────────┴─────────┴─────────────┘
+2. UPDATE its note. Endpoints and identity stay the same:
+shape: (1, 3)
+┌────────┬─────────┬─────────────┐
+│ origin ┆ note    ┆ destination │
+│ ---    ┆ ---     ┆ ---         │
+│ str    ┆ str     ┆ str         │
+╞════════╪═════════╪═════════════╡
+│ Model  ┆ revised ┆ Feature     │
+└────────┴─────────┴─────────────┘
+A Link to a missing Node is refused: link `bad` has unknown target node `missing`
+3. DELETE the Link, then reopen and traverse:
+shape: (0, 3)
+┌────────┬──────┬─────────────┐
+│ origin ┆ note ┆ destination │
+│ ---    ┆ ---  ┆ ---         │
+│ str    ┆ str  ┆ str         │
+╞════════╪══════╪═════════════╡
+└────────┴──────┴─────────────┘
+The empty result means no matching relationship. The endpoint Nodes remain in their own file.
+Stored in /tmp/organon-link-crud-3ae95788-8289-4375-bc28-b53b2dcfd5fe
+dataset_gql_links:
+How does a relationship guide inquiry?
+
+Graph: a -REFERENCES-> b -REFERENCES-> c; a -MENTIONS-> c.
+
+1. Outgoing typed Link: from a, follow REFERENCES to b.
+shape: (1, 3)
+┌─────────────┬──────┬─────────────┐
+│ origin      ┆ link ┆ destination │
+│ ---         ┆ ---  ┆ ---         │
+│ str         ┆ str  ┆ str         │
+╞═════════════╪══════╪═════════════╡
+│ Concurrency ┆ ab   ┆ Pregel      │
+└─────────────┴──────┴─────────────┘
+
+2. Incoming traversal: from b, follow the same stored Link back to a.
+shape: (1, 2)
+┌─────────────┬──────┐
+│ predecessor ┆ link │
+│ ---         ┆ ---  │
+│ str         ┆ str  │
+╞═════════════╪══════╡
+│ Concurrency ┆ ab   │
+└─────────────┴──────┘
+
+3. Two fixed hops: a -> b -> c, both REFERENCES.
+shape: (1, 3)
+┌─────────────┬────────┬─────────────┐
+│ origin      ┆ via    ┆ destination │
+│ ---         ┆ ---    ┆ ---         │
+│ str         ┆ str    ┆ str         │
+╞═════════════╪════════╪═════════════╡
+│ Concurrency ┆ Pregel ┆ Scratch     │
+└─────────────┴────────┴─────────────┘
+
+4. BaseFrame retains the result Node, deferred Link, and executable Path.
+Path operations: ["Select", "Join", "Select", "DataFrameScan", "Filter", "Join", "Select", "Filter", "DataFrameScan", "Join", "Select", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+Path replay:
+shape: (1, 3)
+┌─────────────┬────────┬─────────────┐
+│ origin      ┆ via    ┆ destination │
+│ ---         ┆ ---    ┆ ---         │
+│ str         ┆ str    ┆ str         │
+╞═════════════╪════════╪═════════════╡
+│ Concurrency ┆ Pregel ┆ Scratch     │
+└─────────────┴────────┴─────────────┘
+The Path Component holds execution state; this RETURN produces columns, not a path-valued result.
+dataset_gql_metaframe:
+How does an ML judgment become queryable?
+
+1. GQL produces the input BaseFrame.
+MATCH (d:Document {status: 'published'}) RETURN d.id AS fileid, d.text
+
+shape: (2, 2)
+┌────────┬──────────┐
+│ fileid ┆ text     │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ a      ┆ concept  │
+│ b      ┆ judgment │
+└────────┴──────────┘
+
+2. Author an ML Plan in terms of its Model and named Features.
+  chars := len_chars(text)
+  lower := lowercase(text)
+  long  := chars > 7
+chars and lower read the same input; long depends on chars.
+We submit long first: Plan will establish the dependency order.
+
+The Model licenses kind=text. A fourth Feature proposes kind=number.
+Its expression is executable; its structural proposal is inappropriate under this Form.
+kind here is a declared Model attribute, not a Polars dtype.
+Plan: select_where(long), then project the named outputs.
+Plan::from_base retains the GQL input's executable Path.
+Feature dependencies: [("long", "chars")]
+
+3. Materialize the Model–Feature Plan.
+Admitted Features: ["long", "lower", "chars"]
+This admission list follows definition order; it is not an execution trace.
+Refusal with its ground:
+shape: (1, 3)
+┌─────────────┬───────────────┬─────────────────────────────────┐
+│ feature     ┆ reason        ┆ ground                          │
+│ ---         ┆ ---           ┆ ---                             │
+│ str         ┆ str           ┆ str                             │
+╞═════════════╪═══════════════╪═════════════════════════════════╡
+│ unsupported ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────────┴───────────────┴─────────────────────────────────┘
+Actual result:
+shape: (1, 4)
+┌────────┬──────────┬───────┬──────────┐
+│ fileid ┆ text     ┆ chars ┆ lower    │
+│ ---    ┆ ---      ┆ ---   ┆ ---      │
+│ str    ┆ str      ┆ u32   ┆ str      │
+╞════════╪══════════╪═══════╪══════════╡
+│ b      ┆ judgment ┆ 8     ┆ judgment │
+└────────┴──────────┴───────┴──────────┘
+judgment has 8 characters and passes long; concept has 7 and does not.
+
+Inspect both sides of this stage without executing it again:
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 350733e32dbf53ec24c97e17544fdf00c003732896619d29d607ff7764484c47
+  End:       47489ae70945b44d661ac3c15ef861b6af09a33c86ac6abbb38f6d298cf72c46
+BaseFrame — realization
+  Node: 1 row(s)
+    fileid: str
+    text: str
+    chars: u32
+    lower: str
+  Link operators: ["HStack", "HStack", "HStack", "Select", "Select", "Filter", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "Select", "Filter", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: text-model
+  Model Form: present
+  Plan: published-text-analysis
+  Authored source: BaseFrame, 2 row(s), with its Path
+  Authored Plan steps: plan: published-text-analysis
+source base(2 rows)
+  0: select_where(long)
+  1: project [fileid, text, chars, lower]
+  Feature decisions (definition order):
+    0: long (Model, Contingent, 1 operation(s)) — admitted
+    1: lower (Model, Contingent, 1 operation(s)) — admitted
+    2: chars (Model, Contingent, 1 operation(s)) — admitted
+    3: unsupported (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `kind` cannot hold `number`
+  Dependency order (derived, includes refused definitions): ["lower", "chars", "long", "unsupported"]
+  Dependencies (reader, provider): [("long", "chars")]
+Recorded decisions and derived dependencies are not a runtime event trace.
+
+4. Query Plan's actual mediation report as a graph.
+MATCH (m:Model)-[:conditions]->(f:Feature)-[:projects]->(p:Plan)
+RETURN m.name, f.name, p.name
+
+shape: (3, 3)
+┌────────────┬─────────┬─────────────────────────┐
+│ model      ┆ feature ┆ plan                    │
+│ ---        ┆ ---     ┆ ---                     │
+│ str        ┆ str     ┆ str                     │
+╞════════════╪═════════╪═════════════════════════╡
+│ text-model ┆ chars   ┆ published-text-analysis │
+│ text-model ┆ long    ┆ published-text-analysis │
+│ text-model ┆ lower   ┆ published-text-analysis │
+└────────────┴─────────┴─────────────────────────┘
+All admitted Features project toward the Plan, including long used for selection.
+
+Now read every Model-conditioned Feature, including the refused one.
+
+shape: (4, 1)
+┌─────────────┐
+│ feature     │
+│ ---         │
+│ str         │
+╞═════════════╡
+│ chars       │
+│ long        │
+│ lower       │
+│ unsupported │
+└─────────────┘
+unsupported remains conditioned by the Model, but has no projects Link to Plan.
+These are the existing report's relations. Querying observes the decisions; it does not make them.
+The view includes binding endpoints, not a complete inventory of every stage Object.
+
+5. Inspect the Polars realization through BaseFrame's Path.
+simple π 4/4 ["fileid", "text", "chars", ... 1 other column]
+  FILTER col("long")
+  FROM
+     WITH_COLUMNS:
+     [[(col("chars")) > (7)].alias("long")] 
+       WITH_COLUMNS:
+       [col("text").str.to_lowercase().alias("lower"), col("text").str.len_chars().alias("chars")] 
+        SELECT [col("n0_id").alias("fileid"), col("n0_text").alias("text")]
+          SELECT [col("id").alias("n0_id"), col("text").alias("n0_text")]
+            FILTER [([(col("status")) ==v ("published")]) & ([(col("label")) == ("Document")])]
+            FROM
+              DF ["id", "label", "text", "status"]; PROJECT["id", "text", "status", "label"] 4/4 COLUMNS
+The Model–Feature Plan remains our authored program. Path retains its lowered computation.
+Replay that Path:
+shape: (1, 4)
+┌────────┬──────────┬───────┬──────────┐
+│ fileid ┆ text     ┆ chars ┆ lower    │
+│ ---    ┆ ---      ┆ ---   ┆ ---      │
+│ str    ┆ str      ┆ u32   ┆ str      │
+╞════════╪══════════╪═══════╪══════════╡
+│ b      ┆ judgment ┆ 8     ┆ judgment │
+└────────┴──────────┴───────┴──────────┘
+No new expression evaluator or storage engine was needed. Nothing was saved to disk.
+dataset_gql_metaframe_saved:
+What can we ask of a saved MetaFrame?
+
+Dataset saved under /tmp/organon-gql-dyad-4448a04e-97a5-43cb-ae61-bc8b4daafc8c for later inspection.
+1. GQL produces a BaseFrame; MetaFrame defines work over that Base.
+GQL input:
+shape: (2, 2)
+┌────────┬──────────┐
+│ fileid ┆ text     │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ a      ┆ concept  │
+│ b      ┆ judgment │
+└────────┴──────────┘
+Realized result:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+
+2. Query the Model–Feature–Plan objects in RAM.
+Model Form licenses these values:
+shape: (1, 2)
+┌─────────────┬─────────┐
+│ attribute   ┆ meaning │
+│ ---         ┆ ---     │
+│ str         ┆ str     │
+╞═════════════╪═════════╡
+│ domain.kind ┆ text    │
+└─────────────┴─────────┘
+Model Seed and Essence attribute edges:
+shape: (2, 5)
+┌─────────┬────────┬───────────┬───────┬───────┐
+│ owner   ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---     ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str     ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═════════╪════════╪═══════════╪═══════╪═══════╡
+│ essence ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ essence ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└─────────┴────────┴───────────┴───────┴───────┘
+Feature DAG: a reader points to its provider.
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+Feature mark trees: parent and child IDs are local to each owner.
+shape: (2, 5)
+┌───────┬────────┬───────────┬───────┬───────┐
+│ owner ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---   ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str   ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═══════╪════════╪═══════════╪═══════╪═══════╡
+│ chars ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ chars ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└───────┴────────┴───────────┴───────┴───────┘
+Authored Plan order:
+shape: (1, 2)
+┌──────────────┬─────────┐
+│ first        ┆ next    │
+│ ---          ┆ ---     │
+│ str          ┆ str     │
+╞══════════════╪═════════╡
+│ select_where ┆ project │
+└──────────────┴─────────┘
+Save this stage through its existing Component drivers.
+Saved folder stage 0; verification passed.
+BaseFrame contributes Node, Link and Path.
+MetaFrame contributes Model, Feature and Plan Objects.
+The instance record is written after the Component files.
+Leaving this scope drops the live graph, MetaFrame, realized stage and folder handle.
+
+3. Open the folder again and reconstruct the saved BaseFrame.
+Saved Node appearance:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+Replayed saved Path:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+Same appearance fingerprint: true
+This Path includes the original GQL selection and Feature/Plan computation.
+Our source here was an in-memory graph snapshot; replay does not fetch a changed graph.
+Other source plans may still refer to external resources.
+
+4. Ask the same questions of the saved Component tables.
+Model Form licenses these values:
+shape: (1, 2)
+┌─────────────┬─────────┐
+│ attribute   ┆ meaning │
+│ ---         ┆ ---     │
+│ str         ┆ str     │
+╞═════════════╪═════════╡
+│ domain.kind ┆ text    │
+└─────────────┴─────────┘
+Model Seed and Essence attribute edges:
+shape: (2, 5)
+┌─────────┬────────┬───────────┬───────┬───────┐
+│ owner   ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---     ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str     ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═════════╪════════╪═══════════╪═══════╪═══════╡
+│ essence ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ essence ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└─────────┴────────┴───────────┴───────┴───────┘
+Feature DAG: a reader points to its provider.
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+Feature mark trees: parent and child IDs are local to each owner.
+shape: (2, 5)
+┌───────┬────────┬───────────┬───────┬───────┐
+│ owner ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---   ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str   ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═══════╪════════╪═══════════╪═══════╪═══════╡
+│ chars ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ chars ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└───────┴────────┴───────────┴───────┴───────┘
+Authored Plan order:
+shape: (1, 2)
+┌──────────────┬─────────┐
+│ first        ┆ next    │
+│ ---          ┆ ---     │
+│ str          ┆ str     │
+╞══════════════╪═════════╡
+│ select_where ┆ project │
+└──────────────┴─────────┘
+These queries read saved definitions and records. The Plan runs in the next step.
+
+5. Resume and author the next MetaFrame over the saved appearance.
+Resumed Model: published-text; Form present: true
+Second result:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ score │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 17    │
+└────────┴──────────┴───────┘
+score is 8 * 2 + 1 = 17.
+This continuation starts at the saved Node appearance, an explicit stage boundary.
+It does not recompose the preceding GQL Path. Use Plan::from_base for explicit Path composition.
+
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: c8b6eeb458941b0f5ea3113c52ae8ebc7a056442534f6612663e8c20c1666dc6
+  End:       4e5fa7f6d7b5c877bc5b6e605a8dab9a9c6bf5f166ef82295bf1c65abdc8fb82
+BaseFrame — realization
+  Node: 1 row(s)
+    fileid: str
+    text: str
+    score: u32
+  Link operators: ["HStack", "DataFrameScan"]
+  Path operators: ["Select", "HStack", "DataFrameScan"]
+MetaFrame — determination
+  Model: scored-text
+  Model Form: present
+  Plan: score-text
+  Authored source: Dataset, 1 row(s)
+  Authored Plan steps: plan: score-text
+source dataset(<unnamed>)
+  0: project [fileid, text, score]
+  Feature decisions (definition order):
+    0: score (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["score"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+
+6. Save the second stage and verify the persisted chain.
+Saved folder stage 1; 2 stages verified.
+Folder stage numbers identify persisted slots; inspection indexes the current in-memory history.
+A resumed process can therefore have local history index 0 at folder stage 1.
+Stage 0 remains addressable after stage 1 is saved.
+Its old Essence becomes the new Model's Seed. Read both stage slots to see the handoff.
+  stage 0 Model published-text started with Seed None and keeps Essence Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))}))
+  stage 1 Model scored-text started with Seed Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))})) and keeps Essence Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))}))
+dataset_gql_ml_appropriateness:
+What makes a Feature appropriate to a Model?
+
+1. GQL supplies two Documents to an ML measurement program.
+shape: (2, 2)
+┌──────────┬──────────┐
+│ document ┆ text     │
+│ ---      ┆ ---      │
+│ str      ┆ str      │
+╞══════════╪══════════╡
+│ a        ┆ café     │
+│ b        ┆ judgment │
+└──────────┴──────────┘
+
+2. The Model's Form licenses unit = characters or bytes.
+  chars proposes [unit=characters]: appropriate to Form
+  bytes proposes [unit=bytes]: appropriate to Form
+  unsupported proposes [unit=syllables]: `unit` cannot hold `syllables`
+  missing proposes [unit=characters]: appropriate to Form
+These checks concern the supplied proposals, not the meaning of their expressions.
+unsupported is a constant placeholder; it does not implement syllable counting.
+
+3. Choose character measurement by submitting chars first.
+No seed is supplied. Its accepted mark establishes unit=characters in accumulated Model content.
+unit is Model-level content here, not a column asserted of each input row.
+Result:
+shape: (2, 3)
+┌──────────┬──────────┬───────┐
+│ document ┆ text     ┆ chars │
+│ ---      ┆ ---      ┆ ---   │
+│ str      ┆ str      ┆ u32   │
+╞══════════╪══════════╪═══════╡
+│ a        ┆ café     ┆ 4     │
+│ b        ┆ judgment ┆ 8     │
+└──────────┴──────────┴───────┘
+café has 4 Unicode scalar values; judgment has 8.
+
+The three refusals have different grounds:
+  bytes — contradicts-essence
+    mark contradicts accumulated essence: [unit=bytes]
+  unsupported — inappropriate
+    not appropriate to the Model's meaning schema: `unit` cannot hold `syllables`
+  missing — unrealizable
+    does not resolve against the frame: not found: unable to find column "absent_text"; valid columns: ["document", "text", "chars"]
+bytes: licensed by Form, but contradicts the already accumulated unit=characters.
+unsupported: unit=syllables is outside the declared Form, even though a constant can execute.
+missing: its unit is appropriate and compatible, but absent_text is not in the input.
+
+4. Read the Model's Form and Feature decisions through GQL.
+Declared Form:
+shape: (2, 2)
+┌───────────┬───────────────────┐
+│ attribute ┆ permitted_meaning │
+│ ---       ┆ ---               │
+│ str       ┆ str               │
+╞═══════════╪═══════════════════╡
+│ unit      ┆ bytes             │
+│ unit      ┆ characters        │
+└───────────┴───────────────────┘
+Recorded decisions:
+shape: (4, 3)
+┌─────────────┬─────────────────────┬─────────────────────────────────┐
+│ feature     ┆ decision            ┆ ground                          │
+│ ---         ┆ ---                 ┆ ---                             │
+│ str         ┆ str                 ┆ str                             │
+╞═════════════╪═════════════════════╪═════════════════════════════════╡
+│ chars       ┆ admitted            ┆ null                            │
+│ bytes       ┆ contradicts-essence ┆ mark contradicts accumulated e… │
+│ unsupported ┆ inappropriate       ┆ not appropriate to the Model's… │
+│ missing     ┆ unrealizable        ┆ does not resolve against the f… │
+└─────────────┴─────────────────────┴─────────────────────────────────┘
+These graph views observe the Form and decisions; they do not decide admission.
+
+5. Give the same bytes Feature a separate Model with the same Form.
+shape: (2, 3)
+┌──────────┬──────────┬───────┐
+│ document ┆ text     ┆ bytes │
+│ ---      ┆ ---      ┆ ---   │
+│ str      ┆ str      ┆ u32   │
+╞══════════╪══════════╪═══════╡
+│ a        ┆ café     ┆ 5     │
+│ b        ┆ judgment ┆ 8     │
+└──────────┴──────────┴───────┘
+Now bytes is admitted. café occupies 5 UTF-8 bytes; judgment occupies 8.
+The Feature is unchanged; its Model context differs.
+To combine both units in one Model, declare separate structural attributes for them.
+A single Model-level unit cannot simultaneously be characters and bytes.
+
+Inspect the character-measurement stage:
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 0c756783cfc5b9b669cc290379ece7a4148432a326833a101a55dc64df03a006
+  End:       347a960a7423e339e2ee0d3a23653de8031dcb582832b1beb875b5cf788274e3
+BaseFrame — realization
+  Node: 2 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "HStack", "Select", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: count-characters
+  Authored source: BaseFrame, 2 row(s), with its Path
+  Authored Plan steps: plan: count-characters
+source base(2 rows)
+  0: project [document, text, chars]
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+    2: unsupported (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `unit` cannot hold `syllables`
+    3: missing (Model, Necessary, 1 operation(s)) — refused: unrealizable: does not resolve against the frame: not found: unable to find column "absent_text"; valid columns: ["document", "text", "chars"]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes", "unsupported", "missing"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+GQL supplied the Base; ML authored the measurements and preserved their grounds.
+Nothing was saved or changed in the source graph.
+dataset_gql_ml_form_revision:
+What changes when we revise a Form?
+
+Original Form licenses characters and bytes. The first proposal establishes characters.
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: document-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: BaseFrame, 1 row(s), with its Path
+  Authored Plan steps: plan: measure-available-text
+source base(1 rows)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ chars │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 4     │
+└──────────┴──────┴───────┘
+
+Propose a Form for UTF-8 storage measurement.
+Compatibility Breaking
+Newly inappropriate ["chars"]
+Newly appropriate []
+This comparison checks marks against Form. The bytes mark was already licensed.
+To find out whether bytes can now appear, adopt the Form and run the Plan again.
+
+Revised Form, same GQL Base and Plan
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       00c6fd82a9c641058a323ef47478e7c568290290287da74956b2b7588cf5bab5
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    bytes: u32
+  Link operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: document-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: BaseFrame, 1 row(s), with its Path
+  Authored Plan steps: plan: measure-available-text
+source base(1 rows)
+  Feature decisions (definition order):
+    0: chars (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `unit` cannot hold `characters`
+    1: bytes (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ bytes │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 5     │
+└──────────┴──────┴───────┘
+Compare the Beginning and End fingerprints, then compare the recorded grounds.
+dataset_gql_ml_policies:
+What does the same Feature recipe determine under two policies?
+
+1. Start with Documents, Topics, and weighted ABOUT Links.
+shape: (4, 5)
+┌─────┬────────┬────────┬───────┬────────┐
+│ id  ┆ source ┆ target ┆ kind  ┆ weight │
+│ --- ┆ ---    ┆ ---    ┆ ---   ┆ ---    │
+│ str ┆ str    ┆ str    ┆ str   ┆ i64    │
+╞═════╪════════╪════════╪═══════╪════════╡
+│ e1  ┆ d1     ┆ t1     ┆ ABOUT ┆ 5      │
+│ e2  ┆ d1     ┆ t1     ┆ ABOUT ┆ 3      │
+│ e3  ┆ d2     ┆ t1     ┆ ABOUT ┆ 4      │
+│ e4  ┆ d2     ┆ t2     ┆ ABOUT ┆ 9      │
+└─────┴────────┴────────┴───────┴────────┘
+
+2. GQL selects relationship occurrences about the Topic named Logic.
+MATCH (d:Document)-[r:ABOUT]->(t:Topic {text: 'Logic'})
+RETURN d.id, t.id, r.id, d.text, r.weight
+
+shape: (3, 5)
+┌──────────┬───────┬──────────┬──────────┬────────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    │
+╞══════════╪═══════╪══════════╪══════════╪════════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      │
+│ d1       ┆ t1    ┆ e2       ┆ judgment ┆ 3      │
+│ d2       ┆ t1    ┆ e3       ┆ concept  ┆ 4      │
+└──────────┴───────┴──────────┴──────────┴────────┘
+d1 occurs twice: e1 and e2 are distinct Links, not duplicate Documents to discard.
+e4 points to Corpus and therefore does not enter this BaseFrame.
+
+3. Define an ML review recipe over those GQL bindings.
+  chars    := character count of text
+  score    := weight * 2 + chars
+  selected := score >= minimum
+The Plan selects by selected and projects the review columns.
+The weights and score are authored review conventions, not truth values.
+No aggregation is implied: each evidence Link is evaluated separately.
+
+4. Reuse the recipe with minimum 14:
+shape: (3, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+│ d1       ┆ t1    ┆ e2       ┆ judgment ┆ 3      ┆ 14    │
+│ d2       ┆ t1    ┆ e3       ┆ concept  ┆ 4      ┆ 15    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+e1 scores 18; e2 scores 14; e3 scores 15. All three qualify.
+
+Reuse it with minimum 16:
+shape: (1, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+Only e1 qualifies. The same Document's e2 occurrence does not.
+Both policies admit the same Feature definitions:
+  broad:   ["selected", "chars", "score"]
+  focused: ["selected", "chars", "score"]
+A row failing selected is filtered by Plan; it is not a refused Feature.
+
+5. Inspect the focused policy and its BaseFrame realization.
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 8bce3311934079960963f5d07f9b0245278aa63e6cb78f3546a95cb18cc051e3
+  End:       eaff91741cc774b84e8b4a7d90e13eb17b7f797fb182f874419fc9105a4c5e9a
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    topic: str
+    evidence: str
+    text: str
+    weight: i64
+    score: i64
+  Link operators: ["HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: topic-review
+  Model Form: not supplied
+  Plan: review-at-least-16
+  Authored source: BaseFrame, 3 row(s), with its Path
+  Authored Plan steps: plan: review-at-least-16
+source base(3 rows)
+  0: select_where(selected)
+  1: project [document, topic, evidence, text, weight, score]
+  Feature decisions (definition order):
+    0: selected (Model, Contingent, 1 operation(s)) — admitted
+    1: chars (Model, Contingent, 1 operation(s)) — admitted
+    2: score (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["chars", "score", "selected"]
+  Dependencies (reader, provider): [("score", "chars"), ("selected", "score")]
+Recorded decisions and derived dependencies are not a runtime event trace.
+Replay its complete Path:
+shape: (1, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+GQL selected the relationship context; ML supplied the review policy.
+The resulting BaseFrame Path retains both computations.
+Original input unchanged: true
+The example saves no files and changes no graph records.
+dataset_gql_ml_two_bases:
+Which conditions come from the Base?
+
+One Model, one Form, one Plan. Only the GQL projection changes.
+
+Document with text
+shape: (1, 2)
+┌──────────┬──────┐
+│ document ┆ text │
+│ ---      ┆ ---  │
+│ str      ┆ str  │
+╞══════════╪══════╡
+│ a        ┆ café │
+└──────────┴──────┘
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "DataFrameScan"]
+  Path operators: ["HStack", "DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: Dataset binding `documents` (resolved input not retained here)
+  Authored Plan steps: plan: measure-available-text
+source var(documents)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ chars │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 4     │
+└──────────┴──────┴───────┘
+
+Document identity only
+shape: (1, 1)
+┌──────────┐
+│ document │
+│ ---      │
+│ str      │
+╞══════════╡
+│ a        │
+└──────────┘
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 8ae292bd8bae0b7acdeb5ee47150043e619b7e1712c181a4f0123d9aa769cfb8
+  End:       8ae292bd8bae0b7acdeb5ee47150043e619b7e1712c181a4f0123d9aa769cfb8
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+  Link operators: ["DataFrameScan"]
+  Path operators: ["DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: Dataset binding `documents` (resolved input not retained here)
+  Authored Plan steps: plan: measure-available-text
+source var(documents)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — refused: unrealizable: does not resolve against the frame: not found: unable to find column "text"; valid columns: ["document"]
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 1)
+┌──────────┐
+│ document │
+│ ---      │
+│ str      │
+╞══════════╡
+│ a        │
+└──────────┘
+
+The missing text accounts for the changed chars decision.
+The bytes proposal conflicts with the prepared character unit in both runs.
+The two Beginning/End pairs describe independent executions of the same Plan.
+dataset_gql_nodes:
+What makes a row a match?
+
+1. Source: three Document rows, with id / label / title / status.
+   NodeSource holds a lazy plan; declaring a source does not execute a query.
+
+2. MATCH (d:Document {status: 'published'}) RETURN d.id, d.title
+shape: (2, 2)
+┌─────┬─────────────┐
+│ id  ┆ title       │
+│ --- ┆ ---         │
+│ str ┆ str         │
+╞═════╪═════════════╡
+│ a   ┆ Concurrency │
+│ b   ┆ Pregel      │
+└─────┴─────────────┘
+Concurrency and Pregel match. RETURN leaves status off the result.
+
+3. Internal NodePattern::with_identity selects the source id 'c'.
+shape: (1, 2)
+┌─────────┬────────┐
+│ title   ┆ status │
+│ ---     ┆ ---    │
+│ str     ┆ str    │
+╞═════════╪════════╡
+│ Scratch ┆ draft  │
+└─────────┴────────┘
+Constraints select source rows; RETURN defines the result Node's appearance.
+dataset_gql_write_set:
+What changes in RAM, and what survives on disk?
+
+CREATE batch: 2 nodes, 1 link
+MATCH / RETURN:
+shape: (1, 3)
+┌────────┬─────────┬─────────┐
+│ model  ┆ note    ┆ feature │
+│ ---    ┆ ---     ┆ ---     │
+│ str    ┆ str     ┆ str     │
+╞════════╪═════════╪═════════╡
+│ tagger ┆ initial ┆ pos     │
+└────────┴─────────┴─────────┘
+UPDATE batch / MATCH:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+Deleting the Model alone is refused because its Link remains: source request: node 190b8a48-b6af-4723-974e-e72384d0447c still has links; detach is required
+Read after refusal:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+DELETE / MATCH in RAM:
+shape: (0, 3)
+┌───────┬──────┬─────────┐
+│ model ┆ note ┆ feature │
+│ ---   ┆ ---  ┆ ---     │
+│ str   ┆ str  ┆ str     │
+╞═══════╪══════╪═════════╡
+└───────┴──────┴─────────┘
+DELETE batch: 1 node, 0 links remain
+Reopened created snapshot:
+shape: (1, 3)
+┌────────┬─────────┬─────────┐
+│ model  ┆ note    ┆ feature │
+│ ---    ┆ ---     ┆ ---     │
+│ str    ┆ str     ┆ str     │
+╞════════╪═════════╪═════════╡
+│ tagger ┆ initial ┆ pos     │
+└────────┴─────────┴─────────┘
+Reopened updated snapshot:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+Reopened deleted snapshot:
+shape: (0, 3)
+┌───────┬──────┬─────────┐
+│ model ┆ note ┆ feature │
+│ ---   ┆ ---  ┆ ---     │
+│ str   ┆ str  ┆ str     │
+╞═══════╪══════╪═════════╡
+└───────┴──────┴─────────┘
+Saved tables under /tmp/organon-gql-snapshots-26534927-91ab-43a8-86ba-1cceacc9d867
+These are analytical snapshots. Each pair is saved explicitly, without a database transaction.
+For Component-owned records and stage continuity, see dataset_gql_metaframe_saved.

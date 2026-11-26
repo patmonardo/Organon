@@ -1,4 +1,5 @@
-//! Corpus's existing Objects, their witnesses and annotation provenance in GQL.
+//! Corpus witnesses, annotation provenance and Layer Forms in GQL.
+//! Layer: Kernel, serving LogicFrame. Target: conceptual validity grounded in Corpus evidence.
 //! cargo run -p gds --example dataset_corpus_gql
 use gds::collections::dataframe::lit;
 use gds::collections::dataset::{
@@ -36,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let layer = LayerForm::from_form(&model_form, "pos")?.with_reading(ValueReading::After('/'));
     println!("pos licenses word and its subsorts; dog/NN is read after '/'.");
     println!(
-        "The guideline pin identifies this exact layer Form: {}",
+        "The guideline pin records the layer, its tagset and licensed sort: {}",
         layer.guideline_version()?
     );
 
@@ -93,13 +94,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]).where_expr(gql_col("a", "value").eq(lit("dog/NN")));
         d.fileid as document, a.value as value, a.annotator as annotator,
         a.span_start as start, a.span_end as end, a.span_unit as unit);
-    println!(
-        "{}",
-        frames
-            .query::<CorpusFrames>("provenance", query, None)?
-            .dataframe()
-            .dataframe()
-    );
+    let spans = frames.query::<CorpusFrames>("provenance", query, None)?;
+    println!("{}", spans.dataframe().dataframe());
+    let start = spans.node().property("start")?;
+    let end = spans.node().property("end")?;
+    println!("Annotation span offsets in table order\n{start}\n{end}");
 
     println!("\nRead each dog annotation's layer and compare its recorded guideline with the current Form.\n");
     let query = gql_return!(matching(node("a").with_label("Annotation"), [
@@ -117,7 +116,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     println!("IN_LAYER records membership; a matching pin does not by itself validate an annotation's value.");
 
-    println!("\n5. Reconstruct Corpus and its layer Forms from those same Frames.");
+    println!("\n5. Follow an annotation into the current layer's tagset.");
+    let fingerprint = frames.fingerprint();
+    let query = gql_return!(matching(node("a").with_label("Annotation"), [
+        outgoing("r", node("s").with_label("Sort")).with_type("READS_AS"),
+        outgoing("p", node("parent").with_label("Sort")).with_type("SUBTYPE_OF"),
+    ]).where_expr(gql_col("a", "value").eq(lit("dog/NN")));
+        a.document as document, a.annotator as annotator, a.value as annotation,
+        s.name as read_sort, parent.name as direct_supersort);
+    let result = frames.query::<CorpusFrames>("layer_form", query, None)?;
+    assert_eq!(result.row_count(), 4);
+    assert!(result
+        .node()
+        .property("direct_supersort")?
+        .str()?
+        .into_iter()
+        .all(|sort| sort == Some("N")));
+    println!("{}", result.dataframe().dataframe());
+    let query = gql_return!(matching(node("layer").with_label("Layer"), [
+        outgoing("r", node("sort").with_label("Sort")).with_type("LICENSES_SORT"),
+    ]); layer.name as layer, sort.name as licensed_sort);
+    let result = frames.query::<CorpusFrames>("layer_form", query, None)?;
+    println!(
+        "Declared licensing sort:\n{}",
+        result.dataframe().dataframe()
+    );
+    assert_eq!(
+        result.node().property("licensed_sort")?.str()?.get(0),
+        Some("word")
+    );
+    assert_eq!(frames.fingerprint(), fingerprint);
+    println!("READS_AS uses the current Layer Form's reading. Corpus valuation checks licensing and reports guideline currency separately.");
+
+    println!("\n6. Reconstruct Corpus and its layer Forms from those same Frames.");
     let restored = CorpusFrames::from_frames(&frames)?;
     println!(
         "Restored: {} Documents, {} Sources, {} Annotations, {} declared layer Form(s).",

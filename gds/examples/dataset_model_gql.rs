@@ -1,12 +1,16 @@
-//! Model's existing Object container, exposed through the shared GQL API.
+//! Kernel lesson in conceptual validity. Can GQL follow the complex types
+//! inside Model Form both in RAM and after a .frame round trip?
 //! cargo run -p gds --example dataset_model_gql
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    core::frame::ConceptDriver,
-    dsl::functions::graph::{matching, node, outgoing},
+    core::{
+        folder::FrameFolder,
+        frame::{ConceptDriver, ConceptFrames},
+        taxonomy::Taxonomy,
+    },
+    dsl::functions::graph::{incoming, matching, node, outgoing},
     model::{
-        appropriateness::MeaningSchema, ModelFrames, ModelId, ModelKind, ModelSpec,
-        ModelView,
+        appropriateness::MeaningSchema, ModelFrames, ModelId, ModelKind, ModelSpec, ModelView,
     },
     plan::{EvalMode, Plan, PlanEnv},
     Dataset,
@@ -18,7 +22,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Its optional Form licenses attributes and meanings; Features supply operations.");
     println!("Here the Features count token characters and decide whether the count exceeds 7.\n");
     let source = Dataset::new(tbl_def!((token: ["concept", "judgment"]))?);
+    let sorts = Taxonomy::from_edges(
+        [("noun", "word"), ("proper_noun", "noun")]
+            .map(|(child, parent)| (child.into(), parent.into())),
+    )?;
     let form = MeaningSchema::new()
+        .with_taxonomy(sorts)
+        .sort("category", "noun")
         .atoms("token", ["concept", "judgment"])
         .number("chars")
         .flag("long")
@@ -119,6 +129,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("The adapter validates its persisted representation. GQL has not modified it.");
     println!("The graph projection creates in-memory query tables; no new files are written.");
     println!("core/folder now calls this same Model adapter when it saves a stage.");
-    println!("Loading/saving and Component-validated GQL mutations remain separate steps.");
+    println!("\n6. Follow references between the complex declarations.");
+    let live = follow_form(&frames)?;
+    println!("\n7. Save the stage and ask the same questions of the reopened Model.");
+    let dot = std::env::temp_dir().join(format!("organon-model-form-{}", uuid::Uuid::new_v4()));
+    let slot = FrameFolder::open(&dot)?.write_stage(&stage)?;
+    let folder = FrameFolder::open(&dot)?;
+    folder.verify()?;
+    let saved = folder.concept_frames::<ModelFrames>("mf", slot)?;
+    let reopened = follow_form(&saved)?;
+    println!("Same query results after reopening: {}", live == reopened);
+    println!("Inspect the saved Model tables under {}", dot.display());
     Ok(())
+}
+
+fn follow_form(frames: &ConceptFrames) -> Result<[String; 2], Box<dyn std::error::Error>> {
+    let query = gql_return!(matching(node("child").with_label("Sort"), [
+        outgoing("parent", node("sort").with_label("Sort")).with_type("SUBTYPE_OF"),
+        incoming("licensed", node("a").with_label("Attribute")).with_type("LICENSES_SORT"),
+    ]); a.name as attribute, sort.name as licensed_sort, child.name as direct_subsort);
+    let sorts = frames.query::<ModelFrames>("form", query, None)?;
+    println!(
+        "Which direct subsort lies below the sort licensed for category?\n{}",
+        sorts.dataframe().dataframe()
+    );
+    let query = gql_return!(matching(node("r").with_label("Relation"), [
+        outgoing("right", node("a").with_label("Attribute")).with_type("RIGHT_OPERAND"),
+        incoming("owner", node("parent").with_label("Attribute")).with_type("HAS_ATTRIBUTE"),
+    ]); r.kind as relation, parent.name as nested_form, a.name as operand);
+    let operands = frames.query::<ModelFrames>("form", query, None)?;
+    println!(
+        "Which nested Form owns the right operand of the agreement?\n{}",
+        operands.dataframe().dataframe()
+    );
+    Ok([sorts.fingerprint(), operands.fingerprint()])
 }

@@ -287,13 +287,15 @@ impl ConceptDriver for LogicFrames {
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
     {
-        if view != "judgments" {
-            return Err(FrameError::refused(
+        let include_evidence = match view {
+            "judgments" => false,
+            "proof_evidence" => true,
+            _ => return Err(FrameError::refused(
                 Self::CONCEPT,
                 format!("unknown graph view `{view}`"),
-            ));
-        }
-        judgments_graph(Self::from_frames(frames)?)
+            )),
+        };
+        judgments_graph(Self::from_frames(frames)?, include_evidence)
     }
 }
 
@@ -306,6 +308,7 @@ struct JudgmentNode {
     premise_count: Option<u64>,
     proved: Option<bool>,
     disjoint: Option<bool>,
+    gave_up: Option<bool>,
 }
 
 impl JudgmentNode {
@@ -320,6 +323,7 @@ impl JudgmentNode {
 
 fn judgments_graph(
     record: LogicFrames,
+    include_evidence: bool,
 ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
     use crate::collections::dataset::base_frame::graph_source::{
         GraphSources, LinkSource, NodeSource,
@@ -377,9 +381,43 @@ fn judgments_graph(
         nodes.push(node);
         links.push(("logic".into(), "HAS_FORMULA", id));
     }
+    let mut bases = BTreeMap::new();
     for (position, proof) in record.proofs.into_iter().enumerate() {
         let id = format!("proof:{position}");
         let mut node = JudgmentNode::new(id.clone(), "ProofAttempt");
+        if include_evidence {
+            node.gave_up = Some(proof.gave_up());
+            let basis_key = (
+                proof.layer.clone(),
+                proof.guideline.clone(),
+                proof.disjoint,
+                proof.premises.clone(),
+                proof.premise_count,
+            );
+            let candidate = format!("premise-basis:{position}");
+            let basis = bases.entry(basis_key).or_insert_with(|| {
+                let mut basis = JudgmentNode::new(candidate.clone(), "PremiseBasis");
+                basis.text.extend([
+                    ("layer", proof.layer.clone()),
+                    ("guideline", proof.guideline.clone()),
+                    ("premises", proof.premises.clone()),
+                ]);
+                basis.disjoint = Some(proof.disjoint);
+                basis.premise_count = Some(proof.premise_count as u64);
+                nodes.push(basis);
+                candidate
+            });
+            links.push((id.clone(), "USES_PREMISES", basis.clone()));
+            // These are occurrences in the stored prover text, in its original order.
+            for (at, line) in proof.trace.lines().enumerate() {
+                let line_id = format!("{id}:trace:{at}");
+                let mut line_node = JudgmentNode::new(line_id.clone(), "TraceLine");
+                line_node.text.insert("text", line.to_owned());
+                line_node.position = Some(at as u64);
+                nodes.push(line_node);
+                links.push((id.clone(), "HAS_TRACE_LINE", line_id));
+            }
+        }
         node.text.extend([
             ("goal", proof.goal),
             ("layer", proof.layer),
@@ -413,6 +451,9 @@ fn judgments_graph(
         )
         .opt_bool("proved", nodes.iter().map(|n| n.proved).collect())
         .opt_bool("disjoint", nodes.iter().map(|n| n.disjoint).collect());
+    if include_evidence {
+        table = table.opt_bool("gave_up", nodes.iter().map(|n| n.gave_up).collect());
+    }
     for property in [
         "fingerprint",
         "name",
@@ -559,6 +600,33 @@ mod tests {
                 .unwrap(),
         );
         assert!(bad.query::<LogicFrames>("judgments", query, None).is_err());
+    }
+
+    #[test]
+    fn proof_evidence_keeps_different_basis_settings_and_original_trace_lines() {
+        use crate::collections::dataset::core::table::Rows;
+        use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+
+        let mut record = logic();
+        record.proofs[1].disjoint = false;
+        let frames = record.frames().unwrap();
+        LogicFrames::graph_sources(&frames, "proof_evidence")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        let query = crate::gql_return!(matching(node("b").with_label("PremiseBasis"), []);
+            b.id as basis, b.disjoint as disjoint);
+        let result = frames.query::<LogicFrames>("proof_evidence", query, None).unwrap();
+        assert_eq!(result.row_count(), 2);
+
+        let query = crate::gql_return!(matching(
+            node("p").with_label("ProofAttempt").with_property("goal", lit("exists x.N(x)")), [
+                outgoing("r", node("line").with_label("TraceLine")).with_type("HAS_TRACE_LINE"),
+            ]); line.position as position, line.text as output);
+        let result = frames.query::<LogicFrames>("proof_evidence", query, None).unwrap();
+        let rows = Rows::of("logic", "result", result.dataframe());
+        assert_eq!(rows.u64("position").unwrap(), [0, 1]);
+        assert_eq!(rows.text("output").unwrap(), ["[Atom] NN(t)", "  CLOSED"]);
     }
 
     #[test]

@@ -6,17 +6,44 @@
 //! cargo run -p gds --example dataset_gql_metaframe
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    base_frame::{kg::KnowledgeGraph, statement::Statement},
+    base_frame::{graph_source::GraphSources, kg::KnowledgeGraph, statement::Statement},
+    core::{folder::FrameFolder, frame::Instance},
     dsl::functions::graph::{matching, node, outgoing},
     feature::{
         featstruct::{FeatDict, FeatStruct, FeatValue},
-        Feature,
+        Feature, FeatureFrames,
     },
     meta_frame::MetaFrame,
-    model::{MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView},
-    plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+    model::{MeaningSchema, ModelFrames, ModelId, ModelKind, ModelSpec, ModelView},
+    plan::{EvalMode, JudgmentInput, Plan, PlanEnv, PlanFrames},
 };
 use gds::{gql_return, tbl_def};
+
+fn inspect_stage(sources: GraphSources) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    sources.collect_graph()?;
+    let model = gql_return!(matching(node("frame").with_label("MetaFrame"), [
+        outgoing("r", node("model").with_label("Model")).with_type("HAS_MODEL"),
+    ]); frame.beginning as beginning, frame.end as end, frame.mode as mode, model.name as model);
+    let features = gql_return!(matching(node("frame").with_label("MetaFrame"), [
+        outgoing("r", node("feature").with_label("Feature")).with_type("HAS_FEATURE"),
+    ]); feature.name as feature, feature.status as decision, feature.ground as ground);
+    let plan = gql_return!(matching(node("frame").with_label("MetaFrame"), [
+        outgoing("r", node("plan").with_label("Plan")).with_type("HAS_PLAN"),
+        outgoing("s", node("step").with_label("PlanStep")).with_type("HAS_STEP"),
+    ]); plan.name as plan, step.position as position, step.kind as operation, step.name as argument);
+    let mut fingerprints = Vec::new();
+    for (title, query, expected) in [
+        ("MetaFrame and its Model", model, 1),
+        ("MetaFrame's Feature decisions", features, 4),
+        ("MetaFrame's Plan steps", plan, 2),
+    ] {
+        let result = Statement::new(query, sources.clone()).run_base(None, None)?;
+        assert_eq!(result.row_count(), expected);
+        println!("{title}:\n{}", result.dataframe().dataframe());
+        fingerprints.push(result.fingerprint());
+    }
+    Ok(fingerprints)
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("How does an ML judgment become queryable?\n");
@@ -92,6 +119,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         stage.admission().refusals_frame()?.dataframe()
     );
     println!("Actual result:\n{}", stage.appearance().table().dataframe());
+    let chars = stage.appearance().table().get_column("chars")?;
+    println!("Character counts for the selected documents\n{chars}");
     println!("judgment has 8 characters and passes long; concept has 7 and does not.");
     println!(
         "\nInspect both sides of this stage without executing it again:\n{}",
@@ -136,8 +165,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Replay that Path:\n{}",
         base.path().collect()?.dataframe().dataframe()
     );
-    println!(
-        "No new expression evaluator or storage engine was needed. Nothing was saved to disk."
-    );
+    println!("\n6. Query the MetaFrame instance and its three Components together.");
+    let live = inspect_stage(stage.stage_sources()?)?;
+    println!("HAS_FEATURE includes both admitted and refused proposals; the decision and ground remain visible.");
+    println!("Beginning and End describe the BaseFrame–MetaFrame stage, not the Model's Form.");
+
+    println!("\n7. Save, verify, and query the same MetaFrame stage after reopening.");
+    let path = std::env::temp_dir().join(format!("organon-metaframe-gql-{}", uuid::Uuid::new_v4()));
+    let folder = FrameFolder::open(&path)?;
+    let slot = folder.write_stage(&stage)?;
+    drop(folder);
+    let folder = FrameFolder::open(&path)?;
+    folder.verify()?;
+    let instance: Instance = folder
+        .read_instances(slot)?
+        .into_iter()
+        .find(|instance| instance.level == "mf")
+        .ok_or("missing MetaFrame instance")?;
+    let saved = MetaFrame::stage_sources(
+        &instance,
+        &folder.concept_frames::<ModelFrames>("mf", slot)?,
+        &folder.concept_frames::<FeatureFrames>("mf", slot)?,
+        &folder.concept_frames::<PlanFrames>("mf", slot)?,
+    )?;
+    let reopened = inspect_stage(saved)?;
+    assert_eq!(live, reopened, "MetaFrame queries changed after reopening");
+    println!("All three queries match after reopening; folder verification passed.");
+    println!("Saved stage: {}", path.display());
     Ok(())
 }

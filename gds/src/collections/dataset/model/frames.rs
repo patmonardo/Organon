@@ -358,6 +358,7 @@ fn form_graph(frames: &ConceptFrames) -> Result<crate::collections::dataset::bas
     let owner = |path: &str| if path.is_empty() { "model".to_string() } else { format!("attribute:{path}") };
     let attrs = Rows::of(c, FORM_ATTRIBUTES, frames.get(FORM_ATTRIBUTES).expect("validated"));
     let mut seen = BTreeSet::new();
+    let mut sort_references = Vec::new();
     for (index, ((path, kind), value)) in attrs.text("path")?.into_iter()
         .zip(attrs.text("kind")?).zip(attrs.opt_text("value")?).enumerate() {
         let id = owner(&path);
@@ -367,6 +368,9 @@ fn form_graph(frames: &ConceptFrames) -> Result<crate::collections::dataset::bas
             add_link(owner(parent), "HAS_ATTRIBUTE", id.clone());
         }
         if let Some(value) = value {
+            if kind == "sort" {
+                sort_references.push((id.clone(), value.clone()));
+            }
             // One node per permitted meaning occurrence: values in different
             // attributes are not silently identified with each other.
             let meaning = format!("meaning:{index}");
@@ -380,8 +384,15 @@ fn form_graph(frames: &ConceptFrames) -> Result<crate::collections::dataset::bas
         let id = format!("relation:{index}");
         // Agreement is an Object node with properties. These are declared
         // constraints, not assertions that a particular observation satisfies them.
-        add_node(id.clone(), "Relation", scope.clone(), kind, None, Some(left), Some(right));
-        add_link(owner(&scope), "HAS_RELATION", id);
+        add_node(id.clone(), "Relation", scope.clone(), kind, None, Some(left.clone()), Some(right.clone()));
+        add_link(owner(&scope), "HAS_RELATION", id.clone());
+        // Operands are relative to the Form that declares the agreement.
+        for (side, path) in [("LEFT_OPERAND", left), ("RIGHT_OPERAND", right)] {
+            let path = if scope.is_empty() { path } else { format!("{scope}.{path}") };
+            if seen.contains(&path) {
+                add_link(id.clone(), side, owner(&path));
+            }
+        }
     }
     let rows = Rows::of(c, FORM_SORTS, frames.get(FORM_SORTS).expect("validated"));
     let mut sorts = BTreeSet::new();
@@ -395,6 +406,12 @@ fn form_graph(frames: &ConceptFrames) -> Result<crate::collections::dataset::bas
         }
         if let Some(above) = above {
             add_link(format!("sort:{sort}"), "SUBTYPE_OF", format!("sort:{above}"));
+        }
+    }
+    // Keep the stored declaration inspectable even when its reference is unresolved.
+    for (attribute, sort) in sort_references {
+        if sorts.contains(&sort) {
+            add_link(attribute, "LICENSES_SORT", format!("sort:{sort}"));
         }
     }
     let root_property = |value: Option<String>| std::iter::once(value)
@@ -867,6 +884,24 @@ mod tests {
         // Taxonomy adds its universal `bot` sort above the authored root.
         assert_eq!(edges, [("N", "word"), ("V", "word"), ("NN", "N"), ("VBZ", "V"), ("word", "bot")]
             .map(|(a, b)| (s(a), s(b))).into_iter().collect());
+        let query = crate::gql_return!(matching(node("a").with_label("Attribute"), [
+            outgoing("r", node("s").with_label("Sort")).with_type("LICENSES_SORT"),
+        ]); a.name as attribute, s.name as sort);
+        let result = frames.query::<ModelFrames>("form", query, None).unwrap();
+        let rows = Rows::of("model", "licenses", result.dataframe());
+        assert_eq!(rows.text("attribute").unwrap(), ["pos"]);
+        assert_eq!(rows.text("sort").unwrap(), ["word"]);
+
+        let query = crate::gql_return!(matching(node("r").with_label("Relation"), [
+            outgoing("edge", node("a").with_label("Attribute")).with_type("RIGHT_OPERAND"),
+        ]); r.name as scope, a.name as attribute);
+        let result = frames.query::<ModelFrames>("form", query, None).unwrap();
+        let rows = Rows::of("model", "operands", result.dataframe());
+        let pairs: BTreeSet<_> = rows.text("scope").unwrap().into_iter()
+            .zip(rows.text("attribute").unwrap()).collect();
+        assert_eq!(pairs, [("", "subj.num"), ("", "num"), ("subj.agr", "subj.agr.strong")]
+            .map(|(scope, path)| (s(scope), s(path))).into_iter().collect());
+
         let query = crate::gql_return!(matching(node("r").with_label("Relation"), []);
             r.name as scope, r.left as left, r.right as right);
         assert_eq!(frames.query::<ModelFrames>("form", query.clone(), None).unwrap().row_count(), 3);

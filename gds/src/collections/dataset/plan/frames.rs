@@ -55,6 +55,19 @@ pub struct PlanFrames {
 }
 
 impl PlanFrames {
+    /// Inspect one stage's Plan together with its Model and Feature records.
+    /// The caller supplies Component frames from the same stage; each driver
+    /// validates its own records, but shared provenance is not checked here.
+    /// CONSIDERS includes refused proposals. Column references remain references.
+    pub fn mediation_sources(
+        plan: &ConceptFrames,
+        model: &ConceptFrames,
+        features: &ConceptFrames,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        definition_graph(plan, Some((model, features)))
+    }
+
     /// The Plan as it is stored.
     pub fn of(plan: &Plan) -> Self {
         Self {
@@ -329,86 +342,154 @@ impl ConceptDriver for PlanFrames {
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
     {
-        use crate::collections::dataset::base_frame::graph_source::{
-            GraphSources, LinkSource, NodeSource,
-        };
         if view != "definition" {
             return Err(FrameError::refused(
                 Self::CONCEPT,
                 format!("unknown graph view `{view}`"),
             ));
         }
-        let plan = Self::from_frames(frames)?;
-        // IDs identify occurrences within one Plan view. Repeating a step or
-        // column reference must preserve its separate position.
-        let mut nodes = vec![("plan".to_string(), "Plan", plan.name, None, None)];
-        let mut links = Vec::<(String, &'static str, String)>::new();
-        for (index, step) in plan.steps.iter().enumerate() {
-            let id = format!("step:{index}");
-            let (kind, name) = match step {
-                PlanStep::Project(_) => ("project", None),
-                PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
-                PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
-                PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
-            };
+        definition_graph(frames, None)
+    }
+}
+
+fn definition_graph(
+    frames: &ConceptFrames,
+    context: Option<(&ConceptFrames, &ConceptFrames)>,
+) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+    use crate::collections::dataset::base_frame::graph_source::{
+        GraphSources, LinkSource, NodeSource,
+    };
+    let plan = PlanFrames::from_frames(frames)?;
+    // IDs identify occurrences within one Plan view. Repeating a step or
+    // column reference must preserve its separate position.
+    let mut nodes = vec![(
+        "plan".to_string(),
+        "Plan",
+        plan.name,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    )];
+    let mut links = Vec::<(String, &'static str, String)>::new();
+    if let Some((model, features)) = context {
+        use crate::collections::dataset::{feature::FeatureFrames, model::ModelFrames};
+        let model = ModelFrames::from_frames(model)?;
+        let features = FeatureFrames::from_frames(features)?;
+        nodes.push((
+            "model".into(),
+            "Model",
+            Some(model.spec.id.0),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        ));
+        links.push(("plan".into(), "UNDER_MODEL", "model".into()));
+        for feature in &features.features {
+            let id = format!("feature:{}", feature.name);
             nodes.push((
                 id.clone(),
-                "PlanStep",
-                name,
-                Some(kind.to_string()),
-                Some(index as u64),
+                "Feature",
+                Some(feature.name.clone()),
+                None,
+                None,
+                Some(feature.status.clone()),
+                feature.ground.clone(),
+                Some(feature.modality.clone()),
+                Some(feature.subject.clone()),
             ));
-            links.push(("plan".into(), "HAS_STEP", id.clone()));
-            if index > 0 {
-                links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
-            }
-            let references: Vec<(&str, &str, &str)> = match step {
-                PlanStep::Project(columns) => columns
-                    .iter()
-                    .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
-                    .collect(),
-                PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
-                PlanStep::InferSubsort {
-                    premise,
-                    general_sort,
-                    output,
-                } => vec![
-                    ("READS", "ColumnRef", premise),
-                    ("INFERS_SORT", "SortRef", general_sort),
-                    ("WRITES", "ColumnRef", output),
-                ],
-                PlanStep::Raw(_) => Vec::new(),
-            };
-            for (position, (relation, label, name)) in references.into_iter().enumerate() {
-                let reference = format!("{id}:ref:{position}");
-                nodes.push((
-                    reference.clone(),
-                    label,
-                    Some(name.to_owned()),
-                    None,
-                    Some(position as u64),
-                ));
-                links.push((id.clone(), relation, reference));
-            }
+            links.push(("plan".into(), "CONSIDERS", id));
         }
-        let nodes = Table::new(Self::CONCEPT)
-            .text("id", nodes.iter().map(|n| n.0.clone()))
-            .text("label", nodes.iter().map(|n| n.1))
-            .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
-            .opt_text("kind", nodes.iter().map(|n| n.3.clone()).collect())
-            .opt_u64("position", nodes.iter().map(|n| n.4).collect())
-            .build()?;
-        let links = Table::new(Self::CONCEPT)
-            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
-            .text("source", links.iter().map(|l| l.0.clone()))
-            .text("kind", links.iter().map(|l| l.1))
-            .text("target", links.iter().map(|l| l.2.clone()))
-            .build()?;
-        Ok(GraphSources::new(
-            NodeSource::from_lazy(nodes.lazy())?,
-            LinkSource::from_lazy(links.lazy())?,
-        ))
+        for (reader, provider) in features.dependencies.edges() {
+            links.push((
+                format!("feature:{reader}"),
+                "DEPENDS_ON",
+                format!("feature:{provider}"),
+            ));
+        }
     }
+    for (index, step) in plan.steps.iter().enumerate() {
+        let id = format!("step:{index}");
+        let (kind, name) = match step {
+            PlanStep::Project(_) => ("project", None),
+            PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
+            PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
+            PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
+        };
+        nodes.push((
+            id.clone(),
+            "PlanStep",
+            name,
+            Some(kind.to_string()),
+            Some(index as u64),
+            None,
+            None,
+            None,
+            None,
+        ));
+        links.push(("plan".into(), "HAS_STEP", id.clone()));
+        if index > 0 {
+            links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
+        }
+        let references: Vec<(&str, &str, &str)> = match step {
+            PlanStep::Project(columns) => columns
+                .iter()
+                .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
+                .collect(),
+            PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
+            PlanStep::InferSubsort {
+                premise,
+                general_sort,
+                output,
+            } => vec![
+                ("READS", "ColumnRef", premise),
+                ("INFERS_SORT", "SortRef", general_sort),
+                ("WRITES", "ColumnRef", output),
+            ],
+            PlanStep::Raw(_) => Vec::new(),
+        };
+        for (position, (relation, label, name)) in references.into_iter().enumerate() {
+            let reference = format!("{id}:ref:{position}");
+            nodes.push((
+                reference.clone(),
+                label,
+                Some(name.to_owned()),
+                None,
+                Some(position as u64),
+                None,
+                None,
+                None,
+                None,
+            ));
+            links.push((id.clone(), relation, reference));
+        }
+    }
+    let nodes = Table::new(PlanFrames::CONCEPT)
+        .text("id", nodes.iter().map(|n| n.0.clone()))
+        .text("label", nodes.iter().map(|n| n.1))
+        .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
+        .opt_text("kind", nodes.iter().map(|n| n.3.clone()).collect())
+        .opt_u64("position", nodes.iter().map(|n| n.4).collect())
+        .opt_text("status", nodes.iter().map(|n| n.5.clone()).collect())
+        .opt_text("ground", nodes.iter().map(|n| n.6.clone()).collect())
+        .opt_text("modality", nodes.iter().map(|n| n.7.clone()).collect())
+        .opt_text("subject", nodes.iter().map(|n| n.8.clone()).collect())
+        .build()?;
+    let links = Table::new(PlanFrames::CONCEPT)
+        .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+        .text("source", links.iter().map(|l| l.0.clone()))
+        .text("kind", links.iter().map(|l| l.1))
+        .text("target", links.iter().map(|l| l.2.clone()))
+        .build()?;
+    Ok(GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy())?,
+        LinkSource::from_lazy(links.lazy())?,
+    ))
 }
 
 #[cfg(test)]

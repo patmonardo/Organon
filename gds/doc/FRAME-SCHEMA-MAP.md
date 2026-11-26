@@ -66,6 +66,12 @@ Features, query their dependency view and reconstruct them without opening a
 folder. Replacing the shared storage and lifecycle surface remains a possible
 future direction, not an implemented behavior or settled migration contract.
 
+For a focused Feature walkthrough, run `dataset_gql_feature`. It queries
+decisions and dependencies alongside the separate `marks` graph, then repeats
+the queries on the verified saved stage. Mark graph `struct_id` identifies its
+owning Feature by name; it is not a graph link between the two views. These
+records do not contain the executable Feature expressions.
+
 ModelFrames now supplies the `form` view through the same query API. Its Model,
 attributes, permitted meanings, declared relations and taxonomy sorts are Nodes.
 `HAS_ATTRIBUTE`, `ALLOWS`, `HAS_RELATION`, `HAS_SORT` and `SUBTYPE_OF` connect
@@ -75,9 +81,37 @@ are local to a single Model view; the Model node's `name` retains its ModelId.
 The projection builds in-memory query tables from validated Object Frames. It
 does not change the persisted schemas, or expose seed/evidence as graph data.
 ModelFrames owns `from_materialization`, replacing the Model snapshot assembly
-previously in `folder.rs`. Run `dataset_model_gql` for the walkthrough. These
-Component views are read-only; WriteSet mutations still have no inverse mapping
+previously in `folder.rs`. Run `dataset_model_gql` for the walkthrough.
+
+The Form view follows an attribute to its resolved taxonomy sort through
+`LICENSES_SORT`, and an agreement to its resolved attributes through
+`LEFT_OPERAND` and `RIGHT_OPERAND`. Operand paths are relative to the Form that
+declares them. A declaration with an unresolved reference remains inspectable
+through its properties. The example runs the same traversals in RAM and after
+reopening the saved Model. These relationships are projected from the existing
+Model tables.
+
+These Component views are read-only; WriteSet mutations still have no inverse mapping
 through the Model's validation into its Object Frames.
+
+Plan's `definition` view exposes its authored steps and their column and sort
+references. `PlanFrames::mediation_sources` also projects the Plan together
+with the Model and Feature records supplied for a stage: `UNDER_MODEL`,
+`CONSIDERS`, and Feature `DEPENDS_ON` Links make the stage context queryable.
+The caller must supply all three Components from the same stage; validation of
+each Component does not establish that shared provenance. `CONSIDERS` includes
+refused proposals. Column references are not resolved Feature identities. Run
+`dataset_gql_plan` to compare the live and reopened stage and its BaseFrame Path.
+
+`MetaFrameMaterialization::stage_sources` projects the realized MetaFrame
+instance together with its Model, Feature and Plan Component records. Its
+`HAS_MODEL`, `HAS_FEATURE` and `HAS_PLAN` Links expose the triad; the Plan's
+steps and Feature decisions and dependencies remain available in the same
+graph. Beginning, End and mode are stage metadata repeated on the graph Nodes.
+`MetaFrame::stage_sources` accepts the instance and Component Frames explicitly
+for a reopened stage. The caller must supply records from the same stage and
+verify folder provenance separately. Run `dataset_gql_metaframe` for the GQL
+input, materialization, root view and saved-stage comparison.
 
 Path implements the `definition` view: Path owns its ExecutionPlan and optional
 GraphSources, and `HAS_PATTERN`/`HAS_ELEMENT` connect its Pattern and element
@@ -97,7 +131,7 @@ ordered PlanStep objects, and `NEXT` connects successive occurrences. `PROJECTS`
 references are not reconstructed Feature Components. Raw steps expose only the
 operation names retained by existing Object Frames. View-local occurrence IDs
 preserve repeated references; queries neither run nor mutate the Plan.
-`dataset_plan_gql` inspects these Objects before materialization, then shows the
+`dataset_gql_plan` inspects these Objects before materialization, then shows the
 resulting BaseFrame Path's lowered operators, optimized explanation and replay.
 Plan continues to own admission/inference and lowering; Path retains the lowered
 executable computation. No new optimizer, persistence schema or folder layout is
@@ -140,6 +174,12 @@ no invented Form. Layer membership does not establish value validity or guidelin
 currency. Working text, extra Feature columns and taxonomy edges remain in their
 original Frames. Run `dataset_corpus_gql` for witnesses, two annotators and layer
 queries. Shared frame/folder code, persisted schemas and layout are unchanged.
+The opt-in `layer_form` view adds each declared layer's tagset to that graph.
+`HAS_SORT` connects a layer to its sorts, `LICENSES_SORT` identifies the declared
+bound, and `SUBTYPE_OF` follows a direct tagset edge. `READS_AS` connects an
+annotation to a known sort as read by the current Layer Form, regardless of
+the annotation's guideline pin or whether the sort falls under the licensed
+bound. Unknown sorts remain visible as `read_sort` values on annotations.
 Layer: Kernel; target: conceptual validity, preserving empirical witnesses and
 the grounds of interpretation in queryable records.
 
@@ -148,10 +188,17 @@ Objects; `FITTED_FROM` connects recorded Corpus witnesses, `HAS_PORT` connects
 provided/required ports, `COUNTS` exposes vocabulary observations, and `MAPS`
 exposes fitted lexicon entries. Module fingerprints are checked by the existing
 reconstruction path before querying. Witness references do not fetch or certify
-the current Corpus, and ports do not independently establish admission. Taxonomy
-and Feature-judgment payload internals remain in their original Frames. Run
+the current Corpus, and ports do not independently establish admission. Run
 `dataset_language_gql` to fit modules, query their records, reconstruct them and
 run the restored tagger payload.
+
+The `judgment_values` view extends `modules` for a Feature judgment produced
+through Language's Structure. `HAS_JUDGMENT` connects the module to its recorded
+Model, Feature, stage End and data type. `HAS_VALUE` preserves each document
+occurrence, including null values. `HAS_WITNESS` follows a matching document
+reference in that module's recorded Corpus selection. Values are stored as
+optional strings alongside their original data type. Run `dataset_gql_language`
+to inspect these records in Polars and repeat the query on a verified saved stage.
 
 LogicFrames supplies the `judgments` view. Logic owns admitted/refused
 ModuleJudgment occurrences, Formula Objects and ProofAttempt Objects; admitted
@@ -164,17 +211,35 @@ Formula source text and proof goals remain separate records; matching their text
 does not invent a Formula-to-proof identity. IDs in both views are local to one
 snapshot, not a cross-Corpus graph identity contract.
 
+The `proof_evidence` view extends `judgments` with `USES_PREMISES` links to a
+shared `PremiseBasis` when attempts record the same layer, guideline,
+disjointness policy, premise fingerprint and count. The basis identifies the
+recorded premises. `HAS_TRACE_LINE` exposes numbered lines of stored prover
+output. `gave_up` uses the existing limit detection on the proof attempt.
+The `dataset_gql_logic` walkthrough displays premise counts as a Polars Series
+and compares the proof evidence queries before and after folder verification.
+
 LogicFrame delegates all three views through
 `query_component(LogicFrameComponent::{Corpus,Language,Logic}, view, query, args)`.
 The delegation lives in LogicFrame's existing `logic.rs`. Root Pipeline Frames
 do not acquire a `frames.rs`; that module belongs to Components.
 `component_frames` uses the same Component adapters that define persisted Objects.
 Both methods take read-only snapshots; query results are BaseFrames with executable
-Paths. Run `dataset_logic_gql` for an actual `meta_frame!` → LogicFrame process,
+Paths. Run `dataset_gql_logic` for an actual `meta_frame!` → LogicFrame process,
 module admission/refusal, model satisfaction, proof attempts, triad queries and
 proof replay. In this example, layer/tagset predicates provide the first-order
 reading; module ports do not automatically become FOL denotations. Existing
 schemas, layout, stage fingerprints and folder lifecycle are unchanged.
+
+`LogicFrame::stage_sources` composes the Corpus `layer_form`, Language
+`judgment_values` and Logic `proof_evidence` graphs into a single realized Stage
+view. The LogicFrame node owns links to the triad and the Dyad, whose BaseFrame
+and MetaFrame nodes carry their instance fingerprints. `JUDGES_MODULE` matches
+a judgment's module name to Language's module identity within the Stage.
+`REFERENCES_LAYER` matches a premise basis to a Corpus layer by name and
+guideline pin. These links expose recorded grounds for inspection and folder
+verification checks them separately. `LogicFrame::saved_stage_sources` reads the
+same view from one saved slot. The Logic walkthrough compares both views.
 
 These are Kernel changes aimed at conceptual validity: empirical inputs and
 results remain visible, judgments retain their grounds, and inspection is kept
@@ -267,7 +332,7 @@ written when the stage is saved with `write_logic_frame()`.
 
 Run `cargo run -p gds --example dataset_frame_inspect` to inspect the
 complete fixture under `gds/fixtures/collections/dataset/dataset_logic_frame_folder/`.
-It contains the stage produced by `dataset_logic_gql`, including Corpus,
+It contains the stage produced by `dataset_gql_logic`, including Corpus,
 Language, and Logic tables. To regenerate it, run that example and copy
 the verified `.frame` from the temporary Dataset it prints.
 Pass `-- gds/fixtures/collections/dataset/dataset_frame_folder` to inspect

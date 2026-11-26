@@ -224,6 +224,10 @@ impl LayerForm {
         &self.taxonomy
     }
 
+    pub(super) fn read_sort<'a>(&self, value: &'a str) -> &'a str {
+        self.reading.sort(value)
+    }
+
     /// The layer as the Model's Form: one attribute holding a sort of the tagset.
     pub fn schema(&self) -> MeaningSchema {
         MeaningSchema::new()
@@ -466,7 +470,7 @@ impl Corpus {
         let annotator = text(ANNOTATION_COL_ANNOTATOR)?;
         let guideline = text(ANNOTATION_COL_GUIDELINE_VERSION)?;
         let raw = text(ANNOTATION_COL_VALUE)?;
-        let sorts: Vec<&str> = raw.iter().map(|value| form.reading.sort(value)).collect();
+        let sorts: Vec<&str> = raw.iter().map(|value| form.read_sort(value)).collect();
 
         // The Valuation, as the Model's Form reads it: the sorts the layer realizes.
         let schema = form.schema();

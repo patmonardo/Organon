@@ -102,13 +102,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let query = gql_return!(matching(node("m"), [outgoing("r", node("v").with_label("VocabularyEntry")).with_type("COUNTS")])
         .where_expr(gql_col("v", "count").gt_eq(lit(2u64)));
         m.name as module, v.token as token, v.count as observations);
-    println!(
-        "{}",
-        frames
-            .query::<LanguageFrames>("modules", query, None)?
-            .dataframe()
-            .dataframe()
-    );
+    let vocabulary_counts = frames.query::<LanguageFrames>("modules", query, None)?;
+    println!("{}", vocabulary_counts.dataframe().dataframe());
+    let observations = vocabulary_counts.node().property("observations")?;
+    println!("Vocabulary observation counts in table order\n{observations}");
     println!("\nRead the fitted tagger's lexicon entries.\n");
     let query = gql_return!(matching(node("m"), [outgoing("r", node("e").with_label("LexiconEntry")).with_type("MAPS")]);
         m.name as module, e.word as word, e.tag as tag);

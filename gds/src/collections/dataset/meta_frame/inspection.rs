@@ -11,6 +11,78 @@ use crate::collections::dataset::{
     plan::{Admission, PlanSource},
 };
 
+impl MetaFrame {
+    /// Project one MetaFrame instance and its three Component records as a
+    /// graph. The caller must supply records from the same stage. Component
+    /// validation does not verify their shared provenance or folder chain.
+    pub fn stage_sources(
+        instance: &crate::collections::dataset::core::frame::Instance,
+        model: &crate::collections::dataset::core::frame::ConceptFrames,
+        features: &crate::collections::dataset::core::frame::ConceptFrames,
+        plan: &crate::collections::dataset::core::frame::ConceptFrames,
+    ) -> Result<
+        crate::collections::dataset::base_frame::graph_source::GraphSources,
+        crate::collections::dataset::core::frame::FrameError,
+    > {
+        use crate::collections::dataframe::{lit, GDSDataFrame};
+        use crate::collections::dataset::{
+            base_frame::graph_source::{GraphSources, LinkSource, NodeSource},
+            core::{
+                frame::{ConceptDriver, FrameError},
+                table::Table,
+            },
+            feature::FeatureFrames,
+            plan::PlanFrames,
+        };
+        if instance.level != "mf" || !matches!(instance.mode.as_deref(), Some("Fit" | "Preview")) {
+            return Err(FrameError::refused(
+                "metaframe",
+                "expected an mf instance with Fit or Preview mode",
+            ));
+        }
+        let context = PlanFrames::mediation_sources(plan, model, features)?;
+        let feature = FeatureFrames::from_frames(features)?;
+        let root = Table::new("metaframe")
+            .text("id", ["metaframe"])
+            .text("label", ["MetaFrame"])
+            .opt_text("name", vec![None])
+            .opt_text("kind", vec![None])
+            .opt_u64("position", vec![None])
+            .opt_text("status", vec![None])
+            .opt_text("ground", vec![None])
+            .opt_text("modality", vec![None])
+            .opt_text("subject", vec![None])
+            .build()?;
+        let nodes = GDSDataFrame::new(context.nodes.scan().collect()?)
+            .vstack(&root)?
+            .with_columns(&[
+                lit(instance.beginning.clone()).alias("beginning"),
+                lit(instance.end.clone()).alias("end"),
+                lit(instance.mode.clone().expect("checked")).alias("mode"),
+            ])?;
+        let mut targets = vec!["model".to_string(), "plan".to_string()];
+        let mut kinds = vec!["HAS_MODEL", "HAS_PLAN"];
+        for entry in &feature.features {
+            targets.push(format!("feature:{}", entry.name));
+            kinds.push("HAS_FEATURE");
+        }
+        let root_links = Table::new("metaframe")
+            .text(
+                "id",
+                (0..targets.len()).map(|i| format!("metaframe:link:{i}")),
+            )
+            .text("source", std::iter::repeat_n("metaframe", targets.len()))
+            .text("kind", kinds)
+            .text("target", targets)
+            .build()?;
+        let links = GDSDataFrame::new(context.links.scan().collect()?).vstack(&root_links)?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+}
+
 /// A borrowed diagnostic view. Dependency order is derived from definitions;
 /// admission order is not an execution trace. No evaluation, optimization,
 /// serialization or persistence is performed by formatting this view.
@@ -21,6 +93,37 @@ pub struct StageInspection<'a> {
 impl MetaFrameMaterialization {
     pub fn inspect(&self) -> StageInspection<'_> {
         StageInspection { stage: self }
+    }
+
+    /// Graph view of this materialized stage and its Model, Features and Plan.
+    pub fn stage_sources(
+        &self,
+    ) -> Result<
+        crate::collections::dataset::base_frame::graph_source::GraphSources,
+        crate::collections::dataset::core::frame::FrameError,
+    > {
+        use crate::collections::dataset::{
+            core::frame::{ConceptDriver, Instance},
+            feature::FeatureFrames,
+            model::ModelFrames,
+            plan::PlanFrames,
+        };
+        let stage = self
+            .history()
+            .last()
+            .expect("a materialization records its own stage");
+        let instance = Instance {
+            level: "mf".into(),
+            beginning: stage.beginning.clone(),
+            end: stage.end.clone(),
+            mode: Some(format!("{:?}", self.mode())),
+        };
+        MetaFrame::stage_sources(
+            &instance,
+            &ModelFrames::from_materialization(self).frames()?,
+            &FeatureFrames::from_materialization(self).frames()?,
+            &PlanFrames::of(self.meta_frame().plan()).frames()?,
+        )
     }
 }
 
@@ -220,6 +323,28 @@ mod tests {
         assert_eq!(report.base().row_count(), 1);
         assert_eq!(stage.appearance().table().fingerprint(), end);
         assert_eq!(*report.admission(), before);
+
+        use crate::collections::dataset::{
+            base_frame::statement::Statement,
+            dsl::functions::graph::{matching, node, outgoing},
+        };
+        let sources = stage.stage_sources().unwrap();
+        sources.collect_graph().unwrap();
+        let query = crate::gql_return!(matching(node("frame").with_label("MetaFrame"), [
+            outgoing("r", node("feature").with_label("Feature")).with_type("HAS_FEATURE"),
+        ]); feature.name as feature, feature.status as status);
+        let result = Statement::new(query, sources).run_base(None, None).unwrap();
+        let names = result.node().property("feature").unwrap();
+        let statuses = result.node().property("status").unwrap();
+        let entries: Vec<_> = names
+            .str()
+            .unwrap()
+            .into_iter()
+            .zip(statuses.str().unwrap().into_iter())
+            .collect();
+        assert!(entries.contains(&(Some("missing"), Some("unrealizable"))));
+        assert!(entries.contains(&(Some("chars"), Some("admitted"))));
+        assert_eq!(entries.len(), 3);
     }
 
     #[test]

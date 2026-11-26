@@ -422,10 +422,12 @@ impl ConceptDriver for LanguageFrames {
         use crate::collections::dataset::base_frame::graph_source::{
             GraphSources, LinkSource, NodeSource,
         };
-        if view != "modules" {
-            return Err(refused(format!("unknown graph view `{view}`")));
-        }
-        Self::from_frames(frames)?;
+        let include_values = match view {
+            "modules" => false,
+            "judgment_values" => true,
+            _ => return Err(refused(format!("unknown graph view `{view}`"))),
+        };
+        let language = Self::from_frames(frames)?;
         let c = Self::CONCEPT;
         // IDs denote local occurrences, not identities across independent views.
         let mut nodes = vec![(
@@ -441,6 +443,7 @@ impl ConceptDriver for LanguageFrames {
         let ids = headers.text("id")?;
         let cutoffs = headers.opt_u64("cutoff")?;
         let mut owners = BTreeMap::new();
+        let mut document_witnesses = BTreeMap::<String, BTreeMap<String, String>>::new();
         let properties = [
             "kind",
             "content",
@@ -525,7 +528,44 @@ impl ConceptDriver for LanguageFrames {
                 let owner = owners
                     .get(module)
                     .ok_or_else(|| refused(format!("missing module `{module}`")))?;
+                if include_values && table == SELECTION && columns["kind"][index] == "document" {
+                    document_witnesses
+                        .entry(module.clone())
+                        .or_default()
+                        .insert(columns["key"][index].clone(), id.clone());
+                }
                 links.push((owner.clone(), relation, id));
+            }
+        }
+        if include_values {
+            for (position, module) in language.modules.iter().enumerate() {
+                let Some(judgment) = module.feature_judgment() else {
+                    continue;
+                };
+                let id = format!("judgment:{position}");
+                let values = BTreeMap::from([
+                    ("model", judgment.model.clone()),
+                    ("feature", judgment.feature.clone()),
+                    ("stage_end", judgment.stage_end.clone()),
+                    ("data_type", judgment.data_type.clone()),
+                ]);
+                nodes.push((id.clone(), "FeatureJudgment", values, None, None, None));
+                links.push((owners[module.id()].clone(), "HAS_JUDGMENT", id.clone()));
+                for (index, (document, value)) in judgment.values.iter().enumerate() {
+                    let value_id = format!("judgment:{position}:value:{index}");
+                    let mut properties = BTreeMap::from([("document", document.clone())]);
+                    if let Some(value) = value {
+                        properties.insert("value", value.clone());
+                    }
+                    nodes.push((value_id.clone(), "JudgmentValue", properties, None, None, None));
+                    links.push((id.clone(), "HAS_VALUE", value_id.clone()));
+                    if let Some(witness) = document_witnesses
+                        .get(module.id())
+                        .and_then(|witnesses| witnesses.get(document))
+                    {
+                        links.push((value_id, "HAS_WITNESS", witness.clone()));
+                    }
+                }
             }
         }
         let mut table = Table::new(c)
@@ -534,7 +574,7 @@ impl ConceptDriver for LanguageFrames {
             .opt_u64("position", nodes.iter().map(|n| n.3).collect())
             .opt_u64("count", nodes.iter().map(|n| n.4).collect())
             .opt_u64("cutoff", nodes.iter().map(|n| n.5).collect());
-        for property in [
+        let properties = [
             "name",
             "kind",
             "content",
@@ -552,7 +592,11 @@ impl ConceptDriver for LanguageFrames {
             "token",
             "word",
             "tag",
-        ] {
+        ];
+        let judgment_properties = ["model", "feature", "stage_end", "data_type", "document"];
+        for property in properties.into_iter().chain(
+            judgment_properties.into_iter().filter(|_| include_values),
+        ) {
             table = table.opt_text(
                 property,
                 nodes.iter().map(|n| n.2.get(property).cloned()).collect(),
