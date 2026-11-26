@@ -9,6 +9,7 @@ pub mod builder;
 pub mod core;
 pub mod formed;
 mod frames;
+mod image_frames;
 pub mod runtime;
 pub mod seed;
 
@@ -18,5 +19,6 @@ pub use builder::*;
 pub use core::*;
 pub use formed::*;
 pub use frames::*;
+pub use image_frames::ImageFrames;
 pub use runtime::*;
 pub use seed::*;

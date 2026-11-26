@@ -46,226 +46,9 @@ const GRAPH_LINKS: &str = "graph_links";
 const PATTERNS: &str = "patterns";
 const OBJECTS: &str = "objects";
 
-fn bytes_schema(name: &str) -> FrameSchema {
-    FrameSchema::closed(name, [("bytes", DataType::Binary)])
-}
-fn config_schema(name: &str) -> FrameSchema {
-    FrameSchema::closed(
-        name,
-        [
-            ("identifier", DataType::String),
-            ("graph", DataType::String),
-            ("all_labels", DataType::Boolean),
-            ("direction", DataType::String),
-            ("min", DataType::UInt64),
-            ("max", DataType::Int64),
-            ("has_identity", DataType::Boolean),
-            ("has_data", DataType::Boolean),
-        ],
-    )
-}
-fn require<'a>(
-    frames: &'a ConceptFrames,
-    schema: FrameSchema,
-    expected: &mut BTreeSet<String>,
-) -> Result<&'a GDSDataFrame, FrameError> {
-    expected.insert(schema.name().to_owned());
-    frames.require(CONCEPT, &schema)
-}
-fn read_plan(
-    frames: &ConceptFrames,
-    name: &str,
-    expected: &mut BTreeSet<String>,
-) -> Result<GDSPlan, FrameError> {
-    require(frames, bytes_schema(name), expected)?;
-    plan_from(frames, CONCEPT, name)
-}
-fn properties_plan(properties: &BTreeMap<String, GDSExpr>, identity: Option<&GDSExpr>) -> GDSPlan {
-    let mut expressions: Vec<_> = properties
-        .values()
-        .enumerate()
-        .map(|(index, expr)| expr.clone().alias(format!("property_{index}")))
-        .collect();
-    if let Some(expr) = identity {
-        expressions.push(expr.clone().alias("identity"));
-    }
-    GDSDataFrame::new(DataFrame::empty())
-        .lazy()
-        .with_columns_exprs(expressions)
-        .plan()
-}
-
-#[derive(Default)]
-struct DefinitionNode {
-    id: String,
-    label: String,
-    name: Option<String>,
-    position: Option<u64>,
-    direction: Option<String>,
-    min: Option<u64>,
-    max: Option<i64>,
-    optional: Option<bool>,
-    has_graph: Option<bool>,
-    graph: Option<String>,
-    all_labels: Option<bool>,
-    has_identity: Option<bool>,
-    has_data: Option<bool>,
-}
-
-impl DefinitionNode {
-    fn new(id: impl Into<String>, label: &str, name: Option<String>) -> Self {
-        Self {
-            id: id.into(),
-            label: label.into(),
-            name,
-            ..Self::default()
-        }
-    }
-}
-
-/// Describe owned definitions, never scan the bound data graph or execute the
-/// lowered plan. Occurrence IDs preserve anonymous and repeated identifiers.
-fn definition_graph(path: &Path) -> Result<GraphSources, FrameError> {
-    let mut root = DefinitionNode::new("path", "Path", None);
-    root.optional = Some(path.optional_match());
-    root.has_graph = Some(path.graph_sources().is_some());
-    let mut nodes = vec![
-        root,
-        DefinitionNode::new("plan", "ExecutionPlan", Some("lowered".into())),
-    ];
-    let mut links = vec![("path".to_string(), "HAS_PLAN", "plan".to_string())];
-    if path.graph_sources().is_some() {
-        nodes.push(DefinitionNode::new("graph", "GraphSources", None));
-        links.push(("path".into(), "USES_GRAPH", "graph".into()));
-    }
-    for (p, pattern) in path.patterns().patterns().iter().enumerate() {
-        let id = format!("pattern:{p}");
-        let mut record =
-            DefinitionNode::new(&id, "Pattern", pattern.identifier().map(str::to_owned));
-        record.position = Some(p as u64);
-        nodes.push(record);
-        links.push(("path".into(), "HAS_PATTERN", id.clone()));
-        for (e, element) in pattern.chain().iter().enumerate() {
-            let element_id = format!("{id}:element:{e}");
-            let (mut record, labels, properties, label_kind, label_relation) = match element {
-                PatternElement::Node(node) => {
-                    let mut record = DefinitionNode::new(
-                        &element_id,
-                        "NodePattern",
-                        node.identifier().map(str::to_owned),
-                    );
-                    record.graph = node.graph().map(str::to_owned);
-                    record.all_labels = Some(node.all_labels());
-                    record.has_identity = Some(node.identity().is_some());
-                    (
-                        record,
-                        node.labels(),
-                        node.properties(),
-                        "NodeLabel",
-                        "HAS_LABEL",
-                    )
-                }
-                PatternElement::Link(link) => {
-                    let mut record = DefinitionNode::new(
-                        &element_id,
-                        "LinkPattern",
-                        link.identifier().map(str::to_owned),
-                    );
-                    record.direction = Some(
-                        match link.direction() {
-                            Direction::Outgoing => "outgoing",
-                            Direction::Incoming => "incoming",
-                        }
-                        .into(),
-                    );
-                    record.min = Some(link.hops().min as u64);
-                    record.max = Some(link.hops().max);
-                    record.graph = link.graph().map(str::to_owned);
-                    record.has_data = Some(link.get_data().is_some());
-                    (
-                        record,
-                        link.types(),
-                        link.properties(),
-                        "LinkType",
-                        "HAS_TYPE",
-                    )
-                }
-            };
-            record.position = Some(e as u64);
-            nodes.push(record);
-            links.push((id.clone(), "HAS_ELEMENT", element_id.clone()));
-            if e > 0 {
-                links.push((
-                    format!("{id}:element:{}", e - 1),
-                    "NEXT",
-                    element_id.clone(),
-                ));
-            }
-            for (index, label) in labels.iter().enumerate() {
-                let label_id = format!("{element_id}:label:{index}");
-                nodes.push(DefinitionNode::new(
-                    &label_id,
-                    label_kind,
-                    Some(label.clone()),
-                ));
-                links.push((element_id.clone(), label_relation, label_id));
-            }
-            for (index, name) in properties.keys().enumerate() {
-                let property_id = format!("{element_id}:property:{index}");
-                nodes.push(DefinitionNode::new(
-                    &property_id,
-                    "PropertyConstraint",
-                    Some(name.clone()),
-                ));
-                links.push((element_id.clone(), "HAS_PROPERTY", property_id));
-            }
-        }
-    }
-    let table = Table::new(CONCEPT)
-        .text("id", nodes.iter().map(|n| n.id.clone()))
-        .text("label", nodes.iter().map(|n| n.label.clone()))
-        .opt_text("name", nodes.iter().map(|n| n.name.clone()).collect())
-        .opt_u64("position", nodes.iter().map(|n| n.position).collect())
-        .opt_text(
-            "direction",
-            nodes.iter().map(|n| n.direction.clone()).collect(),
-        )
-        .opt_u64("min", nodes.iter().map(|n| n.min).collect())
-        .opt_i64("max", nodes.iter().map(|n| n.max).collect())
-        .opt_bool("optional_match", nodes.iter().map(|n| n.optional).collect())
-        .opt_bool("has_graph", nodes.iter().map(|n| n.has_graph).collect())
-        .opt_text("graph", nodes.iter().map(|n| n.graph.clone()).collect())
-        .opt_bool("all_labels", nodes.iter().map(|n| n.all_labels).collect())
-        .opt_bool(
-            "has_identity",
-            nodes.iter().map(|n| n.has_identity).collect(),
-        )
-        .opt_bool("has_data", nodes.iter().map(|n| n.has_data).collect())
-        .build()?;
-    let edges = Table::new(CONCEPT)
-        .text("id", (0..links.len()).map(|i| format!("link:{i}")))
-        .text("source", links.iter().map(|l| l.0.clone()))
-        .text("kind", links.iter().map(|l| l.1))
-        .text("target", links.iter().map(|l| l.2.clone()))
-        .build()?;
-    Ok(GraphSources::new(
-        NodeSource::from_lazy(table.lazy())?,
-        LinkSource::from_lazy(edges.lazy())?,
-    ))
-}
-
 impl ConceptDriver for Path {
     const CONCEPT: &'static str = CONCEPT;
 
-    fn graph_sources(frames: &ConceptFrames, view: &str) -> Result<GraphSources, FrameError> {
-        if view != "definition" {
-            return Err(FrameError::refused(
-                CONCEPT,
-                format!("unknown graph view `{view}`"),
-            ));
-        }
-        definition_graph(&Self::from_frames(frames)?)
-    }
     fn schemas() -> Vec<FrameSchema> {
         vec![bytes_schema(PLAN)]
     }
@@ -680,4 +463,222 @@ impl ConceptDriver for Path {
         }
         Ok(path)
     }
+
+    fn graph_sources(frames: &ConceptFrames, view: &str) -> Result<GraphSources, FrameError> {
+        if view != "definition" {
+            return Err(FrameError::refused(
+                CONCEPT,
+                format!("unknown graph view `{view}`"),
+            ));
+        }
+        definition_graph(&Self::from_frames(frames)?)
+    }
+}
+
+fn bytes_schema(name: &str) -> FrameSchema {
+    FrameSchema::closed(name, [("bytes", DataType::Binary)])
+}
+fn config_schema(name: &str) -> FrameSchema {
+    FrameSchema::closed(
+        name,
+        [
+            ("identifier", DataType::String),
+            ("graph", DataType::String),
+            ("all_labels", DataType::Boolean),
+            ("direction", DataType::String),
+            ("min", DataType::UInt64),
+            ("max", DataType::Int64),
+            ("has_identity", DataType::Boolean),
+            ("has_data", DataType::Boolean),
+        ],
+    )
+}
+fn require<'a>(
+    frames: &'a ConceptFrames,
+    schema: FrameSchema,
+    expected: &mut BTreeSet<String>,
+) -> Result<&'a GDSDataFrame, FrameError> {
+    expected.insert(schema.name().to_owned());
+    frames.require(CONCEPT, &schema)
+}
+fn read_plan(
+    frames: &ConceptFrames,
+    name: &str,
+    expected: &mut BTreeSet<String>,
+) -> Result<GDSPlan, FrameError> {
+    require(frames, bytes_schema(name), expected)?;
+    plan_from(frames, CONCEPT, name)
+}
+fn properties_plan(properties: &BTreeMap<String, GDSExpr>, identity: Option<&GDSExpr>) -> GDSPlan {
+    let mut expressions: Vec<_> = properties
+        .values()
+        .enumerate()
+        .map(|(index, expr)| expr.clone().alias(format!("property_{index}")))
+        .collect();
+    if let Some(expr) = identity {
+        expressions.push(expr.clone().alias("identity"));
+    }
+    GDSDataFrame::new(DataFrame::empty())
+        .lazy()
+        .with_columns_exprs(expressions)
+        .plan()
+}
+
+#[derive(Default)]
+struct DefinitionNode {
+    id: String,
+    label: String,
+    name: Option<String>,
+    position: Option<u64>,
+    direction: Option<String>,
+    min: Option<u64>,
+    max: Option<i64>,
+    optional: Option<bool>,
+    has_graph: Option<bool>,
+    graph: Option<String>,
+    all_labels: Option<bool>,
+    has_identity: Option<bool>,
+    has_data: Option<bool>,
+}
+
+impl DefinitionNode {
+    fn new(id: impl Into<String>, label: &str, name: Option<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            name,
+            ..Self::default()
+        }
+    }
+}
+
+/// Describe owned definitions, never scan the bound data graph or execute the
+/// lowered plan. Occurrence IDs preserve anonymous and repeated identifiers.
+fn definition_graph(path: &Path) -> Result<GraphSources, FrameError> {
+    let mut root = DefinitionNode::new("path", "Path", None);
+    root.optional = Some(path.optional_match());
+    root.has_graph = Some(path.graph_sources().is_some());
+    let mut nodes = vec![
+        root,
+        DefinitionNode::new("plan", "ExecutionPlan", Some("lowered".into())),
+    ];
+    let mut links = vec![("path".to_string(), "HAS_PLAN", "plan".to_string())];
+    if path.graph_sources().is_some() {
+        nodes.push(DefinitionNode::new("graph", "GraphSources", None));
+        links.push(("path".into(), "USES_GRAPH", "graph".into()));
+    }
+    for (p, pattern) in path.patterns().patterns().iter().enumerate() {
+        let id = format!("pattern:{p}");
+        let mut record =
+            DefinitionNode::new(&id, "Pattern", pattern.identifier().map(str::to_owned));
+        record.position = Some(p as u64);
+        nodes.push(record);
+        links.push(("path".into(), "HAS_PATTERN", id.clone()));
+        for (e, element) in pattern.chain().iter().enumerate() {
+            let element_id = format!("{id}:element:{e}");
+            let (mut record, labels, properties, label_kind, label_relation) = match element {
+                PatternElement::Node(node) => {
+                    let mut record = DefinitionNode::new(
+                        &element_id,
+                        "NodePattern",
+                        node.identifier().map(str::to_owned),
+                    );
+                    record.graph = node.graph().map(str::to_owned);
+                    record.all_labels = Some(node.all_labels());
+                    record.has_identity = Some(node.identity().is_some());
+                    (
+                        record,
+                        node.labels(),
+                        node.properties(),
+                        "NodeLabel",
+                        "HAS_LABEL",
+                    )
+                }
+                PatternElement::Link(link) => {
+                    let mut record = DefinitionNode::new(
+                        &element_id,
+                        "LinkPattern",
+                        link.identifier().map(str::to_owned),
+                    );
+                    record.direction = Some(
+                        match link.direction() {
+                            Direction::Outgoing => "outgoing",
+                            Direction::Incoming => "incoming",
+                        }
+                        .into(),
+                    );
+                    record.min = Some(link.hops().min as u64);
+                    record.max = Some(link.hops().max);
+                    record.graph = link.graph().map(str::to_owned);
+                    record.has_data = Some(link.get_data().is_some());
+                    (
+                        record,
+                        link.types(),
+                        link.properties(),
+                        "LinkType",
+                        "HAS_TYPE",
+                    )
+                }
+            };
+            record.position = Some(e as u64);
+            nodes.push(record);
+            links.push((id.clone(), "HAS_ELEMENT", element_id.clone()));
+            if e > 0 {
+                links.push((
+                    format!("{id}:element:{}", e - 1),
+                    "NEXT",
+                    element_id.clone(),
+                ));
+            }
+            for (index, label) in labels.iter().enumerate() {
+                let label_id = format!("{element_id}:label:{index}");
+                nodes.push(DefinitionNode::new(
+                    &label_id,
+                    label_kind,
+                    Some(label.clone()),
+                ));
+                links.push((element_id.clone(), label_relation, label_id));
+            }
+            for (index, name) in properties.keys().enumerate() {
+                let property_id = format!("{element_id}:property:{index}");
+                nodes.push(DefinitionNode::new(
+                    &property_id,
+                    "PropertyConstraint",
+                    Some(name.clone()),
+                ));
+                links.push((element_id.clone(), "HAS_PROPERTY", property_id));
+            }
+        }
+    }
+    let table = Table::new(CONCEPT)
+        .text("id", nodes.iter().map(|n| n.id.clone()))
+        .text("label", nodes.iter().map(|n| n.label.clone()))
+        .opt_text("name", nodes.iter().map(|n| n.name.clone()).collect())
+        .opt_u64("position", nodes.iter().map(|n| n.position).collect())
+        .opt_text(
+            "direction",
+            nodes.iter().map(|n| n.direction.clone()).collect(),
+        )
+        .opt_u64("min", nodes.iter().map(|n| n.min).collect())
+        .opt_i64("max", nodes.iter().map(|n| n.max).collect())
+        .opt_bool("optional_match", nodes.iter().map(|n| n.optional).collect())
+        .opt_bool("has_graph", nodes.iter().map(|n| n.has_graph).collect())
+        .opt_text("graph", nodes.iter().map(|n| n.graph.clone()).collect())
+        .opt_bool("all_labels", nodes.iter().map(|n| n.all_labels).collect())
+        .opt_bool(
+            "has_identity",
+            nodes.iter().map(|n| n.has_identity).collect(),
+        )
+        .opt_bool("has_data", nodes.iter().map(|n| n.has_data).collect())
+        .build()?;
+    let edges = Table::new(CONCEPT)
+        .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+        .text("source", links.iter().map(|l| l.0.clone()))
+        .text("kind", links.iter().map(|l| l.1))
+        .text("target", links.iter().map(|l| l.2.clone()))
+        .build()?;
+    Ok(GraphSources::new(
+        NodeSource::from_lazy(table.lazy())?,
+        LinkSource::from_lazy(edges.lazy())?,
+    ))
 }

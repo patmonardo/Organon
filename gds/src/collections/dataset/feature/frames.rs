@@ -1,4 +1,10 @@
-//! The Feature as frames: its Concept driver for the `mf` Frame.
+//! Persist the Feature decisions of one realized MetaFrame stage.
+//!
+//! [`FeatureFrames::from_materialization`] pairs each prepared Feature with
+//! the stage's admission or refusal. The [`ConceptDriver`] writes that record
+//! as the four tables below and checks it when reading it back. The saved
+//! record carries marks and grounds. Executable Feature expressions live
+//! with the runtime Feature.
 //!
 //! | frame | what it is |
 //! |---|---|
@@ -6,8 +12,15 @@
 //! | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
 //! | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
 //!
-//! Reading back is checking: a modality, requirement, subject or status that is not one, a refusal without a ground (or an admission with one), a name
-//! given twice, a dependency on a Feature that is not there, a cycle, or a mark for a Feature that is not there are refused with a ground.
+//! On read, Feature names connect the three kinds of records: the decision
+//! row, its dependency edges, and any mark. The driver checks the column
+//! schemas first, then checks order, names, decision codes, refusal grounds,
+//! mark structure, and the dependency DAG.
+//!
+//! For inspection, GQL's `dependencies` view follows links between Features.
+//! The `marks` view follows links inside each saved mark. Those links encode
+//! attributes and list positions, while reentrance IDs identify shared values.
+
 
 use std::collections::HashMap;
 
@@ -27,122 +40,255 @@ const DEPENDENCIES: &str = "dependencies";
 const MARK_NODES: &str = "mark_nodes";
 const MARK_EDGES: &str = "mark_edges";
 
+// ---------------------------------------------------------------------------
+// The Feature Concept driver
+// ---------------------------------------------------------------------------
+
+/// One Feature of a stage, as stored: what it is called, the modality its mark was stamped with, whether the Model required the mark, and how
+/// the Feature fared: `admitted`, or the reason it was refused with its ground.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FeatureSpecRow {
-    pub feature_id: String,
-    pub role: String,
-    pub dtype: String,
-    pub property: Option<String>,
-    pub path: Option<String>,
+pub struct FeatureEntry {
+    pub name: String,
+    pub modality: String,
+    pub requirement: String,
+    /// What the mark is said of: `model` (an assertion about the Model) or `row` (a test applied to each row).
+    pub subject: String,
+    pub status: String,
+    /// The ground of a refusal; null exactly when the Feature was admitted.
+    pub ground: Option<String>,
+    pub mark: Option<FeatStruct>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct FeatureSpecFrame {
-    rows: Vec<FeatureSpecRow>,
+/// What the `mf` Frame's Feature Concept holds at a stage: its Features in the order they were written, and the dependencies among them.
+///
+#[derive(Debug, Clone)]
+pub struct FeatureFrames {
+    pub features: Vec<FeatureEntry>,
+    pub dependencies: Graph<String>,
 }
 
-impl FeatureSpecFrame {
-    pub fn new() -> Self {
-        Self::default()
+const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossible", "Unknown"];
+const REQUIREMENTS: [&str; 2] = ["required", "optional"];
+const SUBJECTS: [&str; 2] = ["model", "row"];
+const ADMITTED: &str = "admitted";
+const REASONS: [&str; 6] = [
+    "contradicts-essence",
+    "unrealizable",
+    "deferred",
+    "inappropriate",
+    "depends-on-refused",
+    "ill-typed-dependency",
+];
+
+impl FeatureFrames {
+    /// Capture the Feature objects and their admission/dependency state from a
+    /// realized stage. The Component adapter owns this mapping, independently
+    /// of where or whether the resulting Object Frames are saved.
+    pub fn from_materialization(
+        materialization: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
+    ) -> Self {
+        use crate::collections::dataset::plan::prep::{StructureRequirement, Subject};
+        // Prepared modality belongs to the proposal. Admission records what
+        // happened when this stage tried to run it on its actual input.
+        let admission = materialization.admission();
+        let features = materialization.meta_frame().essence().features.iter().enumerate()
+            .map(|(index, marked)| {
+                let name = marked.feature.name().map(str::to_string)
+                    .unwrap_or_else(|| format!("feature-{index}"));
+                let refusal = admission.refused().iter().find(|refusal| refusal.feature == name);
+                FeatureEntry {
+                    modality: format!("{:?}", marked.modality),
+                    requirement: match marked.requirement {
+                        StructureRequirement::Required => "required",
+                        StructureRequirement::Optional => "optional",
+                    }.to_string(),
+                    subject: match marked.subject { Subject::Model => "model", Subject::Row => "row" }.to_string(),
+                    status: refusal.map(|refusal| refusal.reason.as_str().to_string())
+                        .unwrap_or_else(|| "admitted".to_string()),
+                    ground: refusal.map(|refusal| refusal.ground.clone()),
+                    mark: marked.structure.clone(), name,
+                }
+            }).collect();
+        Self { features, dependencies: materialization.meta_frame().dependencies().dag().clone() }
     }
 
-    pub fn from_rows(rows: Vec<FeatureSpecRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: FeatureSpecRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[FeatureSpecRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FeatureGrammarRow {
-    pub grammar_id: String,
-    pub feature_id: String,
-    pub production: String,
-    pub constraint: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct FeatureGrammarFrame {
-    rows: Vec<FeatureGrammarRow>,
-}
-
-impl FeatureGrammarFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<FeatureGrammarRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: FeatureGrammarRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[FeatureGrammarRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
+    /// The refusals as `(feature, reason, ground)`: what did not appear, and why.
+    pub fn refusals(&self) -> Vec<(&str, &str, &str)> {
+        self.features
+            .iter()
+            .filter(|entry| entry.status != ADMITTED)
+            .map(|entry| {
+                (
+                    entry.name.as_str(),
+                    entry.status.as_str(),
+                    entry.ground.as_deref().unwrap_or(""),
+                )
+            })
+            .collect()
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ModelFeatureBindingRow {
-    pub model_id: String,
-    pub feature_id: String,
-    pub relation: String,
+impl ConceptDriver for FeatureFrames {
+    const CONCEPT: &'static str = "feature";
+
+    fn schemas() -> Vec<FrameSchema> {
+        let text = || DataType::String;
+        let mut schemas = vec![
+            FrameSchema::closed(
+                FEATURES,
+                [
+                    ("position", DataType::UInt64),
+                    ("name", text()),
+                    ("modality", text()),
+                    ("requirement", text()),
+                    ("subject", text()),
+                    ("status", text()),
+                    ("ground", text()),
+                ],
+            ),
+            FrameSchema::closed(DEPENDENCIES, [("node", text()), ("above", text())]),
+        ];
+        schemas.extend(FeatStructFrames::schemas(MARK_NODES, MARK_EDGES));
+        schemas
+    }
+
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
+        let c = Self::CONCEPT;
+        let rows = &self.features;
+        let marks: Vec<(&str, &FeatStruct)> = rows
+            .iter()
+            .filter_map(|r| r.mark.as_ref().map(|m| (r.name.as_str(), m)))
+            .collect();
+        let (nodes, edges) = FeatStructFrames::from_structs(marks).to_dataframes()?;
+        Ok(ConceptFrames::new()
+            .with(
+                FEATURES,
+                Table::new(c)
+                    .positions("position", rows.len())
+                    .text("name", rows.iter().map(|r| r.name.clone()))
+                    .text("modality", rows.iter().map(|r| r.modality.clone()))
+                    .text("requirement", rows.iter().map(|r| r.requirement.clone()))
+                    .text("subject", rows.iter().map(|r| r.subject.clone()))
+                    .text("status", rows.iter().map(|r| r.status.clone()))
+                    .opt_text("ground", rows.iter().map(|r| r.ground.clone()).collect())
+                    .build()?,
+            )
+            .with(
+                DEPENDENCIES,
+                self.dependencies
+                    .to_frame()
+                    .map_err(|e| FrameError::refused(c, e.to_string()))?,
+            )
+            .with(MARK_NODES, nodes)
+            .with(MARK_EDGES, edges))
+    }
+
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
+        Self::check(frames)?;
+        let c = Self::CONCEPT;
+        let refused = |ground: String| FrameError::refused(c, ground);
+        let table = frames.rows(c, FEATURES)?;
+        table.in_order("position")?;
+        let names = table.distinct("name")?;
+        let (modalities, requirements) = (table.text("modality")?, table.text("requirement")?);
+        let subjects = table.text("subject")?;
+        let (statuses, grounds) = (table.text("status")?, table.opt_text("ground")?);
+        let marks = FeatStructFrames::from_dataframes(
+            frames.get(MARK_NODES).expect("checked"),
+            frames.get(MARK_EDGES).expect("checked"),
+        )?;
+
+        // Each decision row names its optional mark. The two mark tables
+        // can be empty even when the stage has Features.
+        let mut features = Vec::with_capacity(names.len());
+        for (row, name) in names.iter().enumerate() {
+            let one_of = |value: &str, what: &str, allowed: &[&str]| -> Result<String, FrameError> {
+                if allowed.contains(&value) {
+                    Ok(value.to_string())
+                } else {
+                    Err(refused(format!("`{name}`: `{value}` is not a {what}")))
+                }
+            };
+            let modality = one_of(&modalities[row], "modality", &MODALITIES)?;
+            let requirement = one_of(&requirements[row], "requirement", &REQUIREMENTS)?;
+            let subject = one_of(&subjects[row], "subject", &SUBJECTS)?;
+            let status = &statuses[row];
+            if status != ADMITTED && !REASONS.contains(&status.as_str()) {
+                return Err(refused(format!("`{name}`: `{status}` is neither `admitted` nor a reason for a refusal")));
+            }
+            match (status.as_str(), &grounds[row]) {
+                (ADMITTED, Some(_)) => return Err(refused(format!("`{name}` was admitted but carries a ground"))),
+                (ADMITTED, None) => {}
+                (_, None) => return Err(refused(format!("`{name}` was refused (`{status}`) with no ground"))),
+                (_, Some(_)) => {}
+            }
+            let mark = marks
+                .get(name)
+                .map_err(|ground| refused(format!("the mark of `{name}`: {ground}")))?;
+            features.push(FeatureEntry {
+                name: name.clone(),
+                modality,
+                requirement,
+                subject,
+                status: status.clone(),
+                ground: grounds[row].clone(),
+                mark,
+            });
+        }
+        let known: BTreeSet<&str> = names.iter().map(String::as_str).collect();
+        if let Some(stray) = marks.struct_ids().into_iter().find(|id| !known.contains(id.as_str())) {
+            return Err(refused(format!("there is a mark for `{stray}`, which is not a Feature")));
+        }
+        let dependencies = Graph::from_frame(frames.get(DEPENDENCIES).expect("checked")).map_err(|e| refused(e.to_string()))?;
+        if let Some(stray) = dependencies.nodes().find(|node| !known.contains(node.as_str())) {
+            return Err(refused(format!("a dependency names `{stray}`, which is not a Feature")));
+        }
+        Ok(Self {
+            features,
+            dependencies,
+        })
+    }
+
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        use crate::collections::dataframe::{col, concat_str, lit};
+        use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+        if view == "marks" {
+            return FeatStructFrames::graph_sources(frames, Self::CONCEPT, MARK_NODES, MARK_EDGES);
+        }
+        if view != "dependencies" {
+            return Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")));
+        }
+        Self::check(frames)?;
+        let frame = |name: &str| frames.base(name).ok_or_else(|| FrameError::MissingFrame {
+            concept: Self::CONCEPT.into(), frame: name.into(),
+        });
+        // Query the stored appearances. An Object Frame's retained Path is
+        // execution evidence, not an instruction to refresh the Component.
+        let nodes = frame(FEATURES)?.dataframe().lazy().with_columns_exprs(vec![
+            col("name").alias("id"), lit("Feature").alias("label"),
+        ]);
+        let links = frame(DEPENDENCIES)?.dataframe().lazy()
+            .filter(col("above").is_not_null())
+            .with_columns_exprs(vec![
+                // Length-prefix the first name so arbitrary names cannot
+                // collide when their directed endpoint pair is encoded.
+                concat_str(&[
+                    col("node").str().len_bytes().cast(DataType::String),
+                    lit(":"), col("node"), col("above"),
+                ], "", false).alias("id"),
+                col("node").alias("source"), col("above").alias("target"),
+                lit("DEPENDS_ON").alias("kind"),
+            ]);
+        Ok(GraphSources::new(NodeSource::from_lazy(nodes)?, LinkSource::from_lazy(links)?))
+    }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ModelFeatureBindingFrame {
-    rows: Vec<ModelFeatureBindingRow>,
-}
-
-impl ModelFeatureBindingFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<ModelFeatureBindingRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: ModelFeatureBindingRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[ModelFeatureBindingRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
+// Shared FeatStruct encoding. Model also uses it for Seed and Essence.
+// Node IDs are local to one struct_id. Containment is stored as a tree of
+// occurrences, with reentrance IDs preserved on definition and reference nodes.
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatStructNodeRow {
@@ -491,7 +637,7 @@ impl FeatStructBuilder {
 }
 
 // ---------------------------------------------------------------------------
-// The inverse, and the DataFrames
+// Rebuild one FeatStruct from its saved occurrences
 // ---------------------------------------------------------------------------
 
 impl FeatStructDecomposition {
@@ -668,6 +814,9 @@ impl<'a> Reader<'a> {
 /// The decompositions of several feature structures, as two DataFrames: `nodes` and `edges`, each row keyed by the `struct_id` of the
 /// structure it belongs to. A tree (reentrance stays as `reentrance-def` and `reentrant` nodes, joined on `reentrance_id`), so the
 /// round trip is exact by construction and a Polars join recovers the sharing.
+/// Packs several FeatStructs into a pair of node and edge tables.
+/// The caller assigns each structure a key. Feature uses its name, and
+/// Model uses `seed` or `essence`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeatStructFrames {
     nodes: FeatStructNodeFrame,
@@ -882,248 +1031,6 @@ impl FeatStructFrames {
     }
 }
 
-// ---------------------------------------------------------------------------
-// The Feature Concept driver
-// ---------------------------------------------------------------------------
-
-/// One Feature of a stage, as stored: what it is called, the modality its mark was stamped with, whether the Model required the mark, and how
-/// the Feature fared: `admitted`, or the reason it was refused with its ground.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FeatureEntry {
-    pub name: String,
-    pub modality: String,
-    pub requirement: String,
-    /// What the mark is said of: `model` (an assertion about the Model) or `row` (a test applied to each row).
-    pub subject: String,
-    pub status: String,
-    /// The ground of a refusal; null exactly when the Feature was admitted.
-    pub ground: Option<String>,
-    pub mark: Option<FeatStruct>,
-}
-
-/// What the `mf` Frame's Feature Concept holds at a stage: its Features in the order they were written, and the dependencies among them.
-///
-#[derive(Debug, Clone)]
-pub struct FeatureFrames {
-    pub features: Vec<FeatureEntry>,
-    pub dependencies: Graph<String>,
-}
-
-const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossible", "Unknown"];
-const REQUIREMENTS: [&str; 2] = ["required", "optional"];
-const SUBJECTS: [&str; 2] = ["model", "row"];
-const ADMITTED: &str = "admitted";
-const REASONS: [&str; 6] = [
-    "contradicts-essence",
-    "unrealizable",
-    "deferred",
-    "inappropriate",
-    "depends-on-refused",
-    "ill-typed-dependency",
-];
-
-impl FeatureFrames {
-    /// Capture the Feature objects and their admission/dependency state from a
-    /// realized stage. The Component adapter owns this mapping, independently
-    /// of where or whether the resulting Object Frames are saved.
-    pub fn from_materialization(
-        materialization: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
-    ) -> Self {
-        use crate::collections::dataset::plan::prep::{StructureRequirement, Subject};
-        let admission = materialization.admission();
-        let features = materialization.meta_frame().essence().features.iter().enumerate()
-            .map(|(index, marked)| {
-                let name = marked.feature.name().map(str::to_string)
-                    .unwrap_or_else(|| format!("feature-{index}"));
-                let refusal = admission.refused().iter().find(|refusal| refusal.feature == name);
-                FeatureEntry {
-                    modality: format!("{:?}", marked.modality),
-                    requirement: match marked.requirement {
-                        StructureRequirement::Required => "required",
-                        StructureRequirement::Optional => "optional",
-                    }.to_string(),
-                    subject: match marked.subject { Subject::Model => "model", Subject::Row => "row" }.to_string(),
-                    status: refusal.map(|refusal| refusal.reason.as_str().to_string())
-                        .unwrap_or_else(|| "admitted".to_string()),
-                    ground: refusal.map(|refusal| refusal.ground.clone()),
-                    mark: marked.structure.clone(), name,
-                }
-            }).collect();
-        Self { features, dependencies: materialization.meta_frame().dependencies().dag().clone() }
-    }
-
-    /// The refusals as `(feature, reason, ground)`: what did not appear, and why.
-    pub fn refusals(&self) -> Vec<(&str, &str, &str)> {
-        self.features
-            .iter()
-            .filter(|entry| entry.status != ADMITTED)
-            .map(|entry| {
-                (
-                    entry.name.as_str(),
-                    entry.status.as_str(),
-                    entry.ground.as_deref().unwrap_or(""),
-                )
-            })
-            .collect()
-    }
-}
-
-impl ConceptDriver for FeatureFrames {
-    const CONCEPT: &'static str = "feature";
-
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-        use crate::collections::dataframe::{col, concat_str, lit};
-        use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
-        if view == "marks" {
-            return FeatStructFrames::graph_sources(frames, Self::CONCEPT, MARK_NODES, MARK_EDGES);
-        }
-        if view != "dependencies" {
-            return Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")));
-        }
-        Self::check(frames)?;
-        let frame = |name: &str| frames.base(name).ok_or_else(|| FrameError::MissingFrame {
-            concept: Self::CONCEPT.into(), frame: name.into(),
-        });
-        // Query the stored appearances. An Object Frame's retained Path is
-        // execution evidence, not an instruction to refresh the Component.
-        let nodes = frame(FEATURES)?.dataframe().lazy().with_columns_exprs(vec![
-            col("name").alias("id"), lit("Feature").alias("label"),
-        ]);
-        let links = frame(DEPENDENCIES)?.dataframe().lazy()
-            .filter(col("above").is_not_null())
-            .with_columns_exprs(vec![
-                // Length-prefix the first name so arbitrary names cannot
-                // collide when their directed endpoint pair is encoded.
-                concat_str(&[
-                    col("node").str().len_bytes().cast(DataType::String),
-                    lit(":"), col("node"), col("above"),
-                ], "", false).alias("id"),
-                col("node").alias("source"), col("above").alias("target"),
-                lit("DEPENDS_ON").alias("kind"),
-            ]);
-        Ok(GraphSources::new(NodeSource::from_lazy(nodes)?, LinkSource::from_lazy(links)?))
-    }
-
-    fn schemas() -> Vec<FrameSchema> {
-        let text = || DataType::String;
-        let mut schemas = vec![
-            FrameSchema::closed(
-                FEATURES,
-                [
-                    ("position", DataType::UInt64),
-                    ("name", text()),
-                    ("modality", text()),
-                    ("requirement", text()),
-                    ("subject", text()),
-                    ("status", text()),
-                    ("ground", text()),
-                ],
-            ),
-            FrameSchema::closed(DEPENDENCIES, [("node", text()), ("above", text())]),
-        ];
-        schemas.extend(FeatStructFrames::schemas(MARK_NODES, MARK_EDGES));
-        schemas
-    }
-
-    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
-        let rows = &self.features;
-        let marks: Vec<(&str, &FeatStruct)> = rows
-            .iter()
-            .filter_map(|r| r.mark.as_ref().map(|m| (r.name.as_str(), m)))
-            .collect();
-        let (nodes, edges) = FeatStructFrames::from_structs(marks).to_dataframes()?;
-        Ok(ConceptFrames::new()
-            .with(
-                FEATURES,
-                Table::new(c)
-                    .positions("position", rows.len())
-                    .text("name", rows.iter().map(|r| r.name.clone()))
-                    .text("modality", rows.iter().map(|r| r.modality.clone()))
-                    .text("requirement", rows.iter().map(|r| r.requirement.clone()))
-                    .text("subject", rows.iter().map(|r| r.subject.clone()))
-                    .text("status", rows.iter().map(|r| r.status.clone()))
-                    .opt_text("ground", rows.iter().map(|r| r.ground.clone()).collect())
-                    .build()?,
-            )
-            .with(
-                DEPENDENCIES,
-                self.dependencies
-                    .to_frame()
-                    .map_err(|e| FrameError::refused(c, e.to_string()))?,
-            )
-            .with(MARK_NODES, nodes)
-            .with(MARK_EDGES, edges))
-    }
-
-    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
-        Self::check(frames)?;
-        let c = Self::CONCEPT;
-        let refused = |ground: String| FrameError::refused(c, ground);
-        let table = frames.rows(c, FEATURES)?;
-        table.in_order("position")?;
-        let names = table.distinct("name")?;
-        let (modalities, requirements) = (table.text("modality")?, table.text("requirement")?);
-        let subjects = table.text("subject")?;
-        let (statuses, grounds) = (table.text("status")?, table.opt_text("ground")?);
-        let marks = FeatStructFrames::from_dataframes(
-            frames.get(MARK_NODES).expect("checked"),
-            frames.get(MARK_EDGES).expect("checked"),
-        )?;
-
-        let mut features = Vec::with_capacity(names.len());
-        for (row, name) in names.iter().enumerate() {
-            let one_of = |value: &str, what: &str, allowed: &[&str]| -> Result<String, FrameError> {
-                if allowed.contains(&value) {
-                    Ok(value.to_string())
-                } else {
-                    Err(refused(format!("`{name}`: `{value}` is not a {what}")))
-                }
-            };
-            let modality = one_of(&modalities[row], "modality", &MODALITIES)?;
-            let requirement = one_of(&requirements[row], "requirement", &REQUIREMENTS)?;
-            let subject = one_of(&subjects[row], "subject", &SUBJECTS)?;
-            let status = &statuses[row];
-            if status != ADMITTED && !REASONS.contains(&status.as_str()) {
-                return Err(refused(format!("`{name}`: `{status}` is neither `admitted` nor a reason for a refusal")));
-            }
-            match (status.as_str(), &grounds[row]) {
-                (ADMITTED, Some(_)) => return Err(refused(format!("`{name}` was admitted but carries a ground"))),
-                (ADMITTED, None) => {}
-                (_, None) => return Err(refused(format!("`{name}` was refused (`{status}`) with no ground"))),
-                (_, Some(_)) => {}
-            }
-            let mark = marks
-                .get(name)
-                .map_err(|ground| refused(format!("the mark of `{name}`: {ground}")))?;
-            features.push(FeatureEntry {
-                name: name.clone(),
-                modality,
-                requirement,
-                subject,
-                status: status.clone(),
-                ground: grounds[row].clone(),
-                mark,
-            });
-        }
-        let known: BTreeSet<&str> = names.iter().map(String::as_str).collect();
-        if let Some(stray) = marks.struct_ids().into_iter().find(|id| !known.contains(id.as_str())) {
-            return Err(refused(format!("there is a mark for `{stray}`, which is not a Feature")));
-        }
-        let dependencies = Graph::from_frame(frames.get(DEPENDENCIES).expect("checked")).map_err(|e| refused(e.to_string()))?;
-        if let Some(stray) = dependencies.nodes().find(|node| !known.contains(node.as_str())) {
-            return Err(refused(format!("a dependency names `{stray}`, which is not a Feature")));
-        }
-        Ok(Self {
-            features,
-            dependencies,
-        })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1132,19 +1039,6 @@ mod tests {
     use crate::collections::dataset::feature::featstruct::{
         FeatDict, FeatReentranceId, FeatStruct, FeatValue,
     };
-
-    #[test]
-    fn feature_spec_frame_tracks_rows() {
-        let mut frame = FeatureSpecFrame::new();
-        frame.push(FeatureSpecRow {
-            feature_id: "feature:pos".to_string(),
-            role: "projection".to_string(),
-            dtype: "string".to_string(),
-            property: Some("tag".to_string()),
-            path: Some("offsets:[0]".to_string()),
-        });
-        assert_eq!(frame.len(), 1);
-    }
 
     #[test]
     fn featstruct_decomposition_keeps_structure() {

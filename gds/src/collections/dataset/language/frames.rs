@@ -36,644 +36,17 @@ const CONSTRAINTS: &str = "constraints";
 const COUNTS: &str = "counts";
 const LEXICON: &str = "lexicon";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TokenRow {
-    pub token_id: String,
-    pub document_id: String,
-    pub text: String,
-    pub start: usize,
-    pub end: usize,
-    pub sentence_index: Option<usize>,
-}
+// Preserve the existing language::frames paths for these public row types.
+pub use super::scaffolding::*;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct TokenFrame {
-    rows: Vec<TokenRow>,
-}
-
-impl TokenFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<TokenRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: TokenRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[TokenRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StemRow {
-    pub stem_id: String,
-    pub token_id: String,
-    pub stem: String,
-    pub kind: String,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct StemFrame {
-    rows: Vec<StemRow>,
-}
-
-impl StemFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<StemRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: StemRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[StemRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TagRow {
-    pub tag_id: String,
-    pub token_id: String,
-    pub tag: String,
-    pub tagset: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct TagFrame {
-    rows: Vec<TagRow>,
-}
-
-impl TagFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<TagRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: TagRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[TagRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct ParseRow {
-    pub parse_id: String,
-    pub document_id: String,
-    pub kind: String,
-    pub tree: String,
-    pub score: Option<f64>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct ParseFrame {
-    rows: Vec<ParseRow>,
-}
-
-impl ParseFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<ParseRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: ParseRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[ParseRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TreeRow {
-    pub tree_id: String,
-    pub parse_id: Option<String>,
-    pub label: String,
-    pub parent_tree_id: Option<String>,
-    pub ordinal: Option<usize>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct TreeFrame {
-    rows: Vec<TreeRow>,
-}
-
-impl TreeFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<TreeRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: TreeRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[TreeRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VocabularyRow {
-    pub term: String,
-    pub document_frequency: u64,
-    pub token_frequency: u64,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct VocabularyFrame {
-    rows: Vec<VocabularyRow>,
-}
-
-impl VocabularyFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<VocabularyRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: VocabularyRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[VocabularyRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NgramRow {
-    pub ngram: String,
-    pub n: usize,
-    pub count: u64,
-    pub left_context: Option<String>,
-    pub right_context: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct NgramFrame {
-    rows: Vec<NgramRow>,
-}
-
-impl NgramFrame {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn from_rows(rows: Vec<NgramRow>) -> Self {
-        Self { rows }
-    }
-
-    pub fn push(&mut self, row: NgramRow) {
-        self.rows.push(row);
-    }
-
-    pub fn rows(&self) -> &[NgramRow] {
-        &self.rows
-    }
-
-    pub fn len(&self) -> usize {
-        self.rows.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.rows.is_empty()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn token_frame_is_row_oriented() {
-        let mut frame = TokenFrame::new();
-        frame.push(TokenRow {
-            token_id: "tok:1".to_string(),
-            document_id: "doc:1".to_string(),
-            text: "hello".to_string(),
-            start: 0,
-            end: 5,
-            sentence_index: Some(0),
-        });
-        assert_eq!(frame.len(), 1);
-        assert!(!frame.is_empty());
-    }
-
-    #[test]
-    fn ngram_frame_is_row_oriented() {
-        let frame = NgramFrame::from_rows(vec![NgramRow {
-            ngram: "hello world".to_string(),
-            n: 2,
-            count: 3,
-            left_context: Some("say".to_string()),
-            right_context: None,
-        }]);
-        assert_eq!(frame.rows()[0].n, 2);
-    }
-}
-
-/// What the `lf` Frame's Language Concept holds at a stage: the Language modules, as given, in order.
-///
+/// The Language modules at a stage, in submission order.
 #[derive(Debug, Clone)]
 pub struct LanguageFrames {
     pub modules: Vec<LanguageModule>,
 }
 
-fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::refused(LanguageFrames::CONCEPT, ground)
-}
-
-/// The columns of each frame, collected as the modules are walked.
-#[derive(Default)]
-struct Columns {
-    header: Header,
-    selection: Four,
-    ports: Ports,
-    sorts: Sorts,
-    declarations: Four,
-    constraints: Three,
-    counts: (Vec<String>, Vec<String>, Vec<u64>),
-    lexicon: Three,
-}
-
-#[derive(Default)]
-struct Header {
-    id: Vec<String>,
-    kind: Vec<String>,
-    content: Vec<String>,
-    step: Vec<String>,
-    derivation: Vec<String>,
-    fingerprint: Vec<String>,
-    payload: Vec<String>,
-    cutoff: Vec<Option<u64>>,
-    unk_label: Vec<Option<String>>,
-    default_tag: Vec<Option<String>>,
-    judgment: Vec<Option<String>>,
-}
-
-type Three = (Vec<String>, Vec<String>, Vec<String>);
-type Four = (Vec<String>, Vec<String>, Vec<String>, Vec<String>);
-
-#[derive(Default)]
-struct Ports {
-    module: Vec<String>,
-    direction: Vec<String>,
-    position: Vec<u64>,
-    attribute: Vec<String>,
-    sort: Vec<String>,
-}
-
-#[derive(Default)]
-struct Sorts {
-    module: Vec<String>,
-    role: Vec<String>,
-    position: Vec<Option<u64>>,
-    node: Vec<String>,
-    above: Vec<Option<String>>,
-}
-
-impl Sorts {
-    /// The edge rows of a hierarchy a module holds (its payload, or a port's tagset).
-    fn add(&mut self, module: &str, role: &str, position: Option<u64>, taxonomy: &Taxonomy) -> Result<(), FrameError> {
-        let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
-        let rows = Rows::of(LanguageFrames::CONCEPT, SORTS, &tagset);
-        for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
-            self.module.push(module.to_string());
-            self.role.push(role.to_string());
-            self.position.push(position);
-            self.node.push(node);
-            self.above.push(above);
-        }
-        Ok(())
-    }
-}
-
-impl Columns {
-    fn add(&mut self, record: &ModuleRecord) -> Result<(), FrameError> {
-        let id = &record.id;
-        let h = &mut self.header;
-        h.id.push(id.clone());
-        h.kind.push(record.kind.clone());
-        h.content.push(record.content.clone());
-        h.step.push(record.step.clone());
-        h.derivation.push(record.derivation.clone());
-        h.fingerprint.push(record.fingerprint.clone());
-
-        for (kind, pins) in [("document", &record.documents), ("layer", &record.layers)] {
-            for (key, value) in pins {
-                self.selection.0.push(id.clone());
-                self.selection.1.push(kind.to_string());
-                self.selection.2.push(key.clone());
-                self.selection.3.push(value.clone());
-            }
-        }
-        for (direction, ports) in [("provides", &record.provides), ("requires", &record.requires)] {
-            for (at, port) in ports.iter().enumerate() {
-                self.ports.module.push(id.clone());
-                self.ports.direction.push(direction.to_string());
-                self.ports.position.push(at as u64);
-                self.ports.attribute.push(port.attribute.clone());
-                self.ports.sort.push(port.sort.clone());
-                if let Some(tagset) = &port.tagset {
-                    self.sorts.add(id, direction, Some(at as u64), tagset)?;
-                }
-            }
-        }
-
-        let (payload, cutoff, unk_label, default_tag, judgment) = match &record.payload {
-            PayloadRecord::FeatureJudgment(judgment) => (
-                "feature-judgment", None, None, None,
-                Some(serde_json::to_string(judgment).map_err(|e| refused(e.to_string()))?),
-            ),
-            PayloadRecord::Taxonomy(taxonomy) => {
-                self.sorts.add(id, "payload", None, taxonomy)?;
-                ("taxonomy", None, None, None, None)
-            }
-            PayloadRecord::Signature {
-                taxonomy,
-                declarations,
-                constraints,
-            } => {
-                self.sorts.add(id, "payload", None, taxonomy)?;
-                for (sort, feature, restriction) in declarations {
-                    self.declarations.0.push(id.clone());
-                    self.declarations.1.push(sort.clone());
-                    self.declarations.2.push(feature.clone());
-                    self.declarations.3.push(restriction.clone());
-                }
-                for (sort, description) in constraints {
-                    self.constraints.0.push(id.clone());
-                    self.constraints.1.push(sort.clone());
-                    self.constraints.2.push(description.clone());
-                }
-                ("signature", None, None, None, None)
-            }
-            PayloadRecord::Vocabulary {
-                counts,
-                cutoff,
-                unk_label,
-            } => {
-                for (token, count) in counts {
-                    self.counts.0.push(id.clone());
-                    self.counts.1.push(token.clone());
-                    self.counts.2.push(*count as u64);
-                }
-                ("vocabulary", Some(*cutoff as u64), Some(unk_label.clone()), None, None)
-            }
-            PayloadRecord::Lexicon { entries, default } => {
-                for (word, tag) in entries {
-                    self.lexicon.0.push(id.clone());
-                    self.lexicon.1.push(word.clone());
-                    self.lexicon.2.push(tag.clone());
-                }
-                ("lexicon", None, None, Some(default.clone()), None)
-            }
-            PayloadRecord::Opaque => ("opaque", None, None, None, None),
-        };
-        let h = &mut self.header;
-        h.payload.push(payload.to_string());
-        h.cutoff.push(cutoff);
-        h.unk_label.push(unk_label);
-        h.default_tag.push(default_tag);
-        h.judgment.push(judgment);
-        Ok(())
-    }
-}
-
 impl ConceptDriver for LanguageFrames {
     const CONCEPT: &'static str = "language";
-
-    /// Module Objects and their owned references/payload entries. Reconstruction
-    /// checks module fingerprints before any of these records are queried.
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
-        use crate::collections::dataset::base_frame::graph_source::{
-            GraphSources, LinkSource, NodeSource,
-        };
-        if view != "modules" {
-            return Err(refused(format!("unknown graph view `{view}`")));
-        }
-        Self::from_frames(frames)?;
-        let c = Self::CONCEPT;
-        // IDs denote local occurrences, not identities across independent views.
-        let mut nodes = vec![(
-            "language".to_string(),
-            "Language",
-            BTreeMap::<&str, String>::new(),
-            None,
-            None,
-            None,
-        )];
-        let mut links = Vec::<(String, &'static str, String)>::new();
-        let headers = frames.rows(c, MODULES)?;
-        let ids = headers.text("id")?;
-        let cutoffs = headers.opt_u64("cutoff")?;
-        let mut owners = BTreeMap::new();
-        let properties = [
-            "kind",
-            "content",
-            "step",
-            "derivation",
-            "fingerprint",
-            "payload",
-            "unk_label",
-            "default_tag",
-        ];
-        let columns: BTreeMap<_, _> = properties
-            .into_iter()
-            .map(|name| Ok((name, headers.opt_text(name)?)))
-            .collect::<Result<_, FrameError>>()?;
-        for (position, name) in ids.iter().enumerate() {
-            let id = format!("module:{position}");
-            let mut values = BTreeMap::from([("name", name.clone())]);
-            for property in properties {
-                if let Some(value) = &columns[property][position] {
-                    values.insert(property, value.clone());
-                }
-            }
-            nodes.push((
-                id.clone(),
-                "LanguageModule",
-                values,
-                Some(position as u64),
-                None,
-                cutoffs[position],
-            ));
-            owners.insert(name.clone(), id.clone());
-            links.push(("language".into(), "HAS_MODULE", id));
-        }
-        // These are reference Objects. Their presence does not execute a module,
-        // establish a port dependency or re-check the current external Corpus.
-        for (table, label, relation, properties) in [
-            (
-                SELECTION,
-                "CorpusWitness",
-                "FITTED_FROM",
-                vec!["kind", "key", "value"],
-            ),
-            (
-                PORTS,
-                "Port",
-                "HAS_PORT",
-                vec!["direction", "attribute", "sort"],
-            ),
-            (COUNTS, "VocabularyEntry", "COUNTS", vec!["token"]),
-            (LEXICON, "LexiconEntry", "MAPS", vec!["word", "tag"]),
-        ] {
-            let rows = frames.rows(c, table)?;
-            let modules = rows.text("module")?;
-            let columns: BTreeMap<_, _> = properties
-                .iter()
-                .map(|&name| Ok((name, rows.text(name)?)))
-                .collect::<Result<_, FrameError>>()?;
-            let positions = if table == PORTS {
-                rows.u64("position")?
-            } else {
-                (0..modules.len() as u64).collect()
-            };
-            let counts = if table == COUNTS {
-                rows.u64("count")?.into_iter().map(Some).collect()
-            } else {
-                vec![None; modules.len()]
-            };
-            for (index, module) in modules.iter().enumerate() {
-                let id = format!("{table}:{index}");
-                let values = properties
-                    .iter()
-                    .map(|&property| (property, columns[property][index].clone()))
-                    .collect();
-                nodes.push((
-                    id.clone(),
-                    label,
-                    values,
-                    Some(positions[index]),
-                    counts[index],
-                    None,
-                ));
-                let owner = owners
-                    .get(module)
-                    .ok_or_else(|| refused(format!("missing module `{module}`")))?;
-                links.push((owner.clone(), relation, id));
-            }
-        }
-        let mut table = Table::new(c)
-            .text("id", nodes.iter().map(|n| n.0.clone()))
-            .text("label", nodes.iter().map(|n| n.1))
-            .opt_u64("position", nodes.iter().map(|n| n.3).collect())
-            .opt_u64("count", nodes.iter().map(|n| n.4).collect())
-            .opt_u64("cutoff", nodes.iter().map(|n| n.5).collect());
-        for property in [
-            "name",
-            "kind",
-            "content",
-            "step",
-            "derivation",
-            "fingerprint",
-            "payload",
-            "unk_label",
-            "default_tag",
-            "key",
-            "value",
-            "direction",
-            "attribute",
-            "sort",
-            "token",
-            "word",
-            "tag",
-        ] {
-            table = table.opt_text(
-                property,
-                nodes.iter().map(|n| n.2.get(property).cloned()).collect(),
-            );
-        }
-        let nodes = table.build()?;
-        let links = Table::new(c)
-            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
-            .text("source", links.iter().map(|l| l.0.clone()))
-            .text("kind", links.iter().map(|l| l.1))
-            .text("target", links.iter().map(|l| l.2.clone()))
-            .build()?;
-        Ok(GraphSources::new(
-            NodeSource::from_lazy(nodes.lazy())?,
-            LinkSource::from_lazy(links.lazy())?,
-        ))
-    }
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -1037,6 +410,326 @@ impl ConceptDriver for LanguageFrames {
             return Err(refused(format!("`{SORTS}` has `{role}` rows for `{module}` that no port or payload claims")));
         }
         Ok(Self { modules })
+    }
+
+    /// Module Objects and their owned references/payload entries. Reconstruction
+    /// checks module fingerprints before any of these records are queried.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        if view != "modules" {
+            return Err(refused(format!("unknown graph view `{view}`")));
+        }
+        Self::from_frames(frames)?;
+        let c = Self::CONCEPT;
+        // IDs denote local occurrences, not identities across independent views.
+        let mut nodes = vec![(
+            "language".to_string(),
+            "Language",
+            BTreeMap::<&str, String>::new(),
+            None,
+            None,
+            None,
+        )];
+        let mut links = Vec::<(String, &'static str, String)>::new();
+        let headers = frames.rows(c, MODULES)?;
+        let ids = headers.text("id")?;
+        let cutoffs = headers.opt_u64("cutoff")?;
+        let mut owners = BTreeMap::new();
+        let properties = [
+            "kind",
+            "content",
+            "step",
+            "derivation",
+            "fingerprint",
+            "payload",
+            "unk_label",
+            "default_tag",
+        ];
+        let columns: BTreeMap<_, _> = properties
+            .into_iter()
+            .map(|name| Ok((name, headers.opt_text(name)?)))
+            .collect::<Result<_, FrameError>>()?;
+        for (position, name) in ids.iter().enumerate() {
+            let id = format!("module:{position}");
+            let mut values = BTreeMap::from([("name", name.clone())]);
+            for property in properties {
+                if let Some(value) = &columns[property][position] {
+                    values.insert(property, value.clone());
+                }
+            }
+            nodes.push((
+                id.clone(),
+                "LanguageModule",
+                values,
+                Some(position as u64),
+                None,
+                cutoffs[position],
+            ));
+            owners.insert(name.clone(), id.clone());
+            links.push(("language".into(), "HAS_MODULE", id));
+        }
+        // These are reference Objects. Their presence does not execute a module,
+        // establish a port dependency or re-check the current external Corpus.
+        for (table, label, relation, properties) in [
+            (
+                SELECTION,
+                "CorpusWitness",
+                "FITTED_FROM",
+                vec!["kind", "key", "value"],
+            ),
+            (
+                PORTS,
+                "Port",
+                "HAS_PORT",
+                vec!["direction", "attribute", "sort"],
+            ),
+            (COUNTS, "VocabularyEntry", "COUNTS", vec!["token"]),
+            (LEXICON, "LexiconEntry", "MAPS", vec!["word", "tag"]),
+        ] {
+            let rows = frames.rows(c, table)?;
+            let modules = rows.text("module")?;
+            let columns: BTreeMap<_, _> = properties
+                .iter()
+                .map(|&name| Ok((name, rows.text(name)?)))
+                .collect::<Result<_, FrameError>>()?;
+            let positions = if table == PORTS {
+                rows.u64("position")?
+            } else {
+                (0..modules.len() as u64).collect()
+            };
+            let counts = if table == COUNTS {
+                rows.u64("count")?.into_iter().map(Some).collect()
+            } else {
+                vec![None; modules.len()]
+            };
+            for (index, module) in modules.iter().enumerate() {
+                let id = format!("{table}:{index}");
+                let values = properties
+                    .iter()
+                    .map(|&property| (property, columns[property][index].clone()))
+                    .collect();
+                nodes.push((
+                    id.clone(),
+                    label,
+                    values,
+                    Some(positions[index]),
+                    counts[index],
+                    None,
+                ));
+                let owner = owners
+                    .get(module)
+                    .ok_or_else(|| refused(format!("missing module `{module}`")))?;
+                links.push((owner.clone(), relation, id));
+            }
+        }
+        let mut table = Table::new(c)
+            .text("id", nodes.iter().map(|n| n.0.clone()))
+            .text("label", nodes.iter().map(|n| n.1))
+            .opt_u64("position", nodes.iter().map(|n| n.3).collect())
+            .opt_u64("count", nodes.iter().map(|n| n.4).collect())
+            .opt_u64("cutoff", nodes.iter().map(|n| n.5).collect());
+        for property in [
+            "name",
+            "kind",
+            "content",
+            "step",
+            "derivation",
+            "fingerprint",
+            "payload",
+            "unk_label",
+            "default_tag",
+            "key",
+            "value",
+            "direction",
+            "attribute",
+            "sort",
+            "token",
+            "word",
+            "tag",
+        ] {
+            table = table.opt_text(
+                property,
+                nodes.iter().map(|n| n.2.get(property).cloned()).collect(),
+            );
+        }
+        let nodes = table.build()?;
+        let links = Table::new(c)
+            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+            .text("source", links.iter().map(|l| l.0.clone()))
+            .text("kind", links.iter().map(|l| l.1))
+            .text("target", links.iter().map(|l| l.2.clone()))
+            .build()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+}
+
+fn refused(ground: impl Into<String>) -> FrameError {
+    FrameError::refused(LanguageFrames::CONCEPT, ground)
+}
+
+/// The columns of each frame, collected as the modules are walked.
+#[derive(Default)]
+struct Columns {
+    header: Header,
+    selection: Four,
+    ports: Ports,
+    sorts: Sorts,
+    declarations: Four,
+    constraints: Three,
+    counts: (Vec<String>, Vec<String>, Vec<u64>),
+    lexicon: Three,
+}
+
+#[derive(Default)]
+struct Header {
+    id: Vec<String>,
+    kind: Vec<String>,
+    content: Vec<String>,
+    step: Vec<String>,
+    derivation: Vec<String>,
+    fingerprint: Vec<String>,
+    payload: Vec<String>,
+    cutoff: Vec<Option<u64>>,
+    unk_label: Vec<Option<String>>,
+    default_tag: Vec<Option<String>>,
+    judgment: Vec<Option<String>>,
+}
+
+type Three = (Vec<String>, Vec<String>, Vec<String>);
+type Four = (Vec<String>, Vec<String>, Vec<String>, Vec<String>);
+
+#[derive(Default)]
+struct Ports {
+    module: Vec<String>,
+    direction: Vec<String>,
+    position: Vec<u64>,
+    attribute: Vec<String>,
+    sort: Vec<String>,
+}
+
+#[derive(Default)]
+struct Sorts {
+    module: Vec<String>,
+    role: Vec<String>,
+    position: Vec<Option<u64>>,
+    node: Vec<String>,
+    above: Vec<Option<String>>,
+}
+
+impl Sorts {
+    /// The edge rows of a hierarchy a module holds (its payload, or a port's tagset).
+    fn add(&mut self, module: &str, role: &str, position: Option<u64>, taxonomy: &Taxonomy) -> Result<(), FrameError> {
+        let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
+        let rows = Rows::of(LanguageFrames::CONCEPT, SORTS, &tagset);
+        for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
+            self.module.push(module.to_string());
+            self.role.push(role.to_string());
+            self.position.push(position);
+            self.node.push(node);
+            self.above.push(above);
+        }
+        Ok(())
+    }
+}
+
+impl Columns {
+    fn add(&mut self, record: &ModuleRecord) -> Result<(), FrameError> {
+        let id = &record.id;
+        let h = &mut self.header;
+        h.id.push(id.clone());
+        h.kind.push(record.kind.clone());
+        h.content.push(record.content.clone());
+        h.step.push(record.step.clone());
+        h.derivation.push(record.derivation.clone());
+        h.fingerprint.push(record.fingerprint.clone());
+
+        for (kind, pins) in [("document", &record.documents), ("layer", &record.layers)] {
+            for (key, value) in pins {
+                self.selection.0.push(id.clone());
+                self.selection.1.push(kind.to_string());
+                self.selection.2.push(key.clone());
+                self.selection.3.push(value.clone());
+            }
+        }
+        for (direction, ports) in [("provides", &record.provides), ("requires", &record.requires)] {
+            for (at, port) in ports.iter().enumerate() {
+                self.ports.module.push(id.clone());
+                self.ports.direction.push(direction.to_string());
+                self.ports.position.push(at as u64);
+                self.ports.attribute.push(port.attribute.clone());
+                self.ports.sort.push(port.sort.clone());
+                if let Some(tagset) = &port.tagset {
+                    self.sorts.add(id, direction, Some(at as u64), tagset)?;
+                }
+            }
+        }
+
+        let (payload, cutoff, unk_label, default_tag, judgment) = match &record.payload {
+            PayloadRecord::FeatureJudgment(judgment) => (
+                "feature-judgment", None, None, None,
+                Some(serde_json::to_string(judgment).map_err(|e| refused(e.to_string()))?),
+            ),
+            PayloadRecord::Taxonomy(taxonomy) => {
+                self.sorts.add(id, "payload", None, taxonomy)?;
+                ("taxonomy", None, None, None, None)
+            }
+            PayloadRecord::Signature {
+                taxonomy,
+                declarations,
+                constraints,
+            } => {
+                self.sorts.add(id, "payload", None, taxonomy)?;
+                for (sort, feature, restriction) in declarations {
+                    self.declarations.0.push(id.clone());
+                    self.declarations.1.push(sort.clone());
+                    self.declarations.2.push(feature.clone());
+                    self.declarations.3.push(restriction.clone());
+                }
+                for (sort, description) in constraints {
+                    self.constraints.0.push(id.clone());
+                    self.constraints.1.push(sort.clone());
+                    self.constraints.2.push(description.clone());
+                }
+                ("signature", None, None, None, None)
+            }
+            PayloadRecord::Vocabulary {
+                counts,
+                cutoff,
+                unk_label,
+            } => {
+                for (token, count) in counts {
+                    self.counts.0.push(id.clone());
+                    self.counts.1.push(token.clone());
+                    self.counts.2.push(*count as u64);
+                }
+                ("vocabulary", Some(*cutoff as u64), Some(unk_label.clone()), None, None)
+            }
+            PayloadRecord::Lexicon { entries, default } => {
+                for (word, tag) in entries {
+                    self.lexicon.0.push(id.clone());
+                    self.lexicon.1.push(word.clone());
+                    self.lexicon.2.push(tag.clone());
+                }
+                ("lexicon", None, None, Some(default.clone()), None)
+            }
+            PayloadRecord::Opaque => ("opaque", None, None, None, None),
+        };
+        let h = &mut self.header;
+        h.payload.push(payload.to_string());
+        h.cutoff.push(cutoff);
+        h.unk_label.push(unk_label);
+        h.default_tag.push(default_tag);
+        h.judgment.push(judgment);
+        Ok(())
     }
 }
 

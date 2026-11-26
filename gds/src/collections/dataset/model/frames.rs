@@ -21,11 +21,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::{Rows, Table};
-use crate::collections::dataset::lab::compile::{
-    OntologyDataFrameImage, OntologyDataFrameImageTables, OntologyImageConstraintRow,
-    OntologyImageFeatureRow, OntologyImageModelRow, OntologyImageProvenanceRow,
-    OntologyImageQueryRow, OntologyRuntimeMode,
-};
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
@@ -82,6 +77,256 @@ impl ModelFrames {
             seed_input: stage.history().last().and_then(|record| record.seed_input.clone()),
             essence: persistent.essence,
         }
+    }
+}
+
+impl ConceptDriver for ModelFrames {
+    const CONCEPT: &'static str = "model";
+
+    fn schemas() -> Vec<FrameSchema> {
+        let text = || DataType::String;
+        let mut schemas = vec![
+            FrameSchema::closed(
+                MODEL,
+                [
+                    ("id", text()),
+                    ("kind", text()),
+                    ("input", text()),
+                    ("output", text()),
+                    ("description", text()),
+                    ("has_schema", DataType::Boolean),
+                    ("seed_force", text()),
+                ],
+            ),
+            FrameSchema::closed(
+                SEED_INPUT,
+                [
+                    ("status", text()),
+                    ("ground", text()),
+                    ("preview", DataType::Boolean),
+                    ("rows_checked", DataType::UInt64),
+                    ("source_rows", DataType::UInt64),
+                    ("fingerprint", text()),
+                    ("holds", DataType::UInt64),
+                    ("column_missing", text()),
+                ],
+            ),
+            FrameSchema::closed(SEED_OUTSIDE, [("row", DataType::UInt64), ("value", text()), ("ground", text())]),
+            FrameSchema::closed(SEED_UNKNOWN, [("row", DataType::UInt64), ("ground", text())]),
+            FrameSchema::closed(
+                FORM_ATTRIBUTES,
+                [("path", text()), ("kind", text()), ("value", text())],
+            ),
+            FrameSchema::closed(
+                FORM_RELATIONS,
+                [
+                    ("scope", text()),
+                    ("position", DataType::UInt64),
+                    ("kind", text()),
+                    ("left", text()),
+                    ("right", text()),
+                ],
+            ),
+            FrameSchema::closed(FORM_SORTS, [("node", text()), ("above", text())]),
+        ];
+        schemas.extend(FeatStructFrames::schemas(STRUCTURE_NODES, STRUCTURE_EDGES));
+        schemas
+    }
+
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
+        let c = Self::CONCEPT;
+        let spec = &self.spec;
+        let mut rows = FormRows::default();
+        let mut sorts = (Vec::<String>::new(), Vec::<Option<String>>::new());
+        if let Some(schema) = &self.schema {
+            flatten(schema, "", &mut rows)?;
+            if let Some(taxonomy) = schema.taxonomy() {
+                let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
+                sorts = (
+                    Rows::of(c, FORM_SORTS, &tagset).text("node")?,
+                    Rows::of(c, FORM_SORTS, &tagset).opt_text("above")?,
+                );
+            }
+        }
+        let structures: Vec<(&str, &FeatStruct)> = [(SEED, &self.seed), (ESSENCE, &self.essence)]
+            .into_iter()
+            .filter_map(|(id, value)| value.as_ref().map(|v| (id, v)))
+            .collect();
+        let (nodes, edges) = FeatStructFrames::from_structs(structures).to_dataframes()?;
+        let (seed_input, seed_outside, seed_unknown) = seed_input_frames(c, &self.seed_input)?;
+
+        Ok(ConceptFrames::new()
+            .with(
+                MODEL,
+                Table::new(c)
+                    .text("id", [spec.id.0.clone()])
+                    .text("kind", [kind_name(&spec.kind)])
+                    .text("input", [view_name(&spec.input)])
+                    .text("output", [view_name(&spec.output)])
+                    .opt_text("description", vec![spec.description.clone()])
+                    .bool("has_schema", vec![self.schema.is_some()])
+                    .text("seed_force", [self.seed_force.as_str().to_string()])
+                    .build()?,
+            )
+            .with(SEED_INPUT, seed_input)
+            .with(SEED_OUTSIDE, seed_outside)
+            .with(SEED_UNKNOWN, seed_unknown)
+            .with(
+                FORM_ATTRIBUTES,
+                Table::new(c)
+                    .text("path", rows.attributes.iter().map(|r| r.0.clone()))
+                    .text("kind", rows.attributes.iter().map(|r| r.1))
+                    .opt_text("value", rows.attributes.iter().map(|r| r.2.clone()).collect())
+                    .build()?,
+            )
+            .with(
+                FORM_RELATIONS,
+                Table::new(c)
+                    .text("scope", rows.relations.iter().map(|r| r.0.clone()))
+                    .u64("position", rows.relations.iter().map(|r| r.1).collect())
+                    .text("kind", rows.relations.iter().map(|r| r.2))
+                    .text("left", rows.relations.iter().map(|r| r.3.clone()))
+                    .text("right", rows.relations.iter().map(|r| r.4.clone()))
+                    .build()?,
+            )
+            .with(
+                FORM_SORTS,
+                Table::new(c).text("node", sorts.0).opt_text("above", sorts.1).build()?,
+            )
+            .with(STRUCTURE_NODES, nodes)
+            .with(STRUCTURE_EDGES, edges))
+    }
+
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
+        Self::check(frames)?;
+        let c = Self::CONCEPT;
+
+        // The spec: exactly one row.
+        let model = frames.rows(c, MODEL)?;
+        model.one()?;
+        let first = |column: &str| -> Result<String, FrameError> { Ok(model.text(column)?.remove(0)) };
+        let spec = ModelSpec {
+            id: ModelId(first("id")?),
+            kind: parse_kind(&first("kind")?)?,
+            input: parse_view(&first("input")?)?,
+            output: parse_view(&first("output")?)?,
+            description: model.opt_text("description")?.remove(0),
+        };
+        let has_schema = model.bool("has_schema")?.remove(0);
+
+        // The Form.
+        let (attribute_rows, relation_rows, sort_rows) = (
+            frames.rows(c, FORM_ATTRIBUTES)?,
+            frames.rows(c, FORM_RELATIONS)?,
+            frames.rows(c, FORM_SORTS)?,
+        );
+        let schema = if has_schema {
+            let (paths, kinds, values) = (
+                attribute_rows.text("path")?,
+                attribute_rows.text("kind")?,
+                attribute_rows.opt_text("value")?,
+            );
+            let mut attributes: BTreeMap<String, (&str, BTreeSet<String>, Option<String>)> = BTreeMap::new();
+            for ((path, kind), value) in paths.into_iter().zip(kinds).zip(values) {
+                let kind: &'static str = ["atoms", "number", "flag", "sort", "node"]
+                    .into_iter()
+                    .find(|known| *known == kind)
+                    .ok_or_else(|| refused(format!("`{path}`: `{kind}` is not a kind of attribute")))?;
+                let entry = attributes.entry(path.clone()).or_insert((kind, BTreeSet::new(), None));
+                if entry.0 != kind {
+                    return Err(refused(format!("`{path}` is given as both `{}` and `{kind}`", entry.0)));
+                }
+                match (kind, value) {
+                    ("atoms", Some(atom)) => {
+                        entry.1.insert(atom);
+                    }
+                    ("sort", Some(sort)) => {
+                        if entry.2.replace(sort).is_some() {
+                            return Err(refused(format!("`{path}` is a sort given twice")));
+                        }
+                    }
+                    // A row with no value: an empty set of atoms, a number, a flag, a node (and a sort with none, refused below).
+                    (_, None) => {}
+                    (kind, Some(value)) => {
+                        return Err(refused(format!("`{path}` is a `{kind}` but carries the value `{value}`")))
+                    }
+                }
+            }
+            let mut relations: BTreeMap<String, Vec<(u64, String, String)>> = BTreeMap::new();
+            let rel_kinds = relation_rows.text("kind")?;
+            for (row, ((scope, position), (left, right))) in relation_rows
+                .text("scope")?
+                .into_iter()
+                .zip(relation_rows.u64("position")?)
+                .zip(relation_rows.text("left")?.into_iter().zip(relation_rows.text("right")?))
+                .enumerate()
+            {
+                if rel_kinds[row] != "agree" {
+                    return Err(refused(format!("`{}` is not a kind of relation", rel_kinds[row])));
+                }
+                relations.entry(scope).or_default().push((position, left, right));
+            }
+            let mut consumed = BTreeSet::new();
+            let mut schema = build("", &attributes, &mut relations, &mut consumed)?;
+            if let Some(orphan) = attributes.keys().find(|path| !consumed.contains(*path)) {
+                return Err(refused(format!("attribute `{orphan}` has no node above it")));
+            }
+            if let Some(scope) = relations.keys().next() {
+                return Err(refused(format!("a relation is scoped to `{scope}`, which is not a node of the Form")));
+            }
+            if !sort_rows.is_empty() {
+                let taxonomy = Taxonomy::from_frame(sort_rows.frame()).map_err(|e| refused(e.to_string()))?;
+                schema = MeaningSchema::from_parts(schema.entries().clone(), schema.relations().to_vec(), Some(taxonomy));
+            }
+            Some(schema)
+        } else {
+            for rows in [&attribute_rows, &relation_rows, &sort_rows] {
+                if !rows.is_empty() {
+                    return Err(refused("the Form frames have rows, but the Model has no Form"));
+                }
+            }
+            None
+        };
+
+        // The essences.
+        let structures = FeatStructFrames::from_dataframes(
+            frames.get(STRUCTURE_NODES).expect("checked"),
+            frames.get(STRUCTURE_EDGES).expect("checked"),
+        )?;
+        if let Some(other) = structures.struct_ids().into_iter().find(|id| id != SEED && id != ESSENCE) {
+            return Err(refused(format!("a feature structure `{other}` is neither `{SEED}` nor `{ESSENCE}`")));
+        }
+        let read = |id: &str| structures.get(id).map_err(|ground| refused(format!("`{id}`: {ground}")));
+        let force = first("seed_force")?;
+        let seed_force = SeedForce::parse(&force)
+            .ok_or_else(|| refused(format!("`{force}` is not a force of the seed (`axiom` or `focus`)")))?;
+        let seed = read(SEED)?;
+        let seed_input = read_seed_input(frames, seed.is_some())?;
+        Ok(Self {
+            spec,
+            schema,
+            seed,
+            seed_force,
+            seed_input,
+            essence: read(ESSENCE)?,
+        })
+    }
+
+    /// Read the Model's declared Form as a graph. Seed structures and empirical
+    /// evidence stay in their Object Frames; this view does not execute a Model.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        if view == "seed_and_essence" {
+            return FeatStructFrames::graph_sources(
+                frames, Self::CONCEPT, STRUCTURE_NODES, STRUCTURE_EDGES,
+            );
+        }
+        if view != "form" {
+            return Err(refused(format!("unknown graph view `{view}`")));
+        }
+        form_graph(frames)
     }
 }
 
@@ -534,256 +779,6 @@ fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Resu
     })))
 }
 
-impl ConceptDriver for ModelFrames {
-    const CONCEPT: &'static str = "model";
-
-    /// Read the Model's declared Form as a graph. Seed structures and empirical
-    /// evidence stay in their Object Frames; this view does not execute a Model.
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-        if view == "seed_and_essence" {
-            return FeatStructFrames::graph_sources(
-                frames, Self::CONCEPT, STRUCTURE_NODES, STRUCTURE_EDGES,
-            );
-        }
-        if view != "form" {
-            return Err(refused(format!("unknown graph view `{view}`")));
-        }
-        form_graph(frames)
-    }
-
-    fn schemas() -> Vec<FrameSchema> {
-        let text = || DataType::String;
-        let mut schemas = vec![
-            FrameSchema::closed(
-                MODEL,
-                [
-                    ("id", text()),
-                    ("kind", text()),
-                    ("input", text()),
-                    ("output", text()),
-                    ("description", text()),
-                    ("has_schema", DataType::Boolean),
-                    ("seed_force", text()),
-                ],
-            ),
-            FrameSchema::closed(
-                SEED_INPUT,
-                [
-                    ("status", text()),
-                    ("ground", text()),
-                    ("preview", DataType::Boolean),
-                    ("rows_checked", DataType::UInt64),
-                    ("source_rows", DataType::UInt64),
-                    ("fingerprint", text()),
-                    ("holds", DataType::UInt64),
-                    ("column_missing", text()),
-                ],
-            ),
-            FrameSchema::closed(SEED_OUTSIDE, [("row", DataType::UInt64), ("value", text()), ("ground", text())]),
-            FrameSchema::closed(SEED_UNKNOWN, [("row", DataType::UInt64), ("ground", text())]),
-            FrameSchema::closed(
-                FORM_ATTRIBUTES,
-                [("path", text()), ("kind", text()), ("value", text())],
-            ),
-            FrameSchema::closed(
-                FORM_RELATIONS,
-                [
-                    ("scope", text()),
-                    ("position", DataType::UInt64),
-                    ("kind", text()),
-                    ("left", text()),
-                    ("right", text()),
-                ],
-            ),
-            FrameSchema::closed(FORM_SORTS, [("node", text()), ("above", text())]),
-        ];
-        schemas.extend(FeatStructFrames::schemas(STRUCTURE_NODES, STRUCTURE_EDGES));
-        schemas
-    }
-
-    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
-        let spec = &self.spec;
-        let mut rows = FormRows::default();
-        let mut sorts = (Vec::<String>::new(), Vec::<Option<String>>::new());
-        if let Some(schema) = &self.schema {
-            flatten(schema, "", &mut rows)?;
-            if let Some(taxonomy) = schema.taxonomy() {
-                let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
-                sorts = (
-                    Rows::of(c, FORM_SORTS, &tagset).text("node")?,
-                    Rows::of(c, FORM_SORTS, &tagset).opt_text("above")?,
-                );
-            }
-        }
-        let structures: Vec<(&str, &FeatStruct)> = [(SEED, &self.seed), (ESSENCE, &self.essence)]
-            .into_iter()
-            .filter_map(|(id, value)| value.as_ref().map(|v| (id, v)))
-            .collect();
-        let (nodes, edges) = FeatStructFrames::from_structs(structures).to_dataframes()?;
-        let (seed_input, seed_outside, seed_unknown) = seed_input_frames(c, &self.seed_input)?;
-
-        Ok(ConceptFrames::new()
-            .with(
-                MODEL,
-                Table::new(c)
-                    .text("id", [spec.id.0.clone()])
-                    .text("kind", [kind_name(&spec.kind)])
-                    .text("input", [view_name(&spec.input)])
-                    .text("output", [view_name(&spec.output)])
-                    .opt_text("description", vec![spec.description.clone()])
-                    .bool("has_schema", vec![self.schema.is_some()])
-                    .text("seed_force", [self.seed_force.as_str().to_string()])
-                    .build()?,
-            )
-            .with(SEED_INPUT, seed_input)
-            .with(SEED_OUTSIDE, seed_outside)
-            .with(SEED_UNKNOWN, seed_unknown)
-            .with(
-                FORM_ATTRIBUTES,
-                Table::new(c)
-                    .text("path", rows.attributes.iter().map(|r| r.0.clone()))
-                    .text("kind", rows.attributes.iter().map(|r| r.1))
-                    .opt_text("value", rows.attributes.iter().map(|r| r.2.clone()).collect())
-                    .build()?,
-            )
-            .with(
-                FORM_RELATIONS,
-                Table::new(c)
-                    .text("scope", rows.relations.iter().map(|r| r.0.clone()))
-                    .u64("position", rows.relations.iter().map(|r| r.1).collect())
-                    .text("kind", rows.relations.iter().map(|r| r.2))
-                    .text("left", rows.relations.iter().map(|r| r.3.clone()))
-                    .text("right", rows.relations.iter().map(|r| r.4.clone()))
-                    .build()?,
-            )
-            .with(
-                FORM_SORTS,
-                Table::new(c).text("node", sorts.0).opt_text("above", sorts.1).build()?,
-            )
-            .with(STRUCTURE_NODES, nodes)
-            .with(STRUCTURE_EDGES, edges))
-    }
-
-    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
-        Self::check(frames)?;
-        let c = Self::CONCEPT;
-
-        // The spec: exactly one row.
-        let model = frames.rows(c, MODEL)?;
-        model.one()?;
-        let first = |column: &str| -> Result<String, FrameError> { Ok(model.text(column)?.remove(0)) };
-        let spec = ModelSpec {
-            id: ModelId(first("id")?),
-            kind: parse_kind(&first("kind")?)?,
-            input: parse_view(&first("input")?)?,
-            output: parse_view(&first("output")?)?,
-            description: model.opt_text("description")?.remove(0),
-        };
-        let has_schema = model.bool("has_schema")?.remove(0);
-
-        // The Form.
-        let (attribute_rows, relation_rows, sort_rows) = (
-            frames.rows(c, FORM_ATTRIBUTES)?,
-            frames.rows(c, FORM_RELATIONS)?,
-            frames.rows(c, FORM_SORTS)?,
-        );
-        let schema = if has_schema {
-            let (paths, kinds, values) = (
-                attribute_rows.text("path")?,
-                attribute_rows.text("kind")?,
-                attribute_rows.opt_text("value")?,
-            );
-            let mut attributes: BTreeMap<String, (&str, BTreeSet<String>, Option<String>)> = BTreeMap::new();
-            for ((path, kind), value) in paths.into_iter().zip(kinds).zip(values) {
-                let kind: &'static str = ["atoms", "number", "flag", "sort", "node"]
-                    .into_iter()
-                    .find(|known| *known == kind)
-                    .ok_or_else(|| refused(format!("`{path}`: `{kind}` is not a kind of attribute")))?;
-                let entry = attributes.entry(path.clone()).or_insert((kind, BTreeSet::new(), None));
-                if entry.0 != kind {
-                    return Err(refused(format!("`{path}` is given as both `{}` and `{kind}`", entry.0)));
-                }
-                match (kind, value) {
-                    ("atoms", Some(atom)) => {
-                        entry.1.insert(atom);
-                    }
-                    ("sort", Some(sort)) => {
-                        if entry.2.replace(sort).is_some() {
-                            return Err(refused(format!("`{path}` is a sort given twice")));
-                        }
-                    }
-                    // A row with no value: an empty set of atoms, a number, a flag, a node (and a sort with none, refused below).
-                    (_, None) => {}
-                    (kind, Some(value)) => {
-                        return Err(refused(format!("`{path}` is a `{kind}` but carries the value `{value}`")))
-                    }
-                }
-            }
-            let mut relations: BTreeMap<String, Vec<(u64, String, String)>> = BTreeMap::new();
-            let rel_kinds = relation_rows.text("kind")?;
-            for (row, ((scope, position), (left, right))) in relation_rows
-                .text("scope")?
-                .into_iter()
-                .zip(relation_rows.u64("position")?)
-                .zip(relation_rows.text("left")?.into_iter().zip(relation_rows.text("right")?))
-                .enumerate()
-            {
-                if rel_kinds[row] != "agree" {
-                    return Err(refused(format!("`{}` is not a kind of relation", rel_kinds[row])));
-                }
-                relations.entry(scope).or_default().push((position, left, right));
-            }
-            let mut consumed = BTreeSet::new();
-            let mut schema = build("", &attributes, &mut relations, &mut consumed)?;
-            if let Some(orphan) = attributes.keys().find(|path| !consumed.contains(*path)) {
-                return Err(refused(format!("attribute `{orphan}` has no node above it")));
-            }
-            if let Some(scope) = relations.keys().next() {
-                return Err(refused(format!("a relation is scoped to `{scope}`, which is not a node of the Form")));
-            }
-            if !sort_rows.is_empty() {
-                let taxonomy = Taxonomy::from_frame(sort_rows.frame()).map_err(|e| refused(e.to_string()))?;
-                schema = MeaningSchema::from_parts(schema.entries().clone(), schema.relations().to_vec(), Some(taxonomy));
-            }
-            Some(schema)
-        } else {
-            for rows in [&attribute_rows, &relation_rows, &sort_rows] {
-                if !rows.is_empty() {
-                    return Err(refused("the Form frames have rows, but the Model has no Form"));
-                }
-            }
-            None
-        };
-
-        // The essences.
-        let structures = FeatStructFrames::from_dataframes(
-            frames.get(STRUCTURE_NODES).expect("checked"),
-            frames.get(STRUCTURE_EDGES).expect("checked"),
-        )?;
-        if let Some(other) = structures.struct_ids().into_iter().find(|id| id != SEED && id != ESSENCE) {
-            return Err(refused(format!("a feature structure `{other}` is neither `{SEED}` nor `{ESSENCE}`")));
-        }
-        let read = |id: &str| structures.get(id).map_err(|ground| refused(format!("`{id}`: {ground}")));
-        let force = first("seed_force")?;
-        let seed_force = SeedForce::parse(&force)
-            .ok_or_else(|| refused(format!("`{force}` is not a force of the seed (`axiom` or `focus`)")))?;
-        let seed = read(SEED)?;
-        let seed_input = read_seed_input(frames, seed.is_some())?;
-        Ok(Self {
-            spec,
-            schema,
-            seed,
-            seed_force,
-            seed_input,
-            essence: read(ESSENCE)?,
-        })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1082,333 +1077,4 @@ mod tests {
         assert!(seedless.frames().unwrap_err().ground().contains("the Model has no seed"));
     }
 
-}
-
-// ---------------------------------------------------------------------------
-// The Box 3 image
-// ---------------------------------------------------------------------------
-
-/// The image a stage realized (Box 3): the ontology image tables of its Model and Features, as frames.
-///
-/// | frame | what it is |
-/// |---|---|
-/// | `image` | one row: `image_id`, `engine` |
-/// | `models`, `model_ontologies` | the Model rows, and the ontology ids each carries (one row per id) |
-/// | `features`, `feature_ontologies` | the Feature rows (`model_id` null for none), and their ontology ids |
-/// | `constraints`, `queries` | `ontology_id`, `constraint_id` or `query_id`, `language`, `text` |
-/// | `provenance` | `source`, `specification_id`, `runtime_mode`, `substrate`, `generated_at_unix_ms` |
-///
-/// Reading back is checking: a runtime mode that is not one, ontology ids for a Model or Feature that is not there, and an `image` that is not
-/// one row are refused with a ground.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ImageFrames(pub OntologyDataFrameImage);
-
-const IMAGE: &str = "image";
-const IMAGE_MODELS: &str = "models";
-const IMAGE_MODEL_ONTOLOGIES: &str = "model_ontologies";
-const IMAGE_FEATURES: &str = "features";
-const IMAGE_FEATURE_ONTOLOGIES: &str = "feature_ontologies";
-const IMAGE_CONSTRAINTS: &str = "constraints";
-const IMAGE_QUERIES: &str = "queries";
-const IMAGE_PROVENANCE: &str = "provenance";
-
-const RUNTIME_MODE: &str = "transcendental-logic";
-
-/// `(owner, ontology id)` pairs, one per id, for owners that carry a list.
-fn ontology_pairs<'a>(owners: impl Iterator<Item = (&'a String, &'a Vec<String>)>) -> (Vec<String>, Vec<String>) {
-    let (mut who, mut id) = (vec![], vec![]);
-    for (owner, ids) in owners {
-        for one in ids {
-            who.push(owner.clone());
-            id.push(one.clone());
-        }
-    }
-    (who, id)
-}
-
-/// The ontology ids a frame lists, grouped by their owner.
-fn ontology_groups(rows: Rows<'_>, owner: &str) -> Result<BTreeMap<String, Vec<String>>, FrameError> {
-    let mut grouped: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (who, id) in rows.text_pairs(owner, "ontology_id")? {
-        grouped.entry(who).or_default().push(id);
-    }
-    Ok(grouped)
-}
-
-impl ConceptDriver for ImageFrames {
-    const CONCEPT: &'static str = "image";
-
-    fn schemas() -> Vec<FrameSchema> {
-        let text = || DataType::String;
-        let rows = |name: &str, columns: [&str; 4]| {
-            FrameSchema::closed(name, columns.map(|column| (column, text())))
-        };
-        vec![
-            FrameSchema::closed(IMAGE, [("image_id", text()), ("engine", text())]),
-            FrameSchema::closed(
-                IMAGE_MODELS,
-                [("model_id", text()), ("label", text()), ("kind", text())],
-            ),
-            FrameSchema::closed(IMAGE_MODEL_ONTOLOGIES, [("model_id", text()), ("ontology_id", text())]),
-            rows(IMAGE_FEATURES, ["feature_id", "model_id", "label", "kind"]),
-            FrameSchema::closed(IMAGE_FEATURE_ONTOLOGIES, [("feature_id", text()), ("ontology_id", text())]),
-            rows(IMAGE_CONSTRAINTS, ["ontology_id", "constraint_id", "language", "text"]),
-            rows(IMAGE_QUERIES, ["ontology_id", "query_id", "language", "text"]),
-            FrameSchema::closed(
-                IMAGE_PROVENANCE,
-                [
-                    ("source", text()),
-                    ("specification_id", text()),
-                    ("runtime_mode", text()),
-                    ("substrate", text()),
-                    ("generated_at_unix_ms", DataType::UInt64),
-                ],
-            ),
-        ]
-    }
-
-    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
-        let image = &self.0;
-        let t = &image.tables;
-        let (model_owner, model_id) = ontology_pairs(t.models.iter().map(|r| (&r.model_id, &r.ontology_ids)));
-        let (feature_owner, feature_id) = ontology_pairs(t.features.iter().map(|r| (&r.feature_id, &r.ontology_ids)));
-        Ok(ConceptFrames::new()
-            .with(
-                IMAGE,
-                Table::new(c)
-                    .text("image_id", [image.image_id.clone()])
-                    .text("engine", [image.engine.clone()])
-                    .build()?,
-            )
-            .with(
-                IMAGE_MODELS,
-                Table::new(c)
-                    .text("model_id", t.models.iter().map(|r| r.model_id.clone()))
-                    .text("label", t.models.iter().map(|r| r.label.clone()))
-                    .text("kind", t.models.iter().map(|r| r.kind.clone()))
-                    .build()?,
-            )
-            .with(
-                IMAGE_MODEL_ONTOLOGIES,
-                Table::new(c).text("model_id", model_owner).text("ontology_id", model_id).build()?,
-            )
-            .with(
-                IMAGE_FEATURES,
-                Table::new(c)
-                    .text("feature_id", t.features.iter().map(|r| r.feature_id.clone()))
-                    .opt_text("model_id", t.features.iter().map(|r| r.model_id.clone()).collect())
-                    .text("label", t.features.iter().map(|r| r.label.clone()))
-                    .text("kind", t.features.iter().map(|r| r.kind.clone()))
-                    .build()?,
-            )
-            .with(
-                IMAGE_FEATURE_ONTOLOGIES,
-                Table::new(c).text("feature_id", feature_owner).text("ontology_id", feature_id).build()?,
-            )
-            .with(
-                IMAGE_CONSTRAINTS,
-                Table::new(c)
-                    .text("ontology_id", t.constraints.iter().map(|r| r.ontology_id.clone()))
-                    .text("constraint_id", t.constraints.iter().map(|r| r.constraint_id.clone()))
-                    .text("language", t.constraints.iter().map(|r| r.language.clone()))
-                    .text("text", t.constraints.iter().map(|r| r.text.clone()))
-                    .build()?,
-            )
-            .with(
-                IMAGE_QUERIES,
-                Table::new(c)
-                    .text("ontology_id", t.queries.iter().map(|r| r.ontology_id.clone()))
-                    .text("query_id", t.queries.iter().map(|r| r.query_id.clone()))
-                    .text("language", t.queries.iter().map(|r| r.language.clone()))
-                    .text("text", t.queries.iter().map(|r| r.text.clone()))
-                    .build()?,
-            )
-            .with(
-                IMAGE_PROVENANCE,
-                Table::new(c)
-                    .text("source", t.provenance.iter().map(|r| r.source.clone()))
-                    .text("specification_id", t.provenance.iter().map(|r| r.specification_id.clone()))
-                    .text("runtime_mode", t.provenance.iter().map(|_| RUNTIME_MODE))
-                    .text("substrate", t.provenance.iter().map(|r| r.substrate.clone()))
-                    .u64("generated_at_unix_ms", t.provenance.iter().map(|r| r.generated_at_unix_ms).collect())
-                    .build()?,
-            ))
-    }
-
-    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
-        Self::check(frames)?;
-        let c = Self::CONCEPT;
-
-        let head = frames.rows(c, IMAGE)?;
-        head.one()?;
-        let (image_id, engine) = (head.text("image_id")?.remove(0), head.text("engine")?.remove(0));
-
-        let mut model_ids = ontology_groups(frames.rows(c, IMAGE_MODEL_ONTOLOGIES)?, "model_id")?;
-        let mut feature_ids = ontology_groups(frames.rows(c, IMAGE_FEATURE_ONTOLOGIES)?, "feature_id")?;
-
-        let rows = frames.rows(c, IMAGE_MODELS)?;
-        let models: Vec<OntologyImageModelRow> = rows
-            .text("model_id")?
-            .into_iter()
-            .zip(rows.text("label")?)
-            .zip(rows.text("kind")?)
-            .map(|((model_id, label), kind)| OntologyImageModelRow {
-                ontology_ids: model_ids.remove(&model_id).unwrap_or_default(),
-                model_id,
-                label,
-                kind,
-            })
-            .collect();
-        if let Some(stray) = model_ids.keys().next() {
-            return Err(FrameError::refused(c, format!("`{IMAGE_MODEL_ONTOLOGIES}` has ids for `{stray}`, which is not a Model of the image")));
-        }
-
-        let rows = frames.rows(c, IMAGE_FEATURES)?;
-        let features: Vec<OntologyImageFeatureRow> = rows
-            .text("feature_id")?
-            .into_iter()
-            .zip(rows.opt_text("model_id")?)
-            .zip(rows.text("label")?)
-            .zip(rows.text("kind")?)
-            .map(|(((feature_id, model_id), label), kind)| OntologyImageFeatureRow {
-                ontology_ids: feature_ids.remove(&feature_id).unwrap_or_default(),
-                feature_id,
-                model_id,
-                label,
-                kind,
-            })
-            .collect();
-        if let Some(stray) = feature_ids.keys().next() {
-            return Err(FrameError::refused(c, format!("`{IMAGE_FEATURE_ONTOLOGIES}` has ids for `{stray}`, which is not a Feature of the image")));
-        }
-
-        let rows = frames.rows(c, IMAGE_CONSTRAINTS)?;
-        let constraints = rows
-            .text("ontology_id")?
-            .into_iter()
-            .zip(rows.text("constraint_id")?)
-            .zip(rows.text("language")?)
-            .zip(rows.text("text")?)
-            .map(|(((ontology_id, constraint_id), language), text)| OntologyImageConstraintRow {
-                ontology_id,
-                constraint_id,
-                language,
-                text,
-            })
-            .collect();
-        let rows = frames.rows(c, IMAGE_QUERIES)?;
-        let queries = rows
-            .text("ontology_id")?
-            .into_iter()
-            .zip(rows.text("query_id")?)
-            .zip(rows.text("language")?)
-            .zip(rows.text("text")?)
-            .map(|(((ontology_id, query_id), language), text)| OntologyImageQueryRow {
-                ontology_id,
-                query_id,
-                language,
-                text,
-            })
-            .collect();
-
-        let rows = frames.rows(c, IMAGE_PROVENANCE)?;
-        let mut provenance = Vec::new();
-        for (((source, specification_id), mode), (substrate, stamp)) in rows
-            .text("source")?
-            .into_iter()
-            .zip(rows.text("specification_id")?)
-            .zip(rows.text("runtime_mode")?)
-            .zip(rows.text("substrate")?.into_iter().zip(rows.u64("generated_at_unix_ms")?))
-        {
-            if mode != RUNTIME_MODE {
-                return Err(FrameError::refused(c, format!("`{mode}` is not a runtime mode")));
-            }
-            provenance.push(OntologyImageProvenanceRow {
-                source,
-                specification_id,
-                runtime_mode: OntologyRuntimeMode::TranscendentalLogic,
-                substrate,
-                generated_at_unix_ms: stamp,
-            });
-        }
-        Ok(Self(OntologyDataFrameImage {
-            image_id,
-            engine,
-            tables: OntologyDataFrameImageTables {
-                models,
-                features,
-                constraints,
-                queries,
-                provenance,
-            },
-        }))
-    }
-
-}
-
-#[cfg(test)]
-mod image_tests {
-    use super::*;
-    use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
-
-    fn image() -> ImageFrames {
-        ImageFrames(OntologyDataFrameImage {
-            image_id: "image:curation".to_string(),
-            engine: "gds".to_string(),
-            tables: OntologyDataFrameImageTables {
-                models: vec![OntologyImageModelRow {
-                    model_id: "model:curation".to_string(),
-                    label: "curation".to_string(),
-                    kind: "feature-model".to_string(),
-                    ontology_ids: vec!["o1".to_string(), "o2".to_string()],
-                }],
-                features: vec![
-                    OntologyImageFeatureRow {
-                        feature_id: "f:chars".to_string(),
-                        model_id: Some("model:curation".to_string()),
-                        label: "chars".to_string(),
-                        kind: "additive".to_string(),
-                        ontology_ids: vec![],
-                    },
-                    OntologyImageFeatureRow {
-                        feature_id: "f:long".to_string(),
-                        model_id: None,
-                        label: "long".to_string(),
-                        kind: "additive".to_string(),
-                        ontology_ids: vec!["o2".to_string()],
-                    },
-                ],
-                constraints: vec![OntologyImageConstraintRow {
-                    ontology_id: "o1".to_string(),
-                    constraint_id: "c1".to_string(),
-                    language: "featstruct".to_string(),
-                    text: "[num='sg']".to_string(),
-                }],
-                queries: vec![],
-                provenance: vec![OntologyImageProvenanceRow {
-                    source: "stage 0".to_string(),
-                    specification_id: "spec".to_string(),
-                    runtime_mode: OntologyRuntimeMode::TranscendentalLogic,
-                    substrate: "polars".to_string(),
-                    generated_at_unix_ms: 1_700_000_000_000,
-                }],
-            },
-        })
-    }
-
-    #[test]
-    fn an_image_round_trips_through_eight_frames_and_refuses_what_is_not_an_image() {
-        let before = image();
-        assert_eq!(before.frames().expect("frames").names().count(), 8);
-        assert_eq!(round_trip(&before), before);
-
-        // Ontology ids for a Model that is not in the image.
-        let frames = before.frames().unwrap();
-        let ghost = frames.get("model_ontologies").unwrap().with_columns(&[crate::collections::dataframe::lit("model:ghost").alias("model_id")]).unwrap();
-        assert!(refusal::<ImageFrames>(&frames.replacing("model_ontologies", ghost)).contains("model:ghost"));
-        // A runtime mode that is not one.
-        let mode = frames.get("provenance").unwrap().with_columns(&[crate::collections::dataframe::lit("oracle").alias("runtime_mode")]).unwrap();
-        assert!(refusal::<ImageFrames>(&frames.replacing("provenance", mode)).contains("`oracle` is not a runtime mode"));
-    }
 }

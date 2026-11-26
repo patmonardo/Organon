@@ -7,6 +7,7 @@ pub mod featstruct;
 mod frames;
 pub mod mediator;
 pub mod role;
+mod scaffolding;
 pub mod spec;
 
 pub use component::*;
@@ -14,4 +15,5 @@ pub use featstruct::*;
 pub use frames::*;
 pub use mediator::*;
 pub use role::*;
+pub use scaffolding::*;
 pub use spec::*;

@@ -55,6 +55,187 @@ impl CorpusFrames {
     }
 }
 
+impl ConceptDriver for CorpusFrames {
+    const CONCEPT: &'static str = "corpus";
+
+    fn schemas() -> Vec<FrameSchema> {
+        let text = || DataType::String;
+        vec![
+            FrameSchema::open(
+                SOURCES,
+                [
+                    ("uri", text()),
+                    ("hash", text()),
+                    ("media_type", text()),
+                    ("len", DataType::UInt64),
+                ],
+            ),
+            FrameSchema::open(DOCUMENTS, [("source", text())]),
+            FrameSchema::open(
+                ANNOTATIONS,
+                [
+                    ("document", text()),
+                    ("span_start", DataType::UInt64),
+                    ("span_end", DataType::UInt64),
+                    ("span_unit", text()),
+                    ("value", text()),
+                    ("layer", text()),
+                    ("annotator", text()),
+                    ("guideline_version", text()),
+                    ("derivation", text()),
+                ],
+            ),
+            FrameSchema::open(TEXT, [("fileid", text()), ("text", text())]),
+            FrameSchema::closed(
+                LAYER_FORMS,
+                [
+                    ("layer", text()),
+                    ("licensed", text()),
+                    ("reading", text()),
+                    ("separator", text()),
+                    ("guideline_version", text()),
+                ],
+            ),
+            FrameSchema::closed(
+                LAYER_TAGSETS,
+                [("layer", text()), ("node", text()), ("above", text())],
+            ),
+        ]
+    }
+
+    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
+        let c = Self::CONCEPT;
+        let mut records: Vec<LayerFormRecord> = self
+            .layers
+            .iter()
+            .map(LayerForm::to_record)
+            .collect::<Result<_, _>>()
+            .map_err(|e| refused(e.to_string()))?;
+        records.sort_by(|a, b| a.layer.cmp(&b.layer));
+
+        let mut separator = Vec::with_capacity(records.len());
+        let (mut tag_layer, mut tag_node, mut tag_above) = (Vec::new(), Vec::new(), Vec::new());
+        for record in &records {
+            separator.push(match record.reading {
+                ValueReading::Whole => None,
+                ValueReading::After(c) => Some(c.to_string()),
+            });
+            let tagset = record.taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
+            let rows = crate::collections::dataset::core::table::Rows::of(c, LAYER_TAGSETS, &tagset);
+            for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
+                tag_layer.push(record.layer.clone());
+                tag_node.push(node);
+                tag_above.push(above);
+            }
+        }
+        let reading = records.iter().zip(&separator).map(|(_, sep)| {
+            if sep.is_some() { READING_AFTER } else { READING_WHOLE }
+        });
+
+        Ok(ConceptFrames::new()
+            .with(SOURCES, self.corpus.sources().dataframe().clone())
+            .with(DOCUMENTS, self.corpus.documents().dataframe().clone())
+            .with(ANNOTATIONS, self.corpus.annotations().dataframe().clone())
+            .with(TEXT, self.corpus.dataset().table().clone())
+            .with(
+                LAYER_FORMS,
+                Table::new(c)
+                    .text("layer", records.iter().map(|r| r.layer.clone()))
+                    .text("licensed", records.iter().map(|r| r.licensed.clone()))
+                    .text("reading", reading)
+                    .opt_text("separator", separator.clone())
+                    .text("guideline_version", records.iter().map(|r| r.guideline_version.clone()))
+                    .build()?,
+            )
+            .with(
+                LAYER_TAGSETS,
+                Table::new(c)
+                    .text("layer", tag_layer)
+                    .text("node", tag_node)
+                    .opt_text("above", tag_above)
+                    .build()?,
+            ))
+    }
+
+    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
+        Self::check(frames)?;
+        let c = Self::CONCEPT;
+        let get = |name: &str| frames.get(name).expect("checked").clone();
+        let corpus = Corpus::from_frames(
+            SourceFrame::from_dataframe(get(SOURCES))?,
+            DocumentFrame::from_dataframe(get(DOCUMENTS))?,
+            AnnotationFrame::from_dataframe(get(ANNOTATIONS))?,
+            Dataset::new(get(TEXT)),
+        );
+
+        // The tagset rows, grouped by layer.
+        let tagsets = frames.rows(c, LAYER_TAGSETS)?;
+        let mut by_layer: BTreeMap<String, (Vec<String>, Vec<Option<String>>)> = BTreeMap::new();
+        for ((layer, node), above) in tagsets
+            .text("layer")?
+            .into_iter()
+            .zip(tagsets.text("node")?)
+            .zip(tagsets.opt_text("above")?)
+        {
+            let entry = by_layer.entry(layer).or_default();
+            entry.0.push(node);
+            entry.1.push(above);
+        }
+
+        // One Form per `layer_forms` row, its tagset rebuilt and re-pinned.
+        let forms = frames.rows(c, LAYER_FORMS)?;
+        let layer = forms.distinct("layer")?;
+        let (licensed, reading) = (forms.text("licensed")?, forms.text("reading")?);
+        let (separator, guideline) = (forms.opt_text("separator")?, forms.text("guideline_version")?);
+        let mut layers = Vec::with_capacity(layer.len());
+        for (row, name) in layer.iter().enumerate() {
+            let reading = match (reading[row].as_str(), separator[row].as_deref()) {
+                (READING_WHOLE, None) => ValueReading::Whole,
+                (READING_AFTER, Some(sep)) if sep.chars().count() == 1 => {
+                    ValueReading::After(sep.chars().next().expect("one character"))
+                }
+                (other, sep) => {
+                    return Err(refused(format!(
+                        "layer `{name}`: reading `{other}` with separator {sep:?} is not `whole` (no separator) or `after` (one character)"
+                    )))
+                }
+            };
+            let (nodes, aboves) = by_layer
+                .remove(name)
+                .ok_or_else(|| refused(format!("layer `{name}` has no tagset rows in `{LAYER_TAGSETS}`")))?;
+            let tagset = Table::new(c).text("node", nodes).opt_text("above", aboves).build()?;
+            let taxonomy = Taxonomy::from_frame(&tagset).map_err(|e| refused(format!("layer `{name}`: {e}")))?;
+            layers.push(
+                LayerForm::from_record(LayerFormRecord {
+                    layer: name.clone(),
+                    licensed: licensed[row].clone(),
+                    reading,
+                    taxonomy,
+                    guideline_version: guideline[row].clone(),
+                })
+                .map_err(|e| refused(e.to_string()))?,
+            );
+        }
+        if let Some(orphan) = by_layer.keys().next() {
+            return Err(refused(format!(
+                "`{LAYER_TAGSETS}` has rows for layer `{orphan}`, which `{LAYER_FORMS}` does not declare"
+            )));
+        }
+        Ok(Self { corpus, layers })
+    }
+
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        if view != "provenance" {
+            return Err(refused(format!("unknown graph view `{view}`")));
+        }
+        provenance_graph(frames)
+    }
+}
+
 fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(CorpusFrames::CONCEPT, ground)
 }
@@ -258,187 +439,6 @@ fn provenance_graph(
         NodeSource::from_lazy(nodes.lazy())?,
         LinkSource::from_lazy(links.lazy())?,
     ))
-}
-
-impl ConceptDriver for CorpusFrames {
-    const CONCEPT: &'static str = "corpus";
-
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
-        if view != "provenance" {
-            return Err(refused(format!("unknown graph view `{view}`")));
-        }
-        provenance_graph(frames)
-    }
-
-    fn schemas() -> Vec<FrameSchema> {
-        let text = || DataType::String;
-        vec![
-            FrameSchema::open(
-                SOURCES,
-                [
-                    ("uri", text()),
-                    ("hash", text()),
-                    ("media_type", text()),
-                    ("len", DataType::UInt64),
-                ],
-            ),
-            FrameSchema::open(DOCUMENTS, [("source", text())]),
-            FrameSchema::open(
-                ANNOTATIONS,
-                [
-                    ("document", text()),
-                    ("span_start", DataType::UInt64),
-                    ("span_end", DataType::UInt64),
-                    ("span_unit", text()),
-                    ("value", text()),
-                    ("layer", text()),
-                    ("annotator", text()),
-                    ("guideline_version", text()),
-                    ("derivation", text()),
-                ],
-            ),
-            FrameSchema::open(TEXT, [("fileid", text()), ("text", text())]),
-            FrameSchema::closed(
-                LAYER_FORMS,
-                [
-                    ("layer", text()),
-                    ("licensed", text()),
-                    ("reading", text()),
-                    ("separator", text()),
-                    ("guideline_version", text()),
-                ],
-            ),
-            FrameSchema::closed(
-                LAYER_TAGSETS,
-                [("layer", text()), ("node", text()), ("above", text())],
-            ),
-        ]
-    }
-
-    fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
-        let mut records: Vec<LayerFormRecord> = self
-            .layers
-            .iter()
-            .map(LayerForm::to_record)
-            .collect::<Result<_, _>>()
-            .map_err(|e| refused(e.to_string()))?;
-        records.sort_by(|a, b| a.layer.cmp(&b.layer));
-
-        let mut separator = Vec::with_capacity(records.len());
-        let (mut tag_layer, mut tag_node, mut tag_above) = (Vec::new(), Vec::new(), Vec::new());
-        for record in &records {
-            separator.push(match record.reading {
-                ValueReading::Whole => None,
-                ValueReading::After(c) => Some(c.to_string()),
-            });
-            let tagset = record.taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
-            let rows = crate::collections::dataset::core::table::Rows::of(c, LAYER_TAGSETS, &tagset);
-            for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
-                tag_layer.push(record.layer.clone());
-                tag_node.push(node);
-                tag_above.push(above);
-            }
-        }
-        let reading = records.iter().zip(&separator).map(|(_, sep)| {
-            if sep.is_some() { READING_AFTER } else { READING_WHOLE }
-        });
-
-        Ok(ConceptFrames::new()
-            .with(SOURCES, self.corpus.sources().dataframe().clone())
-            .with(DOCUMENTS, self.corpus.documents().dataframe().clone())
-            .with(ANNOTATIONS, self.corpus.annotations().dataframe().clone())
-            .with(TEXT, self.corpus.dataset().table().clone())
-            .with(
-                LAYER_FORMS,
-                Table::new(c)
-                    .text("layer", records.iter().map(|r| r.layer.clone()))
-                    .text("licensed", records.iter().map(|r| r.licensed.clone()))
-                    .text("reading", reading)
-                    .opt_text("separator", separator.clone())
-                    .text("guideline_version", records.iter().map(|r| r.guideline_version.clone()))
-                    .build()?,
-            )
-            .with(
-                LAYER_TAGSETS,
-                Table::new(c)
-                    .text("layer", tag_layer)
-                    .text("node", tag_node)
-                    .opt_text("above", tag_above)
-                    .build()?,
-            ))
-    }
-
-    fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
-        Self::check(frames)?;
-        let c = Self::CONCEPT;
-        let get = |name: &str| frames.get(name).expect("checked").clone();
-        let corpus = Corpus::from_frames(
-            SourceFrame::from_dataframe(get(SOURCES))?,
-            DocumentFrame::from_dataframe(get(DOCUMENTS))?,
-            AnnotationFrame::from_dataframe(get(ANNOTATIONS))?,
-            Dataset::new(get(TEXT)),
-        );
-
-        // The tagset rows, grouped by layer.
-        let tagsets = frames.rows(c, LAYER_TAGSETS)?;
-        let mut by_layer: BTreeMap<String, (Vec<String>, Vec<Option<String>>)> = BTreeMap::new();
-        for ((layer, node), above) in tagsets
-            .text("layer")?
-            .into_iter()
-            .zip(tagsets.text("node")?)
-            .zip(tagsets.opt_text("above")?)
-        {
-            let entry = by_layer.entry(layer).or_default();
-            entry.0.push(node);
-            entry.1.push(above);
-        }
-
-        // One Form per `layer_forms` row, its tagset rebuilt and re-pinned.
-        let forms = frames.rows(c, LAYER_FORMS)?;
-        let layer = forms.distinct("layer")?;
-        let (licensed, reading) = (forms.text("licensed")?, forms.text("reading")?);
-        let (separator, guideline) = (forms.opt_text("separator")?, forms.text("guideline_version")?);
-        let mut layers = Vec::with_capacity(layer.len());
-        for (row, name) in layer.iter().enumerate() {
-            let reading = match (reading[row].as_str(), separator[row].as_deref()) {
-                (READING_WHOLE, None) => ValueReading::Whole,
-                (READING_AFTER, Some(sep)) if sep.chars().count() == 1 => {
-                    ValueReading::After(sep.chars().next().expect("one character"))
-                }
-                (other, sep) => {
-                    return Err(refused(format!(
-                        "layer `{name}`: reading `{other}` with separator {sep:?} is not `whole` (no separator) or `after` (one character)"
-                    )))
-                }
-            };
-            let (nodes, aboves) = by_layer
-                .remove(name)
-                .ok_or_else(|| refused(format!("layer `{name}` has no tagset rows in `{LAYER_TAGSETS}`")))?;
-            let tagset = Table::new(c).text("node", nodes).opt_text("above", aboves).build()?;
-            let taxonomy = Taxonomy::from_frame(&tagset).map_err(|e| refused(format!("layer `{name}`: {e}")))?;
-            layers.push(
-                LayerForm::from_record(LayerFormRecord {
-                    layer: name.clone(),
-                    licensed: licensed[row].clone(),
-                    reading,
-                    taxonomy,
-                    guideline_version: guideline[row].clone(),
-                })
-                .map_err(|e| refused(e.to_string()))?,
-            );
-        }
-        if let Some(orphan) = by_layer.keys().next() {
-            return Err(refused(format!(
-                "`{LAYER_TAGSETS}` has rows for layer `{orphan}`, which `{LAYER_FORMS}` does not declare"
-            )));
-        }
-        Ok(Self { corpus, layers })
-    }
 }
 
 #[cfg(test)]

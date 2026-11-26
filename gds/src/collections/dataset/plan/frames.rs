@@ -95,94 +95,6 @@ impl PlanFrames {
 impl ConceptDriver for PlanFrames {
     const CONCEPT: &'static str = "plan";
 
-    /// The authored Plan, not its lowered operator tree. Column/sort nodes are
-    /// references in this Plan; they do not reconstruct Feature Components.
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
-        use crate::collections::dataset::base_frame::graph_source::{
-            GraphSources, LinkSource, NodeSource,
-        };
-        if view != "definition" {
-            return Err(FrameError::refused(
-                Self::CONCEPT,
-                format!("unknown graph view `{view}`"),
-            ));
-        }
-        let plan = Self::from_frames(frames)?;
-        // IDs identify occurrences within one Plan view. Repeating a step or
-        // column reference must preserve its separate position.
-        let mut nodes = vec![("plan".to_string(), "Plan", plan.name, None, None)];
-        let mut links = Vec::<(String, &'static str, String)>::new();
-        for (index, step) in plan.steps.iter().enumerate() {
-            let id = format!("step:{index}");
-            let (kind, name) = match step {
-                PlanStep::Project(_) => ("project", None),
-                PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
-                PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
-                PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
-            };
-            nodes.push((
-                id.clone(),
-                "PlanStep",
-                name,
-                Some(kind.to_string()),
-                Some(index as u64),
-            ));
-            links.push(("plan".into(), "HAS_STEP", id.clone()));
-            if index > 0 {
-                links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
-            }
-            let references: Vec<(&str, &str, &str)> = match step {
-                PlanStep::Project(columns) => columns
-                    .iter()
-                    .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
-                    .collect(),
-                PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
-                PlanStep::InferSubsort {
-                    premise,
-                    general_sort,
-                    output,
-                } => vec![
-                    ("READS", "ColumnRef", premise),
-                    ("INFERS_SORT", "SortRef", general_sort),
-                    ("WRITES", "ColumnRef", output),
-                ],
-                PlanStep::Raw(_) => Vec::new(),
-            };
-            for (position, (relation, label, name)) in references.into_iter().enumerate() {
-                let reference = format!("{id}:ref:{position}");
-                nodes.push((
-                    reference.clone(),
-                    label,
-                    Some(name.to_owned()),
-                    None,
-                    Some(position as u64),
-                ));
-                links.push((id.clone(), relation, reference));
-            }
-        }
-        let nodes = Table::new(Self::CONCEPT)
-            .text("id", nodes.iter().map(|n| n.0.clone()))
-            .text("label", nodes.iter().map(|n| n.1))
-            .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
-            .opt_text("kind", nodes.iter().map(|n| n.3.clone()).collect())
-            .opt_u64("position", nodes.iter().map(|n| n.4).collect())
-            .build()?;
-        let links = Table::new(Self::CONCEPT)
-            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
-            .text("source", links.iter().map(|l| l.0.clone()))
-            .text("kind", links.iter().map(|l| l.1))
-            .text("target", links.iter().map(|l| l.2.clone()))
-            .build()?;
-        Ok(GraphSources::new(
-            NodeSource::from_lazy(nodes.lazy())?,
-            LinkSource::from_lazy(links.lazy())?,
-        ))
-    }
-
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
@@ -408,6 +320,94 @@ impl ConceptDriver for PlanFrames {
             ));
         }
         Ok(Self { name, steps: out })
+    }
+
+    /// The authored Plan, not its lowered operator tree. Column/sort nodes are
+    /// references in this Plan; they do not reconstruct Feature Components.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        if view != "definition" {
+            return Err(FrameError::refused(
+                Self::CONCEPT,
+                format!("unknown graph view `{view}`"),
+            ));
+        }
+        let plan = Self::from_frames(frames)?;
+        // IDs identify occurrences within one Plan view. Repeating a step or
+        // column reference must preserve its separate position.
+        let mut nodes = vec![("plan".to_string(), "Plan", plan.name, None, None)];
+        let mut links = Vec::<(String, &'static str, String)>::new();
+        for (index, step) in plan.steps.iter().enumerate() {
+            let id = format!("step:{index}");
+            let (kind, name) = match step {
+                PlanStep::Project(_) => ("project", None),
+                PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
+                PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
+                PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
+            };
+            nodes.push((
+                id.clone(),
+                "PlanStep",
+                name,
+                Some(kind.to_string()),
+                Some(index as u64),
+            ));
+            links.push(("plan".into(), "HAS_STEP", id.clone()));
+            if index > 0 {
+                links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
+            }
+            let references: Vec<(&str, &str, &str)> = match step {
+                PlanStep::Project(columns) => columns
+                    .iter()
+                    .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
+                    .collect(),
+                PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
+                PlanStep::InferSubsort {
+                    premise,
+                    general_sort,
+                    output,
+                } => vec![
+                    ("READS", "ColumnRef", premise),
+                    ("INFERS_SORT", "SortRef", general_sort),
+                    ("WRITES", "ColumnRef", output),
+                ],
+                PlanStep::Raw(_) => Vec::new(),
+            };
+            for (position, (relation, label, name)) in references.into_iter().enumerate() {
+                let reference = format!("{id}:ref:{position}");
+                nodes.push((
+                    reference.clone(),
+                    label,
+                    Some(name.to_owned()),
+                    None,
+                    Some(position as u64),
+                ));
+                links.push((id.clone(), relation, reference));
+            }
+        }
+        let nodes = Table::new(Self::CONCEPT)
+            .text("id", nodes.iter().map(|n| n.0.clone()))
+            .text("label", nodes.iter().map(|n| n.1))
+            .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
+            .opt_text("kind", nodes.iter().map(|n| n.3.clone()).collect())
+            .opt_u64("position", nodes.iter().map(|n| n.4).collect())
+            .build()?;
+        let links = Table::new(Self::CONCEPT)
+            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+            .text("source", links.iter().map(|l| l.0.clone()))
+            .text("kind", links.iter().map(|l| l.1))
+            .text("target", links.iter().map(|l| l.2.clone()))
+            .build()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy())?,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
     }
 }
 

@@ -5,6 +5,7 @@ pub mod manifest;
 pub mod module;
 pub mod parse;
 pub mod parser;
+mod scaffolding;
 pub mod stem;
 pub mod stemmer;
 pub mod structure;

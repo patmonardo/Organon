@@ -207,8 +207,8 @@ persisted through its Concept tables and its row in the per-stage
 `core/schema.rs` defines selector-based `FeatureSchema` and `ModelSchema`;
 it is **not** the authority for the persisted `.frame` table schemas.
 The `FeatureSpecFrame`, `FeatureGrammarFrame`, and `ModelFeatureBindingFrame`
-types near the top of `feature/frames.rs` are separate scaffolds; the saved
-`mf/feature` Concept is driven by `impl ConceptDriver for FeatureFrames`.
+types live in `feature/scaffolding.rs`. The saved `mf/feature` Concept is
+driven by `impl ConceptDriver for FeatureFrames`.
 
 ## Component `frames.rs` convention
 
@@ -219,10 +219,12 @@ in schema declarations, writes, and reads. For indexed tables such as Path's
 Pattern objects, document the naming pattern beside the fixed inventory.
 
 Keep the schema, encoding, and checked reconstruction together in the
-Component's `ConceptDriver`. Describe named GQL views in the driver and use
+Component's `ConceptDriver`, in that order. Put optional GQL views after
+reconstruction, with helpers and tests later in the file. Keep experimental
+row types that the driver does not use in a separate module. Describe named GQL views in the driver and use
 the Component tests for storage round trips and meaningful refusal cases.
-If a module contains another driver, such as Model's `ImageFrames`, give
-that driver its own inventory and constants.
+Give a separate driver its own module and inventory. Model's `ImageFrames`
+lives in `model/image_frames.rs` because the image is a history record.
 
 ## Where the saved tables come from
 
@@ -234,7 +236,7 @@ that driver its own inventory and constants.
 | `mf/model` | `model/frames.rs` | `model`; `seed_input`, `seed_outside`, `seed_unknown`; `form_attributes`, `form_relations`, `form_sorts`; `structure_nodes`, `structure_edges` for seed and essence |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `mark_nodes`, `mark_edges` |
 | `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
-| `history/image` | `model/frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
+| `history/image` | `model/image_frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
 | `lf/corpus` | `corpus/frames.rs` | sources, documents, annotations, text, layer forms and tagsets |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
 | `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |

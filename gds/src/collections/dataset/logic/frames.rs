@@ -71,177 +71,8 @@ impl LogicFrames {
     }
 }
 
-#[derive(Default)]
-struct JudgmentNode {
-    id: String,
-    label: &'static str,
-    text: BTreeMap<&'static str, String>,
-    position: Option<u64>,
-    premise_count: Option<u64>,
-    proved: Option<bool>,
-    disjoint: Option<bool>,
-}
-
-impl JudgmentNode {
-    fn new(id: impl Into<String>, label: &'static str) -> Self {
-        Self {
-            id: id.into(),
-            label,
-            ..Self::default()
-        }
-    }
-}
-
-fn judgments_graph(
-    record: LogicFrames,
-) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-    use crate::collections::dataset::base_frame::graph_source::{
-        GraphSources, LinkSource, NodeSource,
-    };
-    let c = LogicFrames::CONCEPT;
-    let refused = |message| FrameError::refused(c, message);
-    let mut root = JudgmentNode::new("logic", "Logic");
-    root.text.insert("fingerprint", record.logic);
-    let mut nodes = vec![root];
-    let mut links = Vec::<(String, &'static str, String)>::new();
-    let mut admitted = BTreeMap::new();
-    for (position, module) in record.admitted.into_iter().enumerate() {
-        let id = format!("admitted:{position}");
-        let mut node = JudgmentNode::new(id.clone(), "ModuleJudgment");
-        node.text
-            .extend([("name", module.clone()), ("status", "admitted".into())]);
-        node.position = Some(position as u64);
-        if admitted.insert(module.clone(), id.clone()).is_some() {
-            return Err(refused(format!("module `{module}` is admitted twice")));
-        }
-        nodes.push(node);
-        links.push(("logic".into(), "HAS_JUDGMENT", id));
-    }
-    for (module, dependency) in record.edges {
-        let source = admitted
-            .get(&module)
-            .ok_or_else(|| refused(format!("edge names unadmitted module `{module}`")))?;
-        let target = admitted
-            .get(&dependency)
-            .ok_or_else(|| refused(format!("edge names unadmitted module `{dependency}`")))?;
-        links.push((source.clone(), "DEPENDS_ON", target.clone()));
-    }
-    for (position, (module, reason, ground)) in record.refused.into_iter().enumerate() {
-        let id = format!("refused:{position}");
-        let mut node = JudgmentNode::new(id.clone(), "ModuleJudgment");
-        node.text.extend([
-            ("name", module),
-            ("status", "refused".into()),
-            ("reason", reason),
-            ("ground", ground),
-        ]);
-        node.position = Some(position as u64);
-        nodes.push(node);
-        links.push(("logic".into(), "HAS_JUDGMENT", id));
-    }
-    for (position, formula) in record.formulas.into_iter().enumerate() {
-        let id = format!("formula:{position}");
-        let mut node = JudgmentNode::new(id.clone(), "Formula");
-        node.text.extend([
-            ("kind", formula.kind.as_str().into()),
-            ("text", formula.text),
-            ("source", formula.source),
-        ]);
-        node.position = Some(position as u64);
-        nodes.push(node);
-        links.push(("logic".into(), "HAS_FORMULA", id));
-    }
-    for (position, proof) in record.proofs.into_iter().enumerate() {
-        let id = format!("proof:{position}");
-        let mut node = JudgmentNode::new(id.clone(), "ProofAttempt");
-        node.text.extend([
-            ("goal", proof.goal),
-            ("layer", proof.layer),
-            ("guideline", proof.guideline),
-            ("calculus", proof.calculus.as_str().into()),
-            ("premises", proof.premises),
-            ("trace", proof.trace),
-        ]);
-        node.position = Some(position as u64);
-        node.proved = Some(proof.proved);
-        node.disjoint = Some(proof.disjoint);
-        node.premise_count = Some(proof.premise_count as u64);
-        nodes.push(node);
-        links.push(("logic".into(), "HAS_PROOF", id.clone()));
-        for (at, assumption) in proof.assumptions.into_iter().enumerate() {
-            let assumption_id = format!("{id}:assumption:{at}");
-            let mut node = JudgmentNode::new(assumption_id.clone(), "Assumption");
-            node.text.insert("text", assumption);
-            node.position = Some(at as u64);
-            nodes.push(node);
-            links.push((id.clone(), "ASSUMES", assumption_id));
-        }
-    }
-    let mut table = Table::new(c)
-        .text("id", nodes.iter().map(|n| n.id.clone()))
-        .text("label", nodes.iter().map(|n| n.label))
-        .opt_u64("position", nodes.iter().map(|n| n.position).collect())
-        .opt_u64(
-            "premise_count",
-            nodes.iter().map(|n| n.premise_count).collect(),
-        )
-        .opt_bool("proved", nodes.iter().map(|n| n.proved).collect())
-        .opt_bool("disjoint", nodes.iter().map(|n| n.disjoint).collect());
-    for property in [
-        "fingerprint",
-        "name",
-        "status",
-        "reason",
-        "ground",
-        "kind",
-        "text",
-        "source",
-        "goal",
-        "layer",
-        "guideline",
-        "calculus",
-        "premises",
-        "trace",
-    ] {
-        table = table.opt_text(
-            property,
-            nodes
-                .iter()
-                .map(|n| n.text.get(property).cloned())
-                .collect(),
-        );
-    }
-    let nodes = table.build()?;
-    let links = Table::new(c)
-        .text("id", (0..links.len()).map(|i| format!("link:{i}")))
-        .text("source", links.iter().map(|l| l.0.clone()))
-        .text("kind", links.iter().map(|l| l.1))
-        .text("target", links.iter().map(|l| l.2.clone()))
-        .build()?;
-    Ok(GraphSources::new(
-        NodeSource::from_lazy(nodes.lazy())?,
-        LinkSource::from_lazy(links.lazy())?,
-    ))
-}
-
 impl ConceptDriver for LogicFrames {
     const CONCEPT: &'static str = "logic";
-
-    /// Inspect recorded judgments. This checks their representation and graph
-    /// references, not their truth: admission/replay need their external inputs.
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
-        if view != "judgments" {
-            return Err(FrameError::refused(
-                Self::CONCEPT,
-                format!("unknown graph view `{view}`"),
-            ));
-        }
-        judgments_graph(Self::from_frames(frames)?)
-    }
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -448,6 +279,175 @@ impl ConceptDriver for LogicFrames {
             proofs,
         })
     }
+
+    /// Inspect recorded judgments. This checks their representation and graph
+    /// references, not their truth: admission/replay need their external inputs.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
+    {
+        if view != "judgments" {
+            return Err(FrameError::refused(
+                Self::CONCEPT,
+                format!("unknown graph view `{view}`"),
+            ));
+        }
+        judgments_graph(Self::from_frames(frames)?)
+    }
+}
+
+#[derive(Default)]
+struct JudgmentNode {
+    id: String,
+    label: &'static str,
+    text: BTreeMap<&'static str, String>,
+    position: Option<u64>,
+    premise_count: Option<u64>,
+    proved: Option<bool>,
+    disjoint: Option<bool>,
+}
+
+impl JudgmentNode {
+    fn new(id: impl Into<String>, label: &'static str) -> Self {
+        Self {
+            id: id.into(),
+            label,
+            ..Self::default()
+        }
+    }
+}
+
+fn judgments_graph(
+    record: LogicFrames,
+) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+    use crate::collections::dataset::base_frame::graph_source::{
+        GraphSources, LinkSource, NodeSource,
+    };
+    let c = LogicFrames::CONCEPT;
+    let refused = |message| FrameError::refused(c, message);
+    let mut root = JudgmentNode::new("logic", "Logic");
+    root.text.insert("fingerprint", record.logic);
+    let mut nodes = vec![root];
+    let mut links = Vec::<(String, &'static str, String)>::new();
+    let mut admitted = BTreeMap::new();
+    for (position, module) in record.admitted.into_iter().enumerate() {
+        let id = format!("admitted:{position}");
+        let mut node = JudgmentNode::new(id.clone(), "ModuleJudgment");
+        node.text
+            .extend([("name", module.clone()), ("status", "admitted".into())]);
+        node.position = Some(position as u64);
+        if admitted.insert(module.clone(), id.clone()).is_some() {
+            return Err(refused(format!("module `{module}` is admitted twice")));
+        }
+        nodes.push(node);
+        links.push(("logic".into(), "HAS_JUDGMENT", id));
+    }
+    for (module, dependency) in record.edges {
+        let source = admitted
+            .get(&module)
+            .ok_or_else(|| refused(format!("edge names unadmitted module `{module}`")))?;
+        let target = admitted
+            .get(&dependency)
+            .ok_or_else(|| refused(format!("edge names unadmitted module `{dependency}`")))?;
+        links.push((source.clone(), "DEPENDS_ON", target.clone()));
+    }
+    for (position, (module, reason, ground)) in record.refused.into_iter().enumerate() {
+        let id = format!("refused:{position}");
+        let mut node = JudgmentNode::new(id.clone(), "ModuleJudgment");
+        node.text.extend([
+            ("name", module),
+            ("status", "refused".into()),
+            ("reason", reason),
+            ("ground", ground),
+        ]);
+        node.position = Some(position as u64);
+        nodes.push(node);
+        links.push(("logic".into(), "HAS_JUDGMENT", id));
+    }
+    for (position, formula) in record.formulas.into_iter().enumerate() {
+        let id = format!("formula:{position}");
+        let mut node = JudgmentNode::new(id.clone(), "Formula");
+        node.text.extend([
+            ("kind", formula.kind.as_str().into()),
+            ("text", formula.text),
+            ("source", formula.source),
+        ]);
+        node.position = Some(position as u64);
+        nodes.push(node);
+        links.push(("logic".into(), "HAS_FORMULA", id));
+    }
+    for (position, proof) in record.proofs.into_iter().enumerate() {
+        let id = format!("proof:{position}");
+        let mut node = JudgmentNode::new(id.clone(), "ProofAttempt");
+        node.text.extend([
+            ("goal", proof.goal),
+            ("layer", proof.layer),
+            ("guideline", proof.guideline),
+            ("calculus", proof.calculus.as_str().into()),
+            ("premises", proof.premises),
+            ("trace", proof.trace),
+        ]);
+        node.position = Some(position as u64);
+        node.proved = Some(proof.proved);
+        node.disjoint = Some(proof.disjoint);
+        node.premise_count = Some(proof.premise_count as u64);
+        nodes.push(node);
+        links.push(("logic".into(), "HAS_PROOF", id.clone()));
+        for (at, assumption) in proof.assumptions.into_iter().enumerate() {
+            let assumption_id = format!("{id}:assumption:{at}");
+            let mut node = JudgmentNode::new(assumption_id.clone(), "Assumption");
+            node.text.insert("text", assumption);
+            node.position = Some(at as u64);
+            nodes.push(node);
+            links.push((id.clone(), "ASSUMES", assumption_id));
+        }
+    }
+    let mut table = Table::new(c)
+        .text("id", nodes.iter().map(|n| n.id.clone()))
+        .text("label", nodes.iter().map(|n| n.label))
+        .opt_u64("position", nodes.iter().map(|n| n.position).collect())
+        .opt_u64(
+            "premise_count",
+            nodes.iter().map(|n| n.premise_count).collect(),
+        )
+        .opt_bool("proved", nodes.iter().map(|n| n.proved).collect())
+        .opt_bool("disjoint", nodes.iter().map(|n| n.disjoint).collect());
+    for property in [
+        "fingerprint",
+        "name",
+        "status",
+        "reason",
+        "ground",
+        "kind",
+        "text",
+        "source",
+        "goal",
+        "layer",
+        "guideline",
+        "calculus",
+        "premises",
+        "trace",
+    ] {
+        table = table.opt_text(
+            property,
+            nodes
+                .iter()
+                .map(|n| n.text.get(property).cloned())
+                .collect(),
+        );
+    }
+    let nodes = table.build()?;
+    let links = Table::new(c)
+        .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+        .text("source", links.iter().map(|l| l.0.clone()))
+        .text("kind", links.iter().map(|l| l.1))
+        .text("target", links.iter().map(|l| l.2.clone()))
+        .build()?;
+    Ok(GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy())?,
+        LinkSource::from_lazy(links.lazy())?,
+    ))
 }
 
 #[cfg(test)]
