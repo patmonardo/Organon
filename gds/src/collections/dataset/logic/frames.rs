@@ -25,6 +25,14 @@ use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::logic::{Calculus, Formula, ProofTrace};
 use crate::form::program::ProgramFeatureKind;
 
+const LOGIC: &str = "logic";
+const ADMITTED: &str = "admitted";
+const EDGES: &str = "edges";
+const REFUSED: &str = "refused";
+const FORMULAS: &str = "formulas";
+const PROOFS: &str = "proofs";
+const ASSUMPTIONS: &str = "assumptions";
+
 /// What the `lf` Frame's Logic Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogicFrames {
@@ -39,14 +47,6 @@ pub struct LogicFrames {
     pub formulas: Vec<Formula>,
     pub proofs: Vec<ProofTrace>,
 }
-
-const LOGIC: &str = "logic";
-const ADMITTED: &str = "admitted";
-const EDGES: &str = "edges";
-const REFUSED: &str = "refused";
-const FORMULAS: &str = "formulas";
-const PROOFS: &str = "proofs";
-const ASSUMPTIONS: &str = "assumptions";
 
 impl LogicFrames {
     /// The LogicFrame retains formulas, proof attempts and refusals alongside

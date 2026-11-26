@@ -1,7 +1,13 @@
-//! Rational dataset frame scaffolds for Feature persistence.
+//! The Feature as frames: its Concept driver for the `mf` Frame.
 //!
-//! These rows model feature definitions and grammar/binding relationships in a
-//! database-oriented shape.
+//! | frame | what it is |
+//! |---|---|
+//! | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `subject`, `status`, `ground` |
+//! | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
+//! | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
+//!
+//! Reading back is checking: a modality, requirement, subject or status that is not one, a refusal without a ground (or an admission with one), a name
+//! given twice, a dependency on a Feature that is not there, a cycle, or a mark for a Feature that is not there are refused with a ground.
 
 use std::collections::HashMap;
 
@@ -15,6 +21,11 @@ use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::feature::featstruct::{
     FeatDict, FeatList, FeatReentranceId, FeatStruct, FeatValue,
 };
+
+const FEATURES: &str = "features";
+const DEPENDENCIES: &str = "dependencies";
+const MARK_NODES: &str = "mark_nodes";
+const MARK_EDGES: &str = "mark_edges";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatureSpecRow {
@@ -892,24 +903,11 @@ pub struct FeatureEntry {
 
 /// What the `mf` Frame's Feature Concept holds at a stage: its Features in the order they were written, and the dependencies among them.
 ///
-/// | frame | what it is |
-/// |---|---|
-/// | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `subject`, `status`, `ground` |
-/// | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
-/// | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
-///
-/// Reading back is checking: a modality, requirement, subject or status that is not one, a refusal without a ground (or an admission with one), a name
-/// given twice, a dependency on a Feature that is not there, a cycle, or a mark for a Feature that is not there are refused with a ground.
 #[derive(Debug, Clone)]
 pub struct FeatureFrames {
     pub features: Vec<FeatureEntry>,
     pub dependencies: Graph<String>,
 }
-
-const FEATURES: &str = "features";
-const DEPENDENCIES: &str = "dependencies";
-const MARK_NODES: &str = "mark_nodes";
-const MARK_EDGES: &str = "mark_edges";
 
 const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossible", "Unknown"];
 const REQUIREMENTS: [&str; 2] = ["required", "optional"];

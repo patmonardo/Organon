@@ -1,5 +1,18 @@
 //! Path owns the Frames of its plan, graph sources and Pattern objects.
 //! Definitions persist; active cursors, claims and bindings start fresh.
+//!
+//! | Frame | Contents |
+//! |---|---|
+//! | `plan` | Lowered Polars execution plan. |
+//! | `managed`, `match` | Managed-object version, graph presence, and matching options. |
+//! | `graph_nodes`, `graph_links` | Source scan plans when a graph is bound. |
+//! | `patterns` | Ordered Pattern definitions. |
+//! | `objects` | Index of additional persisted tables. |
+//!
+//! Managed Paths also keep each Pattern's ordered elements in
+//! `pattern_{p}_elements`. Element tables use `pattern_{p}_element_{e}_`
+//! followed by `config`, `labels`, `properties`, `expressions`, and
+//! the applicable `appearance`, `plan`, or `data` suffix.
 
 use super::{
     component::Path,
@@ -24,6 +37,15 @@ use crate::collections::dataset::{
 use std::collections::{BTreeMap, BTreeSet};
 
 const CONCEPT: &str = "path";
+
+const PLAN: &str = "plan";
+const MANAGED: &str = "managed";
+const MATCH_OPTIONS: &str = "match";
+const GRAPH_NODES: &str = "graph_nodes";
+const GRAPH_LINKS: &str = "graph_links";
+const PATTERNS: &str = "patterns";
+const OBJECTS: &str = "objects";
+
 fn bytes_schema(name: &str) -> FrameSchema {
     FrameSchema::closed(name, [("bytes", DataType::Binary)])
 }
@@ -245,14 +267,14 @@ impl ConceptDriver for Path {
         definition_graph(&Self::from_frames(frames)?)
     }
     fn schemas() -> Vec<FrameSchema> {
-        vec![bytes_schema("plan")]
+        vec![bytes_schema(PLAN)]
     }
     fn object_frame_index() -> Option<&'static str> {
-        Some("objects")
+        Some(OBJECTS)
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let mut frames = ConceptFrames::new().with("plan", plan_frame(self.plan(), CONCEPT)?);
+        let mut frames = ConceptFrames::new().with(PLAN, plan_frame(self.plan(), CONCEPT)?);
         if self.graph_sources().is_none()
             && self.patterns().patterns().is_empty()
             && !self.optional_match()
@@ -260,14 +282,14 @@ impl ConceptDriver for Path {
             return Ok(frames);
         }
         frames = frames.with(
-            "managed",
+            MANAGED,
             Table::new(CONCEPT)
                 .u64("version", vec![1])
                 .bool("has_graph", vec![self.graph_sources().is_some()])
                 .build()?,
         );
         frames = frames.with(
-            "match",
+            MATCH_OPTIONS,
             Table::new(CONCEPT)
                 .bool("optional", vec![self.optional_match()])
                 .build()?,
@@ -275,17 +297,17 @@ impl ConceptDriver for Path {
         if let Some(graph) = self.graph_sources() {
             frames = frames
                 .with(
-                    "graph_nodes",
+                    GRAPH_NODES,
                     plan_frame(&graph.nodes.scan().plan(), CONCEPT)?,
                 )
                 .with(
-                    "graph_links",
+                    GRAPH_LINKS,
                     plan_frame(&graph.links.scan().plan(), CONCEPT)?,
                 );
         }
         let patterns = self.patterns().patterns();
         frames = frames.with(
-            "patterns",
+            PATTERNS,
             Table::new(CONCEPT)
                 .positions("position", patterns.len())
                 .opt_text(
@@ -401,26 +423,26 @@ impl ConceptDriver for Path {
         }
         let names: BTreeSet<_> = frames
             .names()
-            .filter(|name| *name != "plan")
+            .filter(|name| *name != PLAN)
             .map(str::to_owned)
             .collect();
-        frames = frames.with("objects", Table::new(CONCEPT).text("name", names).build()?);
+        frames = frames.with(OBJECTS, Table::new(CONCEPT).text("name", names).build()?);
         Ok(frames)
     }
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
         let mut expected = BTreeSet::new();
-        let mut path = Self::new(read_plan(frames, "plan", &mut expected)?);
-        if frames.get("managed").is_some() {
+        let mut path = Self::new(read_plan(frames, PLAN, &mut expected)?);
+        if frames.get(MANAGED).is_some() {
             require(
                 frames,
-                FrameSchema::closed("objects", [("name", DataType::String)]),
+                FrameSchema::closed(OBJECTS, [("name", DataType::String)]),
                 &mut expected,
             )?;
             require(
                 frames,
                 FrameSchema::closed(
-                    "managed",
+                    MANAGED,
                     [
                         ("version", DataType::UInt64),
                         ("has_graph", DataType::Boolean),
@@ -428,7 +450,7 @@ impl ConceptDriver for Path {
                 ),
                 &mut expected,
             )?;
-            let managed = frames.rows(CONCEPT, "managed")?;
+            let managed = frames.rows(CONCEPT, MANAGED)?;
             managed.one()?;
             if managed.u64("version")?[0] != 1 {
                 return Err(FrameError::refused(
@@ -438,15 +460,15 @@ impl ConceptDriver for Path {
             }
             if managed.bool("has_graph")?[0] {
                 let nodes =
-                    NodeSource::from_lazy(read_plan(frames, "graph_nodes", &mut expected)?.lazy())?;
+                    NodeSource::from_lazy(read_plan(frames, GRAPH_NODES, &mut expected)?.lazy())?;
                 let links =
-                    LinkSource::from_lazy(read_plan(frames, "graph_links", &mut expected)?.lazy())?;
+                    LinkSource::from_lazy(read_plan(frames, GRAPH_LINKS, &mut expected)?.lazy())?;
                 path.bind_graph(GraphSources::new(nodes, links));
             }
             require(
                 frames,
                 FrameSchema::closed(
-                    "patterns",
+                    PATTERNS,
                     [
                         ("position", DataType::UInt64),
                         ("identifier", DataType::String),
@@ -454,7 +476,7 @@ impl ConceptDriver for Path {
                 ),
                 &mut expected,
             )?;
-            let rows = frames.rows(CONCEPT, "patterns")?;
+            let rows = frames.rows(CONCEPT, PATTERNS)?;
             let positions = rows.u64("position")?;
             let identifiers = rows.opt_text("identifier")?;
             let mut patterns = Vec::new();
@@ -627,13 +649,13 @@ impl ConceptDriver for Path {
             }
             path.set_patterns(Patterns::new(patterns));
             // Older managed Path frames have no Match configuration table.
-            if frames.get("match").is_some() {
+            if frames.get(MATCH_OPTIONS).is_some() {
                 require(
                     frames,
-                    FrameSchema::closed("match", [("optional", DataType::Boolean)]),
+                    FrameSchema::closed(MATCH_OPTIONS, [("optional", DataType::Boolean)]),
                     &mut expected,
                 )?;
-                let operation = frames.rows(CONCEPT, "match")?;
+                let operation = frames.rows(CONCEPT, MATCH_OPTIONS)?;
                 operation.one()?;
                 path.set_optional_match(operation.bool("optional")?[0]);
             }
@@ -641,7 +663,7 @@ impl ConceptDriver for Path {
         let indexed: BTreeSet<_> = Self::object_frame_names(frames)?.into_iter().collect();
         let wanted: BTreeSet<_> = expected
             .iter()
-            .filter(|name| name.as_str() != "plan" && name.as_str() != "objects")
+            .filter(|name| name.as_str() != PLAN && name.as_str() != OBJECTS)
             .cloned()
             .collect();
         if indexed != wanted {

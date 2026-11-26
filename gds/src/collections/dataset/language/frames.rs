@@ -1,8 +1,40 @@
-//! Language persistence frame scaffolds.
+//! The Language as frames: its Concept driver for the `lf` Frame.
 //!
-//! These frame types are intentionally lightweight. They define database-facing
-//! row shapes so the Dataset layer can iterate on storage design without
-//! committing to parser/runtime semantics yet.
+//! The tables store modules, their Corpus witnesses, ports, and payload entries.
+//!
+//! | frame | what it is |
+//! |---|---|
+//! | `modules` | one row per module: `position`, `id`, `kind`, `content`, `step`, `derivation`, `fingerprint`, `payload`, and for a vocabulary its `cutoff` and `unk_label`, for a lexicon its `default_tag` |
+//! | `selection` | the Corpus selection a module was fitted from: `kind` (`document` or `layer`), `key` (a `fileid` or a layer), `value` (the witness hash or the guideline pin) |
+//! | `ports` | what a module `provides` or `requires`: `direction`, `position`, `attribute`, `sort` |
+//! | `sorts` | every tagset or hierarchy a module holds, as `(node, above)` edge rows: `role` (`payload`, or a port's direction with its `position`) |
+//! | `declarations` | legacy ALE Signature declarations; read only for explicit retirement errors |
+//! | `constraints` | legacy ALE Signature constraints; read only for explicit retirement errors |
+//! | `counts` | a vocabulary's token counts |
+//! | `lexicon` | a lexicon's word-to-tag entries |
+//!
+//! Reading back is checking: every module is rebuilt from its rows and **re-fingerprinted**, so a stored module whose content, ports or provenance
+//! were altered is refused ([`ModuleError::FingerprintMismatch`](crate::collections::dataset::language::module::ModuleError)), as are rows for a
+//! module that is not there, a module given twice, positions out of order, and rows that do not belong to the module's payload.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::table::{Rows, Table};
+use crate::collections::dataset::language::module::{
+    LanguageModule, ModuleRecord, PayloadRecord, PortRecord,
+};
+use crate::collections::dataset::core::taxonomy::Taxonomy;
+
+const MODULES: &str = "modules";
+const SELECTION: &str = "selection";
+const PORTS: &str = "ports";
+const SORTS: &str = "sorts";
+const DECLARATIONS: &str = "declarations";
+const CONSTRAINTS: &str = "constraints";
+const COUNTS: &str = "counts";
+const LEXICON: &str = "lexicon";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TokenRow {
@@ -313,51 +345,12 @@ mod tests {
     }
 }
 
-// ---------------------------------------------------------------------------
-// The Language Concept driver
-// ---------------------------------------------------------------------------
-
-use std::collections::{BTreeMap, BTreeSet};
-
-use crate::collections::dataframe::pl::DataType;
-use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
-use crate::collections::dataset::core::table::{Rows, Table};
-use crate::collections::dataset::language::module::{
-    LanguageModule, ModuleRecord, PayloadRecord, PortRecord,
-};
-use crate::collections::dataset::core::taxonomy::Taxonomy;
-
 /// What the `lf` Frame's Language Concept holds at a stage: the Language modules, as given, in order.
 ///
-/// A module is written as rows, never as a record:
-///
-/// | frame | what it is |
-/// |---|---|
-/// | `modules` | one row per module: `position`, `id`, `kind`, `content`, `step`, `derivation`, `fingerprint`, `payload`, and for a vocabulary its `cutoff` and `unk_label`, for a lexicon its `default_tag` |
-/// | `selection` | the Corpus selection a module was fitted from: `kind` (`document` or `layer`), `key` (a `fileid` or a layer), `value` (the witness hash or the guideline pin) |
-/// | `ports` | what a module `provides` or `requires`: `direction`, `position`, `attribute`, `sort` |
-/// | `sorts` | every tagset or hierarchy a module holds, as `(node, above)` edge rows: `role` (`payload`, or a port's direction with its `position`) |
-/// | `declarations` | legacy ALE Signature declarations; read only for explicit retirement errors |
-/// | `constraints` | legacy ALE Signature constraints; read only for explicit retirement errors |
-/// | `counts` | a vocabulary's token counts |
-/// | `lexicon` | a lexicon's word-to-tag entries |
-///
-/// Reading back is checking: every module is rebuilt from its rows and **re-fingerprinted**, so a stored module whose content, ports or provenance
-/// were altered is refused ([`ModuleError::FingerprintMismatch`](crate::collections::dataset::language::module::ModuleError)), as are rows for a
-/// module that is not there, a module given twice, positions out of order, and rows that do not belong to the module's payload.
 #[derive(Debug, Clone)]
 pub struct LanguageFrames {
     pub modules: Vec<LanguageModule>,
 }
-
-const MODULES: &str = "modules";
-const SELECTION: &str = "selection";
-const PORTS: &str = "ports";
-const SORTS: &str = "sorts";
-const DECLARATIONS: &str = "declarations";
-const CONSTRAINTS: &str = "constraints";
-const COUNTS: &str = "counts";
-const LEXICON: &str = "lexicon";
 
 fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(LanguageFrames::CONCEPT, ground)

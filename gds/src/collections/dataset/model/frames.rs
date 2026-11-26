@@ -9,6 +9,7 @@
 //! | `form_attributes` | the Form's attributes, flattened: `path` (dotted), `kind` (`atoms`, `number`, `flag`, `sort`, `node`), `value` |
 //! | `form_relations` | the Form's doings: `scope` (the node that owns it), `position`, `kind` (`agree`), `left`, `right` |
 //! | `form_sorts` | the Form's type hierarchy, as the edge table `Taxonomy::to_frame` writes |
+//! | `seed_input`, `seed_outside`, `seed_unknown` | The input Seed check, its evidence, and the rows outside or unknown. |
 //! | `structure_nodes`, `structure_edges` | the `seed` and `essence` feature structures, as a node and an edge table keyed by `struct_id` |
 //!
 //! Reading back is checking. A kind or view that is not one, an attribute whose parent is not a node, a relation in a scope that does not
@@ -542,7 +543,7 @@ impl ConceptDriver for ModelFrames {
         frames: &ConceptFrames,
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-        if view == "structures" {
+        if view == "seed_and_essence" {
             return FeatStructFrames::graph_sources(
                 frames, Self::CONCEPT, STRUCTURE_NODES, STRUCTURE_EDGES,
             );

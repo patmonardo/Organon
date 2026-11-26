@@ -210,6 +210,20 @@ The `FeatureSpecFrame`, `FeatureGrammarFrame`, and `ModelFeatureBindingFrame`
 types near the top of `feature/frames.rs` are separate scaffolds; the saved
 `mf/feature` Concept is driven by `impl ConceptDriver for FeatureFrames`.
 
+## Component `frames.rs` convention
+
+Use `plan/frames.rs` as the model. Open with the Component's role, a table
+inventory with exact persisted names, and the important read-back checks.
+Place the fixed table-name constants directly after the imports. Reuse them
+in schema declarations, writes, and reads. For indexed tables such as Path's
+Pattern objects, document the naming pattern beside the fixed inventory.
+
+Keep the schema, encoding, and checked reconstruction together in the
+Component's `ConceptDriver`. Describe named GQL views in the driver and use
+the Component tests for storage round trips and meaningful refusal cases.
+If a module contains another driver, such as Model's `ImageFrames`, give
+that driver its own inventory and constants.
+
 ## Where the saved tables come from
 
 | Level / Concept | Schema owner | Tables or content |
@@ -222,11 +236,11 @@ types near the top of `feature/frames.rs` are separate scaffolds; the saved
 | `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
 | `history/image` | `model/frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
 | `lf/corpus` | `corpus/frames.rs` | sources, documents, annotations, text, layer forms and tagsets |
-| `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy Signature tables read only for retirement errors |
+| `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
 | `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |
 
 Query a saved stage with `FrameFolder::concept_frames` and the existing
-`ConceptFrames::query` API. Model's `structures` view reads the saved Seed
+`ConceptFrames::query` API. Model's `seed_and_essence` view reads the saved Seed
 and Essence. Feature's `marks` view reads the saved marks by Feature name.
 Both expose `FeatStructNode` occurrences and the stored `key`, `index`, and
 `value` links. Reentrance IDs are preserved as properties scoped to a

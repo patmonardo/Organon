@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let model = folder.concept_frames::<ModelFrames>("mf", stage)?;
         let features = folder.concept_frames::<FeatureFrames>("mf", stage)?;
         println!("Stage {stage} Model commitments");
-        let result = model.query::<ModelFrames>("structures", query.clone(), None)?;
+        let result = model.query::<ModelFrames>("seed_and_essence", query.clone(), None)?;
         println!("{}", result.dataframe().dataframe());
         println!("Stage {stage} Feature marks");
         let result = features.query::<FeatureFrames>("marks", query.clone(), None)?;
