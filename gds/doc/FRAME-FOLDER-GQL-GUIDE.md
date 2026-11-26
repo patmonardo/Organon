@@ -102,18 +102,37 @@ Component view; it does not write changes back through Component validation.
 The graph view is an interpretation of Component state, not its persistence
 schema. GQL does not currently manage the Folder's stage lifecycle.
 
-## GQL–ML walkthroughs
+## GQL lessons
 
-These expositions stay within the BaseFrame–MetaFrame dyad. GQL supplies graph
-bindings; ML authors Model–Feature–Plan work over that input. Run each with
-`cargo run -p gds --example <name>`:
+Run each example with the VS Code Run arrow or with
+`cargo run -p gds --example <name>`. Use this order to go from a graph
+binding to a judgment that can be reopened and inspected.
 
-| Example | What to watch |
+| Question | Example |
 |---|---|
-| [`dataset_gql_metaframe`](../examples/dataset_gql_metaframe.rs) | GQL input, Feature admission/refusal, queryable mediation, and executable Path |
-| [`dataset_gql_metaframe_saved`](../examples/dataset_gql_metaframe_saved.rs) | Save, reopen, replay, inspect saved Features, and continue from the saved appearance |
-| [`dataset_gql_ml_policies`](../examples/dataset_gql_ml_policies.rs) | Actual relationship properties feeding one reusable ML recipe under two selection policies |
-| [`dataset_gql_ml_appropriateness`](../examples/dataset_gql_ml_appropriateness.rs) | Feature proposals checked against Model Form, accumulated content, and available input; the same bytes Feature admitted in a separate Model |
+| How do we bind Nodes and follow Links? | [Nodes](../examples/dataset_gql_nodes.rs), [Links](../examples/dataset_gql_links.rs), [expressions](../examples/dataset_gql_expressions.rs) |
+| What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples/dataset_gql_write_set.rs), [Node table CRUD](../examples/dataset_gql_crud.rs), [Link table CRUD](../examples/dataset_gql_link_crud.rs) |
+| What determines a Feature's admission or realization? | [MetaFrame mediation](../examples/dataset_gql_metaframe.rs), [appropriateness](../examples/dataset_gql_ml_appropriateness.rs), [policies](../examples/dataset_gql_ml_policies.rs), [Form revision](../examples/dataset_gql_ml_form_revision.rs), [two Bases](../examples/dataset_gql_ml_two_bases.rs) |
+| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_gql_metaframe_saved.rs), [LogicFrame save and verification](../examples/dataset_logic_gql.rs) |
+
+The write-set lesson applies create, update, and delete batches to an in-memory
+graph, reads each result through GQL, and separately saves each version as a pair
+of Parquet tables. The Node and Link lessons exercise typed writes to individual
+tables and reopen after each change. These examples demonstrate analytical CRUD
+with explicit persistence. The two-file snapshots have no transaction spanning
+the pair.
+
+Use GQL to follow Component-owned relationships. Model's `form` and
+`seed_and_essence` views show the declarations and structural commitments.
+Feature's `dependencies` view follows the DAG between Features, and `marks`
+follows the nested attributes inside a mark. Plan's `definition` shows authored
+order. These views are read-only. Changes to the underlying modeling objects
+go through the Component APIs and are saved with the resulting stage.
+
+The MetaFrame save lesson reads stage 0 again after saving stage 1, so the prior
+Essence and its use as the next Seed are both inspectable. The LogicFrame lesson
+queries Corpus witnesses, Language modules, and proof outcomes again from disk.
+The saved records keep their stage boundaries.
 
 The policy example retains each matched Link's identity. Two Links connecting
 the same Document and Topic remain separate input occurrences. All three

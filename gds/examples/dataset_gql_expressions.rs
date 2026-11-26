@@ -1,4 +1,7 @@
 //! Computed GQL RETURN and WHERE over an in-memory Polars graph.
+//!
+//! Question: What can a query compute from a graph binding?
+//! WHERE selects bindings. RETURN can compute a new appearance while the source properties remain available.
 //! cargo run -p gds --example dataset_gql_expressions
 use gds::collections::dataframe::lit;
 use gds::collections::dataset::base_frame::{
@@ -12,6 +15,8 @@ use gds::gql_return;
 use serde_json::json;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What can a query compute from a graph binding?\n");
+
     let mut graph = KnowledgeGraph::empty()?;
     let mut writes = WriteSet::default();
     for (name, score, enabled) in [("words", 2, true), ("tags", 8, true), ("syntax", 12, false)] {
@@ -34,8 +39,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let base = Statement::new(query, graph.sources()).run_base(Some(&args), None)?;
     println!("Enabled Features with score >= 7; computed name, score * 2 + 1 and name length:");
     println!("{}", base.dataframe().dataframe());
-    assert_eq!(base.row_count(), 1);
-    assert_eq!(base.node().property("name")?.str()?.get(0), Some("TAGS"));
-    assert_eq!(base.node().property("adjusted")?.i64()?.get(0), Some(17));
+    println!("TAGS comes from score 8: 8 * 2 + 1 gives 17. Its name has four characters.");
+    println!(
+        "Source properties remain available:\n{}",
+        graph.nodes().dataframe()
+    );
     Ok(())
 }

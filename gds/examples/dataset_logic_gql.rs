@@ -1,14 +1,16 @@
 //! Logic: actual module admission, Corpus truth, proof attempts and GQL receipts.
+//! Question: How do we follow the evidence for a saved Logic judgment?
+//! Query Corpus, Language, and Logic in RAM, then ask the same questions on disk.
 //! cargo run -p gds --example dataset_logic_gql
 //! Saves a fresh .frame under the system temp directory for inspection.
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
     core::{folder::FrameFolder, frame::ConceptDriver, taxonomy::Taxonomy},
-    corpus::{Corpus, LayerForm, ValueReading},
+    corpus::{Corpus, CorpusFrames, LayerForm, ValueReading},
     dsl::functions::graph::{gql_col, matching, node, outgoing},
     language::{
         tagger::LookupTagger, tokenizer::WhitespaceTokenizer, CorpusSelection, Language,
-        LanguageModule, ModuleKind, ModuleProvenance, Port,
+        LanguageFrames, LanguageModule, ModuleKind, ModuleProvenance, Port,
     },
     logic::{Calculus, LogicFrames},
     logic_frame::{LogicFrame, LogicFrameComponent},
@@ -140,22 +142,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Formula Objects, ProofAttempt Objects and their ordered assumptions.\n");
     println!("All three views are available through frame.query_component(Component, view, query, args).");
     println!("First, ask the Corpus Component for its Documents and Sources.\n");
-    let query = gql_return!(matching(node("d").with_label("Document"), [
+    let witness_query = gql_return!(matching(node("d").with_label("Document"), [
         outgoing("r", node("s").with_label("Source")).with_type("GROUNDED_IN"),
     ]); d.fileid as document, s.hash as witness);
     println!(
         "{}",
         frame
-            .query_component(LogicFrameComponent::Corpus, "provenance", query, None)?
+            .query_component(
+                LogicFrameComponent::Corpus,
+                "provenance",
+                witness_query.clone(),
+                None
+            )?
             .dataframe()
             .dataframe()
     );
     println!("\nThen inspect all submitted Language modules, including the one Logic refused.\n");
-    let query = gql_return!(matching(node("m").with_label("LanguageModule"), []); m.name as module, m.kind as kind);
+    let module_query = gql_return!(matching(node("m").with_label("LanguageModule"), []); m.name as module, m.kind as kind);
     println!(
         "{}",
         frame
-            .query_component(LogicFrameComponent::Language, "modules", query, None)?
+            .query_component(
+                LogicFrameComponent::Language,
+                "modules",
+                module_query.clone(),
+                None
+            )?
             .dataframe()
             .dataframe()
     );
@@ -183,12 +195,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .dataframe()
     );
     println!("\nRead recorded proof outcomes, including the unproved attempt.\n");
-    let query = gql_return!(matching(node("p").with_label("ProofAttempt"), []);
+    let proof_query = gql_return!(matching(node("p").with_label("ProofAttempt"), []);
         p.goal as goal, p.proved as proved, p.calculus as calculus, p.premise_count as premises);
     println!(
         "{}",
         frame
-            .query_component(LogicFrameComponent::Logic, "judgments", query, None)?
+            .query_component(
+                LogicFrameComponent::Logic,
+                "judgments",
+                proof_query.clone(),
+                None
+            )?
             .dataframe()
             .dataframe()
     );
@@ -212,6 +229,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     folder.verify()?;
     println!("Verified stage {saved_stage} with Corpus, Language, and Logic tables.");
     println!("{}", folder.inspect()?);
+    println!("\n6. Ask the same GQL questions directly of the saved Component tables.");
+    let corpus = folder.concept_frames::<CorpusFrames>("lf", saved_stage)?;
+    let language = folder.concept_frames::<LanguageFrames>("lf", saved_stage)?;
+    let logic = folder.concept_frames::<LogicFrames>("lf", saved_stage)?;
+    let witnesses = corpus.query::<CorpusFrames>("provenance", witness_query, None)?;
+    let modules = language.query::<LanguageFrames>("modules", module_query, None)?;
+    let proofs = logic.query::<LogicFrames>("judgments", proof_query, None)?;
+    println!("Document witnesses:\n{}", witnesses.dataframe().dataframe());
+    println!("Language modules:\n{}", modules.dataframe().dataframe());
+    println!(
+        "Recorded proof outcomes:\n{}",
+        proofs.dataframe().dataframe()
+    );
+    println!("The query reads recorded outcomes. Verification uses Corpus and Language to check their grounds.");
     println!("Saved Dataset: {}", output.display());
     println!(
         "Inspect again with: cargo run -p gds --example dataset_frame_inspect -- {:?}",

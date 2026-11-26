@@ -1,4 +1,7 @@
 //! Kernel experiment in empirical adequacy: run one MetaFrame over two GQL appearances.
+//!
+//! Question: Which conditions come from the Base?
+//! Keep the Model and Plan fixed and vary the GQL projection. Compare the two judgments.
 //! cargo run -p gds --example dataset_gql_ml_two_bases
 use gds::collections::dataframe::col;
 use gds::collections::dataset::{
@@ -16,6 +19,8 @@ use gds::collections::dataset::{
 use gds::{gql_return, tbl_def};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("Which conditions come from the Base?\n");
+
     let nodes = tbl_def!((id: ["a"]), (label: ["Document"]), (text: ["café"]))?;
     let graph = KnowledgeGraph::new(nodes, KnowledgeGraph::empty()?.links().clone())?;
     let document = node("d").with_label("Document");

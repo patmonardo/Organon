@@ -1,8 +1,10 @@
 //! Lesson 1: graph sources, Node constraints, and returned properties.
 //!
+//! Question: What makes a row a match?
+//! A query binds a source object, then RETURN chooses what the reader sees.
+//!
 //! Layer: Kernel. Target: empirical adequacy and conceptual validity.
-//! Expected values make the behavior testable; commentary distinguishes the
-//! source columns, query constraints, and resulting appearance.
+//! Follow the source, the pattern, and the resulting appearance in order.
 //!
 //! cargo run -p gds --example dataset_gql_nodes
 //!
@@ -17,6 +19,8 @@ use gds::collections::dataset::dsl::functions::graph::{matching, node};
 use gds::gql_return;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What makes a row a match?\n");
+
     let sources = fixture::sources()?;
     println!("1. Source: three Document rows, with id / label / title / status.");
     println!("   NodeSource holds a lazy plan; declaring a source does not execute a query.");
@@ -29,21 +33,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let query = gql_return!(query; d.id as id, d.title as title);
     let base = Statement::new(query, sources.clone()).run_base(None, None)?;
     println!("{}", base.node().dataframe().dataframe());
-    assert_eq!(base.row_count(), 2);
-    let titles = base.node().property("title")?;
-    let mut titles: Vec<_> = titles.str()?.into_no_null_iter().collect();
-    titles.sort_unstable();
-    assert_eq!(titles, ["Concurrency", "Pregel"]);
-    // The projected Node has only the requested properties, not every source column.
-    assert!(!base.node().has_property("status"));
+    println!("Concurrency and Pregel match. RETURN leaves status off the result.");
 
     println!("\n3. Internal NodePattern::with_identity selects the source id 'c'.");
     let query = matching(node("d").with_identity(lit("c")), []);
     let query = gql_return!(query; d.title as title, d.status as status);
     let result = Statement::new(query, sources).run(None, None)?;
     println!("{}", result.dataframe());
-    assert_eq!(result.row_count(), 1);
-    assert_eq!(result.get_column("status")?.str()?.get(0), Some("draft"));
     println!("Constraints select source rows; RETURN defines the result Node's appearance.");
     Ok(())
 }

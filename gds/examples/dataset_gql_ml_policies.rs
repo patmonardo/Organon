@@ -1,4 +1,7 @@
 //! GQL supplies relationship occurrences; one ML recipe supports two policies.
+//!
+//! Question: What does the same Feature recipe determine under two policies?
+//! Preserve matched Link identities and distinguish Feature admission from row selection.
 //! Layer: Kernel. Target: conceptual validity through visible execution.
 //! cargo run -p gds --example dataset_gql_ml_policies
 use gds::collections::dataframe::{col, lit, pl::DataType};
@@ -49,6 +52,8 @@ fn review_policy(input: BaseFrame, minimum: i64) -> Result<MetaFrame, Box<dyn st
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What does the same Feature recipe determine under two policies?\n");
+
     println!("1. Start with Documents, Topics, and weighted ABOUT Links.");
     let nodes = tbl_def!(
         (id: ["d1", "d2", "t1", "t2"]),

@@ -1,4 +1,7 @@
 //! Kernel experiment in empirical adequacy: compare two Model Forms over one GQL appearance.
+//!
+//! Question: What changes when we revise a Form?
+//! Keep the GQL input fixed and compare the grounds before and after the proposed revision.
 //! cargo run -p gds --example dataset_gql_ml_form_revision
 use gds::collections::dataframe::col;
 use gds::collections::dataset::{
@@ -15,6 +18,8 @@ use gds::collections::dataset::{
 use gds::{gql_return, tbl_def};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What changes when we revise a Form?\n");
+
     let nodes = tbl_def!((id: ["a"]), (label: ["Document"]), (text: ["café"]))?;
     let graph = KnowledgeGraph::new(nodes, KnowledgeGraph::empty()?.links().clone())?;
     let query = gql_return!(matching(node("d").with_label("Document"), []);

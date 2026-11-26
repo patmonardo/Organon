@@ -1,4 +1,7 @@
 //! A Feature appropriate to a Model: Form, accumulated content, and realization.
+//!
+//! Question: What makes a Feature appropriate to a Model?
+//! Compare Form, accumulated Essence, and the actual input before deciding what can appear.
 //! Layer: Kernel. Target: conceptual validity checked against actual execution.
 //! cargo run -p gds --example dataset_gql_ml_appropriateness
 use gds::collections::dataframe::{col, lit};
@@ -33,6 +36,8 @@ fn unit(value: &str) -> FeatStruct {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What makes a Feature appropriate to a Model?\n");
+
     println!("1. GQL supplies two Documents to an ML measurement program.");
     let nodes = tbl_def!((id: ["a", "b"]),
         (label: ["Document", "Document"]), (text: ["café", "judgment"]))?;

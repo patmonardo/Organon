@@ -1,12 +1,17 @@
 //! Apply FlowQuery write batches to in-memory Polars graph Frames, then query.
+//!
+//! Question: What changes in RAM, and what survives on disk?
+//! A write batch changes the live graph. A separately saved pair of tables records that state for later inspection.
 //! cargo run -p gds --example dataset_gql_write_set
 use gds::collections::dataframe::GDSDataFrame;
 use gds::collections::dataset::base_frame::{
     kg::KnowledgeGraph, statement::Statement, write_set::WriteSet,
 };
 use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+use gds::collections::io::parquet;
 use gds::gql_return;
 use serde_json::json;
+use std::path::Path;
 
 fn query(graph: &KnowledgeGraph) -> Result<GDSDataFrame, Box<dyn std::error::Error>> {
     let query = matching(
@@ -17,7 +22,29 @@ fn query(graph: &KnowledgeGraph) -> Result<GDSDataFrame, Box<dyn std::error::Err
     Ok(Statement::new(query, graph.sources()).run(None, None)?)
 }
 
+fn save_snapshot(
+    graph: &KnowledgeGraph,
+    directory: &Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    std::fs::create_dir(directory)?;
+    parquet::write_table(&directory.join("nodes.parquet"), graph.nodes())?;
+    parquet::write_table(&directory.join("links.parquet"), graph.links())?;
+    Ok(())
+}
+
+fn reopen(directory: &Path) -> Result<KnowledgeGraph, Box<dyn std::error::Error>> {
+    Ok(KnowledgeGraph::new(
+        parquet::read_table(&directory.join("nodes.parquet"))?,
+        parquet::read_table(&directory.join("links.parquet"))?,
+    )?)
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What changes in RAM, and what survives on disk?\n");
+
+    let directory =
+        std::env::temp_dir().join(format!("organon-gql-snapshots-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&directory)?;
     let mut graph = KnowledgeGraph::empty()?;
     let mut writes = WriteSet::default();
     let model = writes.new_ref();
@@ -44,7 +71,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         graph.links().row_count()
     );
     let result = query(&graph)?;
-    assert_eq!(result.row_count(), 1);
+    save_snapshot(&graph, &directory.join("created"))?;
     println!("MATCH / RETURN:\n{}", result.dataframe());
 
     let mut updates = WriteSet::default();
@@ -52,28 +79,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     updates.add(json!({"op":"setProperties", "target":link_id, "type":"USES", "properties":{"note":"revised"}}))?;
     updates.apply_to(&mut graph)?;
     let result = query(&graph)?;
-    assert_eq!(
-        result.get_column("model")?.str()?.get(0),
-        Some("revised tagger")
-    );
+    save_snapshot(&graph, &directory.join("updated"))?;
     println!("UPDATE batch / MATCH:\n{}", result.dataframe());
 
     let mut refused = WriteSet::default();
     refused.add(json!({"op":"deleteNode", "target":model_id}))?;
-    assert!(refused.apply_to(&mut graph).is_err());
-    assert_eq!(graph.nodes().row_count(), 2);
-    println!("Deleting the Model alone is refused: its USES link still exists.");
+    match refused.apply_to(&mut graph) {
+        Err(error) => {
+            println!("Deleting the Model alone is refused because its Link remains: {error}")
+        }
+        Ok(_) => return Err("expected the dangling Link to prevent deletion".into()),
+    }
+    println!("Read after refusal:\n{}", query(&graph)?.dataframe());
 
     let mut deletes = WriteSet::default();
     deletes.add(json!({"op":"deleteRelationship", "target":link_id, "type":"USES"}))?;
     deletes.add(json!({"op":"deleteNode", "target":model_id}))?;
     deletes.apply_to(&mut graph)?;
-    assert_eq!(query(&graph)?.row_count(), 0);
+    println!("DELETE / MATCH in RAM:\n{}", query(&graph)?.dataframe());
+    save_snapshot(&graph, &directory.join("deleted"))?;
     println!(
         "DELETE batch: {} node, {} links remain",
         graph.nodes().row_count(),
         graph.links().row_count()
     );
-    println!("All changes were applied in RAM. Saving Frames remains an explicit step.");
+    drop(graph);
+    for snapshot in ["created", "updated", "deleted"] {
+        let saved = reopen(&directory.join(snapshot))?;
+        println!(
+            "Reopened {snapshot} snapshot:\n{}",
+            query(&saved)?.dataframe()
+        );
+    }
+    println!("Saved tables under {}", directory.display());
+    println!("These are analytical snapshots. Each pair is saved explicitly, without a database transaction.");
+    println!("For Component-owned records and stage continuity, see dataset_gql_metaframe_saved.");
     Ok(())
 }

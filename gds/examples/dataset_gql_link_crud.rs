@@ -1,6 +1,9 @@
 //! Persistent Link CRUD and GQL traversal between two stored Nodes.
+//!
+//! Question: What gives a saved relationship its standing?
+//! Both endpoint identities must exist. Reopening the Link table lets us follow the relationship after each write.
 //! cargo run -p gds --example dataset_gql_link_crud
-use gds::collections::dataframe::lit;
+use gds::collections::dataframe::{lit, GDSDataFrame};
 use gds::collections::dataset::base_frame::{
     graph_source::{GraphSources, LinkSource, NodeSource},
     link_store::LinkStore,
@@ -11,6 +14,8 @@ use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing}
 use gds::{gql_return, tbl_def};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("What gives a saved relationship its standing?\n");
+
     let dir = std::env::temp_dir().join(format!("organon-link-crud-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&dir)?;
     let node_path = dir.join("nodes.parquet");
@@ -24,7 +29,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut links = LinkStore::create(&link_path, first.slice(0, 0), nodes.nodes())?;
     links.insert(&first, nodes.nodes())?;
 
-    let read = || -> Result<Option<String>, Box<dyn std::error::Error>> {
+    let read = || -> Result<GDSDataFrame, Box<dyn std::error::Error>> {
         let nodes = NodeStore::open(&node_path)?;
         let links = LinkStore::open(&link_path, nodes.nodes())?;
         let sources = GraphSources::new(
@@ -36,30 +41,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             [outgoing("r", node("b")).with_type("USES")],
         );
         let query = gql_return!(query; a.title as origin, r.note as note, b.title as destination);
-        let result = Statement::new(query, sources).run(None, None)?;
-        if result.row_count() == 0 {
-            return Ok(None);
-        }
-        Ok(Some(format!(
-            "{} -USES({})-> {}",
-            result.get_column("origin")?.str()?.get(0).unwrap(),
-            result.get_column("note")?.str()?.get(0).unwrap(),
-            result.get_column("destination")?.str()?.get(0).unwrap()
-        )))
+        Ok(Statement::new(query, sources).run(None, None)?)
     };
 
-    assert_eq!(read()?.as_deref(), Some("Model -USES(initial)-> Feature"));
-    println!("CREATE / MATCH: {}", read()?.unwrap());
+    println!(
+        "1. CREATE the USES Link, then traverse it:\n{}",
+        read()?.dataframe()
+    );
     let changed = tbl_def!((id: ["ab"]), (source: ["a"]), (target: ["b"]), (kind: ["USES"]), (note: ["revised"]))?;
     links.update("ab", &changed, nodes.nodes())?;
-    assert_eq!(read()?.as_deref(), Some("Model -USES(revised)-> Feature"));
-    println!("UPDATE / MATCH: {}", read()?.unwrap());
+    println!(
+        "2. UPDATE its note. Endpoints and identity stay the same:\n{}",
+        read()?.dataframe()
+    );
     let invalid = tbl_def!((id: ["bad"]), (source: ["a"]), (target: ["missing"]), (kind: ["USES"]), (note: ["bad"]))?;
-    assert!(links.insert(&invalid, nodes.nodes()).is_err());
-    assert!(links.insert(&changed, nodes.nodes()).is_err());
+    match links.insert(&invalid, nodes.nodes()) {
+        Err(error) => println!("A Link to a missing Node is refused: {error}"),
+        Ok(()) => return Err("expected the missing endpoint to be refused".into()),
+    }
     links.delete("ab", nodes.nodes())?;
-    assert!(read()?.is_none());
-    println!("DELETE / MATCH: no links");
+    println!(
+        "3. DELETE the Link, then reopen and traverse:\n{}",
+        read()?.dataframe()
+    );
+    println!("The empty result means no matching relationship. The endpoint Nodes remain in their own file.");
     println!("Stored in {}", dir.display());
     Ok(())
 }

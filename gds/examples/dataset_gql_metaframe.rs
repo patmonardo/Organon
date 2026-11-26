@@ -1,4 +1,7 @@
 //! A GQL Base feeding a Model–Feature Plan, whose actual mediation is queried.
+//!
+//! Question: How does an ML judgment become queryable?
+//! A GQL Base supplies evidence. MetaFrame determines what appears, then GQL reads the recorded mediation.
 //! Layer: Kernel. Target: conceptual validity backed by actual execution.
 //! cargo run -p gds --example dataset_gql_metaframe
 use gds::collections::dataframe::{col, lit};
@@ -16,6 +19,8 @@ use gds::collections::dataset::{
 use gds::{gql_return, tbl_def};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("How does an ML judgment become queryable?\n");
+
     println!("1. GQL produces the input BaseFrame.");
     let nodes = tbl_def!(
         (id: ["a", "b", "c"]), (label: ["Document", "Document", "Document"]),
