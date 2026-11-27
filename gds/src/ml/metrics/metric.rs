@@ -61,62 +61,88 @@ pub trait MetricConsumer {
 
 #[derive(Debug, Default)]
 pub struct ModelStatsBuilder {
-    min: HashMap<String, f64>,
-    max: HashMap<String, f64>,
-    sum: HashMap<String, f64>,
+    metrics: HashMap<String, MetricAggregate>,
     num_splits: usize,
+}
+
+#[derive(Debug)]
+struct MetricAggregate {
+    min: f64,
+    max: f64,
+    sum: f64,
+    reports: usize,
+}
+
+impl MetricAggregate {
+    fn new(value: f64) -> Self {
+        Self {
+            min: value,
+            max: value,
+            sum: value,
+            reports: 1,
+        }
+    }
+
+    fn scores(&self, expected_reports: usize) -> Option<EvaluationScores> {
+        if self.reports != expected_reports || !self.sum.is_finite() {
+            return None;
+        }
+        Some(EvaluationScores::new(
+            self.sum / self.reports as f64,
+            self.min,
+            self.max,
+        ))
+    }
 }
 
 impl ModelStatsBuilder {
     pub fn new(num_splits: usize) -> Self {
         Self {
-            min: HashMap::new(),
-            max: HashMap::new(),
-            sum: HashMap::new(),
+            metrics: HashMap::new(),
             num_splits,
         }
     }
 
     pub fn update(&mut self, metric: &dyn Metric, value: f64) {
-        let key = metric.name().to_string();
-        self.min
-            .entry(key.clone())
-            .and_modify(|e| *e = e.min(value))
-            .or_insert(value);
-        self.max
-            .entry(key.clone())
-            .and_modify(|e| *e = e.max(value))
-            .or_insert(value);
-        self.sum
-            .entry(key)
-            .and_modify(|e| *e += value)
-            .or_insert(value);
+        self.add_score(metric.name(), value);
+    }
+
+    /// Adds one observation per metric from a single fold.
+    /// Missing, duplicate, and non-finite reports leave the trial metric incomplete.
+    pub(crate) fn add_fold(&mut self, fold: &Self) {
+        debug_assert_eq!(fold.num_splits, 1);
+        for (name, total) in &fold.metrics {
+            if let Some(scores) = total.scores(1) {
+                self.add_score(name, scores.avg);
+            }
+        }
     }
 
     pub fn build(&self) -> HashMap<String, EvaluationScores> {
-        let mut scores = HashMap::new();
-        for (key, &sum) in &self.sum {
-            let min = self.min[key];
-            let max = self.max[key];
-            let avg = sum / self.num_splits as f64;
-            scores.insert(key.clone(), EvaluationScores::new(avg, min, max));
-        }
-        scores
+        self.metrics
+            .iter()
+            .filter_map(|(name, total)| {
+                total
+                    .scores(self.num_splits)
+                    .map(|scores| (name.clone(), scores))
+            })
+            .collect()
     }
 
     pub fn build_for(&self, metric: &dyn Metric) -> Option<EvaluationScores> {
-        let key = metric.name();
-        if let (Some(&min), Some(&max), Some(&sum)) =
-            (self.min.get(key), self.max.get(key), self.sum.get(key))
-        {
-            Some(EvaluationScores::new(
-                sum / self.num_splits as f64,
-                min,
-                max,
-            ))
-        } else {
-            None
-        }
+        self.metrics.get(metric.name())?.scores(self.num_splits)
+    }
+
+    fn add_score(&mut self, name: &str, value: f64) {
+        self.metrics
+            .entry(name.to_string())
+            .and_modify(|total| {
+                total.min = total.min.min(value);
+                total.max = total.max.max(value);
+                total.sum += value;
+                total.reports += 1;
+            })
+            .or_insert_with(|| MetricAggregate::new(value));
     }
 }
 

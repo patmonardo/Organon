@@ -24,7 +24,7 @@ impl Metric for OutOfBagError {
     }
 
     fn comparator(&self) -> MetricComparator {
-        MetricComparator::Natural
+        MetricComparator::Inverse
     }
 
     fn is_model_specific(&self) -> bool {

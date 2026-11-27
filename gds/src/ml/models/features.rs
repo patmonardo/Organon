@@ -204,7 +204,7 @@ impl Features for LazyFeatures {
         let feature_dimension = self.feature_dimension;
         cell.get_or_init(|| {
             let v = (self.producer)(id);
-            if feature_dimension != 0 && v.len() != feature_dimension {
+            if v.len() != feature_dimension {
                 panic!(
                     "LazyFeatures producer returned dimension {}, expected {} (id={})",
                     v.len(),
@@ -400,5 +400,11 @@ mod tests {
     fn lazy_features_validates_dimension() {
         let features = LazyFeatures::new(1, 3, |_id| vec![1.0, 2.0]);
         let _ = features.get(0);
+    }
+
+    #[test]
+    #[should_panic(expected = "returned dimension 1, expected 0")]
+    fn lazy_features_rejects_nonempty_rows_at_zero_width() {
+        FeaturesFactory::wrap_lazy(1, 0, |_| vec![1.0]).get(0);
     }
 }

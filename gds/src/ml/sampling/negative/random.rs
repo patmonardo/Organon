@@ -65,7 +65,7 @@ impl RandomNegativeSampler {
         } else {
             0
         };
-        max_samples.min(whole_samples + extra_sample)
+        max_samples.min(whole_samples.saturating_add(extra_sample))
     }
 
     fn sample(rng: &mut StdRng, probability: f64) -> bool {
@@ -84,6 +84,8 @@ impl NegativeSampler for RandomNegativeSampler {
         let mut remaining_train_samples = self.train_sample_count;
         let mut remaining_valid_source_nodes = self.valid_source_nodes.node_count();
         let mut rng = self.rng.clone();
+        let mut sampled_pairs = HashSet::new();
+        let undirected = self.graph.characteristics().is_undirected();
         let node_count = self.graph.node_count();
         if node_count == 0 {
             return;
@@ -102,79 +104,78 @@ impl NegativeSampler for RandomNegativeSampler {
                 continue;
             }
 
-            let master_degree = self.graph.degree(node_id);
-            let max_negatives = node_count.saturating_sub(1).saturating_sub(master_degree);
+            let mut neighbors = HashSet::with_capacity(self.graph.degree(node_id));
+            for cursor in self
+                .graph
+                .stream_relationships(node_id, self.graph.default_property_value())
+            {
+                if cursor.target_id() != node_id {
+                    neighbors.insert(cursor.target_id());
+                }
+            }
+            let max_negatives = node_count.saturating_sub(1).saturating_sub(neighbors.len());
             let negative_edge_count = Self::samples_per_node(
                 &mut rng,
                 max_negatives,
-                (remaining_test_samples + remaining_train_samples) as f64,
+                remaining_test_samples as f64 + remaining_train_samples as f64,
                 remaining_valid_source_nodes,
             );
             remaining_valid_source_nodes -= 1;
 
-            let mut neighbors: HashSet<MappedNodeId> = HashSet::with_capacity(master_degree);
-            self.graph
-                .stream_relationships(node_id, self.graph.default_property_value())
-                .for_each(|cursor| {
-                    neighbors.insert(cursor.target_id());
-                });
-
             for _ in 0..negative_edge_count {
-                if remaining_test_samples + remaining_train_samples == 0 {
-                    break;
+                if remaining_test_samples == 0 && remaining_train_samples == 0 {
+                    return;
                 }
-                let mut retries = MAX_RETRIES;
-                loop {
+
+                for _ in 0..MAX_RETRIES {
                     let Some(negative_target) = Self::random_node_id(&mut rng, node_count) else {
                         break;
                     };
+                    if negative_target == node_id || neighbors.contains(&negative_target) {
+                        continue;
+                    }
 
                     let Some(negative_original) = self.graph.to_original_node_id(negative_target)
                     else {
                         continue;
                     };
-
-                    if self
+                    if !self
                         .valid_target_nodes
                         .contains_original_id(negative_original)
-                        && !neighbors.contains(&negative_target)
-                        && negative_target != node_id
                     {
-                        let total_remaining = remaining_test_samples + remaining_train_samples;
-                        if total_remaining == 0 {
-                            break;
-                        }
-                        let prob = remaining_test_samples as f64 / total_remaining as f64;
-
-                        let Some(source_root) = self.graph.to_root_node_id(node_id) else {
-                            break;
-                        };
-                        let Some(target_root) = self.graph.to_root_node_id(negative_target) else {
-                            break;
-                        };
-
-                        if Self::sample(&mut rng, prob) {
-                            remaining_test_samples -= 1;
-                            test_set_builder.add_from_internal(
-                                u64::from(source_root),
-                                u64::from(target_root),
-                                NEGATIVE,
-                            );
-                        } else {
-                            remaining_train_samples -= 1;
-                            train_set_builder.add_from_internal(
-                                u64::from(source_root),
-                                u64::from(target_root),
-                                NEGATIVE,
-                            );
-                        }
-                        break;
+                        continue;
                     }
 
-                    retries -= 1;
-                    if retries == 0 {
+                    let Some(source_root) = self.graph.to_root_node_id(node_id) else {
                         break;
+                    };
+                    let Some(target_root) = self.graph.to_root_node_id(negative_target) else {
+                        continue;
+                    };
+                    // Keep an undirected edge unique even when the next source can
+                    // sample it in reverse. Emit it in the eligible source-to-target order.
+                    let pair = if undirected && source_root > target_root {
+                        (target_root, source_root)
+                    } else {
+                        (source_root, target_root)
+                    };
+                    if !sampled_pairs.insert(pair) {
+                        continue;
                     }
+
+                    let total_remaining =
+                        remaining_test_samples as f64 + remaining_train_samples as f64;
+                    let probability = remaining_test_samples as f64 / total_remaining;
+                    let source = u64::from(source_root);
+                    let target = u64::from(target_root);
+                    if Self::sample(&mut rng, probability) {
+                        remaining_test_samples -= 1;
+                        test_set_builder.add_from_internal(source, target, NEGATIVE);
+                    } else {
+                        remaining_train_samples -= 1;
+                        train_set_builder.add_from_internal(source, target, NEGATIVE);
+                    }
+                    break;
                 }
             }
         }

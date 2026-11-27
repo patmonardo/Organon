@@ -56,7 +56,8 @@ impl RangeBatch {
     /// * `batch_size` - The desired batch size
     /// * `node_count` - The total number of nodes (to prevent overflow)
     pub fn new(start_id: u64, batch_size: usize, node_count: u64) -> Self {
-        let end_id = std::cmp::min(node_count, start_id + batch_size as u64);
+        let start_id = start_id.min(node_count);
+        let end_id = start_id.saturating_add(batch_size as u64).min(node_count);
         let size = (end_id - start_id) as usize;
 
         Self {
@@ -117,6 +118,20 @@ mod tests {
         assert_eq!(batch.size(), 0);
         let collected: Vec<u64> = batch.element_ids().collect();
         assert_eq!(collected, Vec::<u64>::new());
+    }
+
+    #[test]
+    fn range_batch_clamps_to_the_exclusive_end() {
+        let beyond_end = RangeBatch::new(101, 5, 100);
+        assert_eq!(beyond_end.size(), 0);
+        assert_eq!(beyond_end.element_ids().len(), 0);
+
+        let last = RangeBatch::new(u64::MAX - 2, 10, u64::MAX);
+        assert_eq!(last.size(), 2);
+        assert_eq!(
+            last.element_ids().collect::<Vec<_>>(),
+            [u64::MAX - 2, u64::MAX - 1]
+        );
     }
 
     #[test]

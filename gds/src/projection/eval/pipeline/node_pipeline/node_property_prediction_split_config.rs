@@ -1,4 +1,5 @@
 use crate::config::validation::ConfigError;
+use crate::ml::splitting::FractionSplitter;
 use crate::projection::eval::pipeline::non_empty_set_validation::{
     validate_node_set_size, MIN_SET_SIZE, MIN_TRAIN_SET_SIZE,
 };
@@ -75,8 +76,8 @@ impl NodePropertyPredictionSplitConfig {
     /// # Returns
     /// `Err` if any split would produce an invalid set size
     pub fn validate_min_num_nodes_in_split_sets(&self, node_count: usize) -> Result<(), String> {
-        let number_nodes_in_test_set = (node_count as f64 * self.test_fraction) as usize;
-        let number_nodes_in_train_set = node_count - number_nodes_in_test_set;
+        let number_nodes_in_train_set = self.train_set_size(node_count);
+        let number_nodes_in_test_set = node_count - number_nodes_in_train_set;
         let number_nodes_in_validation_set = number_nodes_in_train_set / self.validation_folds;
 
         validate_node_set_size(
@@ -130,18 +131,18 @@ impl NodePropertyPredictionSplitConfig {
 
     /// Returns the test set size for a given node count.
     pub fn test_set_size(&self, node_count: usize) -> usize {
-        (self.test_fraction * node_count as f64) as usize
+        node_count - self.train_set_size(node_count)
     }
 
     /// Returns the training set size for a given node count.
     pub fn train_set_size(&self, node_count: usize) -> usize {
-        (node_count as f64 * (1.0 - self.test_fraction)) as usize
+        FractionSplitter::train_size(node_count, 1.0 - self.test_fraction)
     }
 
     /// Returns the training set size for a single fold in cross-validation.
     pub fn fold_train_set_size(&self, node_count: usize) -> usize {
         let train_size = self.train_set_size(node_count);
-        train_size * (self.validation_folds - 1) / self.validation_folds
+        train_size - train_size.div_ceil(self.validation_folds)
     }
 
     /// Returns the test set size for a single fold in cross-validation.
@@ -247,9 +248,54 @@ mod tests {
 
     #[test]
     fn test_validate_insufficient_test_nodes() {
-        let config = NodePropertyPredictionSplitConfig::new(0.01, 3).unwrap();
-        // With 50 nodes, test set would be 0 nodes (< MIN_SET_SIZE == 1)
+        let config = NodePropertyPredictionSplitConfig::new(0.0, 3).unwrap();
         assert!(config.validate_min_num_nodes_in_split_sets(50).is_err());
+    }
+
+    #[test]
+    fn validation_uses_the_holdout_remainder_and_actual_training_count() {
+        let small_holdout = NodePropertyPredictionSplitConfig::new(0.01, 3).unwrap();
+        assert_eq!(small_holdout.train_set_size(50), 49);
+        assert_eq!(small_holdout.test_set_size(50), 1);
+        assert!(small_holdout
+            .validate_min_num_nodes_in_split_sets(50)
+            .is_ok());
+
+        let large_holdout = NodePropertyPredictionSplitConfig::new(0.8, 3).unwrap();
+        assert_eq!(large_holdout.train_set_size(11), 2);
+        assert_eq!(large_holdout.test_set_size(11), 9);
+        let error = large_holdout
+            .validate_min_num_nodes_in_split_sets(11)
+            .unwrap_err();
+        assert!(error.contains("validation"), "{error}");
+    }
+
+    #[test]
+    fn split_sizes_match_node_splitter_when_the_fraction_is_not_exact() {
+        use crate::ml::node_regression::NodeSplitter;
+        use crate::task::concurrency::Concurrency;
+        use crate::task::progress::NoopProgressTracker;
+        use std::sync::Arc;
+
+        let config = NodePropertyPredictionSplitConfig::new(0.2, 3).unwrap();
+        let splitter = NodeSplitter::new(
+            Concurrency::single_threaded(),
+            11,
+            Arc::new(|id| id as i64),
+            Arc::new(|id| id as usize),
+        );
+        let splits = splitter.split(
+            config.test_fraction(),
+            config.validation_folds(),
+            Some(42),
+            &mut NoopProgressTracker,
+        );
+        let outer = splits.outer_split();
+        assert_eq!(outer.train_set().len(), 8);
+        assert_eq!(outer.test_set().len(), 3);
+        assert_eq!(config.train_set_size(11), outer.train_set().len());
+        assert_eq!(config.test_set_size(11), outer.test_set().len());
+        assert!(config.validate_min_num_nodes_in_split_sets(11).is_ok());
     }
 
     #[test]

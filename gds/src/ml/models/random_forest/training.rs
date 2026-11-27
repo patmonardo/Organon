@@ -116,6 +116,38 @@ mod tests {
     }
 
     #[test]
+    fn classifier_reports_zero_oob_error_only_with_observations() {
+        let (features, train_set, forest) = fixture();
+        let labels = HugeIntArray::from_vec(vec![0; features.size()]);
+        for (sample_ratio, expected) in [(0.0, vec![]), (0.1, vec![0.0])] {
+            let scores = Arc::new(Mutex::new(Vec::new()));
+            let captured = Arc::clone(&scores);
+            let metrics = ModelSpecificMetricsHandler::new(
+                &[Box::new(OutOfBagError::new())],
+                move |_, value| captured.lock().unwrap().push(value),
+            );
+            let trainer = RandomForestClassifierTrainer::new(
+                Concurrency::single_threaded(),
+                2,
+                RandomForestClassifierTrainerConfig {
+                    forest: RandomForestConfig {
+                        num_samples_ratio: sample_ratio,
+                        num_decision_trees: 1,
+                        ..forest.clone()
+                    },
+                    criterion: ClassifierImpurityCriterionType::Gini,
+                },
+                Some(42),
+                TaskProgressTracker::new(Tasks::leaf("forest classifier".to_string())),
+                TerminationFlag::default(),
+                Arc::new(metrics),
+            );
+            trainer.train(&features, &labels, &train_set);
+            assert_eq!(*scores.lock().unwrap(), expected);
+        }
+    }
+
+    #[test]
     fn regressor_preserves_predictions_across_worker_counts() {
         let (features, train_set, forest) = fixture();
         let targets =

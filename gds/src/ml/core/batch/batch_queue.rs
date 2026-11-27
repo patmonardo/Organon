@@ -59,15 +59,11 @@ pub fn compute_batch_size(total_size: u64, min_batch_size: usize, concurrency: u
 
     // Java ParallelUtil.adjustedBatchSize equivalent: ceil(total_size / concurrency),
     // then clamp to at least min_batch_size, and never exceed total_size.
-    let mut batch_size = (total_size + concurrency - 1) / concurrency;
-    if batch_size < min_batch_size {
-        batch_size = min_batch_size;
-    }
-    if batch_size > total_size {
-        batch_size = total_size;
-    }
-
-    batch_size as usize
+    let batch_size = total_size
+        .div_ceil(concurrency)
+        .max(min_batch_size)
+        .min(total_size);
+    usize::try_from(batch_size).unwrap_or(usize::MAX)
 }
 
 /// Create a consecutive batch queue with default batch size.
@@ -119,6 +115,10 @@ pub struct ArrayBatchQueue {
 
 impl ArrayBatchQueue {
     pub fn new(ids: std::sync::Arc<Vec<u64>>, batch_size: usize) -> Self {
+        assert!(
+            batch_size > 0 || ids.is_empty(),
+            "A nonempty batch queue requires a positive batch size"
+        );
         Self {
             ids,
             batch_size,
@@ -129,12 +129,12 @@ impl ArrayBatchQueue {
 
 impl BatchQueue for ArrayBatchQueue {
     fn pop(&mut self) -> Option<Box<dyn AnyBatch>> {
-        let start = self.current_batch * self.batch_size;
+        let start = self.current_batch.checked_mul(self.batch_size)?;
         if start >= self.ids.len() {
             return None;
         }
 
-        let end = (start + self.batch_size).min(self.ids.len());
+        let end = start.saturating_add(self.batch_size).min(self.ids.len());
         let batch_ids = self.ids[start..end].to_vec();
         self.current_batch += 1;
 
@@ -156,6 +156,10 @@ impl BatchQueue for ArrayBatchQueue {
 
 impl ConsecutiveBatchQueue {
     pub fn new(total_size: u64, batch_size: usize) -> Self {
+        assert!(
+            batch_size > 0 || total_size == 0,
+            "A nonempty batch queue requires a positive batch size"
+        );
         Self {
             total_size,
             batch_size,
@@ -166,15 +170,12 @@ impl ConsecutiveBatchQueue {
 
 impl BatchQueue for ConsecutiveBatchQueue {
     fn pop(&mut self) -> Option<Box<dyn AnyBatch>> {
-        if self.current_batch * self.batch_size as u64 >= self.total_size {
+        let start = self.current_batch.checked_mul(self.batch_size as u64)?;
+        if start >= self.total_size {
             return None;
         }
 
-        let batch = RangeBatch::new(
-            self.current_batch * self.batch_size as u64,
-            self.batch_size,
-            self.total_size,
-        );
+        let batch = RangeBatch::new(start, self.batch_size, self.total_size);
 
         self.current_batch += 1;
 
@@ -240,6 +241,33 @@ mod tests {
     #[test]
     fn test_empty_queue() {
         let mut queue = consecutive_with_batch_size(0, 5);
+        assert!(queue.pop().is_none());
+        assert!(consecutive_with_concurrency(0, 1, 1).pop().is_none());
+        assert!(from_slice(&[], 0).pop().is_none());
+    }
+
+    #[test]
+    #[should_panic(expected = "requires a positive batch size")]
+    fn consecutive_queue_rejects_nonempty_zero_sized_batches() {
+        consecutive_with_batch_size(1, 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "requires a positive batch size")]
+    fn array_queue_rejects_nonempty_zero_sized_batches() {
+        from_slice(&[7], 0);
+    }
+
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn consecutive_queue_handles_the_end_of_the_id_domain() {
+        let batch_size = compute_batch_size(u64::MAX, 1, 2);
+        assert_eq!(batch_size as u64, (u64::MAX / 2) + 1);
+        let mut queue = consecutive_with_batch_size(u64::MAX, batch_size);
+        assert_eq!(queue.pop().unwrap().size(), batch_size);
+        let last = queue.pop().unwrap();
+        assert_eq!(last.size(), batch_size - 1);
+        assert_eq!(last.element_ids_boxed().next(), Some(batch_size as u64));
         assert!(queue.pop().is_none());
     }
 }

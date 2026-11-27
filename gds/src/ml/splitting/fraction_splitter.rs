@@ -7,7 +7,6 @@ pub struct FractionSplitter;
 impl FractionSplitter {
     /// Splits an array into training and test sets
     pub fn split(ids: ReadOnlyHugeLongArray, train_fraction: f64) -> TrainingExamplesSplit {
-        let train_fraction = train_fraction.clamp(0.0, 1.0);
         let train_size = Self::train_size(ids.len(), train_fraction);
         let test_size = ids.len() - train_size;
 
@@ -17,8 +16,8 @@ impl FractionSplitter {
         TrainingExamplesSplit::of(train, test)
     }
 
-    fn train_size(node_count: usize, train_fraction: f64) -> usize {
-        (node_count as f64 * train_fraction) as usize
+    pub(crate) fn train_size(node_count: usize, train_fraction: f64) -> usize {
+        ((node_count as f64 * train_fraction.clamp(0.0, 1.0)) as usize).min(node_count)
     }
 
     fn init_array<F>(size: usize, transform: F) -> ReadOnlyHugeLongArray

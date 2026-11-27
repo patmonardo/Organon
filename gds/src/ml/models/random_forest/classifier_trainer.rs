@@ -354,12 +354,10 @@ impl RandomForestClassifierTrainer {
                 }
             }
 
-            let oob_error = if oob_samples == 0 {
-                0.0
-            } else {
-                oob_errors as f64 / oob_samples as f64
-            };
-            self.metrics_handler.handle(&oob_metric, oob_error);
+            if oob_samples > 0 {
+                self.metrics_handler
+                    .handle(&oob_metric, oob_errors as f64 / oob_samples as f64);
+            }
         }
 
         RandomForestClassifierData {

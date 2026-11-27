@@ -55,6 +55,11 @@ impl AnyFeatureExtractor {
             }
             AnyFeatureExtractor::Array(extractor) => {
                 let values = extractor.extract(node_id);
+                assert_eq!(
+                    values.len(),
+                    extractor.dimension(),
+                    "Array feature for node {node_id} has an unexpected width at column {offset}"
+                );
                 consumer.accept_array(node_offset, offset, &values);
             }
         }
@@ -82,7 +87,8 @@ pub fn extract(
 ///
 pub fn extract_batch<B: Batch>(batch: &B, extractors: &[AnyFeatureExtractor]) -> Constant {
     let feature_dim = feature_count(extractors);
-    let mut matrix = Matrix::with_dimensions(batch.size(), feature_dim);
+    let batch_size = batch.size();
+    let mut matrix = Matrix::with_dimensions(batch_size, feature_dim);
 
     struct MatrixFeatureConsumer<'a> {
         matrix: &'a mut Matrix,
@@ -105,9 +111,17 @@ pub fn extract_batch<B: Batch>(batch: &B, extractors: &[AnyFeatureExtractor]) ->
         matrix: &mut matrix,
     };
 
-    for (row_idx, node_id) in batch.element_ids().enumerate() {
+    let mut node_ids = batch.element_ids();
+    for row_idx in 0..batch_size {
+        let node_id = node_ids.next().unwrap_or_else(|| {
+            panic!("Batch declared {batch_size} rows but yielded only {row_idx} IDs")
+        });
         extract(node_id, row_idx as u64, extractors, &mut consumer);
     }
+    assert!(
+        node_ids.next().is_none(),
+        "Batch yielded more than its declared {batch_size} IDs"
+    );
 
     Constant::new(Box::new(matrix))
 }
@@ -238,6 +252,8 @@ pub fn memory_usage_in_bytes(number_of_features: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ml::core::batch::{MappedBatch, RangeBatch};
+    use std::sync::Arc;
 
     struct MockScalarExtractor;
     impl FeatureExtractor for MockScalarExtractor {
@@ -318,5 +334,100 @@ mod tests {
         assert_eq!(consumer.arrays[0].0, 0); // node_offset
         assert_eq!(consumer.arrays[0].1, 1); // offset (after scalar)
         assert_eq!(consumer.arrays[0].2, vec![1.0, 1.0]);
+    }
+
+    #[test]
+    fn mapped_batches_preserve_graph_feature_order_and_repeated_ids() {
+        use crate::collections::backends::vec::VecDoubleArray;
+        use crate::ml::models::FeaturesFactory;
+        use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+        use crate::types::properties::node::DefaultDoubleArrayNodePropertyValues;
+        use crate::types::random::RandomGraphConfig;
+
+        let mut store = DefaultGraphStore::random(&RandomGraphConfig {
+            node_count: 4,
+            seed: Some(42),
+            ..RandomGraphConfig::default()
+        })
+        .unwrap();
+        store
+            .add_node_property_f64("scalar".to_string(), vec![10.0, 11.0, 12.0, 13.0])
+            .unwrap();
+        let arrays = VecDoubleArray::from(vec![
+            Some(vec![0.0, 0.5]),
+            Some(vec![1.0, 1.5]),
+            Some(vec![2.0, 2.5]),
+            Some(vec![3.0, 3.5]),
+        ]);
+        store
+            .add_node_property(
+                store.node_labels(),
+                "array",
+                Arc::new(DefaultDoubleArrayNodePropertyValues::from_collection(
+                    arrays, 4,
+                )),
+            )
+            .unwrap();
+        let graph = store.get_graph();
+        let properties = ["array".to_string(), "scalar".to_string()];
+        let ids = [3, 1, 3];
+        let batch = MappedBatch::new(
+            RangeBatch::new(0, ids.len(), ids.len() as u64),
+            Arc::new(move |row: u64| ids[row as usize]),
+        );
+        let extractors = property_extractors(graph.as_ref(), &properties);
+        let extracted = extract_batch(&batch, &extractors);
+        let eager = FeaturesFactory::extract_eager_features_for_node_ids(
+            Arc::clone(&graph),
+            &properties,
+            ids.to_vec(),
+        );
+        let lazy =
+            FeaturesFactory::extract_lazy_features_for_node_ids(graph, &properties, ids.to_vec());
+
+        let expected = [[3.0, 3.5, 13.0], [1.0, 1.5, 11.0], [3.0, 3.5, 13.0]];
+        assert_eq!(extracted.data().dimensions(), &[3, 3]);
+        assert_eq!(extracted.data().data(), expected.as_flattened());
+        for (index, row) in expected.iter().enumerate() {
+            assert_eq!(eager.get(index), row);
+            assert_eq!(lazy.get(index), row);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "Batch declared 2 rows but yielded only 1 IDs")]
+    fn extraction_rejects_a_batch_with_missing_ids() {
+        struct ShortBatch;
+        impl Batch for ShortBatch {
+            type ElementIdsIter = std::iter::Once<u64>;
+
+            fn element_ids(&self) -> Self::ElementIdsIter {
+                std::iter::once(7)
+            }
+
+            fn size(&self) -> usize {
+                2
+            }
+        }
+        let extractors = [AnyFeatureExtractor::Scalar(Box::new(MockScalarExtractor))];
+        extract_batch(&ShortBatch, &extractors);
+    }
+
+    #[test]
+    #[should_panic(expected = "Array feature for node 7 has an unexpected width")]
+    fn extraction_rejects_an_array_with_the_wrong_declared_width() {
+        struct ShortArray;
+        impl FeatureExtractor for ShortArray {
+            fn dimension(&self) -> usize {
+                2
+            }
+        }
+        impl ArrayFeatureExtractor for ShortArray {
+            fn extract(&self, _: u64) -> Vec<f64> {
+                vec![1.0]
+            }
+        }
+        let batch = RangeBatch::new(7, 1, 8);
+        extract_batch(&batch, &[AnyFeatureExtractor::Array(Box::new(ShortArray))]);
     }
 }

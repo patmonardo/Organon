@@ -28,7 +28,6 @@ use crate::types::graph::id_map::{MappedNodeId, OriginalNodeId};
 use crate::types::graph::Graph;
 use crate::types::graph_store::DefaultGraphStore;
 use crate::types::prelude::GraphStore;
-use parking_lot::RwLock;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -346,7 +345,7 @@ impl NodeRegressionTrain {
         let termination_flag = self.termination_flag.clone();
         let random_seed = self.train_config.random_seed();
         let cv = CrossValidation::new(
-            Arc::new(RwLock::new(false)),
+            self.termination_flag.clone(),
             metrics_for_cv,
             split_config.validation_folds(),
             random_seed,
@@ -372,7 +371,7 @@ impl NodeRegressionTrain {
                 let features = Arc::clone(&features);
                 let targets = Arc::clone(&targets);
                 move |evaluation_set, model, consumer| {
-                    let scores = evaluate_metrics(
+                    let mut scores = evaluate_metrics(
                         &evaluation_set,
                         features.as_ref(),
                         model.as_ref(),
@@ -380,10 +379,9 @@ impl NodeRegressionTrain {
                         metrics_for_evaluation.as_ref(),
                     );
                     for metric in metrics_for_evaluation.iter() {
-                        consumer.consume(
-                            metric as &dyn Metric,
-                            scores.get(metric.name()).copied().unwrap_or(0.0),
-                        );
+                        if let Some(value) = scores.remove(metric.name()) {
+                            consumer.consume(metric as &dyn Metric, value);
+                        }
                     }
                 }
             }),
@@ -395,7 +393,7 @@ impl NodeRegressionTrain {
             BTreeSet::from([0]),
             &mut training_statistics,
             candidate_configs_for_cv.into_iter(),
-        );
+        )?;
 
         if !self.termination_flag.running() {
             return Err("Node regression training was terminated".into());
@@ -615,7 +613,6 @@ fn estimate_excluding_node_property_steps(
 
     let split_config = pipeline.split_config().clone();
     let validation_folds = split_config.validation_folds();
-    let test_fraction = split_config.test_fraction();
     let number_of_model_candidates = pipeline.number_of_model_selection_trials();
     let needs_cached_features = pipeline.require_eager_features();
 
@@ -637,7 +634,10 @@ fn estimate_excluding_node_property_steps(
                 let split_config = split_config.clone();
                 move |node_count| split_config.train_set_size(node_count as usize) as u64
             },
-            move |node_count| split_config.test_set_size(node_count as usize) as u64,
+            {
+                let split_config = split_config.clone();
+                move |node_count| split_config.test_set_size(node_count as usize) as u64
+            },
         ),
         "best model evaluation",
     );
@@ -648,12 +648,20 @@ fn estimate_excluding_node_property_steps(
         .range_per_graph_dimension("global targets", |dim, _| {
             MemoryRange::of(Estimate::size_of_double_array(dim.node_count()))
         })
-        .range_per_graph_dimension("outer split", move |dim, _| {
-            let train_size = ((1.0 - test_fraction) * dim.node_count() as f64) as usize;
-            MemoryRange::of(Estimate::size_of_long_array(train_size))
+        .range_per_graph_dimension("outer split", {
+            let split_config = split_config.clone();
+            move |dim, _| {
+                let nodes = dim.node_count();
+                MemoryRange::of(
+                    Estimate::size_of_long_array(split_config.train_set_size(nodes))
+                        .saturating_add(Estimate::size_of_long_array(
+                            split_config.test_set_size(nodes),
+                        )),
+                )
+            }
         })
         .range_per_graph_dimension("inner split", move |dim, _| {
-            let train_size = ((1.0 - test_fraction) * dim.node_count() as f64) as usize;
+            let train_size = split_config.train_set_size(dim.node_count());
             MemoryRange::of(
                 Estimate::size_of_int_array(train_size).saturating_mul(validation_folds),
             )

@@ -62,13 +62,15 @@ impl TrainingStatistics {
         self.outer_train_scores.insert(metric_name, score);
     }
 
-    /// Gets the main metric value for a trial
-    pub fn get_main_metric(&self, trial: usize) -> f64 {
-        self.model_candidate_stats[trial]
+    /// Gets the finite main validation score for a trial, if it was recorded.
+    pub fn get_main_metric(&self, trial: usize) -> Option<f64> {
+        let metric = self.metrics.first()?;
+        self.model_candidate_stats
+            .get(trial)?
             .validation_stats
-            .get(self.evaluation_metric())
-            .map(|s| s.avg)
-            .unwrap_or(0.0)
+            .get(&metric.name)
+            .map(|scores| scores.avg)
+            .filter(|score| score.is_finite())
     }
 
     /// Gets the validation metrics averages for a trial
@@ -91,51 +93,34 @@ impl TrainingStatistics {
         &self.outer_train_scores
     }
 
-    /// Gets the index of the best trial
-    pub fn best_trial_idx(&self) -> usize {
-        let scores: Vec<f64> = self
-            .model_candidate_stats
-            .iter()
-            .map(|stats| {
-                stats
-                    .validation_stats
-                    .get(self.evaluation_metric())
-                    .map(|s| s.avg)
-                    .unwrap_or(0.0)
-            })
-            .collect();
-
-        if scores.is_empty() {
-            return 0;
+    /// Selects a finite score and its trial together. Exact ties keep the earlier trial.
+    pub fn best_trial(&self) -> Option<(usize, f64)> {
+        let comparator = self.metrics.first()?.comparator;
+        let mut best = None;
+        for trial in 0..self.model_candidate_stats.len() {
+            if let Some(score) = self.get_main_metric(trial) {
+                if best.is_none_or(|(_, best_score)| {
+                    comparator.compare(score, best_score) == Ordering::Greater
+                }) {
+                    best = Some((trial, score));
+                }
+            }
         }
-
-        let best_score = self.best_trial_score();
-        scores
-            .iter()
-            .position(|&score| (score - best_score).abs() < f64::EPSILON)
-            .unwrap_or(0)
+        best
     }
 
-    /// Gets the score of the best trial
+    /// Gets the index of the best trial.
+    pub fn best_trial_idx(&self) -> usize {
+        self.best_trial()
+            .expect("No finite main validation score")
+            .0
+    }
+
+    /// Gets the score of the best trial.
     pub fn best_trial_score(&self) -> f64 {
-        let comparator = self.evaluation_comparator();
-        let mut iter = self
-            .model_candidate_stats
-            .iter()
-            .filter_map(|stats| stats.validation_stats.get(self.evaluation_metric()))
-            .map(|s| s.avg);
-
-        let Some(first) = iter.next() else {
-            return 0.0;
-        };
-
-        iter.fold(first, |best, candidate| {
-            if comparator.compare(candidate, best) == Ordering::Greater {
-                candidate
-            } else {
-                best
-            }
-        })
+        self.best_trial()
+            .expect("No finite main validation score")
+            .1
     }
 
     /// Gets the best candidate's statistics
@@ -177,5 +162,66 @@ impl TrainingStatistics {
             .iter()
             .map(|(metric, scores)| (metric.clone(), scores.avg))
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::metrics::regression::RegressionMetric;
+    use crate::ml::metrics::OutOfBagError;
+    use serde_json::json;
+
+    fn candidate(score: Option<f64>) -> ModelCandidateStats {
+        let validation_stats = score
+            .map(|score| {
+                HashMap::from([(
+                    RegressionMetric::MeanSquaredError.name().to_string(),
+                    EvaluationScores::new(score, score, score),
+                )])
+            })
+            .unwrap_or_default();
+        ModelCandidateStats::new(json!({}), HashMap::new(), validation_stats)
+    }
+
+    #[test]
+    fn best_trial_keeps_score_and_index_together_even_below_epsilon() {
+        let mut stats = TrainingStatistics::new(&[Box::new(RegressionMetric::MeanSquaredError)]);
+        for (trial, score) in [Some(1e-17), Some(0.0), Some(0.0)].into_iter().enumerate() {
+            let mut candidate = candidate(score);
+            candidate.trainer_config = json!({"trial": trial});
+            stats.add_candidate_stats(candidate);
+        }
+        assert_eq!(stats.best_trial(), Some((1, 0.0)));
+        assert_eq!(stats.best_parameters(), &json!({"trial": 1}));
+        assert_eq!(stats.to_map()["bestTrial"], json!(2));
+    }
+
+    #[test]
+    fn missing_and_nonfinite_scores_do_not_rank() {
+        let mut stats = TrainingStatistics::new(&[Box::new(RegressionMetric::MeanSquaredError)]);
+        stats.add_candidate_stats(candidate(None));
+        stats.add_candidate_stats(candidate(Some(f64::NAN)));
+        stats.add_candidate_stats(candidate(Some(f64::INFINITY)));
+        assert_eq!(stats.best_trial(), None);
+
+        stats.add_candidate_stats(candidate(Some(0.2)));
+        assert_eq!(stats.best_trial(), Some((3, 0.2)));
+    }
+
+    #[test]
+    fn out_of_bag_error_selects_the_forest_with_fewer_mistakes() {
+        let mut stats = TrainingStatistics::new(&[Box::new(OutOfBagError::new())]);
+        for error in [0.3, 0.1] {
+            stats.add_candidate_stats(ModelCandidateStats::new(
+                json!({}),
+                HashMap::new(),
+                HashMap::from([(
+                    OutOfBagError::NAME.to_string(),
+                    EvaluationScores::new(error, error, error),
+                )]),
+            ));
+        }
+        assert_eq!(stats.best_trial(), Some((1, 0.1)));
     }
 }
