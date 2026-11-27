@@ -1,82 +1,102 @@
-//! TaskFrame Shell Model Feature Plan.
+//! What do Model, Feature, and Plan contribute to a GraphFrame task?
 //!
-//! Run with:
-//!   cargo run -p gds --example taskframe_shell_model_feature_plan
+//! Name the graph model, declare a scalar graph density feature, and compile
+//! an ordered Shell plan that computes PageRank and traverses the same
+//! graph. Inspect the processing contract before submitting it, then
+//! compare the declared outputs with the actual job receipt.
+//!
+//! Run with `cargo run -p gds --example taskframe_shell_model_feature_plan`.
 
-use std::fs;
-use std::path::Path;
-use std::path::PathBuf;
+#[path = "support/taskframe.rs"]
+mod lesson;
 
-use gds::task::concurrency::Concurrency;
-use gds::task::memory::MemoryRange;
-use gds::task::runtime::{TaskRuntime, TaskStage};
+use gds::collections::graphframe::{
+    validate_graph_feature_grammar, GraphAutomationProfile, GraphFeatureCardinality,
+    GraphFeatureGrammarExpr, GraphFeatureGrammarForm, GraphFeatureRule, GraphFeatureStratum,
+    GraphFeatureValueType, GraphFrame, GraphModelExpr, GraphPlanExpr, GraphTaskDaemon,
+    GraphTaskDaemonRoute, GraphTaskRuntimeProfile,
+};
+use gds::shell::{ShellComponentMode, ShellProcedureResult};
+use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let root = fixture_root();
-    fs::create_dir_all(&root)?;
-
-    let frame = TaskStage::new(
-        "shell".to_string(),
-        "pipeline::ModelFeaturePlan".to_string(),
-        vec![
-            "dataframe.seed".to_string(),
-            "dataset.model".to_string(),
-            "dataset.feature".to_string(),
-            "dataset.plan".to_string(),
-            "shell.concept-return".to_string(),
-        ],
-        512,
-        Concurrency::of(4),
-    )
-    .with_memory_range(MemoryRange::of_range(16 * 1024, 256 * 1024));
-
-    println!("track: taskframe-shell-model-feature-plan");
-    println!("description: {}", frame.description());
-    println!("steps: {:?}", frame.steps());
-
-    let mut runtime = TaskRuntime::from_frame(frame);
-    runtime.begin();
-    runtime.progress(128);
-    runtime.progress(128);
-    runtime.progress(256);
-    runtime.end();
-
-    println!("status: completed");
-
-    let summary_path = root.join("00-frame-summary.txt");
-    fs::write(
-        &summary_path,
-        format!(
-            "track: taskframe-shell-model-feature-plan\ndescription: {}\nsteps: {:?}\nvolume: {}\n",
-            runtime.frame().description(),
-            runtime.frame().steps(),
-            runtime.frame().estimated_volume(),
+fn main() -> lesson::ExampleResult {
+    let projected = lesson::chain()?;
+    let source = projected
+        .mapped_node_id("seed")
+        .ok_or("missing traversal source")?;
+    let store = projected.store();
+    let plan = GraphFrame::from_store(store.clone())?
+        .plan()
+        .push_expr(GraphModelExpr::new("chain-model"))
+        .push_expr(GraphFeatureGrammarExpr::new("chain-features").with_version("v1"))
+        .push_expr(GraphPlanExpr::new("rank-and-traverse"))
+        .call("pagerank", ShellComponentMode::Stream)
+        .procedure(lesson::bfs(source));
+    let grammar = validate_graph_feature_grammar(
+        GraphFeatureGrammarForm::new("chain-features", "v1").with_feature_rule(
+            GraphFeatureRule::new(
+                GraphFeatureStratum::Graph,
+                "density",
+                GraphFeatureValueType::Scalar,
+                true,
+                GraphFeatureCardinality::One,
+            ),
         ),
     )?;
-
-    let manifest_path = root.join("README.txt");
-    fs::write(
-        &manifest_path,
-        format!(
-            "TaskFrame Shell Model Feature Plan Fixture\n\n00 Frame Summary\nartifact: {}\nmeaning: mediated shell path from model-feature-plan into top-level task runtime.\n",
-            fixture_path(&summary_path)
-        ),
+    let contract = plan.compile_agent_processing_contract(
+        &grammar,
+        GraphAutomationProfile::AgentAnalytics,
+        1,
     )?;
-
-    println!("fixture: {}", fixture_path(&summary_path));
-    println!("manifest: {}", fixture_path(&manifest_path));
-    Ok(())
-}
-
-fn fixture_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures/task/workbench/taskframe_shell_model_feature_plan")
-}
-
-fn fixture_path(path: &Path) -> String {
-    let file_name = path
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| path.to_string_lossy().into_owned());
-    format!("fixtures/task/workbench/taskframe_shell_model_feature_plan/{file_name}")
+    assert_eq!(contract.daemon_route(), GraphTaskDaemonRoute::Algorithm);
+    let task = contract.task_frame();
+    let calls: Vec<_> = task
+        .program()
+        .program()
+        .calls()
+        .iter()
+        .map(|call| call.component.as_str())
+        .collect();
+    assert_eq!(
+        calls,
+        [
+            "gds.algorithms.centrality.pagerank",
+            "gds.algorithms.pathfinding.bfs"
+        ]
+    );
+    let mut summary = format!(
+        "Model: chain-model\nFeature grammar: chain-features v1, scalar Graph.density\nPlan: rank-and-traverse\nShell calls: {}\nTask return contract: {:?}\n",
+        calls.join(" → "), task.return_contract().outputs()
+    );
+    let profile = GraphTaskRuntimeProfile::Analytics;
+    let runtime = profile.runtime_bundle(store);
+    let job = GraphTaskDaemon::new().run_with_runtime_profile(
+        contract.into_task_daemon_submission(lesson::OWNER),
+        &runtime,
+        profile,
+        TerminationFlag::running_true(),
+    )?;
+    assert_eq!(job.state(), TaskJobState::Succeeded, "{:?}", job.error());
+    let output = job.output().ok_or("missing Task output")?;
+    let [ranking, traversal] = output.invocations() else {
+        return Err("expected two Shell results".into());
+    };
+    let (ShellProcedureResult::PageRankStream(ranks), ShellProcedureResult::BfsStream(paths)) =
+        (ranking.result(), traversal.result())
+    else {
+        return Err("expected PageRank and BFS streams".into());
+    };
+    assert_eq!(ranks.len(), 3);
+    assert_eq!(paths.len(), 3);
+    assert_eq!(paths.last().ok_or("missing final BFS row")?.cost, 2.0);
+    summary.push_str(&format!(
+        "Task outcome: {:?}\nObserved return: {} PageRank scores and {} BFS rows\n",
+        job.state(),
+        ranks.len(),
+        paths.len()
+    ));
+    print!("{summary}");
+    let folder = "task/workbench/taskframe_shell_model_feature_plan";
+    lesson::fixture(folder, "00-frame-summary.txt", &summary)?;
+    lesson::fixture(folder, "README.txt", "Run taskframe_shell_model_feature_plan to inspect the GraphFrame Model, Feature grammar, and Plan and compare its return contract with the PageRank and BFS rows returned by TaskDaemon.\n")
 }

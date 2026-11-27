@@ -457,7 +457,7 @@ mod tests {
     #[test]
     fn pipeline_suite_has_unique_valid_entries() {
         let suite = BuiltinComponentSuite::pipelines();
-        assert_eq!(suite.all().len(), 6);
+        assert_eq!(suite.all().len(), 8);
         assert_eq!(suite.validate(), Ok(()));
 
         let create = builtin_component("gds.pipelines.node_classification.create").unwrap();
@@ -466,6 +466,11 @@ mod tests {
             "create_node_classification_pipeline"
         );
         assert!(create.descriptor().supports(ShellComponentMode::Invoke));
+
+        let train = builtin_component("gds.pipelines.node_classification.train").unwrap();
+        assert_eq!(train.descriptor().modes, &[ShellComponentMode::Invoke]);
+        let stream = builtin_component("gds.pipelines.node_classification.stream").unwrap();
+        assert_eq!(stream.descriptor().modes, &[ShellComponentMode::Stream]);
     }
 
     #[test]

@@ -1,4 +1,7 @@
-track: taskframe-shell-model-feature-plan
-description: shell::pipeline::ModelFeaturePlan
-steps: ["dataframe.seed", "dataset.model", "dataset.feature", "dataset.plan", "shell.concept-return"]
-volume: 512
+Model: chain-model
+Feature grammar: chain-features v1, scalar Graph.density
+Plan: rank-and-traverse
+Shell calls: gds.algorithms.centrality.pagerank → gds.algorithms.pathfinding.bfs
+Task return contract: ["graphframe.compute.result"]
+Task outcome: Succeeded
+Observed return: 3 PageRank scores and 3 BFS rows

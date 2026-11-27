@@ -148,6 +148,20 @@ pub static PIPELINE_BUILTINS: &[ShellComponentDescriptor] = &[
     )
     .with_execution_kind(crate::shell::ShellComponentExecutionKind::Pipeline),
     ShellComponentDescriptor::new(
+        "gds.pipelines.node_classification.train",
+        "train_node_classification",
+        ShellComponentCategory::Pipeline,
+        INVOKE_MODE,
+    )
+    .with_execution_kind(crate::shell::ShellComponentExecutionKind::Pipeline),
+    ShellComponentDescriptor::new(
+        "gds.pipelines.node_classification.stream",
+        "stream_node_classification",
+        ShellComponentCategory::Pipeline,
+        &[ShellComponentMode::Stream],
+    )
+    .with_execution_kind(crate::shell::ShellComponentExecutionKind::Pipeline),
+    ShellComponentDescriptor::new(
         "gds.pipelines.node_regression.create",
         "create_node_regression_pipeline",
         ShellComponentCategory::Pipeline,

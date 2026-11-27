@@ -678,7 +678,10 @@ impl GraphAutomationProfile {
                     | ShellComponentMode::Mutate
                     | ShellComponentMode::Write
             ),
-            Self::AgentPipelines => mode == ShellComponentMode::Invoke,
+            Self::AgentPipelines => matches!(
+                mode,
+                ShellComponentMode::Invoke | ShellComponentMode::Stream
+            ),
             Self::AgentHybrid => true,
         }
     }

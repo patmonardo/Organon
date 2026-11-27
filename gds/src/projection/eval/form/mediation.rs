@@ -150,20 +150,30 @@ pub(crate) fn apply_task_job_receipt(
     let mut executed = Vec::new();
     let mut failed = Vec::new();
     let mut skipped = Vec::new();
-    let receipt_json = serde_json::to_value(receipt).unwrap_or_else(|error| {
+    let mut receipt_json = serde_json::to_value(receipt).unwrap_or_else(|error| {
         json!({
             "jobId": receipt.job_id,
             "state": receipt.state,
             "serializationError": error.to_string(),
         })
     });
+    if let Some(summary) = receipt_json.as_object_mut() {
+        // The job owns the output rows. Operator summaries carry the receipt
+        // metadata so the same rows are returned only once.
+        summary.remove("pipelineOutputs");
+    }
 
     for operation in operations {
         match &operation.kind {
             FormVmOperationKind::InvokeOperator { service, operator }
-                if service == "form.algorithms" =>
+                if service == "form.algorithms"
+                    || crate::applications::form::runtime::form_pipeline_component(operator)
+                        .is_some() =>
             {
-                let op = normalize_algorithm_op(operator).unwrap_or_else(|| operator.clone());
+                let op = crate::applications::form::runtime::form_pipeline_component(operator)
+                    .map(|descriptor| descriptor.alias.to_owned())
+                    .or_else(|| normalize_algorithm_op(operator))
+                    .unwrap_or_else(|| operator.clone());
                 let response = json!({
                     "ok": receipt.succeeded,
                     "op": op,

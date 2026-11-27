@@ -357,6 +357,12 @@ impl GraphTaskDaemonRuntimeBundle {
         }
     }
 
+    pub(crate) fn with_pipeline_evaluator(mut self, evaluator: ShellProcedureEvaluator) -> Self {
+        self.pipeline = evaluator.clone();
+        self.hybrid = evaluator;
+        self
+    }
+
     fn runtime_for_store(store: Arc<DefaultGraphStore>) -> ShellProcedureEvaluator {
         let graph = GraphFacade::new(store);
         let pipelines = LocalPipelinesProcedureFacade::default();

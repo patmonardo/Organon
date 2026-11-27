@@ -1,74 +1,58 @@
-//! TaskFrame Shell Frame Seed.
+//! How does a Dataset graph become a runnable TaskFrame?
 //!
-//! Run with:
-//!   cargo run -p gds --example taskframe_shell_frame_seed
+//! Project three named Nodes and two Links, bind a Shell traversal to that
+//! graph, and inspect the seed and compute stages that TaskDaemon receives.
+//!
+//! Run with `cargo run -p gds --example taskframe_shell_frame_seed`.
 
-use std::fs;
-use std::path::Path;
-use std::path::PathBuf;
+#[path = "support/taskframe.rs"]
+mod lesson;
 
-use gds::task::concurrency::Concurrency;
-use gds::task::memory::MemoryRange;
-use gds::task::runtime::{TaskRuntime, TaskStage};
+use gds::shell::ShellProcedureResult;
+use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
+use gds::types::graph::MappedNodeId;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let root = fixture_root();
-    fs::create_dir_all(&root)?;
+fn main() -> lesson::ExampleResult {
+    let projected = lesson::chain()?;
+    let frame = lesson::traversal_frame(&projected)?;
+    let stages: Vec<_> = frame
+        .workflow()
+        .frames()
+        .iter()
+        .map(|stage| stage.pipeline().to_owned())
+        .collect();
+    assert_eq!(
+        stages,
+        ["pipeline::GraphFrameSeed", "pipeline::GraphFrameCompute"]
+    );
+    let mut summary = format!(
+        "Graph objective: {}\nTaskFrame stages: {}\n",
+        frame.objective().identity(),
+        stages.join(" → ")
+    );
+    let job = lesson::run(frame, projected.store(), TerminationFlag::running_true())?;
+    assert_eq!(job.state(), TaskJobState::Succeeded, "{:?}", job.error());
+    let output = job.output().ok_or("missing Shell output")?;
+    let ShellProcedureResult::BfsStream(rows) = output.invocations()[0].result() else {
+        return Err("expected a BFS stream".into());
+    };
+    let observed = rows
+        .iter()
+        .map(|row| {
+            projected
+                .dataset_node_id(MappedNodeId::new(row.target))
+                .map(|id| (id, row.cost))
+                .ok_or("unknown Node ID")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    assert_eq!(observed, [("seed", 0.0), ("review", 1.0), ("return", 2.0)]);
+    summary.push_str(&format!("Task outcome: {:?}\n", job.state()));
+    for (node, depth) in observed {
+        summary.push_str(&format!("Visited {node} at depth {depth}.\n"));
+    }
+    print!("{summary}");
 
-    let frame = TaskStage::new(
-        "shell".to_string(),
-        "pipeline::Frame".to_string(),
-        vec!["dataframe.seed".to_string()],
-        128,
-        Concurrency::of(1),
-    )
-    .with_memory_range(MemoryRange::of_range(1024, 8192));
-
-    println!("track: taskframe-shell-frame-seed");
-    println!("description: {}", frame.description());
-    println!("steps: {:?}", frame.steps());
-
-    let mut runtime = TaskRuntime::from_frame(frame);
-    runtime.begin();
-    runtime.progress(128);
-    runtime.end();
-
-    println!("status: completed");
-
-    let summary_path = root.join("00-frame-summary.txt");
-    fs::write(
-        &summary_path,
-        format!(
-            "track: taskframe-shell-frame-seed\ndescription: {}\nsteps: {:?}\nvolume: {}\n",
-            runtime.frame().description(),
-            runtime.frame().steps(),
-            runtime.frame().estimated_volume(),
-        ),
-    )?;
-
-    let manifest_path = root.join("README.txt");
-    fs::write(
-        &manifest_path,
-        format!(
-            "TaskFrame Shell Frame Seed Fixture\n\n00 Frame Summary\nartifact: {}\nmeaning: minimal shell frame seeded into top-level task runtime.\n",
-            fixture_path(&summary_path)
-        ),
-    )?;
-
-    println!("fixture: {}", fixture_path(&summary_path));
-    println!("manifest: {}", fixture_path(&manifest_path));
-    Ok(())
-}
-
-fn fixture_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures/task/workbench/taskframe_shell_frame_seed")
-}
-
-fn fixture_path(path: &Path) -> String {
-    let file_name = path
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| path.to_string_lossy().into_owned());
-    format!("fixtures/task/workbench/taskframe_shell_frame_seed/{file_name}")
+    let folder = "task/workbench/taskframe_shell_frame_seed";
+    lesson::fixture(folder, "00-frame-summary.txt", &summary)?;
+    lesson::fixture(folder, "README.txt", "Run taskframe_shell_frame_seed to project a Dataset graph, inspect the TaskFrame stages, and read BFS visits and depths under their Dataset Node IDs.\n")
 }

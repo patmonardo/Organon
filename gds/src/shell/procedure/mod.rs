@@ -171,10 +171,13 @@ use crate::procedures::pathfinding::SteinerTreeBuilder;
 use crate::procedures::pathfinding::TopologicalSortBuilder;
 use crate::procedures::pathfinding::YensBuilder;
 use crate::procedures::pipelines::LocalPipelinesProcedureFacade;
-use crate::procedures::pipelines::NodePipelineInfoResult;
 use crate::procedures::pipelines::PipelineCatalogResult;
 use crate::procedures::pipelines::PipelineExistsResult;
 use crate::procedures::pipelines::PipelineInfoResult;
+use crate::procedures::pipelines::{
+    AnyMap, NodeClassificationPipelineTrainResult, NodeClassificationStreamResult,
+    NodePipelineInfoResult,
+};
 use crate::procedures::similarity::FilteredKnnFacade;
 use crate::procedures::similarity::FilteredNodeSimilarityFacade;
 use crate::procedures::similarity::KnnFacade;
@@ -868,6 +871,14 @@ pub enum ShellPipelineProcedure {
     CreateNodeRegression {
         pipeline_name: String,
     },
+    TrainNodeClassification {
+        graph_name: String,
+        configuration: AnyMap,
+    },
+    StreamNodeClassification {
+        graph_name: String,
+        configuration: AnyMap,
+    },
     List {
         pipeline_name: Option<String>,
     },
@@ -1084,6 +1095,8 @@ pub enum ShellProcedureResult {
     YensWrite(YensWriteSummary),
     LinkPredictionPipeline(Vec<PipelineInfoResult>),
     NodePipeline(Vec<NodePipelineInfoResult>),
+    NodeClassificationTrain(Vec<NodeClassificationPipelineTrainResult>),
+    NodeClassificationStream(Vec<NodeClassificationStreamResult>),
     PipelineCatalog(Vec<PipelineCatalogResult>),
     PipelineExists(Vec<PipelineExistsResult>),
     StoreApi(serde_json::Value),
@@ -1145,6 +1158,8 @@ impl ShellProcedureResult {
             YensStream,
             LinkPredictionPipeline,
             NodePipeline,
+            NodeClassificationTrain,
+            NodeClassificationStream,
             PipelineCatalog,
             PipelineExists
         ) {
@@ -1316,6 +1331,7 @@ impl ShellProcedurePlanBinding {
     }
 }
 
+#[derive(Clone)]
 pub struct ShellProcedureEvaluator {
     graph: GraphFacade,
     pipelines: Arc<LocalPipelinesProcedureFacade>,
@@ -1439,7 +1455,7 @@ impl ShellProcedureEvaluator {
 
         match descriptor.execution_kind {
             ShellComponentExecutionKind::Pipeline => {
-                pipelines::bind_pipeline(Arc::clone(&self.pipelines), call)
+                pipelines::bind_pipeline(Arc::clone(&self.pipelines), self.graph.store(), call)
             }
             ShellComponentExecutionKind::Algorithm => self.graph.bind_shell_component(call),
             ShellComponentExecutionKind::StoreApi => {

@@ -1,0 +1,237 @@
+//! How does a Form run an Analytic Path pipeline?
+//!
+//! The Dataset provides Node identities and the observed class. The native
+//! Procedure builds a recipe with FastRP and logistic regression. A Form
+//! then binds that recipe to a graph through GraphFrame. TaskFrame gives
+//! the work to TaskDaemon, and Shell calls the existing train and stream
+//! Procedures. The returned job carries metrics and predictions.
+//! Exercises the Agent layer's workflow and uses held-out labels as
+//! evidence of empirical adequacy on this Dataset fixture.
+//!
+//! Run with `cargo run -p gds --example taskframe_shell_analytic_pipeline`.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use gds::collections::dataframe::TableBuilder;
+use gds::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+use gds::form::{
+    ApplicationForm, Context, FormShape, FormTerminalDisposition, Morph, ProgramSpec, Shape,
+    Specification,
+};
+use gds::procedures::pipelines::{
+    AnyMap, LocalPipelinesProcedureFacade, NodeClassificationStreamResult, PipelinesProcedureFacade,
+};
+use gds::projection::eval::form::{ProgramFormApi, ProgramFormRequest};
+use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
+use gds::types::graph::OriginalNodeId;
+use gds::types::graph_store::{GraphSnapshotIdentity, GraphStore};
+use gds::types::user::User;
+use serde_json::{json, Value};
+
+const GRAPH: &str = "analytic-groups";
+const PIPELINE: &str = "cluster-by-links";
+const MODEL: &str = "analytic-classifier";
+const OWNER: &str = "analytic-lesson";
+const GROUP_SIZE: usize = 12;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let projection =
+        sources()?.collect_graph_store(GraphSnapshotIdentity::new(GRAPH, "lesson", 0))?;
+    let store = projection.store();
+    let graphs: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+    graphs.set(GRAPH, Arc::clone(&store));
+    println!(
+        "Dataset projected {} Nodes and {} Links.",
+        store.node_count(),
+        store.relationship_count()
+    );
+
+    let builder =
+        LocalPipelinesProcedureFacade::for_graph_catalog(User::from(OWNER), Arc::clone(&graphs));
+    let classification = builder.node_classification();
+    classification.create_pipeline(PIPELINE);
+    classification.add_node_property(
+        PIPELINE,
+        "fastRP",
+        config(json!({
+            "mutateProperty": "embedding",
+            "embeddingDimension": 16,
+            "nodeSelfInfluence": 0.0,
+            "iterationWeights": [1.0, 1.0, 1.0],
+            "randomSeed": 42,
+        }))?,
+    );
+    classification.select_features(PIPELINE, json!(["embedding"]));
+    classification.add_logistic_regression(PIPELINE, AnyMap::new());
+    classification.configure_split(
+        PIPELINE,
+        config(json!({"testFraction": 0.25, "validationFolds": 3}))?,
+    );
+    println!("Procedure registered {PIPELINE} with FastRP as its feature step.");
+
+    let program = ProgramSpec::new(
+        FormShape::new(
+            Shape::default(),
+            Context::default(),
+            Morph::new(vec![
+                "procedure.train_node_classification".into(),
+                "procedure.stream_node_classification".into(),
+            ]),
+        ),
+        Specification::new("analytic.node-classification".into(), None, HashMap::new()),
+        vec![],
+        vec![ApplicationForm::organon()],
+        vec!["organon".into()],
+    );
+    let mut request = ProgramFormRequest::for_agent_framework(program, OWNER);
+    request.default_input = json!({"graphName": GRAPH, "concurrency": 1});
+    request.op_inputs = HashMap::from([
+        (
+            "train_node_classification".into(),
+            json!({"configuration": {
+                "pipeline": PIPELINE,
+                "modelName": MODEL,
+                "targetProperty": "cluster",
+                "metrics": ["ACCURACY"],
+                "randomSeed": 42,
+                "concurrency": 1,
+            }}),
+        ),
+        (
+            "stream_node_classification".into(),
+            json!({"configuration": {
+                "modelName": MODEL,
+                "includePredictedProbabilities": true,
+                "concurrency": 1,
+            }}),
+        ),
+    ]);
+
+    let form_server = ProgramFormApi::new();
+    let returned = form_server.evaluate_apply_print(request, Arc::clone(&graphs))?;
+    let task = returned
+        .task_job_receipt
+        .as_ref()
+        .ok_or("Form returned no Task receipt")?;
+    if !task.succeeded {
+        return Err(format!("Task {} {}: {:?}", task.job_id, task.state, task.error).into());
+    }
+    assert_eq!(task.owner, OWNER);
+    assert_eq!(task.invocation_count, 2);
+    assert_eq!(
+        returned.run_report.terminal_disposition,
+        FormTerminalDisposition::Succeeded
+    );
+    assert!(returned
+        .run_report
+        .return_judgment
+        .as_ref()
+        .is_some_and(|judgment| judgment.satisfied));
+    assert_eq!(returned.apply.executed.len(), 2);
+    let graph_contract = returned
+        .run_report
+        .graph_contracts
+        .first()
+        .ok_or("missing graph contract")?;
+    let task_frame = returned
+        .run_report
+        .task_frames
+        .first()
+        .ok_or("missing TaskFrame")?;
+    assert!(form_server
+        .inspect_run_report(&returned.run_report.run_id)
+        .is_some());
+
+    println!("GraphFrame determined {graph_contract}.");
+    println!("TaskFrame constituted {task_frame}.");
+    println!(
+        "TaskDaemon returned job {} with state {}.",
+        task.job_id, task.state
+    );
+    println!(
+        "Form {} accepted the return evidence.",
+        returned.run_report.run_id.as_str()
+    );
+    for entry in &task.trace {
+        println!("  {entry}");
+    }
+
+    let [training, prediction] = task.pipeline_outputs.as_slice() else {
+        return Err("expected training and prediction outputs".into());
+    };
+    assert_eq!(
+        training.component,
+        "gds.pipelines.node_classification.train"
+    );
+    assert_eq!(
+        prediction.component,
+        "gds.pipelines.node_classification.stream"
+    );
+    let accuracy = training.rows[0]["modelInfo"]["modelInfo"]["metrics"]["ACCURACY"]["test"]
+        .as_f64()
+        .ok_or("missing held-out accuracy")?;
+    let rows: Vec<NodeClassificationStreamResult> =
+        serde_json::from_value(prediction.rows.clone())?;
+    assert_eq!(rows.len(), store.node_count());
+    let graph = store.get_graph();
+    println!(
+        "Shell returned {} predictions. Held-out accuracy on this fixture was {accuracy:.3}.",
+        rows.len()
+    );
+    for row in rows.iter().step_by(GROUP_SIZE) {
+        let mapped = graph
+            .to_mapped_node_id(OriginalNodeId::new(row.node_id))
+            .ok_or("missing mapped Node ID")?;
+        let id = projection
+            .dataset_node_id(mapped)
+            .ok_or("missing Dataset Node ID")?;
+        println!(
+            "  {id} → class {} {:?}",
+            row.predicted_class, row.predicted_probabilities
+        );
+    }
+    assert!(!graphs
+        .get(GRAPH)
+        .ok_or("missing catalog graph")?
+        .has_node_property("embedding"));
+    Ok(())
+}
+
+fn sources() -> Result<GraphSources, Box<dyn std::error::Error>> {
+    let ids = (0..2 * GROUP_SIZE)
+        .map(|i| format!("node-{i:02}"))
+        .collect::<Vec<_>>();
+    let classes = (0..ids.len())
+        .map(|i| (i / GROUP_SIZE) as i64)
+        .collect::<Vec<_>>();
+    let nodes = TableBuilder::new()
+        .with_string_column("id", &ids)
+        .with_i64_column("cluster", &classes)
+        .build()?;
+    let mut link_ids = Vec::new();
+    let mut sources = Vec::new();
+    let mut targets = Vec::new();
+    for (source, id) in ids.iter().enumerate() {
+        let start = source / GROUP_SIZE * GROUP_SIZE;
+        for offset in 1..GROUP_SIZE {
+            let target = start + (source + offset) % GROUP_SIZE;
+            link_ids.push(format!("{source}-{target}"));
+            sources.push(id.clone());
+            targets.push(ids[target].clone());
+        }
+    }
+    let links = TableBuilder::new()
+        .with_string_column("id", &link_ids)
+        .with_string_column("source", &sources)
+        .with_string_column("target", &targets)
+        .build()?;
+    Ok(GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy())?,
+        LinkSource::from_lazy(links.lazy())?,
+    ))
+}
+
+fn config(value: Value) -> serde_json::Result<AnyMap> {
+    serde_json::from_value(value)
+}

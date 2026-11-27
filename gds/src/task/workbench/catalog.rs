@@ -14,33 +14,40 @@ pub struct TaskWorkbenchTrack {
     pub status: &'static str,
 }
 
-const TASK_TRACKS: [TaskWorkbenchTrack; 4] = [
+const TASK_TRACKS: [TaskWorkbenchTrack; 5] = [
     TaskWorkbenchTrack {
         id: "taskframe-shell-frame-seed",
         title: "TaskFrame Shell Frame Seed",
-        focus: "minimal shell frame seeded into task runtime",
+        focus: "project a Dataset graph and return a Shell traversal",
         exemplar: "examples/taskframe_shell_frame_seed.rs",
         status: "core",
     },
     TaskWorkbenchTrack {
         id: "taskframe-shell-model-feature-plan",
         title: "TaskFrame Shell Model Feature Plan",
-        focus: "mediated shell model-feature-plan path into task runtime",
+        focus: "compile a GraphFrame processing contract and run its Shell plan",
         exemplar: "examples/taskframe_shell_model_feature_plan.rs",
         status: "core",
     },
     TaskWorkbenchTrack {
         id: "taskframe-catalog-slice",
         title: "TaskFrame Catalog Slice",
-        focus: "catalog/mod shape defining the taskframe workbench slice",
+        focus: "browse the examples and discover a registered pipeline through Shell",
         exemplar: "examples/taskframe_catalog_slice.rs",
         status: "covered",
     },
     TaskWorkbenchTrack {
         id: "taskframe-runtime-lifecycle",
         title: "TaskFrame Runtime Lifecycle",
-        focus: "begin/progress/end failure boundaries for top-level runtime",
+        focus: "compare successful, failed, and canceled TaskDaemon receipts",
         exemplar: "examples/taskframe_runtime_lifecycle.rs",
+        status: "covered",
+    },
+    TaskWorkbenchTrack {
+        id: "taskframe-shell-analytic-pipeline",
+        title: "TaskFrame Shell Analytic Pipeline",
+        focus: "run FastRP classification through Form Server and return metrics and predictions",
+        exemplar: "examples/taskframe_shell_analytic_pipeline.rs",
         status: "covered",
     },
 ];

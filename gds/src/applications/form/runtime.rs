@@ -16,14 +16,19 @@ use crate::collections::graphframe::feature_grammar::{
 };
 use crate::collections::graphframe::{
     GraphAgentProcessingContract, GraphAutomationProfile, GraphFeatureGrammarExpr, GraphFrame,
-    GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon,
+    GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon, GraphTaskDaemonRoute,
     GraphTaskDaemonRuntimeBundle, GraphTaskRuntimeProfile,
 };
 use crate::form::{FormVmOperationKind, LinkedExecutableForm};
+use crate::procedures::{pipelines::LocalPipelinesProcedureFacade, GraphFacade};
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::ShellComponentMode;
+use crate::shell::{
+    builtin_component, ShellComponentDescriptor, ShellComponentExecutionKind, ShellComponentMode,
+    ShellProcedureEvaluator, ShellProcedureResult,
+};
 use crate::task::concurrency::TerminationFlag;
-use crate::types::catalog::GraphCatalog;
+use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
+use crate::types::user::User;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -93,18 +98,55 @@ impl FormVmRuntimePreparation {
         let store = catalog
             .get(graph_name)
             .ok_or_else(|| format!("graph `{graph_name}` was not found for task execution"))?;
+        let route = contract.daemon_route();
+        let profile = match route {
+            GraphTaskDaemonRoute::Pipeline => GraphTaskRuntimeProfile::Pipelines,
+            GraphTaskDaemonRoute::Hybrid => GraphTaskRuntimeProfile::HybridBalanced,
+            _ => GraphTaskRuntimeProfile::Analytics,
+        };
+        let runtime = GraphTaskDaemonRuntimeBundle::for_profile(Arc::clone(&store), profile);
+        let runtime = if matches!(
+            route,
+            GraphTaskDaemonRoute::Pipeline | GraphTaskDaemonRoute::Hybrid
+        ) {
+            // Pin the Procedure catalog lookup to the same snapshot bound by GraphFrame.
+            let request_graphs = Arc::new(InMemoryGraphCatalog::new());
+            request_graphs.set(graph_name, Arc::clone(&store));
+            let pipelines = LocalPipelinesProcedureFacade::for_graph_catalog(
+                User::from(submission_plan.owner.as_str()),
+                request_graphs,
+            );
+            runtime.with_pipeline_evaluator(ShellProcedureEvaluator::new(
+                GraphFacade::new(store),
+                pipelines,
+            ))
+        } else {
+            runtime
+        };
         let submission = contract.into_task_daemon_submission(submission_plan.owner.clone());
-        let runtime =
-            GraphTaskDaemonRuntimeBundle::for_profile(store, GraphTaskRuntimeProfile::Analytics);
         let receipt = GraphTaskDaemon::new()
-            .run_with_runtime_profile(
-                submission,
-                &runtime,
-                GraphTaskRuntimeProfile::Analytics,
-                termination,
-            )
+            .run_with_runtime_profile(submission, &runtime, profile, termination)
             .map_err(|error| format!("Graph task daemon rejected submission: {error}"))?;
         submission_plan.submitted = true;
+        let mut pipeline_outputs = Vec::new();
+        if let Some(output) = receipt.output() {
+            for invocation in output.invocations() {
+                let rows = match invocation.result() {
+                    ShellProcedureResult::NodeClassificationTrain(rows) => {
+                        serde_json::to_value(rows)
+                    }
+                    ShellProcedureResult::NodeClassificationStream(rows) => {
+                        serde_json::to_value(rows)
+                    }
+                    _ => continue,
+                }
+                .map_err(|error| format!("Unable to return Task pipeline output: {error}"))?;
+                pipeline_outputs.push(FormTaskPipelineOutput {
+                    component: invocation.component().as_str().to_owned(),
+                    rows,
+                });
+            }
+        }
         self.task_job_receipt = Some(FormTaskJobReceipt {
             job_id: receipt.job_id().to_string(),
             task_name: receipt.task_name().to_string(),
@@ -117,6 +159,7 @@ impl FormVmRuntimePreparation {
                 .output()
                 .map(|output| output.invocations().len())
                 .unwrap_or_default(),
+            pipeline_outputs,
         });
         if let Some(operation_receipt) = self
             .receipts
@@ -157,6 +200,15 @@ pub struct FormTaskJobReceipt {
     pub error: Option<String>,
     pub trace: Vec<String>,
     pub invocation_count: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pipeline_outputs: Vec<FormTaskPipelineOutput>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FormTaskPipelineOutput {
+    pub component: String,
+    pub rows: Value,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -244,23 +296,46 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
                 "{}.runtime-plan",
                 request.executable.form_id
             )));
+        let mut has_algorithms = false;
+        let mut has_pipelines = false;
         for candidate in &request.executable.operations {
             let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
                 continue;
             };
-            if service != "form.algorithms" {
+            let (alias, mode, is_pipeline) = if service == "form.algorithms" {
+                has_algorithms = true;
+                (
+                    algorithm_alias(operator),
+                    shell_mode(request.execution_mode)?,
+                    false,
+                )
+            } else if let Some(component) = form_pipeline_component(operator) {
+                has_pipelines = true;
+                let mode = if component.supports(ShellComponentMode::Invoke) {
+                    ShellComponentMode::Invoke
+                } else {
+                    ShellComponentMode::Stream
+                };
+                (component.alias.to_owned(), mode, true)
+            } else {
                 continue;
-            }
-            let alias = algorithm_alias(operator);
-            let mut procedure =
-                GraphProcedureExpr::new(alias.clone(), shell_mode(request.execution_mode)?);
+            };
+            let mut procedure = GraphProcedureExpr::new(alias.clone(), mode);
             if let Some(inputs) = request.op_inputs.get(&alias).and_then(Value::as_object) {
                 for (key, value) in inputs {
                     procedure = procedure.with_input(key, value.clone());
                 }
             }
+            if is_pipeline {
+                procedure = procedure.with_input("graphName", request.graph_name);
+            }
             plan = plan.procedure(procedure);
         }
+        let profile = match (has_algorithms, has_pipelines) {
+            (true, true) => GraphAutomationProfile::AgentHybrid,
+            (false, true) => GraphAutomationProfile::AgentPipelines,
+            _ => GraphAutomationProfile::AgentAnalytics,
+        };
 
         let grammar = validate_graph_feature_grammar(
             GraphFeatureGrammarForm::new(grammar_name, "v1").with_feature_rule(
@@ -281,12 +356,8 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
             .and_then(|value| usize::try_from(value).ok())
             .unwrap_or(1)
             .max(1);
-        plan.compile_agent_processing_contract(
-            &grammar,
-            GraphAutomationProfile::AgentAnalytics,
-            concurrency,
-        )
-        .map_err(|error| format!("GraphFrame processing-contract compilation failed: {error}"))
+        plan.compile_agent_processing_contract(&grammar, profile, concurrency)
+            .map_err(|error| format!("GraphFrame processing-contract compilation failed: {error}"))
     }
 }
 
@@ -470,6 +541,15 @@ fn graph_name(default_input: &Value) -> Result<&str, String> {
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .ok_or_else(|| "DetermineGraph requires default_input.graphName".to_string())
+}
+
+pub(crate) fn form_pipeline_component(operator: &str) -> Option<&'static ShellComponentDescriptor> {
+    let alias = operator
+        .strip_prefix("procedure.")
+        .or_else(|| operator.strip_prefix("shell."))?;
+    builtin_component(alias)
+        .map(|component| component.descriptor())
+        .filter(|descriptor| descriptor.execution_kind == ShellComponentExecutionKind::Pipeline)
 }
 
 fn algorithm_alias(pattern: &str) -> String {

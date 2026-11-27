@@ -355,6 +355,14 @@ impl LocalPipelinesProcedureFacade {
         }
     }
 
+    /// Resolve the shared Pipeline and Model catalogs under this request's user.
+    pub fn for_graph_catalog(user: User, graph_catalog: Arc<dyn GraphCatalog>) -> Self {
+        Self::new(
+            RequestScopedDependencies::with_graph_catalog(user, graph_catalog),
+            shared_in_memory_pipeline_catalog(),
+        )
+    }
+
     pub fn graph_catalog(&self) -> Arc<dyn GraphCatalog> {
         Arc::clone(&self.graph_catalog)
     }
