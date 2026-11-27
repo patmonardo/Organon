@@ -37,11 +37,11 @@
                   },
                   {
                     "node_id": 1,
-                    "score": 0.21375
+                    "score": 0.21375000000000002
                   },
                   {
                     "node_id": 2,
-                    "score": 0.21375
+                    "score": 0.21375000000000002
                   },
                   {
                     "node_id": 3,
@@ -76,11 +76,11 @@
                   },
                   {
                     "node_id": 1,
-                    "score": 0.21375
+                    "score": 0.21375000000000002
                   },
                   {
                     "node_id": 2,
-                    "score": 0.21375
+                    "score": 0.21375000000000002
                   },
                   {
                     "node_id": 3,
@@ -170,6 +170,468 @@
         "organic_unity": {
           "status": "Coherent",
           "reasons": []
+        },
+        "vm_lifecycle": {
+          "runId": "form-vm-1795783843984-1",
+          "state": "returned",
+          "outcome": "succeeded",
+          "events": [
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 0,
+              "observedAtUnixMs": 1795783843984,
+              "state": "created",
+              "event": {
+                "kind": "run_created"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 1,
+              "observedAtUnixMs": 1795783843984,
+              "state": "loaded",
+              "event": {
+                "kind": "form_loaded"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 2,
+              "observedAtUnixMs": 1795783843984,
+              "state": "principle_established",
+              "event": {
+                "kind": "principle_established"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 3,
+              "observedAtUnixMs": 1795783843984,
+              "state": "linked",
+              "event": {
+                "kind": "executable_linked",
+                "subject": "linked-form-0b5623936d3f9b6a"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 4,
+              "observedAtUnixMs": 1795783843984,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 0
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 5,
+              "observedAtUnixMs": 1795783843984,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 1
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 6,
+              "observedAtUnixMs": 1795783843984,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 2
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 7,
+              "observedAtUnixMs": 1795783843984,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 3
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 8,
+              "observedAtUnixMs": 1795783843984,
+              "state": "application_projected",
+              "event": {
+                "kind": "application_projected",
+                "subject": "centrality"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 9,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "program_feature_articulated",
+                "subject": "centrality"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 10,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "program_feature_articulated",
+                "subject": "algo.pagerank"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 11,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "program_feature_articulated",
+                "subject": "algo.pagerank"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 12,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "program_feature_articulated",
+                "subject": "form.program"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 13,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "morph_pattern_emitted",
+                "subject": "algo.pagerank"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 14,
+              "observedAtUnixMs": 1795783843984,
+              "state": "features_articulated",
+              "event": {
+                "kind": "morph_pattern_emitted",
+                "subject": "algo.pagerank"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 15,
+              "observedAtUnixMs": 1795783843984,
+              "state": "ready_for_evaluation",
+              "event": {
+                "kind": "evaluation_ready"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 16,
+              "observedAtUnixMs": 1795783843984,
+              "state": "evaluating",
+              "event": {
+                "kind": "evaluation_started"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 17,
+              "observedAtUnixMs": 1795783843984,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 0
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 18,
+              "observedAtUnixMs": 1795783843984,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 1
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 19,
+              "observedAtUnixMs": 1795783843984,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 2
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 20,
+              "observedAtUnixMs": 1795783843984,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 3
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 21,
+              "observedAtUnixMs": 1795783843986,
+              "state": "evaluating",
+              "event": {
+                "kind": "evaluation_completed"
+              }
+            },
+            {
+              "runId": "form-vm-1795783843984-1",
+              "sequence": 22,
+              "observedAtUnixMs": 1795783843986,
+              "state": "returned",
+              "event": {
+                "kind": "form_returned"
+              }
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "principle",
+              "reference": "form.program"
+            },
+            {
+              "kind": "linked_executable_form",
+              "reference": "linked-form-0b5623936d3f9b6a"
+            },
+            {
+              "kind": "application_form",
+              "reference": "centrality"
+            },
+            {
+              "kind": "morph_pattern",
+              "reference": "algo.pagerank"
+            },
+            {
+              "kind": "pure_form_principle",
+              "reference": "linked-form-0b5623936d3f9b6a"
+            },
+            {
+              "kind": "form.algorithms",
+              "reference": "algo.pagerank"
+            },
+            {
+              "kind": "executed_operations",
+              "reference": "2"
+            },
+            {
+              "kind": "failed_operations",
+              "reference": "0"
+            }
+          ],
+          "fault": null
+        },
+        "linked_form": {
+          "formId": "linked-form-0b5623936d3f9b6a",
+          "operations": [
+            {
+              "sequence": 0,
+              "sourcePattern": null,
+              "sourceApplication": null,
+              "kind": "establish_principle"
+            },
+            {
+              "sequence": 1,
+              "sourcePattern": null,
+              "sourceApplication": "centrality",
+              "kind": {
+                "project_application": {
+                  "application_form": "centrality"
+                }
+              }
+            },
+            {
+              "sequence": 2,
+              "sourcePattern": "algo.pagerank",
+              "sourceApplication": "centrality",
+              "kind": {
+                "invoke_operator": {
+                  "service": "form.algorithms",
+                  "operator": "algo.pagerank"
+                }
+              }
+            },
+            {
+              "sequence": 3,
+              "sourcePattern": "algo.pagerank",
+              "sourceApplication": "centrality",
+              "kind": {
+                "invoke_operator": {
+                  "service": "form.algorithms",
+                  "operator": "algo.pagerank"
+                }
+              }
+            }
+          ],
+          "linkReport": {
+            "bindings": [
+              {
+                "pattern": "algo.pagerank",
+                "operationSequence": 2,
+                "status": "linked",
+                "rationale": "ProgramFeature is bound to an executable operator service"
+              },
+              {
+                "pattern": "algo.pagerank",
+                "operationSequence": 3,
+                "status": "linked",
+                "rationale": "ProgramFeature is bound to an executable operator service"
+              }
+            ],
+            "deferredPatterns": []
+          }
+        },
+        "operation_receipts": [
+          {
+            "operationSequence": 0,
+            "operation": "establish_principle",
+            "status": "prepared",
+            "evidenceKind": "pure_form_principle",
+            "evidenceReference": "linked-form-0b5623936d3f9b6a"
+          },
+          {
+            "operationSequence": 1,
+            "operation": "project_application",
+            "status": "prepared",
+            "evidenceKind": "application_form",
+            "evidenceReference": "centrality"
+          },
+          {
+            "operationSequence": 2,
+            "operation": "invoke_operator",
+            "status": "delegated",
+            "evidenceKind": "form.algorithms",
+            "evidenceReference": "algo.pagerank"
+          },
+          {
+            "operationSequence": 3,
+            "operation": "invoke_operator",
+            "status": "delegated",
+            "evidenceKind": "form.algorithms",
+            "evidenceReference": "algo.pagerank"
+          }
+        ],
+        "task_job_receipt": null,
+        "run_report": {
+          "runId": "form-vm-1795783843984-1",
+          "linkedFormId": "linked-form-0b5623936d3f9b6a",
+          "controlState": "returned",
+          "outcome": "succeeded",
+          "graphContracts": [],
+          "taskFrames": [],
+          "taskSubmissions": [],
+          "taskJobs": [],
+          "evidence": [
+            {
+              "kind": "principle",
+              "reference": "form.program"
+            },
+            {
+              "kind": "linked_executable_form",
+              "reference": "linked-form-0b5623936d3f9b6a"
+            },
+            {
+              "kind": "application_form",
+              "reference": "centrality"
+            },
+            {
+              "kind": "morph_pattern",
+              "reference": "algo.pagerank"
+            },
+            {
+              "kind": "pure_form_principle",
+              "reference": "linked-form-0b5623936d3f9b6a"
+            },
+            {
+              "kind": "form.algorithms",
+              "reference": "algo.pagerank"
+            },
+            {
+              "kind": "executed_operations",
+              "reference": "2"
+            },
+            {
+              "kind": "failed_operations",
+              "reference": "0"
+            }
+          ],
+          "evidenceRecords": [
+            {
+              "kind": "principle",
+              "reference": "form.program",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "linked_executable_form",
+              "reference": "linked-form-0b5623936d3f9b6a",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "application_form",
+              "reference": "centrality",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "morph_pattern",
+              "reference": "algo.pagerank",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "pure_form_principle",
+              "reference": "linked-form-0b5623936d3f9b6a",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "form.algorithms",
+              "reference": "algo.pagerank",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "executed_operations",
+              "reference": "2",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "failed_operations",
+              "reference": "0",
+              "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            }
+          ],
+          "returnContract": null,
+          "returnJudgment": null,
+          "terminalDisposition": "succeeded",
+          "summary": "Form run form-vm-1795783843984-1 returned successfully after satisfying its executable lifecycle."
         }
       },
       "programFeatures": {
@@ -275,7 +737,8 @@
                   "estimate",
                   "mutate",
                   "write"
-                ]
+                ],
+                "executionKind": "algorithm"
               }
             ],
             "daemonRuntime": null
@@ -296,7 +759,8 @@
                   "estimate",
                   "mutate",
                   "write"
-                ]
+                ],
+                "executionKind": "algorithm"
               }
             ],
             "daemonRuntime": null

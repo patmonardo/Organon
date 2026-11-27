@@ -360,6 +360,18 @@ Acceptance:
 - every execution result includes task and component provenance.
 - compatibility execution is clearly labeled in reports.
 
+#### Pending upgrade for Shell component receipts
+
+Shell records the outcome of each call in plan order, including completed calls,
+the call that failed, and calls skipped after the failure. TaskDaemon carries
+these records in the terminal job receipt so Form can report what happened to
+each call. Form keeps `TaskJobState` typed through return judgment and derives
+the state string and success flag for the serialized receipt.
+
+Add a regression test in which training succeeds, prediction fails during
+execution, and a following call is skipped. The job receipt and Form run report
+must agree on all three outcomes.
+
 ### Stage 5: Close the evidence and return cycle
 
 Goal: make evidence constitutive of Form completion.
