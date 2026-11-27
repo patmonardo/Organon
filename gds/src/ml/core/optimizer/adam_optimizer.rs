@@ -54,13 +54,9 @@ impl AdamOptimizer {
         }
     }
 
-    /// Clip gradient values to avoid exploding gradients
+    /// Clip gradient values to avoid exploding gradients while preserving NaN.
     fn clip(value: f64) -> f64 {
-        if value > CLIP_MAX {
-            CLIP_MAX
-        } else {
-            value.max(CLIP_MIN)
-        }
+        value.clamp(CLIP_MIN, CLIP_MAX)
     }
 }
 
@@ -106,5 +102,26 @@ impl Updater for AdamOptimizer {
             let mut weight = self.weights[i].borrow_mut();
             weight.add_inplace(final_update.as_ref());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AdamOptimizer, Updater, Weights};
+    use crate::ml::core::{Tensor, Vector};
+    use std::sync::Arc;
+
+    #[test]
+    fn update_preserves_nan_and_clips_other_components() {
+        let weights = Arc::new(Weights::of_vector(vec![0.0; 3]));
+        let mut optimizer = AdamOptimizer::new(vec![weights.clone()], 0.1);
+        let gradient = Vector::new(vec![f64::NAN, f64::INFINITY, f64::NEG_INFINITY]);
+        optimizer.update(&[Box::new(gradient)]);
+
+        let weights = weights.borrow_vector();
+        assert!(weights.data()[0].is_nan());
+        let expected_step = 0.1 * 5.0 / (5.0 + 1e-8);
+        assert!((weights.data()[1] + expected_step).abs() < 1e-12);
+        assert!((weights.data()[2] - expected_step).abs() < 1e-12);
     }
 }

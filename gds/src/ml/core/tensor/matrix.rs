@@ -4,7 +4,7 @@
 //! Contains data and dimensions directly, not wrapped in TensorData.
 
 use super::scalar::Scalar;
-use super::tensor::Tensor;
+use super::tensor::{equal_within_tolerance, Tensor};
 use super::vector::Vector;
 use crate::ml::core::dimensions;
 use crate::ml::core::size_in_bytes;
@@ -70,14 +70,26 @@ impl Matrix {
         self.cols
     }
 
+    #[track_caller]
+    fn flat_index(&self, row: usize, col: usize) -> usize {
+        assert!(
+            row < self.rows && col < self.cols,
+            "Matrix index ({row}, {col}) is out of bounds for shape ({}, {})",
+            self.rows,
+            self.cols
+        );
+        row * self.cols + col
+    }
+
     /// Get value at (row, col) position.
     pub fn data_at(&self, row: usize, col: usize) -> f64 {
-        self.data[row * self.cols + col]
+        self.data[self.flat_index(row, col)]
     }
 
     /// Set value at (row, col) position.
     pub fn set_data_at(&mut self, row: usize, col: usize, value: f64) {
-        self.data[row * self.cols + col] = value;
+        let index = self.flat_index(row, col);
+        self.data[index] = value;
     }
 
     /// Set value at flat index position.
@@ -92,7 +104,8 @@ impl Matrix {
 
     /// Add to value at (row, col) position.
     pub fn add_data_at(&mut self, row: usize, col: usize, value: f64) {
-        self.data[row * self.cols + col] += value;
+        let index = self.flat_index(row, col);
+        self.data[index] += value;
     }
 
     /// Set a row from values array.
@@ -124,7 +137,7 @@ impl Matrix {
     where
         F: FnOnce(f64) -> f64,
     {
-        let idx = row * self.cols + col;
+        let idx = self.flat_index(row, col);
         self.data[idx] = updater(self.data[idx]);
     }
 
@@ -175,7 +188,14 @@ impl Matrix {
     }
 
     /// Matrix multiplication with first operand transposed: C = self^T × other
+    /// Panics if the operands have different row counts.
     pub fn multiply_trans_a(&self, other: &Matrix) -> Matrix {
+        assert_eq!(
+            self.rows, other.rows,
+            "A^T × B requires equal row counts, got {} and {}",
+            self.rows, other.rows
+        );
+
         let mut result = Matrix::with_dimensions(self.cols, other.cols);
         for i in 0..self.cols {
             for j in 0..other.cols {
@@ -274,7 +294,7 @@ impl Tensor for Matrix {
             self.data
                 .iter()
                 .zip(other_matrix.data.iter())
-                .all(|(a, b)| (a - b).abs() <= tolerance)
+                .all(|(&a, &b)| equal_within_tolerance(a, b, tolerance))
         } else {
             false
         }
@@ -347,9 +367,12 @@ impl Tensor for Matrix {
 
     fn add_inplace(&mut self, other: &dyn Tensor) {
         if let Some(other_matrix) = other.as_any().downcast_ref::<Matrix>() {
-            // Both are matrices - element-wise addition
-            for i in 0..self.data.len() {
-                self.data[i] += other_matrix.data[i];
+            assert_eq!(
+                self.dimensions, other_matrix.dimensions,
+                "In-place matrix addition requires matching shapes"
+            );
+            for (value, &addend) in self.data.iter_mut().zip(&other_matrix.data) {
+                *value += addend;
             }
         } else if let Some(other_scalar) = other.as_any().downcast_ref::<Scalar>() {
             // Other is a scalar - add scalar to each element
@@ -377,20 +400,22 @@ impl Index<(usize, usize)> for Matrix {
 
     fn index(&self, index: (usize, usize)) -> &Self::Output {
         let (row, col) = index;
-        &self.data[row * self.cols + col]
+        &self.data[self.flat_index(row, col)]
     }
 }
 
 impl IndexMut<(usize, usize)> for Matrix {
     fn index_mut(&mut self, index: (usize, usize)) -> &mut Self::Output {
         let (row, col) = index;
-        &mut self.data[row * self.cols + col]
+        let index = self.flat_index(row, col);
+        &mut self.data[index]
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
 
     #[test]
     fn test_matrix_creation() {
@@ -401,11 +426,47 @@ mod tests {
     }
 
     #[test]
+    fn rejects_column_index_that_points_into_next_row() {
+        let mut matrix = Matrix::new(vec![1.0, 2.0, 3.0, 4.0], 2, 2);
+        assert!(catch_unwind(|| matrix.data_at(0, 2)).is_err());
+        assert!(catch_unwind(AssertUnwindSafe(|| matrix.set_data_at(0, 2, 9.0))).is_err());
+        assert!(catch_unwind(AssertUnwindSafe(|| matrix[(0, 2)] = 9.0)).is_err());
+        assert_eq!(matrix.data(), &[1.0, 2.0, 3.0, 4.0]);
+    }
+
+    #[test]
+    fn in_place_addition_rejects_shape_mismatch_before_writing() {
+        let mut matrix = Matrix::new(vec![1.0, 2.0, 3.0, 4.0], 2, 2);
+        for other in [Matrix::create(9.0, 1, 2), Matrix::create(9.0, 1, 4)] {
+            assert!(catch_unwind(AssertUnwindSafe(|| matrix.add_inplace(&other))).is_err());
+            assert_eq!(matrix.data(), &[1.0, 2.0, 3.0, 4.0]);
+        }
+    }
+
+    #[test]
     fn test_matrix_multiply() {
         let a = Matrix::new(vec![1.0, 2.0, 3.0, 4.0], 2, 2);
         let b = Matrix::new(vec![5.0, 6.0, 7.0, 8.0], 2, 2);
         let result = a.multiply(&b);
         assert_eq!(result.data(), &[19.0, 22.0, 43.0, 50.0]);
+    }
+
+    #[test]
+    fn multiply_trans_a_accepts_rectangular_operands_with_matching_rows() {
+        let a = Matrix::new(vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 3, 2);
+        let b = Matrix::new(vec![7.0, 8.0, 9.0], 3, 1);
+        let result = a.multiply_trans_a(&b);
+
+        assert_eq!(result.dimensions(), &[2, 1]);
+        assert_eq!(result.data(), &[76.0, 100.0]);
+    }
+
+    #[test]
+    #[should_panic(expected = "requires equal row counts, got 2 and 3")]
+    fn multiply_trans_a_rejects_extra_rows_in_right_operand() {
+        let a = Matrix::new(vec![2.0, 3.0], 2, 1);
+        let b = Matrix::new(vec![5.0, 7.0, 11.0], 3, 1);
+        a.multiply_trans_a(&b);
     }
 
     #[test]

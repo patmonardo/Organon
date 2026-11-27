@@ -6,8 +6,7 @@ use crate::ml::models::BaseModelData;
 use crate::ml::models::ModelData;
 use crate::ml::models::RegressorData;
 use crate::ml::models::TrainingMethod;
-use anyhow::anyhow;
-use anyhow::Result;
+use anyhow::{anyhow, ensure, Result};
 use serde::Deserialize;
 use serde::Serialize;
 use std::sync::Arc;
@@ -86,6 +85,18 @@ impl ModelData for LinearRegressionData {
         let snapshot: LinearRegressionDataSnapshot = bincode::deserialize(bytes)
             .map_err(|err| anyhow!("LinearRegressionData deserialization failed: {err}"))?;
 
+        ensure!(
+            snapshot.rows == 1
+                && snapshot.cols == snapshot.feature_dimension
+                && snapshot.weights.len() == snapshot.feature_dimension,
+            "Invalid linear regression weight shape: feature width {} requires one row with {} weights, got shape {} × {} with {} weights",
+            snapshot.feature_dimension,
+            snapshot.feature_dimension,
+            snapshot.rows,
+            snapshot.cols,
+            snapshot.weights.len()
+        );
+
         let weights_matrix = Matrix::new(snapshot.weights, snapshot.rows, snapshot.cols);
         let bias_scalar = Scalar::new(snapshot.bias);
 
@@ -129,5 +140,43 @@ impl LinearRegressionData {
     fn snapshot_bias(&self) -> f64 {
         let scalar_ref = self.bias.borrow_scalar();
         scalar_ref.value()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::models::{linear_regression::LinearRegressor, Regressor};
+
+    #[test]
+    fn loads_a_valid_model_snapshot() {
+        let data = LinearRegressionData::of(2);
+        data.weights().borrow_matrix_mut().set_row(0, &[2.0, -4.0]);
+        data.bias().borrow_scalar_mut().set_value(3.0);
+        let bytes = data.to_bytes().unwrap();
+
+        let restored = LinearRegressionData::from_bytes(&bytes).unwrap();
+        assert_eq!(restored.feature_dimension(), 2);
+        assert_eq!(LinearRegressor::new(restored).predict(&[4.0, -1.0]), 15.0);
+    }
+
+    #[test]
+    fn rejects_inconsistent_saved_weight_shapes() {
+        for (rows, cols, feature_dimension, weight_count) in
+            [(2, 2, 2, 4), (1, 1, 2, 1), (1, 2, 2, 1)]
+        {
+            let snapshot = LinearRegressionDataSnapshot {
+                weights: vec![0.0; weight_count],
+                rows,
+                cols,
+                bias: 0.0,
+                feature_dimension,
+            };
+            let bytes = bincode::serialize(&snapshot).unwrap();
+            let error = LinearRegressionData::from_bytes(&bytes).unwrap_err();
+            assert!(error
+                .to_string()
+                .contains("Invalid linear regression weight shape"));
+        }
     }
 }

@@ -7,7 +7,7 @@ use crate::ml::core::AbstractVariable;
 use crate::ml::core::BatchNeighbors;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use crate::ml::core::{COLUMNS_INDEX, ROWS_INDEX};
 use std::fmt;
 
@@ -39,7 +39,7 @@ impl ElementWiseMax {
             batch_neighbors.batch_size(),
             parent.dimension(COLUMNS_INDEX),
         ];
-        let base = AbstractVariable::with_gradient_requirement(vec![parent], dimensions, true);
+        let base = AbstractVariable::new(vec![parent], dimensions);
 
         Self {
             base,
@@ -128,6 +128,10 @@ impl ElementWiseMax {
 }
 
 impl Variable for ElementWiseMax {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let parent_tensor = ctx.data(self.parent()).expect("Parent data not computed");
         let parent_data = parent_tensor

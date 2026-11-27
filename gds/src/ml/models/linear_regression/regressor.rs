@@ -1,7 +1,6 @@
 use crate::ml::core::functions::{EWiseAddMatrixScalar, MatrixMultiplyWithTransposedSecondOperand};
 use crate::ml::core::VariableRef;
-use crate::ml::models::Regressor;
-use crate::ml::models::RegressorData;
+use crate::ml::models::{BaseModelData, Regressor, RegressorData};
 use std::sync::Arc;
 
 use super::data::LinearRegressionData;
@@ -57,6 +56,14 @@ impl Regressor for LinearRegressor {
     }
 
     fn predict(&self, features: &[f64]) -> f64 {
+        let expected = self.data.feature_dimension();
+        assert_eq!(
+            features.len(),
+            expected,
+            "Linear regression prediction expects feature width {expected}, got {}",
+            features.len()
+        );
+
         let matrix_ref = self.data.weights().borrow_matrix();
         let bias_ref = self.data.bias().borrow_scalar();
 
@@ -70,5 +77,27 @@ impl Regressor for LinearRegressor {
 
     fn as_any(&self) -> &dyn std::any::Any {
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    #[test]
+    fn prediction_requires_the_model_feature_width() {
+        let data = LinearRegressionData::of(1);
+        data.weights().borrow_matrix_mut().set_data_at(0, 0, 2.0);
+        data.bias().borrow_scalar_mut().set_value(3.0);
+        let regressor = LinearRegressor::new(data);
+
+        assert_eq!(regressor.predict(&[4.0]), 11.0);
+        for features in [&[][..], &[4.0, 5.0][..]] {
+            let error = catch_unwind(AssertUnwindSafe(|| regressor.predict(features)))
+                .expect_err("Expected prediction to reject mismatched feature width");
+            let message = error.downcast_ref::<String>().unwrap();
+            assert!(message.contains(&format!("expects feature width 1, got {}", features.len())));
+        }
     }
 }

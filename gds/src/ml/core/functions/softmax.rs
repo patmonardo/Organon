@@ -14,7 +14,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{size_in_bytes, Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Softmax activation function for multi-class classification.
@@ -129,6 +129,10 @@ impl Softmax {
 // This matches Java's inheritance where Softmax extends SingleParentVariable.
 
 impl Variable for Softmax {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply softmax activation row-wise.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let data_box = ctx.data(self.parent()).expect("Parent data not computed");

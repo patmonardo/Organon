@@ -6,7 +6,7 @@
 use crate::ml::core::dimensions::{COLUMNS_INDEX, ROWS_INDEX};
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{size_in_bytes, Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Computes the softmax for all classes except the last one which is
@@ -14,6 +14,7 @@ use std::fmt;
 ///
 /// Corresponds to ReducedSoftmax in Java GDS.
 pub struct ReducedSoftmax {
+    id: VariableId,
     parent: VariableRef,
     dimensions: Vec<usize>,
     require_gradient: bool,
@@ -33,6 +34,7 @@ impl ReducedSoftmax {
         let require_gradient = parent.require_gradient();
 
         Self {
+            id: VariableId::allocate(),
             parent,
             dimensions,
             require_gradient,
@@ -101,6 +103,10 @@ impl ReducedSoftmax {
 }
 
 impl Variable for ReducedSoftmax {
+    fn id(&self) -> VariableId {
+        self.id
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let data_tensor = ctx
             .data(self.parent.as_ref())

@@ -7,7 +7,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{size_in_bytes, Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Computes focal loss given weights, bias, predictions, features and labels,
@@ -237,6 +237,10 @@ impl ReducedFocalLoss {
 }
 
 impl Variable for ReducedFocalLoss {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let predictions_tensor = ctx.forward(self.predictions.as_ref());
         let predictions_matrix = predictions_tensor

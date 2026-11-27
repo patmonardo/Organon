@@ -7,7 +7,7 @@ use crate::ml::core::dimensions::{self, COLUMNS_INDEX};
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Slices a matrix by selecting specific rows via batch IDs.
@@ -27,7 +27,7 @@ impl Slice {
     /// Ref-based constructor for DAG-safe graph building.
     pub fn new_ref(parent: VariableRef, batch_ids: Vec<usize>) -> Self {
         let dimensions = dimensions::matrix(batch_ids.len(), parent.dimension(COLUMNS_INDEX));
-        let base = AbstractVariable::with_gradient_requirement(vec![parent], dimensions, true);
+        let base = AbstractVariable::new(vec![parent], dimensions);
 
         Self { base, batch_ids }
     }
@@ -67,6 +67,10 @@ impl Slice {
 }
 
 impl Variable for Slice {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let parent_tensor = ctx.data(self.parent()).expect("Parent data not computed");
         let parent_data = parent_tensor

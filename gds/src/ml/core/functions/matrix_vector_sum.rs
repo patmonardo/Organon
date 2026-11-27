@@ -15,7 +15,7 @@ use crate::ml::core::dimensions::{COLUMNS_INDEX, ROWS_INDEX};
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Adds a vector to each row of a matrix (broadcasting).
@@ -75,6 +75,10 @@ impl MatrixVectorSum {
 // This matches Java's inheritance where MatrixVectorSum extends AbstractVariable.
 
 impl Variable for MatrixVectorSum {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Broadcast vector addition to matrix.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let matrix_tensor = ctx.data(self.matrix()).expect("Matrix data not computed");

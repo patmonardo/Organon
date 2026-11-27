@@ -27,12 +27,19 @@ impl FloatVector {
         &self.data
     }
 
-    /// Compute inner product with another float vector.
+    /// Compute the inner product over the length of the left vector, as in Java.
+    /// Panics if the right vector is shorter.
     pub fn inner_product(&self, other: &FloatVector) -> f32 {
-        let length = self.data.len().min(other.data.len());
+        assert!(
+            other.data.len() >= self.data.len(),
+            "Right vector must have at least {} elements, got {}",
+            self.data.len(),
+            other.data.len()
+        );
+
         let mut result = 0.0f32;
-        for i in 0..length {
-            result += self.data[i] * other.data[i];
+        for (&left, &right) in self.data.iter().zip(&other.data) {
+            result += left * right;
         }
         result
     }
@@ -53,5 +60,20 @@ mod tests {
         let a = FloatVector::from_vec(vec![1.0, 2.0, 3.0]);
         let b = FloatVector::from_vec(vec![4.0, 5.0, 6.0]);
         assert!((a.inner_product(&b) - 32.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn inner_product_uses_left_operand_length() {
+        let left = FloatVector::from_vec(vec![2.0]);
+        let right = FloatVector::from_vec(vec![3.0, 4.0]);
+        assert_eq!(left.inner_product(&right), 6.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "Right vector must have at least 2 elements, got 1")]
+    fn inner_product_rejects_shorter_right_operand() {
+        let left = FloatVector::from_vec(vec![3.0, 4.0]);
+        let right = FloatVector::from_vec(vec![2.0]);
+        left.inner_product(&right);
     }
 }

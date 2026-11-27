@@ -8,7 +8,7 @@
 use crate::ml::core::functions::Weights;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
-use crate::ml::core::{variable_id, Variable, VariableRef};
+use crate::ml::core::{variable_id, Variable, VariableId, VariableRef};
 use crate::ml::core::{Matrix, Scalar, Tensor};
 use std::any::Any;
 
@@ -72,6 +72,10 @@ impl EWiseAddMatrixScalar {
 }
 
 impl Variable for EWiseAddMatrixScalar {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply the element-wise addition.
     ///
     /// # Java equivalent
@@ -91,12 +95,10 @@ impl Variable for EWiseAddMatrixScalar {
             .downcast_ref::<Matrix>()
             .expect("Expected Matrix type");
 
-        // Handle scalar - extract value from tensor data
-        // Note: Scalar tensors have dimensions [1] and can be downcast to either Scalar or Matrix
+        // Rust also accepts a 1x1 matrix as the scalar operand.
         let scalar_value = if let Some(scalar_tensor) = scalar.as_any().downcast_ref::<Scalar>() {
             scalar_tensor.value()
         } else if let Some(matrix_tensor) = scalar.as_any().downcast_ref::<Matrix>() {
-            // Scalar tensors are actually stored as 1x1 matrices
             if matrix_tensor.rows() == 1 && matrix_tensor.cols() == 1 {
                 matrix_tensor[(0, 0)]
             } else {
@@ -147,9 +149,10 @@ impl Variable for EWiseAddMatrixScalar {
             // Gradient w.r.t. matrix: pass through
             Box::new(self_gradient_matrix.clone())
         } else if parent_id == scalar_id {
-            // Gradient w.r.t. scalar: sum all gradients
+            // Sum the gradient over the broadcast while preserving the bias tensor type.
             let sum = self_gradient_matrix.aggregate_sum();
-            Box::new(Scalar::new(sum))
+            let bias = ctx.data(parent).expect("Bias data not computed");
+            bias.ones_like().scalar_multiply(sum)
         } else {
             panic!("Gradient called with parent that is not matrix or scalar variable");
         }
@@ -177,7 +180,8 @@ impl std::fmt::Display for EWiseAddMatrixScalar {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::core::functions::Constant;
+    use crate::ml::core::functions::{Constant, MeanSquareError};
+    use std::sync::Arc;
 
     #[test]
     fn test_ewise_add_matrix_scalar_creation() {
@@ -225,5 +229,36 @@ mod tests {
         assert_eq!(add.scalar_variable().dimensions(), &scalar_dims);
     }
 
-    // Note: Full apply() and gradient() tests require ComputationContext implementation
+    #[test]
+    fn broadcast_gradient_preserves_scalar_and_matrix_bias_types() {
+        let scalar_bias: Box<dyn Tensor> = Box::new(Scalar::new(3.0));
+        let matrix_bias: Box<dyn Tensor> = Box::new(Matrix::create(3.0, 1, 1));
+
+        for bias in [scalar_bias, matrix_bias] {
+            let bias: VariableRef = Arc::new(Weights::new(bias));
+            let matrix: VariableRef =
+                Arc::new(Weights::new(Box::new(Matrix::new(vec![1.0, 2.0], 2, 1))));
+            let add = Arc::new(EWiseAddMatrixScalar::new_ref(matrix.clone(), bias.clone()));
+            let target = Arc::new(Constant::vector(vec![3.0, 3.0]));
+            let loss = MeanSquareError::new_ref(add.clone(), target);
+            let ctx = ComputationContext::new();
+
+            assert_eq!(ctx.forward(&loss).data(), &[2.5]);
+            assert_eq!(ctx.data(add.as_ref()).unwrap().data(), &[4.0, 5.0]);
+            ctx.backward(&loss);
+
+            let matrix_gradient = ctx.gradient(matrix.as_ref()).unwrap();
+            assert_eq!(matrix_gradient.dimensions(), &[2, 1]);
+            assert_eq!(matrix_gradient.data(), &[1.0, 2.0]);
+
+            let bias_gradient = ctx.gradient(bias.as_ref()).unwrap();
+            let bias_data = ctx.data(bias.as_ref()).unwrap();
+            assert_eq!(
+                bias_gradient.as_any().type_id(),
+                bias_data.as_any().type_id()
+            );
+            assert_eq!(bias_gradient.dimensions(), bias.dimensions());
+            assert_eq!(bias_gradient.data(), &[3.0]);
+        }
+    }
 }

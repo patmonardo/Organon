@@ -24,6 +24,7 @@ pub mod sigmoid;
 pub mod single_parent_variable;
 pub mod slice;
 pub mod softmax;
+pub(crate) mod softmax_cross_entropy_loss;
 pub mod test_core_functions;
 pub mod tests;
 pub mod weights;

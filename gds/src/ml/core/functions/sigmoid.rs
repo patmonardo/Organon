@@ -14,7 +14,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::Tensor;
-use crate::ml::core::{size_in_bytes, Variable, VariableRef};
+use crate::ml::core::{size_in_bytes, Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Sigmoid activation function: σ(x) = 1 / (1 + e^(-x))
@@ -90,6 +90,10 @@ impl Sigmoid {
 // This matches Java's inheritance where Sigmoid extends SingleParentVariable.
 
 impl Variable for Sigmoid {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply sigmoid activation element-wise.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         ctx.data(self.parent())

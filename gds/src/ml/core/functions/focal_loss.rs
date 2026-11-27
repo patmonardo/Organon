@@ -7,7 +7,7 @@ use crate::ml::core::dimensions::scalar as dimensions_scalar;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 const PREDICTED_PROBABILITY_THRESHOLD: f64 = 1e-50;
@@ -136,6 +136,10 @@ impl FocalLoss {
 }
 
 impl Variable for FocalLoss {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let predictions_data = ctx
             .data(self.predictions())

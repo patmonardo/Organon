@@ -76,9 +76,7 @@ impl<'a> MLPClassifierObjective<'a> {
         }
     }
 
-    /// Compute L2 penalty for a batch
-    ///
-    fn penalty_for_batch<B: Batch>(&self, batch: &B, train_size: usize) -> VariableRef {
+    fn regularization_loss(&self) -> VariableRef {
         let l2_norms: Vec<VariableRef> = self
             .classifier
             .data()
@@ -91,9 +89,7 @@ impl<'a> MLPClassifierObjective<'a> {
             .collect();
 
         let penalty_sum: VariableRef = Arc::new(ElementSum::new_ref(l2_norms));
-        let scale = (batch.size() as f64) * self.penalty / (train_size as f64);
-
-        Arc::new(ConstantScale::new_ref(penalty_sum, scale))
+        Arc::new(ConstantScale::new_ref(penalty_sum, self.penalty))
     }
 
     /// Create batch label vector
@@ -133,9 +129,9 @@ impl<'a> Objective for MLPClassifierObjective<'a> {
 
     /// Compute loss for a batch
     ///
-    fn loss<B: Batch>(&self, batch: &B, train_size: usize) -> VariableRef {
+    fn loss<B: Batch>(&self, batch: &B, _train_size: usize) -> VariableRef {
         let cross_entropy_loss = self.cross_entropy_loss(batch);
-        let penalty = self.penalty_for_batch(batch, train_size);
+        let penalty = self.regularization_loss();
 
         Arc::new(ElementSum::new_ref(vec![cross_entropy_loss, penalty]))
     }

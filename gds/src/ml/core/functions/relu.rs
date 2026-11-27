@@ -21,7 +21,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 const ALPHA: f64 = 0.01;
@@ -127,6 +127,10 @@ impl Relu {
 // This matches Java's inheritance where Relu extends SingleParentVariable.
 
 impl Variable for Relu {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply leaky ReLU activation element-wise.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let alpha = self.alpha;

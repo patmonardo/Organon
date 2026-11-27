@@ -14,7 +14,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::NotAFunctionException;
-use crate::ml::core::{size_in_bytes, Variable, VariableRef};
+use crate::ml::core::{size_in_bytes, Variable, VariableId, VariableRef};
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
 use std::fmt;
 
@@ -82,6 +82,10 @@ impl Constant {
 // Constant-specific logic (apply, gradient) is implemented here.
 
 impl Variable for Constant {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply: Return the constant data.
     /// Constant-specific: No computation needed, just return stored data.
     fn apply(&self, _ctx: &ComputationContext) -> Box<dyn Tensor> {

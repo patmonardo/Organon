@@ -3,7 +3,7 @@
 //! This directly mirrors Java's `Vector extends Tensor<Vector>` pattern.
 //! Contains data and dimensions directly, not wrapped in TensorData.
 
-use super::tensor::Tensor;
+use super::tensor::{equal_within_tolerance, Tensor};
 use crate::ml::core::dimensions;
 use serde::{Deserialize, Serialize};
 use std::ops::{Index, IndexMut};
@@ -178,8 +178,13 @@ impl Tensor for Vector {
 
     fn add_inplace(&mut self, other: &dyn Tensor) {
         let other_vector = other.as_any().downcast_ref::<Vector>().unwrap();
-        for i in 0..self.data.len() {
-            self.data[i] += other_vector.data[i];
+        assert_eq!(
+            self.length(),
+            other_vector.length(),
+            "In-place vector addition requires matching lengths"
+        );
+        for (value, &addend) in self.data.iter_mut().zip(&other_vector.data) {
+            *value += addend;
         }
     }
 
@@ -191,7 +196,7 @@ impl Tensor for Vector {
             self.data
                 .iter()
                 .zip(other_vector.data.iter())
-                .all(|(a, b)| (a - b).abs() <= tolerance)
+                .all(|(&a, &b)| equal_within_tolerance(a, b, tolerance))
         } else {
             false
         }
@@ -225,6 +230,7 @@ impl std::fmt::Display for Vector {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
 
     #[test]
     fn test_vector_creation() {
@@ -239,6 +245,15 @@ mod tests {
         let b = Vector::new(vec![4.0, 5.0, 6.0]);
         let result = a.add(&b);
         assert_eq!(result.data(), &[5.0, 7.0, 9.0]);
+    }
+
+    #[test]
+    fn in_place_addition_rejects_length_mismatch_before_writing() {
+        let mut vector = Vector::new(vec![1.0, 2.0, 3.0]);
+        for other in [Vector::new(vec![7.0, 9.0]), Vector::create(9.0, 4)] {
+            assert!(catch_unwind(AssertUnwindSafe(|| vector.add_inplace(&other))).is_err());
+            assert_eq!(vector.data(), &[1.0, 2.0, 3.0]);
+        }
     }
 
     #[test]

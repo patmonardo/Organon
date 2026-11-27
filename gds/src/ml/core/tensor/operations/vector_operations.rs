@@ -17,6 +17,7 @@ pub fn dot(lhs: &[f64], rhs: &[f64]) -> f64 {
 
 /// Compute cosine similarity between two vectors.
 ///
+/// Scales each finite operand before accumulating products to avoid overflow and underflow.
 /// Returns 0.0 if either vector has zero norm.
 /// Panics if the lengths differ.
 pub fn cosine_similarity(lhs: &[f64], rhs: &[f64]) -> f64 {
@@ -28,13 +29,31 @@ pub fn cosine_similarity(lhs: &[f64], rhs: &[f64]) -> f64 {
         rhs.len()
     );
 
+    let max_magnitude = |values: &[f64]| {
+        values
+            .iter()
+            .fold(0.0_f64, |largest, value| largest.max(value.abs()))
+    };
+    let lhs_scale = max_magnitude(lhs);
+    let rhs_scale = max_magnitude(rhs);
+    if lhs_scale == 0.0 || rhs_scale == 0.0 {
+        return 0.0;
+    }
+
+    // Keep the existing nonfinite behavior when either operand contains infinity.
+    let (lhs_scale, rhs_scale) = if lhs_scale.is_finite() && rhs_scale.is_finite() {
+        (lhs_scale, rhs_scale)
+    } else {
+        (1.0, 1.0)
+    };
+
     let mut dot_product = 0.0;
     let mut lhs_norm_sq = 0.0;
     let mut rhs_norm_sq = 0.0;
 
-    for i in 0..lhs.len() {
-        let a = lhs[i];
-        let b = rhs[i];
+    for (&left, &right) in lhs.iter().zip(rhs) {
+        let a = left / lhs_scale;
+        let b = right / rhs_scale;
         dot_product += a * b;
         lhs_norm_sq += a * a;
         rhs_norm_sq += b * b;
@@ -133,6 +152,16 @@ mod tests {
         let v2 = vec![2.0, 4.0, 6.0];
         let sim = cosine_similarity(&v1, &v2);
         assert!((sim - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn cosine_similarity_handles_extreme_finite_scales() {
+        assert_eq!(cosine_similarity(&[1e100], &[1e100]), 1.0);
+        assert_eq!(cosine_similarity(&[1e-200], &[1e-200]), 1.0);
+        assert_eq!(cosine_similarity(&[f64::MAX], &[-f64::MAX]), -1.0);
+
+        let similarity = cosine_similarity(&[3e200, 4e200], &[0.0, 4e-200]);
+        assert!((similarity - 0.8).abs() < 1e-12);
     }
 
     #[test]

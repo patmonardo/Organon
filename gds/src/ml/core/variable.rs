@@ -17,14 +17,19 @@ use crate::ml::core::ComputationContext;
 use crate::ml::core::Tensor;
 use std::any::Any;
 use std::fmt;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 /// Trait for variables in ML computations.
 ///
 /// This corresponds to the Variable interface in Java GDS.
 /// All tensor values are type-erased via `Box<dyn Tensor>`.
-/// Extends Any for downcasting and pointer-based keying.
+/// Extends Any for downcasting.
 pub trait Variable: fmt::Display + Any + Send + Sync {
+    /// Return the ID assigned when this variable was constructed.
+    /// The same variable must keep its ID when moved or shared through an `Arc`.
+    fn id(&self) -> VariableId;
+
     /// Apply this variable to get its tensor value.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor>;
 
@@ -51,20 +56,29 @@ pub trait Variable: fmt::Display + Any + Send + Sync {
 /// This enables **DAG-shaped computation graphs** (shared parents) like Java object graphs.
 pub type VariableRef = Arc<dyn Variable>;
 
-/// Identity of a `Variable` instance, based on its allocation address.
-///
-/// This mirrors Java-style reference identity (object identity), not structural identity.
-///
-/// Note: this is only meaningful within a single process execution.
+/// Process-local identity of a computation graph variable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct VariableId(pub usize);
+pub struct VariableId(usize);
+
+impl VariableId {
+    /// Allocate once per variable instance. IDs are never reused within the process.
+    pub fn allocate() -> Self {
+        static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+
+        let mut id = NEXT_ID.load(Ordering::Relaxed);
+        loop {
+            let next = id.checked_add(1).expect("Variable ID space exhausted");
+            match NEXT_ID.compare_exchange_weak(id, next, Ordering::Relaxed, Ordering::Relaxed) {
+                Ok(_) => return Self(id),
+                Err(current) => id = current,
+            }
+        }
+    }
+}
 
 /// Return the process-local identity of a variable instance.
-///
-/// We intentionally key by the *data pointer* behind the trait object (thin pointer),
-/// so identity remains stable even if metadata (vtable) details differ.
 pub fn variable_id(variable: &dyn Variable) -> VariableId {
-    VariableId(variable as *const dyn Variable as *const () as usize)
+    variable.id()
 }
 
 /// Helper function to traverse variable tree and collect all variables.

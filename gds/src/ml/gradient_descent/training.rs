@@ -2,14 +2,15 @@ use super::config::GradientDescentConfig;
 use super::objective::Objective;
 use super::stopper::factory;
 use super::stopper::TrainingStopper;
-use crate::ml::core::batch::AnyBatch;
-use crate::ml::core::batch::Batch;
-use crate::ml::core::batch::BatchQueue;
+use crate::ml::core::batch::{Batch, BatchQueue, ListBatch};
 use crate::ml::core::computation_context::ComputationContext;
+use crate::ml::core::functions::Weights;
 use crate::ml::core::optimizer::AdamOptimizer;
 use crate::ml::core::optimizer::Updater;
 use crate::ml::core::tensor::Tensor;
+use crate::task::concurrency::{install_with_concurrency, Concurrency};
 use parking_lot::RwLock;
+use rayon::prelude::*;
 use std::sync::Arc;
 
 /// Training implementation for gradient descent optimization
@@ -34,8 +35,8 @@ impl Training {
 
     /// Train the objective using gradient descent
     ///
-    /// Translated from Java Training.train() method.
-    pub fn train<O: Objective>(
+    /// Builds on Java's epoch-based update loop, with per-example reduction.
+    pub fn train<O: Objective + Sync>(
         &self,
         objective: &O,
         mut queue_supplier: impl FnMut() -> Box<dyn BatchQueue>,
@@ -46,51 +47,64 @@ impl Training {
             return;
         }
 
-        // Create updater with weights
+        self.config
+            .validate()
+            .expect("Invalid gradient descent configuration");
+        let concurrency = Concurrency::of(concurrency);
         let weights = objective.weights();
-        let mut updater = AdamOptimizer::new(weights, self.config.learning_rate());
+        let mut updater = AdamOptimizer::new(weights.clone(), self.config.learning_rate());
         let mut stopper = factory::default_stopper(&self.config);
 
         let mut losses = Vec::new();
 
-        // Initial loss computation (Java: var initialLoss = avgLoss(consumers))
-        let consumers = self.execute_batches(concurrency, objective, queue_supplier());
-        let mut prev_weight_gradients = Self::avg_weight_gradients(&consumers);
-        let initial_loss = Self::avg_loss(&consumers);
+        let Some(mut previous) =
+            self.execute_batches(concurrency, objective, &weights, queue_supplier())
+        else {
+            log::info!("Training stopped before the initial pass completed with any examples");
+            return;
+        };
+        let initial_loss = previous.loss;
+        if !initial_loss.is_finite() {
+            log::warn!("Training stopped at nonfinite initial loss {initial_loss}");
+            return;
+        }
 
         log::info!("Initial loss {}", initial_loss);
 
-        let mut terminated_by_flag = false;
+        let mut stopped_early = false;
 
         // Main training loop (Java: while (!stopper.terminated()))
         while !stopper.terminated() {
             if *self.termination_flag.read() {
-                terminated_by_flag = true;
+                stopped_early = true;
                 break;
             }
 
             // Update weights with previous gradients BEFORE computing new ones
             // Java: updater.update(prevWeightGradients);
-            updater.update(&prev_weight_gradients);
+            updater.update(&previous.gradients);
 
             // Execute batches for this epoch
             // Java: consumers = executeBatches(concurrency, objective, queueSupplier.get());
-            let consumers = self.execute_batches(concurrency, objective, queue_supplier());
-
-            if *self.termination_flag.read() {
-                terminated_by_flag = true;
+            let Some(evaluation) =
+                self.execute_batches(concurrency, objective, &weights, queue_supplier())
+            else {
+                stopped_early = true;
                 break;
-            }
-
-            prev_weight_gradients = Self::avg_weight_gradients(&consumers);
+            };
 
             // Compute average loss for this epoch
             // Java: double loss = avgLoss(consumers);
-            let loss = Self::avg_loss(&consumers);
+            let loss = evaluation.loss;
             stopper.register_loss(loss);
             losses.push(loss);
+            previous = evaluation;
 
             log::info!("Epoch {} with loss {}", losses.len(), loss);
+            if !loss.is_finite() {
+                log::warn!("Training stopped at nonfinite loss {loss}");
+                stopped_early = true;
+            }
         }
 
         // Final logging (Java: progressTracker.logMessage(...))
@@ -110,7 +124,7 @@ impl Training {
             last_loss,
             if stopper.converged() {
                 ""
-            } else if terminated_by_flag {
+            } else if stopped_early {
                 " Terminated early"
             } else {
                 " Did not converge"
@@ -118,108 +132,116 @@ impl Training {
         );
     }
 
-    fn execute_batches<'a, O: Objective>(
+    fn execute_batches<O: Objective + Sync>(
         &self,
-        concurrency: usize,
-        objective: &'a O,
+        concurrency: Concurrency,
+        objective: &O,
+        weights: &[Arc<Weights>],
         mut batches: Box<dyn BatchQueue>,
-    ) -> Vec<ObjectiveUpdateConsumer<'a, O>> {
-        assert!(concurrency > 0, "Concurrency must be at least 1");
-        let mut consumers: Vec<ObjectiveUpdateConsumer<O>> = (0..concurrency)
-            .map(|_| ObjectiveUpdateConsumer::new(objective, self.train_size))
+    ) -> Option<EpochEvaluation> {
+        let worker_count = concurrency.value();
+        let scheduled_examples = batches.total_size().max(1) as f64;
+        let mut consumers: Vec<_> = (0..worker_count)
+            .map(|_| {
+                ObjectiveUpdateConsumer::new(
+                    objective,
+                    weights,
+                    self.train_size,
+                    scheduled_examples,
+                )
+            })
             .collect();
+        let mut wave = Vec::with_capacity(worker_count);
 
-        // Process batches across consumers
-        let mut consumer_idx = 0;
-        while let Some(batch) = batches.pop() {
-            if *self.termination_flag.read() {
+        loop {
+            while wave.len() < worker_count && !*self.termination_flag.read() {
+                let Some(batch) = batches.pop() else { break };
+                let batch = ListBatch::new(batch.element_ids_boxed().collect());
+                if batch.size() > 0 {
+                    wave.push(batch);
+                }
+            }
+            if wave.is_empty() || *self.termination_flag.read() {
                 break;
             }
-            let vec_batch = VecBatch::from_any_batch(batch.as_ref());
-            consumers[consumer_idx].accept(&vec_batch);
-            consumer_idx = (consumer_idx + 1) % consumers.len();
-        }
-
-        consumers
-    }
-
-    fn avg_weight_gradients(
-        consumers: &[ObjectiveUpdateConsumer<impl Objective>],
-    ) -> Vec<Box<dyn Tensor>> {
-        let local_gradient_sums: Vec<&Vec<Box<dyn Tensor>>> = consumers
-            .iter()
-            .map(|c| c.summed_weight_gradients())
-            .collect();
-
-        let number_of_batches: usize = consumers.iter().map(|c| c.consumed_batches()).sum();
-
-        // Average tensors
-        Self::average_tensors(&local_gradient_sums, number_of_batches)
-    }
-
-    fn average_tensors(
-        tensor_lists: &[&Vec<Box<dyn Tensor>>],
-        divisor: usize,
-    ) -> Vec<Box<dyn Tensor>> {
-        if tensor_lists.is_empty() || divisor == 0 {
-            return Vec::new();
-        }
-
-        let num_tensors = tensor_lists[0].len();
-        let mut result = Vec::with_capacity(num_tensors);
-
-        for i in 0..num_tensors {
-            let mut sum = tensor_lists[0][i].clone_box();
-            for tensor_list in &tensor_lists[1..] {
-                sum.add_inplace(tensor_list[i].as_ref());
+            if worker_count == 1 {
+                consumers[0].accept(&wave[0]);
+            } else {
+                install_with_concurrency(concurrency, || {
+                    consumers
+                        .par_iter_mut()
+                        .zip(&wave)
+                        .for_each(|(consumer, batch)| {
+                            if !*self.termination_flag.read() {
+                                consumer.accept(batch);
+                            }
+                        });
+                });
             }
-            let scaled_sum = sum.scalar_multiply(1.0 / divisor as f64);
-            result.push(scaled_sum);
+            wave.clear();
         }
 
-        result
-    }
-
-    fn avg_loss(consumers: &[ObjectiveUpdateConsumer<impl Objective>]) -> f64 {
-        let total_loss: f64 = consumers.iter().map(|c| c.loss_sum()).sum();
-        let total_batches: usize = consumers.iter().map(|c| c.consumed_batches()).sum();
-
-        if total_batches == 0 {
-            0.0
-        } else {
-            total_loss / total_batches as f64
+        if *self.termination_flag.read() {
+            return None;
         }
+        let mut consumers = consumers.into_iter();
+        let mut total = consumers.next()?;
+        for consumer in consumers {
+            total.merge(consumer);
+        }
+        if total.consumed_examples == 0 {
+            return None;
+        }
+        let normalize = scheduled_examples / total.consumed_examples as f64;
+        let mut gradients = total.summed_weight_gradients;
+        if normalize != 1.0 {
+            for gradient in &mut gradients {
+                *gradient = gradient.scalar_multiply(normalize);
+            }
+        }
+        Some(EpochEvaluation {
+            gradients,
+            loss: total.loss_sum * normalize,
+        })
     }
+}
+
+struct EpochEvaluation {
+    gradients: Vec<Box<dyn Tensor>>,
+    loss: f64,
 }
 
 /// Consumer that processes batches and accumulates gradients
 struct ObjectiveUpdateConsumer<'a, O: Objective> {
     objective: &'a O,
+    weights: &'a [Arc<Weights>],
     train_size: usize,
+    scheduled_examples: f64,
     summed_weight_gradients: Vec<Box<dyn Tensor>>,
     loss_sum: f64,
-    consumed_batches: usize,
+    consumed_examples: usize,
 }
 
 impl<'a, O: Objective> ObjectiveUpdateConsumer<'a, O> {
-    fn new(objective: &'a O, train_size: usize) -> Self {
-        // Java: this.summedWeightGradients = objective
-        //     .weights()
-        //     .stream()
-        //     .map(weight -> weight.data().createWithSameDimensions())
-        //     .collect(Collectors.toList());
-        let summed_weight_gradients = objective
-            .weights()
-            .into_iter()
-            .map(|weights| weights.snapshot().create_with_same_dimensions())
+    fn new(
+        objective: &'a O,
+        weights: &'a [Arc<Weights>],
+        train_size: usize,
+        scheduled_examples: f64,
+    ) -> Self {
+        let summed_weight_gradients = weights
+            .iter()
+            .map(|weights| weights.borrow().create_with_same_dimensions())
             .collect();
 
         Self {
             objective,
+            weights,
             train_size,
+            scheduled_examples,
             summed_weight_gradients,
             loss_sum: 0.0,
-            consumed_batches: 0,
+            consumed_examples: 0,
         }
     }
 
@@ -230,66 +252,177 @@ impl<'a, O: Objective> ObjectiveUpdateConsumer<'a, O> {
         // Java: var ctx = new ComputationContext();
         let ctx = ComputationContext::new();
 
-        // Java: lossSum += ctx.forward(loss).value();
-        let loss_value = ctx.forward(loss_variable.as_ref());
-        self.loss_sum += loss_value.aggregate_sum();
+        let loss = ctx.forward(loss_variable.as_ref()).aggregate_sum();
+        // Weight each batch mean by its share of the epoch before summing.
+        let scale = batch.size() as f64 / self.scheduled_examples;
+        self.loss_sum += loss * scale;
+        self.consumed_examples += batch.size();
+        if !loss.is_finite() {
+            return;
+        }
 
         // Java: ctx.backward(loss);
         ctx.backward(loss_variable.as_ref());
 
-        let local_weight_gradients: Vec<Box<dyn Tensor>> = self
-            .objective
-            .weights()
-            .iter()
-            .map(|weights| {
-                ctx.gradient(weights.as_ref())
-                    .unwrap_or_else(|| weights.snapshot().create_with_same_dimensions())
-            })
-            .collect();
+        for (sum, weights) in self.summed_weight_gradients.iter_mut().zip(self.weights) {
+            if let Some(gradient) = ctx.gradient(weights.as_ref()) {
+                sum.add_inplace(gradient.scalar_multiply(scale).as_ref());
+            }
+        }
+    }
 
-        // Java: for (int i = 0; i < summedWeightGradients.size(); i++) {
-        //     summedWeightGradients.get(i).addInPlace(localWeightGradient.get(i));
-        // }
-        for (i, gradient) in local_weight_gradients.iter().enumerate() {
-            self.summed_weight_gradients[i].add_inplace(gradient.as_ref());
+    fn merge(&mut self, other: Self) {
+        for (sum, gradient) in self
+            .summed_weight_gradients
+            .iter_mut()
+            .zip(other.summed_weight_gradients)
+        {
+            sum.add_inplace(gradient.as_ref());
+        }
+        self.loss_sum += other.loss_sum;
+        self.consumed_examples += other.consumed_examples;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::collections::HugeDoubleArray;
+    use crate::ml::core::batch::consecutive_with_batch_size;
+    use crate::ml::core::{ConstantScale, VariableRef};
+    use crate::ml::models::{linear_regression::LinearRegressionObjective, Features};
+    use std::sync::{Condvar, Mutex};
+    use std::time::Duration;
+
+    struct MeanObjective<'a> {
+        weight: Arc<Weights>,
+        inputs: &'a [f64],
+        on_batch: &'a (dyn Fn() + Sync),
+    }
+
+    impl Objective for MeanObjective<'_> {
+        type ModelData = ();
+
+        fn weights(&self) -> Vec<Arc<Weights>> {
+            vec![self.weight.clone()]
         }
 
-        self.consumed_batches += 1;
+        fn loss<B: Batch>(&self, batch: &B, _: usize) -> VariableRef {
+            (self.on_batch)();
+            let sum: f64 = batch.element_ids().map(|id| self.inputs[id as usize]).sum();
+            Arc::new(ConstantScale::new_ref(
+                self.weight.clone(),
+                sum / batch.size() as f64,
+            ))
+        }
+
+        fn model_data(&self) -> &Self::ModelData {
+            &()
+        }
     }
 
-    fn summed_weight_gradients(&self) -> &Vec<Box<dyn Tensor>> {
-        &self.summed_weight_gradients
+    fn one_epoch_training(train_size: usize) -> Training {
+        let config = GradientDescentConfig::builder()
+            .learning_rate(0.1)
+            .max_epochs(1)
+            .build()
+            .unwrap();
+        Training::new(config, train_size, Arc::new(RwLock::new(false)))
     }
 
-    fn consumed_batches(&self) -> usize {
-        self.consumed_batches
+    #[test]
+    fn uneven_batches_give_each_example_equal_weight() {
+        for (batch_size, concurrency) in [(3, 1), (2, 2)] {
+            let objective = MeanObjective {
+                weight: Arc::new(Weights::of_scalar(0.0)),
+                inputs: &[1.0, 1.0, -1.0],
+                on_batch: &|| {},
+            };
+            one_epoch_training(3).train(
+                &objective,
+                || consecutive_with_batch_size(3, batch_size),
+                concurrency,
+            );
+            let expected = -0.1 * (1.0 / 3.0) / (1.0 / 3.0 + 1e-8);
+            assert!((objective.weight.borrow_scalar().value() - expected).abs() < 1e-12);
+        }
     }
 
-    fn loss_sum(&self) -> f64 {
-        self.loss_sum
-    }
-}
-
-/// Simple batch backed by an owned Vec<u64> to cooperate with AnyBatch values.
-struct VecBatch {
-    element_ids: Vec<u64>,
-}
-
-impl VecBatch {
-    fn from_any_batch(batch: &dyn AnyBatch) -> Self {
-        let element_ids = batch.element_ids_boxed().collect();
-        Self { element_ids }
-    }
-}
-
-impl Batch for VecBatch {
-    type ElementIdsIter = std::vec::IntoIter<u64>;
-
-    fn element_ids(&self) -> Self::ElementIdsIter {
-        self.element_ids.clone().into_iter()
+    #[test]
+    fn empty_or_nonfinite_initial_pass_leaves_weights_untouched() {
+        for inputs in [&[][..], &[f64::NAN][..]] {
+            let objective = MeanObjective {
+                weight: Arc::new(Weights::of_scalar(3.0)),
+                inputs,
+                on_batch: &|| {},
+            };
+            one_epoch_training(inputs.len()).train(
+                &objective,
+                || consecutive_with_batch_size(inputs.len() as u64, 1),
+                1,
+            );
+            assert_eq!(objective.weight.borrow_scalar().value(), 3.0);
+        }
     }
 
-    fn size(&self) -> usize {
-        self.element_ids.len()
+    #[test]
+    fn runs_two_batch_evaluations_concurrently() {
+        let started = Mutex::new(0);
+        let ready = Condvar::new();
+        let on_batch = || {
+            let mut count = started.lock().unwrap();
+            *count += 1;
+            ready.notify_all();
+            let (count, _) = ready
+                .wait_timeout_while(count, Duration::from_secs(10), |count| *count < 2)
+                .unwrap();
+            assert_eq!(*count, 2, "Both batches must start before either finishes");
+        };
+        let objective = MeanObjective {
+            weight: Arc::new(Weights::of_scalar(0.0)),
+            inputs: &[1.0, 1.0],
+            on_batch: &on_batch,
+        };
+        let evaluation = one_epoch_training(2)
+            .execute_batches(
+                Concurrency::of(2),
+                &objective,
+                &objective.weights(),
+                consecutive_with_batch_size(2, 1),
+            )
+            .unwrap();
+        assert_eq!(evaluation.gradients[0].data(), &[1.0]);
+    }
+
+    struct ZeroFeatures;
+
+    impl Features for ZeroFeatures {
+        fn size(&self) -> usize {
+            3
+        }
+
+        fn get(&self, _: usize) -> &[f64] {
+            &[0.0]
+        }
+    }
+
+    #[test]
+    fn l2_penalty_has_the_same_strength_for_whole_and_uneven_batches() {
+        let targets = HugeDoubleArray::from_vec(vec![0.0; 3]);
+        let objective = LinearRegressionObjective::new(&ZeroFeatures, &targets, 0.5);
+        let weights = objective.weights();
+        weights[0].borrow_matrix_mut().set_data_at(0, 0, 2.0);
+        for batch_size in [3, 2] {
+            let evaluation = one_epoch_training(3)
+                .execute_batches(
+                    Concurrency::of(2),
+                    &objective,
+                    &weights,
+                    consecutive_with_batch_size(3, batch_size),
+                )
+                .unwrap();
+            assert_eq!(evaluation.loss, 2.0);
+            assert_eq!(evaluation.gradients[0].data(), &[2.0]);
+        }
     }
 }

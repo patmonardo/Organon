@@ -15,7 +15,7 @@ use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::NotAFunctionException;
 use crate::ml::core::{size_in_bytes, Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use parking_lot::{MappedRwLockReadGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::fmt;
 use std::sync::Arc;
@@ -192,6 +192,10 @@ impl Clone for Weights {
 // This matches Java's inheritance where Weights extends AbstractVariable.
 
 impl Variable for Weights {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Return the stored data.
     fn apply(&self, _ctx: &ComputationContext) -> Box<dyn Tensor> {
         self.data.read().clone_box()

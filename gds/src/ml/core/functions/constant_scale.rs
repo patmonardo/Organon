@@ -6,7 +6,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::Tensor;
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// A function that scales a tensor by a constant value.
@@ -41,6 +41,10 @@ impl ConstantScale {
 }
 
 impl Variable for ConstantScale {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let parent_data = ctx.data(self.parent.as_ref()).expect("Parent not computed");
         parent_data.scalar_multiply(self.constant)

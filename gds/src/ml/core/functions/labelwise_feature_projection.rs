@@ -14,8 +14,8 @@
 use crate::collections::HugeObjectArray;
 use crate::ml::core::dimensions;
 use crate::ml::core::ComputationContext;
+use crate::ml::core::{variable_id, Variable, VariableId, VariableRef};
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
 use crate::types::schema::NodeLabel;
 use std::collections::HashMap;
 use std::fmt;
@@ -24,6 +24,7 @@ use std::sync::Arc;
 use super::weights::Weights;
 
 pub struct LabelwiseFeatureProjection {
+    id: VariableId,
     node_ids: Vec<u64>,
     features: Arc<HugeObjectArray<Vec<f64>>>,
     labels: Vec<NodeLabel>,
@@ -31,7 +32,6 @@ pub struct LabelwiseFeatureProjection {
 
     // Stable parent ordering.
     label_to_parent_idx: HashMap<NodeLabel, usize>,
-    weight_parents: Vec<Arc<Weights>>,
     parents: Vec<VariableRef>,
     require_gradient: bool,
     dims: Vec<usize>,
@@ -56,50 +56,58 @@ impl LabelwiseFeatureProjection {
         entries.sort_by(|(a, _), (b, _)| a.name().cmp(b.name()));
 
         let mut label_to_parent_idx = HashMap::new();
-        let mut weight_parents: Vec<Arc<Weights>> = Vec::with_capacity(entries.len());
+        let mut parent_indices = HashMap::with_capacity(entries.len());
         let mut parents: Vec<VariableRef> = Vec::with_capacity(entries.len());
         let mut require_gradient = false;
-        for (idx, (label, w)) in entries.into_iter().enumerate() {
-            require_gradient |= w.require_gradient();
+        for (label, weights) in entries {
+            // Backprop visits each parent entry, so register shared weights only once.
+            let idx = *parent_indices
+                .entry(variable_id(weights.as_ref()))
+                .or_insert_with(|| {
+                    let idx = parents.len();
+                    require_gradient |= weights.require_gradient();
+                    parents.push(weights);
+                    idx
+                });
             label_to_parent_idx.insert(label, idx);
-            parents.push(Arc::clone(&w) as VariableRef);
-            weight_parents.push(w);
         }
 
         let dims = dimensions::matrix(node_ids.len(), projected_feature_dimension);
 
         Self {
+            id: VariableId::allocate(),
             node_ids,
             features,
             labels,
             projected_feature_dimension,
             label_to_parent_idx,
-            weight_parents,
             parents,
             require_gradient,
             dims,
         }
     }
 
-    fn weight_for_label(&self, label: &NodeLabel) -> &Weights {
-        let idx = *self
+    fn parent_index_for_label(&self, label: &NodeLabel) -> usize {
+        *self
             .label_to_parent_idx
             .get(label)
-            .unwrap_or_else(|| panic!("Missing weights for label `{}`", label.name()));
-        self.weight_parents[idx].as_ref()
+            .unwrap_or_else(|| panic!("Missing weights for label `{}`", label.name()))
     }
 }
 
 impl Variable for LabelwiseFeatureProjection {
+    fn id(&self) -> VariableId {
+        self.id
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let mut out = Matrix::create(0.0, self.node_ids.len(), self.projected_feature_dimension);
 
         for (row, (&node_id, label)) in self.node_ids.iter().zip(self.labels.iter()).enumerate() {
             let x = self.features.get(node_id as usize);
 
-            let w_tensor = ctx
-                .data(self.weight_for_label(label))
-                .expect("weights not computed");
+            let parent = &self.parents[self.parent_index_for_label(label)];
+            let w_tensor = ctx.data(parent.as_ref()).expect("weights not computed");
             let w = w_tensor
                 .as_any()
                 .downcast_ref::<Matrix>()
@@ -144,23 +152,16 @@ impl Variable for LabelwiseFeatureProjection {
 
         let mut grad_w = Matrix::with_dimensions(parent_tensor.rows(), parent_tensor.cols());
 
-        // Determine which label this parent corresponds to (by identity match).
-        let mut parent_idx = None;
-        for (i, p) in self.parents.iter().enumerate() {
-            if std::ptr::eq(p.as_ref(), parent) {
-                parent_idx = Some(i);
-                break;
-            }
-        }
-        let parent_idx = parent_idx.expect("unknown parent");
+        let parent_id = variable_id(parent);
+        let parent_idx = self
+            .parents
+            .iter()
+            .position(|candidate| variable_id(candidate.as_ref()) == parent_id)
+            .expect("unknown parent");
 
-        // For each batch row that uses this label, accumulate outer product.
+        // Accumulate every batch row whose label uses this weight matrix.
         for (row, (&node_id, label)) in self.node_ids.iter().zip(self.labels.iter()).enumerate() {
-            let idx = *self
-                .label_to_parent_idx
-                .get(label)
-                .expect("label missing from mapping");
-            if idx != parent_idx {
+            if self.parent_index_for_label(label) != parent_idx {
                 continue;
             }
 
@@ -192,5 +193,52 @@ impl Variable for LabelwiseFeatureProjection {
 impl fmt::Display for LabelwiseFeatureProjection {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "LabelwiseFeatureProjection")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::core::ElementSum;
+
+    #[test]
+    fn accumulates_each_label_contribution_once() {
+        for shared in [false, true] {
+            let label_a = NodeLabel::of("A");
+            let label_b = NodeLabel::of("B");
+            let weights_a = Arc::new(Weights::new(Box::new(Matrix::create(1.0, 1, 1))));
+            let weights_b = if shared {
+                weights_a.clone()
+            } else {
+                Arc::new(Weights::new(Box::new(Matrix::create(1.0, 1, 1))))
+            };
+            let projection = Arc::new(LabelwiseFeatureProjection::new(
+                vec![0, 1],
+                Arc::new(HugeObjectArray::from_vec(vec![vec![2.0], vec![3.0]])),
+                [
+                    (label_a.clone(), weights_a.clone()),
+                    (label_b.clone(), weights_b.clone()),
+                ]
+                .into(),
+                1,
+                vec![label_a, label_b],
+            ));
+            let (parent_count, gradient_a, gradient_b) =
+                if shared { (1, 5.0, 5.0) } else { (2, 2.0, 3.0) };
+            assert_eq!(projection.parents().len(), parent_count);
+
+            let loss = ElementSum::new_ref(vec![projection]);
+            let ctx = ComputationContext::new();
+            assert_eq!(ctx.forward(&loss).data(), &[5.0]);
+            ctx.backward(&loss);
+            assert_eq!(
+                ctx.gradient(weights_a.as_ref()).unwrap().data(),
+                &[gradient_a]
+            );
+            assert_eq!(
+                ctx.gradient(weights_b.as_ref()).unwrap().data(),
+                &[gradient_b]
+            );
+        }
     }
 }

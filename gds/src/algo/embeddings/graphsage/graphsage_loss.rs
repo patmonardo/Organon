@@ -6,7 +6,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::functions::Sigmoid;
 use crate::ml::core::relationship_weights::{RelationshipWeights, DEFAULT_VALUE};
 use crate::ml::core::tensor::{Matrix, Scalar, Tensor};
-use crate::ml::core::variable::{Variable, VariableRef};
+use crate::ml::core::variable::{Variable, VariableId, VariableRef};
 use std::fmt;
 use std::sync::Arc;
 
@@ -74,6 +74,10 @@ impl GraphSageLoss {
 }
 
 impl Variable for GraphSageLoss {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let embeddings_tensor = ctx.data(self.parent()).expect("embeddings not computed");
         let embeddings = embeddings_tensor

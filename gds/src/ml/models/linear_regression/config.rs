@@ -137,18 +137,46 @@ impl TrainerConfig for LinearRegressionTrainConfig {
 impl LinearRegressionTrainConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
         crate::config::ValidatedConfig::validate(self.gradient())?;
-        if self.penalty < 0.0 {
-            return Err(ConfigError::InvalidParameter {
-                parameter: "penalty".to_string(),
-                reason: "penalty must be >= 0".to_string(),
-            });
-        }
-        Ok(())
+        validate_penalty(self.penalty)
     }
+}
+
+pub(super) fn validate_penalty(penalty: f64) -> Result<(), ConfigError> {
+    if !penalty.is_finite() || penalty < 0.0 {
+        return Err(ConfigError::InvalidParameter {
+            parameter: "penalty".to_string(),
+            reason: "penalty must be finite and >= 0".to_string(),
+        });
+    }
+    Ok(())
 }
 
 impl crate::config::ValidatedConfig for LinearRegressionTrainConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         LinearRegressionTrainConfig::validate(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn l2_penalty_must_be_finite_and_nonnegative() {
+        for penalty in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+            let config =
+                LinearRegressionTrainConfig::new(GradientDescentConfig::default(), penalty);
+            assert!(matches!(
+                config.validate(),
+                Err(ConfigError::InvalidParameter { parameter, .. }) if parameter == "penalty"
+            ));
+        }
+        for penalty in [0.0, 0.5] {
+            assert!(
+                LinearRegressionTrainConfig::new(GradientDescentConfig::default(), penalty)
+                    .validate()
+                    .is_ok()
+            );
+        }
     }
 }

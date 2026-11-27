@@ -72,16 +72,22 @@ impl GradientDescentConfig {
                 reason: "maxEpochs must be >= minEpochs".to_string(),
             });
         }
-        if self.learning_rate <= 0.0 {
+        if self.patience == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "learningRate".to_string(),
-                reason: "learningRate must be > 0".to_string(),
+                parameter: "patience".to_string(),
+                reason: "patience must be >= 1".to_string(),
             });
         }
-        if self.tolerance < 0.0 {
+        if !self.learning_rate.is_finite() || self.learning_rate <= 0.0 {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "learningRate".to_string(),
+                reason: "learningRate must be finite and > 0".to_string(),
+            });
+        }
+        if !self.tolerance.is_finite() || self.tolerance < 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "tolerance".to_string(),
-                reason: "tolerance must be >= 0".to_string(),
+                reason: "tolerance must be finite and >= 0".to_string(),
             });
         }
         Ok(())
@@ -104,5 +110,26 @@ impl Default for GradientDescentConfig {
             tolerance: 1e-3,
             learning_rate: 0.001,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_zero_patience_and_nonfinite_settings() {
+        let builder = GradientDescentConfig::builder;
+        let bad_configs = [
+            builder().patience(0).build().unwrap(),
+            builder().learning_rate(f64::INFINITY).build().unwrap(),
+            builder().learning_rate(f64::NAN).build().unwrap(),
+            builder().tolerance(f64::INFINITY).build().unwrap(),
+            builder().tolerance(f64::NAN).build().unwrap(),
+        ];
+        for config in bad_configs {
+            assert!(config.validate().is_err());
+        }
+        assert!(GradientDescentConfig::default().validate().is_ok());
     }
 }

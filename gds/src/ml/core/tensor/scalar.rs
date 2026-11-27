@@ -3,7 +3,7 @@
 //! This directly mirrors Java's `Scalar extends Tensor<Scalar>` pattern.
 //! Contains data and dimensions directly, not wrapped in TensorData.
 
-use super::tensor::Tensor;
+use super::tensor::{equal_within_tolerance, Tensor};
 use crate::ml::core::dimensions;
 use crate::ml::core::size_in_bytes;
 
@@ -113,7 +113,7 @@ impl Tensor for Scalar {
 
     fn equals(&self, other: &dyn Tensor, tolerance: f64) -> bool {
         if let Some(other_scalar) = other.as_any().downcast_ref::<Scalar>() {
-            (self.value() - other_scalar.value()).abs() <= tolerance
+            equal_within_tolerance(self.value(), other_scalar.value(), tolerance)
         } else {
             false
         }

@@ -40,7 +40,8 @@ pub trait Tensor: fmt::Debug + fmt::Display + Send + Sync {
         self.data().iter().sum()
     }
 
-    /// Check equality with tolerance.
+    /// Compare finite values within tolerance. Infinities match only with the same sign,
+    /// and NaN never compares equal.
     fn equals(&self, other: &dyn Tensor, tolerance: f64) -> bool;
 
     /// Get short description for display.
@@ -72,8 +73,46 @@ pub trait Tensor: fmt::Debug + fmt::Display + Send + Sync {
     fn add_inplace(&mut self, other: &dyn Tensor);
 }
 
+pub(super) fn equal_within_tolerance(left: f64, right: f64, tolerance: f64) -> bool {
+    if left.is_finite() && right.is_finite() {
+        (left - right).abs() <= tolerance
+    } else {
+        left == right && tolerance >= 0.0
+    }
+}
+
 /// Helper function to calculate size in bytes.
 pub fn size_in_bytes(dimensions: &[usize]) -> usize {
     let total_elements: usize = dimensions.iter().product();
     total_elements * std::mem::size_of::<f64>()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Tensor;
+    use crate::ml::core::{Matrix, Scalar, Vector};
+
+    #[test]
+    fn tolerance_equality_handles_nonfinite_values_consistently() {
+        let make_tensors: [fn(f64) -> Box<dyn Tensor>; 3] = [
+            |value| Box::new(Scalar::new(value)),
+            |value| Box::new(Vector::new(vec![value])),
+            |value| Box::new(Matrix::create(value, 1, 1)),
+        ];
+        for make in make_tensors {
+            let positive = make(f64::INFINITY);
+            let negative = make(f64::NEG_INFINITY);
+            let nan = make(f64::NAN);
+            let finite = make(1.0);
+            assert!(positive.equals(make(f64::INFINITY).as_ref(), 0.0));
+            assert!(negative.equals(make(f64::NEG_INFINITY).as_ref(), 0.0));
+            assert!(!positive.equals(negative.as_ref(), f64::INFINITY));
+            assert!(!positive.equals(finite.as_ref(), f64::INFINITY));
+            assert!(!nan.equals(nan.as_ref(), 0.0));
+            assert!(!nan.equals(finite.as_ref(), 0.0));
+            assert!(!finite.equals(nan.as_ref(), 0.0));
+            assert!(finite.equals(make(1.5).as_ref(), 0.5));
+            assert!(!finite.equals(make(1.5).as_ref(), 0.25));
+        }
+    }
 }

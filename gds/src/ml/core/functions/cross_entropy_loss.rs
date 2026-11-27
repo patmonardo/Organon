@@ -17,7 +17,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{size_in_bytes, Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 const PREDICTED_PROBABILITY_THRESHOLD: f64 = 1e-50;
@@ -166,6 +166,10 @@ impl CrossEntropyLoss {
 // This matches Java's inheritance where CrossEntropyLoss extends AbstractVariable.
 
 impl Variable for CrossEntropyLoss {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Compute cross entropy loss.
     /// L = -1/n * Σ w_c * log(p_c)
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {

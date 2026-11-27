@@ -8,7 +8,7 @@
 //! This matches Java's inheritance: MatrixMultiplyWithTransposedSecondOperand extends AbstractVariable<Matrix>
 //!
 //! - AbstractVariable provides: dimensions, parents, require_gradient tracking
-//! - This function adds: A, B operands and Ax=b computation logic
+//! - This function computes A * B^T and the gradients for its operands
 //! - Delegates Variable trait methods to inner AbstractVariable
 
 use crate::ml::core::dimensions::{self, COLUMNS_INDEX, ROWS_INDEX};
@@ -16,16 +16,14 @@ use crate::ml::core::size_in_bytes;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Matrix multiplication where the second operand is transposed: A * B^T
 ///
 /// For dimensions (m, n) x (p, n)^T = (m, n) x (n, p) = (m, p)
 ///
-/// This is the core linear algebra operation for solving Ax=b systems!
-///
-/// Note: Parents A and B are stored in base.parents(). Access via a() and b() helpers.
+/// A shared operand is registered once as a parent and receives both gradient contributions.
 pub struct MatrixMultiplyWithTransposedSecondOperand {
     base: AbstractVariable, // COMPOSITION: wraps shared Variable logic
 }
@@ -46,7 +44,12 @@ impl MatrixMultiplyWithTransposedSecondOperand {
 
         // Result dimensions: (m, n) x (p, n)^T = (m, p)
         let dimensions = dimensions::matrix(a.dimension(ROWS_INDEX), b.dimension(ROWS_INDEX));
-        let base = AbstractVariable::new(vec![a, b], dimensions);
+        let parents = if a.id() == b.id() {
+            vec![a]
+        } else {
+            vec![a, b]
+        };
+        let base = AbstractVariable::new(parents, dimensions);
         Self { base }
     }
 
@@ -57,7 +60,11 @@ impl MatrixMultiplyWithTransposedSecondOperand {
 
     /// Get parent B (second operand).
     fn b(&self) -> &dyn Variable {
-        self.base.parents()[1].as_ref()
+        self.base
+            .parents()
+            .last()
+            .expect("Missing operands")
+            .as_ref()
     }
 
     /// Factory method.
@@ -91,44 +98,6 @@ impl MatrixMultiplyWithTransposedSecondOperand {
             b.dimension(COLUMNS_INDEX)
         );
     }
-
-    // ========================================================================
-    // Gradient Helpers
-    // ========================================================================
-
-    /// Gradient with respect to A.
-    fn gradient_for_a(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
-        let gradient_data = ctx.gradient(self).expect("Gradient not computed");
-        let gradient = gradient_data
-            .as_any()
-            .downcast_ref::<Matrix>()
-            .expect("Gradient must be Matrix");
-
-        let b_tensor = ctx.data(self.b()).expect("B data not computed");
-        let b_data = b_tensor
-            .as_any()
-            .downcast_ref::<Matrix>()
-            .expect("B must be Matrix");
-
-        Box::new(gradient.multiply(b_data))
-    }
-
-    /// Gradient with respect to B.
-    fn gradient_for_b(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
-        let gradient_data = ctx.gradient(self).expect("Gradient not computed");
-        let gradient = gradient_data
-            .as_any()
-            .downcast_ref::<Matrix>()
-            .expect("Gradient must be Matrix");
-
-        let a_tensor = ctx.data(self.a()).expect("A data not computed");
-        let a_data = a_tensor
-            .as_any()
-            .downcast_ref::<Matrix>()
-            .expect("A must be Matrix");
-
-        Box::new(gradient.multiply_trans_a(a_data))
-    }
 }
 
 // ============================================================================
@@ -141,6 +110,10 @@ impl MatrixMultiplyWithTransposedSecondOperand {
 // This matches Java's inheritance where MatrixMultiply extends AbstractVariable.
 
 impl Variable for MatrixMultiplyWithTransposedSecondOperand {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Compute A * B^T.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let a_tensor = ctx.data(self.a()).expect("A data not computed");
@@ -160,12 +133,36 @@ impl Variable for MatrixMultiplyWithTransposedSecondOperand {
 
     /// Compute gradient with respect to parent (A or B).
     fn gradient(&self, parent: &dyn Variable, ctx: &ComputationContext) -> Box<dyn Tensor> {
-        if std::ptr::eq(parent, self.a()) {
-            self.gradient_for_a(ctx)
-        } else if std::ptr::eq(parent, self.b()) {
-            self.gradient_for_b(ctx)
+        let a = self.a();
+        let b = self.b();
+        let is_left_operand = parent.id() == a.id();
+        let other_operand = if is_left_operand {
+            b
+        } else if parent.id() == b.id() {
+            a
         } else {
             panic!("Gradient requested for unknown parent");
+        };
+
+        let upstream = ctx.gradient(self).expect("Gradient not computed");
+        let upstream = upstream
+            .as_any()
+            .downcast_ref::<Matrix>()
+            .expect("Gradient must be Matrix");
+        let operand_data = ctx.data(other_operand).expect("Operand data not computed");
+        let operand = operand_data
+            .as_any()
+            .downcast_ref::<Matrix>()
+            .expect("Operand must be Matrix");
+
+        if is_left_operand {
+            let mut gradient = upstream.multiply(operand);
+            if a.id() == b.id() {
+                gradient.add_inplace(&upstream.multiply_trans_a(operand));
+            }
+            Box::new(gradient)
+        } else {
+            Box::new(upstream.multiply_trans_a(operand))
         }
     }
 
@@ -201,5 +198,67 @@ impl fmt::Display for MatrixMultiplyWithTransposedSecondOperand {
             self.base.render_dimensions(),
             self.require_gradient()
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::core::{Constant, MeanSquareError, Weights};
+    use std::sync::Arc;
+
+    #[test]
+    fn shared_operand_accumulates_both_gradients_once() {
+        let values = vec![1.0, 2.0, 3.0, 4.0];
+        let weights = Arc::new(Weights::new(Box::new(Matrix::new(values.clone(), 2, 2))));
+        let product =
+            MatrixMultiplyWithTransposedSecondOperand::new_ref(weights.clone(), weights.clone());
+        assert_eq!(product.parents().len(), 1);
+        let target = Arc::new(Constant::matrix(vec![5.0, 9.0, 11.0, 25.0], 2, 2));
+        let loss = MeanSquareError::new_ref(Arc::new(product), target);
+        let ctx = ComputationContext::new();
+        assert_eq!(ctx.forward(&loss).data(), &[1.0]);
+        ctx.backward(&loss);
+
+        let gradient = ctx.gradient(weights.as_ref()).unwrap();
+        assert_eq!(gradient.data(), &[3.0, 4.0, 1.0, 2.0]);
+
+        let step = 1e-6;
+        for (index, value) in values.into_iter().enumerate() {
+            weights
+                .borrow_matrix_mut()
+                .set_data_at_flat(index, value + step);
+            let plus = ComputationContext::new().forward(&loss).data()[0];
+            weights
+                .borrow_matrix_mut()
+                .set_data_at_flat(index, value - step);
+            let minus = ComputationContext::new().forward(&loss).data()[0];
+            weights.borrow_matrix_mut().set_data_at_flat(index, value);
+            let estimated = (plus - minus) / (2.0 * step);
+            assert!((gradient.data()[index] - estimated).abs() < 1e-8);
+        }
+    }
+
+    #[test]
+    fn distinct_operands_receive_their_own_gradients() {
+        let matrix = Matrix::new(vec![1.0, 2.0, 3.0, 4.0], 2, 2);
+        let a = Arc::new(Weights::new(Box::new(matrix.clone())));
+        let b = Arc::new(Weights::new(Box::new(matrix)));
+        let product = MatrixMultiplyWithTransposedSecondOperand::new_ref(a.clone(), b.clone());
+        assert_eq!(product.parents().len(), 2);
+        let target = Arc::new(Constant::matrix(vec![5.0, 9.0, 11.0, 25.0], 2, 2));
+        let loss = MeanSquareError::new_ref(Arc::new(product), target);
+        let ctx = ComputationContext::new();
+        assert_eq!(ctx.forward(&loss).data(), &[1.0]);
+        ctx.backward(&loss);
+
+        assert_eq!(
+            ctx.gradient(a.as_ref()).unwrap().data(),
+            &[3.0, 4.0, 0.0, 0.0]
+        );
+        assert_eq!(
+            ctx.gradient(b.as_ref()).unwrap().data(),
+            &[0.0, 0.0, 1.0, 2.0]
+        );
     }
 }

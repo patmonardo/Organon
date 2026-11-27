@@ -82,18 +82,24 @@ pub struct ClassAwareTrainerConfig {
 impl ClassAwareTrainerConfig {
     /// Initialize class weights based on number of classes
     pub fn initialize_class_weights(&self, number_of_classes: usize) -> Vec<f64> {
-        if self.class_weights.is_empty() {
-            vec![1.0; number_of_classes]
-        } else {
-            if self.class_weights.len() != number_of_classes {
-                panic!(
-                    "The classWeights list {:?} has {} entries, but it should have {} entries instead, which is the number of classes.",
-                    self.class_weights,
-                    self.class_weights.len(),
-                    number_of_classes
-                );
-            }
-            self.class_weights.clone()
-        }
+        initialize_class_weights(self.class_weights.clone(), number_of_classes)
     }
+}
+
+pub(crate) fn initialize_class_weights(
+    class_weights: Vec<f64>,
+    number_of_classes: usize,
+) -> Vec<f64> {
+    if class_weights.is_empty() {
+        return vec![1.0; number_of_classes];
+    }
+    if class_weights.len() != number_of_classes {
+        panic!(
+            "The classWeights list {:?} has {} entries, but it should have {} entries instead, which is the number of classes.",
+            class_weights,
+            class_weights.len(),
+            number_of_classes
+        );
+    }
+    class_weights
 }

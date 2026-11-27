@@ -25,7 +25,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Mean square error loss function.
@@ -77,6 +77,10 @@ impl MeanSquareError {
 }
 
 impl Variable for MeanSquareError {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let predicted_data = ctx
             .data(self.predictions())

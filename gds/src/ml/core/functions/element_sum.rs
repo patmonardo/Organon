@@ -6,13 +6,14 @@
 use crate::ml::core::dimensions;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Scalar, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Sums all elements across multiple parent tensors into a scalar.
 ///
 /// Corresponds to ElementSum in Java GDS.
 pub struct ElementSum {
+    id: VariableId,
     parents: Vec<VariableRef>,
     dimensions: Vec<usize>,
     require_gradient: bool,
@@ -26,6 +27,7 @@ impl ElementSum {
     pub fn new_ref(parents: Vec<VariableRef>) -> Self {
         let require_gradient = parents.iter().any(|p| p.require_gradient());
         Self {
+            id: VariableId::allocate(),
             parents,
             dimensions: dimensions::scalar(),
             require_gradient,
@@ -34,6 +36,10 @@ impl ElementSum {
 }
 
 impl Variable for ElementSum {
+    fn id(&self) -> VariableId {
+        self.id
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let mut sum = 0.0;
         for parent in &self.parents {

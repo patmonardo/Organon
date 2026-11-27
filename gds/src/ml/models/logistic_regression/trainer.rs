@@ -3,7 +3,7 @@ use super::config::LogisticRegressionTrainConfig;
 use super::data::LogisticRegressionData;
 use super::objective::LogisticRegressionObjective;
 use crate::collections::HugeIntArray;
-use crate::ml::core::batch::consecutive_with_batch_size;
+use crate::ml::core::batch::from_array;
 use crate::ml::gradient_descent::GradientDescentConfig;
 use crate::ml::gradient_descent::Training;
 use crate::ml::models::Classifier;
@@ -69,10 +69,7 @@ impl ClassifierTrainer for LogisticRegressionTrainer {
             features,
             labels_arc,
             self.train_config.focus_weight,
-            self.train_config
-                .class_weights
-                .clone()
-                .unwrap_or_else(|| vec![1.0; self.number_of_classes]),
+            self.train_config.class_weights.clone().unwrap_or_default(),
         );
 
         let training = Training::new(
@@ -87,11 +84,98 @@ impl ClassifierTrainer for LogisticRegressionTrainer {
             Arc::clone(&self._termination_flag),
         );
 
-        let queue_supplier =
-            || consecutive_with_batch_size(train_set.len() as u64, self.train_config.batch_size);
+        let queue_supplier = || from_array(Arc::clone(train_set), self.train_config.batch_size);
 
         training.train(&objective, queue_supplier, self.concurrency);
 
         Box::new(classifier)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct UnitFeatures;
+
+    impl Features for UnitFeatures {
+        fn size(&self) -> usize {
+            4
+        }
+
+        fn get(&self, _: usize) -> &[f64] {
+            &[1.0]
+        }
+    }
+
+    #[test]
+    fn trains_only_on_selected_node_ids() {
+        let config = LogisticRegressionTrainConfig {
+            max_epochs: 8,
+            learning_rate: 0.2,
+            ..Default::default()
+        };
+        let trainer =
+            LogisticRegressionTrainer::new(config, 2, false, Arc::new(RwLock::new(false)), 1);
+        let labels = HugeIntArray::from_vec(vec![0, 0, 1, 1]);
+        for (class_id, ids) in [vec![0, 1], vec![2, 3]].into_iter().enumerate() {
+            let classifier = trainer.train(&UnitFeatures, &labels, &Arc::new(ids));
+            assert!(classifier.predict_probabilities(&[1.0])[class_id] > 0.9);
+        }
+    }
+
+    #[test]
+    fn default_class_weights_allow_unlabeled_nodes_outside_the_selection() {
+        let labels = HugeIntArray::from_vec(vec![-1, -1, 1, 1]);
+        let selected = Arc::new(vec![2, 3]);
+        let train = |class_weights| {
+            let config = LogisticRegressionTrainConfig {
+                class_weights,
+                max_epochs: 8,
+                learning_rate: 0.2,
+                ..Default::default()
+            };
+            let trainer =
+                LogisticRegressionTrainer::new(config, 2, false, Arc::new(RwLock::new(false)), 1);
+            trainer
+                .train(&UnitFeatures, &labels, &selected)
+                .predict_probabilities(&[1.0])
+        };
+        let explicit = train(Some(vec![1.0, 1.0]));
+        assert!(explicit[1] > 0.9);
+        assert_eq!(train(None), explicit);
+        assert_eq!(train(Some(vec![])), explicit);
+    }
+
+    #[test]
+    #[should_panic(expected = "classWeights list [1.0] has 1 entries, but it should have 2")]
+    fn rejects_wrong_weight_count_before_evaluating_any_batch() {
+        let config = LogisticRegressionTrainConfig {
+            class_weights: Some(vec![1.0]),
+            ..Default::default()
+        };
+        let trainer =
+            LogisticRegressionTrainer::new(config, 2, false, Arc::new(RwLock::new(false)), 1);
+        trainer.train(
+            &UnitFeatures,
+            &HugeIntArray::from_vec(vec![0; 4]),
+            &Arc::new(vec![]),
+        );
+    }
+
+    #[test]
+    #[should_panic(
+        expected = "Invalid class label -1 for selected node 2; expected a class in 0..2"
+    )]
+    fn rejects_negative_labels_on_selected_nodes() {
+        let trainer = LogisticRegressionTrainer::new(
+            LogisticRegressionTrainConfig::default(),
+            2,
+            false,
+            Arc::new(RwLock::new(false)),
+            1,
+        );
+        let labels = HugeIntArray::from_vec(vec![0, 0, -1, 1]);
+        trainer.train(&UnitFeatures, &labels, &Arc::new(vec![2, 3]));
     }
 }

@@ -1,7 +1,7 @@
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::Tensor;
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 
 /// Abstract base for variables with a single parent.
 ///
@@ -49,6 +49,10 @@ impl SingleParentVariable {
 }
 
 impl Variable for SingleParentVariable {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Apply: Must be implemented by concrete subclasses.
     fn apply(&self, _ctx: &ComputationContext) -> Box<dyn Tensor> {
         panic!("SingleParentVariable is abstract; implement apply() in a concrete type")

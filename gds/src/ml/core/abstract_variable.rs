@@ -1,10 +1,9 @@
 //! Abstract variable base implementation for ML in GDS.
 //!
 //! Translated from Java GDS ml-core AbstractVariable.java.
-//! This is a literal 1:1 translation following repository translation policy.
 
 use crate::ml::core::dimensions;
-use crate::ml::core::VariableRef;
+use crate::ml::core::{VariableId, VariableRef};
 use std::fmt;
 
 /// Error type for functions that are not actually functions (like constants).
@@ -25,6 +24,7 @@ impl std::error::Error for NotAFunctionException {}
 /// parent tracking, dimension handling, and gradient requirements while
 /// leaving function-specific behaviour to concrete types.
 pub struct AbstractVariable {
+    id: VariableId,
     parents: Vec<VariableRef>,
     dimensions: Vec<usize>,
     require_gradient: bool,
@@ -43,11 +43,7 @@ impl fmt::Debug for AbstractVariable {
 impl AbstractVariable {
     pub fn new(parents: Vec<VariableRef>, dimensions: Vec<usize>) -> Self {
         let require_gradient = Self::any_parent_requires_gradient(&parents);
-        Self {
-            parents,
-            dimensions,
-            require_gradient,
-        }
+        Self::with_gradient_requirement(parents, dimensions, require_gradient)
     }
 
     /// Convenience constructor for leaf variables that control the gradient flag.
@@ -57,10 +53,15 @@ impl AbstractVariable {
         require_gradient: bool,
     ) -> Self {
         Self {
+            id: VariableId::allocate(),
             parents,
             dimensions,
             require_gradient,
         }
+    }
+
+    pub fn id(&self) -> VariableId {
+        self.id
     }
 
     pub fn parents(&self) -> &[VariableRef] {

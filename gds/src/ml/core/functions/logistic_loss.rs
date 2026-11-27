@@ -7,7 +7,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Logistic loss function combining logistic regression prediction and cross-entropy loss.
@@ -177,8 +177,8 @@ impl LogisticLoss {
         let number_of_examples = target_vector.length();
 
         for idx in 0..number_of_examples {
-            // pred_vector is Matrix, so use (row, col) indexing
-            let error_per_example = (pred_vector.data_at(idx, 0) - target_vector.data_at(idx))
+            let error_per_example = (Tensor::data_at(pred_vector, idx)
+                - target_vector.data_at(idx))
                 / number_of_examples as f64;
             for feature in 0..feature_count {
                 gradient.add_data_at(
@@ -220,8 +220,7 @@ impl LogisticLoss {
 
         let mut total_error = 0.0;
         for idx in 0..number_of_examples {
-            // pred_vector is Matrix, so use (row, col) indexing
-            let error_per_example = pred_vector.data_at(idx, 0) - target_vector.data_at(idx);
+            let error_per_example = Tensor::data_at(pred_vector, idx) - target_vector.data_at(idx);
             total_error += self_gradient * error_per_example;
         }
 
@@ -231,6 +230,10 @@ impl LogisticLoss {
 }
 
 impl Variable for LogisticLoss {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         ctx.forward(self.predictions.as_ref());
 
@@ -252,8 +255,7 @@ impl Variable for LogisticLoss {
 
         let mut result = 0.0;
         for idx in 0..number_of_examples {
-            // pred_vector is Matrix, so use (row, col) indexing
-            let predicted = pred_vector.data_at(idx, 0);
+            let predicted = Tensor::data_at(pred_vector, idx);
             let target = target_vector.data_at(idx);
             let v1 = target * predicted.ln();
             let v2 = (1.0 - target) * (1.0 - predicted).ln();

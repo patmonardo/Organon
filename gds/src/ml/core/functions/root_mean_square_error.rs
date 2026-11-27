@@ -29,7 +29,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Scalar, Tensor, Vector};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Root mean square error loss function.
@@ -76,6 +76,10 @@ impl RootMeanSquareError {
 }
 
 impl Variable for RootMeanSquareError {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let predictions_data = ctx
             .data(self.predictions())

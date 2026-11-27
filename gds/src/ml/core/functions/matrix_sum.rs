@@ -15,7 +15,7 @@ use crate::ml::core::dimensions::{COLUMNS_INDEX, ROWS_INDEX};
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Sums multiple matrices element-wise.
@@ -78,6 +78,10 @@ impl MatrixSum {
 // This matches Java's inheritance where MatrixSum extends AbstractVariable.
 
 impl Variable for MatrixSum {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     /// Sum all parent matrices element-wise.
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let rows = self.base.dimension(ROWS_INDEX);

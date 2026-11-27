@@ -8,7 +8,7 @@ use crate::ml::core::subgraph::BatchNeighbors;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{Matrix, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// Computes the mean of node features and their neighbors' features.
@@ -34,7 +34,7 @@ impl MultiMean {
         );
 
         let dimensions = vec![sub_graph.batch_size(), parent.dimension(COLUMNS_INDEX)];
-        let base = AbstractVariable::with_gradient_requirement(vec![parent], dimensions, true);
+        let base = AbstractVariable::new(vec![parent], dimensions);
 
         Self { base, sub_graph }
     }
@@ -90,6 +90,10 @@ impl MultiMean {
 }
 
 impl Variable for MultiMean {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let parent_tensor = ctx.data(self.parent()).expect("Parent data not computed");
         let parent_data = parent_tensor
@@ -107,10 +111,10 @@ impl Variable for MultiMean {
             let neighbors = self.sub_graph.neighbors(batch_node_id);
             let denom = (neighbors.len() + 1) as f64;
 
-            // Initialize with node's own features (weighted by 1.0)
+            // Divide each contribution before adding it, as in Java.
             for col in 0..cols {
                 let source_col_entry = parent_data.data_at(batch_node_id, col);
-                result_means.add_data_at(batch_idx, col, source_col_entry);
+                result_means.add_data_at(batch_idx, col, source_col_entry / denom);
             }
 
             // Add weighted neighbor features
@@ -120,14 +124,8 @@ impl Variable for MultiMean {
                 for col in 0..cols {
                     let neighbor_col_data =
                         parent_data.data_at(neighbor, col) * relationship_weight;
-                    result_means.add_data_at(batch_idx, col, neighbor_col_data);
+                    result_means.add_data_at(batch_idx, col, neighbor_col_data / denom);
                 }
-            }
-
-            // Divide by denominator once for the entire row
-            for col in 0..cols {
-                let current_value = result_means.data_at(batch_idx, col);
-                result_means.set_data_at(batch_idx, col, current_value / denom);
             }
         }
 

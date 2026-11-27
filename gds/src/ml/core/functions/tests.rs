@@ -388,6 +388,118 @@ mod cross_entropy_loss_tests {
 }
 
 #[cfg(test)]
+mod logistic_loss_tests {
+    use crate::ml::core::{ComputationContext, Constant, LogisticLoss, Variable, Weights};
+
+    #[test]
+    fn loss_and_gradients_accept_row_and_column_predictions() {
+        for (rows, cols) in [(1, 2), (2, 1)] {
+            let loss = LogisticLoss::new_with_bias(
+                Box::new(Weights::of_matrix(1, 2)),
+                Box::new(Weights::of_scalar(0.0)),
+                Box::new(Constant::matrix(vec![0.25, 0.5], rows, cols)),
+                Box::new(Constant::matrix(vec![1.0, 2.0, 3.0, 4.0], 2, 2)),
+                Box::new(Constant::vector(vec![0.0, 1.0])),
+            );
+            let ctx = ComputationContext::new();
+            let expected_loss = -(0.75_f64.ln() + 0.5_f64.ln()) / 2.0;
+            assert!((ctx.forward(&loss).data()[0] - expected_loss).abs() < 1e-10);
+
+            ctx.backward(&loss);
+            let weights_gradient = ctx.gradient(loss.parents()[0].as_ref()).unwrap();
+            let bias_gradient = ctx.gradient(loss.parents()[1].as_ref()).unwrap();
+            assert_eq!(weights_gradient.data(), &[-0.625, -0.75]);
+            assert_eq!(bias_gradient.data(), &[-0.125]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod multi_mean_tests {
+    use crate::ml::core::{
+        ClosureRelationshipWeights, ComputationContext, Constant, Matrix, MultiMean, SubGraph,
+        Variable, Weights, UNWEIGHTED,
+    };
+    use std::sync::Arc;
+
+    #[test]
+    fn divides_before_accumulating_large_features() {
+        let graph = SubGraph::new(
+            vec![0],
+            vec![10, 20],
+            vec![vec![1]],
+            Arc::new(UNWEIGHTED),
+            false,
+        );
+        let features = Constant::matrix(vec![1e308, 1e308], 2, 1);
+        let mean = MultiMean::new(Box::new(features), Box::new(graph));
+
+        assert!(!mean.require_gradient());
+        assert_eq!(ComputationContext::new().forward(&mean).data(), &[1e308]);
+    }
+
+    #[test]
+    fn weights_neighbor_values_and_gradients() {
+        let relationship_weights = ClosureRelationshipWeights::new(|_, _, _| 2.0);
+        let graph = SubGraph::new(
+            vec![0],
+            vec![10, 20],
+            vec![vec![1]],
+            Arc::new(relationship_weights),
+            true,
+        );
+        let features = Arc::new(Weights::new(Box::new(Matrix::new(vec![6.0, 10.0], 2, 1))));
+        let mean = MultiMean::new_ref(features.clone(), Box::new(graph));
+        let ctx = ComputationContext::new();
+
+        assert_eq!(ctx.forward(&mean).data(), &[13.0]);
+        ctx.backward(&mean);
+        assert_eq!(ctx.gradient(features.as_ref()).unwrap().data(), &[0.5, 1.0]);
+    }
+}
+
+#[cfg(test)]
+mod graph_function_gradient_tests {
+    use crate::ml::core::{
+        ComputationContext, Constant, ElementWiseMax, Matrix, Slice, SubGraph, Variable,
+        VariableRef, Weights, UNWEIGHTED,
+    };
+    use std::sync::Arc;
+
+    #[test]
+    fn slice_and_max_pool_inherit_gradient_eligibility() {
+        let features = Matrix::new(vec![1.0, 5.0, 3.0], 3, 1);
+        let constant: VariableRef = Arc::new(Constant::new(Box::new(features.clone())));
+        let trainable: VariableRef = Arc::new(Weights::new(Box::new(features)));
+
+        for (parent, requires_gradient) in [(constant, false), (trainable, true)] {
+            let graph = SubGraph::new(
+                vec![0],
+                vec![10, 20, 30],
+                vec![vec![1, 2]],
+                Arc::new(UNWEIGHTED),
+                false,
+            );
+            let operations: [Box<dyn Variable>; 2] = [
+                Box::new(Slice::new_ref(parent.clone(), vec![1])),
+                Box::new(ElementWiseMax::new_ref(parent.clone(), Box::new(graph))),
+            ];
+
+            for operation in operations {
+                assert_eq!(operation.require_gradient(), requires_gradient);
+                let ctx = ComputationContext::new();
+                assert_eq!(ctx.forward(operation.as_ref()).data(), &[5.0]);
+                if requires_gradient {
+                    ctx.backward(operation.as_ref());
+                    let gradient = ctx.gradient(parent.as_ref()).unwrap();
+                    assert_eq!(gradient.data(), &[0.0, 1.0, 0.0]);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
 mod reduced_cross_entropy_loss_tests {
     use crate::ml::core::functions::{Constant, ReducedCrossEntropyLoss};
     use crate::ml::core::ComputationContext;

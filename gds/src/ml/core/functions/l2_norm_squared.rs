@@ -7,7 +7,7 @@ use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;
 use crate::ml::core::ComputationContext;
 use crate::ml::core::{size_in_bytes, Scalar, Tensor};
-use crate::ml::core::{Variable, VariableRef};
+use crate::ml::core::{Variable, VariableId, VariableRef};
 use std::fmt;
 
 /// L2 norm squared of a tensor.
@@ -56,6 +56,10 @@ impl L2NormSquared {
 }
 
 impl Variable for L2NormSquared {
+    fn id(&self) -> VariableId {
+        self.base.id()
+    }
+
     fn apply(&self, ctx: &ComputationContext) -> Box<dyn Tensor> {
         let parent_matrix = ctx
             .data(self.parent.as_ref())
