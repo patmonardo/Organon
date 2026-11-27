@@ -181,3 +181,68 @@ impl NegativeSampler for RandomNegativeSampler {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::splitting::InMemoryRelationshipsBuilder;
+    use crate::projection::{Orientation, RelationshipType};
+    use crate::types::graph::id_map::SimpleIdMap;
+    use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+    use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
+
+    #[test]
+    fn seeded_negative_pairs_are_unique_across_train_and_test() {
+        for directed in [true, false] {
+            let graph = DefaultGraphStore::random(&RandomGraphConfig {
+                node_count: 3,
+                relationships: vec![RandomRelationshipConfig::new("REL", 0.0)],
+                directed,
+                seed: Some(42),
+                ..Default::default()
+            })
+            .unwrap()
+            .get_graph();
+            assert_eq!(graph.characteristics().is_undirected(), !directed);
+            let ids: Arc<dyn IdMap> = Arc::new(SimpleIdMap::from_original_ids([0, 1, 2]));
+            let sampler = RandomNegativeSampler::new(graph, 3, 3, ids.clone(), ids, Some(42));
+            let sample = || {
+                let mut test = InMemoryRelationshipsBuilder::new(
+                    RelationshipType::of("TEST"),
+                    Orientation::Natural,
+                    None,
+                );
+                let mut train = InMemoryRelationshipsBuilder::new(
+                    RelationshipType::of("TRAIN"),
+                    Orientation::Natural,
+                    None,
+                );
+                sampler.produce_negative_samples(&mut test, &mut train);
+                let pairs = |builder: InMemoryRelationshipsBuilder| {
+                    builder
+                        .sources()
+                        .iter()
+                        .copied()
+                        .zip(builder.targets().iter().copied())
+                        .collect::<Vec<_>>()
+                };
+                (pairs(test), pairs(train))
+            };
+            let (test, train) = sample();
+            assert_eq!((test.clone(), train.clone()), sample());
+            assert!(!test.is_empty() && !train.is_empty());
+
+            let mut seen = HashSet::new();
+            for (source, target) in test.into_iter().chain(train) {
+                assert_ne!(source, target);
+                let pair = if !directed && source > target {
+                    (target, source)
+                } else {
+                    (source, target)
+                };
+                assert!(seen.insert(pair), "duplicate negative pair {pair:?}");
+            }
+            assert_eq!(seen.len(), if directed { 6 } else { 3 });
+        }
+    }
+}

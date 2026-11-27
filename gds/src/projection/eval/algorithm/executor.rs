@@ -25,6 +25,7 @@
 //! - Simpler error handling with Result types
 
 use crate::core::LogLevel;
+use crate::types::graph_store::DefaultGraphStore;
 use crate::types::prelude::GraphStore;
 use serde_json::Value as JsonValue;
 use std::sync::Arc;
@@ -83,6 +84,24 @@ impl ProcedureExecutor {
         algorithm: &mut A,
         config_input: &JsonValue,
     ) -> Result<A::Output, ExecutorError> {
+        self.compute_inner(algorithm, config_input, None)
+    }
+
+    pub(crate) fn compute_on_graph<A: AlgorithmSpec>(
+        &mut self,
+        algorithm: &mut A,
+        config_input: &JsonValue,
+        graph_store: &mut DefaultGraphStore,
+    ) -> Result<A::Output, ExecutorError> {
+        self.compute_inner(algorithm, config_input, Some(graph_store))
+    }
+
+    fn compute_inner<A: AlgorithmSpec>(
+        &mut self,
+        algorithm: &mut A,
+        config_input: &JsonValue,
+        graph_store: Option<&mut DefaultGraphStore>,
+    ) -> Result<A::Output, ExecutorError> {
         let algo_name = algorithm.name().to_string();
         let graph_name = algorithm.graph_name().to_string();
 
@@ -119,28 +138,36 @@ impl ProcedureExecutor {
 
         // Step 5: Load graph from catalog
         let load_start = Instant::now();
-        let mut graph_store = self.context.load_graph(&graph_name)?;
+        let mut loaded_graph = if graph_store.is_none() {
+            Some(self.context.load_graph(&graph_name)?)
+        } else {
+            None
+        };
+        let graph = graph_store
+            .as_deref()
+            .or(loaded_graph.as_deref())
+            .expect("execution graph");
         let load_time = load_start.elapsed();
 
         self.context.log(
             LogLevel::Info,
             &format!(
                 "Graph loaded: {} nodes, {} rels ({}ms)",
-                graph_store.node_count(),
-                graph_store.relationship_count(),
+                graph.node_count(),
+                graph.relationship_count(),
                 load_time.as_millis()
             ),
         );
 
         // Check for empty graph
-        if graph_store.node_count() == 0 {
+        if graph.node_count() == 0 {
             self.context
                 .log(LogLevel::Warn, "Graph is empty, skipping computation");
 
             let empty_result = ComputationResult::new(
                 // Algorithm needs to handle empty case
                 algorithm
-                    .execute(graph_store.as_ref(), &config, &self.context)?
+                    .execute(graph, &config, &self.context)?
                     .into_result(),
                 std::time::Duration::ZERO,
             )
@@ -153,7 +180,7 @@ impl ProcedureExecutor {
         }
 
         // Step 6: Validate AFTER graph load (config + graph)
-        validation.validate_after_load(graph_store.as_ref(), &config)?;
+        validation.validate_after_load(graph, &config)?;
 
         self.context
             .log(LogLevel::Debug, "After-load validation passed");
@@ -166,7 +193,7 @@ impl ProcedureExecutor {
             &format!("Executing algorithm: {}", algo_name),
         );
 
-        let computation_result = algorithm.execute(graph_store.as_ref(), &config, &self.context)?;
+        let computation_result = algorithm.execute(graph, &config, &self.context)?;
         let compute_time = compute_start.elapsed();
 
         self.context.log(
@@ -187,11 +214,15 @@ impl ProcedureExecutor {
 
         // Step 8: Mutate in-memory graph if requested
         if self.mode == ExecutionMode::MutateNodeProperty {
-            let graph_store_mut = Arc::get_mut(&mut graph_store).ok_or_else(|| {
-                ExecutorError::Orchestration(
-                    "Graph store is locked and cannot be mutated".to_string(),
-                )
-            })?;
+            let graph_store_mut = if let Some(graph_store) = graph_store {
+                graph_store
+            } else {
+                Arc::get_mut(loaded_graph.as_mut().expect("catalog graph")).ok_or_else(|| {
+                    ExecutorError::Orchestration(
+                        "Graph store is locked and cannot be mutated".to_string(),
+                    )
+                })?
+            };
 
             algorithm
                 .mutate_node_property(graph_store_mut, &config, computation_result.result())

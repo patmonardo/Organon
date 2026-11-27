@@ -20,6 +20,15 @@ pub struct NodeClassificationPipelineTrainConfig {
 }
 
 impl NodeClassificationPipelineTrainConfig {
+    pub(crate) const DEFAULT_METRIC_NAMES: &'static [&'static str] = &[
+        "ACCURACY",
+        "F1_WEIGHTED",
+        "F1_MACRO",
+        "F1(class=*)",
+        "PRECISION(class=*)",
+        "RECALL(class=*)",
+    ];
+
     pub fn new(
         pipeline_name: String,
         target_labels: Vec<String>,

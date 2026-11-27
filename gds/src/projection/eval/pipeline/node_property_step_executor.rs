@@ -92,8 +92,7 @@ impl NodePropertyStepExecutor {
         graph_store: &mut Arc<DefaultGraphStore>,
         steps: &[Box<dyn ExecutableNodePropertyStep>],
     ) -> Result<(), NodePropertyStepExecutorError> {
-        let graph_store = Arc::get_mut(graph_store)
-            .ok_or_else(|| NodePropertyStepExecutorError::GraphStoreLocked)?;
+        let graph_store = Arc::make_mut(graph_store);
 
         for (i, step) in steps.iter().enumerate() {
             // Resolve feature input labels/types using step context and pipeline defaults.
@@ -127,8 +126,7 @@ impl NodePropertyStepExecutor {
         graph_store: &mut Arc<DefaultGraphStore>,
         steps: &[Box<dyn ExecutableNodePropertyStep>],
     ) -> Result<(), NodePropertyStepExecutorError> {
-        let graph_store = Arc::get_mut(graph_store)
-            .ok_or_else(|| NodePropertyStepExecutorError::GraphStoreLocked)?;
+        let graph_store = Arc::make_mut(graph_store);
 
         for step in steps {
             let property_name = step.mutate_node_property();

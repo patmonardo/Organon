@@ -34,9 +34,7 @@ pub const DEBUG_WRITE_CONSTANT_DOUBLE_MUTATE: &str = "gds.debug.writeConstantDou
 /// Computes PageRank and writes the resulting scores to `mutateProperty`.
 pub const PAGERANK_MUTATE: &str = "gds.pagerank.mutate";
 
-/// A common node embedding algorithm used in ML pipelines.
-///
-/// Note: Execution wiring is deferred; creating a step is still supported.
+/// FastRP mutate procedure for node embedding features.
 pub const FASTRP_MUTATE: &str = "gds.fastrp.mutate";
 
 /// Degree centrality mutate procedure.

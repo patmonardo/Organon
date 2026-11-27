@@ -135,6 +135,9 @@ impl<W: CumulativeWeightSupplier> RandomWalkSampler<W> {
     /// Vector of node IDs visited in the walk (may be shorter than walk_length
     /// if walk terminates early at a node with no outgoing edges)
     pub fn walk(&mut self, start_node: u64) -> Vec<u64> {
+        if self.walk_length < 2 {
+            return vec![start_node; self.walk_length];
+        }
         let mut walk = vec![0u64; self.walk_length];
         walk[0] = start_node;
         let start_node = MappedNodeId::new(start_node);
@@ -164,7 +167,7 @@ impl<W: CumulativeWeightSupplier> RandomWalkSampler<W> {
     /// Reseeds the RNG deterministically based on node ID.
     /// Call this before walking from each new node for consistent walks.
     pub fn prepare_for_new_node(&mut self, node_id: u64) {
-        self.rng = ChaCha8Rng::seed_from_u64(self.random_seed + node_id);
+        self.rng = ChaCha8Rng::seed_from_u64(self.random_seed.wrapping_add(node_id));
     }
 
     /// Take one step in the random walk with Node2Vec bias.

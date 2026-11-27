@@ -1533,7 +1533,11 @@ fn parse_node_classification_train_config(
     let target_property = required_string(&configuration, "targetProperty");
     let random_seed = optional_u64(&configuration, "randomSeed");
     let concurrency = optional_usize(&configuration, "concurrency").unwrap_or_else(num_cpus::get);
-    let metric_names = string_list_or_default(&configuration, "metrics", vec!["F1(class=*)"]);
+    let metric_names = string_list_or_default(
+        &configuration,
+        "metrics",
+        NodeClassificationPipelineTrainConfig::DEFAULT_METRIC_NAMES.to_vec(),
+    );
     let metrics = ClassificationMetricSpecification::parse_list(&metric_names)
         .unwrap_or_else(|e| panic!("Invalid node classification metrics: {e}"));
 

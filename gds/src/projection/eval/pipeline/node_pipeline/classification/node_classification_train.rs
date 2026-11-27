@@ -510,14 +510,10 @@ impl NodeClassificationTrain {
 
     fn build_metrics(&self) -> Result<Vec<Box<dyn Metric>>, String> {
         if self.train_config.metrics_specs().is_empty() {
-            let defaults = vec![
-                "ACCURACY".to_string(),
-                "F1_WEIGHTED".to_string(),
-                "F1_MACRO".to_string(),
-                "F1(class=*)".to_string(),
-                "PRECISION(class=*)".to_string(),
-                "RECALL(class=*)".to_string(),
-            ];
+            let defaults: Vec<_> = NodeClassificationPipelineTrainConfig::DEFAULT_METRIC_NAMES
+                .iter()
+                .map(|name| (*name).to_owned())
+                .collect();
 
             let specs = ClassificationMetricSpecification::parse_list(&defaults)?;
             Ok(specs

@@ -210,7 +210,17 @@ define_algorithm_spec! {
             ),
         );
 
-        let rel_types: std::collections::HashSet<RelationshipType> = std::collections::HashSet::new();
+        let relationship_types = config_input
+            .get("relationshipTypes")
+            .map(|types| serde_json::from_value::<Vec<String>>(types.clone()))
+            .transpose()
+            .map_err(|e| AlgorithmError::Execution(format!("Invalid FastRP relationshipTypes: {e}")))?
+            .unwrap_or_default();
+        let rel_types = if relationship_types.as_slice() == ["*"] {
+            HashSet::new()
+        } else {
+            RelationshipType::list_of(relationship_types).into_iter().collect()
+        };
         let graph_view = graph_store
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {e}")))?;
@@ -267,3 +277,54 @@ define_algorithm_spec! {
 // The `define_algorithm_spec!` macro generates `FASTRPAlgorithmSpec`.
 // Provide a stable alias with conventional casing.
 pub type FastRPAlgorithmSpec = FASTRPAlgorithmSpec;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
+    use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+    use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
+    use serde_json::json;
+
+    #[test]
+    fn fastrp_uses_selected_relationship_types() {
+        let graph_config = RandomGraphConfig {
+            node_count: 16,
+            relationships: vec![
+                RandomRelationshipConfig::new("ADJACENT", 0.3),
+                RandomRelationshipConfig::new("OTHER", 1.0),
+            ],
+            seed: Some(7),
+            ..RandomGraphConfig::default()
+        };
+        let store = DefaultGraphStore::random(&graph_config).unwrap();
+        let graph = store
+            .get_graph_with_types_and_orientation(
+                &HashSet::from([RelationshipType::of("ADJACENT")]),
+                Orientation::Natural,
+            )
+            .unwrap();
+        let mut input = json!({
+            "embeddingDimension": 8,
+            "randomSeed": 42,
+            "concurrency": 1,
+        });
+        let config = serde_json::from_value(input.clone()).unwrap();
+        let expected = FastRPComputationRuntime::run(graph, &config, vec![]).unwrap();
+        let context = ExecutionContext::empty();
+        let spec = FastRPAlgorithmSpec::new("fastrp".to_owned());
+
+        let unfiltered = spec
+            .execute(&store, &input, &context)
+            .unwrap()
+            .into_result();
+        input["relationshipTypes"] = json!(["ADJACENT"]);
+        let filtered = spec
+            .execute(&store, &input, &context)
+            .unwrap()
+            .into_result();
+
+        assert_eq!(filtered.embeddings, expected.embeddings);
+        assert_ne!(filtered.embeddings, unfiltered.embeddings);
+    }
+}

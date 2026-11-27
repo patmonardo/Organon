@@ -18,8 +18,7 @@
 //! 5. Return `Node2VecResult { embeddings, loss_per_iteration }`.
 //!
 //! The output `embeddings` is indexed by the graph's **mapped** node ids (0..node_count).
-//! The model is constructed with a mapping closure so training can reference original ids
-//! where needed, but the returned matrix is aligned to the projected graph's node order.
+//! Use the graph's ID map to relate each row to its original node ID.
 
 use crate::ml::core::samplers::RandomWalkSampler;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -28,7 +27,6 @@ use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::{NoopProgressTracker, ProgressTracker};
 use crate::types::graph::Graph;
 use crate::types::graph::MappedNodeId;
-use crate::types::graph::OriginalNodeId;
 use std::sync::Arc;
 
 use super::super::compressed_random_walks::CompressedRandomWalks;
@@ -197,16 +195,6 @@ impl Node2VecComputationRuntime {
                 .negative_sampling_exponent,
         );
 
-        let graph_for_mapping = Arc::clone(&graph);
-        let _to_original = move |mapped: i64| {
-            let mapped_node_id = MappedNodeId::try_from(mapped)
-                .expect("Node2Vec corpus IDs must remain non-negative mapped IDs");
-            graph_for_mapping
-                .to_original_node_id(mapped_node_id)
-                .unwrap_or_else(|| OriginalNodeId::new(mapped))
-                .get()
-        };
-
         let model = Node2VecModel::new(
             node_count,
             parameters.train_parameters.clone(),
@@ -311,5 +299,34 @@ mod tests {
 
         assert_eq!(single.embeddings, parallel.embeddings);
         assert_eq!(single.loss_per_iteration, parallel.loss_per_iteration);
+    }
+
+    #[test]
+    fn node2vec_single_node_walks_accept_the_full_seed_range() {
+        let config = Node2VecConfig {
+            walks_per_node: 1,
+            walk_length: 1,
+            embedding_dimension: 2,
+            iterations: 1,
+            random_seed: Some(u64::MAX),
+            concurrency: 1,
+            ..Node2VecConfig::default()
+        };
+        let graph_config = RandomGraphConfig {
+            node_count: 4,
+            relationships: vec![RandomRelationshipConfig::new("R", 1.0)],
+            ..RandomGraphConfig::default()
+        };
+        let graph = DefaultGraphStore::random(&graph_config).unwrap().graph();
+        let storage = Node2VecStorageRuntime::new();
+        let result = Node2VecComputationRuntime::run(graph, &config, &storage).unwrap();
+
+        assert_eq!(result.loss_per_iteration, vec![0.0]);
+        assert_eq!(result.embeddings.len(), graph_config.node_count);
+        assert!(result
+            .embeddings
+            .iter()
+            .flatten()
+            .all(|value| value.is_finite()));
     }
 }

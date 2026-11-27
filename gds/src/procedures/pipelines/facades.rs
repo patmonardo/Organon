@@ -171,6 +171,16 @@ pub trait NodeClassificationFacade {
 }
 
 pub trait NodeRegressionFacade {
+    /// Add a linear regression training candidate to the pipeline.
+    fn add_linear_regression(
+        &self,
+        pipeline_name: &str,
+        configuration: RawConfig,
+    ) -> Vec<NodePipelineInfoResult> {
+        self.add_logistic_regression(pipeline_name, configuration)
+    }
+
+    /// Compatibility name for adding a linear regression candidate.
     fn add_logistic_regression(
         &self,
         pipeline_name: &str,
@@ -870,7 +880,7 @@ impl LocalNodeRegressionFacade {
 }
 
 impl NodeRegressionFacade for LocalNodeRegressionFacade {
-    fn add_logistic_regression(
+    fn add_linear_regression(
         &self,
         pipeline_name: &str,
         configuration: RawConfig,
@@ -882,6 +892,14 @@ impl NodeRegressionFacade for LocalNodeRegressionFacade {
             configuration,
             false,
         )]
+    }
+
+    fn add_logistic_regression(
+        &self,
+        pipeline_name: &str,
+        configuration: RawConfig,
+    ) -> Vec<NodePipelineInfoResult> {
+        self.add_linear_regression(pipeline_name, configuration)
     }
 
     fn add_node_property(
@@ -1441,16 +1459,18 @@ mod executor_backed_facade_tests {
                 "targetProperty".to_string(),
                 Value::String("label".to_string()),
             ),
-            (
-                "metrics".to_string(),
-                Value::Array(vec![Value::String("F1_MACRO".to_string())]),
-            ),
             ("randomSeed".to_string(), Value::from(42)),
             ("concurrency".to_string(), Value::from(2)),
         ]);
-        training_facade
+        let trained = training_facade
             .node_classification()
             .train("graph", train_config.clone());
+        assert_eq!(trained[0].base.configuration["metrics"][0], "ACCURACY");
+        assert!(
+            trained[0].model_selection_stats["modelCandidates"][0]["metrics"]["ACCURACY"]
+                ["validation"]["avg"]
+                .is_number()
+        );
 
         let prediction_facade = make_facade();
         let predict_config = |label: &str| {

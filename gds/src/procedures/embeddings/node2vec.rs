@@ -177,25 +177,9 @@ impl<Store: GraphStore> Node2VecBuilder<Store> {
     }
 
     fn validate(&self) -> Result<()> {
-        if self.config.walks_per_node == 0 {
-            return Err(AlgorithmError::Execution(
-                "walks_per_node must be > 0".into(),
-            ));
-        }
-        if self.config.walk_length == 0 {
-            return Err(AlgorithmError::Execution("walk_length must be > 0".into()));
-        }
-        if self.config.embedding_dimension == 0 {
-            return Err(AlgorithmError::Execution(
-                "embedding_dimension must be > 0".into(),
-            ));
-        }
-        if self.config.window_size == 0 {
-            return Err(AlgorithmError::Execution("window_size must be > 0".into()));
-        }
-        if self.config.iterations == 0 {
-            return Err(AlgorithmError::Execution("iterations must be > 0".into()));
-        }
+        self.config
+            .validate()
+            .map_err(|error| AlgorithmError::Execution(error.to_string()))?;
 
         ConfigValidator::in_range(
             self.config.concurrency as f64,

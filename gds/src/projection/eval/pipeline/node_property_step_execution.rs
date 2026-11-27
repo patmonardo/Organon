@@ -9,7 +9,9 @@ use crate::algo::harmonic::HARMONICAlgorithmSpec as HarmonicAlgorithmSpec;
 use crate::algo::hits::HITSAlgorithmSpec;
 use crate::algo::pagerank::PAGERANKAlgorithmSpec as PageRankAlgorithmSpec;
 use crate::collections::backends::vec::VecDouble;
-use crate::projection::eval::algorithm::{ExecutionContext, ExecutionMode, ProcedureExecutor};
+use crate::projection::eval::algorithm::{
+    AlgorithmSpec, ExecutionContext, ExecutionMode, ProcedureExecutor,
+};
 use crate::projection::eval::pipeline::node_property_step::{
     NodePropertyStepError, MUTATE_PROPERTY_KEY,
 };
@@ -66,77 +68,56 @@ pub(crate) fn execute_node_property_step(
 
             Ok(())
         }
-        ProcedureKind::PageRankMutate => {
-            let context = build_execution_context(graph_store);
-            let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
-            let mut spec = PageRankAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string());
-
-            executor.compute(&mut spec, config_value).map_err(|e| {
-                Box::new(NodePropertyStepError::ExecutionFailed {
-                    algorithm: algorithm_name.to_string(),
-                    message: e.to_string(),
-                }) as Box<dyn StdError + Send + Sync>
-            })?;
-
-            Ok(())
-        }
-        ProcedureKind::FastRPMutate => {
-            let context = build_execution_context(graph_store);
-            let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
-            let mut spec = FastRPAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string());
-
-            executor.compute(&mut spec, config_value).map_err(|e| {
-                Box::new(NodePropertyStepError::ExecutionFailed {
-                    algorithm: algorithm_name.to_string(),
-                    message: e.to_string(),
-                }) as Box<dyn StdError + Send + Sync>
-            })?;
-
-            Ok(())
-        }
-        ProcedureKind::DegreeCentralityMutate => {
-            let context = build_execution_context(graph_store);
-            let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
-            let mut spec = DegreeCentralityAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string());
-
-            executor.compute(&mut spec, config_value).map_err(|e| {
-                Box::new(NodePropertyStepError::ExecutionFailed {
-                    algorithm: algorithm_name.to_string(),
-                    message: e.to_string(),
-                }) as Box<dyn StdError + Send + Sync>
-            })?;
-
-            Ok(())
-        }
-        ProcedureKind::HitsMutate => {
-            let context = build_execution_context(graph_store);
-            let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
-            let mut spec = HITSAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string());
-
-            executor.compute(&mut spec, config_value).map_err(|e| {
-                Box::new(NodePropertyStepError::ExecutionFailed {
-                    algorithm: algorithm_name.to_string(),
-                    message: e.to_string(),
-                }) as Box<dyn StdError + Send + Sync>
-            })?;
-
-            Ok(())
-        }
-        ProcedureKind::HarmonicMutate => {
-            let context = build_execution_context(graph_store);
-            let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
-            let mut spec = HarmonicAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string());
-
-            executor.compute(&mut spec, config_value).map_err(|e| {
-                Box::new(NodePropertyStepError::ExecutionFailed {
-                    algorithm: algorithm_name.to_string(),
-                    message: e.to_string(),
-                }) as Box<dyn StdError + Send + Sync>
-            })?;
-
-            Ok(())
-        }
+        ProcedureKind::PageRankMutate => run_mutation(
+            algorithm_name,
+            graph_store,
+            config_value,
+            PageRankAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string()),
+        ),
+        ProcedureKind::FastRPMutate => run_mutation(
+            algorithm_name,
+            graph_store,
+            config_value,
+            FastRPAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string()),
+        ),
+        ProcedureKind::DegreeCentralityMutate => run_mutation(
+            algorithm_name,
+            graph_store,
+            config_value,
+            DegreeCentralityAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string()),
+        ),
+        ProcedureKind::HitsMutate => run_mutation(
+            algorithm_name,
+            graph_store,
+            config_value,
+            HITSAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string()),
+        ),
+        ProcedureKind::HarmonicMutate => run_mutation(
+            algorithm_name,
+            graph_store,
+            config_value,
+            HarmonicAlgorithmSpec::new(PIPELINE_GRAPH_NAME.to_string()),
+        ),
     }
+}
+
+fn run_mutation<A: AlgorithmSpec>(
+    algorithm_name: &str,
+    graph_store: &mut DefaultGraphStore,
+    config: &serde_json::Value,
+    mut algorithm: A,
+) -> Result<(), Box<dyn StdError + Send + Sync>> {
+    let context = build_execution_context(graph_store);
+    let mut executor = ProcedureExecutor::new(context, ExecutionMode::MutateNodeProperty);
+    executor
+        .compute_on_graph(&mut algorithm, config, graph_store)
+        .map_err(|error| {
+            Box::new(NodePropertyStepError::ExecutionFailed {
+                algorithm: algorithm_name.to_string(),
+                message: error.to_string(),
+            }) as Box<dyn StdError + Send + Sync>
+        })?;
+    Ok(())
 }
 
 fn mutate_property_from_config(
