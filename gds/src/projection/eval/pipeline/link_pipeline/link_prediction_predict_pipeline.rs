@@ -2,6 +2,7 @@
 
 use super::LinkFeatureStep;
 use crate::projection::eval::pipeline::ExecutableNodePropertyStep;
+use crate::projection::eval::pipeline::Pipeline;
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
@@ -11,8 +12,7 @@ use std::marker::PhantomData;
 /// property steps and link feature steps used for prediction.
 pub struct LinkPredictionPredictPipeline {
     /// Node property steps (preprocessing) - frozen from training
-    /// Note: This will become a concrete list of steps once link training execution is wired.
-    node_property_steps: PhantomData<Vec<Box<dyn ExecutableNodePropertyStep>>>,
+    node_property_steps: Vec<Box<dyn ExecutableNodePropertyStep>>,
 
     /// Link feature steps (feature extraction) - frozen from training
     feature_steps: Vec<Box<dyn LinkFeatureStep>>,
@@ -22,7 +22,7 @@ impl LinkPredictionPredictPipeline {
     /// Creates an empty predict pipeline.
     pub fn empty() -> Self {
         Self {
-            node_property_steps: PhantomData,
+            node_property_steps: Vec::new(),
             feature_steps: Vec::new(),
         }
     }
@@ -31,14 +31,14 @@ impl LinkPredictionPredictPipeline {
     ///
     /// # Arguments
     ///
-    /// * `node_property_steps` - Preprocessing steps (placeholder)
+    /// * `node_property_steps` - Preprocessing steps
     /// * `feature_steps` - Feature extraction steps
     pub fn from_steps(
-        _node_property_steps: PhantomData<Vec<Box<dyn ExecutableNodePropertyStep>>>,
+        node_property_steps: Vec<Box<dyn ExecutableNodePropertyStep>>,
         feature_steps: Vec<Box<dyn LinkFeatureStep>>,
     ) -> Self {
         Self {
-            node_property_steps: PhantomData,
+            node_property_steps,
             feature_steps,
         }
     }
@@ -53,24 +53,24 @@ impl LinkPredictionPredictPipeline {
         let feature_steps = training_pipeline.link_feature_steps();
 
         Self {
-            node_property_steps: PhantomData,
+            node_property_steps: training_pipeline.node_property_steps().to_vec(),
             feature_steps,
         }
     }
 
     /// Creates a LinkPredictionPredictPipeline from iterators.
     pub fn from_iterators(
-        _node_property_steps: impl Iterator<Item = PhantomData<Box<dyn ExecutableNodePropertyStep>>>,
+        node_property_steps: impl Iterator<Item = Box<dyn ExecutableNodePropertyStep>>,
         feature_steps: impl Iterator<Item = Box<dyn LinkFeatureStep>>,
     ) -> Self {
         Self {
-            node_property_steps: PhantomData,
+            node_property_steps: node_property_steps.collect(),
             feature_steps: feature_steps.collect(),
         }
     }
 
-    /// Returns the node property steps (placeholder).
-    pub fn node_property_steps(&self) -> &PhantomData<Vec<Box<dyn ExecutableNodePropertyStep>>> {
+    /// Returns the node property steps.
+    pub fn node_property_steps(&self) -> &[Box<dyn ExecutableNodePropertyStep>] {
         &self.node_property_steps
     }
 
@@ -83,9 +83,11 @@ impl LinkPredictionPredictPipeline {
     pub fn to_map(&self) -> HashMap<String, Vec<HashMap<String, serde_json::Value>>> {
         let mut map = HashMap::new();
 
-        // Node property steps (placeholder)
-        // Note: Convert actual node property steps once they are stored concretely.
-        let node_steps: Vec<HashMap<String, serde_json::Value>> = Vec::new();
+        let node_steps = self
+            .node_property_steps
+            .iter()
+            .map(|step| step.to_map())
+            .collect();
         map.insert("nodePropertySteps".to_string(), node_steps);
 
         // Feature steps
@@ -120,7 +122,7 @@ impl Default for LinkPredictionPredictPipeline {
 impl Clone for LinkPredictionPredictPipeline {
     fn clone(&self) -> Self {
         Self {
-            node_property_steps: PhantomData,
+            node_property_steps: self.node_property_steps.clone(),
             feature_steps: self.feature_steps.clone(),
         }
     }
@@ -153,7 +155,7 @@ mod tests {
                 as Box<dyn LinkFeatureStep>,
         ];
 
-        let pipeline = LinkPredictionPredictPipeline::from_steps(PhantomData, feature_steps);
+        let pipeline = LinkPredictionPredictPipeline::from_steps(Vec::new(), feature_steps);
 
         assert_eq!(pipeline.feature_steps().len(), 1);
         assert_eq!(pipeline.feature_steps()[0].name(), "HADAMARD");
@@ -183,7 +185,7 @@ mod tests {
                 as Box<dyn LinkFeatureStep>,
         ];
 
-        let pipeline = LinkPredictionPredictPipeline::from_steps(PhantomData, feature_steps);
+        let pipeline = LinkPredictionPredictPipeline::from_steps(Vec::new(), feature_steps);
 
         let map = pipeline.to_map();
         assert!(map.contains_key("nodePropertySteps"));
@@ -203,7 +205,7 @@ mod tests {
         let feature_steps = vec![Box::new(HadamardFeatureStep::new(vec!["prop".to_string()]))
             as Box<dyn LinkFeatureStep>];
 
-        let pipeline = LinkPredictionPredictPipeline::from_steps(PhantomData, feature_steps);
+        let pipeline = LinkPredictionPredictPipeline::from_steps(Vec::new(), feature_steps);
 
         // LinkPredictionPredictPipeline does not implement the node Pipeline trait.
         assert_eq!(pipeline.feature_steps().len(), 1);
@@ -216,7 +218,7 @@ mod tests {
                 as Box<dyn LinkFeatureStep>,
         ];
 
-        let pipeline = LinkPredictionPredictPipeline::from_steps(PhantomData, feature_steps);
+        let pipeline = LinkPredictionPredictPipeline::from_steps(Vec::new(), feature_steps);
 
         assert_eq!(pipeline.feature_steps().len(), 1);
     }
@@ -230,8 +232,7 @@ mod tests {
                 as Box<dyn LinkFeatureStep>,
         ];
 
-        let predict_pipeline =
-            LinkPredictionPredictPipeline::from_steps(PhantomData, feature_steps);
+        let predict_pipeline = LinkPredictionPredictPipeline::from_steps(Vec::new(), feature_steps);
 
         assert_eq!(predict_pipeline.feature_steps().len(), 2);
     }

@@ -1,3 +1,4 @@
+/// A scored pair of mapped node IDs in the prediction graph.
 #[derive(Debug, Clone, Copy)]
 pub struct PredictedLink {
     source_id: i64,

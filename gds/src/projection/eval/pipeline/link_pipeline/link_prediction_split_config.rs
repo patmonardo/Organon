@@ -192,7 +192,7 @@ impl LinkPredictionSplitConfig {
                 ),
             });
         }
-        if self.test_fraction <= 0.0 || self.test_fraction >= 1.0 {
+        if !(0.0 < self.test_fraction && self.test_fraction < 1.0) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "testFraction".to_string(),
                 reason: format!(
@@ -201,7 +201,7 @@ impl LinkPredictionSplitConfig {
                 ),
             });
         }
-        if self.train_fraction <= 0.0 || self.train_fraction >= 1.0 {
+        if !(0.0 < self.train_fraction && self.train_fraction < 1.0) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "trainFraction".to_string(),
                 reason: format!(
@@ -210,7 +210,7 @@ impl LinkPredictionSplitConfig {
                 ),
             });
         }
-        if self.negative_sampling_ratio <= 0.0 {
+        if !self.negative_sampling_ratio.is_finite() || self.negative_sampling_ratio <= 0.0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "negativeSamplingRatio".to_string(),
                 reason: format!(

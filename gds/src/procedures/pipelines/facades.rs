@@ -1166,8 +1166,127 @@ mod executor_backed_facade_tests {
     }
 
     #[test]
-    #[should_panic(expected = "linkPrediction.train is an executor-backed pipeline procedure")]
-    fn link_prediction_train_fails_fast_until_wired() {
+    fn link_prediction_trains_and_streams_across_requests() {
+        use crate::projection::RelationshipType;
+        use crate::types::graph::MappedNodeId;
+        use crate::types::schema::Direction;
+        use serde_json::json;
+
+        let graphs: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+        let pipelines = Arc::new(PipelineCatalog::new());
+        let models = Arc::new(PipelineModelStore::new());
+        let group_size = 12;
+        let graph = DefaultGraphStore::random(&RandomGraphConfig {
+            node_count: 2 * group_size,
+            relationships: vec![],
+            ..RandomGraphConfig::default()
+        })
+        .unwrap();
+        let mut graph = graph
+            .with_added_relationship_type_preserve_name(
+                RelationshipType::of("KNOWS"),
+                (0..2 * group_size)
+                    .map(|source| {
+                        let start = source / group_size * group_size;
+                        [1, 2, group_size - 1, group_size - 2]
+                            .into_iter()
+                            .map(|offset| {
+                                MappedNodeId::try_from(start + (source + offset) % group_size)
+                                    .unwrap()
+                            })
+                            .collect()
+                    })
+                    .collect(),
+                Direction::Undirected,
+            )
+            .unwrap();
+        graph
+            .add_node_property_f64(
+                "groupSignal".into(),
+                (0..2 * group_size)
+                    .map(|i| if i < group_size { -1.0 } else { 1.0 })
+                    .collect(),
+            )
+            .unwrap();
+        let original = Arc::new(graph);
+        graphs.set("graph", Arc::clone(&original));
+        let request = || {
+            LocalPipelinesProcedureFacade::new(
+                RequestScopedDependencies::with_runtime_dependencies(
+                    User::from("alice"),
+                    Arc::clone(&graphs),
+                    Arc::clone(&models),
+                ),
+                Arc::clone(&pipelines),
+            )
+        };
+        let map = |value: Value| serde_json::from_value::<AnyMap>(value).unwrap();
+        let builder = request();
+        let link = builder.link_prediction();
+        link.create_pipeline("links");
+        link.add_node_property(
+            "links",
+            "fastRP",
+            map(json!({
+                "embeddingDimension": 8, "mutateProperty": "embedding", "randomSeed": 42,
+            })),
+        );
+        link.add_feature(
+            "links",
+            "HADAMARD",
+            map(json!({
+                "nodeProperties": ["groupSignal", "embedding"],
+            })),
+        );
+        link.add_logistic_regression("links", map(json!({"maxEpochs": 100})));
+        link.configure_split(
+            "links",
+            map(json!({
+                "testFraction": 0.25, "trainFraction": 0.5, "validationFolds": 3,
+            })),
+        );
+        let model = link.train(
+            "graph",
+            map(json!({
+                "pipeline": "links", "modelName": "link-model",
+                "targetRelationshipType": "KNOWS", "randomSeed": 42, "concurrency": 1,
+            })),
+        );
+        let aucpr = model[0].base.model_info["modelInfo"]["metrics"]["AUCPR"]["test"]
+            .as_f64()
+            .unwrap();
+        assert!(aucpr > 0.5 && aucpr <= 1.0, "held-out AUCPR: {aucpr}");
+        builder.drop("links", true);
+        let scored = request().link_prediction().stream(
+            "graph",
+            map(json!({
+                "modelName": "link-model", "concurrency": 1, "topN": 8,
+            })),
+        );
+        assert_eq!(scored.len(), 8);
+        assert!(scored
+            .windows(2)
+            .all(|pair| pair[0].probability >= pair[1].probability));
+        let view = original.get_graph();
+        for row in scored {
+            let a = view
+                .to_mapped_node_id(crate::types::graph::OriginalNodeId::new(row.node1))
+                .unwrap();
+            let b = view
+                .to_mapped_node_id(crate::types::graph::OriginalNodeId::new(row.node2))
+                .unwrap();
+            assert_ne!(a, b);
+            assert!(!view.exists(a, b) && !view.exists(b, a));
+            assert!((0.0..=1.0).contains(&row.probability));
+        }
+        let catalog_graph = graphs.get("graph").unwrap();
+        assert!(Arc::ptr_eq(&original, &catalog_graph));
+        assert!(!catalog_graph.has_node_property("embedding"));
+    }
+
+    #[test]
+    #[should_panic(expected = "Graph not found")]
+    fn link_prediction_train_fails_on_missing_graph() {
         let catalog = Arc::new(PipelineCatalog::new());
         let facade = LocalPipelinesProcedureFacade::new(
             RequestScopedDependencies::new(User::from("alice")),

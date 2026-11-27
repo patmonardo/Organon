@@ -57,21 +57,22 @@ impl BoundedLongLongPriorityQueue {
     }
 
     /// Iterates over stored pairs in priority order.
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = (i64, i64, f64)> + '_ {
+        (0..self.element_count).map(|index| {
+            let priority = match self.order {
+                QueueOrder::Min => self.priorities[index],
+                QueueOrder::Max => -self.priorities[index],
+            };
+            (self.elements1[index], self.elements2[index], priority)
+        })
+    }
+
     pub fn for_each<F>(&self, mut consumer: F)
     where
         F: FnMut(i64, i64, f64),
     {
-        match self.order {
-            QueueOrder::Min => {
-                for i in 0..self.element_count {
-                    consumer(self.elements1[i], self.elements2[i], self.priorities[i]);
-                }
-            }
-            QueueOrder::Max => {
-                for i in 0..self.element_count {
-                    consumer(self.elements1[i], self.elements2[i], -self.priorities[i]);
-                }
-            }
+        for (first, second, priority) in self.iter() {
+            consumer(first, second, priority);
         }
     }
 

@@ -35,34 +35,36 @@ impl LinkMetric {
         negative_class_weight: f64,
     ) -> f64 {
         let positive_count = signed_probabilities.positive_count();
-        let _negative_count = signed_probabilities.negative_count();
 
         if positive_count == 0 {
             return 0.0;
         }
 
-        let mut true_positives = 0.0;
-        let mut false_positives = 0.0;
+        let mut true_positives = 0;
+        let mut false_positives = 0;
         let mut area = 0.0;
         let mut prev_recall = 0.0;
         let mut prev_precision = 1.0;
 
-        for &prob in signed_probabilities.probabilities() {
-            if prob.abs() < SignedProbabilities::ALMOST_ZERO {
-                continue;
-            }
+        // Lower the decision threshold and include every example tied at that threshold.
+        for tied_scores in signed_probabilities
+            .probabilities()
+            .chunk_by(|a, b| a.abs() == b.abs())
+            .rev()
+        {
+            let positives = tied_scores
+                .iter()
+                .filter(|score| score.is_sign_positive())
+                .count();
+            true_positives += positives;
+            false_positives += tied_scores.len() - positives;
 
-            if prob > 0.0 {
-                true_positives += 1.0;
+            let recall = true_positives as f64 / positive_count as f64;
+            let precision = if true_positives == 0 {
+                0.0
             } else {
-                false_positives += negative_class_weight;
-            }
-
-            let recall = true_positives / positive_count as f64;
-            let precision = if true_positives + false_positives < SignedProbabilities::ALMOST_ZERO {
-                1.0
-            } else {
-                true_positives / (true_positives + false_positives)
+                true_positives as f64
+                    / (true_positives as f64 + negative_class_weight * false_positives as f64)
             };
 
             area += (recall - prev_recall) * (precision + prev_precision) / 2.0;
@@ -97,11 +99,7 @@ impl SignedProbabilities {
     pub const ALMOST_ZERO: f64 = 1e-100;
 
     pub fn new(mut probabilities: Vec<f64>, positive_count: usize, negative_count: usize) -> Self {
-        probabilities.sort_by(|a, b| {
-            a.abs()
-                .partial_cmp(&b.abs())
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
+        probabilities.sort_by(|a, b| a.abs().total_cmp(&b.abs()));
         Self {
             probabilities,
             positive_count,
@@ -138,6 +136,11 @@ impl SignedProbabilitiesBuilder {
     }
 
     pub fn add_probability(&mut self, prob: f64, is_positive: bool) {
+        let prob = if prob == 0.0 {
+            SignedProbabilities::ALMOST_ZERO
+        } else {
+            prob
+        };
         self.probabilities
             .push(if is_positive { prob } else { -prob });
         if is_positive {
@@ -149,5 +152,38 @@ impl SignedProbabilitiesBuilder {
 
     pub fn build(self) -> SignedProbabilities {
         SignedProbabilities::new(self.probabilities, self.positive_count, self.negative_count)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn aucpr(scores: &[(f64, bool)], negative_weight: f64) -> f64 {
+        let mut builder = SignedProbabilitiesBuilder::new(1);
+        for &(score, positive) in scores {
+            builder.add_probability(score, positive);
+        }
+        LinkMetric::AUCPR.compute(&builder.build(), negative_weight)
+    }
+
+    #[test]
+    fn aucpr_ranks_high_scores_first() {
+        assert_eq!(aucpr(&[(0.9, true), (0.1, false)], 1.0), 1.0);
+        assert_eq!(aucpr(&[(0.9, false), (0.1, true)], 1.0), 0.25);
+        assert_eq!(aucpr(&[(0.2, false)], 1.0), 0.0);
+    }
+
+    #[test]
+    fn aucpr_groups_ties_including_zero_scores() {
+        assert_eq!(aucpr(&[(0.0, true), (0.0, false)], 1.0), 0.75);
+        assert_eq!(aucpr(&[(0.0, false), (0.0, true)], 1.0), 0.75);
+    }
+
+    #[test]
+    fn aucpr_matches_reference_negative_class_weight() {
+        let scores = [(1.0, true), (0.75, false), (0.5, false), (0.25, true)];
+        let expected = 0.5 + 0.25 * (1.0 / 21.0 + 2.0 / 22.0);
+        assert!((aucpr(&scores, 10.0) - expected).abs() < 1e-15);
     }
 }

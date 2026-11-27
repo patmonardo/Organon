@@ -60,6 +60,10 @@ impl LinkPredictionTrainResult {
         self.classifier
     }
 
+    pub fn into_parts(self) -> (Box<dyn Classifier>, TrainingStatistics) {
+        (self.classifier, self.training_statistics)
+    }
+
     /// Returns the training statistics.
     pub fn training_statistics(&self) -> &TrainingStatistics {
         &self.training_statistics

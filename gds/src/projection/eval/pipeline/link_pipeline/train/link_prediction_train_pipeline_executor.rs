@@ -1,341 +1,196 @@
-// LinkPredictionTrainPipelineExecutor - Pipeline training orchestration.
+use std::collections::HashSet;
+use std::sync::Arc;
 
-use std::collections::HashMap;
-use std::marker::PhantomData;
+use super::link_features_and_labels_extractor::extract_labeled_pairs;
+use super::link_prediction_relationship_sampler::{LinkPair, LinkPredictionRelationshipSampler};
+use super::{LinkPredictionTrain, LinkPredictionTrainConfig, NEGATIVE, POSITIVE};
 
+use crate::ml::models::Classifier;
+use crate::ml::training::statistics::TrainingStatistics;
+use crate::projection::eval::pipeline::link_pipeline::{
+    LinkFeatureExtractor, LinkFeatureStep, LinkPredictionPredictPipeline,
+    LinkPredictionTrainingPipeline,
+};
+use crate::projection::eval::pipeline::{
+    ExecutableNodePropertyStep, NodePropertyStepExecutor, Pipeline,
+};
 use crate::projection::RelationshipType;
-use crate::task::progress::{LeafTask, UNKNOWN_VOLUME};
+use crate::task::concurrency::TerminationFlag;
+use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+use crate::types::schema::Direction;
 
-// ============================================================================
-// Architecture
-// ============================================================================
+pub struct LinkPredictionTrainPipelineExecutor;
 
-/// Link prediction training pipeline executor.
-#[derive(Debug, Clone)]
-pub struct LinkPredictionTrainPipelineExecutor {
-    /// The training pipeline (contains all configuration).
-    /// Note: placeholder until LinkPredictionTrainingPipeline is wired in.
-    pub pipeline: PhantomData<()>,
-
-    /// Training configuration.
-    /// Note: placeholder until LinkPredictionTrainConfig is wired in.
-    pub config: PhantomData<()>,
-
-    /// Execution context (catalog, user, etc.).
-    /// Note: placeholder until ExecutionContext is wired in.
-    pub execution_context: PhantomData<()>,
-
-    /// Graph store containing the data.
-    /// Note: placeholder until Arc<GraphStore> is wired in.
-    pub graph_store: PhantomData<()>,
-
-    /// Progress tracker for logging.
-    /// Note: placeholder until ProgressTracker is wired in.
-    pub progress_tracker: PhantomData<()>,
-
-    /// Relationship sampler for data splitting.
-    /// Note: placeholder until LinkPredictionRelationshipSampler is wired in.
-    pub relationship_sampler: PhantomData<()>,
-
-    /// Available relationship types for node property steps
-    /// (excludes target relationship type)
-    pub available_rel_types: Vec<RelationshipType>,
+pub struct LinkPredictionTrainPipelineResult {
+    pub model: Arc<dyn Classifier>,
+    pub prediction_pipeline: LinkPredictionPredictPipeline,
+    pub training_statistics: TrainingStatistics,
 }
 
 impl LinkPredictionTrainPipelineExecutor {
-    /// Create new executor.
-    pub fn new(
-        _pipeline: PhantomData<()>, // Note: placeholder for LinkPredictionTrainingPipeline.
-        _config: PhantomData<()>,   // Note: placeholder for LinkPredictionTrainConfig.
-        _execution_context: PhantomData<()>, // Note: placeholder for ExecutionContext.
-        _graph_store: PhantomData<()>, // Note: placeholder for Arc<GraphStore>.
-        _progress_tracker: PhantomData<()>, // Note: placeholder for ProgressTracker.
-    ) -> Self {
-        // TODO: implement initialization.
-        // 1. Filter available relationship types (exclude target)
-        // 2. Create LinkPredictionRelationshipSampler
-        // 3. Store all components
-        Self {
-            pipeline: PhantomData,
-            config: PhantomData,
-            execution_context: PhantomData,
-            graph_store: PhantomData,
-            progress_tracker: PhantomData,
-            relationship_sampler: PhantomData,
-            available_rel_types: vec![],
+    pub fn execute(
+        graph: &DefaultGraphStore,
+        pipeline: &LinkPredictionTrainingPipeline,
+        config: &LinkPredictionTrainConfig,
+        concurrency: usize,
+    ) -> Result<LinkPredictionTrainPipelineResult, String> {
+        pipeline.validate_before_execution()?;
+        config.validate()?;
+        if concurrency == 0 {
+            return Err("Link Prediction concurrency must be positive".into());
+        }
+        for step in pipeline.node_property_steps() {
+            if step
+                .config()
+                .get("relationshipWeightProperty")
+                .is_some_and(|value| !value.is_null())
+            {
+                return Err("Link Prediction feature-input splitting currently supports unweighted node-property steps".into());
+            }
+        }
+        if config.metrics() != ["AUCPR"] {
+            return Err("Link Prediction training currently supports AUCPR".into());
+        }
+        let splits = LinkPredictionRelationshipSampler::split_and_sample_relationships(
+            graph,
+            config,
+            pipeline.split_config(),
+        )?;
+        let target = RelationshipType::of(config.target_relationship_type());
+        let mut working = graph.clone();
+        let available = graph
+            .relationship_types()
+            .into_iter()
+            .filter(|ty| {
+                *ty != target
+                    && Some(ty.name()) != pipeline.split_config().negative_relationship_type()
+            })
+            .map(|ty| ty.name().to_owned())
+            .collect();
+        working
+            .delete_relationships(&target)
+            .map_err(|error| error.to_string())?;
+
+        let feature_type = pipeline
+            .split_config()
+            .feature_input_relationship_type()
+            .clone();
+        if graph.has_relationship_type(&feature_type) {
+            return Err(format!(
+                "Feature-input Link type {feature_type} already exists"
+            ));
+        }
+        let mut outgoing = vec![Vec::new(); working.node_count()];
+        for (source, target) in splits.feature_input {
+            outgoing[source.get() as usize].push(target);
+            outgoing[target.get() as usize].push(source);
+        }
+        let working = working
+            .with_added_relationship_type_preserve_name(
+                feature_type.clone(),
+                outgoing,
+                Direction::Undirected,
+            )
+            .map_err(|error| error.to_string())?;
+        let working = prepare_link_features(
+            Arc::new(working),
+            pipeline.node_property_steps(),
+            config.source_node_label(),
+            config.target_node_label(),
+            vec![feature_type.name().to_owned()],
+            available,
+            concurrency,
+        )?;
+        let extractor = link_extractor(&working, pipeline.link_feature_steps())?;
+        let termination = TerminationFlag::running_true();
+        let train = extract_labeled_pairs(
+            &extractor,
+            splits.train.into_iter().map(label_pair),
+            &termination,
+        )?;
+        let test = extract_labeled_pairs(
+            &extractor,
+            splits.test.into_iter().map(label_pair),
+            &termination,
+        )?;
+        let (model, statistics) =
+            LinkPredictionTrain::compute(train, test, pipeline, config, concurrency)?.into_parts();
+        Ok(LinkPredictionTrainPipelineResult {
+            model: Arc::from(model),
+            prediction_pipeline: LinkPredictionPredictPipeline::from_training_pipeline(pipeline),
+            training_statistics: statistics,
+        })
+    }
+}
+
+pub(crate) fn prepare_link_features(
+    mut working: Arc<DefaultGraphStore>,
+    steps: &[Box<dyn ExecutableNodePropertyStep>],
+    source: &str,
+    target: &str,
+    relationship_types: Vec<String>,
+    available: HashSet<String>,
+    concurrency: usize,
+) -> Result<Arc<DefaultGraphStore>, String> {
+    if steps.is_empty() {
+        return Ok(working);
+    }
+    let mut produced = HashSet::new();
+    for step in steps {
+        let name = step.mutate_node_property();
+        if working.has_node_property(name) || !produced.insert(name) {
+            return Err(format!(
+                "Link Prediction node property step would overwrite {name}"
+            ));
         }
     }
+    let mut labels: Vec<_> = if source == "*" || target == "*" {
+        working
+            .node_labels()
+            .into_iter()
+            .map(|label| label.name().to_owned())
+            .collect()
+    } else if source == target {
+        vec![source.to_owned()]
+    } else {
+        vec![source.to_owned(), target.to_owned()]
+    };
+    labels.sort();
+    let mut executor =
+        NodePropertyStepExecutor::new(labels, relationship_types, available, concurrency);
+    executor
+        .validate_node_property_steps_context_configs(&working, steps)
+        .map_err(|e| e.to_string())?;
+    executor
+        .execute_node_property_steps(&mut working, steps)
+        .map_err(|e| e.to_string())?;
+    Ok(working)
 }
 
-// ============================================================================
-// Execution Methods
-// ============================================================================
-
-impl LinkPredictionTrainPipelineExecutor {
-    /// Generate dataset split graph filters.
-    ///
-    /// Each split is a `LinkPredictionPipelineGraphFilter` with:
-    /// - Node labels from config
-    /// - Relationship types from split config
-    pub fn generate_dataset_split_graph_filters(
-        &self,
-    ) -> Result<HashMap<DatasetSplit, LinkPredictionPipelineGraphFilter>, String> {
-        // TODO: implement dataset split graph filters.
-        // 1. Get split config from pipeline
-        // 2. Create TRAIN filter (trainRelationshipType)
-        // 3. Create TEST filter (testRelationshipType)
-        // 4. Create FEATURE_INPUT filter (featureInputRelationshipType)
-        // 5. Return HashMap of splits
-        Err("LinkPredictionTrainPipelineExecutor::generate_dataset_split_graph_filters not yet implemented".to_string())
+pub(crate) fn link_extractor(
+    graph: &DefaultGraphStore,
+    steps: Vec<Box<dyn LinkFeatureStep>>,
+) -> Result<LinkFeatureExtractor, String> {
+    for property in steps.iter().flat_map(|step| step.input_node_properties()) {
+        if !graph.has_node_property(&property) {
+            return Err(format!("Link feature node property {property} is missing"));
+        }
     }
-
-    /// Split datasets (relationship sampling and splitting).
-    ///
-    /// Delegates to `LinkPredictionRelationshipSampler` to:
-    /// 1. Split relationships into train/test sets
-    /// 2. Generate negative samples
-    /// 3. Update graph store with split relationship types
-    pub fn split_datasets(&mut self) -> Result<(), String> {
-        // TODO: implement dataset splitting.
-        // Call: self.relationship_sampler.split_and_sample_relationships(
-        //     pipeline.relationshipWeightProperty(execution_context.model_catalog(), execution_context.username())
-        // )
-        Err("LinkPredictionTrainPipelineExecutor::split_datasets not yet implemented".to_string())
+    let extractor = LinkFeatureExtractor::of(graph.get_graph().as_ref(), steps);
+    if extractor.feature_dimension() == 0 {
+        return Err("Link Prediction requires at least one feature value per pair".into());
     }
-
-    /// Execute the training pipeline.
-    ///
-    /// Sequence:
-    /// 1. Validate training parameter space
-    /// 2. Get train and test graphs from splits
-    /// 3. Warn for small relationship sets
-    /// 4. Train classifier (LinkPredictionTrain.compute())
-    /// 5. Create model with trained classifier
-    /// 6. Return result (model + training statistics)
-    ///
-    pub fn execute(
-        &self,
-        _data_splits: HashMap<DatasetSplit, LinkPredictionPipelineGraphFilter>,
-    ) -> Result<LinkPredictionTrainPipelineResult, String> {
-        // TODO: implement pipeline execution.
-        // 1. Validate training parameter space
-        // 2. Get TRAIN graph from graph_store
-        // 3. Get TEST graph from graph_store
-        // 4. Warn for small relationship sets
-        // 5. Create LinkPredictionTrain and compute()
-        // 6. Create Model with:
-        //    - GDS version
-        //    - MODEL_TYPE
-        //    - schema_before_steps
-        //    - classifier.data()
-        //    - config
-        //    - LinkPredictionModelInfo
-        // 7. Return LinkPredictionTrainPipelineResult
-        Err("LinkPredictionTrainPipelineExecutor::execute not yet implemented".to_string())
-    }
-
-    /// Get available relationship types for node property steps.
-    ///
-    /// Returns relationship types excluding the target type (node properties
-    /// should be computed on other relationships).
-    pub fn get_available_rel_types_for_node_property_steps(&self) -> &[RelationshipType] {
-        &self.available_rel_types
-    }
-
-    /// Additional graph store cleanup after pipeline execution.
-    ///
-    /// Removes split relationships from the graph store after training completes.
-    pub fn additional_graph_store_cleanup(
-        &mut self,
-        _datasets: &HashMap<DatasetSplit, LinkPredictionPipelineGraphFilter>,
-    ) -> Result<(), String> {
-        // TODO: implement graph store cleanup.
-        // 1. Collect all relationship types from datasets
-        // 2. Remove duplicates
-        // 3. Call graph_store.delete_relationships() for each
-        // 4. Call super.additional_graph_store_cleanup()
-        Err("LinkPredictionTrainPipelineExecutor::additional_graph_store_cleanup not yet implemented".to_string())
-    }
+    Ok(extractor)
 }
 
-// ============================================================================
-// Static Methods
-// ============================================================================
-
-/// Create progress task structure for training pipeline.
-///
-/// Training Pipeline Progress:
-/// - Relationship sampling
-/// - Node property steps
-/// - Training
-pub fn progress_task(
-    task_name: String,
-    _pipeline: PhantomData<()>, // Note: placeholder for LinkPredictionTrainingPipeline.
-    _relationship_count: usize,
-) -> LeafTask {
-    // TODO: implement progress task structure.
-    // 1. Calculate expected set sizes from split config
-    // 2. Create task hierarchy:
-    //    - LinkPredictionRelationshipSampler::progress_task()
-    //    - NodePropertyStepExecutor::tasks()
-    //    - LinkPredictionTrain::progress_tasks()
-    LeafTask::new(format!("{}: progress", task_name), UNKNOWN_VOLUME)
+pub(crate) fn positive_probability(probabilities: &[f64]) -> Result<f64, String> {
+    probabilities
+        .get(POSITIVE as usize)
+        .copied()
+        .filter(|p| (0.0..=1.0).contains(p))
+        .ok_or_else(|| "Link classifier returned an invalid positive probability".into())
 }
 
-// Note: Memory estimation will be added once the pipeline is fully wired.
-
-// ============================================================================
-// Supporting Types
-// ============================================================================
-
-/// Dataset split enumeration.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum DatasetSplit {
-    /// Training relationships (for classifier training)
-    Train,
-    /// Test relationships (for model evaluation)
-    Test,
-    /// Feature input relationships (for node property computation)
-    FeatureInput,
-}
-
-/// Pipeline graph filter for link prediction training.
-#[derive(Debug, Clone)]
-pub struct LinkPredictionPipelineGraphFilter {
-    /// Node labels to include
-    pub node_labels: Vec<String>,
-    /// Relationship types to include
-    pub relationship_types: Vec<RelationshipType>,
-}
-
-/// Training pipeline result.
-#[derive(Debug, Clone)]
-pub struct LinkPredictionTrainPipelineResult {
-    /// The trained model
-    /// Note: placeholder until `Model<ClassifierData>` is introduced.
-    pub model: PhantomData<()>,
-
-    /// Training statistics (metrics, best parameters, etc.)
-    /// Note: placeholder until `TrainingStatistics` is introduced.
-    pub training_statistics: PhantomData<()>,
-}
-
-// ============================================================================
-// Tests
-// ============================================================================
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_dataset_split_enum() {
-        let splits = vec![
-            DatasetSplit::Train,
-            DatasetSplit::Test,
-            DatasetSplit::FeatureInput,
-        ];
-
-        assert_eq!(splits.len(), 3);
-        assert_ne!(DatasetSplit::Train, DatasetSplit::Test);
-        assert_ne!(DatasetSplit::Test, DatasetSplit::FeatureInput);
-    }
-
-    #[test]
-    fn test_executor_creation() {
-        let executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-
-        assert_eq!(executor.available_rel_types.len(), 0);
-    }
-
-    #[test]
-    fn test_generate_dataset_splits_not_implemented() {
-        let executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-
-        let result = executor.generate_dataset_split_graph_filters();
-
-        assert!(result.is_err());
-        assert!(result.unwrap_err().contains("not yet implemented"));
-    }
-
-    #[test]
-    fn test_split_datasets_not_implemented() {
-        let mut executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-
-        let result = executor.split_datasets();
-
-        assert!(result.is_err());
-        assert!(result.unwrap_err().contains("not yet implemented"));
-    }
-
-    #[test]
-    fn test_execute_not_implemented() {
-        let executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-
-        let result = executor.execute(HashMap::new());
-
-        assert!(result.is_err());
-        assert!(result.unwrap_err().contains("not yet implemented"));
-    }
-
-    #[test]
-    fn test_progress_task_structure() {
-        let task = progress_task("test_task".to_string(), PhantomData, 1000);
-
-        let description = task.base().description();
-        assert!(description.contains("test_task"));
-        assert!(description.contains("progress"));
-    }
-
-    #[test]
-    fn test_executor_api_surface() {
-        let executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-
-        let _splits_result = executor.generate_dataset_split_graph_filters();
-        let _execute_result = executor.execute(HashMap::new());
-        let _cleanup = executor.get_available_rel_types_for_node_property_steps();
-    }
-
-    #[test]
-    fn test_execute_returns_error_until_implemented() {
-        let executor = LinkPredictionTrainPipelineExecutor::new(
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-            PhantomData,
-        );
-        let result = executor.execute(HashMap::new());
-        assert!(result.is_err());
-    }
+fn label_pair((pair, positive): (LinkPair, bool)) -> Result<(LinkPair, i32), String> {
+    Ok((pair, if positive { POSITIVE } else { NEGATIVE }))
 }

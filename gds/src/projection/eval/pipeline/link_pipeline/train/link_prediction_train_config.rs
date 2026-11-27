@@ -148,12 +148,12 @@ impl LinkPredictionTrainConfig {
     /// Validates the configuration.
     ///
     /// Validates:
-    /// - `negative_class_weight > 0.0`
+    /// - `negative_class_weight` is finite and positive
     /// - `target_relationship_type != "*"`
     pub fn validate(&self) -> Result<(), String> {
-        if self.negative_class_weight <= 0.0 {
+        if !self.negative_class_weight.is_finite() || self.negative_class_weight <= 0.0 {
             return Err(format!(
-                "negativeClassWeight must be positive, got {}",
+                "negativeClassWeight must be positive and finite, got {}",
                 self.negative_class_weight
             ));
         }
@@ -378,18 +378,19 @@ mod tests {
 
     #[test]
     fn test_validation_negative_weight() {
-        let result = LinkPredictionTrainConfig::builder()
-            .pipeline("test".to_string())
-            .target_relationship_type("KNOWS".to_string())
-            .negative_class_weight(0.0)
-            .graph_name("graph".to_string())
-            .username("user".to_string())
-            .build();
+        for weight in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            let result = LinkPredictionTrainConfig::builder()
+                .pipeline("test".to_string())
+                .target_relationship_type("KNOWS".to_string())
+                .negative_class_weight(weight)
+                .graph_name("graph".to_string())
+                .username("user".to_string())
+                .build();
 
-        assert!(result.is_err());
-        assert!(result
-            .unwrap_err()
-            .contains("negativeClassWeight must be positive"));
+            assert!(result
+                .unwrap_err()
+                .contains("negativeClassWeight must be positive and finite"));
+        }
     }
 
     #[test]

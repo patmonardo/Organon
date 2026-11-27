@@ -71,6 +71,10 @@ impl FeaturesAndLabels {
         &self.labels
     }
 
+    pub fn into_parts(self) -> (Features, Labels) {
+        (self.features, self.labels)
+    }
+
     /// Returns the number of training examples.
     ///
     /// Equal to the number of relationship pairs (positive + negative).

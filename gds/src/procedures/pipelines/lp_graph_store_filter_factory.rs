@@ -27,18 +27,27 @@ impl LPGraphStoreFilterFactory {
             None => vec![NodeLabel::of(train_config.target_node_label().to_string())],
         };
 
-        let predict_relationship_types: Vec<RelationshipType> =
-            if !predict_config.relationship_types().is_empty() {
-                predict_config
-                    .relationship_types()
-                    .iter()
-                    .map(|t| RelationshipType::of(t.to_string()))
-                    .collect()
-            } else {
-                vec![RelationshipType::of(
-                    train_config.target_relationship_type().to_string(),
-                )]
-            };
+        let predict_relationship_types = match predict_config.relationship_types() {
+            [] => vec![RelationshipType::of(
+                train_config.target_relationship_type(),
+            )],
+            names if names.iter().any(|name| name == "*") => {
+                let mut types: Vec<_> = graph_store.relationship_types().into_iter().collect();
+                types.sort_by(|a, b| a.name().cmp(b.name()));
+                types
+            }
+            names => names
+                .iter()
+                .map(|name| RelationshipType::of(name.as_str()))
+                .collect(),
+        };
+        for relationship_type in &predict_relationship_types {
+            if !graph_store.has_relationship_type(relationship_type) {
+                return Err(format!(
+                    "Unknown Link Prediction relationship type {relationship_type}"
+                ));
+            }
+        }
 
         Self::validate_graph_filter(graph_store, &predict_relationship_types)?;
 

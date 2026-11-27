@@ -4,6 +4,7 @@ use crate::ml::link_models::LinkPredictionResult;
 use crate::ml::models::Classifier;
 use crate::projection::eval::pipeline::link_pipeline::LinkPredictionPredictPipeline;
 use crate::projection::eval::pipeline::PredictPipelineExecutorError;
+use crate::projection::RelationshipType;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
 use crate::task::progress::{EmptyTaskRegistryFactory, JobId, TaskProgressTracker};
 use crate::types::graph_store::DefaultGraphStore;
@@ -18,6 +19,7 @@ pub struct LinkPredictionComputation {
     label: String,
     pipeline: LinkPredictionPredictPipeline,
     classifier: Arc<dyn Classifier>,
+    relationship_types: Vec<RelationshipType>,
 }
 
 impl LinkPredictionComputation {
@@ -26,12 +28,14 @@ impl LinkPredictionComputation {
         label: String,
         pipeline: LinkPredictionPredictPipeline,
         classifier: Arc<dyn Classifier>,
+        relationship_types: Vec<RelationshipType>,
     ) -> Self {
         Self {
             configuration,
             label,
             pipeline,
             classifier,
+            relationship_types,
         }
     }
 
@@ -55,6 +59,7 @@ impl LinkPredictionComputation {
             tracker,
             Arc::clone(&self.classifier),
             TerminationFlag::running_true(),
+            self.relationship_types.clone(),
         );
 
         executor.compute()

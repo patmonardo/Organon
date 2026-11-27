@@ -1,3 +1,7 @@
+use super::{
+    LinkPredictionComputation, LinkPredictionPipelineStreamResultBuilder,
+    LinkPredictionPredictPipelineBaseConfig, LinkPredictionTrainComputation,
+};
 use crate::applications::algorithms::machinery::{
     AlgorithmProcessingTimings, GraphStoreNodePropertiesWritten, GraphStoreService,
     MutateResultBuilder, NodeProperty, StreamResultBuilder, WriteResultBuilder,
@@ -8,8 +12,12 @@ use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::core::loading::GraphResources;
 use crate::ml::metrics::{ClassificationMetricSpecification, RegressionMetric};
 use crate::ml::models::automl::TunableTrainerConfig as AutoMlTrainerConfig;
+use crate::ml::models::Classifier;
 use crate::ml::models::Regressor;
 use crate::ml::models::TrainingMethod as MlTrainingMethod;
+use crate::procedures::pipelines::types::MLTrainResult;
+use crate::projection::eval::pipeline::link_pipeline::train::LinkPredictionTrainConfig;
+use crate::projection::eval::pipeline::link_pipeline::LinkPredictionPredictPipeline;
 use crate::projection::eval::pipeline::LinkFeatureStepFactory;
 use crate::projection::eval::pipeline::LinkPredictionSplitConfig;
 use crate::projection::eval::pipeline::LinkPredictionTrainingPipeline;
@@ -101,10 +109,17 @@ struct NodeRegressionRuntimeModel {
     train_config: NodeRegressionPipelineTrainConfig,
 }
 
+struct LinkPredictionRuntimeModel {
+    classifier: Arc<dyn Classifier>,
+    pipeline: LinkPredictionPredictPipeline,
+    config: LinkPredictionTrainConfig,
+}
+
 #[derive(Default)]
 struct PipelineRuntimeModels {
     node_classification: HashMap<(String, String), Arc<NodeClassificationModelResult>>,
     node_regression: HashMap<(String, String), Arc<NodeRegressionRuntimeModel>>,
+    link_prediction: HashMap<(String, String), Arc<LinkPredictionRuntimeModel>>,
 }
 
 #[derive(Default)]
@@ -122,6 +137,7 @@ impl PipelineModelStore {
         let models = self.models.read();
         if models.node_classification.contains_key(&key)
             || models.node_regression.contains_key(&key)
+            || models.link_prediction.contains_key(&key)
         {
             return Err(format!(
                 "Model `{model_name}` already exists for user `{username}`"
@@ -140,6 +156,7 @@ impl PipelineModelStore {
         let mut models = self.models.write();
         if models.node_classification.contains_key(&key)
             || models.node_regression.contains_key(&key)
+            || models.link_prediction.contains_key(&key)
         {
             return Err(format!(
                 "Model `{}` already exists for user `{username}`",
@@ -147,6 +164,27 @@ impl PipelineModelStore {
             ));
         }
         models.node_classification.insert(key, model);
+        Ok(())
+    }
+
+    fn insert_link_prediction(
+        &self,
+        username: &str,
+        model_name: String,
+        model: LinkPredictionRuntimeModel,
+    ) -> Result<(), String> {
+        let key = (username.to_string(), model_name);
+        let mut models = self.models.write();
+        if models.node_classification.contains_key(&key)
+            || models.node_regression.contains_key(&key)
+            || models.link_prediction.contains_key(&key)
+        {
+            return Err(format!(
+                "Model `{}` already exists for user `{username}`",
+                key.1
+            ));
+        }
+        models.link_prediction.insert(key, Arc::new(model));
         Ok(())
     }
 
@@ -160,6 +198,7 @@ impl PipelineModelStore {
         let mut models = self.models.write();
         if models.node_classification.contains_key(&key)
             || models.node_regression.contains_key(&key)
+            || models.link_prediction.contains_key(&key)
         {
             return Err(format!(
                 "Model `{}` already exists for user `{username}`",
@@ -579,10 +618,52 @@ impl PipelineApplications {
 
     pub fn link_prediction_stream(
         &self,
-        _graph_name: &str,
-        _configuration: AnyMap,
+        graph_name: &str,
+        mut configuration: AnyMap,
     ) -> Vec<StreamResult> {
-        executor_backed_pipeline_application_not_wired("linkPrediction.stream")
+        let graph = self.graph_store_for(graph_name);
+        let model_name = required_string(&configuration, "modelName");
+        let model_user = optional_string(&configuration, "modelUser")
+            .unwrap_or_else(|| self.user.username().to_owned());
+        let model = self
+            .model_store
+            .models
+            .read()
+            .link_prediction
+            .get(&(model_user.clone(), model_name.clone()))
+            .cloned()
+            .unwrap_or_else(|| {
+                panic!("Link Prediction model `{model_name}` not found for `{model_user}`")
+            });
+        for (key, label) in [
+            ("sourceNodeLabel", model.config.source_node_label()),
+            ("targetNodeLabel", model.config.target_node_label()),
+        ] {
+            configuration
+                .entry(key.to_owned())
+                .or_insert_with(|| Value::from(label));
+        }
+        configuration.insert("graphName".into(), Value::from(graph_name));
+        let config = LinkPredictionPredictPipelineBaseConfig::from_map(
+            self.user.username().to_owned(),
+            configuration,
+        );
+        let filter =
+            super::LPGraphStoreFilterFactory::generate(&Log::new(), &model.config, &config, &graph)
+                .unwrap_or_else(|error| panic!("linkPrediction.stream failed: {error}"));
+        let computation = LinkPredictionComputation::new(
+            config,
+            "LinkPredictionPredictPipeline".into(),
+            model.pipeline.clone(),
+            Arc::clone(&model.classifier),
+            filter.predict_relationship_types().to_vec(),
+        );
+        let result = computation
+            .compute(Arc::clone(&graph))
+            .unwrap_or_else(|error| panic!("linkPrediction.stream failed: {error}"));
+        LinkPredictionPipelineStreamResultBuilder
+            .build(&GraphResources::new(graph), Some(result))
+            .collect()
     }
 
     pub fn link_prediction_stream_estimate(
@@ -605,10 +686,89 @@ impl PipelineApplications {
 
     pub fn link_prediction_train(
         &self,
-        _graph_name: &str,
-        _configuration: AnyMap,
+        graph_name: &str,
+        configuration: AnyMap,
     ) -> Vec<LinkPredictionTrainResult> {
-        executor_backed_pipeline_application_not_wired("linkPrediction.train")
+        let graph = self.graph_store_for(graph_name);
+        let model_name = required_string(&configuration, "modelName");
+        let username = self.user.username();
+        self.model_store
+            .verify_can_store(username, &model_name)
+            .unwrap_or_else(|error| panic!("linkPrediction.train failed: {error}"));
+        let pipeline = required_string(&configuration, "pipeline");
+        let mut builder = LinkPredictionTrainConfig::builder()
+            .pipeline(pipeline)
+            .graph_name(graph_name.to_owned())
+            .username(username.to_owned())
+            .target_relationship_type(required_string(&configuration, "targetRelationshipType"))
+            .source_node_label(
+                optional_string(&configuration, "sourceNodeLabel").unwrap_or_else(|| "*".into()),
+            )
+            .target_node_label(
+                optional_string(&configuration, "targetNodeLabel").unwrap_or_else(|| "*".into()),
+            )
+            .negative_class_weight(
+                configuration
+                    .get("negativeClassWeight")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(1.0),
+            )
+            .metrics(string_list_or_default(
+                &configuration,
+                "metrics",
+                vec!["AUCPR"],
+            ));
+        if let Some(seed) = optional_u64(&configuration, "randomSeed") {
+            builder = builder.random_seed(seed);
+        }
+        let config = builder
+            .build()
+            .unwrap_or_else(|error| panic!("linkPrediction.train failed: {error}"));
+        let concurrency =
+            optional_usize(&configuration, "concurrency").unwrap_or_else(num_cpus::get);
+        let start = std::time::Instant::now();
+        let result = LinkPredictionTrainComputation::new(
+            self.pipeline_repository.clone(),
+            config.clone(),
+            self.user.clone(),
+        )
+        .compute_with_concurrency(graph, concurrency)
+        .unwrap_or_else(|error| panic!("linkPrediction.train failed: {error}"));
+        let statistics = &result.training_statistics;
+        let predict_pipeline = result.prediction_pipeline;
+        let info = serde_json::json!({
+            "bestParameters": statistics.best_parameters(),
+            "metrics": statistics.best_candidate().render_metrics_with(
+                Some(statistics.winning_model_test_metrics()),
+                Some(statistics.winning_model_outer_train_metrics()),
+            ),
+            "pipeline": predict_pipeline.to_map(),
+        });
+        let mut rendered_config = config.to_map();
+        rendered_config.insert("modelName".into(), Value::from(model_name.clone()));
+        rendered_config.insert("concurrency".into(), Value::from(concurrency));
+        self.model_store
+            .insert_link_prediction(
+                username,
+                model_name,
+                LinkPredictionRuntimeModel {
+                    classifier: result.model,
+                    pipeline: predict_pipeline,
+                    config,
+                },
+            )
+            .unwrap_or_else(|error| panic!("linkPrediction.train failed: {error}"));
+        vec![LinkPredictionTrainResult {
+            base: MLTrainResult {
+                train_millis: start.elapsed().as_millis() as i64,
+                model_info: HashMap::from([
+                    ("modelType".into(), Value::from("LinkPrediction")),
+                    ("modelInfo".into(), info),
+                ]),
+                configuration: rendered_config,
+            },
+            model_selection_stats: statistics.to_map(),
+        }]
     }
 
     pub fn link_prediction_train_estimate(

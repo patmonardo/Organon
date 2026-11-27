@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use crate::applications::algorithms::machinery::AlgorithmMachinery;
 use crate::projection::eval::pipeline::link_pipeline::{
-    LinkPredictionTrainConfig, LinkPredictionTrainPipelineResult,
+    LinkPredictionTrainConfig, LinkPredictionTrainPipelineExecutor,
+    LinkPredictionTrainPipelineResult,
 };
 use crate::projection::eval::pipeline::validate_main_metric;
 use crate::projection::eval::pipeline::PipelineTrainAlgorithmError;
@@ -58,6 +59,14 @@ impl LinkPredictionTrainComputation {
         &self,
         graph_store: Arc<DefaultGraphStore>,
     ) -> Result<LinkPredictionTrainPipelineResult, PipelineTrainAlgorithmError> {
+        self.compute_with_concurrency(graph_store, Concurrency::available_cores().value())
+    }
+
+    pub(crate) fn compute_with_concurrency(
+        &self,
+        graph_store: Arc<DefaultGraphStore>,
+        concurrency: usize,
+    ) -> Result<LinkPredictionTrainPipelineResult, PipelineTrainAlgorithmError> {
         let pipeline_name = PipelineName::parse(self.configuration.pipeline())
             .map_err(|e| PipelineTrainAlgorithmError::ConversionFailed(e.to_string()))?;
 
@@ -88,19 +97,23 @@ impl LinkPredictionTrainComputation {
             )))
         })?;
 
-        let _ = graph_store;
-
         let mut progress_tracker = NoopProgressTracker;
         AlgorithmMachinery::run_algorithms_and_manage_progress_tracker(
             &mut progress_tracker,
             true,
-            Concurrency::available_cores(),
+            Concurrency::of(concurrency),
             |_| {
-                Err(PipelineTrainAlgorithmError::TrainingFailed(Box::new(
-                    LinkPredictionTrainError::new(
-                        "LinkPredictionTrainPipelineExecutor is not yet implemented",
-                    ),
-                )))
+                LinkPredictionTrainPipelineExecutor::execute(
+                    &graph_store,
+                    &pipeline,
+                    &self.configuration,
+                    concurrency,
+                )
+                .map_err(|error| {
+                    PipelineTrainAlgorithmError::TrainingFailed(Box::new(
+                        LinkPredictionTrainError::new(error),
+                    ))
+                })
             },
         )
     }

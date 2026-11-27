@@ -29,10 +29,13 @@ impl ExhaustiveLinkPredictionResult {
 
 impl LinkPredictionResult for ExhaustiveLinkPredictionResult {
     fn iter(&self) -> Box<dyn Iterator<Item = PredictedLink> + '_> {
-        let mut links = Vec::with_capacity(self.size());
-        self.prediction_queue
-            .for_each(|e1, e2, p| links.push(PredictedLink::new(e1, e2, p)));
-        Box::new(links.into_iter())
+        Box::new(
+            self.prediction_queue
+                .iter()
+                .map(|(source, target, probability)| {
+                    PredictedLink::new(source, target, probability)
+                }),
+        )
     }
 
     fn sampling_stats(&self) -> HashMap<String, serde_json::Value> {

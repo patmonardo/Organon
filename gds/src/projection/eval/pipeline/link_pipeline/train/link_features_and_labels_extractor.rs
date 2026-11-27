@@ -1,9 +1,9 @@
 // Feature and label extraction for link prediction.
 
-use super::FeaturesAndLabels;
+use super::{link_prediction_relationship_sampler::LinkPair, FeaturesAndLabels};
 use crate::projection::eval::pipeline::link_pipeline::{LinkFeatureExtractor, LinkFeatureStep};
 use crate::task::concurrency::{Concurrency, TerminationFlag};
-use crate::types::graph::Graph;
+use crate::types::graph::{Graph, MappedNodeId};
 
 /// Label value for POSITIVE relationships (relationship exists).
 pub const POSITIVE: i32 = 1;
@@ -24,13 +24,48 @@ pub const NEGATIVE: i32 = 0;
 pub fn extract_features_and_labels(
     graph: &dyn Graph,
     feature_steps: Vec<Box<dyn LinkFeatureStep>>,
-    concurrency: Concurrency,
+    _concurrency: Concurrency,
     termination_flag: &TerminationFlag,
 ) -> Result<FeaturesAndLabels, String> {
-    // TODO: integrate negative sampling. For now, label existing relationships as positive.
-    let features =
-        LinkFeatureExtractor::extract_features(graph, feature_steps, concurrency, termination_flag);
-    let labels = vec![POSITIVE; features.len()];
+    if !graph.has_relationship_property() {
+        return Err("Link training examples require a 0/1 relationship label property".into());
+    }
+    let extractor = LinkFeatureExtractor::of(graph, feature_steps);
+    let pairs = (0..graph.node_count()).flat_map(|index| {
+        let source = MappedNodeId::try_from(index).expect("mapped node index");
+        graph
+            .stream_relationships_weighted(source, f64::NAN)
+            .map(move |edge| {
+                let label = match edge.weight() {
+                    0.0 => NEGATIVE,
+                    1.0 => POSITIVE,
+                    other => return Err(format!("Expected a 0/1 Link label, got {other}")),
+                };
+                Ok(((source, edge.target_id()), label))
+            })
+    });
+    extract_labeled_pairs(&extractor, pairs, termination_flag)
+}
+
+pub(crate) fn extract_labeled_pairs(
+    extractor: &LinkFeatureExtractor,
+    pairs: impl Iterator<Item = Result<(LinkPair, i32), String>>,
+    termination_flag: &TerminationFlag,
+) -> Result<FeaturesAndLabels, String> {
+    let mut features = Vec::with_capacity(pairs.size_hint().0);
+    let mut labels = Vec::with_capacity(features.capacity());
+    for pair in pairs {
+        if !termination_flag.running() {
+            return Err("Link feature extraction terminated".into());
+        }
+        let ((source, target), label) = pair?;
+        let row = extractor.extract_features_for_pair(source, target);
+        if row.iter().any(|value| !value.is_finite()) {
+            return Err("Link features must be finite".into());
+        }
+        features.push(row);
+        labels.push(label);
+    }
     Ok(FeaturesAndLabels::new(features, labels))
 }
 
