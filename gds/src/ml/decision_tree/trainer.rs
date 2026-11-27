@@ -62,10 +62,10 @@ pub trait DecisionTreeTrainer<P: Clone> {
             .min(2.0 * (number_of_training_samples as f64) / (config.min_split_size() as f64))
             .ceil() as usize;
 
+        let max_num_split_nodes = max_num_leaf_nodes.saturating_sub(1);
         Estimate::size_of_instance("DecisionTreePredictor")
-            + (1..=max_num_leaf_nodes).sum::<usize>() * leaf_node_size_in_bytes
-            + (0..max_num_leaf_nodes.saturating_sub(1)).sum::<usize>()
-                * TreeNode::<P>::split_memory_estimation()
+            + max_num_leaf_nodes * leaf_node_size_in_bytes
+            + max_num_split_nodes * TreeNode::<P>::split_memory_estimation()
     }
 
     fn train(&mut self, train_set_indices: &[i64]) -> DecisionTreePredictor<P> {

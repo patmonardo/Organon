@@ -53,6 +53,10 @@ impl MutateStep<NodeRegressionPipelineResult, GraphStoreNodePropertiesWritten>
         graph_resources: &GraphResources,
         result: &NodeRegressionPipelineResult,
     ) -> GraphStoreNodePropertiesWritten {
+        if result.predicted_node_count() == 0 {
+            return GraphStoreNodePropertiesWritten(0);
+        }
+
         let mut graph_store = Arc::clone(&graph_resources.graph_store);
         let graph_store_mut = Arc::get_mut(&mut graph_store)
             .expect("Graph store is shared; cannot mutate predicted properties");

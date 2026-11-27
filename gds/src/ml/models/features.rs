@@ -17,14 +17,47 @@ pub struct DenseFeatures {
     data: Vec<Vec<f64>>,
 }
 
+/// The first dense feature row whose width differs from row zero.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("Feature row {row} has width {actual}, expected {expected}")]
+pub struct DenseFeatureWidthError {
+    pub row: usize,
+    pub expected: usize,
+    pub actual: usize,
+}
+
 impl DenseFeatures {
+    /// Build a dense feature store, panicking if the rows have different widths.
+    #[track_caller]
     pub fn new(data: Vec<Vec<f64>>) -> Self {
-        Self { data }
+        match Self::try_new(data) {
+            Ok(features) => features,
+            Err(error) => panic!("{error}"),
+        }
     }
 
+    /// Build a dense feature store, reporting the first row with a different width.
+    pub fn try_new(data: Vec<Vec<f64>>) -> Result<Self, DenseFeatureWidthError> {
+        if let Some(first_row) = data.first() {
+            let expected = first_row.len();
+            for (row, values) in data.iter().enumerate().skip(1) {
+                let actual = values.len();
+                if actual != expected {
+                    return Err(DenseFeatureWidthError {
+                        row,
+                        expected,
+                        actual,
+                    });
+                }
+            }
+        }
+        Ok(Self { data })
+    }
+
+    #[track_caller]
     pub fn from_vectors(vectors: Vec<Vector>) -> Self {
         let data = vectors.into_iter().map(|v| v.to_vec()).collect();
-        Self { data }
+        Self::new(data)
     }
 }
 
@@ -203,6 +236,7 @@ impl FeaturesFactory {
     }
 
     /// Wrap a list of feature vectors
+    #[track_caller]
     pub fn wrap_list(features: Vec<Vec<f64>>) -> Box<dyn Features> {
         Box::new(DenseFeatures::new(features))
     }
@@ -291,11 +325,53 @@ impl FeaturesFactory {
 
 #[cfg(test)]
 mod tests {
-    use super::{Features, LazyFeatures};
+    use super::{
+        DenseFeatureWidthError, DenseFeatures, Features, FeaturesFactory, LazyFeatures, Vector,
+    };
     use std::sync::{
         atomic::{AtomicUsize, Ordering},
         Arc,
     };
+
+    #[test]
+    fn dense_features_reports_the_first_row_with_a_different_width() {
+        for actual in [1, 3] {
+            let error = DenseFeatures::try_new(vec![vec![0.0; 2], vec![0.0; 2], vec![0.0; actual]])
+                .unwrap_err();
+            assert_eq!(
+                error,
+                DenseFeatureWidthError {
+                    row: 2,
+                    expected: 2,
+                    actual
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn dense_features_accepts_empty_and_zero_width_stores() {
+        let empty = DenseFeatures::try_new(Vec::new()).unwrap();
+        assert_eq!(empty.size(), 0);
+        assert_eq!(empty.feature_dimension(), 0);
+
+        let zero_width = DenseFeatures::try_new(vec![vec![], vec![]]).unwrap();
+        assert_eq!(zero_width.size(), 2);
+        assert_eq!(zero_width.feature_dimension(), 0);
+        assert!(zero_width.get(1).is_empty());
+    }
+
+    #[test]
+    #[should_panic(expected = "Feature row 1 has width 2, expected 1")]
+    fn dense_features_from_vectors_rejects_ragged_rows() {
+        DenseFeatures::from_vectors(vec![Vector::with_size(1), Vector::with_size(2)]);
+    }
+
+    #[test]
+    #[should_panic(expected = "Feature row 1 has width 1, expected 0")]
+    fn features_factory_wrap_list_rejects_ragged_rows() {
+        FeaturesFactory::wrap_list(vec![vec![], vec![1.0]]);
+    }
 
     #[test]
     fn lazy_features_caches_per_id() {

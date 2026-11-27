@@ -8,8 +8,8 @@ use crate::ml::core::functions::Weights;
 use crate::ml::core::optimizer::AdamOptimizer;
 use crate::ml::core::optimizer::Updater;
 use crate::ml::core::tensor::Tensor;
-use crate::task::concurrency::{install_with_concurrency, Concurrency};
-use parking_lot::RwLock;
+use crate::task::concurrency::{install_with_concurrency, Concurrency, TerminationFlag};
+use crate::task::progress::{NoopProgressTracker, ProgressTracker};
 use rayon::prelude::*;
 use std::sync::Arc;
 
@@ -17,19 +17,19 @@ use std::sync::Arc;
 pub struct Training {
     config: GradientDescentConfig,
     train_size: usize,
-    termination_flag: Arc<RwLock<bool>>,
+    termination_flag: TerminationFlag,
 }
 
 impl Training {
     pub fn new(
         config: GradientDescentConfig,
         train_size: usize,
-        termination_flag: Arc<RwLock<bool>>,
+        termination_flag: impl Into<TerminationFlag>,
     ) -> Self {
         Self {
             config,
             train_size,
-            termination_flag,
+            termination_flag: termination_flag.into(),
         }
     }
 
@@ -39,13 +39,25 @@ impl Training {
     pub fn train<O: Objective + Sync>(
         &self,
         objective: &O,
-        mut queue_supplier: impl FnMut() -> Box<dyn BatchQueue>,
+        queue_supplier: impl FnMut() -> Box<dyn BatchQueue>,
         concurrency: usize,
     ) {
-        if *self.termination_flag.read() {
-            log::info!("terminated before training start");
-            return;
-        }
+        self.train_with_progress(
+            objective,
+            queue_supplier,
+            concurrency,
+            &mut NoopProgressTracker,
+        );
+    }
+
+    pub(crate) fn train_with_progress<O: Objective + Sync>(
+        &self,
+        objective: &O,
+        mut queue_supplier: impl FnMut() -> Box<dyn BatchQueue>,
+        concurrency: usize,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) {
+        self.termination_flag.assert_running();
 
         self.config
             .validate()
@@ -60,6 +72,7 @@ impl Training {
         let Some(mut previous) =
             self.execute_batches(concurrency, objective, &weights, queue_supplier())
         else {
+            self.termination_flag.assert_running();
             log::info!("Training stopped before the initial pass completed with any examples");
             return;
         };
@@ -69,16 +82,15 @@ impl Training {
             return;
         }
 
-        log::info!("Initial loss {}", initial_loss);
+        let message = format!("Initial loss {}", initial_loss);
+        progress_tracker.log_info(&message);
+        log::info!("{message}");
 
         let mut stopped_early = false;
 
         // Main training loop (Java: while (!stopper.terminated()))
         while !stopper.terminated() {
-            if *self.termination_flag.read() {
-                stopped_early = true;
-                break;
-            }
+            self.termination_flag.assert_running();
 
             // Update weights with previous gradients BEFORE computing new ones
             // Java: updater.update(prevWeightGradients);
@@ -100,7 +112,9 @@ impl Training {
             losses.push(loss);
             previous = evaluation;
 
-            log::info!("Epoch {} with loss {}", losses.len(), loss);
+            let message = format!("Epoch {} with loss {}", losses.len(), loss);
+            progress_tracker.log_info(&message);
+            log::info!("{message}");
             if !loss.is_finite() {
                 log::warn!("Training stopped at nonfinite loss {loss}");
                 stopped_early = true;
@@ -111,7 +125,8 @@ impl Training {
         let last_loss = losses.last().copied().unwrap_or(initial_loss);
         let epochs_ran = losses.len();
 
-        log::info!(
+        self.termination_flag.assert_running();
+        let message = format!(
             "{} after {} out of {} epochs. Initial loss: {}, Last loss: {}.{}",
             if stopper.converged() {
                 "converged"
@@ -130,6 +145,9 @@ impl Training {
                 " Did not converge"
             }
         );
+        progress_tracker.log_info(&message);
+        log::info!("{message}");
+        self.termination_flag.assert_running();
     }
 
     fn execute_batches<O: Objective + Sync>(
@@ -154,14 +172,14 @@ impl Training {
         let mut wave = Vec::with_capacity(worker_count);
 
         loop {
-            while wave.len() < worker_count && !*self.termination_flag.read() {
+            while wave.len() < worker_count && self.termination_flag.running() {
                 let Some(batch) = batches.pop() else { break };
                 let batch = ListBatch::new(batch.element_ids_boxed().collect());
                 if batch.size() > 0 {
                     wave.push(batch);
                 }
             }
-            if wave.is_empty() || *self.termination_flag.read() {
+            if wave.is_empty() || !self.termination_flag.running() {
                 break;
             }
             if worker_count == 1 {
@@ -172,7 +190,7 @@ impl Training {
                         .par_iter_mut()
                         .zip(&wave)
                         .for_each(|(consumer, batch)| {
-                            if !*self.termination_flag.read() {
+                            if self.termination_flag.running() {
                                 consumer.accept(batch);
                             }
                         });
@@ -181,7 +199,7 @@ impl Training {
             wave.clear();
         }
 
-        if *self.termination_flag.read() {
+        if !self.termination_flag.running() {
             return None;
         }
         let mut consumers = consumers.into_iter();
@@ -291,6 +309,7 @@ mod tests {
     use crate::ml::core::batch::consecutive_with_batch_size;
     use crate::ml::core::{ConstantScale, VariableRef};
     use crate::ml::models::{linear_regression::LinearRegressionObjective, Features};
+    use parking_lot::RwLock;
     use std::sync::{Condvar, Mutex};
     use std::time::Duration;
 

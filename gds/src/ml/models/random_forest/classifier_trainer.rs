@@ -1,3 +1,4 @@
+use super::training::train_trees;
 use crate::collections::BitSet;
 use crate::collections::HugeIntArray;
 use crate::ml::decision_tree::ClassifierImpurityCriterionType;
@@ -31,13 +32,12 @@ use rand::SeedableRng;
 use std::sync::Arc;
 
 /// Random Forest Classifier Trainer.
-#[allow(dead_code)]
 pub struct RandomForestClassifierTrainer {
     number_of_classes: usize,
     config: RandomForestClassifierTrainerConfig,
     concurrency: Concurrency,
     random_seed: Option<u64>,
-    progress_tracker: TaskProgressTracker,
+    progress_tracker: Option<TaskProgressTracker>,
     termination_flag: TerminationFlag,
     metrics_handler: Arc<ModelSpecificMetricsHandler>,
 }
@@ -50,6 +50,26 @@ impl RandomForestClassifierTrainer {
         config: RandomForestClassifierTrainerConfig,
         random_seed: Option<u64>,
         progress_tracker: TaskProgressTracker,
+        termination_flag: TerminationFlag,
+        metrics_handler: Arc<ModelSpecificMetricsHandler>,
+    ) -> Self {
+        Self::for_training(
+            concurrency,
+            number_of_classes,
+            config,
+            random_seed,
+            Some(progress_tracker),
+            termination_flag,
+            metrics_handler,
+        )
+    }
+
+    pub(crate) fn for_training(
+        concurrency: Concurrency,
+        number_of_classes: usize,
+        config: RandomForestClassifierTrainerConfig,
+        random_seed: Option<u64>,
+        progress_tracker: Option<TaskProgressTracker>,
         termination_flag: TerminationFlag,
         metrics_handler: Arc<ModelSpecificMetricsHandler>,
     ) -> Self {
@@ -181,7 +201,8 @@ impl RandomForestClassifierTrainer {
         &self,
         features: &dyn Features,
         labels: &HugeIntArray,
-        train_set: &[u64],
+        train_set: &Arc<Vec<u64>>,
+        progress_tracker: &mut dyn ProgressTracker,
     ) -> RandomForestClassifierData {
         let number_of_trees = self.config.forest.num_decision_trees;
         let mut decision_trees = Vec::with_capacity(number_of_trees);
@@ -198,12 +219,15 @@ impl RandomForestClassifierTrainer {
             Vec::new()
         };
 
-        // Train each decision tree
-        for tree_idx in 0..number_of_trees {
+        let shared_labels = Arc::new(labels.clone());
+        let train_tree = |tree_idx| {
             self.termination_flag.assert_running();
             // Bootstrap sample for this tree
-            let mut rng: rand::rngs::StdRng = if let Some(seed) = self.random_seed {
-                rand::rngs::StdRng::seed_from_u64(seed + tree_idx as u64)
+            let seed = self
+                .random_seed
+                .map(|seed| seed.wrapping_add(tree_idx as u64));
+            let mut rng: rand::rngs::StdRng = if let Some(seed) = seed {
+                rand::rngs::StdRng::seed_from_u64(seed)
             } else {
                 rand::rngs::StdRng::from_entropy()
             };
@@ -212,13 +236,12 @@ impl RandomForestClassifierTrainer {
                 for idx in 0..train_set.len() {
                     bootstrapped_indices.set(idx);
                 }
-                Arc::new(train_set.to_vec())
+                Arc::clone(train_set)
             } else {
-                let train_set_array = Arc::new(train_set.to_vec());
                 DatasetBootstrapper::bootstrap(
                     &mut rng,
                     self.config.forest.num_samples_ratio,
-                    &train_set_array,
+                    train_set,
                     &mut bootstrapped_indices,
                 )
             };
@@ -233,9 +256,7 @@ impl RandomForestClassifierTrainer {
 
             // Create feature bagger
             let feature_bagger = FeatureBagger::new(
-                self.random_seed
-                    .map(|s| s + tree_idx as u64)
-                    .unwrap_or(tree_idx as u64),
+                seed.unwrap_or(tree_idx as u64),
                 features.feature_dimension(),
                 self.config
                     .forest
@@ -245,12 +266,12 @@ impl RandomForestClassifierTrainer {
             // Create impurity criterion
             let impurity_criterion = match self.config.criterion {
                 ClassifierImpurityCriterionType::Gini => Box::new(GiniIndex::new(
-                    Arc::new(labels.clone()),
+                    Arc::clone(&shared_labels),
                     self.number_of_classes,
                 ))
                     as Box<dyn ImpurityCriterion>,
                 ClassifierImpurityCriterionType::Entropy => Box::new(Entropy::new(
-                    Arc::new(labels.clone()),
+                    Arc::clone(&shared_labels),
                     self.number_of_classes,
                 ))
                     as Box<dyn ImpurityCriterion>,
@@ -260,7 +281,7 @@ impl RandomForestClassifierTrainer {
             let mut tree_trainer = DecisionTreeClassifierTrainer::new(
                 impurity_criterion,
                 features,
-                Arc::new(labels.clone()),
+                Arc::clone(&shared_labels),
                 self.number_of_classes,
                 tree_config,
                 feature_bagger,
@@ -272,30 +293,40 @@ impl RandomForestClassifierTrainer {
                     .map(|&x| x as i64)
                     .collect::<Vec<_>>(),
             );
-            if track_oob {
-                for (train_idx, &node_id) in train_set.iter().enumerate() {
-                    if !bootstrapped_indices.get(train_idx) {
-                        let predicted_class = *tree.predict(features.get(node_id as usize));
-                        if predicted_class < self.number_of_classes {
-                            let vote_index = train_idx * self.number_of_classes + predicted_class;
-                            oob_votes[vote_index] += 1;
-                            oob_counts[train_idx] += 1;
+            (tree, bootstrapped_indices)
+        };
+
+        train_trees(
+            number_of_trees,
+            self.concurrency,
+            train_tree,
+            |tree_idx, (tree, bootstrapped_indices)| {
+                self.termination_flag.assert_running();
+                if track_oob {
+                    for (train_idx, &node_id) in train_set.iter().enumerate() {
+                        if !bootstrapped_indices.get(train_idx) {
+                            let predicted_class = *tree.predict(features.get(node_id as usize));
+                            if predicted_class < self.number_of_classes {
+                                let vote_index =
+                                    train_idx * self.number_of_classes + predicted_class;
+                                oob_votes[vote_index] += 1;
+                                oob_counts[train_idx] += 1;
+                            }
                         }
                     }
                 }
-            }
-            decision_trees.push(Arc::new(tree));
+                decision_trees.push(Arc::new(tree));
 
-            let mut progress_tracker = self.progress_tracker.clone();
-            progress_tracker.log_message(
-                LogLevel::Info,
-                &format!(
-                    "Trained decision tree {} out of {}",
-                    tree_idx + 1,
-                    number_of_trees
-                ),
-            );
-        }
+                progress_tracker.log_message(
+                    LogLevel::Info,
+                    &format!(
+                        "Trained decision tree {} out of {}",
+                        tree_idx + 1,
+                        number_of_trees
+                    ),
+                );
+            },
+        );
 
         if track_oob {
             let mut oob_samples = 0usize;
@@ -347,7 +378,22 @@ impl ClassifierTrainer for RandomForestClassifierTrainer {
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> Box<dyn Classifier> {
-        let data = self.train_internal(features, labels, train_set);
+        let mut tracker = self.progress_tracker.clone();
+        let progress_tracker: &mut dyn ProgressTracker = match tracker.as_mut() {
+            Some(tracker) => tracker,
+            None => &mut crate::task::progress::NoopProgressTracker,
+        };
+        self.train_with_progress(features, labels, train_set, progress_tracker)
+    }
+
+    fn train_with_progress(
+        &self,
+        features: &dyn Features,
+        labels: &HugeIntArray,
+        train_set: &Arc<Vec<u64>>,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) -> Box<dyn Classifier> {
+        let data = self.train_internal(features, labels, train_set, progress_tracker);
         Box::new(RandomForestClassifier::new(data))
     }
 }

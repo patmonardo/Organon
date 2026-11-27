@@ -14,7 +14,7 @@ use super::{LogLevel, UNKNOWN_VOLUME};
 ///
 /// Implementations are expected to manage nested tasks (`begin_subtask` / `end_subtask`),
 /// mutate the currently running task’s progress/volume, and emit log messages.
-pub trait ProgressTracker {
+pub trait ProgressTracker: Send {
     fn set_estimated_resource_footprint(&mut self, memory_estimation_in_bytes: MemoryRange);
 
     fn requested_concurrency(&mut self, concurrency: Concurrency);

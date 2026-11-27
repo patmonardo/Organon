@@ -5,11 +5,10 @@ use super::classifier::MLPClassifier;
 use super::data::MLPClassifierData;
 use crate::collections::HugeIntArray;
 use crate::ml::core::batch::Batch;
+use crate::ml::core::functions::softmax_cross_entropy_loss::SoftmaxCrossEntropyLoss;
 use crate::ml::core::functions::Constant;
 use crate::ml::core::functions::ConstantScale;
-use crate::ml::core::functions::CrossEntropyLoss;
 use crate::ml::core::functions::ElementSum;
-use crate::ml::core::functions::FocalLoss;
 use crate::ml::core::functions::L2NormSquared;
 use crate::ml::core::functions::Weights;
 use crate::ml::core::tensor::Vector;
@@ -53,27 +52,19 @@ impl<'a> MLPClassifierObjective<'a> {
         }
     }
 
-    /// Compute cross-entropy loss for a batch
-    ///
+    /// Compute cross-entropy or focal loss directly from the output logits.
     fn cross_entropy_loss<B: Batch>(&self, batch: &B) -> VariableRef {
         let batch_labels = self.batch_label_vector(batch);
         let batch_features: VariableRef = Arc::new(batch_feature_matrix(batch, self.features));
-        let predictions = self.classifier.predictions_variable(batch_features);
+        let logits = self.classifier.logits_variable(batch_features);
 
-        if self.focus_weight == 0.0 {
-            Arc::new(CrossEntropyLoss::new_ref(
-                predictions,
-                batch_labels,
-                self.class_weights.clone(),
-            ))
-        } else {
-            Arc::new(FocalLoss::new_ref(
-                predictions,
-                batch_labels,
-                self.focus_weight,
-                self.class_weights.clone(),
-            ))
-        }
+        Arc::new(SoftmaxCrossEntropyLoss::new(
+            logits,
+            batch_labels,
+            self.class_weights.clone(),
+            self.focus_weight,
+            false,
+        ))
     }
 
     fn regularization_loss(&self) -> VariableRef {
@@ -150,6 +141,56 @@ mod tests {
     use crate::ml::core::batch::RangeBatch;
     use crate::ml::core::ComputationContext;
 
+    struct UnitFeatures;
+
+    impl Features for UnitFeatures {
+        fn size(&self) -> usize {
+            1
+        }
+
+        fn get(&self, _: usize) -> &[f64] {
+            &[1.0]
+        }
+    }
+
+    #[test]
+    fn saturated_logits_send_finite_gradients_through_the_hidden_layer() {
+        let labels = HugeIntArray::from_vec(vec![1]);
+        let batch = ListBatch::new(vec![0]);
+        for focus_weight in [0.0, 0.5, 2.0] {
+            let data = MLPClassifierData::create(2, 1, &[1], 42);
+            data.weights()[0].borrow_matrix_mut().set_row(0, &[1.0]);
+            data.biases()[0].borrow_vector_mut().set_data_at(0, 0.0);
+            data.weights()[1].borrow_matrix_mut().set_row(0, &[2.0]);
+            data.weights()[1].borrow_matrix_mut().set_row(1, &[-1.0]);
+            data.biases()[1].borrow_vector_mut().set_data_at(0, -2.0);
+            data.biases()[1].borrow_vector_mut().set_data_at(1, -999.0);
+
+            let objective = MLPClassifierObjective::new(
+                MLPClassifier::new(data),
+                &UnitFeatures,
+                &labels,
+                0.0,
+                focus_weight,
+                vec![1.0, 1.0],
+            );
+            let loss = objective.loss(&batch, 1);
+            let ctx = ComputationContext::new();
+            assert_eq!(ctx.forward(loss.as_ref()).data(), &[1000.0]);
+            ctx.backward(loss.as_ref());
+
+            let data = objective.model_data();
+            for parameters in [&data.weights()[0], &data.biases()[0]] {
+                assert_eq!(ctx.gradient(parameters.as_ref()).unwrap().data(), &[3.0]);
+            }
+            for parameters in [&data.weights()[1], &data.biases()[1]] {
+                assert_eq!(
+                    ctx.gradient(parameters.as_ref()).unwrap().data(),
+                    &[1.0, -1.0]
+                );
+            }
+        }
+    }
     #[test]
     fn test_mlp_objective_creation() {
         let data = MLPClassifierData::create(3, 5, &[10], 42);

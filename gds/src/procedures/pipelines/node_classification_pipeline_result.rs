@@ -12,6 +12,15 @@ pub struct NodeClassificationPipelineResult {
 }
 
 impl NodeClassificationPipelineResult {
+    pub(super) fn empty_selection(root_node_count: usize, include_probabilities: bool) -> Self {
+        Self::new(
+            HugeLongArray::new(0),
+            include_probabilities.then(|| Arc::new(HugeObjectArray::new(0))),
+            Some(Vec::new()),
+            root_node_count,
+        )
+    }
+
     pub fn of(
         node_classification_result: &NodeClassificationPredictResult,
         class_id_map: &LocalIdMap,

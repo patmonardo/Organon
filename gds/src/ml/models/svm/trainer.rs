@@ -33,15 +33,52 @@ impl ClassifierTrainer for SVMClassifierTrainer {
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> Box<dyn Classifier> {
+        let feature_dimension = features.feature_dimension();
+        assert!(
+            self.number_of_classes > 0,
+            "SVM requires at least one class"
+        );
+        assert!(
+            self.config.c.is_finite() && self.config.c > 0.0,
+            "SVM C must be finite and positive"
+        );
+        assert!(
+            self.config.tolerance.is_finite() && self.config.tolerance >= 0.0,
+            "SVM tolerance must be finite and nonnegative"
+        );
+        if let SVMKernelType::Rbf { gamma } = self.config.kernel {
+            assert!(
+                gamma.is_finite() && gamma > 0.0,
+                "SVM gamma must be finite and positive"
+            );
+        }
+
         let train_indices = train_set
             .iter()
-            .map(|&index| index as usize)
-            .collect::<Vec<usize>>();
+            .map(|&index| usize::try_from(index).expect("SVM training row index must fit usize"))
+            .collect::<Vec<_>>();
 
         let train_features = train_indices
             .iter()
-            .map(|&index| features.get(index).to_vec())
-            .collect::<Vec<Vec<f64>>>();
+            .map(|&index| {
+                let row = features.get(index);
+                let label = labels.get(index);
+                assert!(
+                    label >= 0 && (label as usize) < self.number_of_classes,
+                    "Invalid SVM class label {label} at row {index}"
+                );
+                assert_eq!(
+                    row.len(),
+                    feature_dimension,
+                    "Invalid SVM feature width at row {index}"
+                );
+                assert!(
+                    row.iter().all(|value| value.is_finite()),
+                    "Nonfinite SVM feature at row {index}"
+                );
+                row.to_vec()
+            })
+            .collect::<Vec<_>>();
 
         let models = (0..self.number_of_classes)
             .map(|class_id| {
@@ -60,8 +97,7 @@ impl ClassifierTrainer for SVMClassifierTrainer {
             })
             .collect::<Vec<SVMOneVsRestModel>>();
 
-        let data =
-            SVMClassifierData::new(models, self.number_of_classes, features.feature_dimension());
+        let data = SVMClassifierData::new(models, self.number_of_classes, feature_dimension);
 
         Box::new(SVMClassifier::new(data))
     }
@@ -82,7 +118,10 @@ fn train_binary_svm(
             support_labels: Vec::new(),
             bias: if positive_count > 0 { 1.0 } else { -1.0 },
             kernel: config.kernel.clone(),
-            platt_scaler: PlattScaler::default(),
+            platt_scaler: PlattScaler::from_class_counts(
+                positive_count,
+                sample_count - positive_count,
+            ),
         };
     }
 
@@ -90,83 +129,96 @@ fn train_binary_svm(
     let kernel_matrix = precompute_kernel_matrix(train_features, &kernel);
 
     let mut alphas = vec![0.0; sample_count];
+    let mut errors: Vec<_> = binary_labels.iter().map(|&label| -label).collect();
     let mut bias = 0.0;
-    let mut passes_without_change = 0usize;
-    let mut iterations = 0usize;
+    let mut passes_without_change = 0;
 
-    while passes_without_change < config.max_passes && iterations < config.max_iterations {
-        let mut alpha_updates = 0usize;
+    for _ in 0..config.max_iterations {
+        if passes_without_change >= config.max_passes {
+            break;
+        }
+        let mut alpha_updates = 0;
 
         for i in 0..sample_count {
-            let error_i =
-                decision_at(i, &alphas, binary_labels, bias, &kernel_matrix) - binary_labels[i];
-
-            let violates_kkt = (binary_labels[i] * error_i < -config.tolerance
-                && alphas[i] < config.c)
-                || (binary_labels[i] * error_i > config.tolerance && alphas[i] > 0.0);
-
+            let alpha_i = alphas[i];
+            let label_i = binary_labels[i];
+            let signed_error = label_i * errors[i];
+            let violates_kkt = (signed_error < -config.tolerance && alpha_i < config.c)
+                || (signed_error > config.tolerance && alpha_i > 0.0);
             if !violates_kkt {
                 continue;
             }
 
-            let j = select_pair_index(i, sample_count);
-            let error_j =
-                decision_at(j, &alphas, binary_labels, bias, &kernel_matrix) - binary_labels[j];
+            let mut best = None;
+            let mut best_gain = 0.0;
+            for j in 0..sample_count {
+                if j == i {
+                    continue;
+                }
+                let alpha_j = alphas[j];
+                let label_j = binary_labels[j];
+                let (lower, upper) = if label_i == label_j {
+                    let sum = alpha_i + alpha_j;
+                    ((sum - config.c).max(0.0), sum.min(config.c))
+                } else {
+                    let difference = alpha_j - alpha_i;
+                    (difference.max(0.0), (config.c + difference).min(config.c))
+                };
+                if lower >= upper {
+                    continue;
+                }
 
-            let alpha_i_old = alphas[i];
-            let alpha_j_old = alphas[j];
-
-            let (lower, upper) = if binary_labels[i] != binary_labels[j] {
-                (
-                    (alpha_j_old - alpha_i_old).max(0.0),
-                    (config.c + alpha_j_old - alpha_i_old).min(config.c),
-                )
-            } else {
-                (
-                    (alpha_i_old + alpha_j_old - config.c).max(0.0),
-                    (alpha_i_old + alpha_j_old).min(config.c),
-                )
+                // Maximize the exact two-variable dual gain along the feasible segment.
+                let slope = label_j * (errors[i] - errors[j]);
+                let curvature = (kernel_matrix[i][i] - kernel_matrix[i][j])
+                    + (kernel_matrix[j][j] - kernel_matrix[i][j]);
+                let gain = |candidate: f64| {
+                    let step = candidate - alpha_j;
+                    step * (slope - 0.5 * curvature * step)
+                };
+                let candidate = if curvature > 0.0 {
+                    (alpha_j + slope / curvature).clamp(lower, upper)
+                } else if gain(lower) > gain(upper) {
+                    lower
+                } else {
+                    upper
+                };
+                let improvement = gain(candidate);
+                if improvement > best_gain {
+                    best_gain = improvement;
+                    best = Some((j, candidate));
+                }
+            }
+            let Some((j, alpha_j_new)) = best else {
+                continue;
             };
 
-            if (upper - lower).abs() < 1e-12 {
-                continue;
+            let label_j = binary_labels[j];
+            let step_j = alpha_j_new - alphas[j];
+            let alpha_i_new = (alpha_i - label_i * label_j * step_j).clamp(0.0, config.c);
+            let step_i = alpha_i_new - alpha_i;
+            let change_i = label_i * step_i;
+            let change_j = label_j * step_j;
+            let b1 =
+                bias - errors[i] - change_i * kernel_matrix[i][i] - change_j * kernel_matrix[i][j];
+            let b2 =
+                bias - errors[j] - change_i * kernel_matrix[i][j] - change_j * kernel_matrix[j][j];
+            let new_bias = if alpha_i_new > 0.0 && alpha_i_new < config.c {
+                b1
+            } else if alpha_j_new > 0.0 && alpha_j_new < config.c {
+                b2
+            } else {
+                b1.midpoint(b2)
+            };
+
+            for (k, error) in errors.iter_mut().enumerate() {
+                *error += change_i * kernel_matrix[i][k]
+                    + change_j * kernel_matrix[j][k]
+                    + (new_bias - bias);
             }
-
-            let eta = 2.0 * kernel_matrix[i][j] - kernel_matrix[i][i] - kernel_matrix[j][j];
-            if eta >= 0.0 {
-                continue;
-            }
-
-            let mut alpha_j_new = alpha_j_old - binary_labels[j] * (error_i - error_j) / eta;
-            alpha_j_new = alpha_j_new.clamp(lower, upper);
-
-            if (alpha_j_new - alpha_j_old).abs() < 1e-8 {
-                continue;
-            }
-
-            let alpha_i_new =
-                alpha_i_old + binary_labels[i] * binary_labels[j] * (alpha_j_old - alpha_j_new);
-
             alphas[i] = alpha_i_new;
             alphas[j] = alpha_j_new;
-
-            let b1 = bias
-                - error_i
-                - binary_labels[i] * (alpha_i_new - alpha_i_old) * kernel_matrix[i][i]
-                - binary_labels[j] * (alpha_j_new - alpha_j_old) * kernel_matrix[i][j];
-            let b2 = bias
-                - error_j
-                - binary_labels[i] * (alpha_i_new - alpha_i_old) * kernel_matrix[i][j]
-                - binary_labels[j] * (alpha_j_new - alpha_j_old) * kernel_matrix[j][j];
-
-            if alpha_i_new > 0.0 && alpha_i_new < config.c {
-                bias = b1;
-            } else if alpha_j_new > 0.0 && alpha_j_new < config.c {
-                bias = b2;
-            } else {
-                bias = 0.5 * (b1 + b2);
-            }
-
+            bias = new_bias;
             alpha_updates += 1;
         }
 
@@ -175,8 +227,21 @@ fn train_binary_svm(
         } else {
             passes_without_change = 0;
         }
+    }
 
-        iterations += 1;
+    let mut lower_bias = f64::NEG_INFINITY;
+    let mut upper_bias = f64::INFINITY;
+    for (i, &label) in binary_labels.iter().enumerate() {
+        let margin_bias = bias - errors[i];
+        if (label > 0.0 && alphas[i] < config.c) || (label < 0.0 && alphas[i] > 0.0) {
+            lower_bias = lower_bias.max(margin_bias);
+        }
+        if (label < 0.0 && alphas[i] < config.c) || (label > 0.0 && alphas[i] > 0.0) {
+            upper_bias = upper_bias.min(margin_bias);
+        }
+    }
+    if lower_bias.is_finite() && upper_bias.is_finite() {
+        bias = lower_bias.midpoint(upper_bias);
     }
 
     let mut support_vectors = Vec::new();
@@ -184,7 +249,7 @@ fn train_binary_svm(
     let mut support_labels = Vec::new();
 
     for index in 0..sample_count {
-        if alphas[index] > 1e-8 {
+        if alphas[index] > 0.0 {
             support_vectors.push(train_features[index].clone());
             support_alphas.push(alphas[index]);
             support_labels.push(binary_labels[index]);
@@ -202,7 +267,7 @@ fn train_binary_svm(
 
     let decision_values = train_features
         .iter()
-        .map(|feature_row| decision_value(&model, feature_row))
+        .map(|feature_row| SVMClassifier::decision_value(&model, feature_row))
         .collect::<Vec<f64>>();
     model.platt_scaler = PlattScaler::fit(&decision_values, binary_labels);
 
@@ -216,6 +281,10 @@ fn precompute_kernel_matrix(features: &[Vec<f64>], kernel: &SVMKernelType) -> Ve
     for i in 0..n {
         for j in i..n {
             let value = compute(kernel, &features[i], &features[j]);
+            assert!(
+                value.is_finite(),
+                "Nonfinite SVM kernel value at rows {i}, {j}"
+            );
             matrix[i][j] = value;
             matrix[j][i] = value;
         }
@@ -223,41 +292,88 @@ fn precompute_kernel_matrix(features: &[Vec<f64>], kernel: &SVMKernelType) -> Ve
 
     matrix
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-fn decision_at(
-    i: usize,
-    alphas: &[f64],
-    labels: &[f64],
-    bias: f64,
-    kernel_matrix: &[Vec<f64>],
-) -> f64 {
-    let weighted_sum = alphas
-        .iter()
-        .zip(labels.iter())
-        .enumerate()
-        .map(|(j, (alpha, label))| alpha * label * kernel_matrix[i][j])
-        .sum::<f64>();
-
-    weighted_sum + bias
-}
-
-fn select_pair_index(i: usize, sample_count: usize) -> usize {
-    if i + 1 < sample_count {
-        i + 1
-    } else {
-        0
+    #[test]
+    fn one_class_fold_uses_a_smoothed_probability() {
+        let features = vec![vec![0.0], vec![1.0], vec![3.0]];
+        for (label, expected) in [(-1.0, 0.2), (1.0, 0.8)] {
+            let model =
+                train_binary_svm(&features, &[label; 3], &SVMClassifierTrainConfig::default());
+            assert!(model.support_vectors.is_empty());
+            assert!((model.platt_scaler.calibrate(model.bias) - expected).abs() < 1e-12);
+        }
     }
-}
 
-fn decision_value(model: &SVMOneVsRestModel, features: &[f64]) -> f64 {
-    model
-        .support_vectors
-        .iter()
-        .zip(model.support_alphas.iter())
-        .zip(model.support_labels.iter())
-        .map(|((support_vector, alpha), label)| {
-            alpha * label * compute(&model.kernel, support_vector, features)
-        })
-        .sum::<f64>()
-        + model.bias
+    #[test]
+    fn smo_finds_the_linear_margin_when_adjacent_pairs_stall() {
+        let features = vec![vec![-3.0], vec![-2.0], vec![0.0], vec![-1.0]];
+        let labels = [-1.0, -1.0, 1.0, 1.0];
+        let config = SVMClassifierTrainConfig {
+            c: 10.0,
+            tolerance: 1e-8,
+            ..Default::default()
+        };
+        let model = train_binary_svm(&features, &labels, &config);
+
+        let scores: Vec<_> = features
+            .iter()
+            .map(|row| SVMClassifier::decision_value(&model, row))
+            .collect();
+        for (score, expected) in scores.iter().zip([-3.0, -1.0, 3.0, 1.0]) {
+            assert!((score - expected).abs() < 1e-7, "{scores:?}");
+        }
+        assert_eq!(model.support_vectors, vec![vec![-2.0], vec![-1.0]]);
+        assert_eq!(model.support_alphas, vec![2.0, 2.0]);
+    }
+
+    #[test]
+    fn smo_optimizes_zero_curvature_at_a_feasible_endpoint() {
+        let features = vec![vec![1.0], vec![1.0]];
+        let labels = [-1.0, 1.0];
+        let config = SVMClassifierTrainConfig {
+            c: 1e-9,
+            ..Default::default()
+        };
+        let model = train_binary_svm(&features, &labels, &config);
+        assert_eq!(model.support_alphas, vec![config.c; 2]);
+        assert_eq!(model.support_labels, labels);
+        assert_eq!(SVMClassifier::decision_value(&model, &features[0]), 0.0);
+    }
+
+    #[test]
+    fn rbf_xor_satisfies_the_dual_constraints_and_margin_conditions() {
+        let features = vec![
+            vec![0.0, 0.0],
+            vec![0.0, 1.0],
+            vec![1.0, 0.0],
+            vec![1.0, 1.0],
+        ];
+        let labels = [-1.0, 1.0, 1.0, -1.0];
+        let config = SVMClassifierTrainConfig {
+            kernel: SVMKernelType::Rbf { gamma: 1.0 },
+            c: 10.0,
+            tolerance: 1e-6,
+            ..Default::default()
+        };
+        let model = train_binary_svm(&features, &labels, &config);
+        assert_eq!(model.support_vectors, features);
+        assert!(model
+            .support_alphas
+            .iter()
+            .all(|alpha| *alpha > 0.0 && *alpha < config.c));
+        let equality_residual: f64 = model
+            .support_alphas
+            .iter()
+            .zip(labels)
+            .map(|(alpha, label)| alpha * label)
+            .sum();
+        assert!(equality_residual.abs() < 1e-12);
+        for (row, label) in features.iter().zip(labels) {
+            let margin = label * SVMClassifier::decision_value(&model, row);
+            assert!((margin - 1.0).abs() < 2e-6, "margin = {margin}");
+        }
+    }
 }

@@ -1,3 +1,4 @@
+use super::training::train_trees;
 use crate::collections::BitSet;
 use crate::collections::HugeDoubleArray;
 use crate::core::LogLevel as ProcedureLogLevel;
@@ -26,7 +27,6 @@ use rand::SeedableRng;
 use std::sync::Arc;
 
 /// Random Forest Regressor Trainer.
-#[allow(dead_code)]
 pub struct RandomForestRegressorTrainer {
     config: RandomForestRegressorTrainerConfig,
     concurrency: Concurrency,
@@ -59,17 +59,21 @@ impl RandomForestRegressorTrainer {
         &self,
         features: &dyn Features,
         targets: &HugeDoubleArray,
-        train_set: &[u64],
+        train_set: &Arc<Vec<u64>>,
     ) -> RandomForestRegressorData {
         let number_of_trees = self.config.forest.num_decision_trees;
         let mut decision_trees = Vec::with_capacity(number_of_trees);
 
-        // Train each decision tree
-        for tree_idx in 0..number_of_trees {
+        let targets = Arc::new(targets.clone());
+        let mut progress_tracker = self.progress_tracker.clone();
+        let train_tree = |tree_idx| {
             self.termination_flag.assert_running();
             // Bootstrap sample for this tree
-            let mut rng: rand::rngs::StdRng = if let Some(seed) = self.random_seed {
-                rand::rngs::StdRng::seed_from_u64(seed + tree_idx as u64)
+            let seed = self
+                .random_seed
+                .map(|seed| seed.wrapping_add(tree_idx as u64));
+            let mut rng: rand::rngs::StdRng = if let Some(seed) = seed {
+                rand::rngs::StdRng::seed_from_u64(seed)
             } else {
                 rand::rngs::StdRng::from_entropy()
             };
@@ -78,13 +82,12 @@ impl RandomForestRegressorTrainer {
                 for idx in 0..train_set.len() {
                     bootstrapped_indices.set(idx);
                 }
-                Arc::new(train_set.to_vec())
+                Arc::clone(train_set)
             } else {
-                let train_set_array = Arc::new(train_set.to_vec());
                 DatasetBootstrapper::bootstrap(
                     &mut rng,
                     self.config.forest.num_samples_ratio,
-                    &train_set_array,
+                    train_set,
                     &mut bootstrapped_indices,
                 )
             };
@@ -99,9 +102,7 @@ impl RandomForestRegressorTrainer {
 
             // Create feature bagger
             let feature_bagger = FeatureBagger::new(
-                self.random_seed
-                    .map(|s| s + tree_idx as u64)
-                    .unwrap_or(tree_idx as u64),
+                seed.unwrap_or(tree_idx as u64),
                 features.feature_dimension(),
                 self.config
                     .forest
@@ -109,31 +110,39 @@ impl RandomForestRegressorTrainer {
             );
 
             // Create and train decision tree
-            let mut tree_trainer = DecisionTreeRegressorTrainer::new(
-                targets.clone(),
+            let mut tree_trainer = DecisionTreeRegressorTrainer::with_shared_targets(
+                Arc::clone(&targets),
                 features,
                 tree_config,
                 feature_bagger,
             );
 
-            let tree = tree_trainer.train(
+            tree_trainer.train(
                 &bootstrap_sample
                     .iter()
                     .map(|&x| x as i64)
                     .collect::<Vec<_>>(),
-            );
-            decision_trees.push(Box::new(tree));
+            )
+        };
 
-            let mut progress_tracker = self.progress_tracker.clone();
-            progress_tracker.log_message(
-                LogLevel::Info,
-                &format!(
-                    "Trained decision tree {} out of {}",
-                    tree_idx + 1,
-                    number_of_trees
-                ),
-            );
-        }
+        train_trees(
+            number_of_trees,
+            self.concurrency,
+            train_tree,
+            |tree_idx, tree| {
+                self.termination_flag.assert_running();
+                decision_trees.push(Box::new(tree));
+
+                progress_tracker.log_message(
+                    LogLevel::Info,
+                    &format!(
+                        "Trained decision tree {} out of {}",
+                        tree_idx + 1,
+                        number_of_trees
+                    ),
+                );
+            },
+        );
 
         RandomForestRegressorData {
             decision_trees,

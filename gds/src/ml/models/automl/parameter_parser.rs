@@ -75,6 +75,11 @@ pub fn parse_range_parameters(
             if min_is_float || max_is_float {
                 let min = min_object.as_f64().unwrap();
                 let max = max_object.as_f64().unwrap();
+                if min >= max {
+                    return Err(format!(
+                        "Parameter `{key}` must have a range with min < max."
+                    ));
+                }
                 let log_scale = is_log_scale_parameter(key);
                 double_ranges.insert(
                     key.clone(),
@@ -83,8 +88,13 @@ pub fn parse_range_parameters(
                 continue;
             }
 
-            let min = min_object.as_i64().unwrap() as i32;
-            let max = max_object.as_i64().unwrap() as i32;
+            let min = read_i32(key, min_object)?;
+            let max = read_i32(key, max_object)?;
+            if min >= max {
+                return Err(format!(
+                    "Parameter `{key}` must have a range with min < max."
+                ));
+            }
             integer_ranges.insert(key.clone(), IntegerRangeParameter::of(min, max));
         }
     }
@@ -131,10 +141,7 @@ fn type_is_supported_in_range(value: &serde_json::Value) -> bool {
 }
 
 fn is_float_or_double(value: &serde_json::Value) -> bool {
-    match value {
-        serde_json::Value::Number(number) => number.as_f64().is_some() && number.as_i64().is_none(),
-        _ => false,
-    }
+    value.is_f64()
 }
 
 pub fn parse_concrete_parameters(
@@ -176,16 +183,10 @@ fn parse_concrete_non_numeric_parameter(
         Some(NonNumericParameterType::List) => match value {
             serde_json::Value::Array(values) => {
                 if matches!(key, "hiddenLayerSizes" | "hidden_layer_sizes") {
-                    let mut out = Vec::new();
-                    for value in values {
-                        let val = value.as_i64().ok_or_else(|| {
-                            format_with_locale(
-                                "Parameter `%s` must be of the type `%s`.",
-                                &[key, "List"],
-                            )
-                        })?;
-                        out.push(val as i32);
-                    }
+                    let out = values
+                        .iter()
+                        .map(|value| read_i32(key, value))
+                        .collect::<Result<_, _>>()?;
                     Ok(Box::new(ListParameter::of(ListParameterValue::Int(out))))
                 } else if matches!(key, "classWeights" | "class_weights") {
                     let mut out = Vec::new();
@@ -227,15 +228,11 @@ fn parse_concrete_numeric_parameter(
 ) -> Result<Box<dyn ConcreteParameter>, String> {
     match value {
         serde_json::Value::Number(number) => {
-            if let Some(integer) = number.as_i64() {
-                Ok(Box::new(IntegerParameter::of(integer as i32)))
-            } else if let Some(double) = number.as_f64() {
+            if number.is_f64() {
+                let double = number.as_f64().expect("JSON floating-point number");
                 Ok(Box::new(DoubleParameter::of(double)))
             } else {
-                Err(format_with_locale(
-                    "Parameter `%s` must be numeric or a map of the form {range: [min, max]}.",
-                    &[key],
-                ))
+                Ok(Box::new(IntegerParameter::of(read_i32(key, value)?)))
             }
         }
         _ => Err(format_with_locale(
@@ -243,4 +240,11 @@ fn parse_concrete_numeric_parameter(
             &[key],
         )),
     }
+}
+
+fn read_i32(key: &str, value: &serde_json::Value) -> Result<i32, String> {
+    value
+        .as_i64()
+        .and_then(|integer| i32::try_from(integer).ok())
+        .ok_or_else(|| format!("Parameter `{key}` must be a 32-bit integer (got {value})."))
 }

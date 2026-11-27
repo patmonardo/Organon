@@ -8,7 +8,8 @@ use crate::ml::gradient_descent::Training;
 use crate::ml::models::Classifier;
 use crate::ml::models::ClassifierTrainer;
 use crate::ml::models::Features;
-use parking_lot::RwLock;
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{NoopProgressTracker, ProgressTracker};
 use rand::rngs::StdRng;
 use rand::RngCore;
 use rand::SeedableRng;
@@ -27,7 +28,7 @@ pub struct MLPClassifierTrainer {
     number_of_classes: usize,
     train_config: MLPClassifierTrainConfig,
     random_seed: Option<u64>,
-    _termination_flag: Arc<RwLock<bool>>,
+    termination_flag: TerminationFlag,
     concurrency: usize,
 }
 
@@ -44,17 +45,32 @@ impl MLPClassifierTrainer {
             number_of_classes,
             train_config,
             random_seed,
-            _termination_flag: Arc::new(RwLock::new(false)),
+            termination_flag: TerminationFlag::default(),
             concurrency,
         }
     }
-    ///
+    pub(crate) fn with_termination_flag(mut self, termination_flag: TerminationFlag) -> Self {
+        self.termination_flag = termination_flag;
+        self
+    }
+
     pub fn train(
         &mut self,
         features: &dyn Features,
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> MLPClassifier {
+        self.fit(features, labels, train_set, &mut NoopProgressTracker)
+    }
+
+    fn fit(
+        &self,
+        features: &dyn Features,
+        labels: &HugeIntArray,
+        train_set: &Arc<Vec<u64>>,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) -> MLPClassifier {
+        self.termination_flag.assert_running();
         let mut random = if let Some(seed) = self.random_seed {
             StdRng::seed_from_u64(seed)
         } else {
@@ -96,7 +112,7 @@ impl MLPClassifierTrainer {
         let training = Training::new(
             gradient_config,
             train_set.len(),
-            Arc::clone(&self._termination_flag),
+            self.termination_flag.clone(),
         );
 
         // Create batch queue supplier (matches Java's BatchQueue.fromArray(trainSet, batchSize))
@@ -105,7 +121,12 @@ impl MLPClassifierTrainer {
         let queue_supplier = move || from_array(Arc::clone(&train_ids), batch_size);
 
         // Train the model
-        training.train(&objective, queue_supplier, self.concurrency);
+        training.train_with_progress(
+            &objective,
+            queue_supplier,
+            self.concurrency,
+            progress_tracker,
+        );
 
         // Return the trained classifier
         objective.classifier
@@ -129,60 +150,17 @@ impl ClassifierTrainer for MLPClassifierTrainer {
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> Box<dyn Classifier> {
-        let mut random = if let Some(seed) = self.random_seed {
-            StdRng::seed_from_u64(seed)
-        } else {
-            StdRng::from_entropy()
-        };
+        self.train_with_progress(features, labels, train_set, &mut NoopProgressTracker)
+    }
 
-        // Create MLP classifier data
-        let data = MLPClassifierData::create(
-            self.number_of_classes,
-            features.feature_dimension(),
-            &self.train_config.hidden_layer_sizes,
-            random.next_u64(),
-        );
-
-        let classifier = MLPClassifier::new(data);
-
-        // Create objective function
-        let objective = MLPClassifierObjective::new(
-            classifier,
-            features,
-            labels,
-            self.train_config.penalty,
-            self.train_config.focus_weight,
-            self.train_config
-                .initialize_class_weights(self.number_of_classes),
-        );
-
-        // Create training instance
-        let gradient_config = GradientDescentConfig::builder()
-            .batch_size(self.train_config.batch_size)
-            .min_epochs(self.train_config.min_epochs)
-            .patience(self.train_config.patience)
-            .max_epochs(self.train_config.max_epochs)
-            .tolerance(self.train_config.tolerance)
-            .learning_rate(self.train_config.learning_rate)
-            .build()
-            .unwrap();
-
-        let training = Training::new(
-            gradient_config,
-            train_set.len(),
-            Arc::clone(&self._termination_flag),
-        );
-
-        // Create batch queue supplier (matches Java's BatchQueue.fromArray(trainSet, batchSize))
-        let train_ids = Arc::clone(train_set);
-        let batch_size = self.train_config.batch_size;
-        let queue_supplier = move || from_array(Arc::clone(&train_ids), batch_size);
-
-        // Train the model
-        training.train(&objective, queue_supplier, self.concurrency);
-
-        // Return the trained classifier
-        Box::new(objective.classifier)
+    fn train_with_progress(
+        &self,
+        features: &dyn Features,
+        labels: &HugeIntArray,
+        train_set: &Arc<Vec<u64>>,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) -> Box<dyn Classifier> {
+        Box::new(self.fit(features, labels, train_set, progress_tracker))
     }
 }
 

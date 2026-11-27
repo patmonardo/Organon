@@ -2,6 +2,44 @@
 //!
 //! Phase 1 unit tests - no external dependencies required.
 
+#[test]
+fn tree_memory_counts_each_leaf_and_split_once() {
+    use crate::ml::decision_tree::{
+        DecisionTreeClassifierTrainer, DecisionTreeRegressorTrainer, DecisionTreeTrainer,
+        DecisionTreeTrainerConfig, TreeNode,
+    };
+    use crate::task::memory::Estimate;
+
+    let config = DecisionTreeTrainerConfig::default();
+    let predictor_bytes = Estimate::size_of_instance("DecisionTreePredictor");
+    for leaves in [1, 1_000, 2_000] {
+        let split_nodes = leaves - 1;
+        let classifier_leaf_bytes = TreeNode::<usize>::leaf_memory_estimation();
+        assert_eq!(
+            DecisionTreeClassifierTrainer::estimate_tree_memory(
+                &config,
+                leaves,
+                classifier_leaf_bytes,
+            ),
+            predictor_bytes
+                + leaves * classifier_leaf_bytes
+                + split_nodes * TreeNode::<usize>::split_memory_estimation(),
+        );
+
+        let regressor_leaf_bytes = TreeNode::<f64>::leaf_memory_estimation();
+        assert_eq!(
+            DecisionTreeRegressorTrainer::estimate_tree_memory(
+                &config,
+                leaves,
+                regressor_leaf_bytes
+            ),
+            predictor_bytes
+                + leaves * regressor_leaf_bytes
+                + split_nodes * TreeNode::<f64>::split_memory_estimation(),
+        );
+    }
+}
+
 #[cfg(test)]
 mod tree_node_tests {
     use crate::ml::decision_tree::TreeNode;

@@ -11,7 +11,8 @@ use crate::ml::metrics::classification::ClassificationMetric;
 use crate::ml::metrics::ClassificationMetricSpecification;
 use crate::ml::metrics::{Metric, ModelSpecificMetricsHandler};
 use crate::ml::models::automl::{
-    create_trainer_config_from_map, RandomSearch, TunableTrainerConfig as MlTunableTrainerConfig,
+    try_create_trainer_config_from_map, RandomSearch,
+    TunableTrainerConfig as MlTunableTrainerConfig,
 };
 use crate::ml::models::{
     base::TrainerConfigTrait, Classifier, ClassifierTrainerFactory, Features,
@@ -390,8 +391,10 @@ impl NodeClassificationTrain {
         let candidates = self.collect_candidate_configs()?;
         let candidate_configs_for_cv: Vec<Box<dyn TrainerConfigTrait>> = candidates
             .iter()
-            .map(|(method, config_map)| create_trainer_config_from_map(config_map.clone(), *method))
-            .collect();
+            .map(|(method, config_map)| {
+                try_create_trainer_config_from_map(config_map.clone(), *method)
+            })
+            .collect::<Result<_, _>>()?;
 
         let cv_termination_flag = Arc::new(RwLock::new(false));
         let random_seed = self.train_config.random_seed();
@@ -409,12 +412,12 @@ impl NodeClassificationTrain {
                 let targets = Arc::clone(&targets);
                 move |train_set, trainer_config, metrics_handler, _name| {
                     let train_set = to_u64_arc(train_set);
-                    let progress_tracker = NoopProgressTracker;
+                    let mut progress_tracker = NoopProgressTracker;
                     let trainer = ClassifierTrainerFactory::create(
                         trainer_config,
                         class_count,
                         &termination_flag,
-                        &progress_tracker,
+                        &mut progress_tracker,
                         &concurrency,
                         random_seed,
                         false,
@@ -469,7 +472,7 @@ impl NodeClassificationTrain {
         let (best_method, best_map) = candidates
             .get(best_idx)
             .expect("At least one trainer config is required");
-        let best_config = create_trainer_config_from_map(best_map.clone(), *best_method);
+        let best_config = try_create_trainer_config_from_map(best_map.clone(), *best_method)?;
 
         let classifier = self.train_simple_model(
             node_splits.outer_split(),
@@ -548,7 +551,7 @@ impl PipelineTrainer for NodeClassificationTrain {
 
 impl NodeClassificationTrain {
     fn train_simple_model(
-        &self,
+        &mut self,
         split: &TrainingExamplesSplit,
         features: &dyn Features,
         trainer_config: &dyn TrainerConfigTrait,
@@ -558,7 +561,7 @@ impl NodeClassificationTrain {
             trainer_config,
             self.class_id_map.size(),
             &self.termination_flag,
-            &*self.progress_tracker,
+            self.progress_tracker.as_mut(),
             &Concurrency::of(self.train_config.concurrency()),
             self.train_config.random_seed(),
             false,
@@ -569,7 +572,7 @@ impl NodeClassificationTrain {
     }
 
     fn retrain_best_model(
-        &self,
+        &mut self,
         all_training_examples: &Arc<Vec<i64>>,
         features: &dyn Features,
         trainer_config: &dyn TrainerConfigTrait,
@@ -579,7 +582,7 @@ impl NodeClassificationTrain {
             trainer_config,
             self.class_id_map.size(),
             &self.termination_flag,
-            &*self.progress_tracker,
+            self.progress_tracker.as_mut(),
             &Concurrency::of(self.train_config.concurrency()),
             self.train_config.random_seed(),
             false,

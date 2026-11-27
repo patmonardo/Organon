@@ -6,7 +6,8 @@ use crate::core::model::ModelCatalog;
 use crate::ml::metrics::regression::RegressionMetric;
 use crate::ml::metrics::Metric;
 use crate::ml::models::automl::{
-    create_trainer_config_from_map, RandomSearch, TunableTrainerConfig as MlTunableTrainerConfig,
+    try_create_trainer_config_from_map, RandomSearch,
+    TunableTrainerConfig as MlTunableTrainerConfig,
 };
 use crate::ml::models::base::TrainerConfigTrait;
 use crate::ml::models::{Features, RegressionTrainerFactory, Regressor};
@@ -330,8 +331,10 @@ impl NodeRegressionTrain {
         let candidates = self.collect_candidate_configs()?;
         let candidate_configs_for_cv: Vec<Box<dyn TrainerConfigTrait>> = candidates
             .iter()
-            .map(|(method, config_map)| create_trainer_config_from_map(config_map.clone(), *method))
-            .collect();
+            .map(|(method, config_map)| {
+                try_create_trainer_config_from_map(config_map.clone(), *method)
+            })
+            .collect::<Result<_, _>>()?;
 
         let metrics_for_cv: Vec<Box<dyn Metric>> = metrics
             .iter()
@@ -401,7 +404,7 @@ impl NodeRegressionTrain {
         let (best_method, best_map) = candidates
             .get(training_statistics.best_trial_idx())
             .ok_or("Node regression model selection produced no winning candidate")?;
-        let best_config = create_trainer_config_from_map(best_map.clone(), *best_method);
+        let best_config = try_create_trainer_config_from_map(best_map.clone(), *best_method)?;
 
         let regressor = self.train_simple_model(
             node_splits.outer_split(),

@@ -9,6 +9,10 @@ pub struct NodeRegressionPipelineResult {
 }
 
 impl NodeRegressionPipelineResult {
+    pub(super) fn empty_selection(root_node_count: usize) -> Self {
+        Self::of_for_node_ids(HugeDoubleArray::new(0), Vec::new(), root_node_count)
+    }
+
     pub fn of(predicted_values: HugeDoubleArray) -> Self {
         let root_node_count = predicted_values.size();
         Self::new(predicted_values, None, root_node_count)

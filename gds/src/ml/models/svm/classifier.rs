@@ -58,6 +58,15 @@ impl Classifier for SVMClassifier {
     }
 
     fn predict_probabilities(&self, features: &[f64]) -> Vec<f64> {
+        assert_eq!(
+            features.len(),
+            self.data.feature_dimension(),
+            "Invalid SVM prediction feature width"
+        );
+        assert!(
+            features.iter().all(|value| value.is_finite()),
+            "Nonfinite SVM prediction feature"
+        );
         let probabilities = self
             .data
             .models()

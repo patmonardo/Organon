@@ -4,6 +4,7 @@ pub mod classifier_trainer;
 pub mod config;
 pub mod regressor;
 pub mod regressor_trainer;
+mod training;
 
 pub use bootstrapper::*;
 pub use classifier::*;

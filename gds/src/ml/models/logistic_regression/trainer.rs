@@ -9,6 +9,8 @@ use crate::ml::gradient_descent::Training;
 use crate::ml::models::Classifier;
 use crate::ml::models::ClassifierTrainer;
 use crate::ml::models::Features;
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{NoopProgressTracker, ProgressTracker};
 use parking_lot::RwLock;
 use std::sync::Arc;
 
@@ -17,7 +19,7 @@ use std::sync::Arc;
 pub struct LogisticRegressionTrainer {
     train_config: LogisticRegressionTrainConfig,
     number_of_classes: usize,
-    _termination_flag: Arc<RwLock<bool>>, // Reserved for future early termination support
+    termination_flag: TerminationFlag,
     reduce_class_count: bool,
     concurrency: usize,
 }
@@ -28,13 +30,13 @@ impl LogisticRegressionTrainer {
         train_config: LogisticRegressionTrainConfig,
         number_of_classes: usize,
         reduce_class_count: bool,
-        termination_flag: Arc<RwLock<bool>>,
+        termination_flag: impl Into<TerminationFlag>,
         concurrency: usize,
     ) -> Self {
         Self {
             train_config,
             number_of_classes,
-            _termination_flag: termination_flag,
+            termination_flag: termination_flag.into(),
             reduce_class_count,
             concurrency,
         }
@@ -48,6 +50,17 @@ impl ClassifierTrainer for LogisticRegressionTrainer {
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> Box<dyn Classifier> {
+        self.train_with_progress(features, labels, train_set, &mut NoopProgressTracker)
+    }
+
+    fn train_with_progress(
+        &self,
+        features: &dyn Features,
+        labels: &HugeIntArray,
+        train_set: &Arc<Vec<u64>>,
+        progress_tracker: &mut dyn ProgressTracker,
+    ) -> Box<dyn Classifier> {
+        self.termination_flag.assert_running();
         let data = if self.reduce_class_count {
             LogisticRegressionData::with_reduced_class_count(
                 features.feature_dimension(),
@@ -81,12 +94,17 @@ impl ClassifierTrainer for LogisticRegressionTrainer {
                 .build()
                 .unwrap(),
             train_set.len(),
-            Arc::clone(&self._termination_flag),
+            self.termination_flag.clone(),
         );
 
         let queue_supplier = || from_array(Arc::clone(train_set), self.train_config.batch_size);
 
-        training.train(&objective, queue_supplier, self.concurrency);
+        training.train_with_progress(
+            &objective,
+            queue_supplier,
+            self.concurrency,
+            progress_tracker,
+        );
 
         Box::new(classifier)
     }

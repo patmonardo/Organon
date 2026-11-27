@@ -1344,6 +1344,19 @@ mod executor_backed_facade_tests {
         assert_eq!(plan[1].image_spec().kind(), TaskFrameKind::MachineLearning);
     }
 
+    fn selected_prediction_node_ids(store: &DefaultGraphStore) -> Vec<i64> {
+        let graph = store.get_graph();
+        let selected =
+            std::collections::HashSet::from([crate::projection::NodeLabel::of("Selected")]);
+        let ids: Vec<_> = graph
+            .iter_with_labels(&selected)
+            .map(|id| graph.to_original_node_id(id).unwrap().get())
+            .collect();
+        assert!(ids.len() < graph.node_count());
+        assert!(ids.windows(2).any(|ids| ids[1] - ids[0] > 1));
+        ids
+    }
+
     #[test]
     fn trained_model_is_shared_across_facades_and_rejects_duplicates() {
         let graph_catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
@@ -1351,6 +1364,7 @@ mod executor_backed_facade_tests {
         let model_store = Arc::new(PipelineModelStore::new());
         let mut graph = DefaultGraphStore::random(&RandomGraphConfig {
             seed: Some(42),
+            node_labels: vec!["RandomNode".to_string(), "Selected".to_string()],
             node_count: 24,
             relationships: vec![RandomRelationshipConfig::new("RELATES", 0.2)],
             ..RandomGraphConfig::default()
@@ -1368,6 +1382,10 @@ mod executor_backed_facade_tests {
                 (0..24).map(|idx| 20.0 + (idx as f64 * 0.5)).collect(),
             )
             .expect("age property");
+        graph
+            .add_node_label(crate::projection::NodeLabel::of("Empty"))
+            .expect("register an empty prediction label");
+        let selected_ids = selected_prediction_node_ids(&graph);
         let labels = graph.node_labels();
         let properties = [
             NodeProperty::new(
@@ -1435,14 +1453,71 @@ mod executor_backed_facade_tests {
             .train("graph", train_config.clone());
 
         let prediction_facade = make_facade();
-        let predictions = prediction_facade.node_classification().stream(
-            "graph",
-            AnyMap::from([(
-                "modelName".to_string(),
-                Value::String("classification-model".to_string()),
-            )]),
-        );
+        let predict_config = |label: &str| {
+            AnyMap::from([
+                (
+                    "modelName".to_string(),
+                    Value::String("classification-model".to_string()),
+                ),
+                ("targetNodeLabels".to_string(), serde_json::json!([label])),
+                (
+                    "includePredictedProbabilities".to_string(),
+                    Value::Bool(true),
+                ),
+            ])
+        };
+        let predictions = prediction_facade
+            .node_classification()
+            .stream("graph", predict_config("*"));
         assert_eq!(predictions.len(), 24);
+
+        let filtered = prediction_facade
+            .node_classification()
+            .stream("graph", predict_config("Selected"));
+        assert_eq!(
+            filtered.iter().map(|row| row.node_id).collect::<Vec<_>>(),
+            selected_ids
+        );
+        for row in filtered {
+            let full = predictions
+                .iter()
+                .find(|full| full.node_id == row.node_id)
+                .unwrap();
+            assert_eq!(row.predicted_class, full.predicted_class);
+            assert_eq!(row.predicted_probabilities, full.predicted_probabilities);
+        }
+        let empty = predict_config("Empty");
+        assert!(prediction_facade
+            .node_classification()
+            .stream("graph", empty.clone())
+            .is_empty());
+
+        let before = graph_catalog.get("graph").unwrap();
+        let mut mutate = empty.clone();
+        mutate.insert(
+            "mutateProperty".to_string(),
+            Value::String("age".to_string()),
+        );
+        assert_eq!(
+            prediction_facade
+                .node_classification()
+                .mutate("graph", mutate)[0]
+                .node_properties_written,
+            0
+        );
+        let mut write = empty;
+        write.insert(
+            "writeProperty".to_string(),
+            Value::String("unusedPrediction".to_string()),
+        );
+        assert_eq!(
+            prediction_facade
+                .node_classification()
+                .write("graph", write)[0]
+                .node_properties_written,
+            0
+        );
+        assert!(Arc::ptr_eq(&before, &graph_catalog.get("graph").unwrap()));
 
         let duplicate = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             prediction_facade
@@ -1459,6 +1534,7 @@ mod executor_backed_facade_tests {
         let model_store = Arc::new(PipelineModelStore::new());
         let mut graph = DefaultGraphStore::random(&RandomGraphConfig {
             seed: Some(42),
+            node_labels: vec!["RandomNode".to_string(), "Selected".to_string()],
             node_count: 60,
             relationships: vec![RandomRelationshipConfig::new("RELATES", 0.2)],
             ..RandomGraphConfig::default()
@@ -1476,6 +1552,10 @@ mod executor_backed_facade_tests {
                 (0..60).map(|idx| 2.0 * (idx as f64 / 59.0) + 1.0).collect(),
             )
             .expect("target property");
+        graph
+            .add_node_label(crate::projection::NodeLabel::of("Empty"))
+            .expect("register an empty prediction label");
+        let selected_ids = selected_prediction_node_ids(&graph);
         let labels = graph.node_labels();
         let properties = [
             NodeProperty::new(
@@ -1548,15 +1628,52 @@ mod executor_backed_facade_tests {
         );
         assert_eq!(trained.len(), 1);
 
-        let predictions = make_facade().node_regression().stream(
-            "graph",
-            AnyMap::from([(
-                "modelName".to_string(),
-                Value::String("regression-model".to_string()),
-            )]),
-        );
-
+        let prediction_facade = make_facade();
+        let predict_config = |label: &str| {
+            AnyMap::from([
+                (
+                    "modelName".to_string(),
+                    Value::String("regression-model".to_string()),
+                ),
+                ("targetNodeLabels".to_string(), serde_json::json!([label])),
+            ])
+        };
+        let predictions = prediction_facade
+            .node_regression()
+            .stream("graph", predict_config("*"));
         assert_eq!(predictions.len(), 60);
+
+        let filtered = prediction_facade
+            .node_regression()
+            .stream("graph", predict_config("Selected"));
+        assert_eq!(
+            filtered.iter().map(|row| row.node_id).collect::<Vec<_>>(),
+            selected_ids
+        );
+        for row in filtered {
+            let full = predictions
+                .iter()
+                .find(|full| full.node_id == row.node_id)
+                .unwrap();
+            assert_eq!(row.predicted_value, full.predicted_value);
+        }
+        let mut empty = predict_config("Empty");
+        assert!(prediction_facade
+            .node_regression()
+            .stream("graph", empty.clone())
+            .is_empty());
+
+        let before = graph_catalog.get("graph").unwrap();
+        empty.insert(
+            "mutateProperty".to_string(),
+            Value::String("feature".to_string()),
+        );
+        assert_eq!(
+            prediction_facade.node_regression().mutate("graph", empty)[0].node_properties_written,
+            0
+        );
+        assert!(Arc::ptr_eq(&before, &graph_catalog.get("graph").unwrap()));
+
         let mean_squared_error = predictions
             .iter()
             .map(|prediction| {

@@ -8,6 +8,7 @@ use crate::ml::decision_tree::{
 };
 use crate::ml::models::Features;
 use crate::task::memory::Estimate;
+use std::cmp::Ordering;
 
 pub struct Splitter<'a> {
     impurity_criterion: Box<dyn ImpurityCriterion>,
@@ -116,12 +117,11 @@ impl<'a> Splitter<'a> {
                     self.right_impurity_data.as_mut(),
                 );
 
-                // A split is only realizable when adjacent sorted values differ.
-                // Using a midpoint threshold avoids train/infer mismatch on ties.
-                let current_value = self.features.get(splitting_feature_vector_idx)[feature_idx];
+                // A strict threshold must separate the adjacent sorted values.
+                let left_value = self.features.get(splitting_feature_vector_idx)[feature_idx];
                 let next_feature_vector_idx = right_child_array.get(left_group_size) as usize;
-                let next_value = self.features.get(next_feature_vector_idx)[feature_idx];
-                if (current_value - next_value).abs() <= f64::EPSILON {
+                let right_value = self.features.get(next_feature_vector_idx)[feature_idx];
+                if left_value.partial_cmp(&right_value) != Some(Ordering::Less) {
                     continue;
                 }
 
@@ -133,7 +133,14 @@ impl<'a> Splitter<'a> {
                 if combined_impurity < best_impurity {
                     found_improvement_with_idx = true;
                     best_idx = feature_idx as i32;
-                    best_value = 0.5 * (current_value + next_value);
+                    let midpoint = left_value.midpoint(right_value);
+                    // Adjacent floats can round the midpoint down to the left value.
+                    // Using the right value then preserves the predictor's strict `<` rule.
+                    best_value = if left_value < midpoint && midpoint <= right_value {
+                        midpoint
+                    } else {
+                        right_value
+                    };
                     best_impurity = combined_impurity;
                     best_left_group_size = left_group_size;
                     left_impurity_data.copy_to(best_left_impurity_data.as_mut());
@@ -198,5 +205,53 @@ impl<'a> Splitter<'a> {
             |idx| self.features.get(idx as usize)[feature_idx],
             &mut self.sort_cache,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::collections::HugeIntArray;
+    use crate::ml::decision_tree::{
+        DecisionTreeClassifierTrainer, DecisionTreeTrainer, DecisionTreeTrainerConfig, GiniIndex,
+    };
+    use std::sync::Arc;
+
+    struct TwoRows([f64; 2]);
+
+    impl Features for TwoRows {
+        fn size(&self) -> usize {
+            self.0.len()
+        }
+
+        fn get(&self, id: usize) -> &[f64] {
+            &self.0[id..id + 1]
+        }
+    }
+
+    #[test]
+    fn prediction_reproduces_the_partition_for_distinct_float_boundaries() {
+        for [left, right] in [
+            [0.0, 1.0],
+            [0.0, 1e-20],
+            [2.0, f64::from_bits(2.0_f64.to_bits() + 1)],
+            [1e308, 1.5e308],
+        ] {
+            let features = TwoRows([left, right]);
+            let labels = Arc::new(HugeIntArray::from_vec(vec![0, 1]));
+            let mut trainer = DecisionTreeClassifierTrainer::new(
+                Box::new(GiniIndex::new(labels.clone(), 2)),
+                &features,
+                labels,
+                2,
+                DecisionTreeTrainerConfig::default(),
+                FeatureBagger::new(1, 1, 1.0),
+            );
+            let tree = trainer.train(&[0, 1]);
+            let threshold = tree.root.threshold_value();
+            assert!(left < threshold && threshold <= right);
+            assert_eq!(*tree.predict(features.get(0)), 0);
+            assert_eq!(*tree.predict(features.get(1)), 1);
+        }
     }
 }

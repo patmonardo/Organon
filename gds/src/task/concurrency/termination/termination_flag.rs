@@ -230,6 +230,28 @@ impl TerminationFlag {
     }
 }
 
+impl std::fmt::Debug for TerminationFlag {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TerminationFlag")
+            .finish_non_exhaustive()
+    }
+}
+
+impl From<Arc<parking_lot::RwLock<bool>>> for TerminationFlag {
+    fn from(flag: Arc<parking_lot::RwLock<bool>>) -> Self {
+        struct LockMonitor(Arc<parking_lot::RwLock<bool>>);
+
+        impl TerminationMonitor for LockMonitor {
+            fn is_terminated(&self) -> bool {
+                *self.0.read()
+            }
+        }
+
+        Self::with_interval(LockMonitor(flag), Duration::ZERO)
+    }
+}
+
 impl Clone for TerminationFlag {
     fn clone(&self) -> Self {
         Self {

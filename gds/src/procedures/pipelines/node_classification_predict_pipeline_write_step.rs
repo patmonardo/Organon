@@ -58,6 +58,10 @@ impl WriteStep<NodeClassificationPipelineResult, GraphStoreNodePropertiesWritten
         result: &NodeClassificationPipelineResult,
         job_id: &JobId,
     ) -> GraphStoreNodePropertiesWritten {
+        if result.predicted_node_count() == 0 {
+            return GraphStoreNodePropertiesWritten(0);
+        }
+
         let _ = graph;
         let _ = result_store;
         let _ = job_id;

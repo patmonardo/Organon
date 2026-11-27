@@ -20,21 +20,6 @@ impl SplitMeanSquaredError {
     pub fn memory_estimation() -> usize {
         Estimate::size_of_instance("SplitMeanSquaredError")
     }
-
-    fn update_impurity_data(
-        sum: f64,
-        sum_of_squares: f64,
-        group_size: usize,
-        mse_impurity_data: &mut MSEImpurityData,
-    ) {
-        let mean = sum / group_size as f64;
-        let mse = sum_of_squares / group_size as f64 - mean * mean;
-
-        mse_impurity_data.set_impurity(mse);
-        mse_impurity_data.set_sum(sum);
-        mse_impurity_data.set_sum_of_squares(sum_of_squares);
-        mse_impurity_data.set_group_size(group_size);
-    }
 }
 
 impl ImpurityCriterion for SplitMeanSquaredError {
@@ -44,22 +29,12 @@ impl ImpurityCriterion for SplitMeanSquaredError {
         start_idx: usize,
         size: usize,
     ) -> Box<dyn ImpurityData> {
-        if size == 0 {
-            return Box::new(MSEImpurityData::new(0.0, 0.0, 0.0, 0));
-        }
-
-        let mut sum = 0.0;
-        let mut sum_of_squares = 0.0;
+        let mut impurity = MSEImpurityData::new(0.0, 0.0, 0.0, 0);
         for i in start_idx..(start_idx + size) {
-            let value = self.targets.get(group.get(i) as usize);
-            sum += value;
-            sum_of_squares += value * value;
+            impurity.add(self.targets.get(group.get(i) as usize));
         }
 
-        let mean = sum / size as f64;
-        let mse = sum_of_squares / size as f64 - mean * mean;
-
-        Box::new(MSEImpurityData::new(mse, sum_of_squares, sum, size))
+        Box::new(impurity)
     }
 
     fn incremental_impurity(
@@ -72,13 +47,7 @@ impl ImpurityCriterion for SplitMeanSquaredError {
             .downcast_mut::<MSEImpurityData>()
             .expect("Expected MSEImpurityData");
 
-        let value = self.targets.get(feature_vector_idx);
-
-        let sum = mse_impurity_data.sum() + value;
-        let sum_of_squares = mse_impurity_data.sum_of_squares() + value * value;
-        let group_size = mse_impurity_data.group_size() + 1;
-
-        Self::update_impurity_data(sum, sum_of_squares, group_size, mse_impurity_data);
+        mse_impurity_data.add(self.targets.get(feature_vector_idx));
     }
 
     fn decremental_impurity(
@@ -91,13 +60,7 @@ impl ImpurityCriterion for SplitMeanSquaredError {
             .downcast_mut::<MSEImpurityData>()
             .expect("Expected MSEImpurityData");
 
-        let value = self.targets.get(feature_vector_idx);
-
-        let sum = mse_impurity_data.sum() - value;
-        let sum_of_squares = mse_impurity_data.sum_of_squares() - value * value;
-        let group_size = mse_impurity_data.group_size() - 1;
-
-        Self::update_impurity_data(sum, sum_of_squares, group_size, mse_impurity_data);
+        mse_impurity_data.remove(self.targets.get(feature_vector_idx));
     }
 
     fn clone_box(&self) -> Box<dyn ImpurityCriterion> {
@@ -105,11 +68,20 @@ impl ImpurityCriterion for SplitMeanSquaredError {
     }
 }
 
+#[derive(Clone, Copy)]
+struct CenteredVariance {
+    origin: f64,
+    mean: f64,
+    squared_deviations: f64,
+}
+
+#[derive(Clone, Copy)]
 pub struct MSEImpurityData {
     impurity: f64,
     sum_of_squares: f64,
     sum: f64,
     group_size: usize,
+    centered: Option<CenteredVariance>,
 }
 
 impl MSEImpurityData {
@@ -119,11 +91,12 @@ impl MSEImpurityData {
             sum_of_squares,
             sum,
             group_size,
+            centered: None,
         }
     }
 
     pub fn memory_estimation() -> usize {
-        Estimate::size_of_instance("MSEImpurityData")
+        std::mem::size_of::<Self>()
     }
 
     pub fn sum(&self) -> f64 {
@@ -132,6 +105,7 @@ impl MSEImpurityData {
 
     pub fn set_sum(&mut self, sum: f64) {
         self.sum = sum;
+        self.centered = None;
     }
 
     pub fn sum_of_squares(&self) -> f64 {
@@ -140,6 +114,7 @@ impl MSEImpurityData {
 
     pub fn set_sum_of_squares(&mut self, sum_of_squares: f64) {
         self.sum_of_squares = sum_of_squares;
+        self.centered = None;
     }
 
     pub fn set_impurity(&mut self, impurity: f64) {
@@ -148,6 +123,74 @@ impl MSEImpurityData {
 
     pub fn set_group_size(&mut self, group_size: usize) {
         self.group_size = group_size;
+        self.centered = None;
+    }
+
+    fn centered_variance(&self) -> CenteredVariance {
+        self.centered.unwrap_or_else(|| {
+            // A caller can supply raw statistics through the public constructor or setters.
+            let mean = self.sum / self.group_size as f64;
+            CenteredVariance {
+                origin: mean,
+                mean: 0.0,
+                squared_deviations: (self.sum_of_squares - self.sum * mean)
+                    .clamp(0.0, f64::INFINITY),
+            }
+        })
+    }
+
+    fn add(&mut self, value: f64) {
+        if self.group_size == 0 {
+            // Center the Welford recurrence at the first target to retain small deviations
+            // even when representing a running mean at the original scale would round them away.
+            let squared_deviations = if value.is_finite() { 0.0 } else { f64::NAN };
+            *self = Self::new(squared_deviations, value * value, value, 1);
+            self.centered = Some(CenteredVariance {
+                origin: value,
+                mean: 0.0,
+                squared_deviations,
+            });
+            return;
+        }
+
+        let mut centered = self.centered_variance();
+        self.group_size += 1;
+        let value_from_origin = value - centered.origin;
+        let delta = value_from_origin - centered.mean;
+        centered.mean += delta / self.group_size as f64;
+        centered.squared_deviations += delta * (value_from_origin - centered.mean);
+        self.sum += value;
+        self.sum_of_squares += value * value;
+        self.impurity = centered.squared_deviations / self.group_size as f64;
+        self.centered = Some(centered);
+    }
+
+    fn remove(&mut self, value: f64) {
+        assert!(
+            self.group_size > 0,
+            "Cannot remove a target from an empty group"
+        );
+        if self.group_size == 1 {
+            *self = Self::new(0.0, 0.0, 0.0, 0);
+            return;
+        }
+
+        let mut centered = self.centered_variance();
+        self.group_size -= 1;
+        let value_from_origin = value - centered.origin;
+        let delta = value_from_origin - centered.mean;
+        centered.mean -= delta / self.group_size as f64;
+        let squared_deviations =
+            centered.squared_deviations - delta * (value_from_origin - centered.mean);
+        // Removing a sample can leave a tiny negative roundoff remainder.
+        centered.squared_deviations = squared_deviations.clamp(0.0, f64::INFINITY);
+        if self.group_size == 1 && centered.squared_deviations.is_finite() {
+            centered.squared_deviations = 0.0;
+        }
+        self.sum -= value;
+        self.sum_of_squares -= value * value;
+        self.impurity = centered.squared_deviations / self.group_size as f64;
+        self.centered = Some(centered);
     }
 }
 
@@ -165,15 +208,71 @@ impl ImpurityData for MSEImpurityData {
             .as_any_mut()
             .downcast_mut::<MSEImpurityData>()
             .expect("Expected MSEImpurityData");
-        target_mse.impurity = self.impurity;
-        target_mse.sum_of_squares = self.sum_of_squares;
-        target_mse.sum = self.sum;
-        target_mse.group_size = self.group_size;
+        *target_mse = *self;
     }
 }
 
 impl ImpurityDataAny for MSEImpurityData {
     fn as_any_mut(&mut self) -> &mut dyn Any {
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ml::decision_tree::{
+        DecisionTreeRegressorTrainer, DecisionTreeTrainer, DecisionTreeTrainerConfig, FeatureBagger,
+    };
+    use crate::ml::models::Features;
+
+    struct Rows([f64; 4]);
+
+    impl Features for Rows {
+        fn size(&self) -> usize {
+            self.0.len()
+        }
+
+        fn get(&self, id: usize) -> &[f64] {
+            &self.0[id..id + 1]
+        }
+    }
+
+    #[test]
+    fn adding_a_common_offset_preserves_regression_impurity_and_split() {
+        let features = Rows([0.0, 1.0, 2.0, 3.0]);
+        let indices = [0, 1, 2, 3];
+        let group = HugeLongArray::from_vec(indices.to_vec());
+
+        for offset in [0.0, 1e12] {
+            let targets =
+                HugeDoubleArray::from_vec(vec![offset, offset, offset + 1.0, offset + 1.0]);
+            let criterion = SplitMeanSquaredError::new(Arc::new(targets.clone()));
+            let mut state = criterion.group_impurity(&group, 0, group.size());
+            assert!((state.impurity() - 0.25).abs() < 1e-12);
+
+            criterion.decremental_impurity(0, state.as_mut());
+            assert!((state.impurity() - 2.0 / 9.0).abs() < 1e-12);
+            criterion.decremental_impurity(1, state.as_mut());
+            assert!(state.impurity().abs() < 1e-12);
+            criterion.incremental_impurity(1, state.as_mut());
+            assert!((state.impurity() - 2.0 / 9.0).abs() < 1e-12);
+
+            let config = DecisionTreeTrainerConfig::builder()
+                .max_depth(1)
+                .build()
+                .unwrap();
+            let mut trainer = DecisionTreeRegressorTrainer::new(
+                targets,
+                &features,
+                config,
+                FeatureBagger::new(1, 1, 1.0),
+            );
+            let tree = trainer.train(&indices);
+            assert_eq!(tree.root.threshold_value(), 1.5);
+            for (id, expected) in [0.0, 0.0, 1.0, 1.0].into_iter().enumerate() {
+                assert_eq!(*tree.predict(features.get(id)) - offset, expected);
+            }
+        }
     }
 }

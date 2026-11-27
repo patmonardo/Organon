@@ -660,19 +660,23 @@ impl PipelineApplications {
             .compute(Arc::clone(&graph_store))
             .unwrap_or_else(|e| panic!("nodeClassification.mutate failed: {e}"));
 
-        let mut metadata = None;
-        self.graph_catalog
-            .with_store_mut(graph_name, &mut |graph_store| {
-                metadata = Some(apply_node_classification_mutation(
-                    graph_store,
-                    &mutate_config,
-                    &predict_result,
-                ));
-            })
-            .unwrap_or_else(|e| {
-                panic!("nodeClassification.mutate failed to update graph store: {e}")
-            });
-        let metadata = metadata.expect("nodeClassification.mutate metadata should be set");
+        let metadata = if predict_result.predicted_node_count() == 0 {
+            GraphStoreNodePropertiesWritten(0)
+        } else {
+            let mut metadata = None;
+            self.graph_catalog
+                .with_store_mut(graph_name, &mut |graph_store| {
+                    metadata = Some(apply_node_classification_mutation(
+                        graph_store,
+                        &mutate_config,
+                        &predict_result,
+                    ));
+                })
+                .unwrap_or_else(|e| {
+                    panic!("nodeClassification.mutate failed to update graph store: {e}")
+                });
+            metadata.expect("nodeClassification.mutate metadata should be set")
+        };
 
         let graph_resources = GraphResources::new(self.graph_store_for(graph_name));
         let builder =
@@ -872,19 +876,23 @@ impl PipelineApplications {
             .compute(Arc::clone(&graph_store))
             .unwrap_or_else(|e| panic!("nodeClassification.write failed: {e}"));
 
-        let mut metadata = None;
-        self.graph_catalog
-            .with_store_mut(graph_name, &mut |graph_store| {
-                metadata = Some(apply_node_classification_write(
-                    graph_store,
-                    &write_configuration,
-                    &predict_result,
-                ));
-            })
-            .unwrap_or_else(|e| {
-                panic!("nodeClassification.write failed to update graph store: {e}")
-            });
-        let metadata = metadata.expect("nodeClassification.write metadata should be set");
+        let metadata = if predict_result.predicted_node_count() == 0 {
+            GraphStoreNodePropertiesWritten(0)
+        } else {
+            let mut metadata = None;
+            self.graph_catalog
+                .with_store_mut(graph_name, &mut |graph_store| {
+                    metadata = Some(apply_node_classification_write(
+                        graph_store,
+                        &write_configuration,
+                        &predict_result,
+                    ));
+                })
+                .unwrap_or_else(|e| {
+                    panic!("nodeClassification.write failed to update graph store: {e}")
+                });
+            metadata.expect("nodeClassification.write metadata should be set")
+        };
 
         let graph_resources = GraphResources::new(self.graph_store_for(graph_name));
         let builder =
@@ -952,17 +960,23 @@ impl PipelineApplications {
             .compute(Arc::clone(&graph_store))
             .unwrap_or_else(|e| panic!("nodeRegression.mutate failed: {e}"));
 
-        let mut metadata = None;
-        self.graph_catalog
-            .with_store_mut(graph_name, &mut |graph_store| {
-                metadata = Some(apply_node_regression_mutation(
-                    graph_store,
-                    &mutate_config,
-                    &predict_result,
-                ));
-            })
-            .unwrap_or_else(|e| panic!("nodeRegression.mutate failed to update graph store: {e}"));
-        let metadata = metadata.expect("nodeRegression.mutate metadata should be set");
+        let metadata = if predict_result.predicted_node_count() == 0 {
+            GraphStoreNodePropertiesWritten(0)
+        } else {
+            let mut metadata = None;
+            self.graph_catalog
+                .with_store_mut(graph_name, &mut |graph_store| {
+                    metadata = Some(apply_node_regression_mutation(
+                        graph_store,
+                        &mutate_config,
+                        &predict_result,
+                    ));
+                })
+                .unwrap_or_else(|e| {
+                    panic!("nodeRegression.mutate failed to update graph store: {e}")
+                });
+            metadata.expect("nodeRegression.mutate metadata should be set")
+        };
 
         let graph_resources = GraphResources::new(self.graph_store_for(graph_name));
         let builder = NodeRegressionPredictPipelineMutateResultBuilder::new(mutate_config.clone());

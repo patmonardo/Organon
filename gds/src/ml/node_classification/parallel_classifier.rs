@@ -126,6 +126,9 @@ impl ParallelNodeClassifier {
             .tasks(tasks)
             .run();
 
+        // The consumer holds shared references to both output arrays.
+        drop(consumer);
+
         let predicted_classes = Arc::try_unwrap(predicted_classes)
             .map(|mutex| {
                 mutex

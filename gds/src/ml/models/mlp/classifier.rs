@@ -67,9 +67,13 @@ impl MLPClassifier {
         result_matrix.clone()
     }
 
-    /// Build the computation graph for predictions
-    ///
+    /// Build the computation graph for class probabilities.
     pub fn predictions_variable(&self, batch_features: VariableRef) -> VariableRef {
+        Arc::new(Softmax::new_ref(self.logits_variable(batch_features)))
+    }
+
+    /// Build the computation graph through the linear output layer.
+    pub(crate) fn logits_variable(&self, batch_features: VariableRef) -> VariableRef {
         let mut input_to_next_layer = batch_features;
         let layer_count = self.data.weights().len();
 
@@ -95,7 +99,7 @@ impl MLPClassifier {
             };
         }
 
-        Arc::new(Softmax::new_ref(input_to_next_layer))
+        input_to_next_layer
     }
 
     /// Get the classifier data

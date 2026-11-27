@@ -125,6 +125,12 @@ impl<'a> PredictPipelineExecutor<NodePropertyPredictPipeline, NodeClassification
         let graph = self.graph_store.get_graph();
         let root_node_count = graph.node_count();
         let prediction_node_ids = self.prediction_node_ids(&graph);
+        if prediction_node_ids.is_empty() {
+            return Ok(NodeClassificationPipelineResult::empty_selection(
+                root_node_count,
+                self.configuration.include_predicted_probabilities(),
+            ));
+        }
         let features = FeaturesFactory::extract_lazy_features_for_node_ids(
             Arc::clone(&graph),
             &self.pipeline.feature_properties(),

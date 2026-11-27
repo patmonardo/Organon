@@ -1,6 +1,7 @@
 use crate::collections::{HugeDoubleArray, HugeIntArray};
 use crate::ml::core::tensor::Matrix;
 use crate::ml::models::training_method::TrainingMethod;
+use crate::task::progress::ProgressTracker;
 use anyhow::Result;
 use std::fmt::Debug;
 use std::sync::Arc;
@@ -107,6 +108,17 @@ pub trait ClassifierTrainer: Send + Sync {
         labels: &HugeIntArray,
         train_set: &Arc<Vec<u64>>,
     ) -> Box<dyn Classifier>;
+
+    /// Train and report progress to the caller's task.
+    fn train_with_progress(
+        &self,
+        features: &dyn Features,
+        labels: &HugeIntArray,
+        train_set: &Arc<Vec<u64>>,
+        _progress_tracker: &mut dyn ProgressTracker,
+    ) -> Box<dyn Classifier> {
+        self.train(features, labels, train_set)
+    }
 }
 
 pub trait RegressorTrainer: Send + Sync {
