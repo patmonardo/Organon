@@ -112,13 +112,6 @@ pub trait ArrowReference {
 /// - ID column: "id" or "nodeId" (Int64)
 /// - Label column: "label" or "labels" (Utf8)
 /// - Property columns: any additional columns
-///
-/// Example:
-/// ```rust,ignore
-/// let node_table = NodeTableReference::new("nodes", chunk, schema)?;
-/// let id_col = node_table.id_column_index();
-/// let label_col = node_table.label_column_index();
-/// ```
 #[derive(Debug)]
 pub struct NodeTableReference {
     table_name: String,
@@ -261,13 +254,6 @@ impl ArrowReference for NodeTableReference {
 /// - Target column: "target" or "targetId" (Int64)
 /// - Type column: "type" or "relationshipType" (Utf8, optional)
 /// - Property columns: any additional columns
-///
-/// Example:
-/// ```rust,ignore
-/// let edge_table = EdgeTableReference::new("edges", chunk, schema)?;
-/// let source_col = edge_table.source_column_index();
-/// let target_col = edge_table.target_column_index();
-/// ```
 #[derive(Debug)]
 pub struct EdgeTableReference {
     table_name: String,

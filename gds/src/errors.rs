@@ -24,13 +24,7 @@ pub enum ApiError {
 /// a dedicated error type that can be converted to `ApiError::InvalidInput`
 /// when needed, but preserves semantic meaning for better error handling.
 ///
-/// ## Usage
-///
-/// ```rust,ignore
-/// fn memory_estimation(&self) -> Result<MemoryEstimation, MemoryEstimationError> {
-///     Err(MemoryEstimationError::NotImplemented)
-/// }
-/// ```
+
 #[derive(Debug, Error, Clone, Copy, PartialEq, Eq)]
 pub enum MemoryEstimationError {
     #[error("Memory estimation is not implemented for this algorithm.")]

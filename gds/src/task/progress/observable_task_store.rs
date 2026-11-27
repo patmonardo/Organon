@@ -13,38 +13,6 @@ use std::sync::{Arc, RwLock};
 /// - `store_user_task()` - Store a task and return the UserTask
 /// - `remove_user_task()` - Remove a task and return it if it existed
 /// - Query methods from TaskStore trait
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::core::utils::progress::*;
-///
-/// pub struct MyTaskStore {
-///     base: ObservableTaskStore,
-///     // ... your storage fields
-/// }
-///
-/// impl MyTaskStore {
-///     pub fn new() -> Self {
-///         Self {
-///             base: ObservableTaskStore::new(),
-///             // ... initialize storage
-///         }
-///     }
-/// }
-///
-/// impl TaskStore for MyTaskStore {
-///     fn store(&self, username: String, job_id: JobId, task: Task) {
-///         self.base.store_with_notification(username, job_id, task, |u, j, t| {
-///             // Your storage logic here
-///             let user_task = UserTask::new(u, j, t);
-///             // Store it
-///             user_task
-///         });
-///     }
-///     // ... implement other methods
-/// }
-/// ```
 pub struct ObservableTaskStore {
     listeners: RwLock<Vec<Arc<dyn TaskStoreListener>>>,
 }

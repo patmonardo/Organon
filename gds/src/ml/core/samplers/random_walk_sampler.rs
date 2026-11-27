@@ -12,23 +12,6 @@
 //! # References
 //!
 //! Node2Vec: Scalable Feature Learning for Networks (Grover & Leskovec, 2016)
-//!
-//! # Examples
-//!
-//! ```rust,ignore
-//! use gds::ml::core::samplers::RandomWalkSampler;
-//!
-//! let sampler = RandomWalkSampler::create(
-//!     &graph,
-//!     |node_id| graph.degree(node_id as i64) as f64,
-//!     walk_length: 80,
-//!     return_factor: 1.0,  // p parameter
-//!     in_out_factor: 1.0,  // q parameter
-//!     random_seed: 42,
-//! );
-//!
-//! let walk = sampler.walk(start_node);
-//! ```
 
 use crate::task::memory::{Estimate, MemoryRange};
 use crate::types::graph::id_map::MappedNodeId;

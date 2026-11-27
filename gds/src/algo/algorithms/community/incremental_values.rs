@@ -14,25 +14,12 @@ use crate::types::ValueType;
 ///
 /// ## Java GDS Source
 ///
-///
 /// ## Purpose
 ///
 /// For incremental community detection algorithms (e.g., iterative Louvain), we only want to write
 /// nodes whose community assignment changed. This class filters out unchanged values to reduce
 /// I/O and improve performance.
 ///
-/// ## Example
-///
-/// ```rust,ignore
-/// use gds::algo::algorithms::community::LongIfChangedNodePropertyValues;
-///
-/// let seed_props = /* previous iteration results */;
-/// let new_props = /* current iteration results */;
-/// let incremental = LongIfChangedNodePropertyValues::new(seed_props, new_props);
-///
-/// // Only nodes whose community changed will have values written
-/// // Unchanged nodes return i64::MIN (sentinel value)
-/// ```
 #[derive(Debug)]
 pub struct LongIfChangedNodePropertyValues {
     /// Previous iteration property values (seed)

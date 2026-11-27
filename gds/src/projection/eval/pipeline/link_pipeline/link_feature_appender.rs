@@ -14,14 +14,6 @@ use crate::types::graph::MappedNodeId;
 /// - **Cosine**: angular similarity `dot(v1, v2) / (norm(v1) * norm(v2))`
 /// - **L2**: Euclidean distance `sqrt(sum((v1[i] - v2[i])^2))`
 /// - **SameCategory**: categorical equality `v1 == v2 ? 1.0 : 0.0`
-///
-/// # Examples
-///
-/// ```rust,ignore
-/// let appender = HadamardFeatureAppender::new(node_properties);
-/// let mut features = vec![0.0; appender.dimension()];
-/// appender.append_features(source_id, target_id, &mut features, 0);
-/// ```
 pub trait LinkFeatureAppender: Send + Sync {
     /// Appends features for the (source, target) pair to the linkFeatures array.
     ///

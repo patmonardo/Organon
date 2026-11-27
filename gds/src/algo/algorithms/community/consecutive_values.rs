@@ -20,20 +20,6 @@ use std::collections::HashMap;
 ///
 /// Community detection algorithms may produce non-consecutive community IDs (e.g., 5, 10, 15, 20).
 /// This class remaps them to consecutive integers (0, 1, 2, 3) for cleaner output and storage.
-///
-/// ## Example
-///
-/// ```rust,ignore
-/// use gds::algo::algorithms::community::ConsecutiveLongNodePropertyValues;
-///
-/// let original_props = /* community results with IDs [10, 20, 10, 30, 20] */;
-/// let consecutive = ConsecutiveLongNodePropertyValues::new(original_props);
-///
-/// // Now consecutive.long_value(0) = 0, consecutive.long_value(1) = 1, etc.
-/// // Original ID 10 -> consecutive ID 0
-/// // Original ID 20 -> consecutive ID 1
-/// // Original ID 30 -> consecutive ID 2
-/// ```
 #[derive(Debug)]
 pub struct ConsecutiveLongNodePropertyValues {
     /// Remapped community IDs (original ID -> consecutive ID)

@@ -14,23 +14,6 @@
 //! 2. **Storage**: Persist and query running tasks (`TaskStore`)
 //! 3. **Registry**: Manage tasks for user sessions (`TaskRegistry`)
 //! 4. **Logging**: Report progress efficiently (`ProgressLogger`)
-//!
-//! # Examples
-//!
-//! ```rust,ignore
-//! use gds::core::utils::progress::*;
-//!
-//! // Create a task store
-//! let store = PerDatabaseTaskStore::new();
-//!
-//! // Register a task
-//! let job_id = JobId::new();
-//! let task = Task::new("Graph Algorithm".to_string(), 1000);
-//! store.store("user".to_string(), job_id.clone(), task);
-//!
-//! // Query tasks
-//! let user_tasks = store.query_by_username("user");
-//! ```
 
 pub mod batching_progress_logger;
 pub mod batching_task_progress_tracker;

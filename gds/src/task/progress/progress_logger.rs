@@ -21,28 +21,6 @@ pub const NO_MESSAGE: MessageFactory = || None;
 /// - Abstract methods must be implemented by concrete loggers
 /// - Default methods provide convenience patterns (start, finish, subtasks)
 /// - MessageFactory is a function pointer for lazy message generation
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::core::utils::progress::*;
-///
-/// struct MyLogger { /* ... */ }
-///
-/// impl ProgressLogger for MyLogger {
-///     fn get_task(&self) -> &str { &self.task }
-///     fn set_task(&mut self, task: String) { self.task = task; }
-///     fn log_progress_with_message(&mut self, progress: i64, msg_factory: MessageFactory) {
-///         // Implementation
-///     }
-///     // ... other required methods
-/// }
-///
-/// let mut logger = MyLogger::new();
-/// logger.log_start();
-/// logger.log_progress(100);
-/// logger.log_finish();
-/// ```
 pub trait ProgressLogger: Send {
     /// Task separator for hierarchical task names.
     const TASK_SEPARATOR: &'static str = " :: ";

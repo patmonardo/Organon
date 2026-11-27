@@ -15,18 +15,6 @@
 /// 3. **Feature input**: Used for computing link features (may overlap with train)
 /// 4. **Test complement**: Remaining relationships (train + feature input)
 /// 5. **Validation folds**: K-fold splits of train set for cross-validation
-///
-/// # Example
-///
-/// ```rust,ignore
-/// let sizes = ExpectedSetSizes {
-///     test_size: 1000,
-///     feature_input_size: 8000,
-///     train_size: 1000,
-///     test_complement_size: 9000,
-///     validation_fold_size: 333,
-/// };
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ExpectedSetSizes {
     /// Number of relationships in test set (positive + negative examples)

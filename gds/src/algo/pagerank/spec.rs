@@ -323,7 +323,7 @@ define_algorithm_spec! {
         );
         let concurrency = Concurrency::of(parsed.concurrency.max(1));
 
-        // Lightweight progress hook (executor can override/ignore).
+        // Lightweight progress hook (executor can override).
         let mut progress = TaskProgressTracker::with_concurrency(
             pagerank_progress_task(parsed.max_iterations),
             concurrency.value(),

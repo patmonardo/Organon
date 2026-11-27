@@ -28,22 +28,6 @@ pub const MAXIMUM_LOG_INTERVAL: u64 = 1 << 13;
 /// - **Low contention**: Thread-local counters minimize atomic operations
 /// - **Adaptive batching**: Batch size scales with volume and concurrency
 /// - **Lazy messages**: Message factories only called when logging
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::core::utils::progress::*;
-///
-/// let logger = BatchingProgressLogger::new(
-///     Task::new("Algorithm".to_string(), 1_000_000),
-///     4  // concurrency
-/// );
-///
-/// // In parallel threads
-/// for _ in 0..1000 {
-///     logger.log_progress();  // Batched - only logs occasionally
-/// }
-/// ```
 pub struct BatchingProgressLogger {
     // Configuration
     task_volume: AtomicU64,

@@ -18,19 +18,6 @@ use std::any::Any;
 ///
 /// This is a two-parent variable (matrix and scalar inputs).
 /// Uses composition pattern: VariableBase holds parents [matrix, scalar].
-///
-/// # Examples
-///
-/// ```rust,ignore
-/// use gds::ml::core::functions::{EWiseAddMatrixScalar, Constant};
-/// use gds::ml::core::{Matrix, Scalar};
-///
-/// let matrix = Box::new(Constant::new(Matrix::new(vec![1.0, 2.0, 3.0, 4.0], vec![2, 2])));
-/// let scalar = Box::new(Constant::new(Scalar::new(10.0)));
-///
-/// let add = EWiseAddMatrixScalar::new(matrix, scalar);
-/// // Result: [[11.0, 12.0], [13.0, 14.0]]
-/// ```
 pub struct EWiseAddMatrixScalar {
     base: AbstractVariable, // COMPOSITION: wraps shared Variable logic (includes parents)
 }

@@ -12,17 +12,6 @@
 //! # References
 //!
 //! Algorithm L: https://richardstartin.github.io/posts/reservoir-sampling#algorithm-l
-//!
-//! # Examples
-//!
-//! ```rust,ignore
-//! use gds::ml::core::samplers::UniformSampler;
-//!
-//! let sampler = UniformSampler::new(42);
-//!
-//! // Sample 10 neighbors from stream of 100
-//! let neighbors = sampler.sample_from_stream(neighbor_stream, 100, 10);
-//! ```
 
 use rand::Rng;
 use rand::SeedableRng;

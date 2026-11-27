@@ -146,16 +146,6 @@ pub trait BatchScanner: Send + Sync {
 /// Scanner for node tables stored as arrow2 chunks.
 ///
 /// Provides parallel batch iteration over node records with configurable batch size.
-///
-/// Example:
-/// ```rust,ignore
-/// let scanner = NodeBatchScanner::new(node_table, 10_000)?;
-/// let mut cursor = scanner.create_cursor();
-///
-/// while cursor.reserve_batch() {
-///     cursor.consume_batch(&mut consumer);
-/// }
-/// ```
 pub struct NodeBatchScanner {
     node_table: Arc<NodeTableReference>,
     batch_size: usize,
@@ -283,16 +273,6 @@ impl ScanCursor for NodeScanCursor {
 /// Scanner for edge tables stored as arrow2 chunks.
 ///
 /// Provides parallel batch iteration over edge records with configurable batch size.
-///
-/// Example:
-/// ```rust,ignore
-/// let scanner = EdgeBatchScanner::new(edge_table, 10_000)?;
-/// let mut cursor = scanner.create_cursor();
-///
-/// while cursor.reserve_batch() {
-///     cursor.consume_batch(&mut consumer);
-/// }
-/// ```
 pub struct EdgeBatchScanner {
     edge_table: Arc<EdgeTableReference>,
     batch_size: usize,

@@ -12,23 +12,6 @@ use crate::task::memory::{MemoryEstimation, MemoryRange, MemoryTree};
 /// This service creates memory estimations for graphs with specified dimensions,
 /// without requiring a live database connection. Useful for capacity planning
 /// and "what-if" analysis.
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::task::memory::memest::FictitiousGraphEstimationService;
-///
-/// let service = FictitiousGraphEstimationService;
-///
-/// // Estimate for a graph with 1M nodes and 5M relationships
-/// let estimation = service.estimate(1_000_000, 5_000_000);
-///
-/// let tree = estimation
-///     .estimate_memory_usage_after_loading()
-///     .estimate(estimation.dimensions(), 4);
-/// println!("Min memory: {} bytes", tree.memory_usage().min());
-/// println!("Max memory: {} bytes", tree.memory_usage().max());
-/// ```
 pub struct FictitiousGraphEstimationService;
 
 impl FictitiousGraphEstimationService {

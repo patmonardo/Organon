@@ -8,26 +8,6 @@
 //! - `values/` - Primitive Values Macro System (GdsValue codegen, Arrow compat)
 //! - `registry/` - OMNISCIENCE (analyze descriptors → extract schema)
 //! - `catalog/` - OMNIPOTENCE (manifest runtimes from schema)
-//!
-//! ## Usage
-//!
-//! ```rust,ignore
-//! // Get descriptors
-//! use gds::projection::codegen::descriptors::*;
-//!
-//! // Get runtime contracts
-//! use gds::projection::codegen::runtimes::*;
-//!
-//! // Get omniscience (analyze descriptors)
-//! use gds::projection::codegen::registry::*;
-//!
-//! // Get omnipotence (manifest runtimes)
-//! use gds::projection::codegen::catalog::*;
-//!
-//! // Apply the concept
-//! let schema = registry_analyzer.analyze(&descriptor)?;
-//! let runtime = runtime_catalog.create(&schema)?;
-//! ```
 
 // ============================================================================
 // MODULE DECLARATIONS

@@ -6,24 +6,6 @@ use super::MemoryEstimationResult;
 use crate::task::memory::{Estimate, MemoryRange};
 
 /// Validates memory estimations against system memory constraints.
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::task::memory::memest::MemoryBudgetValidator;
-///
-/// let validator = MemoryBudgetValidator::new(8 * 1024 * 1024 * 1024); // 8 GiB
-///
-/// if validator.validate(&estimation) {
-///     println!("Estimation fits within budget");
-///     println!(
-///         "Remaining: {}",
-///         Estimate::human_readable(validator.remaining(&estimation) as usize)
-///     );
-/// } else {
-///     println!("Insufficient memory!");
-/// }
-/// ```
 #[derive(Debug, Clone, Copy)]
 pub struct MemoryBudgetValidator {
     memory_budget: u64,

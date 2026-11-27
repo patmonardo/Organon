@@ -18,27 +18,6 @@ use std::time::Duration;
 ///
 /// ## Java GDS Source
 ///
-///
-/// ## Usage
-///
-/// ```rust,ignore
-/// use gds::algo::algorithms::centrality::CentralityAlgorithmResult;
-///
-/// struct PageRankResult {
-///     scores: Vec<f64>,
-/// }
-///
-/// impl CentralityAlgorithmResult for PageRankResult {
-///     fn node_property_values(&self) -> &dyn NodePropertyValues {
-///         // Return property values accessor
-///     }
-///
-///     fn centrality_score_provider(&self) -> Box<dyn Fn(usize) -> f64> {
-///         let scores = self.scores.clone();
-///         Box::new(move |node_id| scores[node_id])
-///     }
-/// }
-/// ```
 pub trait CentralityAlgorithmResult {
     /// Get node property values accessor
     ///

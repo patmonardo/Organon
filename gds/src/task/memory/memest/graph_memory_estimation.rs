@@ -11,19 +11,6 @@ use crate::task::memory::MemoryEstimation;
 ///
 /// Contains both the graph dimensions and the hierarchical memory tree
 /// describing memory usage breakdown.
-///
-/// # Example
-///
-/// ```rust,ignore
-/// use gds::task::memory::memest::GraphMemoryEstimation;
-///
-/// let estimation = GraphMemoryEstimation::new(dimensions, Box::new(my_estimation));
-/// println!("Node count: {}", estimation.dimensions().node_count());
-/// let tree = estimation
-///     .estimate_memory_usage_after_loading()
-///     .estimate(estimation.dimensions(), 4);
-/// println!("Memory: {}", tree.render());
-/// ```
 pub struct GraphMemoryEstimation {
     dimensions: ConcreteGraphDimensions,
     estimate_memory_usage_after_loading: Box<dyn MemoryEstimation>,
