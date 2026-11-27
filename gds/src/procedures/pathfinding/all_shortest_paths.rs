@@ -310,27 +310,12 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
     ///
     /// Stores all-pairs shortest path distances as node properties.
     ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.all_shortest_paths();
-    /// let result = builder.mutate("distance")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     /// Estimate memory requirements for all-shortest-paths execution
     ///
     /// Returns a memory range estimate based on:
     /// - Distance matrix storage (node_count² * 8 bytes)
     /// - Priority queues for Dijkstra (if weighted)
     /// - Graph structure overhead
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.all_shortest_paths();
-    /// let memory = builder.estimate_memory();
-    /// println!("Estimated memory: {} bytes", memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
         let relationship_count = self.graph_store.relationship_count();

@@ -15,26 +15,6 @@ use crate::task::concurrency::{virtual_threads::Executor, Concurrency};
 /// - Termination support
 /// - Sequential or parallel execution
 /// - Clean error handling
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::virtual_threads::RunWithConcurrency;
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let tasks: Vec<Box<dyn FnOnce() + Send>> = vec![
-///     Box::new(|| println!("Task 1")),
-///     Box::new(|| println!("Task 2")),
-///     Box::new(|| println!("Task 3")),
-/// ];
-///
-/// RunWithConcurrency::builder()
-///     .concurrency(Concurrency::of(4))
-///     .tasks(tasks)
-///     .run()
-///     .unwrap();
-/// ```
 pub struct RunWithConcurrency {
     _private: (),
 }
@@ -77,23 +57,6 @@ impl Builder {
     /// Add tasks from a Vec of closures.
     ///
     /// This is the most flexible way to add tasks - just provide closures!
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::RunWithConcurrency;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let tasks: Vec<Box<dyn FnOnce() + Send>> = vec![
-    ///     Box::new(|| println!("Task 1")),
-    ///     Box::new(|| println!("Task 2")),
-    /// ];
-    ///
-    /// RunWithConcurrency::builder()
-    ///     .concurrency(Concurrency::of(2))
-    ///     .tasks(tasks)
-    ///     .run();
-    /// ```
     pub fn tasks(mut self, tasks: Vec<Box<dyn FnOnce() + Send>>) -> Self {
         self.tasks = tasks;
         self

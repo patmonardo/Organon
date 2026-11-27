@@ -22,23 +22,6 @@ use std::sync::{Arc, RwLock};
 /// # Thread Safety
 ///
 /// This implementation is thread-safe using RwLock for the global registry.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-///
-/// // Get or create store for a database
-/// let store = TaskStoreHolder::get_task_store("neo4j");
-///
-/// // Use the store
-/// let job_id = JobId::new();
-/// let task = Task::new("Process".to_string(), 1000);
-/// store.store("alice".to_string(), job_id, task);
-///
-/// // Clean up when done
-/// TaskStoreHolder::purge("neo4j");
-/// ```
 // NOTE: This is a temporary workaround from Java. Use dependency injection instead.
 // Deprecation attribute removed to reduce warning noise during development.
 pub struct TaskStoreHolder;

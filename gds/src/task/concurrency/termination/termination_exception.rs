@@ -5,17 +5,6 @@ use std::fmt;
 ///
 /// This mirrors Java's TerminatedException, providing a clear signal
 /// that an algorithm was gracefully cancelled.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::TerminatedException;
-///
-/// fn compute() -> Result<(), TerminatedException> {
-///     // Check termination flag
-///     return Err(TerminatedException);
-/// }
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TerminatedException;
 

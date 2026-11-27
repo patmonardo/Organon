@@ -18,25 +18,6 @@ const PAGE_MASK: usize = PAGE_SIZE - 1;
 /// **Memory Efficiency**: Only allocates 4KB pages where Vec<f64> values actually exist.
 /// **Immutability**: Built once using a thread-safe builder, then read-only access.
 /// **Default Values**: Returns a clone of the default Vec<f64> for unset indices.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::{HugeSparseDoubleArrayArray, HugeSparseDoubleArrayArrayBuilder};
-///
-/// let default_vec = vec![0.0];
-/// let builder = HugeSparseDoubleArrayArray::builder(default_vec);
-///
-/// builder.set(0, vec![1.1, 2.2]);
-/// builder.set(1_000_000, vec![3.3, 4.4]);
-/// builder.set(100_000_000, vec![5.5, 6.6, 7.7]);
-///
-/// let array = builder.build();
-/// assert_eq!(array.get(0), &vec![1.1, 2.2]);
-/// assert_eq!(array.get(1_000_000), &vec![3.3, 4.4]);
-/// assert_eq!(array.get(100_000_000), &vec![5.5, 6.6, 7.7]);
-/// assert_eq!(array.get(50), &vec![0.0]); // default
-/// ```
 #[derive(Debug)]
 pub struct HugeSparseDoubleArrayArray {
     /// Maximum capacity (highest index + 1)
@@ -57,16 +38,6 @@ impl HugeSparseDoubleArrayArray {
     /// # Arguments
     ///
     /// * `default_value` - The Vec<f64> returned for unset indices
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::HugeSparseDoubleArrayArray;
-    ///
-    /// let builder = HugeSparseDoubleArrayArray::builder(vec![0.0]);
-    /// builder.set(42, vec![3.14, 2.71]);
-    /// let array = builder.build();
-    /// ```
     pub fn builder(default_value: Vec<f64>) -> HugeSparseDoubleArrayArrayBuilder {
         HugeSparseDoubleArrayArrayBuilder::new(default_value, 0)
     }

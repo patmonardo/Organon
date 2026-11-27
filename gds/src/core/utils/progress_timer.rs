@@ -2,31 +2,6 @@
 //!
 //! This timer is useful for tracking the duration of operations in graph algorithms
 //! and can automatically report timing information when it goes out of scope.
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::ProgressTimer;
-//!
-//! // Basic usage - measure and print
-//! let timer = ProgressTimer::start(|duration| {
-//!     println!("Operation took {} ms", duration);
-//! });
-//! // ... do work ...
-//! timer.stop();
-//!
-//! // Or use RAII pattern (automatic stop on drop)
-//! {
-//!     let _timer = ProgressTimer::start(|d| println!("Took {} ms", d));
-//!     // ... do work ...
-//! } // Automatically stops here
-//!
-//! // Without callback
-//! let timer = ProgressTimer::start_simple();
-//! // ... do work ...
-//! timer.stop();
-//! println!("Duration: {} ms", timer.get_duration());
-//! ```
 
 use std::time::Instant;
 
@@ -49,17 +24,6 @@ impl ProgressTimer {
     ///
     /// # Arguments
     /// * `on_stop` - Callback that receives the duration in milliseconds
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ProgressTimer;
-    ///
-    /// let timer = ProgressTimer::start(|duration| {
-    ///     println!("Graph algorithm completed in {} ms", duration);
-    /// });
-    /// // ... execute algorithm ...
-    /// timer.stop();
-    /// ```
     pub fn start<F>(on_stop: F) -> Self
     where
         F: FnOnce(u128) + Send + 'static,
@@ -76,16 +40,6 @@ impl ProgressTimer {
     ///
     /// Useful when you just want to measure time without automatic reporting.
     /// Use `get_duration()` to retrieve the measured time after stopping.
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ProgressTimer;
-    ///
-    /// let timer = ProgressTimer::start_simple();
-    /// // ... do work ...
-    /// timer.stop();
-    /// println!("Elapsed: {} ms", timer.get_duration());
-    /// ```
     pub fn start_simple() -> Self {
         Self::start(|_| {})
     }
@@ -94,15 +48,6 @@ impl ProgressTimer {
     ///
     /// If the timer has already been stopped, this method does nothing.
     /// Returns self for method chaining.
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ProgressTimer;
-    ///
-    /// let timer = ProgressTimer::start_simple();
-    /// // ... work ...
-    /// let duration = timer.stop().get_duration();
-    /// ```
     pub fn stop(mut self) -> Self {
         if !self.stopped {
             self.duration = self.start_time.elapsed().as_millis();
@@ -117,16 +62,6 @@ impl ProgressTimer {
     /// Gets the measured duration in milliseconds.
     ///
     /// Returns 0 if the timer hasn't been stopped yet.
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ProgressTimer;
-    ///
-    /// let timer = ProgressTimer::start_simple();
-    /// // ... work ...
-    /// timer.stop();
-    /// assert!(timer.get_duration() > 0);
-    /// ```
     pub fn get_duration(&self) -> u128 {
         self.duration
     }
@@ -135,15 +70,7 @@ impl ProgressTimer {
 impl Drop for ProgressTimer {
     /// Automatically stops the timer when it goes out of scope.
     ///
-    /// This enables RAII-style automatic timing with the following pattern:
-    /// ```
-    /// use gds::core::utils::ProgressTimer;
-    ///
-    /// {
-    ///     let _timer = ProgressTimer::start(|d| println!("Took {} ms", d));
-    ///     // ... algorithm executes ...
-    /// } // Timer automatically stops and reports here
-    /// ```
+    /// This enables RAII-style automatic timing.
     fn drop(&mut self) {
         if !self.stopped {
             self.duration = self.start_time.elapsed().as_millis();

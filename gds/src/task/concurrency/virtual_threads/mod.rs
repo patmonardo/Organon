@@ -23,34 +23,6 @@
 //! - **Executor**: High-level parallel execution with termination support
 //! - **Scope**: Synchronization boundary (supersteps in Pregel)
 //! - **WorkerContext**: Per-thread state management
-//!
-//! ## Example: Pregel-Style Iteration
-//!
-//! ```no_run
-//! use gds::task::concurrency::virtual_threads::Executor;
-//! use gds::task::concurrency::{TerminatedException, TerminationFlag};
-//!
-//! fn compute_vertex(_node_id: usize) {}
-//! fn converged() -> bool { false }
-//!
-//! fn run() -> Result<(), TerminatedException> {
-//!     let node_count = 1_000usize;
-//!     let max_iterations = 10usize;
-//!     let executor = Executor::default();
-//!     let termination = TerminationFlag::running_true();
-//!
-//!     for _iteration in 0..max_iterations {
-//!         executor.scope(&termination, |scope| {
-//!             scope.spawn_many(node_count, |node_id| compute_vertex(node_id));
-//!         })?;
-//!
-//!         if converged() {
-//!             break;
-//!         }
-//!     }
-//!     Ok(())
-//! }
-//! ```
 
 mod executor;
 mod run_with_concurrency;

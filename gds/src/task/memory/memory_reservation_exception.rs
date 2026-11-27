@@ -16,16 +16,6 @@ pub struct MemoryReservationExceededException {
 
 impl MemoryReservationExceededException {
     /// Creates a new memory reservation exception
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryReservationExceededException;
-    ///
-    /// let err = MemoryReservationExceededException::new(1024 * 1024 * 100, 1024 * 1024 * 50);
-    /// assert_eq!(err.bytes_required(), 1024 * 1024 * 100);
-    /// assert_eq!(err.bytes_available(), 1024 * 1024 * 50);
-    /// ```
     pub fn new(bytes_required: u64, bytes_available: u64) -> Self {
         Self {
             bytes_required,

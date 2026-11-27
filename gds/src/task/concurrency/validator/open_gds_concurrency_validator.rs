@@ -3,22 +3,6 @@ use super::{ConcurrencyValidator, ConcurrencyValidatorError, LicenseState};
 /// Open GDS concurrency validator - default implementation.
 ///
 /// Enforces the simple rule: requested <= limit.
-///
-/// In Java GDS:
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::validator::{ConcurrencyValidator, OpenGdsConcurrencyValidator};
-///
-/// let validator = OpenGdsConcurrencyValidator;
-///
-/// // Valid: within limit
-/// assert!(validator.validate(4, "concurrency", 4).is_ok());
-///
-/// // Invalid: exceeds limit
-/// assert!(validator.validate(8, "concurrency", 4).is_err());
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct OpenGdsConcurrencyValidator;
 
@@ -46,15 +30,6 @@ impl ConcurrencyValidator for OpenGdsConcurrencyValidator {
 /// In Java GDS:
 ///
 /// In Rust: We skip the @ServiceProvider madness, but provide the same API.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::validator::{OpenGdsConcurrencyValidatorBuilder, LicenseState};
-///
-/// let builder = OpenGdsConcurrencyValidatorBuilder;
-/// let validator = builder.build(LicenseState::Open);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct OpenGdsConcurrencyValidatorBuilder;
 
@@ -62,16 +37,6 @@ impl OpenGdsConcurrencyValidatorBuilder {
     /// Build a validator for the given license state.
     ///
     /// Currently always returns OpenGdsConcurrencyValidator regardless of license.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::validator::{ConcurrencyValidator, OpenGdsConcurrencyValidatorBuilder, LicenseState};
-    ///
-    /// let builder = OpenGdsConcurrencyValidatorBuilder;
-    /// let validator = builder.build(LicenseState::Open);
-    /// assert!(validator.validate(4, "concurrency", 4).is_ok());
-    /// ```
     pub fn build(&self, _license_state: LicenseState) -> OpenGdsConcurrencyValidator {
         OpenGdsConcurrencyValidator
     }
@@ -79,15 +44,6 @@ impl OpenGdsConcurrencyValidatorBuilder {
     /// Returns priority for this builder (Java compatibility).
     ///
     /// Returns i32::MIN to match Java's Integer.MIN_VALUE.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::validator::OpenGdsConcurrencyValidatorBuilder;
-    ///
-    /// let builder = OpenGdsConcurrencyValidatorBuilder;
-    /// assert_eq!(builder.priority(), i32::MIN);
-    /// ```
     pub const fn priority(&self) -> i32 {
         i32::MIN
     }

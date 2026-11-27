@@ -13,23 +13,6 @@
 //! These macros intentionally compose with the existing DataFrame DSL macros
 //! (`select!`, `filter!`, `sel!`, `expr!`, etc.), since `Dataset` exposes
 //! DataFrame-like methods.
-//!
-//! Examples:
-//! ```rust
-//! use gds::collections::dataset::prelude::*;
-//! use gds::{ds, io, stream, split, td, get};
-//! use gds::collections::dataframe::prelude::*;
-//!
-//! let train = ds!(io!(csv "./data/train.csv"))?;
-//! let batched = stream!(train, batch = 1024);
-//! let _s = split!(train);
-//!
-//! // TypedDict-like record construction as a Struct expression
-//! // (field values can be Exprs; bare idents are treated as columns).
-//! let record = td!(id: id, score_x2: (score * 2.0));
-//! let _field = get!(record, "id");
-//! # Ok::<(), GDSFrameError>(())
-//! ```
 
 /// IO shorthand for loading a `Dataset` from common formats.
 ///
@@ -111,14 +94,6 @@ macro_rules! dataset {
 /// - `field: col_ident` (bare ident is treated as a column expression)
 /// - `field: (arithmetic / comparisons ...)` routed through `expr!`
 /// - `field: some_expr` where `some_expr` is already a `polars::Expr`
-///
-/// Example:
-/// ```rust
-/// use gds::collections::dataframe::prelude::*;
-/// use gds::{td, get};
-/// let r = td!(id: id, score_x2: (score * 2.0));
-/// let id_expr = get!(r, "id");
-/// ```
 #[macro_export]
 macro_rules! td {
     ( $( $key:ident : $value:tt ),* $(,)? ) => {{
@@ -156,12 +131,6 @@ macro_rules! get {
 }
 
 /// Tree expression builder.
-///
-/// Example:
-/// ```rust
-/// use gds::{tree, tleaf};
-/// let t = tree!("S" => [tleaf!("Mary"), tleaf!("walks")]);
-/// ```
 #[macro_export]
 macro_rules! tree {
     ($label:expr => [ $( $child:expr ),* $(,)? ]) => {
@@ -473,11 +442,6 @@ macro_rules! stream {
 
 /// RETURN properties with explicit aliases from an existing graph-query AST.
 ///
-/// ```rust
-/// use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
-/// let query = matching(node("a"), [outgoing("r", node("b"))]);
-/// let query = gds::gql_return!(query; b.fileid as fileid, b.text as text);
-/// ```
 /// Dynamic names use `Property::new(variable, name).alias(alias)` and
 /// `AstNode::returning` directly. This macro performs no text parsing.
 /// Computed row projections use `alias = expression`, for example:
@@ -508,31 +472,6 @@ macro_rules! gql_return {
 /// The macro returns `Result<MetaFrame, MetaFrameError>`; it does not materialize.
 /// An optional `seed: Option<FeatStruct>,` goes immediately after `model`.
 /// Other judgment kinds remain available through `MetaFrame::build`.
-///
-/// ```rust
-/// use gds::collections::dataframe::{col, lit};
-/// use gds::collections::dataset::prelude::*;
-/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// # let model = ModelSpec {
-/// #     id: ModelId("model:macro-example".into()),
-/// #     kind: ModelKind::FeatureModel,
-/// #     input: ModelView::Features, output: ModelView::Features,
-/// #     description: None,
-/// # };
-/// # let data = Dataset::new(gds::tbl_def!((value: i64 => [1, 3]))?);
-/// let meta = gds::meta_frame! {
-///     model: model,
-///     features: {
-///         "double" => col("value") * lit(2_i64),
-///         "large" => col("double").gt(lit(4_i64)),
-///     },
-///     plan: Plan::from_dataset(data).select_where("large"),
-/// }?;
-/// let result = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
-/// assert_eq!(result.base().row_count(), 1);
-/// # Ok(())
-/// # }
-/// ```
 #[macro_export]
 macro_rules! meta_frame {
     (

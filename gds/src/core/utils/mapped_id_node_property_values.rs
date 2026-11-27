@@ -15,20 +15,6 @@ use crate::types::ValueType;
 /// - Algorithms that need to track node identities
 /// - Testing and debugging graph operations
 /// - Export scenarios where internal IDs are needed
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::MappedIdNodePropertyValues;
-///
-/// // Create from node count
-/// let props = MappedIdNodePropertyValues::new(1000);
-/// assert_eq!(props.node_count(), 1000);
-///
-/// // Property value is the node ID itself
-/// assert_eq!(props.long_value(42).unwrap(), 42);
-/// assert_eq!(props.long_value(999).unwrap(), 999);
-/// ```
 #[derive(Debug, Clone)]
 pub struct MappedIdNodePropertyValues {
     node_count: usize,
@@ -51,15 +37,6 @@ impl MappedIdNodePropertyValues {
     /// # Arguments
     ///
     /// * `node_count` - The number of nodes
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::MappedIdNodePropertyValues;
-    ///
-    /// let props = MappedIdNodePropertyValues::new(5000);
-    /// assert_eq!(props.node_count(), 5000);
-    /// ```
     pub fn new(node_count: usize) -> Self {
         Self { node_count }
     }

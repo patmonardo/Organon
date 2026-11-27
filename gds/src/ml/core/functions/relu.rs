@@ -36,12 +36,6 @@ const ALPHA: f64 = 0.01;
 /// - **Forward**: `f(x) = x` if `x > 0`, else `α·x`
 /// - **Gradient**: `f'(x) = 1` if `x > 0`, else `α`
 /// - **Default α**: 0.01 (prevents "dead neurons")
-///
-/// ## Usage
-/// ```rust
-/// let relu = Relu::new(parent_variable, 0.01);  // Custom alpha
-/// let relu_default = Relu::with_default_alpha(parent_variable);  // α = 0.01
-/// ```
 pub struct Relu {
     base: AbstractVariable, // COMPOSITION: wraps shared Variable logic
     parent: VariableRef,

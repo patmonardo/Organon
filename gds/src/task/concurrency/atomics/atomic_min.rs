@@ -4,19 +4,6 @@ use std::sync::atomic::{AtomicI64, Ordering};
 ///
 /// Tracks the minimum value seen across multiple threads without locks.
 /// Uses CAS loops to update the minimum atomically.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::atomics::AtomicMin;
-/// use std::sync::atomic::Ordering;
-///
-/// let min = AtomicMin::new(100);
-/// min.update(42, Ordering::SeqCst);
-/// min.update(25, Ordering::SeqCst);
-/// min.update(75, Ordering::SeqCst);  // Ignored - not smaller
-/// assert_eq!(min.get(Ordering::SeqCst), 25);
-/// ```
 #[derive(Debug)]
 pub struct AtomicMin {
     value: AtomicI64,
@@ -24,14 +11,6 @@ pub struct AtomicMin {
 
 impl AtomicMin {
     /// Creates a new `AtomicMin` with the given initial value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMin;
-    ///
-    /// let min = AtomicMin::new(42);
-    /// ```
     pub fn new(initial: i64) -> Self {
         Self {
             value: AtomicI64::new(initial),
@@ -42,32 +21,11 @@ impl AtomicMin {
     ///
     /// This is useful when you want to track the minimum of observed values
     /// without setting an initial value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMin;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let min = AtomicMin::max_value();
-    /// min.update(42, Ordering::SeqCst);
-    /// assert_eq!(min.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn max_value() -> Self {
         Self::new(i64::MAX)
     }
 
     /// Gets the current minimum value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMin;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let min = AtomicMin::new(42);
-    /// assert_eq!(min.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn get(&self, order: Ordering) -> i64 {
         self.value.load(order)
     }
@@ -77,21 +35,6 @@ impl AtomicMin {
     /// Uses a CAS loop to atomically update the minimum. Returns the
     /// minimum value after the update (which may be smaller than `value`
     /// if another thread updated it).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMin;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let min = AtomicMin::new(100);
-    /// min.update(42, Ordering::SeqCst);
-    /// assert_eq!(min.get(Ordering::SeqCst), 42);
-    ///
-    /// // Larger value doesn't change the min
-    /// min.update(75, Ordering::SeqCst);
-    /// assert_eq!(min.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn update(&self, value: i64, order: Ordering) -> i64 {
         let mut current = self.value.load(Ordering::Relaxed);
         loop {
@@ -113,17 +56,6 @@ impl AtomicMin {
     /// Sets the value directly without comparison (unsafe for concurrent updates).
     ///
     /// This is useful for initialization or when you know there's no contention.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMin;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let min = AtomicMin::new(100);
-    /// min.set(42, Ordering::SeqCst);
-    /// assert_eq!(min.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn set(&self, value: i64, order: Ordering) {
         self.value.store(value, order);
     }

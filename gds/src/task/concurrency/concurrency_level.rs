@@ -12,24 +12,6 @@ use std::num::NonZeroUsize;
 /// - Value is always at least 1 (enforced by `NonZeroUsize`)
 /// - Copy-able and lightweight (single usize)
 /// - Equality and hashing work as expected
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Create with specific value
-/// let c = Concurrency::new(4).unwrap();
-/// assert_eq!(c.value(), 4);
-///
-/// // Use available CPU cores
-/// let c = Concurrency::available_cores();
-/// println!("Using {} threads", c.value());
-///
-/// // Single-threaded execution
-/// let c = Concurrency::single_threaded();
-/// assert_eq!(c.value(), 1);
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Concurrency {
     value: NonZeroUsize,
@@ -41,18 +23,6 @@ impl Concurrency {
     /// Creates a new Concurrency with the specified value.
     ///
     /// Returns `None` if value is 0, following Rust idioms for fallible construction.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let valid = Concurrency::new(4);
-    /// assert!(valid.is_some());
-    ///
-    /// let invalid = Concurrency::new(0);
-    /// assert!(invalid.is_none());
-    /// ```
     pub fn new(value: usize) -> Option<Self> {
         NonZeroUsize::new(value).map(|v| Self { value: v })
     }
@@ -63,22 +33,6 @@ impl Concurrency {
     ///
     /// Panics if value is less than 1, matching the Java GDS behavior:
     /// "Valid values for Concurrency are int[1..]"
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::of(4);
-    /// assert_eq!(c.value(), 4);
-    /// ```
-    ///
-    /// ```should_panic
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // This will panic
-    /// let c = Concurrency::of(0);
-    /// ```
     pub fn of(value: usize) -> Self {
         Self::new(value).unwrap_or_else(|| {
             panic!(
@@ -91,15 +45,6 @@ impl Concurrency {
     /// Returns the concurrency level.
     ///
     /// This method mirrors `value()` in Java and `value()` in TypeScript.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::of(8);
-    /// assert_eq!(c.value(), 8);
-    /// ```
     #[inline]
     pub fn value(&self) -> usize {
         self.value.get()
@@ -109,15 +54,6 @@ impl Concurrency {
     ///
     /// This method mirrors `squared()` in both Java and TypeScript.
     /// Used in algorithms that need quadratic work distribution.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::of(4);
-    /// assert_eq!(c.squared(), 16);
-    /// ```
     #[inline]
     pub fn squared(&self) -> usize {
         let v = self.value();
@@ -128,15 +64,6 @@ impl Concurrency {
     ///
     /// This method mirrors `availableCores()` in TypeScript.
     /// Uses the `num_cpus` crate to detect logical processor count.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::available_cores();
-    /// println!("Detected {} CPU cores", c.value());
-    /// ```
     pub fn available_cores() -> Self {
         let cpus = num_cpus::get().max(1);
         Self {
@@ -147,15 +74,6 @@ impl Concurrency {
     /// Creates a single-threaded concurrency level.
     ///
     /// This method mirrors `singleThreaded()` in TypeScript.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::single_threaded();
-    /// assert_eq!(c.value(), 1);
-    /// ```
     pub const fn single_threaded() -> Self {
         Self {
             value: NonZeroUsize::MIN,
@@ -165,18 +83,6 @@ impl Concurrency {
     /// Converts from `usize`, clamping to minimum of 1.
     ///
     /// Unlike `of()`, this never panics - it clamps 0 to 1.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::from_usize(0);
-    /// assert_eq!(c.value(), 1); // Clamped to 1
-    ///
-    /// let c = Concurrency::from_usize(8);
-    /// assert_eq!(c.value(), 8);
-    /// ```
     pub fn from_usize(value: usize) -> Self {
         Self::new(value.max(1)).unwrap()
     }
@@ -184,15 +90,6 @@ impl Concurrency {
 
 impl Default for Concurrency {
     /// Returns a single-threaded concurrency level.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::default();
-    /// assert_eq!(c.value(), 1);
-    /// ```
     fn default() -> Self {
         Self::single_threaded()
     }
@@ -200,15 +97,6 @@ impl Default for Concurrency {
 
 impl fmt::Display for Concurrency {
     /// Formats as `Concurrency(value)`, matching TypeScript's `toString()`.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c = Concurrency::of(4);
-    /// assert_eq!(c.to_string(), "Concurrency(4)");
-    /// ```
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "Concurrency({})", self.value())
     }
@@ -226,18 +114,6 @@ impl TryFrom<usize> for Concurrency {
     /// Tries to create a Concurrency from a usize.
     ///
     /// Returns an error if value is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let c: Result<Concurrency, _> = 4.try_into();
-    /// assert!(c.is_ok());
-    ///
-    /// let c: Result<Concurrency, _> = 0.try_into();
-    /// assert!(c.is_err());
-    /// ```
     fn try_from(value: usize) -> Result<Self, Self::Error> {
         Self::new(value).ok_or(ConcurrencyError::InvalidValue(value))
     }

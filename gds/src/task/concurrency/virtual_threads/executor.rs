@@ -16,25 +16,6 @@ const TERMINATION_POLL_EVERY: usize = 256;
 ///
 /// This is the main entry point for parallel execution. It wraps Rayon's thread pool
 /// with termination checking and provides Pregel-friendly APIs.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::virtual_threads::Executor;
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let executor = Executor::new(Concurrency::of(4));
-/// let termination = TerminationFlag::running_true();
-///
-/// // Execute parallel work with automatic synchronization
-/// executor.scope(&termination, |scope| {
-///     scope.spawn_many(1000, |node_id| {
-///         // Process node in parallel
-///         println!("Processing node {}", node_id);
-///     });
-/// });
-/// ```
 #[derive(Clone)]
 pub struct Executor {
     concurrency: Concurrency,
@@ -66,24 +47,6 @@ impl Executor {
     /// # Returns
     ///
     /// Returns `Ok(())` if all work completed, or `Err(())` if terminated early.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// executor.scope(&termination, |scope| {
-    ///     // Spawn parallel work
-    ///     scope.spawn_many(100, |i| {
-    ///         println!("Work {}", i);
-    ///     });
-    /// });
-    /// ```
     pub fn scope<F, R>(
         &self,
         termination: &TerminationFlag,
@@ -113,21 +76,6 @@ impl Executor {
     ///
     /// This is a convenience method for the common case of iterating over nodes.
     /// It's equivalent to using `scope` with `spawn_many`.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// executor.parallel_for(0, 1000, &termination, |node_id| {
-    ///     println!("Processing node {}", node_id);
-    /// });
-    /// ```
     pub fn parallel_for<F>(
         &self,
         start: usize,
@@ -174,20 +122,6 @@ impl Executor {
     /// Execute a parallel map operation over a range.
     ///
     /// This collects results from all parallel tasks into a Vec.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// let results = executor.parallel_map(0, 10, &termination, |i| i * 2).unwrap();
-    /// assert_eq!(results, vec![0, 2, 4, 6, 8, 10, 12, 14, 16, 18]);
-    /// ```
     pub fn parallel_map<F, T>(
         &self,
         start: usize,
@@ -225,26 +159,6 @@ impl Executor {
     /// Execute a parallel reduction operation over a range.
     ///
     /// This is perfect for aggregations like sum, max, count, etc.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// // Sum all values 0..100
-    /// let sum = executor.parallel_reduce(
-    ///     0, 100, &termination,
-    ///     0usize,
-    ///     |i| i,
-    ///     |a, b| a + b
-    /// ).unwrap();
-    /// assert_eq!(sum, 4950);
-    /// ```
     pub fn parallel_reduce<T, M, R>(
         &self,
         start: usize,

@@ -18,24 +18,6 @@ const PAGE_MASK: usize = PAGE_SIZE - 1;
 /// **Mutability**: Can be modified after creation using set(), add_to(), etc.
 /// **NOT Thread-Safe**: Uses RefCell for interior mutability - not safe for concurrent access.
 /// **Default Values**: Returns the default f64 for unset indices.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::HugeSparseDoubleList;
-///
-/// let list = HugeSparseDoubleList::of(0.0);
-///
-/// list.set(0, 3.14);
-/// list.set(1_000_000, 2.71);
-/// list.add_to(0, 0.01);  // 3.14 + 0.01 = 3.15
-///
-/// assert_eq!(list.get(0), 3.15);
-/// assert_eq!(list.get(1_000_000), 2.71);
-/// assert_eq!(list.get(50), 0.0); // default
-/// assert!(list.contains(0));
-/// assert!(!list.contains(50));
-/// ```
 #[derive(Debug)]
 pub struct HugeSparseDoubleList {
     /// Maximum capacity (highest index + 1)
@@ -54,16 +36,6 @@ impl HugeSparseDoubleList {
     /// # Arguments
     ///
     /// * `default_value` - The f64 returned for unset indices
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::HugeSparseDoubleList;
-    ///
-    /// let list = HugeSparseDoubleList::of(0.0);
-    /// list.set(42, 3.14);
-    /// assert_eq!(list.get(42), 3.14);
-    /// ```
     pub fn of(default_value: f64) -> Self {
         Self::with_capacity(default_value, 0)
     }

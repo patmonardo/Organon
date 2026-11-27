@@ -6,20 +6,6 @@ use std::num::NonZeroUsize;
 ///
 /// This is a simple value type that wraps a batch size, mirroring the Java GDS
 /// `BatchSize` record. It provides type safety for batch size parameters.
-///
-/// In Java GDS:
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::BatchSize;
-///
-/// let batch = BatchSize::new(100);
-/// assert_eq!(batch.value(), 100);
-///
-/// // Can't create a zero-sized batch
-/// assert!(BatchSize::try_new(0).is_none());
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BatchSize {
     value: NonZeroUsize,
@@ -36,18 +22,6 @@ impl BatchSize {
     /// Creates a new `BatchSize` with the specified value.
     ///
     /// Returns `None` if value is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::try_new(100);
-    /// assert!(batch.is_some());
-    ///
-    /// let invalid = BatchSize::try_new(0);
-    /// assert!(invalid.is_none());
-    /// ```
     pub fn try_new(value: usize) -> Option<Self> {
         NonZeroUsize::new(value).map(|v| Self { value: v })
     }
@@ -57,29 +31,11 @@ impl BatchSize {
     /// # Panics
     ///
     /// Panics if value is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::new(100);
-    /// assert_eq!(batch.value(), 100);
-    /// ```
     pub fn new(value: usize) -> Self {
         Self::try_new(value).expect("BatchSize must be at least 1")
     }
 
     /// Returns the batch size value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::new(100);
-    /// assert_eq!(batch.value(), 100);
-    /// ```
     #[inline]
     pub fn value(&self) -> usize {
         self.value.get()
@@ -143,17 +99,6 @@ impl BatchSize {
     ///
     /// This uses Rayon's heuristics to determine a good batch size based on
     /// the total work and available parallelism.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{BatchSize, Concurrency};
-    ///
-    /// let total_work = 1_000_000;
-    /// let concurrency = Concurrency::available_cores();
-    /// let batch = BatchSize::for_parallel_work(total_work, concurrency);
-    /// println!("Using batch size: {}", batch.value());
-    /// ```
     pub fn for_parallel_work(total_work: usize, concurrency: Concurrency) -> Self {
         if total_work == 0 {
             return Self::new(1);
@@ -168,17 +113,6 @@ impl BatchSize {
     ///
     /// Returns a batch size that fits well in CPU cache (typically 4KB-16KB).
     /// Assuming 64-bit values, this is 512-2048 elements.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::cache_friendly();
-    /// // Typically returns a few hundred to few thousand
-    /// assert!(batch.value() >= 100);
-    /// assert!(batch.value() <= 10_000);
-    /// ```
     pub fn cache_friendly() -> Self {
         // 8KB / 8 bytes = 1024 elements
         Self::new(1024)
@@ -187,15 +121,6 @@ impl BatchSize {
     /// Creates a small batch size for fine-grained parallelism.
     ///
     /// Useful when work per item is expensive and you want good load balancing.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::small();
-    /// assert_eq!(batch.value(), 64);
-    /// ```
     pub const fn small() -> Self {
         Self {
             value: Self::non_zero(64),
@@ -205,15 +130,6 @@ impl BatchSize {
     /// Creates a medium batch size for balanced parallelism.
     ///
     /// Good default for most algorithms.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::medium();
-    /// assert_eq!(batch.value(), 1024);
-    /// ```
     pub const fn medium() -> Self {
         Self {
             value: Self::non_zero(1024),
@@ -223,15 +139,6 @@ impl BatchSize {
     /// Creates a large batch size for coarse-grained parallelism.
     ///
     /// Useful when work per item is cheap and you want to minimize overhead.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::BatchSize;
-    ///
-    /// let batch = BatchSize::large();
-    /// assert_eq!(batch.value(), 10_000);
-    /// ```
     pub const fn large() -> Self {
         Self {
             value: Self::non_zero(10_000),

@@ -220,14 +220,6 @@ impl<Store: GraphStoreRead + ?Sized> TopologicalSortFacade<Store> {
     /// - Node ordering arrays
     /// - Distance arrays (if computing max distances)
     /// - Graph structure overhead
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.topological_sort();
-    /// let memory = builder.estimate_memory();
-    /// println!("Estimated memory: {} bytes", memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
         let relationship_count = self.graph_store.relationship_count();

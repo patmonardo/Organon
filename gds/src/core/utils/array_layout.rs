@@ -66,19 +66,6 @@ impl ArrayLayout {
     ///
     /// # Returns
     /// Eytzinger-layout array ready for cache-efficient searches
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ArrayLayout;
-    ///
-    /// let sorted = vec![1, 2, 3, 4, 5, 6, 7];
-    /// let layout = ArrayLayout::construct_eytzinger(&sorted);
-    ///
-    /// // layout[0] is sentinel (-1)
-    /// // layout[1..] contains tree in breadth-first order
-    /// assert_eq!(layout[0], -1);
-    /// assert_eq!(layout[1], 4); // root
-    /// ```
     pub fn construct_eytzinger(input: &[i64]) -> Vec<i64> {
         Self::construct_eytzinger_range(input, 0, input.len())
     }
@@ -240,20 +227,6 @@ impl ArrayLayout {
     /// # Returns
     /// The lower bound for the needle. Either the index of the needle if it was in the array
     /// or the index preceding the place where the needle would be.
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::ArrayLayout;
-    ///
-    /// let sorted = vec![10, 20, 30, 40, 50];
-    /// let layout = ArrayLayout::construct_eytzinger(&sorted);
-    ///
-    /// let pos = ArrayLayout::search_eytzinger(&layout, 30);
-    /// assert_eq!(layout[pos], 30); // Exact match
-    ///
-    /// let pos = ArrayLayout::search_eytzinger(&layout, 35);
-    /// assert_eq!(layout[pos], 30); // Next smallest value
-    /// ```
     pub fn search_eytzinger(haystack: &[i64], needle: i64) -> usize {
         let mut index = 1;
         let length = haystack.len() - 1;

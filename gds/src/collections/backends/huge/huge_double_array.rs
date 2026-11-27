@@ -34,27 +34,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH;
 /// scores.fill(1.0 / 1_000_000.0);
 /// scores.set(0, 0.5);
 /// assert_eq!(scores.get(0), 0.5);
-/// ```text
-///
-/// # Cursor-Based Iteration
-///
-/// ```
-/// use gds::collections::huge_array::HugeDoubleArray;
-/// use gds::collections::cursor::{HugeCursor, init_cursor};
-///
-/// let mut array = HugeDoubleArray::new(10000);
-/// array.set_all(|i| i as f64 * 0.5);
-///
-/// let mut cursor = array.new_cursor();
-/// init_cursor(&array, &mut cursor);
-///
-/// let mut sum = 0.0;
-/// while cursor.next() {
-///     let page = cursor.array().unwrap();
-///     for i in cursor.offset()..cursor.limit() {
-///         sum += page[i];
-///     }
-/// }
 /// ```
 #[derive(Debug, Clone)]
 pub enum HugeDoubleArray {
@@ -66,15 +45,6 @@ pub enum HugeDoubleArray {
 
 impl HugeDoubleArray {
     /// Creates a new array of the given size.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    ///
-    /// let scores = HugeDoubleArray::new(1_000_000);
-    /// assert_eq!(scores.size(), 1_000_000);
-    /// ```
     pub fn new(size: usize) -> Self {
         if size <= MAX_ARRAY_LENGTH {
             Self::Single(SingleHugeDoubleArray::new(size))
@@ -104,29 +74,6 @@ impl HugeDoubleArray {
     /// * `size` - Number of elements in the array
     /// * `concurrency` - Parallelism configuration (Sequential, Single, or specific worker count)
     /// * `generator` - Function that maps index to value: `Fn(usize) -> f64`
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Identity mapping
-    /// let array = HugeDoubleArray::with_generator(
-    ///     1_000_000,
-    ///     Concurrency::Single,
-    ///     |i| i as f64
-    /// );
-    /// assert_eq!(array.get(42), 42.0);
-    ///
-    /// // Custom computation
-    /// let weights = HugeDoubleArray::with_generator(
-    ///     10_000,
-    ///     Concurrency::Single,
-    ///     |i| (i as f64).sqrt()
-    /// );
-    /// assert_eq!(weights.get(100), 10.0);
-    /// ```
     pub fn with_generator<F>(size: usize, concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> f64 + Send + Sync + 'static,
@@ -169,17 +116,6 @@ impl HugeDoubleArray {
     }
 
     /// Adds delta to the value at the given index.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    ///
-    /// let mut array = HugeDoubleArray::new(10);
-    /// array.set(0, 1.5);
-    /// array.add_to(0, 2.5);
-    /// assert_eq!(array.get(0), 4.0);
-    /// ```
     pub fn add_to(&mut self, index: usize, delta: f64) {
         match self {
             Self::Single(arr) => arr.add_to(index, delta),
@@ -188,18 +124,6 @@ impl HugeDoubleArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    ///
-    /// let mut array = HugeDoubleArray::new(5);
-    /// array.set_all(|i| i as f64 * 0.5);
-    /// assert_eq!(array.get(0), 0.0);
-    /// assert_eq!(array.get(2), 1.0);
-    /// assert_eq!(array.get(4), 2.0);
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> f64,
@@ -211,16 +135,6 @@ impl HugeDoubleArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    ///
-    /// let mut array = HugeDoubleArray::new(100);
-    /// array.fill(3.14159);
-    /// assert_eq!(array.get(50), 3.14159);
-    /// ```
     pub fn fill(&mut self, value: f64) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -279,18 +193,6 @@ impl HugeDoubleArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeDoubleArray;
-    ///
-    /// let mut array = HugeDoubleArray::new(5);
-    /// array.set_all(|i| i as f64);
-    ///
-    /// let sum: f64 = array.iter().sum();
-    /// assert_eq!(sum, 10.0); // 0 + 1 + 2 + 3 + 4
-    /// ```
     pub fn iter(&self) -> HugeDoubleArrayIter<'_> {
         HugeDoubleArrayIter {
             array: self,

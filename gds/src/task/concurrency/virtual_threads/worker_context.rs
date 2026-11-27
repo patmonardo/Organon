@@ -16,29 +16,6 @@ use std::sync::Arc;
 /// This allows each Rayon worker thread to maintain its own state,
 /// which is useful for algorithms that need to accumulate results
 /// locally before final aggregation (reducing contention).
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::virtual_threads::{WorkerContext, Executor};
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// // Each worker accumulates a local sum
-/// let context = WorkerContext::new(|| 0usize);
-///
-/// let executor = Executor::new(Concurrency::of(4));
-/// let termination = TerminationFlag::running_true();
-///
-/// executor.parallel_for(0, 1000, &termination, |i| {
-///     context.with(|local_sum| {
-///         *local_sum += i;
-///     });
-/// });
-///
-/// // Collect results from all workers
-/// let total: usize = context.collect().into_iter().sum();
-/// ```
 pub struct WorkerContext<T> {
     id: usize,
     init: Box<dyn Fn() -> T + Send + Sync>,

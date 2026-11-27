@@ -2,12 +2,6 @@
 //!
 //! These wrap the existing `col`, `lit`, and `when` helpers to provide a
 //! more Pythonic, terser call style in examples and user code.
-//!
-//! Examples:
-//! ```rust
-//! use gds::collections::dataframe::prelude::*;
-//! let expr = col!(score).gt(lit!(20.0));
-//! ```
 
 /// Shorthand for `col("name")`. Accepts an identifier or an expression/string.
 #[macro_export]
@@ -195,11 +189,6 @@ macro_rules! tbl_def {
 // )
 
 /// Aggregate shorthand for `col("name").agg().alias("...")`.
-///
-/// Example:
-/// ```rust
-/// let a = agg!(score.mean => "avg_score");
-/// ```
 #[macro_export]
 macro_rules! agg {
     // simple form: `col.method => "alias"`
@@ -230,11 +219,6 @@ macro_rules! agg {
 
 /// Convenience macro to perform `group_by_columns` on a table with a concise
 /// aggregate list built from `agg!` items.
-///
-/// Example:
-/// ```rust
-/// let g = group_by!(table, [group], [agg!(score.mean => "avg_score"), agg!(id.count => "rows")])?;
-/// ```
 #[macro_export]
 macro_rules! group_by {
     // table, list of ident keys, list of aggs
@@ -259,10 +243,6 @@ macro_rules! group_by {
 }
 
 /// Select shorthand to build a `select(&[...])` call.
-/// Examples:
-/// ```rust
-/// let s = select!(table, id, (score * 2.0) as "score_x2", name);
-/// ```
 #[macro_export]
 macro_rules! select {
     // Entry point: use a tt-muncher so multi-token items (like `(a * 2.0) as "x"`) work.
@@ -314,11 +294,6 @@ macro_rules! select {
 }
 
 /// Filter shorthand to build a `filter_expr(...)` call.
-/// Examples:
-/// ```rust
-/// let f = filter!(table, score > 20.0)?;
-/// let g = filter!(table, (score * 2.0) > 40.0)?;
-/// ```
 #[macro_export]
 macro_rules! filter {
     ($table:expr, $($e:tt)+) => {
@@ -346,13 +321,6 @@ macro_rules! selector {
 }
 
 /// Selector expression macro for selector composition and common selector helpers.
-///
-/// Examples:
-/// ```rust
-/// let s = sel!(temporal | string | starts_with("e"));
-/// let t = sel!(temporal & matches("opp|JJK"));
-/// let u = sel!(all - by_dtype([Duration(Milliseconds), Time]));
-/// ```
 #[macro_export]
 macro_rules! sel {
     // Parenthesized group
@@ -472,12 +440,6 @@ macro_rules! dtype {
 }
 
 /// Shorthand for Field construction.
-///
-/// Examples:
-/// ```rust
-/// let f = field!(score: Float64);
-/// let g = field!("ts": Datetime(Milliseconds, None));
-/// ```
 #[macro_export]
 macro_rules! field {
     ($name:ident : $dtype:ident) => {
@@ -522,12 +484,6 @@ macro_rules! field {
 }
 
 /// Shorthand for Schema construction.
-///
-/// Examples:
-/// ```rust
-/// let s = schema![id: UInt32, score: Float64];
-/// let t = schema![field!("name": String)];
-/// ```
 #[macro_export]
 macro_rules! schema {
     ( $($rest:tt)+ ) => {
@@ -536,12 +492,6 @@ macro_rules! schema {
 }
 
 /// Expand field definitions into a `Vec<Field>`.
-///
-/// Examples:
-/// ```rust
-/// let fields = fields![id => UInt32, score => Float64];
-/// let schema = schema!(fields);
-/// ```
 #[macro_export]
 macro_rules! fields {
     (@push $vec:ident,) => {};
@@ -680,11 +630,6 @@ macro_rules! order_by {
 }
 
 /// Pythonic alias for `filter!` (avoid reserved-word ergonomics around `where`).
-///
-/// Example:
-/// ```rust
-/// let out = where_!(table, (score >= 70.0) && (attempts > 0))?;
-/// ```
 #[macro_export]
 macro_rules! where_ {
     ($table:expr, $($e:tt)+) => {
@@ -693,15 +638,6 @@ macro_rules! where_ {
 }
 
 /// Add/replace multiple columns in one shot using assignment syntax.
-///
-/// Example:
-/// ```rust
-/// let out = mutate!(
-///     table,
-///     score_x2 = (score * 2.0),
-///     passed = (score >= 70.0),
-/// )?;
-/// ```
 #[macro_export]
 macro_rules! mutate {
     ($table:expr, $( $name:ident = { $expr:expr } ),+ $(,)?) => {{
@@ -730,11 +666,6 @@ macro_rules! mutate {
 }
 
 /// Aggregate/select shorthand (semantic alias for `select!`).
-///
-/// Example:
-/// ```rust
-/// let out = summarize!(table, (score.mean()) as "avg_score", (id.count()) as rows)?;
-/// ```
 #[macro_export]
 macro_rules! summarize {
     ($table:expr, $($rest:tt)+) => {
@@ -743,11 +674,6 @@ macro_rules! summarize {
 }
 
 /// Pythonic alias for ordering rows.
-///
-/// Example:
-/// ```rust
-/// let out = arrange!(table, [score], desc)?;
-/// ```
 #[macro_export]
 macro_rules! arrange {
     ($table:expr, [ $( ($sel:tt, $dir:ident) ),* $(,)? ]) => {
@@ -762,14 +688,6 @@ macro_rules! arrange {
 }
 
 /// Join shorthand with pythonic `how` keyword style.
-///
-/// Examples:
-/// ```rust
-/// let out = join!(left, right, on=[id], how=left)?;
-/// let out = join!(left, right, on=["id"], how=inner)?;
-/// let out = join!(left, right, on="id", how="full", coalesce=true)?;
-/// let out = join!(left, right, left_on=["lhs_id"], right_on=["rhs_id"], how="left")?;
-/// ```
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __join_how {
@@ -898,12 +816,6 @@ macro_rules! join {
 }
 
 /// Concatenate multiple frames vertically using successive `vstack`.
-///
-/// Examples:
-/// ```rust
-/// let out = concat_rows!(a, b)?;
-/// let out = concat_rows!(a, b, c)?;
-/// ```
 #[macro_export]
 macro_rules! concat_rows {
     ($first:expr, $second:expr $(, $rest:expr)* $(,)?) => {{
@@ -917,12 +829,6 @@ macro_rules! concat_rows {
 }
 
 /// Unpivot shorthand to keep reshape pipelines in macro space.
-///
-/// Examples:
-/// ```rust
-/// let long = unpivot!(table, on=[metric_a, metric_b], index=[id, group])?;
-/// let long = unpivot!(table, on=[metric_a, metric_b], index=[id], variable="metric", value="value")?;
-/// ```
 #[macro_export]
 macro_rules! unpivot {
     ($table:expr, on=[ $($on:ident),* $(,)? ], index=[ $($idx:ident),* $(,)? ]) => {
@@ -955,12 +861,6 @@ macro_rules! unpivot {
 }
 
 /// Melt shorthand aligned with Python terms (`id` + `values`).
-///
-/// Examples:
-/// ```rust
-/// let melted = melt!(table, id=[id, group], values=[metric_a, metric_b])?;
-/// let melted = melt!(table, id=[id], values=[metric_a], variable="feature", value="score")?;
-/// ```
 #[macro_export]
 macro_rules! melt {
     ($table:expr, id=[ $($id:ident),* $(,)? ], values=[ $($val:ident),* $(,)? ]) => {
@@ -1004,15 +904,6 @@ macro_rules! pivot {
 }
 
 /// Generic method-chaining pipeline helper.
-///
-/// Example:
-/// ```rust
-/// let out = pipe!(
-///     table,
-///     |t| where_!(t, score > 70.0).unwrap(),
-///     |t| arrange!(t, [score], desc).unwrap(),
-/// );
-/// ```
 #[macro_export]
 macro_rules! pipe {
     // Method chain form: pipe!(value => method(args...) => method2(args...))
@@ -1044,16 +935,6 @@ macro_rules! pipe {
 /// Query macro for lazy pipelines.
 ///
 /// Converts the input to lazy via `.lazy()` and chains lazy methods.
-///
-/// Example:
-/// ```rust
-/// let lf = q!(
-///     table
-///         => filter(expr!(score > 70.0))
-///         => with_columns_exprs(vec![expr!(score * 1.1).alias("score_boost")])
-///         => select_exprs(vec![col!(id), col!(score_boost)])
-/// );
-/// ```
 #[macro_export]
 macro_rules! q {
     ($value:expr => $method:ident ( $($args:tt)* ) $(=> $next_method:ident ( $($next_args:tt)* ))* $(,)?) => {{
@@ -1065,12 +946,6 @@ macro_rules! q {
 }
 
 /// Conditional helper: create a `when(...).then(...)` expression or finalize a full condition.
-///
-/// Examples:
-/// ```rust
-/// let w = then!(expr!(score > 80.0) => lit!("A"));
-/// let g = then!(expr!(score > 80.0) => lit!("A"), lit!("B"));
-/// ```
 #[macro_export]
 macro_rules! then {
     ($cond:expr => $then_expr:expr) => {
@@ -1084,11 +959,6 @@ macro_rules! then {
 }
 
 /// Conditional helper: finalize a `then!` chain with an `otherwise` branch.
-///
-/// Example:
-/// ```rust
-/// let grade = otherwise!(then!(expr!(score > 80.0) => lit!("A")), lit!("B"));
-/// ```
 #[macro_export]
 macro_rules! otherwise {
     ($when_then:expr, $otherwise_expr:expr) => {

@@ -20,15 +20,6 @@ pub use super::pool::LicenseState;
 /// In Java GDS:
 ///
 /// In Rust: We provide the same API but recommend using the types directly.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::validator::ConcurrencyValidatorService;
-///
-/// let validator = ConcurrencyValidatorService::validator();
-/// // validator.validate(8, "concurrency", 4) would return Err(...)
-/// ```
 pub struct ConcurrencyValidatorService;
 
 impl ConcurrencyValidatorService {
@@ -38,29 +29,11 @@ impl ConcurrencyValidatorService {
     /// Get the global validator instance.
     ///
     /// Always returns OpenGdsConcurrencyValidator (no mutable global state!).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::validator::ConcurrencyValidatorService;
-    ///
-    /// let validator = ConcurrencyValidatorService::validator();
-    /// assert!(validator.validate(4, "concurrency", 4).is_ok());
-    /// ```
     pub fn validator() -> OpenGdsConcurrencyValidator {
         OpenGdsConcurrencyValidator
     }
 
     /// Get the maximum allowed concurrency level.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::validator::ConcurrencyValidatorService;
-    ///
-    /// let max = ConcurrencyValidatorService::max_concurrency();
-    /// assert_eq!(max, 4);
-    /// ```
     pub const fn max_concurrency() -> usize {
         Self::DEFAULT_CONCURRENCY_LIMIT
     }

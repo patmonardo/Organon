@@ -9,7 +9,7 @@
 //! (i64→f64), or throw error if incompatible.
 //!
 //! **Architecture**:
-//! ```
+//! ```text
 //! ValueType Table (Master Controller)
 //!     ↓
 //! Universal Adapter Macros (triadic_macros.rs)

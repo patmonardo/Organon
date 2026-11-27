@@ -13,21 +13,6 @@
 //! 3. Continue until dead end, then backtrack to previous node
 //! 4. Try other unvisited neighbors from each backtracked node
 //! 5. Continue until all reachable nodes visited
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph: Graph = unimplemented!();
-//! let traversal = graph
-//!     .dfs()
-//!     .source(42)
-//!     .max_depth(10)
-//!     .track_paths(true)
-//!     .targets(vec![99, 100])
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//! ```
 
 use crate::algo::algorithms::pathfinding::PathFindingResult;
 use crate::algo::algorithms::pathfinding::PathResult;
@@ -66,18 +51,6 @@ use crate::task::progress::TaskProgressTracker;
 /// - max_depth: None (unlimited traversal)
 /// - track_paths: false (only discovery order, not full paths)
 /// - concurrency: 1 (DFS is typically single-threaded)
-///
-/// ## Example
-/// ```rust,no_run
-/// # use gds::Graph;
-/// # let graph: Graph = unimplemented!();
-/// # use gds::procedures::pathfinding::DfsBuilder;
-/// let builder = graph.dfs()
-///     .source(42)
-///     .max_depth(10)
-///     .track_paths(true)
-///     .targets(vec![99, 100]);
-/// ```
 pub struct DfsFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: DfsConfig,
@@ -274,16 +247,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     ///
     /// Returns nodes in depth-first order with their discovery depths.
     ///
-    /// Use this when you want individual traversal results:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DfsBuilder;
-    /// let builder = graph.dfs().source(0).max_depth(5);
-    /// for result in builder.stream()? {
-    ///     println!("Node {} at depth {}", result.target, result.cost);
-    /// }
-    /// ```
+    /// Use this when you want individual traversal results.
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
         Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
     }
@@ -320,15 +284,7 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     ///
     /// Returns traversal statistics without individual nodes.
     ///
-    /// Use this when you want performance metrics:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DfsBuilder;
-    /// let builder = graph.dfs().source(0);
-    /// let stats = builder.stats()?;
-    /// println!("Visited {} nodes, backtracked {} times", stats.nodes_visited, stats.backtrack_operations);
-    /// ```
+    /// Use this when you want performance metrics.
     pub fn stats(self) -> Result<DfsStats> {
         let target_nodes = self.config.target_nodes.clone();
         let result = self.compute()?;
@@ -384,14 +340,6 @@ impl<Store: GraphStoreRead + ?Sized> DfsFacade<Store> {
     /// Stores DFS discovery order or depths as a node property.
     /// Property contains discovery order (1, 2, 3...) or depth from source.
     ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DfsBuilder;
-    /// let builder = graph.dfs().source(0);
-    /// let result = builder.mutate("dfs_order")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     /// Estimate memory requirements for DFS execution
     ///
     /// Returns a memory range estimate based on stack storage, visited tracking, and path storage.

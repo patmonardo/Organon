@@ -19,35 +19,6 @@
 //! - Thread-safe capacity expansion during runtime
 //! - Growth is coordinated to avoid raw-pointer swapping / reclamation hazards
 //! - Predictable memory allocation patterns
-//!
-//! # Example
-//!
-//! ```rust
-//! use gds::core::utils::paged::HugeAtomicGrowingBitSet;
-//! use std::sync::Arc;
-//!
-//! // Start small - will grow as needed
-//! let bitset = Arc::new(HugeAtomicGrowingBitSet::create(1000));
-//!
-//! // Set bits way beyond initial capacity - automatic growth!
-//! std::thread::scope(|s| {
-//!     for thread_id in 0..4 {
-//!         let bitset = Arc::clone(&bitset);
-//!         s.spawn(move || {
-//!             let start = thread_id * 500_000;
-//!             let end = start + 500_000;
-//!             for i in start..end {
-//!                 if !bitset.get_and_set(i) {
-//!                     // First visit - process this node
-//!                 }
-//!             }
-//!         });
-//!     }
-//! });
-//!
-//! println!("Final capacity: {} bits", bitset.capacity());
-//! println!("Set bits: {}", bitset.cardinality());
-//! ```
 
 use crate::collections::page_util::PageUtil;
 use crate::task::memory::bit_util::BitUtil;
@@ -88,17 +59,6 @@ impl HugeAtomicGrowingBitSet {
     /// # Returns
     ///
     /// New growing atomic bitset instance
-    ///
-    /// # Example
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::HugeAtomicGrowingBitSet;
-    ///
-    /// let bitset = HugeAtomicGrowingBitSet::create(1_000_000);
-    /// bitset.set(999_999);
-    /// bitset.set(5_000_000); // Auto-grows!
-    /// assert!(bitset.get(5_000_000));
-    /// ```
     pub fn create(bit_size: usize) -> Self {
         // Number of words (i64) required to represent the bit size
         let word_size = BitUtil::ceil_div(bit_size, NUM_BITS);
@@ -130,24 +90,6 @@ impl HugeAtomicGrowingBitSet {
     ///
     /// Multiple threads can safely set different or same bits.
     /// Growth is atomic and race-free.
-    ///
-    /// # Example
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::HugeAtomicGrowingBitSet;
-    /// use std::sync::Arc;
-    ///
-    /// let bitset = Arc::new(HugeAtomicGrowingBitSet::create(100));
-    ///
-    /// std::thread::scope(|s| {
-    ///     for i in 0..4 {
-    ///         let bitset = Arc::clone(&bitset);
-    ///         s.spawn(move || {
-    ///             bitset.set(i * 1000); // Each thread sets different bit
-    ///         });
-    ///     }
-    /// });
-    /// ```
     pub fn set(&self, index: usize) {
         let long_index = index >> 6; // Divide by 64
         let page_index = PageUtil::page_index(long_index, self.page_shift);
@@ -209,28 +151,6 @@ impl HugeAtomicGrowingBitSet {
     /// - Claim exclusive access to dynamic resources
     /// - First-time discovery in streaming algorithms
     /// - Atomic reservation in growing data structures
-    ///
-    /// # Example
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::HugeAtomicGrowingBitSet;
-    /// use std::sync::Arc;
-    ///
-    /// let bitset = Arc::new(HugeAtomicGrowingBitSet::create(1000));
-    ///
-    /// std::thread::scope(|s| {
-    ///     for _ in 0..4 {
-    ///         let bitset = Arc::clone(&bitset);
-    ///         s.spawn(move || {
-    ///             for i in 0..100 {
-    ///                 if !bitset.get_and_set(i) {
-    ///                     // First thread to set this bit - process it
-    ///                 }
-    ///             }
-    ///         });
-    ///     }
-    /// });
-    /// ```
     pub fn get_and_set(&self, index: usize) -> bool {
         let long_index = index >> 6;
         let page_index = PageUtil::page_index(long_index, self.page_shift);

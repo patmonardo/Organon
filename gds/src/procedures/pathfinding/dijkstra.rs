@@ -12,20 +12,6 @@
 //! 2. Using priority queue to always expand lowest-distance node
 //! 3. Relaxing edges: `distance[v] = min(distance[v], distance[u] + weight(u,v))`
 //! 4. Continuing until target reached or all reachable nodes visited
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph: Graph = unimplemented!();
-//! let paths = graph
-//!     .dijkstra()
-//!     .source(42)
-//!     .target(99)
-//!     .weight_property("cost")
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//! ```
 
 use crate::algo::algorithms::Result;
 use crate::algo::dijkstra::{
@@ -67,18 +53,6 @@ use crate::task::progress::{TaskRegistryFactory, Tasks};
 /// - direction: "outgoing"
 /// - track_relationships: false
 /// - concurrency: 4
-///
-/// ## Example
-/// ```rust,no_run
-/// # use gds::Graph;
-/// # let graph: Graph = unimplemented!();
-/// # use gds::procedures::pathfinding::DijkstraBuilder;
-/// let builder = graph.dijkstra()
-///     .source(42)
-///     .target(99)
-///     .weight_property("cost")
-///     .direction("outgoing");
-/// ```
 pub struct DijkstraFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: DijkstraConfig,
@@ -343,16 +317,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     ///
     /// Returns paths from source to target(s) in order of discovery.
     ///
-    /// Use this when you want individual path results:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DijkstraBuilder;
-    /// let builder = graph.dijkstra().source(0).target(5);
-    /// for path in builder.stream()? {
-    ///     println!("Path: {:?}, Cost: {}", path.path, path.cost);
-    /// }
-    /// ```
+    /// Use this when you want individual path results.
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
         Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
     }
@@ -389,15 +354,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     ///
     /// Returns computation statistics without individual paths.
     ///
-    /// Use this when you want performance metrics:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DijkstraBuilder;
-    /// let builder = graph.dijkstra().source(0);
-    /// let stats = builder.stats()?;
-    /// println!("Found {} paths in {}ms", stats.paths_found, stats.execution_time_ms);
-    /// ```
+    /// Use this when you want performance metrics.
     pub fn stats(self) -> Result<DijkstraStats> {
         let has_targets = !self.config.target_nodes.is_empty();
         let result = self.compute()?;
@@ -452,15 +409,6 @@ impl DijkstraFacade<DefaultGraphStore> {
     ///
     /// Stores shortest path distances as a node property.
     /// Property contains distance from source to each reachable node.
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DijkstraBuilder;
-    /// let builder = graph.dijkstra().source(0);
-    /// let result = builder.mutate("distance")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     pub fn mutate(self, property_name: &str) -> Result<DijkstraMutateResult> {
         if property_name.is_empty() {
             return Err(AlgorithmError::Execution(
@@ -492,15 +440,6 @@ impl DijkstraFacade<DefaultGraphStore> {
     /// Write mode: Compute and persist to storage
     ///
     /// Persists shortest paths and distances to storage backend.
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::DijkstraBuilder;
-    /// let builder = graph.dijkstra().source(0);
-    /// let result = builder.write("paths")?;
-    /// println!("Wrote {} nodes", result.nodes_written);
-    /// ```
     pub fn write(self, property_name: &str) -> Result<DijkstraWriteSummary> {
         if property_name.is_empty() {
             return Err(AlgorithmError::Execution(

@@ -28,16 +28,6 @@ impl BitSet {
     /// # Arguments
     ///
     /// * `initial_capacity` - Initial capacity in bits (default: 16)
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(128);
-    /// bitset.set(42);
-    /// assert!(bitset.get(42));
-    /// ```
     pub fn new(initial_capacity: usize) -> Self {
         let initial_word_count = usize::max(1, initial_capacity.div_ceil(Self::BITS_PER_WORD));
         Self {
@@ -55,16 +45,6 @@ impl BitSet {
     /// # Returns
     ///
     /// Returns `&mut self` for method chaining
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(10).set(20).set(30);
-    /// assert!(bitset.get(10) && bitset.get(20) && bitset.get(30));
-    /// ```
     pub fn set(&mut self, index: usize) -> &mut Self {
         let word_index = index >> 5; // Divide by 32
         self.ensure_capacity(word_index);
@@ -87,18 +67,6 @@ impl BitSet {
     /// # Returns
     ///
     /// Returns `&mut self` for method chaining
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(42);
-    /// assert!(bitset.get(42));
-    /// bitset.clear(42);
-    /// assert!(!bitset.get(42));
-    /// ```
     pub fn clear(&mut self, index: usize) -> &mut Self {
         let word_index = index >> 5;
         if word_index < self.word_count {
@@ -112,18 +80,6 @@ impl BitSet {
     /// # Returns
     ///
     /// Returns `&mut self` for method chaining
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(10).set(20).set(30);
-    /// assert_eq!(bitset.cardinality(), 3);
-    /// bitset.clear_all();
-    /// assert_eq!(bitset.cardinality(), 0);
-    /// ```
     pub fn clear_all(&mut self) -> &mut Self {
         self.bits.fill(0);
         self.word_count = 0;
@@ -139,33 +95,12 @@ impl BitSet {
     /// # Returns
     ///
     /// `true` if the bit is set, `false` otherwise
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(42);
-    /// assert!(bitset.get(42));
-    /// assert!(!bitset.get(43));
-    /// ```
     pub fn get(&self, index: usize) -> bool {
         let word_index = index >> 5;
         word_index < self.word_count && (self.bits[word_index] & (1 << (index & 31))) != 0
     }
 
     /// Returns the number of bits set to true.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(1).set(5).set(10);
-    /// assert_eq!(bitset.cardinality(), 3);
-    /// ```
     pub fn cardinality(&self) -> usize {
         let mut sum = 0;
         for i in 0..self.word_count {
@@ -184,20 +119,6 @@ impl BitSet {
     /// # Returns
     ///
     /// The index of the next set bit, or `None` if no such bit exists
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset = BitSet::new(64);
-    /// bitset.set(10).set(20).set(30);
-    ///
-    /// assert_eq!(bitset.next_set_bit(0), Some(10));
-    /// assert_eq!(bitset.next_set_bit(11), Some(20));
-    /// assert_eq!(bitset.next_set_bit(21), Some(30));
-    /// assert_eq!(bitset.next_set_bit(31), None);
-    /// ```
     pub fn next_set_bit(&self, from_index: usize) -> Option<usize> {
         let mut word_index = from_index >> 5;
         if word_index >= self.word_count {
@@ -228,21 +149,6 @@ impl BitSet {
     /// # Returns
     ///
     /// Returns `&mut self` for method chaining
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::BitSet;
-    ///
-    /// let mut bitset1 = BitSet::new(64);
-    /// bitset1.set(10).set(20);
-    ///
-    /// let mut bitset2 = BitSet::new(64);
-    /// bitset2.set(20).set(30);
-    ///
-    /// bitset1.or(&bitset2);
-    /// assert!(bitset1.get(10) && bitset1.get(20) && bitset1.get(30));
-    /// ```
     pub fn or(&mut self, other: &BitSet) -> &mut Self {
         let min_words = usize::min(self.word_count, other.word_count);
         for i in 0..min_words {

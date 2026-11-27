@@ -1,27 +1,6 @@
 //! Define Config Macro
 //!
 //! Generates configuration structs with builders, validation, and JSON parsing.
-//!
-//! ## Usage
-//!
-//! ```rust
-//! define_config! {
-//!     name: MyConfig,
-//!     fields: {
-//!         value: f64 = 1.0,
-//!         enabled: bool = true,
-//!     },
-//!     validation: |cfg| {
-//!         if cfg.value <= 0.0 {
-//!             return Err(ConfigError::FieldValidation {
-//!                 field: "value".to_string(),
-//!                 message: "Must be positive".to_string()
-//!             });
-//!         }
-//!         Ok(())
-//!     }
-//! }
-//! ```
 
 #[macro_export]
 macro_rules! define_config {

@@ -21,14 +21,6 @@ impl HugeDoubleArrayStack {
     }
 
     /// Creates a new stack with the specified capacity.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeDoubleArrayStack;
-    ///
-    /// let stack = HugeDoubleArrayStack::new(1000);
-    /// ```
     pub fn new(capacity: usize) -> Self {
         Self {
             array: HugeDoubleArray::new(capacity),

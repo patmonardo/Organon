@@ -112,22 +112,6 @@ impl<C: PregelRuntimeConfig> MasterComputeContext<C> {
     ///
     /// The consumer receives one node ID at a time and returns true to continue
     /// or false to stop iteration. Used for parallel processing in master compute.
-    ///
-    /// # Example: Convergence Checking
-    ///
-    /// ```rust
-    /// let mut did_converge = true;
-    /// context.for_each_node(|node_id| {
-    ///     let current = context.double_node_value(node_id, "rank");
-    ///     let next = context.double_node_value(node_id, "next_rank");
-    ///     if (current - next).abs() > tolerance {
-    ///         did_converge = false;
-    ///         false // Stop iteration early (optimization)
-    ///     } else {
-    ///         true // Continue
-    ///     }
-    /// });
-    /// ```
     pub fn for_each_node<F>(&self, mut consumer: F)
     where
         F: FnMut(usize) -> bool,

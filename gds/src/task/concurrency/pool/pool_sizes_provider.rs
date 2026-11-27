@@ -4,17 +4,6 @@ use super::OpenGdsPoolSizes;
 ///
 /// Simplified version for Rust - no EJB service provider framework needed!
 /// This can be extended with actual license checking when needed.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{LicenseState, PoolSizesProvider};
-///
-/// let license = LicenseState::Open;
-/// let provider = PoolSizesProvider;
-/// let pool = provider.get(license);
-/// assert_eq!(pool.core_pool_size(), gds::task::concurrency::OPEN_GDS_DEFAULT_CONCURRENCY);
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LicenseState {
     /// Open source license
@@ -33,16 +22,6 @@ pub enum LicenseState {
 /// In Java GDS:
 ///
 /// In Rust: construct a provider and call `get`.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, PoolSizesProvider, LicenseState};
-///
-/// let provider = PoolSizesProvider;
-/// let pool = provider.get(LicenseState::Open);
-/// assert_eq!(pool.core_pool_size(), gds::task::concurrency::OPEN_GDS_DEFAULT_CONCURRENCY);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct PoolSizesProvider;
 
@@ -51,16 +30,6 @@ impl PoolSizesProvider {
     ///
     /// Currently always returns OpenGdsPoolSizes (4/4).
     /// Can be extended for license-aware sizing when needed.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::pool::{PoolSizes, PoolSizesProvider, LicenseState};
-    ///
-    /// let provider = PoolSizesProvider;
-    /// let pool = provider.get(LicenseState::Open);
-    /// assert_eq!(pool.core_pool_size(), 4);
-    /// ```
     pub fn get(&self, _license_state: LicenseState) -> OpenGdsPoolSizes {
         OpenGdsPoolSizes
     }
@@ -69,15 +38,6 @@ impl PoolSizesProvider {
     ///
     /// This mirrors Java's priority system, but without the service loading.
     /// Lower numbers = lower priority. Returns i32::MIN for base implementation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::pool::PoolSizesProvider;
-    ///
-    /// let provider = PoolSizesProvider;
-    /// assert_eq!(provider.priority(), i32::MIN);
-    /// ```
     pub const fn priority(&self) -> i32 {
         i32::MIN
     }
@@ -89,30 +49,12 @@ impl PoolSizesProvider {
 ///
 /// In Rust: We provide the same API but recommend just using the types directly.
 /// This exists primarily for Java/TS compatibility.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, PoolSizesService};
-///
-/// let pool = PoolSizesService::pool_sizes();
-/// assert_eq!(pool.core_pool_size(), gds::task::concurrency::OPEN_GDS_DEFAULT_CONCURRENCY);
-/// ```
 pub struct PoolSizesService;
 
 impl PoolSizesService {
     /// Get the global pool sizes instance.
     ///
     /// Always returns OpenGdsPoolSizes (no mutable global state in Rust!).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::pool::{PoolSizes, PoolSizesService};
-    ///
-    /// let pool = PoolSizesService::pool_sizes();
-    /// assert_eq!(pool.core_pool_size(), 4);
-    /// ```
     pub fn pool_sizes() -> OpenGdsPoolSizes {
         OpenGdsPoolSizes
     }

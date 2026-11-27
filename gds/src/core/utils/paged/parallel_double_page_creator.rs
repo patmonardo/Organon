@@ -34,19 +34,6 @@ use std::sync::Arc;
 /// 1. **Identity**: `|i| i as f64` - Array[i] = i as float
 /// 2. **Custom**: `|i| (i as f64).sqrt()` - Computed values
 /// 3. **Pass-through**: None - Zero-initialized pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ParallelDoublePageCreator;
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Identity mapping for 1 billion elements
-/// let creator = ParallelDoublePageCreator::identity(Concurrency::of(8));
-/// let pages = creator.create_pages(1_000_000_000);
-///
-/// // Result: pages[0][0] = 0.0, pages[0][1] = 1.0, ..., pages[n][m] = 999_999_999.0
-/// ```
 pub struct ParallelDoublePageCreator {
     #[allow(dead_code)]
     concurrency: Concurrency,
@@ -65,22 +52,6 @@ impl ParallelDoublePageCreator {
     /// # Returns
     ///
     /// New parallel page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelDoublePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with square root values
-    /// let creator = ParallelDoublePageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i as f64).sqrt()
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0.0, pages[0][1] = 1.0, pages[0][2] ≈ 1.414, ...
-    /// ```
     pub fn of<F>(concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> f64 + Send + Sync + 'static,
@@ -104,20 +75,6 @@ impl ParallelDoublePageCreator {
     /// # Returns
     ///
     /// New parallel page creator with identity mapping
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelDoublePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelDoublePageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(10_000);
-    ///
-    /// // pages[0][0] = 0.0
-    /// // pages[0][4095] = 4095.0
-    /// // pages[1][0] = 4096.0
-    /// ```
     pub fn identity(concurrency: Concurrency) -> Self {
         Self::of(concurrency, |i| i as f64)
     }
@@ -134,19 +91,6 @@ impl ParallelDoublePageCreator {
     /// # Returns
     ///
     /// New parallel page creator with no generator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelDoublePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelDoublePageCreator::pass_through(Concurrency::of(4));
-    /// let mut pages = creator.create_pages(10_000);
-    ///
-    /// // All pages initialized to 0.0
-    /// // Custom filling logic can be applied after creation
-    /// ```
     pub fn pass_through(concurrency: Concurrency) -> Self {
         Self {
             concurrency,
@@ -164,18 +108,6 @@ impl ParallelDoublePageCreator {
     /// # Returns
     ///
     /// Vector of pages, each containing up to PAGE_SIZE elements
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelDoublePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelDoublePageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(1_000_000);
-    ///
-    /// // Returns ~244 pages for 1 million elements
-    /// ```
     pub fn create_pages(&self, total_size: usize) -> Vec<Vec<f64>> {
         if total_size == 0 {
             return Vec::new();

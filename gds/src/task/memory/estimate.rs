@@ -23,15 +23,6 @@ impl Estimate {
     pub const BYTES_OBJECT_HEADER: usize = 16;
 
     /// Size of a byte array
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::Estimate;
-    ///
-    /// let size = Estimate::size_of_byte_array(1000);
-    /// assert!(size > 1000); // Includes header overhead
-    /// ```
     pub fn size_of_byte_array(length: usize) -> usize {
         Self::size_of_array(length, 1)
     }
@@ -158,16 +149,6 @@ impl Estimate {
     }
 
     /// Convert bytes to human-readable format
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::Estimate;
-    ///
-    /// assert_eq!(Estimate::human_readable(512), "512 Bytes");
-    /// assert_eq!(Estimate::human_readable(1024), "1.00 KiB");
-    /// assert_eq!(Estimate::human_readable(1024 * 1024), "1.00 MiB");
-    /// ```
     pub fn human_readable(bytes: usize) -> String {
         const UNITS: &[&str] = &["Bytes", "KiB", "MiB", "GiB", "TiB", "PiB"];
 

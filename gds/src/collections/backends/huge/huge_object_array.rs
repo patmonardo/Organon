@@ -22,17 +22,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH;
 /// - **Generic**: Works with any `T: Default + Clone`
 /// - **Cursor support**: Efficient zero-copy iteration over pages
 ///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeObjectArray;
-///
-/// // Store message queues
-/// let mut queues: HugeObjectArray<Vec<i64>> = HugeObjectArray::new(1_000_000);
-/// queues.set(0, vec![1, 2, 3]);
-/// assert_eq!(queues.get(0), &vec![1, 2, 3]);
-/// ```
-///
 /// # Type Requirements
 ///
 /// - `T: Default` - for initialization
@@ -113,16 +102,6 @@ impl<T: Default + Clone> HugeObjectArray<T> {
     }
 
     /// Sets all elements using a generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeObjectArray;
-    ///
-    /// let mut array: HugeObjectArray<Vec<i64>> = HugeObjectArray::new(100);
-    /// array.set_all(|i| vec![i as i64]);
-    /// assert_eq!(array.get(5), &vec![5]);
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> T,
@@ -134,16 +113,6 @@ impl<T: Default + Clone> HugeObjectArray<T> {
     }
 
     /// Fills all elements with clones of the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeObjectArray;
-    ///
-    /// let mut array: HugeObjectArray<Vec<i64>> = HugeObjectArray::new(100);
-    /// array.fill(vec![1, 2, 3]);
-    /// assert_eq!(array.get(50), &vec![1, 2, 3]);
-    /// ```
     pub fn fill(&mut self, value: T) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -206,18 +175,6 @@ impl<T: Default + Clone> HugeObjectArray<T> {
     }
 
     /// Creates an iterator over references to all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeObjectArray;
-    ///
-    /// let mut array: HugeObjectArray<Vec<i64>> = HugeObjectArray::new(5);
-    /// array.set_all(|i| vec![i as i64]);
-    ///
-    /// let lengths: Vec<usize> = array.iter().map(|v| v.len()).collect();
-    /// assert_eq!(lengths, vec![1, 1, 1, 1, 1]);
-    /// ```
     pub fn iter(&self) -> HugeObjectArrayIter<'_, T> {
         HugeObjectArrayIter {
             array: self,

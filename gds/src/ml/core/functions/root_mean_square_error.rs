@@ -17,13 +17,6 @@
 //! ## MSE vs RMSE
 //! - **MSE**: Units are squared, larger values, used for optimization
 //! - **RMSE**: Same units as target, smaller values, used for evaluation
-//!
-//! ## Usage
-//! ```rust
-//! let rmse = RootMeanSquareError::new(predictions, targets);
-//! let loss = ctx.forward(&rmse);
-//! ctx.backward(&rmse);
-//! ```
 
 use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;

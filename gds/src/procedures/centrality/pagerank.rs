@@ -12,20 +12,6 @@
 //! - With probability `1 - damping_factor`, they jump to a random page
 //!
 //! Nodes with more incoming links (and links from important nodes) get higher scores.
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph = Graph::default();
-//! let results = graph
-//!     .pagerank()
-//!     .iterations(20)
-//!     .damping_factor(0.85)
-//!     .tolerance(1e-4)
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//! ```
 
 use crate::algo::algorithms::{CentralityScore, Result};
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
@@ -69,18 +55,6 @@ use std::time::Instant;
 /// - iterations: 20
 /// - damping_factor: 0.85 (traditional value from Google)
 /// - tolerance: 1e-4
-///
-/// ## Example
-/// ```rust,no_run
-/// # use std::sync::Arc;
-/// # use gds::types::prelude::DefaultGraphStore;
-/// # let graph = Arc::new(DefaultGraphStore::empty());
-/// # use gds::procedures::centrality::PageRankFacade;
-/// let facade = PageRankFacade::new(graph)
-///     .iterations(30)
-///     .damping_factor(0.85)
-///     .tolerance(1e-5);
-/// ```
 #[derive(Clone)]
 pub struct PageRankFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
@@ -314,17 +288,7 @@ impl<Store: GraphStoreRead + ?Sized> PageRankFacade<Store> {
     ///
     /// Returns an iterator over (node_id, score) tuples.
     ///
-    /// Use this when you want individual results, e.g.:
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::PageRankFacade;
-    /// let builder = PageRankFacade::new(graph);
-    /// for score in builder.stream()? {
-    ///     println!("Node {} has score {}", score.node_id, score.score);
-    /// }
-    /// ```
+    /// Use this when you want individual results.
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
         Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
             node_id: row.node_id.get(),
@@ -351,16 +315,7 @@ impl<Store: GraphStoreRead + ?Sized> PageRankFacade<Store> {
     ///
     /// Returns min, max, mean, stddev, percentiles, and convergence info.
     ///
-    /// Use this when you want overview statistics:
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::PageRankFacade;
-    /// let builder = PageRankFacade::new(graph);
-    /// let stats = builder.stats()?;
-    /// println!("Converged: {}, Iterations: {}", stats.converged, stats.iterations_ran);
-    /// ```
+    /// Use this when you want overview statistics.
     pub fn stats(&self) -> Result<PageRankStats> {
         let result = self.compute()?;
         Ok(PageRankResultBuilder::new(result).stats())

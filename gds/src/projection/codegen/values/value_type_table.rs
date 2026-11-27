@@ -27,20 +27,6 @@
 /// - `IntegralArray`: Arrays of signed integers
 /// - `FloatingPointArray`: Arrays of floating point numbers
 /// - `OtherArray`: Arrays of other types
-///
-/// # Usage
-///
-/// ```rust
-/// // Define a callback macro that receives table entries
-/// macro_rules! my_callback {
-///     ($vt:ident, $rt:ty, $cat:ident, $dv:expr) => {
-///         // Process each entry...
-///     };
-/// }
-///
-/// // Invoke the table with your callback
-/// value_type_table!(my_callback);
-/// ```
 #[macro_export]
 macro_rules! value_type_table {
     ($callback:ident) => {

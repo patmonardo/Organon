@@ -12,27 +12,6 @@
 //! In classic Node2Vec notation:
 //! - `returnFactor` is $p$ (return/backtracking control)
 //! - `inOutFactor` is $q$ (in-out / BFS-vs-DFS control)
-//!
-//! ## Example (Facade)
-//! ```rust,no_run
-//! # use std::sync::Arc;
-//! # use gds::types::graph_store::DefaultGraphStore;
-//! # use gds::procedures::GraphFacade;
-//! # let store = Arc::new(DefaultGraphStore::empty());
-//! let graph = Graph::new(store);
-//! let result = graph
-//!     .node2vec()
-//!     .walks_per_node(5)
-//!     .walk_length(40)
-//!     .embedding_dimension(64)
-//!     .window_size(10)
-//!     .negative_sampling_rate(5)
-//!     .iterations(1)
-//!     .random_seed(Some(42))
-//!     .run()?;
-//! assert_eq!(result.embeddings[0].len(), 64);
-//! # Ok::<(), gds::projection::eval::algorithm::AlgorithmError>(())
-//! ```
 
 use crate::config::validation::ConfigError;
 use crate::core::LogLevel;

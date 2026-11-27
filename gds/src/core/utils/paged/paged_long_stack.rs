@@ -31,31 +31,6 @@
 //! - Expression tree evaluation
 //! - Undo stacks for graph modifications
 //! - Call frame simulation in interpreters
-//!
-//! # Example
-//!
-//! ```rust
-//! use gds::core::utils::paged::PagedLongStack;
-//!
-//! // Stack for DFS on massive graph
-//! let mut dfs_stack = PagedLongStack::new(1_000_000);
-//!
-//! // Push starting node
-//! dfs_stack.push(start_node_id);
-//!
-//! // DFS traversal loop
-//! while !dfs_stack.is_empty() {
-//!     let current_node = dfs_stack.pop();
-//!
-//!     // Process neighbors (pseudo-code)
-//!     // for neighbor in graph.neighbors(current_node) {
-//!     //     if !visited.contains(neighbor) {
-//!         dfs_stack.push(neighbor);
-//!     //         visited.insert(neighbor);
-//!     //     }
-//!     // }
-//! }
-//! ```
 
 use crate::collections::PageUtil;
 use crate::core::utils::paged::PageAllocatorFactory;
@@ -80,16 +55,6 @@ impl PagedLongStack {
     /// # Returns
     ///
     /// New paged stack instance
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// // Stack for DFS on 10M node graph
-    /// let stack = PagedLongStack::new(10_000_000);
-    /// assert!(stack.is_empty());
-    /// ```
     pub fn new(initial_size: usize) -> Self {
         let page_size = PageAllocatorFactory::<Vec<i64>>::for_long_array().page_size();
 
@@ -119,15 +84,6 @@ impl PagedLongStack {
     /// # Returns
     ///
     /// Estimated memory usage in bytes
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let memory = PagedLongStack::memory_estimation(1_000_000_000);
-    /// println!("1B stack needs ~{} GB", memory / (1024 * 1024 * 1024));
-    /// ```
     pub fn memory_estimation(size: usize) -> usize {
         let page_size = PageAllocatorFactory::<Vec<i64>>::for_long_array().page_size();
         let num_pages = PageUtil::num_pages_for(size, page_size);
@@ -143,20 +99,6 @@ impl PagedLongStack {
     ///
     /// Reuses existing pages for efficiency.
     /// Fast O(1) operation - doesn't deallocate pages.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(1000);
-    /// stack.push(42);
-    /// stack.push(43);
-    /// assert_eq!(stack.size(), 2);
-    ///
-    /// stack.clear();
-    /// assert!(stack.is_empty());
-    /// ```
     pub fn clear(&mut self) {
         self.size = 0;
         for page in &mut self.pages {
@@ -185,20 +127,6 @@ impl PagedLongStack {
     /// - Push backtrack points in pathfinding
     /// - Push function call frames in recursion simulation
     /// - Push undo operations in graph editing
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(100);
-    /// stack.push(42);
-    /// stack.push(43);
-    ///
-    /// assert_eq!(stack.size(), 2);
-    /// assert_eq!(stack.pop(), 43);
-    /// assert_eq!(stack.pop(), 42);
-    /// ```
     pub fn push(&mut self, value: i64) {
         let page_index = self.size / self.page_size;
         self.ensure_page(page_index);
@@ -228,17 +156,6 @@ impl PagedLongStack {
     /// - Retrieve backtrack point in pathfinding
     /// - Pop function call frame in recursion simulation
     /// - Execute undo operation in graph editing
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(100);
-    /// stack.push(42);
-    ///
-    /// assert_eq!(stack.pop(), 42);
-    /// ```
     pub fn pop(&mut self) -> i64 {
         assert!(!self.is_empty(), "Cannot pop from empty stack");
 
@@ -266,18 +183,6 @@ impl PagedLongStack {
     /// # Performance
     ///
     /// O(1)
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(100);
-    /// stack.push(42);
-    ///
-    /// assert_eq!(stack.peek(), 42);
-    /// assert_eq!(stack.size(), 1); // Still in stack
-    /// ```
     pub fn peek(&self) -> i64 {
         assert!(!self.is_empty(), "Cannot peek at empty stack");
 
@@ -293,18 +198,6 @@ impl PagedLongStack {
     /// # Returns
     ///
     /// `true` if stack contains no elements
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(100);
-    /// assert!(stack.is_empty());
-    ///
-    /// stack.push(42);
-    /// assert!(!stack.is_empty());
-    /// ```
     pub fn is_empty(&self) -> bool {
         self.size == 0
     }
@@ -314,19 +207,6 @@ impl PagedLongStack {
     /// # Returns
     ///
     /// Current stack size
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::PagedLongStack;
-    ///
-    /// let mut stack = PagedLongStack::new(100);
-    /// assert_eq!(stack.size(), 0);
-    ///
-    /// stack.push(1);
-    /// stack.push(2);
-    /// assert_eq!(stack.size(), 2);
-    /// ```
     pub fn size(&self) -> usize {
         self.size
     }

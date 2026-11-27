@@ -13,13 +13,6 @@
 //! - **Penalizes Large Errors**: Quadratic penalty grows faster than linear
 //! - **Differentiable**: Smooth gradient everywhere
 //! - **Scale Sensitive**: Units are squared (e.g., if targets are in meters, MSE is in m²)
-//!
-//! ## Usage
-//! ```rust
-//! let mse = MeanSquareError::new(predictions, targets);
-//! let loss = ctx.forward(&mse);
-//! ctx.backward(&mse);
-//! ```
 
 use crate::ml::core::dimensions;
 use crate::ml::core::AbstractVariable;

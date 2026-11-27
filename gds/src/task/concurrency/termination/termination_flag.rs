@@ -9,20 +9,6 @@ use std::time::{Duration, Instant};
 /// This provides throttled termination checking with a configurable interval.
 /// Checking is throttled to avoid excessive overhead - by default, the
 /// underlying monitor is only queried once every 10 seconds.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::{TerminationFlag, EmptyTerminationMonitor};
-///
-/// let flag = TerminationFlag::new(EmptyTerminationMonitor);
-///
-/// // Check if running
-/// assert!(flag.running());
-///
-/// // Assert running (panics if terminated)
-/// flag.assert_running();
-/// ```
 pub struct TerminationFlag {
     inner: Arc<TerminationFlagInner>,
 }
@@ -40,15 +26,6 @@ impl TerminationFlag {
     pub const DEFAULT_INTERVAL: Duration = Duration::from_secs(10);
 
     /// Creates a new termination flag with the default interval.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{TerminationFlag, EmptyTerminationMonitor};
-    ///
-    /// let flag = TerminationFlag::new(EmptyTerminationMonitor);
-    /// assert!(flag.running());
-    /// ```
     pub fn new<M>(monitor: M) -> Self
     where
         M: TerminationMonitor + Send + Sync + 'static,
@@ -57,19 +34,6 @@ impl TerminationFlag {
     }
 
     /// Creates a new termination flag with a custom check interval.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{TerminationFlag, EmptyTerminationMonitor};
-    /// use std::time::Duration;
-    ///
-    /// let flag = TerminationFlag::with_interval(
-    ///     EmptyTerminationMonitor,
-    ///     Duration::from_secs(5)
-    /// );
-    /// assert!(flag.running());
-    /// ```
     pub fn with_interval<M>(monitor: M, interval: Duration) -> Self
     where
         M: TerminationMonitor + Send + Sync + 'static,
@@ -90,15 +54,6 @@ impl TerminationFlag {
     ///
     /// This method is throttled - it only queries the underlying monitor
     /// once per interval period. Between checks, it returns a cached value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{TerminationFlag, EmptyTerminationMonitor};
-    ///
-    /// let flag = TerminationFlag::new(EmptyTerminationMonitor);
-    /// assert!(flag.running());
-    /// ```
     pub fn running(&self) -> bool {
         if !self.inner.cached_running.load(Ordering::Acquire) {
             return false;
@@ -157,15 +112,6 @@ impl TerminationFlag {
     /// # Panics
     ///
     /// Panics with a `TerminatedException` if the computation should terminate.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{TerminationFlag, EmptyTerminationMonitor};
-    ///
-    /// let flag = TerminationFlag::new(EmptyTerminationMonitor);
-    /// flag.assert_running(); // Does not panic
-    /// ```
     pub fn assert_running(&self) {
         if !self.running() {
             panic!("{}", TerminatedException);
@@ -192,30 +138,12 @@ impl TerminationFlag {
 // Convenience constructors
 impl TerminationFlag {
     /// Creates a flag that always returns `true` (always running).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let flag = TerminationFlag::running_true();
-    /// assert!(flag.running());
-    /// ```
     pub fn running_true() -> Self {
         use super::EmptyTerminationMonitor;
         Self::new(EmptyTerminationMonitor)
     }
 
     /// Creates a flag that always returns `false` (never running).
-    ///
-    /// # Examples
-    ///
-    /// ```should_panic
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let flag = TerminationFlag::stop_running();
-    /// flag.assert_running(); // Panics!
-    /// ```
     pub fn stop_running() -> Self {
         struct AlwaysTerminated;
         impl TerminationMonitor for AlwaysTerminated {

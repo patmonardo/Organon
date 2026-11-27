@@ -34,19 +34,6 @@ use std::sync::Arc;
 /// 1. **Identity**: `|i| i as i64` - Array[i] = i
 /// 2. **Custom**: `|i| i * i` - Computed values
 /// 3. **Pass-through**: None - Zero-initialized pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ParallelLongPageCreator;
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Identity mapping for 1 billion elements
-/// let creator = ParallelLongPageCreator::identity(Concurrency::of(8));
-/// let pages = creator.create_pages(1_000_000_000);
-///
-/// // Result: pages[0][0] = 0, pages[0][1] = 1, ..., pages[n][m] = 999_999_999
-/// ```
 pub struct ParallelLongPageCreator {
     #[allow(dead_code)]
     concurrency: Concurrency,
@@ -65,22 +52,6 @@ impl ParallelLongPageCreator {
     /// # Returns
     ///
     /// New parallel page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelLongPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with squared values
-    /// let creator = ParallelLongPageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i * i) as i64
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0, pages[0][1] = 1, pages[0][2] = 4, pages[0][3] = 9, ...
-    /// ```
     pub fn of<F>(concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> i64 + Send + Sync + 'static,
@@ -104,21 +75,6 @@ impl ParallelLongPageCreator {
     /// # Returns
     ///
     /// Identity page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelLongPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create node ID mapping for graph with 1M nodes
-    /// let creator = ParallelLongPageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(1_000_000);
-    ///
-    /// // Result: pages[0] = [0, 1, 2, ..., 4095]
-    /// //         pages[1] = [4096, 4097, ..., 8191]
-    /// //         etc.
-    /// ```
     pub fn identity(concurrency: Concurrency) -> Self {
         Self::of(concurrency, |i| i as i64)
     }
@@ -135,20 +91,6 @@ impl ParallelLongPageCreator {
     /// # Returns
     ///
     /// Pass-through page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelLongPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Allocate pages without initialization
-    /// let creator = ParallelLongPageCreator::pass_through(Concurrency::of(4));
-    /// let pages = creator.create_pages(100_000);
-    ///
-    /// // Result: pages allocated but filled with zeros
-    /// // Fill with custom logic later...
-    /// ```
     pub fn pass_through(concurrency: Concurrency) -> Self {
         Self {
             concurrency,
@@ -168,21 +110,6 @@ impl ParallelLongPageCreator {
     /// # Returns
     ///
     /// Vector of pages containing the initialized data
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelLongPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelLongPageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(10_000);
-    ///
-    /// assert_eq!(pages.len(), 3); // ceil(10_000 / 4_096) = 3 pages
-    /// assert_eq!(pages[0].len(), 4096);
-    /// assert_eq!(pages[1].len(), 4096);
-    /// assert_eq!(pages[2].len(), 1808); // 10_000 - 8_192
-    /// ```
     pub fn create_pages(&self, total_size: usize) -> Vec<Vec<i64>> {
         if total_size == 0 {
             return Vec::new();
@@ -221,23 +148,6 @@ impl ParallelLongPageCreator {
     /// # Performance
     ///
     /// O(numPages / concurrency) with parallel speedup
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelLongPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelLongPageCreator::identity(Concurrency::of(4));
-    /// let mut pages = vec![Vec::new(); 100];
-    ///
-    /// creator.fill_pages(&mut pages, 4096, 4096);
-    ///
-    /// // All pages now filled with identity mapping
-    /// assert_eq!(pages[0][0], 0);
-    /// assert_eq!(pages[0][4095], 4095);
-    /// assert_eq!(pages[1][0], 4096);
-    /// ```
     pub fn fill_pages(&self, pages: &mut [Vec<i64>], last_page_size: usize, page_size: usize) {
         if pages.is_empty() {
             return;

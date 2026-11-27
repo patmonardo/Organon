@@ -125,15 +125,6 @@ impl<Store: GraphStoreRead + ?Sized> BridgesFacade<Store> {
     /// Stream mode: Get bridges for each edge
     ///
     /// Returns an iterator over bridge edge rows.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::BridgesFacade;
-    /// let results = BridgesFacade::new(graph).stream()?.collect::<Vec<_>>();
-    /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = BridgesRow>>> {
         self.validate()?;
         let result = self.compute()?;
@@ -153,16 +144,6 @@ impl<Store: GraphStoreRead + ?Sized> BridgesFacade<Store> {
     /// Stats mode: Get aggregated statistics
     ///
     /// Returns bridge count and execution time.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::BridgesFacade;
-    /// let stats = BridgesFacade::new(graph).stats()?;
-    /// println!("Found {} bridges", stats.bridge_count);
-    /// ```
     pub fn stats(&self) -> Result<BridgesStats> {
         self.validate()?;
         let result = self.compute()?;

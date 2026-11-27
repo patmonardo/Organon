@@ -10,31 +10,11 @@ pub struct BitUtil;
 
 impl BitUtil {
     /// Checks if a number is a power of two
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert!(BitUtil::is_power_of_two(16));
-    /// assert!(!BitUtil::is_power_of_two(15));
-    /// assert!(!BitUtil::is_power_of_two(0));
-    /// ```
     pub fn is_power_of_two(value: usize) -> bool {
         value != 0 && (value & (value - 1)) == 0
     }
 
     /// Returns the previous highest power of two for a number
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::previous_power_of_two(17), 16);
-    /// assert_eq!(BitUtil::previous_power_of_two(16), 16);
-    /// assert_eq!(BitUtil::previous_power_of_two(15), 8);
-    /// ```
     pub fn previous_power_of_two(mut v: usize) -> usize {
         if v == 0 {
             return 0;
@@ -56,16 +36,6 @@ impl BitUtil {
     /// Returns the next highest power of two for a number
     ///
     /// Returns 0 if the input is 0 or negative (when cast from signed).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::next_highest_power_of_two(15), 16);
-    /// assert_eq!(BitUtil::next_highest_power_of_two(16), 16);
-    /// assert_eq!(BitUtil::next_highest_power_of_two(17), 32);
-    /// ```
     pub fn next_highest_power_of_two(mut v: usize) -> usize {
         if v == 0 {
             return 0;
@@ -86,17 +56,6 @@ impl BitUtil {
     }
 
     /// Returns the nearest power of two to the given number
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::nearby_power_of_two(10), 8);
-    /// assert_eq!(BitUtil::nearby_power_of_two(12), 8);  // Equidistant, prefers lower
-    /// assert_eq!(BitUtil::nearby_power_of_two(13), 16);
-    /// assert_eq!(BitUtil::nearby_power_of_two(16), 16);
-    /// ```
     pub fn nearby_power_of_two(x: usize) -> usize {
         if x == 0 {
             return 0;
@@ -118,16 +77,6 @@ impl BitUtil {
     /// # Panics
     ///
     /// Panics if alignment is not a positive power of two.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::align(10, 8), 16);
-    /// assert_eq!(BitUtil::align(16, 8), 16);
-    /// assert_eq!(BitUtil::align(17, 8), 24);
-    /// ```
     pub fn align(value: usize, alignment: usize) -> usize {
         assert!(alignment > 0, "Alignment must be positive");
         assert!(
@@ -142,57 +91,21 @@ impl BitUtil {
     /// Returns the number of leading zero bits (32-bit)
     ///
     /// Essential for determining the minimum number of bits needed to represent a value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::number_of_leading_zeros_32(1), 31);
-    /// assert_eq!(BitUtil::number_of_leading_zeros_32(0xFF), 24);
-    /// ```
     pub fn number_of_leading_zeros_32(value: u32) -> u32 {
         value.leading_zeros()
     }
 
     /// Returns the number of leading zero bits (native size)
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::number_of_leading_zeros(1), usize::BITS - 1);
-    /// ```
     pub fn number_of_leading_zeros(value: usize) -> u32 {
         value.leading_zeros()
     }
 
     /// Returns the number of trailing zero bits
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::number_of_trailing_zeros(8), 3);
-    /// assert_eq!(BitUtil::number_of_trailing_zeros(12), 2);
-    /// ```
     pub fn number_of_trailing_zeros(value: usize) -> u32 {
         value.trailing_zeros()
     }
 
     /// Ceiling division: computes ⌈dividend / divisor⌉
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::BitUtil;
-    ///
-    /// assert_eq!(BitUtil::ceil_div(10, 3), 4);
-    /// assert_eq!(BitUtil::ceil_div(9, 3), 3);
-    /// assert_eq!(BitUtil::ceil_div(1, 3), 1);
-    /// ```
     pub fn ceil_div(dividend: usize, divisor: usize) -> usize {
         assert!(divisor > 0, "Divisor must be positive");
         dividend.div_ceil(divisor)

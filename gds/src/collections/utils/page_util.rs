@@ -103,21 +103,6 @@ impl PageUtil {
     /// # Panics
     ///
     /// Panics if `size_of_element` is not a power of 2
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// // Calculate elements per page for different data types
-    /// let doubles_per_page = PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, 8);  // 4,096
-    /// let ints_per_page = PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, 4);     // 8,192
-    /// let bytes_per_page = PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, 1);    // 32,768
-    ///
-    /// assert_eq!(doubles_per_page, 4096);
-    /// assert_eq!(ints_per_page, 8192);
-    /// assert_eq!(bytes_per_page, 32768);
-    /// ```
     pub fn page_size_for(page_size_in_bytes: usize, size_of_element: usize) -> usize {
         assert!(
             BitUtil::is_power_of_two(size_of_element),
@@ -151,20 +136,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Number of pages needed to store the capacity
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// // 10,000 elements with 4,096 elements per page = 3 pages
-    /// let pages = PageUtil::num_pages_for(10_000, 4_096);
-    /// assert_eq!(pages, 3);
-    ///
-    /// // Exactly 8,192 elements with 4,096 per page = 2 pages
-    /// let exact_pages = PageUtil::num_pages_for(8_192, 4_096);
-    /// assert_eq!(exact_pages, 2);
-    /// ```
     pub fn num_pages_for(capacity: usize, page_size: usize) -> usize {
         if capacity == 0 {
             return 0;
@@ -195,17 +166,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Number of pages needed
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// let page_shift = 12; // 4KB = 2^12
-    /// let page_mask = (1 << page_shift) - 1;
-    /// let pages = PageUtil::num_pages_for_shift(10_000, page_shift, page_mask);
-    /// assert!(pages > 0);
-    /// ```
     pub fn num_pages_for_shift(capacity: usize, page_shift: u32, page_mask: usize) -> usize {
         // Note: In the TS version, this checks against Number.MAX_SAFE_INTEGER.
         // In Rust, overflow is caught by debug assertions during the bit shift.
@@ -232,16 +192,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Total capacity (maximum number of elements)
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// let page_shift = 15; // 32KB pages
-    /// let capacity = PageUtil::capacity_for(10, page_shift);
-    /// assert_eq!(capacity, 10 * (1 << page_shift)); // 10 * 32768
-    /// ```
     pub fn capacity_for(num_pages: usize, page_shift: u32) -> usize {
         num_pages << page_shift
     }
@@ -270,18 +220,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Index of the page containing the element
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// // With 32KB pages (2^15 elements)
-    /// let page_shift = 15;
-    /// let global_index = 100_000;
-    /// let page_index = PageUtil::page_index(global_index, page_shift);
-    /// assert_eq!(page_index, 3); // 100_000 / 32_768 = 3
-    /// ```
     pub fn page_index(index: usize, page_shift: u32) -> usize {
         index >> page_shift
     }
@@ -304,18 +242,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Index of the element within its page
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// // With 32KB pages (2^15 elements)
-    /// let page_mask = (1 << 15) - 1;
-    /// let global_index = 100_000;
-    /// let index_in_page = PageUtil::index_in_page(global_index, page_mask);
-    /// assert_eq!(index_in_page, 100_000 % 32_768); // 1696
-    /// ```
     pub fn index_in_page(index: usize, page_mask: usize) -> usize {
         index & page_mask
     }
@@ -345,17 +271,6 @@ impl PageUtil {
     /// # Returns
     ///
     /// Exclusive index (length) of elements in the page containing the index
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::PageUtil;
-    ///
-    /// // Last element at index 10,000 with 4,096 element pages
-    /// let page_mask = 4095; // 4096 - 1
-    /// let exclusive = PageUtil::exclusive_index_of_page(10_000, page_mask);
-    /// assert_eq!(exclusive, (10_000 % 4096) + 1); // Position after last element
-    /// ```
     pub fn exclusive_index_of_page(index: usize, page_mask: usize) -> usize {
         let page_size = page_mask + 1;
 

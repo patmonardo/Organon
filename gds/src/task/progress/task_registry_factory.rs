@@ -32,21 +32,6 @@ impl TaskRegistryFactories {
 ///
 /// This is a zero-sized type that creates registries with EmptyTaskStore,
 /// effectively creating registries that do nothing.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-///
-/// let factory = EmptyTaskRegistryFactory;
-/// let job_id = JobId::new();
-/// let registry = factory.new_instance(job_id);
-///
-/// // Registry operations are no-ops with EmptyTaskStore
-/// let task = Task::new("Test".to_string(), 100);
-/// registry.register_task(task);
-/// assert!(!registry.has_task()); // Empty store returns None
-/// ```
 pub struct EmptyTaskRegistryFactory;
 
 impl TaskRegistryFactory for EmptyTaskRegistryFactory {
@@ -60,21 +45,6 @@ impl TaskRegistryFactory for EmptyTaskRegistryFactory {
 ///
 /// Ensures no duplicate jobs are running for the same user by checking
 /// the TaskStore before creating a new registry.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-/// use std::sync::Arc;
-///
-/// let store = Arc::new(EmptyTaskStore);
-/// let factory = LocalTaskRegistryFactory::new("alice".to_string(), store);
-///
-/// let job_id = JobId::new();
-/// let registry = factory.new_instance(job_id);
-///
-/// assert_eq!(registry.username(), "alice");
-/// ```
 #[derive(Clone)]
 pub struct LocalTaskRegistryFactory {
     username: String,

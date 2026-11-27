@@ -2,39 +2,6 @@
 //!
 //! Generates AlgorithmSpec implementations from declarative specifications.
 //! Uses the config macro pattern as a template for consistency.
-//!
-//! ## Usage
-//!
-//! ```rust
-//! define_algorithm! {
-//!     name: "pagerank",
-//!     category: Centrality,
-//!
-//!     config: {
-//!         damping_factor: f64 = 0.85 { range: 0.0..1.0 },
-//!         tolerance: f64 = 1e-6 { validate: |v| v > 0.0 },
-//!         max_iterations: usize = 100,
-//!         source_nodes: Option<Vec<u64>> = None,
-//!         weight_property: Option<String> = None,
-//!     },
-//!
-//!     result: PageRankResult {
-//!         scores: Vec<f64>,
-//!         iterations: usize,
-//!         converged: bool,
-//!         execution_time: Duration,
-//!     },
-//!
-//!     projection_hint: Dense,
-//!     modes: [Stream, Stats],
-//!
-//!     // Developer writes ONLY this
-//!     execute: |graph_store, config, context| {
-//!         // Actual algorithm logic
-//!         // config.damping_factor is already parsed!
-//!     }
-//! }
-//! ```
 
 #[macro_export]
 macro_rules! define_algorithm {

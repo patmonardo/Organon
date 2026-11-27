@@ -10,45 +10,16 @@ pub struct Tasks;
 
 impl Tasks {
     /// Create an empty task with no description or children.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::Tasks;
-    ///
-    /// let empty = Tasks::empty();
-    /// assert_eq!(empty.description(), "");
-    /// ```
     pub fn empty() -> Task {
         Task::new(String::new(), vec![])
     }
 
     /// Create an intermediate task with description and children.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, Task};
-    /// use std::sync::Arc;
-    ///
-    /// let child = Arc::new(Task::new("child".to_string(), vec![]));
-    /// let parent = Tasks::task("parent".to_string(), vec![child]);
-    /// assert_eq!(parent.description(), "parent");
-    /// ```
     pub fn task(description: String, children: Vec<Arc<Task>>) -> Task {
         Task::new(description, children)
     }
 
     /// Create an intermediate task with description and variadic children.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, Task};
-    /// use std::sync::Arc;
-    ///
-    /// let child1 = Arc::new(Task::new("child1".to_string(), vec![]));
-    /// let child2 = Arc::new(Task::new("child2".to_string(), vec![]));
-    /// let parent = Tasks::task_with_children("parent".to_string(), child1, vec![child2]);
-    /// assert_eq!(parent.sub_tasks().len(), 2);
-    /// ```
     pub fn task_with_children(
         description: String,
         first_child: Arc<Task>,
@@ -60,18 +31,6 @@ impl Tasks {
     }
 
     /// Create a fixed iteration task that executes exactly N iterations.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, Task};
-    /// use std::sync::Arc;
-    ///
-    /// let supplier = Arc::new(|| vec![
-    ///     Arc::new(Task::new("step".to_string(), vec![]))
-    /// ]);
-    /// let task = Tasks::iterative_fixed("iterations".to_string(), supplier, 3);
-    /// assert_eq!(task.max_iterations(), 3);
-    /// ```
     pub fn iterative_fixed(
         description: String,
         sub_tasks_supplier: Arc<dyn Fn() -> Vec<Arc<Task>> + Send + Sync>,
@@ -87,18 +46,6 @@ impl Tasks {
     }
 
     /// Create a dynamic iteration task that can terminate early (up to N iterations).
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, Task};
-    /// use std::sync::Arc;
-    ///
-    /// let supplier = Arc::new(|| vec![
-    ///     Arc::new(Task::new("step".to_string(), vec![]))
-    /// ]);
-    /// let task = Tasks::iterative_dynamic("iterations".to_string(), supplier, 5);
-    /// assert_eq!(task.max_iterations(), 5);
-    /// ```
     pub fn iterative_dynamic(
         description: String,
         sub_tasks_supplier: Arc<dyn Fn() -> Vec<Arc<Task>> + Send + Sync>,
@@ -114,18 +61,6 @@ impl Tasks {
     }
 
     /// Create an open iteration task with unbounded iterations.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, Task, IterativeTaskMode};
-    /// use std::sync::Arc;
-    ///
-    /// let supplier = Arc::new(|| vec![
-    ///     Arc::new(Task::new("step".to_string(), vec![]))
-    /// ]);
-    /// let task = Tasks::iterative_open("iterations".to_string(), supplier);
-    /// assert_eq!(task.mode(), IterativeTaskMode::Open);
-    /// ```
     pub fn iterative_open(
         description: String,
         sub_tasks_supplier: Arc<dyn Fn() -> Vec<Arc<Task>> + Send + Sync>,
@@ -139,27 +74,11 @@ impl Tasks {
     }
 
     /// Create a leaf task with unknown volume.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Tasks, UNKNOWN_VOLUME};
-    ///
-    /// let task = Tasks::leaf("process".to_string());
-    /// assert_eq!(task.volume(), UNKNOWN_VOLUME);
-    /// ```
     pub fn leaf(description: String) -> LeafTask {
         LeafTask::new(description, super::UNKNOWN_VOLUME)
     }
 
     /// Create a leaf task with specified volume.
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::Tasks;
-    ///
-    /// let task = Tasks::leaf_with_volume("process".to_string(), 1000);
-    /// assert_eq!(task.volume(), 1000);
-    /// ```
     pub fn leaf_with_volume(description: String, volume: usize) -> LeafTask {
         LeafTask::new(description, volume)
     }

@@ -11,14 +11,6 @@
 //!
 //! ## Thread Safety
 //! ⚠️ **This implementation is NOT thread-safe!** Use with caution in concurrent contexts.
-//!
-//! ## Usage
-//! ```rust
-//! let ctx = ComputationContext::new();
-//! let result = ctx.forward(&my_variable);
-//! ctx.backward(&loss_variable);
-//! let gradient = ctx.gradient(&weight_variable);
-//! ```
 
 use crate::ml::core::{dimensions, Tensor, Variable, VariableId};
 use std::cell::RefCell;

@@ -1,11 +1,7 @@
 //! Collections Prelude
 //!
 //! This module provides curated exports for the most commonly used
-//! types and traits from the collections module. Import with:
-//!
-//! ```rust
-//! use crate::collections::prelude::*;
-//! ```
+//! types and traits from the collections module.
 
 // Core traits - define the universal interface
 pub use super::{

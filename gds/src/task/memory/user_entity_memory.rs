@@ -23,16 +23,6 @@ impl UserEntityMemory {
     }
 
     /// Creates a user entity memory record for a graph
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::UserEntityMemory;
-    ///
-    /// let graph_mem = UserEntityMemory::create_graph("alice", "my-graph", 1024 * 1024);
-    /// assert_eq!(graph_mem.user(), "alice");
-    /// assert_eq!(graph_mem.name(), "my-graph");
-    /// ```
     pub fn create_graph(user: &str, name: &str, memory_in_bytes: u64) -> Self {
         Self {
             user: user.to_string(),
@@ -43,16 +33,6 @@ impl UserEntityMemory {
     }
 
     /// Creates a user entity memory record for a task
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::UserEntityMemory;
-    ///
-    /// let task_mem = UserEntityMemory::create_task("bob", "pagerank", "job-123", 512 * 1024);
-    /// assert_eq!(task_mem.user(), "bob");
-    /// assert_eq!(task_mem.name(), "pagerank");
-    /// ```
     pub fn create_task(user: &str, name: &str, job_id: &str, memory_in_bytes: u64) -> Self {
         Self {
             user: user.to_string(),

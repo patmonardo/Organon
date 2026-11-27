@@ -4,26 +4,6 @@
 //! **Why care?**: Identifies highly-connected nodes (hubs) in the network
 //! **Complexity**: O(V + E) - linear in graph size
 //! **Best for**: Quick identification of important nodes by connectivity
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # use std::sync::Arc;
-//! # use gds::types::prelude::DefaultGraphStore;
-//! # let graph = Graph::new(Arc::new(DefaultGraphStore::empty()));
-//! // Get degree scores for all nodes
-//! let results = graph.degree_centrality()
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//!
-//! // Get statistics
-//! let stats = graph.degree_centrality().stats()?;
-//! println!("Average degree: {}", stats.mean);
-//!
-//! // Store as node property for use in other algorithms
-//! graph.degree_centrality().mutate("degree")?;
-//! ```
 
 use crate::algo::algorithms::{CentralityScore, Result};
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
@@ -255,21 +235,6 @@ impl<Store: GraphStoreRead + ?Sized> DegreeCentralityFacade<Store> {
     ///
     /// Returns an iterator over (node_id, degree) tuples.
     /// Degrees are raw counts by default (not normalized).
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::DegreeCentralityFacade;
-    /// let facade = DegreeCentralityFacade::new(graph);
-    /// for (node_id, degree) in facade.stream()? {
-    ///     if degree > 100.0 {
-    ///         println!("Hub: node {} has {} connections", node_id, degree);
-    ///     }
-    /// }
-    /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
         Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
             node_id: row.node_id.get(),
@@ -297,20 +262,6 @@ impl<Store: GraphStoreRead + ?Sized> DegreeCentralityFacade<Store> {
     /// Returns min, max, mean, stddev, and percentiles of the degree distribution.
     /// This is useful for understanding the overall graph structure without
     /// needing to process individual scores.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::DegreeCentralityFacade;
-    /// let facade = DegreeCentralityFacade::new(graph);
-    /// let stats = facade.stats()?;
-    /// println!("Graph has average degree: {}", stats.mean);
-    /// println!("Max degree (highest hub): {}", stats.max);
-    /// println!("Isolated nodes: {}", stats.isolated_nodes);
-    /// ```
     pub fn stats(&self) -> Result<DegreeCentralityStats> {
         self.validate()?;
         let result = self.compute()?;

@@ -8,25 +8,6 @@
 //! - Graph algorithm parallelization (billion-node processing)
 //! - Stream processing with backpressure
 //! - Memory-constrained batch operations
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::LazyBatchCollection;
-//!
-//! // Process 1M nodes in 10K batches
-//! let batches = LazyBatchCollection::of(
-//!     1_000_000,
-//!     10_000,
-//!     |start, length| (start, length)
-//! );
-//!
-//! // Batches created lazily during iteration
-//! for batch in batches {
-//!     // Process batch...
-//!     println!("Processing nodes {} to {}", batch.0, batch.0 + batch.1);
-//! }
-//! ```
 
 /// Function that creates a batch for a given range.
 ///
@@ -68,20 +49,6 @@ where
     ///
     /// # Returns
     /// Iterable collection of batches
-    ///
-    /// # Examples
-    /// ```
-    /// use gds::core::utils::LazyBatchCollection;
-    ///
-    /// let batches = LazyBatchCollection::of(1_000_000, 10_000, |start, length| {
-    ///     // Create batch representation
-    ///     (start, start + length)
-    /// });
-    ///
-    /// for (batch_start, batch_end) in batches {
-    ///     // Process nodes from batch_start to batch_end
-    /// }
-    /// ```
     pub fn of(node_count: usize, batch_size: usize, supplier: F) -> Self {
         Self::new(node_count, batch_size, supplier, false)
     }

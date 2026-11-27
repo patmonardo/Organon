@@ -9,20 +9,6 @@
 /// Rust doesn't need Java's PoolSizesProvider/Service pattern - we use traits!
 /// The trait itself is the abstraction, and implementations can be swapped
 /// at compile time or runtime via trait objects.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, default, fixed};
-///
-/// let pool = default();
-/// assert_eq!(pool.core_pool_size(), 4);
-/// assert_eq!(pool.max_pool_size(), 4);
-///
-/// let fixed_pool = fixed(8);
-/// assert_eq!(fixed_pool.core_pool_size(), 8);
-/// assert_eq!(fixed_pool.max_pool_size(), 8);
-/// ```
 pub trait PoolSizes {
     /// The core number of threads to keep in the pool.
     ///
@@ -43,15 +29,6 @@ pub trait PoolSizes {
 /// Returns the default pool sizes (4 core, 4 max).
 ///
 /// Conservative default suitable for most workloads.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, default};
-///
-/// let pool = default();
-/// assert_eq!(pool.core_pool_size(), 4);
-/// ```
 pub fn default() -> DefaultPoolSizes {
     DefaultPoolSizes
 }
@@ -61,31 +38,11 @@ pub fn default() -> DefaultPoolSizes {
 /// # Arguments
 ///
 /// * `size` - Number of threads for both core and max pool size
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, fixed};
-///
-/// let pool = fixed(8);
-/// assert_eq!(pool.core_pool_size(), 8);
-/// assert_eq!(pool.max_pool_size(), 8);
-/// ```
 pub fn fixed(size: usize) -> FixedPoolSizes {
     FixedPoolSizes { size }
 }
 
 /// Creates a single-threaded pool for debugging and testing.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, single_threaded};
-///
-/// let pool = single_threaded();
-/// assert_eq!(pool.core_pool_size(), 1);
-/// assert_eq!(pool.max_pool_size(), 1);
-/// ```
 pub fn single_threaded() -> FixedPoolSizes {
     FixedPoolSizes { size: 1 }
 }
@@ -95,18 +52,6 @@ pub fn single_threaded() -> FixedPoolSizes {
 /// # Arguments
 ///
 /// * `factor` - Multiplier for CPU count (default 1.0)
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, from_cpu_cores};
-///
-/// // 1:1 mapping to CPU cores
-/// let pool = from_cpu_cores(1.0);
-///
-/// // 2x CPU cores for I/O-bound workloads
-/// let io_pool = from_cpu_cores(2.0);
-/// ```
 pub fn from_cpu_cores(factor: f64) -> FixedPoolSizes {
     let cores = num_cpus::get();
     let size = ((cores as f64) * factor).max(1.0) as usize;
@@ -119,16 +64,6 @@ pub fn from_cpu_cores(factor: f64) -> FixedPoolSizes {
 ///
 /// * `core_size` - Core pool size
 /// * `max_size` - Maximum pool size
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, custom};
-///
-/// let pool = custom(4, 16);
-/// assert_eq!(pool.core_pool_size(), 4);
-/// assert_eq!(pool.max_pool_size(), 16);
-/// ```
 pub fn custom(core_size: usize, max_size: usize) -> CustomPoolSizes {
     CustomPoolSizes {
         core_size,

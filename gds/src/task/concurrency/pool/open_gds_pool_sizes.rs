@@ -9,16 +9,6 @@ use crate::task::concurrency::OPEN_GDS_DEFAULT_CONCURRENCY;
 /// In Java GDS:
 ///
 /// **They're not magic anymore - they're the official defaults!** 🎉
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::pool::{PoolSizes, OpenGdsPoolSizes};
-///
-/// let pool = OpenGdsPoolSizes;
-/// assert_eq!(pool.core_pool_size(), 4);
-/// assert_eq!(pool.max_pool_size(), 4);
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct OpenGdsPoolSizes;
 

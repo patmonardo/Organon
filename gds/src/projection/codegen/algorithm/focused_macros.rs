@@ -38,23 +38,6 @@ macro_rules! parse_focused_algorithm_config {
 ///
 /// This macro generates the standard AlgorithmSpec implementation
 /// while allowing manual implementation of the execute method.
-///
-/// ## Usage
-///
-/// ```rust
-/// define_algorithm_spec! {
-///     name: "my_algorithm",
-///     output_type: MyResult,
-///     config_type: MyConfig,
-///     projection_hint: Dense,
-///     modes: [Stream, Stats],
-///
-///     // Manual implementation
-///     execute: |self, graph_store, config, context| {
-///         // Your algorithm logic here
-///     }
-/// }
-/// ```
 #[macro_export]
 macro_rules! define_algorithm_spec {
     (
@@ -238,22 +221,6 @@ macro_rules! define_algorithm_spec {
 ///
 /// This macro generates the standard Storage Runtime structure
 /// while allowing manual implementation of the access methods.
-///
-/// ## Usage
-///
-/// ```rust
-/// define_storage_runtime! {
-///     name: "MyStorage",
-///     graph_store_type: G,
-///
-///     // Manual implementation
-///     impl_methods: {
-///         pub fn get_node_value(&self, node_id: u32) -> Result<f64, AlgorithmError> {
-///             // Your storage access logic here
-///         }
-///     }
-/// }
-/// ```
 #[macro_export]
 macro_rules! define_storage_runtime {
     (
@@ -295,25 +262,6 @@ macro_rules! define_storage_runtime {
 ///
 /// This macro generates the standard Computation Runtime structure
 /// while allowing manual implementation of the computation methods.
-///
-/// ## Usage
-///
-/// ```rust
-/// define_computation_runtime! {
-///     name: "MyComputation",
-///     fields: {
-///         sum: f64,
-///         count: usize,
-///     },
-///
-///     // Manual implementation
-///     impl_methods: {
-///         pub fn add_value(&mut self, value: f64) {
-///             // Your computation logic here
-///         }
-///     }
-/// }
-/// ```
 #[macro_export]
 macro_rules! define_computation_runtime {
     (

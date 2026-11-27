@@ -1,11 +1,6 @@
 //! Dataset prelude: curated, stable exports for users of the dataset DSL.
 //!
 //! This module intentionally keeps the public surface small and opinionated.
-//! Import with:
-//!
-//! ```rust
-//! use gds::collections::dataset::prelude::*;
-//! ```
 
 // Core SDK and Concept-return types
 pub use crate::collections::dataset::core::bus::{

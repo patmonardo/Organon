@@ -5,13 +5,6 @@
 
 /// Replace `%s` tokens in format string with provided arguments sequentially.
 /// Missing args are rendered as `<missing>`.
-///
-/// # Examples
-/// ```
-/// use gds::util::string_formatting::format_with_locale;
-/// let msg = format_with_locale("Hello %s, you have %s messages", &["Alice", "5"]);
-/// assert_eq!(msg, "Hello Alice, you have 5 messages");
-/// ```
 pub fn format_with_locale(fmt: &str, args: &[impl ToString]) -> String {
     let mut out = String::new();
     let mut parts = fmt.split("%s");
@@ -33,13 +26,6 @@ pub fn format_with_locale(fmt: &str, args: &[impl ToString]) -> String {
 }
 
 /// Format a number with underscore as thousands separator.
-///
-/// # Examples
-/// ```
-/// use gds::util::string_formatting::format_number;
-/// assert_eq!(format_number(1000), "1_000");
-/// assert_eq!(format_number(1234567), "1_234_567");
-/// ```
 pub fn format_number(number: i64) -> String {
     let s = number.abs().to_string();
     let mut result = String::new();

@@ -34,19 +34,6 @@ use std::sync::Arc;
 /// 1. **Identity**: `|i| i as f32` - Array[i] = i as float
 /// 2. **Custom**: `|i| (i as f32).sqrt()` - Computed values
 /// 3. **Pass-through**: None - Zero-initialized pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ParallelFloatPageCreator;
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Identity mapping for 1 billion elements
-/// let creator = ParallelFloatPageCreator::identity(Concurrency::of(8));
-/// let pages = creator.create_pages(1_000_000_000);
-///
-/// // Result: pages[0][0] = 0.0, pages[0][1] = 1.0, ..., pages[n][m] = 999_999_999.0
-/// ```
 pub struct ParallelFloatPageCreator {
     #[allow(dead_code)]
     concurrency: Concurrency,
@@ -65,22 +52,6 @@ impl ParallelFloatPageCreator {
     /// # Returns
     ///
     /// New parallel page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelFloatPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with square root values
-    /// let creator = ParallelFloatPageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i as f32).sqrt()
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0.0, pages[0][1] = 1.0, pages[0][2] ≈ 1.414, ...
-    /// ```
     pub fn of<F>(concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> f32 + Send + Sync + 'static,
@@ -104,19 +75,6 @@ impl ParallelFloatPageCreator {
     /// # Returns
     ///
     /// New identity page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelFloatPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create identity mapping for 1 million elements
-    /// let creator = ParallelFloatPageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(1_000_000);
-    ///
-    /// // Result: pages[0][0] = 0.0, pages[0][1] = 1.0, ..., pages[n][m] = 999_999.0
-    /// ```
     pub fn identity(concurrency: Concurrency) -> Self {
         Self::of(concurrency, |i| i as f32)
     }
@@ -133,19 +91,6 @@ impl ParallelFloatPageCreator {
     /// # Returns
     ///
     /// New pass-through page creator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelFloatPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create zero-initialized pages
-    /// let creator = ParallelFloatPageCreator::pass_through(Concurrency::of(4));
-    /// let pages = creator.create_pages(1000);
-    ///
-    /// // Result: All elements are 0.0f32
-    /// ```
     pub fn pass_through(concurrency: Concurrency) -> Self {
         Self {
             concurrency,
@@ -166,22 +111,6 @@ impl ParallelFloatPageCreator {
     /// # Returns
     ///
     /// Vector of filled pages ready for use in HugeFloatArray
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelFloatPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with custom values
-    /// let creator = ParallelFloatPageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i as f32) * 0.5
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0.0, pages[0][1] = 0.5, pages[0][2] = 1.0, ...
-    /// ```
     pub fn create_pages(&self, total_size: usize) -> Vec<Vec<f32>> {
         if let Some(ref generator) = self.generator {
             self.create_pages_with_generator(total_size, generator)

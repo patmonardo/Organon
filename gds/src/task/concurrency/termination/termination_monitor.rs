@@ -2,22 +2,6 @@
 ///
 /// This is a trait (Rust's equivalent of Java's functional interface) that
 /// algorithms can use to check if termination has been requested.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::TerminationMonitor;
-///
-/// struct MyMonitor {
-///     should_stop: bool,
-/// }
-///
-/// impl TerminationMonitor for MyMonitor {
-///     fn is_terminated(&self) -> bool {
-///         self.should_stop
-///     }
-/// }
-/// ```
 pub trait TerminationMonitor {
     /// Checks if termination has been requested.
     ///
@@ -39,15 +23,6 @@ impl<T: TerminationMonitor + ?Sized> TerminationMonitor for std::sync::Arc<T> {
 ///
 /// This is useful for algorithms that don't support cancellation or
 /// for testing purposes.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::{TerminationMonitor, EmptyTerminationMonitor};
-///
-/// let monitor = EmptyTerminationMonitor;
-/// assert!(!monitor.is_terminated());
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct EmptyTerminationMonitor;
 

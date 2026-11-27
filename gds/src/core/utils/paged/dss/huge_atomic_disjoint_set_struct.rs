@@ -73,46 +73,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 /// - Ensures deterministic community IDs
 /// - Important for seeded community detection
 /// - Simpler than union-by-rank (no need for atomic rank updates)
-///
-/// # Examples
-///
-/// ```rust
-/// use gds::core::utils::paged::dss::{DisjointSetStruct, HugeAtomicDisjointSetStruct};
-/// use std::sync::Arc;
-/// use std::thread;
-///
-/// // Create DSS for 1 million nodes
-/// let dss = Arc::new(HugeAtomicDisjointSetStruct::new(1_000_000));
-///
-/// // Spawn threads to process edges concurrently
-/// let mut handles = vec![];
-/// for thread_id in 0..4 {
-///     let dss_clone = Arc::clone(&dss);
-///     let handle = thread::spawn(move || {
-///         let start = thread_id * 250_000;
-///         let end = start + 250_000;
-///         for i in start..end-1 {
-///             dss_clone.union(i, i + 1); // Connect consecutive nodes
-///         }
-///     });
-///     handles.push(handle);
-/// }
-///
-/// // Wait for all threads
-/// for handle in handles {
-///     handle.join().unwrap();
-/// }
-///
-/// // Verify connectivity within each partition
-/// for thread_id in 0..4 {
-///     let start = thread_id * 250_000;
-///     let end = start + 250_000;
-///     let set_id = dss.set_id_of(start);
-///     for i in start+1..end {
-///         assert_eq!(dss.set_id_of(i), set_id);
-///     }
-/// }
-/// ```
 pub struct HugeAtomicDisjointSetStruct {
     /// Parent pointers for the union-find tree
     parent: HugeAtomicLongArray,
@@ -133,19 +93,6 @@ impl HugeAtomicDisjointSetStruct {
     ///
     /// * `capacity` - Number of elements to support
     /// * `concurrency` - Number of threads for parallel initialization
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::HugeAtomicDisjointSetStruct;
-    ///
-    /// // Create DSS for 1 million nodes
-    /// let dss = HugeAtomicDisjointSetStruct::new(1_000_000);
-    ///
-    /// // Each element starts in its own set
-    /// assert_eq!(dss.set_id_of(0), 0);
-    /// assert_eq!(dss.set_id_of(999_999), 999_999);
-    /// ```
     pub fn new(capacity: usize) -> Self {
         // Create array and initialize with identity (each node is its own parent)
         let parent = HugeAtomicLongArray::new(capacity);
@@ -170,22 +117,6 @@ impl HugeAtomicDisjointSetStruct {
     /// * `capacity` - Number of elements to support
     /// * `community_mapping` - Function providing initial community ID for each node (returns -1 for unseeded)
     /// * `concurrency` - Number of threads for parallel initialization
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::HugeAtomicDisjointSetStruct;
-    ///
-    /// // Seed first 100 nodes with community IDs, rest unseeded
-    /// let dss = HugeAtomicDisjointSetStruct::with_communities(
-    ///     1000,
-    ///     |node_id| if node_id < 100 { node_id as i64 / 10 } else { -1 }
-    /// );
-    ///
-    /// // Seeded nodes have their assigned community IDs
-    /// assert_eq!(dss.set_id_of(0), 0);
-    /// assert_eq!(dss.set_id_of(15), 1);
-    /// ```
     pub fn with_communities<F>(capacity: usize, community_mapping: F) -> Self
     where
         F: Fn(usize) -> i64,

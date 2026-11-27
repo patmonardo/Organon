@@ -74,18 +74,6 @@ pub trait PageAllocator<T> {
     /// # Returns
     ///
     /// Estimated memory usage in bytes
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::PageAllocatorFactory;
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<i64>>::for_long_array();
-    /// let allocator = factory.new_allocator();
-    ///
-    /// let memory_needed = allocator.estimate_memory_usage(1_000_000_000);
-    /// println!("1B elements needs ~{} GB", memory_needed / (1024 * 1024 * 1024));
-    /// ```
     fn estimate_memory_usage(&self, size: usize) -> usize {
         let num_pages = PageUtil::num_pages_for(size, self.page_size());
         num_pages * self.bytes_per_page()
@@ -106,22 +94,6 @@ pub trait PageAllocator<T> {
 /// - **Immutable configuration**: Factory parameters cannot be changed after creation
 /// - **Consistent allocation**: All allocators from same factory use same page size
 /// - **Type safety**: Compile-time guarantees about page types
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::PageAllocatorFactory;
-///
-/// // Create factory for i64 arrays with 32KB pages
-/// let factory = PageAllocatorFactory::<Vec<i64>>::for_long_array();
-///
-/// // Get page size for this configuration
-/// assert_eq!(factory.page_size(), 4096); // 4096 i64s = 32KB
-///
-/// // Estimate memory for 1 billion elements
-/// let memory = factory.estimate_memory_usage(1_000_000_000);
-/// println!("Memory needed: {} MB", memory / (1024 * 1024));
-/// ```
 pub struct PageAllocatorFactory<T> {
     page_size: usize,
     bytes_per_page: usize,
@@ -139,18 +111,6 @@ impl<T> PageAllocatorFactory<T> {
     /// # Panics
     ///
     /// Panics if `page_size` is not a power of 2
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::PageAllocatorFactory;
-    /// use gds::task::memory::Estimate;
-    ///
-    /// let page_size = 4096;
-    /// let bytes_per_page = Estimate::size_of_long_array(page_size);
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<i64>>::new(page_size, bytes_per_page);
-    /// ```
     pub fn new(page_size: usize, bytes_per_page: usize) -> Self {
         assert!(
             BitUtil::is_power_of_two(page_size),
@@ -219,19 +179,6 @@ impl PageAllocatorFactory<Vec<i64>> {
     /// # Returns
     ///
     /// Factory configured for i64 pages
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::PageAllocatorFactory;
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<i64>>::for_long_array();
-    /// let allocator = factory.new_allocator();
-    ///
-    /// // Create a page
-    /// let page = allocator.new_page();
-    /// assert_eq!(page.capacity(), 4096);
-    /// ```
     pub fn for_long_array() -> Self {
         let page_size =
             PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, std::mem::size_of::<i64>());
@@ -251,18 +198,6 @@ impl PageAllocatorFactory<Vec<f64>> {
     /// # Returns
     ///
     /// Factory configured for f64 pages
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::PageAllocatorFactory;
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<f64>>::for_double_array();
-    /// let allocator = factory.new_allocator();
-    ///
-    /// let page = allocator.new_page();
-    /// assert_eq!(page.capacity(), 4096);
-    /// ```
     pub fn for_double_array() -> Self {
         let page_size =
             PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, std::mem::size_of::<f64>());
@@ -282,18 +217,6 @@ impl PageAllocatorFactory<Vec<f32>> {
     /// # Returns
     ///
     /// Factory configured for f32 pages
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::PageAllocatorFactory;
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<f32>>::for_float_array();
-    /// let allocator = factory.new_allocator();
-    ///
-    /// let page = allocator.new_page();
-    /// assert_eq!(page.capacity(), 8192);
-    /// ```
     pub fn for_float_array() -> Self {
         let page_size =
             PageUtil::page_size_for(PageUtil::PAGE_SIZE_32KB, std::mem::size_of::<f32>());

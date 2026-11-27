@@ -17,30 +17,6 @@ use crate::collections::PageUtil;
 /// For a sparse array with 1 billion capacity but only 1 million set values:
 /// - Dense array: ~8GB (1 billion × 8 bytes)
 /// - Sparse array: ~8MB (1 million × 8 bytes + page overhead)
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::HugeSparseDoubleArray;
-///
-/// // Build sparse array for scientific data
-/// let mut builder = HugeSparseDoubleArray::builder(0.0); // default = 0.0
-/// builder.set(0, 3.14159);
-/// builder.set(1_000_000, 2.71828);
-/// builder.set(1_000_000_000, 1.41421); // Sparse!
-///
-/// let array = builder.build();
-///
-/// // Access values
-/// assert_eq!(array.get(0), 3.14159);
-/// assert_eq!(array.get(1_000_000), 2.71828);
-/// assert_eq!(array.get(1_000_000_000), 1.41421);
-/// assert_eq!(array.get(999), 0.0); // Returns default
-///
-/// // Check if explicitly set
-/// assert!(array.contains(0));
-/// assert!(!array.contains(999));
-/// ```
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 

@@ -17,26 +17,6 @@ use std::sync::Arc;
 ///
 /// This is intended to be a singleton - instantiate once during application startup.
 /// TaskStores are tied to databases and persist for the database lifetime.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-///
-/// // Create service with progress tracking enabled
-/// let service = TaskStoreService::new(true);
-///
-/// // Get store for a database
-/// let store = service.get_task_store("neo4j");
-///
-/// // Use the store
-/// let job_id = JobId::new();
-/// let task = Task::new("Process".to_string(), 1000);
-/// store.store("alice".to_string(), job_id, task);
-///
-/// // Clean up when done
-/// service.purge_database("neo4j");
-/// ```
 pub struct TaskStoreService {
     progress_tracking_enabled: bool,
 }

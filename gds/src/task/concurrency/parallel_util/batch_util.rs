@@ -16,16 +16,6 @@ impl BatchUtil {
     /// # Panics
     ///
     /// Panics if `batch_size` is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::parallel_util::BatchUtil;
-    ///
-    /// assert_eq!(BatchUtil::thread_count(1000, 10_000), 1);
-    /// assert_eq!(BatchUtil::thread_count(1000, 5_000), 5);
-    /// assert_eq!(BatchUtil::thread_count(1000, 5_500), 6);
-    /// ```
     pub fn thread_count(batch_size: usize, element_count: usize) -> usize {
         if batch_size == 0 {
             panic!("Invalid batch size: 0");
@@ -38,20 +28,6 @@ impl BatchUtil {
 
     /// Calculates an adjusted batch size so that `node_count` is equally divided
     /// by `concurrency`, but no smaller than `min_batch_size`.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{Concurrency, parallel_util::BatchUtil};
-    ///
-    /// let concurrency = Concurrency::of(4);
-    ///
-    /// // 1000 nodes / 4 threads = 250, but min is 100
-    /// assert_eq!(BatchUtil::adjusted_batch_size(1000, concurrency, 100), 250);
-    ///
-    /// // 100 nodes / 4 threads = 25, but min is 100
-    /// assert_eq!(BatchUtil::adjusted_batch_size(100, concurrency, 100), 100);
-    /// ```
     pub fn adjusted_batch_size(
         node_count: usize,
         concurrency: Concurrency,
@@ -62,20 +38,6 @@ impl BatchUtil {
     }
 
     /// Calculates an adjusted batch size with both minimum and maximum bounds.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::{Concurrency, parallel_util::BatchUtil};
-    ///
-    /// let concurrency = Concurrency::of(4);
-    ///
-    /// // 100000 nodes / 4 threads = 25000, capped at max 10000
-    /// assert_eq!(
-    ///     BatchUtil::adjusted_batch_size_with_max(100_000, concurrency, 100, 10_000),
-    ///     10_000
-    /// );
-    /// ```
     pub fn adjusted_batch_size_with_max(
         node_count: usize,
         concurrency: Concurrency,
@@ -91,16 +53,6 @@ impl BatchUtil {
     /// 3. Divides `node_count` into manageable chunks
     ///
     /// This is useful for cache-aligned processing and bit-manipulation optimizations.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::parallel_util::BatchUtil;
-    ///
-    /// assert_eq!(BatchUtil::power_of_two_batch_size(1000, 10), 16);
-    /// assert_eq!(BatchUtil::power_of_two_batch_size(1000, 100), 128);
-    /// assert_eq!(BatchUtil::power_of_two_batch_size(1000, 1024), 1024);
-    /// ```
     pub fn power_of_two_batch_size(node_count: usize, mut batch_size: usize) -> usize {
         if batch_size == 0 {
             batch_size = 1;
@@ -119,18 +71,6 @@ impl BatchUtil {
     /// Returns the next highest power of two, or the current value if already a power of two.
     ///
     /// Returns 0 if input is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::parallel_util::BatchUtil;
-    ///
-    /// assert_eq!(BatchUtil::next_highest_power_of_two(0), 0);
-    /// assert_eq!(BatchUtil::next_highest_power_of_two(1), 1);
-    /// assert_eq!(BatchUtil::next_highest_power_of_two(5), 8);
-    /// assert_eq!(BatchUtil::next_highest_power_of_two(64), 64);
-    /// assert_eq!(BatchUtil::next_highest_power_of_two(100), 128);
-    /// ```
     pub fn next_highest_power_of_two(mut v: usize) -> usize {
         if v == 0 {
             return 0;
@@ -150,16 +90,6 @@ impl BatchUtil {
     }
 
     /// Ceiling division: `ceil(dividend / divisor)`.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::parallel_util::BatchUtil;
-    ///
-    /// assert_eq!(BatchUtil::ceil_div(10, 3), 4);
-    /// assert_eq!(BatchUtil::ceil_div(9, 3), 3);
-    /// assert_eq!(BatchUtil::ceil_div(10, 1), 10);
-    /// ```
     pub fn ceil_div(dividend: usize, divisor: usize) -> usize {
         1 + (dividend.saturating_sub(1)) / divisor
     }

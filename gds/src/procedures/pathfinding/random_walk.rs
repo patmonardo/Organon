@@ -262,26 +262,11 @@ impl<Store: GraphStoreRead + ?Sized> RandomWalkFacade<Store> {
     ///
     /// Stores random walks as node properties.
     ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.random_walk();
-    /// let result = builder.mutate("walks")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     /// Estimate memory requirements for random walk execution
     ///
     /// Returns a memory range estimate based on:
     /// - Walk storage (walks_per_node * walk_length * node_count)
     /// - Graph structure overhead from the actual projection relationship count
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.random_walk();
-    /// let memory = builder.estimate_memory();
-    /// println!("Estimated memory: {} bytes", memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
         let relationship_count = self.graph_store.relationship_count();

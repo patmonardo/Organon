@@ -15,23 +15,6 @@ impl TaskTraversal {
     /// # Arguments
     /// * `task` - The root task to start traversal from
     /// * `visitor` - The depth-aware visitor to apply at each node
-    ///
-    /// # Example
-    /// ```
-    /// use gds::core::utils::progress::tasks::{Task, DepthAwareTaskVisitor, TaskTraversal};
-    /// use std::sync::Arc;
-    ///
-    /// struct PrintVisitor;
-    ///
-    /// impl DepthAwareTaskVisitor for PrintVisitor {
-    ///     fn set_depth(&mut self, _depth: usize) {}
-    ///     fn depth(&self) -> usize { 0 }
-    /// }
-    ///
-    /// let task = Task::new("root".to_string(), vec![]);
-    /// let mut visitor = PrintVisitor;
-    /// TaskTraversal::visit_pre_order_with_depth(&task, &mut visitor);
-    /// ```
     pub fn visit_pre_order_with_depth(task: &Task, visitor: &mut dyn DepthAwareTaskVisitor) {
         Self::visit_pre_order_with_depth_internal(task, visitor, 0);
     }

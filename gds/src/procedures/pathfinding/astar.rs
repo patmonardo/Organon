@@ -19,23 +19,6 @@
 //! - **Euclidean**: sqrt(dx² + dy²) (straight-line distance)
 //! - **Haversine**: Great circle distance for geographic coordinates
 //! - **Custom**: User-provided closure function
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph: Graph = unimplemented!();
-//! # use gds::procedures::pathfinding::Heuristic;
-//! let path = graph
-//!     .astar()
-//!     .source(42)
-//!     .target(99)
-//!     .weight_property("cost")
-//!     .heuristic(Heuristic::Manhattan)
-//!     .stream()?
-//!     .next()
-//!     .unwrap();
-//! ```
 
 use crate::algo::algorithms::Result;
 use crate::algo::astar::{
@@ -114,19 +97,6 @@ impl Heuristic {
 /// - weight_property: "weight"
 /// - heuristic: Manhattan (simple and fast)
 /// - concurrency: 4
-///
-/// ## Example
-/// ```rust,no_run
-/// # use gds::Graph;
-/// # let graph: Graph = unimplemented!();
-/// # use gds::procedures::pathfinding::Heuristic;
-/// let builder = graph.astar()
-///     .source(42)
-///     .target(99)
-///     .weight_property("cost")
-///     .heuristic(Heuristic::Euclidean)
-///     .concurrency(8);
-/// ```
 pub struct AStarFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: AStarConfig,
@@ -445,19 +415,7 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     ///
     /// Returns optimal paths from source to target(s) using A* search.
     ///
-    /// Use this when you want individual path results:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::Heuristic;
-    /// let builder = graph.astar()
-    ///     .source(0)
-    ///     .target(5)
-    ///     .heuristic(Heuristic::Euclidean);
-    /// for path in builder.stream()? {
-    ///     println!("Found path: {:?}, Cost: {}", path.path, path.cost);
-    /// }
-    /// ```
+    /// Use this when you want individual path results.
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
         Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
     }
@@ -494,14 +452,7 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     ///
     /// Returns search statistics without individual paths.
     ///
-    /// Use this when you want performance metrics:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.astar().source(0).target(1);
-    /// let stats = builder.stats()?;
-    /// println!("Visited {} nodes, heuristic accuracy: {:.2}", stats.nodes_visited, stats.heuristic_accuracy);
-    /// ```
+    /// Use this when you want performance metrics.
     pub fn stats(self) -> Result<AStarStats> {
         let result = self.compute()?;
         Ok(Self::stats_from_result(result))
@@ -571,13 +522,6 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     /// Stores A* distances as a node property.
     /// Property contains estimated distance from source to each reachable node.
     ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.astar().source(0).target(1);
-    /// let result = builder.mutate("astar_distance")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     /// Estimate memory requirements for A* execution
     ///
     /// Returns a memory range estimate based on:
@@ -585,14 +529,6 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     /// - Distance arrays (g-scores and f-scores)
     /// - Path tracking (if enabled)
     /// - Graph structure overhead
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.astar().source(0).target(1);
-    /// let memory = builder.estimate_memory();
-    /// println!("Estimated memory: {} bytes", memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
 

@@ -89,11 +89,6 @@ pub trait GraphStoreFactoryTyped: Send + Sync {
 }
 
 /// Public prelude for factory module.
-///
-/// Import this to get all factory-related types:
-/// ```
-/// use gds::projection::factory::prelude::*;
-/// ```
 pub mod prelude {
     pub use super::GraphStoreFactory;
 

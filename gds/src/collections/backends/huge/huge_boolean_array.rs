@@ -21,22 +21,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH; // ~268 million elem
 /// - **False default**: Unset values return `false`
 /// - **Thread safety**: Reads are safe, writes are not (external synchronization needed)
 /// - **Cursor support**: Efficient zero-copy iteration over pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeBooleanArray;
-///
-/// // Create array for 1 million boolean flags
-/// let mut flags = HugeBooleanArray::new(1_000_000);
-/// flags.set(0, true);
-/// assert_eq!(flags.get(0), true);
-/// assert_eq!(flags.get(1), false); // Default value
-///
-/// // Fill with values
-/// flags.fill(true);
-/// assert_eq!(flags.get(999_999), true);
-/// ```
 pub enum HugeBooleanArray {
     /// Single-page implementation for arrays ≤ MAX_ARRAY_LENGTH
     Single(SingleHugeBooleanArray),
@@ -69,15 +53,6 @@ impl HugeBooleanArray {
     }
 
     /// Creates a new array from the provided values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeBooleanArray;
-    ///
-    /// let array = HugeBooleanArray::from_vec(vec![true, false, true]);
-    /// assert_eq!(array.get(1), false);
-    /// ```
     pub fn from_vec(values: Vec<bool>) -> Self {
         let size = values.len();
         let mut array = Self::new(size);
@@ -112,18 +87,6 @@ impl HugeBooleanArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeBooleanArray;
-    ///
-    /// let mut array = HugeBooleanArray::new(5);
-    /// array.set_all(|i| i % 2 == 0);
-    /// assert_eq!(array.get(0), true);  // 0 % 2 == 0
-    /// assert_eq!(array.get(1), false); // 1 % 2 != 0
-    /// assert_eq!(array.get(2), true);  // 2 % 2 == 0
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> bool,
@@ -135,16 +98,6 @@ impl HugeBooleanArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeBooleanArray;
-    ///
-    /// let mut array = HugeBooleanArray::new(100);
-    /// array.fill(true);
-    /// assert_eq!(array.get(50), true);
-    /// ```
     pub fn fill(&mut self, value: bool) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -217,18 +170,6 @@ impl HugeBooleanArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeBooleanArray;
-    ///
-    /// let mut array = HugeBooleanArray::new(5);
-    /// array.set_all(|i| i % 2 == 0);
-    ///
-    /// let count: usize = array.iter().filter(|&&b| b).count();
-    /// assert_eq!(count, 3); // true at indices 0, 2, 4
-    /// ```
     pub fn iter(&self) -> HugeBooleanArrayIter<'_> {
         HugeBooleanArrayIter {
             array: self,

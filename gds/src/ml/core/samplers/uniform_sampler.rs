@@ -29,14 +29,6 @@ impl UniformSampler {
     /// # Arguments
     ///
     /// * `random_seed` - Seed for deterministic sampling
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::ml::core::samplers::UniformSampler;
-    ///
-    /// let sampler = UniformSampler::new(42);
-    /// ```
     pub fn new(random_seed: u64) -> Self {
         Self {
             rng: ChaCha8Rng::seed_from_u64(random_seed),

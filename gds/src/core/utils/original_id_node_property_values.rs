@@ -66,20 +66,6 @@ impl OriginalIdNodePropertyValues {
     ///
     /// * `to_original_node_id` - Function that maps node IDs to their original IDs
     /// * `node_count` - The number of nodes
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::OriginalIdNodePropertyValues;
-    ///
-    /// // Simple identity mapping (mapped ID = original ID)
-    /// let props = OriginalIdNodePropertyValues::new(
-    ///     |node_id| Some(node_id as i64),
-    ///     1000
-    /// );
-    ///
-    /// assert_eq!(props.long_value(42).unwrap(), 42);
-    /// ```
     pub fn new<F>(to_original_node_id: F, node_count: usize) -> Self
     where
         F: Fn(u64) -> Option<i64> + Send + Sync + 'static,

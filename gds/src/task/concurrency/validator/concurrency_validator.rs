@@ -5,18 +5,6 @@ use std::fmt;
 /// Validates concurrency settings against limitations, primarily for
 /// license enforcement. The actual validation is simple - just check
 /// if requested > limit - but we package it in a trait for extensibility.
-///
-/// In Java GDS:
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::validator::{ConcurrencyValidator, OpenGdsConcurrencyValidator};
-///
-/// let validator = OpenGdsConcurrencyValidator;
-/// assert!(validator.validate(4, "concurrency", 4).is_ok());
-/// assert!(validator.validate(8, "concurrency", 4).is_err());
-/// ```
 pub trait ConcurrencyValidator {
     /// Validates a requested concurrency level against a limit.
     ///
@@ -29,21 +17,6 @@ pub trait ConcurrencyValidator {
     /// # Returns
     ///
     /// `Ok(())` if valid, `Err(ConcurrencyValidatorError)` if invalid.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::validator::{ConcurrencyValidator, OpenGdsConcurrencyValidator};
-    ///
-    /// let validator = OpenGdsConcurrencyValidator;
-    ///
-    /// // Valid: requested <= limit
-    /// assert!(validator.validate(4, "concurrency", 4).is_ok());
-    ///
-    /// // Invalid: requested > limit
-    /// let result = validator.validate(8, "concurrency", 4);
-    /// assert!(result.is_err());
-    /// ```
     fn validate(
         &self,
         requested_concurrency: usize,

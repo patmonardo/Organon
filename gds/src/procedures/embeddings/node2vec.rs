@@ -11,27 +11,6 @@
 //! 3) **Bias controls signal**:
 //!    - $q > 1$ tends to stay local (BFS-ish) → community similarity.
 //!    - $q < 1$ explores outward (DFS-ish) → structural similarity.
-//!
-//! ## Example
-//! ```rust,no_run
-//! # use std::sync::Arc;
-//! # use gds::types::graph_store::DefaultGraphStore;
-//! # use gds::procedures::GraphFacade;
-//! # let store = Arc::new(DefaultGraphStore::empty());
-//! let graph = Graph::new(store);
-//! let rows: Vec<_> = graph
-//!     .node2vec()
-//!     .walks_per_node(10)
-//!     .walk_length(80)
-//!     .return_factor(1.0)
-//!     .in_out_factor(1.0)
-//!     .embedding_dimension(128)
-//!     .iterations(1)
-//!     .random_seed(Some(42))
-//!     .stream()?
-//!     .collect();
-//! # Ok::<(), gds::projection::eval::algorithm::AlgorithmError>(())
-//! ```
 
 use crate::algo::algorithms::ConfigValidator;
 use crate::algo::algorithms::Result;

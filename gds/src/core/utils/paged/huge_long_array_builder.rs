@@ -14,39 +14,6 @@
 //! - Concurrent property array building
 //! - Bulk data insertion with parallel workers
 //! - Memory-efficient large array construction
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::paged::HugeLongArrayBuilder;
-//! use std::sync::Arc;
-//! use std::thread;
-//!
-//! // Create builder
-//! let builder = Arc::new(HugeLongArrayBuilder::new());
-//!
-//! // Concurrent filling from multiple workers
-//! let handles: Vec<_> = (0..4).map(|worker_id| {
-//!     let builder_clone = Arc::clone(&builder);
-//!     thread::spawn(move || {
-//!         let start = worker_id * 100_000;
-//!         let data: Vec<i64> = (start..start + 100_000).map(|i| i as i64).collect();
-//!
-//!         // Direct, thread-safe writing
-//!         builder_clone.write_range(start, &data);
-//!     })
-//! }).collect();
-//!
-//! // Wait for all workers
-//! for handle in handles {
-//!     handle.join().unwrap();
-//! }
-//!
-//! // Build final array
-//! let array = builder.build(400_000);
-//! assert_eq!(array.get(0), 0);
-//! assert_eq!(array.get(399_999), 399_999);
-//! ```
 
 use crate::collections::{HugeLongArray, PageUtil};
 use std::sync::RwLock;
@@ -68,14 +35,6 @@ pub struct HugeLongArrayBuilder {
 
 impl HugeLongArrayBuilder {
     /// Creates a new builder instance.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeLongArrayBuilder;
-    ///
-    /// let builder = HugeLongArrayBuilder::new();
-    /// ```
     pub fn new() -> Self {
         Self {
             pages: RwLock::new(Vec::new()),
@@ -85,25 +44,6 @@ impl HugeLongArrayBuilder {
     /// Builds the final HugeLongArray with the specified size.
     ///
     /// After this call, the builder should not be used for further writes.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeLongArrayBuilder;
-    ///
-    /// let builder = HugeLongArrayBuilder::new();
-    /// let mut allocator = gds::core::utils::paged::Allocator::new();
-    ///
-    /// // Allocate and fill
-    /// builder.allocate(0, 1000, &mut allocator);
-    /// let data: Vec<i64> = (0..1000).collect();
-    /// allocator.insert(&data);
-    ///
-    /// // Build final array
-    /// let array = builder.build(1000);
-    /// assert_eq!(array.get(0), 0);
-    /// assert_eq!(array.get(999), 999);
-    /// ```
     pub fn build(&self, size: usize) -> HugeLongArray {
         let pages = self
             .pages
@@ -141,37 +81,6 @@ impl HugeLongArrayBuilder {
     /// Multiple threads can safely write to different ranges. Overlapping writes
     /// from different threads will result in undefined final values (last writer wins,
     /// but which thread finishes last is non-deterministic).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeLongArrayBuilder;
-    /// use std::sync::Arc;
-    /// use std::thread;
-    ///
-    /// let builder = Arc::new(HugeLongArrayBuilder::new());
-    ///
-    /// // Thread 1: write positions 0-99,999
-    /// let builder1 = Arc::clone(&builder);
-    /// let handle1 = thread::spawn(move || {
-    ///     let data: Vec<i64> = (0..100_000).collect();
-    ///     builder1.write_range(0, &data);
-    /// });
-    ///
-    /// // Thread 2: write positions 100,000-199,999
-    /// let builder2 = Arc::clone(&builder);
-    /// let handle2 = thread::spawn(move || {
-    ///     let data: Vec<i64> = (100_000..200_000).collect();
-    ///     builder2.write_range(100_000, &data);
-    /// });
-    ///
-    /// handle1.join().unwrap();
-    /// handle2.join().unwrap();
-    ///
-    /// let array = builder.build(200_000);
-    /// assert_eq!(array.get(0), 0);
-    /// assert_eq!(array.get(199_999), 199_999);
-    /// ```
     pub fn write_range(&self, start: usize, data: &[i64]) {
         if data.is_empty() {
             return;

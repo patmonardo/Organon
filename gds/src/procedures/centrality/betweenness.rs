@@ -13,20 +13,6 @@
 //! - Betweenness = (# paths through N) / (# shortest paths total)
 //!
 //! High betweenness = critical for network flow/communication
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph = Graph::default();
-//! let results = graph
-//!     .betweenness()
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//!
-//! let stats = graph.betweenness().stats()?;
-//! println!("Max betweenness: {} (bottleneck identified)", stats.max);
-//! ```
 
 use crate::algo::algorithms::{CentralityScore, Result};
 use crate::algo::algorithms::{ConfigValidator, WriteResult};
@@ -279,20 +265,6 @@ impl<Store: GraphStoreRead + ?Sized> BetweennessCentralityFacade<Store> {
     ///
     /// **Warning**: This algorithm is O(V*E), so streaming on large graphs
     /// may take a while. Consider computing stats instead for overview.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::BetweennessCentralityFacade;
-    /// let facade = BetweennessCentralityFacade::new(graph);
-    /// for score in facade.stream()? {
-    ///     if score.score > 0.1 {
-    ///         println!("Bridge node: {} (betweenness: {:.4})", score.node_id, score.score);
-    ///     }
-    /// }
-    /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
         Ok(Box::new(self.stream_mapped()?.map(|row| CentralityScore {
             node_id: row.node_id.get(),
@@ -319,18 +291,6 @@ impl<Store: GraphStoreRead + ?Sized> BetweennessCentralityFacade<Store> {
     ///
     /// This is the recommended way to analyze betweenness on large graphs.
     /// Returns min, max, mean, stddev, percentiles, and identifies "bridge" nodes.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::BetweennessCentralityFacade;
-    /// let facade = BetweennessCentralityFacade::new(graph);
-    /// let stats = facade.stats()?;
-    /// println!("Found {} bridge nodes", stats.bridge_nodes);
-    /// println!("Execution took {}ms", stats.execution_time_ms);
-    /// ```
     pub fn stats(&self) -> Result<BetweennessCentralityStats> {
         self.validate()?;
         let result = self.compute()?;

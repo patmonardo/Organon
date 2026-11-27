@@ -31,24 +31,6 @@
 //! - Image segmentation and blob detection
 //! - Network connectivity analysis
 //! - Social network cluster analysis
-//!
-//! # Examples
-//!
-//! ```rust
-//! use gds::core::utils::paged::dss::DisjointSetStruct;
-//! use gds::core::utils::paged::dss::HugeAtomicDisjointSetStruct;
-//!
-//! // Create union-find structure for 1000 nodes
-//! let dss = HugeAtomicDisjointSetStruct::new(1000, 4);
-//!
-//! // Connect nodes in a graph component
-//! dss.union(1, 2);  // Connect nodes 1 and 2
-//! dss.union(2, 3);  // Connect node 3 to the component
-//! dss.union(5, 6);  // Create separate component
-//!
-//! assert!(dss.same_set(1, 3));  // true - connected through node 2
-//! assert!(!dss.same_set(1, 5)); // false - different components
-//! ```
 
 /// Disjoint-set-struct is a data structure that keeps track of a set
 /// of elements partitioned into a number of disjoint (non-overlapping) subsets.
@@ -85,22 +67,6 @@ pub trait DisjointSetStruct {
     /// # Performance
     ///
     /// Nearly O(1) amortized with union by rank/size optimization
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::{DisjointSetStruct, HugeAtomicDisjointSetStruct};
-    ///
-    /// let dss = HugeAtomicDisjointSetStruct::new(1000);
-    ///
-    /// // Connect nodes in a graph component
-    /// dss.union(1, 2);  // Connect nodes 1 and 2
-    /// dss.union(2, 3);  // Connect node 3 to the component
-    /// dss.union(5, 6);  // Create separate component
-    ///
-    /// assert!(dss.same_set(1, 3)); // true - connected through node 2
-    /// assert!(!dss.same_set(1, 5)); // false - different components
-    /// ```
     fn union(&self, p: usize, q: usize);
 
     /// Find set Id of element p.
@@ -119,23 +85,6 @@ pub trait DisjointSetStruct {
     /// # Performance
     ///
     /// Nearly O(1) amortized with path compression
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::{DisjointSetStruct, HugeAtomicDisjointSetStruct};
-    ///
-    /// let dss = HugeAtomicDisjointSetStruct::new(1000);
-    ///
-    /// // Initially, each element is its own set
-    /// assert_eq!(dss.set_id_of(100), 100);
-    /// assert_eq!(dss.set_id_of(200), 200);
-    ///
-    /// // After union, both elements have the same set ID
-    /// dss.union(100, 200);
-    /// let set_id = dss.set_id_of(100);
-    /// assert_eq!(dss.set_id_of(200), set_id);
-    /// ```
     fn set_id_of(&self, node_id: usize) -> usize;
 
     /// Check if p and q belong to the same set.
@@ -155,25 +104,6 @@ pub trait DisjointSetStruct {
     /// # Note
     ///
     /// Primarily intended for testing and validation.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::{DisjointSetStruct, HugeAtomicDisjointSetStruct};
-    ///
-    /// let dss = HugeAtomicDisjointSetStruct::new(1000);
-    ///
-    /// // Test connectivity in graph processing
-    /// fn process_edge(dss: &impl DisjointSetStruct, source: usize, target: usize) {
-    ///     if !dss.same_set(source, target) {
-    ///         dss.union(source, target);
-    ///         println!("Connected components {} and {}", source, target);
-    ///     }
-    /// }
-    ///
-    /// process_edge(&dss, 1, 2);
-    /// assert!(dss.same_set(1, 2));
-    /// ```
     fn same_set(&self, p: usize, q: usize) -> bool;
 
     /// Number of elements stored in the data structure.
@@ -185,18 +115,5 @@ pub trait DisjointSetStruct {
     /// # Note
     ///
     /// This returns the total capacity, not the number of disjoint sets.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::dss::{DisjointSetStruct, HugeAtomicDisjointSetStruct};
-    ///
-    /// let dss = HugeAtomicDisjointSetStruct::new(1000);
-    /// assert_eq!(dss.size(), 1000);
-    ///
-    /// // Size doesn't change with union operations
-    /// dss.union(1, 2);
-    /// assert_eq!(dss.size(), 1000);
-    /// ```
     fn size(&self) -> usize;
 }

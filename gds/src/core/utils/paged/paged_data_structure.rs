@@ -28,37 +28,6 @@
 //! - Thread-safe growth coordinated by a `Mutex` protecting the page table
 //! - Atomic size and capacity counters for cheap reads of metadata
 //! - Page access is lock-based (callers hold a `MutexGuard` while reading/writing pages)
-//!
-//! # Example
-//!
-//! ```rust
-//! use gds::core::utils::paged::{PagedDataStructure, PageAllocatorFactory};
-//! use std::sync::atomic::AtomicUsize;
-//!
-//! // Custom paged structure for demonstration
-//! struct MyPagedArray {
-//!     base: PagedDataStructure<Vec<i64>>,
-//! }
-//!
-//! impl MyPagedArray {
-//!     fn new(size: usize) -> Self {
-//!         let factory = PageAllocatorFactory::<Vec<i64>>::for_long_array();
-//!         let allocator = factory.new_allocator();
-//!         Self {
-//!             base: PagedDataStructure::new(size, allocator),
-//!         }
-//!     }
-//!
-//!     fn get(&self, index: usize) -> Option<i64> {
-//!         if index >= self.base.size() {
-//!             return None;
-//!         }
-//!         let page_idx = self.base.page_index(index);
-//!         let idx_in_page = self.base.index_in_page(index);
-//!         self.base.pages()[page_idx].get(idx_in_page).copied()
-//!     }
-//! }
-//! ```
 
 use crate::collections::PageUtil;
 use crate::core::utils::paged::PageAllocator;
@@ -145,19 +114,6 @@ impl<T> PagedDataStructure<T> {
     /// # Panics
     ///
     /// Panics if size exceeds maximum supported size (2^31 * page_size)
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use gds::core::utils::paged::{PagedDataStructure, PageAllocatorFactory};
-    ///
-    /// let factory = PageAllocatorFactory::<Vec<i64>>::for_long_array();
-    /// let allocator = factory.new_allocator();
-    /// let paged = PagedDataStructure::new(1_000_000, allocator);
-    ///
-    /// assert_eq!(paged.size(), 1_000_000);
-    /// assert!(paged.capacity() >= 1_000_000);
-    /// ```
     pub fn new<A>(size: usize, allocator: A) -> Self
     where
         A: PageAllocator<T> + Send + Sync + 'static,

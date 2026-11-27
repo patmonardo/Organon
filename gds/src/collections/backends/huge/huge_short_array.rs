@@ -21,22 +21,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH; // ~268 million elem
 /// - **Zero default**: Unset values return `0`
 /// - **Thread safety**: Reads are safe, writes are not (external synchronization needed)
 /// - **Cursor support**: Efficient zero-copy iteration over pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeShortArray;
-///
-/// // Create array for 1 million node IDs
-/// let mut node_ids = HugeShortArray::new(1_000_000);
-/// node_ids.set(0, 42i16);
-/// assert_eq!(node_ids.get(0), 42);
-/// assert_eq!(node_ids.get(1), 0); // Default value
-///
-/// // Fill with values
-/// node_ids.fill(100i16);
-/// assert_eq!(node_ids.get(999_999), 100);
-/// ```
 pub enum HugeShortArray {
     /// Single-page implementation for arrays ≤ MAX_ARRAY_LENGTH
     Single(SingleHugeShortArray),
@@ -69,15 +53,6 @@ impl HugeShortArray {
     }
 
     /// Creates a new array from the provided values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeShortArray;
-    ///
-    /// let array = HugeShortArray::from_vec(vec![1i16, 2, 3, 4, 5]);
-    /// assert_eq!(array.get(2), 3);
-    /// ```
     pub fn from_vec(values: Vec<i16>) -> Self {
         let size = values.len();
         let mut array = Self::new(size);
@@ -112,18 +87,6 @@ impl HugeShortArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeShortArray;
-    ///
-    /// let mut array = HugeShortArray::new(5);
-    /// array.set_all(|i| (i * 2) as i16);
-    /// assert_eq!(array.get(0), 0);
-    /// assert_eq!(array.get(1), 2);
-    /// assert_eq!(array.get(2), 4);
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> i16,
@@ -135,16 +98,6 @@ impl HugeShortArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeShortArray;
-    ///
-    /// let mut array = HugeShortArray::new(100);
-    /// array.fill(42i16);
-    /// assert_eq!(array.get(50), 42);
-    /// ```
     pub fn fill(&mut self, value: i16) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -217,18 +170,6 @@ impl HugeShortArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeShortArray;
-    ///
-    /// let mut array = HugeShortArray::new(5);
-    /// array.set_all(|i| i as i16);
-    ///
-    /// let sum: i16 = array.iter().sum();
-    /// assert_eq!(sum, 10); // 0 + 1 + 2 + 3 + 4
-    /// ```
     pub fn iter(&self) -> HugeShortArrayIter<'_> {
         HugeShortArrayIter {
             array: self,

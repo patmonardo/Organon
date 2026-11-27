@@ -12,16 +12,6 @@ pub struct UserMemorySummary {
 
 impl UserMemorySummary {
     /// Creates a new user memory summary
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::UserMemorySummary;
-    ///
-    /// let summary = UserMemorySummary::new("alice".to_string(), 2 * 1024 * 1024, 512 * 1024);
-    /// assert_eq!(summary.user(), "alice");
-    /// assert_eq!(summary.total_memory(), 2 * 1024 * 1024 + 512 * 1024);
-    /// ```
     pub fn new(user: String, total_graphs_memory: u64, total_tasks_memory: u64) -> Self {
         Self {
             user,

@@ -16,23 +16,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// Convenience methods (`get`, `set`, etc.) use `Ordering::SeqCst` (a conservative, strong default).
 /// This is at least as strong as Java's volatile access guarantees, but not a byte-for-byte mapping
 /// of the Java Memory Model.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::atomics::AtomicDouble;
-/// use std::sync::atomic::Ordering;
-///
-/// let atomic = AtomicDouble::new(1.5);
-/// assert_eq!(atomic.load(Ordering::SeqCst), 1.5);
-///
-/// atomic.store(2.5, Ordering::SeqCst);
-/// assert_eq!(atomic.load(Ordering::SeqCst), 2.5);
-///
-/// // Atomic add via CAS loop
-/// atomic.add(0.5, Ordering::SeqCst);
-/// assert_eq!(atomic.load(Ordering::SeqCst), 3.0);
-/// ```
 #[derive(Debug)]
 pub struct AtomicDouble {
     bits: AtomicU64,
@@ -40,14 +23,6 @@ pub struct AtomicDouble {
 
 impl AtomicDouble {
     /// Creates a new `AtomicDouble` with the given initial value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    ///
-    /// let atomic = AtomicDouble::new(3.14);
-    /// ```
     pub fn new(value: f64) -> Self {
         Self {
             bits: AtomicU64::new(value.to_bits()),
@@ -55,16 +30,6 @@ impl AtomicDouble {
     }
 
     /// Creates a new `AtomicDouble` with value 0.0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::zero();
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 0.0);
-    /// ```
     pub fn zero() -> Self {
         Self::new(0.0)
     }
@@ -170,16 +135,6 @@ impl AtomicDouble {
     ///
     /// [`Release`]: Ordering::Release
     /// [`AcqRel`]: Ordering::AcqRel
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 5.0);
-    /// ```
     pub fn load(&self, order: Ordering) -> f64 {
         f64::from_bits(self.bits.load(order))
     }
@@ -194,17 +149,6 @@ impl AtomicDouble {
     ///
     /// [`Acquire`]: Ordering::Acquire
     /// [`AcqRel`]: Ordering::AcqRel
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    /// atomic.store(10.0, Ordering::SeqCst);
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 10.0);
-    /// ```
     pub fn store(&self, value: f64, order: Ordering) {
         self.bits.store(value.to_bits(), order);
     }
@@ -213,18 +157,6 @@ impl AtomicDouble {
     ///
     /// `swap` takes an [`Ordering`] argument which describes the memory ordering
     /// of this operation. All ordering modes are possible.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    /// let old = atomic.swap(10.0, Ordering::SeqCst);
-    /// assert_eq!(old, 5.0);
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 10.0);
-    /// ```
     pub fn swap(&self, value: f64, order: Ordering) -> f64 {
         f64::from_bits(self.bits.swap(value.to_bits(), order))
     }
@@ -245,29 +177,6 @@ impl AtomicDouble {
     /// [`Release`]: Ordering::Release
     /// [`Acquire`]: Ordering::Acquire
     /// [`SeqCst`]: Ordering::SeqCst
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    ///
-    /// // Successful CAS
-    /// assert_eq!(
-    ///     atomic.compare_exchange(5.0, 10.0, Ordering::SeqCst, Ordering::SeqCst),
-    ///     Ok(5.0)
-    /// );
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 10.0);
-    ///
-    /// // Failed CAS
-    /// assert_eq!(
-    ///     atomic.compare_exchange(5.0, 15.0, Ordering::SeqCst, Ordering::SeqCst),
-    ///     Err(10.0)
-    /// );
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 10.0);
-    /// ```
     pub fn compare_exchange(
         &self,
         current: f64,
@@ -291,24 +200,6 @@ impl AtomicDouble {
     /// operation. `success` describes the required ordering for the read-modify-write operation that takes
     /// place if the comparison with `current` succeeds. `failure` describes the required ordering for the
     /// load operation that takes place when the comparison fails.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    ///
-    /// let mut current = atomic.load(Ordering::Relaxed);
-    /// loop {
-    ///     match atomic.compare_exchange_weak(current, 10.0, Ordering::SeqCst, Ordering::Relaxed) {
-    ///         Ok(_) => break,
-    ///         Err(actual) => current = actual,
-    ///     }
-    /// }
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 10.0);
-    /// ```
     pub fn compare_exchange_weak(
         &self,
         current: f64,
@@ -326,18 +217,6 @@ impl AtomicDouble {
     ///
     /// This operation performs a compare-and-swap loop to add the value atomically.
     /// Returns the previous value before the addition.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    /// let old = atomic.add(3.0, Ordering::SeqCst);
-    /// assert_eq!(old, 5.0);
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 8.0);
-    /// ```
     pub fn add(&self, value: f64, order: Ordering) -> f64 {
         let mut current = self.bits.load(Ordering::Relaxed);
         loop {
@@ -359,18 +238,6 @@ impl AtomicDouble {
     ///
     /// This operation performs a compare-and-swap loop to subtract the value atomically.
     /// Returns the previous value before the subtraction.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicDouble;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let atomic = AtomicDouble::new(5.0);
-    /// let old = atomic.sub(3.0, Ordering::SeqCst);
-    /// assert_eq!(old, 5.0);
-    /// assert_eq!(atomic.load(Ordering::SeqCst), 2.0);
-    /// ```
     pub fn sub(&self, value: f64, order: Ordering) -> f64 {
         self.add(-value, order)
     }

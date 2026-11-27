@@ -5,7 +5,7 @@
 //! enabling runtime backend selection (Vec, Huge, Arrow).
 //!
 //! Architecture:
-//! ```
+//! ```text
 //! ValueType Table (Master Controller)
 //!     ↓
 //! Universal Adapter Macros (this file)

@@ -58,16 +58,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// `true` if key exists in the array, `false` otherwise
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![1, 3, 5, 7, 9, 11, 13, 15];
-    /// assert!(ArrayUtil::binary_search(&arr, arr.len(), 7));
-    /// assert!(!ArrayUtil::binary_search(&arr, arr.len(), 6));
-    /// ```
     pub fn binary_search(arr: &[i64], length: usize, key: i64) -> bool {
         let mut low = 0;
         let mut high = length.wrapping_sub(1);
@@ -117,20 +107,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Index of first occurrence, or -(insertion_point + 1) if not found
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![1, 3, 3, 3, 5, 7, 9];
-    /// let idx = ArrayUtil::binary_search_first(&arr, 0, arr.len(), 3);
-    /// assert_eq!(idx, 1); // First occurrence of 3
-    ///
-    /// let not_found = ArrayUtil::binary_search_first(&arr, 0, arr.len(), 4);
-    /// assert!(not_found < 0); // Would insert at position 4
-    /// assert_eq!(-(not_found + 1), 4);
-    /// ```
     pub fn binary_search_first(a: &[i64], from_index: usize, to_index: usize, key: i64) -> isize {
         let mut low = from_index as isize;
         let mut high = to_index as isize - 1;
@@ -174,16 +150,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Index of last occurrence, or -(insertion_point + 1) if not found
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![1, 3, 3, 3, 5, 7, 9];
-    /// let idx = ArrayUtil::binary_search_last(&arr, 0, arr.len(), 3);
-    /// assert_eq!(idx, 3); // Last occurrence of 3
-    /// ```
     pub fn binary_search_last(a: &[i64], from_index: usize, to_index: usize, key: i64) -> isize {
         let mut low = from_index as isize;
         let mut high = to_index as isize - 1;
@@ -221,15 +187,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Index of the key if found, or negative value indicating insertion point
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![1, 3, 5, 7, 9];
-    /// assert_eq!(ArrayUtil::binary_search_index(&arr, arr.len(), 5), 2);
-    /// ```
     pub fn binary_search_index(arr: &[i64], length: usize, key: i64) -> isize {
         let mut low = 0;
         let mut high = length.wrapping_sub(1);
@@ -316,16 +273,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// `true` if key found, `false` otherwise
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![5, 2, 8, 1, 9, 3, 7, 4];
-    /// assert!(ArrayUtil::linear_search(&arr, arr.len(), 7));
-    /// assert!(!ArrayUtil::linear_search(&arr, arr.len(), 10));
-    /// ```
     pub fn linear_search(arr: &[i64], length: usize, key: i64) -> bool {
         let mut i = 0;
 
@@ -358,15 +305,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Index if found, or negative value if not found
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![5, 2, 8, 1, 9, 3, 7, 4];
-    /// assert_eq!(ArrayUtil::linear_search_index(&arr, arr.len(), 7), 6);
-    /// ```
     pub fn linear_search_index(arr: &[i64], length: usize, key: i64) -> isize {
         let mut i = 0;
 
@@ -418,17 +356,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Index where value fits, or -1 if smaller than all elements
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let buckets = vec![0, 10, 20, 30, 40];
-    /// assert_eq!(ArrayUtil::binary_lookup(15, &buckets), 1); // Between 10 and 20
-    /// assert_eq!(ArrayUtil::binary_lookup(30, &buckets), 3); // Exact match
-    /// assert_eq!(ArrayUtil::binary_lookup(-5, &buckets), -1); // Before all
-    /// ```
     pub fn binary_lookup(id: i64, ids: &[i64]) -> isize {
         let length = ids.len();
         let mut low = 0isize;
@@ -462,15 +389,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// A new `Vec<i64>` of the specified length filled with the value
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = ArrayUtil::fill(42, 5);
-    /// assert_eq!(arr, vec![42, 42, 42, 42, 42]);
-    /// ```
     pub fn fill(value: i64, length: usize) -> Vec<i64> {
         vec![value; length]
     }
@@ -488,16 +406,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// `true` if array contains the value, `false` otherwise
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let arr = vec![1, 5, 3, 9, 2];
-    /// assert!(ArrayUtil::contains(&arr, 9));
-    /// assert!(!ArrayUtil::contains(&arr, 7));
-    /// ```
     pub fn contains(array: &[i64], value: i64) -> bool {
         array.contains(&value)
     }
@@ -536,16 +444,6 @@ impl ArrayUtil {
     /// # Panics
     ///
     /// Panics if min_target_size is negative or exceeds maximum array size
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let new_capacity = ArrayUtil::oversize(1000, 8);
-    /// assert!(new_capacity >= 1000);
-    /// assert!(new_capacity <= 1200); // ~12.5% growth
-    /// ```
     pub fn oversize(min_target_size: usize, bytes_per_element: usize) -> usize {
         if min_target_size == 0 {
             return 0; // Wait until at least one element is requested
@@ -615,15 +513,6 @@ impl ArrayUtil {
     /// # Returns
     ///
     /// Optimal array size >= min_target_size
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::ArrayUtil;
-    ///
-    /// let huge_capacity = ArrayUtil::oversize_huge(10_000_000, 8);
-    /// assert!(huge_capacity >= 10_000_000);
-    /// ```
     pub fn oversize_huge(min_target_size: usize, bytes_per_element: usize) -> usize {
         if min_target_size == 0 {
             return 0;

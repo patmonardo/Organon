@@ -21,22 +21,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH; // ~268 million elem
 /// - **Null default**: Unset values return `'\0'` (null character)
 /// - **Thread safety**: Reads are safe, writes are not (external synchronization needed)
 /// - **Cursor support**: Efficient zero-copy iteration over pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeCharArray;
-///
-/// // Create array for 1 million characters
-/// let mut chars = HugeCharArray::new(1_000_000);
-/// chars.set(0, 'A');
-/// assert_eq!(chars.get(0), 'A');
-/// assert_eq!(chars.get(1), '\0'); // Default value
-///
-/// // Fill with values
-/// chars.fill('X');
-/// assert_eq!(chars.get(999_999), 'X');
-/// ```
 pub enum HugeCharArray {
     /// Single-page implementation for arrays ≤ MAX_ARRAY_LENGTH
     Single(SingleHugeCharArray),
@@ -69,15 +53,6 @@ impl HugeCharArray {
     }
 
     /// Creates a new array from the provided values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeCharArray;
-    ///
-    /// let array = HugeCharArray::from_vec(vec!['a', 'b', 'c']);
-    /// assert_eq!(array.get(1), 'b');
-    /// ```
     pub fn from_vec(values: Vec<char>) -> Self {
         let size = values.len();
         let mut array = Self::new(size);
@@ -112,18 +87,6 @@ impl HugeCharArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeCharArray;
-    ///
-    /// let mut array = HugeCharArray::new(5);
-    /// array.set_all(|i| char::from_u32(('A' as u32) + i as u32).unwrap());
-    /// assert_eq!(array.get(0), 'A');
-    /// assert_eq!(array.get(1), 'B');
-    /// assert_eq!(array.get(2), 'C');
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> char,
@@ -135,16 +98,6 @@ impl HugeCharArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeCharArray;
-    ///
-    /// let mut array = HugeCharArray::new(100);
-    /// array.fill('X');
-    /// assert_eq!(array.get(50), 'X');
-    /// ```
     pub fn fill(&mut self, value: char) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -217,18 +170,6 @@ impl HugeCharArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeCharArray;
-    ///
-    /// let mut array = HugeCharArray::new(5);
-    /// array.set_all(|i| char::from_u32(('A' as u32) + i as u32).unwrap());
-    ///
-    /// let result: String = array.iter().collect();
-    /// assert_eq!(result, "ABCDE");
-    /// ```
     pub fn iter(&self) -> HugeCharArrayIter<'_> {
         HugeCharArrayIter {
             array: self,

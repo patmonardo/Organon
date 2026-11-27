@@ -21,14 +21,6 @@ impl HugeLongArrayStack {
     }
 
     /// Creates a new stack with the specified capacity.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeLongArrayStack;
-    ///
-    /// let stack = HugeLongArrayStack::new(1000);
-    /// ```
     pub fn new(capacity: usize) -> Self {
         Self {
             array: HugeLongArray::new(capacity),

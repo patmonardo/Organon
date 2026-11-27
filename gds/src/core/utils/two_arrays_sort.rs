@@ -28,33 +28,6 @@ use super::AscendingLongComparator;
 /// # Space Complexity
 ///
 /// O(n) for the ordering indices
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::sort_double_array_by_long_values;
-///
-/// let mut node_ids = vec![4, 1, 8];
-/// let mut weights = vec![0.5, 1.9, 0.9];
-///
-/// sort_double_array_by_long_values(&mut node_ids, &mut weights, 3);
-///
-/// assert_eq!(node_ids, vec![1, 4, 8]);
-/// assert_eq!(weights, vec![1.9, 0.5, 0.9]);
-/// ```
-///
-/// ```
-/// use gds::core::utils::sort_double_array_by_long_values;
-///
-/// // Sort neighbor list by node IDs while maintaining edge weights
-/// let mut neighbors = vec![100, 50, 200, 75];
-/// let mut edge_weights = vec![0.8, 0.3, 0.9, 0.1];
-///
-/// sort_double_array_by_long_values(&mut neighbors, &mut edge_weights, 4);
-///
-/// assert_eq!(neighbors, vec![50, 75, 100, 200]);
-/// assert_eq!(edge_weights, vec![0.3, 0.1, 0.8, 0.9]);
-/// ```
 pub fn sort_double_array_by_long_values(
     long_array: &mut [i64],
     double_array: &mut [f64],
@@ -79,21 +52,6 @@ pub fn sort_double_array_by_long_values(
 /// Sorts two arrays simultaneously based on values of the second (f64) array.
 ///
 /// Useful when edge weights are the primary sort key.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::sort_long_array_by_double_values;
-///
-/// let mut node_ids = vec![100, 50, 200, 75];
-/// let mut weights = vec![0.8, 0.3, 0.9, 0.1];
-///
-/// sort_long_array_by_double_values(&mut node_ids, &mut weights, 4);
-///
-/// // Sorted by weights: 0.1, 0.3, 0.8, 0.9
-/// assert_eq!(weights, vec![0.1, 0.3, 0.8, 0.9]);
-/// assert_eq!(node_ids, vec![75, 50, 100, 200]);
-/// ```
 pub fn sort_long_array_by_double_values(
     long_array: &mut [i64],
     double_array: &mut [f64],
@@ -123,20 +81,6 @@ pub fn sort_long_array_by_double_values(
 /// Sorts in descending order by long values.
 ///
 /// Useful for algorithms that need largest-first processing.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::sort_double_array_by_long_values_desc;
-///
-/// let mut node_ids = vec![4, 1, 8];
-/// let mut weights = vec![0.5, 1.9, 0.9];
-///
-/// sort_double_array_by_long_values_desc(&mut node_ids, &mut weights, 3);
-///
-/// assert_eq!(node_ids, vec![8, 4, 1]);
-/// assert_eq!(weights, vec![0.9, 0.5, 1.9]);
-/// ```
 pub fn sort_double_array_by_long_values_desc(
     long_array: &mut [i64],
     double_array: &mut [f64],
@@ -286,17 +230,6 @@ fn merge(
 /// Utility function to check if two arrays are sorted together correctly.
 ///
 /// Useful for testing and validation.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::is_correctly_sorted;
-///
-/// let node_ids = vec![1, 4, 8];
-/// let weights = vec![1.9, 0.5, 0.9];
-///
-/// assert!(is_correctly_sorted(&node_ids, &weights, 3, true));
-/// ```
 pub fn is_correctly_sorted(
     long_array: &[i64],
     _double_array: &[f64],

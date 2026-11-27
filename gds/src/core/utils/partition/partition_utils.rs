@@ -7,21 +7,6 @@
 //! - **Degree partitioning**: Relationship-aware load balancing
 //! - **Number-aligned partitioning**: Memory-efficient page boundaries
 //! - **Block-aligned partitioning**: Cache-friendly access patterns
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::partition::{PartitionUtils, Partition};
-//!
-//! // Range partitioning for 1000 nodes with 4-way concurrency
-//! let partitions = PartitionUtils::range_partition(
-//!     4,
-//!     1000,
-//!     |p| p,
-//!     None
-//! );
-//! assert_eq!(partitions.len(), 4);
-//! ```
 
 use super::{DegreeFunction, DegreePartition, LazyDegreePartitionIterator, Partition};
 use crate::task::memory::BitUtil;

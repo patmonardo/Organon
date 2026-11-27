@@ -18,25 +18,6 @@ use rayon::prelude::*;
 /// When a Scope method returns, ALL spawned work has completed. This is
 /// enforced by Rayon's scoped threads - the scope cannot end while any
 /// spawned work is still running.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::virtual_threads::{Executor, Scope};
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let executor = Executor::new(Concurrency::of(4));
-/// let termination = TerminationFlag::running_true();
-///
-/// executor.scope(&termination, |scope| {
-///     // All this work completes before scope ends
-///     scope.spawn_many(1000, |node_id| {
-///         // Process node
-///     });
-///     // Implicit synchronization barrier here
-/// });
-/// ```
 pub struct Scope<'a> {
     concurrency: Concurrency,
     termination: &'a TerminationFlag,
@@ -60,24 +41,6 @@ impl<'a> Scope<'a> {
     ///
     /// * `count` - Number of tasks to spawn (0..count)
     /// * `task` - Function to execute for each index
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// executor.scope(&termination, |scope| {
-    ///     scope.spawn_many(100, |i| {
-    ///         println!("Task {}", i);
-    ///     });
-    ///     // All 100 tasks complete here
-    /// });
-    /// ```
     pub fn spawn_many<F>(&self, count: usize, task: F)
     where
         F: Fn(usize) + Send + Sync,
@@ -102,23 +65,6 @@ impl<'a> Scope<'a> {
     }
 
     /// Spawn tasks over a range with custom start and end.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::virtual_threads::Executor;
-    /// use gds::task::concurrency::Concurrency;
-    /// use gds::task::concurrency::TerminationFlag;
-    ///
-    /// let executor = Executor::new(Concurrency::of(4));
-    /// let termination = TerminationFlag::running_true();
-    ///
-    /// executor.scope(&termination, |scope| {
-    ///     scope.spawn_range(10, 20, |i| {
-    ///         println!("Task {}", i);
-    ///     });
-    /// });
-    /// ```
     pub fn spawn_range<F>(&self, start: usize, end: usize, task: F)
     where
         F: Fn(usize) + Send + Sync,

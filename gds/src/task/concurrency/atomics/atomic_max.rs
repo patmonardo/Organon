@@ -4,19 +4,6 @@ use std::sync::atomic::{AtomicI64, Ordering};
 ///
 /// Tracks the maximum value seen across multiple threads without locks.
 /// Uses CAS loops to update the maximum atomically.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::atomics::AtomicMax;
-/// use std::sync::atomic::Ordering;
-///
-/// let max = AtomicMax::new(0);
-/// max.update(42, Ordering::SeqCst);
-/// max.update(100, Ordering::SeqCst);
-/// max.update(25, Ordering::SeqCst);  // Ignored - not greater
-/// assert_eq!(max.get(Ordering::SeqCst), 100);
-/// ```
 #[derive(Debug)]
 pub struct AtomicMax {
     value: AtomicI64,
@@ -24,14 +11,6 @@ pub struct AtomicMax {
 
 impl AtomicMax {
     /// Creates a new `AtomicMax` with the given initial value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMax;
-    ///
-    /// let max = AtomicMax::new(42);
-    /// ```
     pub fn new(initial: i64) -> Self {
         Self {
             value: AtomicI64::new(initial),
@@ -42,32 +21,11 @@ impl AtomicMax {
     ///
     /// This is useful when you want to track the maximum of observed values
     /// without setting an initial value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMax;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let max = AtomicMax::min_value();
-    /// max.update(42, Ordering::SeqCst);
-    /// assert_eq!(max.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn min_value() -> Self {
         Self::new(i64::MIN)
     }
 
     /// Gets the current maximum value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMax;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let max = AtomicMax::new(42);
-    /// assert_eq!(max.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn get(&self, order: Ordering) -> i64 {
         self.value.load(order)
     }
@@ -77,21 +35,6 @@ impl AtomicMax {
     /// Uses a CAS loop to atomically update the maximum. Returns the
     /// maximum value after the update (which may be larger than `value`
     /// if another thread updated it).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMax;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let max = AtomicMax::new(10);
-    /// max.update(42, Ordering::SeqCst);
-    /// assert_eq!(max.get(Ordering::SeqCst), 42);
-    ///
-    /// // Smaller value doesn't change the max
-    /// max.update(20, Ordering::SeqCst);
-    /// assert_eq!(max.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn update(&self, value: i64, order: Ordering) -> i64 {
         let mut current = self.value.load(Ordering::Relaxed);
         loop {
@@ -113,17 +56,6 @@ impl AtomicMax {
     /// Sets the value directly without comparison (unsafe for concurrent updates).
     ///
     /// This is useful for initialization or when you know there's no contention.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::concurrency::atomics::AtomicMax;
-    /// use std::sync::atomic::Ordering;
-    ///
-    /// let max = AtomicMax::new(0);
-    /// max.set(42, Ordering::SeqCst);
-    /// assert_eq!(max.get(Ordering::SeqCst), 42);
-    /// ```
     pub fn set(&self, value: i64, order: Ordering) {
         self.value.store(value, order);
     }

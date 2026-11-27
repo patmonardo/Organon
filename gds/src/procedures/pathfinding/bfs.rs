@@ -12,20 +12,6 @@
 //! 2. Visit all neighbors at distance 1
 //! 3. Visit all neighbors of those at distance 2
 //! 4. Continue until target found or all reachable nodes visited
-//!
-//! ## Example
-//!
-//! ```rust,no_run
-//! # use gds::Graph;
-//! # let graph: Graph = unimplemented!();
-//! let traversal = graph
-//!     .bfs()
-//!     .source(42)
-//!     .max_depth(5)
-//!     .track_paths(true)
-//!     .stream()?
-//!     .collect::<Vec<_>>();
-//! ```
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::algo::algorithms::ConfigValidator;
@@ -61,18 +47,6 @@ use std::sync::Arc;
 /// - max_depth: None (unlimited traversal)
 /// - track_paths: false (only distances, not full paths)
 /// - concurrency: 1 (BFS is typically single-threaded)
-///
-/// ## Example
-/// ```rust,no_run
-/// # use gds::Graph;
-/// # let graph: Graph = unimplemented!();
-/// # use gds::procedures::pathfinding::BfsBuilder;
-/// let builder = graph.bfs()
-///     .source(42)
-///     .max_depth(5)
-///     .track_paths(true)
-///     .targets(vec![99, 100]);
-/// ```
 pub struct BfsFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: BfsConfig,
@@ -294,16 +268,7 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     ///
     /// Returns nodes in breadth-first order with their distances from source.
     ///
-    /// Use this when you want individual traversal results:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::BfsBuilder;
-    /// let builder = graph.bfs().source(0).max_depth(3);
-    /// for result in builder.stream()? {
-    ///     println!("Node {} at distance {}", result.target, result.cost);
-    /// }
-    /// ```
+    /// Use this when you want individual traversal results.
     pub fn stream(self) -> Result<Box<dyn Iterator<Item = PathResult>>> {
         Ok(Box::new(self.stream_mapped()?.map(PathResult::from)))
     }
@@ -345,15 +310,7 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     ///
     /// Returns traversal statistics without individual nodes.
     ///
-    /// Use this when you want performance metrics:
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::BfsBuilder;
-    /// let builder = graph.bfs().source(0);
-    /// let stats = builder.stats()?;
-    /// println!("Visited {} nodes in {}ms", stats.nodes_visited, stats.execution_time_ms);
-    /// ```
+    /// Use this when you want performance metrics.
     pub fn stats(self) -> Result<BfsStats> {
         let source_node = self.config.source_node;
         let target_nodes = self.config.target_nodes.clone();
@@ -377,14 +334,6 @@ impl<Store: GraphStoreRead + ?Sized> BfsFacade<Store> {
     /// Stores BFS distances as a node property.
     /// Property contains distance from source to each reachable node.
     ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// # use gds::procedures::pathfinding::BfsBuilder;
-    /// let builder = graph.bfs().source(0);
-    /// let result = builder.mutate("distance")?;
-    /// println!("Updated {} nodes", result.nodes_updated);
-    /// ```
     /// Estimate memory requirements for BFS execution
     ///
     /// Returns a memory range estimate based on queue storage, visited tracking, and path storage.

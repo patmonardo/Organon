@@ -216,15 +216,6 @@ impl<Store: GraphStoreRead + ?Sized> ArticulationPointsFacade<Store> {
     /// Stream mode: Get articulation points for each node
     ///
     /// Returns an iterator over articulation point rows.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::ArticulationPointsFacade;
-    /// let results = ArticulationPointsFacade::new(graph).stream()?.collect::<Vec<_>>();
-    /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = ArticulationPointRow>>> {
         self.validate()?;
         let result = self.compute()?;
@@ -247,16 +238,6 @@ impl<Store: GraphStoreRead + ?Sized> ArticulationPointsFacade<Store> {
     /// Stats mode: Get aggregated statistics
     ///
     /// Returns articulation point count and execution time.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::ArticulationPointsFacade;
-    /// let stats = ArticulationPointsFacade::new(graph).stats()?;
-    /// println!("Found {} articulation points", stats.articulation_point_count);
-    /// ```
     pub fn stats(&self) -> Result<ArticulationPointsStats> {
         self.validate()?;
         let result = self.compute()?;

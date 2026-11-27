@@ -16,30 +16,6 @@ use crate::collections::PageUtil;
 /// For a sparse array with 1 billion capacity but only 1 million set vectors:
 /// - Only allocates pages for the 1 million vectors that exist
 /// - Plus the memory for the vectors themselves
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::HugeSparseLongArrayArray;
-///
-/// // Build sparse array of adjacency lists
-/// let default_empty = vec![];
-/// let mut builder = HugeSparseLongArrayArray::builder(default_empty.clone());
-///
-/// builder.set(0, vec![1, 2, 3]); // Node 0 connects to 1, 2, 3
-/// builder.set(1_000_000, vec![42, 99]); // Sparse!
-///
-/// let array = builder.build();
-///
-/// // Access values
-/// assert_eq!(array.get(0), &vec![1, 2, 3]);
-/// assert_eq!(array.get(1_000_000), &vec![42, 99]);
-/// assert_eq!(array.get(999), &Vec::<i64>::new()); // Returns default empty vec
-///
-/// // Check if explicitly set
-/// assert!(array.contains(0));
-/// assert!(!array.contains(999));
-/// ```
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 

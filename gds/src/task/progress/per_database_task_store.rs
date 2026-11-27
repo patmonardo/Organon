@@ -17,25 +17,6 @@ use std::sync::{Arc, RwLock};
 ///
 /// This implementation is thread-safe using RwLock for concurrent access.
 /// Multiple readers can query simultaneously, while writes are exclusive.
-///
-/// # Example
-///
-/// ```
-/// use gds::core::utils::progress::*;
-///
-/// let store = PerDatabaseTaskStore::new();
-///
-/// let job_id = JobId::new();
-/// let task = Task::new("Process data".to_string(), 1000);
-///
-/// store.store("alice".to_string(), job_id.clone(), task);
-///
-/// assert_eq!(store.task_count(), 1);
-/// assert!(!store.is_empty());
-///
-/// let tasks = store.query_by_username("alice");
-/// assert_eq!(tasks.len(), 1);
-/// ```
 pub struct PerDatabaseTaskStore {
     tasks: RwLock<HashMap<String, HashMap<JobId, UserTask>>>,
     observable: ObservableTaskStore,

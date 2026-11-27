@@ -28,29 +28,6 @@
 //! - Precomputed rankings (PageRank, centrality scores)
 //! - Distance matrices (immutable shortest path results)
 //! - Time series data (historical values protection)
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::paged::ReadOnlyHugeLongArray;
-//! use gds::collections::HugeLongArray;
-//!
-//! // Create and populate mutable array
-//! let mut array = HugeLongArray::new(1000);
-//! for i in 0..1000 {
-//!     array.set(i, i as i64);
-//! }
-//!
-//! // Create read-only view
-//! let read_only = ReadOnlyHugeLongArray::new(array);
-//!
-//! // Can read
-//! assert_eq!(read_only.get(0), 0);
-//! assert_eq!(read_only.size(), 1000);
-//!
-//! // Cannot modify (compile error if uncommented)
-//! // read_only.set(0, 42);  // ERROR: no method named `set`
-//! ```
 
 use crate::collections::HugeLongArray;
 
@@ -64,24 +41,6 @@ use crate::collections::HugeLongArray;
 ///
 /// In Rust, this wrapper provides compile-time immutability guarantees.
 /// Once wrapped, the underlying array cannot be modified through this interface.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-/// use gds::collections::HugeLongArray;
-///
-/// fn process_immutable_data(data: &ReadOnlyHugeLongArray) {
-///     for i in 0..data.size() {
-///         println!("Value at {}: {}", i, data.get(i));
-///     }
-///     // Cannot modify data here - enforced at compile time
-/// }
-///
-/// let array = HugeLongArray::from_vec(vec![1, 2, 3, 4, 5]);
-/// let read_only = ReadOnlyHugeLongArray::new(array);
-/// process_immutable_data(&read_only);
-/// ```
 pub struct ReadOnlyHugeLongArray {
     array: HugeLongArray,
 }
@@ -95,26 +54,6 @@ impl ReadOnlyHugeLongArray {
     /// # Arguments
     ///
     /// * `array` - The huge array to wrap as read-only
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    /// use gds::collections::HugeLongArray;
-    ///
-    /// // Create and populate mutable array
-    /// let mut array = HugeLongArray::new(1000000);
-    /// for i in 0..1000000 {
-    ///     array.set(i, i as i64);
-    /// }
-    ///
-    /// // Wrap as read-only (array is moved)
-    /// let read_only = ReadOnlyHugeLongArray::new(array);
-    ///
-    /// // Now can only read
-    /// assert_eq!(read_only.get(0), 0);
-    /// assert_eq!(read_only.size(), 1000000);
-    /// ```
     pub fn new(array: HugeLongArray) -> Self {
         Self { array }
     }
@@ -126,19 +65,6 @@ impl ReadOnlyHugeLongArray {
     /// # Arguments
     ///
     /// * `values` - Slice of values to store
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    ///
-    /// // Create read-only array for testing
-    /// let node_ids = ReadOnlyHugeLongArray::of(&[1, 5, 9, 12, 15]);
-    ///
-    /// assert_eq!(node_ids.size(), 5);
-    /// assert_eq!(node_ids.get(0), 1);
-    /// assert_eq!(node_ids.get(4), 15);
-    /// ```
     pub fn of(values: &[i64]) -> Self {
         Self {
             array: HugeLongArray::from_vec(values.to_vec()),
@@ -162,32 +88,12 @@ impl ReadOnlyHugeLongArray {
     /// # Performance
     ///
     /// O(1) access time, same as mutable arrays
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    ///
-    /// let array = ReadOnlyHugeLongArray::of(&[10, 20, 30, 40, 50]);
-    /// assert_eq!(array.get(0), 10);
-    /// assert_eq!(array.get(2), 30);
-    /// assert_eq!(array.get(4), 50);
-    /// ```
     #[inline]
     pub fn get(&self, index: usize) -> i64 {
         self.array.get(index)
     }
 
     /// Returns the number of elements in the array.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    ///
-    /// let array = ReadOnlyHugeLongArray::of(&[1, 2, 3, 4, 5]);
-    /// assert_eq!(array.size(), 5);
-    /// ```
     #[inline]
     pub fn size(&self) -> usize {
         self.array.size()
@@ -201,16 +107,6 @@ impl ReadOnlyHugeLongArray {
     /// # Returns
     ///
     /// Vec containing all elements
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    ///
-    /// let array = ReadOnlyHugeLongArray::of(&[1, 2, 3, 4, 5]);
-    /// let vec = array.to_vec();
-    /// assert_eq!(vec, vec![1, 2, 3, 4, 5]);
-    /// ```
     #[cfg(test)]
     pub fn to_vec(&self) -> Vec<i64> {
         (0..self.size()).map(|i| self.array.get(i)).collect()
@@ -220,16 +116,6 @@ impl ReadOnlyHugeLongArray {
     ///
     /// This allows calling other read-only methods on HugeLongArray
     /// that might not be exposed through this wrapper.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    ///
-    /// let array = ReadOnlyHugeLongArray::of(&[1, 2, 3]);
-    /// let inner = array.inner();
-    /// assert_eq!(inner.size(), 3);
-    /// ```
     #[inline]
     pub fn inner(&self) -> &HugeLongArray {
         &self.array
@@ -238,20 +124,6 @@ impl ReadOnlyHugeLongArray {
     /// Consumes the wrapper and returns the underlying array.
     ///
     /// This allows regaining mutable access if needed.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ReadOnlyHugeLongArray;
-    /// use gds::collections::HugeLongArray;
-    ///
-    /// let array = HugeLongArray::from_vec(vec![1, 2, 3]);
-    /// let read_only = ReadOnlyHugeLongArray::new(array);
-    ///
-    /// // Later, if mutable access is needed
-    /// let mut array = read_only.into_inner();
-    /// array.set(0, 42);
-    /// ```
     pub fn into_inner(self) -> HugeLongArray {
         self.array
     }

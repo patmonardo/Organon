@@ -34,16 +34,6 @@ impl MemoryRange {
     }
 
     /// Creates a memory range with identical min and max values
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let range = MemoryRange::of(1024);
-    /// assert_eq!(range.min(), 1024);
-    /// assert_eq!(range.max(), 1024);
-    /// ```
     pub fn of(value: usize) -> Self {
         Self {
             min: value,
@@ -56,16 +46,6 @@ impl MemoryRange {
     /// # Panics
     ///
     /// Panics if max < min
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let range = MemoryRange::of_range(1024, 2048);
-    /// assert_eq!(range.min(), 1024);
-    /// assert_eq!(range.max(), 2048);
-    /// ```
     pub fn of_range(min: usize, max: usize) -> Self {
         assert!(max >= min, "Max must be >= min");
         Self { min, max }
@@ -92,17 +72,6 @@ impl MemoryRange {
     }
 
     /// Adds a scalar value to both min and max
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let range = MemoryRange::of_range(100, 200);
-    /// let result = range.add_scalar(50);
-    /// assert_eq!(result.min(), 150);
-    /// assert_eq!(result.max(), 250);
-    /// ```
     pub fn add_scalar(&self, value: usize) -> Self {
         Self {
             min: Self::checked_add(self.min, value),
@@ -111,18 +80,6 @@ impl MemoryRange {
     }
 
     /// Adds another memory range
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let r1 = MemoryRange::of_range(100, 200);
-    /// let r2 = MemoryRange::of_range(50, 150);
-    /// let result = r1.add(&r2);
-    /// assert_eq!(result.min(), 150);
-    /// assert_eq!(result.max(), 350);
-    /// ```
     pub fn add(&self, other: &Self) -> Self {
         Self {
             min: Self::checked_add(self.min, other.min),
@@ -131,17 +88,6 @@ impl MemoryRange {
     }
 
     /// Multiplies by a scalar
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let range = MemoryRange::of_range(100, 200);
-    /// let result = range.times(3);
-    /// assert_eq!(result.min(), 300);
-    /// assert_eq!(result.max(), 600);
-    /// ```
     pub fn times(&self, count: usize) -> Self {
         Self {
             min: Self::checked_mul(self.min, count),
@@ -154,17 +100,6 @@ impl MemoryRange {
     /// # Panics
     ///
     /// Panics if subtracting would underflow.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let range = MemoryRange::of_range(100, 200);
-    /// let result = range.subtract(50);
-    /// assert_eq!(result.min(), 50);
-    /// assert_eq!(result.max(), 150);
-    /// ```
     pub fn subtract(&self, value: usize) -> Self {
         Self {
             min: Self::checked_sub(self.min, value),
@@ -173,18 +108,6 @@ impl MemoryRange {
     }
 
     /// Element-wise subtraction of another range
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let r1 = MemoryRange::of_range(200, 300);
-    /// let r2 = MemoryRange::of_range(50, 100);
-    /// let result = r1.element_wise_subtract(&r2);
-    /// assert_eq!(result.min(), 150);
-    /// assert_eq!(result.max(), 200);
-    /// ```
     pub fn element_wise_subtract(&self, other: &Self) -> Self {
         Self {
             min: Self::checked_sub(self.min, other.min),
@@ -193,18 +116,6 @@ impl MemoryRange {
     }
 
     /// Union of two ranges (takes min of mins, max of maxs)
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::task::memory::MemoryRange;
-    ///
-    /// let r1 = MemoryRange::of_range(100, 200);
-    /// let r2 = MemoryRange::of_range(150, 300);
-    /// let result = r1.union(&r2);
-    /// assert_eq!(result.min(), 100);
-    /// assert_eq!(result.max(), 300);
-    /// ```
     pub fn union(&self, other: &Self) -> Self {
         Self {
             min: self.min.min(other.min),

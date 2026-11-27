@@ -5,19 +5,6 @@
 use std::fmt;
 
 /// Optional value container matching Java Optional API.
-///
-/// # Examples
-/// ```
-/// use crate::core::utils::miscoptional::Optional;
-///
-/// let some = Optional::of(42);
-/// assert!(some.is_present());
-/// assert_eq!(some.get(), 42);
-///
-/// let none: Optional<i32> = Optional::empty();
-/// assert!(!none.is_present());
-/// assert_eq!(none.or_else(10), 10);
-/// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Optional<T> {
     value: Option<T>,

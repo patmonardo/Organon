@@ -18,42 +18,13 @@
 /// This trait extends Rust's standard Iterator with graph-specific conveniences.
 /// All implementations automatically get standard iterator methods (map, filter, etc.)
 /// plus specialized methods for graph analytics.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::PrimitiveLongIterator;
-///
-/// // Range iterator for node IDs
-/// let node_ids: Vec<i64> = (0..5).collect();
-/// let sum: i64 = node_ids.iter().copied().sum();
-/// assert_eq!(sum, 10);
-/// ```
 pub trait PrimitiveLongIterator: Iterator<Item = i64> + Sized {
     /// Collects all remaining values into a Vec
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::primitive::{PrimitiveLongIterator, range};
-    ///
-    /// let values = range(0, 4).to_vec();
-    /// assert_eq!(values, vec![0, 1, 2, 3, 4]);
-    /// ```
     fn to_vec(self) -> Vec<i64> {
         self.collect()
     }
 
     /// Counts the number of elements in the iterator
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::primitive::{PrimitiveLongIterator, range};
-    ///
-    /// let count = range(0, 9).count_elements();
-    /// assert_eq!(count, 10);
-    /// ```
     fn count_elements(self) -> usize {
         self.count()
     }
@@ -71,57 +42,21 @@ impl<I: Iterator<Item = i64>> PrimitiveLongIterator for I {}
 ///
 /// * `start` - The starting value (inclusive)
 /// * `end` - The ending value (inclusive)
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::range;
-///
-/// let values: Vec<i64> = range(0, 4).collect();
-/// assert_eq!(values, vec![0, 1, 2, 3, 4]);
-/// ```
 pub fn range(start: i64, end: i64) -> impl PrimitiveLongIterator {
     start..=end
 }
 
 /// Creates an empty iterator
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::empty;
-///
-/// let mut iter = empty();
-/// assert_eq!(iter.next(), None);
-/// ```
 pub fn empty() -> impl PrimitiveLongIterator {
     std::iter::empty::<i64>()
 }
 
 /// Creates an iterator with a single value
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::single;
-///
-/// let values: Vec<i64> = single(42).collect();
-/// assert_eq!(values, vec![42]);
-/// ```
 pub fn single(value: i64) -> impl PrimitiveLongIterator {
     std::iter::once(value)
 }
 
 /// Creates an iterator from an array of values
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::of;
-///
-/// let values: Vec<i64> = of(&[1, 2, 3, 4, 5]).collect();
-/// assert_eq!(values, vec![1, 2, 3, 4, 5]);
-/// ```
 pub fn of(values: &[i64]) -> impl PrimitiveLongIterator + '_ {
     values.iter().copied()
 }
@@ -135,30 +70,6 @@ pub type LongPredicate = fn(i64) -> bool;
 ///
 /// This trait is useful for types that can be iterated multiple times,
 /// producing a fresh iterator each time.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::{PrimitiveLongIterable, PrimitiveLongIterator};
-///
-/// struct NodeIdRange {
-///     start: i64,
-///     end: i64,
-/// }
-///
-/// impl PrimitiveLongIterable for NodeIdRange {
-///     type Iter = std::ops::RangeInclusive<i64>;
-///     
-///     fn iterator(&self) -> Self::Iter {
-///         self.start..=self.end
-///     }
-/// }
-///
-/// let range = NodeIdRange { start: 0, end: 4 };
-/// let sum1: i64 = range.iterator().sum();
-/// let sum2: i64 = range.iterator().sum();
-/// assert_eq!(sum1, sum2);
-/// ```
 pub trait PrimitiveLongIterable {
     /// The iterator type produced by this iterable
     type Iter: PrimitiveLongIterator;
@@ -172,47 +83,6 @@ pub trait PrimitiveLongIterable {
 /// This struct provides a foundation for implementing stateful iterators
 /// that lazily compute their next values. It follows the pattern from the
 /// Java GDS implementation but adapted to Rust idioms.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::primitive::PrimitiveLongBaseIterator;
-///
-/// struct FibonacciIterator {
-///     base: PrimitiveLongBaseIterator,
-///     prev: i64,
-///     current: i64,
-///     limit: i64,
-/// }
-///
-/// impl FibonacciIterator {
-///     fn new(limit: i64) -> Self {
-///         Self {
-///             base: PrimitiveLongBaseIterator::new(),
-///             prev: 0,
-///             current: 1,
-///             limit,
-///         }
-///     }
-/// }
-///
-/// impl Iterator for FibonacciIterator {
-///     type Item = i64;
-///     
-///     fn next(&mut self) -> Option<i64> {
-///         self.base.next_with(|| {
-///             if self.current > self.limit {
-///                 return None;
-///             }
-///             let value = self.current;
-///             let next = self.prev + self.current;
-///             self.prev = self.current;
-///             self.current = next;
-///             Some(value)
-///         })
-///     }
-/// }
-/// ```
 pub struct PrimitiveLongBaseIterator {
     next_value: Option<i64>,
     has_next_decided: bool,

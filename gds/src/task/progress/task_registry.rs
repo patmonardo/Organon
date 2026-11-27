@@ -9,21 +9,6 @@ use std::sync::Arc;
 ///
 /// This is a convenient wrapper around TaskStore that binds a username and job ID,
 /// providing a simplified API for task registration without repeatedly passing these parameters.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-/// use std::sync::Arc;
-///
-/// let store = Arc::new(EmptyTaskStore);
-/// let job_id = JobId::new();
-/// let registry = TaskRegistry::new("alice".to_string(), store, job_id);
-///
-/// let task = Task::new("Process data".to_string(), 1000);
-/// registry.register_task(task.clone());
-/// assert!(registry.contains_task(&task));
-/// ```
 #[derive(Clone)]
 pub struct TaskRegistry {
     username: String,

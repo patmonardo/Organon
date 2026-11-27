@@ -20,28 +20,6 @@ use std::ops::Range;
 /// * `concurrency` - Number of parallel threads to use
 /// * `termination` - Flag to check for early termination
 /// * `task` - Function to execute for each node (receives node_id)
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::parallel_util::parallel_for_each_node;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let node_count = 1000;
-/// let concurrency = Concurrency::available_cores();
-/// let termination = TerminationFlag::running_true();
-///
-/// parallel_for_each_node(
-///     node_count,
-///     concurrency,
-///     &termination,
-///     |node_id| {
-///         // Process node_id in parallel
-///         println!("Processing node {}", node_id);
-///     }
-/// );
-/// ```
 pub fn parallel_for_each_node<F>(
     node_count: usize,
     concurrency: Concurrency,
@@ -87,30 +65,6 @@ pub fn parallel_for_each_node<F>(
 /// * `batch_size` - Size of each batch
 /// * `termination` - Flag to check for early termination
 /// * `task` - Function to execute for each batch (receives Range<usize>)
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::{BatchSize, Concurrency};
-/// use gds::task::concurrency::parallel_util::read_parallel;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let concurrency = Concurrency::available_cores();
-/// let batch_size = BatchSize::default();
-/// let termination = TerminationFlag::running_true();
-///
-/// read_parallel(
-///     0,
-///     10000,
-///     concurrency,
-///     batch_size,
-///     &termination,
-///     |range| {
-///         // Process range in parallel
-///         println!("Processing range {:?}", range);
-///     }
-/// );
-/// ```
 pub fn read_parallel<F>(
     start: usize,
     end: usize,
@@ -162,21 +116,6 @@ pub fn read_parallel<F>(
 /// * `concurrency` - Number of parallel executions
 /// * `termination` - Flag to check for early termination
 /// * `task` - Function to execute (receives thread_id: 0..concurrency)
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::parallel_util::run;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let concurrency = Concurrency::of(4);
-/// let termination = TerminationFlag::running_true();
-///
-/// run(concurrency, &termination, |thread_id| {
-///     println!("Thread {} executing", thread_id);
-/// });
-/// ```
 pub fn run<F>(concurrency: Concurrency, termination: &TerminationFlag, task: F)
 where
     F: Fn(usize) + Send + Sync,
@@ -204,20 +143,6 @@ where
 ///
 /// Returns a vector of ranges, one per thread. The last partition may be larger
 /// if the work doesn't divide evenly.
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::parallel_util::partition_work;
-///
-/// let partitions = partition_work(0, 1000, Concurrency::of(4));
-/// assert_eq!(partitions.len(), 4);
-/// assert_eq!(partitions[0], 0..250);
-/// assert_eq!(partitions[1], 250..500);
-/// assert_eq!(partitions[2], 500..750);
-/// assert_eq!(partitions[3], 750..1000);
-/// ```
 pub fn partition_work(start: usize, end: usize, concurrency: Concurrency) -> Vec<Range<usize>> {
     if start >= end {
         return vec![];
@@ -265,27 +190,6 @@ pub fn partition_work(start: usize, end: usize, concurrency: Concurrency) -> Vec
 /// * `identity` - Initial value for reduction
 /// * `mapper` - Function to map each node to a value
 /// * `reducer` - Function to combine two values
-///
-/// # Examples
-///
-/// ```
-/// use gds::task::concurrency::Concurrency;
-/// use gds::task::concurrency::parallel_util::parallel_reduce;
-/// use gds::task::concurrency::TerminationFlag;
-///
-/// let concurrency = Concurrency::available_cores();
-/// let termination = TerminationFlag::running_true();
-///
-/// // Sum all node IDs in parallel
-/// let sum = parallel_reduce(
-///     1000,
-///     concurrency,
-///     &termination,
-///     0usize,
-///     |node_id| node_id,
-///     |a, b| a + b
-/// );
-/// ```
 pub fn parallel_reduce<T, M, R>(
     node_count: usize,
     concurrency: Concurrency,

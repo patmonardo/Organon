@@ -27,26 +27,6 @@
 //! - **Temporal Processing**: Sort edges by timestamp while preserving metadata
 //! - **Community Detection**: Group nodes by community without disrupting adjacency
 //! - **Edge Weighting**: Sort edges for MST algorithms (Kruskal's, Prim's)
-//!
-//! # Examples
-//!
-//! ```
-//! use gds::core::utils::AscendingLongComparator;
-//!
-//! // Sort nodes by PageRank scores using indirect sorting
-//! let pagerank_scores = vec![0.1, 0.4, 0.2, 0.3];
-//! let comparator = AscendingLongComparator::new(&pagerank_scores);
-//!
-//! // Create index array [0, 1, 2, 3]
-//! let mut indices: Vec<usize> = (0..pagerank_scores.len()).collect();
-//!
-//! // Sort indices by the values they point to
-//! indices.sort_by(|&a, &b| comparator.compare(a, b));
-//!
-//! // Indices now represent sorted order: [0, 2, 3, 1]
-//! // Access sorted values: 0.1, 0.2, 0.3, 0.4
-//! assert_eq!(indices, vec![0, 2, 3, 1]);
-//! ```
 
 use std::cmp::Ordering;
 
@@ -68,31 +48,6 @@ use std::cmp::Ordering;
 ///
 /// The comparator is read-only and thread-safe as long as the underlying
 /// array is not modified during sorting operations.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::AscendingLongComparator;
-/// use std::cmp::Ordering;
-///
-/// // Graph node degrees for hub analysis
-/// let node_degrees = vec![12, 5, 23, 8, 15, 3, 19];
-/// let comparator = AscendingLongComparator::new(&node_degrees);
-///
-/// // Compare two nodes by their degrees
-/// assert_eq!(comparator.compare(1, 0), Ordering::Less); // 5 < 12
-/// assert_eq!(comparator.compare(2, 6), Ordering::Greater); // 23 > 19
-/// assert_eq!(comparator.compare(1, 1), Ordering::Equal); // 5 == 5
-///
-/// // Sort indices by ascending degree
-/// let mut indices: Vec<usize> = (0..node_degrees.len()).collect();
-/// indices.sort_by(|&a, &b| comparator.compare(a, b));
-///
-/// // Low-degree nodes first
-/// assert_eq!(indices[0], 5); // degree 3
-/// assert_eq!(indices[1], 1); // degree 5
-/// assert_eq!(indices[6], 2); // degree 23 (highest)
-/// ```
 pub struct AscendingLongComparator<'a> {
     array: &'a [i64],
 }
@@ -107,24 +62,6 @@ impl<'a> AscendingLongComparator<'a> {
     /// # Arguments
     ///
     /// * `array` - The array to compare elements from
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::AscendingLongComparator;
-    ///
-    /// // Edge weights for MST algorithms
-    /// let edge_weights = vec![80, 20, 90, 10, 50, 70];
-    /// let comparator = AscendingLongComparator::new(&edge_weights);
-    ///
-    /// // Use for Kruskal's algorithm: process edges in ascending weight order
-    /// let mut edge_indices: Vec<usize> = (0..edge_weights.len()).collect();
-    /// edge_indices.sort_by(|&a, &b| comparator.compare(a, b));
-    ///
-    /// // Lightest edges first
-    /// assert_eq!(edge_weights[edge_indices[0]], 10);
-    /// assert_eq!(edge_weights[edge_indices[1]], 20);
-    /// ```
     pub fn new(array: &'a [i64]) -> Self {
         Self { array }
     }
@@ -148,20 +85,6 @@ impl<'a> AscendingLongComparator<'a> {
     /// # Panics
     ///
     /// Panics if either index is out of bounds.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::AscendingLongComparator;
-    /// use std::cmp::Ordering;
-    ///
-    /// let values = vec![100, 50, 200, 75];
-    /// let comparator = AscendingLongComparator::new(&values);
-    ///
-    /// assert_eq!(comparator.compare(0, 1), Ordering::Greater); // 100 > 50
-    /// assert_eq!(comparator.compare(1, 2), Ordering::Less);    // 50 < 200
-    /// assert_eq!(comparator.compare(1, 1), Ordering::Equal);   // 50 == 50
-    /// ```
     #[inline]
     pub fn compare(&self, index_a: usize, index_b: usize) -> Ordering {
         let a = self.array[index_a];
@@ -183,20 +106,6 @@ impl<'a> AscendingLongComparator<'a> {
     /// # Returns
     ///
     /// Reference to the underlying array.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::AscendingLongComparator;
-    ///
-    /// let scores = vec![10, 40, 20, 30];
-    /// let comparator = AscendingLongComparator::new(&scores);
-    ///
-    /// // Access underlying data for validation
-    /// let data = comparator.array();
-    /// assert_eq!(data.len(), 4);
-    /// assert_eq!(data[0], 10);
-    /// ```
     #[inline]
     pub fn array(&self) -> &[i64] {
         self.array

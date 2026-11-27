@@ -292,14 +292,6 @@ impl<Store: GraphStoreRead + ?Sized> SpanningTreeFacade<Store> {
     /// - Priority queue storage (for Prim's algorithm)
     /// - Tree structure storage (parent and cost arrays)
     /// - Graph structure overhead
-    ///
-    /// ```rust,no_run
-    /// # use gds::Graph;
-    /// # let graph: Graph = unimplemented!();
-    /// let builder = graph.spanning_tree().start_node(0);
-    /// let memory = builder.estimate_memory();
-    /// println!("Estimated memory: {} bytes", memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
         let relationship_count = self.graph_store.relationship_count();

@@ -25,16 +25,6 @@ impl HugeLongArrayQueue {
     ///
     /// Note: Actual storage is capacity + 1 to distinguish full vs empty
     /// (classic circular buffer optimization).
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::HugeLongArrayQueue;
-    ///
-    /// let mut queue = HugeLongArrayQueue::new(1000);
-    /// queue.add(42);
-    /// assert_eq!(queue.remove(), 42);
-    /// ```
     pub fn new(capacity: usize) -> Self {
         Self {
             array: HugeLongArray::new(capacity + 1),

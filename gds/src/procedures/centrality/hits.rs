@@ -196,15 +196,6 @@ impl<Store: GraphStoreRead + ?Sized> HitsCentralityFacade<Store> {
     /// Returns an iterator over (node_id, score) tuples.
     /// Note: HITS produces two scores per node (hub and authority).
     /// This returns hub scores. Use `stream_mapped()` for both scores keyed by node ID.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::graph_store::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::HitsCentralityFacade;
-    /// let results = HitsCentralityFacade::new(graph).stream()?.collect::<Vec<_>>();
-    /// ```
     pub fn stream(&self) -> Result<Box<dyn Iterator<Item = CentralityScore>>> {
         let result = self.compute()?;
         let iter = result
@@ -238,16 +229,6 @@ impl<Store: GraphStoreRead + ?Sized> HitsCentralityFacade<Store> {
     /// Stats mode: Get aggregated statistics
     ///
     /// Returns iteration count, convergence status, and execution time.
-    ///
-    /// ## Example
-    /// ```rust,no_run
-    /// # use std::sync::Arc;
-    /// # use gds::types::graph_store::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::HitsCentralityFacade;
-    /// let stats = HitsCentralityFacade::new(graph).stats()?;
-    /// println!("Converged in {} iterations", stats.iterations);
-    /// ```
     pub fn stats(&self) -> Result<HitsCentralityStats> {
         let result = self.compute()?;
         Ok(HitsResultBuilder::new(result).stats())

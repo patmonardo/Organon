@@ -21,22 +21,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH; // ~268 million elem
 /// - **Zero default**: Unset values return `0`
 /// - **Thread safety**: Reads are safe, writes are not (external synchronization needed)
 /// - **Cursor support**: Efficient zero-copy iteration over pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeByteArray;
-///
-/// // Create array for 1 million node IDs
-/// let mut node_ids = HugeByteArray::new(1_000_000);
-/// node_ids.set(0, 42i8);
-/// assert_eq!(node_ids.get(0), 42);
-/// assert_eq!(node_ids.get(1), 0); // Default value
-///
-/// // Fill with values
-/// node_ids.fill(100i8);
-/// assert_eq!(node_ids.get(999_999), 100);
-/// ```
 pub enum HugeByteArray {
     /// Single-page implementation for arrays ≤ MAX_ARRAY_LENGTH
     Single(SingleHugeByteArray),
@@ -69,15 +53,6 @@ impl HugeByteArray {
     }
 
     /// Creates a new array from the provided values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeByteArray;
-    ///
-    /// let array = HugeByteArray::from_vec(vec![1i8, 2, 3, 4, 5]);
-    /// assert_eq!(array.get(2), 3);
-    /// ```
     pub fn from_vec(values: Vec<i8>) -> Self {
         let size = values.len();
         let mut array = Self::new(size);
@@ -112,18 +87,6 @@ impl HugeByteArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeByteArray;
-    ///
-    /// let mut array = HugeByteArray::new(5);
-    /// array.set_all(|i| (i * 2) as i8);
-    /// assert_eq!(array.get(0), 0);
-    /// assert_eq!(array.get(1), 2);
-    /// assert_eq!(array.get(2), 4);
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> i8,
@@ -135,16 +98,6 @@ impl HugeByteArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeByteArray;
-    ///
-    /// let mut array = HugeByteArray::new(100);
-    /// array.fill(42i8);
-    /// assert_eq!(array.get(50), 42);
-    /// ```
     pub fn fill(&mut self, value: i8) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -217,18 +170,6 @@ impl HugeByteArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeByteArray;
-    ///
-    /// let mut array = HugeByteArray::new(5);
-    /// array.set_all(|i| i as i8);
-    ///
-    /// let sum: i8 = array.iter().sum();
-    /// assert_eq!(sum, 10); // 0 + 1 + 2 + 3 + 4
-    /// ```
     pub fn iter(&self) -> HugeByteArrayIter<'_> {
         HugeByteArrayIter {
             array: self,

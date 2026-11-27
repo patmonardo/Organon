@@ -30,23 +30,6 @@
 /// - Atomic operations: O(1) with minimal contention overhead
 /// - Memory ordering: Uses `Ordering::SeqCst` for strongest guarantees
 /// - Cache-friendly: Paged layout optimized for sequential access
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::HugeAtomicDoubleArray;
-///
-/// // Create atomic array
-/// let array = HugeAtomicDoubleArray::new(1000);
-///
-/// // Atomic operations
-/// array.set(0, 3.14);
-/// let old_value = array.get_and_add(0, 1.0); // old_value = 3.14, now 4.14
-/// let success = array.compare_and_set(0, 4.14, 10.0); // success = true
-///
-/// // Atomic update with function
-/// array.update(0, |current| current * 2.0); // now 20.0
-/// ```
 use crate::collections::PageUtil;
 use std::sync::atomic::{AtomicU64, Ordering};
 

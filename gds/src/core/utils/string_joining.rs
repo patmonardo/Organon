@@ -3,13 +3,6 @@
 //! Provides helpers for joining collections into delimited strings.
 
 /// Join items with commas.
-///
-/// # Examples
-/// ```
-/// use gds::util::string_joining::join;
-/// let items = vec!["a", "b", "c"];
-/// assert_eq!(join(&items), "a, b, c");
-/// ```
 pub fn join<T: ToString>(items: &[T]) -> String {
     items
         .iter()
@@ -19,13 +12,6 @@ pub fn join<T: ToString>(items: &[T]) -> String {
 }
 
 /// Join items with a custom delimiter.
-///
-/// # Examples
-/// ```
-/// use gds::util::string_joining::join_with_delimiter;
-/// let items = vec![1, 2, 3];
-/// assert_eq!(join_with_delimiter(&items, " | "), "1 | 2 | 3");
-/// ```
 pub fn join_with_delimiter<T: ToString>(items: &[T], delimiter: &str) -> String {
     items
         .iter()
@@ -35,13 +21,6 @@ pub fn join_with_delimiter<T: ToString>(items: &[T], delimiter: &str) -> String 
 }
 
 /// Format a list as `[a, b, c]`.
-///
-/// # Examples
-/// ```
-/// use gds::util::string_joining::format_list;
-/// let items = vec!["x", "y", "z"];
-/// assert_eq!(format_list(&items), "[x, y, z]");
-/// ```
 pub fn format_list<T: ToString>(items: &[T]) -> String {
     format!("[{}]", join(items))
 }

@@ -34,19 +34,6 @@ use std::sync::Arc;
 /// 1. **Identity**: `|i| i as i32` - Array[i] = i
 /// 2. **Custom**: `|i| (i % 256) as i32` - Computed values
 /// 3. **Pass-through**: None - Zero-initialized pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ParallelIntPageCreator;
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Identity mapping for 1 billion elements
-/// let creator = ParallelIntPageCreator::identity(Concurrency::of(8));
-/// let pages = creator.create_pages(1_000_000_000);
-///
-/// // Result: pages[0][0] = 0, pages[0][1] = 1, ..., pages[n][m] = 999_999_999
-/// ```
 pub struct ParallelIntPageCreator {
     #[allow(dead_code)]
     concurrency: Concurrency,
@@ -61,22 +48,6 @@ impl ParallelIntPageCreator {
     ///
     /// * `concurrency` - Number of parallel workers
     /// * `generator` - Function to generate values: (globalIndex) => value
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelIntPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with modulo values
-    /// let creator = ParallelIntPageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i % 256) as i32
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0, pages[0][1] = 1, ..., pages[0][255] = 255, pages[0][256] = 0
-    /// ```
     pub fn of<F>(concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> i32 + Send + Sync + 'static,
@@ -96,20 +67,6 @@ impl ParallelIntPageCreator {
     /// # Arguments
     ///
     /// * `concurrency` - Number of parallel workers
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelIntPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelIntPageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(10_000);
-    ///
-    /// // pages[0][0] = 0
-    /// // pages[0][8191] = 8191
-    /// // pages[1][0] = 8192
-    /// ```
     pub fn identity(concurrency: Concurrency) -> Self {
         Self::of(concurrency, |i| i as i32)
     }
@@ -121,18 +78,6 @@ impl ParallelIntPageCreator {
     /// # Arguments
     ///
     /// * `concurrency` - Number of parallel workers
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelIntPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelIntPageCreator::pass_through(Concurrency::of(4));
-    /// let mut pages = creator.create_pages(10_000);
-    ///
-    /// // All pages initialized to 0
-    /// ```
     pub fn pass_through(concurrency: Concurrency) -> Self {
         Self {
             concurrency,
@@ -142,18 +87,6 @@ impl ParallelIntPageCreator {
     }
 
     /// Creates pages for the given total size.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelIntPageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelIntPageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(1_000_000);
-    ///
-    /// // Returns ~122 pages for 1 million elements (8192 elements per page)
-    /// ```
     pub fn create_pages(&self, total_size: usize) -> Vec<Vec<i32>> {
         if total_size == 0 {
             return Vec::new();

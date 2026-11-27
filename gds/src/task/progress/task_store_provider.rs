@@ -18,19 +18,6 @@ pub trait TaskStoreProvider: Send + Sync {
 ///
 /// This is simpler than Neo4j's procedure context integration.
 /// It delegates to the global TaskStoreHolder registry.
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::progress::*;
-///
-/// let provider = SimpleTaskStoreProvider;
-/// let store = provider.get_task_store("neo4j");
-///
-/// let job_id = JobId::new();
-/// let task = Task::new("Process".to_string(), 1000);
-/// store.store("alice".to_string(), job_id, task);
-/// ```
 pub struct SimpleTaskStoreProvider;
 
 impl TaskStoreProvider for SimpleTaskStoreProvider {

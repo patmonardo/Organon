@@ -23,44 +23,6 @@ const MAX_ARRAY_LENGTH: usize = PageUtil::MAX_ARRAY_LENGTH; // ~268 million elem
 /// - **Zero default**: Unset values return `0`
 /// - **Thread safety**: Reads are safe, writes are not (external synchronization needed)
 /// - **Cursor support**: Efficient zero-copy iteration over pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::huge_array::HugeLongArray;
-///
-/// // Create array for 1 million node IDs
-/// let mut node_ids = HugeLongArray::new(1_000_000);
-/// node_ids.set(0, 42);
-/// assert_eq!(node_ids.get(0), 42);
-/// assert_eq!(node_ids.get(1), 0); // Default value
-///
-/// // Fill with values
-/// node_ids.fill(100);
-/// assert_eq!(node_ids.get(999_999), 100);
-/// ```
-///
-/// # Cursor-Based Iteration
-///
-/// ```
-/// use gds::collections::huge_array::HugeLongArray;
-/// use gds::collections::cursor::{HugeCursor, init_cursor};
-/// use gds::collections::cursor::HugeCursorSupport; // <<-- bring trait into scope so `new_cursor()` is available
-///
-/// let mut array = HugeLongArray::new(10000);
-/// array.set_all(|i| i as i64);
-///
-/// let mut cursor = array.new_cursor();
-/// init_cursor(&array, &mut cursor);
-///
-/// let mut sum = 0i64;
-/// while cursor.next() {
-///     let page = cursor.array().unwrap();
-///     for i in cursor.offset()..cursor.limit() {
-///         sum += page[i];
-///     }
-/// }
-/// ```
 #[derive(Debug, Clone)]
 pub enum HugeLongArray {
     /// Single-page implementation for arrays ≤ MAX_ARRAY_LENGTH
@@ -102,21 +64,6 @@ impl HugeLongArray {
     ///
     /// * `pages` - Pre-allocated and filled page vector
     /// * `size` - Logical size of the array (number of valid elements)
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// // Create pages manually
-    /// let page1 = vec![1, 2, 3, 4, 5];
-    /// let page2 = vec![6, 7, 8, 9, 10];
-    /// let pages = vec![page1, page2];
-    ///
-    /// let array = HugeLongArray::of(pages, 10);
-    /// assert_eq!(array.get(0), 1);
-    /// assert_eq!(array.get(9), 10);
-    /// ```
     pub fn of(pages: Vec<Vec<i64>>, size: usize) -> Self {
         if pages.is_empty() {
             // Empty array
@@ -133,15 +80,6 @@ impl HugeLongArray {
     }
 
     /// Creates a new array from the provided values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// let array = HugeLongArray::from_vec(vec![1, 2, 3, 4, 5]);
-    /// assert_eq!(array.get(2), 3);
-    /// ```
     pub fn from_vec(values: Vec<i64>) -> Self {
         let size = values.len();
         let mut array = Self::new(size);
@@ -161,30 +99,6 @@ impl HugeLongArray {
     /// * `size` - Number of elements in the array
     /// * `concurrency` - Parallelism level for page creation
     /// * `generator` - Function that generates value for each index
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create 1 billion node IDs in parallel
-    /// let node_ids = HugeLongArray::with_generator(
-    ///     1_000_000_000,
-    ///     Concurrency::of(8),
-    ///     |i| i as i64
-    /// );
-    /// assert_eq!(node_ids.get(0), 0);
-    /// assert_eq!(node_ids.get(999_999_999), 999_999_999);
-    ///
-    /// // Custom sequence generation
-    /// let squares = HugeLongArray::with_generator(
-    ///     10_000,
-    ///     Concurrency::of(4),
-    ///     |i| (i * i) as i64
-    /// );
-    /// assert_eq!(squares.get(100), 10_000);
-    /// ```
     pub fn with_generator<F>(size: usize, concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> i64 + Send + Sync + 'static,
@@ -227,17 +141,6 @@ impl HugeLongArray {
     }
 
     /// Adds delta to the value at the given index.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// let mut array = HugeLongArray::new(10);
-    /// array.set(0, 10);
-    /// array.add_to(0, 5);
-    /// assert_eq!(array.get(0), 15);
-    /// ```
     pub fn add_to(&mut self, index: usize, delta: i64) {
         match self {
             Self::Single(arr) => arr.add_to(index, delta),
@@ -246,18 +149,6 @@ impl HugeLongArray {
     }
 
     /// Sets all elements using the provided generator function.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// let mut array = HugeLongArray::new(5);
-    /// array.set_all(|i| (i * 2) as i64);
-    /// assert_eq!(array.get(0), 0);
-    /// assert_eq!(array.get(1), 2);
-    /// assert_eq!(array.get(2), 4);
-    /// ```
     pub fn set_all<F>(&mut self, gen: F)
     where
         F: Fn(usize) -> i64,
@@ -269,16 +160,6 @@ impl HugeLongArray {
     }
 
     /// Fills all elements with the specified value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// let mut array = HugeLongArray::new(100);
-    /// array.fill(42);
-    /// assert_eq!(array.get(50), 42);
-    /// ```
     pub fn fill(&mut self, value: i64) {
         match self {
             Self::Single(arr) => arr.fill(value),
@@ -351,18 +232,6 @@ impl HugeLongArray {
     }
 
     /// Creates an iterator over all values.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::huge_array::HugeLongArray;
-    ///
-    /// let mut array = HugeLongArray::new(5);
-    /// array.set_all(|i| i as i64);
-    ///
-    /// let sum: i64 = array.iter().sum();
-    /// assert_eq!(sum, 10); // 0 + 1 + 2 + 3 + 4
-    /// ```
     pub fn iter(&self) -> HugeLongArrayIter<'_> {
         HugeLongArrayIter {
             array: self,

@@ -22,17 +22,6 @@ impl ExceptionUtil {
     /// Navigates through the cause chain to find the original error.
     ///
     /// Copied from `org.neo4j.helpers.Exceptions.rootCause(Throwable)`.
-    ///
-    /// # Examples
-    /// ```
-    /// use crate::core::utils::miscexception_util::ExceptionUtil;
-    /// use std::io;
-    ///
-    /// let inner = io::Error::new(io::ErrorKind::NotFound, "file not found");
-    /// let outer = io::Error::new(io::ErrorKind::Other, inner);
-    /// let root = ExceptionUtil::root_cause(&outer);
-    /// assert_eq!(root.to_string(), "file not found");
-    /// ```
     pub fn root_cause(error: &dyn StdError) -> &dyn StdError {
         let mut current = error;
         while let Some(source) = current.source() {

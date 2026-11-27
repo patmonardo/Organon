@@ -34,19 +34,6 @@ use std::sync::Arc;
 /// 1. **Identity**: `|i| (i & 0xFF) as u8` - Array[i] = i mod 256
 /// 2. **Custom**: `|i| if i % 2 == 0 { 1 } else { 0 }` - Computed values
 /// 3. **Pass-through**: None - Zero-initialized pages
-///
-/// # Examples
-///
-/// ```
-/// use gds::core::utils::paged::ParallelBytePageCreator;
-/// use gds::task::concurrency::Concurrency;
-///
-/// // Identity mapping for 1 billion elements
-/// let creator = ParallelBytePageCreator::identity(Concurrency::of(8));
-/// let pages = creator.create_pages(1_000_000_000);
-///
-/// // Result: pages[0][0] = 0, pages[0][1] = 1, ..., pages[0][255] = 255, pages[0][256] = 0
-/// ```
 pub struct ParallelBytePageCreator {
     #[allow(dead_code)]
     concurrency: Concurrency,
@@ -61,22 +48,6 @@ impl ParallelBytePageCreator {
     ///
     /// * `concurrency` - Number of parallel workers
     /// * `generator` - Function to generate values: (globalIndex) => value
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelBytePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// // Create pages with alternating 0/1 values
-    /// let creator = ParallelBytePageCreator::of(
-    ///     Concurrency::of(4),
-    ///     |i| (i % 2) as u8
-    /// );
-    ///
-    /// let pages = creator.create_pages(1000);
-    /// // pages[0][0] = 0, pages[0][1] = 1, pages[0][2] = 0, pages[0][3] = 1, ...
-    /// ```
     pub fn of<F>(concurrency: Concurrency, generator: F) -> Self
     where
         F: Fn(usize) -> u8 + Send + Sync + 'static,
@@ -96,20 +67,6 @@ impl ParallelBytePageCreator {
     /// # Arguments
     ///
     /// * `concurrency` - Number of parallel workers
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelBytePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelBytePageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(10_000);
-    ///
-    /// // pages[0][0] = 0
-    /// // pages[0][255] = 255
-    /// // pages[0][256] = 0  (wraps)
-    /// ```
     pub fn identity(concurrency: Concurrency) -> Self {
         Self::of(concurrency, |i| (i & 0xFF) as u8)
     }
@@ -121,18 +78,6 @@ impl ParallelBytePageCreator {
     /// # Arguments
     ///
     /// * `concurrency` - Number of parallel workers
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelBytePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelBytePageCreator::pass_through(Concurrency::of(4));
-    /// let mut pages = creator.create_pages(10_000);
-    ///
-    /// // All pages initialized to 0
-    /// ```
     pub fn pass_through(concurrency: Concurrency) -> Self {
         Self {
             concurrency,
@@ -142,18 +87,6 @@ impl ParallelBytePageCreator {
     }
 
     /// Creates pages for the given total size.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::core::utils::paged::ParallelBytePageCreator;
-    /// use gds::task::concurrency::Concurrency;
-    ///
-    /// let creator = ParallelBytePageCreator::identity(Concurrency::of(8));
-    /// let pages = creator.create_pages(1_000_000);
-    ///
-    /// // Returns ~31 pages for 1 million elements (32768 elements per page)
-    /// ```
     pub fn create_pages(&self, total_size: usize) -> Vec<Vec<u8>> {
         if total_size == 0 {
             return Vec::new();

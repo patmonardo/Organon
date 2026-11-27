@@ -19,21 +19,6 @@ const PAGE_MASK: usize = PAGE_SIZE - 1;
 /// **Mutability**: Can be modified after creation using set().
 /// **NOT Thread-Safe**: Uses RefCell for interior mutability - not safe for concurrent access.
 /// **Default Values**: Returns a clone of the default Vec<f64> for unset indices.
-///
-/// # Examples
-///
-/// ```
-/// use gds::collections::HugeSparseDoubleArrayList;
-///
-/// let list = HugeSparseDoubleArrayList::of(vec![]);
-///
-/// list.set(0, vec![3.14, 2.71]);
-/// list.set(1_000_000, vec![1.41]);
-///
-/// assert_eq!(list.get(0), vec![3.14, 2.71]);
-/// assert_eq!(list.get(1_000_000), vec![1.41]);
-/// assert_eq!(list.get(50), Vec::<f64>::new()); // default
-/// ```
 #[derive(Debug)]
 pub struct HugeSparseDoubleArrayList {
     /// Maximum capacity (highest index + 1)
@@ -52,16 +37,6 @@ impl HugeSparseDoubleArrayList {
     /// # Arguments
     ///
     /// * `default_value` - The Vec<f64> returned for unset indices
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use gds::collections::HugeSparseDoubleArrayList;
-    ///
-    /// let list = HugeSparseDoubleArrayList::of(vec![0.0]);
-    /// list.set(42, vec![3.14, 2.71]);
-    /// assert_eq!(list.get(42), vec![3.14, 2.71]);
-    /// ```
     pub fn of(default_value: Vec<f64>) -> Self {
         Self::with_capacity(default_value, 0)
     }

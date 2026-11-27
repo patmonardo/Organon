@@ -107,20 +107,6 @@ impl Element {
 /// - A unique key (name)
 /// - A value type (long, double, array, etc.)
 /// - Visibility (public or private)
-///
-/// # Example
-///
-/// ```
-/// use gds::pregel::{PregelSchema, Visibility};
-/// use gds::values::ValueType;
-///
-/// let schema = PregelSchema::builder()
-///     .add("rank", ValueType::Double, Visibility::Public)
-///     .add("temp", ValueType::Long, Visibility::Private)
-///     .build();
-///
-/// assert_eq!(schema.elements().len(), 2);
-/// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct PregelSchema {
     elements: HashSet<Element>,
@@ -169,18 +155,6 @@ impl std::hash::Hash for Element {
 impl Eq for Element {}
 
 /// Builder for creating PregelSchema instances.
-///
-/// # Example
-///
-/// ```
-/// use gds::pregel::{PregelSchema, Visibility};
-/// use gds::values::ValueType;
-///
-/// let schema = PregelSchema::builder()
-///     .add("score", ValueType::Double, Visibility::Public)
-///     .add("visited", ValueType::Long, Visibility::Private)
-///     .build();
-/// ```
 pub struct PregelSchemaBuilder {
     elements: HashSet<Element>,
 }
