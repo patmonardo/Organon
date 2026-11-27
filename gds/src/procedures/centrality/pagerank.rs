@@ -374,17 +374,6 @@ impl<Store: GraphStoreRead + ?Sized> PageRankFacade<Store> {
     ///
     /// # Returns
     /// Memory range estimate (min/max bytes)
-    ///
-    /// # Example
-    /// ```ignore
-    /// # use std::sync::Arc;
-    /// # use gds::types::prelude::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::PageRankFacade;
-    /// let facade = PageRankFacade::new(graph);
-    /// let memory = facade.estimate_memory();
-    /// println!("Will use between {} and {} bytes", memory.min(), memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let dimensions = ConcreteGraphDimensions::of(self.graph_store.node_count(), 0);
         *PageRankMemoryEstimation

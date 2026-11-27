@@ -7,13 +7,6 @@
 //! - A `checked_*` method that returns Result<T, E>
 //! - A default `unchecked` method that panics on error (matches Java's throw behavior)
 //! - Static factory method for convenience
-//!
-//! **Usage**:
-//! ```ignore
-//! let supplier = ||| -> Result<i32, MyError> { Ok(42) };
-//! let value = supplier.get(); // Panics on error, like Java
-//! let result = supplier.checked_get(); // Returns Result
-//! ```
 
 use std::error::Error as StdError;
 

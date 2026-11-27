@@ -43,26 +43,6 @@ impl HugeSerialIndirectMergeSort {
     /// # Performance
     ///
     /// O(n log n) time, O(n) space
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// // Sort node indices by their PageRank scores
-    /// let mut node_indices = HugeLongArray::new(1_000_000);
-    /// for i in 0..1_000_000 {
-    ///     node_indices.set(i, i as i64);
-    /// }
-    ///
-    /// let page_rank_scores = compute_page_rank(); // Returns HashMap<i64, f64>
-    ///
-    /// // Sort indices by PageRank values (descending via negation)
-    /// HugeSerialIndirectMergeSort::sort(&mut node_indices, |node_id| {
-    ///     -page_rank_scores.get(&node_id).unwrap_or(&0.0)
-    /// });
-    ///
-    /// // Now node_indices[0] contains the index of the highest PageRank node
-    /// let top_node = node_indices.get(0);
-    /// ```
     pub fn sort<F>(array: &mut HugeLongArray, to_sort_value: F)
     where
         F: Fn(i64) -> f64,
@@ -81,32 +61,6 @@ impl HugeSerialIndirectMergeSort {
     /// * `size` - Number of elements to sort (can be less than array size)
     /// * `to_sort_value` - Function that maps indices to sortable double values
     /// * `temp` - Temporary buffer for merge operations (must be at least size elements)
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// // Sort node indices by degree (number of connections)
-    /// let mut node_indices = HugeLongArray::new(5_000_000);
-    /// let mut temp_buffer = HugeLongArray::new(5_000_000);
-    /// let node_degrees = compute_node_degrees(); // HashMap<i64, i64>
-    ///
-    /// // Initialize indices
-    /// for i in 0..5_000_000 {
-    ///     node_indices.set(i, i as i64);
-    /// }
-    ///
-    /// // Sort by node degree (ascending)
-    /// HugeSerialIndirectMergeSort::sort_with_buffer(
-    ///     &mut node_indices,
-    ///     5_000_000,
-    ///     |node_id| *node_degrees.get(&node_id).unwrap_or(&0) as f64,
-    ///     &mut temp_buffer,
-    /// );
-    ///
-    /// // Result: node_indices sorted by degree
-    /// // node_indices[0] = lowest degree node
-    /// // node_indices[4_999_999] = highest degree node
-    /// ```
     pub fn sort_with_buffer<F>(
         array: &mut HugeLongArray,
         size: usize,

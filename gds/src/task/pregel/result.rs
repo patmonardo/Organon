@@ -10,20 +10,6 @@ use std::sync::Arc;
 ///
 /// This is an immutable value struct containing the computed node values
 /// and metadata about the computation (iterations, convergence).
-///
-/// # Example
-///
-/// ```ignore
-/// let result = PregelResult {
-///     node_values: Arc::new(my_node_values),
-///     ran_iterations: 10,
-///     did_converge: true,
-/// };
-///
-/// if result.did_converge {
-///     println!("Converged after {} iterations", result.ran_iterations);
-/// }
-/// ```
 #[derive(Debug, Clone)]
 pub struct PregelResult {
     /// The computed node values after the Pregel computation completed.

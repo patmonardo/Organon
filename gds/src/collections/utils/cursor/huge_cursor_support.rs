@@ -18,22 +18,6 @@ use super::huge_cursor::HugeCursor;
 /// newCursor  initCursor  next()   process  (automatic)
 /// (invalid)  (invalid)  (valid)   (valid)  (cleaned)
 /// ```
-///
-/// # Example
-///
-/// ```ignore
-/// // Full array iteration
-/// let mut cursor = array.new_cursor();
-/// init_cursor(&array, &mut cursor);
-///
-/// while cursor.next() {
-///     let page = cursor.array().unwrap();
-///     for i in cursor.offset()..cursor.limit() {
-///         let value = page[i];
-///         // Process value...
-///     }
-/// }
-/// ```
 pub trait HugeCursorSupport<'a> {
     /// The type of cursor this array provides.
     type Cursor: HugeCursor<'a>;
@@ -74,17 +58,6 @@ pub trait HugeCursorSupport<'a> {
 /// # Arguments
 /// - `support`: The array providing cursor support
 /// - `cursor`: The cursor to initialize (will be modified in place)
-///
-/// # Example
-///
-/// ```ignore
-/// let mut cursor = array.new_cursor();
-/// init_cursor(&array, &mut cursor);
-///
-/// while cursor.next() {
-///     // Process data...
-/// }
-/// ```
 pub fn init_cursor<'a, S>(support: &S, cursor: &mut S::Cursor)
 where
     S: HugeCursorSupport<'a>,
@@ -112,25 +85,6 @@ where
 ///
 /// # Panics
 /// Panics if validation fails with descriptive error message.
-///
-/// # Example: Parallel Processing
-///
-/// ```ignore
-/// let total_size = array.size();
-/// let chunk_size = total_size / 4;
-///
-/// for i in 0..4 {
-///     let start = i * chunk_size;
-///     let end = if i == 3 { total_size } else { (i + 1) * chunk_size };
-///
-///     let mut cursor = array.new_cursor();
-///     init_cursor_range(&array, &mut cursor, start, end);
-///
-///     while cursor.next() {
-///         // Process chunk...
-///     }
-/// }
-/// ```
 pub fn init_cursor_range<'a, S>(support: &S, cursor: &mut S::Cursor, start: usize, end: usize)
 where
     S: HugeCursorSupport<'a>,

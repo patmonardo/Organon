@@ -785,31 +785,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
-    fn test_create_train_algorithm() {
-        let config = RandomGraphConfig {
-            node_count: 10,
-            seed: Some(42),
-            ..RandomGraphConfig::default()
-        };
-        let graph_store =
-            Arc::new(DefaultGraphStore::random(&config).expect("Failed to generate random graph"));
-        let pipeline = NodeRegressionTrainingPipeline::new();
-        let train_config = NodeRegressionPipelineTrainConfig::default();
-        let node_feature_producer =
-            NodeFeatureProducer::create(graph_store.clone(), train_config.clone());
-        let progress_tracker = Box::new(NoopProgressTracker);
-
-        let _trainer = NodeRegressionTrain::create(
-            graph_store,
-            pipeline,
-            train_config,
-            node_feature_producer,
-            progress_tracker,
-        );
-    }
-
-    #[test]
     fn test_progress_task() {
         let pipeline = NodeRegressionTrainingPipeline::new();
         let node_count = 1000;

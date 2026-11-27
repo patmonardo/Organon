@@ -43,31 +43,6 @@ impl HugeSerialObjectMergeSort {
     /// # Performance
     ///
     /// O(n log n) time, O(n) space
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// // Sort graph nodes by PageRank score
-    /// #[derive(Clone)]
-    /// struct GraphNode {
-    ///     id: i64,
-    ///     page_rank: f64,
-    ///     degree: usize,
-    ///     label: String,
-    /// }
-    ///
-    /// let mut nodes = HugeObjectArray::new(1_000_000);
-    /// // ... populate with graph nodes ...
-    ///
-    /// // Sort by PageRank (descending)
-    /// HugeSerialObjectMergeSort::sort(
-    ///     &mut nodes,
-    ///     |node| -node.page_rank // Negative for descending order
-    /// );
-    ///
-    /// // Result: nodes sorted by PageRank, highest first
-    /// println!("Top node: {}, PageRank: {}", nodes.get(0).label, nodes.get(0).page_rank);
-    /// ```
     pub fn sort<T, F>(array: &mut HugeObjectArray<T>, to_sort_value: F)
     where
         T: Clone + Default,
@@ -87,33 +62,6 @@ impl HugeSerialObjectMergeSort {
     /// * `size` - Number of elements to sort (can be less than array size)
     /// * `to_sort_value` - Function that extracts double values for comparison
     /// * `temp` - Temporary buffer for merge operations (must be at least size elements)
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// #[derive(Clone)]
-    /// struct Edge {
-    ///     source: i64,
-    ///     target: i64,
-    ///     weight: f64,
-    ///     edge_type: String,
-    /// }
-    ///
-    /// let mut edges = HugeObjectArray::new(5_000_000);
-    /// let mut temp_buffer = HugeObjectArray::new(5_000_000);
-    ///
-    /// // Sort by edge weight (ascending)
-    /// HugeSerialObjectMergeSort::sort_with_buffer(
-    ///     &mut edges,
-    ///     5_000_000,
-    ///     |edge| edge.weight,
-    ///     &mut temp_buffer,
-    /// );
-    ///
-    /// // Result: edges sorted by weight, lightest first
-    /// println!("Lightest edge: {}", edges.get(0).weight);
-    /// println!("Heaviest edge: {}", edges.get(4_999_999).weight);
-    /// ```
     pub fn sort_with_buffer<T, F>(
         array: &mut HugeObjectArray<T>,
         size: usize,

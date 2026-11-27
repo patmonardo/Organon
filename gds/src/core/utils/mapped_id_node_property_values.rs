@@ -40,16 +40,6 @@ impl MappedIdNodePropertyValues {
     /// # Arguments
     ///
     /// * `id_map` - ID map to get the node count from
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// use gds::core::utils::MappedIdNodePropertyValues;
-    /// use gds::types::graph::id_map::IdMap;
-    ///
-    /// let id_map = /* some IdMap implementation */;
-    /// let props = MappedIdNodePropertyValues::from_id_map(&id_map);
-    /// ```
     pub fn from_id_map<T: IdMap + ?Sized>(id_map: &T) -> Self {
         Self {
             node_count: id_map.node_count(),

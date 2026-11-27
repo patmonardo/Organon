@@ -17,15 +17,6 @@ use std::sync::RwLock;
 /// Feature toggle enum - defines all available toggles.
 ///
 /// Direct translation of `org.neo4j.gds.utils.GdsFeatureToggles`.
-///
-/// **Usage**:
-/// ```ignore
-/// if FeatureToggles::USE_BIT_ID_MAP.is_enabled() {
-///     // Use optimized bit ID map
-/// }
-///
-/// FeatureToggles::USE_PACKED_ADJACENCY_LIST.toggle(true);
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FeatureToggle {
     UseBitIdMap,

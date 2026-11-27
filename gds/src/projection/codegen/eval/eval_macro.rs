@@ -19,21 +19,6 @@
 
 /// The Master Projector Macro: value_type_table!
 ///
-/// Syntax:
-/// ```ignore
-/// value_type_table! {
-///     TypeName {
-///         id: <PropertyId>,
-///         value_type: <ValueType expr>,
-///         storage_hint: <StorageHint>,
-///         rust_type: <Rust type>,
-///         gross_adapter: <PropertyValues impl>,
-///         subtle_impl: <GdsValue impl>,
-///     },
-///     // ... more entries
-/// }
-/// ```
-///
 /// Each entry generates:
 /// - A module `mod <TypeName>` containing:
 ///   - `DESCRIPTOR: PropertyDescriptor`

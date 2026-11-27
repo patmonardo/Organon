@@ -9,18 +9,6 @@ use std::fmt;
 /// Configuration for Arrow-native GraphStore projection.
 ///
 /// This specifies what data to import and how to import it.
-///
-/// # Example
-///
-/// ```ignore
-/// use gds::projection::factory::arrow::ArrowProjectionConfig;
-///
-/// let config = ArrowProjectionConfig::builder()
-///     .node_table_name("nodes")
-///     .edge_table_name("edges")
-///     .concurrency(8)
-///     .build()?;
-/// ```
 #[derive(Debug, Clone)]
 pub struct ArrowProjectionConfig {
     /// Name of the node table (for multi-table sources)

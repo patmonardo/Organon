@@ -263,17 +263,6 @@ impl<Store: GraphStoreRead + ?Sized> HitsCentralityFacade<Store> {
     ///
     /// # Returns
     /// Memory range estimate (min/max bytes)
-    ///
-    /// # Example
-    /// ```ignore
-    /// # use std::sync::Arc;
-    /// # use gds::types::graph_store::DefaultGraphStore;
-    /// # let graph = Arc::new(DefaultGraphStore::empty());
-    /// # use gds::procedures::centrality::HitsCentralityFacade;
-    /// let facade = HitsCentralityFacade::new(graph);
-    /// let memory = facade.estimate_memory();
-    /// println!("Will use between {} and {} bytes", memory.min(), memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
         let concurrency = self.config.concurrency.max(1);

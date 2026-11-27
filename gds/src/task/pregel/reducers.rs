@@ -11,14 +11,6 @@ use std::fmt;
 /// Sum reducer - adds all message values together
 ///
 /// The identity element is 0.0, and messages are combined using addition.
-///
-/// # Example
-///
-/// ```ignore
-/// let reducer = SumReducer;
-/// assert_eq!(reducer.reduce(5.0, 3.0), 8.0);
-/// assert_eq!(reducer.identity(), 0.0);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SumReducer;
 
@@ -36,14 +28,6 @@ impl MessageReducer<f64> for SumReducer {
 ///
 /// The identity element is f64::MAX, and messages are combined by taking
 /// the minimum value.
-///
-/// # Example
-///
-/// ```ignore
-/// let reducer = MinReducer;
-/// assert_eq!(reducer.reduce(5.0, 3.0), 3.0);
-/// assert_eq!(reducer.identity(), f64::MAX);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MinReducer;
 
@@ -61,14 +45,6 @@ impl MessageReducer<f64> for MinReducer {
 ///
 /// The identity element is f64::MIN (the most negative finite value),
 /// and messages are combined by taking the maximum value.
-///
-/// # Example
-///
-/// ```ignore
-/// let reducer = MaxReducer;
-/// assert_eq!(reducer.reduce(5.0, 3.0), 5.0);
-/// assert_eq!(reducer.identity(), f64::MIN);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MaxReducer;
 
@@ -86,14 +62,6 @@ impl MessageReducer<f64> for MaxReducer {
 ///
 /// The identity element is 0.0, and each message increments the count by 1.
 /// The actual message value is ignored.
-///
-/// # Example
-///
-/// ```ignore
-/// let reducer = CountReducer;
-/// assert_eq!(reducer.reduce(3.0, 42.0), 4.0);  // Count goes from 3 to 4
-/// assert_eq!(reducer.identity(), 0.0);
-/// ```
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CountReducer;
 
@@ -138,16 +106,6 @@ impl Reducer {
     /// # Errors
     ///
     /// Returns an error if the string doesn't match a known reducer type
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let reducer = Reducer::parse("sum")?;
-    /// assert_eq!(reducer, Reducer::Sum);
-    ///
-    /// let reducer = Reducer::parse("MAX")?;
-    /// assert_eq!(reducer, Reducer::Max);
-    /// ```
     pub fn parse(s: &str) -> Result<Self, String> {
         match s.to_uppercase().as_str() {
             "SUM" => Ok(Reducer::Sum),
@@ -163,13 +121,6 @@ impl Reducer {
     /// # Returns
     ///
     /// The uppercase string name of the reducer
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// assert_eq!(Reducer::Sum.to_string(), "SUM");
-    /// assert_eq!(Reducer::Min.to_string(), "MIN");
-    /// ```
     pub fn to_string_repr(&self) -> &'static str {
         match self {
             Reducer::Sum => "SUM",
@@ -184,14 +135,6 @@ impl Reducer {
     /// # Returns
     ///
     /// A boxed trait object implementing MessageReducer<f64>
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let reducer = Reducer::Sum.as_trait_object();
-    /// let result = reducer.reduce(5.0, 3.0);
-    /// assert_eq!(result, 8.0);
-    /// ```
     pub fn as_trait_object(self) -> Box<dyn MessageReducer<f64>> {
         match self {
             Reducer::Sum => Box::new(SumReducer),

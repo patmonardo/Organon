@@ -927,35 +927,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
-    fn test_with_generator_billion_elements() {
-        use crate::task::concurrency::Concurrency;
-
-        // Test with 1 billion elements (this is fast with parallel creation!)
-        let size = 1_000_000_000;
-        let array = HugeLongArray::with_generator(size, Concurrency::of(8), |i| {
-            if i % 1_000_000 == 0 {
-                i as i64
-            } else {
-                0
-            }
-        });
-
-        // Check size
-        assert_eq!(array.size(), size);
-
-        // Check milestone values
-        assert_eq!(array.get(0), 0);
-        assert_eq!(array.get(1_000_000), 1_000_000);
-        assert_eq!(array.get(500_000_000), 500_000_000);
-        assert_eq!(array.get(999_000_000), 999_000_000);
-
-        // Check non-milestone values
-        assert_eq!(array.get(1), 0);
-        assert_eq!(array.get(999_999), 0);
-    }
-
-    #[test]
     fn test_with_generator_boundary_conditions() {
         use crate::task::concurrency::Concurrency;
 

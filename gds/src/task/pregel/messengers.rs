@@ -80,25 +80,6 @@ impl MessageIterator for SyncQueueMessageIterator {
 ///
 /// Uses double-buffered queues that are swapped between supersteps to ensure
 /// proper BSP semantics: messages sent in iteration N are only visible in iteration N+1.
-///
-/// # Example
-///
-/// ```ignore
-/// let mut messenger = SyncQueueMessenger::new(node_count);
-///
-/// // Iteration 0: send messages
-/// messenger.send_to(source, target, 42.0);
-///
-/// // Swap buffers for next iteration
-/// messenger.init_iteration(1);
-///
-/// // Iteration 1: receive messages
-/// let mut iter = messenger.message_iterator();
-/// messenger.init_message_iterator(&mut iter, target, false);
-/// for msg in iter {
-///     // Process messages sent in iteration 0
-/// }
-/// ```
 pub struct SyncQueueMessenger {
     state: parking_lot::RwLock<SyncQueueMessengerState>,
 }
@@ -247,22 +228,6 @@ impl MessageIterator for AsyncQueueMessageIterator {
 /// Uses single-buffered queues where messages are immediately visible.
 /// This supports asynchronous computation models where nodes can read
 /// messages sent in the same iteration.
-///
-/// # Example
-///
-/// ```ignore
-/// let mut messenger = AsyncQueueMessenger::new(node_count);
-///
-/// // Send a message
-/// messenger.send_to(source, target, 42.0);
-///
-/// // Immediately read it (async model)
-/// let mut iter = messenger.message_iterator();
-/// messenger.init_message_iterator(&mut iter, target, false);
-/// for msg in iter {
-///     // Process messages
-/// }
-/// ```
 pub struct AsyncQueueMessenger {
     queues: parking_lot::RwLock<AsyncDoubleQueues>,
 }
@@ -378,26 +343,6 @@ impl MessageIterator for ReducingMessageIterator {
 /// algorithms like PageRank where messages are summed.
 ///
 /// Uses double-buffered atomic arrays that are swapped between iterations.
-///
-/// # Example
-///
-/// ```ignore
-/// use gds::pregel::{ReducingMessenger, SumReducer};
-///
-/// let reducer = Box::new(SumReducer);
-/// let mut messenger = ReducingMessenger::new(node_count, reducer, false);
-///
-/// // Multiple messages to the same node are summed
-/// messenger.send_to(src1, target, 5.0);
-/// messenger.send_to(src2, target, 3.0);
-///
-/// messenger.init_iteration(1);
-///
-/// // Receive single reduced message (8.0)
-/// let mut iter = messenger.message_iterator();
-/// messenger.init_message_iterator(&mut iter, target, false);
-/// assert_eq!(iter.next(), Some(8.0));
-/// ```
 pub struct ReducingMessenger {
     send_array: parking_lot::RwLock<HugeAtomicDoubleArray>,
     receive_array: parking_lot::RwLock<HugeAtomicDoubleArray>,

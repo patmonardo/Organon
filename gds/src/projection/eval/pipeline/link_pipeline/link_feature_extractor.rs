@@ -200,105 +200,121 @@ impl LinkFeatureExtractor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collections::backends::vec::VecDoubleArray;
     use crate::projection::eval::pipeline::link_pipeline::link_functions::{
         CosineFeatureStep, HadamardFeatureStep,
     };
-    use crate::types::graph_store::DefaultGraphStore;
+    use crate::projection::RelationshipType;
+    use crate::types::graph_store::{DefaultGraphStore, GraphStore};
+    use crate::types::properties::node::DefaultDoubleArrayNodePropertyValues;
     use crate::types::random::RandomGraphConfig;
+    use crate::types::schema::Direction;
+    use std::sync::Arc;
 
-    fn random_graph_store(config: &RandomGraphConfig) -> DefaultGraphStore {
-        DefaultGraphStore::random(config).expect("random graph")
+    fn graph_with_features() -> Arc<dyn Graph> {
+        let mut store = DefaultGraphStore::random(&RandomGraphConfig {
+            node_count: 3,
+            relationships: vec![],
+            seed: Some(42),
+            ..RandomGraphConfig::default()
+        })
+        .unwrap()
+        .with_added_relationship_type_preserve_name(
+            RelationshipType::of("LINK"),
+            vec![
+                vec![MappedNodeId::new(1)],
+                vec![MappedNodeId::new(2)],
+                vec![],
+            ],
+            Direction::Directed,
+        )
+        .unwrap();
+
+        for (name, rows) in [
+            ("embedding", [[1.0, 2.0], [3.0, 4.0], [-1.0, 2.0]]),
+            ("direction", [[1.0, 0.0], [0.0, 1.0], [0.0, 1.0]]),
+        ] {
+            let rows = rows
+                .into_iter()
+                .map(|row| Some(row.to_vec()))
+                .collect::<Vec<_>>();
+            let values = DefaultDoubleArrayNodePropertyValues::from_collection(
+                VecDoubleArray::from(rows),
+                store.node_count(),
+            );
+            store
+                .add_node_property(store.node_labels(), name, Arc::new(values))
+                .unwrap();
+        }
+        store.graph()
+    }
+
+    fn hadamard() -> Box<dyn LinkFeatureStep> {
+        Box::new(HadamardFeatureStep::new(vec!["embedding".into()]))
+    }
+
+    fn combined_steps() -> Vec<Box<dyn LinkFeatureStep>> {
+        vec![
+            hadamard(),
+            Box::new(CosineFeatureStep::new(vec!["direction".into()])),
+        ]
     }
 
     #[test]
-    #[ignore] // FIXME: Random graph doesn't have 'prop1' property, uses 'RandomNode.random_score'
-    fn test_extractor_creation() {
-        let graph_store = random_graph_store(&RandomGraphConfig::seeded(42));
-        let graph = graph_store.graph();
+    fn extractor_uses_the_property_width() {
+        let graph = graph_with_features();
+        let extractor = LinkFeatureExtractor::of(graph.as_ref(), vec![hadamard()]);
 
-        let steps: Vec<Box<dyn LinkFeatureStep>> =
-            vec![Box::new(HadamardFeatureStep::new(
-                vec!["prop1".to_string()],
-            ))];
-
-        let extractor = LinkFeatureExtractor::of(graph.as_ref(), steps);
-
-        // Dimension should be from Hadamard appender (placeholder = 0)
-        assert_eq!(extractor.feature_dimension(), 0);
+        assert_eq!(extractor.feature_dimension(), 2);
     }
 
     #[test]
-    #[ignore] // FIXME: Random graph doesn't have 'prop1', 'prop2' properties
-    fn test_extractor_multiple_steps() {
-        let graph_store = random_graph_store(&RandomGraphConfig::seeded(42));
-        let graph = graph_store.graph();
+    fn extractor_appends_each_step_in_order() {
+        let graph = graph_with_features();
+        let extractor = LinkFeatureExtractor::of(graph.as_ref(), combined_steps());
 
-        let steps: Vec<Box<dyn LinkFeatureStep>> = vec![
-            Box::new(HadamardFeatureStep::new(vec!["prop1".to_string()])),
-            Box::new(CosineFeatureStep::new(vec!["prop2".to_string()])),
-        ];
-
-        let extractor = LinkFeatureExtractor::of(graph.as_ref(), steps);
-
-        // With placeholders, both return dimension 0 (Hadamard) and 1 (Cosine)
-        assert_eq!(extractor.feature_dimension(), 1); // 0 + 1
+        assert_eq!(extractor.feature_dimension(), 3);
+        assert_eq!(
+            extractor.extract_features_for_pair(MappedNodeId::new(1), MappedNodeId::new(2)),
+            [-3.0, 8.0, 1.0]
+        );
     }
 
     #[test]
-    #[ignore] // FIXME: Random graph doesn't have 'prop' property
-    fn test_extract_single_pair() {
-        let graph_store = random_graph_store(&RandomGraphConfig::seeded(42));
-        let graph = graph_store.graph();
+    fn extractor_computes_hadamard_for_one_pair() {
+        let graph = graph_with_features();
+        let extractor = LinkFeatureExtractor::of(graph.as_ref(), vec![hadamard()]);
 
-        let steps: Vec<Box<dyn LinkFeatureStep>> =
-            vec![Box::new(HadamardFeatureStep::new(vec!["prop".to_string()]))];
-
-        let extractor = LinkFeatureExtractor::of(graph.as_ref(), steps);
-
-        // Extract for source=0, target=1
-        let features =
-            extractor.extract_features_for_pair(MappedNodeId::new(0), MappedNodeId::new(1));
-
-        // Should return array of correct dimension (0 with placeholder)
-        assert_eq!(features.len(), extractor.feature_dimension());
+        assert_eq!(
+            extractor.extract_features_for_pair(MappedNodeId::new(0), MappedNodeId::new(1)),
+            [3.0, 8.0]
+        );
     }
 
     #[test]
-    #[ignore] // FIXME: Random graph doesn't have 'prop' property
-    fn test_is_symmetric() {
-        let graph_store = random_graph_store(&RandomGraphConfig::seeded(42));
-        let graph = graph_store.graph();
+    fn symmetric_steps_give_the_same_features_in_both_directions() {
+        let graph = graph_with_features();
+        let extractor = LinkFeatureExtractor::of(graph.as_ref(), combined_steps());
+        let source = MappedNodeId::new(0);
+        let target = MappedNodeId::new(1);
 
-        let steps: Vec<Box<dyn LinkFeatureStep>> =
-            vec![Box::new(HadamardFeatureStep::new(vec!["prop".to_string()]))];
-
-        let extractor = LinkFeatureExtractor::of(graph.as_ref(), steps);
-
-        // Most link functions are symmetric
         assert!(extractor.is_symmetric());
+        assert_eq!(
+            extractor.extract_features_for_pair(source, target),
+            extractor.extract_features_for_pair(target, source)
+        );
     }
 
     #[test]
-    #[ignore] // FIXME: Random graph doesn't have expected properties
-    fn test_feature_extraction_integration() {
-        let graph_store = random_graph_store(&RandomGraphConfig::seeded(42));
-        let graph = graph_store.graph();
+    fn batch_extraction_produces_one_row_per_relationship() {
+        let graph = graph_with_features();
+        let features = LinkFeatureExtractor::extract_features(
+            graph.as_ref(),
+            combined_steps(),
+            Concurrency::of(2),
+            &TerminationFlag::running_true(),
+        );
 
-        // Create feature extraction steps
-        let steps: Vec<Box<dyn LinkFeatureStep>> = vec![
-            Box::new(HadamardFeatureStep::new(vec!["prop1".to_string()])),
-            Box::new(CosineFeatureStep::new(vec!["prop2".to_string()])),
-        ];
-
-        // Create extractor
-        let extractor = LinkFeatureExtractor::of(graph.as_ref(), steps);
-
-        // Verify extractor setup
-        assert_eq!(extractor.link_feature_appenders.len(), 2);
-        assert_eq!(extractor.feature_dimension(), 1); // Sum of dimensions
-
-        // Extract features for a pair
-        let _features =
-            extractor.extract_features_for_pair(MappedNodeId::new(0), MappedNodeId::new(1));
+        assert_eq!(features, [vec![3.0, 8.0, 0.0], vec![-3.0, 8.0, 1.0]]);
     }
 }

@@ -34,27 +34,6 @@ pub trait MessageIterator: Iterator<Item = f64> {
 /// Provides iteration over message values received from neighboring nodes.
 /// Messages are the primary communication mechanism in Pregel, allowing
 /// vertices to exchange information between supersteps.
-///
-/// # Example (Conceptual)
-///
-/// ```ignore
-/// fn compute(&mut self, context: &mut ComputeContext<Self::Config>, messages: Messages) {
-///     // Iterate over messages
-///     for message_value in messages {
-///         // Process each message
-///     }
-///     
-///     // Check if empty
-///     if messages.is_empty() {
-///         // No messages received
-///     }
-///     
-///     // Get sender (if tracking enabled)
-///     if let Some(sender_id) = messages.sender() {
-///         // Use sender information
-///     }
-/// }
-/// ```
 pub struct Messages<I: MessageIterator> {
     iterator: I,
 }
@@ -212,22 +191,6 @@ pub trait Messenger<ITERATOR: MessageIterator>: Send + Sync {
 /// # Type Parameters
 ///
 /// - `M`: The message type to reduce (typically f64 for Pregel)
-///
-/// # Example
-///
-/// ```ignore
-/// struct SumReducer;
-///
-/// impl MessageReducer<f64> for SumReducer {
-///     fn reduce(&self, a: f64, b: f64) -> f64 {
-///         a + b
-///     }
-///
-///     fn identity(&self) -> f64 {
-///         0.0
-///     }
-/// }
-/// ```
 pub trait MessageReducer<M>: Send + Sync {
     /// Combine two messages into one.
     ///

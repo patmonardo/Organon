@@ -43,27 +43,6 @@ pub type ComputeFn<C, I> = Arc<dyn Fn(&mut ComputeContext<C, I>, &mut Messages<I
 ///
 /// * `C` - The Pregel configuration type
 /// * `I` - The message iterator type
-///
-/// # Example
-///
-/// ```ignore
-/// use gds::pregel::ForkJoinComputeStep;
-///
-/// let step = ForkJoinComputeStep::new(
-///     init_fn,
-///     compute_fn,
-///     partition,
-///     node_value,
-///     messenger,
-///     vote_bits,
-///     iteration,
-///     has_sent_message,
-///     progress_tracker,
-/// );
-///
-/// // Process the batch (may subdivide for parallelism)
-/// step.compute();
-/// ```
 pub struct ForkJoinComputeStep<C: PregelRuntimeConfig, I: MessageIterator> {
     /// Initialization function
     init_fn: InitFn<C>,

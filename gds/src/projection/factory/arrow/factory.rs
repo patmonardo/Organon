@@ -40,29 +40,6 @@ use std::sync::Arc;
 /// - **Memory-efficient**: Streaming, bounded buffers
 /// - **NOT IO**: Assumes Arrow tables already in memory
 ///
-/// # Usage
-///
-/// ```ignore
-/// use gds::projection::factory::arrow::{ArrowNativeFactory, ArrowProjectionConfig};
-/// use arrow::record_batch::RecordBatch;
-///
-/// // Assume you have Arrow tables loaded (from Parquet, CSV, etc.)
-/// let node_table: RecordBatch = ...;
-/// let edge_table: RecordBatch = ...;
-///
-/// // Create factory
-/// let factory = ArrowNativeFactory::new(node_table, edge_table);
-///
-/// // Configure import
-/// let config = ArrowProjectionConfig::builder()
-///     .concurrency(8)
-///     .log_progress(true)
-///     .build()?;
-///
-/// // Build GraphStore
-/// let graph_store = factory.build_graph_store(&config)?;
-/// ```
-///
 /// # Translation Notes
 ///
 /// Java GDS `NativeFactory`:

@@ -48,21 +48,6 @@ impl HugeMergeSort {
     ///
     /// O(n log n) with parallel speedup based on available cores.
     /// Memory: O(n) for temporary buffer.
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// // Sort billion-element array with 8 workers
-    /// let mut node_ids = HugeLongArray::new(1_000_000_000);
-    /// // ... populate with unsorted node IDs ...
-    ///
-    /// let concurrency = Concurrency::of(8);
-    /// HugeMergeSort::sort(&mut node_ids, concurrency);
-    ///
-    /// // Array is now sorted in ascending order
-    /// println!("Smallest: {}", node_ids.get(0));
-    /// println!("Largest: {}", node_ids.get(node_ids.size() - 1));
-    /// ```
     pub fn sort(array: &mut HugeLongArray, concurrency: Concurrency) {
         let size = array.size();
         if size <= 1 {

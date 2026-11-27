@@ -27,19 +27,6 @@ type MasterComputeFn<C> = Arc<dyn Fn(&mut MasterComputeContext<C>) -> bool + Sen
 ///    - Run master compute (convergence check)
 ///    - Check if converged
 /// 3. Return results
-///
-/// # Example
-///
-/// ```ignore
-/// use gds::pregel::Pregel;
-///
-/// let pregel = Pregel::new(graph, config, schema, init_fn, compute_fn, messenger, None);
-/// let result = pregel.run();
-///
-/// if result.did_converge {
-///     println!("Converged after {} iterations", result.ran_iterations);
-/// }
-/// ```
 pub struct Pregel<C: PregelRuntimeConfig + Clone, I: MessageIterator> {
     /// Configuration for this computation
     config: C,
@@ -200,14 +187,6 @@ impl<C: PregelRuntimeConfig + Clone, I: MessageIterator> Pregel<C, I> {
     /// # Returns
     ///
     /// `PregelResult` containing computed node values and execution metadata.
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let result = pregel.run();
-    /// println!("Ran {} iterations", result.ran_iterations);
-    /// println!("Converged: {}", result.did_converge);
-    /// ```
     pub fn run(mut self) -> PregelResult {
         let mut did_converge = false;
 

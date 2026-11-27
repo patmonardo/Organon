@@ -148,13 +148,6 @@ impl GraphStoreConfig {
     ///
     /// Uses the store's properties config to select the appropriate backend,
     /// with adaptive selection based on element count if enabled.
-    ///
-    /// # Example
-    /// ```ignore
-    /// let config = GraphStoreConfig::default();
-    /// let node_config: CollectionsConfig<i64> = config.node_collections_config(1_000_000);
-    /// // Uses Vec backend for 1M elements
-    /// ```
     pub fn node_collections_config<T>(&self, element_count: usize) -> CollectionsConfig<T> {
         let backend = self.select_backend(self.properties.default_node_backend, element_count);
 

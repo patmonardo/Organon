@@ -68,15 +68,6 @@ impl ExceptionUtil {
     /// In Rust, all errors are "checked" in the sense that they must be
     /// handled via Result. This method provides Java compatibility by
     /// panicking (which is Rust's equivalent of throwing an unchecked exception).
-    ///
-    /// Typical usage:
-    /// ```ignore
-    /// catch (Throwable e) {
-    ///     // common code
-    ///     throwIfUnchecked(e);
-    ///     throw new RuntimeException(e);
-    /// }
-    /// ```
     pub fn throw_if_unchecked<E: StdError>(error: E) -> ! {
         panic!("{}", error)
     }

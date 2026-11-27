@@ -16,19 +16,6 @@ use crate::types::ValueType;
 /// - Export scenarios where original IDs are required
 /// - Result formatting that needs to reference source graph IDs
 /// - Algorithms that track nodes by their database identifiers
-///
-/// # Examples
-///
-/// ```ignore
-/// use gds::core::utils::OriginalIdNodePropertyValues;
-/// use gds::types::graph::id_map::IdMap;
-///
-/// let id_map = /* some IdMap implementation */;
-/// let props = OriginalIdNodePropertyValues::from_id_map(&id_map);
-///
-/// // Property value is the original ID from the source graph
-/// let original_id = props.long_value(42).unwrap();
-/// ```
 pub struct OriginalIdNodePropertyValues {
     to_original_node_id: Box<dyn Fn(u64) -> Option<i64> + Send + Sync>,
     node_count: usize,
@@ -49,16 +36,6 @@ impl OriginalIdNodePropertyValues {
     /// # Arguments
     ///
     /// * `id_map` - ID map used to map node IDs to their original IDs
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// use gds::core::utils::OriginalIdNodePropertyValues;
-    /// use gds::types::graph::id_map::IdMap;
-    ///
-    /// let id_map = /* some IdMap implementation */;
-    /// let props = OriginalIdNodePropertyValues::from_id_map(&id_map);
-    /// ```
     pub fn from_id_map<T: IdMap + ?Sized>(id_map: &T) -> Self {
         // Capture the original IDs at creation time to avoid lifetime issues
         let node_count = id_map.node_count();

@@ -45,16 +45,6 @@ pub struct Element {
     ///
     /// If set, Pregel will attempt to initialize this property from the
     /// specified PropertyStore property during initialization.
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// Element {
-    ///     property_key: "rank",
-    ///     property_source: Some("seed_rank"),  // Initialize from PropertyStore
-    ///     // ...
-    /// }
-    /// ```
     pub property_source: Option<String>,
 }
 
@@ -245,15 +235,6 @@ impl PregelSchemaBuilder {
     ///
     /// * `property_key` - The Pregel property key
     /// * `source_key` - The PropertyStore property key to read from
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let schema = PregelSchema::builder()
-    ///     .add("rank", ValueType::Double, Visibility::Public)
-    ///     .with_property_source("rank", "seed_rank")  // Initialize from PropertyStore
-    ///     .build();
-    /// ```
     pub fn with_property_source(
         mut self,
         property_key: impl Into<String>,

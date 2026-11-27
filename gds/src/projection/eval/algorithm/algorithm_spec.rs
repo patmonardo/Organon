@@ -30,22 +30,6 @@ use super::{ComputationResult, ExecutionContext, ExecutionMode, ValidationConfig
 /// - No separate Factory (algorithms create themselves)
 /// - No separate Consumer (consume_result method)
 /// - Config parsing via parse_config method
-///
-/// **Usage Pattern**:
-/// ```ignore
-/// struct PageRankAlgorithm {
-///     graph_name: String,
-///     config: PageRankConfig,
-/// }
-///
-/// impl AlgorithmSpec for PageRankAlgorithm {
-///     type Output = Vec<(MappedNodeId, f64)>;
-///
-///     fn name(&self) -> &str { "pagerank" }
-///     fn graph_name(&self) -> &str { &self.graph_name }
-///     // ... implement other methods
-/// }
-/// ```
 pub trait AlgorithmSpec: Send + Sync {
     /// Algorithm output type
     ///

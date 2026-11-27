@@ -26,38 +26,6 @@ use super::{PregelRuntimeConfig, PregelSchema};
 /// - Sends messages to neighbors or any node (if ID is known)
 /// - Can vote to halt (stop receiving compute calls)
 ///
-/// # Example: PageRank
-///
-/// ```ignore
-/// use gds::pregel::{PregelComputation, ComputeContext, Messages};
-///
-/// struct PageRank {
-///     damping_factor: f64,
-/// }
-///
-/// impl PregelComputation for PageRank {
-///     type Config = PageRankConfig;
-///
-///     fn init(&mut self, context: &mut InitContext<Self::Config>) {
-///         let initial_value = 1.0 / context.node_count() as f64;
-///         context.set_node_value(initial_value);
-///     }
-///
-///     fn compute(&mut self, context: &mut ComputeContext<Self::Config>, messages: Messages) {
-///         let sum: f64 = messages.iter().sum();
-///         let new_rank = (1.0 - self.damping_factor) + self.damping_factor * sum;
-///
-///         context.set_node_value(new_rank);
-///
-///         // Send rank / degree to all neighbors
-///         let degree = context.degree();
-///         if degree > 0 {
-///             context.send_to_neighbors(new_rank / degree as f64);
-///         }
-///     }
-/// }
-/// ```
-///
 /// # References
 ///
 /// - [Pregel Paper](https://kowshik.github.io/JPregel/pregel_paper.pdf)
@@ -91,20 +59,6 @@ pub trait PregelComputation {
     /// # Arguments
     ///
     /// * `context` - Provides access to node properties and configuration
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// fn init(&mut self, context: &mut InitContext<Self::Config>) {
-    ///     // Initialize all nodes to 1.0
-    ///     context.set_node_value(1.0);
-    ///
-    ///     // Or use a node property as initial value
-    ///     if let Some(initial) = context.node_property("seed_value") {
-    ///         context.set_node_value(initial);
-    ///     }
-    /// }
-    /// ```
     fn init(&mut self, _context: &mut InitContext<Self::Config>) {
         // Default: no initialization
     }
@@ -135,33 +89,6 @@ pub trait PregelComputation {
     ///
     /// * `context` - API for interacting with the framework (send messages, get/set values, etc.)
     /// * `messages` - Iterator over messages received in the previous superstep
-    ///
-    /// # Example: Connected Components
-    ///
-    /// ```ignore
-    /// fn compute<I: MessageIterator>(
-    ///     &mut self,
-    ///     context: &mut ComputeContext<Self::Config>,
-    ///     messages: &mut Messages<I>
-    /// ) {
-    ///     let current_component = context.node_value();
-    ///
-    ///     // Find minimum component ID from messages
-    ///     let min_component = messages
-    ///         .map(|msg| msg as i64)
-    ///         .min()
-    ///         .unwrap_or(current_component);
-    ///
-    ///     // If we found a smaller component, propagate it
-    ///     if min_component < current_component {
-    ///         context.set_node_value(min_component);
-    ///         context.send_to_neighbors(min_component as f64);
-    ///     } else {
-    ///         // No change, vote to halt
-    ///         context.vote_to_halt();
-    ///     }
-    /// }
-    /// ```
     fn compute<I: MessageIterator>(
         &mut self,
         context: &mut ComputeContext<Self::Config, I>,
@@ -224,17 +151,6 @@ pub trait BasePregelComputation {
     /// The schema describes the node property layout. A node property can be composed of
     /// multiple primitive values (long, double) as well as arrays of those. Each part of
     /// that composite schema is named by a unique key.
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// fn schema(&self, config: &Self::Config) -> PregelSchema {
-    ///     PregelSchema::builder()
-    ///         .add("rank", ValueType::Double, Visibility::Public)
-    ///         .add("temp", ValueType::Long, Visibility::Private)
-    ///         .build()
-    /// }
-    /// ```
     fn schema(&self, config: &Self::Config) -> PregelSchema;
 
     /// The master compute method is called exactly once after every superstep.

@@ -252,15 +252,6 @@ impl<Store: GraphStoreRead + ?Sized> ClosenessCentralityFacade<Store> {
     ///
     /// # Returns
     /// Memory range estimate (min/max bytes)
-    ///
-    /// # Example
-    /// ```ignore
-    /// # let graph = Graph::default();
-    /// # use gds::procedures::centrality::ClosenessCentralityFacade;
-    /// let facade = ClosenessCentralityFacade::new(graph);
-    /// let memory = facade.estimate_memory();
-    /// println!("Will use between {} and {} bytes", memory.min(), memory.max());
-    /// ```
     pub fn estimate_memory(&self) -> MemoryRange {
         let node_count = self.graph_store.node_count();
 

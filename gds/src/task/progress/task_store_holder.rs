@@ -117,12 +117,20 @@ impl TaskStoreHolder {
 }
 
 #[cfg(test)]
+pub(super) fn lock_task_store_holder_for_test() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::task::progress::{JobId, Task};
 
     #[test]
     fn test_get_task_store_creates_new() {
+        let _guard = lock_task_store_holder_for_test();
         let db_name = "test_db_creates_new";
         TaskStoreHolder::purge(db_name);
 
@@ -140,6 +148,7 @@ mod tests {
 
     #[test]
     fn test_get_task_store_returns_same_instance() {
+        let _guard = lock_task_store_holder_for_test();
         let db_name = "test_db_same_instance";
         TaskStoreHolder::purge(db_name);
 
@@ -152,6 +161,7 @@ mod tests {
 
     #[test]
     fn test_database_name_normalization() {
+        let _guard = lock_task_store_holder_for_test();
         let db_name_base = "test_normalization_db";
         TaskStoreHolder::purge(db_name_base);
 
@@ -166,6 +176,7 @@ mod tests {
 
     #[test]
     fn test_multiple_databases() {
+        let _guard = lock_task_store_holder_for_test();
         let db1 = "test_multi_db1";
         let db2 = "test_multi_db2";
         let db3 = "test_multi_db3";
@@ -190,6 +201,7 @@ mod tests {
 
     #[test]
     fn test_purge_removes_database() {
+        let _guard = lock_task_store_holder_for_test();
         let db1 = "test_purge_db1";
         let db2 = "test_purge_db2";
 
@@ -216,12 +228,14 @@ mod tests {
 
     #[test]
     fn test_purge_nonexistent_database() {
+        let _guard = lock_task_store_holder_for_test();
         // Should not panic
         TaskStoreHolder::purge("nonexistent_totally_unique_db_xyz");
     }
 
     #[test]
     fn test_database_names() {
+        let _guard = lock_task_store_holder_for_test();
         let db1 = "test_names_alpha";
         let db2 = "test_names_beta";
         let db3 = "test_names_gamma";
@@ -242,39 +256,49 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
     fn test_concurrent_access() {
+        let _guard = lock_task_store_holder_for_test();
+        use std::sync::Barrier;
         use std::thread;
 
-        let db_name = "test_concurrent_unique_db";
+        let db_name = "test_holder_concurrent";
         TaskStoreHolder::purge(db_name);
 
-        let mut handles = vec![];
+        let worker_count = 10;
+        let start = Barrier::new(worker_count);
+        let stores = thread::scope(|scope| {
+            let start = &start;
+            let workers: Vec<_> = (0..worker_count)
+                .map(|worker| {
+                    scope.spawn(move || {
+                        start.wait();
+                        let store = TaskStoreHolder::get_task_store(db_name);
+                        store.store(
+                            format!("user{worker}"),
+                            JobId::new(),
+                            Task::new(format!("Task {worker}"), vec![]),
+                        );
+                        store
+                    })
+                })
+                .collect();
+            workers
+                .into_iter()
+                .map(|worker| worker.join().unwrap())
+                .collect::<Vec<_>>()
+        });
 
-        // Spawn multiple threads trying to get the same store
-        for i in 0..10 {
-            let db_clone = db_name.to_string();
-            let handle = thread::spawn(move || {
-                let store = TaskStoreHolder::get_task_store(&db_clone);
-                let job_id = JobId::new();
-                let task = Task::new(format!("Task {}", i), vec![]);
-                store.store(format!("user{}", i), job_id, task);
-            });
-            handles.push(handle);
-        }
-
-        // Wait for all threads
-        for handle in handles {
-            handle.join().unwrap();
-        }
-
-        // Should have all 10 tasks
         let store = TaskStoreHolder::get_task_store(db_name);
-        assert_eq!(store.task_count(), 10);
+        TaskStoreHolder::purge(db_name);
+        assert!(stores
+            .iter()
+            .all(|worker_store| Arc::ptr_eq(worker_store, &store)));
+        assert_eq!(store.task_count(), worker_count);
     }
 
     #[test]
     fn test_store_isolation() {
+        let _guard = lock_task_store_holder_for_test();
         let db1 = "test_isolation_db1";
         let db2 = "test_isolation_db2";
 

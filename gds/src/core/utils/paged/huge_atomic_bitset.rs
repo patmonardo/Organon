@@ -43,30 +43,6 @@ const NUM_BITS: usize = 64; // 64 bits per i64 word
 /// Bit-level set/get operations are atomic and thread-safe; aggregate and iteration helpers
 /// (e.g. `for_each_set_bit`, `cardinality`, `all_set`) require that no concurrent modifications
 /// occur.
-///
-/// # Example
-///
-/// ```ignore
-/// use gds::collections::HugeAtomicBitSet;
-///
-/// // Bitset for tracking visited nodes in parallel BFS
-/// let node_count = 1_000_000_000;
-/// let visited = HugeAtomicBitSet::new(node_count);
-///
-/// // Thread-safe concurrent access
-/// std::thread::scope(|s| {
-///     for worker_id in 0..8 {
-///         s.spawn(|| {
-///             for node_id in (worker_id..node_count).step_by(8) {
-///                 if !visited.get_and_set(node_id) {
-///                     // First thread to visit this node
-///                     process_node(node_id);
-///                 }
-///             }
-///         });
-///     }
-/// });
-/// ```
 pub struct HugeAtomicBitSet {
     bits: HugeAtomicLongArray,
     num_bits: usize,
@@ -102,12 +78,6 @@ impl HugeAtomicBitSet {
     /// # Returns
     ///
     /// New atomic bitset instance
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let visited = HugeAtomicBitSet::new(1_000_000);
-    /// ```
     pub fn new(size: usize) -> Self {
         let words_size = BitUtil::ceil_div(size, NUM_BITS);
         let remainder = size % NUM_BITS;
@@ -301,17 +271,6 @@ impl HugeAtomicBitSet {
     /// - Implement atomic locks on graph regions
     /// - Coordinate parallel algorithm phases
     /// - Detect first-time visitation in concurrent traversal
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// // Claim exclusive processing rights to a node
-    /// let was_already_claimed = bitset.get_and_set(node_id);
-    /// if !was_already_claimed {
-    ///     // First thread to claim this node - process it
-    ///     process_node_exclusively(node_id);
-    /// }
-    /// ```
     ///
     /// # Panics
     ///
