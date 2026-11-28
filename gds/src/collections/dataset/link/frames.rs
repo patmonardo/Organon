@@ -2,38 +2,59 @@
 //!
 //! | Frame | Contents |
 //! |---|---|
-//! | `lazyframe` | The deferred Polars computation serialized in a binary `bytes` column. |
+//! | `computation` | The deferred Polars computation serialized in a binary `bytes` column. |
+//! | `properties` | The property table of a materialized LinkColumn, when present. |
 
-use super::component::Link;
+use super::{component::Link, data::LinkData, object::LinkColumn};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::{plan_frame, plan_from};
 use crate::collections::dataset::core::frame::{
     ConceptDriver, ConceptFrames, FrameError, FrameSchema,
 };
 
-const LAZYFRAME: &str = "lazyframe";
+const COMPUTATION: &str = "computation";
+const PROPERTIES: &str = "properties";
 
 impl ConceptDriver for Link {
     const CONCEPT: &'static str = "link";
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::closed(
-            LAZYFRAME,
+            COMPUTATION,
             [("bytes", DataType::Binary)],
         )]
     }
 
+    fn optional_schemas() -> Vec<FrameSchema> {
+        vec![FrameSchema::open(
+            PROPERTIES,
+            [
+                ("id", DataType::String),
+                ("source", DataType::String),
+                ("target", DataType::String),
+            ],
+        )]
+    }
+
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        Ok(ConceptFrames::new().with(
-            LAZYFRAME,
+        let mut frames = ConceptFrames::new().with(
+            COMPUTATION,
             plan_frame(&self.lazyframe().plan(), Self::CONCEPT)?,
-        ))
+        );
+        if let Some(column) = self.column() {
+            frames = frames.with(PROPERTIES, column.dataframe().clone());
+        }
+        Ok(frames)
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        Ok(Self::new(
-            plan_from(frames, Self::CONCEPT, LAZYFRAME)?.lazy(),
-        ))
+        let mut link = Self::new(plan_from(frames, Self::CONCEPT, COMPUTATION)?.lazy());
+        if let Some(table) = frames.get(PROPERTIES) {
+            let column = LinkColumn::from_dataframe(table.clone())
+                .map_err(|error| FrameError::refused(Self::CONCEPT, error.to_string()))?;
+            link.set_data(Some(LinkData::from_column(column)));
+        }
+        Ok(link)
     }
 }

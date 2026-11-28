@@ -63,9 +63,10 @@ use crate::collections::dataset::logic_frame::{
     lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
 };
 use crate::collections::dataset::meta_frame::{
-    MetaFrame, MetaFrameError, MetaFrameMaterialization, PersistentModel,
+    MetaFrame, MetaFrameError, MetaFrameMaterialization,
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::component::Model;
 use crate::collections::dataset::plan::prep::{JudgmentInput, StructureRequirement, Subject};
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
@@ -77,18 +78,12 @@ use crate::collections::io::parquet;
 /// The hidden folder inside a dot.
 pub const FRAME_DIR: &str = ".frame";
 
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
 /// The three Frames and the folders of each triad.
 const LAYOUT: [(&str, &[&str]); 3] = [
     ("bf", &["node", "link", "path"]),
     ("mf", &["model", "feature", "plan"]),
-    ("lf", &["corpus", "language", "logic"]),
-];
-
-const LEGACY_LAYOUT: [(&str, &[&str]); 3] = [
-    ("bf", &["dataframe", "lazyframe", "plan"]),
-    ("mf", &["model", "feature", "plan", "image"]),
     ("lf", &["corpus", "language", "logic"]),
 ];
 
@@ -338,7 +333,6 @@ pub struct StageEntry {
 #[derive(Debug, Clone)]
 pub struct FrameFolder {
     frame: PathBuf,
-    version: u32,
 }
 
 /// A checked, read-only view of a persisted dot. Build it with
@@ -427,32 +421,29 @@ impl FrameFolder {
     pub fn open(dot: impl AsRef<Path>) -> Result<Self, FrameFolderError> {
         let frame = dot.as_ref().join(FRAME_DIR);
         let manifest = frame.join("frame.parquet");
-        let version = if manifest.exists() {
+        if manifest.exists() {
             let found = parquet::read_table(&manifest)?;
             let versions = u64s(&found, "version")?;
-            let version = match versions.first().copied().flatten() {
-                Some(1) => 1,
-                Some(value) if value == VERSION as u64 => VERSION,
+            match versions.first().copied().flatten() {
+                Some(value) if value == VERSION as u64 => {},
                 Some(value) => return Err(FrameFolderError::Version { found: value as u32 }),
                 None => return Err(FrameFolderError::Malformed {
                     path: manifest,
                     reason: "the manifest has no layout version".into(),
                 }),
-            };
-            let layout = if version == 1 { &LEGACY_LAYOUT } else { &LAYOUT };
+            }
             let (levels, concepts) = (strings(&found, "level")?, strings(&found, "concept")?);
             let stored: Vec<(String, String)> = levels
                 .into_iter()
                 .zip(concepts)
                 .map(|(level, concept)| (level.unwrap_or_default(), concept.unwrap_or_default()))
                 .collect();
-            if stored != layout_rows(layout) || versions.iter().any(|v| *v != Some(version as u64)) {
+            if stored != layout_rows(&LAYOUT) || versions.iter().any(|v| *v != Some(VERSION as u64)) {
                 return Err(FrameFolderError::Malformed {
                     path: manifest,
                     reason: "the stored layout does not match its version".into(),
                 });
             }
-            version
         } else {
             for (level, components) in LAYOUT {
                 for component in components {
@@ -471,22 +462,8 @@ impl FrameFolder {
                 ],
             )?;
             parquet::write_table(&manifest, &GDSDataFrame::new(table))?;
-            VERSION
-        };
-        Ok(Self { frame, version })
-    }
-
-    fn stored_concept<'a>(&self, level: &'a str, concept: &'a str) -> (&'a str, &'a str) {
-        if self.version == 1 {
-            match (level, concept) {
-                ("bf", "node") => return ("bf", "dataframe"),
-                ("bf", "link") => return ("bf", "lazyframe"),
-                ("bf", "path") => return ("bf", "plan"),
-                ("history", "image") => return ("mf", "image"),
-                _ => {}
-            }
         }
-        (level, concept)
+        Ok(Self { frame })
     }
 
     /// The `.frame/` directory.
@@ -495,7 +472,6 @@ impl FrameFolder {
     }
 
     fn file(&self, frame: &str, folder: &str, stage: usize, extension: &str) -> PathBuf {
-        let (frame, folder) = self.stored_concept(frame, folder);
         self.frame
             .join(frame)
             .join(folder)
@@ -765,16 +741,26 @@ impl FrameFolder {
                 frame,
             )?;
         }
+        for schema in D::optional_schemas() {
+            let name = schema.name();
+            if frames.get(name).is_none() {
+                let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+                match fs::remove_file(path) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(error) => return Err(error.into()),
+                }
+            }
+        }
         if D::object_frame_index().is_some() {
             let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
             for old in self.concept_frame_files::<D>(level, stage)? {
                 if !current.contains(&old) { fs::remove_file(old)?; }
             }
         }
-        let (level, concept) = self.stored_concept(level, D::CONCEPT);
         Ok(ConceptPrint {
             level: level.to_string(),
-            concept: concept.to_string(),
+            concept: D::CONCEPT.to_string(),
             fingerprint: frames.fingerprint(),
         })
     }
@@ -789,7 +775,7 @@ impl FrameFolder {
         Ok(D::from_frames(&self.concept_frames::<D>(level, stage)?)?)
     }
 
-    /// The frames of a Concept as stored: fixed tables plus indexed Object Frames.
+    /// The frames of a Concept as stored: fixed tables and any indexed Object Frames.
     pub fn concept_frames<D: ConceptDriver>(
         &self,
         level: &str,
@@ -797,11 +783,20 @@ impl FrameFolder {
     ) -> Result<ConceptFrames, FrameFolderError> {
         let mut frames = ConceptFrames::new();
         for schema in D::schemas() {
-            let path = self.file(level, D::CONCEPT, stage, &format!("{}.parquet", schema.name()));
-            if !path.exists() {
-                return Err(FrameFolderError::Missing { path });
+            let name = schema.name();
+            let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+            if path.exists() {
+                frames = frames.with(name, parquet::read_table(&path)?);
+                continue;
             }
-            frames = frames.with(schema.name(), parquet::read_table(&path)?);
+            return Err(FrameFolderError::Missing { path });
+        }
+        for schema in D::optional_schemas() {
+            let name = schema.name();
+            let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+            if path.exists() {
+                frames = frames.with(name, parquet::read_table(&path)?);
+            }
         }
         if let Some(index) = D::object_frame_index() {
             let path = self.file(level, D::CONCEPT, stage, &format!("{index}.parquet"));
@@ -1076,14 +1071,9 @@ impl FrameFolder {
     }
 
     /// The Persistent Model a stage left: its Model, Form and evidenced essence.
-    pub fn read_model(&self, stage: usize) -> Result<PersistentModel, FrameFolderError> {
+    pub fn read_model(&self, stage: usize) -> Result<Model, FrameFolderError> {
         let model: ModelFrames = self.read_concept("mf", stage)?;
-        Ok(PersistentModel {
-            spec: model.spec,
-            schema: model.schema,
-            essence: model.essence,
-            seed_force: model.seed_force,
-        })
+        Ok(model.into_model())
     }
 
     /// The standing of the Model's seed against the Model's input, as the stage stored it (`None` if none was recorded; `Err` is the
@@ -1192,10 +1182,9 @@ impl FrameFolder {
                 expected.extend([("lf", "corpus"), ("lf", "language"), ("lf", "logic")]);
             }
             for (level, concept) in &expected {
-                let (stored_level, stored_concept) = self.stored_concept(level, concept);
                 let recorded = prints
                     .iter()
-                    .find(|p| p.level == stored_level && p.concept == stored_concept)
+                    .find(|p| p.level == *level && p.concept == *concept)
                     .ok_or_else(|| FrameFolderError::Malformed {
                         path: self.concepts_path(index),
                         reason: format!("no fingerprint was recorded for `{level}/{concept}`"),
@@ -1240,8 +1229,7 @@ impl FrameFolder {
                 .iter()
                 .find(|print| {
                     !expected.iter().any(|(level, concept)| {
-                        let (level, concept) = self.stored_concept(level, concept);
-                        level == print.level && concept == print.concept
+                        *level == print.level && *concept == print.concept
                     })
                 })
             {
@@ -1341,7 +1329,7 @@ impl FrameFolder {
 #[derive(Debug, Clone)]
 pub struct Resumed {
     pub stage: usize,
-    pub model: PersistentModel,
+    pub model: Model,
     pub appearance: Dataset,
     restored: Restored,
 }
@@ -2597,7 +2585,7 @@ mod tests {
 
         // Another frame in place of the appearance.
         let other = tbl_def!((value: i64 => [9, 9, 9]), (double: i64 => [9, 9, 9])).expect("frame");
-        parquet::write_table(&folder.file("bf", "node", 0, "dataframe.parquet"), &other)
+        parquet::write_table(&folder.file("bf", "node", 0, "properties.parquet"), &other)
             .expect("tamper");
         assert!(matches!(
             folder.verify(),
@@ -2610,11 +2598,12 @@ mod tests {
 
         // A stage with a file missing.
         parquet::write_table(
-            &folder.file("bf", "node", 0, "dataframe.parquet"),
+            &folder.file("bf", "node", 0, "properties.parquet"),
             stage.appearance().table(),
         )
         .expect("restore");
         folder.verify().expect("restored");
+
         fs::remove_file(folder.file("history", "image", 0, "provenance.parquet")).expect("remove");
         assert!(matches!(
             folder.verify(),
@@ -4129,6 +4118,41 @@ mod tests {
             )
             .unwrap();
         assert_eq!(filtered.result().components, [a.get(), b.get(), c.get(), isolated.get()]);
+    }
+
+    #[test]
+    fn link_property_table_round_trips_and_is_removed_when_the_stage_is_rewritten() {
+        use crate::collections::dataset::link::object::LinkColumn;
+
+        let table = tbl_def!(
+            (id: ["ab", "bc"]),
+            (source: ["a", "b"]),
+            (target: ["b", "c"]),
+            (weight: i64 => [2, 3]),
+        )
+        .unwrap();
+        let link = Link::from_column(LinkColumn::from_dataframe(table).unwrap());
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).unwrap();
+        let written = folder.write_concept_files("bf", 0, &link).unwrap();
+        let properties = folder.file("bf", "link", 0, "properties.parquet");
+        assert!(properties.is_file());
+        assert_eq!(folder.stored_print::<Link>("bf", 0).unwrap(), written.fingerprint);
+
+        let mut restored = folder.read_concept::<Link>("bf", 0).unwrap();
+        assert_eq!(restored.column().unwrap().get(1).unwrap().target(), "c");
+        assert!(restored.find("b", 0, None).unwrap());
+        let value = restored.current_record(0).unwrap();
+        assert_eq!(value.id(), "bc");
+        assert!(matches!(
+            value.property("weight").unwrap(),
+            crate::collections::dataframe::pl::AnyValue::Int64(3)
+        ));
+
+        let deferred = Link::new(link.lazyframe().clone());
+        folder.write_concept_files("bf", 0, &deferred).unwrap();
+        assert!(!properties.exists());
+        assert!(folder.read_concept::<Link>("bf", 0).unwrap().column().is_none());
     }
 
     #[test]

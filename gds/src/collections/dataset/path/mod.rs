@@ -3,6 +3,7 @@
 pub mod component;
 mod frames;
 pub mod object;
+pub mod walk;
 
 pub mod match_operation;
 pub mod pattern;

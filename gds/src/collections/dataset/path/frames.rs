@@ -4,6 +4,7 @@
 //! | Frame | Contents |
 //! |---|---|
 //! | `plan` | Lowered Polars execution plan. |
+//! | `properties`, `steps` | Saved walks and their ordered references within a Mark. |
 //! | `managed`, `match` | Managed-object version, graph presence, and matching options. |
 //! | `graph_nodes`, `graph_links` | Source scan plans when a graph is bound. |
 //! | `patterns` | Ordered Pattern definitions. |
@@ -14,6 +15,7 @@
 //! followed by `config`, `labels`, `properties`, `expressions`, and
 //! the applicable `appearance`, `plan`, or `data` suffix.
 
+use super::walk;
 use super::{
     component::Path,
     pattern::{Pattern, PatternElement},
@@ -52,6 +54,9 @@ impl ConceptDriver for Path {
     fn schemas() -> Vec<FrameSchema> {
         vec![bytes_schema(PLAN)]
     }
+    fn optional_schemas() -> Vec<FrameSchema> {
+        walk::schemas()
+    }
     fn object_frame_index() -> Option<&'static str> {
         Some(OBJECTS)
     }
@@ -62,7 +67,7 @@ impl ConceptDriver for Path {
             && self.patterns().patterns().is_empty()
             && !self.optional_match()
         {
-            return Ok(frames);
+            return walk::write(frames, self.walks());
         }
         frames = frames.with(
             MANAGED,
@@ -210,7 +215,7 @@ impl ConceptDriver for Path {
             .map(str::to_owned)
             .collect();
         frames = frames.with(OBJECTS, Table::new(CONCEPT).text("name", names).build()?);
-        Ok(frames)
+        walk::write(frames, self.walks())
     }
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
@@ -455,6 +460,12 @@ impl ConceptDriver for Path {
                 "object frame index does not match the managed objects",
             ));
         }
+        path.walks = walk::read(frames)?;
+        for schema in Self::optional_schemas() {
+            if frames.get(schema.name()).is_some() {
+                expected.insert(schema.name().to_owned());
+            }
+        }
         if frames.names().any(|name| !expected.contains(name)) {
             return Err(FrameError::refused(
                 CONCEPT,
@@ -465,6 +476,10 @@ impl ConceptDriver for Path {
     }
 
     fn graph_sources(frames: &ConceptFrames, view: &str) -> Result<GraphSources, FrameError> {
+        if view == "walks" {
+            Self::check(frames)?;
+            return walk::graph_sources(frames);
+        }
         if view != "definition" {
             return Err(FrameError::refused(
                 CONCEPT,

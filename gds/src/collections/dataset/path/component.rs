@@ -4,20 +4,27 @@ use super::{
     match_operation::{Match, MatchRow},
     pattern::{error, Pattern, PatternValue},
     patterns::Patterns,
+    walk::PathWalk,
 };
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::{GDSDataFrame, GDSIrPlan, GDSPlan};
-use crate::collections::dataset::base_frame::graph_source::GraphSources;
+use crate::collections::dataset::base_frame::{
+    data_resolver::DataResolver, graph_source::GraphSources,
+};
+use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::node::component::Node;
 
-/// Owns the lowered execution plan of a BaseFrame stage.
+use std::collections::BTreeMap;
+
+/// Owns execution, MATCH definitions, and saved walks for a BaseFrame stage.
 #[derive(Clone)]
 pub struct Path {
     plan: GDSPlan,
     sources: Option<GraphSources>,
     operation: Match,
     initialized: bool,
+    pub(super) walks: BTreeMap<String, PathWalk>,
 }
 
 impl Path {
@@ -27,7 +34,23 @@ impl Path {
             sources: None,
             operation: Match::default(),
             initialized: false,
+            walks: BTreeMap::new(),
         }
+    }
+
+    pub fn walks(&self) -> &BTreeMap<String, PathWalk> {
+        &self.walks
+    }
+
+    pub fn add_walk(&mut self, walk: PathWalk) -> Result<(), FrameError> {
+        if self.walks.contains_key(walk.id()) {
+            return Err(FrameError::refused(
+                "path",
+                format!("duplicate walk ID {}", walk.id()),
+            ));
+        }
+        self.walks.insert(walk.id().to_owned(), walk);
+        Ok(())
     }
 
     pub fn from_link(link: &Link) -> Self {
@@ -93,6 +116,16 @@ impl Path {
             self.operation.reset();
         }
         self.operation.verify()?;
+        self.initialized = true;
+        Ok(())
+    }
+    /// Materialize the Match's candidates using a caller-owned resolver.
+    /// The caller can close it after this call and continue matching in RAM.
+    pub fn initialize_patterns_with_resolver(
+        &mut self,
+        resolver: &mut DataResolver,
+    ) -> PolarsResult<()> {
+        self.operation.initialize_with_resolver(resolver)?;
         self.initialized = true;
         Ok(())
     }

@@ -6,7 +6,7 @@ use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
 use crate::collections::dataset::{
     base_frame::{ast_node::AstNode, graph_source::GraphSources},
     link::{component::Link, match_collector::LinkMatchRecord, scope::LinkScope},
-    node::{component::Node, object::NodeRecord},
+    node::{component::Node, data::NodeData, object::NodeRecord},
 };
 use std::collections::BTreeMap;
 
@@ -40,6 +40,23 @@ pub(crate) fn error(message: impl Into<String>) -> PolarsError {
     PolarsError::ComputeError(message.into().into())
 }
 
+struct Hop {
+    anchor: NodeRecord,
+    candidate: Option<HopCandidate>,
+}
+
+struct HopCandidate {
+    endpoint: (String, String),
+    claim: String,
+}
+
+#[derive(Default)]
+struct Segment {
+    hops: Vec<Hop>,
+    intermediate: Option<NodeData>,
+    target: Option<(String, String)>,
+}
+
 pub struct Pattern {
     identifier: Option<String>,
     chain: Vec<PatternElement>,
@@ -49,9 +66,7 @@ pub struct Pattern {
     started: bool,
     need_start: bool,
     finished: bool,
-    // One suspended Relationship.find / target.find call per chain Link.
-    targets: Vec<Option<(String, String)>>,
-    claims: Vec<Option<String>>,
+    segments: Vec<Segment>,
     outer_bindings: BTreeMap<String, Option<NodeRecord>>,
 }
 impl Default for Pattern {
@@ -80,8 +95,7 @@ impl Pattern {
             started: false,
             need_start: true,
             finished: false,
-            targets: Vec::new(),
-            claims: Vec::new(),
+            segments: Vec::new(),
             outer_bindings: BTreeMap::new(),
         }
     }
@@ -144,9 +158,12 @@ impl Pattern {
         self.end_node()?;
         for element in &self.chain {
             if let PatternElement::Link(link) = element {
-                if link.hops().max != 1 || link.hops().min > 1 {
+                let bounds = link.hops();
+                let valid_max =
+                    usize::try_from(bounds.max).is_ok_and(|max| max > 0 && bounds.min <= max);
+                if bounds.max != -1 && !valid_max {
                     return Err(error(
-                        "Pattern variable-hop traversal is not implemented yet",
+                        "Pattern requires a valid bounded hop range or an unbounded maximum (-1) for variable-hop traversal",
                     ));
                 }
             }
@@ -246,15 +263,111 @@ impl Pattern {
         }
     }
 
-    fn release(&mut self, depth: usize) {
-        if let Some(key) = self.claims[depth].take() {
-            self.link_mut(depth).release(&key);
+    fn start_segment(&mut self, depth: usize) -> PolarsResult<()> {
+        let source = self.node(depth * 2).clone();
+        let anchor = source.value().expect("bound source").clone();
+        if self.link_mut(depth).hops().multi() && self.segments[depth].intermediate.is_none() {
+            self.segments[depth].intermediate = source.get_data().cloned();
         }
-        self.targets[depth] = None;
+        let link = self.link_mut(depth);
+        link.reset();
+        link.set_source(Some(source));
+        // The default 0..1 configuration is FlowQuery's ordinary single Link.
+        let bounds = *link.hops();
+        if bounds.multi() && bounds.min == 0 {
+            self.segments[depth].target =
+                Some((anchor.id()?.to_owned(), anchor.namespace().to_owned()));
+            self.node_mut((depth + 1) * 2).reset();
+        }
+        self.segments[depth].hops.push(Hop {
+            anchor,
+            candidate: None,
+        });
+        Ok(())
     }
+
+    fn release_candidate(&mut self, depth: usize) {
+        let hops = &mut self.segments[depth].hops;
+        let hop = hops.len() - 1;
+        if let Some(candidate) = hops[hop].candidate.take() {
+            let link = self.link_mut(depth);
+            link.release(&candidate.claim);
+            link.clear_frame(hop);
+            link.pop_match();
+        }
+    }
+
+    // Resume the depth-first walk for one relationship pattern. The target
+    // Node's constraints apply only at a yielded endpoint, not on descent.
+    fn advance_segment(&mut self, depth: usize) -> PolarsResult<Option<(String, String)>> {
+        let bounds = *self.link_mut(depth).hops();
+        while let Some(hop) = self.segments[depth].hops.len().checked_sub(1) {
+            if let Some(candidate) = &self.segments[depth].hops[hop].candidate {
+                let (id, origin) = candidate.endpoint.clone();
+                if bounds.max == -1 || hop + 1 < bounds.max as usize {
+                    let mut cycle = false;
+                    for frame in &self.segments[depth].hops {
+                        if frame.anchor.namespace() == origin && frame.anchor.id()? == id {
+                            cycle = true;
+                            break;
+                        }
+                    }
+                    if !cycle {
+                        let segment = &mut self.segments[depth];
+                        let intermediate =
+                            segment.intermediate.as_mut().expect("bound source data");
+                        if let Some(anchor) = intermediate.lookup(&id, &origin) {
+                            let link = self.link_mut(depth);
+                            link.bind_hop_end(Some(anchor.clone()));
+                            link.rewind_hop(&id, hop + 1);
+                            self.segments[depth].hops.push(Hop {
+                                anchor,
+                                candidate: None,
+                            });
+                            continue;
+                        }
+                    }
+                }
+                self.release_candidate(depth);
+            }
+
+            let anchor = self.segments[depth].hops[hop].anchor.clone();
+            let link = self.link_mut(depth);
+            let id = anchor.id()?;
+            if let Some(record) = link.find_candidate(id, hop, Some(anchor.namespace()))? {
+                if let Some(claim) = link.claim(&record) {
+                    let direction = link.direction();
+                    let endpoint = (
+                        record.next_id(direction).to_owned(),
+                        record.endpoint_namespace(direction, false).to_owned(),
+                    );
+                    link.set_frame(hop, record.clone());
+                    link.push_hop(record, id, Some(anchor.clone()));
+                    self.segments[depth].hops[hop].candidate = Some(HopCandidate {
+                        endpoint: endpoint.clone(),
+                        claim,
+                    });
+                    if hop + 1 >= bounds.min {
+                        return Ok(Some(endpoint));
+                    }
+                }
+                continue;
+            }
+
+            self.segments[depth].hops.pop();
+            if hop > 0 {
+                self.release_candidate(depth);
+            }
+        }
+        Ok(None)
+    }
+
     pub fn reset(&mut self) {
-        for depth in 0..self.claims.len() {
-            self.release(depth);
+        for depth in 0..self.segments.len() {
+            while !self.segments[depth].hops.is_empty() {
+                self.release_candidate(depth);
+                self.segments[depth].hops.pop();
+            }
         }
         for element in &mut self.chain {
             match element {
@@ -262,8 +375,7 @@ impl Pattern {
                 PatternElement::Link(link) => link.reset(),
             }
         }
-        self.targets.clear();
-        self.claims.clear();
+        self.segments.clear();
         self.value = None;
         self.depth = 0;
         self.started = false;
@@ -271,18 +383,30 @@ impl Pattern {
         self.finished = false;
     }
     fn publish(&mut self) {
-        self.value = Some(PatternValue {
-            elements: self
-                .chain
-                .iter()
-                .map(|element| match element {
-                    PatternElement::Node(node) => {
-                        PatternItem::Node(node.value().expect("bound node").clone())
+        let mut elements = Vec::new();
+        let mut zero_hop = false;
+        for element in &self.chain {
+            match element {
+                PatternElement::Node(node) => {
+                    if !zero_hop {
+                        elements.push(PatternItem::Node(node.value().expect("bound node").clone()));
                     }
-                    PatternElement::Link(link) => PatternItem::Link(link.matches()[0].clone()),
-                })
-                .collect(),
-        });
+                }
+                PatternElement::Link(link) => {
+                    let matches = link.matches();
+                    zero_hop = matches.is_empty();
+                    for (index, record) in matches.iter().enumerate() {
+                        elements.push(PatternItem::Link(record.clone()));
+                        if index + 1 < matches.len() {
+                            elements.push(PatternItem::Node(
+                                record.end_node.as_ref().expect("intermediate node").clone(),
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        self.value = Some(PatternValue { elements });
     }
     /// Resume FQ's nested candidate generators. A true result leaves all chain
     /// elements bound until the next call or reset; claims survive that yield.
@@ -303,8 +427,7 @@ impl Pattern {
         if !self.started {
             self.reset();
             self.started = true;
-            self.targets = vec![None; links];
-            self.claims = vec![None; links];
+            self.segments = (0..links).map(|_| Segment::default()).collect();
         }
         loop {
             if self.need_start {
@@ -325,11 +448,11 @@ impl Pattern {
                 }
                 self.need_start = false;
                 self.depth = 0;
-                self.link_mut(0).reset();
+                self.start_segment(0)?;
             }
             let depth = self.depth;
             let target_position = (depth + 1) * 2;
-            if let Some((id, origin)) = self.targets[depth].clone() {
+            if let Some((id, origin)) = self.segments[depth].target.clone() {
                 let mut found = false;
                 while self.node_mut(target_position).find(&id, 0, Some(&origin))? {
                     if self.accepts_binding(target_position)? {
@@ -347,26 +470,14 @@ impl Pattern {
                     }
                     self.depth += 1;
                     let child = self.depth;
-                    self.link_mut(child).reset();
+                    self.start_segment(child)?;
                     continue;
                 }
-                self.release(depth);
+                self.segments[depth].target = None;
             }
-            let source = self.node(depth * 2).clone();
-            let record = source.value().expect("bound source");
-            let id = record.id()?.to_owned();
-            let origin = record.namespace().to_owned();
-            self.link_mut(depth).set_source(Some(source));
-            if self.link_mut(depth).find(&id, 0, Some(&origin))? {
-                let link = self.link_mut(depth);
-                let row = link.current_record(0).expect("bound link");
-                if let Some(key) = link.claim(&row) {
-                    let target_id = row.next_id(link.direction()).to_owned();
-                    let target_origin = row.endpoint_namespace(link.direction(), false).to_owned();
-                    self.claims[depth] = Some(key);
-                    self.targets[depth] = Some((target_id, target_origin));
-                    self.node_mut(target_position).reset();
-                }
+            if let Some(endpoint) = self.advance_segment(depth)? {
+                self.segments[depth].target = Some(endpoint);
+                self.node_mut(target_position).reset();
                 continue;
             }
             if depth == 0 {

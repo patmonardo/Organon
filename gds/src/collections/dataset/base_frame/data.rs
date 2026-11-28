@@ -166,6 +166,11 @@ impl Data {
         layer.current = position.map_or(end, |row| row as isize);
         position.is_some()
     }
+    pub(crate) fn rewind_lookup(&mut self, key: &str, level: usize, index: &str) {
+        if let Some(entry) = self.layer(level).index(index).get_mut(key) {
+            entry.reset();
+        }
+    }
     pub fn reset(&mut self) {
         for layer in self.layers.values_mut() {
             layer.current = -1;

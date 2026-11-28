@@ -51,7 +51,7 @@ system its twelve positions:
 | LogicFrame | Corpus, Language, Logic | `lf` |
 
 The DataFrame is the input/appearance involved in BaseFrame; it is not a fourth
-Frame level or a folder named `df`. The version 2 `.frame` layout has `bf`,
+Frame level or a folder named `df`. The version 3 `.frame` layout has `bf`,
 `mf`, `lf`, and `history`, plus a manifest. Each Frame level has the three
 Component directories listed above. Version 1 uses older directory names.
 `history` holds stage records and images, not another Component triad.

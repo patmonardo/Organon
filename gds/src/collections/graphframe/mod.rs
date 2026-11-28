@@ -13,6 +13,7 @@ pub mod frame;
 pub mod functions;
 pub mod graph_form;
 pub mod gql;
+pub mod inference;
 pub mod lazy;
 pub mod r#macro;
 pub mod model;

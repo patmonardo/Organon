@@ -80,6 +80,12 @@ impl Table {
         self.add(name, length, Series::new(name.into(), values).into())
     }
 
+    /// An `f64` column, null where `None`.
+    pub fn opt_f64(self, name: &str, values: Vec<Option<f64>>) -> Self {
+        let length = values.len();
+        self.add(name, length, Series::new(name.into(), values).into())
+    }
+
     /// A boolean column with no nulls.
     pub fn bool(self, name: &str, values: Vec<bool>) -> Self {
         let length = values.len();
@@ -177,6 +183,10 @@ impl<'a> Rows<'a> {
 
     pub fn opt_i64(&self, column: &str) -> Result<Vec<Option<i64>>, FrameError> {
         crate::collections::dataset::core::frame::i64s(self.frame, column)
+    }
+
+    pub fn opt_f64(&self, column: &str) -> Result<Vec<Option<f64>>, FrameError> {
+        Ok(self.frame.get_column(column)?.f64()?.into_iter().collect())
     }
 
     pub fn bool(&self, column: &str) -> Result<Vec<bool>, FrameError> {

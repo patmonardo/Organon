@@ -16,7 +16,19 @@ The established triads remain `<DataFrame, LazyFrame, Plan>`, `<Model, Feature, 
 
 `component.rs` is the preferred home for a Component value when it needs a distinct module. Its admission, inference, or execution rules may live in `system.rs` or another domain module; `frames.rs` remains the authority for persisted schemas. File placement expresses ownership but is not itself a new runtime trait or storage format. `feature/component.rs`, `plan/component.rs`, `corpus/component.rs`, `language/component.rs`, and `logic/component.rs` define their respective values; `logic/system.rs` defines Logic admission and its grounds.
 
-The six MetaFrame and LogicFrame members are the immediate Pipeline Component set: Model, Feature, Plan, Corpus, Language, and Logic. Five currently have `component.rs` modules. Model has no single concrete Component value yet: `model/core.rs` defines `ModelSpec`, `model/runtime.rs` defines the executable `Model` trait, `plan/prep.rs` defines prepared `ModelEssence`, and `meta_frame/meta.rs` defines `PersistentModel` for stage return. `model/frames.rs` persists the Model stage through `ModelFrames`. Renaming `model/core.rs` alone would not resolve this split; see the [Model Component cleanup plan](MODEL-COMPONENT-CLEANUP-PLAN.md). The BaseFrame's present DataFrame-facing role remains a separate question for the planned KnowledgeBase work.
+The six MetaFrame and LogicFrame members are Model, Feature, Plan, Corpus,
+Language, and Logic. The concrete [Model Component](../src/collections/dataset/model/component.rs)
+holds the Model state carried forward from a stage and defines its Form
+subgraph. `ModelFrames` persists and reconstructs that state with the stage's
+seed evidence. `ModelSpec` describes the Model, `ModelEssence` holds prepared
+Feature judgments, and `model/runtime.rs::Model` is the runtime compute trait.
+See the [Model Component cleanup plan](MODEL-COMPONENT-CLEANUP-PLAN.md).
+
+In the working Dataset design, each Component determines a subgraph as its
+Mark. The Universal Graph supplies Node, Link, and Path objects. A Component
+determines how those objects are held together in its Mark. The Model's Form
+view is a concrete place to study this relation. Its current IDs are scoped
+to one Model view.
 
 ## Pipeline Frames and Persisted Object Frames
 

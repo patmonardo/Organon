@@ -1,7 +1,8 @@
 //! Kernel lesson in conceptual validity. Can GQL follow the complex types
 //! inside Model Form both in RAM and after a .frame round trip?
 //! cargo run -p gds --example dataset_model_gql
-use gds::collections::dataframe::{col, lit};
+//! cargo run -p gds --example dataset_model_gql -- --fixture
+use gds::collections::dataframe::{col, lit, pl::DataFrame, GDSDataFrame};
 use gds::collections::dataset::{
     core::{
         folder::FrameFolder,
@@ -12,12 +13,39 @@ use gds::collections::dataset::{
     model::{
         appropriateness::MeaningSchema, ModelFrames, ModelId, ModelKind, ModelSpec, ModelView,
     },
+    path::{component::Path, pattern::Pattern, walk::PathWalk},
     plan::{EvalMode, Plan, PlanEnv},
-    Dataset,
+    BaseFrame, Dataset,
 };
 use gds::{gql_return, meta_frame, tbl_def};
+use std::{env, fs, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = env::args_os().skip(1);
+    let output = match args.next().as_deref().and_then(|flag| flag.to_str()) {
+        Some("--fixture") if args.len() == 0 => {
+            let dot = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("fixtures/collections/dataset/dataset_model_gql");
+            if !dot.join(".frame/frame.parquet").is_file() {
+                return Err(format!("missing Model fixture at {}", dot.display()).into());
+            }
+            let folder = FrameFolder::open(&dot)?;
+            folder.verify()?;
+            follow_form(&folder.concept_frames::<ModelFrames>("mf", 0)?)?;
+            inspect_saved_walk(&folder, 0)?;
+            return Ok(());
+        }
+        Some("--save") if args.len() == 1 => PathBuf::from(args.next().expect("output directory")),
+        None if args.len() == 0 => {
+            env::temp_dir().join(format!("organon-model-form-{}", uuid::Uuid::new_v4()))
+        }
+        _ => return Err("usage: dataset_model_gql [--fixture | --save <new-directory>]".into()),
+    };
+    fs::create_dir(&output)?;
+    run(output)
+}
+
+fn run(dot: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("1. A Model identifies a faculty and declares its input and output views.");
     println!("Its optional Form licenses attributes and meanings; Features supply operations.");
     println!("Here the Features count token characters and decide whether the count exceeds 7.\n");
@@ -47,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         plan: Plan::from_dataset(source),
     }?
     .with_schema(form);
-    let stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
+    let mut stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!(
         "The Plan's actual result:\n{}",
         stage.appearance().table().dataframe()
@@ -131,15 +159,78 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("core/folder now calls this same Model adapter when it saves a stage.");
     println!("\n6. Follow references between the complex declarations.");
     let live = follow_form(&frames)?;
+    let model = stage.persistent_model();
+    let mark = format!("{}/form", model.spec.id.0);
+    let mut matcher = Path::from_graph(model.form_sources()?);
+    let empty = BaseFrame::of(GDSDataFrame::new(DataFrame::empty()));
+    let mut relation = empty.node().clone();
+    relation.set_label("Relation");
+    let mut operand = empty.link().clone();
+    operand.set_type("RIGHT_OPERAND");
+    let mut attribute = empty.node().clone();
+    attribute.set_identity(Some(lit("attribute:expected.chars")));
+    let mut pattern = Pattern::new();
+    pattern.add_element(relation)?;
+    pattern.add_element(operand)?;
+    pattern.add_element(attribute)?;
+    matcher.add_pattern(pattern);
+    assert!(matcher.next_match()?);
+    let walk = PathWalk::from_match("right-operand", &mark, &matcher.pattern_values()[0], None)?;
+    assert!(!matcher.next_match()?);
+    stage.add_path_walk(walk.clone())?;
+
     println!("\n7. Save the stage and ask the same questions of the reopened Model.");
-    let dot = std::env::temp_dir().join(format!("organon-model-form-{}", uuid::Uuid::new_v4()));
     let slot = FrameFolder::open(&dot)?.write_stage(&stage)?;
     let folder = FrameFolder::open(&dot)?;
     folder.verify()?;
     let saved = folder.concept_frames::<ModelFrames>("mf", slot)?;
     let reopened = follow_form(&saved)?;
-    println!("Same query results after reopening: {}", live == reopened);
-    println!("Inspect the saved Model tables under {}", dot.display());
+    assert_eq!(live, reopened);
+    println!("Same query results after reopening: true");
+    assert_eq!(
+        folder.read_base(slot)?.path().walks()["right-operand"],
+        walk
+    );
+    inspect_saved_walk(&folder, slot)
+}
+
+fn inspect_saved_walk(folder: &FrameFolder, slot: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let base = folder.read_base(slot)?;
+    let saved_walk = &base.path().walks()["right-operand"];
+    let model = folder.read_model(slot)?;
+    let mark = format!("{}/form", model.spec.id.0);
+    let graph = model.form_sources()?.collect_graph()?;
+    saved_walk.validate_in(&mark, &graph)?;
+    let frames = folder.concept_frames::<Path>("bf", slot)?;
+    let properties = frames.query::<Path>(
+        "walks",
+        gql_return!(matching(node("p").with_label("Path"), []);
+            p.id as path, p.mark as mark, p.length as length),
+        None,
+    )?;
+    println!(
+        "\nbf/path/{slot:04}.properties.parquet queried through the walks view\n{}",
+        properties.dataframe().dataframe()
+    );
+    let steps = frames.get("steps").ok_or("missing saved Path steps")?;
+    println!("bf/path/{slot:04}.steps.parquet\n{}", steps.dataframe());
+    println!("Resolve the saved Links against the Model Form:");
+    for id in saved_walk
+        .steps()
+        .iter()
+        .filter_map(|step| step.incoming_link_id.as_deref())
+    {
+        let link = graph.link(id)?.ok_or("missing Model Form Link")?;
+        let kind = graph
+            .links()
+            .dataframe()
+            .column("kind")?
+            .str()?
+            .get(link.row())
+            .ok_or("missing Model Form Link kind")?;
+        println!("  {} -[{kind}]-> {}", link.source(), link.target());
+    }
+    println!("Verified Dataset: {}", folder.path().display());
     Ok(())
 }
 

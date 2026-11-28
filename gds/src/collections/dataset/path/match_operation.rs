@@ -8,7 +8,7 @@ use super::{
 };
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataset::{
-    base_frame::{ast_node::AstNode, graph_source::GraphSources},
+    base_frame::{ast_node::AstNode, data_resolver::DataResolver, graph_source::GraphSources},
     link::match_collector::LinkMatchRecord,
     node::object::NodeRecord,
 };
@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 pub enum MatchBinding {
     Node(NodeRecord),
     Link(LinkMatchRecord),
+    Links(Vec<LinkMatchRecord>),
     Path(PatternValue),
     Null,
 }
@@ -126,6 +127,14 @@ impl Match {
         self.verify()?;
         self.patterns.initialize(sources)
     }
+    pub fn initialize_with_resolver(&mut self, resolver: &mut DataResolver) -> PolarsResult<()> {
+        self.verify()?;
+        let mut patterns = self.patterns.clone();
+        patterns.initialize_with_resolver(resolver)?;
+        self.reset();
+        self.patterns = patterns;
+        Ok(())
+    }
     pub fn reset(&mut self) {
         self.patterns.set_outer_bindings(Default::default());
         self.value = None;
@@ -152,7 +161,7 @@ impl Match {
                 (_, MatchBinding::Null) => {
                     self.null_reference = true;
                 }
-                (Kind::Link, MatchBinding::Link(_)) => return Err(error(
+                (Kind::Link, MatchBinding::Link(_) | MatchBinding::Links(_)) => return Err(error(
                     "bound Link references in MATCH require the pending AST reference integration",
                 )),
                 _ => {
@@ -186,7 +195,11 @@ impl Match {
                     PatternElement::Link(link) => {
                         if let Some(name) = link.identifier() {
                             row.entry(name.to_owned())
-                                .or_insert_with(|| MatchBinding::Link(link.matches()[0].clone()));
+                                .or_insert_with(|| match link.matches() {
+                                    [] => MatchBinding::Null,
+                                    [single] => MatchBinding::Link(single.clone()),
+                                    hops => MatchBinding::Links(hops.to_vec()),
+                                });
                         }
                     }
                 }

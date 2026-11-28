@@ -1,7 +1,7 @@
 //! FlowQuery RelationshipReference: reuse a live Link's row at a given hop.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use super::{component::Link, match_collector::LinkValue};
+use super::{component::Link, match_collector::LinkBinding};
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataset::base_frame::ast_node::AstNode;
 use std::{cell::RefCell, rc::Rc};
@@ -42,8 +42,8 @@ impl LinkReference {
     }
 }
 impl AstNode for LinkReference {
-    type Value = LinkValue;
-    fn value(&self) -> Option<&LinkValue> {
+    type Value = LinkBinding;
+    fn value(&self) -> Option<&LinkBinding> {
         self.link.value()
     }
 }

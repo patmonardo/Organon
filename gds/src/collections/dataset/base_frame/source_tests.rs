@@ -657,9 +657,7 @@ fn a_named_graph_feeds_path_match_and_survives_the_existing_object_frames() {
         core::frame::ConceptDriver,
         link::component::Link,
         node::component::Node,
-        path::{
-            component::Path, match_operation::MatchBinding, pattern::Pattern, patterns::Patterns,
-        },
+        path::{component::Path, match_operation::MatchBinding, pattern::Pattern},
     };
     let graph = DefaultGraph::new("hr", sources()).unwrap();
     let mut resolver =
@@ -678,13 +676,12 @@ fn a_named_graph_feeds_path_match_and_survives_the_existing_object_frames() {
     pattern.add_element(start).unwrap();
     pattern.add_element(edge).unwrap();
     pattern.add_element(end).unwrap();
-    let mut patterns = Patterns::new(vec![pattern]);
-    patterns.initialize_with_resolver(&mut resolver).unwrap();
-    resolver.close().unwrap();
-    // Path manages the initialized definitions and their data; provider handles
-    // and read snapshots have already been closed and are not persisted.
     let mut path = Path::from_link(&Link::new(graph.graph_sources().nodes.scan()));
-    path.set_patterns(patterns);
+    path.add_pattern(pattern);
+    path.initialize_patterns_with_resolver(&mut resolver)
+        .unwrap();
+    resolver.close().unwrap();
+    // Match and reconstruction both use the materialized candidates.
     assert!(path.next_match().unwrap());
     match &path.match_value().unwrap()["b"] {
         MatchBinding::Node(node) => {

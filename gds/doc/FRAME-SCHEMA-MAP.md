@@ -10,7 +10,7 @@ see [DotFrame, Folder, and GQL](FRAME-FOLDER-GQL-GUIDE.md).
 The Component ownership boundary is specified in
 [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md).
 
-Status: implemented layout version 2. Layer: Kernel, with Logic consequences.
+Status: implemented layout version 3. Layer: Kernel, with Logic consequences.
 Target: conceptual validity. The empirical check is a saved stage that reads back;
 reflexive consistency is the recorded admission and refusal; mediation is the
 stage chain and its revision evidence.
@@ -29,9 +29,15 @@ covers persistence; it does not claim implementation of that Reality architectur
 BaseFrame's runtime positions are Node, Link, and Path. They hold the
 DataFrame appearance, deferred Feature computation, and lowered execution plan.
 Each Component defines and reconstructs its persisted objects through its own
-`ConceptDriver`. Version 2 saves them under `bf/node`, `bf/link`, and `bf/path`.
-The object table names are still `dataframe`, `lazyframe`, and `plan`.
-Version 1 folders use their original directory names when opened.
+`ConceptDriver`. Version 3 saves them under `bf/node`, `bf/link`, and `bf/path`.
+The standard object tables are `properties`, `computation`, and `plan`.
+Link can also save a materialized LinkColumn in `properties`.
+When a stage keeps MATCH results, Path writes its saved walks to
+`bf/path/properties` and `bf/path/steps`. Each walk names its Mark, records
+its length and optional total weight, and refers to the Nodes and Links in
+traversal order. The `walks` graph view exposes the Path properties to GQL.
+The Model example saves the agreement's right-operand walk and resolves it
+against the reopened Model Form.
 
 Each Component owns a collection of named Polars tables, called **Persisted
 Object Frames**. The tables represent Persisted Objects; their schemas and
@@ -49,8 +55,8 @@ match options, and a variable number of Pattern tables.
 
 | Component | Count | Object Frame tables |
 | --- | ---: | --- |
-| Node | 1 | `dataframe` |
-| Link | 1 | `lazyframe` |
+| Node | 1 | `properties` |
+| Link | 1 | `computation` |
 | Path | 1 | `plan` |
 | Model | 9 | `model`, `form_attributes`, `form_relations`, `form_sorts`, `seed_input`, `seed_outside`, `seed_unknown`, `structure_nodes`, `structure_edges` |
 | Feature | 4 | `features`, `dependencies`, `mark_nodes`, `mark_edges` |
@@ -96,14 +102,15 @@ the queries on the verified saved stage. Mark graph `struct_id` identifies its
 owning Feature by name; it is not a graph link between the two views. These
 records do not contain the executable Feature expressions.
 
-ModelFrames now supplies the `form` view through the same query API. Its Model,
+The Model Component defines the `form` subgraph of the Model Mark. ModelFrames
+reconstructs Model and delegates to that definition through the query API. Its Model,
 attributes, permitted meanings, declared relations and taxonomy sorts are Nodes.
 `HAS_ATTRIBUTE`, `ALLOWS`, `HAS_RELATION`, `HAS_SORT` and `SUBTYPE_OF` connect
 them. Agreement Objects retain their scope and left/right path properties;
 reading a declaration does not establish satisfaction by observations. Graph IDs
 are local to a single Model view; the Model node's `name` retains its ModelId.
-The projection builds in-memory query tables from validated Object Frames. It
-does not change the persisted schemas, or expose seed/evidence as graph data.
+Model builds the Node and Link query tables from its Form. The separate
+`seed_and_essence` view reads the saved structures.
 ModelFrames owns `from_materialization`, replacing the Model snapshot assembly
 previously in `folder.rs`. Run `dataset_model_gql` for the walkthrough.
 
@@ -319,8 +326,8 @@ lives in `model/image_frames.rs` because the image is a history record.
 
 | Level / Concept | Schema owner | Tables or content |
 |---|---|---|
-| `bf/node` | `node/frames.rs` | `dataframe`: the appearance; open schema because Feature columns vary |
-| `bf/link` | `link/frames.rs` | `lazyframe`: serialized deferred Polars plan in a `bytes` column |
+| `bf/node` | `node/frames.rs` | `properties`: the NodeColumn property table with an open schema for varying Feature columns |
+| `bf/link` | `link/frames.rs` | `computation`: serialized deferred Polars plan in a `bytes` column. Optional `properties`: the materialized LinkColumn property table. |
 | `bf/path` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
 | `mf/model` | `model/frames.rs` | `model`; `seed_input`, `seed_outside`, `seed_unknown`; `form_attributes`, `form_relations`, `form_sorts`; `structure_nodes`, `structure_edges` for seed and essence |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `mark_nodes`, `mark_edges` |

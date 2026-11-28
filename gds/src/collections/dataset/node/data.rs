@@ -1,7 +1,7 @@
 //! FlowQuery `NodeData` / `Data` cursor behavior over a Polars-backed Object.
 //! Adapted from Microsoft FlowQuery; MIT notice: FLOWQUERY-LICENSE.
 
-use super::object::{NodeObject, NodeRecord};
+use super::object::{NodeColumn, NodeObject, NodeRecord};
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataset::base_frame::data::Data;
 
@@ -49,17 +49,23 @@ mod tests {
 /// FQ NodeData composes the shared Data cursor and the typed Node Object.
 #[derive(Clone)]
 pub struct NodeData {
-    object: NodeObject,
+    column: NodeColumn,
     data: Data,
 }
 impl NodeData {
     pub fn new(object: NodeObject) -> PolarsResult<Self> {
-        let mut data = Data::new(object.dataframe().clone());
+        Self::from_column(NodeColumn::new(object))
+    }
+    pub(crate) fn from_column(column: NodeColumn) -> PolarsResult<Self> {
+        let mut data = Data::new(column.dataframe().clone());
         data.build_index("id", 0)?;
-        Ok(Self { object, data })
+        Ok(Self { column, data })
+    }
+    pub(crate) fn column(&self) -> &NodeColumn {
+        &self.column
     }
     pub fn object(&self) -> &NodeObject {
-        &self.object
+        self.column.object()
     }
     pub fn records(&self) -> &crate::collections::dataframe::GDSDataFrame {
         self.data.records()
@@ -73,9 +79,17 @@ impl NodeData {
     pub fn find(&mut self, id: &str, hop: usize) -> bool {
         self.data.find(id, hop, Some("id"))
     }
+    pub(crate) fn lookup(&mut self, id: &str, origin: &str) -> Option<NodeRecord> {
+        self.data.rewind_lookup(id, 0, "id");
+        while self.find(id, 0) {
+            let record = self.current(0).expect("bound candidate");
+            if record.namespace() == origin {
+                return Some(record);
+            }
+        }
+        None
+    }
     pub fn current(&self, hop: usize) -> Option<NodeRecord> {
-        self.data
-            .current(hop)
-            .map(|row| NodeRecord::new(self.object.clone(), row))
+        self.data.current(hop).and_then(|row| self.column.get(row))
     }
 }

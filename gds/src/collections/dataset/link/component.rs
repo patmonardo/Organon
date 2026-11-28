@@ -16,8 +16,8 @@ use super::scope::LinkScope;
 use super::{
     data::LinkData,
     hops::Hops,
-    match_collector::{LinkMatchCollector, LinkMatchRecord, LinkValue},
-    object::{LinkObject, LinkRecord},
+    match_collector::{LinkBinding, LinkMatchCollector, LinkMatchRecord},
+    object::{LinkColumn, LinkObject, LinkRecord},
 };
 use crate::collections::dataset::base_frame::gql_ir::Direction;
 use std::collections::{BTreeMap, HashMap};
@@ -42,7 +42,7 @@ pub struct Link {
     data: Option<LinkData>,
     frames: HashMap<usize, LinkRecord>,
     matches: LinkMatchCollector,
-    value: Option<LinkValue>,
+    value: Option<LinkBinding>,
 }
 
 impl Link {
@@ -164,8 +164,8 @@ impl Link {
 }
 
 impl crate::collections::dataset::base_frame::ast_node::AstNode for Link {
-    type Value = LinkValue;
-    fn value(&self) -> Option<&LinkValue> {
+    type Value = LinkBinding;
+    fn value(&self) -> Option<&LinkBinding> {
         self.value.as_ref()
     }
 }
@@ -291,12 +291,33 @@ impl Link {
     pub fn next_field(&self) -> &'static str {
         self.direction.next_column()
     }
-    pub fn value(&self) -> Option<&LinkValue> {
+    pub fn value(&self) -> Option<&LinkBinding> {
         self.value.as_ref()
     }
     pub fn override_value(&mut self, value: Option<LinkMatchRecord>) {
-        self.value = value.map(LinkValue::Single);
+        self.value = value.map(LinkBinding::Single);
     }
+    /// Build a graph Link from its property table.
+    pub fn from_column(column: LinkColumn) -> Self {
+        let mut link = Self::new(column.dataframe().lazy());
+        link.set_data(Some(LinkData::from_column(column)));
+        link
+    }
+
+    /// The Link values already loaded for MATCH.
+    pub fn column(&self) -> Option<&LinkColumn> {
+        self.data.as_ref().map(LinkData::column)
+    }
+
+    /// Read a vector from this Link's graph rows. The computation must supply
+    /// string `id`, `source`, and `target` columns.
+    pub fn collect_column(&self) -> PolarsResult<LinkColumn> {
+        match self.column() {
+            Some(column) => Ok(column.clone()),
+            None => LinkObject::collect(self.lazyframe.clone()).map(LinkColumn::new),
+        }
+    }
+
     pub fn get_data(&self) -> Option<&LinkData> {
         self.data.as_ref()
     }
@@ -333,13 +354,18 @@ impl Link {
         record.matches_properties(&self.properties)
     }
     pub fn push_match(&mut self, record: LinkRecord, traversal_id: &str) {
+        let start = self.source.as_ref().and_then(|node| node.value().cloned());
+        self.push_hop(record, traversal_id, start);
+    }
+    pub(crate) fn push_hop(
+        &mut self,
+        record: LinkRecord,
+        traversal_id: &str,
+        start: Option<crate::collections::dataset::node::object::NodeRecord>,
+    ) {
         let kind = self.types.first().cloned();
-        self.matches.push(
-            record,
-            traversal_id,
-            kind.as_deref(),
-            self.source.as_ref().and_then(|node| node.value().cloned()),
-        );
+        self.matches
+            .push(record, traversal_id, kind.as_deref(), start);
         self.value = self.matches.value();
     }
     pub fn pop_match(&mut self) -> Option<LinkMatchRecord> {
@@ -354,7 +380,13 @@ impl Link {
         self.matches.is_circular(id)
     }
     pub fn set_end_node(&mut self, node: &Node) {
-        self.matches.set_end_node(node.value().cloned());
+        self.bind_hop_end(node.value().cloned());
+    }
+    pub(crate) fn bind_hop_end(
+        &mut self,
+        node: Option<crate::collections::dataset::node::object::NodeRecord>,
+    ) {
+        self.matches.set_end_node(node);
         self.value = self.matches.value();
     }
     pub fn reset(&mut self) {
@@ -368,15 +400,30 @@ impl Link {
     /// Candidate cursor extracted from Relationship.find. Call reset for a new
     /// traversal. This does not yet execute target Node continuations or hops.
     pub fn find(&mut self, id: &str, hop: usize, origin: Option<&str>) -> PolarsResult<bool> {
-        if self.data.is_none() {
-            let object = LinkObject::collect(self.lazyframe.clone())?;
-            self.data = Some(LinkData::new(object));
-        }
-        // Explicit reversed-plan frames have their own lifetime; candidates
-        // below must come from the cursor, not a stale frame for this hop.
         self.frames.remove(&hop);
         self.matches = LinkMatchCollector::default();
         self.value = None;
+        if let Some(record) = self.find_candidate(id, hop, origin)? {
+            self.set_frame(hop, record.clone());
+            self.push_match(record, id);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+    pub(crate) fn rewind_hop(&mut self, id: &str, hop: usize) {
+        if let Some(data) = &mut self.data {
+            data.rewind_lookup(id, hop, self.direction);
+        }
+    }
+    pub(crate) fn find_candidate(
+        &mut self,
+        id: &str,
+        hop: usize,
+        origin: Option<&str>,
+    ) -> PolarsResult<Option<LinkRecord>> {
+        if self.data.is_none() {
+            self.data = Some(LinkData::from_column(self.collect_column()?));
+        }
         while self
             .data
             .as_mut()
@@ -395,14 +442,9 @@ impl Link {
             {
                 continue;
             }
-            self.frames.insert(hop, record.clone());
-            // A cursor advances alternatives at one hop. Explicit push/pop
-            // APIs manage a traversal stack when the Path driver is added.
-            self.matches = LinkMatchCollector::default();
-            self.push_match(record, id);
-            return Ok(true);
+            return Ok(Some(record));
         }
-        Ok(false)
+        Ok(None)
     }
 }
 
@@ -446,6 +488,26 @@ mod tests {
             .collect();
         ids.sort();
         ids
+    }
+
+    #[test]
+    fn link_column_reads_ordered_graph_values_and_matches_from_the_same_table() {
+        let mut link = Link::new(links().dataframe().lazy());
+        let column = link.collect_column().unwrap();
+        assert_eq!(
+            column
+                .iter()
+                .map(|value| value.id().to_owned())
+                .collect::<Vec<_>>(),
+            ["ab", "ba", "aa", "ab2"]
+        );
+        let first = column.get(0).unwrap();
+        assert_eq!((first.source(), first.target()), ("a", "b"));
+        assert!(column.get(4).is_none());
+        assert!(link.find("a", 0, None).unwrap());
+        let matched = link.current_record(0).unwrap();
+        let bound = link.column().unwrap().get(matched.row()).unwrap();
+        assert_eq!(bound.id(), matched.id());
     }
 
     #[test]
@@ -693,9 +755,9 @@ mod flowquery_tests {
         let first = link.current_record(0).unwrap();
         link.reset();
         link.push_match(first.clone(), "a");
-        assert!(matches!(link.value(), Some(LinkValue::Single(_))));
+        assert!(matches!(link.value(), Some(LinkBinding::Single(_))));
         link.push_match(first, "b");
-        assert!(matches!(link.value(), Some(LinkValue::Multiple(matches)) if matches.len() == 2));
+        assert!(matches!(link.value(), Some(LinkBinding::Multiple(matches)) if matches.len() == 2));
         assert!(link.is_circular("a"));
         assert!(link.is_circular("b"));
         let mut end = Node::new(GDSDataFrame::new(
@@ -708,7 +770,7 @@ mod flowquery_tests {
             "b"
         );
         link.pop_match();
-        assert!(matches!(link.value(), Some(LinkValue::Single(_))));
+        assert!(matches!(link.value(), Some(LinkBinding::Single(_))));
         assert!(!link.is_circular("b"));
         link.pop_match();
         assert!(link.value().is_none());

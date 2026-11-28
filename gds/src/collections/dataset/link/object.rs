@@ -7,6 +7,7 @@ use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::gql_ir::Direction;
 use crate::collections::dataset::node::object::property_equality;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
@@ -121,35 +122,83 @@ impl LinkObject {
 /// The active behavior is link::component::Link.
 pub type Link = LinkObject;
 
-/// A bound relationship row. Data stays in its Polars Object.
+/// An ordered vector of directed Links backed by one property table.
 #[derive(Debug, Clone)]
-pub struct LinkRecord {
-    object: LinkObject,
+pub struct LinkColumn {
+    object: Arc<LinkObject>,
+}
+
+impl LinkColumn {
+    pub fn from_dataframe(dataframe: GDSDataFrame) -> Result<Self, KnowledgeGraphError> {
+        LinkObject::from_dataframe(dataframe).map(Self::new)
+    }
+
+    pub(crate) fn new(object: LinkObject) -> Self {
+        Self {
+            object: Arc::new(object),
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.object.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    pub fn get(&self, row: usize) -> Option<LinkValue> {
+        (row < self.len()).then(|| LinkValue {
+            column: self.clone(),
+            row,
+        })
+    }
+
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = LinkValue> + DoubleEndedIterator + '_ {
+        (0..self.len()).map(|row| LinkValue {
+            column: self.clone(),
+            row,
+        })
+    }
+
+    pub fn dataframe(&self) -> &GDSDataFrame {
+        self.object.dataframe()
+    }
+
+    pub(crate) fn object(&self) -> &LinkObject {
+        &self.object
+    }
+}
+
+/// One directed Link in a LinkColumn.
+#[derive(Debug, Clone)]
+pub struct LinkValue {
+    column: LinkColumn,
     row: usize,
 }
 
-impl LinkRecord {
-    pub(crate) fn new(object: LinkObject, row: usize) -> Self {
-        Self { object, row }
-    }
+/// A Link value bound by a FlowQuery MATCH.
+pub type LinkRecord = LinkValue;
+
+impl LinkValue {
     pub fn row(&self) -> usize {
         self.row
     }
     pub fn object(&self) -> &LinkObject {
-        &self.object
+        self.column.object()
     }
     pub fn id(&self) -> &str {
-        self.object.entries[self.row].id()
+        self.column.object().entries[self.row].id()
     }
     pub fn source(&self) -> &str {
-        self.object.entries[self.row].source()
+        self.column.object().entries[self.row].source()
     }
     pub fn target(&self) -> &str {
-        self.object.entries[self.row].target()
+        self.column.object().entries[self.row].target()
     }
     fn text(&self, key: &str) -> Option<&str> {
-        self.object
-            .dataframe
+        self.column
+            .dataframe()
             .dataframe()
             .column(key)
             .ok()?
@@ -184,8 +233,8 @@ impl LinkRecord {
         }
     }
     pub fn property(&self, name: &str) -> PolarsResult<AnyValue<'_>> {
-        self.object
-            .dataframe
+        self.column
+            .dataframe()
             .dataframe()
             .column(name)?
             .get(self.row)
@@ -193,7 +242,7 @@ impl LinkRecord {
     /// FQ RelationshipData.properties: exclude endpoints and provider metadata.
     /// The stored identity remains visible, as for FQ definition rows.
     pub fn properties(&self) -> GDSDataFrame {
-        let mut frame = self.object.dataframe.slice(self.row as i64, 1);
+        let mut frame = self.column.dataframe().slice(self.row as i64, 1);
         for name in ["source", "target", "kind", "_leftGraph", "_rightGraph"] {
             if frame.dataframe().column(name).is_ok() {
                 frame = GDSDataFrame::new(frame.dataframe().drop(name).expect("column exists"));
@@ -205,7 +254,7 @@ impl LinkRecord {
         &self,
         properties: &std::collections::BTreeMap<String, GDSExpr>,
     ) -> PolarsResult<bool> {
-        let mut plan = self.object.dataframe.slice(self.row as i64, 1).lazy();
+        let mut plan = self.column.dataframe().slice(self.row as i64, 1).lazy();
         for (key, value) in properties {
             let predicate = property_equality(&mut plan, key, value)?;
             plan = plan.filter(predicate);

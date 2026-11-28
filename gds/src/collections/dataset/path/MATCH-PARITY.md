@@ -50,12 +50,13 @@ positions remain transient and reconstruct empty.
 
 ## Remaining work
 
-This is a fixed-hop graph-binding operation. Full Operation chaining,
+This graph-binding operation supports fixed hops and variable hop ranges.
+Full Operation chaining,
 general WHERE evaluation and extraction/pushdown, projection/RETURN, scalar
 row values, LIMIT saturation, source contexts, cancellation and full AST
 NodeReference/LinkReference behavior remain pending. Bound Link references
 are refused explicitly; an unrelated incoming Link binding is preserved.
-Variable-hop patterns are still refused by Pattern.verify.
+Pattern.verify still refuses a zero-only range.
 
 The early Polars lowering remains available and is checked against the new
 runtime for the old optional-between-bound-endpoints subset. The runtime can

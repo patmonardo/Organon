@@ -330,7 +330,7 @@ fn singleton_patterns_validate_labels_constraints_and_chain_shape() {
     let mut unsupported = Pattern::new();
     unsupported.add_element(node("a", None)).unwrap();
     let mut multi = link(Direction::Outgoing);
-    multi.set_hops(Hops { min: 0, max: 2 });
+    multi.set_hops(Hops { min: 3, max: 2 });
     unsupported.add_element(multi).unwrap();
     unsupported.add_element(node("b", None)).unwrap();
     assert!(unsupported
@@ -338,6 +338,175 @@ fn singleton_patterns_validate_labels_constraints_and_chain_shape() {
         .unwrap_err()
         .to_string()
         .contains("variable-hop"));
+}
+
+#[test]
+fn bounded_variable_hops_keep_parallel_paths_and_resume_at_each_depth() {
+    use super::match_operation::MatchBinding;
+
+    let mut pattern = Pattern::new();
+    pattern.set_identifier(Some("route".into()));
+    pattern.add_element(node("start", Some("a"))).unwrap();
+    let mut edge = link(Direction::Outgoing);
+    edge.set_identifier("r");
+    edge.set_hops(Hops { min: 1, max: 2 });
+    pattern.add_element(edge).unwrap();
+    pattern.add_element(node("end", None)).unwrap();
+
+    let mut path = Path::from_graph(graph());
+    path.add_pattern(pattern);
+    path.initialize_patterns().unwrap();
+    for _ in 0..2 {
+        let mut routes = Vec::new();
+        while path.next_match().unwrap() {
+            let row = path.match_value().unwrap();
+            let MatchBinding::Path(route) = &row["route"] else {
+                panic!("expected a bound path");
+            };
+            let edges = match &row["r"] {
+                MatchBinding::Link(edge) => std::slice::from_ref(edge),
+                MatchBinding::Links(edges) => edges,
+                _ => panic!("expected bound Links"),
+            };
+            for edge in edges {
+                assert!(edge.start_node.is_some() && edge.end_node.is_some());
+            }
+            routes.push((
+                node_ids(route),
+                edges
+                    .iter()
+                    .map(|edge| edge.record.id().to_owned())
+                    .collect::<Vec<_>>(),
+            ));
+        }
+        assert_eq!(
+            routes,
+            [
+                (vec!["a", "b"], vec!["ab1"]),
+                (vec!["a", "b", "c"], vec!["ab1", "bc"]),
+                (vec!["a", "b"], vec!["ab2"]),
+                (vec!["a", "b", "c"], vec!["ab2", "bc"]),
+            ]
+            .map(|(nodes, links)| (
+                nodes.into_iter().map(str::to_owned).collect(),
+                links.into_iter().map(str::to_owned).collect(),
+            ))
+        );
+        path.reset_patterns();
+    }
+}
+
+#[test]
+fn zero_hop_binds_both_nodes_without_a_link_or_duplicate_path_node() {
+    use super::match_operation::MatchBinding;
+
+    let mut pattern = Pattern::new();
+    pattern.set_identifier(Some("route".into()));
+    pattern.add_element(node("start", None)).unwrap();
+    let mut edge = link(Direction::Outgoing);
+    edge.set_identifier("r");
+    edge.set_hops(Hops { min: 0, max: 2 });
+    pattern.add_element(edge).unwrap();
+    pattern.add_element(node("end", None)).unwrap();
+
+    let mut path = Path::from_graph(graph());
+    path.add_pattern(pattern);
+    path.initialize_patterns().unwrap();
+
+    let mut routes = Vec::new();
+    while path.next_match().unwrap() {
+        let row = path.match_value().unwrap();
+        let MatchBinding::Path(route) = &row["route"] else {
+            panic!("expected a bound path");
+        };
+        let MatchBinding::Node(end) = &row["end"] else {
+            panic!("expected a bound destination");
+        };
+        let ids = node_ids(route);
+        assert_eq!(ids.last().unwrap(), end.id().unwrap());
+        assert_eq!(matches!(row["r"], MatchBinding::Null), ids.len() == 1);
+        routes.push(ids.join(""));
+    }
+
+    assert_eq!(routes, ["a", "ab", "abc", "ab", "abc", "b", "bc", "c"]);
+}
+
+#[test]
+fn unbounded_hops_stop_extending_cycles_and_resume_sibling_branches() {
+    let links = crate::tbl_def!(
+        (id: ["ab", "ba", "bc", "cd"]),
+        (source: ["a", "b", "b", "c"]),
+        (target: ["b", "a", "c", "d"]),
+        (kind: ["KNOWS", "KNOWS", "KNOWS", "KNOWS"]),
+    )
+    .unwrap();
+    let nodes = crate::tbl_def!(
+        (id: ["a", "b", "c", "d"]),
+        (label: ["Person", "Person", "Person", "Person"]),
+    )
+    .unwrap();
+    let sources = GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy()).unwrap(),
+        LinkSource::from_lazy(links.lazy()).unwrap(),
+    );
+    let mut pattern = Pattern::new();
+    pattern.add_element(node("start", Some("a"))).unwrap();
+    let mut edge = link(Direction::Outgoing);
+    edge.set_hops(Hops { min: 2, max: -1 });
+    pattern.add_element(edge).unwrap();
+    pattern.add_element(node("end", None)).unwrap();
+
+    let mut path = Path::from_graph(sources);
+    path.add_pattern(pattern);
+    for (expected_nodes, expected_links) in [
+        (vec!["a", "b", "a"], vec!["ab", "ba"]),
+        (vec!["a", "b", "c"], vec!["ab", "bc"]),
+        (vec!["a", "b", "c", "d"], vec!["ab", "bc", "cd"]),
+    ] {
+        assert!(path.next_match().unwrap());
+        let values = path.pattern_values();
+        assert_eq!(node_ids(&values[0]), expected_nodes);
+        let links: Vec<_> = values[0]
+            .elements
+            .iter()
+            .filter_map(|item| match item {
+                PatternItem::Link(link) => Some(link.record.id()),
+                PatternItem::Node(_) => None,
+            })
+            .collect();
+        assert_eq!(links, expected_links);
+    }
+    assert!(!path.next_match().unwrap());
+}
+
+#[test]
+fn saved_walk_properties_preserve_weight_and_order() {
+    use super::walk::PathWalk;
+
+    let sources = graph();
+    let mut pattern = pattern("start", "end", Direction::Outgoing);
+    pattern.fetch_data(&sources).unwrap();
+    assert!(pattern.next().unwrap());
+    let walk =
+        PathWalk::from_match("first", "people", pattern.value().unwrap(), Some("weight")).unwrap();
+    assert_eq!(walk.length(), 1);
+    assert_eq!(walk.total_weight(), Some(1.0));
+    assert_eq!(walk.steps()[0].node_id, "a");
+    assert_eq!(walk.steps()[1].incoming_link_id.as_deref(), Some("ab1"));
+
+    let mut path = Path::from_graph(sources.clone());
+    path.add_walk(walk.clone()).unwrap();
+    assert!(path.add_walk(walk.clone()).is_err());
+    let frames = path.frames().unwrap();
+    let restored = Path::from_frames(&frames).unwrap();
+    assert_eq!(restored.walks()["first"], walk);
+    let graph = sources.collect_graph().unwrap();
+    restored.walks()["first"]
+        .validate_in("people", &graph)
+        .unwrap();
+    assert!(restored.walks()["first"]
+        .validate_in("other", &graph)
+        .is_err());
 }
 
 #[test]
@@ -508,7 +677,7 @@ fn binding_id(row: &super::match_operation::MatchRow, name: &str) -> Option<Stri
         MatchBinding::Node(node) => Some(node.id().unwrap().to_owned()),
         MatchBinding::Link(link) => Some(link.record.id().to_owned()),
         MatchBinding::Null => None,
-        MatchBinding::Path(_) => panic!("expected an entity binding"),
+        MatchBinding::Path(_) | MatchBinding::Links(_) => panic!("expected an entity binding"),
     }
 }
 

@@ -2,7 +2,7 @@
 
 Layer: Kernel. Target: conceptual validity and empirical adequacy. Source
 mapping, executable cases and explicit gaps preserve reflexive consistency
-and dialectical mediation. This is a fixed-hop slice, not complete parity.
+and dialectical mediation. This covers fixed hops and variable hop ranges.
 
 | FlowQuery source | Organon destination |
 | --- | --- |
@@ -43,6 +43,41 @@ template. Repeated Node identifiers must retain the same identity/namespace,
 within a pattern and across Patterns. This supplies that binding constraint
 without claiming a full NodeReference/AST ownership protocol.
 
+One Link in a pattern can also have a bounded range, such as
+`Hops { min: 1, max: 2 }`. Path suspends a separate cursor at each hop.
+That lets each branch from a pair of parallel Links visit the same downstream
+Link after the previous branch releases its claim. The named Path interleaves
+Nodes and Links in traversal order. A named Link binding has one record for
+a one-hop match and an ordered list for a longer match.
+
+For `Hops { min: 0, max: 2 }`, Path first tries the starting Node as the
+target, including the target's usual constraints. The endpoint variables both
+bind to that identity, the named Link binds to null, and the Path value shows
+the shared Node once. The usual Link cursor then resumes with the positive-hop
+alternatives. As in FlowQuery, the default `0..1` configuration denotes an
+ordinary single Link.
+
+Every traversed Link satisfies the Link constraints, and the named target's
+constraints apply at candidate endpoints. The eager FlowQuery source skips
+its property check and match-stack push below the minimum hop count. Rust
+checks and retains those prefix Links so the returned Path records the full
+walk. A cycle may be returned at a valid endpoint. The driver stops extending
+that segment once the endpoint revisits an earlier Node in the same namespace.
+
+Use `Hops { min: 2, max: -1 }` for an open-ended range. The same cursor
+continues until it exhausts the eligible Links or reaches a cycle. The Rust
+API uses the `-1` marker directly. The FlowQuery parser represents an omitted
+upper bound as `Number.MAX_SAFE_INTEGER`.
+
+On the reference fixture with parallel Links `ab1` and `ab2`, followed by
+`bc`, the checked FlowQuery build returned three rows for `1..2`. Its
+two-hop row reported `ab1` in both positions. The Rust regression expects
+four rows with Link sequences `ab1`, `ab1/bc`, `ab2`, and `ab2/bc`.
+
+```sh
+cargo test -p gds --lib bounded_variable_hops_keep_parallel_paths_and_resume_at_each_depth
+```
+
 NodeData.find now advances the inherited Data scan position, matching FQ
 Data's behavior when find and next are mixed. LinkData already does so.
 
@@ -69,11 +104,17 @@ active uniqueness claims are intentionally transient. Node and Link's existing
 standalone stage drivers remain unchanged; these additional tables belong to
 the Path-managed Pattern definitions.
 
+Use `Path::initialize_patterns_with_resolver` to materialize a MATCH from
+an already selected provider or definition pair. The caller owns the
+resolver and can close it before iterating matches. The Object Frames retain
+the materialized candidates, so a reopened Path can match from those tables.
+
 ## Remaining source work
 
-- Variable hops, including zero-hop results, unbounded traversal and the
-  associated Pattern.values flattening. Non-single-hop requests currently
-  fail explicitly; hop bounds can be persisted as definitions.
+- An explicit zero-only range. The checked FlowQuery build traversed one Link
+  for both `0..0` and `0..1`. Rust refuses `0..0`. Variable hop ranges run
+  through typed Path MATCH. The Statement Runner and external query frontends
+  remain separate.
 - Full NodeReference/LinkReference chain elements, mutable AST ownership and
   PatternExpression. Repeated identifiers cover only the binding constraint.
 - Full DataResolver/catalog registration, provider access, virtual definitions,

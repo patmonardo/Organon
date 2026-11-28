@@ -8,7 +8,7 @@ use crate::collections::dataframe::{
     pl::{DataFrame, DataType, NamedFrom, Series},
     GDSDataFrame, GDSLazyFrame,
 };
-use crate::collections::dataset::node::object::{NodeObject, NodeRecord};
+use crate::collections::dataset::node::object::NodeColumn;
 use std::{collections::HashSet, sync::Arc};
 
 pub(crate) fn empty_records(link: bool) -> GDSDataFrame {
@@ -97,10 +97,11 @@ pub(crate) fn node_labels(
     if wanted.is_empty() || frame.row_count() == 0 {
         return Ok(frame);
     }
-    let object = NodeObject::from_dataframe(frame.clone());
-    let keep: Result<Vec<_>, _> = (0..frame.row_count())
-        .map(|row| {
-            let labels = NodeRecord::new(object.clone(), row).labels()?;
+    let nodes = NodeColumn::from_dataframe(frame.clone());
+    let keep: Result<Vec<_>, _> = nodes
+        .iter()
+        .map(|node| {
+            let labels = node.labels()?;
             Ok::<_, SourceError>(wanted.iter().all(|label| labels.contains(label)))
         })
         .collect();

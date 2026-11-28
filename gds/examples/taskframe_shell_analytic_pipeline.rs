@@ -4,9 +4,10 @@
 //! Procedure builds a recipe with FastRP and logistic regression. A Form
 //! then binds that recipe to a graph through GraphFrame. TaskFrame gives
 //! the work to TaskDaemon, and Shell calls the existing train and stream
-//! Procedures. The returned job carries metrics and predictions.
-//! Exercises the Agent layer's workflow and uses held-out labels as
-//! evidence of empirical adequacy on this Dataset fixture.
+//! Procedures. With the graph absent, runtime preparation refuses the same
+//! request. With the graph available, the Form judges the returned evidence.
+//! The Agent workflow exercises conceptual validity through these two checks
+//! and empirical adequacy through held-out labels on the Dataset fixture.
 //!
 //! Run with `cargo run -p gds --example taskframe_shell_analytic_pipeline`.
 
@@ -22,7 +23,7 @@ use gds::form::{
 use gds::procedures::pipelines::{
     AnyMap, LocalPipelinesProcedureFacade, NodeClassificationStreamResult, PipelinesProcedureFacade,
 };
-use gds::projection::eval::form::{ProgramFormApi, ProgramFormRequest};
+use gds::projection::eval::form::{FormProgramError, ProgramFormApi, ProgramFormRequest};
 use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
 use gds::types::graph::OriginalNodeId;
 use gds::types::graph_store::{GraphSnapshotIdentity, GraphStore};
@@ -109,6 +110,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]);
 
     let form_server = ProgramFormApi::new();
+    println!("\n1. Can the Form act without its graph?");
+    let empty_catalog = Arc::new(InMemoryGraphCatalog::new());
+    match form_server.evaluate_apply_print(request.clone(), empty_catalog) {
+        Err(FormProgramError::Runtime(reason))
+            if reason.contains(&format!("graph `{GRAPH}` was not found for FormVM")) =>
+        {
+            println!("  Runtime preparation refused the request. {reason}");
+        }
+        Err(error) => return Err(error.into()),
+        Ok(_) => return Err("Form accepted a request with an absent graph".into()),
+    }
+
+    println!("\n2. Run the same Form with its graph available.");
     let returned = form_server.evaluate_apply_print(request, Arc::clone(&graphs))?;
     let task = returned
         .task_job_receipt
@@ -123,11 +137,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         returned.run_report.terminal_disposition,
         FormTerminalDisposition::Succeeded
     );
-    assert!(returned
+    let return_judgment = returned
         .run_report
         .return_judgment
         .as_ref()
-        .is_some_and(|judgment| judgment.satisfied));
+        .ok_or("missing Form return judgment")?;
+    assert!(return_judgment.satisfied);
     assert_eq!(returned.apply.executed.len(), 2);
     let graph_contract = returned
         .run_report
@@ -149,10 +164,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "TaskDaemon returned job {} with state {}.",
         task.job_id, task.state
     );
+    println!("\n3. Does the returned evidence satisfy the Form?");
+    let return_contract = returned
+        .run_report
+        .return_contract
+        .as_ref()
+        .ok_or("missing Form return contract")?;
     println!(
-        "Form {} accepted the return evidence.",
-        returned.run_report.run_id.as_str()
+        "  Required evidence kinds: {}",
+        return_contract.evidence.required_kinds.join(", ")
     );
+    println!("  {}", return_judgment.rationale);
     for entry in &task.trace {
         println!("  {entry}");
     }

@@ -28,6 +28,14 @@ LinkData was supplied explicitly. This is an in-memory cursor, not a provider
 or a second graph database. Link persistence still stores the deferred plan;
 query configuration, bindings, frames, scope and cursor state are transient.
 
+A graph Link's property table backs an ordered `LinkColumn`. Each
+`LinkValue` exposes an identity, directed endpoints, and properties.
+`Link::collect_column` reads that vector from a graph computation or from
+the candidates already loaded for MATCH. The standalone Link Driver saves
+the deferred computation in `computation` and a materialized Link column in
+`properties` when one is attached. Managed Path Frames can also save a
+materialized Link column with a Pattern.
+
 ## Implemented boundary
 
 Component getters/setters mirror identifier, type(s), graph, properties,
@@ -41,9 +49,9 @@ is still pending.
 applies constraints and binds one candidate. Repeated calls advance; call
 `reset` to start over. It does **not** execute FQ's recursive async generator.
 The Path Pattern driver now resumes target-Node candidates and performs
-claim/release while traversing fixed-hop chains. Zero-hop results, min/max
-traversal and general AST continuation remain pending. Explicit claim/release
-and match-stack operations are available as well.
+claim/release across fixed hops and variable hop ranges. A zero-hop match in
+a range binds the Link to null. General AST continuation remains pending.
+Explicit claim/release and match-stack operations are available as well.
 
 LinkReference reads the referenced Link's current record at the requested
 hop without scanning data. As in the current FQ source, it checks endpoint

@@ -30,6 +30,7 @@ use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::model::appropriateness::{
     Inappropriate, MeaningSchema, RealizedMeanings,
 };
+use crate::collections::dataset::model::component::Model;
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::dependency::{
@@ -350,20 +351,6 @@ pub struct StageRecord {
     pub inferences: Vec<InferenceRecord>,
 }
 
-/// What persists from one stage to the next: the Model's identity and the essence
-/// its doing has evidenced. The function makes the own-character evident, so only
-/// what was executed returns; the next stage's Model begins from it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PersistentModel {
-    pub spec: ModelSpec,
-    /// The Form: which meanings the faculty can disclose.
-    pub schema: Option<MeaningSchema>,
-    /// The Essence its doing has evidenced.
-    pub essence: Option<FeatStruct>,
-    /// What the seed asserts of the rows; carried, so the next stage means what this one did.
-    pub seed_force: SeedForce,
-}
-
 /// The expanded MetaFrame: the DataFrame appearance together with everything
 /// that determined it. This is the identity-in-difference LogicFrame returns:
 /// neither side is discarded.
@@ -479,8 +466,8 @@ impl MetaFrameMaterialization {
 
     /// The Persistent Model of this stage: the Model and the essence its doing
     /// evidenced.
-    pub fn persistent_model(&self) -> PersistentModel {
-        PersistentModel {
+    pub fn persistent_model(&self) -> Model {
+        Model {
             spec: self.meta_frame.essence().spec.clone(),
             schema: self.meta_frame.schema().cloned(),
             essence: self.stage().essence.clone(),
@@ -537,6 +524,20 @@ impl MetaFrameMaterialization {
     /// source, and the plan as lowered.
     pub fn base(&self) -> BaseFrame {
         self.base_ref().clone()
+    }
+
+    /// Keep this stage's evaluated graph Link rows with its deferred computation.
+    /// The computation must supply string Link IDs and endpoints.
+    pub fn materialize_link_column(&mut self) -> PolarsResult<()> {
+        self.base.materialize_link_column()
+    }
+
+    /// Save one matched walk with this stage's BaseFrame Path.
+    pub fn add_path_walk(
+        &mut self,
+        walk: crate::collections::dataset::path::walk::PathWalk,
+    ) -> Result<(), crate::collections::dataset::core::frame::FrameError> {
+        self.base.add_walk(walk)
     }
 
     pub(crate) fn base_ref(&self) -> &BaseFrame {

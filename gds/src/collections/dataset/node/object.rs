@@ -7,6 +7,7 @@ use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 /// Node records live in the DataFrame; other columns retain their properties.
 #[derive(Debug, Clone)]
@@ -127,22 +128,77 @@ impl NodeObject {
     }
 }
 
-/// A bound source row. The frame is shared cheaply by Polars; the row retains
-/// its original position, property types and null values.
+/// An ordered vector of Node values backed by a DataFrame's columns.
 #[derive(Clone, Debug)]
-pub struct NodeRecord {
-    object: NodeObject,
+pub struct NodeColumn {
+    object: Arc<NodeObject>,
+}
+
+impl NodeColumn {
+    pub fn from_dataframe(dataframe: GDSDataFrame) -> Self {
+        Self::new(NodeObject::from_dataframe(dataframe))
+    }
+
+    pub(crate) fn new(object: NodeObject) -> Self {
+        Self {
+            object: Arc::new(object),
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.dataframe().row_count()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    pub fn get(&self, row: usize) -> Option<NodeValue> {
+        (row < self.len()).then(|| NodeValue {
+            column: self.clone(),
+            row,
+        })
+    }
+
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = NodeValue> + DoubleEndedIterator + '_ {
+        (0..self.len()).map(|row| NodeValue {
+            column: self.clone(),
+            row,
+        })
+    }
+
+    pub fn dataframe(&self) -> &GDSDataFrame {
+        self.object.dataframe()
+    }
+
+    pub(crate) fn object(&self) -> &NodeObject {
+        &self.object
+    }
+
+    pub(crate) fn into_dataframe(self) -> GDSDataFrame {
+        match Arc::try_unwrap(self.object) {
+            Ok(object) => object.into_dataframe(),
+            Err(shared) => shared.dataframe().clone(),
+        }
+    }
+}
+
+/// One value in a NodeColumn. Property values retain their Polars types and nulls.
+#[derive(Clone, Debug)]
+pub struct NodeValue {
+    column: NodeColumn,
     row: usize,
 }
-impl NodeRecord {
-    pub(crate) fn new(object: NodeObject, row: usize) -> Self {
-        Self { object, row }
-    }
+
+/// A Node value bound by a FlowQuery MATCH.
+pub type NodeRecord = NodeValue;
+
+impl NodeValue {
     pub fn row(&self) -> usize {
         self.row
     }
     pub fn id(&self) -> crate::collections::dataframe::pl::PolarsResult<&str> {
-        self.object
+        self.column
             .dataframe()
             .dataframe()
             .column("id")?
@@ -160,14 +216,14 @@ impl NodeRecord {
     ) -> crate::collections::dataframe::pl::PolarsResult<
         crate::collections::dataframe::pl::AnyValue<'_>,
     > {
-        self.object
+        self.column
             .dataframe()
             .dataframe()
             .column(name)?
             .get(self.row)
     }
     pub fn namespace(&self) -> &str {
-        self.object
+        self.column
             .dataframe()
             .dataframe()
             .column("_graph")
@@ -177,7 +233,7 @@ impl NodeRecord {
             .unwrap_or("virtual")
     }
     pub(crate) fn appearance(&self) -> GDSDataFrame {
-        self.object.dataframe.slice(self.row as i64, 1)
+        self.column.dataframe().slice(self.row as i64, 1)
     }
 }
 
@@ -221,10 +277,13 @@ impl NodeObject {
         }
         if let Some(label) = &pattern.label {
             let schema = frame.collect_schema()?;
-            let metadata = ["_labels", "_label", "labels", "label"].into_iter()
+            let metadata = ["_labels", "_label", "labels", "label"]
+                .into_iter()
                 .find_map(|name| schema.get(name).map(|dtype| (name, dtype)));
             let predicate = match metadata {
-                Some((name, DataType::List(_))) => col(name).list().contains(lit(label.clone()), true),
+                Some((name, DataType::List(_))) => {
+                    col(name).list().contains(lit(label.clone()), true)
+                }
                 Some((name, DataType::String)) => col(name).eq(lit(label.clone())),
                 _ => lit(false),
             };
@@ -238,23 +297,23 @@ impl NodeObject {
         Ok(frame)
     }
 }
-impl NodeRecord {
+impl NodeValue {
     pub fn labels(&self) -> PolarsResult<Vec<String>> {
         // FQ metadata takes priority over flat compatibility columns. Typed
         // string access also handles Polars' owned single-row scalar columns.
         for key in ["_labels", "_label", "labels", "label"] {
-            if !self.object.has_property(key) {
+            if !self.column.object().has_property(key) {
                 continue;
             }
             if let AnyValue::List(labels) = self.property(key)? {
                 return Ok(labels
-                        .str()?
-                        .into_iter()
-                        .flatten()
-                        .map(str::to_owned)
-                        .collect());
+                    .str()?
+                    .into_iter()
+                    .flatten()
+                    .map(str::to_owned)
+                    .collect());
             } else if let Some(label) = self
-                .object
+                .column
                 .dataframe()
                 .dataframe()
                 .column(key)?

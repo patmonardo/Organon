@@ -344,6 +344,9 @@ pub trait ConceptDriver: Sized {
     /// The frames the Concept owns, with their schemas.
     fn schemas() -> Vec<FrameSchema>;
 
+    /// Fixed tables a Component emits only when it holds the corresponding state.
+    fn optional_schemas() -> Vec<FrameSchema> { Vec::new() }
+
     /// Component-owned graph interpretation of its Object Frames. Tables do
     /// not become graph Nodes/Links merely by being stored in a BaseFrame.
     /// The default refuses an unimplemented view; Components opt in separately.
@@ -361,7 +364,7 @@ pub trait ConceptDriver: Sized {
         if frames.get(index).is_none() { return Ok(Vec::new()); }
         frames.require(Self::CONCEPT, &FrameSchema::closed(index, [("name", DataType::String)]))?;
         let names = frames.rows(Self::CONCEPT, index)?.text("name")?;
-        let fixed: BTreeSet<_> = Self::schemas().into_iter().map(|schema| schema.name().to_owned()).collect();
+        let fixed: BTreeSet<_> = Self::schemas().into_iter().chain(Self::optional_schemas()).map(|schema| schema.name().to_owned()).collect();
         if names.windows(2).any(|pair| pair[0] >= pair[1]) || names.iter().any(|name| {
             name.is_empty() || !name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
                 || name == index || fixed.contains(name)
@@ -390,6 +393,11 @@ pub trait ConceptDriver: Sized {
     fn check(frames: &ConceptFrames) -> Result<(), FrameError> {
         for schema in Self::schemas() {
             frames.require(Self::CONCEPT, &schema)?;
+        }
+        for schema in Self::optional_schemas() {
+            if frames.get(schema.name()).is_some() {
+                frames.require(Self::CONCEPT, &schema)?;
+            }
         }
         for name in Self::object_frame_names(frames)? {
             if frames.get(&name).is_none() {

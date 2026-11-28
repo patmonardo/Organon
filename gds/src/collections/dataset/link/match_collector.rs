@@ -16,10 +16,13 @@ pub struct LinkMatchRecord {
 
 /// FQ returns null, a single match, or an array according to stack depth.
 #[derive(Debug, Clone)]
-pub enum LinkValue {
+pub enum LinkBinding {
     Single(LinkMatchRecord),
     Multiple(Vec<LinkMatchRecord>),
 }
+
+/// Compatibility name for the single or multiple MATCH binding.
+pub type LinkValue = LinkBinding;
 
 #[derive(Clone, Default)]
 pub struct LinkMatchCollector {
@@ -55,11 +58,11 @@ impl LinkMatchCollector {
     pub fn matches(&self) -> &[LinkMatchRecord] {
         &self.matches
     }
-    pub fn value(&self) -> Option<LinkValue> {
+    pub fn value(&self) -> Option<LinkBinding> {
         match self.matches.as_slice() {
             [] => None,
-            [single] => Some(LinkValue::Single(single.clone())),
-            matches => Some(LinkValue::Multiple(matches.to_vec())),
+            [single] => Some(LinkBinding::Single(single.clone())),
+            matches => Some(LinkBinding::Multiple(matches.to_vec())),
         }
     }
     pub fn is_circular(&self, next_id: &str) -> bool {

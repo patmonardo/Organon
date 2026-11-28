@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::data::NodeData;
-use super::object::{KeyedColumn, NodeObject, NodeRecord};
+use super::object::{KeyedColumn, NodeColumn, NodeObject, NodeValue};
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::pl::Series;
 use crate::collections::dataframe::{GDSDataFrame, GDSExpr};
@@ -12,28 +12,32 @@ use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::graph_source::{LinkSource, NodeSource};
 use crate::collections::dataset::link::component::Link;
 
-/// Node behavior and current binding; NodeObject owns the Polars appearance.
+/// BaseFrame's column of Node values and its current MATCH binding.
 #[derive(Clone)]
 pub struct Node {
-    object: NodeObject,
+    column: NodeColumn,
     pattern: NodePattern,
     data: Option<NodeData>,
-    value: Option<NodeRecord>,
+    value: Option<NodeValue>,
     labels: Vec<String>,
     all_labels: bool,
     graph: Option<String>,
 }
 
 impl AstNode for Node {
-    type Value = NodeRecord;
-    fn value(&self) -> Option<&NodeRecord> {
+    type Value = NodeValue;
+    fn value(&self) -> Option<&NodeValue> {
         self.value.as_ref()
     }
 }
 
 impl Node {
+    pub fn column(&self) -> &NodeColumn {
+        &self.column
+    }
+
     pub fn object(&self) -> &NodeObject {
-        &self.object
+        self.column.object()
     }
     pub fn identifier(&self) -> Option<&str> {
         if self.pattern.variable.is_empty() {
@@ -92,14 +96,14 @@ impl Node {
     pub fn set_identity(&mut self, expression: Option<GDSExpr>) {
         self.pattern.identity = expression;
     }
-    pub fn value(&self) -> Option<&NodeRecord> {
+    pub fn value(&self) -> Option<&NodeValue> {
         self.value.as_ref()
     }
-    pub fn set_value(&mut self, value: Option<NodeRecord>) {
+    pub fn set_value(&mut self, value: Option<NodeValue>) {
         self.value = value;
     }
     pub fn set_data(&mut self, data: NodeData) {
-        self.object = data.object().clone();
+        self.column = data.column().clone();
         self.data = Some(data);
         self.value = None;
     }
@@ -112,7 +116,7 @@ impl Node {
         }
         self.value = None;
     }
-    pub fn matches_labels(&self, record: &NodeRecord) -> PolarsResult<bool> {
+    pub fn matches_labels(&self, record: &NodeValue) -> PolarsResult<bool> {
         if self.labels.is_empty() {
             return Ok(true);
         }
@@ -123,7 +127,7 @@ impl Node {
             self.labels.iter().any(|label| actual.contains(label))
         })
     }
-    pub fn matches_record(&self, record: &NodeRecord) -> PolarsResult<bool> {
+    pub fn matches_record(&self, record: &NodeValue) -> PolarsResult<bool> {
         if self
             .graph()
             .is_some_and(|graph| graph != record.namespace())
@@ -139,7 +143,7 @@ impl Node {
     /// scan. Link continuation is not wired into this candidate API yet.
     pub fn next(&mut self) -> PolarsResult<bool> {
         if self.data.is_none() {
-            self.data = Some(NodeData::new(self.object.clone())?);
+            self.data = Some(NodeData::from_column(self.column.clone())?);
         }
         while self.data.as_mut().expect("initialized").next(0) {
             let record = self
@@ -158,7 +162,7 @@ impl Node {
     }
     pub fn find(&mut self, id: &str, hop: usize, origin: Option<&str>) -> PolarsResult<bool> {
         if self.data.is_none() {
-            self.data = Some(NodeData::new(self.object.clone())?);
+            self.data = Some(NodeData::from_column(self.column.clone())?);
         }
         while self.data.as_mut().expect("initialized").find(id, hop) {
             let record = self
@@ -180,11 +184,11 @@ impl Node {
     }
     /// A property column, preserving its Polars type and null values.
     pub fn property(&self, name: &str) -> PolarsResult<Series> {
-        self.object.property(name)
+        self.object().property(name)
     }
 
     pub fn has_property(&self, name: &str) -> bool {
-        self.object.has_property(name)
+        self.object().has_property(name)
     }
 
     /// Defer property additions/replacements through this Node's Link computation.
@@ -197,16 +201,20 @@ impl Node {
     }
     /// Interpret this appearance as the node table of a graph source pair.
     pub fn graph_nodes(&self) -> PolarsResult<NodeSource> {
-        NodeSource::from_lazy(self.object.dataframe().lazy())
+        NodeSource::from_lazy(self.column.dataframe().lazy())
     }
 
     /// Interpret this appearance as a directed Link table (`id/source/target`).
     pub fn graph_links(&self) -> PolarsResult<LinkSource> {
-        LinkSource::from_lazy(self.object.dataframe().lazy())
+        LinkSource::from_lazy(self.column.dataframe().lazy())
     }
     pub(crate) fn new(dataframe: GDSDataFrame) -> Self {
+        Self::from_column(NodeColumn::from_dataframe(dataframe))
+    }
+
+    pub fn from_column(column: NodeColumn) -> Self {
         Self {
-            object: NodeObject::from_dataframe(dataframe),
+            column,
             pattern: NodePattern::new("", None),
             data: None,
             value: None,
@@ -217,27 +225,27 @@ impl Node {
     }
 
     pub fn dataframe(&self) -> &GDSDataFrame {
-        self.object.dataframe()
+        self.column.dataframe()
     }
 
     pub fn row_count(&self) -> usize {
-        self.object.dataframe().row_count()
+        self.column.len()
     }
 
     pub fn column_names(&self) -> Vec<String> {
-        self.object.dataframe().column_names()
+        self.column.dataframe().column_names()
     }
 
     pub fn fingerprint(&self) -> String {
-        self.object.dataframe().fingerprint()
+        self.column.dataframe().fingerprint()
     }
 
     pub(crate) fn keyed_column(&self, key: &str, attribute: &str) -> Result<KeyedColumn, String> {
-        self.object.keyed_column(key, attribute)
+        self.object().keyed_column(key, attribute)
     }
 
     pub(crate) fn into_dataframe(self) -> GDSDataFrame {
-        self.object.into_dataframe()
+        self.column.into_dataframe()
     }
 }
 
@@ -266,6 +274,33 @@ mod tests {
             )
             .unwrap(),
         ))
+    }
+
+    #[test]
+    fn node_column_restores_ordered_values_without_requiring_graph_ids() {
+        use crate::collections::dataframe::pl::AnyValue;
+        use crate::collections::dataset::core::frame::ConceptDriver;
+
+        let frame = DataFrame::new(
+            2,
+            vec![Series::new("score".into(), [Some(7_i64), None]).into()],
+        )
+        .unwrap();
+        let base = BaseFrame::of(GDSDataFrame::new(frame));
+        let restored = Node::from_frames(&base.node().frames().unwrap()).unwrap();
+        for node in [base.node(), &restored] {
+            let column = node.column();
+            let values: Vec<_> = column.iter().collect();
+            assert_eq!(column.len(), 2);
+            assert_eq!(values[0].row(), 0);
+            assert_eq!(values[0].property("score").unwrap(), AnyValue::Int64(7));
+            assert_eq!(
+                column.get(1).unwrap().property("score").unwrap(),
+                AnyValue::Null
+            );
+            assert!(column.get(2).is_none());
+            assert!(values[0].id().is_err());
+        }
     }
 
     #[test]

@@ -6,6 +6,7 @@
 pub mod algebra;
 pub mod appropriateness;
 pub mod builder;
+pub mod component;
 pub mod core;
 pub mod formed;
 mod frames;

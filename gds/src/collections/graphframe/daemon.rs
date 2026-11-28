@@ -5,6 +5,8 @@
 
 use std::fmt;
 
+use super::inference::{GraphInferenceConfig, GraphInferenceError, GraphInferenceWorker};
+
 use crate::collections::graphframe::lazy::GraphExecutionIntent;
 use crate::collections::graphframe::lazy::GraphTaskDaemonRoute;
 use crate::collections::graphframe::lazy::GraphTaskDaemonSubmission;
@@ -500,6 +502,14 @@ impl GraphTaskDaemon {
 
     pub fn task_daemon(&self) -> TaskDaemon {
         self.daemon
+    }
+
+    /// Starts an opt-in in-process inference worker for this runtime.
+    pub fn start_inference(
+        &self,
+        config: GraphInferenceConfig,
+    ) -> Result<GraphInferenceWorker, GraphInferenceError> {
+        GraphInferenceWorker::start(self.daemon, config)
     }
 
     pub fn run_with_evaluator<Evaluator>(
