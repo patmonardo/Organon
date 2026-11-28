@@ -23,7 +23,10 @@ use gds::collections::dataset::{
     model::{ModelId, ModelKind, ModelSpec, ModelView},
     plan::{EvalMode, Plan, PlanEnv},
 };
+use gds::collections::graphframe::GraphFrame;
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
+use gds::projection::RelationshipType;
+use gds::types::graph_store::GraphSnapshotIdentity;
 use gds::{gql_return, meta_frame};
 use std::collections::HashMap;
 
@@ -326,6 +329,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let reopened_stage = stage_report(LogicFrame::saved_stage_sources(&folder, saved_stage)?)?;
     assert_eq!(live_stage, reopened_stage);
     println!("All four LogicFrame Stage queries match after reopening.");
+
+    let identity = GraphSnapshotIdentity::new("logic-gql", "component-inventory", 0);
+    let component_graph = GraphFrame::from_dataset_stage(&folder, saved_stage, identity)?;
+    let store = component_graph.store();
+    let object_frames =
+        store.relationship_count_for_type(&RelationshipType::of("HAS_OBJECT_FRAME"));
+    assert_eq!(
+        store.relationship_count_for_type(&RelationshipType::of("HAS_FRAME")),
+        3
+    );
+    assert_eq!(
+        store.relationship_count_for_type(&RelationshipType::of("HAS_COMPONENT")),
+        9
+    );
+    assert!(object_frames >= 9);
+    assert_eq!(component_graph.node_count()?, 13 + object_frames);
+    assert_eq!(component_graph.relationship_count()?, 12 + object_frames);
+    println!("GraphFrame sees 3 Pipeline Frames, 9 Components, and {object_frames} Object Frames.");
     println!("The query reads recorded outcomes. Verification uses Corpus and Language to check their grounds.");
     println!("Saved Dataset: {}", output.display());
     println!(

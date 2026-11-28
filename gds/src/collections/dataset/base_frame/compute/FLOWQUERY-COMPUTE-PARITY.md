@@ -64,10 +64,11 @@ Run the parser-free integration example:
 cargo run -p gds --example dataset_baseframe_query
 ```
 
-The example constructs a tiny graph over Corpus documents, runs MATCH/RETURN,
-admits `chars` and `long` Features, filters by `long`, and opens the result as
-a LogicFrame. `compute/frame_tests.rs` checks the full handoff, replay, source
-identity refusal, and Preview behavior.
+The example follows `REFERENCES` links between Corpus documents, binds the
+matched documents back to their source evidence, then uses Features to filter
+the notes. It opens a LogicFrame and replays the combined Path.
+`compute/frame_tests.rs` checks the full handoff, replay, source identity
+refusal, and Preview behavior.
 
 
 ## Small authoring helpers

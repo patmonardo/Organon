@@ -1,4 +1,4 @@
-# Frame, Folder, and GQL
+# DotFrame, Folder, and GQL
 
 This guide describes the current Kernel implementation. Its target is conceptual
 validity: the explanation must agree with the code. Stored stages and checks
@@ -8,6 +8,36 @@ mediation.
 
 This guide is a reading map for the current code. For schemas and individual
 Component graph views, see [the Frame schema map](FRAME-SCHEMA-MAP.md).
+
+## DotFrame and GraphFrame
+
+**DotFrame** is the official name for the **folder-oriented Dataset** and its
+`.frame` persistence. It is Organon's evolution of the DataFrame for **Logic
+Execution**. Polars supplies the tables and computation. BaseFrame gives a
+DataFrame appearance its deferred computation and execution Path. MetaFrame
+and LogicFrame extend that execution through Model, Feature, and Plan, and
+through Corpus, Language, and Logic. The `.frame` folder gives those Components
+a filesystem layout whose saved stages can be verified and resumed.
+
+**GraphFrame** is for **GraphDB Object Oriented Analytics**. Its design role is
+to act as a **MultiDrop Super DotFrame client** and to use **Relate** for graph
+database operations. Dataset owns the Logic Execution and its persisted stages.
+`GraphFrame::from_dataset_stage` projects one saved LogicFrame stage into a
+read-only graph of its Pipeline Frames, Components, and Object Frames.
+MultiDrop and the Relate backend are design direction.
+
+## The DotFrame filesystem protocol
+
+Dataset already implements part of the protocol. `FrameFolder::open` creates
+the `.frame` directory tree or validates the existing layout manifest.
+`FrameFolder` reads and writes Component Parquet tables, publishes the stage
+record after its tables, and provides stage verification and resumption.
+Dataset's BaseFrame Node and Link stores also use a temporary file and rename
+to replace an individual Parquet file.
+
+DotFrame depends on filesystem behavior across the entire folder. A complete
+protocol still needs to establish what a reader can observe during a write, how
+writers coordinate, and how the folder recovers from a partial stage write.
 
 ## The Frame:Component twelve
 
@@ -101,6 +131,63 @@ reconstruction. `ConceptFrames::query` is a separate, read-only path over a
 Component view; it does not write changes back through Component validation.
 The graph view is an interpretation of Component state, not its persistence
 schema. GQL does not currently manage the Folder's stage lifecycle.
+
+## Workspace queries and stage queries
+
+### Root Ocular Graph query
+
+The proposed Ocular Graph gives a Program one graph reference to query. Its
+definition specifies a shared Node LabelSpace, Relationship Types, Object
+identities, and relationship endpoints for the nine Components in BaseFrame,
+MetaFrame, and LogicFrame. Each Component owns the schemas of the Object
+Frames that supply its projection. The [Object Frame inventory](FRAME-SCHEMA-MAP.md#object-frame-inventory)
+lists the tables in a saved LogicFrame example.
+
+`core/frame.rs` currently exposes `ConceptFrames::query::<D>` for a named
+view of one Component. The proposed root query would resolve the graph
+reference through the shared Frame protocol and use the Component drivers
+to compose a single `GraphSources` pair. Polars can stack compatible Node
+and Link projections and join rows where recorded keys establish an edge.
+The query sees the whole logical graph, which lets the planner choose which
+physical sources to scan.
+
+### Stage access and query planning
+
+A Stage Query is a Workspace Query whose sources project a selected stage.
+The current LogicFrame Stage view brings together the Corpus, Language, and
+Logic projections and references the BaseFrame and MetaFrame instances. This
+already gives callers an explicit scope. A root GQL optimizer could use that
+scope when the query selects a stage and use required labels, relationship
+types, and properties to limit scans for a root query. Either plan must
+preserve the requested graph scope and the query's matches. The root graph
+definition and source selection still need to be implemented and measured.
+
+The existing execution path takes a `GraphSources` pair and runs
+`Statement::run_base`. The returned BaseFrame holds the requested result
+and its executable Path. [The Nodes lesson](../examples/dataset_gql_nodes.rs)
+demonstrates this with explicit in-memory sources. The same execution
+interface can accept graph sources composed from multiple Components.
+
+A pre-transaction read is a separate workspace design question. It requires
+sources that represent the state before the transaction's writes.
+
+### DirectCompute and GML
+
+The proposed flow is to resolve the Ocular Graph or a selected subgraph,
+build a GraphStore projection, and supply its registered name to a GML
+pipeline. [The analytic Shell example](../examples/taskframe_shell_analytic_pipeline.rs)
+already projects explicit Dataset sources and registers a `graphName`.
+[DirectCompute](../src/projection/eval/form/mediation.rs) dispatches against
+the supplied graph catalog. Resolving the Ocular Graph is the missing step.
+
+`GraphSources::collect_graph_store` collects the source tables and builds
+a separate in-memory topology with mapped IDs. This is the graph copy
+boundary, although some property columns are shared through Polars clones.
+The adapter currently translates relationship kinds to GraphStore types
+and carries Node labels as properties. A GML pipeline that selects native
+GraphStore Node labels needs that label mapping at the projection boundary.
+Measure source scans, graph projection, and algorithm execution separately
+before deciding whether to reuse a projected store.
 
 ## GQL lessons
 

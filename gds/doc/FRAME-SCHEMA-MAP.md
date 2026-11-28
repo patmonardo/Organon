@@ -1,7 +1,11 @@
-# Current `.frame` schema map
+# DotFrame schema map
+
+**DotFrame** names the folder-oriented Dataset together with its `.frame`
+persistence. This map describes the schemas of the tables managed by the
+folder lifecycle.
 
 For an overview of the Frame:Component twelve, Folder lifecycle, and GQL entry,
-see [Frame, Folder, and GQL](FRAME-FOLDER-GQL-GUIDE.md).
+see [DotFrame, Folder, and GQL](FRAME-FOLDER-GQL-GUIDE.md).
 
 The Component ownership boundary is specified in
 [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md).
@@ -34,6 +38,26 @@ Object Frames**. The tables represent Persisted Objects; their schemas and
 reconstruction rules belong to the Component's `frames.rs`. `ConceptDriver`
 preserves and validates that state. The number of tables is independent of the
 Component triads, and objects and tables need not correspond one to one.
+
+### Object Frame inventory
+
+The `dataset_gql_logic` example writes 41 Component tables in its saved stage.
+The count includes empty Component tables and excludes the Folder manifest,
+stage records, and history images. It describes this example, whose Path
+stores a lowered plan. Managed Paths can also store graph source plans,
+match options, and a variable number of Pattern tables.
+
+| Component | Count | Object Frame tables |
+| --- | ---: | --- |
+| Node | 1 | `dataframe` |
+| Link | 1 | `lazyframe` |
+| Path | 1 | `plan` |
+| Model | 9 | `model`, `form_attributes`, `form_relations`, `form_sorts`, `seed_input`, `seed_outside`, `seed_unknown`, `structure_nodes`, `structure_edges` |
+| Feature | 4 | `features`, `dependencies`, `mark_nodes`, `mark_edges` |
+| Plan | 4 | `plan`, `steps`, `columns`, `inferences` |
+| Corpus | 6 | `sources`, `documents`, `annotations`, `text`, `layer_forms`, `layer_tagsets` |
+| Language | 8 | `modules`, `selection`, `ports`, `sorts`, `declarations`, `constraints`, `counts`, `lexicon` |
+| Logic | 7 | `logic`, `admitted`, `edges`, `refused`, `formulas`, `proofs`, `assumptions` |
 
 `LanguageFrames`, `ModelFrames`, and the other Component persistence adapters
 construct and reconstruct object state. They have no independent pipeline stage

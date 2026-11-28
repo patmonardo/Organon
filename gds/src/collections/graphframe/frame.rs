@@ -28,6 +28,12 @@ pub enum GraphFrameError {
     #[error("graph view construction failed: {0}")]
     View(#[from] GraphViewError),
 
+    #[error(transparent)]
+    DatasetStage(#[from] crate::collections::dataset::core::folder::FrameFolderError),
+
+    #[error(transparent)]
+    Projection(#[from] crate::collections::dataset::base_frame::graph_source::GraphStoreProjectionError),
+
     #[error("GDSL shell plan compilation failed: {0}")]
     PureShell(#[from] ShellComponentPlanError),
 

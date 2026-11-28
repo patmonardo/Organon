@@ -22,6 +22,7 @@ pub mod plugins;
 pub mod prelude;
 pub mod rational_language;
 pub mod series;
+mod dataset_stage;
 
 pub use agent_plan::{GraphAgentPlanAction, GraphAgentPlanInterface, GraphProjectionMoment};
 pub use daemon::{
