@@ -1,6 +1,6 @@
 # Exemplar 017 — Streaming Dataset as Procedure
 
-**Source file**: `gds/examples/dataset_streaming_procedure.rs`
+**Source file**: `gds/examples/dataset_bf_streaming_procedure.rs`
 **Arc position**: Procedure (Inference → Procedure → Process emission)
 **Prior exemplar**: [016 — Join Operations as Inference](../dataframe/016-join-operations-inference.md)
 **Next exemplar**: [018 — Streaming Lazy as Deferred Collection](../dataset/018-streaming-lazy-deferred.md)

@@ -74,7 +74,7 @@ Each exemplar `.md` companion file answers four questions:
 Example template:
 
 ```markdown
-# Collections Dataset: Frame DSL (`dataset_frame_dsl.rs`)
+# Collections Dataset: Frame DSL (`dataset_dsl_frame.rs`)
 
 ## Principle
 This example teaches the modern DataFrame DSL surface: how to name a Dataset,
@@ -91,7 +91,7 @@ This is **Stage 1 in the Knowledge Agent pipeline**: Source → Observation.
 The example shows the ergonomic surface where users begin authoring semantic programs.
 
 ## Next
-Study `dataset_source_corpus.rs` to see how Observation moves from
+Study `dataset_lf_corpus_source.rs` to see how Observation moves from
 immediate data loading into semantic corpus marking.
 ```
 

@@ -23,14 +23,14 @@ latest stage, inspect saved objects, and verify the recorded history.
 Run the example from the repository root.
 
 ```sh
-cargo run -p gds --example dataset_baseframe_query
+cargo run -p gds --example dataset_bf_path_query
 ```
 
 Which references from a reading list are ready for review? BaseFrame follows
 `REFERENCES` links. MetaFrame computes and displays the Features that determine
 which notes pass the review rule. LogicFrame carries the selected note with its
 Corpus evidence. The example replays the combined Path to reproduce the result.
-[Example source](../../../examples/dataset_baseframe_query.rs)
+[Example source](../../../examples/dataset_bf_path_query.rs)
 
 ## Oculus
 

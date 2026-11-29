@@ -1,6 +1,6 @@
 # Collections Dataset: Compilation IR and Program Features
 
-File: `gds/examples/dataset_compile_ir.rs`
+File: `gds/examples/dataset_dsl_compile_ir.rs`
 
 ## Principle
 
@@ -40,7 +40,7 @@ The two views are the same process, seen from different angles:
 
 ## Next Exemplar
 
-**Next**: `dataset_compile_external_gdsl.rs`
+**Next**: `dataset_dsl_compile_external_gdsl.rs`
 
 This exemplar will show the complete arc from external program artifact to emitted procedure. You'll see a
 full scientific knowledge program: from source through reflection to principle evaluation to

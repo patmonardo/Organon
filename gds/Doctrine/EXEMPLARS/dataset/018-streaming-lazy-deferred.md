@@ -1,6 +1,6 @@
 # Exemplar 018 — Streaming Lazy as Deferred Collection
 
-**Source file**: `gds/examples/dataset_streaming_lazy.rs`
+**Source file**: `gds/examples/dataset_bf_streaming_lazy.rs`
 **Arc position**: Procedure (deferred execution / lazy Process)
 **Prior exemplar**: [017 — Streaming Dataset as Procedure](../dataset/017-streaming-dataset-procedure.md)
 **Next exemplar**: [019 — Expr as Reusable Judgment Grammar](../dataframe/019-expr-basic-judgment-grammar.md)

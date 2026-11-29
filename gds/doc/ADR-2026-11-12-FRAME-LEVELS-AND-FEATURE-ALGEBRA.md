@@ -295,7 +295,7 @@ persisted in `.frame/lf/corpus`, and layers whose Form is a Signature (trees, re
 reading, and the guideline it was pinned as). *(Superseded 2026-11-13: the layer Forms are now the frames `layer_forms`
 and `layer_tagsets` of `corpus::frames::CorpusFrames`; there is no JSON under `.frame/lf/corpus`.)* `read_corpus` and `read_layer_forms` return them;
 a stored Form whose tagset no longer gives its pin is refused, and `verify` checks it.
-`examples/dataset_corpus_curation.rs` (workbench track `ds-corpus-curation`) runs the whole chain:
+`examples/dataset_lf_corpus_curation.rs` (workbench track `ds-corpus-curation`) runs the whole chain:
 folder Corpus, a tag layer whose refused annotation carries its ground, a stage served by a Model
 with the Corpus written alongside, resume in a new process, and the curator's decision (a refused
 tag becomes a sort: judged as a `Compatibility`, a new guideline version, old annotations stale
@@ -466,7 +466,7 @@ Feature operations relate within the system; and what the Feature is once it doe
 
 ### One Feature as a Judgment through the MetaFrame client path (provisional slice, 2026-11-13)
 
-`examples/dataset_judgment.rs` (run: `cargo run -p gds --example dataset_judgment`). It uses only the existing path (`MetaFrame::build`,
+`examples/dataset_mf_feature_judgment.rs` (run: `cargo run -p gds --example dataset_mf_feature_judgment`). It uses only the existing path (`MetaFrame::build`,
 `with_schema`, `materialize`, then the admission and the appearance) and changes no `Feature` or `Plan` code. The one library addition is
 `FormBuilder::move_sort` (a branch reclassified, judged by the Taxonomy's diff), and `FormJudgment` now carries that diff.
 

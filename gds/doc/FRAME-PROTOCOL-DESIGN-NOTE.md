@@ -177,7 +177,7 @@ impl ConceptDriver for CorpusFrames {
 - `a_stored_layer_form_that_no_longer_gives_its_guideline_is_refused` edits the JSON text; it becomes an edit of a
   `layer_tagsets` row (a changed `above`), with the same expected refusal.
 - `read_layer_forms` and `write_corpus` leave `folder.rs`; `FrameFolder::write_logic_frame` calls the driver.
-- `examples/dataset_corpus_curation.rs` and `dataset_logic_frame.rs` need no source change.
+- `examples/dataset_lf_corpus_curation.rs` and `dataset_logic_frame.rs` need no source change.
 
 ### A.4 One question this raises
 

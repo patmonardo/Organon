@@ -1,6 +1,6 @@
 # Collections Dataset: Tree Structures
 
-File: `gds/examples/dataset_tree_structures.rs`
+File: `gds/examples/dataset_lf_language_tree_structures.rs`
 
 ## Principle
 
@@ -40,7 +40,7 @@ does a source have?" Trees are:
 
 ## Next Exemplar
 
-**Next**: `dataset_feature_structures.rs`
+**Next**: `dataset_mf_feature_structures.rs`
 
 This exemplar moves beyond structure into **semantic marking**: feature structures, unification,
 and modality stamps. You'll see how the abstract tree becomes a marked, typed semantic object

@@ -1,6 +1,6 @@
 # Collections Dataset: Feature Structures and Model Preparation
 
-File: `gds/examples/dataset_feature_structures.rs`
+File: `gds/examples/dataset_mf_feature_structures.rs`
 
 ## Principle
 
@@ -47,7 +47,7 @@ essence stamps but not the full seven-moment arc. That comes in the next exempla
 
 ## Next Exemplar
 
-**Next**: `dataset_compile_ir.rs`
+**Next**: `dataset_dsl_compile_ir.rs`
 
 This exemplar shows how marked entities become the **program image** and how Program Features
 are compiled into Dataset artifacts. You'll see the explicit link between Shell program features and

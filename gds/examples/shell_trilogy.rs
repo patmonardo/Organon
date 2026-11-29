@@ -216,14 +216,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     stage(
         5,
         "Descent",
-        "Continue into dataset_model_feature_plan.rs for material trilogy execution.",
+        "Continue into dataset_mf_model_feature_plan.rs for material trilogy execution.",
     );
     let descent_path = fixture_root.join("05-descent.txt");
     fs::write(
         &descent_path,
         format!(
             "next_example: {}\n\
-             method: Model:Feature::Plan form one arc; dataset_model_feature_plan materializes it.\n",
+             method: Model:Feature::Plan form one arc; dataset_mf_model_feature_plan materializes it.\n",
             plan.descends_to_example(),
         ),
     )?;
@@ -250,7 +250,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                2 Feature Moment -> predicates and structures\n\
                3 Plan Moment -> execution ordering\n\
                4 Trilogy Arc -> unified summary\n\
-               5 Descent -> dataset_model_feature_plan.rs\n",
+               5 Descent -> dataset_mf_model_feature_plan.rs\n",
         ),
     )?;
     println!("manifest: {}", fixture_path(&manifest_path));

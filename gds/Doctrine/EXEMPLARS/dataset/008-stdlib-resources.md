@@ -1,6 +1,6 @@
 # Collections Dataset: Standard Library Resources
 
-File: `gds/examples/dataset_source_stdlib.rs`
+File: `gds/examples/dataset_lf_corpus_source_stdlib.rs`
 
 ## Principle
 

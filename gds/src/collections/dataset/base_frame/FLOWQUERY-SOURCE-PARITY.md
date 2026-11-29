@@ -105,14 +105,14 @@ still apply.
 `node_store.rs` persists one Polars Node table to Parquet and supports inserting,
 replacing and deleting whole rows by string ID. Reopened tables can be queried
 through `NodeSource` and the existing MATCH/RETURN execution; see
-`dataset_gql_crud`. This is not yet the FlowQuery write backend: writes are
+`dataset_bf_node_gql_crud`. This is not yet the FlowQuery write backend: writes are
 typed Rust calls, not GQL clauses, and query-scoped write sets,
 transactions, concurrent writers and write routing remain unimplemented. The
 read-only provider capability flags remain accurate for that provider.
 
 `link_store.rs` adds the same whole-row CRUD for Links, validating unique IDs
 and both endpoints against the Node snapshot provided on every write and open.
-`dataset_gql_link_crud` demonstrates persisted traversal. The two stores do
+`dataset_bf_link_gql_crud` demonstrates persisted traversal. The two stores do
 not form a transaction: a Node deletion does not check persisted Links, and
 separate or stale handles can invalidate the graph. FlowQuery write clauses
 and coordinated graph mutation are still pending.

@@ -1,6 +1,6 @@
 # Collections Dataset: Frame DSL
 
-File: `gds/examples/dataset_frame_dsl.rs`
+File: `gds/examples/dataset_dsl_frame.rs`
 
 ## Principle
 
@@ -41,7 +41,7 @@ There is no logical depth here yet. That comes in later exemplars. This one teac
 
 ## Next Exemplar
 
-**Next**: `dataset_source_corpus.rs`
+**Next**: `dataset_lf_corpus_source.rs`
 
 This exemplar shows how the abstract DataFrame idea becomes concrete through corpus sources.
 You'll see how real data sources (text files, streams, corpora) become named semantic objects

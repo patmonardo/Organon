@@ -135,7 +135,7 @@ Doctrine Workbench Modes
 
 Recommended low-cost example targets
 - dataframe_intuition
-- dataset_model_moment
+- dataset_mf_model_moment
 - shell_compute_protocol
 - proc_pathfinding_procedure
 - eval_shell_taskframe_projection
@@ -149,7 +149,7 @@ case "$mode" in
     run_examples \
       "Quick Orientation (DataFrame -> TaskFrame)" \
       "dataframe_intuition" \
-      "dataset_model_moment" \
+      "dataset_mf_model_moment" \
       "shell_compute_protocol"
     ;;
   cheap)
@@ -158,7 +158,7 @@ case "$mode" in
     run_examples \
       "Cheap Orientation (DataFrame -> TaskFrame)" \
       "dataframe_intuition" \
-      "dataset_model_moment" \
+      "dataset_mf_model_moment" \
       "shell_compute_protocol"
     ;;
   mediation)
@@ -201,9 +201,9 @@ case "$mode" in
     prepare_examples
     run_examples \
       "Systematic Spine (Doctrine -> Runnable Evidence)" \
-      "dataset_frame_dsl" \
-      "dataset_model_moment" \
-      "dataset_plan_moment" \
+      "dataset_dsl_frame" \
+      "dataset_mf_model_moment" \
+      "dataset_mf_plan_moment" \
       "dataframe_intuition" \
       "shell_model_first" \
       "shell_compute_protocol" \

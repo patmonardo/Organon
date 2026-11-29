@@ -21,7 +21,7 @@ It stages the first moment only:
 2. Enters Shell through `DatasetDataFrameNameSpace::into_shell_with_program_features(...)`
 3. Reads `GdsShell::model_moment_knowledge()`
 4. Persists a Shell Model report
-5. Points the reader down into `dataset_model_feature_plan.rs`, where Feature and Plan are expanded
+5. Points the reader down into `dataset_mf_model_feature_plan.rs`, where Feature and Plan are expanded
 
 This is deliberately narrower than `shell_compute_protocol.rs`. It does not try to show Corpus, SemDataset, PureForm return, or the whole help catalog.
 
@@ -34,7 +34,7 @@ The order is Shell first, Dataset second:
 ```text
 Shell Model moment
   -> Dataset Model:Feature::Plan
-  -> dataset_model_feature_plan.rs
+  -> dataset_mf_model_feature_plan.rs
 ```
 
 The Shell knows the Model moment as a reflective address. Dataset then descends into the actual middle, where Model, Feature, and Plan are no longer merely named but materially expanded.

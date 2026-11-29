@@ -1,0 +1,28 @@
+dataset_bf_framing_curation:
+== Dataset Framing Curation ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_framing_curation
+
+-- Stage 0: Frame Proxy --
+doctrine: Dataset Framing enters through a registered proxy to the DataFrame body.
+dataset namespace: framing
+dataframe namespace: frame
+proxy name: Some("dataset-framing-curation")
+proxy shape: (5, 4)
+persisted: fixtures/collections/dataset/dataset_framing_curation/00-source.csv
+
+-- Stage 1: Select --
+doctrine: Curation narrows the proxy body while preserving DataFrame execution.
+selected columns: ["id", "score"]
+persisted: fixtures/collections/dataset/dataset_framing_curation/01-selected.csv
+
+-- Stage 2: Filter --
+doctrine: Curation keeps rows selected by a Dataset-facing framing judgment.
+filtered shape: (3, 4)
+persisted: fixtures/collections/dataset/dataset_framing_curation/02-filtered.csv
+
+-- Stage 3: Projection --
+doctrine: Projected columns become a curated Dataset product over the Frame proxy.
+projected columns: ["id", "score_x2"]
+persisted: fixtures/collections/dataset/dataset_framing_curation/03-projected.csv
+manifest: fixtures/collections/dataset/dataset_framing_curation/README.txt
+dataset_bf_link_gql_crud:

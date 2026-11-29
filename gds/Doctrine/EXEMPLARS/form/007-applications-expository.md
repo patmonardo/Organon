@@ -34,7 +34,7 @@ Source enters through ingest. Observation appears through schema and preview. Fe
 
 ## Next Exemplar
 
-**Next**: `dataset_source_stdlib.rs`
+**Next**: `dataset_lf_corpus_source_stdlib.rs`
 
 After service comes supply. The stdlib exemplar shows curated resources entering the Dataset world as reliable source material for scientific workflows.
 

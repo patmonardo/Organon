@@ -239,6 +239,6 @@ corpus select --from study 'MATCH (d:Document) RETURN d' |
 
 In this sketch, stage `0000` already contains a complete Boolean `long`
 Feature for the selected documents. The Rust
-[Feature-to-FOL example](../examples/dataset_logic_feature_fol.rs)
+[Feature-to-FOL example](../examples/dataset_lf_logic_feature_fol.rs)
 makes the interpretation explicitly and returns `café` as the
 counterexample. That is the behavior the pipe is meant to make easy to read.

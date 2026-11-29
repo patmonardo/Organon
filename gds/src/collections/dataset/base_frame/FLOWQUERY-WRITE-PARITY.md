@@ -86,7 +86,7 @@ Run:
 
 ```sh
 cargo test -p gds --lib collections::dataset::base_frame::write_set
-cargo run -p gds --example dataset_gql_write_set
+cargo run -p gds --example dataset_bf_path_gql_write_set
 ```
 
 Upstream MIT notice: `FLOWQUERY-LICENSE`.

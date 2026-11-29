@@ -1,6 +1,6 @@
 # Exemplar 021 — Array Namespace as Fixed-Arity Observation
 
-**Source file**: `gds/examples/dataset_namespace_array.rs`
+**Source file**: `gds/examples/dataset_dsl_namespace_array.rs`
 **Arc position**: Observation (fixed-arity mark derivation on structured appearances)
 **Prior exemplar**: [020 — Framing and Chunking as PureForm Shape](../form/020-framing-chunking-pureform.md)
 **Next exemplar**: [022 — List Namespace as Variable-Arity Observation](../dataset/022-list-namespace-observation.md)

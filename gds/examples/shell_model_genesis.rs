@@ -13,7 +13,7 @@
 //!
 //! This example exhibits the genesis knowledge from the Shell side.
 //! Descent into the Dataset boxes happens in:
-//!   gds/examples/dataset_model_feature_plan.rs
+//!   gds/examples/dataset_mf_model_feature_plan.rs
 //!
 //! Run with:
 //!   cargo run -p gds --example shell_model_genesis
@@ -229,7 +229,7 @@ Doctrine thread:
   The ProgramFeature Law is the compulsory sequence any scientific language
   program must declare to be evaluable by the Shell.
 
-  Descent: gds/examples/dataset_model_feature_plan.rs
+  Descent: gds/examples/dataset_mf_model_feature_plan.rs
 ";
     fs::write(root.join("README.txt"), readme)?;
     Ok(())

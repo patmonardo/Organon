@@ -112,7 +112,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     stage(
         3,
         "Descent",
-        "Continue into dataset_model_feature_plan.rs for material feature execution.",
+        "Continue into dataset_mf_model_feature_plan.rs for material feature execution.",
     );
     let descent_path = fixture_root.join("03-descent-dataset-model-feature-plan.txt");
     fs::write(
@@ -171,7 +171,7 @@ fn manifest(
          meaning: FeatStruct primitive operations and cautions.\n\n\
          03 Dataset Descent\n\
          artifact: {}\n\
-         meaning: Doctrinal Method handoff to dataset_model_feature_plan.rs.\n",
+         meaning: Doctrinal Method handoff to dataset_mf_model_feature_plan.rs.\n",
         fixture_path(frame_path),
         fixture_path(feature_path),
         fixture_path(dragon_path),

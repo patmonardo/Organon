@@ -1,6 +1,6 @@
 # Shell: External Program Artifact
 
-File: `gds/examples/dataset_compile_external_gdsl.rs`
+File: `gds/examples/dataset_dsl_compile_external_gdsl.rs`
 
 ## Principle
 

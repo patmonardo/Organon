@@ -33,13 +33,13 @@ remains a separate task.
 
 The current Rust examples already expose useful ingredients:
 
-- [`dataset_gql_plan`](../examples/dataset_gql_plan.rs) shows authored Plan Objects,
+- [`dataset_mf_plan_gql`](../examples/dataset_mf_plan_gql.rs) shows authored Plan Objects,
   their graph view, and the resulting Path's optimized execution explanation.
-- [`dataset_corpus_gql`](../examples/dataset_corpus_gql.rs) distinguishes Document
+- [`dataset_lf_corpus_gql`](../examples/dataset_lf_corpus_gql.rs) distinguishes Document
   occurrences, Source witnesses, annotation spans and provenance.
-- [`dataset_language_gql`](../examples/dataset_language_gql.rs) fits modules,
+- [`dataset_lf_language_gql`](../examples/dataset_lf_language_gql.rs) fits modules,
   inspects their records and runs a restored tagger payload.
-- [`dataset_gql_logic`](../examples/dataset_gql_logic.rs) builds a LogicFrame,
+- [`dataset_lf_logic_gql`](../examples/dataset_lf_logic_gql.rs) builds a LogicFrame,
   queries its three Components, and demonstrates admission, satisfaction, proof
   attempts and replay.
 

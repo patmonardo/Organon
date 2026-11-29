@@ -1,6 +1,6 @@
 # Exemplar 027 — Model:Feature::Plan as Essence Middle
 
-**Source file**: `gds/examples/dataset_model_feature_plan.rs`
+**Source file**: `gds/examples/dataset_mf_model_feature_plan.rs`
 **Fixture root**: `gds/fixtures/collections/dataset/dataset_model_feature_plan/`
 **Arc position**: Middle Layer: Essence mediation between DataFrame Beginning and SemDataset End
 **Prior exemplar**: [026 — Semantic Meta Pipeline as End-Stage Concept](../dataset/026-semantic-meta-pipeline.md)

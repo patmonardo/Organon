@@ -106,7 +106,7 @@ the layer's Form. The Logic admits modules in dependency order with typed edges:
 sort in different tagsets, the edge is typed by `Compatibility` (a non-breaking extension either way types
 it; an incompatible tagset does not). Refusals: `duplicate`, `stale`, `unprovided`, `ill-typed`, `cyclic`,
 `depends-on-refused`, kept as rows (`refusals_frame`). `Dag::order_by` is the shared stable topological
-order (the Feature dependency order now uses it). Example: `dataset_logic_modules`. Not yet: `lm`
+order (the Feature dependency order now uses it). Example: `dataset_lf_logic_modules`. Not yet: `lm`
 (n-gram) and parser adapters beyond `opaque`, module payload persistence (stage 4), constraints and
 proof (stage 3).
 

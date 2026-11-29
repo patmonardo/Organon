@@ -49,8 +49,8 @@ on disk were not touched.
 
 `cargo check -p gds --all-targets` passed. `cargo test -p gds --lib` passed:
 4,532 tests passed, 16 ignored after the workspace helper removal.
-`dataset_language_form` runs with explicit
-`FeatStruct` judgments, and `dataset_judgment` still runs its row admissions,
+`dataset_lf_language_form` runs with explicit
+`FeatStruct` judgments, and `dataset_mf_feature_judgment` still runs its row admissions,
 refusals, empirical evidence, and revision comparisons. The old Language
 Signature payload refusal has a focused test. A test expecting duplicate
 Feature names to run was updated to reflect the existing name uniqueness rule.

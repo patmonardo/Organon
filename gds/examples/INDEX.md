@@ -69,18 +69,31 @@ Their fixture roots are `proc` and `algo`, respectively. Application-facing
 examples must prefer `proc_` and call procedure facades instead of `::algo::`
 modules directly.
 
-Allowed Dataset subdomain prefixes:
+Dataset examples with a clear Component focus use `dataset_<frame>_<component>_<subject>`:
 
-- `dataset_source`
-- `dataset_io`
-- `dataset_tree`
-- `dataset_feature`
-- `dataset_model`
-- `dataset_plan`
-- `dataset_compile`
-- `dataset_sem`
-- `dataset_streaming`
-- `dataset_namespace`
+- BaseFrame: `dataset_bf_node_`, `dataset_bf_link_`, `dataset_bf_path_`
+- MetaFrame: `dataset_mf_model_`, `dataset_mf_feature_`, `dataset_mf_plan_`
+- LogicFrame: `dataset_lf_corpus_`, `dataset_lf_language_`, `dataset_lf_logic_`
+
+GQL is the subject after the Component, for example `dataset_lf_corpus_gql`.
+Examples of Dataset DSL surfaces use `dataset_dsl_`, including `dataset_dsl_namespace_`
+for the DataFrame Series namespace observations and `dataset_dsl_oculus` for
+the cross-Frame Oculus request surface. Frame folder and inspection examples
+also use `dataset_dsl_`; shared Dataset I/O examples retain broader names. The prefixes group Components alphabetically; they do
+not prescribe a sequence of operations. Existing fixture paths remain unchanged.
+Run all GQL-named Dataset examples with `./gds/examples/dataset.sh`.
+
+The Frame introductions include `dataset_base_frame`, `dataset_meta_frame`,
+and `dataset_logic_frame`. The BaseFrame example follows Node, Link, and Path
+from a graph question through replay.
+
+The two introductory MetaFrame examples have distinct scopes:
+
+- `dataset_meta_frame`: materialization, admission, Plan, and stage history.
+- `dataset_mf_formed`: a Form-governed parts table and relational algebra.
+
+Use `meta_frame` when spelling the Frame in example filenames. The Rust type is
+`MetaFrame` and the Frame prefix remains `mf`.
 
 Internal DSL examples are the default. In this repo, internal DSL means the
 Rust-hosted function, macro, and typed-constructor surface.
@@ -107,14 +120,14 @@ not.
 
 | Exemplar                               | New example                             | Old archive source                                            |
 | -------------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
-| 001-frame-dsl                          | `dataset_frame_dsl.rs`                  | `examples.old/collections_dataset_frame_dsl.rs`               |
-| 002-corpus-readers                     | `dataset_source_corpus.rs`              | `examples.old/collections_dataset_corpus_readers.rs`          |
-| 003-tree-structures                    | `dataset_tree_structures.rs`            | `examples.old/collections_dataset_tree.rs`                    |
-| 004-featstruct-model                   | `dataset_feature_structures.rs`         | `examples.old/collections_dataset_featstruct_model.rs`        |
-| 005-compile-ir                         | `dataset_compile_ir.rs`                 | `examples.old/collections_dataset_compile_ir.rs`              |
-| 006-external-shell-program-artifact    | `dataset_compile_external_gdsl.rs`      | `examples.old/collections_dataset_gdsl_absolute_concept.rs`   |
+| 001-frame-dsl                          | `dataset_dsl_frame.rs`                  | `examples.old/collections_dataset_frame_dsl.rs`               |
+| 002-corpus-readers                     | `dataset_lf_corpus_source.rs`              | `examples.old/collections_dataset_corpus_readers.rs`          |
+| 003-tree-structures                    | `dataset_lf_language_tree_structures.rs`            | `examples.old/collections_dataset_tree.rs`                    |
+| 004-featstruct-model                   | `dataset_mf_feature_structures.rs`         | `examples.old/collections_dataset_featstruct_model.rs`        |
+| 005-compile-ir                         | `dataset_dsl_compile_ir.rs`                 | `examples.old/collections_dataset_compile_ir.rs`              |
+| 006-external-shell-program-artifact    | `dataset_dsl_compile_external_gdsl.rs`      | `examples.old/collections_dataset_gdsl_absolute_concept.rs`   |
 | 007-applications-expository            | `form_applications_expository.rs`       | `examples.old/collections_dataset_applications_expository.rs` |
-| 008-stdlib-resources                   | `dataset_source_stdlib.rs`              | `examples.old/collections_dataset_stdlib.rs`                  |
+| 008-stdlib-resources                   | `dataset_lf_corpus_source_stdlib.rs`              | `examples.old/collections_dataset_stdlib.rs`                  |
 | 009-json-semantic-form                 | `dataset_io_json.rs`                    | `examples.old/collections_dataset_json.rs`                    |
 | 010-xml-html-semantic-form             | `dataset_io_xml_html.rs`                | `examples.old/collections_dataset_xml_html.rs`                |
 | 011-dataframe-macros-reflection        | `dataframe_macros_reflection.rs`        | `examples.old/collections_dataframe_macros_expository.rs`     |
@@ -123,16 +136,16 @@ not.
 | 014-expr-pipeline-judgment             | `dataframe_expr_pipeline.rs`            | `examples.old/collections_series_expr_pipeline.rs`            |
 | 015-order-group-syllogism              | `dataframe_order_group.rs`              | `examples.old/collections_order_group_exprs.rs`               |
 | 016-join-operations-inference          | `dataframe_join_operations.rs`          | `examples.old/collections_join_operations.rs`                 |
-| 017-streaming-dataset-procedure        | `dataset_streaming_procedure.rs`        | `examples.old/collections_streaming_dataset.rs`               |
-| 018-streaming-lazy-deferred            | `dataset_streaming_lazy.rs`             | `examples.old/collections_streaming_lazy.rs`                  |
+| 017-streaming-dataset-procedure        | `dataset_bf_streaming_procedure.rs`        | `examples.old/collections_streaming_dataset.rs`               |
+| 018-streaming-lazy-deferred            | `dataset_bf_streaming_lazy.rs`             | `examples.old/collections_streaming_lazy.rs`                  |
 | 019-expr-basic-judgment-grammar        | `dataframe_expr_basic.rs`               | `examples.old/collections_expr_basic.rs`                      |
 | 020-framing-chunking-pureform          | `form_framing_chunking.rs`              | `examples.old/collections_extensions_framing_chunking.rs`     |
-| 021-array-namespace-observation        | `dataset_namespace_array.rs`            | `examples.old/collections_array_namespace_rustscript.rs`      |
-| 022-list-namespace-observation         | `dataset_namespace_list.rs`             | `examples.old/collections_list_namespace_rustscript.rs`       |
-| 023-string-namespace-observation       | `dataset_namespace_string.rs`           | `examples.old/collections_string_namespace_rustscript.rs`     |
+| 021-array-namespace-observation        | `dataset_dsl_namespace_array.rs`            | `examples.old/collections_array_namespace_rustscript.rs`      |
+| 022-list-namespace-observation         | `dataset_dsl_namespace_list.rs`             | `examples.old/collections_list_namespace_rustscript.rs`       |
+| 023-string-namespace-observation       | `dataset_dsl_namespace_string.rs`           | `examples.old/collections_string_namespace_rustscript.rs`     |
 | 024-catalog-extension-persistence      | `dataset_io_catalog_extensible.rs`      | `examples.old/collections_catalog_extensible.rs`              |
 | 025-graphframe-catalog-write           | `dataset_io_catalog_graphframe.rs`      | `examples.old/collections_graphframe_catalog_write.rs`        |
-| 027-model-feature-plan-middle          | `dataset_model_feature_plan.rs`         | `examples.old/collections_model_feature_plan.rs`              |
+| 027-model-feature-plan-middle          | `dataset_mf_model_feature_plan.rs`         | `examples.old/collections_model_feature_plan.rs`              |
 | 028-dataframe-intuition                | `dataframe_intuition.rs`                | `examples.old/collections_dataframe_intuition.rs`             |
 | 029-shell-compute-protocol             | `shell_compute_protocol.rs`             | `examples.old/collections_gds_shell.rs`                       |
 | 030-ideal-dataframe-dsl                | design-only for now                     | none                                                          |
@@ -149,9 +162,9 @@ not.
 Start with a small executable spine before rebuilding the whole curriculum:
 
 1. `dataframe_intuition.rs`
-2. `dataset_frame_dsl.rs`
-3. `dataset_compile_ir.rs`
-4. `dataset_model_feature_plan.rs`
+2. `dataset_dsl_frame.rs`
+3. `dataset_dsl_compile_ir.rs`
+4. `dataset_mf_model_feature_plan.rs`
 5. `shell_compute_protocol.rs`
 6. `shell_model_first.rs`
 
@@ -171,7 +184,7 @@ Initial covered spine:
 | Namespace Fold          | Example                         | Fixture Root                                              | State     |
 | ----------------------- | ------------------------------- | --------------------------------------------------------- | --------- |
 | `Frame:Series::Expr`    | `dataframe_intuition.rs`        | `fixtures/collections/dataframe/dataframe_intuition`      | `covered` |
-| `Model:Feature::Plan`   | `dataset_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
+| `Model:Feature::Plan`   | `dataset_mf_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
 
 Form namespace coverage:
 
@@ -219,15 +232,15 @@ Planned Dataset support namespace examples:
 
 | Namespace                          | Example                                                       | State                  |
 | ---------------------------------- | ------------------------------------------------------------- | ---------------------- |
-| `dataset::source`                  | `dataset_source_corpus.rs`                                    | `covered`              |
-| `dataset::stdlib`                  | `dataset_source_stdlib.rs`                                    | `planned`              |
+| `dataset::source`                  | `dataset_lf_corpus_source.rs`                                    | `covered`              |
+| `dataset::stdlib`                  | `dataset_lf_corpus_source_stdlib.rs`                                    | `planned`              |
 | `dataset::io`                      | `dataset_io_json.rs`, `dataset_io_xml_html.rs`                | `planned`              |
-| `dataset::tree`                    | `dataset_tree_structures.rs`                                  | `planned`              |
-| `dataset::feature::featstruct`     | `dataset_feature_structures.rs`                               | `planned`              |
-| `dataset::compile`                 | `dataset_compile_ir.rs`                                       | `covered`              |
-| `dataset::dsl::functions::program` | `dataset_model_feature_plan.rs`                               | `covered`              |
-| `dataset::dsl::functions::shell`   | `dataset_frame_dsl.rs`                                        | `covered`              |
-| `dataset::macro`                   | `dataset_frame_dsl.rs`                                        | `covered`              |
+| `dataset::tree`                    | `dataset_lf_language_tree_structures.rs`                                  | `planned`              |
+| `dataset::feature::featstruct`     | `dataset_mf_feature_structures.rs`                               | `planned`              |
+| `dataset::compile`                 | `dataset_dsl_compile_ir.rs`                                       | `covered`              |
+| `dataset::dsl::functions::program` | `dataset_mf_model_feature_plan.rs`                               | `covered`              |
+| `dataset::dsl::functions::shell`   | `dataset_dsl_frame.rs`                                        | `covered`              |
+| `dataset::macro`                   | `dataset_dsl_frame.rs`                                        | `covered`              |
 | `dataset::registry`                | `dataset_io_catalog_extensible.rs`                            | `planned`              |
-| `dataset::streaming`               | `dataset_streaming_procedure.rs`, `dataset_streaming_lazy.rs` | `planned`              |
-| `dataset::toolchain`               | `dataset_compile_ir.rs`, `dataset_compile_external_gdsl.rs`   | `covered` / `external` |
+| `dataset::streaming`               | `dataset_bf_streaming_procedure.rs`, `dataset_bf_streaming_lazy.rs` | `planned`              |
+| `dataset::toolchain`               | `dataset_dsl_compile_ir.rs`, `dataset_dsl_compile_external_gdsl.rs`   | `covered` / `external` |

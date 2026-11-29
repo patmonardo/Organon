@@ -140,7 +140,7 @@ fn manifest(frame_path: &Path, model_path: &Path, descent_path: &Path) -> String
          meaning: Shell-readable Model moment report.\n\n\
          02 Dataset Descent\n\
          artifact: {}\n\
-         meaning: Doctrinal Method handoff to dataset_model_feature_plan.rs.\n",
+         meaning: Doctrinal Method handoff to dataset_mf_model_feature_plan.rs.\n",
         fixture_path(frame_path),
         fixture_path(model_path),
         fixture_path(descent_path),

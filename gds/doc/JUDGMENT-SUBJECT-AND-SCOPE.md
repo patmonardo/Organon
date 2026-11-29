@@ -2,7 +2,7 @@
 
 Status: **provisional.** A sketch to articulate together, starting from a diagnostic. Built so far: the diagnostic, `Taxonomy::cases_changed` (with
 `CasesChange` and `ValuesChange`), and a first slice of subject (next section). It does not change `Feature` or `Plan`. Context: `ADR-2026-11-12-FRAME-LEVELS-AND-FEATURE-ALGEBRA.md`,
-section "2026-11-13", and `examples/dataset_judgment.rs`.
+section "2026-11-13", and `examples/dataset_mf_feature_judgment.rs`.
 
 ## The diagnostic (executable)
 
@@ -35,7 +35,7 @@ no scope, so two judgments are always descriptions of the same thing at the same
 
 Executable: `plan::judgment::tests` (either order admits both and refuses the unaskable; fresh Features agree with the Form and do not conflict;
 a Feature extended under the old hierarchy disagrees under the revised Form at the whale row and conflicts with a fresh sibling; a Plan that drops the
-tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_judgment.rs`.
+tested column leaves the judgment unevaluated, with that ground). Shown: `examples/dataset_mf_feature_judgment.rs`.
 
 *Limits, stated.* Only two subjects (a region and the whole frame are not here). Rows are positions in the appearance after the Plan, not stable row identities. The sentence must be one attribute test, and
 that attribute must be a column of the appearance. Only row judgments are reported. Plan now also has the bounded `infer_subsort` rule described below.
@@ -144,7 +144,7 @@ When a Taxonomy changes, a judgment `[kind='S']` can change in two different sen
 | **Answer over the values present** | which of the kinds this DataFrame holds change their answer? | `CasesChange::on_values(kinds_present)` gives a `ValuesChange { became_true, became_false }` (kind labels, not rows) |
 
 The second is the first restricted to the distinct values the DataFrame holds, so the possible meaning can change while the answer over the values present does not. In
-`examples/dataset_judgment.rs`, adding `salmon` under `fish` gains a case for `[kind='fish']` (and `[kind='animal']`), and changes no row, since no
+`examples/dataset_mf_feature_judgment.rs`, adding `salmon` under `fish` gains a case for `[kind='fish']` (and `[kind='animal']`), and changes no row, since no
 row is a salmon. Reporting only the current data would hide that semantic change behind an unchanged result. The earlier
 `TaxonomyDiff::changes_extension_of` mixed the two (shared sorts only, so an added sort was ignored) and was replaced by these, with no alias.
 

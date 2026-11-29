@@ -1,6 +1,6 @@
 # Collections Dataset: Corpus Readers
 
-File: `gds/examples/dataset_source_corpus.rs`
+File: `gds/examples/dataset_lf_corpus_source.rs`
 
 ## Principle
 
@@ -40,7 +40,7 @@ You see:
 
 ## Next Exemplar
 
-**Next**: `dataset_tree_structures.rs`
+**Next**: `dataset_lf_language_tree_structures.rs`
 
 This exemplar shows how corpus text is structured into syntactic trees. You'll move from
 "what is a source?" to "what structure does language have?" Trees are the first semantic

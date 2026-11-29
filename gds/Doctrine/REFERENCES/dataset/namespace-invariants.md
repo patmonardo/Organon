@@ -85,9 +85,9 @@ tables. They must not silently become Dataset semantic commitments.
 | `dataframe::lazy` | deferred DataFrame valuation | `collections::dataframe::lazy` | `dataframe_lazy_valuation` |
 | `dataframe::selectors` | column selection and address grammar | `collections::dataframe::selectors` | `dataframe_select_filter` |
 | `dataframe::macros` | RustScript ergonomic construction surface | `collections::dataframe::macros` | `dataframe_macros_reflection` |
-| `dataframe::namespaces::array` | fixed-arity list/array observation | `collections::dataframe::namespaces::array` | `dataset_namespace_array` |
-| `dataframe::namespaces::list` | variable-arity list observation | `collections::dataframe::namespaces::list` | `dataset_namespace_list` |
-| `dataframe::namespaces::string` | text-form observation | `collections::dataframe::namespaces::string` | `dataset_namespace_string` |
+| `dataframe::namespaces::array` | fixed-arity list/array observation | `collections::dataframe::namespaces::array` | `dataset_dsl_namespace_array` |
+| `dataframe::namespaces::list` | variable-arity list observation | `collections::dataframe::namespaces::list` | `dataset_dsl_namespace_list` |
+| `dataframe::namespaces::string` | text-form observation | `collections::dataframe::namespaces::string` | `dataset_dsl_namespace_string` |
 | `dataframe::namespaces::structure` | struct and record projection | `collections::dataframe::namespaces::structure` | `dataframe_structure_projection` |
 
 Future DataFrame namespace examples should feel like RustScript: short,
@@ -131,20 +131,20 @@ they are where most examples and fixtures enter the system.
 
 | Namespace | Doctrinal Role | Current Rust Surface | Example Stem |
 |---|---|---|---|
-| `dataset::source` | source identity before or beside Corpus | `dataset::source`, `dataset::io`, `DatasetSource` | `dataset_source_corpus` |
-| `dataset::stdlib` | curated resource commitments | `dataset::stdlib::*` | `dataset_source_stdlib` |
+| `dataset::source` | source identity before or beside Corpus | `dataset::source`, `dataset::io`, `DatasetSource` | `dataset_lf_corpus_source` |
+| `dataset::stdlib` | curated resource commitments | `dataset::stdlib::*` | `dataset_lf_corpus_source_stdlib` |
 | `dataset::io` | durable artifact IO and structured source loading | `dataset::io`, `expressions::io` | `dataset_io_json`, `dataset_io_xml_html` |
-| `dataset::tree` | observed syntactic and semantic tree structure | `dataset::tree`, `expressions::tree` | `dataset_tree_structures` |
-| `dataset::grammar` | grammar-level source structure | `dataset::grammar` | `dataset_tree_structures` |
-| `dataset::feature::featstruct` | symbolic feature algebra | `dataset::feature::featstruct` | `dataset_feature_structures` |
-| `dataset::compile` | compiler graph and artifact materialization | `dataset::compile`, `DatasetCompilation` | `dataset_compile_ir` |
-| `dataset::functions::program` | internal Rust DSL ProgramFeature authoring | `dataset::functions::program` | `dataset_model_feature_plan` |
-| `dataset::functions::shell` | DataFrame/Dataset entry helpers | `dataset::functions::shell` | `dataset_frame_dsl` |
-| `dataset::macro` | RustScript macro surface over typed constructors | `dataset::macro` | `dataset_frame_dsl` |
+| `dataset::tree` | observed syntactic and semantic tree structure | `dataset::tree`, `expressions::tree` | `dataset_lf_language_tree_structures` |
+| `dataset::grammar` | grammar-level source structure | `dataset::grammar` | `dataset_lf_language_tree_structures` |
+| `dataset::feature::featstruct` | symbolic feature algebra | `dataset::feature::featstruct` | `dataset_mf_feature_structures` |
+| `dataset::compile` | compiler graph and artifact materialization | `dataset::compile`, `DatasetCompilation` | `dataset_dsl_compile_ir` |
+| `dataset::functions::program` | internal Rust DSL ProgramFeature authoring | `dataset::functions::program` | `dataset_mf_model_feature_plan` |
+| `dataset::functions::shell` | DataFrame/Dataset entry helpers | `dataset::functions::shell` | `dataset_dsl_frame` |
+| `dataset::macro` | RustScript macro surface over typed constructors | `dataset::macro` | `dataset_dsl_frame` |
 | `dataset::namespaces::*` | typed Dataset namespace adapters | `dataset::namespaces::{dataset,feature,text,tree,dataop}` | `dataset_namespace_*` |
 | `dataset::registry` | artifact catalog and fixture registration | `dataset::registry` | `dataset_io_catalog_extensible` |
-| `dataset::streaming` | procedure and deferred stream collection | `dataset::streaming` | `dataset_streaming_procedure`, `dataset_streaming_lazy` |
-| `dataset::toolchain` | internal/external DSL lowering boundary | `dataset::toolchain` | `dataset_compile_ir`, `dataset_compile_external_gdsl` |
+| `dataset::streaming` | procedure and deferred stream collection | `dataset::streaming` | `dataset_bf_streaming_procedure`, `dataset_bf_streaming_lazy` |
+| `dataset::toolchain` | internal/external DSL lowering boundary | `dataset::toolchain` | `dataset_dsl_compile_ir`, `dataset_dsl_compile_external_gdsl` |
 
 Support namespaces must name which canonical moment they serve. For example,
 `dataset::functions::program` serves the Essence middle because it authors
@@ -168,7 +168,7 @@ The initial spine covers the three folds:
 | Fold | Example | Fixture Root | State |
 |---|---|---|---|
 | `Frame:Series::Expr` | `dataframe_intuition.rs` | `fixtures/collections/dataframe/dataframe_intuition` | `covered` |
-| `Model:Feature::Plan` | `dataset_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
+| `Model:Feature::Plan` | `dataset_mf_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
 | `Corpus:LM::SemDataset` | `dataset_sem_meta_pipeline.rs` | `fixtures/collections/dataset/dataset_sem_meta_pipeline` | `covered` |
 
 Remaining namespace examples should be added in small batches, with Doctrine

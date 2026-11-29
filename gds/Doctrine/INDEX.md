@@ -66,33 +66,33 @@ that shows what a stage of the arc teaches.
 ### Foundation (Stages 1-2): Surface and Sources
 
 1. **[001-frame-dsl.md](EXEMPLARS/dataset/001-frame-dsl.md)**
-   File: `gds/examples/dataset_frame_dsl.rs`
+   File: `gds/examples/dataset_dsl_frame.rs`
    Teaches: The modern Dataset DSL surface. Observation begins.
 
 2. **[002-corpus-readers.md](EXEMPLARS/dataset/002-corpus-readers.md)**
-   File: `gds/examples/dataset_source_corpus.rs`
+   File: `gds/examples/dataset_lf_corpus_source.rs`
    Teaches: How semantic intent enters through corpus sources. Observation deepens.
 
 ### Observation (Stage 2): Structure and Marking
 
 3. **[003-tree-structures.md](EXEMPLARS/dataset/003-tree-structures.md)**
-   File: `gds/examples/dataset_tree_structures.rs`
+   File: `gds/examples/dataset_lf_language_tree_structures.rs`
    Teaches: Syntactic and semantic trees as first structural articulation. NLTK inheritance.
 
 4. **[004-featstruct-model.md](EXEMPLARS/dataset/004-featstruct-model.md)**
-   File: `gds/examples/dataset_feature_structures.rs`
+   File: `gds/examples/dataset_mf_feature_structures.rs`
    Teaches: Feature structures as the symbolic algebra. The three-box form processor. Essence preparation.
 
 ### The Compiler (Bridge to Reflection)
 
 5. **[005-compile-ir.md](EXEMPLARS/dataset/005-compile-ir.md)**
-   File: `gds/examples/dataset_compile_ir.rs`
+   File: `gds/examples/dataset_dsl_compile_ir.rs`
    Teaches: Program Features become Dataset artifacts. The compiler-IR makes it visible.
 
 ### External Program Artifact and Service Surface
 
 6. **[006-external-shell-program-artifact.md](EXEMPLARS/shell/006-external-shell-program-artifact.md)**
-   File: `gds/examples/dataset_compile_external_gdsl.rs`
+   File: `gds/examples/dataset_dsl_compile_external_gdsl.rs`
    Teaches: The first external Shell program artifact compiled into Dataset artifacts.
 
 7. **[007-applications-expository.md](EXEMPLARS/form/007-applications-expository.md)**
@@ -102,7 +102,7 @@ that shows what a stage of the arc teaches.
 ### Source Ecology and Structured Observation
 
 8. **[008-stdlib-resources.md](EXEMPLARS/dataset/008-stdlib-resources.md)**
-   File: `gds/examples/dataset_source_stdlib.rs`
+   File: `gds/examples/dataset_lf_corpus_source_stdlib.rs`
    Teaches: Curated resources as stable source commitments.
 
 9. **[009-json-semantic-form.md](EXEMPLARS/dataset/009-json-semantic-form.md)**
@@ -142,11 +142,11 @@ that shows what a stage of the arc teaches.
     Teaches: Joins as cross-population Inference.
 
 17. **[017-streaming-dataset-procedure.md](EXEMPLARS/dataset/017-streaming-dataset-procedure.md)**
-    File: `gds/examples/dataset_streaming_procedure.rs`
+    File: `gds/examples/dataset_bf_streaming_procedure.rs`
     Teaches: Streaming Dataset as Procedure and Process emission.
 
 18. **[018-streaming-lazy-deferred.md](EXEMPLARS/dataset/018-streaming-lazy-deferred.md)**
-    File: `gds/examples/dataset_streaming_lazy.rs`
+    File: `gds/examples/dataset_bf_streaming_lazy.rs`
     Teaches: Lazy streaming as deferred Procedure collection.
 
 19. **[019-expr-basic-judgment-grammar.md](EXEMPLARS/dataframe/019-expr-basic-judgment-grammar.md)**
@@ -160,15 +160,15 @@ that shows what a stage of the arc teaches.
 ### Namespaces and Artifact Persistence
 
 21. **[021-array-namespace-observation.md](EXEMPLARS/dataset/021-array-namespace-observation.md)**
-    File: `gds/examples/dataset_namespace_array.rs`
+    File: `gds/examples/dataset_dsl_namespace_array.rs`
     Teaches: Array namespace as fixed-arity Observation.
 
 22. **[022-list-namespace-observation.md](EXEMPLARS/dataset/022-list-namespace-observation.md)**
-    File: `gds/examples/dataset_namespace_list.rs`
+    File: `gds/examples/dataset_dsl_namespace_list.rs`
     Teaches: List namespace as variable-arity Observation.
 
 23. **[023-string-namespace-observation.md](EXEMPLARS/dataset/023-string-namespace-observation.md)**
-    File: `gds/examples/dataset_namespace_string.rs`
+    File: `gds/examples/dataset_dsl_namespace_string.rs`
     Teaches: String namespace as text-form Observation.
 
 24. **[024-catalog-extension-persistence.md](EXEMPLARS/dataset/024-catalog-extension-persistence.md)**
@@ -180,7 +180,7 @@ that shows what a stage of the arc teaches.
     Teaches: GraphFrame catalog writes as graph artifacts.
 
 27. **[027-model-feature-plan-middle.md](EXEMPLARS/dataset/027-model-feature-plan-middle.md)**
-    File: `gds/examples/dataset_model_feature_plan.rs`
+    File: `gds/examples/dataset_mf_model_feature_plan.rs`
     Teaches: Model:Feature::Plan as the hard Middle where DataFrame body becomes Dataset form.
 
 28. **[028-dataframe-intuition.md](EXEMPLARS/dataframe/028-dataframe-intuition.md)**
@@ -199,7 +199,7 @@ that shows what a stage of the arc teaches.
 
 31. **[031-shell-model-first.md](EXEMPLARS/shell/031-shell-model-first.md)**
     File: `gds/examples/shell_model_first.rs`
-    Teaches: Shell-first entry into the Model moment before descending into `dataset_model_feature_plan.rs`.
+    Teaches: Shell-first entry into the Model moment before descending into `dataset_mf_model_feature_plan.rs`.
 
 ### Procedure Doctrine
 

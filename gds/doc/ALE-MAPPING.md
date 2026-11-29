@@ -150,7 +150,7 @@ Each slice is small, tested, and leaves the earlier ones working.
    (an atom or flag picked, a sort narrower than licensed, structure sharing as reentrances or a
    shared variable where nothing is picked). What the Form already forces is left out; numbers
    cannot be said by a description. `JudgmentInput::described` pairs a named Feature with this
-   content; Box 1 and the MetaFrame treat it like hand-written structural content. `examples/dataset_language_form.rs`
+   content; Box 1 and the MetaFrame treat it like hand-written structural content. `examples/dataset_lf_language_form.rs`
    runs it.
 
 ## 4b. ALE's own signatures load (and what they cost)

@@ -164,7 +164,7 @@ definition and source selection still need to be implemented and measured.
 
 The existing execution path takes a `GraphSources` pair and runs
 `Statement::run_base`. The returned BaseFrame holds the requested result
-and its executable Path. [The Nodes lesson](../examples/dataset_gql_nodes.rs)
+and its executable Path. [The Nodes lesson](../examples/dataset_bf_node_gql.rs)
 demonstrates this with explicit in-memory sources. The same execution
 interface can accept graph sources composed from multiple Components.
 
@@ -197,10 +197,10 @@ binding to a judgment that can be reopened and inspected.
 
 | Question | Example |
 |---|---|
-| How do we bind Nodes and follow Links? | [Nodes](../examples/dataset_gql_nodes.rs), [Links](../examples/dataset_gql_links.rs), [expressions](../examples/dataset_gql_expressions.rs) |
-| What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples/dataset_gql_write_set.rs), [Node table CRUD](../examples/dataset_gql_crud.rs), [Link table CRUD](../examples/dataset_gql_link_crud.rs) |
-| What determines a Feature's admission or realization? | [MetaFrame mediation](../examples/dataset_gql_metaframe.rs), [appropriateness](../examples/dataset_gql_ml_appropriateness.rs), [policies](../examples/dataset_gql_ml_policies.rs), [Form revision](../examples/dataset_gql_ml_form_revision.rs), [two Bases](../examples/dataset_gql_ml_two_bases.rs) |
-| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_gql_metaframe_saved.rs), [LogicFrame save and verification](../examples/dataset_gql_logic.rs) |
+| How do we bind Nodes and follow Links? | [Nodes](../examples/dataset_bf_node_gql.rs), [Links](../examples/dataset_bf_link_gql.rs), [expressions](../examples/dataset_bf_path_gql_expressions.rs) |
+| What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples/dataset_bf_path_gql_write_set.rs), [Node table CRUD](../examples/dataset_bf_node_gql_crud.rs), [Link table CRUD](../examples/dataset_bf_link_gql_crud.rs) |
+| What determines a Feature's admission or realization? | [MetaFrame mediation](../examples/dataset_mf_gql.rs), [appropriateness](../examples/dataset_mf_feature_gql_appropriateness.rs), [policies](../examples/dataset_mf_feature_gql_policies.rs), [Form revision](../examples/dataset_mf_model_gql_form_revision.rs), [two Bases](../examples/dataset_mf_gql_two_bases.rs) |
+| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_mf_gql_saved.rs), [LogicFrame save and verification](../examples/dataset_lf_logic_gql.rs) |
 
 The write-set lesson applies create, update, and delete batches to an in-memory
 graph, reads each result through GQL, and separately saves each version as a pair
@@ -243,8 +243,8 @@ Model shows why admission depends on context.
    `ConceptFrames`, and `ConceptFrames::query`.
 2. [`core/folder.rs`](../src/collections/dataset/core/folder.rs): layout,
    `write_stage_with`, `read_concept`, `verify`, and `resume`.
-3. [`dataset_component_frames.rs`](../examples/dataset_component_frames.rs):
+3. [`dataset_mf_feature_frames.rs`](../examples/dataset_mf_feature_frames.rs):
    Component frames and the Feature dependency view.
-4. [`dataset_frame_folder.rs`](../examples/dataset_frame_folder.rs) and
-   [`dataset_oculus.rs`](../examples/dataset_oculus.rs): saved stages and an
+4. [`dataset_dsl_frame_folder.rs`](../examples/dataset_dsl_frame_folder.rs) and
+   [`dataset_dsl_oculus.rs`](../examples/dataset_dsl_oculus.rs): saved stages and an
    Oculus example. See the schema map for further Component GQL examples.

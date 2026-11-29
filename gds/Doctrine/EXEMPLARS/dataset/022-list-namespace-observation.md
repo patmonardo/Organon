@@ -1,6 +1,6 @@
 # Exemplar 022 — List Namespace as Variable-Arity Observation
 
-**Source file**: `gds/examples/dataset_namespace_list.rs`
+**Source file**: `gds/examples/dataset_dsl_namespace_list.rs`
 **Arc position**: Observation (variable-arity mark derivation on open-structure appearances)
 **Prior exemplar**: [021 — Array Namespace as Fixed-Arity Observation](../dataset/021-array-namespace-observation.md)
 **Next exemplar**: [023 — String Namespace as Text-Form Observation](../dataset/023-string-namespace-observation.md)

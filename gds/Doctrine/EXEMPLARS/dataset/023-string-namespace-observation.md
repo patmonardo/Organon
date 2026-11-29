@@ -1,6 +1,6 @@
 # Exemplar 023 — String Namespace as Text-Form Observation
 
-**Source file**: `gds/examples/dataset_namespace_string.rs`
+**Source file**: `gds/examples/dataset_dsl_namespace_string.rs`
 **Arc position**: Observation (text-form mark derivation — the NLP entry point)
 **Prior exemplar**: [022 — List Namespace as Variable-Arity Observation](../dataset/022-list-namespace-observation.md)
 **Next exemplar**: [024 — Catalog Extension as Artifact Persistence](../dataset/024-catalog-extension-persistence.md)

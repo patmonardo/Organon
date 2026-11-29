@@ -65,7 +65,7 @@ The local FQ `size` documentation mentions strings, but its implementation
 currently requires an array. Native Polars character/byte counts are therefore
 an extension here, not a verified port of a corresponding FQ string function.
 
-Run `cargo run -p gds --example dataset_gql_expressions`. Tests under
+Run `cargo run -p gds --example dataset_bf_path_gql_expressions`. Tests under
 `gql_expression/tests.rs` exercise joined Node/Link expressions, arguments and
 reruns, constant/empty-match cardinality, null/conditional handling, LOAD
 records, scope/type/alias errors, plan replay and lowered-plan serialization.

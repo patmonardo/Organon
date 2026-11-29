@@ -61,7 +61,7 @@ No GQL Logic registration or full FQ Operation-chain support is implied.
 Run the parser-free integration example:
 
 ```sh
-cargo run -p gds --example dataset_baseframe_query
+cargo run -p gds --example dataset_bf_path_query
 ```
 
 The example follows `REFERENCES` links between Corpus documents, binds the

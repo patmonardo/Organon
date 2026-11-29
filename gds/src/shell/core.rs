@@ -814,7 +814,7 @@ impl ShellModelMomentKnowledge {
                 .unwrap_or_default(),
             model_vocab_entries: help.for_moment(moment).len(),
             model_topics,
-            descends_to_example: "gds/examples/dataset_model_feature_plan.rs",
+            descends_to_example: "gds/examples/dataset_mf_model_feature_plan.rs",
             ai_assistance_presupposed: true,
         }
     }
@@ -939,7 +939,7 @@ impl ShellFeatureMomentKnowledge {
             ],
             dragon_zone_note:
                 "FeatStruct is the structural magic layer: unification, subsumption, reentrance, and contradiction edges live here.",
-            descends_to_example: "gds/examples/dataset_model_feature_plan.rs",
+            descends_to_example: "gds/examples/dataset_mf_model_feature_plan.rs",
             ai_assistance_presupposed: true,
         }
     }
@@ -1044,7 +1044,7 @@ impl ShellPlanMomentKnowledge {
             pipeline_axis: shell.pipeline_axis(),
             has_dataset_pipeline: shell.dataset_pipeline().is_some(),
             has_metapipeline: shell.descriptor().has_metapipeline(),
-            descends_to_example: "gds/examples/dataset_model_feature_plan.rs",
+            descends_to_example: "gds/examples/dataset_mf_model_feature_plan.rs",
             ai_assistance_presupposed: true,
         }
     }
@@ -1204,7 +1204,7 @@ impl ShellModelGenesisKnowledge {
                     doctrine_note: "Model returns to itself as a concrete realized artifact. Provenance records what was Necessary, Contingent, or Impossible — the model's full self-knowledge.",
                 },
             ],
-            descends_to_example: "gds/examples/dataset_model_feature_plan.rs",
+            descends_to_example: "gds/examples/dataset_mf_model_feature_plan.rs",
             ai_assistance_presupposed: true,
         }
     }

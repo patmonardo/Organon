@@ -64,7 +64,7 @@ Example:
 Name the exemplar the reader should study next, and why.
 
 Example:
-> **Next**: `dataset_source_corpus.rs`
+> **Next**: `dataset_lf_corpus_source.rs`
 >
 > This exemplar shows how Observation moves from simple DataFrame loading into semantic
 > corpus marking. You'll see how sources become named corpus objects that carry semantic intent.
