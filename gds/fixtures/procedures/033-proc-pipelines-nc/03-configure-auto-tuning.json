@@ -4,8 +4,8 @@
     "nodePropertySteps": [],
     "featureProperties": [],
     "splitConfig": {
-      "validationFolds": "5",
-      "testFraction": "0.2"
+      "testFraction": "0.2",
+      "validationFolds": "5"
     },
     "autoTuningConfig": {
       "maxTrials": 12

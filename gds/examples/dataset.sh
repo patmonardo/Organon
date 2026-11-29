@@ -1,4 +1,4 @@
-for f in dataset_gql_*.rs; do
+for f in dataset_*gql*.rs; do
   c=${f%.rs}
   echo $c:
   cargo run --example "$c"

@@ -1,12 +1,12 @@
 {
-  "relationshipTypes": [
-    "KNOWS"
-  ],
-  "modelUser": "alice",
-  "includePredictedProbabilities": true,
   "targetNodeLabels": [
     "Person"
   ],
+  "relationshipTypes": [
+    "KNOWS"
+  ],
+  "includePredictedProbabilities": true,
+  "modelUser": "alice",
   "modelName": "nc_demo_model",
   "graphName": "demo-graph"
 }

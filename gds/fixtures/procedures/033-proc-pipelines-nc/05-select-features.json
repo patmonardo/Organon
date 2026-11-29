@@ -4,10 +4,10 @@
     "nodePropertySteps": [
       {
         "config": {
-          "contextRelationshipTypes": [],
-          "mutateProperty": "pagerank",
+          "contextNodeLabels": [],
           "value": 1.0,
-          "contextNodeLabels": []
+          "contextRelationshipTypes": [],
+          "mutateProperty": "pagerank"
         },
         "name": "gds.debug.writeConstantDouble.mutate"
       }
@@ -17,8 +17,8 @@
       "age"
     ],
     "splitConfig": {
-      "testFraction": "0.2",
-      "validationFolds": "5"
+      "validationFolds": "5",
+      "testFraction": "0.2"
     },
     "autoTuningConfig": {
       "maxTrials": 12

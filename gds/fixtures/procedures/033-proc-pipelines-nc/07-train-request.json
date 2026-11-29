@@ -2,14 +2,14 @@
   "targetNodeLabels": [
     "Person"
   ],
-  "pipeline": "nc_demo",
-  "metrics": [
-    "F1(class=*)"
-  ],
   "randomSeed": 42,
-  "concurrency": 4,
+  "pipeline": "nc_demo",
   "relationshipTypes": [
     "KNOWS"
   ],
-  "targetProperty": "label"
+  "concurrency": 4,
+  "targetProperty": "label",
+  "metrics": [
+    "F1(class=*)"
+  ]
 }

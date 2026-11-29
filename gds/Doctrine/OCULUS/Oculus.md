@@ -1,20 +1,32 @@
 # Oculus
 
-## Return-to-Organon Plan for the DataFrame–MetaFrame Architecture
+## The Eye of Determination and Reflection
 
 ## Status
 
-This document records the governing ideas and implementation plan for the return to the Organon in VS Codex. It is not a retrospective transcript. It is a working architectural instruction whose claims must be tested against the existing code before names or inheritance relations are finalized.
+This document preserves the governing ideas of Oculus and the earlier plan that brought them into the Organon. Its philosophical formulas describe the project's rationale and direction; they are not, by themselves, claims that the full movement is implemented. The later phases and questions are retained as a historical design agenda, to be read alongside the current orientation below.
 
-The central decision is:
+The principal layer of this account is **Logic**, with the Kernel mediating the empirical field and the Agent receiving the Oculus result and undertaking reflective orchestration. Its target is **rationale coherence** together with conceptual validity. Empirical adequacy, reflexive consistency, and dialectical mediation remain joint obligations: evidence must be testable, the return to grounds intelligible, and contradictions available for mediation.
+
+### Current orientation
+
+The MetaFrame holds `<Model, Feature, Plan>`; the LogicFrame holds `<Corpus, Language, Logic>` in relation to the BaseFrame and MetaFrame. BaseFrame and MetaFrame are co-processes: Path and Plan belong to the reciprocal formation and realization of the determination. `Language Module` remains a meaningful object within Language; it should not replace Language as the name of the LogicFrame Component.
+
+The current `OculusHandle` mediates a determinate request through a Dataset and returns a Concept receipt. Its DataFrame mediation also returns the Dataset and output DataFrame. The source-grounded `dataset_oculus` example produces and saves a learning stage. MetaFrame and LogicFrame stage inspection expose graph sources; the LogicFrame view includes Corpus, Language, and Logic evidence. GQL over these sources and Polars results provide the working route for inspection. These capabilities are beginnings of the account below, not evidence that the entire reciprocal movement or Absolute Reflection is automated.
+
+Presentation of an Oculus Result is seeing; the Agent receiving that Result is the Seer. Reflection in the project concerns Marks and Paths and their Essential Relations: it asks after the grounds and relations of a determination, including its Beginning and Middle, not only its End. An inference or a classification alone does not establish that this reconsideration has occurred.
+
+The original document proposed a name for this capability:
 
 > **An Organon Dataset is a Dataset equipped with an Oculus Feature.**
+
+`OrganonDataset` is a conceptual name in this document, not the name of a current Rust type. `OculusHandle` currently mediates requests through `DatasetOrb`; DatasetOrb itself is a speculative architectural posit, not the established foundation of Oculus. Whether the conceptual name should become a type or remain a description is an open design question.
 
 Practically, this begins from familiar computational objects: tabular datasets, graph datasets, statistical learners, corpora, language models, and logical constraints. Architecturally, however, the Organon Dataset is not reducible to any one of those species. It is a Dataset capable of sensing its empirical field through Features, relating those Features to a Model, forming a Plan, and enclosing the resulting Concept within a MetaFrame that preserves its Principle and rationale.
 
 The shortest formula is:
 
-\[
+$$
 \boxed{
 \text{OrganonDataset}
 =
@@ -22,7 +34,7 @@ The shortest formula is:
 +
 \text{OculusFeature}
 }
-\]
+$$
 
 ## 1. The Oculus Principle
 
@@ -38,55 +50,75 @@ The Oculus is a living aperture between a Principle and its determinate field. I
 
 The Oculus therefore enacts a reciprocal movement:
 
-\[
+$$
 \text{Model}
 \overset{\text{Feature Grammar}}{\longleftrightarrow}
 \text{Field}.
-\]
+$$
 
-The outward direction is theoretical determination becoming a practical rule:
+The **determinative** direction (earlier called generative) proceeds from a Principle through a Model and Features to a Plan and its Result:
 
-\[
+$$
+\text{Principle}
+\rightarrow
 \text{Model}
 \rightarrow
 \text{Feature}
 \rightarrow
-\text{Plan}.
-\]
+\text{Plan}
+\rightarrow
+\text{Result}.
+$$
 
-The returning direction is empirical evidence becoming rational recognition:
+The **reflective** direction (earlier called recognitive) returns from the Result through Evidence and Features to the Model and the standing of its Principle:
 
-\[
+$$
 \text{Result}
 \rightarrow
-\text{Feature Evidence}
+\text{Evidence}
 \rightarrow
-\text{Model Recognition or Revision}.
-\]
+\text{Features}
+\rightarrow
+\text{Model}
+\rightarrow
+\text{Principle standing}.
+$$
 
 This bidirectionality is essential. Without it, the system is either an abstract ontology that never reaches the field or an empirical learner that cannot state the Principle of what it has learned.
 
-## 2. DataFrame and MetaFrame
+In the project's Kantian framing, determinative judgment proceeds from the universal toward the particular; reflective judgment proceeds from the particular toward the universal. The two directions are moments of one Power of Judgment, not two independent systems. The return may confirm, qualify, contest, or leave the standing of a Principle open; a Result does not establish necessity merely by agreeing with a Plan.
 
-The `DataFrame : MetaFrame` distinction is the primary architectural axis.
+The **Absolute** is the fine line between these directions. **Absolute Reflection** is the discernment of that line: whether and how the determination proceeding from Principle and the recognition returning through evidence meet in the certainty of necessity. This is the project's guiding philosophical determination, not a claim that a receipt, provenance record, or successful test already proves such certainty. The line must be discerned in the concrete relation of a determination to its grounds and evidence.
 
-### 2.1 DataFrame
+## 2. Frame, DataFrame, and the Three Frames
 
-A DataFrame presents determinate empirical content in an addressable form. It supplies rows, columns, values, types, relations, selections, aggregates, and transformations. In the Organon vocabulary, it is a field of manifested determinations.
+### 2.1 Frame
 
-The DataFrame answers:
+A Frame encloses and relates determinations. The three Frames below each hold a distinct triad of Components; they are related moments, not interchangeable names for one table or a sequence of nine operations.
 
-> What determinations are given, and how are they empirically arranged?
+### 2.2 DataFrame
 
-It should remain excellent at what it already is. The Organon should not force ordinary tabular work to pretend to be philosophy.
+A DataFrame presents tabular determinations as addressable rows and columns, with types, values, and operations for transforming them. It is computational material within the Frames. Before BaseFrame was developed, this document treated DataFrame as its counterpart to MetaFrame; that earlier distinction does not describe the present architecture.
 
-### 2.2 MetaFrame
+### 2.3 BaseFrame
+
+BaseFrame holds `<Node, Link, Path>`. In the current Learning view, Node holds the DataFrame appearance, Link holds deferred Feature computation, and Path holds the lowered execution plan. A DataFrame supplies addressable rows, columns, values, and transformations within this architecture; it is not the whole BaseFrame.
+
+BaseFrame asks:
+
+> What determinations appear, what relations articulate them, and what Path realizes their traversal or computation?
+
+The empirical field can be presented through tables and graph sources. Path and Plan meet in the work of forming and realizing a determination: a MetaFrame Plan can explicitly continue a BaseFrame Path.
+
+BaseFrame and MetaFrame are co-processes: BaseFrame articulates the field and its paths; MetaFrame articulates the Model, Features, and Plan through which the field is determined. Their reciprocity is a governing direction, not a claim that every return has already been automated.
+
+### 2.4 MetaFrame
 
 A MetaFrame does not mean a DataFrame containing metadata. It is the Principle-processing enclosure of a Concept.
 
 The elementary Rational Concept is:
 
-\[
+$$
 \boxed{
 \text{Concept}
 =
@@ -96,11 +128,11 @@ The elementary Rational Concept is:
 \text{Plan}
 \rangle.
 }
-\]
+$$
 
 The MetaFrame encloses this triad together with the Principle that generates and justifies it:
 
-\[
+$$
 \boxed{
 \text{MetaFrame}
 =
@@ -110,18 +142,18 @@ The MetaFrame encloses this triad together with the Principle that generates and
 \langle M,F,P\rangle
 \right).
 }
-\]
+$$
 
 Its output is a Reasoned Concept:
 
-\[
+$$
 \boxed{
 \operatorname{MetaFrame}
 (\text{Principle},\text{Concept})
 =
 \text{ReasonedConcept}.
 }
-\]
+$$
 
 A Concept states that a Model, Feature Grammar, and Plan belong together. A Reasoned Concept preserves why they belong together, what Grounds and conditions mediate them, what evidence supports them, and how execution returns to the Principle.
 
@@ -129,17 +161,25 @@ The MetaFrame answers:
 
 > What Principle generates and justifies this articulation?
 
-### 2.3 Required distinction
+In this direction MetaFrame is becoming a **Science of Principles**: not merely the assertion of a first principle, but the inquiry into how a Principle generates determinations, how their grounds are mediated, and what standing the Principle has in their return. This is a philosophical direction for the project, not a claim that the present MetaFrame has completed that science.
+
+### 2.5 LogicFrame
+
+LogicFrame holds `<Corpus, Language, Logic>` and relates the BaseFrame–MetaFrame dyad. Corpus provides the field of sources, Language articulates its formal and linguistic determinations, and Logic admits and relates them under its grounds and constraints. The current LogicFrame also retains formulas, proof attempts, refusals, and stage history. Its work makes determinations available for logical interpretation and judgment; it does not by itself establish the complete reflective return to Principle.
+
+### 2.6 Required distinction
 
 The initial implementation must preserve the following distinction:
 
 | Object | Primary responsibility |
 |---|---|
-| `DataFrame` | Store and transform empirical determinations |
 | `Frame` | Enclose a determinate semantic event or relation |
+| `DataFrame` | Present and transform tabular determinations within the field |
+| `BaseFrame` | Hold Node, Link, and Path as the field's appearance, computation, and plan |
 | `MetaFrame` | Enclose the rational genesis of a Concept |
+| `LogicFrame` | Relate BaseFrame and MetaFrame while holding Corpus, Language, and Logic |
 | `Dataset` | Govern a field of empirical objects and operations |
-| `OrganonDataset` | Equip a Dataset with Oculus sensing and rational return |
+| `OrganonDataset` | Earlier conceptual name for a Dataset with Oculus sensing and rational return |
 
 The MetaFrame must not become a universal dumping ground for configuration, provenance, metrics, and arbitrary metadata. Every field admitted to it must contribute to Principle-processing, rational justification, practical realization, or empirical return.
 
@@ -151,13 +191,13 @@ The Rational layer is triadic:
 
 The Model is the invariant rationale of a Dharma In Itself. It states what is to remain self-identical through varying empirical presentations.
 
-\[
+$$
 \boxed{
 \text{Model}
 =
 \text{Rationale of the Dharma In Itself}.
 }
-\]
+$$
 
 The Model is not identical with a fitted statistical object. A statistical model may serve as an empirical expression of a Model, but the Organon concept is wider: rules, ontologies, logical theories, semantic frames, learned functions, and hybrid structures may all express Models.
 
@@ -165,21 +205,21 @@ The Model is not identical with a fitted statistical object. A statistical model
 
 A Feature is not merely a property or input column. It is a Mark that encloses a conditional sequence and thereby functions as a Ground of Cognition.
 
-\[
+$$
 \boxed{
 \text{Feature}
 =
 \text{conditional sequence enclosed as a cognitive Ground}.
 }
-\]
+$$
 
 For example:
 
-\[
+$$
 C_1\rightarrow C_2\rightarrow C_3
 \quad\mapsto\quad
 F.
-\]
+$$
 
 The Feature lifts a distributed chain of conditions into one addressable determination. Its implementation must therefore be capable of retaining more than a value. A Feature may require:
 
@@ -199,25 +239,25 @@ The Plan is the singular realization of the Concept. It transforms the Feature G
 
 The Plan is not an arbitrary task list appended to a Model. It must be generated or constrained by the same Features through which the Model becomes empirically intelligible:
 
-\[
+$$
 \boxed{
 \text{what the Model means}
 =
 \text{the conditions the Plan must realize}.
 }
-\]
+$$
 
 ### Organic unity
 
 The three moments form one Concept:
 
-\[
+$$
 \boxed{
 \text{Model}
 \overset{\text{Feature}}{\longleftrightarrow}
 \text{Plan}.
 }
-\]
+$$
 
 Model is the theoretical side, Plan the practical side, and Feature the mediating Transcendental Schema. The identity of Theoretical and Practical Reason is therefore executable rather than merely asserted.
 
@@ -229,21 +269,21 @@ The key theoretical result is:
 
 A taxonomy places finished objects under a classificatory genus. A Feature Grammar governs the lawful generation of determinate structures from semantic constraints.
 
-\[
+$$
 \text{Taxonomy}:
 X\in A\lor X\in B.
-\]
+$$
 
-\[
+$$
 \text{Feature Grammar}:
 F_1+F_2
 \overset{\text{constraints}}{\longrightarrow}
 F_3.
-\]
+$$
 
 The Feature Grammar is the Middle that does not appear as one more Feature. It encloses the possibility and valid relations of the Features it generates:
 
-\[
+$$
 \boxed{
 \text{Grammar}\neq F_{n+1};
 \qquad
@@ -251,17 +291,17 @@ The Feature Grammar is the Middle that does not appear as one more Feature. It e
 =
 \operatorname{Enclosure}(F_1,\ldots,F_n).
 }
-\]
+$$
 
 The resulting Feature Structure is a determinate cognitive enclosure:
 
-\[
+$$
 \boxed{
 \text{FeatStruct}
 =
 \operatorname{Enclosure}(F_1,F_2,\ldots,F_n).
 }
-\]
+$$
 
 An Oculus does not merely read a Feature Structure. It knows how the structure was generated, what Model it expresses, and what Plan follows from it.
 
@@ -271,7 +311,7 @@ The first Organon pipeline is NLP-first because its initial objects are articula
 
 The primary movement is:
 
-\[
+$$
 \boxed{
 \text{Name}
 \rightarrow
@@ -283,227 +323,61 @@ The primary movement is:
 \rightarrow
 \text{Meaning Known}.
 }
-\]
+$$
 
 “Meaning-only” means that the first rational generation need not borrow its validity from an already identified external object. Meaning supplies constraints that can be unfolded and tested for consistency, consequence, opposition, and closure.
 
 The empirical field remains indispensable. The return path tests whether a rationally generated Feature Grammar recognizes and transforms actual singulars. The NLP-first pipeline is therefore the beginning of the Organon, not its empirical limit.
 
-## 6. Corpus, LM, and Logic
+## 6. Corpus, Language, and Logic
 
-The empirical products of Principle-processing are organized through the triad:
+LogicFrame holds three Components:
 
-\[
-\boxed{
-\text{Corpus}
-\rightarrow
-\text{LM}
-\rightarrow
-\text{Logic}.
-}
-\]
+```text
+LogicFrame = <Corpus, Language, Logic>
+```
 
-### 6.1 Corpus as artifact-backed tables
+This triad is a differentiated unity, not a claim that every use follows one fixed sequence. LogicFrame relates these Components to the BaseFrame–MetaFrame dyad: the field and its determination become available for linguistic articulation and logical judgment.
 
-Corpus is the distributed empirical field composed of Documents, Artifacts, and Sources. These materials become computationally addressable through tabular presentations:
+### 6.1 Corpus
 
-- document and source tables;
-- span, segment, and expression tables;
-- entity and relation tables;
-- annotation and provenance tables;
-- graph projections and learned observations.
+Corpus holds the source-grounded field in which determinations can be examined. The current Corpus contains sources, documents, annotations, and a working Dataset. Its tabular presentations make the field addressable without making a source identical to a table. Source identity and provenance matter when a determination is returned to its grounds.
 
-The source is not metaphysically reducible to a table. The table is its empirical presentation within the Dataset:
+### 6.2 Language
 
-\[
-\boxed{
-\text{Corpus}
-=
-\text{Artifacts presented as addressable empirical Tables}.
-}
-\]
+Language holds Language Modules. A Module can collect linguistic analysis and its provenance; a Language Structure supplies a value for Logic's structural operations. Language is the Component; a Module is an object within it. Neither should be confused with a statistical language model, and `LM` is not the name of this Component.
 
-This presentation permits ordinary DataFrame operations while retaining links to documents, artifacts, and source provenance.
+The present LogicFrame has a bridge from an admitted, fully realized Feature to a Language Structure. That bridge requires a completed Fit stage and a Feature that produces the corresponding column. It is a concrete passage from MetaFrame to Language, not a general identity between Feature and Language.
 
-### 6.2 LM as Language Module
+### 6.3 Logic
 
-Within the Organon, `LM` means **Language Module** more fundamentally than Language Model.
+Logic evaluates submitted Language against Corpus evidence. The current implementation records admitted Modules and their dependency relations; LogicFrame retains the submitted Language and its refusals. Logic also provides structural compatibility operations and supports formulas and proof attempts. These are determinate operations, not a claim that every philosophical question of grounding has already been decided.
 
-The Corpus presents conditions distributively. Relevant determinations may be scattered across documents, rows, spans, relations, observations, and prior analyses. LM performs the essential lift:
+### 6.4 The Frames in relation
 
-\[
-C_1\rightarrow C_2\rightarrow\cdots\rightarrow C_n
-\quad\mapsto\quad
-LM.
-\]
+| Frame | Components | Question |
+|---|---|---|
+| BaseFrame | Node, Link, Path | What appears, and through what relations and paths? |
+| MetaFrame | Model, Feature, Plan | What determination is formed, and by what Principle is it intelligible? |
+| LogicFrame | Corpus, Language, Logic | What can be articulated and judged in relation to the Corpus? |
 
-Therefore:
+The Components occupy corresponding places in their Frames, but correspondence is not identity. In particular, a Model is not a Corpus, a Feature is not Language, and a Plan is not Logic. The realized Feature-to-Structure bridge is one explicit connection; the broader reciprocity among Frames remains work to articulate and demonstrate.
 
-\[
-\boxed{
-\text{LM}
-=
-\text{a distributed chain of conditions lifted into one addressable semantic determination}.
-}
-\]
+### 6.5 Seeing and reflective return
 
-LM is the Objective of the root NLP of Meaning. It is the empirical product in which distributed semantic conditions become a reusable and inspectable language object.
+Oculus presents a Result; the Agent receiving it is the Seer. GQL views of Component and stage sources, together with Polars results, make evidence and relations inspectable. The reflective question follows the Result through evidence, Features, and Model to the standing of the Principle. It concerns Marks, Paths, and Essential Relations, including the Beginning and Middle of the determination.
 
-This places LM in a precise relation to Feature:
+Inspection, admission, and proof traces can supply material for that return. They do not automatically establish a reconsideration of Essential Relations or the certainty of necessity. A result may support, qualify, contest, or leave a determination open.
 
-\[
-\boxed{
-\text{Feature}
-\overset{\textit{asi}}{\longleftrightarrow}
-\text{LM}.
-}
-\]
+### 6.6 NLP and source-grounded work
 
-Feature names the rational standing of the conditional unity: the Mark functioning as a Ground of Cognition. LM names its empirical addressability as a Language Module. The two must not be collapsed, but each becomes operationally intelligible through the other.
-
-An Organon LM should be capable of retaining:
-
-- semantic identity;
-- its distributed Corpus conditions;
-- its Feature structure;
-- Grounds and constraints;
-- provenance and evidence;
-- relation to a rational Model;
-- consequences for a Plan;
-- its participation in a larger Logic.
-
-### 6.3 Deliberate LM overloading
-
-The project may deliberately retain the acronym `LM` for both **Language Model** and **Language Module**, provided the architectural distinction remains explicit.
-
-| `LM` reading | Organon function |
-|---|---|
-| **Language Model** | Learns, estimates, or proposes linguistic functions from Corpora |
-| **Language Module** | Encloses distributed semantic conditions as one addressable determination |
-
-A statistical Language Model may propose, generate, score, or transform a Language Module. It does not establish the Module's rational standing merely by producing it.
-
-\[
-\boxed{
-\text{Language Model proposes};
-\qquad
-\text{Language Module encloses}.
-}
-\]
-
-A candidate becomes an Organon Language Module only when its conditions, evidence, semantic identity, Feature structure, Model relation, constraints, and practical consequences are available to the Oculus.
-
-The ambiguity in `LM` is therefore potentially productive. It records the transition from a learned function to a Known semantic object. Documentation and types must nevertheless make the active sense unambiguous at every API boundary.
-
-### 6.4 Logic as systematic relation among Modules
-
-Logic specifies the lawful relations among addressable Language Modules:
-
-\[
-LM_1+LM_2
-\overset{\text{constraints}}{\longrightarrow}
-LM_3.
-\]
-
-It governs compatibility, contradiction, dependency, entailment, composition, transformation, modal standing, and valid transition.
-
-\[
-\boxed{
-\text{Logic}
-=
-\text{the constraint-bearing system through which Language Modules determine one another}.
-}
-\]
-
-### 6.5 Alignment of Rational and Empirical tiers
-
-The working alignment is:
-
-| Rational | Empirical |
-|---|---|
-| **Model** | **Corpus** |
-| **Feature** | **LM** |
-| **Plan** | **Logic** |
-
-This alignment is not a flat identity. It gives the Oculus two distinguishable views of one process:
-
-\[
-\boxed{
-\begin{matrix}
-\text{Model} & \text{Feature} & \text{Plan}\\
-\updownarrow & \updownarrow & \updownarrow\\
-\text{Corpus} & \text{LM} & \text{Logic}.
-\end{matrix}
-}
-\]
-
-The Oculus sees LM below as an empirical Language Module compiled from Corpus conditions, above as the manifestation of a rational Feature, forward as a determination participating in Logic, and backward as evidence supporting or revising a Model.
-
-The Organon Dataset consequently blinks itself into existence through this recognitive circuit:
-
-\[
-\boxed{
-\text{Corpus}
-\rightarrow
-\text{LM appears}
-\rightarrow
-\text{Feature recognized}
-\rightarrow
-\text{Model seen}
-\rightarrow
-\text{Dataset recognizes its rational organization}.
-}
-\]
-
-### 6.6 Why NLP Feature Processing remains central
-
-The rise of large language models does not remove the requirement for explicit NLP Feature Processing. It intensifies it. Fluent generation can obscure the difference among:
-
-- a textual output;
-- a learned statistical function;
-- an addressable semantic Module;
-- a rational Feature;
-- a Model;
-- a Reasoned Concept.
-
-The Organon works with philosophical Corpora in which decisive conditions are distributed across terms, propositions, arguments, commentaries, classifications, and transformations. This is especially evident in Sanskrit philosophical sources, but it is a general condition of transcendental philosophy. The relevant Meaning cannot be entrusted to undifferentiated generation alone.
-
-NLP Feature Processing remains necessary because the Organon must:
-
-1. locate semantic Marks;
-2. recover their conditions and Grounds;
-3. preserve technical distinctions across sources;
-4. assemble distributed evidence into Language Modules;
-5. expose contradictions and competing determinations;
-6. relate Modules to rational Models and practical Plans;
-7. make every decisive transformation inspectable.
-
-Agents and large language models are instruments within this architecture. They can accelerate discovery, generation, comparison, and implementation. They do not replace the Feature Grammar through which their outputs become scientifically addressable.
-
-### 6.7 Work-surface distinction
-
-The project currently uses two complementary work surfaces:
-
-- ChatGPT Work supports remote reflection, synthesis, artifact preservation, and architectural meditation.
-- VS Codex operates closer to repository state, tests, dependencies, and empirical field work.
-
-This is a practical division of labor rather than a theoretical difference in the Organon. Insights developed remotely must return to the code as explicit contracts and tests; discoveries made in the field must return to the MetaFrame as revisions of the Reasoned Concept.
-
-\[
-\text{reflection}
-\rightarrow
-\text{field implementation}
-\rightarrow
-\text{empirical return}
-\rightarrow
-\text{architectural revision}.
-\]
+NLP remains central because philosophical sources distribute decisive Marks and conditions across terms, propositions, arguments, and commentaries. Tokenization, annotation, parsing, and other linguistic operations help make those materials addressable; source and witness distinctions must remain available to judgment. The object is not fluent text alone, but an inspectable passage from source through determination to evidence.
 
 ## 7. The Oculus Feature
 
 The Oculus Feature is the capability by which an ordinary Dataset becomes an Organon Dataset.
 
-### 6.1 Working contract
+### 7.1 Working contract
 
 The first implementation should treat Oculus as a composable capability rather than require immediate inheritance from a new monolithic root class.
 
@@ -528,7 +402,7 @@ reflect(results)      -> model confirmation, revision, or contradiction
 
 This is a rational lifecycle, not a commitment to a single synchronous method chain.
 
-### 6.2 Minimum obligations
+### 7.2 Minimum obligations
 
 An Oculus-equipped Dataset must be able to answer:
 
@@ -543,11 +417,11 @@ An Oculus-equipped Dataset must be able to answer:
 
 If an implementation cannot answer these questions, it may still be a useful Dataset or learner, but it is not yet an Organon Dataset.
 
-### 6.3 Sensing is not passive ingestion
+### 7.3 Sensing is not passive ingestion
 
 Sense capability does not mean adding input adapters. Sensing is Feature articulation. The Oculus selects, discriminates, frames, and relates an observation to a possible Model.
 
-\[
+$$
 \text{raw field}
 \rightarrow
 \text{observation}
@@ -555,7 +429,7 @@ Sense capability does not mean adding input adapters. Sensing is Feature articul
 \text{Feature evidence}
 \rightarrow
 \text{Model recognition}.
-\]
+$$
 
 The selection itself must be represented where it materially affects the result. An Oculus should be able to distinguish what the field supplied from what its own Feature Grammar made visible.
 
@@ -597,17 +471,17 @@ The working Organon tiers remain useful:
 |---|---|---|
 | Frames | `Frame`, `Series`, `Expr` | Articulated semantic and computational appearances |
 | Rational | `Model`, `Feature`, `Plan` | The Concept proper |
-| Empirical | `Corpus`, `LM`, `Logic` | Singular fields, learned functions, and constraints |
+| LogicFrame | `Corpus`, `Language`, `Logic` | Sources, linguistic articulation, and logical judgment |
 
 The MetaFrame does not simply become a fourth row. It encloses the Rational triad through its Principle and relates that triad to the Frames and Empirical tiers.
 
-\[
+$$
 \boxed{
 \text{MetaFrame}
 =
 \text{Principled enclosure of Rational Concept and empirical return}.
 }
-\]
+$$
 
 The Oculus Feature is the operational capability by which a Dataset participates in this enclosure.
 
@@ -615,31 +489,31 @@ The Oculus Feature is the operational capability by which a Dataset participates
 
 Ordinary data processing transforms values:
 
-\[
+$$
 X\rightarrow Y.
-\]
+$$
 
 Statistical learning attempts to learn a function:
 
-\[
+$$
 F(X)=Y.
-\]
+$$
 
 Principle processing makes the complete relation visible:
 
-\[
+$$
 \langle X,F,Y\rangle,
-\]
+$$
 
 and then asks what invariant Model makes (F) intelligible as a Feature-bearing function rather than an accidental mapping.
 
-\[
+$$
 \boxed{
 \text{Principle Processing}
 =
 \text{recognition of the Model through the known function and its field}.
 }
-\]
+$$
 
 The MetaFrame must therefore retain the distinction among:
 
@@ -674,13 +548,15 @@ empirical actuality
 
 This prevents a possible model, an actual fitted artifact, or a necessary constraint from independently claiming the standing of the Principle.
 
-## 12. Implementation Instructions for VS Codex
+## 12. Original Implementation Agenda
+
+The phases below preserve the original agenda. They are not a current implementation checklist; consult the current orientation and code before taking a phase as unfinished work or an existing contract.
 
 ### Phase 0 — Repository reconnaissance
 
 Before editing code:
 
-1. locate the current `Dataset`, `DataFrame`, `Frame`, `Model`, `Feature`, `Plan`, `Corpus`, `LM`, and `Logic` implementations;
+1. locate the current `Dataset`, `DataFrame`, `Frame`, `Model`, `Feature`, `Plan`, `Corpus`, `Language`, and `Logic` implementations;
 2. identify protocols, abstract bases, mixins, registries, and extension points already in use;
 3. trace how Dataset wraps or delegates to Polars/DataFrame operations;
 4. identify the present graph and statistical-learning extensions;
@@ -770,7 +646,7 @@ Deliverable: a small hybrid demonstration, not an immediate attempt at a univers
 
 Every implementation phase should test both directions.
 
-### Generative direction
+### Determinative direction (generative)
 
 ```text
 Principle -> Model -> Features -> Plan -> Result
@@ -778,7 +654,7 @@ Principle -> Model -> Features -> Plan -> Result
 
 Tests should establish that the Plan is constrained by the Model’s Feature Grammar rather than manually attached.
 
-### Recognitive direction
+### Reflective direction (recognitive)
 
 ```text
 Result -> Evidence -> Features -> Model -> Principle standing
@@ -822,7 +698,7 @@ The first success criterion is modest but decisive: one Dataset should acquire a
 
 ## 15. Decision Log
 
-The following decisions govern the return to the Organon unless code inspection forces a documented revision:
+The following record the original design decisions. Read implementation claims, especially item 5, as design aims subject to code inspection:
 
 1. `MetaFrame` means Principle-processing enclosure, not metadata frame.
 2. `Concept = <Model, Feature, Plan>`.
@@ -834,11 +710,13 @@ The following decisions govern the return to the Organon unless code inspection 
 8. Empirical singulars return through Feature evidence to Model recognition or revision.
 9. GML and statistical learning are species of Organon Dataset behavior, not the root definition.
 10. An Organon Dataset is a Dataset equipped with an Oculus Feature.
-11. In the Organon architecture, `LM` means Language Module more fundamentally than Language Model.
-12. A Language Module lifts distributed Corpus conditions into one addressable semantic determination.
-13. Statistical language models and agents are instruments of the Oculus, not replacements for explicit NLP Feature Processing.
+11. The earlier proposed `LM` overloading is retired: Language is the LogicFrame Component, and Language Modules are objects within it.
+12. Source-grounded linguistic analysis remains important to the Oculus.
+13. Agents and statistical language models do not replace explicit, inspectable linguistic and logical determination.
 
-## 16. Open Questions for Code Inspection
+## 16. Original Questions for Code Inspection
+
+These questions record the starting point of the earlier investigation; several now have partial answers in the current orientation above.
 
 1. Does `MetaFrame` already exist, and if so, can its semantics be raised without breaking callers?
 2. Is Oculus best represented as a protocol, capability, component, or Feature species?
@@ -850,14 +728,13 @@ The following decisions govern the return to the Organon unless code inspection 
 8. How should competing Models and underdetermination be represented?
 9. Which existing Frame/Series/Expr operations already implement part of the schema?
 10. What is the smallest genuine end-to-end semantic example already supported by the repository?
-11. Does the existing `LM` implementation behave primarily as a learner, a semantic Module, or an unresolved mixture of both?
-12. What representation can preserve a Language Module's distributed Corpus conditions without duplicating source data?
+11. How should Language Modules preserve their distributed Corpus conditions without duplicating source data?
 
 ## 17. Governing Formula
 
 The Oculus Project begins from one architectural formula:
 
-\[
+$$
 \boxed{
 \operatorname{OculusDataset}
 =
@@ -873,7 +750,7 @@ The Oculus Project begins from one architectural formula:
 \right)
 \right].
 }
-\]
+$$
 
 In words:
 

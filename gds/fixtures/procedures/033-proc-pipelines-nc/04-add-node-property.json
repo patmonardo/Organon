@@ -3,19 +3,19 @@
     "name": "nc_demo",
     "nodePropertySteps": [
       {
+        "name": "gds.debug.writeConstantDouble.mutate",
         "config": {
-          "contextRelationshipTypes": [],
-          "mutateProperty": "pagerank",
+          "contextNodeLabels": [],
           "value": 1.0,
-          "contextNodeLabels": []
-        },
-        "name": "gds.debug.writeConstantDouble.mutate"
+          "contextRelationshipTypes": [],
+          "mutateProperty": "pagerank"
+        }
       }
     ],
     "featureProperties": [],
     "splitConfig": {
-      "validationFolds": "5",
-      "testFraction": "0.2"
+      "testFraction": "0.2",
+      "validationFolds": "5"
     },
     "autoTuningConfig": {
       "maxTrials": 12
