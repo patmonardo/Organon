@@ -4,6 +4,7 @@ pub mod document;
 pub mod frames;
 pub mod layer;
 mod manifest;
+mod provenance;
 pub mod source;
 
 pub use annotation::*;

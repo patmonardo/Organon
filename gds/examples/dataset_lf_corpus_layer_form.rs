@@ -61,14 +61,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let valuation = corpus.layer_valuation(&form)?;
     println!(
         "{} annotations accepted, {} refused:\n{}\n",
-        valuation.accepted().height(),
-        valuation.refused().height(),
-        valuation.refused().dataframe()
+        valuation.accepted().row_count(),
+        valuation.refused().row_count(),
+        valuation.refused().dataframe().dataframe()
     );
-    println!("counts by tag:\n{}\n", valuation.counts()?.dataframe());
+    println!("counts by tag:\n{}\n", valuation.counts()?.dataframe().dataframe());
     println!(
         "rolled up the hierarchy (each annotation counts once at every level above it):\n{}\n",
-        valuation.rolled_up()?.dataframe()
+        valuation.rolled_up()?.dataframe().dataframe()
     );
     println!(
         "what the data supports at every level: {:?}\n",

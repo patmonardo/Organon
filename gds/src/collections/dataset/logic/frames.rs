@@ -20,9 +20,10 @@
 use std::collections::BTreeMap;
 
 use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::Table;
-use crate::collections::dataset::logic::{Calculus, Formula, ProofTrace};
+use crate::collections::dataset::logic::{Calculus, Formula, LogicAdmission, ProofTrace};
 use crate::form::program::ProgramFeatureKind;
 
 const LOGIC: &str = "logic";
@@ -69,6 +70,25 @@ impl LogicFrames {
             proofs,
         }
     }
+}
+
+impl LogicAdmission {
+    /// Inspect admission refusals using the same table as the stored Logic record.
+    pub fn refusals_frame(&self) -> Result<BaseFrame, FrameError> {
+        refusal_table(self.refused.iter().map(|r| {
+            (r.module.as_str(), r.reason.as_str(), r.ground.as_str())
+        }))
+    }
+}
+
+fn refusal_table<'a>(
+    rows: impl Iterator<Item = (&'a str, &'a str, &'a str)> + Clone,
+) -> Result<BaseFrame, FrameError> {
+    Table::new(LogicFrames::CONCEPT)
+        .text("module", rows.clone().map(|(module, _, _)| module))
+        .text("reason", rows.clone().map(|(_, reason, _)| reason))
+        .text("ground", rows.map(|(_, _, ground)| ground))
+        .build_base()
 }
 
 impl ConceptDriver for LogicFrames {
@@ -127,39 +147,42 @@ impl ConceptDriver for LogicFrames {
             }
         }
         Ok(ConceptFrames::new()
-            .with(LOGIC, Table::new(c).text("fingerprint", [self.logic.clone()]).build()?)
-            .with(
+            .with_base(
+                LOGIC,
+                Table::new(c)
+                    .text("fingerprint", [self.logic.clone()])
+                    .build_base()?,
+            )
+            .with_base(
                 ADMITTED,
                 Table::new(c)
                     .positions("position", self.admitted.len())
                     .text("module", self.admitted.iter().cloned())
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 EDGES,
                 Table::new(c)
                     .text("node", self.edges.iter().map(|e| e.0.clone()))
                     .text("above", self.edges.iter().map(|e| e.1.clone()))
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 REFUSED,
-                Table::new(c)
-                    .text("module", self.refused.iter().map(|r| r.0.clone()))
-                    .text("reason", self.refused.iter().map(|r| r.1.clone()))
-                    .text("ground", self.refused.iter().map(|r| r.2.clone()))
-                    .build()?,
+                refusal_table(self.refused.iter().map(|(module, reason, ground)| {
+                    (module.as_str(), reason.as_str(), ground.as_str())
+                }))?,
             )
-            .with(
+            .with_base(
                 FORMULAS,
                 Table::new(c)
                     .positions("position", self.formulas.len())
                     .text("kind", self.formulas.iter().map(|f| f.kind.as_str()))
                     .text("text", self.formulas.iter().map(|f| f.text.clone()))
                     .text("source", self.formulas.iter().map(|f| f.source.clone()))
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 PROOFS,
                 Table::new(c)
                     .positions("position", proofs.len())
@@ -172,15 +195,15 @@ impl ConceptDriver for LogicFrames {
                     .text("premises", proofs.iter().map(|p| p.premises.clone()))
                     .u64("premise_count", proofs.iter().map(|p| p.premise_count as u64).collect())
                     .text("trace", proofs.iter().map(|p| p.trace.clone()))
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 ASSUMPTIONS,
                 Table::new(c)
                     .u64("proof", owner)
                     .u64("position", position)
                     .text("text", assumption)
-                    .build()?,
+                    .build_base()?,
             ))
     }
 

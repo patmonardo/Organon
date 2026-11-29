@@ -104,10 +104,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!(
             "guideline {} : {} accepted, {} refused",
             form.guideline_version()?,
-            valuation.accepted().height(),
-            valuation.refused().height()
+            valuation.accepted().row_count(),
+            valuation.refused().row_count()
         );
-        println!("{}", valuation.refused().dataframe());
+        println!("{}", valuation.refused().dataframe().dataframe());
 
         println!("\n== 3. a stage, served by a Model, written with the Corpus ==");
         // Written backwards: `long` reads `chars`, which is added after it.
@@ -152,9 +152,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "the Form came back pinned as {}; the layer still refuses {} annotation(s): {:?}",
         forms[0].guideline_version()?,
-        valuation.refused().height(),
+        valuation.refused().row_count(),
         valuation
             .refused()
+            .dataframe()
             .get_column("ground")?
             .str()?
             .into_iter()
@@ -173,8 +174,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "new guideline {} : {} accepted, {} refused; old annotations stale by version only: {}",
         newer.guideline_version()?,
-        valuation.accepted().height(),
-        valuation.refused().height(),
+        valuation.accepted().row_count(),
+        valuation.refused().row_count(),
         valuation.stale_but_conformant(&forms[0])?
     );
 

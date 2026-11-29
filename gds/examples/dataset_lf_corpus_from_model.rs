@@ -93,11 +93,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let valuation = corpus.layer_valuation(&layer_form)?;
     println!(
         "  accepted {} tags; refused {} (clean: {})",
-        valuation.accepted().height(),
-        valuation.refused().height(),
+        valuation.accepted().row_count(),
+        valuation.refused().row_count(),
         valuation.is_clean()
     );
-    println!("{}", valuation.refused().dataframe());
+    println!("{}", valuation.refused().dataframe().dataframe());
 
     println!("== 5. the Features marked under the Form, and the MetaFrame ==");
     let marks = vec![
@@ -131,7 +131,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     .with_schema(form.clone());
     let expanded = meta_frame.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("  admitted: {:?}", expanded.admission().admitted());
-    println!("{}", expanded.admission().refusals_frame()?.dataframe());
+    println!("{}", expanded.admission().refusals_frame()?.dataframe().dataframe());
 
     println!("== 6. revising the Form: what would it do? ==");
     let mut revision = FormBuilder::revising(form.clone());

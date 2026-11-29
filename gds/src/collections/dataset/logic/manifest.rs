@@ -4,9 +4,6 @@
 //! rule, entailment, proof trace, or transformation. A `LogicElement` is that
 //! movement made manifest as a logic artifact.
 
-use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
-
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::mediator::ArtifactKind;
 use crate::collections::dataset::feature::mediator::MediatorId;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
@@ -151,99 +148,6 @@ impl LogicElement {
     }
 }
 
-pub const LOGIC_ARTIFACT_COL_ID: &str = "artifact_id";
-pub const LOGIC_ARTIFACT_COL_KIND: &str = "artifact_kind";
-pub const LOGIC_ARTIFACT_COL_FORM: &str = "form";
-pub const LOGIC_ARTIFACT_COL_PROVENANCE: &str = "provenance";
-pub const LOGIC_ARTIFACT_COL_PROVENANCE_COUNT: &str = "provenance_count";
-
-#[derive(Debug, Clone)]
-pub struct LogicArtifactFrame {
-    df: GDSDataFrame,
-}
-
-impl LogicArtifactFrame {
-    pub fn from_dataframe(df: GDSDataFrame) -> Result<Self, PolarsError> {
-        let names: std::collections::HashSet<String> = df.column_names().into_iter().collect();
-        for required in [
-            LOGIC_ARTIFACT_COL_ID,
-            LOGIC_ARTIFACT_COL_KIND,
-            LOGIC_ARTIFACT_COL_FORM,
-            LOGIC_ARTIFACT_COL_PROVENANCE,
-            LOGIC_ARTIFACT_COL_PROVENANCE_COUNT,
-        ] {
-            if !names.contains(required) {
-                return Err(PolarsError::ColumnNotFound(required.into()));
-            }
-        }
-        Ok(Self { df })
-    }
-
-    pub fn from_elements<I>(elements: I) -> Result<Self, PolarsError>
-    where
-        I: IntoIterator<Item = LogicElement>,
-    {
-        let mut ids = Vec::<String>::new();
-        let mut kinds = Vec::<String>::new();
-        let mut forms = Vec::<String>::new();
-        let mut provenance = Vec::<String>::new();
-        let mut provenance_count = Vec::<u32>::new();
-
-        for element in elements {
-            ids.push(element.id.0);
-            kinds.push(element.kind.as_str().to_string());
-            forms.push(element.form);
-            provenance.push(encode_provenance(&element.provenance));
-            provenance_count.push(element.provenance.len() as u32);
-        }
-
-        let df = DataFrame::new_infer_height(vec![
-            Series::new(LOGIC_ARTIFACT_COL_ID.into(), ids).into(),
-            Series::new(LOGIC_ARTIFACT_COL_KIND.into(), kinds).into(),
-            Series::new(LOGIC_ARTIFACT_COL_FORM.into(), forms).into(),
-            Series::new(LOGIC_ARTIFACT_COL_PROVENANCE.into(), provenance).into(),
-            Series::new(LOGIC_ARTIFACT_COL_PROVENANCE_COUNT.into(), provenance_count).into(),
-        ])?;
-
-        Ok(Self {
-            df: GDSDataFrame::new(df),
-        })
-    }
-
-    pub fn dataframe(&self) -> &GDSDataFrame {
-        &self.df
-    }
-
-    pub fn into_dataframe(self) -> GDSDataFrame {
-        self.df
-    }
-
-    pub fn len(&self) -> usize {
-        self.df.height()
-    }
-}
-
-fn encode_provenance(values: &[MediatorProvenance]) -> String {
-    values
-        .iter()
-        .map(|value| {
-            format!(
-                "{}:{}:{}:{}:{}:{}",
-                value.mediator_id().kind().as_str(),
-                value.mediator_id().value(),
-                value
-                    .artifact_kind()
-                    .map(|k| k.as_str())
-                    .unwrap_or("unspecified"),
-                value.layer(),
-                value.version(),
-                value.derivation(),
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("|")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -267,26 +171,6 @@ mod tests {
         let provenance = &element.provenance()[0];
         assert_eq!(provenance.mediator_id().value(), "plan:derive-language");
         assert_eq!(provenance.artifact_kind(), Some(ArtifactKind::Logic));
-    }
-
-    #[test]
-    fn logic_artifact_frame_builds_from_elements() {
-        let element = LogicElement::from_plan(
-            "logic:rule:1",
-            LogicElementKind::Rule,
-            "if feature then language",
-            "plan:derive-language",
-            "test",
-            "fixture",
-        );
-
-        let frame = LogicArtifactFrame::from_elements(vec![element]).expect("frame");
-        assert_eq!(frame.len(), 1);
-        assert!(frame
-            .dataframe()
-            .column_names()
-            .iter()
-            .any(|name| name == LOGIC_ARTIFACT_COL_FORM));
     }
 
     #[test]

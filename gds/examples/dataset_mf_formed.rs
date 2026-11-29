@@ -139,7 +139,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     .with_schema(form.clone());
     let expanded = meta_frame.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("  admitted: {:?}", expanded.admission().admitted());
-    println!("{}", expanded.admission().refusals_frame()?.dataframe());
+    println!("{}", expanded.admission().refusals_frame()?.dataframe().dataframe());
 
     println!("== 6. the relational algebra, bound by the Form ==");
     let parts = parts.named("parts");

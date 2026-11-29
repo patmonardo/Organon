@@ -1,7 +1,5 @@
 //! Planner decisions and their grounds.
 
-use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::feature::featstruct::format_featstruct;
 use crate::collections::dataset::plan::exec::{Execution, ExecutionAction};
 
@@ -57,32 +55,6 @@ pub struct Admission {
 }
 
 impl Admission {
-    pub(crate) fn history_refusals_frame<'a>(
-        history: impl IntoIterator<Item = (&'a str, &'a Self)>,
-    ) -> PolarsResult<GDSDataFrame> {
-        let mut stage = Vec::new();
-        let mut model = Vec::new();
-        let mut feature = Vec::new();
-        let mut reason = Vec::new();
-        let mut ground = Vec::new();
-        for (index, (model_id, admission)) in history.into_iter().enumerate() {
-            for refusal in admission.refused() {
-                stage.push(index as i64);
-                model.push(model_id.to_owned());
-                feature.push(refusal.feature.clone());
-                reason.push(refusal.reason.as_str().to_string());
-                ground.push(refusal.ground.clone());
-            }
-        }
-        Ok(GDSDataFrame::new(DataFrame::new_infer_height(vec![
-            Column::new("stage".into(), stage),
-            Column::new("model".into(), model),
-            Column::new("feature".into(), feature),
-            Column::new("reason".into(), reason),
-            Column::new("ground".into(), ground),
-        ])?))
-    }
-
     pub(crate) fn from_execution(execution: &Execution) -> Self {
         let mut admission = Self::default();
         for (index, executed) in execution.features.iter().enumerate() {
@@ -143,28 +115,5 @@ impl Admission {
 
     pub fn is_admitted(&self, feature: &str) -> bool {
         self.admitted.iter().any(|name| name == feature)
-    }
-
-    /// The refusals as a DataFrame with columns `feature`, `reason`, `ground`.
-    pub fn refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
-        let column = |name: &str, values: Vec<String>| Column::new(name.into(), values);
-        let frame = DataFrame::new_infer_height(vec![
-            column(
-                "feature",
-                self.refused.iter().map(|r| r.feature.clone()).collect(),
-            ),
-            column(
-                "reason",
-                self.refused
-                    .iter()
-                    .map(|r| r.reason.as_str().to_string())
-                    .collect(),
-            ),
-            column(
-                "ground",
-                self.refused.iter().map(|r| r.ground.clone()).collect(),
-            ),
-        ])?;
-        Ok(GDSDataFrame::new(frame))
     }
 }

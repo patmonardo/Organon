@@ -211,7 +211,7 @@ impl FirstOrder {
         }
 
         // The tokens, named from their place.
-        let accepted = valuation.accepted();
+        let accepted = valuation.accepted().dataframe();
         let column = |name: &str| ConsequenceError::Frame(format!("column `{name}` is not readable"));
         let documents = accepted
             .get_column(ANNOTATION_COL_DOCUMENT)

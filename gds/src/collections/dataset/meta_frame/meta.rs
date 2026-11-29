@@ -22,7 +22,8 @@
 
 use crate::collections::dataframe::pl::PolarsResult;
 
-use crate::collections::dataframe::{GDSDataFrame, GDSPlan};
+use crate::collections::dataframe::GDSPlan;
+use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::RationalMediatingFrame;
@@ -512,9 +513,9 @@ impl MetaFrameMaterialization {
         })
     }
 
-    /// Every refusal across every stage as one DataFrame with columns `stage`
+    /// Every refusal across every stage as one BaseFrame with columns `stage`
     /// (index into [`Self::history`]), `model`, `feature`, `reason`, `ground`.
-    pub fn history_refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
+    pub fn history_refusals_frame(&self) -> Result<BaseFrame, FrameError> {
         Admission::history_refusals_frame(
             self.history.iter().map(|stage| (stage.model.as_str(), &stage.admission)),
         )
@@ -572,6 +573,7 @@ impl MetaFrameMaterialization {
 
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataframe::GDSDataFrame;
     use crate::collections::dataframe::pl::DataFrame;
     use crate::collections::dataset::core::taxonomy::Compatibility;
     use crate::collections::dataset::model::appropriateness::EdgeTyping;
@@ -813,6 +815,7 @@ mod tests {
             .expect("materialized");
 
         let frame = materialized.admission().refusals_frame().expect("frame");
+        let frame = frame.dataframe();
 
         assert_eq!(frame.shape(), (2, 3));
         let unrealizable = frame
@@ -1113,6 +1116,7 @@ mod tests {
             .expect("stage two");
 
         let frame = two.history_refusals_frame().expect("frame");
+        let frame = frame.dataframe();
 
         assert_eq!(frame.shape(), (2, 5));
         let stages: Vec<i64> = frame
@@ -1609,7 +1613,7 @@ mod tests {
             2
         );
         // The refusals are queryable, and none of it persists as essence.
-        assert_eq!(stage.admission().refusals_frame().unwrap().shape(), (3, 3));
+        assert_eq!(stage.admission().refusals_frame().unwrap().dataframe().shape(), (3, 3));
         assert_eq!(
             stage.persistent_model().essence,
             Some(parsed("[pos='noun']"))
@@ -1716,7 +1720,7 @@ mod tests {
             .constraints
             .iter()
             .any(|row| row.language == "dependency-type"));
-        assert_eq!(stage.admission().refusals_frame().unwrap().shape(), (1, 3));
+        assert_eq!(stage.admission().refusals_frame().unwrap().dataframe().shape(), (1, 3));
     }
 
     #[test]

@@ -61,11 +61,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     println!(
         "the dependencies, a DataFrame (a Feature and the Feature it needs):\n{}\n",
-        dependencies.frame()?.dataframe()
+        dependencies.frame()?.dataframe().dataframe()
     );
 
     // The closure table answers impact before anything runs.
-    let impact = closure(&dependencies.frame()?)?;
+    let impact = closure(dependencies.frame()?.dataframe())?;
     println!(
         "its closure table (feature, everything it needs, how far):\n{}\n",
         impact.dataframe()
@@ -100,7 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     .materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("with `double` refused (its mark contradicts the essence):");
     println!("admitted: {:?}", refusing.admission().admitted());
-    println!("{}", refusing.admission().refusals_frame()?.dataframe());
+    println!("{}", refusing.admission().refusals_frame()?.dataframe().dataframe());
 
     // A ring of Features has no order, and is refused when the MetaFrame is built.
     let ring = MetaFrame::build(

@@ -115,6 +115,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let drift = tagger.drift(&edited)?;
     println!("drift: {drift}");
     let admission = Logic::admit_all(vec![tagger, parser("word")], Some(&edited))?;
-    println!("{}", admission.refusals_frame()?.dataframe());
+    let refusals = admission.refusals_frame()?;
+    println!("{}", refusals.dataframe().dataframe());
     Ok(())
 }

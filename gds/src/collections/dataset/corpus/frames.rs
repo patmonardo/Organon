@@ -142,7 +142,7 @@ impl ConceptDriver for CorpusFrames {
             .with_base(SOURCES, self.corpus.sources().clone())
             .with_base(DOCUMENTS, self.corpus.documents().clone())
             .with_base(ANNOTATIONS, self.corpus.annotations().clone())
-            .with(TEXT, self.corpus.dataset().table().clone())
+            .with_base(TEXT, BaseFrame::of(self.corpus.dataset().table().clone()))
             .with_base(
                 LAYER_FORMS,
                 Table::new(c)
@@ -249,6 +249,18 @@ impl ConceptDriver for CorpusFrames {
 
 fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(CorpusFrames::CONCEPT, ground)
+}
+
+/// Build the working text Dataset with one row per Document occurrence.
+pub(super) fn text_dataset(
+    entries: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
+) -> Result<Dataset, FrameError> {
+    let (fileids, texts): (Vec<_>, Vec<_>) = entries.into_iter().unzip();
+    Table::new(CorpusFrames::CONCEPT)
+        .text(DOCUMENT_COL_FILEID, fileids)
+        .text("text", texts)
+        .build()
+        .map(Dataset::new)
 }
 
 /// Source table columns.

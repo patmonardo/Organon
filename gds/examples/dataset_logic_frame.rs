@@ -113,6 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert!(accepted.is_clean());
         let noun_counts = accepted
             .accepted()
+            .dataframe()
             .filter(col("value").eq(lit("NN")))?
             .group_by(&["document"], &[col("value").count().alias("noun_count")])?
             .rename_columns(&[("document", "fileid")])?;

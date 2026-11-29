@@ -335,7 +335,7 @@ impl PlannerResult {
                     Err("the sentence is not one attribute test, `[attribute='sort']`".to_string())
                 }
                 (_, Some((attribute, sort))) => {
-                    let evaluated = evaluate(&name, attribute, sort, schema, df);
+                    let evaluated = evaluate(&name, attribute, sort, schema, appearance);
                     if evaluated.is_ok() {
                         if let Some(mark) = &marked.structure {
                             admitted.push((name.clone(), mark.clone(), attribute.clone()));
@@ -393,7 +393,7 @@ fn evaluate(
     attribute: &str,
     sort: &str,
     schema: Option<&crate::collections::dataset::model::appropriateness::MeaningSchema>,
-    df: &crate::collections::dataframe::pl::DataFrame,
+    appearance: &Dataset,
 ) -> Result<Evaluation, String> {
     let taxonomy = schema.and_then(|schema| schema.taxonomy()).ok_or_else(|| {
         "the Model's Form has no hierarchy to read the sentence under".to_string()
@@ -401,6 +401,7 @@ fn evaluate(
     if !taxonomy.contains(sort) {
         return Err(format!("the Form's hierarchy has no sort `{sort}`"));
     }
+    let df = appearance.table().dataframe();
     let truth = df
         .column(name)
         .ok()
@@ -458,7 +459,6 @@ fn evaluate(
 
 #[cfg(test)]
 mod tests {
-    use crate::collections::dataframe::pl::NamedFrom;
     use crate::collections::dataframe::{col, lit, GDSExpr};
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::Feature;
@@ -468,6 +468,7 @@ mod tests {
     use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::prep::{JudgmentInput, Modality};
     use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
+    use crate::collections::dataset::core::table::Table;
     use crate::collections::dataset::Dataset;
     use crate::tbl_def;
 
@@ -570,19 +571,16 @@ mod tests {
 
     #[test]
     fn a_null_tested_value_is_counted_as_untested_in_a_row_judgment() {
-        use crate::collections::dataframe::pl::{DataFrame, Series};
-
-        let df = DataFrame::new(
-            2,
-            vec![
-                Series::new("kind".into(), [Some("dog"), None]).into(),
-                Series::new("is_dog".into(), [Some(true), Some(false)]).into(),
-            ],
-        )
-        .unwrap();
+        let appearance = Dataset::new(
+            Table::new("plan")
+                .opt_text("kind", vec![Some("dog".into()), None])
+                .opt_bool("is_dog", vec![Some(true), Some(false)])
+                .build()
+                .unwrap(),
+        );
         let form = animals("fish");
 
-        let evaluation = evaluate("is_dog", "kind", "dog", Some(&form), &df).unwrap();
+        let evaluation = evaluate("is_dog", "kind", "dog", Some(&form), &appearance).unwrap();
 
         assert_eq!(evaluation.rows, 2);
         assert_eq!(evaluation.untested_rows, 1);
@@ -923,24 +921,13 @@ mod tests {
     #[test]
     fn a_null_or_missing_tested_value_is_unknown_with_a_ground_and_never_satisfies_the_axiom() {
         // a null kind: not counted as an animal, not counted as a counterexample: unknown
-        let with_null = Dataset::new(crate::collections::dataframe::GDSDataFrame::new(
-            crate::collections::dataframe::pl::DataFrame::new(
-                2,
-                vec![
-                    crate::collections::dataframe::pl::Series::new(
-                        "thing".into(),
-                        ["rex", "ghost"],
-                    )
-                    .into(),
-                    crate::collections::dataframe::pl::Series::new(
-                        "kind".into(),
-                        [Some("dog"), None],
-                    )
-                    .into(),
-                ],
-            )
-            .unwrap(),
-        ));
+        let with_null = Dataset::new(
+            Table::new("plan")
+                .text("thing", ["rex", "ghost"])
+                .opt_text("kind", vec![Some("dog".into()), None])
+                .build()
+                .unwrap(),
+        );
         let out = under_plan(with_null, |plan| plan);
         let standing = out.judgments().seed.expect("a seed");
         let input = standing.input.as_ref().expect("readable");

@@ -23,8 +23,6 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::pl::{Column, DataFrame, PolarsResult};
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::graph::{Graph, DagError};
 use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
@@ -128,30 +126,6 @@ pub fn type_port(required: &Port, provided: &Port) -> PortTyping {
 pub struct LogicAdmission {
     pub logic: Logic,
     pub refused: Vec<ModuleRefusal>,
-}
-
-impl LogicAdmission {
-    /// The refusals as a DataFrame with columns `module`, `reason`, `ground`.
-    pub fn refusals_frame(&self) -> PolarsResult<GDSDataFrame> {
-        let column = |name: &str, values: Vec<String>| Column::new(name.into(), values);
-        Ok(GDSDataFrame::new(DataFrame::new_infer_height(vec![
-            column(
-                "module",
-                self.refused.iter().map(|r| r.module.clone()).collect(),
-            ),
-            column(
-                "reason",
-                self.refused
-                    .iter()
-                    .map(|r| r.reason.as_str().to_string())
-                    .collect(),
-            ),
-            column(
-                "ground",
-                self.refused.iter().map(|r| r.ground.clone()).collect(),
-            ),
-        ])?))
-    }
 }
 
 impl Logic {
@@ -651,7 +625,7 @@ mod tests {
             ]
         );
         assert!(admission.logic.modules().is_empty());
-        assert_eq!(admission.refusals_frame().unwrap().shape(), (3, 3));
+        assert_eq!(admission.refusals_frame().unwrap().dataframe().shape(), (3, 3));
     }
 
     #[test]

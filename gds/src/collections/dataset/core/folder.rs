@@ -2051,7 +2051,7 @@ mod tests {
         assert_eq!(forms, [form.clone()]);
         let before = corpus.layer_valuation(&form).unwrap();
         let after = back.layer_valuation(&forms[0]).unwrap();
-        assert_eq!(after.refused().height(), before.refused().height());
+        assert_eq!(after.refused().row_count(), before.refused().row_count());
         assert!(after.stale_guidelines().is_empty());
         folder.verify().expect("verified");
     }

@@ -160,7 +160,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?
         .materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("-- stage 2, constrained by what the folder remembered --");
-    println!("{}", three.admission().refusals_frame()?.dataframe());
+    println!("{}", three.admission().refusals_frame()?.dataframe().dataframe());
     folder.write_stage(&three)?;
 
     println!("\n-- the .frame, three Frames and the stream --");

@@ -48,11 +48,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]));
     corpus.annotate_tags(&WhitespaceTokenizer, &dictionary, &form.provenance("lookup", "dictionary")?)?;
     let layer = corpus.layer_valuation(&form)?;
-    let tags = layer.accepted();
+    let tags = layer.accepted().dataframe();
     println!("== the layer, as a relation ==\n{}", tags.dataframe());
 
     println!("== game 1: group and order ==");
-    println!("{}", layer.counts()?.dataframe());
+    println!("{}", layer.counts()?.dataframe().dataframe());
     let busiest = tags
         .group_by_len(&["document"], Some("tokens"))?
         .sort(&["tokens"], PolarsSortMultipleOptions::default().with_order_descending(true))?;
@@ -82,6 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("== game 4: the same join, through the hierarchy ==");
     let rolled = layer.rolled_up()?; // (ancestor, n): every annotation counted at each level above it
     let by_subsumption = rolled
+        .dataframe()
         .join(&classes, &["ancestor"], &["sort"], JoinType::Inner.into(), None)?
         .group_by(&["class"], &[col("n").sum()])?
         .sort(&["class"], PolarsSortMultipleOptions::default())?;

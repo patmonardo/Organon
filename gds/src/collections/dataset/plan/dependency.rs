@@ -16,8 +16,8 @@
 //!   of its grounds, not for an obscure missing column.
 //!
 //! Columns the source frame has are not dependencies: only columns that some Feature
-//! adds are. The DAG is a DataFrame ([`FeatureDependencies::frame`]), and the closure
-//! table answers *impact* ([`FeatureDependencies::downstream`]: what is lost if this
+//! adds are. [`FeatureDependencies::frame`] exposes the DAG as a BaseFrame.
+//! The closure table answers *impact* ([`FeatureDependencies::downstream`]: what is lost if this
 //! Feature is refused).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,7 +26,7 @@ use std::fmt;
 use super::component::Plan;
 use super::prep::PreparedFeature;
 use super::prep::ModelEssence;
-use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::graph::{Graph, DagError, DagFrameError};
 use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
 
@@ -286,8 +286,8 @@ impl FeatureDependencies {
 
     /// The dependencies as a table: `(node, above)` rows, a Feature and a Feature it
     /// needs, and `(feature, null)` for one that needs none.
-    pub fn frame(&self) -> Result<GDSDataFrame, DagFrameError> {
-        self.dag.to_frame()
+    pub fn frame(&self) -> Result<BaseFrame, DagFrameError> {
+        self.dag.to_frame().map(BaseFrame::of)
     }
 }
 
@@ -406,7 +406,8 @@ mod tests {
         assert!(deps.downstream("other").is_empty());
         // The impact of refusing `base`, as a table the closure answers.
         let frame = deps.frame().unwrap();
-        assert_eq!(frame.shape(), (5, 2));
+        assert_eq!(frame.row_count(), 5);
+        assert_eq!(frame.column_names(), ["node", "above"]);
     }
 
     #[test]

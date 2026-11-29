@@ -116,7 +116,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("This admission list follows definition order; it is not an execution trace.");
     println!(
         "Refusal with its ground:\n{}",
-        stage.admission().refusals_frame()?.dataframe()
+        stage.admission().refusals_frame()?.dataframe().dataframe()
     );
     println!("Actual result:\n{}", stage.appearance().table().dataframe());
     let chars = stage.appearance().table().get_column("chars")?;

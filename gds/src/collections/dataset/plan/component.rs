@@ -1,12 +1,13 @@
-use crate::collections::dataframe::pl::{DataFrame, DataType, Scalar};
+use crate::collections::dataframe::pl::{DataType, Scalar};
 use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataframe::{col, lit, when};
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
+use crate::collections::dataframe::{GDSFrameError, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::node::component::Node;
+use crate::collections::dataset::path::component::Path;
 use crate::collections::dataset::plan::exec::{execute_essence_in, Execution};
 use crate::collections::dataset::plan::prep::ModelEssence;
 use crate::collections::dataset::Dataset;
@@ -129,7 +130,7 @@ impl Plan {
             .iter()
             .filter_map(|marked| marked.feature.name().map(str::to_string));
         let (resolved, inferences) = self
-            .resolve_inferences(source.dataframe().dataframe(), reserved, |name| {
+            .resolve_inferences(source, reserved, |name| {
                 judgment(name, &admitted)
             })
             .map_err(|(step, reason)| PlannerError::Inference { step, reason })?;
@@ -416,11 +417,12 @@ impl Plan {
     /// and the Form that gives their sorts meaning. The authored Plan is retained.
     pub(crate) fn resolve_inferences<'a>(
         &self,
-        input: &DataFrame,
+        input: &Node,
         reserved: impl IntoIterator<Item = String>,
         mut judgment: impl FnMut(&str) -> Result<(String, String, &'a Taxonomy), String>,
     ) -> Result<(Self, Vec<PlanInference>), (usize, String)> {
         let reserved: std::collections::BTreeSet<String> = reserved.into_iter().collect();
+        let input_columns = input.column_names();
         let added = self.added_columns();
         let mut expressions = std::collections::BTreeMap::new();
         let mut records = Vec::new();
@@ -448,7 +450,7 @@ impl Plan {
                 )));
             }
             if output == premise
-                || input.column(output).is_ok()
+                || input_columns.contains(output)
                 || reserved.contains(output)
                 || added.contains(output)
                 || !used_outputs.insert(output.clone())
@@ -607,9 +609,9 @@ impl Plan {
         let mut ds = self.source_dataset(env, mode)?;
 
         // One lowered Polars plan, one collect: the optimizer sees the whole chain.
-        let lf = self.lower(self.source_lazyframe(&ds, env, mode))?;
-        let df = lf.collect().map_err(GDSFrameError::from)?;
-        *ds.table_mut() = GDSDataFrame::new(df);
+        let path = Path::new(self.download(self.source_lazyframe(&ds, env, mode))?);
+        let node = path.collect().map_err(GDSFrameError::from)?;
+        *ds.table_mut() = node.dataframe().clone();
 
         Ok(ds)
     }

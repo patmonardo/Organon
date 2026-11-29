@@ -84,7 +84,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("-- admission --");
     println!("admitted: {:?}", expanded.admission().admitted());
-    println!("{}", expanded.admission().refusals_frame()?.dataframe());
+    println!("{}", expanded.admission().refusals_frame()?.dataframe().dataframe());
     println!();
 
     println!("-- the Polars plan --");
@@ -154,7 +154,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     println!("-- nonappearance across every stage, as one DataFrame --");
-    println!("{}", second.history_refusals_frame()?.dataframe());
+    println!("{}", second.history_refusals_frame()?.dataframe().dataframe());
     println!();
     println!("== done ==");
     Ok(())

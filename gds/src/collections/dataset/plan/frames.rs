@@ -20,11 +20,48 @@
 use std::collections::BTreeMap;
 
 use crate::collections::dataframe::pl::DataType;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{
     ConceptDriver, ConceptFrames, FrameError, FrameSchema,
 };
 use crate::collections::dataset::core::table::Table;
-use crate::collections::dataset::plan::{Plan, Step};
+use crate::collections::dataset::plan::{Admission, Plan, Refusal, Step};
+
+impl Admission {
+    /// The refusal Object Frame, with one row per Feature refusal.
+    pub fn refusals_frame(&self) -> Result<BaseFrame, FrameError> {
+        refusal_rows(Table::new("plan"), self.refused().iter()).build_base()
+    }
+
+    pub(crate) fn history_refusals_frame<'a>(
+        history: impl IntoIterator<Item = (&'a str, &'a Self)>,
+    ) -> Result<BaseFrame, FrameError> {
+        let mut stages = Vec::new();
+        let mut models = Vec::new();
+        let mut refusals = Vec::new();
+        for (index, (model, admission)) in history.into_iter().enumerate() {
+            for refusal in admission.refused() {
+                stages.push(Some(index as i64));
+                models.push(model);
+                refusals.push(refusal);
+            }
+        }
+        let table = Table::new("plan")
+            .opt_i64("stage", stages)
+            .text("model", models);
+        refusal_rows(table, refusals.into_iter()).build_base()
+    }
+}
+
+fn refusal_rows<'a>(
+    table: Table,
+    rows: impl Iterator<Item = &'a Refusal> + Clone,
+) -> Table {
+    table
+        .text("feature", rows.clone().map(|r| r.feature.as_str()))
+        .text("reason", rows.clone().map(|r| r.reason.as_str()))
+        .text("ground", rows.map(|r| r.ground.as_str()))
+}
 
 const PLAN: &str = "plan";
 const STEPS: &str = "steps";
@@ -177,35 +214,35 @@ impl ConceptDriver for PlanFrames {
         }
         let c = Self::CONCEPT;
         Ok(ConceptFrames::new()
-            .with(
+            .with_base(
                 PLAN,
                 Table::new(c)
                     .opt_text("name", vec![self.name.clone()])
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 STEPS,
                 Table::new(c)
                     .positions("position", kind.len())
                     .text("kind", kind)
                     .opt_text("name", name)
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 COLUMNS,
                 Table::new(c)
                     .u64("position", column_step)
                     .u64("column_position", column_position)
                     .text("column", column)
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 INFERENCES,
                 Table::new(c)
                     .u64("position", infer_step)
                     .text("general_sort", infer_sort)
                     .text("output", infer_output)
-                    .build()?,
+                    .build_base()?,
             ))
     }
 
@@ -479,16 +516,16 @@ fn definition_graph(
         .opt_text("ground", nodes.iter().map(|n| n.6.clone()).collect())
         .opt_text("modality", nodes.iter().map(|n| n.7.clone()).collect())
         .opt_text("subject", nodes.iter().map(|n| n.8.clone()).collect())
-        .build()?;
+        .build_base()?;
     let links = Table::new(PlanFrames::CONCEPT)
         .text("id", (0..links.len()).map(|i| format!("link:{i}")))
         .text("source", links.iter().map(|l| l.0.clone()))
         .text("kind", links.iter().map(|l| l.1))
         .text("target", links.iter().map(|l| l.2.clone()))
-        .build()?;
+        .build_base()?;
     Ok(GraphSources::new(
-        NodeSource::from_lazy(nodes.lazy())?,
-        LinkSource::from_lazy(links.lazy())?,
+        NodeSource::from_lazy(nodes.scan_appearance())?,
+        LinkSource::from_lazy(links.scan_appearance())?,
     ))
 }
 
