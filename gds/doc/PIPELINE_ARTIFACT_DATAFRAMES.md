@@ -148,5 +148,4 @@ If the goal is to persist the pipeline artifacts cleanly, the lowest-friction ma
 - `gds/doc/DATASET-SEMANTIC-MODEL-BUILDER-DOCTRINE.md`
 - `gds/doc/PIPELINE_EXECUTION_MENTAL_MODEL.md`
 - `gds/src/collections/dataset/corpus/manifest.rs`
-- `gds/src/collections/dataset/language/manifest.rs`
 - `gds/src/collections/dataset/logic/manifest.rs`

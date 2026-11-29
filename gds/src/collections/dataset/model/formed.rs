@@ -1,4 +1,4 @@
-//! A DataFrame under a Form: the MetaFrame's own game, with no Corpus and no Language in it.
+//! Rows judged under a Model Form.
 //!
 //! A [`MeaningSchema`] says which attributes a table has and what each may hold; a
 //! [`FormedFrame`] is the table that Form defines, and its rows are judged by it. A row is a
@@ -9,20 +9,19 @@
 //! said is more general.
 //!
 //! The verbs are the traditional ones (insert, update, delete, read) and the Form is the
-//! arbiter. The appearance is a DataFrame, built from the rows on demand, so everything the
-//! DataFrame engine does (join, group, order, distinct) applies to it. When the Form itself is
+//! arbiter. The Model Component builds a BaseFrame appearance from the rows on demand. When the Form itself is
 //! revised ([`FormBuilder`](super::builder::FormBuilder)), [`FormedFrame::propose`] says which
 //! rows the newer Form would refuse before it is taken, and [`FormedFrame::adopt`] takes it only
 //! if none would be.
 //!
 //! Limits of this first slice: columns are the Form's attributes in name order (the Form keeps no
-//! order); a node attribute is not a column; rows are held as records and the DataFrame is
+//! order); a node attribute is not a column; rows are held as records and the appearance is
 //! rebuilt from them, so a large table is rebuilt at each read of [`FormedFrame::appearance`].
 
 use std::fmt;
 
-use crate::collections::dataframe::pl::{Column, DataFrame, NamedFrom, PolarsError, Series};
-use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataframe::pl::PolarsError;
+use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, FeatValue};
 use crate::collections::dataset::model::appropriateness::{
     Inappropriate, Meaning, MeaningSchema, SchemaDiff,
@@ -62,6 +61,7 @@ pub enum RowRefusal {
     FormRefused { rows: Vec<(usize, Vec<Inappropriate>)> },
     Taxonomy(TaxonomyError),
     Polars(PolarsError),
+    Frame(FrameError),
 }
 
 impl fmt::Display for RowRefusal {
@@ -97,6 +97,7 @@ impl fmt::Display for RowRefusal {
             ),
             Self::Taxonomy(error) => write!(f, "rows: {error}"),
             Self::Polars(error) => write!(f, "rows: {error}"),
+            Self::Frame(error) => write!(f, "rows: {error}"),
         }
     }
 }
@@ -187,30 +188,18 @@ impl FormedFrame {
         self
     }
 
-    /// A DataFrame that exists, taken under a Form: every row is judged, and the first refused
-    /// refuses the whole. The MetaFrame *of* a DataFrame.
-    pub fn over(
-        form: MeaningSchema,
-        frame: &GDSDataFrame,
-        key: Option<&str>,
+    /// Judge each observed row in order, preserving the position of a refusal.
+    pub(super) fn admit_rows(
+        mut self,
+        rows: impl IntoIterator<Item = Result<Row, RowRefusal>>,
     ) -> Result<Self, RowRefusal> {
-        let mut table = Self::define(form, key)?;
-        let df = frame.dataframe();
-        for position in 0..df.height() {
-            let mut row = Row::new();
-            for column in df.columns() {
-                let name = column.name().to_string();
-                let cell = column.get(position)?;
-                row.insert(name.clone(), cell_of(&name, &cell)?);
-            }
-            table
-                .insert(row)
-                .map_err(|refusal| match refusal {
-                    RowRefusal::Inappropriate(why) => RowRefusal::AtRow { position, why },
-                    other => other,
-                })?;
+        for (position, row) in rows.into_iter().enumerate() {
+            self.insert(row?).map_err(|refusal| match refusal {
+                RowRefusal::Inappropriate(why) => RowRefusal::AtRow { position, why },
+                other => other,
+            })?;
         }
-        Ok(table)
+        Ok(self)
     }
 
     pub fn form(&self) -> &MeaningSchema {
@@ -308,49 +297,6 @@ impl FormedFrame {
         Ok(diff)
     }
 
-    /// The table as a DataFrame: a column for each attribute of the Form, typed by what it may
-    /// hold (a string for atoms and sorts, an integer for a number, a boolean for a flag).
-    pub fn appearance(&self) -> Result<GDSDataFrame, RowRefusal> {
-        let mut columns: Vec<Column> = Vec::new();
-        for (attribute, meaning) in self.form.entries() {
-            let cells = self.rows.iter().map(|row| row.get(attribute));
-            let column: Column = match meaning {
-                Meaning::Number => Series::new(
-                    attribute.as_str().into(),
-                    cells
-                        .map(|cell| match cell {
-                            Some(FeatValue::Number(n)) => Some(*n),
-                            _ => None,
-                        })
-                        .collect::<Vec<Option<i64>>>(),
-                )
-                .into(),
-                Meaning::Flag => Series::new(
-                    attribute.as_str().into(),
-                    cells
-                        .map(|cell| match cell {
-                            Some(FeatValue::Bool(b)) => Some(*b),
-                            _ => None,
-                        })
-                        .collect::<Vec<Option<bool>>>(),
-                )
-                .into(),
-                _ => Series::new(
-                    attribute.as_str().into(),
-                    cells
-                        .map(|cell| match cell {
-                            Some(FeatValue::Text(t)) => Some(t.clone()),
-                            _ => None,
-                        })
-                        .collect::<Vec<Option<String>>>(),
-                )
-                .into(),
-            };
-            columns.push(column);
-        }
-        Ok(GDSDataFrame::new(DataFrame::new(self.rows.len(), columns)?))
-    }
-
     fn judge(&self, row: &Row) -> Result<(), RowRefusal> {
         judge(&self.form, row)
     }
@@ -415,28 +361,6 @@ fn show(value: &FeatValue) -> String {
     }
 }
 
-fn cell_of(
-    column: &str,
-    cell: &crate::collections::dataframe::pl::AnyValue<'_>,
-) -> Result<FeatValue, RowRefusal> {
-    use crate::collections::dataframe::pl::AnyValue;
-    Ok(match cell {
-        AnyValue::Null => FeatValue::Null,
-        AnyValue::String(text) => FeatValue::Text((*text).to_string()),
-        AnyValue::StringOwned(text) => FeatValue::Text(text.to_string()),
-        AnyValue::Boolean(flag) => FeatValue::Bool(*flag),
-        AnyValue::Int64(n) => FeatValue::Number(*n),
-        AnyValue::Int32(n) => FeatValue::Number(i64::from(*n)),
-        AnyValue::UInt32(n) => FeatValue::Number(i64::from(*n)),
-        other => {
-            return Err(RowRefusal::Dtype {
-                column: column.to_string(),
-                dtype: other.dtype().to_string(),
-            })
-        }
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -482,8 +406,8 @@ mod tests {
     #[test]
     fn the_form_defines_a_typed_empty_table() {
         let frame = table().appearance().unwrap();
-        assert_eq!(frame.height(), 0);
-        let names: Vec<String> = frame.dataframe().get_column_names().iter().map(|n| n.to_string()).collect();
+        assert_eq!(frame.row_count(), 0);
+        let names = frame.column_names();
         assert_eq!(names, ["kind", "material", "qty", "sku", "stocked"]);
         let dtypes: Vec<String> = frame.dataframe().dtypes().iter().map(|d| d.to_string()).collect();
         assert_eq!(dtypes, ["str", "str", "i64", "i64", "bool"]);
@@ -557,8 +481,8 @@ mod tests {
             .insert(Row::from([(s("sku"), FeatValue::Number(7)), (s("kind"), FeatValue::text("part"))]))
             .unwrap();
         let frame = parts.appearance().unwrap();
-        assert_eq!(frame.height(), 1);
-        assert_eq!(frame.dataframe().column("qty").unwrap().null_count(), 1);
+        assert_eq!(frame.row_count(), 1);
+        assert_eq!(frame.node().property("qty").unwrap().null_count(), 1);
     }
 
     #[test]

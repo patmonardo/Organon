@@ -34,7 +34,7 @@
 //! Document / Model meeting-point".
 //!
 //! Status: **Phase 4**. Row + frame access objects, schema pairing, and
-//! the meeting-point bridge `DocumentFrame ↔ ValuationFrame`. Lattice
+//! the meeting-point bridge `document BaseFrame ↔ ValuationFrame`. Lattice
 //! operations (`unify`, `subsumes`, `extend`) are deliberately deferred —
 //! their signatures will be the next architectural conversation.
 
@@ -43,7 +43,8 @@ use std::collections::BTreeMap;
 use crate::collections::dataframe::pl::PolarsError;
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::corpus::document::{DocumentFrame, Span};
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::corpus::Span;
 use crate::collections::dataset::corpus::source::ContentHash;
 use crate::collections::dataset::feature::role::{
     FeatureDType, FeatureDescriptor, FeatureName, FeatureRole,
@@ -217,14 +218,14 @@ impl ValuationFrame {
 
     /// True iff the schema declares a Feature whose `dtype` is
     /// [`FeatureDType::Source`] and whose name matches the
-    /// [`crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE`] convention.
+    /// [`crate::collections::dataset::corpus::frames::DOCUMENT_COL_SOURCE`] convention.
     /// This is the doctrinal test for "is this Valuation evidentiary."
     pub fn is_evidentiary(&self) -> bool {
         self.evidentiary_feature().is_some()
     }
 
     fn evidentiary_feature(&self) -> Option<&FeatureDescriptor> {
-        use crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE;
+        use crate::collections::dataset::corpus::frames::DOCUMENT_COL_SOURCE;
         self.schema.iter().find(|d| {
             d.dtype == FeatureDType::Source
                 && d.name.as_str() == DOCUMENT_COL_SOURCE
@@ -233,26 +234,15 @@ impl ValuationFrame {
     }
 
     /// Read this Valuation as the Document side of the meeting-point.
-    /// Returns the `DocumentFrame` view of the same underlying frame.
+    /// Returns a BaseFrame view of the same underlying frame.
     /// `Err(NotEvidentiary)` if the schema does not declare the
     /// distinguished `source : Source` feature.
-    pub fn evidence(&self) -> Result<DocumentFrame, ValuationError> {
+    pub fn evidence(&self) -> Result<BaseFrame, ValuationError> {
         if !self.is_evidentiary() {
             return Err(ValuationError::NotEvidentiary);
         }
-        DocumentFrame::from_dataframe(self.df.clone()).map_err(ValuationError::Polars)
-    }
-}
-
-impl DocumentFrame {
-    /// Read this Document as the Valuation side of the meeting-point.
-    /// The schema must include a `source : Source` feature; the rest of the
-    /// schema describes whichever Document Features are projected.
-    pub fn as_valuation(
-        &self,
-        schema: Vec<FeatureDescriptor>,
-    ) -> Result<ValuationFrame, ValuationError> {
-        ValuationFrame::with_schema_descriptors(self.dataframe().clone(), schema)
+        let _ = self.df.get_column(crate::collections::dataset::corpus::DOCUMENT_COL_SOURCE)?;
+        Ok(BaseFrame::of(self.df.clone()))
     }
 }
 
@@ -262,8 +252,16 @@ mod tests {
     use crate::collections::dataset::corpus::document::SpanUnit;
 
     fn source_feature() -> FeatureDescriptor {
-        use crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE;
+        use crate::collections::dataset::corpus::frames::DOCUMENT_COL_SOURCE;
         FeatureDescriptor::projection(DOCUMENT_COL_SOURCE, FeatureDType::Source)
+    }
+
+    fn documents(hashes: Vec<ContentHash>) -> BaseFrame {
+        use crate::collections::dataset::core::table::Table;
+        Table::new("valuation")
+            .text("source", hashes.into_iter().map(|hash| hash.0))
+            .build_base()
+            .unwrap()
     }
 
     #[test]
@@ -296,11 +294,10 @@ mod tests {
 
     #[test]
     fn valuation_frame_validates_schema_against_columns() {
-        let docs = DocumentFrame::from_source_hashes(vec![
+        let docs = documents(vec![
             ContentHash("sha256:a".into()),
             ContentHash("sha256:b".into()),
-        ])
-        .unwrap();
+        ]);
 
         // Schema with only `source` — present in the frame, should succeed.
         let v = ValuationFrame::with_schema_descriptors(
@@ -325,27 +322,29 @@ mod tests {
 
     #[test]
     fn meeting_point_bridges_document_and_valuation() {
-        let docs = DocumentFrame::from_source_hashes(vec![ContentHash("sha256:x".into())]).unwrap();
+        let docs = documents(vec![ContentHash("sha256:x".into())]);
 
         // Document → Valuation (intensional reading).
-        let v = docs
-            .as_valuation(vec![source_feature()])
-            .expect("schema valid");
+        let v = ValuationFrame::with_schema_descriptors(
+            docs.dataframe().clone(),
+            vec![source_feature()],
+        )
+        .expect("schema valid");
         assert!(v.is_evidentiary());
 
         // Valuation → Document (extensional reading).
         let back = v.evidence().expect("is evidentiary");
-        assert_eq!(back.len(), 1);
+        assert_eq!(back.row_count(), 1);
     }
 
     #[test]
     fn non_evidentiary_valuation_refuses_evidence() {
         // A Valuation whose schema does not include `source : Source`.
         // Build a frame that *happens* to have a `source` column (because
-        // DocumentFrame requires it), but pair it with a schema that does
+        // the document table supplies it), but pair it with a schema that does
         // not declare that column — the schema is what determines the
         // intensional reading, so this is *not* evidentiary.
-        let docs = DocumentFrame::from_source_hashes(vec![ContentHash("sha256:y".into())]).unwrap();
+        let docs = documents(vec![ContentHash("sha256:y".into())]);
         // Pair with an empty schema — frame has columns, schema does not
         // claim the distinguished feature.
         let v = ValuationFrame::with_schema_descriptors(docs.dataframe().clone(), vec![])

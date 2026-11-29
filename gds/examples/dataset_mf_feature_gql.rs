@@ -3,9 +3,10 @@
 //! cargo run -p gds --example dataset_mf_feature_gql
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
+    base_frame::gql_ir::AstNode,
     core::{
         folder::FrameFolder,
-        frame::{ConceptDriver, ConceptFrames},
+        frame::ConceptDriver,
     },
     dsl::functions::graph::{matching, node, outgoing},
     feature::{
@@ -15,11 +16,13 @@ use gds::collections::dataset::{
     meta_frame::MetaFrame,
     model::{MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView},
     plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
-    Dataset,
+    BaseFrame, Dataset,
 };
 use gds::{gql_return, tbl_def};
 
-fn inspect(frames: &ConceptFrames) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+fn inspect(
+    query_feature: impl Fn(&str, AstNode) -> Result<BaseFrame, Box<dyn std::error::Error>>,
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let decisions = gql_return!(matching(node("f").with_label("Feature"), []);
         f.name as feature, f.modality as modality, f.subject as subject,
         f.status as decision, f.ground as ground);
@@ -44,7 +47,7 @@ fn inspect(frames: &ConceptFrames) -> Result<Vec<String>, Box<dyn std::error::Er
             marks,
         ),
     ] {
-        let result = frames.query::<FeatureFrames>(view, query, None)?;
+        let result = query_feature(view, query)?;
         println!("{title}:\n{}", result.dataframe().dataframe());
         fingerprints.push(result.fingerprint());
     }
@@ -101,7 +104,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("\n3. Query the Feature Component's two graph views in memory.");
     let before = frames.fingerprint();
-    let live = inspect(&frames)?;
+    let live = inspect(|view, query| Ok(frames.query::<FeatureFrames>(view, query, None)?))?;
     assert_eq!(before, frames.fingerprint());
     println!("The dependency view includes isolated Features and refusal grounds.");
     println!("The marks view contains structural occurrences; its owner is the Feature name.");
@@ -114,8 +117,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     drop(folder);
     let folder = FrameFolder::open(&path)?;
     folder.verify()?;
-    let saved = folder.concept_frames::<FeatureFrames>("mf", slot)?;
-    let reopened = inspect(&saved)?;
+    let reopened = inspect(|view, query| {
+        Ok(folder.query_concept::<FeatureFrames>("mf", slot, view, query, None)?)
+    })?;
     assert_eq!(
         live, reopened,
         "Feature query results changed after reopening"

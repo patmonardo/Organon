@@ -5,7 +5,7 @@
 //! Forms, for a join), and is refused with its ground if the Form does not allow it: a join on
 //! keys that cannot be the same kind of thing, a filter on a value the attribute can never hold,
 //! a total over something that is not a number. If it is allowed, the operator derives the Form
-//! of its result, Polars executes it on the appearance, and the result is taken under the derived
+//! of its result, BaseFrame executes it on the appearance, and the result is taken under the derived
 //! Form row by row ([`FormedFrame::over`]). A row the derived Form refuses would mean the rule
 //! and the engine disagree, and is reported as [`AlgebraRefusal::Unsound`], not hidden.
 //!
@@ -19,10 +19,10 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
-use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType};
-use crate::collections::dataset::core::graph::DagFrameError;
-use crate::collections::dataset::core::dag::closure;
+use crate::collections::dataframe::pl::PolarsError;
+use crate::collections::dataframe::{col, lit, JoinType};
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
@@ -58,7 +58,6 @@ pub enum AlgebraRefusal {
     Rows(RowRefusal),
     Polars(PolarsError),
     Taxonomy(TaxonomyError),
-    Hierarchy(DagFrameError),
 }
 
 impl fmt::Display for AlgebraRefusal {
@@ -91,7 +90,6 @@ impl fmt::Display for AlgebraRefusal {
             Self::Rows(error) => write!(f, "{error}"),
             Self::Polars(error) => write!(f, "{error}"),
             Self::Taxonomy(error) => write!(f, "{error}"),
-            Self::Hierarchy(error) => write!(f, "{error}"),
         }
     }
 }
@@ -107,12 +105,6 @@ impl From<RowRefusal> for AlgebraRefusal {
 impl From<PolarsError> for AlgebraRefusal {
     fn from(error: PolarsError) -> Self {
         Self::Polars(error)
-    }
-}
-
-impl From<DagFrameError> for AlgebraRefusal {
-    fn from(error: DagFrameError) -> Self {
-        Self::Hierarchy(error)
     }
 }
 
@@ -246,10 +238,13 @@ impl FormedFrame {
         }
         let mut below: Vec<String> = taxonomy.descendants(sort)?.into_iter().collect();
         below.push(sort.to_string());
-        let sorts = GDSDataFrame::new(DataFrame::new(below.len(), vec![Series::new("sort".into(), below).into()])?);
-        let kept = self
-            .appearance()?
-            .join(&sorts, &[attribute], &["sort"], JoinType::Semi.into(), None)?;
+        let sorts = Table::new("model").text("sort", below).build_base().map_err(RowRefusal::Frame)?;
+        let kept = BaseFrame::materialize(self.appearance()?.lazyframe().clone().join(
+            sorts.lazyframe().clone(),
+            vec![col(attribute)],
+            vec![col("sort")],
+            JoinType::Semi.into(),
+        ))?;
         self.derived(&step, self.form().clone(), self.key(), kept)
     }
 
@@ -273,7 +268,10 @@ impl FormedFrame {
             .collect();
         let form = form_of(kept, self.form().relations(), self.form().taxonomy());
         let key = self.key().filter(|key| attributes.contains(key));
-        let shown = self.appearance()?.select_columns(attributes)?;
+        let shown = BaseFrame::materialize(
+            self.appearance()?.lazyframe().clone()
+                .select_exprs(attributes.iter().map(|attribute| col(*attribute)).collect()),
+        )?;
         self.derived(&step, form, key, shown)
     }
 
@@ -289,13 +287,12 @@ impl FormedFrame {
         self.meet(other, left, right, false, &step)?;
         // the right's key is the left's, and is not said twice
         let form = self.joined_form(other, Some(right), &step)?;
-        let joined = self.appearance()?.join(
-            &other.appearance()?,
-            &[left],
-            &[right],
+        let joined = BaseFrame::materialize(self.appearance()?.lazyframe().clone().join(
+            other.appearance()?.lazyframe().clone(),
+            vec![col(left)],
+            vec![col(right)],
             keeping.join_type().into(),
-            None,
-        )?;
+        ))?;
         self.derived(&step, form, None, joined)
     }
 
@@ -313,31 +310,31 @@ impl FormedFrame {
         self.meet(other, left, right, true, &step)?;
         let form = self.joined_form(other, None, &step)?;
         let taxonomy = self.form().taxonomy().ok_or(AlgebraRefusal::NoHierarchy)?;
-        // every sort at or above each sort: the hierarchy as a table, and each sort above itself
-        let above = closure(&taxonomy.to_frame()?)?.select_columns(&["node", "ancestor"])?;
-        let sorts: Vec<String> = taxonomy.sorts().cloned().collect();
-        let itself = GDSDataFrame::new(DataFrame::new(
-            sorts.len(),
-            vec![
-                Series::new("node".into(), sorts.clone()).into(),
-                Series::new("ancestor".into(), sorts).into(),
-            ],
-        )?);
-        let at_or_above = above.vstack(&itself)?;
-        // The partners of each sort: the other table's rows whose sort is at or above it. Built
-        // first, so a row with none is kept once, unsaid, and not once for each sort above it.
-        let partners = at_or_above.join(
-            &other.appearance()?,
-            &["ancestor"],
-            &[right],
+        let mut nodes = Vec::new();
+        let mut ancestors = Vec::new();
+        for sort in taxonomy.sorts() {
+            for ancestor in taxonomy.ancestors(sort)?.into_iter().chain(std::iter::once(sort.clone())) {
+                nodes.push(sort.clone());
+                ancestors.push(ancestor);
+            }
+        }
+        let at_or_above = Table::new("model")
+            .text("node", nodes)
+            .text("ancestor", ancestors)
+            .build_base()
+            .map_err(RowRefusal::Frame)?;
+        // Find the partners before the outer join so it retains an unmatched row once.
+        let partners = at_or_above.lazyframe().clone().join(
+            other.appearance()?.lazyframe().clone(),
+            vec![col("ancestor")],
+            vec![col(right)],
             JoinType::Inner.into(),
-            None,
+        );
+        let joined = BaseFrame::materialize(
+            self.appearance()?.lazyframe().clone()
+                .join(partners, vec![col(left)], vec![col("node")], keeping.join_type().into())
+                .rename(&["ancestor"], &[right], true),
         )?;
-        // the join coalesced the sort it found under into `ancestor`; it is the other's `right`
-        let joined = self
-            .appearance()?
-            .join(&partners, &[left], &["node"], keeping.join_type().into(), None)?
-            .rename_columns(&[("ancestor", right)])?;
         self.derived(&step, form, None, joined)
     }
 
@@ -383,7 +380,11 @@ impl FormedFrame {
             });
         }
         let form = form_of(attributes, &[], self.form().taxonomy());
-        let grouped = self.appearance()?.group_by(by, &aggregates)?;
+        let grouped = BaseFrame::materialize(
+            self.appearance()?.lazyframe().clone()
+                .group_by(by.iter().map(|attribute| col(*attribute)).collect(), false)
+                .agg(aggregates),
+        )?;
         self.derived(&step, form, None, grouped)
     }
 
@@ -478,7 +479,7 @@ impl FormedFrame {
         step: &str,
         form: MeaningSchema,
         key: Option<&str>,
-        produced: GDSDataFrame,
+        produced: BaseFrame,
     ) -> Result<FormedFrame, AlgebraRefusal> {
         let table = FormedFrame::over(form, &produced, key).map_err(|source| AlgebraRefusal::Unsound {
             step: step.to_string(),

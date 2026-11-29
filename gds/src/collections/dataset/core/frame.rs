@@ -247,11 +247,11 @@ impl ConceptFrames {
 
     /// The frame `name` as rows to read. Refused if it is missing.
     pub fn rows<'a>(&'a self, concept: &'a str, name: &'a str) -> Result<crate::collections::dataset::core::table::Rows<'a>, FrameError> {
-        let frame = self.get(name).ok_or_else(|| FrameError::MissingFrame {
+        let frame = self.base(name).ok_or_else(|| FrameError::MissingFrame {
             concept: concept.to_string(),
             frame: name.to_string(),
         })?;
-        Ok(crate::collections::dataset::core::table::Rows::of(concept, name, frame))
+        Ok(crate::collections::dataset::core::table::Rows::of_base(concept, name, frame))
     }
 
     pub fn get(&self, name: &str) -> Option<&GDSDataFrame> {

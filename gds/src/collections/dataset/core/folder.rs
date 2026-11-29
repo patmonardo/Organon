@@ -41,7 +41,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::collections::dataframe::pl::{Column, DataFrame, NamedFrom, PolarsError, Series};
 use crate::collections::dataframe::{GDSDataFrame, GDSFrameError, GDSLazyFrame, GDSPlan};
-use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::base_frame::{gql_ir::AstNode, source_provider::SourceArguments, BaseFrame};
 use crate::collections::dataset::corpus::DOCUMENT_COL_FILEID;
 use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::node::component::Node;
@@ -735,15 +735,15 @@ impl FrameFolder {
     ) -> Result<ConceptPrint, FrameFolderError> {
         // Only frames that read back are written: a Concept never leaves on disk what it could not read.
         let frames = concept.frames()?;
-        for (name, frame) in frames.iter() {
+        for (name, frame) in frames.bases() {
             parquet::write_table(
                 &self.file(level, D::CONCEPT, stage, &format!("{name}.parquet")),
-                frame,
+                frame.dataframe(),
             )?;
         }
         for schema in D::optional_schemas() {
             let name = schema.name();
-            if frames.get(name).is_none() {
+            if frames.base(name).is_none() {
                 let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
                 match fs::remove_file(path) {
                     Ok(()) => {}
@@ -775,6 +775,18 @@ impl FrameFolder {
         Ok(D::from_frames(&self.concept_frames::<D>(level, stage)?)?)
     }
 
+    /// Run GQL against a saved Component's named graph view.
+    pub fn query_concept<D: ConceptDriver>(
+        &self,
+        level: &str,
+        stage: usize,
+        view: &str,
+        query: AstNode,
+        args: Option<&SourceArguments>,
+    ) -> Result<BaseFrame, FrameFolderError> {
+        Ok(self.concept_frames::<D>(level, stage)?.query::<D>(view, query, args)?)
+    }
+
     /// The frames of a Concept as stored: fixed tables and any indexed Object Frames.
     pub fn concept_frames<D: ConceptDriver>(
         &self,
@@ -786,7 +798,7 @@ impl FrameFolder {
             let name = schema.name();
             let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
             if path.exists() {
-                frames = frames.with(name, parquet::read_table(&path)?);
+                frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
                 continue;
             }
             return Err(FrameFolderError::Missing { path });
@@ -795,17 +807,17 @@ impl FrameFolder {
             let name = schema.name();
             let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
             if path.exists() {
-                frames = frames.with(name, parquet::read_table(&path)?);
+                frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
             }
         }
         if let Some(index) = D::object_frame_index() {
             let path = self.file(level, D::CONCEPT, stage, &format!("{index}.parquet"));
             if path.exists() {
-                frames = frames.with(index, parquet::read_table(&path)?);
+                frames = frames.with_base(index, BaseFrame::of(parquet::read_table(&path)?));
                 for name in D::object_frame_names(&frames)? {
                     let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
                     if !path.exists() { return Err(FrameFolderError::Missing { path }); }
-                    frames = frames.with(name, parquet::read_table(&path)?);
+                    frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
                 }
             }
             let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
@@ -1900,6 +1912,17 @@ mod tests {
         let index = folder.write_stage(&stage).expect("written");
 
         assert_eq!(index, 0);
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let query = crate::gql_return!(
+            matching(node("m").with_label("Model"), []); m.name as name
+        );
+        let live = ModelFrames::from_materialization(&stage)
+            .frames().unwrap().query::<ModelFrames>("form", query.clone(), None).unwrap();
+        let reopened = FrameFolder::open(&dot.0).expect("reopened");
+        let saved = reopened.query_concept::<ModelFrames>("mf", index, "form", query, None).unwrap();
+        assert_eq!(live.fingerprint(), saved.fingerprint());
+        assert_eq!(saved.row_count(), 1);
+
         // bf: the Base, its three members, written and read back whole.
         let base = folder.read_base(0).expect("base");
         assert_eq!(base.fingerprint(), stage.base().fingerprint());
@@ -2000,6 +2023,17 @@ mod tests {
         folder
             .write_corpus(0, &corpus, &[form.clone()])
             .expect("corpus written");
+
+        use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+        let query = crate::gql_return!(matching(node("a").with_label("Annotation"), [
+            outgoing("r", node("s").with_label("Sort")).with_type("READS_AS"),
+        ]); a.document as document, a.value as value, s.name as sort);
+        let live = CorpusFrames::new(corpus.clone(), vec![form.clone()])
+            .frames().unwrap().query::<CorpusFrames>("layer_form", query.clone(), None).unwrap();
+        let reopened = FrameFolder::open(&dot.0).expect("reopened");
+        let saved = reopened.query_concept::<CorpusFrames>("lf", 0, "layer_form", query, None).unwrap();
+        assert_eq!(saved.row_count(), 5); // The unknown tag has no READS_AS edge.
+        assert_eq!(saved.fingerprint(), live.fingerprint());
 
         let back = folder.read_corpus(0).expect("corpus");
         assert_eq!(back.document_count(), 2);

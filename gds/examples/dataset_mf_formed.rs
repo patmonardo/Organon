@@ -4,7 +4,7 @@
 //! The Form defines the table (a column for each attribute it licenses, typed by what it may hold),
 //! its rows are judged by the Form (insert, update, delete), a DataFrame that already exists can be
 //! taken under a Form, and a revised Form says which rows it would refuse before it is taken. The
-//! appearance is an ordinary DataFrame. The relational operators (keep, show, join, group) are
+//! appearance is a BaseFrame. The relational operators (keep, show, join, group) are
 //! bound by the Form: each is measured against it and refused with its ground if it does not allow
 //! the step, and each result is again a table with a Form of its own and the sentence that told it.
 //! One join is not traditional: through the Form's sort hierarchy, where a `bolt` is a kind of
@@ -13,6 +13,7 @@
 //! Run with:
 //!   cargo run -p gds --example dataset_mf_formed
 
+use gds::collections::dataset::base_frame::BaseFrame;
 use gds::collections::dataframe::{col, lit, PolarsSortMultipleOptions};
 use gds::collections::dataset::feature::featstruct::FeatValue;
 use gds::collections::dataset::meta_frame::MetaFrame;
@@ -87,7 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (kind: ["bolt", "capacitor"]),
         (qty: i64 => [7, 8]),
     )?;
-    match FormedFrame::over(form.clone(), &given, Some("sku")) {
+    match FormedFrame::over(form.clone(), &BaseFrame::of(given), Some("sku")) {
         Ok(_) => println!("  taken"),
         Err(refusal) => println!("  refused: {refusal}"),
     }
@@ -110,7 +111,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("\n== 5. the MetaFrame of this DataFrame ==");
     let appearance = parts.appearance()?;
-    println!("{}", appearance.dataframe());
+    println!("{}", appearance.dataframe().dataframe());
     let marks = vec![
         JudgmentInput::optional(
             Feature::additive("is_low", col("qty").lt(lit(100_i64))),
@@ -133,7 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spec,
         Some(parse_featstruct("[kind='hardware']").expect("featstruct")),
         marks,
-        Plan::from_dataset(Dataset::new(appearance.clone())),
+        Plan::from_base(appearance.clone()),
     )?
     .with_schema(form.clone());
     let expanded = meta_frame.materialize(&PlanEnv::new(), EvalMode::Fit)?;
@@ -176,20 +177,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .keeping_under("kind", "hardware")?
         .joined_under(&families, "kind", "sort", Keeping::Matched)?
         .grouped(&["family"], &[Total::Count, Total::sum("qty")])?;
-    println!("\n  {}\n{}", told.sentence(), told.appearance()?.dataframe());
+    println!("\n  {}\n{}", told.sentence(), told.appearance()?.dataframe().dataframe());
 
     let everyone = parts.joined_under(&families, "kind", "sort", Keeping::All)?;
     println!(
         "  {}\n    {} rows, each part once, with its family and the sort it was found under:\n{}",
         everyone.sentence(),
         everyone.len(),
-        everyone.appearance()?.dataframe()
+        everyone.appearance()?.dataframe().dataframe()
     );
 
-    // It is still a DataFrame: the engine's own verbs apply to the appearance.
+    // The Node appearance can also be sorted for display.
     let busiest = parts
         .grouped(&["material"], &[Total::sum("qty")])?
         .appearance()?
+        .dataframe()
         .sort(&["sum_qty"], PolarsSortMultipleOptions::default().with_order_descending(true))?;
     println!("  quantity by material, most first:\n{}", busiest.dataframe());
     Ok(())

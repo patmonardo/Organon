@@ -4,9 +4,10 @@
 //! cargo run -p gds --example dataset_mf_model_gql -- --fixture
 use gds::collections::dataframe::{col, lit, pl::DataFrame, GDSDataFrame};
 use gds::collections::dataset::{
+    base_frame::gql_ir::AstNode,
     core::{
         folder::FrameFolder,
-        frame::{ConceptDriver, ConceptFrames},
+        frame::ConceptDriver,
         taxonomy::Taxonomy,
     },
     dsl::functions::graph::{incoming, matching, node, outgoing},
@@ -31,7 +32,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let folder = FrameFolder::open(&dot)?;
             folder.verify()?;
-            follow_form(&folder.concept_frames::<ModelFrames>("mf", 0)?)?;
+            follow_form(|query| Ok(folder.query_concept::<ModelFrames>("mf", 0, "form", query, None)?))?;
             inspect_saved_walk(&folder, 0)?;
             return Ok(());
         }
@@ -158,7 +159,7 @@ fn run(dot: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("The graph projection creates in-memory query tables; no new files are written.");
     println!("core/folder now calls this same Model adapter when it saves a stage.");
     println!("\n6. Follow references between the complex declarations.");
-    let live = follow_form(&frames)?;
+    let live = follow_form(|query| Ok(frames.query::<ModelFrames>("form", query, None)?))?;
     let model = stage.persistent_model();
     let mark = format!("{}/form", model.spec.id.0);
     let mut matcher = Path::from_graph(model.form_sources()?);
@@ -183,8 +184,9 @@ fn run(dot: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     let slot = FrameFolder::open(&dot)?.write_stage(&stage)?;
     let folder = FrameFolder::open(&dot)?;
     folder.verify()?;
-    let saved = folder.concept_frames::<ModelFrames>("mf", slot)?;
-    let reopened = follow_form(&saved)?;
+    let reopened = follow_form(|query| {
+        Ok(folder.query_concept::<ModelFrames>("mf", slot, "form", query, None)?)
+    })?;
     assert_eq!(live, reopened);
     println!("Same query results after reopening: true");
     assert_eq!(
@@ -234,12 +236,14 @@ fn inspect_saved_walk(folder: &FrameFolder, slot: usize) -> Result<(), Box<dyn s
     Ok(())
 }
 
-fn follow_form(frames: &ConceptFrames) -> Result<[String; 2], Box<dyn std::error::Error>> {
+fn follow_form(
+    query_form: impl Fn(AstNode) -> Result<BaseFrame, Box<dyn std::error::Error>>,
+) -> Result<[String; 2], Box<dyn std::error::Error>> {
     let query = gql_return!(matching(node("child").with_label("Sort"), [
         outgoing("parent", node("sort").with_label("Sort")).with_type("SUBTYPE_OF"),
         incoming("licensed", node("a").with_label("Attribute")).with_type("LICENSES_SORT"),
     ]); a.name as attribute, sort.name as licensed_sort, child.name as direct_subsort);
-    let sorts = frames.query::<ModelFrames>("form", query, None)?;
+    let sorts = query_form(query)?;
     println!(
         "Which direct subsort lies below the sort licensed for category?\n{}",
         sorts.dataframe().dataframe()
@@ -248,7 +252,7 @@ fn follow_form(frames: &ConceptFrames) -> Result<[String; 2], Box<dyn std::error
         outgoing("right", node("a").with_label("Attribute")).with_type("RIGHT_OPERAND"),
         incoming("owner", node("parent").with_label("Attribute")).with_type("HAS_ATTRIBUTE"),
     ]); r.kind as relation, parent.name as nested_form, a.name as operand);
-    let operands = frames.query::<ModelFrames>("form", query, None)?;
+    let operands = query_form(query)?;
     println!(
         "Which nested Form owns the right operand of the agreement?\n{}",
         operands.dataframe().dataframe()

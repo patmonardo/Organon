@@ -1,67 +1,41 @@
-//! `Corpus` — the universal evidentiary product of the dataset layer.
+//! Corpus is the LogicFrame Component that holds source evidence.
 //!
-//! A `Corpus` is the user-facing crystallization of evidence. It owns
-//! three frames:
-//!
-//! - a **Source pool** — content-addressed immutable byte references
-//!   ([`SourceFrame`]);
-//! - a **Document frame** — one row per document, each pinned to a
-//!   `Source` by content hash ([`DocumentFrame`]);
-//! - an **Annotation index** — annotation records grouped by
-//!   `(layer, annotator, guideline_version)` ([`AnnotationFrame`]).
-//!
-//! It also exposes a working **text dataset** ([`Dataset`]) — a Polars
-//! frame with a `text` column aligned 1:1 with the document frame — so
-//! the standard semantic-web/NLP convenience methods (`tokenize`,
-//! `stem`, `parse`, `tag`) read directly off the corpus without an
-//! extra unwrapping step.
-//!
-//! Construction:
-//!
-//! - `Corpus::from_texts` / `from_text_file` / `from_text_files` are the
-//!   common entry points. They hash each text into a `Source`, seed the
-//!   `DocumentFrame` from those hashes, and start with an empty
-//!   `AnnotationFrame`.
-//! - `Corpus::from_frames` lets callers assemble a corpus from
-//!   pre-built frames (e.g. when annotations already exist).
-//!
-//! The `LanguageModel` (in [`crate::collections::dataset::language`]) is the
-//! intensional counterpart to a `Corpus`. A semantic dataset in use is a
-//! `Corpus` paired with a `LanguageModel`: evidence on one side,
-//! meaning on the other.
-//!
-//! In the seven-fold semantic support contract, `Corpus` is the Concept-body
-//! fold. Its
-//! canonical SubFeatures live here:
-//!
-//! - [`document`] — document frames and spans;
-//! - [`annotation`] — annotation records and annotation frames;
-//! - [`source`] — source identity, content hashes, and media types.
-//!
-use std::collections::BTreeSet;
+//! - **Ingest:** pin text by content hash and identify each Document by its
+//!   occurrence. Attach annotations with spans, layer, and provenance.
+//! - **Stage handoff:** revise Corpus to follow the MetaFrame appearance while
+//!   preserving document identity and text. Language can read the evidence,
+//!   and Corpus judges annotation values under a Layer Form.
+//! - **Oculus:** project the evidence into the `provenance` and `layer_form`
+//!   GQL views. `frames.rs` owns the six saved Object Frames and reconstruction.
+//!   FrameFolder supplies stage I/O and the same GQL entry after reopening.
+
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::read_to_string;
 use std::path::Path;
 
 use crate::collections::dataframe::pl::{NamedFrom, PlSmallStr, PolarsError, Series};
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::{GDSDataFrame, GDSFrameError};
+use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSFrameError, JoinType};
+use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::artifact::DatasetArtifactKind;
 use crate::collections::dataset::core::dataset::Dataset;
-use crate::collections::dataset::corpus::annotation::AnnotationFrame;
+use crate::collections::dataset::core::frame::FrameError;
+use crate::collections::dataset::core::dag::{closure, roll_up};
+use crate::collections::dataset::core::graph::DagFrameError;
+use crate::collections::dataset::core::table::{Rows, Table};
+use crate::collections::dataset::core::taxonomy::Compatibility;
 use crate::collections::dataset::corpus::annotation::AnnotationRecord;
-use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_ANNOTATOR;
-use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_DOCUMENT;
-use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_GUIDELINE_VERSION;
-use crate::collections::dataset::corpus::annotation::ANNOTATION_COL_LAYER;
-use crate::collections::dataset::corpus::document::DOCUMENT_COL_FILEID;
-use crate::collections::dataset::corpus::document::DOCUMENT_COL_SOURCE;
-use crate::collections::dataset::corpus::document::{
-    DocumentFrame, DocumentSection, SectionEvidence, Span, SpanUnit,
+use super::document::{DocumentSection, SectionEvidence, Span, SpanUnit};
+use super::frames::{
+    annotation_table, document_table, source_table, ANNOTATION_COL_ANNOTATOR,
+    ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_GUIDELINE_VERSION, ANNOTATION_COL_LAYER,
+    ANNOTATION_COL_SPAN_START, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_UNIT,
+    ANNOTATION_COL_VALUE, DOCUMENT_COL_FILEID, DOCUMENT_COL_SOURCE, SOURCE_COL_HASH,
 };
-use crate::collections::dataset::corpus::source::{
-    ContentHash, Source, SourceFrame, SOURCE_COL_HASH,
-};
+use super::layer::{LayerError, LayerForm, ValueReading, LAYER_VALUE};
+use super::source::{ContentHash, Source};
 use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::language::parse::ParseForest;
 use crate::collections::dataset::language::parser::Parser;
@@ -72,6 +46,8 @@ use crate::collections::dataset::language::tagger::Tagger;
 use crate::collections::dataset::language::token::{Token, TokenSpan};
 use crate::collections::dataset::language::tokenizer::Tokenizer;
 
+use crate::collections::dataset::model::appropriateness::{Inappropriate, RealizedMeanings};
+
 /// Errors raised when constructing or querying a `Corpus`.
 #[derive(Debug)]
 pub enum CorpusError {
@@ -79,6 +55,7 @@ pub enum CorpusError {
     Polars(PolarsError),
     /// A frame-level error during construction.
     Frame(GDSFrameError),
+    ObjectFrame(FrameError),
     /// An I/O error while reading source text from disk.
     Io(std::io::Error),
     /// Two documents share a `fileid`; a Document is identified by its place.
@@ -113,6 +90,12 @@ impl From<GDSFrameError> for CorpusError {
     }
 }
 
+impl From<FrameError> for CorpusError {
+    fn from(e: FrameError) -> Self {
+        Self::ObjectFrame(e)
+    }
+}
+
 impl From<std::io::Error> for CorpusError {
     fn from(e: std::io::Error) -> Self {
         Self::Io(e)
@@ -124,6 +107,7 @@ impl std::fmt::Display for CorpusError {
         match self {
             Self::Polars(e) => write!(f, "polars error: {e}"),
             Self::Frame(e) => write!(f, "frame error: {e}"),
+            Self::ObjectFrame(e) => write!(f, "{e}"),
             Self::Io(e) => write!(f, "io error: {e}"),
             Self::DuplicateFileId(id) => write!(f, "duplicate document fileid `{id}`"),
             Self::MissingColumn(name) => write!(f, "missing column `{name}`"),
@@ -169,14 +153,14 @@ pub struct AnnotatorEffort {
 ///
 /// Holds the three evidentiary frames plus a working text dataset. The text
 /// dataset has one row per document, keyed by `fileid` beside its `text`, and
-/// aligned with the `DocumentFrame` row order. A MetaFrame stage reads and
+/// aligned with the `BaseFrame` row order. A MetaFrame stage reads and
 /// returns that dataset; [`Corpus::revise`] turns its appearance back into a
 /// Corpus whose frames stay aligned by key.
 #[derive(Debug, Clone)]
 pub struct Corpus {
-    sources: SourceFrame,
-    documents: DocumentFrame,
-    annotations: AnnotationFrame,
+    sources: BaseFrame,
+    documents: BaseFrame,
+    annotations: BaseFrame,
     dataset: Dataset,
 }
 
@@ -258,9 +242,9 @@ impl Corpus {
     /// responsible for cross-frame consistency (e.g. every document's
     /// `source` hash appears in `sources`).
     pub fn from_frames(
-        sources: SourceFrame,
-        documents: DocumentFrame,
-        annotations: AnnotationFrame,
+        sources: BaseFrame,
+        documents: BaseFrame,
+        annotations: BaseFrame,
         dataset: Dataset,
     ) -> Self {
         Self {
@@ -295,16 +279,16 @@ impl Corpus {
             }
         }
 
-        let sources = SourceFrame::from_rows(source_rows)?;
-        let documents = DocumentFrame::from_entries(documents)?;
-        let annotations = AnnotationFrame::from_records(Vec::new())?;
+        let sources = source_table(source_rows)?;
+        let documents = document_table(documents)?;
+        let annotations = annotation_table(Vec::new())?;
 
         let fileids: Vec<String> = entries.iter().map(|e| e.fileid.clone()).collect();
         let texts: Vec<String> = entries.into_iter().map(|e| e.text).collect();
-        let df = GDSDataFrame::from_series(vec![
-            Series::new(PlSmallStr::from_static(DOCUMENT_COL_FILEID), fileids),
-            Series::new(PlSmallStr::from_static("text"), texts),
-        ])?;
+        let df = Table::new("corpus")
+            .text(DOCUMENT_COL_FILEID, fileids)
+            .text("text", texts)
+            .build()?;
         let dataset = Dataset::new(df).with_artifact_kind(DatasetArtifactKind::Corpus);
 
         Ok(Self {
@@ -333,8 +317,8 @@ impl Corpus {
         let fileids = string_column(table, DOCUMENT_COL_FILEID)?;
         let texts = string_column(table, "text")?;
 
-        let own_fileids = string_column(self.documents.dataframe(), DOCUMENT_COL_FILEID)?;
-        let own_hashes = string_column(self.documents.dataframe(), DOCUMENT_COL_SOURCE)?;
+        let own_fileids = base_text(&self.documents, "documents", DOCUMENT_COL_FILEID)?;
+        let own_hashes = self.document_hashes()?;
         let own_texts = string_column(self.dataset.table(), "text")?;
         let known: std::collections::HashMap<&str, (&str, &str)> = own_fileids
             .iter()
@@ -359,12 +343,9 @@ impl Corpus {
 
         let kept_hashes: std::collections::HashSet<&str> =
             entries.iter().map(|(_, hash)| hash.0.as_str()).collect();
-        let sources = SourceFrame::from_dataframe(filter_rows(
-            self.sources.dataframe(),
-            SOURCE_COL_HASH,
-            false,
-            |hash| kept_hashes.contains(hash),
-        )?)?;
+        let sources = self.sources.filter_text_rows(SOURCE_COL_HASH, |value| {
+            value.is_some_and(|hash| kept_hashes.contains(hash))
+        })?;
         let dropped: std::collections::HashSet<&str> = own_fileids
             .iter()
             .map(String::as_str)
@@ -372,16 +353,13 @@ impl Corpus {
             .collect();
         // Only the annotations of documents that left are dropped; anything else,
         // including a row that never matched a document, stays untouched.
-        let annotations = AnnotationFrame::from_dataframe(filter_rows(
-            self.annotations.dataframe(),
-            ANNOTATION_COL_DOCUMENT,
-            true,
-            |document| !dropped.contains(document),
-        )?)?;
+        let annotations = self.annotations.filter_text_rows(ANNOTATION_COL_DOCUMENT, |value| {
+            value.is_none_or(|document| !dropped.contains(document))
+        })?;
 
         Ok(Corpus {
             sources,
-            documents: DocumentFrame::from_entries(entries)?,
+            documents: document_table(entries)?,
             annotations,
             dataset: appearance
                 .clone()
@@ -403,15 +381,15 @@ impl Corpus {
 
     // ---- Frame accessors --------------------------------------------------
 
-    pub fn sources(&self) -> &SourceFrame {
+    pub fn sources(&self) -> &BaseFrame {
         &self.sources
     }
 
-    pub fn documents(&self) -> &DocumentFrame {
+    pub fn documents(&self) -> &BaseFrame {
         &self.documents
     }
 
-    pub fn annotations(&self) -> &AnnotationFrame {
+    pub fn annotations(&self) -> &BaseFrame {
         &self.annotations
     }
 
@@ -432,7 +410,7 @@ impl Corpus {
         self.dataset
     }
 
-    pub fn into_parts(self) -> (SourceFrame, DocumentFrame, AnnotationFrame, Dataset) {
+    pub fn into_parts(self) -> (BaseFrame, BaseFrame, BaseFrame, Dataset) {
         (self.sources, self.documents, self.annotations, self.dataset)
     }
 
@@ -440,23 +418,23 @@ impl Corpus {
 
     /// Number of documents in the corpus.
     pub fn len(&self) -> usize {
-        self.documents.len()
+        self.documents.row_count()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.documents.is_empty()
+        self.documents.row_count() == 0
     }
 
     pub fn source_count(&self) -> usize {
-        self.sources.len()
+        self.sources.row_count()
     }
 
     pub fn document_count(&self) -> usize {
-        self.documents.len()
+        self.documents.row_count()
     }
 
     pub fn annotation_count(&self) -> usize {
-        self.annotations.len()
+        self.annotations.row_count()
     }
 
     // ---- Annotation grouping ---------------------------------------------
@@ -464,24 +442,29 @@ impl Corpus {
     /// Distinct annotator-effort tuples present in the annotation frame,
     /// returned as a sorted set so the result is order-stable.
     pub fn efforts(&self) -> Result<BTreeSet<AnnotatorEffort>, CorpusError> {
-        let df = self.annotations.dataframe().dataframe();
-        if df.height() == 0 {
+        if self.annotations.row_count() == 0 {
             return Ok(BTreeSet::new());
         }
+        let layer = base_text(&self.annotations, "annotations", ANNOTATION_COL_LAYER)?;
+        let annotator = base_text(&self.annotations, "annotations", ANNOTATION_COL_ANNOTATOR)?;
+        let guideline = base_text(&self.annotations, "annotations", ANNOTATION_COL_GUIDELINE_VERSION)?;
+        Ok(layer
+            .into_iter()
+            .zip(annotator.into_iter().zip(guideline))
+            .map(|(layer, (annotator, guideline_version))| AnnotatorEffort {
+                layer,
+                annotator,
+                guideline_version,
+            })
+            .collect())
+    }
 
-        let layer = df.column(ANNOTATION_COL_LAYER)?.str()?.clone();
-        let annotator = df.column(ANNOTATION_COL_ANNOTATOR)?.str()?.clone();
-        let guideline = df.column(ANNOTATION_COL_GUIDELINE_VERSION)?.str()?.clone();
-
-        let mut out = BTreeSet::new();
-        for i in 0..df.height() {
-            out.insert(AnnotatorEffort {
-                layer: layer.get(i).unwrap_or("").to_owned(),
-                annotator: annotator.get(i).unwrap_or("").to_owned(),
-                guideline_version: guideline.get(i).unwrap_or("").to_owned(),
-            });
-        }
-        Ok(out)
+    /// The document keys and raw values recorded in an annotation layer.
+    pub(crate) fn annotation_values(&self, layer: &str) -> Result<Vec<(String, String)>, CorpusError> {
+        let annotations = self.annotations.filter(col(ANNOTATION_COL_LAYER).eq(lit(layer.to_owned())))?;
+        let documents = base_text(&annotations, "annotations", ANNOTATION_COL_DOCUMENT)?;
+        let values = base_text(&annotations, "annotations", ANNOTATION_COL_VALUE)?;
+        Ok(documents.into_iter().zip(values).collect())
     }
 
     /// Each document's place and its witness: `fileid` to the content hash of its Source.
@@ -514,17 +497,17 @@ impl Corpus {
             });
         }
 
-        let documents = self.documents.dataframe();
-        let document_row = unique_document_row(documents, parent)?;
-        let source =
-            ContentHash(string_at(documents, DOCUMENT_COL_SOURCE, document_row)?.to_owned());
-        let hashes = self
-            .sources
-            .dataframe()
-            .dataframe()
-            .column(SOURCE_COL_HASH)?
-            .str()?;
-        if !hashes.into_iter().any(|hash| hash == Some(source.as_str())) {
+        let documents = Rows::of_base("corpus", "documents", &self.documents);
+        let keys = documents.opt_text(DOCUMENT_COL_FILEID)?;
+        let document_row = unique_key(keys.iter().map(Option::as_deref), parent)?;
+        let source = documents.opt_text(DOCUMENT_COL_SOURCE)?
+            .into_iter()
+            .nth(document_row)
+            .flatten()
+            .map(ContentHash)
+            .ok_or_else(|| CorpusError::NullDocumentField(DOCUMENT_COL_SOURCE.to_owned()))?;
+        let hashes = Rows::of_base("corpus", "sources", &self.sources).opt_text(SOURCE_COL_HASH)?;
+        if !hashes.into_iter().any(|hash| hash.as_deref() == Some(source.as_str())) {
             return Err(CorpusError::MissingSource(source));
         }
 
@@ -696,31 +679,23 @@ impl Corpus {
             return Ok(0);
         }
 
-        let new_frame = AnnotationFrame::from_records(records)?;
-        let stacked = self.annotations.dataframe().vstack(new_frame.dataframe())?;
-        self.annotations = AnnotationFrame::from_dataframe(stacked)?;
+        let new_frame = annotation_table(records)?;
+        self.annotations = self.annotations.append_rows(&new_frame)?;
         Ok(added)
     }
 
     /// The key each annotation anchors to: the document's `fileid`, or its
     /// content hash for a corpus assembled from frames that carry no `fileid`.
     fn document_keys(&self) -> Result<Vec<String>, CorpusError> {
-        if self.documents.has_fileid() {
-            string_column(self.documents.dataframe(), DOCUMENT_COL_FILEID)
+        if self.documents.column_names().iter().any(|name| name == DOCUMENT_COL_FILEID) {
+            Ok(base_text(&self.documents, "documents", DOCUMENT_COL_FILEID)?)
         } else {
             self.document_hashes()
         }
     }
 
     fn document_hashes(&self) -> Result<Vec<String>, CorpusError> {
-        let df = self.documents.dataframe().dataframe().clone();
-        let series = df.column(DOCUMENT_COL_SOURCE)?.as_materialized_series();
-        // The hash itself, not `AnyValue`'s quoted rendering of it.
-        Ok(series
-            .str()?
-            .into_iter()
-            .map(|value| value.unwrap_or_default().to_string())
-            .collect())
+        Ok(base_text(&self.documents, "documents", DOCUMENT_COL_SOURCE)?)
     }
 
     fn read_text_column(&self) -> Result<Vec<String>, GDSFrameError> {
@@ -791,8 +766,11 @@ fn collect_text_files(
 
 fn unique_document_row(frame: &GDSDataFrame, fileid: &str) -> Result<usize, CorpusError> {
     let keys = frame.dataframe().column(DOCUMENT_COL_FILEID)?.str()?;
+    unique_key(keys.into_iter(), fileid)
+}
+
+fn unique_key<'a>(keys: impl Iterator<Item = Option<&'a str>>, fileid: &str) -> Result<usize, CorpusError> {
     let mut matches = keys
-        .into_iter()
         .enumerate()
         .filter_map(|(row, key)| (key == Some(fileid)).then_some(row));
     let row = matches
@@ -850,32 +828,459 @@ fn string_column(df: &GDSDataFrame, name: &str) -> Result<Vec<String>, CorpusErr
         .collect())
 }
 
-/// Keep the rows of `df` whose `column` value satisfies `keep`; a null keeps the
-/// row when `null_keeps` is set.
-fn filter_rows(
-    df: &GDSDataFrame,
-    column: &str,
-    null_keeps: bool,
-    keep: impl Fn(&str) -> bool,
-) -> Result<GDSDataFrame, CorpusError> {
-    let values = df
-        .dataframe()
-        .column(column)
-        .map_err(|_| CorpusError::MissingColumn(column.to_string()))?
-        .str()?;
-    let mask: crate::collections::dataframe::pl::BooleanChunked = values
+fn base_text(base: &BaseFrame, table: &str, column: &str) -> Result<Vec<String>, FrameError> {
+    Ok(Rows::of_base("corpus", table, base)
+        .opt_text(column)?
         .into_iter()
-        .map(|value| value.map_or(null_keeps, &keep))
-        .collect();
-    Ok(GDSDataFrame::new(df.dataframe().filter(&mask)?))
+        .map(Option::unwrap_or_default)
+        .collect())
+}
+
+impl From<FrameError> for LayerError {
+    fn from(e: FrameError) -> Self {
+        Self::Frame(e.to_string())
+    }
+}
+
+impl From<PolarsError> for LayerError {
+    fn from(e: PolarsError) -> Self {
+        Self::Frame(e.to_string())
+    }
+}
+
+impl From<DagFrameError> for LayerError {
+    fn from(e: DagFrameError) -> Self {
+        Self::Frame(e.to_string())
+    }
+}
+
+/// A layer read as the Valuation of its Form.
+#[derive(Debug, Clone)]
+pub struct LayerValuation {
+    form: LayerForm,
+    /// The layer's annotations whose sort the Form accepts: `document`, `span_start`,
+    /// `span_end`, `span_unit`, `annotator`, `guideline_version`, `value` (the sort).
+    accepted: GDSDataFrame,
+    /// The rest, with a `ground` column saying why each was refused.
+    refused: GDSDataFrame,
+    realized: RealizedMeanings,
+    violations: Vec<Inappropriate>,
+    stale: BTreeSet<String>,
+}
+
+impl LayerValuation {
+    pub fn form(&self) -> &LayerForm {
+        &self.form
+    }
+
+    /// The annotations the Form accepts.
+    pub fn accepted(&self) -> &GDSDataFrame {
+        &self.accepted
+    }
+
+    /// The annotations it refuses, as rows with their ground.
+    pub fn refused(&self) -> &GDSDataFrame {
+        &self.refused
+    }
+
+    /// Whether every annotation of the layer is accepted and none is stale.
+    pub fn is_clean(&self) -> bool {
+        self.refused.is_empty() && self.stale.is_empty()
+    }
+
+    /// The Form's own verdicts on the values the layer realizes
+    /// ([`MeaningSchema::violations_of`](crate::collections::dataset::model::appropriateness::MeaningSchema::violations_of)).
+    pub fn violations(&self) -> &[Inappropriate] {
+        &self.violations
+    }
+
+    /// The guideline versions present in the layer that are not this Form's: annotations made
+    /// under another tagset (or none that is pinned), which this Form cannot vouch for.
+    pub fn stale_guidelines(&self) -> &BTreeSet<String> {
+        &self.stale
+    }
+
+    /// Whether the annotations this Form calls stale are stale only by version. Their guideline is
+    /// `older`'s, this Form is not a breaking change from it, and every one of them is accepted:
+    /// they mean what they meant, under a newer tagset. (A plain stale layer cannot say that.)
+    pub fn stale_but_conformant(&self, older: &LayerForm) -> Result<bool, LayerError> {
+        let only_older = self
+            .stale
+            .iter()
+            .all(|version| *version == older.guideline_version().unwrap_or_default());
+        Ok(!self.stale.is_empty()
+            && only_older
+            && self.refused.is_empty()
+            && self.form.compatibility_with(older)? != Compatibility::Breaking)
+    }
+
+    /// How many accepted annotations of each sort: `(sort, n)`.
+    pub fn counts(&self) -> Result<GDSDataFrame, LayerError> {
+        Ok(self
+            .accepted
+            .group_by_len(&[LAYER_VALUE], Some("n"))?
+            .select(&[col(LAYER_VALUE).alias("sort"), col("n")])?
+            .sort(
+                &["sort"],
+                crate::collections::dataframe::PolarsSortMultipleOptions::default(),
+            )?)
+    }
+
+    /// The counts at every level of the hierarchy, up to the sort the layer licenses:
+    /// `(ancestor, n)`, where `n` counts the accepted annotations of that sort or any below
+    /// it. An annotation counts once at each level above it, however many routes lead up.
+    pub fn rolled_up(&self) -> Result<GDSDataFrame, LayerError> {
+        let edges = self.form.taxonomy().to_frame()?;
+        let hierarchy = closure(&edges)?;
+        let rolled = roll_up(&hierarchy, &self.counts()?, "sort", "n")?;
+        let within = Table::new("corpus")
+            .text("ancestor", self.form.accepted_sorts())
+            .build()?;
+        Ok(rolled.join_on(
+            &within,
+            &["ancestor"],
+            JoinType::Semi,
+            None,
+        )?)
+    }
+
+    /// The meanings at every level the data supports: the sorts realized and every sort above
+    /// them up to the licensed one ([`MeaningSchema::reflect`]).
+    pub fn reflection(&self) -> BTreeSet<String> {
+        self.form
+            .schema()
+            .reflect(&self.realized, LAYER_VALUE)
+            .unwrap_or_default()
+    }
+}
+
+impl Corpus {
+    /// Read an annotation layer as the Valuation of its Form: the annotations of `form`'s layer,
+    /// each value read as a sort and held to the tagset. What the Form accepts and what it
+    /// refuses (with the ground) are both kept; nothing is dropped.
+    pub fn layer_valuation(&self, form: &LayerForm) -> Result<LayerValuation, LayerError> {
+        let in_layer = self.annotations.filter(col(ANNOTATION_COL_LAYER).eq(lit(form.layer().to_owned())))?;
+
+        let rows = Rows::of_base("corpus", "annotations", &in_layer);
+        let text = |name: &str| -> Result<Vec<String>, LayerError> {
+            Ok(rows.opt_text(name)?.into_iter().map(Option::unwrap_or_default).collect())
+        };
+        let number = |name: &str| -> Result<Vec<u64>, LayerError> {
+            Ok(rows.opt_u64(name)?.into_iter().map(Option::unwrap_or_default).collect())
+        };
+        let document = text(ANNOTATION_COL_DOCUMENT)?;
+        let span_start = number(ANNOTATION_COL_SPAN_START)?;
+        let span_end = number(ANNOTATION_COL_SPAN_END)?;
+        let span_unit = text(ANNOTATION_COL_SPAN_UNIT)?;
+        let annotator = text(ANNOTATION_COL_ANNOTATOR)?;
+        let guideline = text(ANNOTATION_COL_GUIDELINE_VERSION)?;
+        let raw = text(ANNOTATION_COL_VALUE)?;
+        let sorts: Vec<&str> = raw.iter().map(|value| form.read_sort(value)).collect();
+
+        // The Valuation, as the Model's Form reads it: the sorts the layer realizes.
+        let schema = form.schema();
+        let realized = schema.realized_from(|attribute| {
+            (attribute == LAYER_VALUE).then(|| sorts.iter().map(|sort| (*sort).to_owned()).collect())
+        });
+        let violations = schema.violations_of(&realized);
+        let accepted_sorts = form.accepted_sorts();
+
+        let mut keep = Vec::new();
+        let mut refuse = Vec::new();
+        for (at, sort) in sorts.iter().enumerate() {
+            if accepted_sorts.contains(*sort) {
+                keep.push(at);
+            } else {
+                refuse.push(at);
+            }
+        }
+        let pick = |rows: &[usize]| {
+            let strings = |values: &[String]| -> Vec<String> {
+                rows.iter().map(|&at| values[at].clone()).collect()
+            };
+            Table::new("corpus")
+                .text(ANNOTATION_COL_DOCUMENT, strings(&document))
+                .u64(ANNOTATION_COL_SPAN_START, rows.iter().map(|&at| span_start[at]).collect())
+                .u64(ANNOTATION_COL_SPAN_END, rows.iter().map(|&at| span_end[at]).collect())
+                .text(ANNOTATION_COL_SPAN_UNIT, strings(&span_unit))
+                .text(ANNOTATION_COL_ANNOTATOR, strings(&annotator))
+                .text(ANNOTATION_COL_GUIDELINE_VERSION, strings(&guideline))
+                .text(LAYER_VALUE, rows.iter().map(|&at| sorts[at]))
+        };
+        let accepted = pick(&keep).build()?;
+        let grounds: Vec<String> = refuse
+            .iter()
+            .map(|&at| {
+                if form.taxonomy().contains(sorts[at]) {
+                    format!(
+                        "`{}` is a sort of the tagset but not at or below `{}`",
+                        sorts[at],
+                        form.licensed()
+                    )
+                } else {
+                    format!("`{}` is not a sort of the tagset", sorts[at])
+                }
+            })
+            .collect();
+        let refused = pick(&refuse).text("ground", grounds).build()?;
+
+        let pinned = form.guideline_version()?;
+        let stale: BTreeSet<String> = guideline
+            .into_iter()
+            .filter(|version| *version != pinned)
+            .collect();
+        Ok(LayerValuation {
+            form: form.clone(),
+            accepted,
+            refused,
+            realized,
+            violations,
+            stale,
+        })
+    }
+}
+
+/// One occurrence in the read-only Corpus projection.
+struct ProvenanceNode {
+    id: String,
+    label: &'static str,
+    text: BTreeMap<&'static str, String>,
+    numbers: BTreeMap<&'static str, u64>,
+}
+
+impl ProvenanceNode {
+    fn new(id: String, label: &'static str) -> Self {
+        Self {
+            id,
+            label,
+            text: BTreeMap::new(),
+            numbers: BTreeMap::new(),
+        }
+    }
+}
+
+impl Corpus {
+    /// Project Corpus evidence for MATCH. Layer Forms are already reconstructed by the driver.
+    pub(super) fn provenance_sources(
+        &self,
+        layer_forms: &[LayerForm],
+        include_forms: bool,
+    ) -> Result<GraphSources, FrameError> {
+        let c = "corpus";
+        let refused = |ground| FrameError::refused(c, ground);
+        let mut nodes = vec![ProvenanceNode::new("corpus".into(), "Corpus")];
+        let mut links = Vec::<(String, &'static str, String)>::new();
+        let rows = Rows::of_base(c, "sources", self.sources());
+        let hashes = rows.distinct("hash")?;
+        let uris = rows.text("uri")?;
+        let media = rows.text("media_type")?;
+        let lengths = rows.u64("len")?;
+        let mut sources = BTreeSet::new();
+        for (i, hash) in hashes.iter().enumerate() {
+            let id = format!("source:{hash}");
+            let mut node = ProvenanceNode::new(id.clone(), "Source");
+            node.text.extend([
+                ("hash", hash.clone()),
+                ("uri", uris[i].clone()),
+                ("media_type", media[i].clone()),
+            ]);
+            node.numbers.insert("len", lengths[i]);
+            nodes.push(node);
+            sources.insert(hash.clone());
+            links.push(("corpus".into(), "HAS_SOURCE", id));
+        }
+        let rows = Rows::of_base(c, "documents", self.documents());
+        let hashes = rows.text("source")?;
+        let has_fileid = self.documents().column_names().iter()
+            .any(|name| name == DOCUMENT_COL_FILEID);
+        let keys = if has_fileid {
+            rows.distinct("fileid")?
+        } else {
+            hashes.clone()
+        };
+        let mut documents = BTreeMap::<String, Vec<String>>::new();
+        for (i, (hash, key)) in hashes.iter().zip(&keys).enumerate() {
+            if !sources.contains(hash) {
+                return Err(refused(format!(
+                    "Document `{key}` names missing Source `{hash}`"
+                )));
+            }
+            let id = format!("document:{i}");
+            let mut node = ProvenanceNode::new(id.clone(), "Document");
+            node.text.insert("name", key.clone());
+            node.text.insert("hash", hash.clone());
+            if has_fileid {
+                node.text.insert("fileid", key.clone());
+            }
+            nodes.push(node);
+            documents.entry(key.clone()).or_default().push(id.clone());
+            links.push(("corpus".into(), "HAS_DOCUMENT", id.clone()));
+            links.push((id, "GROUNDED_IN", format!("source:{hash}")));
+        }
+        let mut layers = BTreeSet::new();
+        for form in layer_forms {
+            let name = form.layer();
+            let id = format!("layer:{name}");
+            let mut node = ProvenanceNode::new(id.clone(), "Layer");
+            let reading = match form.reading() {
+                ValueReading::Whole => "whole",
+                ValueReading::After(separator) => {
+                    node.text.insert("separator", separator.to_string());
+                    "after"
+                }
+            };
+            node.text.extend([
+                ("name", name.to_owned()),
+                ("licensed", form.licensed().to_owned()),
+                ("guideline_version", form.guideline_version().map_err(|error| refused(error.to_string()))?),
+                ("reading", reading.to_owned()),
+            ]);
+            nodes.push(node);
+            layers.insert(name.to_owned());
+            links.push(("corpus".into(), "HAS_LAYER", id));
+        }
+        let mut forms = BTreeMap::new();
+        // Sort identities are local to a layer, even when two tagsets use the same names.
+        let sort_id = |layer: &str, sort: &str| format!("sort:{}:{layer}:{sort}", layer.len());
+        if include_forms {
+            for form in layer_forms {
+                let layer = form.layer();
+                let layer_id = format!("layer:{layer}");
+                forms.insert(layer, form);
+                for sort in form.taxonomy().sorts() {
+                    let id = sort_id(layer, sort);
+                    let mut node = ProvenanceNode::new(id.clone(), "Sort");
+                    node.text.extend([("name", sort.clone()), ("layer", layer.to_owned())]);
+                    nodes.push(node);
+                    links.push((layer_id.clone(), "HAS_SORT", id));
+                }
+                links.push((layer_id, "LICENSES_SORT", sort_id(layer, form.licensed())));
+                for (child, parent) in form.taxonomy().dag().edges() {
+                    links.push((
+                        sort_id(layer, &child),
+                        "SUBTYPE_OF",
+                        sort_id(layer, &parent),
+                    ));
+                }
+            }
+        }
+        let rows = Rows::of_base(c, "annotations", self.annotations());
+        let columns = [
+            "document",
+            "span_unit",
+            "value",
+            "layer",
+            "annotator",
+            "guideline_version",
+            "derivation",
+        ];
+        let texts: BTreeMap<_, _> = columns
+            .into_iter()
+            .map(|name| Ok((name, rows.text(name)?)))
+            .collect::<Result<_, FrameError>>()?;
+        let starts = rows.u64("span_start")?;
+        let ends = rows.u64("span_end")?;
+        for i in 0..starts.len() {
+            let key = &texts["document"][i];
+            let document = match documents.get(key).map(Vec::as_slice) {
+                Some([id]) => id.clone(),
+                Some(_) => {
+                    return Err(refused(format!(
+                        "Annotation {i} has ambiguous legacy Document key `{key}`"
+                    )))
+                }
+                None => {
+                    return Err(refused(format!(
+                        "Annotation {i} names missing Document `{key}`"
+                    )))
+                }
+            };
+            let layer = &texts["layer"][i];
+            let layer_id = format!("layer:{layer}");
+            if layers.insert(layer.clone()) {
+                // An annotation may name a layer without a declared Form. Do not
+                // manufacture a taxonomy or claim its value has been licensed.
+                let mut node = ProvenanceNode::new(layer_id.clone(), "Layer");
+                node.text.insert("name", layer.clone());
+                nodes.push(node);
+                links.push(("corpus".into(), "HAS_LAYER", layer_id.clone()));
+            }
+            let id = format!("annotation:{i}");
+            let mut node = ProvenanceNode::new(id.clone(), "Annotation");
+            for column in columns {
+                node.text.insert(column, texts[column][i].clone());
+            }
+            if let Some(form) = forms.get(layer.as_str()) {
+                let sort = form.read_sort(&texts["value"][i]);
+                node.text.insert("read_sort", sort.to_owned());
+                if form.taxonomy().contains(sort) {
+                    links.push((id.clone(), "READS_AS", sort_id(layer, sort)));
+                }
+            }
+            node.numbers
+                .extend([("span_start", starts[i]), ("span_end", ends[i])]);
+            nodes.push(node);
+            links.push((document, "HAS_ANNOTATION", id.clone()));
+            links.push((id, "IN_LAYER", layer_id));
+        }
+        let mut table = Table::new(c)
+            .text("id", nodes.iter().map(|n| n.id.clone()))
+            .text("label", nodes.iter().map(|n| n.label));
+        let properties = [
+            "name",
+            "fileid",
+            "hash",
+            "uri",
+            "media_type",
+            "document",
+            "span_unit",
+            "value",
+            "layer",
+            "annotator",
+            "guideline_version",
+            "derivation",
+            "licensed",
+            "reading",
+            "separator",
+        ];
+        for property in properties
+            .into_iter()
+            .chain(include_forms.then_some("read_sort"))
+        {
+            table = table.opt_text(
+                property,
+                nodes
+                    .iter()
+                    .map(|n| n.text.get(property).cloned())
+                    .collect(),
+            );
+        }
+        for property in ["len", "span_start", "span_end"] {
+            table = table.opt_u64(
+                property,
+                nodes
+                    .iter()
+                    .map(|n| n.numbers.get(property).copied())
+                    .collect(),
+            );
+        }
+        let nodes = table.build_base()?;
+        let links = Table::new(c)
+            .text("id", (0..links.len()).map(|i| format!("link:{i}")))
+            .text("source", links.iter().map(|l| l.0.clone()))
+            .text("kind", links.iter().map(|l| l.1))
+            .text("target", links.iter().map(|l| l.2.clone()))
+            .build_base()?;
+        Ok(GraphSources::new(
+            NodeSource::from_lazy(nodes.scan_appearance())?,
+            LinkSource::from_lazy(links.scan_appearance())?,
+        ))
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataset::corpus::annotation::{
-        ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START, ANNOTATION_COL_VALUE,
-    };
     use crate::collections::dataset::language::parser::FlatParser;
     use crate::collections::dataset::language::tagger::DefaultTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;

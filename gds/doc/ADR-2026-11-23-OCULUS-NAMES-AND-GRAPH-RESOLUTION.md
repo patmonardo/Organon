@@ -64,7 +64,7 @@ particular language and use, not inferred from Relate's inline optimization.
 These are research responsibilities, not a claim that a single resolution
 API already connects these components. Existing candidates to inspect before
 adding one include `dataset/core/schema.rs`'s `SymbolTable`,
-`language/manifest.rs`'s `LanguageElement`, Language modules and ports, and
+Language modules and ports, and
 the graph and collection catalogs. Similar names do not imply one authority.
 
 ## Open decisions

@@ -1,4 +1,7 @@
-//! The Model Component of MetaFrame and its declared Form subgraph.
+//! Model is the MetaFrame Component that relates its Form to the evidence of
+//! a stage. It reads realized meanings from a BaseFrame and supplies the Form
+//! subgraph for Oculus GQL. The Form's rules live in `appropriateness`.
+//! The Component's saved representation lives in `frames`.
 //!
 //! In the Dataset design, a Component determines a subgraph as its Mark.
 //! The Form view defines the Nodes and Links of the Model Mark for MATCH.
@@ -6,13 +9,96 @@
 
 use std::collections::BTreeSet;
 
-use super::appropriateness::{Meaning, MeaningSchema, Relation};
+use super::appropriateness::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
+use super::formed::{FormedFrame, Row, RowRefusal};
 use super::seed::SeedForce;
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::table::{Rows, Table};
-use crate::collections::dataset::feature::featstruct::FeatStruct;
+use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
+
+/// Read the stage's Node appearance for the Form. Missing and non-text
+/// columns supply no valuation. Null cells do not assert a meaning.
+pub(crate) fn realize_appearance(form: &MeaningSchema, base: &BaseFrame) -> RealizedMeanings {
+    let rows = Rows::of_base("model", "appearance", base);
+    form.realized_from(|attribute| {
+        rows.opt_text(attribute)
+            .ok()
+            .map(|values| values.into_iter().flatten().collect())
+    })
+}
+
+impl FormedFrame {
+    /// Read the Node appearance under the Form, checking every row.
+    pub fn over(form: MeaningSchema, base: &BaseFrame, key: Option<&str>) -> Result<Self, RowRefusal> {
+        let formed = Self::define(form, key)?;
+        if base.row_count() == 0 {
+            return Ok(formed);
+        }
+        let columns = base
+            .column_names()
+            .into_iter()
+            .map(|name| {
+                let column = base.node().property(&name)?;
+                Ok::<_, RowRefusal>((name, column))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let rows = (0..base.row_count()).map(|position| {
+            columns
+                .iter()
+                .map(|(name, column)| Ok((name.clone(), cell_of(name, &column.get(position)?)?)))
+                .collect::<Result<Row, RowRefusal>>()
+        });
+        formed.admit_rows(rows)
+    }
+
+    /// Build the typed BaseFrame appearance of the admitted rows.
+    pub fn appearance(&self) -> Result<BaseFrame, RowRefusal> {
+        let mut table = Table::new("model").with_height(self.len());
+        for (attribute, meaning) in self.form().entries() {
+            let cells = self.rows().iter().map(|row| row.get(attribute));
+            table = match meaning {
+                Meaning::Number => table.opt_i64(attribute, cells.map(|cell| match cell {
+                    Some(FeatValue::Number(value)) => Some(*value),
+                    _ => None,
+                }).collect()),
+                Meaning::Flag => table.opt_bool(attribute, cells.map(|cell| match cell {
+                    Some(FeatValue::Bool(value)) => Some(*value),
+                    _ => None,
+                }).collect()),
+                _ => table.opt_text(attribute, cells.map(|cell| match cell {
+                    Some(FeatValue::Text(value)) => Some(value.clone()),
+                    _ => None,
+                }).collect()),
+            };
+        }
+        table.build_base().map_err(RowRefusal::Frame)
+    }
+}
+
+fn cell_of(
+    column: &str,
+    cell: &crate::collections::dataframe::pl::AnyValue<'_>,
+) -> Result<FeatValue, RowRefusal> {
+    use crate::collections::dataframe::pl::AnyValue;
+    Ok(match cell {
+        AnyValue::Null => FeatValue::Null,
+        AnyValue::String(text) => FeatValue::Text((*text).to_string()),
+        AnyValue::StringOwned(text) => FeatValue::Text(text.to_string()),
+        AnyValue::Boolean(flag) => FeatValue::Bool(*flag),
+        AnyValue::Int64(n) => FeatValue::Number(*n),
+        AnyValue::Int32(n) => FeatValue::Number(i64::from(*n)),
+        AnyValue::UInt32(n) => FeatValue::Number(i64::from(*n)),
+        other => {
+            return Err(RowRefusal::Dtype {
+                column: column.to_string(),
+                dtype: other.dtype().to_string(),
+            })
+        }
+    })
+}
 
 /// The Model state carried forward from a MetaFrame stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,15 +166,8 @@ impl Model {
         if let Some(schema) = &self.schema {
             flatten(schema, "", &mut rows)?;
             if let Some(taxonomy) = schema.taxonomy() {
-                let table = taxonomy
-                    .to_frame()
-                    .map_err(|error| refused(error.to_string()))?;
-                let rows = Rows::of("model", "form_sorts", &table);
-                sort_rows = rows
-                    .text("node")?
-                    .into_iter()
-                    .zip(rows.opt_text("above")?)
-                    .collect();
+                let (nodes, aboves) = taxonomy.dag().edge_columns();
+                sort_rows = nodes.into_iter().zip(aboves).collect();
             }
         }
         let mut seen = BTreeSet::new();
@@ -197,17 +276,17 @@ impl Model {
             .opt_text("output", outputs)
             .opt_text("description", descriptions)
             .opt_text("seed_force", forces)
-            .build()?;
+            .build_base()?;
         let links = Table::new("model")
             .positions("position", sources.len())
             .text("id", (0..sources.len()).map(|i| format!("link:{i}")))
             .text("source", sources)
             .text("target", targets)
             .text("kind", relations)
-            .build()?;
+            .build_base()?;
         Ok(GraphSources::new(
-            NodeSource::from_lazy(nodes.lazy())?,
-            LinkSource::from_lazy(links.lazy())?,
+            NodeSource::from_lazy(nodes.scan_appearance())?,
+            LinkSource::from_lazy(links.scan_appearance())?,
         ))
     }
 }
@@ -301,4 +380,29 @@ pub(super) fn flatten(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn appearance_supplies_only_text_evidence_for_atom_and_sort_attributes() {
+        let form = MeaningSchema::new()
+            .atoms("pos", ["noun"])
+            .atoms("nulls", ["noun"])
+            .atoms("missing", ["noun"])
+            .atoms("wrong_type", ["noun"]);
+        let base = Table::new("model")
+            .opt_text("pos", vec![Some("noun".into()), None, Some("noun".into()), Some("purple".into())])
+            .opt_text("nulls", vec![None; 4])
+            .u64("wrong_type", vec![1, 2, 3, 4])
+            .build_base()
+            .unwrap();
+
+        let realized = realize_appearance(&form, &base);
+        assert_eq!(realized.attributes().collect::<Vec<_>>(), ["nulls", "pos"]);
+        assert_eq!(realized.values("nulls"), Some(&BTreeSet::new()));
+        assert_eq!(realized.values("pos"), Some(&BTreeSet::from(["noun".into(), "purple".into()])));
+    }
 }

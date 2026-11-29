@@ -13,6 +13,7 @@
 
 use crate::collections::dataframe::pl::{Column, DataFrame, NamedFrom, Series};
 use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 
 /// A frame under construction: typed columns, all of one length.
@@ -31,6 +32,13 @@ impl Table {
             concept: concept.to_string(),
             ..Self::default()
         }
+    }
+
+    /// Set the row count explicitly, including tables with no columns.
+    pub(crate) fn with_height(mut self, height: usize) -> Self {
+        debug_assert!(self.columns.is_empty());
+        self.height = Some(height);
+        self
     }
 
     fn add(mut self, name: &str, length: usize, column: Column) -> Self {
@@ -63,6 +71,11 @@ impl Table {
     }
 
     /// A `u64` column with no nulls.
+    pub fn u32(self, name: &str, values: Vec<u32>) -> Self {
+        let length = values.len();
+        self.add(name, length, Series::new(name.into(), values).into())
+    }
+
     pub fn u64(self, name: &str, values: Vec<u64>) -> Self {
         let length = values.len();
         self.add(name, length, Series::new(name.into(), values).into())
@@ -116,6 +129,11 @@ impl Table {
         let frame = DataFrame::new(self.height.unwrap_or(0), self.columns)?;
         Ok(GDSDataFrame::new(frame))
     }
+
+    /// Build a named Object Frame's appearance as a BaseFrame.
+    pub fn build_base(self) -> Result<BaseFrame, FrameError> {
+        self.build().map(BaseFrame::of)
+    }
 }
 
 /// A frame read back: typed accessors that refuse a null where a value is required, and say where.
@@ -134,6 +152,11 @@ impl<'a> Rows<'a> {
             name,
             frame,
         }
+    }
+
+    /// Read the Node appearance of a BaseFrame.
+    pub fn of_base(concept: &'a str, name: &'a str, base: &'a BaseFrame) -> Self {
+        Self::of(concept, name, base.dataframe())
     }
 
     pub fn len(&self) -> usize {

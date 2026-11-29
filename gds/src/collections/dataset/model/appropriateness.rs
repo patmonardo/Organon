@@ -31,7 +31,6 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
@@ -134,16 +133,15 @@ impl fmt::Display for Inappropriate {
 
 /// The meanings a dataset actually realizes for a schema's attributes: the
 /// Valuation, the right-hand side, the Arthas. The schema says which meanings are
-/// possible; this says which occur. It is a partial map: an attribute the frame
-/// has no column for realizes nothing, and only closed-set (atom) attributes held
-/// in string columns are read.
+/// possible; this says which occur. The map records only atom and sort
+/// attributes for which evidence was supplied.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RealizedMeanings {
     realized: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl RealizedMeanings {
-    /// The distinct meanings realized for `attribute`, if the frame carries it.
+    /// The distinct meanings realized for `attribute`, if evidence was supplied.
     pub fn values(&self, attribute: &str) -> Option<&BTreeSet<String>> {
         self.realized.get(attribute)
     }
@@ -407,25 +405,20 @@ impl MeaningSchema {
         }
     }
 
-    /// The meanings `frame` realizes for this schema's closed-set attributes.
-    pub fn realized_in(&self, frame: &GDSDataFrame) -> RealizedMeanings {
+    /// Read the distinct text meanings supplied for the Form's atom and sort attributes.
+    /// `None` means no evidence was supplied; an empty set means evidence was read
+    /// and contained no values.
+    pub fn realized_from(
+        &self,
+        mut observed: impl FnMut(&str) -> Option<BTreeSet<String>>,
+    ) -> RealizedMeanings {
         let mut realized = BTreeMap::new();
         for (attribute, meaning) in &self.attributes {
-            if !matches!(meaning, Meaning::Atoms(_) | Meaning::Sort(_)) {
-                continue;
+            if matches!(meaning, Meaning::Atoms(_) | Meaning::Sort(_)) {
+                if let Some(values) = observed(attribute) {
+                    realized.insert(attribute.clone(), values);
+                }
             }
-            let Some(values) = frame
-                .dataframe()
-                .column(attribute)
-                .ok()
-                .and_then(|column| column.str().ok())
-            else {
-                continue;
-            };
-            realized.insert(
-                attribute.clone(),
-                values.into_iter().flatten().map(str::to_string).collect(),
-            );
         }
         RealizedMeanings { realized }
     }
@@ -1271,17 +1264,13 @@ mod tests {
 
     #[test]
     fn the_valuation_is_the_meanings_the_data_realizes_and_can_fail_the_form() {
-        use crate::tbl_def;
-        let frame = tbl_def!(
-            (pos: ["noun", "verb", "purple", "noun"]),
-            (n: i64 => [1, 2, 3, 4]),
-        )
-        .expect("frame");
         let schema = tagger();
 
-        let realized = schema.realized_in(&frame);
+        let realized = schema.realized_from(|attribute| {
+            (attribute == "pos").then(|| ["noun", "verb", "purple"].map(String::from).into_iter().collect())
+        });
 
-        // Only closed-set attributes the frame has a column for are read: a partial map.
+        // Only atom or sort attributes with evidence are read.
         assert_eq!(realized.attributes().collect::<Vec<_>>(), ["pos"]);
         assert_eq!(
             realized.values("pos"),
@@ -1679,17 +1668,13 @@ mod tests {
 
     #[test]
     fn the_valuation_is_checked_by_the_hierarchy_and_reflected_up_it() {
-        use crate::tbl_def;
-        let frame = tbl_def!(
-            (pos: ["NN", "NNP", "VB", "NN", "purple"]),
-            (n: i64 => [1, 2, 3, 4, 5]),
-        )
-        .expect("frame");
         let schema = MeaningSchema::new()
             .with_taxonomy(tags())
             .sort("pos", "word");
 
-        let realized = schema.realized_in(&frame);
+        let realized = schema.realized_from(|attribute| {
+            (attribute == "pos").then(|| ["NN", "NNP", "VB", "purple"].map(String::from).into_iter().collect())
+        });
 
         // `purple` is no sort of the Taxonomy: the Valuation fails the Form there only.
         assert_eq!(

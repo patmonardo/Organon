@@ -1,7 +1,6 @@
 pub mod component;
 pub mod frames;
 pub mod grammar;
-pub mod manifest;
 pub mod module;
 pub mod parse;
 pub mod parser;
@@ -19,7 +18,6 @@ pub mod tree;
 pub use component::*;
 pub use frames::*;
 pub use grammar::*;
-pub use manifest::*;
 pub use module::*;
 pub use parse::*;
 pub use parser::*;

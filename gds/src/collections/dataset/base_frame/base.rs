@@ -10,8 +10,8 @@
 
 use std::fmt;
 
-use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame, GDSPlan};
+use crate::collections::dataframe::pl::{BooleanChunked, PolarsResult};
+use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::link::data::LinkData;
 use crate::collections::dataset::node::component::Node;
@@ -97,6 +97,41 @@ impl BaseFrame {
     /// The Polars plan as lowered: the admitted Features, then the Plan.
     pub fn plan(&self) -> &GDSPlan {
         self.path().plan()
+    }
+
+    /// Start from the current Node appearance, without replaying the Link or Path.
+    pub fn scan_appearance(&self) -> GDSLazyFrame {
+        self.node().dataframe().lazy()
+    }
+
+    /// Start a query over this Node's appearance and retain the filter Path.
+    pub fn filter(&self, predicate: GDSExpr) -> PolarsResult<Self> {
+        Self::materialize(self.scan_appearance().filter(predicate))
+    }
+
+    /// Execute a query and retain its Link and Path with the Node appearance.
+    pub(crate) fn materialize(query: GDSLazyFrame) -> PolarsResult<Self> {
+        let link = Link::new(query);
+        let path = Path::from_link(&link);
+        let node = path.collect()?;
+        Ok(Self::from_components(node, link, path))
+    }
+
+    /// Materialize a subset of the Node appearance, preserving its columns.
+    pub(crate) fn filter_text_rows(
+        &self,
+        column: &str,
+        keep: impl Fn(Option<&str>) -> bool,
+    ) -> PolarsResult<Self> {
+        let values = self.dataframe().get_column(column)?;
+        let mask: BooleanChunked = values.str()?.into_iter().map(keep).collect();
+        let appearance = self.dataframe().dataframe().filter(&mask)?;
+        Ok(Self::of(GDSDataFrame::new(appearance)))
+    }
+
+    /// Append to the Node appearance, producing a new snapshot.
+    pub(crate) fn append_rows(&self, other: &Self) -> PolarsResult<Self> {
+        self.dataframe().vstack(other.dataframe()).map(Self::of)
     }
 
     pub fn row_count(&self) -> usize {

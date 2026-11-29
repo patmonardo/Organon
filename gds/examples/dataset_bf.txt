@@ -26,3 +26,441 @@ projected columns: ["id", "score_x2"]
 persisted: fixtures/collections/dataset/dataset_framing_curation/03-projected.csv
 manifest: fixtures/collections/dataset/dataset_framing_curation/README.txt
 dataset_bf_link_gql_crud:
+What gives a saved relationship its standing?
+
+1. CREATE the USES Link, then traverse it:
+shape: (1, 3)
+┌────────┬─────────┬─────────────┐
+│ origin ┆ note    ┆ destination │
+│ ---    ┆ ---     ┆ ---         │
+│ str    ┆ str     ┆ str         │
+╞════════╪═════════╪═════════════╡
+│ Model  ┆ initial ┆ Feature     │
+└────────┴─────────┴─────────────┘
+2. UPDATE its note. Endpoints and identity stay the same:
+shape: (1, 3)
+┌────────┬─────────┬─────────────┐
+│ origin ┆ note    ┆ destination │
+│ ---    ┆ ---     ┆ ---         │
+│ str    ┆ str     ┆ str         │
+╞════════╪═════════╪═════════════╡
+│ Model  ┆ revised ┆ Feature     │
+└────────┴─────────┴─────────────┘
+A Link to a missing Node is refused: link `bad` has unknown target node `missing`
+3. DELETE the Link, then reopen and traverse:
+shape: (0, 3)
+┌────────┬──────┬─────────────┐
+│ origin ┆ note ┆ destination │
+│ ---    ┆ ---  ┆ ---         │
+│ str    ┆ str  ┆ str         │
+╞════════╪══════╪═════════════╡
+└────────┴──────┴─────────────┘
+The empty result means no matching relationship. The endpoint Nodes remain in their own file.
+Stored in /tmp/organon-link-crud-c1e4cafa-4dc5-49fe-a542-bc3a60cc5ceb
+dataset_bf_link_gql:
+How does a relationship guide inquiry?
+
+Graph: a -REFERENCES-> b -REFERENCES-> c; a -MENTIONS-> c.
+
+1. Outgoing typed Link: from a, follow REFERENCES to b.
+shape: (1, 3)
+┌─────────────┬──────┬─────────────┐
+│ origin      ┆ link ┆ destination │
+│ ---         ┆ ---  ┆ ---         │
+│ str         ┆ str  ┆ str         │
+╞═════════════╪══════╪═════════════╡
+│ Concurrency ┆ ab   ┆ Pregel      │
+└─────────────┴──────┴─────────────┘
+
+2. Incoming traversal: from b, follow the same stored Link back to a.
+shape: (1, 2)
+┌─────────────┬──────┐
+│ predecessor ┆ link │
+│ ---         ┆ ---  │
+│ str         ┆ str  │
+╞═════════════╪══════╡
+│ Concurrency ┆ ab   │
+└─────────────┴──────┘
+
+3. Two fixed hops: a -> b -> c, both REFERENCES.
+shape: (1, 3)
+┌─────────────┬────────┬─────────────┐
+│ origin      ┆ via    ┆ destination │
+│ ---         ┆ ---    ┆ ---         │
+│ str         ┆ str    ┆ str         │
+╞═════════════╪════════╪═════════════╡
+│ Concurrency ┆ Pregel ┆ Scratch     │
+└─────────────┴────────┴─────────────┘
+
+4. BaseFrame retains the result Node, deferred Link, and executable Path.
+Path operations: ["Select", "Join", "Select", "DataFrameScan", "Filter", "Join", "Select", "Filter", "DataFrameScan", "Join", "Select", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+Path replay:
+shape: (1, 3)
+┌─────────────┬────────┬─────────────┐
+│ origin      ┆ via    ┆ destination │
+│ ---         ┆ ---    ┆ ---         │
+│ str         ┆ str    ┆ str         │
+╞═════════════╪════════╪═════════════╡
+│ Concurrency ┆ Pregel ┆ Scratch     │
+└─────────────┴────────┴─────────────┘
+The Path Component holds execution state; this RETURN produces columns, not a path-valued result.
+dataset_bf_node_gql_crud:
+What does an analytical write leave on disk?
+
+1. CREATE a, then MATCH its title after reopening:
+shape: (1, 1)
+┌───────┐
+│ title │
+│ ---   │
+│ str   │
+╞═══════╡
+│ first │
+└───────┘
+2. UPDATE the title at the same identity:
+shape: (1, 1)
+┌─────────┐
+│ title   │
+│ ---     │
+│ str     │
+╞═════════╡
+│ updated │
+└─────────┘
+3. DELETE a, then MATCH after reopening:
+shape: (0, 1)
+┌───────┐
+│ title │
+│ ---   │
+│ str   │
+╞═══════╡
+└───────┘
+Each write saves the current table. The snapshot sequence lives in the lesson output.
+Parquet file: /tmp/organon-gql-crud-6e154bea-b586-458b-8b42-35c6eb0ca9fb.parquet
+dataset_bf_node_gql:
+What makes a row a match?
+
+1. Source: three Document rows, with id / label / title / status.
+   NodeSource holds a lazy plan; declaring a source does not execute a query.
+
+2. MATCH (d:Document {status: 'published'}) RETURN d.id, d.title
+shape: (2, 2)
+┌─────┬─────────────┐
+│ id  ┆ title       │
+│ --- ┆ ---         │
+│ str ┆ str         │
+╞═════╪═════════════╡
+│ a   ┆ Concurrency │
+│ b   ┆ Pregel      │
+└─────┴─────────────┘
+Concurrency and Pregel match. RETURN leaves status off the result.
+
+3. Internal NodePattern::with_identity selects the source id 'c'.
+shape: (1, 2)
+┌─────────┬────────┐
+│ title   ┆ status │
+│ ---     ┆ ---    │
+│ str     ┆ str    │
+╞═════════╪════════╡
+│ Scratch ┆ draft  │
+└─────────┴────────┘
+Constraints select source rows; RETURN defines the result Node's appearance.
+dataset_bf_node_link_properties:
+Dataset saved at /tmp/organon-baseframe-properties-e8e113c6-70ca-49d1-b341-5185dc601731/.frame
+bf/node/0000.properties.parquet
+shape: (2, 2)
+┌─────────────┬──────────┐
+│ destination ┆ capacity │
+│ ---         ┆ ---      │
+│ str         ┆ i64      │
+╞═════════════╪══════════╡
+│ b           ┆ 4        │
+│ c           ┆ 7        │
+└─────────────┴──────────┘
+bf/link/0000.properties.parquet
+shape: (2, 5)
+┌─────┬────────┬────────┬──────────┬─────────────┐
+│ id  ┆ source ┆ target ┆ capacity ┆ destination │
+│ --- ┆ ---    ┆ ---    ┆ ---      ┆ ---         │
+│ str ┆ str    ┆ str    ┆ i64      ┆ str         │
+╞═════╪════════╪════════╪══════════╪═════════════╡
+│ ab  ┆ a      ┆ b      ┆ 4        ┆ b           │
+│ bc  ┆ b      ┆ c      ┆ 7        ┆ c           │
+└─────┴────────┴────────┴──────────┴─────────────┘
+bf/link/0000.computation.parquet holds the deferred Link computation.
+bf/path/0000.plan.parquet replayed the saved Node rows.
+dataset_bf_parquet_rows:
+Wrote three rows to /tmp/organon-parquet-18d96d54-51d2-46d8-a4ff-381c5303b5aa.parquet
+Query: read one row at offset 2, returning only id and title
+Row: [StringOwned("c"), StringOwned("Plan")]
+Polars can push the column selection and slice into the scan; Parquet still reads in column/page units.
+dataset_bf_path_gql_expressions:
+What can a query compute from a graph binding?
+
+Enabled Features with score >= 7; computed name, score * 2 + 1 and name length:
+shape: (1, 3)
+┌──────┬──────────┬───────┐
+│ name ┆ adjusted ┆ chars │
+│ ---  ┆ ---      ┆ ---   │
+│ str  ┆ i64      ┆ u32   │
+╞══════╪══════════╪═══════╡
+│ TAGS ┆ 17       ┆ 4     │
+└──────┴──────────┴───────┘
+TAGS comes from score 8: 8 * 2 + 1 gives 17. Its name has four characters.
+Source properties remain available:
+shape: (3, 5)
+┌─────────────────────────────────┬─────────────┬─────────┬────────┬───────┐
+│ id                              ┆ labels      ┆ enabled ┆ name   ┆ score │
+│ ---                             ┆ ---         ┆ ---     ┆ ---    ┆ ---   │
+│ str                             ┆ list[str]   ┆ bool    ┆ str    ┆ i64   │
+╞═════════════════════════════════╪═════════════╪═════════╪════════╪═══════╡
+│ bda80f26-fd2a-49ce-a4ec-2890ad… ┆ ["Feature"] ┆ true    ┆ words  ┆ 2     │
+│ a6b36b1c-1fa9-415a-a881-872333… ┆ ["Feature"] ┆ true    ┆ tags   ┆ 8     │
+│ 4816d21c-a901-4a02-8d64-d05d5e… ┆ ["Feature"] ┆ false   ┆ syntax ┆ 12    │
+└─────────────────────────────────┴─────────────┴─────────┴────────┴───────┘
+dataset_bf_path_gql:
+1. Start with a tiny data graph of activities and their dependencies.
+shape: (2, 4)
+┌────────────────┬─────────┬─────────┬────────────┐
+│ id             ┆ source  ┆ target  ┆ kind       │
+│ ---            ┆ ---     ┆ ---     ┆ ---        │
+│ str            ┆ str     ┆ str     ┆ str        │
+╞════════════════╪═════════╪═════════╪════════════╡
+│ explain-reason ┆ explain ┆ reason  ┆ DEPENDS_ON │
+│ reason-observe ┆ reason  ┆ observe ┆ DEPENDS_ON │
+└────────────────┴─────────┴─────────┴────────────┘
+
+2. Give Path a Pattern: five ordered Node/Link definitions.
+(result:Activity)-[:DEPENDS_ON]->(step:Activity)-[:DEPENDS_ON]->(base:Activity)
+result is constrained to the identity 'explain'. Nothing has traversed yet.
+
+3. Ask Path's adapter for its Object Frames and query their definition view.
+Path holds 33 named Object Frames, including its lowered plan and graph-source plans.
+The definition view describes Path, Pattern and each element occurrence as Nodes.
+HAS_PATTERN/HAS_ELEMENT express ownership. NEXT expresses chain order.
+Labels, link types and property-constraint names are Objects too.
+The lowered plan and constraint expressions remain executable definitions in the original Frames;
+this view does not expand their expression/optimizer trees or execute them.
+
+MATCH (p:Pattern)-[:HAS_ELEMENT]->(e) RETURN p.name, e.position, e.label, e.name
+
+shape: (5, 4)
+┌──────────────────────────┬──────────┬──────────────┬────────────┐
+│ pattern                  ┆ position ┆ element_kind ┆ identifier │
+│ ---                      ┆ ---      ┆ ---          ┆ ---        │
+│ str                      ┆ u64      ┆ str          ┆ str        │
+╞══════════════════════════╪══════════╪══════════════╪════════════╡
+│ explanation-dependencies ┆ 0        ┆ NodePattern  ┆ result     │
+│ explanation-dependencies ┆ 1        ┆ LinkPattern  ┆ first      │
+│ explanation-dependencies ┆ 2        ┆ NodePattern  ┆ step       │
+│ explanation-dependencies ┆ 3        ┆ LinkPattern  ┆ second     │
+│ explanation-dependencies ┆ 4        ┆ NodePattern  ┆ base       │
+└──────────────────────────┴──────────┴──────────────┴────────────┘
+
+MATCH (a)-[:NEXT]->(b) RETURN a.name, b.name
+
+shape: (4, 2)
+┌────────┬────────┐
+│ before ┆ after  │
+│ ---    ┆ ---    │
+│ str    ┆ str    │
+╞════════╪════════╡
+│ result ┆ first  │
+│ first  ┆ step   │
+│ step   ┆ second │
+│ second ┆ base   │
+└────────┴────────┘
+
+MATCH (e:LinkPattern)-[:HAS_TYPE]->(t:LinkType) RETURN e.name, t.name, e.direction
+
+shape: (2, 3)
+┌────────────┬────────────┬───────────┐
+│ identifier ┆ link_type  ┆ direction │
+│ ---        ┆ ---        ┆ ---       │
+│ str        ┆ str        ┆ str       │
+╞════════════╪════════════╪═══════════╡
+│ first      ┆ DEPENDS_ON ┆ outgoing  │
+│ second     ┆ DEPENDS_ON ┆ outgoing  │
+└────────────┴────────────┴───────────┘
+
+4. Now execute the Pattern against the data graph with next_match().
+The previous queries described the Pattern; this traversal finds actual records:
+  (explain) -[explain-reason]-> (reason) -[reason-observe]-> (observe)
+
+5. Reconstruct Path from its Object Frames and traverse again.
+  (explain) -[explain-reason]-> (reason) -[reason-observe]-> (observe)
+Definitions survive reconstruction; active cursors and bindings start fresh.
+No folder was opened and no files were saved. The existing folder format is unchanged.
+dataset_bf_path_gql_write_set:
+What changes in RAM, and what survives on disk?
+
+CREATE batch: 2 nodes, 1 link
+MATCH / RETURN:
+shape: (1, 3)
+┌────────┬─────────┬─────────┐
+│ model  ┆ note    ┆ feature │
+│ ---    ┆ ---     ┆ ---     │
+│ str    ┆ str     ┆ str     │
+╞════════╪═════════╪═════════╡
+│ tagger ┆ initial ┆ pos     │
+└────────┴─────────┴─────────┘
+UPDATE batch / MATCH:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+Deleting the Model alone is refused because its Link remains: source request: node 550dd348-5b79-4abb-87c5-c2a6812a27b5 still has links; detach is required
+Read after refusal:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+DELETE / MATCH in RAM:
+shape: (0, 3)
+┌───────┬──────┬─────────┐
+│ model ┆ note ┆ feature │
+│ ---   ┆ ---  ┆ ---     │
+│ str   ┆ str  ┆ str     │
+╞═══════╪══════╪═════════╡
+└───────┴──────┴─────────┘
+DELETE batch: 1 node, 0 links remain
+Reopened created snapshot:
+shape: (1, 3)
+┌────────┬─────────┬─────────┐
+│ model  ┆ note    ┆ feature │
+│ ---    ┆ ---     ┆ ---     │
+│ str    ┆ str     ┆ str     │
+╞════════╪═════════╪═════════╡
+│ tagger ┆ initial ┆ pos     │
+└────────┴─────────┴─────────┘
+Reopened updated snapshot:
+shape: (1, 3)
+┌────────────────┬─────────┬─────────┐
+│ model          ┆ note    ┆ feature │
+│ ---            ┆ ---     ┆ ---     │
+│ str            ┆ str     ┆ str     │
+╞════════════════╪═════════╪═════════╡
+│ revised tagger ┆ revised ┆ pos     │
+└────────────────┴─────────┴─────────┘
+Reopened deleted snapshot:
+shape: (0, 3)
+┌───────┬──────┬─────────┐
+│ model ┆ note ┆ feature │
+│ ---   ┆ ---  ┆ ---     │
+│ str   ┆ str  ┆ str     │
+╞═══════╪══════╪═════════╡
+└───────┴──────┴─────────┘
+Saved tables under /tmp/organon-gql-snapshots-91bf703b-00b8-42ae-89db-33f7e26abe39
+These are analytical snapshots. Each pair is saved explicitly, without a database transaction.
+For Component-owned records and stage continuity, see dataset_mf_gql_saved.
+dataset_bf_path_query:
+Which references from a reading list are ready for review?
+
+1. BaseFrame follows REFERENCES from doc/0.
+Stored Links
+shape: (4, 4)
+┌───────────┬────────┬────────┬────────────┐
+│ id        ┆ source ┆ target ┆ kind       │
+│ ---       ┆ ---    ┆ ---    ┆ ---        │
+│ str       ┆ str    ┆ str    ┆ str        │
+╞═══════════╪════════╪════════╪════════════╡
+│ ref-1     ┆ doc/0  ┆ doc/1  ┆ REFERENCES │
+│ ref-2     ┆ doc/0  ┆ doc/2  ┆ REFERENCES │
+│ ref-3     ┆ doc/0  ┆ doc/3  ┆ REFERENCES │
+│ mention-1 ┆ doc/0  ┆ doc/4  ┆ MENTIONS   │
+└───────────┴────────┴────────┴────────────┘
+Matched documents
+shape: (3, 2)
+┌────────┬─────────────────────────────────┐
+│ fileid ┆ text                            │
+│ ---    ┆ ---                             │
+│ str    ┆ str                             │
+╞════════╪═════════════════════════════════╡
+│ doc/1  ┆ FastRP uses graph structure.    │
+│ doc/2  ┆ graph notes                     │
+│ doc/3  ┆ Logistic regression classifies… │
+└────────┴─────────────────────────────────┘
+doc/4 is linked by MENTIONS, so it never enters the review.
+
+2. MetaFrame computes Features and applies the review rule.
+Keep a note if it contains the literal 'graph' and has at least 25 characters.
+Admitted Features: chars, mentions_graph, long_enough
+Feature values before the Plan filters rows
+shape: (3, 4)
+┌────────┬───────┬────────────────┬─────────────┐
+│ fileid ┆ chars ┆ mentions_graph ┆ long_enough │
+│ ---    ┆ ---   ┆ ---            ┆ ---         │
+│ str    ┆ u32   ┆ bool           ┆ bool        │
+╞════════╪═══════╪════════════════╪═════════════╡
+│ doc/1  ┆ 28    ┆ true           ┆ true        │
+│ doc/2  ┆ 11    ┆ true           ┆ false       │
+│ doc/3  ┆ 31    ┆ false          ┆ true        │
+└────────┴───────┴────────────────┴─────────────┘
+
+3. LogicFrame carries the selected document with its Corpus evidence.
+Ready for review
+shape: (1, 2)
+┌────────┬──────────────────────────────┐
+│ fileid ┆ text                         │
+│ ---    ┆ ---                          │
+│ str    ┆ str                          │
+╞════════╪══════════════════════════════╡
+│ doc/1  ┆ FastRP uses graph structure. │
+└────────┴──────────────────────────────┘
+Corpus: 3 matched references → 1 ready for review.
+Path replay reproduced the result, from the graph match through the review filters.
+dataset_bf_streaming_lazy:
+== Dataset Streaming Lazy ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_streaming_lazy
+
+-- Stage 0: Source Dataset --
+doctrine: Prepare a dataset that will be consumed by streaming lazy batches.
+source rows: 8
+persisted: fixtures/collections/dataset/dataset_streaming_lazy/00-source.csv
+
+-- Stage 1: Lazy Transform --
+doctrine: Attach a lazy transform closure applied independently per batch.
+batch size: 3
+persisted: fixtures/collections/dataset/dataset_streaming_lazy/01-transform.txt
+
+-- Stage 2: Streaming Collect --
+doctrine: Execute transformed batches and summarize resulting batch shapes.
+batches: 3
+rows after lazy filter: 5
+persisted: fixtures/collections/dataset/dataset_streaming_lazy/02-batches.txt
+manifest: fixtures/collections/dataset/dataset_streaming_lazy/README.txt
+dataset_bf_streaming_procedure:
+== Dataset Streaming Procedure ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_streaming_procedure
+
+-- Stage 0: Source Dataset --
+doctrine: A named Dataset backs the streaming iterator.
+rows: 10
+persisted: fixtures/collections/dataset/dataset_streaming_procedure/00-source.csv
+
+-- Stage 1: Batch Iteration --
+doctrine: StreamingDataset partitions rows into fixed-size batches.
+batch size: 3
+source rows: 10
+  batch 0: 3 rows x 2 cols
+  batch 1: 3 rows x 2 cols
+  batch 2: 3 rows x 2 cols
+  batch 3: 1 rows x 2 cols
+total rows batched: 10
+persisted: fixtures/collections/dataset/dataset_streaming_procedure/01-iteration.txt
+
+-- Stage 2: Plan-Driven Streaming --
+doctrine: StreamingDataset::with_plan reads Batch hint from the Plan to override batch size.
+batch size (plan hint): 4
+  batch 0: 4 rows x 2 cols
+  batch 1: 4 rows x 2 cols
+  batch 2: 2 rows x 2 cols
+persisted: fixtures/collections/dataset/dataset_streaming_procedure/02-plan-streaming.txt
+
+manifest: fixtures/collections/dataset/dataset_streaming_procedure/README.txt

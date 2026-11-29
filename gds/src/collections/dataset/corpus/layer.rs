@@ -5,7 +5,7 @@
 //! meanings it can disclose are its tagset. [`LayerForm`] writes that Form down as a
 //! [`Taxonomy`] (the tagset's hierarchy) and the sort it licenses, and the Corpus then
 //! stands to the Form as a Valuation stands to a schema:
-//! [`Corpus::layer_valuation`] reads the layer's annotations as the meanings they realize.
+//! [`super::Corpus::layer_valuation`] reads the layer's annotations as the meanings they realize.
 //!
 //! What the Form gives the Corpus that a table of strings does not:
 //!
@@ -14,10 +14,10 @@
 //!   refuses a Feature; refusals are rows (document, span, value, ground), not silence.
 //! - **A pinned guideline.** The Form's fingerprint is the guideline: a
 //!   [`LayerForm::guideline_version`] names the exact hierarchy, so a layer annotated under
-//!   another version of the tagset is *stale*, and says so ([`LayerValuation::stale_guidelines`]).
-//! - **The hierarchy's statistics.** Counts roll up the Taxonomy ([`LayerValuation::rolled_up`]):
+//!   another version of the tagset is *stale*, and says so ([`super::LayerValuation::stale_guidelines`]).
+//! - **The hierarchy's statistics.** Counts roll up the Taxonomy ([`super::LayerValuation::rolled_up`]):
 //!   how many `NN`, how many `N`, how many words, once each, through a closure table and a
-//!   `group_by`. [`LayerValuation::reflection`] is the set of meanings at every level that
+//!   `group_by`. [`super::LayerValuation::reflection`] is the set of meanings at every level that
 //!   the data supports.
 //!
 //! The Form is the Model's: this reuses [`MeaningSchema`] and its Valuation
@@ -29,22 +29,12 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::pl::{DataFrame, NamedFrom, PolarsError, Series};
-use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType};
-use crate::collections::dataset::core::graph::DagFrameError;
-use crate::collections::dataset::core::dag::{closure, roll_up};
-use crate::collections::dataset::corpus::annotation::{
-    ANNOTATION_COL_ANNOTATOR, ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_GUIDELINE_VERSION,
-    ANNOTATION_COL_LAYER, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START,
-    ANNOTATION_COL_SPAN_UNIT, ANNOTATION_COL_VALUE,
-};
-use crate::collections::dataset::corpus::component::Corpus;
 use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
 use crate::collections::dataset::model::appropriateness::{
-    Inappropriate, Meaning, MeaningSchema, RealizedMeanings,
+    Meaning, MeaningSchema,
 };
 
 /// The attribute a layer's values are held under in its Form, and the column of a layer's
@@ -93,18 +83,6 @@ impl std::error::Error for LayerError {}
 impl From<TaxonomyError> for LayerError {
     fn from(e: TaxonomyError) -> Self {
         Self::Taxonomy(e)
-    }
-}
-
-impl From<PolarsError> for LayerError {
-    fn from(e: PolarsError) -> Self {
-        Self::Frame(e.to_string())
-    }
-}
-
-impl From<DagFrameError> for LayerError {
-    fn from(e: DagFrameError) -> Self {
-        Self::Frame(e.to_string())
     }
 }
 
@@ -210,6 +188,10 @@ impl LayerForm {
     pub fn with_reading(mut self, reading: ValueReading) -> Self {
         self.reading = reading;
         self
+    }
+
+    pub(super) fn reading(&self) -> ValueReading {
+        self.reading
     }
 
     pub fn layer(&self) -> &str {
@@ -324,7 +306,7 @@ impl LayerForm {
     }
 
     /// The sorts the layer accepts: the licensed sort and every sort below it.
-    fn accepted_sorts(&self) -> BTreeSet<String> {
+    pub(super) fn accepted_sorts(&self) -> BTreeSet<String> {
         let mut sorts = self
             .taxonomy
             .descendants(&self.licensed)
@@ -334,233 +316,15 @@ impl LayerForm {
     }
 }
 
-/// A layer read as the Valuation of its Form.
-#[derive(Debug, Clone)]
-pub struct LayerValuation {
-    form: LayerForm,
-    /// The layer's annotations whose sort the Form accepts: `document`, `span_start`,
-    /// `span_end`, `span_unit`, `annotator`, `guideline_version`, `value` (the sort).
-    accepted: GDSDataFrame,
-    /// The rest, with a `ground` column saying why each was refused.
-    refused: GDSDataFrame,
-    realized: RealizedMeanings,
-    violations: Vec<Inappropriate>,
-    stale: BTreeSet<String>,
-}
-
-impl LayerValuation {
-    pub fn form(&self) -> &LayerForm {
-        &self.form
-    }
-
-    /// The annotations the Form accepts.
-    pub fn accepted(&self) -> &GDSDataFrame {
-        &self.accepted
-    }
-
-    /// The annotations it refuses, as rows with their ground.
-    pub fn refused(&self) -> &GDSDataFrame {
-        &self.refused
-    }
-
-    /// Whether every annotation of the layer is accepted and none is stale.
-    pub fn is_clean(&self) -> bool {
-        self.refused.is_empty() && self.stale.is_empty()
-    }
-
-    /// The Form's own verdicts on the values the layer realizes
-    /// ([`MeaningSchema::violations_of`]).
-    pub fn violations(&self) -> &[Inappropriate] {
-        &self.violations
-    }
-
-    /// The guideline versions present in the layer that are not this Form's: annotations made
-    /// under another tagset (or none that is pinned), which this Form cannot vouch for.
-    pub fn stale_guidelines(&self) -> &BTreeSet<String> {
-        &self.stale
-    }
-
-    /// Whether the annotations this Form calls stale are stale only by version. Their guideline is
-    /// `older`'s, this Form is not a breaking change from it, and every one of them is accepted:
-    /// they mean what they meant, under a newer tagset. (A plain stale layer cannot say that.)
-    pub fn stale_but_conformant(&self, older: &LayerForm) -> Result<bool, LayerError> {
-        let only_older = self
-            .stale
-            .iter()
-            .all(|version| *version == older.guideline_version().unwrap_or_default());
-        Ok(!self.stale.is_empty()
-            && only_older
-            && self.refused.is_empty()
-            && self.form.compatibility_with(older)? != Compatibility::Breaking)
-    }
-
-    /// How many accepted annotations of each sort: `(sort, n)`.
-    pub fn counts(&self) -> Result<GDSDataFrame, LayerError> {
-        Ok(self
-            .accepted
-            .group_by_len(&[LAYER_VALUE], Some("n"))?
-            .select(&[col(LAYER_VALUE).alias("sort"), col("n")])?
-            .sort(
-                &["sort"],
-                crate::collections::dataframe::PolarsSortMultipleOptions::default(),
-            )?)
-    }
-
-    /// The counts at every level of the hierarchy, up to the sort the layer licenses:
-    /// `(ancestor, n)`, where `n` counts the accepted annotations of that sort or any below
-    /// it. An annotation counts once at each level above it, however many routes lead up.
-    pub fn rolled_up(&self) -> Result<GDSDataFrame, LayerError> {
-        let edges = self.form.taxonomy.to_frame()?;
-        let hierarchy = closure(&edges)?;
-        let rolled = roll_up(&hierarchy, &self.counts()?, "sort", "n")?;
-        let within = DataFrame::new(
-            self.form.accepted_sorts().len(),
-            vec![Series::new(
-                "ancestor".into(),
-                self.form.accepted_sorts().into_iter().collect::<Vec<_>>(),
-            )
-            .into()],
-        )?;
-        Ok(rolled.join_on(
-            &GDSDataFrame::new(within),
-            &["ancestor"],
-            JoinType::Semi,
-            None,
-        )?)
-    }
-
-    /// The meanings at every level the data supports: the sorts realized and every sort above
-    /// them up to the licensed one ([`MeaningSchema::reflect`]).
-    pub fn reflection(&self) -> BTreeSet<String> {
-        self.form
-            .schema()
-            .reflect(&self.realized, LAYER_VALUE)
-            .unwrap_or_default()
-    }
-}
-
-impl Corpus {
-    /// Read an annotation layer as the Valuation of its Form: the annotations of `form`'s layer,
-    /// each value read as a sort and held to the tagset. What the Form accepts and what it
-    /// refuses (with the ground) are both kept; nothing is dropped.
-    pub fn layer_valuation(&self, form: &LayerForm) -> Result<LayerValuation, LayerError> {
-        let frame = self.annotations().dataframe();
-        let in_layer = frame.filter(col(ANNOTATION_COL_LAYER).eq(lit(form.layer.clone())))?;
-
-        let text = |name: &str| -> Result<Vec<String>, LayerError> {
-            Ok(in_layer
-                .get_column(name)?
-                .str()?
-                .into_iter()
-                .map(|value| value.unwrap_or_default().to_string())
-                .collect())
-        };
-        let number = |name: &str| -> Result<Vec<u64>, LayerError> {
-            Ok(in_layer
-                .get_column(name)?
-                .u64()?
-                .into_iter()
-                .map(|value| value.unwrap_or_default())
-                .collect())
-        };
-        let document = text(ANNOTATION_COL_DOCUMENT)?;
-        let span_start = number(ANNOTATION_COL_SPAN_START)?;
-        let span_end = number(ANNOTATION_COL_SPAN_END)?;
-        let span_unit = text(ANNOTATION_COL_SPAN_UNIT)?;
-        let annotator = text(ANNOTATION_COL_ANNOTATOR)?;
-        let guideline = text(ANNOTATION_COL_GUIDELINE_VERSION)?;
-        let raw = text(ANNOTATION_COL_VALUE)?;
-        let sorts: Vec<&str> = raw.iter().map(|value| form.read_sort(value)).collect();
-
-        // The Valuation, as the Model's Form reads it: the sorts the layer realizes.
-        let schema = form.schema();
-        let all = GDSDataFrame::new(DataFrame::new(
-            sorts.len(),
-            vec![Series::new(LAYER_VALUE.into(), sorts.clone()).into()],
-        )?);
-        let realized = schema.realized_in(&all);
-        let violations = schema.violations_of(&realized);
-        let accepted_sorts = form.accepted_sorts();
-
-        let mut keep = Vec::new();
-        let mut refuse = Vec::new();
-        for (at, sort) in sorts.iter().enumerate() {
-            if accepted_sorts.contains(*sort) {
-                keep.push(at);
-            } else {
-                refuse.push(at);
-            }
-        }
-        let pick = |rows: &[usize]| -> Result<GDSDataFrame, LayerError> {
-            let strings = |values: &[String]| -> Vec<String> {
-                rows.iter().map(|&at| values[at].clone()).collect()
-            };
-            Ok(GDSDataFrame::new(DataFrame::new(
-                rows.len(),
-                vec![
-                    Series::new(ANNOTATION_COL_DOCUMENT.into(), strings(&document)).into(),
-                    Series::new(
-                        ANNOTATION_COL_SPAN_START.into(),
-                        rows.iter().map(|&at| span_start[at]).collect::<Vec<_>>(),
-                    )
-                    .into(),
-                    Series::new(
-                        ANNOTATION_COL_SPAN_END.into(),
-                        rows.iter().map(|&at| span_end[at]).collect::<Vec<_>>(),
-                    )
-                    .into(),
-                    Series::new(ANNOTATION_COL_SPAN_UNIT.into(), strings(&span_unit)).into(),
-                    Series::new(ANNOTATION_COL_ANNOTATOR.into(), strings(&annotator)).into(),
-                    Series::new(ANNOTATION_COL_GUIDELINE_VERSION.into(), strings(&guideline))
-                        .into(),
-                    Series::new(
-                        LAYER_VALUE.into(),
-                        rows.iter()
-                            .map(|&at| sorts[at].to_string())
-                            .collect::<Vec<_>>(),
-                    )
-                    .into(),
-                ],
-            )?))
-        };
-        let accepted = pick(&keep)?;
-        let mut refused = pick(&refuse)?;
-        let grounds: Vec<String> = refuse
-            .iter()
-            .map(|&at| {
-                if form.taxonomy.contains(sorts[at]) {
-                    format!(
-                        "`{}` is a sort of the tagset but not at or below `{}`",
-                        sorts[at], form.licensed
-                    )
-                } else {
-                    format!("`{}` is not a sort of the tagset", sorts[at])
-                }
-            })
-            .collect();
-        refused = refused.hstack(&[Series::new("ground".into(), grounds)])?;
-
-        let pinned = form.guideline_version()?;
-        let stale: BTreeSet<String> = guideline
-            .into_iter()
-            .filter(|version| *version != pinned)
-            .collect();
-        Ok(LayerValuation {
-            form: form.clone(),
-            accepted,
-            refused,
-            realized,
-            violations,
-            stale,
-        })
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
 
     use super::*;
+    use crate::collections::dataset::corpus::Corpus;
+    use crate::collections::dataset::model::appropriateness::Inappropriate;
+    use crate::collections::dataframe::GDSDataFrame;
+    use crate::collections::dataset::core::table::Rows;
     use crate::collections::dataset::language::tagger::LookupTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 
@@ -613,14 +377,7 @@ mod tests {
     }
 
     fn column(frame: &GDSDataFrame, name: &str) -> Vec<String> {
-        frame
-            .get_column(name)
-            .unwrap()
-            .str()
-            .unwrap()
-            .into_iter()
-            .map(|v| v.unwrap().to_string())
-            .collect()
+        Rows::of("corpus", "layer valuation", frame).text(name).unwrap()
     }
 
     #[test]

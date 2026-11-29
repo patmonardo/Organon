@@ -1,14 +1,16 @@
-//! The Model as frames: its Concept driver for the `mf` Frame.
+//! Model's Component driver for MetaFrame. Named BaseFrames carry its saved
+//! objects. FrameFolder persists their Node appearances. GQL reads the
+//! Component's declared views over validated state.
 //!
 //! The Persistent Model of a stage (its spec, its Form, the essence it began from and the essence its doing evidenced) is written as
-//! DataFrames and rebuilt from them, with no other format:
+//! the following named frames and rebuilt from them:
 //!
 //! | frame | what it is |
 //! |---|---|
 //! | `model` | one row: `id`, `kind`, `input`, `output`, `description`, `has_schema` |
 //! | `form_attributes` | the Form's attributes, flattened: `path` (dotted), `kind` (`atoms`, `number`, `flag`, `sort`, `node`), `value` |
 //! | `form_relations` | the Form's doings: `scope` (the node that owns it), `position`, `kind` (`agree`), `left`, `right` |
-//! | `form_sorts` | the Form's type hierarchy, as the edge table `Taxonomy::to_frame` writes |
+//! | `form_sorts` | the Form's type hierarchy, one `(node, above)` row per edge or root |
 //! | `seed_input`, `seed_outside`, `seed_unknown` | The input Seed check, its evidence, and the rows outside or unknown. |
 //! | `structure_nodes`, `structure_edges` | the `seed` and `essence` feature structures, as a node and an edge table keyed by `struct_id` |
 //!
@@ -22,13 +24,14 @@ use super::component::{flatten, kind_name, view_name, FormRows, Model};
 
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
-use crate::collections::dataset::core::table::{Rows, Table};
+use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, SeedReadError, UnknownSeed};
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
@@ -152,22 +155,18 @@ impl ConceptDriver for ModelFrames {
         if let Some(schema) = &self.schema {
             flatten(schema, "", &mut rows)?;
             if let Some(taxonomy) = schema.taxonomy() {
-                let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
-                sorts = (
-                    Rows::of(c, FORM_SORTS, &tagset).text("node")?,
-                    Rows::of(c, FORM_SORTS, &tagset).opt_text("above")?,
-                );
+                sorts = taxonomy.dag().edge_columns();
             }
         }
         let structures: Vec<(&str, &FeatStruct)> = [(SEED, &self.seed), (ESSENCE, &self.essence)]
             .into_iter()
             .filter_map(|(id, value)| value.as_ref().map(|v| (id, v)))
             .collect();
-        let (nodes, edges) = FeatStructFrames::from_structs(structures).to_dataframes()?;
+        let (nodes, edges) = FeatStructFrames::from_structs(structures).to_bases()?;
         let (seed_input, seed_outside, seed_unknown) = seed_input_frames(c, &self.seed_input)?;
 
         Ok(ConceptFrames::new()
-            .with(
+            .with_base(
                 MODEL,
                 Table::new(c)
                     .text("id", [spec.id.0.clone()])
@@ -177,20 +176,20 @@ impl ConceptDriver for ModelFrames {
                     .opt_text("description", vec![spec.description.clone()])
                     .bool("has_schema", vec![self.schema.is_some()])
                     .text("seed_force", [self.seed_force.as_str().to_string()])
-                    .build()?,
+                    .build_base()?,
             )
-            .with(SEED_INPUT, seed_input)
-            .with(SEED_OUTSIDE, seed_outside)
-            .with(SEED_UNKNOWN, seed_unknown)
-            .with(
+            .with_base(SEED_INPUT, seed_input)
+            .with_base(SEED_OUTSIDE, seed_outside)
+            .with_base(SEED_UNKNOWN, seed_unknown)
+            .with_base(
                 FORM_ATTRIBUTES,
                 Table::new(c)
                     .text("path", rows.attributes.iter().map(|r| r.0.clone()))
                     .text("kind", rows.attributes.iter().map(|r| r.1))
                     .opt_text("value", rows.attributes.iter().map(|r| r.2.clone()).collect())
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 FORM_RELATIONS,
                 Table::new(c)
                     .text("scope", rows.relations.iter().map(|r| r.0.clone()))
@@ -198,14 +197,14 @@ impl ConceptDriver for ModelFrames {
                     .text("kind", rows.relations.iter().map(|r| r.2))
                     .text("left", rows.relations.iter().map(|r| r.3.clone()))
                     .text("right", rows.relations.iter().map(|r| r.4.clone()))
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 FORM_SORTS,
-                Table::new(c).text("node", sorts.0).opt_text("above", sorts.1).build()?,
+                Table::new(c).text("node", sorts.0).opt_text("above", sorts.1).build_base()?,
             )
-            .with(STRUCTURE_NODES, nodes)
-            .with(STRUCTURE_EDGES, edges))
+            .with_base(STRUCTURE_NODES, nodes)
+            .with_base(STRUCTURE_EDGES, edges))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -286,7 +285,10 @@ impl ConceptDriver for ModelFrames {
                 return Err(refused(format!("a relation is scoped to `{scope}`, which is not a node of the Form")));
             }
             if !sort_rows.is_empty() {
-                let taxonomy = Taxonomy::from_frame(sort_rows.frame()).map_err(|e| refused(e.to_string()))?;
+                let hierarchy = Graph::from_edge_rows(
+                    sort_rows.text("node")?.into_iter().zip(sort_rows.opt_text("above")?),
+                ).map_err(|e| refused(e.to_string()))?;
+                let taxonomy = Taxonomy::from_dag(hierarchy).map_err(|e| refused(e.to_string()))?;
                 schema = MeaningSchema::from_parts(schema.entries().clone(), schema.relations().to_vec(), Some(taxonomy));
             }
             Some(schema)
@@ -300,10 +302,7 @@ impl ConceptDriver for ModelFrames {
         };
 
         // The essences.
-        let structures = FeatStructFrames::from_dataframes(
-            frames.get(STRUCTURE_NODES).expect("checked"),
-            frames.get(STRUCTURE_EDGES).expect("checked"),
-        )?;
+        let structures = FeatStructFrames::read_named(frames, c, STRUCTURE_NODES, STRUCTURE_EDGES)?;
         if let Some(other) = structures.struct_ids().into_iter().find(|id| id != SEED && id != ESSENCE) {
             return Err(refused(format!("a feature structure `{other}` is neither `{SEED}` nor `{ESSENCE}`")));
         }
@@ -459,7 +458,7 @@ const UNREADABLE: &str = "unreadable";
 fn seed_input_frames(
     concept: &str,
     standing: &Option<Result<SeedCheck, SeedReadError>>,
-) -> Result<(GDSDataFrame, GDSDataFrame, GDSDataFrame), FrameError> {
+) -> Result<(BaseFrame, BaseFrame, BaseFrame), FrameError> {
     let mut outside = (Vec::<u64>::new(), Vec::<String>::new(), Vec::<String>::new());
     let mut unknown = (Vec::<u64>::new(), Vec::<String>::new());
     let summary = match standing {
@@ -506,9 +505,9 @@ fn seed_input_frames(
         }
     };
     Ok((
-        summary.build()?,
-        Table::new(concept).u64("row", outside.0).text("value", outside.1).text("ground", outside.2).build()?,
-        Table::new(concept).u64("row", unknown.0).text("ground", unknown.1).build()?,
+        summary.build_base()?,
+        Table::new(concept).u64("row", outside.0).text("value", outside.1).text("ground", outside.2).build_base()?,
+        Table::new(concept).u64("row", unknown.0).text("ground", unknown.1).build_base()?,
     ))
 }
 
@@ -633,6 +632,7 @@ fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Resu
 
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataset::core::table::Rows;
     use super::*;
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
@@ -704,7 +704,7 @@ mod tests {
             outgoing("r", node("v").with_label("Meaning")).with_type("ALLOWS"),
         ]); a.name as attribute, v.value as meaning);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        let rows = Rows::of("model", "result", result.dataframe());
+        let rows = Rows::of_base("model", "result", &result);
         let pairs: BTreeSet<_> = rows.text("attribute").unwrap().into_iter()
             .zip(rows.text("meaning").unwrap()).collect();
         assert!(pairs.contains(&(s("subj.num"), s("sg"))));
@@ -713,7 +713,7 @@ mod tests {
             outgoing("r", node("p").with_label("Sort")).with_type("SUBTYPE_OF"),
         ]); s.name as sort, p.name as parent);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        let rows = Rows::of("model", "sorts", result.dataframe());
+        let rows = Rows::of_base("model", "sorts", &result);
         let edges: BTreeSet<_> = rows.text("sort").unwrap().into_iter()
             .zip(rows.text("parent").unwrap()).collect();
         // Taxonomy adds its universal `bot` sort above the authored root.
@@ -723,7 +723,7 @@ mod tests {
             outgoing("r", node("s").with_label("Sort")).with_type("LICENSES_SORT"),
         ]); a.name as attribute, s.name as sort);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        let rows = Rows::of("model", "licenses", result.dataframe());
+        let rows = Rows::of_base("model", "licenses", &result);
         assert_eq!(rows.text("attribute").unwrap(), ["pos"]);
         assert_eq!(rows.text("sort").unwrap(), ["word"]);
 
@@ -731,7 +731,7 @@ mod tests {
             outgoing("edge", node("a").with_label("Attribute")).with_type("RIGHT_OPERAND"),
         ]); r.name as scope, a.name as attribute);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        let rows = Rows::of("model", "operands", result.dataframe());
+        let rows = Rows::of_base("model", "operands", &result);
         let pairs: BTreeSet<_> = rows.text("scope").unwrap().into_iter()
             .zip(rows.text("attribute").unwrap()).collect();
         assert_eq!(pairs, [("", "subj.num"), ("", "num"), ("subj.agr", "subj.agr.strong")]
@@ -760,7 +760,7 @@ mod tests {
         let query = crate::gql_return!(matching(node("m").with_label("Model"), []);
             m.name as model, m.input as input, m.output as output);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        assert_eq!(Rows::of("model", "result", result.dataframe()).text("model").unwrap(), ["model:curation"]);
+        assert_eq!(Rows::of_base("model", "result", &result).text("model").unwrap(), ["model:curation"]);
         stored.schema = Some(MeaningSchema::new().atoms("empty", Vec::<String>::new()));
         let graph = ModelFrames::graph_sources(&stored.frames().unwrap(), "form").unwrap().collect_graph().unwrap();
         assert_eq!(graph.nodes().row_count(), 2);

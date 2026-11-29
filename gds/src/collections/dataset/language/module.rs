@@ -557,26 +557,14 @@ impl LanguageModule {
         let selection = selection.pinning(form)?;
         Self::ensure_current(&selection, corpus)?;
 
-        let annotations = corpus.annotations().dataframe();
-        let column = |name: &str| -> Result<Vec<String>, ModuleError> {
-            Ok(annotations
-                .get_column(name)
-                .map_err(CorpusError::from)?
-                .str()
-                .map_err(CorpusError::from)?
-                .into_iter()
-                .map(|value| value.unwrap_or_default().to_string())
-                .collect())
-        };
-        let (documents, layers, values) = (column("document")?, column("layer")?, column("value")?);
         let mut counts: BTreeMap<(String, String), usize> = BTreeMap::new();
         let mut seen = false;
-        for ((document, layer), value) in documents.iter().zip(&layers).zip(&values) {
-            if layer != form.layer() || !selection.documents.contains_key(document) {
+        for (document, value) in corpus.annotation_values(form.layer())? {
+            if !selection.documents.contains_key(&document) {
                 continue;
             }
             seen = true;
-            if let (Some(word), sort) = form.read_value(value) {
+            if let (Some(word), sort) = form.read_value(&value) {
                 if form.accepts(sort) {
                     *counts
                         .entry((word.to_string(), sort.to_string()))

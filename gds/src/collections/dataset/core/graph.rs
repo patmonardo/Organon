@@ -1358,9 +1358,8 @@ impl<N: Ord + Clone> Graph<N> {
 }
 
 impl Graph<String> {
-    /// The DAG as a table: one `(node, above)` row per edge, and `(root, null)` for
-    /// each root, in node order.
-    pub fn to_frame(&self) -> Result<GDSDataFrame, DagFrameError> {
+    /// One row per edge and one row with no parent per root, in node order.
+    pub(crate) fn edge_columns(&self) -> (Vec<String>, Vec<Option<String>>) {
         let mut nodes = Vec::new();
         let mut aboves: Vec<Option<String>> = Vec::new();
         for (node, set) in &self.above {
@@ -1373,6 +1372,26 @@ impl Graph<String> {
                 aboves.push(Some(above.clone()));
             }
         }
+        (nodes, aboves)
+    }
+
+    /// Rebuild a DAG from edge rows and root declarations.
+    pub(crate) fn from_edge_rows(
+        rows: impl IntoIterator<Item = (String, Option<String>)>,
+    ) -> Result<Self, DagError<String>> {
+        let mut graph = Self::new();
+        for (node, above) in rows {
+            match above {
+                Some(above) => graph.add_edge(node, above)?,
+                None => graph.add_node(node),
+            }
+        }
+        Ok(graph)
+    }
+
+    /// The DAG as a table of `(node, above)` rows.
+    pub fn to_frame(&self) -> Result<GDSDataFrame, DagFrameError> {
+        let (nodes, aboves) = self.edge_columns();
         let height = nodes.len();
         let frame = DataFrame::new(
             height,

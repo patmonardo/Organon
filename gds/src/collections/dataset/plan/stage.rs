@@ -9,6 +9,7 @@ use crate::collections::dataset::link::component::Link;
 use crate::collections::dataset::model::appropriateness::{
     unify_under, MeaningSchema, RealizedMeanings,
 };
+use crate::collections::dataset::model::component::realize_appearance;
 use crate::collections::dataset::model::seed::{
     check_seed, one_test, Evidence, SeedCheck, SeedReadError,
 };
@@ -170,7 +171,7 @@ impl Plan {
         let judgment_report =
             planned.analyze_judgments(essence, schema, &appearance, seed_input.as_ref());
         let end = appearance.table().fingerprint();
-        let realized = schema.map(|schema| schema.realized_in(appearance.table()));
+        let realized = schema.map(|schema| realize_appearance(schema, &base));
         let image = realize_image(essence, &planned.execution, &ImageOptions::default());
         let evidenced_essence = evidenced_essence(essence, &planned.execution, schema);
 

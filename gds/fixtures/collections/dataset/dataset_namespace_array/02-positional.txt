@@ -18,7 +18,7 @@ Series: 'vals' [i64]
 	7
 ]
 
-get(1)
+get(POSITION_INDEX)
 shape: (4,)
 Series: 'vals' [i64]
 [
@@ -27,3 +27,4 @@ Series: 'vals' [i64]
 	2
 	8
 ]
+

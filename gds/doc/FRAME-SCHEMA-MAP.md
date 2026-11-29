@@ -79,10 +79,26 @@ memory. Replacing an unrelated table preserves those paths. Content
 fingerprints and the current saved table schemas still describe appearances;
 this step does not persist a new execution history for every Object Frame.
 
+Corpus is the evidence Component of LogicFrame. Its object modules define
+source identity, document sections and spans, annotations and their provenance,
+layer Forms, and evidence artifacts. `corpus/component.rs` owns ingestion, the
+working text Dataset, revision, layer valuation, and the `provenance` and
+`layer_form` GQL views. `corpus/frames.rs` owns the six saved Object Frames
+and validates reconstruction. `FrameFolder` performs stage IO. A
+Corpus artifact has a separate BaseFrame builder and is outside the six saved
+Corpus tables.
+In memory, Corpus holds the source, document, and annotation BaseFrames directly
+and retains them through reconstruction. The working text Dataset still crosses the
+driver boundary as an appearance. The saved format remains Parquet appearances.
+
 `ConceptFrames::query::<D>(view, query, args)` is the shared GQL query entry.
+Use `FrameFolder::query_concept::<D>` to run the same query against a saved
+stage. The folder reopens named BaseFrames from their Parquet appearances and
+then delegates to the shared query entry. Model and Feature build their named
+Object Frames as BaseFrames and reconstruct them through the shared row reader.
 The driver validates reconstruction and supplies its Component-owned
 `graph_sources` interpretation. An arbitrary table does not automatically
-become a graph. FeatureFrames implements the first view, `dependencies`:
+become a graph. The Feature Component defines the `dependencies` view:
 Features are Nodes and their existing dependency edges are `DEPENDS_ON` Links.
 Admission/refusal fields remain properties, and isolated Features remain Nodes.
 Queries leave the Component's Object Frames unchanged. Inverse mutation of a

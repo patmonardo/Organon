@@ -1,4 +1,6 @@
-//! Persist the Feature decisions of one realized MetaFrame stage.
+//! Feature's Component driver for MetaFrame. Named BaseFrames carry its saved
+//! objects. FrameFolder persists their Node appearances. GQL reads the
+//! Component's declared views over validated state.
 //!
 //! [`FeatureFrames::from_materialization`] pairs each prepared Feature with
 //! the stage's admission or refusal. The [`ConceptDriver`] writes that record
@@ -27,13 +29,15 @@ use std::collections::HashMap;
 use std::collections::BTreeSet;
 
 use crate::collections::dataframe::pl::DataType;
-use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::core::graph::Graph;
+use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::feature::featstruct::{
     FeatDict, FeatList, FeatReentranceId, FeatStruct, FeatValue,
 };
+
+use super::component::dependency_sources;
 
 const FEATURES: &str = "features";
 const DEPENDENCIES: &str = "dependencies";
@@ -159,9 +163,10 @@ impl ConceptDriver for FeatureFrames {
             .iter()
             .filter_map(|r| r.mark.as_ref().map(|m| (r.name.as_str(), m)))
             .collect();
-        let (nodes, edges) = FeatStructFrames::from_structs(marks).to_dataframes()?;
+        let (nodes, edges) = FeatStructFrames::from_structs(marks).to_bases()?;
+        let (dependencies, providers) = self.dependencies.edge_columns();
         Ok(ConceptFrames::new()
-            .with(
+            .with_base(
                 FEATURES,
                 Table::new(c)
                     .positions("position", rows.len())
@@ -171,16 +176,17 @@ impl ConceptDriver for FeatureFrames {
                     .text("subject", rows.iter().map(|r| r.subject.clone()))
                     .text("status", rows.iter().map(|r| r.status.clone()))
                     .opt_text("ground", rows.iter().map(|r| r.ground.clone()).collect())
-                    .build()?,
+                    .build_base()?,
             )
-            .with(
+            .with_base(
                 DEPENDENCIES,
-                self.dependencies
-                    .to_frame()
-                    .map_err(|e| FrameError::refused(c, e.to_string()))?,
+                Table::new(c)
+                    .text("node", dependencies)
+                    .opt_text("above", providers)
+                    .build_base()?,
             )
-            .with(MARK_NODES, nodes)
-            .with(MARK_EDGES, edges))
+            .with_base(MARK_NODES, nodes)
+            .with_base(MARK_EDGES, edges))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -193,10 +199,7 @@ impl ConceptDriver for FeatureFrames {
         let (modalities, requirements) = (table.text("modality")?, table.text("requirement")?);
         let subjects = table.text("subject")?;
         let (statuses, grounds) = (table.text("status")?, table.opt_text("ground")?);
-        let marks = FeatStructFrames::from_dataframes(
-            frames.get(MARK_NODES).expect("checked"),
-            frames.get(MARK_EDGES).expect("checked"),
-        )?;
+        let marks = FeatStructFrames::read_named(frames, c, MARK_NODES, MARK_EDGES)?;
 
         // Each decision row names its optional mark. The two mark tables
         // can be empty even when the stage has Features.
@@ -239,7 +242,10 @@ impl ConceptDriver for FeatureFrames {
         if let Some(stray) = marks.struct_ids().into_iter().find(|id| !known.contains(id.as_str())) {
             return Err(refused(format!("there is a mark for `{stray}`, which is not a Feature")));
         }
-        let dependencies = Graph::from_frame(frames.get(DEPENDENCIES).expect("checked")).map_err(|e| refused(e.to_string()))?;
+        let rows = frames.rows(c, DEPENDENCIES)?;
+        let dependencies =
+            Graph::from_edge_rows(rows.text("node")?.into_iter().zip(rows.opt_text("above")?))
+                .map_err(|e| refused(e.to_string()))?;
         if let Some(stray) = dependencies.nodes().find(|node| !known.contains(node.as_str())) {
             return Err(refused(format!("a dependency names `{stray}`, which is not a Feature")));
         }
@@ -253,8 +259,6 @@ impl ConceptDriver for FeatureFrames {
         frames: &ConceptFrames,
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-        use crate::collections::dataframe::{col, concat_str, lit};
-        use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
         if view == "marks" {
             return FeatStructFrames::graph_sources(frames, Self::CONCEPT, MARK_NODES, MARK_EDGES);
         }
@@ -265,24 +269,7 @@ impl ConceptDriver for FeatureFrames {
         let frame = |name: &str| frames.base(name).ok_or_else(|| FrameError::MissingFrame {
             concept: Self::CONCEPT.into(), frame: name.into(),
         });
-        // Query the stored appearances. An Object Frame's retained Path is
-        // execution evidence, not an instruction to refresh the Component.
-        let nodes = frame(FEATURES)?.dataframe().lazy().with_columns_exprs(vec![
-            col("name").alias("id"), lit("Feature").alias("label"),
-        ]);
-        let links = frame(DEPENDENCIES)?.dataframe().lazy()
-            .filter(col("above").is_not_null())
-            .with_columns_exprs(vec![
-                // Length-prefix the first name so arbitrary names cannot
-                // collide when their directed endpoint pair is encoded.
-                concat_str(&[
-                    col("node").str().len_bytes().cast(DataType::String),
-                    lit(":"), col("node"), col("above"),
-                ], "", false).alias("id"),
-                col("node").alias("source"), col("above").alias("target"),
-                lit("DEPENDS_ON").alias("kind"),
-            ]);
-        Ok(GraphSources::new(NodeSource::from_lazy(nodes)?, LinkSource::from_lazy(links)?))
+        dependency_sources(frame(FEATURES)?, frame(DEPENDENCIES)?)
     }
 }
 
@@ -837,7 +824,7 @@ impl FeatStructFrames {
             GraphSources, LinkSource, NodeSource,
         };
         let table = |name: &str| {
-            frames.get(name).ok_or_else(|| FrameError::MissingFrame {
+            frames.base(name).ok_or_else(|| FrameError::MissingFrame {
                 concept: concept.into(),
                 frame: name.into(),
             })
@@ -855,11 +842,11 @@ impl FeatStructFrames {
                 false,
             )
         };
-        let nodes = table(node_table)?.lazy().with_columns_exprs(vec![
+        let nodes = table(node_table)?.scan_appearance().with_columns_exprs(vec![
             id("node_id").alias("id"),
             lit("FeatStructNode").alias("label"),
         ]);
-        let links = table(edge_table)?.lazy().with_columns_exprs(vec![
+        let links = table(edge_table)?.scan_appearance().with_columns_exprs(vec![
             id("child_node_id").alias("id"),
             id("parent_node_id").alias("source"),
             id("child_node_id").alias("target"),
@@ -964,8 +951,13 @@ impl FeatStructFrames {
         ]
     }
 
-    /// The two DataFrames: `(nodes, edges)`.
-    pub fn to_dataframes(&self) -> Result<(GDSDataFrame, GDSDataFrame), FrameError> {
+    /// The two feature structure tables as BaseFrames.
+    pub fn to_bases(&self) -> Result<(BaseFrame, BaseFrame), FrameError> {
+        let (nodes, edges) = self.tables();
+        Ok((nodes.build_base()?, edges.build_base()?))
+    }
+
+    fn tables(&self) -> (Table, Table) {
         let c = "feature structure";
         let nodes = self.nodes.rows();
         let nodes = Table::new(c)
@@ -978,8 +970,7 @@ impl FeatStructFrames {
             .opt_u64("range_start", nodes.iter().map(|r| r.range_start.map(|v| v as u64)).collect())
             .opt_u64("range_end", nodes.iter().map(|r| r.range_end.map(|v| v as u64)).collect())
             .opt_text("variable", nodes.iter().map(|r| r.variable.clone()).collect())
-            .opt_u64("reentrance_id", nodes.iter().map(|r| r.reentrance_id).collect())
-            .build()?;
+            .opt_u64("reentrance_id", nodes.iter().map(|r| r.reentrance_id).collect());
         let edges = self.edges.rows();
         let edges = Table::new(c)
             .text("struct_id", edges.iter().map(|r| r.struct_id.clone()))
@@ -987,15 +978,20 @@ impl FeatStructFrames {
             .text("edge_kind", edges.iter().map(|r| r.edge_kind.clone()))
             .opt_text("edge_label", edges.iter().map(|r| r.edge_label.clone()).collect())
             .opt_u64("edge_index", edges.iter().map(|r| r.edge_index.map(|v| v as u64)).collect())
-            .u64("child_node_id", edges.iter().map(|r| r.child_node_id).collect())
-            .build()?;
-        Ok((nodes, edges))
+            .u64("child_node_id", edges.iter().map(|r| r.child_node_id).collect());
+        (nodes, edges)
     }
 
-    /// The structures from their two DataFrames (the columns must be those of [`FeatStructFrames::schemas`]; check them first).
-    pub fn from_dataframes(nodes: &GDSDataFrame, edges: &GDSDataFrame) -> Result<Self, FrameError> {
-        let c = "feature structure";
-        let (n, e) = (Rows::of(c, "nodes", nodes), Rows::of(c, "edges", edges));
+    pub(crate) fn read_named(
+        frames: &ConceptFrames,
+        concept: &str,
+        nodes: &str,
+        edges: &str,
+    ) -> Result<Self, FrameError> {
+        Self::from_rows(frames.rows(concept, nodes)?, frames.rows(concept, edges)?)
+    }
+
+    fn from_rows(n: Rows<'_>, e: Rows<'_>) -> Result<Self, FrameError> {
         let mut out = Self::default();
         let (struct_id, node_id, kind) = (n.text("struct_id")?, n.u64("node_id")?, n.text("kind")?);
         let (text, number, boolean) = (n.opt_text("text_value")?, n.opt_i64("number_value")?, n.opt_bool("bool_value")?);
@@ -1114,15 +1110,16 @@ mod tests {
     }
 
     #[test]
-    fn several_structures_share_two_dataframes_and_come_back_by_their_struct_id() {
+    fn several_structures_share_two_baseframes_and_come_back_by_their_struct_id() {
         let (one, two) = (rich(), FeatStruct::Dict(FeatDict::new()));
         let frames = FeatStructFrames::from_structs([("seed", &one), ("essence", &two)]);
-        let (nodes, edges) = frames.to_dataframes().expect("dataframes");
+        let (nodes, edges) = frames.to_bases().expect("baseframes");
+        let frames = ConceptFrames::new().with_base("n", nodes).with_base("e", edges);
         for schema in FeatStructFrames::schemas("n", "e") {
-            let frame = if schema.name() == "n" { &nodes } else { &edges };
-            schema.check(frame).expect("the declared shape");
+            frames.require("feature structure", &schema).expect("the declared shape");
         }
-        let back = FeatStructFrames::from_dataframes(&nodes, &edges).expect("read back");
+        let back = FeatStructFrames::read_named(&frames, "feature structure", "n", "e")
+            .expect("read back");
         assert_eq!(back.struct_ids(), ["seed", "essence"]);
         assert_eq!(back.get("seed").unwrap(), Some(one));
         assert_eq!(back.get("essence").unwrap(), Some(two));

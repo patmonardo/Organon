@@ -1,13 +1,19 @@
 //! Corpus witnesses, annotation provenance and Layer Forms in GQL.
 //! Layer: Kernel, serving LogicFrame. Target: conceptual validity grounded in Corpus evidence.
 //! cargo run -p gds --example dataset_lf_corpus_gql
-use gds::collections::dataframe::lit;
+use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    core::{frame::ConceptDriver, taxonomy::Taxonomy},
+    base_frame::gql_ir::AstNode,
+    core::{folder::FrameFolder, taxonomy::Taxonomy},
     corpus::{Corpus, CorpusFrames, LayerForm, ValueReading},
     dsl::functions::graph::{gql_col, matching, node, outgoing},
+    feature::Feature,
     language::{tagger::LookupTagger, tokenizer::WhitespaceTokenizer},
-    model::MeaningSchema,
+    logic_frame::{LogicFrame, LogicFrameComponent},
+    meta_frame::MetaFrame,
+    model::{MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView},
+    plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+    BaseFrame,
 };
 use gds::gql_return;
 use std::collections::HashMap;
@@ -62,30 +68,55 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Equal values from distinct annotators remain distinct Annotation Objects.");
     println!("Each carries document, span, value, layer, annotator, guideline and derivation.\n");
 
-    println!("4. Ask Corpus's adapter for its existing six Object Frames.");
-    let component = CorpusFrames::new(corpus, vec![layer]);
-    let frames = component.frames()?;
+    println!("4. Pass the evidence through MetaFrame into LogicFrame.");
+    let meta = MetaFrame::build(
+        ModelSpec {
+            id: ModelId("model:corpus-gql".into()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Features,
+            output: ModelView::Features,
+            description: None,
+        },
+        None,
+        vec![JudgmentInput::contingent(Feature::additive("chars", col("text").str().len_chars()))],
+        Plan::from_dataset(corpus.dataset().clone()),
+    )?.with_schema(model_form);
+    let frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?
+        .with_layer_form(layer);
+    let frames = frame.component_frames(LogicFrameComponent::Corpus)?;
     for (name, base) in frames.bases() {
         println!("  {name}: {} row(s), held in a BaseFrame", base.row_count());
     }
-    println!(
-        "The provenance view connects Corpus, Source, Document, Annotation and Layer Objects."
-    );
-    println!(
-        "Working text, extra Feature columns and tagset edges remain in their original Frames.\n"
-    );
+    assert!(frame.corpus().dataset().column_names().iter().any(|name| name == "chars"));
 
+    println!("\n5. Query the live Corpus through Oculus GQL.");
+    let live = inspect(|view, query| {
+        Ok(frame.query_component(LogicFrameComponent::Corpus, view, query, None)?)
+    })?;
+    println!("\n6. Reopen the stage and ask the same questions.");
+    let path = std::env::temp_dir().join(format!("organon-corpus-gql-{}", uuid::Uuid::new_v4()));
+    let slot = FrameFolder::open(&path)?.write_logic_frame(&frame)?;
+    let reopened = FrameFolder::open(&path)?;
+    reopened.verify()?;
+    let saved = inspect(|view, query| {
+        Ok(reopened.query_concept::<CorpusFrames>("lf", slot, view, query, None)?)
+    })?;
+    assert_eq!(live, saved);
+    println!("All five query results match after reopening. Saved stage: {}", path.display());
+    Ok(())
+}
+
+fn inspect(
+    query_corpus: impl Fn(&str, AstNode) -> Result<BaseFrame, Box<dyn std::error::Error>>,
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let mut results = Vec::new();
     println!("MATCH (d:Document)-[:GROUNDED_IN]->(s:Source) RETURN d.fileid, s.hash, s.len\n");
     let query = gql_return!(matching(node("d").with_label("Document"), [
         outgoing("r", node("s").with_label("Source")).with_type("GROUNDED_IN"),
     ]); d.fileid as document, s.hash as source_hash, s.len as source_bytes);
-    println!(
-        "{}",
-        frames
-            .query::<CorpusFrames>("provenance", query, None)?
-            .dataframe()
-            .dataframe()
-    );
+    let result = query_corpus("provenance", query)?;
+    println!("{}", result.dataframe().dataframe());
+    results.push(result.fingerprint());
 
     println!("\nMATCH (d:Document)-[:HAS_ANNOTATION]->(a:Annotation)");
     println!("WHERE a.value = 'dog/NN' RETURN d.fileid, a.value, a.annotator, a.span_start, a.span_end\n");
@@ -94,7 +125,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]).where_expr(gql_col("a", "value").eq(lit("dog/NN")));
         d.fileid as document, a.value as value, a.annotator as annotator,
         a.span_start as start, a.span_end as end, a.span_unit as unit);
-    let spans = frames.query::<CorpusFrames>("provenance", query, None)?;
+    let spans = query_corpus("provenance", query)?;
+    results.push(spans.fingerprint());
     println!("{}", spans.dataframe().dataframe());
     let start = spans.node().property("start")?;
     let end = spans.node().property("end")?;
@@ -107,24 +139,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         value = gql_col("a", "value"), annotator = gql_col("a", "annotator"),
         layer = gql_col("l", "name"), licensed = gql_col("l", "licensed"),
         same_guideline = gql_col("a", "guideline_version").eq(gql_col("l", "guideline_version")));
-    println!(
-        "{}",
-        frames
-            .query::<CorpusFrames>("provenance", query, None)?
-            .dataframe()
-            .dataframe()
-    );
+    let result = query_corpus("provenance", query)?;
+    println!("{}", result.dataframe().dataframe());
+    results.push(result.fingerprint());
     println!("IN_LAYER records membership; a matching pin does not by itself validate an annotation's value.");
 
-    println!("\n5. Follow an annotation into the current layer's tagset.");
-    let fingerprint = frames.fingerprint();
+    println!("\nFollow an annotation into the current layer's tagset.");
     let query = gql_return!(matching(node("a").with_label("Annotation"), [
         outgoing("r", node("s").with_label("Sort")).with_type("READS_AS"),
         outgoing("p", node("parent").with_label("Sort")).with_type("SUBTYPE_OF"),
     ]).where_expr(gql_col("a", "value").eq(lit("dog/NN")));
         a.document as document, a.annotator as annotator, a.value as annotation,
         s.name as read_sort, parent.name as direct_supersort);
-    let result = frames.query::<CorpusFrames>("layer_form", query, None)?;
+    let result = query_corpus("layer_form", query)?;
+    results.push(result.fingerprint());
     assert_eq!(result.row_count(), 4);
     assert!(result
         .node()
@@ -136,7 +164,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let query = gql_return!(matching(node("layer").with_label("Layer"), [
         outgoing("r", node("sort").with_label("Sort")).with_type("LICENSES_SORT"),
     ]); layer.name as layer, sort.name as licensed_sort);
-    let result = frames.query::<CorpusFrames>("layer_form", query, None)?;
+    let result = query_corpus("layer_form", query)?;
+    results.push(result.fingerprint());
     println!(
         "Declared licensing sort:\n{}",
         result.dataframe().dataframe()
@@ -145,26 +174,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         result.node().property("licensed_sort")?.str()?.get(0),
         Some("word")
     );
-    assert_eq!(frames.fingerprint(), fingerprint);
     println!("READS_AS uses the current Layer Form's reading. Corpus valuation checks licensing and reports guideline currency separately.");
-
-    println!("\n6. Reconstruct Corpus and its layer Forms from those same Frames.");
-    let restored = CorpusFrames::from_frames(&frames)?;
-    println!(
-        "Restored: {} Documents, {} Sources, {} Annotations, {} declared layer Form(s).",
-        restored.corpus.document_count(),
-        restored.corpus.source_count(),
-        restored.corpus.annotation_count(),
-        restored.layers.len()
-    );
-    let valuation = restored.corpus.layer_valuation(&restored.layers[0])?;
-    println!(
-        "Existing layer valuation reports stale guidelines: {:?}",
-        valuation.stale_guidelines()
-    );
-    println!("Corpus still owns the judgments. GQL provides a view of its existing records.");
-    println!("The query projection builds in-memory tables; it does not modify the Object Frames.");
-    println!("core/frame and core/folder continue to provide their existing services.");
-    println!("No folder was opened and no files were saved by this walkthrough.");
-    Ok(())
+    Ok(results)
 }
