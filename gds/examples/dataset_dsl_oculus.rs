@@ -136,6 +136,10 @@ fn evaluate(
     .with_schema(form.clone());
     let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
     let target = frame.structure_from_feature("is_dog")?;
+    let interpretation = target.interpret_unary("Dog")?;
+    for sentence in ["exists x.Dog(x)", "all x.Dog(x)"] {
+        println!("{sentence}: {}", Logic::satisfies_unary(&interpretation, sentence)?);
+    }
     let mammal = Structure::new(
         parse_featstruct("[text='mammal']").map_err(|error| error.message().to_owned())?,
     );

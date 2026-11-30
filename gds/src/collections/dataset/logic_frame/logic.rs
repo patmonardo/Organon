@@ -912,6 +912,28 @@ mod tests {
         .with_schema(form.build().unwrap());
         let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
         let target = frame.structure_from_feature("is_dog").unwrap();
+        let interpretation = target.interpret_unary("Dog").unwrap();
+        assert_eq!(interpretation.judgment().feature, "is_dog");
+        assert_eq!(interpretation.selection().documents().len(), 3);
+        assert!(Logic::satisfies_unary(&interpretation, "exists x.Dog(x)").unwrap());
+        assert!(Logic::satisfies_unary(&interpretation, "exists x.-Dog(x)").unwrap());
+        assert!(!Logic::satisfies_unary(&interpretation, "all x.Dog(x)").unwrap());
+        assert!(Logic::satisfies_unary(&interpretation, "Dog(x)").is_err());
+        assert!(Logic::satisfies_unary(
+            &interpretation,
+            "exists x.(Dog(x) | Cat(x))",
+        ).is_err());
+
+        let mut incomplete = interpretation.judgment().clone();
+        incomplete.values.insert("doc/1".into(), None);
+        let incomplete = Structure::from_realized_feature(
+            None, incomplete, interpretation.selection().clone(),
+        );
+        assert!(matches!(
+            incomplete.interpret_unary("Dog"),
+            Err(crate::collections::dataset::language::InterpretationError::Undetermined(id))
+                if id == "doc/1"
+        ));
         let schema = frame.dyad().determination().schema().unwrap();
         let mammal = Structure::new(parse_featstruct("[text='mammal']").unwrap());
         assert_eq!(Logic::evaluate_structure(schema, &target, &mammal), Ok(target.clone()));

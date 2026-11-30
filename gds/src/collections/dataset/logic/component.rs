@@ -6,9 +6,12 @@ use super::{Calculus, ConsequenceError, FirstOrder, Formula, LogicAdmission, Pro
 use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::LanguageModule;
-use crate::collections::dataset::language::{Language, Structure};
+use crate::collections::dataset::language::{Language, Structure, UnaryInterpretation};
 use crate::collections::dataset::model::appropriateness::{unify_under, Inappropriate, MeaningSchema};
-use crate::ml::nlp::sem::logic::LogicParser;
+use crate::ml::nlp::sem::{
+    evaluate::{Assignment, EvalError},
+    logic::{parse, Expression, LogicParser, Variable as LogicVariable},
+};
 
 /// The modules admitted in dependency order, and the typed edges among them.
 #[derive(Debug, Clone)]
@@ -29,6 +32,28 @@ pub enum StructureRefusal {
 }
 
 impl Logic {
+    /// Check a closed sentence in the language of one unary predicate and equality.
+    pub fn satisfies_unary(
+        interpretation: &UnaryInterpretation<'_>,
+        sentence: &str,
+    ) -> Result<bool, EvalError> {
+        let sentence = parse(sentence).map_err(|error| EvalError::ParseError(error.to_string()))?;
+        if !sentence.free().is_empty() {
+            return Err(EvalError::NotApplicable("expected a closed sentence".into()));
+        }
+        if !in_unary_language(&sentence, interpretation.predicate()) {
+            return Err(EvalError::NotApplicable(format!(
+                "expected a first-order sentence over unary predicate `{}` and equality",
+                interpretation.predicate()
+            )));
+        }
+        let model = interpretation.model();
+        model
+            .satisfy(&sentence, &Assignment::new(model.domain().clone()))?
+            .as_bool()
+            .ok_or_else(|| EvalError::NotApplicable("expected a truth value".into()))
+    }
+
     /// Evaluate the compatibility of two Structures under the Model's Form.
     pub fn evaluate_structure(
         form: &MeaningSchema,
@@ -88,5 +113,28 @@ impl Logic {
             .filter(|formula| formula.parsed())
             .map(|formula| reading.prove(formula, &[], calculus))
             .collect()
+    }
+}
+
+fn in_unary_language(sentence: &Expression, predicate: &str) -> bool {
+    use Expression::*;
+
+    let individual = |term: &Expression| {
+        matches!(term, Variable(v) if LogicVariable::is_individual_name(v.name()))
+    };
+    match sentence {
+        Application(head, term) => {
+            matches!(head.as_ref(), Constant(name) if name == predicate) && individual(term)
+        }
+        Equality(left, right) => individual(left) && individual(right),
+        All(var, body) | Exists(var, body) => {
+            LogicVariable::is_individual_name(var.name())
+                && in_unary_language(body, predicate)
+        }
+        Negated(body) => in_unary_language(body, predicate),
+        And(left, right) | Or(left, right) | Imp(left, right) | Iff(left, right) => {
+            in_unary_language(left, predicate) && in_unary_language(right, predicate)
+        }
+        _ => false,
     }
 }
