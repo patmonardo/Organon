@@ -42,6 +42,16 @@ pub struct BellmanFordConfig {
 
     /// Concurrency level for parallel processing
     pub concurrency: usize,
+
+    /// Relationship property used as edge weight. Absent means unweighted:
+    /// every relationship costs 1.0.
+    #[serde(
+        default,
+        alias = "relationshipWeightProperty",
+        alias = "relationship_weight_property",
+        alias = "weightProperty"
+    )]
+    pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
     #[serde(default, alias = "relationshipTypes")]
     pub relationship_types: Vec<String>,
@@ -57,6 +67,7 @@ impl Default for BellmanFordConfig {
             track_negative_cycles: true,
             track_paths: true,
             concurrency: 4,
+            weight_property: None,
             relationship_types: vec![],
             direction: BellmanDirection::Outgoing.as_str().to_string(),
         }
@@ -326,7 +337,8 @@ define_algorithm_spec! {
             config.track_negative_cycles,
             config.track_paths,
             config.concurrency
-        );
+        )
+        .with_weighted(config.weight_property.is_some());
 
         let mut computation = BellmanFordComputationRuntime::new(
             config.source_node,
@@ -343,8 +355,17 @@ define_algorithm_spec! {
             BellmanDirection::Outgoing => Orientation::Natural,
             BellmanDirection::Incoming => Orientation::Reverse,
         };
+        let selector_types = if rel_types.is_empty() {
+            graph_store.relationship_types()
+        } else {
+            rel_types.clone()
+        };
+        let selectors: std::collections::HashMap<RelationshipType, String> = selector_types
+            .iter()
+            .filter_map(|t| config.weight_property.clone().map(|name| (t.clone(), name)))
+            .collect();
         let graph = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, orientation)
+            .get_graph_with_types_selectors_and_orientation(&selector_types, &selectors, orientation)
             .map_err(|e| AlgorithmError::InvalidGraph(
                 format!("Failed to obtain graph view: {}", e)
             ))?;
@@ -459,6 +480,7 @@ mod tests {
             track_negative_cycles: true,
             track_paths: true,
             concurrency: 0,
+            weight_property: None,
             relationship_types: vec![],
             direction: BellmanDirection::Outgoing.as_str().to_string(),
         };

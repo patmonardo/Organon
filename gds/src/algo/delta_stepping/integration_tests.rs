@@ -50,7 +50,7 @@ fn test_delta_stepping_config_validation() {
     // so we'll test the config validation directly instead
     let invalid_config = DeltaSteppingConfig {
         source_node: mapped_node_id(0),
-        weight_property: "weight".to_string(),
+        weight_property: None,
         delta: 0.0,
         concurrency: 4,
         store_predecessors: true,
@@ -74,7 +74,7 @@ fn test_delta_stepping_java_config_aliases() {
     .unwrap();
 
     assert_eq!(config.source_node, mapped_node_id(4));
-    assert_eq!(config.weight_property, "travelTime");
+    assert_eq!(config.weight_property.as_deref(), Some("travelTime"));
     assert_eq!(config.delta, 3.0);
     assert_eq!(config.concurrency, 2);
     assert!(!config.store_predecessors);
@@ -96,7 +96,7 @@ fn test_delta_stepping_algorithm_spec_parses_and_validates_config() {
         .unwrap();
     let config: DeltaSteppingConfig = serde_json::from_value(parsed).unwrap();
     assert_eq!(config.source_node, mapped_node_id(4));
-    assert_eq!(config.weight_property, "weight");
+    assert_eq!(config.weight_property, None);
     assert!(!config.store_predecessors);
     assert!(config.relationship_types.is_empty());
     assert_eq!(config.direction, "outgoing");

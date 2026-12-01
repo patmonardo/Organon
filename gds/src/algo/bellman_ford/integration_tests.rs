@@ -52,6 +52,7 @@ fn test_bellman_ford_config_validation() {
         track_negative_cycles: true,
         track_paths: true,
         concurrency: 0,
+        weight_property: None,
         relationship_types: vec![],
         direction: "outgoing".to_string(),
     };

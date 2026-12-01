@@ -28,6 +28,9 @@ pub struct AStarStorageRuntime {
     // Optional bound property value accessors (preferred over mock)
     lat_values: Option<Arc<dyn NodePropertyValues>>,
     lon_values: Option<Arc<dyn NodePropertyValues>>,
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    pub weighted: bool,
 }
 
 impl AStarStorageRuntime {
@@ -48,6 +51,7 @@ impl AStarStorageRuntime {
             coordinate_cache: HashMap::new(),
             lat_values: None,
             lon_values: None,
+            weighted: true,
         }
     }
 
@@ -68,7 +72,15 @@ impl AStarStorageRuntime {
             coordinate_cache: HashMap::new(),
             lat_values: Some(lat_values),
             lon_values: Some(lon_values),
+            weighted: true,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compute A* path using Dijkstra with a Haversine heuristic.
@@ -146,6 +158,7 @@ impl AStarStorageRuntime {
 
         let heuristic = self.haversine_heuristic()?;
         let mut dijkstra_storage = DijkstraStorageRuntime::new(self.source_node, false, 1, true)
+            .with_weighted(self.weighted)
             .with_heuristic_function(heuristic);
         let mut dijkstra_computation =
             DijkstraComputationRuntime::new(self.source_node, false, 1, true);

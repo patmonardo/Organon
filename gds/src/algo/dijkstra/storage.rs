@@ -36,6 +36,10 @@ pub struct DijkstraStorageRuntime {
     /// Whether to use heuristic function (for A* behavior)
     pub use_heuristic: bool,
 
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    pub weighted: bool,
+
     /// Relationship filter (Java: `RelationshipFilter`) applied during relaxation.
     ///
     /// Signature: `(source_node, target_node, relationship_id) -> bool`.
@@ -64,9 +68,17 @@ impl DijkstraStorageRuntime {
             track_relationships,
             concurrency,
             use_heuristic,
+            weighted: true,
             relationship_filter: Box::new(|_, _, _| true),
             heuristic_function: None,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compose an additional relationship filter.
@@ -448,7 +460,8 @@ impl DijkstraStorageRuntime {
                 } else {
                     cursor.target_id()
                 };
-                out.push((target_node, cursor.weight(), relationship_id));
+                let weight = if self.weighted { cursor.weight() } else { 1.0 };
+                out.push((target_node, weight, relationship_id));
             }
             return Ok(out);
         }

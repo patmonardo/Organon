@@ -36,7 +36,7 @@ pub struct AllShortestPathsRow {
 /// - weighted: false
 /// - relationship_types: all
 /// - direction: "outgoing"
-/// - weight_property: "weight"
+/// - weight_property: none (unweighted: every relationship costs 1.0)
 /// - concurrency: 4
 /// - max_results: None
 pub struct AllShortestPathsBuilder<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
@@ -44,7 +44,7 @@ pub struct AllShortestPathsBuilder<Store: GraphStoreRead + ?Sized = DefaultGraph
     weighted: bool,
     relationship_types: Vec<String>,
     direction: String,
-    weight_property: String,
+    weight_property: Option<String>,
     concurrency: usize,
     max_results: Option<usize>,
     /// Progress tracking components
@@ -65,7 +65,7 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
             weighted: false,
             relationship_types: vec![],
             direction: "outgoing".to_string(),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             concurrency: 4,
             max_results: None,
             task_registry_factory: None,
@@ -94,7 +94,7 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
     /// Only used when weighted=true.
     /// Default: "weight"
     pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = property.to_string();
+        self.weight_property = Some(property.to_string());
         self
     }
 
@@ -220,7 +220,7 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.weight_property.clone()))
+            .filter_map(|t| self.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
         let graph_view = self
@@ -232,7 +232,8 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
             graph_view.as_ref(),
             algorithm_type,
             self.concurrency,
-        );
+        )
+        .with_weighted(self.weight_property.is_some());
 
         let mut computation = AllShortestPathsComputationRuntime::new();
 
@@ -433,7 +434,7 @@ mod tests {
         assert!(!builder.weighted);
         assert!(builder.relationship_types.is_empty());
         assert_eq!(builder.direction, "outgoing");
-        assert_eq!(builder.weight_property, "weight");
+        assert_eq!(builder.weight_property, None);
         assert_eq!(builder.concurrency, 4);
         assert!(builder.max_results.is_none());
     }

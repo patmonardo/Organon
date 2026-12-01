@@ -51,6 +51,10 @@ pub struct DeltaSteppingStorageRuntime {
 
     /// Whether to store predecessors for path reconstruction
     pub store_predecessors: bool,
+
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    pub weighted: bool,
 }
 
 impl DeltaSteppingStorageRuntime {
@@ -68,7 +72,15 @@ impl DeltaSteppingStorageRuntime {
             delta,
             concurrency,
             store_predecessors,
+            weighted: true,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compute Delta Stepping shortest paths
@@ -433,7 +445,11 @@ impl DeltaSteppingStorageRuntime {
                 Self::ensure_running(termination_flag)?;
                 scanned_relationships += 1;
                 let neighbor = cursor.target_id();
-                let weight = cursor.property();
+                let weight = if self.weighted {
+                    cursor.property()
+                } else {
+                    1.0
+                };
                 Self::validate_node_in_graph(neighbor, node_count, "target")?;
                 Self::validate_edge_weight(*node_id, neighbor, weight)?;
 

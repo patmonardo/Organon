@@ -31,7 +31,7 @@ use crate::task::progress::{ProgressTracker, TaskProgressTracker, TaskRegistryFa
 pub struct DeltaSteppingFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: DeltaSteppingConfig,
-    weight_property: String,
+    weight_property: Option<String>,
     /// Progress tracking components
     task_registry_factory: Option<Box<dyn TaskRegistryFactory>>,
     user_log_registry_factory: Option<Box<dyn TaskRegistryFactory>>, // Placeholder for now
@@ -46,7 +46,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
     /// Defaults:
     /// - source: None (must be set)
     /// - delta: 1.0
-    /// - weight_property: "weight"
+    /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - relationship_types: all types
     /// - direction: "outgoing"
     /// - store_predecessors: true
@@ -55,7 +55,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         Self {
             graph_store,
             config: DeltaSteppingConfig::default(),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             task_registry_factory: None,
             user_log_registry_factory: None,
         }
@@ -108,8 +108,8 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
     }
 
     pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = property.to_string();
-        self.config.weight_property = property.to_string();
+        self.weight_property = Some(property.to_string());
+        self.config.weight_property = Some(property.to_string());
         self
     }
 
@@ -150,7 +150,11 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(AlgorithmError::Execution(
                 "weight_property cannot be empty".to_string(),
             ));
@@ -212,7 +216,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.weight_property.clone()))
+            .filter_map(|t| self.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
         let graph_view = self
@@ -225,7 +229,8 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
             self.config.delta,
             self.config.concurrency,
             self.config.store_predecessors,
-        );
+        )
+        .with_weighted(self.weight_property.is_some());
 
         let mut computation = DeltaSteppingComputationRuntime::new(
             source_node,
@@ -418,8 +423,8 @@ mod tests {
     fn builder_weight_property_syncs_config() {
         let builder = DeltaSteppingBuilder::new(store()).weight_property("cost");
 
-        assert_eq!(builder.weight_property, "cost");
-        assert_eq!(builder.config.weight_property, "cost");
+        assert_eq!(builder.weight_property.as_deref(), Some("cost"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("cost"));
     }
 
     #[test]
@@ -434,17 +439,17 @@ mod tests {
 
         let builder = DeltaSteppingBuilder::from_spec_json(store(), &raw_config).unwrap();
 
-        assert_eq!(builder.weight_property, "distance");
-        assert_eq!(builder.config.weight_property, "distance");
+        assert_eq!(builder.weight_property.as_deref(), Some("distance"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("distance"));
 
         let updated = DeltaSteppingConfig {
-            weight_property: "duration".to_string(),
+            weight_property: Some("duration".to_string()),
             ..builder.config.clone()
         };
         let builder = builder.with_spec_config(updated).unwrap();
 
-        assert_eq!(builder.weight_property, "duration");
-        assert_eq!(builder.config.weight_property, "duration");
+        assert_eq!(builder.weight_property.as_deref(), Some("duration"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("duration"));
     }
 
     #[test]

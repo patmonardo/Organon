@@ -46,6 +46,9 @@ pub struct AllShortestPathsStorageRuntime<'a> {
     algorithm_type: AlgorithmType,
     /// Number of parallel workers
     concurrency: usize,
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    weighted: bool,
 }
 
 impl<'a> AllShortestPathsStorageRuntime<'a> {
@@ -59,7 +62,15 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
             graph,
             algorithm_type,
             concurrency,
+            weighted: true,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compute shortest paths from a source node
@@ -324,6 +335,14 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
         }
     }
 
+    fn weight_of(&self, weight: f64) -> f64 {
+        if self.weighted {
+            weight
+        } else {
+            1.0
+        }
+    }
+
     fn get_neighbors_with_weights(
         &self,
         node_id: MappedNodeId,
@@ -334,25 +353,25 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
             1 => self
                 .graph
                 .stream_inverse_relationships_weighted(node_id, fallback)
-                .map(|cursor| (cursor.target_id(), cursor.weight()))
+                .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight())))
                 .collect(),
             2 => {
                 let mut out: Vec<(MappedNodeId, f64)> = self
                     .graph
                     .stream_relationships_weighted(node_id, fallback)
-                    .map(|cursor| (cursor.target_id(), cursor.weight()))
+                    .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight())))
                     .collect();
                 out.extend(
                     self.graph
                         .stream_inverse_relationships_weighted(node_id, fallback)
-                        .map(|cursor| (cursor.target_id(), cursor.weight())),
+                        .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight()))),
                 );
                 out
             }
             _ => self
                 .graph
                 .stream_relationships_weighted(node_id, fallback)
-                .map(|cursor| (cursor.target_id(), cursor.weight()))
+                .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight())))
                 .collect(),
         }
     }

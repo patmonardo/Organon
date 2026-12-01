@@ -54,13 +54,13 @@ pub struct AllShortestPathsConfig {
 
     /// Relationship weight property to use (only relevant for weighted runs)
     #[serde(
-        default = "AllShortestPathsConfig::default_weight_property",
+        default,
         alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
         alias = "weightProperty",
         alias = "weight_property"
     )]
-    pub weight_property: String,
+    pub weight_property: Option<String>,
 }
 
 impl Default for AllShortestPathsConfig {
@@ -72,7 +72,7 @@ impl Default for AllShortestPathsConfig {
             max_results: None,
             relationship_types: vec![],
             direction: Self::default_direction(),
-            weight_property: Self::default_weight_property(),
+            weight_property: None,
         }
     }
 }
@@ -80,10 +80,6 @@ impl Default for AllShortestPathsConfig {
 impl AllShortestPathsConfig {
     fn default_direction() -> String {
         "outgoing".to_string()
-    }
-
-    fn default_weight_property() -> String {
-        "weight".to_string()
     }
 
     pub fn validate(&self) -> Result<(), ConfigError> {
@@ -117,7 +113,11 @@ impl AllShortestPathsConfig {
             }
         }
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "weight_property".to_string(),
                 reason: "Weight property must be non-empty".to_string(),
@@ -256,7 +256,7 @@ define_algorithm_spec! {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), parsed_config.weight_property.clone()))
+            .filter_map(|t| parsed_config.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
             let graph = graph_store
@@ -281,7 +281,8 @@ define_algorithm_spec! {
             graph.as_ref(),
             algorithm_type,
             concurrency,
-        );
+        )
+        .with_weighted(parsed_config.weight_property.is_some());
 
         // Create computation runtime (Subtle pole - knows shortest path results)
         let mut computation = AllShortestPathsComputationRuntime::new();
@@ -393,7 +394,7 @@ mod tests {
         assert!(config.max_results.is_none());
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.direction, "outgoing");
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
     }
 
     #[test]
@@ -434,7 +435,7 @@ mod tests {
         assert_eq!(config.max_results, Some(10));
         assert_eq!(config.relationship_types, vec!["ROAD"]);
         assert_eq!(config.direction, "incoming");
-        assert_eq!(config.weight_property, "cost");
+        assert_eq!(config.weight_property.as_deref(), Some("cost"));
     }
 
     #[test]

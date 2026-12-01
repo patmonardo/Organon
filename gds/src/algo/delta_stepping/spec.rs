@@ -24,10 +24,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-fn default_weight_property() -> String {
-    "weight".to_string()
-}
-
 /// Delta Stepping algorithm configuration
 ///
 /// Translation of: Constructor parameters from `DeltaStepping.java` (lines 86-94)
@@ -39,13 +35,13 @@ pub struct DeltaSteppingConfig {
 
     /// Relationship property used as edge weight.
     #[serde(
-        default = "default_weight_property",
+        default,
         alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
         alias = "weightProperty",
         alias = "weight_property"
     )]
-    pub weight_property: String,
+    pub weight_property: Option<String>,
 
     /// Delta parameter for binning strategy
     pub delta: f64,
@@ -69,7 +65,7 @@ impl Default for DeltaSteppingConfig {
     fn default() -> Self {
         Self {
             source_node: MappedNodeId::ZERO,
-            weight_property: default_weight_property(),
+            weight_property: None,
             delta: 1.0,
             concurrency: 4,
             store_predecessors: true,
@@ -113,7 +109,11 @@ impl DeltaSteppingConfig {
             });
         }
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
                 reason: "Must not be empty".to_string(),
@@ -309,7 +309,8 @@ define_algorithm_spec! {
             config.delta,
             config.concurrency,
             config.store_predecessors
-        );
+        )
+        .with_weighted(config.weight_property.is_some());
 
         let mut computation = DeltaSteppingComputationRuntime::new(
             config.source_node,
@@ -326,7 +327,7 @@ define_algorithm_spec! {
         };
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), config.weight_property.clone()))
+            .filter_map(|t| config.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
         let orientation = match DeltaDirection::from_str(&config.direction) {
             DeltaDirection::Outgoing => Orientation::Natural,
@@ -371,7 +372,7 @@ mod tests {
     fn test_delta_stepping_config_default() {
         let config = DeltaSteppingConfig::default();
         assert_eq!(config.source_node, MappedNodeId::ZERO);
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
         assert_eq!(config.delta, 1.0);
         assert_eq!(config.concurrency, 4);
         assert!(config.store_predecessors);
@@ -386,10 +387,10 @@ mod tests {
         assert!(config.validate().is_err());
 
         config.concurrency = 4;
-        config.weight_property = "   ".to_string();
+        config.weight_property = Some("   ".to_string());
         assert!(config.validate().is_err());
 
-        config.weight_property = "weight".to_string();
+        config.weight_property = Some("weight".to_string());
         config.delta = 0.0;
         assert!(config.validate().is_err());
 
@@ -476,7 +477,7 @@ mod tests {
         // so we'll test the config validation directly instead
         let invalid_config = DeltaSteppingConfig {
             source_node: mapped_node_id(0),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             delta: 0.0,
             concurrency: 4,
             store_predecessors: true,
@@ -514,7 +515,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(config.source_node, mapped_node_id(3));
-        assert_eq!(config.weight_property, "distance");
+        assert_eq!(config.weight_property.as_deref(), Some("distance"));
         assert_eq!(config.delta, 2.5);
         assert_eq!(config.concurrency, 8);
         assert!(!config.store_predecessors);

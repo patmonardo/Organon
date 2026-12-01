@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(config.max_results, Some(1000));
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.direction, "outgoing");
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
 
         let invalid_config = json!({
             "algorithm_type": "Unweighted",

@@ -75,7 +75,7 @@ fn test_astar_java_config_aliases() {
 
     assert_eq!(config.source_node, node(3));
     assert_eq!(config.target_node, node(6));
-    assert_eq!(config.weight_property, "distance");
+    assert_eq!(config.weight_property.as_deref(), Some("distance"));
     assert_eq!(config.latitude_property, "lat");
     assert_eq!(config.longitude_property, "lon");
     assert_eq!(config.relationship_types, vec!["ROAD".to_string()]);
@@ -98,7 +98,7 @@ fn test_astar_algorithm_spec_parses_and_validates_config() {
     let config: AStarConfig = serde_json::from_value(parsed).unwrap();
     assert_eq!(config.source_node, node(3));
     assert_eq!(config.target_node, node(6));
-    assert_eq!(config.weight_property, "weight");
+    assert_eq!(config.weight_property, None);
     assert!(config.relationship_types.is_empty());
     assert_eq!(config.direction, "outgoing");
 
@@ -233,7 +233,7 @@ fn test_astar_result_serialization() {
     let config = AStarConfig {
         source_node: node(0),
         target_node: node(1),
-        weight_property: "weight".to_string(),
+        weight_property: None,
         latitude_property: "lat".to_string(),
         longitude_property: "lon".to_string(),
         concurrency: 4,

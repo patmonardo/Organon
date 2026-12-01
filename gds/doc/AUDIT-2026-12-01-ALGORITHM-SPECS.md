@@ -113,7 +113,12 @@ as PageRank variants.
 
 ## 7. Suggested order of work
 
-1. **Weightless graphs (F-high, small).** Make `weight_property` optional in the
+1. **Done (2026-12-01).** dijkstra, yens, astar, delta_stepping, all_shortest_paths
+   and bellman_ford (and their procedure builders) take an optional `weightProperty`.
+   Absent means unweighted: every relationship costs 1.0 even when the graph has a
+   single property the view would otherwise auto-select. Named and missing is an
+   error. Test: `path_algorithms_run_unweighted_on_a_graph_without_weights`.
+   Original item: **Weightless graphs (F-high, small).** Make `weight_property` optional in the
    path specs (no selector means unweighted, cost 1.0), add one to bellman_ford.
    This unblocks shortest paths on every Dataset graph.
 2. **Modes that lie.** Implement mutate for wcc, scc and louvain; fix HITS mutate;

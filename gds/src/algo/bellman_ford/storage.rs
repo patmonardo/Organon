@@ -52,6 +52,10 @@ pub struct BellmanFordStorageRuntime {
 
     /// Concurrency level for parallel processing
     pub concurrency: usize,
+
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    pub weighted: bool,
 }
 
 impl BellmanFordStorageRuntime {
@@ -69,7 +73,15 @@ impl BellmanFordStorageRuntime {
             track_negative_cycles,
             track_paths,
             concurrency,
+            weighted: true,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compute Bellman-Ford shortest paths with negative cycle detection
@@ -399,7 +411,11 @@ impl BellmanFordStorageRuntime {
                 Self::ensure_running(termination_flag)?;
                 scanned_relationships += 1;
                 let neighbor = cursor.target_id();
-                let weight = cursor.property();
+                let weight = if self.weighted {
+                    cursor.property()
+                } else {
+                    1.0
+                };
                 Self::validate_node_in_graph(neighbor, node_count, "target")?;
                 Self::validate_edge_weight(*node_id, neighbor, weight)?;
 

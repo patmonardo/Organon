@@ -35,6 +35,9 @@ pub struct YensStorageRuntime {
     pub track_relationships: bool,
     /// Concurrency level
     pub concurrency: usize,
+    /// Whether relationship weights are read from the graph. When false,
+    /// every relationship costs 1.0.
+    pub weighted: bool,
 }
 
 impl YensStorageRuntime {
@@ -52,7 +55,15 @@ impl YensStorageRuntime {
             k,
             track_relationships,
             concurrency,
+            weighted: true,
         }
+    }
+
+    /// Read relationship weights from the graph, or cost every relationship
+    /// 1.0.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     /// Compute Yen's K-shortest paths
@@ -242,7 +253,8 @@ impl YensStorageRuntime {
         let targets = create_targets(vec![target]);
 
         let mut storage =
-            DijkstraStorageRuntime::new(source, self.track_relationships, self.concurrency, false);
+            DijkstraStorageRuntime::new(source, self.track_relationships, self.concurrency, false)
+                .with_weighted(self.weighted);
 
         if let Some(filter) = extra_filter {
             storage = storage.with_relationship_filter(filter);

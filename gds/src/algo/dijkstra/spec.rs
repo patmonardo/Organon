@@ -26,10 +26,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::time::Duration;
 
-fn default_weight_property() -> String {
-    "weight".to_string()
-}
-
 /// Dijkstra algorithm configuration
 ///
 /// Translation of: Constructor parameters from `Dijkstra.java` (lines 118-140)
@@ -45,13 +41,13 @@ pub struct DijkstraConfig {
 
     /// Relationship property used as edge weight.
     #[serde(
-        default = "default_weight_property",
+        default,
         alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
         alias = "weightProperty",
         alias = "weight_property"
     )]
-    pub weight_property: String,
+    pub weight_property: Option<String>,
 
     /// Whether to track relationship IDs
     #[serde(alias = "trackRelationships")]
@@ -79,7 +75,7 @@ impl Default for DijkstraConfig {
         Self {
             source_node: MappedNodeId::ZERO,
             target_nodes: vec![],
-            weight_property: default_weight_property(),
+            weight_property: None,
             track_relationships: false,
             concurrency: 4,
             use_heuristic: false,
@@ -139,7 +135,11 @@ impl DijkstraConfig {
             });
         }
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
                 reason: "Must not be empty".to_string(),
@@ -372,7 +372,8 @@ define_algorithm_spec! {
             config.track_relationships,
             config.concurrency,
             config.use_heuristic
-        );
+        )
+        .with_weighted(config.weight_property.is_some());
 
         let mut computation = DijkstraComputationRuntime::new(
             config.source_node,
@@ -390,7 +391,7 @@ define_algorithm_spec! {
 
         let selectors: std::collections::HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|relationship_type| (relationship_type.clone(), config.weight_property.clone()))
+            .filter_map(|relationship_type| config.weight_property.clone().map(|name| (relationship_type.clone(), name)))
             .collect();
 
         let orientation = match DijkstraDirection::from_str(&config.direction) {
@@ -552,7 +553,7 @@ mod tests {
         let invalid_config = DijkstraConfig {
             source_node: node(0),
             target_nodes: vec![],
-            weight_property: default_weight_property(),
+            weight_property: None,
             track_relationships: false,
             concurrency: 0,
             use_heuristic: false,
@@ -594,7 +595,7 @@ mod tests {
 
         assert_eq!(config.source_node, node(0));
         assert_eq!(config.target_nodes, vec![node(5), node(7)]);
-        assert_eq!(config.weight_property, "cost");
+        assert_eq!(config.weight_property.as_deref(), Some("cost"));
         assert!(config.track_relationships);
         assert_eq!(config.relationship_types, vec!["ROAD"]);
         assert_eq!(config.direction, "incoming");
@@ -603,7 +604,7 @@ mod tests {
     #[test]
     fn test_dijkstra_rejects_blank_weight_property() {
         let config = DijkstraConfig {
-            weight_property: " ".to_string(),
+            weight_property: Some(" ".to_string()),
             ..Default::default()
         };
 

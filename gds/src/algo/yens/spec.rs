@@ -40,12 +40,12 @@ pub struct YensConfig {
     pub k: usize,
     /// Property name for relationship weights
     #[serde(
-        default = "YensConfig::default_weight_property",
+        default,
         alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
         alias = "weightProperty"
     )]
-    pub weight_property: String,
+    pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
     #[serde(default, alias = "relationshipTypes")]
     pub relationship_types: Vec<String>,
@@ -65,7 +65,7 @@ impl Default for YensConfig {
             source_node: MappedNodeId::ZERO,
             target_node: MappedNodeId::new(1),
             k: 3,
-            weight_property: Self::default_weight_property(),
+            weight_property: None,
             relationship_types: vec![],
             direction: Self::default_direction(),
             track_relationships: false,
@@ -75,10 +75,6 @@ impl Default for YensConfig {
 }
 
 impl YensConfig {
-    fn default_weight_property() -> String {
-        "weight".to_string()
-    }
-
     fn default_direction() -> String {
         "outgoing".to_string()
     }
@@ -114,7 +110,11 @@ impl YensConfig {
             }
         }
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "weightProperty".to_string(),
                 reason: "must be non-empty".to_string(),
@@ -309,7 +309,8 @@ define_algorithm_spec! {
             parsed_config.k,
             parsed_config.track_relationships,
             parsed_config.concurrency,
-        );
+        )
+        .with_weighted(parsed_config.weight_property.is_some());
 
         let mut computation = YensComputationRuntime::new(
             parsed_config.source_node,
@@ -331,7 +332,7 @@ define_algorithm_spec! {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), parsed_config.weight_property.clone()))
+            .filter_map(|t| parsed_config.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
         let graph = graph_store
@@ -421,7 +422,7 @@ mod tests {
         assert_eq!(config.source_node, node(0));
         assert_eq!(config.target_node, node(1));
         assert_eq!(config.k, 3);
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.direction, "outgoing");
         assert!(!config.track_relationships);
@@ -462,7 +463,7 @@ mod tests {
         assert_eq!(config.source_node, node(2));
         assert_eq!(config.target_node, node(7));
         assert_eq!(config.k, 4);
-        assert_eq!(config.weight_property, "travelTime");
+        assert_eq!(config.weight_property.as_deref(), Some("travelTime"));
         assert_eq!(config.relationship_types, vec!["ROAD", "RAIL"]);
         assert_eq!(config.direction, "incoming");
         assert!(config.track_relationships);

@@ -60,7 +60,7 @@ fn test_dijkstra_config_validation() {
     let invalid_config = DijkstraConfig {
         source_node: node(0),
         target_nodes: vec![],
-        weight_property: "weight".to_string(),
+        weight_property: None,
         track_relationships: false,
         concurrency: 0,
         use_heuristic: false,
@@ -214,7 +214,7 @@ fn test_dijkstra_config_accepts_java_aliases() {
 
     assert_eq!(config.source_node, node(0));
     assert_eq!(config.target_nodes, vec![node(5), node(7)]);
-    assert_eq!(config.weight_property, "cost");
+    assert_eq!(config.weight_property.as_deref(), Some("cost"));
     assert!(config.track_relationships);
     assert_eq!(config.relationship_types, vec!["ROAD"]);
     assert_eq!(config.direction, "both");
@@ -236,7 +236,7 @@ fn test_dijkstra_algorithm_spec_parses_and_validates_config() {
     let config: DijkstraConfig = serde_json::from_value(parsed).unwrap();
     assert_eq!(config.source_node, node(0));
     assert_eq!(config.target_nodes, vec![node(5)]);
-    assert_eq!(config.weight_property, "weight");
+    assert_eq!(config.weight_property, None);
     assert!(config.relationship_types.is_empty());
     assert_eq!(config.direction, "outgoing");
 

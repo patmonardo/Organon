@@ -49,7 +49,7 @@ use crate::task::progress::{TaskRegistryFactory, Tasks};
 /// ## Default Configuration
 /// - source: 0 (must be set explicitly)
 /// - targets: empty (compute all reachable paths)
-/// - weight_property: "weight"
+/// - weight_property: none (unweighted: every relationship costs 1.0)
 /// - direction: "outgoing"
 /// - track_relationships: false
 /// - concurrency: 4
@@ -57,7 +57,7 @@ pub struct DijkstraFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: DijkstraConfig,
     /// Property name for edge weights
-    weight_property: String,
+    weight_property: Option<String>,
     /// Progress tracking components
     task_registry_factory: Option<Box<dyn TaskRegistryFactory>>,
     user_log_registry_factory: Option<Box<dyn TaskRegistryFactory>>, // Placeholder for now
@@ -72,7 +72,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     /// Defaults:
     /// - source: None (must be set)
     /// - targets: empty (compute all reachable paths)
-    /// - weight_property: "weight"
+    /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - direction: "outgoing"
     /// - track_relationships: false
     /// - concurrency: 4
@@ -81,7 +81,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         Self {
             graph_store,
             config: DijkstraConfig::default(),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             task_registry_factory: None,
             user_log_registry_factory: None,
         }
@@ -162,8 +162,8 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     /// Property must exist on relationships and contain numeric values.
     /// Default: "weight"
     pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = property.to_string();
-        self.config.weight_property = property.to_string();
+        self.weight_property = Some(property.to_string());
+        self.config.weight_property = Some(property.to_string());
         self
     }
 
@@ -247,7 +247,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
 
-        if self.weight_property.is_empty() {
+        if self.weight_property.as_deref().is_some_and(str::is_empty) {
             return Err(AlgorithmError::Execution(
                 "weight_property cannot be empty".to_string(),
             ));
@@ -267,7 +267,8 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
             self.config.track_relationships,
             self.config.concurrency,
             self.config.use_heuristic,
-        );
+        )
+        .with_weighted(self.weight_property.is_some());
 
         let mut computation = DijkstraComputationRuntime::new(
             source_node,
@@ -287,7 +288,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
         };
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.weight_property.clone()))
+            .filter_map(|t| self.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
         let orientation = match self.config.direction.as_str() {
             "incoming" => Orientation::Reverse,
@@ -522,7 +523,7 @@ mod tests {
         let builder = DijkstraBuilder::new(store());
         assert_eq!(builder.config.source_node, mapped(0));
         assert!(builder.config.target_nodes.is_empty());
-        assert_eq!(builder.weight_property, "weight");
+        assert_eq!(builder.weight_property, None);
         assert_eq!(builder.config.direction, "outgoing");
         assert!(!builder.config.track_relationships);
         assert_eq!(builder.config.concurrency, 4);
@@ -540,7 +541,7 @@ mod tests {
 
         assert_eq!(builder.config.source_node, mapped(42));
         assert_eq!(builder.config.target_nodes, vec![mapped(99)]);
-        assert_eq!(builder.weight_property, "cost");
+        assert_eq!(builder.weight_property.as_deref(), Some("cost"));
         assert_eq!(builder.config.direction, "incoming");
         assert!(builder.config.track_relationships);
         assert_eq!(builder.config.concurrency, 8);

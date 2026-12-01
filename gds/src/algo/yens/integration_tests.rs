@@ -66,7 +66,7 @@ mod tests {
         let config: YensConfig = serde_json::from_value(parsed).unwrap();
         assert_eq!(config.source_node, node(2));
         assert_eq!(config.target_node, node(7));
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.direction, "outgoing");
 

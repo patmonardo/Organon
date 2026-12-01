@@ -19,10 +19,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-fn default_weight_property() -> String {
-    "weight".to_string()
-}
-
 /// A* algorithm configuration
 ///
 /// Translation of: `org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig`
@@ -36,13 +32,13 @@ pub struct AStarConfig {
     pub target_node: MappedNodeId,
     /// Relationship property used as edge weight.
     #[serde(
-        default = "default_weight_property",
+        default,
         alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
         alias = "weightProperty",
         alias = "weight_property"
     )]
-    pub weight_property: String,
+    pub weight_property: Option<String>,
     /// Latitude property name
     #[serde(alias = "latitudeProperty")]
     pub latitude_property: String,
@@ -65,7 +61,7 @@ impl Default for AStarConfig {
         Self {
             source_node: MappedNodeId::ZERO,
             target_node: MappedNodeId::new(1),
-            weight_property: default_weight_property(),
+            weight_property: None,
             latitude_property: "latitude".to_string(),
             longitude_property: "longitude".to_string(),
             concurrency: 4,
@@ -109,7 +105,11 @@ impl AStarConfig {
             });
         }
 
-        if self.weight_property.trim().is_empty() {
+        if self
+            .weight_property
+            .as_deref()
+            .is_some_and(|name| name.trim().is_empty())
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
                 reason: "Must not be empty".to_string(),
@@ -417,7 +417,7 @@ define_algorithm_spec! {
         };
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), parsed_config.weight_property.clone()))
+            .filter_map(|t| parsed_config.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
         let orientation = match AStarDirection::from_str(&parsed_config.direction) {
             AStarDirection::Outgoing => Orientation::Natural,
@@ -445,7 +445,8 @@ define_algorithm_spec! {
                 parsed_config.latitude_property.clone(),
                 parsed_config.longitude_property.clone(),
             ),
-        };
+        }
+        .with_weighted(parsed_config.weight_property.is_some());
 
         // Create computation runtime for A* algorithm
         let mut computation = AStarComputationRuntime::new();
@@ -496,7 +497,7 @@ mod tests {
         let config = AStarConfig::default();
         assert_eq!(config.source_node, node(0));
         assert_eq!(config.target_node, node(1));
-        assert_eq!(config.weight_property, "weight");
+        assert_eq!(config.weight_property, None);
         assert_eq!(config.latitude_property, "latitude");
         assert_eq!(config.longitude_property, "longitude");
         assert_eq!(config.concurrency, 4);
@@ -515,11 +516,11 @@ mod tests {
 
         // Invalid latitude property
         config.concurrency = 4;
-        config.weight_property = String::new();
+        config.weight_property = Some(String::new());
         assert!(config.validate().is_err());
 
         // Invalid latitude property
-        config.weight_property = "weight".to_string();
+        config.weight_property = Some("weight".to_string());
         config.latitude_property = String::new();
         assert!(config.validate().is_err());
 
@@ -598,7 +599,7 @@ mod tests {
 
         let config: AStarConfig = serde_json::from_str(config_input).unwrap();
         assert!(config.validate().is_ok());
-        assert_eq!(config.weight_property, "cost");
+        assert_eq!(config.weight_property.as_deref(), Some("cost"));
     }
 
     #[test]
@@ -616,7 +617,7 @@ mod tests {
 
         assert_eq!(config.source_node, node(7));
         assert_eq!(config.target_node, node(11));
-        assert_eq!(config.weight_property, "travelTime");
+        assert_eq!(config.weight_property.as_deref(), Some("travelTime"));
         assert_eq!(config.latitude_property, "lat");
         assert_eq!(config.longitude_property, "lon");
         assert_eq!(config.relationship_types, vec!["ROAD".to_string()]);

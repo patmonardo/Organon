@@ -317,4 +317,79 @@ mod tests {
             assert!(knn.check(&config).is_ok(), "{config}");
         }
     }
+
+    /// A chain a -> b -> c -> d projected from Dataset tables, with no weight
+    /// property.
+    fn weightless_chain() -> Arc<DefaultGraphStore> {
+        use crate::collections::dataframe::TableBuilder;
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        use crate::types::graph_store::GraphSnapshotIdentity;
+
+        let names = |values: &[&str]| values.iter().map(|v| (*v).to_owned()).collect::<Vec<_>>();
+        let nodes = TableBuilder::new()
+            .with_string_column("id", &names(&["a", "b", "c", "d"]))
+            .build()
+            .unwrap();
+        let links = TableBuilder::new()
+            .with_string_column("id", &names(&["ab", "bc", "cd"]))
+            .with_string_column("source", &names(&["a", "b", "c"]))
+            .with_string_column("target", &names(&["b", "c", "d"]))
+            .build()
+            .unwrap();
+        GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy()).unwrap(),
+            LinkSource::from_lazy(links.lazy()).unwrap(),
+        )
+        .collect_graph_store(GraphSnapshotIdentity::new("chain", "catalog", 0))
+        .unwrap()
+        .store()
+    }
+
+    /// Without a named weight property every relationship costs 1.0, so the
+    /// path from a to d costs 3.0, its number of hops.
+    #[test]
+    fn path_algorithms_run_unweighted_on_a_graph_without_weights() {
+        let graph = weightless_chain();
+        let runs = [
+            (
+                "dijkstra",
+                serde_json::json!({"source_node": 0, "target_nodes": [3], "track_relationships": false, "concurrency": 1, "use_heuristic": false}),
+            ),
+            (
+                "yens",
+                serde_json::json!({"source_node": 0, "target_node": 3, "k": 1, "track_relationships": false, "concurrency": 1}),
+            ),
+            (
+                "bellman_ford",
+                serde_json::json!({"source_node": 0, "track_negative_cycles": false, "track_paths": true, "concurrency": 1}),
+            ),
+            (
+                "delta_stepping",
+                serde_json::json!({"source_node": 0, "delta": 1.0, "concurrency": 1, "store_predecessors": true}),
+            ),
+        ];
+        for (name, config) in runs {
+            let run = algorithm(name)
+                .unwrap()
+                .run(&graph, &config, ExecutionMode::Stream)
+                .unwrap_or_else(|error| panic!("{name}: {error}"));
+            let output = run.output.to_string();
+            assert!(
+                output.contains("3.0"),
+                "{name} should reach d at cost 3.0: {output}"
+            );
+        }
+
+        let error = algorithm("dijkstra")
+            .unwrap()
+            .run(
+                &graph,
+                &serde_json::json!({"source_node": 0, "target_nodes": [3], "track_relationships": false, "concurrency": 1, "use_heuristic": false, "weightProperty": "cost"}),
+                ExecutionMode::Stream,
+            )
+            .unwrap_err();
+        assert!(error.to_string().contains("cost"), "{error}");
+    }
 }

@@ -42,7 +42,7 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
     /// Defaults:
     /// - source/target: None (must be set)
     /// - k: 3
-    /// - weight_property: "weight"
+    /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - relationship_types: all types
     /// - direction: "outgoing"
     /// - track_relationships: false
@@ -113,7 +113,7 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
     }
 
     pub fn weight_property(mut self, property: &str) -> Self {
-        self.config.weight_property = property.to_string();
+        self.config.weight_property = Some(property.to_string());
         self
     }
 
@@ -206,7 +206,12 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.config.weight_property.clone()))
+            .filter_map(|t| {
+                self.config
+                    .weight_property
+                    .clone()
+                    .map(|name| (t.clone(), name))
+            })
             .collect();
 
         let graph_view = self
@@ -220,7 +225,8 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
             self.config.k,
             self.config.track_relationships,
             self.config.concurrency,
-        );
+        )
+        .with_weighted(self.config.weight_property.is_some());
 
         let mut computation = YensComputationRuntime::new(
             source_node,
@@ -500,7 +506,7 @@ mod tests {
         assert_eq!(facade.config.source_node, mapped(0));
         assert_eq!(facade.config.target_node, mapped(3));
         assert_eq!(facade.config.k, 5);
-        assert_eq!(facade.config.weight_property, "travelTime");
+        assert_eq!(facade.config.weight_property.as_deref(), Some("travelTime"));
         assert_eq!(facade.config.relationship_types, vec!["REL"]);
         assert!(facade.config.track_relationships);
         assert_eq!(facade.config.concurrency, 4);
@@ -514,7 +520,7 @@ mod tests {
             source_node: mapped(0),
             target_node: mapped(3),
             k: 2,
-            weight_property: "cost".to_string(),
+            weight_property: Some("cost".to_string()),
             relationship_types: vec!["REL".to_string()],
             direction: "outgoing".to_string(),
             track_relationships: true,
@@ -523,7 +529,7 @@ mod tests {
 
         let facade = YensFacade::new(store).with_spec_config(config).unwrap();
 
-        assert_eq!(facade.config.weight_property, "cost");
+        assert_eq!(facade.config.weight_property.as_deref(), Some("cost"));
         assert_eq!(facade.config.relationship_types, vec!["REL"]);
         assert!(facade.config.track_relationships);
         assert_eq!(facade.config.concurrency, 3);
@@ -545,7 +551,7 @@ mod tests {
         assert_eq!(facade.config.source_node, mapped(1));
         assert_eq!(facade.config.target_node, mapped(4));
         assert_eq!(facade.config.k, 6);
-        assert_eq!(facade.config.weight_property, "latency");
+        assert_eq!(facade.config.weight_property.as_deref(), Some("latency"));
         assert_eq!(facade.config.relationship_types, vec!["REL"]);
         assert!(facade.config.track_relationships);
         assert_eq!(facade.config.concurrency, 2);

@@ -94,14 +94,14 @@ impl Heuristic {
 /// ## Default Configuration
 /// - source: None (must be set explicitly)
 /// - targets: empty (compute path to all reachable nodes)
-/// - weight_property: "weight"
+/// - weight_property: none (unweighted: every relationship costs 1.0)
 /// - heuristic: Manhattan (simple and fast)
 /// - concurrency: 4
 pub struct AStarFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: AStarConfig,
     /// Property name for edge weights
-    weight_property: String,
+    weight_property: Option<String>,
     /// Heuristic function type
     heuristic: Heuristic,
     /// Progress tracking components
@@ -118,14 +118,14 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     /// Defaults:
     /// - source: None (must be set)
     /// - targets: empty (must be set; A* requires at least one target)
-    /// - weight_property: "weight"
+    /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - heuristic: Manhattan (simple and fast)
     /// - concurrency: 4
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
             graph_store,
             config: AStarConfig::default(),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             heuristic: Heuristic::Manhattan,
             task_registry_factory: None,
             user_log_registry_factory: None,
@@ -205,8 +205,8 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
     /// Property must exist on relationships and contain numeric values.
     /// Default: "weight"
     pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = property.to_string();
-        self.config.weight_property = property.to_string();
+        self.weight_property = Some(property.to_string());
+        self.config.weight_property = Some(property.to_string());
         self
     }
 
@@ -303,7 +303,7 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
             .validate()
             .map_err(|e| AlgorithmError::Execution(format!("Invalid config: {e}")))?;
 
-        if self.weight_property.is_empty() {
+        if self.weight_property.as_deref().is_some_and(str::is_empty) {
             return Err(AlgorithmError::Execution(
                 "weight_property cannot be empty".to_string(),
             ));
@@ -333,7 +333,7 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.weight_property.clone()))
+            .filter_map(|t| self.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
         let graph_view = self
@@ -361,7 +361,8 @@ impl<Store: GraphStoreRead + ?Sized> AStarFacade<Store> {
                 self.config.latitude_property.clone(),
                 self.config.longitude_property.clone(),
             ),
-        };
+        }
+        .with_weighted(self.weight_property.is_some());
 
         let mut computation = AStarComputationRuntime::new();
         let result = storage
@@ -658,7 +659,7 @@ mod tests {
         let builder = AStarBuilder::new(store());
         assert_eq!(builder.config.source_node, mapped(0));
         assert_eq!(builder.config.target_node, mapped(1));
-        assert_eq!(builder.weight_property, "weight");
+        assert_eq!(builder.weight_property, None);
         assert!(builder.config.relationship_types.is_empty());
         assert_eq!(builder.config.direction, "outgoing");
         assert!(matches!(builder.heuristic, Heuristic::Manhattan));
@@ -679,8 +680,8 @@ mod tests {
 
         assert_eq!(builder.config.source_node, mapped(42));
         assert_eq!(builder.config.target_node, mapped(99));
-        assert_eq!(builder.weight_property, "cost");
-        assert_eq!(builder.config.weight_property, "cost");
+        assert_eq!(builder.weight_property.as_deref(), Some("cost"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("cost"));
         assert_eq!(builder.config.relationship_types, vec!["REL".to_string()]);
         assert_eq!(builder.config.direction, "incoming");
         assert!(matches!(builder.heuristic, Heuristic::Euclidean));
@@ -700,17 +701,17 @@ mod tests {
 
         let builder = AStarBuilder::from_spec_json(store(), &raw_config).unwrap();
 
-        assert_eq!(builder.weight_property, "distance");
-        assert_eq!(builder.config.weight_property, "distance");
+        assert_eq!(builder.weight_property.as_deref(), Some("distance"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("distance"));
 
         let updated = AStarConfig {
-            weight_property: "duration".to_string(),
+            weight_property: Some("duration".to_string()),
             ..builder.config.clone()
         };
         let builder = builder.with_spec_config(updated).unwrap();
 
-        assert_eq!(builder.weight_property, "duration");
-        assert_eq!(builder.config.weight_property, "duration");
+        assert_eq!(builder.weight_property.as_deref(), Some("duration"));
+        assert_eq!(builder.config.weight_property.as_deref(), Some("duration"));
     }
 
     #[test]
