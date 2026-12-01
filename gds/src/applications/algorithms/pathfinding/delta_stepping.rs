@@ -55,12 +55,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
         })
         .unwrap_or_default();
 
-    let store_predecessors = request
-        .get("storePredecessors")
-        .or_else(|| request.get("store_predecessors"))
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
-
     let graph_resources = match CatalogLoader::load_or_err(catalog.as_ref(), graph_name) {
         Ok(resources) => resources,
         Err(e) => return err(op, "GRAPH_NOT_FOUND", &e.to_string()),
@@ -93,7 +87,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta(delta)
                     .weight_property(&weight_property)
                     .direction(&direction)
-                    .store_predecessors(store_predecessors)
                     .concurrency(concurrency_value);
 
                 if !relationship_types.is_empty() {
@@ -160,7 +153,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta(delta)
                     .weight_property(&weight_property)
                     .direction(&direction)
-                    .store_predecessors(store_predecessors)
                     .concurrency(concurrency_value);
 
                 if !relationship_types.is_empty() {
@@ -203,7 +195,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta(delta)
                     .weight_property(&weight_property)
                     .direction(&direction)
-                    .store_predecessors(store_predecessors)
                     .concurrency(concurrency_value);
 
                 if !relationship_types.is_empty() {
@@ -245,7 +236,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                 .delta(delta)
                 .weight_property(&weight_property)
                 .direction(&direction)
-                .store_predecessors(store_predecessors)
                 .concurrency(concurrency_value);
 
             if !relationship_types.is_empty() {
@@ -291,7 +281,6 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                 .delta(delta)
                 .weight_property(&weight_property)
                 .direction(&direction)
-                .store_predecessors(store_predecessors)
                 .concurrency(concurrency_value);
 
             if !relationship_types.is_empty() {

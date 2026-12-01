@@ -37,8 +37,7 @@ fn test_delta_stepping_config_validation() {
         "source_node": 0,
         "weight_property": "weight",
         "delta": 1.0,
-        "concurrency": 4,
-        "store_predecessors": true
+        "concurrency": 4
     });
 
     let validation_config = spec.validation_config(&ExecutionContext::new("test"));
@@ -53,7 +52,6 @@ fn test_delta_stepping_config_validation() {
         weight_property: None,
         delta: 0.0,
         concurrency: 4,
-        store_predecessors: true,
         relationship_types: vec![],
         direction: "outgoing".to_string(),
     };
@@ -68,7 +66,6 @@ fn test_delta_stepping_java_config_aliases() {
         "relationshipWeightProperty": "travelTime",
         "delta": 3.0,
         "concurrency": 2,
-        "storePredecessors": false,
         "relationshipTypes": ["ROAD"]
     }))
     .unwrap();
@@ -77,7 +74,6 @@ fn test_delta_stepping_java_config_aliases() {
     assert_eq!(config.weight_property.as_deref(), Some("travelTime"));
     assert_eq!(config.delta, 3.0);
     assert_eq!(config.concurrency, 2);
-    assert!(!config.store_predecessors);
     assert_eq!(config.relationship_types, vec!["ROAD".to_string()]);
     assert!(config.validate().is_ok());
 }
@@ -90,14 +86,12 @@ fn test_delta_stepping_algorithm_spec_parses_and_validates_config() {
         .parse_config(&json!({
             "sourceNode": 4,
             "delta": 3.0,
-            "concurrency": 2,
-            "storePredecessors": false
+            "concurrency": 2
         }))
         .unwrap();
     let config: DeltaSteppingConfig = serde_json::from_value(parsed).unwrap();
     assert_eq!(config.source_node, mapped_node_id(4));
     assert_eq!(config.weight_property, None);
-    assert!(!config.store_predecessors);
     assert!(config.relationship_types.is_empty());
     assert_eq!(config.direction, "outgoing");
 
@@ -105,8 +99,7 @@ fn test_delta_stepping_algorithm_spec_parses_and_validates_config() {
         .parse_config(&json!({
             "sourceNode": 4,
             "delta": 0.0,
-            "concurrency": 2,
-            "storePredecessors": false
+            "concurrency": 2
         }))
         .unwrap_err();
     assert!(error.to_string().contains("delta"));
@@ -118,8 +111,7 @@ fn test_delta_stepping_blank_weight_property_rejected() {
         "sourceNode": 0,
         "relationshipWeightProperty": "   ",
         "delta": 1.0,
-        "concurrency": 4,
-        "storePredecessors": true
+        "concurrency": 4
     }))
     .unwrap();
 
@@ -174,7 +166,6 @@ fn test_delta_stepping_focused_macro_integration() {
     assert_eq!(config.source_node, MappedNodeId::ZERO);
     assert_eq!(config.delta, 1.0);
     assert_eq!(config.concurrency, 4);
-    assert!(config.store_predecessors);
 }
 
 #[test]
@@ -235,8 +226,7 @@ fn test_delta_stepping_with_executor() {
     let config = json!({
         "source_node": 0,
         "delta": 1.0,
-        "concurrency": 4,
-        "store_predecessors": true
+        "concurrency": 4
     });
 
     // Execute the algorithm

@@ -49,7 +49,6 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
     /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - relationship_types: all types
     /// - direction: "outgoing"
-    /// - store_predecessors: true
     /// - concurrency: 4
     pub fn new(graph_store: Arc<Store>) -> Self {
         Self {
@@ -120,11 +119,6 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
 
     pub fn direction(mut self, direction: &str) -> Self {
         self.config.direction = direction.to_string();
-        self
-    }
-
-    pub fn store_predecessors(mut self, enabled: bool) -> Self {
-        self.config.store_predecessors = enabled;
         self
     }
 
@@ -228,7 +222,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
             source_node,
             self.config.delta,
             self.config.concurrency,
-            self.config.store_predecessors,
+            true,
         )
         .with_weighted(self.weight_property.is_some());
 
@@ -236,7 +230,7 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
             source_node,
             self.config.delta,
             self.config.concurrency,
-            self.config.store_predecessors,
+            true,
         );
 
         let start = std::time::Instant::now();
@@ -324,12 +318,8 @@ impl<Store: GraphStoreRead + ?Sized> DeltaSteppingFacade<Store> {
         // Distance array
         let distance_memory = node_count * 8;
 
-        // Predecessor tracking (if enabled)
-        let predecessor_memory = if self.config.store_predecessors {
-            node_count * 8
-        } else {
-            0
-        };
+        // Predecessor tracking
+        let predecessor_memory = node_count * 8;
 
         // Graph structure overhead
         let avg_degree = 10.0;
@@ -433,8 +423,7 @@ mod tests {
             "sourceNode": 0,
             "relationshipWeightProperty": "distance",
             "delta": 1.0,
-            "concurrency": 4,
-            "storePredecessors": true
+            "concurrency": 4
         });
 
         let builder = DeltaSteppingBuilder::from_spec_json(store(), &raw_config).unwrap();

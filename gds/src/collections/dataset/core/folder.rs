@@ -3168,7 +3168,7 @@ mod tests {
             BellmanFordFacade::new(store.clone()).source_node(c)
                 .direction("incoming").relationship_types(roads()).weight_property("weight")
                 .stream_mapped().unwrap().find(|path| path.target == a).unwrap(),
-            DeltaSteppingFacade::new(store.clone()).source_node(c).store_predecessors(true)
+            DeltaSteppingFacade::new(store.clone()).source_node(c)
                 .direction("incoming").relationship_types(roads()).weight_property("weight")
                 .stream_mapped().unwrap().find(|path| path.target == a).unwrap(),
             YensFacade::new(store.clone()).source_node(c).target_node(a).k(1)
@@ -3187,6 +3187,7 @@ mod tests {
             target_node: a,
             direction: "incoming".into(),
             relationship_types: roads(),
+            weight_property: Some("weight".into()),
             ..AStarConfig::default()
         }).unwrap();
         let spec_result = ASTARAlgorithmSpec::new("roads".into())
@@ -3330,14 +3331,16 @@ mod tests {
         assert_eq!(evaluated.result().community_modularities, partial.community_modularities);
         let similarity = || graph.node_similarity().similarity_cutoff(0.0);
         let neighborhood_rows: Vec<_> = similarity().stream().unwrap().collect();
-        assert_eq!(neighborhood_rows.len(), 1);
-        assert_eq!((neighborhood_rows[0].source, neighborhood_rows[0].target), (a, b));
-        assert_eq!(neighborhood_rows[0].similarity, 0.5);
+        // The pair is reported from each side.
+        let mut neighborhood_pairs: Vec<_> = neighborhood_rows.iter().map(|row| (row.source, row.target)).collect();
+        neighborhood_pairs.sort();
+        assert_eq!(neighborhood_pairs, [(a, b), (b, a)]);
+        assert!(neighborhood_rows.iter().all(|row| row.similarity == 0.5));
         assert_eq!(similarity().relationship_types(roads()).stream().unwrap().count(), 0);
         for (column, expected) in [("weight", 1.0 / 24.0), ("time", 1.0 / 28.0)] {
             let rows: Vec<_> = similarity().weight_property(column.into()).stream().unwrap().collect();
-            assert_eq!(rows.len(), 1);
-            assert!((rows[0].similarity - expected).abs() < 1e-12);
+            assert_eq!(rows.len(), 2);
+            assert!(rows.iter().all(|row| (row.similarity - expected).abs() < 1e-12));
         }
 
         let similarity_spec = NodeSimilarityAlgorithmSpec::new("roads".into());
@@ -3348,9 +3351,9 @@ mod tests {
         let evaluated = similarity_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         let direct = similarity().weight_property("time".into()).stream().unwrap().next().unwrap();
         let rows = &evaluated.result().similarities;
-        assert_eq!(rows.len(), 1);
-        assert_eq!((rows[0].source, rows[0].target, rows[0].similarity),
-                   (direct.source, direct.target, direct.similarity));
+        assert_eq!(rows.len(), 2);
+        assert!(rows.iter().any(|row| (row.source, row.target, row.similarity)
+            == (direct.source, direct.target, direct.similarity)));
 
         let shell: crate::algo::similarity::node_similarity::NodeSimilarityAlgorithmResult =
             shell_call("node_similarity", ExecutionMode::Stream, serde_json::json!({
@@ -3358,9 +3361,9 @@ mod tests {
                 "weightProperty": "time",
             })).decode().unwrap();
         let shell_rows = &shell.similarities;
-        assert_eq!(shell_rows.len(), 1);
-        assert_eq!((shell_rows[0].source, shell_rows[0].target, shell_rows[0].similarity),
-                   (direct.source, direct.target, direct.similarity));
+        assert_eq!(shell_rows.len(), 2);
+        assert!(shell_rows.iter().any(|row| (row.source, row.target, row.similarity)
+            == (direct.source, direct.target, direct.similarity)));
 
         let filtered = || graph.filtered_node_similarity().similarity_cutoff(0.0);
         let filtered_pair = filtered().weight_property("time".into()).stream().unwrap().next().unwrap();

@@ -49,9 +49,6 @@ pub struct DeltaSteppingConfig {
     /// Concurrency level for parallel processing
     pub concurrency: usize,
 
-    /// Whether to store predecessors for path reconstruction
-    #[serde(alias = "storePredecessors")]
-    pub store_predecessors: bool,
     /// Optional relationship types to include (empty means all types)
     #[serde(default)]
     #[serde(alias = "relationshipTypes")]
@@ -68,7 +65,6 @@ impl Default for DeltaSteppingConfig {
             weight_property: None,
             delta: 1.0,
             concurrency: 4,
-            store_predecessors: true,
             relationship_types: vec![],
             direction: DeltaDirection::Outgoing.as_str().to_string(),
         }
@@ -308,7 +304,8 @@ define_algorithm_spec! {
             config.source_node,
             config.delta,
             config.concurrency,
-            config.store_predecessors
+            // GDS always keeps predecessors so it can return each path.
+            true
         )
         .with_weighted(config.weight_property.is_some());
 
@@ -316,7 +313,7 @@ define_algorithm_spec! {
             config.source_node,
             config.delta,
             config.concurrency,
-            config.store_predecessors
+            true
         );
 
         // Execute with filtered/oriented graph view
@@ -375,7 +372,6 @@ mod tests {
         assert_eq!(config.weight_property, None);
         assert_eq!(config.delta, 1.0);
         assert_eq!(config.concurrency, 4);
-        assert!(config.store_predecessors);
     }
 
     #[test]
@@ -464,8 +460,7 @@ mod tests {
             "source_node": 0,
             "weight_property": "cost",
             "delta": 1.0,
-            "concurrency": 4,
-            "store_predecessors": true
+            "concurrency": 4
         });
 
         let validation_config = spec.validation_config(&ExecutionContext::new("test"));
@@ -480,7 +475,6 @@ mod tests {
             weight_property: None,
             delta: 0.0,
             concurrency: 4,
-            store_predecessors: true,
             relationship_types: vec![],
             direction: DeltaDirection::Outgoing.as_str().to_string(),
         };
@@ -509,7 +503,6 @@ mod tests {
             "relationshipWeightProperty": "distance",
             "delta": 2.5,
             "concurrency": 8,
-            "storePredecessors": false,
             "relationshipTypes": ["ROAD"]
         }))
         .unwrap();
@@ -518,7 +511,6 @@ mod tests {
         assert_eq!(config.weight_property.as_deref(), Some("distance"));
         assert_eq!(config.delta, 2.5);
         assert_eq!(config.concurrency, 8);
-        assert!(!config.store_predecessors);
         assert_eq!(config.relationship_types, vec!["ROAD".to_string()]);
         assert!(config.validate().is_ok());
     }

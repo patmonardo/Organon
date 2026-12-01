@@ -367,7 +367,7 @@ mod tests {
             ),
             (
                 "delta_stepping",
-                serde_json::json!({"source_node": 0, "delta": 1.0, "concurrency": 1, "store_predecessors": true}),
+                serde_json::json!({"source_node": 0, "delta": 1.0, "concurrency": 1}),
             ),
         ];
         for (name, config) in runs {
@@ -576,7 +576,6 @@ mod tests {
                 "source_node": 0,
                 "delta": delta,
                 "concurrency": 1,
-                "store_predecessors": true,
                 "weightProperty": "weight",
             })
         };
