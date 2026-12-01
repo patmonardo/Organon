@@ -302,7 +302,7 @@ fn test_dijkstra_result_serialization() {
 
     // Test serialization
     let json = serde_json::to_value(&result).unwrap();
-    assert_eq!(json["computation_time_ms"], json!(100));
+    assert_eq!(json["computationTimeMs"], json!(100));
 
     // Test deserialization
     let deserialized: DijkstraResult = serde_json::from_value(json).unwrap();

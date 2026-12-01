@@ -134,6 +134,7 @@ impl KnnConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KnnResultRow<NodeId = u64> {
     pub source: NodeId,
     pub target: NodeId,
@@ -151,6 +152,7 @@ impl From<KnnComputationResult> for KnnResultRow {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KnnAlgorithmResult {
     pub rows: Vec<KnnResultRow>,
 }

@@ -121,8 +121,8 @@ fn test_bfs_result_serialization() {
 
     // Test serialization
     let json = serde_json::to_string(&result).unwrap();
-    assert!(json.contains("visited_nodes"));
-    assert!(json.contains("computation_time_ms"));
+    assert!(json.contains("visitedNodes"));
+    assert!(json.contains("computationTimeMs"));
 
     // Test deserialization
     let deserialized: BfsResult = serde_json::from_str(&json).unwrap();

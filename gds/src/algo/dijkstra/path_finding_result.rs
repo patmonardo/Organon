@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 /// Translation of: `PathFindingResult.java` (lines 32-75)
 /// This provides the "output stream" for the Algorithmic Virtual Machine
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PathFindingResult {
     /// Stream of path results
     paths: Vec<DijkstraPathResult>,

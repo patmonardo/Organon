@@ -63,6 +63,7 @@ impl ValidatedConfig for TopologicalSortConfig {
 
 /// Result of topological sort computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TopologicalSortResult {
     /// Sorted nodes in topological order
     pub sorted_nodes: Vec<MappedNodeId>,

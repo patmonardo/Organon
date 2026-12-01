@@ -91,6 +91,7 @@ pub fn k1coloring_progress_task(node_count: usize, max_iterations: u64) -> Task 
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct K1ColoringResult {
     pub colors: Vec<u64>,
     pub ran_iterations: u64,

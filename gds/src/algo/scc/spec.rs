@@ -59,6 +59,7 @@ impl crate::config::ValidatedConfig for SccConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SccResult {
     pub components: Vec<u64>,
     pub component_count: usize,

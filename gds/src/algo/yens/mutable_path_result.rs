@@ -216,6 +216,7 @@ impl Hash for MutablePathResult {
 
 /// Immutable path result
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PathResult {
     pub index: u32,
     pub source_node: MappedNodeId,

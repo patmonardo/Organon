@@ -118,6 +118,7 @@ pub fn conductance_progress_task(node_count: usize) -> Task {
 
 /// Result of conductance computation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ConductanceResult {
     /// Per-community conductance values.
     pub community_conductances: HashMap<u64, f64>,

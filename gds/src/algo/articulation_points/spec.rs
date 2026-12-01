@@ -51,6 +51,7 @@ impl crate::config::ValidatedConfig for ArticulationPointsConfig {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ArticulationPointsResult {
     pub articulation_points: Vec<u64>,
     pub node_count: usize,

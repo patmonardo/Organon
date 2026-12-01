@@ -136,6 +136,7 @@ impl crate::config::ValidatedConfig for SpanningTreeConfig {
 ///
 /// **Translation Source**: `org.neo4j.gds.spanningtree.SpanningTreeResult`
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SpanningTreeResult {
     /// The computed spanning tree
     pub spanning_tree: super::SpanningTree,

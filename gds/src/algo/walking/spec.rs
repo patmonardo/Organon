@@ -73,6 +73,7 @@ pub struct CollapsePathResult<Store = DefaultGraphStore> {
 
 /// Statistics for CollapsePath computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CollapsePathStats {
     pub graph_name: String,
     pub mutate_relationship_type: String,

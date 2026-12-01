@@ -146,6 +146,7 @@ impl crate::config::ValidatedConfig for DeltaSteppingConfig {
 ///
 /// Translation of: `PathFindingResult` from `DeltaStepping.java` (line 163)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DeltaSteppingResult {
     /// Shortest paths found
     pub shortest_paths: Vec<DeltaSteppingPathResult>,
@@ -158,6 +159,7 @@ pub struct DeltaSteppingResult {
 ///
 /// Translation of: `DeltaSteppingPathResult.java` (lines 31-95)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DeltaSteppingPathResult {
     /// Path index
     pub index: u64,

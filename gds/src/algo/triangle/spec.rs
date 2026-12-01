@@ -58,6 +58,7 @@ impl Default for TriangleConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TriangleResult {
     pub local_triangles: Vec<i64>,
     pub global_triangles: u64,

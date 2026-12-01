@@ -16,6 +16,7 @@ use std::time::Duration;
 
 /// Path finding algorithm result
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PathFindingResult<NodeId = u64> {
     /// Paths found during execution
     pub paths: Vec<PathResult<NodeId>>,
@@ -49,6 +50,7 @@ pub type PathFindingResultBuilder<NodeId = u64> = PathResultBuilder<NodeId>;
 /// Individual path over one node ID domain. The default is the numeric row
 /// format used by existing procedure and application callers.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PathResult<NodeId = u64> {
     pub source: NodeId,
     pub target: NodeId,

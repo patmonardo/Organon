@@ -14,6 +14,7 @@ use rayon::prelude::*;
 
 /// Statistical summary for algorithm results
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct StatisticalSummary {
     /// Minimum value
     pub min: f64,
@@ -35,6 +36,7 @@ pub struct StatisticalSummary {
 
 /// Percentile values for statistical analysis
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Percentiles {
     pub p1: f64,
     pub p5: f64,
@@ -50,6 +52,7 @@ pub struct Percentiles {
 
 /// Histogram for distribution analysis
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Histogram {
     /// Histogram bins
     pub bins: Vec<HistogramBin>,
@@ -65,6 +68,7 @@ pub struct Histogram {
 
 /// Individual histogram bin
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HistogramBin {
     /// Lower bound of bin
     pub lower_bound: f64,

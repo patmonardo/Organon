@@ -203,6 +203,7 @@ pub fn approx_max_kcut_progress_task(
 
 /// Result for approx max k-cut computation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ApproxMaxKCutResult {
     pub communities: Vec<u8>,
     pub cut_cost: f64,

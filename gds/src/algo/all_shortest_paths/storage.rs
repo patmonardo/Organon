@@ -780,6 +780,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
 
 /// Result of a shortest path computation
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ShortestPathResult {
     /// Source node ID
     pub source: MappedNodeId,

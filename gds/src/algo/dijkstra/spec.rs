@@ -163,6 +163,7 @@ impl crate::config::ValidatedConfig for DijkstraConfig {
 ///
 /// Translation of: `PathFindingResult` from `Dijkstra.java` (line 182)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DijkstraResult {
     /// Path finding result with stream-based processing
     pub path_finding_result: DijkstraPathFindingResult,
@@ -187,6 +188,7 @@ pub struct DijkstraResult {
 ///
 /// Translation of: `PathResult` from `Dijkstra.java` (lines 245-284)
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct DijkstraPathResult {
     /// Path index
     pub index: u64,

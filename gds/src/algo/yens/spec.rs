@@ -139,6 +139,7 @@ impl crate::config::ValidatedConfig for YensConfig {
 /// Translation of: `PathFindingResult.java`
 /// This contains the K shortest paths found by Yen's algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct YensResult {
     /// List of K shortest paths
     pub paths: Vec<YensPathResult>,
@@ -156,6 +157,7 @@ pub struct YensResult {
 
 /// Individual path result from Yen's algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct YensPathResult {
     /// Index of this path (1st, 2nd, 3rd shortest, etc.)
     pub index: u32,

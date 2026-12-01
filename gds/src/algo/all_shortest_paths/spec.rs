@@ -144,6 +144,7 @@ impl crate::config::ValidatedConfig for AllShortestPathsConfig {
 
 /// All Shortest Paths computation result
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AllShortestPathsResult {
     /// All shortest path results
     pub results: Vec<ShortestPathResult>,

@@ -109,6 +109,7 @@ impl crate::config::ValidatedConfig for BfsConfig {
 /// Translation of: `BFSResult.java` (lines 76-120)
 /// This contains the results of BFS traversal
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BfsResult {
     /// Visited nodes in traversal order
     pub visited_nodes: Vec<MappedNodeId>,

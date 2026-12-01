@@ -104,6 +104,7 @@ impl crate::config::ValidatedConfig for LabelPropConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LabelPropResult {
     pub labels: Vec<u64>,
     pub did_converge: bool,

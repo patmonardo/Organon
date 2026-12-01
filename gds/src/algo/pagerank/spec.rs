@@ -147,6 +147,7 @@ impl crate::config::ValidatedConfig for PageRankConfig {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PageRankResult {
     pub scores: Vec<f64>,
     pub ran_iterations: usize,

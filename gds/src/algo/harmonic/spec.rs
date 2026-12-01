@@ -87,6 +87,7 @@ impl crate::config::ValidatedConfig for HarmonicConfig {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HarmonicResult {
     pub centralities: Vec<f64>,
     pub node_count: usize,

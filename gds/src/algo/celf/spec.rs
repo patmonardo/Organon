@@ -94,6 +94,7 @@ pub fn celf_progress_task(node_count: usize, seed_set_size: usize) -> LeafTask {
 
 /// Result of CELF computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CELFResult {
     /// Map of seed node IDs to their marginal spread values
     pub seed_set_nodes: HashMap<u64, f64>,

@@ -186,7 +186,11 @@ impl Default for HashGNNConfig {
 
 /// HashGNN embeddings output.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", tag = "mode")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "mode"
+)]
 pub enum HashGNNEmbeddings {
     /// Binary embedding represented as **set bit indices** per node.
     BinaryIndices {

@@ -184,9 +184,9 @@ fn test_bellman_ford_result_serialization() {
 
     // Test serialization
     let json = serde_json::to_value(&result).unwrap();
-    assert_eq!(json["contains_negative_cycle"], json!(false));
-    assert_eq!(json["shortest_paths"], json!([]));
-    assert_eq!(json["negative_cycles"], json!([]));
+    assert_eq!(json["containsNegativeCycle"], json!(false));
+    assert_eq!(json["shortestPaths"], json!([]));
+    assert_eq!(json["negativeCycles"], json!([]));
 
     // Test deserialization
     let deserialized: BellmanFordResult = serde_json::from_value(json).unwrap();

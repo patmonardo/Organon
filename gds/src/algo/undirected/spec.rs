@@ -112,6 +112,7 @@ pub struct ToUndirectedResult<Store = DefaultGraphStore> {
 
 /// Statistics for ToUndirected computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ToUndirectedStats {
     pub graph_name: String,
     pub mutate_relationship_type: String,

@@ -100,6 +100,7 @@ impl crate::config::ValidatedConfig for DfsConfig {
 /// Translation of: `DFSResult.java` (lines 76-120)
 /// This contains the results of DFS traversal
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DfsResult {
     /// Visited nodes in traversal order
     pub visited_nodes: Vec<MappedNodeId>,

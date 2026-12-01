@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// - Total weight of the spanning tree
 /// - Effective node count (nodes actually in the tree)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SpanningTree {
     /// Root/head node of the spanning tree
     pub head: MappedNodeId,

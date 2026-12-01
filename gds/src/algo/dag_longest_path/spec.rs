@@ -63,6 +63,7 @@ impl ValidatedConfig for DagLongestPathConfig {
 
 /// Result row for longest path streaming
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PathRow {
     /// Index of this path
     pub index: u64,
@@ -83,6 +84,7 @@ pub type DagLongestPathRow = PathRow;
 
 /// Result of dag longest path computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DagLongestPathResult {
     /// Collection of paths
     pub paths: Vec<PathRow>,

@@ -19,7 +19,9 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 
-use crate::projection::eval::algorithm::{algorithm, algorithms, ExecutionMode, ExecutorError};
+use crate::projection::eval::algorithm::{
+    algorithm, algorithms, ConfigError, ExecutionMode, ExecutorError,
+};
 use crate::types::catalog::GraphCatalog;
 
 /// The modes the service offers. Write has no database to write to, and Train
@@ -111,10 +113,10 @@ fn run(op: &str, request: &Value, catalog: Arc<dyn GraphCatalog>) -> Result<Valu
     // The configuration is checked before any graph is read.
     entry
         .check(&config)
-        .map_err(|error| ("INVALID_CONFIG", error.to_string()))?;
+        .map_err(|error| ("INVALID_CONFIG", config_message(error)))?;
     let configuration = entry
         .parse(&config)
-        .map_err(|error| ("INVALID_CONFIG", error.to_string()))?;
+        .map_err(|error| ("INVALID_CONFIG", config_message(error)))?;
     let graph = catalog.get(graph_name).ok_or_else(|| {
         (
             "GRAPH_NOT_FOUND",
@@ -125,7 +127,7 @@ fn run(op: &str, request: &Value, catalog: Arc<dyn GraphCatalog>) -> Result<Valu
     let run = entry
         .run(&graph, &config, mode)
         .map_err(|error| match error {
-            ExecutorError::Config(_) => ("INVALID_CONFIG", error.to_string()),
+            ExecutorError::Config(_) => ("INVALID_CONFIG", config_message(error)),
             _ => ("EXECUTION_FAILED", error.to_string()),
         })?;
 
@@ -141,6 +143,23 @@ fn run(op: &str, request: &Value, catalog: Arc<dyn GraphCatalog>) -> Result<Valu
         data["mutateProperty"] = config["mutateProperty"].clone();
     }
     Ok(data)
+}
+
+/// What is wrong with a configuration, without the layers of error context
+/// around it: "unknown field `max_iterations`, expected one of ...".
+fn config_message(error: ExecutorError) -> String {
+    match error {
+        ExecutorError::Config(ConfigError::InvalidValue { message, .. }) => {
+            for prefix in ["JSON parsing failed: ", "Validation failed: "] {
+                if let Some(rest) = message.strip_prefix(prefix) {
+                    return rest.to_string();
+                }
+            }
+            message
+        }
+        ExecutorError::Config(error) => error.to_string(),
+        error => error.to_string(),
+    }
 }
 
 fn service_modes(declared: &[ExecutionMode]) -> Vec<ExecutionMode> {
@@ -277,6 +296,16 @@ mod tests {
         let mut elsewhere = request("pagerank", "stream", json!({}));
         elsewhere["graphName"] = "missing".into();
         assert_eq!(code(elsewhere), "GRAPH_NOT_FOUND");
+
+        let refused = handle_algorithms(
+            &request("pagerank", "stream", json!({"max_iterations": 5})),
+            Arc::clone(&catalog),
+        );
+        let message = refused["error"]["message"].as_str().unwrap();
+        assert!(
+            message.starts_with("unknown field `max_iterations`"),
+            "{message}"
+        );
 
         let response = handle_algorithms(
             &request("pagerank", "stream", json!({"maxIterations": 5})),

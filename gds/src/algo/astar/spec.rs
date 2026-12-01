@@ -143,6 +143,7 @@ impl crate::config::ValidatedConfig for AStarConfig {
 ///
 /// Translation of: `org.neo4j.gds.paths.dijkstra.PathFindingResult`
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AStarResult {
     /// Path from source to target
     pub path: Option<Vec<MappedNodeId>>,

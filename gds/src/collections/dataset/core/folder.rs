@@ -3299,7 +3299,7 @@ mod tests {
             "config": {"nodeProperties": ["score_f32"]},
         }), catalog.clone());
         assert_eq!(response["ok"], true, "{response}");
-        assert_eq!(response["data"]["result"]["scaled_properties"][0], serde_json::json!([1.0 / 3.0]));
+        assert_eq!(response["data"]["result"]["scaledProperties"][0], serde_json::json!([1.0 / 3.0]));
         assert_eq!(GraphStoreRead::relationship_count(store.as_ref()), 4);
 
         for (property, total_weight, expected) in [
@@ -3592,7 +3592,7 @@ mod tests {
             "relationshipWeightProperty": "time",
         }));
         assert_eq!(
-            shell.output["community_conductances"]["10"].as_f64(),
+            shell.output["communityConductances"]["10"].as_f64(),
             Some(direct.community_conductances[&10]),
         );
 

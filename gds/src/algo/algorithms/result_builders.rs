@@ -28,6 +28,7 @@ pub trait ResultBuilder<T> {
 
 /// Execution metadata for algorithm results
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ExecutionMetadata {
     /// Execution time
     pub execution_time: Duration,

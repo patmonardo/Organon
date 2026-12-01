@@ -102,6 +102,7 @@ impl crate::config::ValidatedConfig for WccConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WccResult {
     pub components: Vec<u64>,
     pub component_count: usize,

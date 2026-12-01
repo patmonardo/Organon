@@ -71,12 +71,14 @@ impl crate::config::ValidatedConfig for ModularityConfig {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CommunityModularity {
     pub community_id: u64,
     pub modularity: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ModularityResult {
     pub node_count: usize,
     /// Sum of adjacency weights between labeled nodes ($2m$ for an undirected graph).

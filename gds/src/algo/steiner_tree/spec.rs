@@ -83,6 +83,7 @@ impl ValidatedConfig for SteinerTreeConfig {
 
 /// Result of Steiner Tree computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SteinerTreeResult {
     /// Explicit tree membership and parent state for each mapped node.
     pub parent_array: Vec<SteinerTreeParent>,

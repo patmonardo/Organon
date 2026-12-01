@@ -92,6 +92,7 @@ impl ValidatedConfig for KSpanningTreeConfig {
 
 /// Result of k-spanning tree computation
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KSpanningTreeResult {
     /// Parent node for each node, absent for the root and nodes outside the tree
     pub parent: Vec<Option<MappedNodeId>>,

@@ -90,6 +90,7 @@ impl crate::config::ValidatedConfig for DegreeCentralityConfig {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DegreeCentralityResult {
     pub centralities: Vec<f64>,
     pub node_count: usize,

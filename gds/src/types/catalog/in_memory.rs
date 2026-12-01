@@ -85,13 +85,37 @@ impl GraphCatalog for InMemoryGraphCatalog {
         let store = map
             .get(name)
             .ok_or_else(|| CatalogError::NotFound(name.to_string()))?;
-        // Placeholder memory accounting; can be replaced with real tracker later
         Ok(GraphMemoryUsage {
-            bytes: 0,
+            bytes: estimated_bytes(store.as_ref()),
             nodes: GraphStore::node_count(store.as_ref()) as u64,
             relationships: GraphStore::relationship_count(store.as_ref()) as u64,
         })
     }
+}
+
+/// An estimate of the bytes a graph holds, from its element counts: an
+/// original and a mapped id per node, one target id per relationship (twice
+/// for inverse-indexed types), and eight bytes per value of every node and
+/// relationship property. Array-valued properties count one value per element
+/// holder, so the estimate errs low for them.
+fn estimated_bytes(store: &DefaultGraphStore) -> u64 {
+    const WORD: u64 = 8;
+    let nodes = GraphStore::node_count(store) as u64;
+    let inverse = store.inverse_indexed_relationship_types();
+    let mut bytes = nodes * 2 * WORD;
+    for relationship_type in store.relationship_types() {
+        let count = store.relationship_count_for_type(&relationship_type) as u64;
+        let directions = if inverse.contains(&relationship_type) {
+            2
+        } else {
+            1
+        };
+        let properties = store
+            .relationship_property_keys_for_type(&relationship_type)
+            .len() as u64;
+        bytes += count * WORD * (directions + properties);
+    }
+    bytes + nodes * WORD * store.node_property_keys().len() as u64
 }
 
 fn simple_degree_histogram(store: &DefaultGraphStore) -> HashMap<u32, u64> {
@@ -178,5 +202,32 @@ mod tests {
         let latest = catalog.get("test").expect("latest snapshot");
         assert!(latest.has_node_property("first"));
         assert!(latest.has_node_property("second"));
+    }
+
+    #[test]
+    fn size_of_estimates_bytes_that_grow_with_properties() {
+        use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
+
+        let store = DefaultGraphStore::random(&RandomGraphConfig {
+            seed: Some(4),
+            node_count: 10,
+            relationships: vec![RandomRelationshipConfig::new("REL", 0.3)],
+            ..RandomGraphConfig::default()
+        })
+        .expect("random graph");
+        let catalog = InMemoryGraphCatalog::new();
+        catalog.set("g", Arc::new(store));
+        let before = catalog.size_of("g").expect("size").bytes;
+        assert!(before > 0);
+
+        catalog
+            .with_store_mut("g", &mut |store| {
+                store
+                    .add_node_property_i64("extra".to_string(), vec![0; 10])
+                    .expect("add property");
+            })
+            .expect("replace snapshot");
+        let after = catalog.size_of("g").expect("size").bytes;
+        assert_eq!(after, before + 10 * 8);
     }
 }

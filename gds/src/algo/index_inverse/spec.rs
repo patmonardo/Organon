@@ -63,6 +63,7 @@ pub struct IndexInverseResult<Store = DefaultGraphStore> {
 
 /// Statistics for IndexInverse computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndexInverseStats {
     pub graph_name: String,
     pub node_count: u64,

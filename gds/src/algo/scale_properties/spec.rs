@@ -85,6 +85,7 @@ impl ScalePropertiesConfig {
 
 /// Result of ScaleProperties computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ScalePropertiesResult {
     /// Per-node scaled values. Each row length equals the sum of input property dimensions.
     pub scaled_properties: Vec<Vec<f64>>,

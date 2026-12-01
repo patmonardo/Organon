@@ -187,6 +187,7 @@ impl crate::config::ValidatedConfig for LeidenConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LeidenResult {
     /// Community assignment per original node.
     pub communities: Vec<u64>,

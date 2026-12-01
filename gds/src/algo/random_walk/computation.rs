@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Walks in the input graph's mapped node domain, ordered by starting-node request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RandomWalkResult {
     pub walks: Vec<Vec<MappedNodeId>>,
 }

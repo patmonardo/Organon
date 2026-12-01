@@ -140,6 +140,7 @@ pub fn modularity_optimization_progress_task(
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ModularityOptimizationResult {
     pub communities: Vec<u64>,
     pub modularity: f64,

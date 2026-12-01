@@ -1167,8 +1167,8 @@ mod tests {
         });
         let response: Value = serde_json::from_str(&invoke(dijkstra.to_string())).unwrap();
         assert_eq!(response["ok"], true, "{response}");
-        let path = &response["data"]["result"]["path_finding_result"]["paths"][0];
-        assert_eq!(path["node_ids"], serde_json::json!([0, 1, 3]));
+        let path = &response["data"]["result"]["pathFindingResult"]["paths"][0];
+        assert_eq!(path["nodeIds"], serde_json::json!([0, 1, 3]));
         assert_eq!(path["costs"], serde_json::json!([0.0, 1.0, 3.0]));
     }
 }

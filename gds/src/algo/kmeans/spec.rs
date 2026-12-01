@@ -146,6 +146,7 @@ pub fn kmeans_progress_task(
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KMeansResult {
     pub communities: Vec<u64>,
     pub distance_from_center: Vec<f64>,

@@ -51,6 +51,7 @@ impl crate::config::ValidatedConfig for KCoreConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KCoreResult {
     pub core_values: Vec<i32>,
     pub degeneracy: i32,

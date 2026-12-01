@@ -58,6 +58,7 @@ pub fn bridges_progress_task(node_count: usize) -> LeafTask {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BridgesResult {
     pub bridges: Vec<Bridge>,
     pub node_count: usize,

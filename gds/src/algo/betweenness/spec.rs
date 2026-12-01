@@ -111,6 +111,7 @@ impl crate::config::ValidatedConfig for BetweennessCentralityConfig {
 
 /// Executor-facing result type.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BetweennessCentralityResult {
     pub centralities: Vec<f64>,
     pub node_count: usize,

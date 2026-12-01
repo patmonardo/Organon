@@ -112,6 +112,7 @@ impl crate::config::ValidatedConfig for HitsConfig {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HitsResult {
     pub hub_scores: Vec<f64>,
     pub authority_scores: Vec<f64>,

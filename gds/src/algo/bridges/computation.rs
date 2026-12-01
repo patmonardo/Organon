@@ -12,6 +12,7 @@ pub const STACK_EVENT_SIZE_BYTES: usize = std::mem::size_of::<StackEvent>();
 
 /// A bridge edge as `(min(from,to), max(from,to))`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Bridge {
     pub from: u64,
     pub to: u64,

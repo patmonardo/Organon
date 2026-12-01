@@ -75,6 +75,7 @@ impl crate::config::ValidatedConfig for IndirectExposureConfig {
 
 /// Result of indirect exposure computation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndirectExposureResult {
     pub exposures: Vec<f64>,
     pub roots: Vec<i64>,

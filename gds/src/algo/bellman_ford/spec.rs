@@ -132,6 +132,7 @@ impl crate::config::ValidatedConfig for BellmanFordConfig {
 ///
 /// Translation of: `BellmanFordResult.java` (lines 24-28)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BellmanFordResult {
     /// Shortest paths found (empty if negative cycle detected or paths not tracked)
     pub shortest_paths: Vec<BellmanFordPathResult>,
@@ -145,6 +146,7 @@ pub struct BellmanFordResult {
 
 /// Individual path result for Bellman-Ford
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BellmanFordPathResult {
     /// Source node ID
     pub source_node: MappedNodeId,

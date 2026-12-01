@@ -84,6 +84,7 @@ impl ValidatedConfig for NodeSimilarityConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct NodeSimilarityResult {
     pub source: MappedNodeId,
     pub target: MappedNodeId,
@@ -248,6 +249,7 @@ define_algorithm_spec! {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct NodeSimilarityAlgorithmResult {
     pub similarities: Vec<NodeSimilarityResult>,
 }

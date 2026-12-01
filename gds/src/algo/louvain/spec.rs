@@ -112,6 +112,7 @@ impl crate::config::ValidatedConfig for LouvainConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LouvainResult {
     pub data: Vec<u64>,
     pub ran_levels: usize,
