@@ -202,16 +202,17 @@ impl TaskLedger {
             else {
                 continue;
             };
-            let began = self.entries.iter().find_map(|candidate| {
-                match &candidate.observation {
+            let began = self
+                .entries
+                .iter()
+                .find_map(|candidate| match &candidate.observation {
                     TaskObservation::CallBegun { index: begun, .. }
                         if begun == index && candidate.stage == entry.stage =>
                     {
                         Some(candidate.at)
                     }
                     _ => None,
-                }
-            });
+                });
             calls.push(TaskCallRecord {
                 stage: entry.stage.clone(),
                 index: *index,

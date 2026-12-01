@@ -39,6 +39,14 @@ use super::{
     ExecutionMode,
 };
 
+/// Where the executor finds the graph it runs on.
+enum ExecutionGraph<'g> {
+    /// Load by the spec's graph name from the context's catalog.
+    Catalog,
+    Shared(&'g DefaultGraphStore),
+    Owned(&'g mut DefaultGraphStore),
+}
+
 /// Procedure Executor - GDSL Runtime for algorithm execution
 ///
 /// **The Fixed GDSL Runtime**:
@@ -84,23 +92,34 @@ impl ProcedureExecutor {
         algorithm: &mut A,
         config_input: &JsonValue,
     ) -> Result<A::Output, ExecutorError> {
-        self.compute_inner(algorithm, config_input, None)
+        self.compute_inner(algorithm, config_input, ExecutionGraph::Catalog)
     }
 
-    pub(crate) fn compute_on_graph<A: AlgorithmSpec>(
+    /// Execute on a graph the caller owns. Mutate modes change it in place.
+    pub fn compute_on_graph<A: AlgorithmSpec>(
         &mut self,
         algorithm: &mut A,
         config_input: &JsonValue,
         graph_store: &mut DefaultGraphStore,
     ) -> Result<A::Output, ExecutorError> {
-        self.compute_inner(algorithm, config_input, Some(graph_store))
+        self.compute_inner(algorithm, config_input, ExecutionGraph::Owned(graph_store))
+    }
+
+    /// Execute on a graph the caller shares. Mutate modes are refused.
+    pub fn compute_on_shared_graph<A: AlgorithmSpec>(
+        &mut self,
+        algorithm: &mut A,
+        config_input: &JsonValue,
+        graph_store: &DefaultGraphStore,
+    ) -> Result<A::Output, ExecutorError> {
+        self.compute_inner(algorithm, config_input, ExecutionGraph::Shared(graph_store))
     }
 
     fn compute_inner<A: AlgorithmSpec>(
         &mut self,
         algorithm: &mut A,
         config_input: &JsonValue,
-        graph_store: Option<&mut DefaultGraphStore>,
+        graph_store: ExecutionGraph<'_>,
     ) -> Result<A::Output, ExecutorError> {
         let algo_name = algorithm.name().to_string();
         let graph_name = algorithm.graph_name().to_string();
@@ -121,7 +140,10 @@ impl ProcedureExecutor {
             &format!("Config preprocessing took: {:?}", preprocess_time),
         );
 
-        // Step 2: Parse configuration
+        // Step 2: Parse configuration. Parsing keeps only the algorithm's own
+        // parameters, so the caller's configuration is kept for the mode
+        // parameters (`mutateProperty`, `nodeLabels`) a mutation reads.
+        let mode_config = config.clone();
         let config = algorithm.parse_config(&config)?;
 
         self.context
@@ -138,15 +160,15 @@ impl ProcedureExecutor {
 
         // Step 5: Load graph from catalog
         let load_start = Instant::now();
-        let mut loaded_graph = if graph_store.is_none() {
-            Some(self.context.load_graph(&graph_name)?)
-        } else {
-            None
+        let mut loaded_graph = match graph_store {
+            ExecutionGraph::Catalog => Some(self.context.load_graph(&graph_name)?),
+            _ => None,
         };
-        let graph = graph_store
-            .as_deref()
-            .or(loaded_graph.as_deref())
-            .expect("execution graph");
+        let graph = match &graph_store {
+            ExecutionGraph::Owned(graph) => &**graph,
+            ExecutionGraph::Shared(graph) => *graph,
+            ExecutionGraph::Catalog => loaded_graph.as_deref().expect("catalog graph"),
+        };
         let load_time = load_start.elapsed();
 
         self.context.log(
@@ -214,18 +236,25 @@ impl ProcedureExecutor {
 
         // Step 8: Mutate in-memory graph if requested
         if self.mode == ExecutionMode::MutateNodeProperty {
-            let graph_store_mut = if let Some(graph_store) = graph_store {
-                graph_store
-            } else {
-                Arc::get_mut(loaded_graph.as_mut().expect("catalog graph")).ok_or_else(|| {
+            let graph_store_mut = match graph_store {
+                ExecutionGraph::Owned(graph_store) => graph_store,
+                ExecutionGraph::Shared(_) => {
+                    return Err(ExecutorError::Orchestration(
+                        "A shared graph cannot be mutated; execute on an owned graph".to_string(),
+                    ))
+                }
+                ExecutionGraph::Catalog => Arc::get_mut(
+                    loaded_graph.as_mut().expect("catalog graph"),
+                )
+                .ok_or_else(|| {
                     ExecutorError::Orchestration(
                         "Graph store is locked and cannot be mutated".to_string(),
                     )
-                })?
+                })?,
             };
 
             algorithm
-                .mutate_node_property(graph_store_mut, &config, computation_result.result())
+                .mutate_node_property(graph_store_mut, &mode_config, computation_result.result())
                 .map_err(ExecutorError::Algorithm)?;
         }
 

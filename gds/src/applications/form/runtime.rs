@@ -16,21 +16,15 @@ use crate::collections::graphframe::feature_grammar::{
 };
 use crate::collections::graphframe::{
     GraphAgentProcessingContract, GraphAutomationProfile, GraphFeatureGrammarExpr, GraphFrame,
-    GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon, GraphTaskDaemonRoute,
-    GraphTaskDaemonRuntimeBundle, GraphTaskRuntimeProfile,
+    GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon,
 };
 use crate::form::{FormVmOperationKind, LinkedExecutableForm};
-use crate::procedures::{pipelines::LocalPipelinesProcedureFacade, GraphFacade};
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::{
-    builtin_component, ShellComponentDescriptor, ShellComponentExecutionKind, ShellComponentMode,
-    ShellProcedureEvaluator, ShellProcedureResult,
-};
+use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::job::TaskJobState;
 use crate::task::ledger::TaskCallRecord;
-use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
-use crate::types::user::User;
+use crate::types::catalog::GraphCatalog;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -95,60 +89,33 @@ impl FormVmRuntimePreparation {
             return Ok(None);
         };
         let contract = self.graph_contract.take().ok_or_else(|| {
-            "Task daemon submission requires an owned Graph processing contract".to_string()
+            "Task execution requires an owned Graph processing contract".to_string()
         })?;
-        let store = catalog
-            .get(graph_name)
-            .ok_or_else(|| format!("graph `{graph_name}` was not found for task execution"))?;
-        let route = contract.daemon_route();
-        let profile = match route {
-            GraphTaskDaemonRoute::Pipeline => GraphTaskRuntimeProfile::Pipelines,
-            GraphTaskDaemonRoute::Hybrid => GraphTaskRuntimeProfile::HybridBalanced,
-            _ => GraphTaskRuntimeProfile::Analytics,
-        };
-        let runtime = GraphTaskDaemonRuntimeBundle::for_profile(Arc::clone(&store), profile);
-        let runtime = if matches!(
-            route,
-            GraphTaskDaemonRoute::Pipeline | GraphTaskDaemonRoute::Hybrid
-        ) {
-            // Pin the Procedure catalog lookup to the same snapshot bound by GraphFrame.
-            let request_graphs = Arc::new(InMemoryGraphCatalog::new());
-            request_graphs.set(graph_name, Arc::clone(&store));
-            let pipelines = LocalPipelinesProcedureFacade::for_graph_catalog(
-                User::from(submission_plan.owner.as_str()),
-                request_graphs,
-            );
-            runtime.with_pipeline_evaluator(ShellProcedureEvaluator::new(
-                GraphFacade::new(store),
-                pipelines,
-            ))
-        } else {
-            runtime
-        };
-        let submission = contract.into_task_daemon_submission(submission_plan.owner.clone());
-        let receipt = GraphTaskDaemon::new()
-            .run_with_runtime_profile(submission, &runtime, profile, termination)
-            .map_err(|error| format!("Graph task daemon rejected submission: {error}"))?;
-        submission_plan.submitted = true;
-        let mut pipeline_outputs = Vec::new();
-        if let Some(output) = receipt.output() {
-            for invocation in output.invocations() {
-                let rows = match invocation.result() {
-                    ShellProcedureResult::NodeClassificationTrain(rows) => {
-                        serde_json::to_value(rows)
-                    }
-                    ShellProcedureResult::NodeClassificationStream(rows) => {
-                        serde_json::to_value(rows)
-                    }
-                    _ => continue,
-                }
-                .map_err(|error| format!("Unable to return Task pipeline output: {error}"))?;
-                pipeline_outputs.push(FormTaskPipelineOutput {
-                    component: invocation.component().as_str().to_owned(),
-                    rows,
-                });
-            }
+        if catalog.get(graph_name).is_none() {
+            return Err(format!("graph `{graph_name}` was not found for task execution"));
         }
+        let (_, task_frame, _, _, _) = contract.into_parts();
+        let shell = ShellEvaluator::new(submission_plan.owner.as_str());
+        let receipt = GraphTaskDaemon::new()
+            .run(task_frame, submission_plan.owner.clone(), &shell, termination)
+            .map_err(|error| format!("Graph task daemon rejected the TaskFrame: {error}"))?;
+        submission_plan.submitted = true;
+        let pipeline_outputs = receipt
+            .output()
+            .map(|run| {
+                run.calls
+                    .iter()
+                    .filter(|call| {
+                        ShellComponent::named(call.component)
+                            .is_some_and(|component| component.kind() == ShellComponentKind::Pipeline)
+                    })
+                    .map(|call| FormTaskPipelineOutput {
+                        component: call.component.to_owned(),
+                        rows: call.output.clone(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         self.task_job_receipt = Some(FormTaskJobReceipt {
             job_id: receipt.job_id().to_string(),
             task_name: receipt.task_name().to_string(),
@@ -167,8 +134,8 @@ impl FormVmRuntimePreparation {
         {
             operation_receipt.status = FormVmOperationStatus::Executed;
             operation_receipt.evidence_reference = format!(
-                "{}:{}:{}:submitted=true",
-                submission_plan.runtime, submission_plan.route, submission_plan.task_name
+                "{}:{}:submitted=true",
+                submission_plan.runtime, submission_plan.task_name
             );
         }
         Ok(self.task_job_receipt.as_ref())
@@ -215,7 +182,6 @@ pub struct FormTaskPipelineOutput {
 #[serde(rename_all = "camelCase")]
 pub struct FormTaskSubmissionPlan {
     pub runtime: String,
-    pub route: String,
     pub task_name: String,
     pub owner: String,
     pub submitted: bool,
@@ -242,7 +208,6 @@ impl FormTaskRuntime for DeferredGraphTaskRuntime {
     ) -> Result<FormTaskSubmissionPlan, String> {
         Ok(FormTaskSubmissionPlan {
             runtime: runtime.to_string(),
-            route: contract.daemon_route().as_str().to_string(),
             task_name: contract
                 .task_frame()
                 .task_name()
@@ -302,32 +267,25 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
             let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
                 continue;
             };
-            let (alias, mode, is_pipeline) = if service == "form.algorithms" {
+            let (name, mode) = if service == "form.algorithms" {
                 has_algorithms = true;
-                (
-                    algorithm_alias(operator),
-                    shell_mode(request.execution_mode)?,
-                    false,
-                )
+                (algorithm_alias(operator), request.execution_mode)
             } else if let Some(component) = form_pipeline_component(operator) {
                 has_pipelines = true;
-                let mode = if component.supports(ShellComponentMode::Invoke) {
-                    ShellComponentMode::Invoke
+                let mode = if component.supports(request.execution_mode) {
+                    request.execution_mode
                 } else {
-                    ShellComponentMode::Stream
+                    component.modes()[0]
                 };
-                (component.alias.to_owned(), mode, true)
+                (component.name().to_owned(), mode)
             } else {
                 continue;
             };
-            let mut procedure = GraphProcedureExpr::new(alias.clone(), mode);
-            if let Some(inputs) = request.op_inputs.get(&alias).and_then(Value::as_object) {
+            let mut procedure = GraphProcedureExpr::new(name.clone(), mode);
+            if let Some(inputs) = request.op_inputs.get(&name).and_then(Value::as_object) {
                 for (key, value) in inputs {
                     procedure = procedure.with_input(key, value.clone());
                 }
-            }
-            if is_pipeline {
-                procedure = procedure.with_input("graphName", request.graph_name);
             }
             plan = plan.procedure(procedure);
         }
@@ -468,9 +426,8 @@ pub fn prepare_linked_form_with_provider(
                     FormVmOperationStatus::Deferred,
                     "task_daemon_submission",
                     &format!(
-                        "{}:{}:{}:submitted={}",
+                        "{}:{}:submitted={}",
                         submission.runtime,
-                        submission.route,
                         submission.task_name,
                         submission.submitted
                     ),
@@ -543,13 +500,12 @@ fn graph_name(default_input: &Value) -> Result<&str, String> {
         .ok_or_else(|| "DetermineGraph requires default_input.graphName".to_string())
 }
 
-pub(crate) fn form_pipeline_component(operator: &str) -> Option<&'static ShellComponentDescriptor> {
-    let alias = operator
+/// The pipeline Component a `procedure.<component>` pattern names.
+pub(crate) fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
+    let name = operator
         .strip_prefix("procedure.")
         .or_else(|| operator.strip_prefix("shell."))?;
-    builtin_component(alias)
-        .map(|component| component.descriptor())
-        .filter(|descriptor| descriptor.execution_kind == ShellComponentExecutionKind::Pipeline)
+    ShellComponent::named(name).filter(|component| component.kind() == ShellComponentKind::Pipeline)
 }
 
 fn algorithm_alias(pattern: &str) -> String {
@@ -561,19 +517,6 @@ fn algorithm_alias(pattern: &str) -> String {
     pattern.to_string()
 }
 
-fn shell_mode(mode: ExecutionMode) -> Result<ShellComponentMode, String> {
-    match mode {
-        ExecutionMode::Stream => Ok(ShellComponentMode::Stream),
-        ExecutionMode::Stats => Ok(ShellComponentMode::Stats),
-        ExecutionMode::MutateNodeProperty => Ok(ShellComponentMode::Mutate),
-        ExecutionMode::WriteNodeProperty => Ok(ShellComponentMode::Write),
-        ExecutionMode::Train
-        | ExecutionMode::WriteRelationship
-        | ExecutionMode::MutateRelationship => Err(format!(
-            "GraphFrame does not support execution mode {mode:?}"
-        )),
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -641,10 +584,7 @@ mod tests {
         assert!(!evidence_expectation.requires_persisted_artifact());
         let intent = contract.task_frame().program();
         assert_eq!(intent.program().len(), 1);
-        assert_eq!(
-            intent.program().calls()[0].component.as_str(),
-            "gds.algorithms.centrality.pagerank"
-        );
+        assert_eq!(intent.program().calls()[0].component().name(), "pagerank");
 
         let task_frame = preparation
             .task_frame()
@@ -659,7 +599,6 @@ mod tests {
             .task_submission()
             .expect("task submission should be planned");
         assert_eq!(submission.runtime, "graph-task-daemon");
-        assert_eq!(submission.route, "algorithm");
         assert!(!submission.submitted);
 
         let job = preparation

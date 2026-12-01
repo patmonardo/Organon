@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
-use crate::shell::ShellComponentMode;
+use crate::projection::eval::algorithm::ExecutionMode;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum GraphFrameExpr {
@@ -93,12 +93,12 @@ pub enum GraphViewExpr {
 #[derive(Debug, Clone, PartialEq)]
 pub struct GraphProcedureExpr {
     component: String,
-    mode: ShellComponentMode,
+    mode: ExecutionMode,
     inputs: BTreeMap<String, Value>,
 }
 
 impl GraphProcedureExpr {
-    pub fn new(component: impl Into<String>, mode: ShellComponentMode) -> Self {
+    pub fn new(component: impl Into<String>, mode: ExecutionMode) -> Self {
         Self {
             component: component.into(),
             mode,
@@ -115,7 +115,7 @@ impl GraphProcedureExpr {
         &self.component
     }
 
-    pub fn mode(&self) -> ShellComponentMode {
+    pub fn mode(&self) -> ExecutionMode {
         self.mode
     }
 

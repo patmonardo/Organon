@@ -1092,9 +1092,9 @@ mod tests {
                 .and_then(|machine| machine.get("components"))
                 .and_then(|v| v.as_array())
                 .and_then(|components| components.first())
-                .and_then(|component| component.get("id"))
+                .and_then(|component| component.get("name"))
                 .and_then(|v| v.as_str()),
-            Some("gds.algorithms.centrality.pagerank")
+            Some("pagerank")
         );
         assert_eq!(
             service_manifest
@@ -1120,7 +1120,7 @@ mod tests {
                 .and_then(|machines| machines.get(2))
                 .and_then(|machine| machine.get("runtimeBinding"))
                 .and_then(|v| v.as_str()),
-            Some("ShellProcedureEvaluator")
+            Some("ShellEvaluator")
         );
         assert!(service_manifest
             .get("machines")

@@ -310,7 +310,8 @@ pub struct LocalPipelinesProcedureFacade {
     node_regression: LocalNodeRegressionFacade,
 }
 
-fn shared_in_memory_pipeline_catalog() -> Arc<PipelineCatalog> {
+/// The pipeline catalog every local request shares.
+pub fn shared_in_memory_pipeline_catalog() -> Arc<PipelineCatalog> {
     static CATALOG: OnceLock<Arc<PipelineCatalog>> = OnceLock::new();
     Arc::clone(CATALOG.get_or_init(|| Arc::new(PipelineCatalog::new())))
 }
@@ -320,7 +321,8 @@ fn shared_in_memory_graph_catalog() -> Arc<dyn GraphCatalog> {
     Arc::clone(CATALOG.get_or_init(|| Arc::new(InMemoryGraphCatalog::new())))
 }
 
-fn shared_pipeline_model_store() -> Arc<PipelineModelStore> {
+/// The model store every local request shares.
+pub fn shared_pipeline_model_store() -> Arc<PipelineModelStore> {
     static STORE: OnceLock<Arc<PipelineModelStore>> = OnceLock::new();
     Arc::clone(STORE.get_or_init(|| Arc::new(PipelineModelStore::new())))
 }

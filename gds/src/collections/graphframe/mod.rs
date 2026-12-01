@@ -6,7 +6,6 @@
 //!
 //! The `gql` module begins the external graph-language surface.
 
-pub mod agent_plan;
 pub mod expr;
 pub mod feature_grammar;
 pub mod frame;
@@ -25,14 +24,7 @@ pub mod rational_language;
 pub mod series;
 mod dataset_stage;
 
-pub use agent_plan::{GraphAgentPlanAction, GraphAgentPlanInterface, GraphProjectionMoment};
-pub use daemon::{
-    GraphTaskDaemon, GraphTaskDaemonRunError, GraphTaskDaemonRuntimeBundle,
-    GraphTaskDependencyInjector, GraphTaskFacadeRuntimeInjector, GraphTaskGraphFacadeProvider,
-    GraphTaskLocalPipelinesFacadeProvider, GraphTaskPipelinesFacadeProvider,
-    GraphTaskRouteEvaluators, GraphTaskRuntimeDependencyAdapter, GraphTaskRuntimeInjector,
-    GraphTaskRuntimeProfile, GraphTaskStoreGraphFacadeProvider,
-};
+pub use daemon::GraphTaskDaemon;
 pub use expr::{
     GraphFeatureGrammarExpr, GraphFrameExpr, GraphModelExpr, GraphPlanExpr, GraphProcedureExpr,
     GraphViewExpr,
@@ -54,7 +46,6 @@ pub use graph_form::{
 pub use graph_form::{validate_automation_shell_plan, GraphAutomationProfile};
 pub use lazy::{
     GraphAgentProcessingContract, GraphExecutionIntent, GraphFrameGdslReciprocity, GraphFramePlan,
-    GraphTaskDaemonRoute, GraphTaskDaemonSubmission,
 };
 pub use model::{GraphFrameModelExt, GraphModelNameSpace};
 pub use plan::{GraphFramePlanExt, GraphPlanNameSpace};

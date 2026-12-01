@@ -6,7 +6,6 @@
 //! the command shell and its procedure runtime.
 
 use crate::collections::graphframe::GraphExecutionIntent;
-use crate::shell::ShellComponentMode;
 use crate::task::concurrency::Concurrency;
 use crate::task::job::TaskJob;
 use crate::task::runtime::TaskFrameKind;
@@ -276,11 +275,6 @@ fn graph_execution_task_name(intent: &GraphExecutionIntent) -> String {
     let Some(primary_call) = plan.calls().first() else {
         return "graphframe::shell::noop".to_string();
     };
-
-    let component_name = primary_call
-        .descriptor()
-        .map(|descriptor| descriptor.alias)
-        .unwrap_or_else(|| primary_call.component.as_str());
     let suffix = if plan.len() > 1 {
         format!("+{}", plan.len() - 1)
     } else {
@@ -289,21 +283,10 @@ fn graph_execution_task_name(intent: &GraphExecutionIntent) -> String {
 
     format!(
         "graphframe::shell::{}::{}{}",
-        component_name,
-        shell_mode_name(primary_call.mode),
+        primary_call.component().name(),
+        primary_call.mode().as_str(),
         suffix
     )
-}
-
-fn shell_mode_name(mode: ShellComponentMode) -> &'static str {
-    match mode {
-        ShellComponentMode::Invoke => "invoke",
-        ShellComponentMode::Stream => "stream",
-        ShellComponentMode::Stats => "stats",
-        ShellComponentMode::Estimate => "estimate",
-        ShellComponentMode::Mutate => "mutate",
-        ShellComponentMode::Write => "write",
-    }
 }
 
 #[cfg(test)]

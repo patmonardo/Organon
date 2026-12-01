@@ -28,9 +28,9 @@ use crate::collections::graphframe::feature_grammar::GraphFeatureGrammarChecked;
 use crate::collections::graphframe::rational_language::lower_graph_semantic_program;
 use crate::collections::graphframe::rational_language::GraphRationalLanguageError;
 use crate::collections::graphframe::rational_language::GraphSemanticProgram;
-use crate::shell::ShellComponentExecutionKind;
-use crate::shell::ShellComponentMode;
-use crate::shell::ShellComponentPlan;
+use crate::projection::eval::algorithm::ExecutionMode;
+use crate::shell::ShellComponentKind;
+use crate::shell::ShellPlan;
 use crate::task::frame::TaskFrame;
 use crate::task::frame::TaskReturnContract;
 use crate::task::spec::TaskSpecError;
@@ -73,7 +73,6 @@ impl GraphTransmissionTarget {
 pub enum GraphExecutionSurface {
     Algorithm,
     Pipeline,
-    StoreApi,
 }
 
 impl GraphExecutionSurface {
@@ -81,7 +80,6 @@ impl GraphExecutionSurface {
         match self {
             Self::Algorithm => "algorithm",
             Self::Pipeline => "pipeline",
-            Self::StoreApi => "store_api",
         }
     }
 
@@ -89,7 +87,6 @@ impl GraphExecutionSurface {
         match value {
             "algorithm" => Some(Self::Algorithm),
             "pipeline" => Some(Self::Pipeline),
-            "store_api" => Some(Self::StoreApi),
             _ => None,
         }
     }
@@ -189,12 +186,6 @@ impl GraphGdslTransmissionSpec {
             .iter()
             .filter_map(|value| GraphExecutionSurface::from_surface(value))
             .collect()
-    }
-
-    pub fn routes_via_store_api(&self) -> bool {
-        self.execution_surface_kinds()
-            .iter()
-            .any(|surface| *surface == GraphExecutionSurface::StoreApi)
     }
 
     pub fn is_hybrid_execution(&self) -> bool {
@@ -361,7 +352,6 @@ fn sanitize_contract_segment(value: &str) -> String {
 pub enum GraphPlanLogic {
     AlgorithmMediation,
     PipelineMediation,
-    StoreApiMediation,
     PersistenceMediation,
     OutputMediation,
 }
@@ -371,7 +361,6 @@ impl GraphPlanLogic {
         match self {
             Self::AlgorithmMediation => "algorithm-mediation",
             Self::PipelineMediation => "pipeline-mediation",
-            Self::StoreApiMediation => "store-api-mediation",
             Self::PersistenceMediation => "persistence-mediation",
             Self::OutputMediation => "output-mediation",
         }
@@ -391,9 +380,6 @@ pub fn derive_plan_logics<Program>(
             }
             GraphOutflowChannel::Pipeline => {
                 logics.insert(GraphPlanLogic::PipelineMediation);
-            }
-            GraphOutflowChannel::StoreApi => {
-                logics.insert(GraphPlanLogic::StoreApiMediation);
             }
             GraphOutflowChannel::Output => {
                 logics.insert(GraphPlanLogic::OutputMediation);
@@ -431,7 +417,6 @@ pub fn derive_execution_surfaces(outflows: &[GraphEmpiricalOutflowAspect]) -> Ve
         let value = match aspect.channel {
             GraphOutflowChannel::Algorithm => Some("algorithm"),
             GraphOutflowChannel::Pipeline => Some("pipeline"),
-            GraphOutflowChannel::StoreApi => Some("store_api"),
             GraphOutflowChannel::Persistence | GraphOutflowChannel::Output => None,
         };
         if let Some(value) = value {
@@ -463,9 +448,7 @@ pub fn derive_dataset_framings(outflows: &[GraphEmpiricalOutflowAspect]) -> Vec<
     let has_graph_surface = outflows.iter().any(|aspect| {
         matches!(
             aspect.channel,
-            GraphOutflowChannel::Algorithm
-                | GraphOutflowChannel::Pipeline
-                | GraphOutflowChannel::StoreApi
+            GraphOutflowChannel::Algorithm | GraphOutflowChannel::Pipeline
         )
     });
 
@@ -567,7 +550,6 @@ pub fn synthetic_moments() -> &'static [GraphSyntheticMoment] {
 pub enum GraphOutflowChannel {
     Algorithm,
     Pipeline,
-    StoreApi,
     Persistence,
     Output,
 }
@@ -577,7 +559,6 @@ impl GraphOutflowChannel {
         match self {
             Self::Algorithm => "algorithm",
             Self::Pipeline => "pipeline",
-            Self::StoreApi => "store_api",
             Self::Persistence => "persistence",
             Self::Output => "output",
         }
@@ -606,12 +587,11 @@ impl GraphEmpiricalOutflowAspect {
 }
 
 pub fn derive_empirical_outflows(
-    plan: &ShellComponentPlan,
+    plan: &ShellPlan,
     return_contract: &TaskReturnContract,
 ) -> Vec<GraphEmpiricalOutflowAspect> {
-    let has_algorithm = plan.has_algorithm_components();
-    let has_pipeline = plan.has_pipeline_components();
-    let has_store_api = plan.has_store_api_components();
+    let has_algorithm = plan.has_kind(ShellComponentKind::Algorithm);
+    let has_pipeline = plan.has_kind(ShellComponentKind::Pipeline);
 
     let mut outflows = Vec::new();
     if has_algorithm {
@@ -626,13 +606,6 @@ pub fn derive_empirical_outflows(
             GraphOutflowChannel::Pipeline,
             "execution_kind",
             "pipeline",
-        ));
-    }
-    if has_store_api {
-        outflows.push(GraphEmpiricalOutflowAspect::new(
-            GraphOutflowChannel::StoreApi,
-            "execution_kind",
-            "store_api",
         ));
     }
 
@@ -668,62 +641,49 @@ pub enum GraphAutomationProfile {
 }
 
 impl GraphAutomationProfile {
-    fn allows_mode(self, mode: ShellComponentMode) -> bool {
+    fn allows_mode(self, mode: ExecutionMode) -> bool {
         match self {
-            Self::AgentAnalytics => matches!(
-                mode,
-                ShellComponentMode::Stream
-                    | ShellComponentMode::Stats
-                    | ShellComponentMode::Estimate
-                    | ShellComponentMode::Mutate
-                    | ShellComponentMode::Write
-            ),
+            Self::AgentAnalytics => mode != ExecutionMode::Train,
             Self::AgentPipelines => matches!(
                 mode,
-                ShellComponentMode::Invoke | ShellComponentMode::Stream
+                ExecutionMode::Train | ExecutionMode::Stream | ExecutionMode::MutateNodeProperty
             ),
             Self::AgentHybrid => true,
         }
     }
 
-    fn allows_kind(self, kind: ShellComponentExecutionKind) -> bool {
+    fn allows_kind(self, kind: ShellComponentKind) -> bool {
         match self {
-            Self::AgentAnalytics => kind == ShellComponentExecutionKind::Algorithm,
-            Self::AgentPipelines => kind == ShellComponentExecutionKind::Pipeline,
+            Self::AgentAnalytics => kind == ShellComponentKind::Algorithm,
+            Self::AgentPipelines => kind == ShellComponentKind::Pipeline,
             Self::AgentHybrid => true,
         }
     }
 }
 
 pub fn validate_automation_shell_plan(
-    plan: &ShellComponentPlan,
+    plan: &ShellPlan,
     profile: GraphAutomationProfile,
 ) -> Result<(), GraphFormError> {
-    if plan.calls().is_empty() {
+    if plan.is_empty() {
         return Err(GraphFormError::InvalidAutomationContract(
             "plan must contain at least one component call".to_string(),
         ));
     }
 
     for (index, call) in plan.calls().iter().enumerate() {
-        let descriptor = call.descriptor().ok_or_else(|| {
-            GraphFormError::InvalidAutomationContract(format!(
-                "step {index} references unknown component '{}'",
-                call.component.as_str()
-            ))
-        })?;
-
-        if !profile.allows_mode(call.mode) {
+        let component = call.component();
+        if !profile.allows_mode(call.mode()) {
             return Err(GraphFormError::InvalidAutomationContract(format!(
-                "step {index} component '{}' mode {:?} is disallowed for profile {:?}",
-                descriptor.alias, call.mode, profile
+                "step {index} component '{component}' mode {} is disallowed for profile {profile:?}",
+                call.mode().as_str()
             )));
         }
 
-        if !profile.allows_kind(descriptor.execution_kind) {
+        if !profile.allows_kind(component.kind()) {
             return Err(GraphFormError::InvalidAutomationContract(format!(
-                "step {index} component '{}' execution kind {:?} is disallowed for profile {:?}",
-                descriptor.alias, descriptor.execution_kind, profile
+                "step {index} component '{component}' kind {} is disallowed for profile {profile:?}",
+                component.kind().as_str()
             )));
         }
     }
@@ -1001,12 +961,8 @@ mod tests {
     use crate::collections::graphframe::frame::GraphFrame;
     use crate::collections::graphframe::model::GraphFrameModelExt;
     use crate::collections::graphframe::plan::GraphFramePlanExt;
-    use crate::shell::ShellAddress;
-    use crate::shell::ShellAlgebra;
-    use crate::shell::ShellComponentMode;
-    use crate::shell::ShellComponentPlan;
-    use crate::shell::ShellPipeline;
-    use crate::shell::ShellRegister;
+    use crate::projection::eval::algorithm::ExecutionMode;
+    use crate::shell::ShellPlan;
     use crate::task::concurrency::Concurrency;
     use crate::task::frame::TaskFrame;
     use crate::task::frame::TaskObjectiveRef;
@@ -1087,18 +1043,14 @@ mod tests {
     }
 
     #[test]
-    fn automation_profile_rejects_invoke_for_analytics() {
-        let plan = ShellComponentPlan::new(ShellAddress::new(
-            ShellRegister::Unified,
-            ShellPipeline::ModelFeaturePlan,
-            ShellAlgebra::ProgramFeature,
-        ))
-        .component("to_undirected", ShellComponentMode::Invoke)
-        .expect("invoke component should build")
-        .finish();
+    fn automation_profile_rejects_training_for_analytics() {
+        let plan = ShellPlan::new()
+            .call("node_classification.train", ExecutionMode::Train)
+            .expect("train component should build")
+            .finish();
 
         let error = validate_automation_shell_plan(&plan, GraphAutomationProfile::AgentAnalytics)
-            .expect_err("analytics profile should reject invoke mode");
+            .expect_err("analytics profile should reject training");
         assert!(matches!(
             error,
             super::GraphFormError::InvalidAutomationContract(_)
@@ -1107,14 +1059,10 @@ mod tests {
 
     #[test]
     fn automation_profile_accepts_algorithm_stats_for_analytics() {
-        let plan = ShellComponentPlan::new(ShellAddress::new(
-            ShellRegister::Unified,
-            ShellPipeline::ModelFeaturePlan,
-            ShellAlgebra::ProgramFeature,
-        ))
-        .component("pagerank", ShellComponentMode::Stats)
-        .expect("stats component should build")
-        .finish();
+        let plan = ShellPlan::new()
+            .call("pagerank", ExecutionMode::Stats)
+            .expect("stats component should build")
+            .finish();
 
         validate_automation_shell_plan(&plan, GraphAutomationProfile::AgentAnalytics)
             .expect("analytics profile should accept algorithm stats mode");
@@ -1122,14 +1070,10 @@ mod tests {
 
     #[test]
     fn empirical_outflows_capture_execution_policy_and_outputs() {
-        let plan = ShellComponentPlan::new(ShellAddress::new(
-            ShellRegister::Unified,
-            ShellPipeline::ModelFeaturePlan,
-            ShellAlgebra::ProgramFeature,
-        ))
-        .component("pagerank", ShellComponentMode::Stats)
-        .expect("stats component should build")
-        .finish();
+        let plan = ShellPlan::new()
+            .call("pagerank", ExecutionMode::Stats)
+            .expect("stats component should build")
+            .finish();
         let return_contract = TaskReturnContract::ephemeral(vec![
             "graphframe.compute.result".to_string(),
             "graphframe.dataset.graph".to_string(),
@@ -1214,7 +1158,6 @@ mod tests {
             spec.execution_surface_mode_kind(),
             GraphExecutionSurfaceMode::Single
         );
-        assert!(!spec.routes_via_store_api());
         assert!(!spec.is_hybrid_execution());
         assert!(spec
             .plan_logics
@@ -1278,64 +1221,6 @@ mod tests {
     }
 
     #[test]
-    fn store_api_outflows_and_plan_logics_are_explicit() {
-        let plan = ShellComponentPlan::new(ShellAddress::new(
-            ShellRegister::Unified,
-            ShellPipeline::ModelFeaturePlan,
-            ShellAlgebra::ProgramFeature,
-        ))
-        .component("drop_graph", ShellComponentMode::Mutate)
-        .expect("store api component should build")
-        .finish();
-        let return_contract = TaskReturnContract::persisted(vec![
-            "graphframe.dataset.graph".to_string(),
-            "graphframe.dataset.node".to_string(),
-        ]);
-
-        let outflows = derive_empirical_outflows(&plan, &return_contract);
-        assert!(outflows.iter().any(|aspect| {
-            aspect
-                == &GraphEmpiricalOutflowAspect::new(
-                    GraphOutflowChannel::StoreApi,
-                    "execution_kind",
-                    "store_api",
-                )
-        }));
-
-        let stage = TaskStage::new(
-            "graphframe".to_string(),
-            "pipeline::GraphFrameCompute".to_string(),
-            vec!["graphframe.procedure.drop_graph".to_string()],
-            1,
-            Concurrency::of(1),
-        )
-        .with_image_kind(TaskFrameKind::ShellProgram)
-        .with_outputs(vec!["graphframe.dataset.graph".to_string()]);
-        let task_frame = TaskFrame::new(
-            "graphframe",
-            TaskObjectiveRef::new("graphstore", "view::all"),
-            TaskWorkflow::new(vec![stage]).expect("workflow should build"),
-            "program",
-            return_contract,
-        );
-
-        let logics = derive_plan_logics(&task_frame, &outflows);
-        assert!(logics.contains(&GraphPlanLogic::StoreApiMediation));
-        let surfaces = derive_execution_surfaces(&outflows);
-        assert_eq!(surfaces, vec!["store_api"]);
-        let primary = derive_primary_execution_surface(&surfaces);
-        assert_eq!(primary.as_deref(), Some("store_api"));
-        assert_eq!(derive_execution_surface_mode(&surfaces), "single");
-
-        let spec = build_gdsl_transmission_spec(&task_frame, synthetic_moments(), &outflows);
-        assert!(spec.routes_via_store_api());
-        assert_eq!(
-            spec.primary_execution_surface_kind(),
-            Some(GraphExecutionSurface::StoreApi)
-        );
-    }
-
-    #[test]
     fn hybrid_execution_surface_mode_is_reported() {
         let outflows = vec![
             GraphEmpiricalOutflowAspect::new(
@@ -1344,14 +1229,14 @@ mod tests {
                 "algorithm",
             ),
             GraphEmpiricalOutflowAspect::new(
-                GraphOutflowChannel::StoreApi,
+                GraphOutflowChannel::Pipeline,
                 "execution_kind",
-                "store_api",
+                "pipeline",
             ),
         ];
 
         let surfaces = derive_execution_surfaces(&outflows);
-        assert_eq!(surfaces, vec!["algorithm", "store_api"]);
+        assert_eq!(surfaces, vec!["algorithm", "pipeline"]);
         let dataset_framings = derive_dataset_framings(&outflows);
         assert_eq!(
             dataset_framings,

@@ -26,7 +26,7 @@ use gds::collections::dataset::{
 use gds::collections::graphframe::GraphFrame;
 use gds::form::program::{ProgramFeature, ProgramFeatureKind};
 use gds::projection::RelationshipType;
-use gds::types::graph_store::GraphSnapshotIdentity;
+use gds::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
 use gds::{gql_return, meta_frame};
 use std::collections::HashMap;
 

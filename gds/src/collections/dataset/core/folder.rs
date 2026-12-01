@@ -3115,6 +3115,18 @@ mod tests {
             .collect_graph_store(GraphSnapshotIdentity::new("roads", "test", 0))
             .unwrap();
         let store = projection.store();
+        // Run one call through the Shell, which executes the same spec.
+        let shell_call = |name: &str, mode: ExecutionMode, config: serde_json::Value| {
+            let mut call = crate::shell::ShellCall::new(name, mode).unwrap();
+            for (key, value) in config.as_object().unwrap() {
+                call = call.with(key.clone(), value.clone());
+            }
+            crate::shell::ShellEvaluator::new("test")
+                .run(&crate::shell::ShellPlan::new().push(call), store.clone())
+                .unwrap()
+                .calls
+                .remove(0)
+        };
         let road = RelationshipType::of("ROAD");
         let ids = store.relationship_property_values(&road, "id").unwrap();
         let ids = ids.polars_column().unwrap().str().unwrap();
@@ -3340,15 +3352,12 @@ mod tests {
         assert_eq!((rows[0].source, rows[0].target, rows[0].similarity),
                    (direct.source, direct.target, direct.similarity));
 
-        let call = crate::shell::components::builtin_component("node_similarity").unwrap()
-            .call(crate::shell::ShellComponentMode::Stream)
-            .with_input("similarityCutoff", 0.0)
-            .with_input("weightProperty", "time");
-        let crate::shell::procedure::ShellProcedureResult::NodeSimilarityStream(shell_rows) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
-        else {
-            panic!("expected node similarity stream rows");
-        };
+        let shell: crate::algo::similarity::node_similarity::NodeSimilarityAlgorithmResult =
+            shell_call("node_similarity", ExecutionMode::Stream, serde_json::json!({
+                "similarityCutoff": 0.0,
+                "weightProperty": "time",
+            })).decode().unwrap();
+        let shell_rows = &shell.similarities;
         assert_eq!(shell_rows.len(), 1);
         assert_eq!((shell_rows[0].source, shell_rows[0].target, shell_rows[0].similarity),
                    (direct.source, direct.target, direct.similarity));
@@ -3389,16 +3398,12 @@ mod tests {
         let evaluated = spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         assert_eq!(collect_scores(evaluated.into_result().rows), combined);
 
-        let call = crate::shell::components::builtin_component("knn").unwrap()
-            .call(crate::shell::ShellComponentMode::Stream)
-            .with_input("nodeProperties", properties)
-            .with_input("topK", 2_u64);
-        let crate::shell::procedure::ShellProcedureResult::KnnStream(rows) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
-        else {
-            panic!("expected KNN stream rows");
-        };
-        assert_eq!(collect_scores(rows), combined);
+        let shell: crate::algo::similarity::knn::KnnAlgorithmResult =
+            shell_call("knn", ExecutionMode::Stream, serde_json::json!({
+                "nodeProperties": properties,
+                "topK": 2,
+            })).decode().unwrap();
+        assert_eq!(collect_scores(shell.rows), combined);
 
         let filtered_embedding: Vec<_> = graph.filtered_knn("embedding")
             .metric(KnnMetric::Euclidean).k(2).stream_mapped().unwrap().collect();
@@ -3434,18 +3439,13 @@ mod tests {
         assert_eq!(evaluated.result().distance_from_center, clustered.distance_from_center);
         assert_eq!(evaluated.result().silhouette, clustered.silhouette);
 
-        let kmeans_call = crate::shell::components::builtin_component("kmeans").unwrap()
-            .call(crate::shell::ShellComponentMode::Stream)
-            .with_input("nodeProperty", "embedding")
-            .with_input("seedCentroids", serde_json::json!(centroids()))
-            .with_input("maxIterations", 1_u64);
-        let crate::shell::procedure::ShellProcedureResult::KMeansStream(shell_rows) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&kmeans_call).unwrap()
-        else {
-            panic!("expected K-Means stream rows");
-        };
-        assert_eq!(shell_rows.iter().map(|row| row.distance_from_center).collect::<Vec<_>>(),
-                   clustered.distance_from_center);
+        let shell: crate::algo::kmeans::KMeansResult =
+            shell_call("kmeans", ExecutionMode::Stream, serde_json::json!({
+                "nodeProperty": "embedding",
+                "seedCentroids": centroids(),
+                "maxIterations": 1,
+            })).decode().unwrap();
+        assert_eq!(shell.distance_from_center, clustered.distance_from_center);
 
         let cut = || graph.approx_max_kcut().relationship_types(roads()).min_community_sizes(vec![1, 1]);
         for (column, expected) in [("weight", 12.0), ("time", 14.0), ("optional_weight", 10.0)] {
@@ -3466,17 +3466,13 @@ mod tests {
         let evaluated = cut_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         assert_eq!(evaluated.result().communities, direct.communities);
         assert_eq!(evaluated.result().cut_cost, direct.cut_cost);
-        let cut_call = crate::shell::components::builtin_component("approx_max_kcut").unwrap()
-            .call(crate::shell::ShellComponentMode::Stats)
-            .with_input("relationshipTypes", ["ROAD"])
-            .with_input("relationshipWeightProperty", "time")
-            .with_input("minCommunitySizes", [1_u64, 1]);
-        let crate::shell::procedure::ShellProcedureResult::ApproxMaxKCutStats(shell_stats) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&cut_call).unwrap()
-        else {
-            panic!("expected approximate max k-cut stats");
-        };
-        assert_eq!(shell_stats.cut_cost, direct.cut_cost);
+        let shell: crate::algo::approx_max_kcut::ApproxMaxKCutResult =
+            shell_call("approx_max_kcut", ExecutionMode::Stats, serde_json::json!({
+                "relationshipTypes": ["ROAD"],
+                "relationshipWeightProperty": "time",
+                "minCommunitySizes": [1, 1],
+            })).decode().unwrap();
+        assert_eq!(shell.cut_cost, direct.cut_cost);
 
         let all_cores = graph.kcore().run().unwrap();
         assert_eq!(all_cores.core_values, [2, 2, 2]);
@@ -3497,15 +3493,12 @@ mod tests {
             .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         assert_eq!(evaluated.result().degeneracy, cores.degeneracy);
         assert_eq!(evaluated.result().core_values, cores.core_values);
-        let core_call = crate::shell::components::builtin_component("kcore").unwrap()
-            .call(crate::shell::ShellComponentMode::Stream)
-            .with_input("relationshipTypes", ["ROAD"]);
-        let crate::shell::procedure::ShellProcedureResult::KCoreStream(shell_rows) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&core_call).unwrap()
-        else {
-            panic!("expected K-Core stream rows");
-        };
-        assert_eq!(shell_rows.iter().map(|row| row.core_value).collect::<Vec<_>>(), cores.core_values);
+        let shell: crate::algo::kcore::KCoreResult = shell_call(
+            "kcore",
+            ExecutionMode::Stream,
+            serde_json::json!({"relationshipTypes": ["ROAD"]}),
+        ).decode().unwrap();
+        assert_eq!(shell.core_values, cores.core_values);
 
         let coloring = graph.k1coloring().concurrency(1);
         assert_eq!(coloring.stats().unwrap().color_count, 3);
@@ -3524,16 +3517,12 @@ mod tests {
         let evaluated = coloring_spec
             .execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         assert_eq!(evaluated.result().colors, colors.colors);
-        let coloring_call = crate::shell::components::builtin_component("k1coloring").unwrap()
-            .call(crate::shell::ShellComponentMode::Stats)
-            .with_input("relationshipTypes", ["ROAD"])
-            .with_input("concurrency", 1_u64);
-        let crate::shell::procedure::ShellProcedureResult::K1ColoringStats(shell_stats) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&coloring_call).unwrap()
-        else {
-            panic!("expected K1 coloring stats");
-        };
-        assert_eq!(shell_stats.color_count, 2);
+        let shell: crate::algo::k1coloring::K1ColoringResult = shell_call(
+            "k1coloring",
+            ExecutionMode::Stats,
+            serde_json::json!({"relationshipTypes": ["ROAD"], "concurrency": 1}),
+        ).decode().unwrap();
+        assert_eq!(shell.colors, colors.colors);
 
         let triangles = graph.triangle().run().unwrap();
         assert_eq!(triangles.global_triangles, 1);
@@ -3555,15 +3544,12 @@ mod tests {
         assert_eq!(evaluated.result().local_triangles, road_triangles.local_triangles);
         assert_eq!(evaluated.result().global_triangles, road_triangles.global_triangles);
 
-        let triangle_call = crate::shell::components::builtin_component("triangle").unwrap()
-            .call(crate::shell::ShellComponentMode::Stats)
-            .with_input("relationshipTypes", ["ROAD"]);
-        let crate::shell::procedure::ShellProcedureResult::TriangleStats(shell_stats) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&triangle_call).unwrap()
-        else {
-            panic!("expected triangle stats");
-        };
-        assert_eq!(shell_stats.global_triangles, road_triangles.global_triangles);
+        let shell: crate::algo::triangle::TriangleResult = shell_call(
+            "triangle",
+            ExecutionMode::Stats,
+            serde_json::json!({"relationshipTypes": ["ROAD"]}),
+        ).decode().unwrap();
+        assert_eq!(shell.global_triangles, road_triangles.global_triangles);
 
         let conductance = || graph.conductance("partition".into()).relationship_types(roads());
         for (column, expected) in [(None, 1.0 / 3.0), (Some("weight"), 1.0 / 6.0),
@@ -3593,17 +3579,16 @@ mod tests {
         assert_eq!(evaluated.result().community_conductances[&10], direct.community_conductances[&10]);
         assert!(evaluated.result().community_conductances[&20].is_nan());
 
-        let call = crate::shell::components::builtin_component("conductance").unwrap()
-            .call(crate::shell::ShellComponentMode::Stream)
-            .with_input("communityProperty", "partition")
-            .with_input("relationshipTypes", ["ROAD"])
-            .with_input("relationshipWeightProperty", "time");
-        let crate::shell::procedure::ShellProcedureResult::ConductanceStream(shell_rows) =
-            GraphFacade::new(store.clone()).invoke_shell_component(&call).unwrap()
-        else {
-            panic!("expected conductance stream rows");
-        };
-        assert_eq!(shell_rows[0].conductance, direct.community_conductances[&10]);
+        // A NaN conductance serializes as null, so read the output as JSON.
+        let shell = shell_call("conductance", ExecutionMode::Stream, serde_json::json!({
+            "communityProperty": "partition",
+            "relationshipTypes": ["ROAD"],
+            "relationshipWeightProperty": "time",
+        }));
+        assert_eq!(
+            shell.output["community_conductances"]["10"].as_f64(),
+            Some(direct.community_conductances[&10]),
+        );
 
         let optimize = || graph.modularity_optimization().relationship_types(roads());
         let disabled = optimize().relationship_weight_property("disabled_weight").run().unwrap();

@@ -1,0 +1,6 @@
+Graph objective: graphframe.view::types=[];properties=[];orientation=NATURAL
+TaskFrame stages: pipeline::GraphFrameSeed → pipeline::GraphFrameCompute
+Task outcome: Succeeded
+Visited seed at depth 0.
+Visited review at depth 1.
+Visited return at depth 2.

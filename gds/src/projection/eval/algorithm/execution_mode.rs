@@ -37,6 +37,32 @@ pub enum ExecutionMode {
 }
 
 impl ExecutionMode {
+    pub const ALL: &'static [ExecutionMode] = &[
+        ExecutionMode::Stream,
+        ExecutionMode::Stats,
+        ExecutionMode::Train,
+        ExecutionMode::WriteNodeProperty,
+        ExecutionMode::WriteRelationship,
+        ExecutionMode::MutateNodeProperty,
+        ExecutionMode::MutateRelationship,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ExecutionMode::Stream => "stream",
+            ExecutionMode::Stats => "stats",
+            ExecutionMode::Train => "train",
+            ExecutionMode::WriteNodeProperty => "write",
+            ExecutionMode::WriteRelationship => "write_relationship",
+            ExecutionMode::MutateNodeProperty => "mutate",
+            ExecutionMode::MutateRelationship => "mutate_relationship",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|mode| mode.as_str() == name)
+    }
+
     /// Does this mode return full results?
     ///
     /// Only `Stream` mode returns all results. Other modes return

@@ -13,15 +13,17 @@ use crate::collections::graphframe::expr::GraphProcedureExpr;
 use crate::collections::graphframe::lazy::GraphFramePlan;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
-use crate::shell::ShellComponentPlanError;
+use crate::shell::ShellPlanError;
 use crate::types::graph::Graph;
 use crate::types::graph_store::GraphStoreOperationalEvent;
 use crate::types::graph_store::GraphStoreOperationalHooks;
+use crate::types::graph_store::DefaultGraphStore;
 use crate::types::graph_store::GraphStoreRead;
 use crate::types::graph_store::GraphViewError;
 use crate::types::graph_store::GraphViewSpec;
 
-pub type SharedGraphStore = Arc<dyn GraphStoreRead>;
+/// The graph a GraphFrame selects from and its Tasks execute on.
+pub type SharedGraphStore = Arc<DefaultGraphStore>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum GraphFrameError {
@@ -35,7 +37,7 @@ pub enum GraphFrameError {
     Projection(#[from] crate::collections::dataset::base_frame::graph_source::GraphStoreProjectionError),
 
     #[error("GDSL shell plan compilation failed: {0}")]
-    PureShell(#[from] ShellComponentPlanError),
+    PureShell(#[from] ShellPlanError),
 
     #[error(transparent)]
     TaskSpec(#[from] crate::task::spec::TaskSpecError),
@@ -49,10 +51,7 @@ pub struct GraphFrame {
 }
 
 impl GraphFrame {
-    pub fn from_store<Store>(store: Arc<Store>) -> Result<Self, GraphFrameError>
-    where
-        Store: GraphStoreRead + 'static,
-    {
+    pub fn from_store(store: SharedGraphStore) -> Result<Self, GraphFrameError> {
         Self::with_view_spec(store, GraphViewSpec::new())
     }
 
@@ -60,14 +59,10 @@ impl GraphFrame {
         Self::with_shared_view_spec(store, GraphViewSpec::new())
     }
 
-    pub fn with_view_spec<Store>(
-        store: Arc<Store>,
+    pub fn with_view_spec(
+        store: SharedGraphStore,
         view_spec: GraphViewSpec,
-    ) -> Result<Self, GraphFrameError>
-    where
-        Store: GraphStoreRead + 'static,
-    {
-        let store: SharedGraphStore = store;
+    ) -> Result<Self, GraphFrameError> {
         Self::with_shared_view_spec(store, view_spec)
     }
 
@@ -203,7 +198,7 @@ mod tests {
     use std::sync::Arc;
 
     use crate::projection::RelationshipType;
-    use crate::shell::ShellComponentMode;
+    use crate::projection::eval::algorithm::ExecutionMode;
     use crate::task::runtime::TaskFrameKind;
     use crate::types::graph_store::DefaultGraphStore;
     use crate::types::graph_store::GraphStore;
@@ -259,8 +254,8 @@ mod tests {
     fn graphframe_plan_compiles_procedures_to_gdsl_shell() {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
         let plan = frame.procedure(
-            GraphProcedureExpr::new("pagerank", ShellComponentMode::Stream)
-                .with_input("maxIterations", 20),
+            GraphProcedureExpr::new("pagerank", ExecutionMode::Stream)
+                .with_input("max_iterations", 20),
         );
 
         let shell_plan = plan
@@ -268,12 +263,9 @@ mod tests {
             .expect("GDSL shell plan should compile");
 
         assert_eq!(shell_plan.len(), 1);
-        assert_eq!(
-            shell_plan.calls()[0].component.as_str(),
-            "gds.algorithms.centrality.pagerank"
-        );
-        assert_eq!(shell_plan.calls()[0].mode, ShellComponentMode::Stream);
-        assert_eq!(shell_plan.calls()[0].inputs["maxIterations"], 20);
+        assert_eq!(shell_plan.calls()[0].component().name(), "pagerank");
+        assert_eq!(shell_plan.calls()[0].mode(), ExecutionMode::Stream);
+        assert_eq!(shell_plan.calls()[0].config()["max_iterations"], 20);
     }
 
     #[test]
@@ -284,7 +276,7 @@ mod tests {
             .select_relationship_type(relationship_type.clone())
             .procedure(GraphProcedureExpr::new(
                 "pagerank",
-                ShellComponentMode::Stats,
+                ExecutionMode::Stats,
             ));
 
         let view_spec = plan.compile_view_spec();
@@ -318,7 +310,7 @@ mod tests {
             .select_relationship_type(RelationshipType::of("RELATES"))
             .procedure(GraphProcedureExpr::new(
                 "pagerank",
-                ShellComponentMode::Stats,
+                ExecutionMode::Stats,
             ))
             .compile_gdsl_reciprocity()
             .expect("gdsl reciprocity should compile");
@@ -349,7 +341,7 @@ mod tests {
             .select_relationship_property(RelationshipType::of("RELATES"), "weight")
             .procedure(GraphProcedureExpr::new(
                 "pagerank",
-                ShellComponentMode::Stream,
+                ExecutionMode::Stream,
             ))
             .compile_task_frame_plan(2)
             .expect("task frame plan should compile");
@@ -373,7 +365,7 @@ mod tests {
             .select_relationship_type(RelationshipType::of("RELATES"))
             .procedure(GraphProcedureExpr::new(
                 "pagerank",
-                ShellComponentMode::Stats,
+                ExecutionMode::Stats,
             ))
             .compile_job("organon", 2)
             .expect("task job should compile");
@@ -398,8 +390,8 @@ mod tests {
         let job = frame
             .select_relationship_type(RelationshipType::of("RELATES"))
             .procedure(GraphProcedureExpr::new(
-                "pagerank",
-                ShellComponentMode::Write,
+                "wcc",
+                ExecutionMode::WriteNodeProperty,
             ))
             .compile_job("organon", 2)
             .expect("write task job should compile");

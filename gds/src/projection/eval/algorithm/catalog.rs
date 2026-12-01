@@ -1,0 +1,248 @@
+//! Every algorithm the executor can run, behind one erased interface.
+//!
+//! `AlgorithmSpec` is generic over the graph store and has an associated
+//! output type, so specs cannot be held side by side. A `CatalogedAlgorithm`
+//! states what the catalog needs without an instance: its name, its modes and
+//! how to construct it. `define_algorithm_spec!` implements it for every spec.
+//! `AlgorithmEntry` erases one spec so a caller such as the Shell can look an
+//! algorithm up by name and run it with a JSON configuration.
+
+use std::marker::PhantomData;
+use std::sync::Arc;
+
+use serde::Serialize;
+use serde_json::Value;
+
+use super::{AlgorithmSpec, ExecutionContext, ExecutionMode, ExecutorError, ProcedureExecutor};
+use crate::types::graph_store::DefaultGraphStore;
+
+/// What the catalog knows about a spec type before it has an instance.
+pub trait CatalogedAlgorithm: AlgorithmSpec + Sized + 'static {
+    const NAME: &'static str;
+    const MODES: &'static [ExecutionMode];
+
+    fn for_graph(graph_name: String) -> Self;
+}
+
+/// The result of running one algorithm.
+#[derive(Debug, Clone)]
+pub struct AlgorithmRun {
+    /// The spec's output, serialized.
+    pub output: Value,
+    /// For mutate modes: the graph with the new property. The input graph is
+    /// unchanged.
+    pub successor: Option<Arc<DefaultGraphStore>>,
+}
+
+/// One algorithm with its spec types erased.
+pub trait AlgorithmEntry: Send + Sync {
+    fn name(&self) -> &'static str;
+
+    fn modes(&self) -> &'static [ExecutionMode];
+
+    fn supports(&self, mode: ExecutionMode) -> bool {
+        self.modes().contains(&mode)
+    }
+
+    /// Parse and validate a configuration without a graph.
+    fn check(&self, config: &Value) -> Result<(), ExecutorError>;
+
+    /// Run on `graph`. Read modes share it; mutate modes run on a copy and
+    /// return that copy as the successor.
+    fn run(
+        &self,
+        graph: &Arc<DefaultGraphStore>,
+        config: &Value,
+        mode: ExecutionMode,
+    ) -> Result<AlgorithmRun, ExecutorError>;
+}
+
+struct Cataloged<A>(PhantomData<fn() -> A>);
+
+impl<A> AlgorithmEntry for Cataloged<A>
+where
+    A: CatalogedAlgorithm,
+    A::Output: Serialize,
+{
+    fn name(&self) -> &'static str {
+        A::NAME
+    }
+
+    fn modes(&self) -> &'static [ExecutionMode] {
+        A::MODES
+    }
+
+    fn check(&self, config: &Value) -> Result<(), ExecutorError> {
+        let spec = A::for_graph(String::new());
+        let parsed = spec.parse_config(config)?;
+        spec.validation_config(&ExecutionContext::new("shell"))
+            .validate_before_load(&parsed)?;
+        Ok(())
+    }
+
+    fn run(
+        &self,
+        graph: &Arc<DefaultGraphStore>,
+        config: &Value,
+        mode: ExecutionMode,
+    ) -> Result<AlgorithmRun, ExecutorError> {
+        let mut spec = A::for_graph(String::new());
+        let mut executor = ProcedureExecutor::new(ExecutionContext::new("shell"), mode);
+        let (output, successor) = if mode.is_in_memory_mutation() {
+            let mut successor = graph.as_ref().clone();
+            let output = executor.compute_on_graph(&mut spec, config, &mut successor)?;
+            (output, Some(Arc::new(successor)))
+        } else {
+            let output = executor.compute_on_shared_graph(&mut spec, config, graph.as_ref())?;
+            (output, None)
+        };
+        let output = serde_json::to_value(output).map_err(|error| {
+            ExecutorError::Orchestration(format!("{} output did not serialize: {error}", A::NAME))
+        })?;
+        Ok(AlgorithmRun { output, successor })
+    }
+}
+
+macro_rules! algorithm_catalog {
+    ($($spec:path),* $(,)?) => {
+        &[$(&Cataloged::<$spec>(PhantomData) as &dyn AlgorithmEntry),*]
+    };
+}
+
+// GraphSAGE is absent: its output holds a `HugeObjectArray`, which does not
+// serialize, and it predicts from a trained model rather than computing alone.
+static ALGORITHMS: &[&dyn AlgorithmEntry] = algorithm_catalog![
+    crate::algo::all_shortest_paths::ALL_SHORTEST_PATHSAlgorithmSpec,
+    crate::algo::approx_max_kcut::APPROX_MAX_KCUTAlgorithmSpec,
+    crate::algo::articulation_points::ARTICULATION_POINTSAlgorithmSpec,
+    crate::algo::astar::ASTARAlgorithmSpec,
+    crate::algo::bellman_ford::BELLMAN_FORDAlgorithmSpec,
+    crate::algo::betweenness::BETWEENNESSAlgorithmSpec,
+    crate::algo::bfs::BFSAlgorithmSpec,
+    crate::algo::bridges::BRIDGESAlgorithmSpec,
+    crate::algo::celf::CELFAlgorithmSpec,
+    crate::algo::closeness::CLOSENESSAlgorithmSpec,
+    crate::algo::conductance::CONDUCTANCEAlgorithmSpec,
+    crate::algo::degree_centrality::DEGREE_CENTRALITYAlgorithmSpec,
+    crate::algo::delta_stepping::DELTA_STEPPINGAlgorithmSpec,
+    crate::algo::dfs::DFSAlgorithmSpec,
+    crate::algo::dijkstra::DIJKSTRAAlgorithmSpec,
+    crate::algo::embeddings::fastrp::FASTRPAlgorithmSpec,
+    crate::algo::embeddings::hashgnn::algo::HASHGNNAlgorithmSpec,
+    crate::algo::embeddings::node2vec::algo::NODE2VECAlgorithmSpec,
+    crate::algo::harmonic::HARMONICAlgorithmSpec,
+    crate::algo::hits::HITSAlgorithmSpec,
+    crate::algo::index_inverse::INDEX_INVERSEAlgorithmSpec,
+    crate::algo::indirect_exposure::INDIRECT_EXPOSUREAlgorithmSpec,
+    crate::algo::k1coloring::K1COLORINGAlgorithmSpec,
+    crate::algo::kcore::KCOREAlgorithmSpec,
+    crate::algo::kmeans::KMEANSAlgorithmSpec,
+    crate::algo::label_propagation::spec::LABEL_PROPAGATIONAlgorithmSpec,
+    crate::algo::leiden::LEIDENAlgorithmSpec,
+    crate::algo::louvain::LOUVAINAlgorithmSpec,
+    crate::algo::modularity::MODULARITYAlgorithmSpec,
+    crate::algo::modularity_optimization::MODULARITY_OPTIMIZATIONAlgorithmSpec,
+    crate::algo::pagerank::PAGERANKAlgorithmSpec,
+    crate::algo::scale_properties::SCALE_PROPERTIESAlgorithmSpec,
+    crate::algo::scc::SCCAlgorithmSpec,
+    crate::algo::similarity::filtered_knn::FILTEREDKNNAlgorithmSpec,
+    crate::algo::similarity::filtered_node_similarity::FILTERED_NODE_SIMILARITYAlgorithmSpec,
+    crate::algo::similarity::knn::KNNAlgorithmSpec,
+    crate::algo::similarity::node_similarity::NODE_SIMILARITYAlgorithmSpec,
+    crate::algo::spanning_tree::SPANNING_TREEAlgorithmSpec,
+    crate::algo::triangle::TRIANGLEAlgorithmSpec,
+    crate::algo::undirected::TO_UNDIRECTEDAlgorithmSpec,
+    crate::algo::walking::COLLAPSE_PATHAlgorithmSpec,
+    crate::algo::wcc::WCCAlgorithmSpec,
+    crate::algo::yens::YENSAlgorithmSpec,
+];
+
+/// Every algorithm the executor can run, in name order of declaration.
+pub fn algorithms() -> &'static [&'static dyn AlgorithmEntry] {
+    ALGORITHMS
+}
+
+pub fn algorithm(name: &str) -> Option<&'static dyn AlgorithmEntry> {
+    ALGORITHMS
+        .iter()
+        .copied()
+        .find(|entry| entry.name() == name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::types::graph_store::GraphStore;
+    use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
+
+    fn graph() -> Arc<DefaultGraphStore> {
+        Arc::new(
+            DefaultGraphStore::random(&RandomGraphConfig {
+                seed: Some(3),
+                node_count: 12,
+                relationships: vec![RandomRelationshipConfig::new("REL", 0.5)],
+                ..RandomGraphConfig::default()
+            })
+            .unwrap(),
+        )
+    }
+
+    /// Every declared mode either runs or refuses with an error; none
+    /// panics. Most refusals name a required setting such as `source_node`.
+    #[test]
+    fn every_algorithm_runs_or_refuses_an_empty_configuration() {
+        let graph = graph();
+        let mut ran = Vec::new();
+        for entry in algorithms() {
+            for mode in entry.modes() {
+                let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    entry.run(&graph, &serde_json::json!({}), *mode)
+                }));
+                match outcome {
+                    Ok(Ok(run)) => {
+                        assert!(run.output.is_object(), "{} {:?}", entry.name(), mode);
+                        ran.push((entry.name(), *mode));
+                    }
+                    Ok(Err(_)) => {}
+                    Err(_) => panic!("{} {:?} panicked", entry.name(), mode),
+                }
+            }
+        }
+        for name in ["pagerank", "wcc", "louvain", "bfs", "triangle", "node2vec"] {
+            assert!(
+                ran.iter().any(|(ran, _)| *ran == name),
+                "{name} should run without configuration"
+            );
+        }
+    }
+
+    #[test]
+    fn mutate_runs_on_a_copy_and_returns_it() {
+        let graph = graph();
+        let run = algorithm("pagerank")
+            .unwrap()
+            .run(
+                &graph,
+                &serde_json::json!({"mutateProperty": "rank"}),
+                ExecutionMode::MutateNodeProperty,
+            )
+            .unwrap();
+
+        let successor = run.successor.expect("mutate returns the changed graph");
+        assert!(successor.has_node_property("rank"));
+        assert!(!graph.has_node_property("rank"));
+    }
+
+    #[test]
+    fn check_refuses_a_configuration_before_any_graph_is_read() {
+        let error = algorithm("dijkstra")
+            .unwrap()
+            .check(&serde_json::json!({}))
+            .unwrap_err();
+        assert!(error.to_string().contains("source_node"));
+        assert!(algorithm("pagerank")
+            .unwrap()
+            .check(&serde_json::json!({"max_iterations": 5}))
+            .is_ok());
+    }
+}

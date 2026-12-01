@@ -90,8 +90,8 @@ dispatcher concerns.
    roles Node/Feature/Training/Other. It has no dataflow between calls; outputs flow
    implicitly through graph-store property names.
 
-**Provisional direction (unconfirmed):** a Component is what a TaskFrame stage may
-schedule: a spec plus a platform contract. Its identity and modes are generated from the
+**Implemented direction (slice 2, see the record below):** a Component is what a
+TaskFrame stage may schedule: a spec plus a platform contract. Its identity and modes are generated from the
 spec, not listed by hand (for example `define_algorithm_spec!` also emits an object-safe
 registry entry). The contract adds what a Procedure cannot know: view requirements,
 memory estimate and admission, cancellation and progress through the TaskFrame execution
@@ -144,7 +144,7 @@ the pending regression test, where training succeeds, prediction fails and the n
 is skipped, and the job receipt and Form run report must agree on all three outcomes.
 Whether "Knowledge pole" means this observational side is a question for the author.
 
-
+## Dependency observations (2026-12-01, `crate::` import counts)
 
 - GraphFrame imports dataset (56), task (42), shell (33): it already sits above them.
 - Shell imports task (50) and `procedures` (131, mostly facades per above).
@@ -226,6 +226,64 @@ Whether "Knowledge pole" means this observational side is a question for the aut
 Found, not yet fixed: the TaskFrame workflow for a GraphFrame intent declares seed,
 compute and (for Mutate/Write) persist stages, but only the compute stage is ever
 executed. The ledger now makes this visible: a receipt shows one stage.
+
+### Slice 2 (2026-12-01): Components are the specs
+
+- **Eval/Algorithm catalog** (`projection/eval/algorithm/catalog.rs`). `CatalogedAlgorithm`
+  gives a spec type's `NAME`, `MODES` and constructor; `define_algorithm_spec!`
+  implements it, so names and modes come only from the spec. `AlgorithmEntry` erases a
+  spec: `check(config)` parses and validates without a graph, and `run(graph, config,
+  mode)` executes through `ProcedureExecutor`. Read modes share the graph; mutate modes
+  run on a copy returned as the successor. 43 algorithms are cataloged. GraphSAGE is not:
+  its output does not serialize, and it predicts from a trained model.
+- **Executor** gained `compute_on_shared_graph`; `compute_on_graph` is public.
+  **Fixed:** the mutate step received the *parsed* config, which drops `mutateProperty`
+  and `nodeLabels` because they are not fields of the algorithm's config type, so every
+  spec mutate failed with "Missing mutateProperty". The mutate step now reads the
+  caller's configuration.
+- **Shell** (`shell/component.rs`, `plan.rs`, `evaluator.rs`) replaces
+  `shell/components/` and `shell/procedure/` (about 7,500 lines, including the 3,048-line
+  per-algorithm facade binding and the per-algorithm `ShellProcedureResult`).
+  - `ShellComponent` is an algorithm (a catalog entry) or a pipeline operation
+    (`node_classification.train`/`.predict`, `node_regression.train`/`.predict`,
+    `link_prediction.train`/`.predict`). Modes are `ExecutionMode`, Eval's vocabulary.
+    Pipeline authoring (create, add steps, configure) and graph-catalog operations are
+    not Components.
+  - `ShellPlan` is ordered `ShellCall`s (component, mode, JSON config). Building it checks
+    the Component exists and declares the mode.
+  - `ShellEvaluator` checks every call, then runs them in order. **Each call runs on the
+    graph the call before it left**: a mutate's successor replaces the current graph
+    for later calls; the input graph never changes. Algorithms run through the catalog;
+    pipelines run through `PipelineApplications` (the inherited Java-GDS layer), not the
+    procedure facades. Outputs are JSON (`ShellCallOutput::decode::<T>()` reads them as
+    the spec's own output type). Under a Task, every call outcome goes to the ledger.
+- **GraphFrame**: its store is the concrete `Arc<DefaultGraphStore>`, so the Shell runs on
+  the graph the TaskFrame carries instead of holding a second handle.
+  `GraphProcedureExpr` uses `ExecutionMode`. `daemon.rs` went from 2,033 lines to 55:
+  `GraphTaskDaemon::run(task_frame, owner, shell, termination)`. Deleted: four route
+  evaluators, runtime profiles and bundles, facade providers and injectors,
+  `GraphTaskDaemonRoute`, `GraphTaskDaemonSubmission`, and `agent_plan.rs` (store-API
+  actions as Shell Components). The store-API surface left the outflow, surface and
+  plan-logic enums.
+- **Form application layer**: `FormBusNexus::execute` runs any algorithm Component
+  (was PageRank only). The service manifest advertises `FormServiceComponent` (name,
+  kind, modes). The outward dispatcher (`applications_dispatch.rs`) has its own name
+  table instead of borrowing the Shell's. Form pipeline patterns are
+  `procedure.<component>` (e.g. `procedure.node_classification.train`); `op_inputs` are
+  keyed by component name with a flat configuration.
+- **Removed examples**: `shell_compute_protocol` (built on `ShellProcedureControl`) and
+  `taskframe_catalog_slice` (pipeline catalog calls through the Shell). Their workbench
+  tracks are removed; `examples/INDEX.md` and `Doctrine/` still mention
+  `shell_compute_protocol` until the example rewrite.
+- **Evidence**: `taskframe_shell_analytic_pipeline` returns the same 24 predictions and
+  probabilities, to the last digit, through the new path. The Dataset comparison test
+  `parquet_link_store_properties_are_aligned_for_weighted_procedures` now decodes Shell
+  outputs into the spec result types.
+
+Known gaps after slice 2, all on the spec side: Stream and Stats return the same full
+output; specs have no memory estimate and no Write that writes; `louvain`, `scc`, `wcc`
+and `spanning_tree` declare `MutateNodeProperty` without implementing it; config naming
+is mixed (snake_case for most, camelCase for FastRP and Node2Vec, aliases for BFS).
 
 ## Related
 

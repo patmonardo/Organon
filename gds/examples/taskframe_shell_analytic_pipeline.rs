@@ -76,8 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Shape::default(),
             Context::default(),
             Morph::new(vec![
-                "procedure.train_node_classification".into(),
-                "procedure.stream_node_classification".into(),
+                "procedure.node_classification.train".into(),
+                "procedure.node_classification.predict".into(),
             ]),
         ),
         Specification::new("analytic.node-classification".into(), None, HashMap::new()),
@@ -89,23 +89,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     request.default_input = json!({"graphName": GRAPH, "concurrency": 1});
     request.op_inputs = HashMap::from([
         (
-            "train_node_classification".into(),
-            json!({"configuration": {
+            "node_classification.train".into(),
+            json!({
                 "pipeline": PIPELINE,
                 "modelName": MODEL,
                 "targetProperty": "cluster",
                 "metrics": ["ACCURACY"],
                 "randomSeed": 42,
                 "concurrency": 1,
-            }}),
+            }),
         ),
         (
-            "stream_node_classification".into(),
-            json!({"configuration": {
+            "node_classification.predict".into(),
+            json!({
                 "modelName": MODEL,
                 "includePredictedProbabilities": true,
                 "concurrency": 1,
-            }}),
+            }),
         ),
     ]);
 
@@ -188,14 +188,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let [training, prediction] = task.pipeline_outputs.as_slice() else {
         return Err("expected training and prediction outputs".into());
     };
-    assert_eq!(
-        training.component,
-        "gds.pipelines.node_classification.train"
-    );
-    assert_eq!(
-        prediction.component,
-        "gds.pipelines.node_classification.stream"
-    );
+    assert_eq!(training.component, "node_classification.train");
+    assert_eq!(prediction.component, "node_classification.predict");
     let accuracy = training.rows[0]["modelInfo"]["modelInfo"]["metrics"]["ACCURACY"]["test"]
         .as_f64()
         .ok_or("missing held-out accuracy")?;

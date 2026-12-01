@@ -14,9 +14,11 @@ use gds::collections::graphframe::{
     validate_graph_feature_grammar, GraphAutomationProfile, GraphFeatureCardinality,
     GraphFeatureGrammarExpr, GraphFeatureGrammarForm, GraphFeatureRule, GraphFeatureStratum,
     GraphFeatureValueType, GraphFrame, GraphModelExpr, GraphPlanExpr, GraphTaskDaemon,
-    GraphTaskDaemonRoute, GraphTaskRuntimeProfile,
 };
-use gds::shell::{ShellComponentMode, ShellProcedureResult};
+use gds::algo::bfs::BfsResult;
+use gds::algo::pagerank::PageRankResult;
+use gds::projection::eval::algorithm::ExecutionMode;
+use gds::shell::ShellEvaluator;
 use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
 
 fn main() -> lesson::ExampleResult {
@@ -24,13 +26,12 @@ fn main() -> lesson::ExampleResult {
     let source = projected
         .mapped_node_id("seed")
         .ok_or("missing traversal source")?;
-    let store = projected.store();
-    let plan = GraphFrame::from_store(store.clone())?
+    let plan = GraphFrame::from_store(projected.store())?
         .plan()
         .push_expr(GraphModelExpr::new("chain-model"))
         .push_expr(GraphFeatureGrammarExpr::new("chain-features").with_version("v1"))
         .push_expr(GraphPlanExpr::new("rank-and-traverse"))
-        .call("pagerank", ShellComponentMode::Stream)
+        .call("pagerank", ExecutionMode::Stream)
         .procedure(lesson::bfs(source));
     let grammar = validate_graph_feature_grammar(
         GraphFeatureGrammarForm::new("chain-features", "v1").with_feature_rule(
@@ -48,52 +49,41 @@ fn main() -> lesson::ExampleResult {
         GraphAutomationProfile::AgentAnalytics,
         1,
     )?;
-    assert_eq!(contract.daemon_route(), GraphTaskDaemonRoute::Algorithm);
     let task = contract.task_frame();
     let calls: Vec<_> = task
         .program()
         .program()
         .calls()
         .iter()
-        .map(|call| call.component.as_str())
+        .map(|call| call.component().name())
         .collect();
-    assert_eq!(
-        calls,
-        [
-            "gds.algorithms.centrality.pagerank",
-            "gds.algorithms.pathfinding.bfs"
-        ]
-    );
+    assert_eq!(calls, ["pagerank", "bfs"]);
     let mut summary = format!(
         "Model: chain-model\nFeature grammar: chain-features v1, scalar Graph.density\nPlan: rank-and-traverse\nShell calls: {}\nTask return contract: {:?}\n",
         calls.join(" → "), task.return_contract().outputs()
     );
-    let profile = GraphTaskRuntimeProfile::Analytics;
-    let runtime = profile.runtime_bundle(store);
-    let job = GraphTaskDaemon::new().run_with_runtime_profile(
-        contract.into_task_daemon_submission(lesson::OWNER),
-        &runtime,
-        profile,
+    let (_, task_frame, _, _, _) = contract.into_parts();
+    let job = GraphTaskDaemon::new().run(
+        task_frame,
+        lesson::OWNER,
+        &ShellEvaluator::new(lesson::OWNER),
         TerminationFlag::running_true(),
     )?;
     assert_eq!(job.state(), TaskJobState::Succeeded, "{:?}", job.error());
     let output = job.output().ok_or("missing Task output")?;
-    let [ranking, traversal] = output.invocations() else {
+    let [ranking, traversal] = output.calls.as_slice() else {
         return Err("expected two Shell results".into());
     };
-    let (ShellProcedureResult::PageRankStream(ranks), ShellProcedureResult::BfsStream(paths)) =
-        (ranking.result(), traversal.result())
-    else {
-        return Err("expected PageRank and BFS streams".into());
-    };
+    let ranks = ranking.decode::<PageRankResult>()?.scores;
+    let paths = traversal.decode::<BfsResult>()?;
     assert_eq!(ranks.len(), 3);
-    assert_eq!(paths.len(), 3);
-    assert_eq!(paths.last().ok_or("missing final BFS row")?.cost, 2.0);
+    assert_eq!(paths.visited_nodes.len(), 3);
+    assert_eq!(paths.visited_depths.last().copied(), Some(2.0));
     summary.push_str(&format!(
         "Task outcome: {:?}\nObserved return: {} PageRank scores and {} BFS rows\n",
         job.state(),
         ranks.len(),
-        paths.len()
+        paths.visited_nodes.len()
     ));
     print!("{summary}");
     let folder = "task/workbench/taskframe_shell_model_feature_plan";

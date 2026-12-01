@@ -1,8 +1,6 @@
 use crate::applications::services::algorithms_dispatch;
 use crate::applications::services::graph_store_catalog_dispatch;
 use crate::core::User;
-use crate::shell::builtin_component;
-use crate::shell::ShellComponentId;
 use crate::types::catalog::GraphCatalog;
 use crate::types::graph_store::DatabaseId;
 use serde_json::{json, Value};
@@ -10,27 +8,22 @@ use std::sync::Arc;
 
 type AlgorithmHandler = fn(&Value, Arc<dyn GraphCatalog>) -> Value;
 
+/// One algorithm operation of the outward dispatcher, addressable by its
+/// short name or its qualified `gds.algorithms.<category>.<name>` id.
 #[derive(Clone, Copy)]
 struct AlgorithmBinding {
-    component: ShellComponentId,
+    id: &'static str,
+    name: &'static str,
     handler: AlgorithmHandler,
-}
-
-impl AlgorithmBinding {
-    const fn new(component: &'static str, handler: AlgorithmHandler) -> Self {
-        Self {
-            component: ShellComponentId::new(component),
-            handler,
-        }
-    }
 }
 
 macro_rules! algorithm_binding {
     ($category:literal, $name:literal, $handler:ident) => {
-        AlgorithmBinding::new(
-            concat!("gds.algorithms.", $category, ".", $name),
-            algorithms_dispatch::$handler,
-        )
+        AlgorithmBinding {
+            id: concat!("gds.algorithms.", $category, ".", $name),
+            name: $name,
+            handler: algorithms_dispatch::$handler,
+        }
     };
 }
 
@@ -102,10 +95,9 @@ static ALGORITHM_BINDINGS: &[AlgorithmBinding] = &[
 ];
 
 fn algorithm_binding(name: &str) -> Option<AlgorithmBinding> {
-    let component = builtin_component(name)?.descriptor();
     ALGORITHM_BINDINGS
         .iter()
-        .find(|binding| binding.component == component.id)
+        .find(|binding| binding.name == name || binding.id == name)
         .copied()
 }
 
@@ -145,7 +137,6 @@ pub fn handle_graph_store_catalog(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shell::BuiltinComponentSuite;
     use crate::types::catalog::InMemoryGraphCatalog;
 
     fn dispatch_without_graph(op: &str) -> Value {
@@ -154,13 +145,10 @@ mod tests {
     }
 
     #[test]
-    fn every_builtin_algorithm_has_an_application_binding() {
-        let suite = BuiltinComponentSuite::algorithms();
-
-        assert_eq!(ALGORITHM_BINDINGS.len(), suite.all().len());
-        for component in suite.all() {
-            assert!(algorithm_binding(component.id.as_str()).is_some());
-            assert!(algorithm_binding(component.alias).is_some());
+    fn every_binding_answers_to_its_name_and_its_id() {
+        for binding in ALGORITHM_BINDINGS {
+            assert_eq!(algorithm_binding(binding.name).map(|b| b.id), Some(binding.id));
+            assert_eq!(algorithm_binding(binding.id).map(|b| b.name), Some(binding.name));
         }
     }
 

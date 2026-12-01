@@ -8,7 +8,7 @@
 #[path = "support/taskframe.rs"]
 mod lesson;
 
-use gds::shell::ShellProcedureResult;
+use gds::algo::bfs::BfsResult;
 use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
 use gds::types::graph::MappedNodeId;
 
@@ -30,18 +30,18 @@ fn main() -> lesson::ExampleResult {
         frame.objective().identity(),
         stages.join(" → ")
     );
-    let job = lesson::run(frame, projected.store(), TerminationFlag::running_true())?;
+    let job = lesson::run(frame, TerminationFlag::running_true())?;
     assert_eq!(job.state(), TaskJobState::Succeeded, "{:?}", job.error());
     let output = job.output().ok_or("missing Shell output")?;
-    let ShellProcedureResult::BfsStream(rows) = output.invocations()[0].result() else {
-        return Err("expected a BFS stream".into());
-    };
-    let observed = rows
+    let bfs: BfsResult = output.calls[0].decode()?;
+    let observed = bfs
+        .visited_nodes
         .iter()
-        .map(|row| {
+        .zip(&bfs.visited_depths)
+        .map(|(node, depth)| {
             projected
-                .dataset_node_id(MappedNodeId::new(row.target))
-                .map(|id| (id, row.cost))
+                .dataset_node_id(MappedNodeId::new(node.get()))
+                .map(|id| (id, *depth))
                 .ok_or("unknown Node ID")
         })
         .collect::<Result<Vec<_>, _>>()?;

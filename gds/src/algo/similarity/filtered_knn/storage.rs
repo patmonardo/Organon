@@ -535,9 +535,8 @@ mod tests {
         use crate::algo::similarity::filtered_knn::FilteredKnnAlgorithmSpec;
         use crate::procedures::GraphFacade;
         use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
-        use crate::shell::{
-            components::builtin_component, procedure::ShellProcedureResult, ShellComponentMode,
-        };
+        use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::shell::{ShellEvaluator, ShellPlan};
 
         let sort = |rows: Vec<FilteredKnnResultRow>| {
             let mut scores: Vec<_> = rows
@@ -564,39 +563,35 @@ mod tests {
             .collect();
         assert_eq!(sort(native), expected);
 
+        let config = serde_json::json!({
+            "nodeProperties": [{"name": "random_score"}],
+            "sourceNodeLabels": ["A"],
+            "targetNodeLabels": ["B"],
+            "topK": 3,
+            "sampledK": 2,
+            "maxIterations": 2,
+            "randomSeed": 7,
+        });
         let spec = FilteredKnnAlgorithmSpec::new("labeled".into());
-        let parsed = spec
-            .parse_config(&serde_json::json!({
-                "nodeProperties": [{"name": "random_score"}],
-                "sourceNodeLabels": ["A"],
-                "targetNodeLabels": ["B"],
-                "topK": 3,
-                "sampledK": 2,
-                "maxIterations": 2,
-                "randomSeed": 7,
-            }))
-            .unwrap();
+        let parsed = spec.parse_config(&config).unwrap();
         let evaluated = spec
             .execute(store.as_ref(), &parsed, &ExecutionContext::new("test"))
             .unwrap();
         assert_eq!(sort(evaluated.into_result().rows), expected);
 
-        let call = builtin_component("filtered_knn")
-            .unwrap()
-            .call(ShellComponentMode::Stream)
-            .with_input("nodeProperties", ["random_score"])
-            .with_input("sourceNodeLabel", "A")
-            .with_input("targetNodeLabel", "B")
-            .with_input("topK", 3_u64)
-            .with_input("sampledK", 2_u64)
-            .with_input("maxIterations", 2_u64)
-            .with_input("randomSeed", 7_u64);
-        let ShellProcedureResult::FilteredKnnStream(rows) = GraphFacade::new(store)
-            .invoke_shell_component(&call)
-            .unwrap()
-        else {
-            panic!("expected filtered KNN stream rows");
-        };
+        // The Shell runs the same spec with the same configuration.
+        let mut plan = ShellPlan::new()
+            .call("filteredknn", ExecutionMode::Stream)
+            .unwrap();
+        for (key, value) in config.as_object().unwrap() {
+            plan = plan.with(key.clone(), value.clone());
+        }
+        let run = ShellEvaluator::new("test")
+            .run(&plan.finish(), store)
+            .unwrap();
+        let shell: crate::algo::similarity::filtered_knn::FilteredKnnAlgorithmResult =
+            run.calls[0].decode().unwrap();
+        let rows = shell.rows;
         assert_eq!(sort(rows), expected);
     }
 }

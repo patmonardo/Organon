@@ -66,6 +66,16 @@ macro_rules! define_algorithm_spec {
                 }
             }
 
+            impl $crate::projection::eval::algorithm::CatalogedAlgorithm for [<$name:upper AlgorithmSpec>] {
+                const NAME: &'static str = $name;
+                const MODES: &'static [$crate::projection::eval::algorithm::ExecutionMode] =
+                    &[$($crate::projection::eval::algorithm::ExecutionMode::$mode),*];
+
+                fn for_graph(graph_name: String) -> Self {
+                    Self::new(graph_name)
+                }
+            }
+
             impl $crate::projection::eval::algorithm::AlgorithmSpec for [<$name:upper AlgorithmSpec>] {
                 type Output = $output_type;
 
@@ -147,6 +157,16 @@ macro_rules! define_algorithm_spec {
                 /// Create a new algorithm specification
                 pub fn new(graph_name: String) -> Self {
                     Self { graph_name }
+                }
+            }
+
+            impl $crate::projection::eval::algorithm::CatalogedAlgorithm for [<$name:upper AlgorithmSpec>] {
+                const NAME: &'static str = $name;
+                const MODES: &'static [$crate::projection::eval::algorithm::ExecutionMode] =
+                    &[$($crate::projection::eval::algorithm::ExecutionMode::$mode),*];
+
+                fn for_graph(graph_name: String) -> Self {
+                    Self::new(graph_name)
                 }
             }
 

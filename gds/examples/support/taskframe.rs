@@ -2,24 +2,19 @@
 
 #![allow(dead_code)] // Each Cargo example imports the operations it demonstrates.
 
-use std::{fs, path::Path, sync::Arc};
+use std::{fs, path::Path};
 
 use gds::collections::dataframe::TableBuilder;
 use gds::collections::dataset::base_frame::graph_source::{
     GraphSources, GraphStoreProjection, LinkSource, NodeSource,
 };
 use gds::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
-use gds::procedures::{pipelines::LocalPipelinesProcedureFacade, GraphFacade};
-use gds::shell::{ShellComponentMode, ShellProcedureEvaluator, ShellProcedurePlanResult};
+use gds::projection::eval::algorithm::ExecutionMode;
+use gds::shell::{ShellEvaluator, ShellRun};
 use gds::task::{
     concurrency::TerminationFlag, daemon::TaskDaemon, frame::TaskFrame, job::TaskJobReceipt,
 };
-use gds::types::{
-    catalog::InMemoryGraphCatalog,
-    graph::MappedNodeId,
-    graph_store::{DefaultGraphStore, GraphSnapshotIdentity},
-    user::User,
-};
+use gds::types::{graph::MappedNodeId, graph_store::GraphSnapshotIdentity};
 
 pub const OWNER: &str = "taskframe-lesson";
 pub type ExampleResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
@@ -47,9 +42,9 @@ pub fn chain() -> ExampleResult<GraphStoreProjection> {
 }
 
 pub fn bfs(source: MappedNodeId) -> GraphProcedureExpr {
-    GraphProcedureExpr::new("bfs", ShellComponentMode::Stream)
-        .with_input("sourceNode", source.get())
-        .with_input("trackPaths", true)
+    GraphProcedureExpr::new("bfs", ExecutionMode::Stream)
+        .with_input("source_node", source.get())
+        .with_input("track_paths", true)
 }
 
 pub fn traversal_frame(
@@ -65,12 +60,9 @@ pub fn traversal_frame(
 
 pub fn run(
     frame: TaskFrame<GraphExecutionIntent>,
-    store: Arc<DefaultGraphStore>,
     termination: TerminationFlag,
-) -> ExampleResult<TaskJobReceipt<ShellProcedurePlanResult>> {
-    let graphs = Arc::new(InMemoryGraphCatalog::new());
-    let pipelines = LocalPipelinesProcedureFacade::for_graph_catalog(User::from(OWNER), graphs);
-    let shell = ShellProcedureEvaluator::new(GraphFacade::new(store), pipelines);
+) -> ExampleResult<TaskJobReceipt<ShellRun>> {
+    let shell = ShellEvaluator::new(OWNER);
     Ok(TaskDaemon::new().run(frame.into_job(OWNER)?, &shell, termination))
 }
 

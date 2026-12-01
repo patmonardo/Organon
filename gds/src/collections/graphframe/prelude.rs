@@ -1,21 +1,6 @@
 //! GraphFrame prelude: curated exports for the graphframe DSL surface.
 
-pub use crate::collections::graphframe::agent_plan::GraphAgentPlanAction;
-pub use crate::collections::graphframe::agent_plan::GraphAgentPlanInterface;
-pub use crate::collections::graphframe::agent_plan::GraphProjectionMoment;
 pub use crate::collections::graphframe::daemon::GraphTaskDaemon;
-pub use crate::collections::graphframe::daemon::GraphTaskDaemonRunError;
-pub use crate::collections::graphframe::daemon::GraphTaskDaemonRuntimeBundle;
-pub use crate::collections::graphframe::daemon::GraphTaskDependencyInjector;
-pub use crate::collections::graphframe::daemon::GraphTaskFacadeRuntimeInjector;
-pub use crate::collections::graphframe::daemon::GraphTaskGraphFacadeProvider;
-pub use crate::collections::graphframe::daemon::GraphTaskLocalPipelinesFacadeProvider;
-pub use crate::collections::graphframe::daemon::GraphTaskPipelinesFacadeProvider;
-pub use crate::collections::graphframe::daemon::GraphTaskRouteEvaluators;
-pub use crate::collections::graphframe::daemon::GraphTaskRuntimeDependencyAdapter;
-pub use crate::collections::graphframe::daemon::GraphTaskRuntimeInjector;
-pub use crate::collections::graphframe::daemon::GraphTaskRuntimeProfile;
-pub use crate::collections::graphframe::daemon::GraphTaskStoreGraphFacadeProvider;
 pub use crate::collections::graphframe::expr::GraphFeatureGrammarExpr;
 pub use crate::collections::graphframe::expr::GraphFrameExpr;
 pub use crate::collections::graphframe::expr::GraphModelExpr;
@@ -68,8 +53,6 @@ pub use crate::collections::graphframe::lazy::GraphAgentProcessingContract;
 pub use crate::collections::graphframe::lazy::GraphExecutionIntent;
 pub use crate::collections::graphframe::lazy::GraphFrameGdslReciprocity;
 pub use crate::collections::graphframe::lazy::GraphFramePlan;
-pub use crate::collections::graphframe::lazy::GraphTaskDaemonRoute;
-pub use crate::collections::graphframe::lazy::GraphTaskDaemonSubmission;
 pub use crate::collections::graphframe::model::GraphFrameModelExt;
 pub use crate::collections::graphframe::model::GraphModelNameSpace;
 pub use crate::collections::graphframe::plan::GraphFramePlanExt;

@@ -28,11 +28,11 @@ fn main() -> lesson::ExampleResult {
     assert_eq!(intent.return_contract(), task.return_contract());
     let mut summary = format!(
         "{}\nTrack: {}\nObjective: {}\nShell component: {}\nReturn policy: {:?}\nExpected output: {:?}\n",
-        track.title, track.id, task.objective().identity(), intent.program().calls()[0].component.as_str(),
+        track.title, track.id, task.objective().identity(), intent.program().calls()[0].component().name(),
         task.return_contract().policy(), task.return_contract().outputs()
     );
 
-    let natural = lesson::run(task, projected.store(), TerminationFlag::running_true())?;
+    let natural = lesson::run(task, TerminationFlag::running_true())?;
     assert_eq!(
         natural.state(),
         TaskJobState::Succeeded,
@@ -42,7 +42,6 @@ fn main() -> lesson::ExampleResult {
     let result_count = natural
         .output()
         .ok_or("missing natural-view output")?
-        .invocations()
         .len();
     assert_eq!(result_count, 1);
     let reverse_task = plan.orient(Orientation::Reverse).compile_task_frame(1)?;
@@ -50,11 +49,7 @@ fn main() -> lesson::ExampleResult {
         reverse_task.program().view_spec().orientation(),
         Orientation::Reverse
     );
-    let reverse = lesson::run(
-        reverse_task,
-        projected.store(),
-        TerminationFlag::running_true(),
-    )?;
+    let reverse = lesson::run(reverse_task, TerminationFlag::running_true())?;
     assert_eq!(reverse.state(), TaskJobState::Failed);
     assert!(reverse.output().is_none());
     let view_error = reverse.error().ok_or("missing view-adapter error")?;

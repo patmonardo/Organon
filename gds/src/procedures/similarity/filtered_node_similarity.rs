@@ -316,9 +316,8 @@ mod tests {
 
         use crate::algo::similarity::filtered_node_similarity::FilteredNodeSimilarityAlgorithmSpec;
         use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
-        use crate::shell::{
-            components::builtin_component, procedure::ShellProcedureResult, ShellComponentMode,
-        };
+        use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::shell::{ShellEvaluator, ShellPlan};
 
         let read_store: Arc<dyn GraphStoreRead> = store.clone();
         let direct: Vec<_> = crate::procedures::GraphFacade::new(read_store)
@@ -343,19 +342,17 @@ mod tests {
             .unwrap();
         assert_eq!(sort_results(evaluated.into_result().similarities), expected);
 
-        let call = builtin_component("filtered_node_similarity")
+        // The Shell runs the same spec with the same configuration.
+        let plan = ShellPlan::new()
+            .call("filtered_node_similarity", ExecutionMode::Stream)
             .unwrap()
-            .call(ShellComponentMode::Stream)
-            .with_input("sourceNodeLabel", "Source")
-            .with_input("targetNodeLabel", "Target");
-        let ShellProcedureResult::FilteredNodeSimilarityStream(rows) =
-            crate::procedures::GraphFacade::new(store)
-                .invoke_shell_component(&call)
-                .unwrap()
-        else {
-            panic!("expected filtered similarity stream rows");
-        };
-        assert_eq!(sort_results(rows), expected);
+            .with("sourceNodeLabels", serde_json::json!(["Source"]))
+            .with("targetNodeLabels", serde_json::json!(["Target"]))
+            .finish();
+        let run = ShellEvaluator::new("test").run(&plan, store).unwrap();
+        let shell: crate::algo::similarity::node_similarity::NodeSimilarityAlgorithmResult =
+            run.calls[0].decode().unwrap();
+        assert_eq!(sort_results(shell.similarities), expected);
     }
 
     #[test]

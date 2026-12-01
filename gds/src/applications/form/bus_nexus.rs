@@ -1,4 +1,4 @@
-//! Canonical Form-to-Shell procedure mediation.
+//! Canonical Form-to-Shell mediation for a single algorithm call.
 
 use std::sync::Arc;
 
@@ -6,17 +6,8 @@ use serde::Serialize;
 use serde_json::json;
 use serde_json::Value;
 
-use crate::procedures::pipelines::LocalPipelinesProcedureFacade;
-use crate::procedures::GraphFacade;
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::ShellAddress;
-use crate::shell::ShellAlgebra;
-use crate::shell::ShellComponentMode;
-use crate::shell::ShellComponentPlan;
-use crate::shell::ShellPipeline;
-use crate::shell::ShellProcedureEvaluator;
-use crate::shell::ShellProcedureResult;
-use crate::shell::ShellRegister;
+use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator, ShellPlan};
 use crate::types::catalog::GraphCatalog;
 
 #[derive(Debug, Clone)]
@@ -34,63 +25,59 @@ pub struct FormBusReceipt {
     pub runtime: &'static str,
     pub operation: String,
     pub graph_name: String,
-    pub component: String,
-    pub mode: ShellComponentMode,
+    pub component: &'static str,
+    pub mode: &'static str,
 }
 
 #[derive(Debug, Default)]
 pub struct FormBusNexus;
 
 impl FormBusNexus {
-    pub fn execute_pagerank(
+    /// Run one algorithm Component through the Shell on a catalog graph.
+    pub fn execute(
         submission: &FormBusSubmission,
         catalog: Arc<dyn GraphCatalog>,
     ) -> Result<Value, FormBusNexusError> {
-        if !submission.operation.eq_ignore_ascii_case("pagerank") {
-            return Err(FormBusNexusError::UnsupportedOperation(
-                submission.operation.clone(),
-            ));
-        }
-
-        let plan = Self::compile_pagerank_plan(submission)?;
-        let graph_store = catalog
+        let plan = Self::compile_plan(submission)?;
+        let graph = catalog
             .get(&submission.graph_name)
             .ok_or_else(|| FormBusNexusError::GraphNotFound(submission.graph_name.clone()))?;
-        let runtime = ShellProcedureEvaluator::new(
-            GraphFacade::new(graph_store),
-            LocalPipelinesProcedureFacade::default(),
-        );
-        let result = runtime
-            .invoke_plan(&plan)
+        let run = ShellEvaluator::new("form")
+            .run(&plan, graph)
             .map_err(|error| FormBusNexusError::Shell(error.to_string()))?;
-        let invocation = result
-            .invocations()
+        let call = run
+            .calls
             .first()
             .ok_or(FormBusNexusError::MissingInvocation)?;
         let receipt = FormBusReceipt {
             service: "form.shell",
-            runtime: "ShellProcedureEvaluator",
+            runtime: "ShellEvaluator",
             operation: submission.operation.clone(),
             graph_name: submission.graph_name.clone(),
-            component: invocation.component().as_str().to_string(),
-            mode: invocation.mode(),
+            component: call.component,
+            mode: call.mode,
         };
-        let result = pagerank_result_json(invocation.result())?;
 
         Ok(json!({
             "ok": true,
             "op": submission.operation,
-            "result": result,
+            "result": call.output,
             "busReceipt": receipt,
         }))
     }
 
-    pub fn compile_pagerank_plan(
-        submission: &FormBusSubmission,
-    ) -> Result<ShellComponentPlan, FormBusNexusError> {
-        let mode = shell_mode(submission.execution_mode)?;
-        let mut builder = ShellComponentPlan::new(form_shell_address())
-            .component("pagerank", mode)
+    pub fn compile_plan(submission: &FormBusSubmission) -> Result<ShellPlan, FormBusNexusError> {
+        let operation = submission.operation.to_ascii_lowercase();
+        match ShellComponent::named(&operation) {
+            Some(component) if component.kind() == ShellComponentKind::Algorithm => {}
+            _ => {
+                return Err(FormBusNexusError::UnsupportedOperation(
+                    submission.operation.clone(),
+                ))
+            }
+        }
+        let mut builder = ShellPlan::new()
+            .call(&operation, submission.execution_mode)
             .map_err(|error| FormBusNexusError::Plan(error.to_string()))?;
 
         let payload = submission
@@ -99,7 +86,7 @@ impl FormBusNexus {
             .ok_or(FormBusNexusError::InvalidPayload)?;
         for (key, value) in payload {
             if key != "op" && key != "graphName" && key != "graph_name" {
-                builder = builder.with_input(key, value.clone());
+                builder = builder.with(key, value.clone());
             }
         }
 
@@ -107,67 +94,25 @@ impl FormBusNexus {
     }
 }
 
-fn form_shell_address() -> ShellAddress {
-    ShellAddress::new(
-        ShellRegister::Unified,
-        ShellPipeline::ModelFeaturePlan,
-        ShellAlgebra::ProgramFeature,
-    )
-}
-
-fn shell_mode(mode: ExecutionMode) -> Result<ShellComponentMode, FormBusNexusError> {
-    match mode {
-        ExecutionMode::Stream => Ok(ShellComponentMode::Stream),
-        ExecutionMode::Stats => Ok(ShellComponentMode::Stats),
-        ExecutionMode::MutateNodeProperty => Ok(ShellComponentMode::Mutate),
-        ExecutionMode::WriteNodeProperty => Ok(ShellComponentMode::Write),
-        ExecutionMode::Train
-        | ExecutionMode::WriteRelationship
-        | ExecutionMode::MutateRelationship => Err(FormBusNexusError::UnsupportedMode(mode)),
-    }
-}
-
-fn pagerank_result_json(result: &ShellProcedureResult) -> Result<Value, FormBusNexusError> {
-    let value = match result {
-        ShellProcedureResult::PageRankStream(rows) => serde_json::to_value(rows),
-        ShellProcedureResult::PageRankStats(stats) => serde_json::to_value(stats),
-        ShellProcedureResult::PageRankEstimate(memory) => serde_json::to_value(memory),
-        ShellProcedureResult::PageRankMutate(result) => serde_json::to_value(&result.summary),
-        ShellProcedureResult::PageRankWrite(result) => serde_json::to_value(result),
-        _ => return Err(FormBusNexusError::UnexpectedResult),
-    };
-
-    value.map_err(|error| FormBusNexusError::Serialization(error.to_string()))
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum FormBusNexusError {
     #[error("Form Bus payload must be a JSON object")]
     InvalidPayload,
 
-    #[error("Form Bus operation `{0}` is not supported by the PageRank Nexus")]
+    #[error("Form Bus operation `{0}` is not an algorithm Component")]
     UnsupportedOperation(String),
 
     #[error("graph `{0}` was not found for Form Bus execution")]
     GraphNotFound(String),
 
-    #[error("PageRank cannot be mediated through Shell in execution mode {0:?}")]
-    UnsupportedMode(ExecutionMode),
-
-    #[error("could not compile Shell Component plan: {0}")]
+    #[error("could not compile Shell plan: {0}")]
     Plan(String),
 
-    #[error("Shell procedure execution failed: {0}")]
+    #[error("Shell execution failed: {0}")]
     Shell(String),
 
-    #[error("Shell procedure plan produced no invocation")]
+    #[error("Shell plan produced no call output")]
     MissingInvocation,
-
-    #[error("Shell procedure returned a non-PageRank result")]
-    UnexpectedResult,
-
-    #[error("could not serialize Shell procedure result: {0}")]
-    Serialization(String),
 }
 
 #[cfg(test)]
@@ -182,41 +127,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn compiles_pagerank_submission_into_program_feature_shell_plan() {
+    fn compiles_a_submission_into_a_one_call_shell_plan() {
         let submission = FormBusSubmission {
             graph_name: "social".to_string(),
             operation: "pagerank".to_string(),
             payload: json!({
                 "op": "pagerank",
                 "graphName": "social",
-                "maxIterations": 12,
-                "dampingFactor": 0.9,
+                "max_iterations": 12,
+                "damping_factor": 0.9,
             }),
             execution_mode: ExecutionMode::Stream,
         };
 
-        let plan = FormBusNexus::compile_pagerank_plan(&submission).unwrap();
+        let plan = FormBusNexus::compile_plan(&submission).unwrap();
 
-        assert_eq!(plan.origin(), form_shell_address());
         assert_eq!(plan.len(), 1);
-        assert_eq!(
-            plan.calls()[0].component.as_str(),
-            "gds.algorithms.centrality.pagerank"
-        );
-        assert_eq!(plan.calls()[0].mode, ShellComponentMode::Stream);
-        assert_eq!(
-            plan.calls()[0].inputs.get("maxIterations"),
-            Some(&json!(12))
-        );
-        assert_eq!(
-            plan.calls()[0].inputs.get("dampingFactor"),
-            Some(&json!(0.9))
-        );
-        assert_eq!(plan.calls()[0].inputs.get("graphName"), None);
+        let call = &plan.calls()[0];
+        assert_eq!(call.component().name(), "pagerank");
+        assert_eq!(call.mode(), ExecutionMode::Stream);
+        assert_eq!(call.config().get("max_iterations"), Some(&json!(12)));
+        assert_eq!(call.config().get("damping_factor"), Some(&json!(0.9)));
+        assert_eq!(call.config().get("graphName"), None);
     }
 
     #[test]
-    fn rejects_training_as_non_shell_pagerank_mode() {
+    fn rejects_a_mode_the_spec_does_not_declare() {
         let submission = FormBusSubmission {
             graph_name: "social".to_string(),
             operation: "pagerank".to_string(),
@@ -224,16 +160,13 @@ mod tests {
             execution_mode: ExecutionMode::Train,
         };
 
-        let error = FormBusNexus::compile_pagerank_plan(&submission).unwrap_err();
+        let error = FormBusNexus::compile_plan(&submission).unwrap_err();
 
-        assert!(matches!(
-            error,
-            FormBusNexusError::UnsupportedMode(ExecutionMode::Train)
-        ));
+        assert!(matches!(error, FormBusNexusError::Plan(message) if message.contains("train")));
     }
 
     #[test]
-    fn executes_pagerank_through_shell_runtime_and_emits_receipt() {
+    fn executes_through_the_shell_and_emits_a_receipt() {
         let config = RandomGraphConfig {
             seed: Some(7),
             node_count: 8,
@@ -248,23 +181,18 @@ mod tests {
         let submission = FormBusSubmission {
             graph_name: "social".to_string(),
             operation: "pagerank".to_string(),
-            payload: json!({
-                "maxIterations": 12,
-                "dampingFactor": 0.85,
-            }),
+            payload: json!({"max_iterations": 12}),
             execution_mode: ExecutionMode::Stream,
         };
 
-        let response = FormBusNexus::execute_pagerank(&submission, catalog).unwrap();
+        let response = FormBusNexus::execute(&submission, catalog).unwrap();
 
         assert_eq!(response["ok"], true);
-        assert_eq!(response["result"].as_array().unwrap().len(), 8);
+        assert_eq!(response["result"]["scores"].as_array().unwrap().len(), 8);
         assert_eq!(response["busReceipt"]["service"], "form.shell");
-        assert_eq!(response["busReceipt"]["runtime"], "ShellProcedureEvaluator");
-        assert_eq!(
-            response["busReceipt"]["component"],
-            "gds.algorithms.centrality.pagerank"
-        );
+        assert_eq!(response["busReceipt"]["runtime"], "ShellEvaluator");
+        assert_eq!(response["busReceipt"]["component"], "pagerank");
+        assert_eq!(response["busReceipt"]["mode"], "stream");
     }
 
     #[test]
@@ -277,8 +205,7 @@ mod tests {
         };
 
         let error =
-            FormBusNexus::execute_pagerank(&submission, Arc::new(InMemoryGraphCatalog::new()))
-                .unwrap_err();
+            FormBusNexus::execute(&submission, Arc::new(InMemoryGraphCatalog::new())).unwrap_err();
 
         assert!(matches!(error, FormBusNexusError::GraphNotFound(name) if name == "missing"));
     }

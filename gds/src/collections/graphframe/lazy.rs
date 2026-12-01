@@ -10,7 +10,6 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use crate::collections::graphframe::agent_plan::GraphAgentPlanInterface;
 use crate::collections::graphframe::expr::GraphFrameExpr;
 use crate::collections::graphframe::expr::GraphProcedureExpr;
 use crate::collections::graphframe::expr::GraphViewExpr;
@@ -25,8 +24,6 @@ use crate::collections::graphframe::graph_form::synthetic_moments;
 use crate::collections::graphframe::graph_form::validate_automation_shell_plan;
 use crate::collections::graphframe::graph_form::GraphAutomationProfile;
 use crate::collections::graphframe::graph_form::GraphEmpiricalOutflowAspect;
-use crate::collections::graphframe::graph_form::GraphExecutionSurface;
-use crate::collections::graphframe::graph_form::GraphExecutionSurfaceMode;
 use crate::collections::graphframe::graph_form::GraphFormCompilation;
 use crate::collections::graphframe::graph_form::GraphFormError;
 use crate::collections::graphframe::graph_form::GraphGdslTransmissionSpec;
@@ -40,9 +37,8 @@ use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::shell::ShellAddress;
 use crate::shell::ShellAlgebra;
-use crate::shell::ShellComponentExecutionKind;
-use crate::shell::ShellComponentMode;
-use crate::shell::ShellComponentPlan;
+use crate::projection::eval::algorithm::ExecutionMode;
+use crate::shell::ShellPlan;
 use crate::shell::ShellGdslReturn;
 use crate::shell::ShellPipeline;
 use crate::shell::ShellPipelineDescriptor;
@@ -54,14 +50,13 @@ use crate::task::frame::TaskObjectiveRef;
 use crate::task::frame::TaskReturnContract;
 use crate::task::job::TaskJob;
 use crate::task::spec::TaskSpec;
-use crate::task::spec::TaskSpecError;
 use crate::task::spec::TaskWorkflow;
 use crate::types::graph_store::GraphViewSpec;
 
 #[derive(Debug, Clone)]
 pub struct GraphFrameGdslReciprocity {
     view_spec: GraphViewSpec,
-    shell_plan: ShellComponentPlan,
+    shell_plan: ShellPlan,
     shell_pipeline: ShellPipelineFacade,
 }
 
@@ -85,70 +80,6 @@ pub struct GraphAgentProcessingContract {
     transmission_spec: GraphGdslTransmissionSpec,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum GraphTaskDaemonRoute {
-    None,
-    Algorithm,
-    Pipeline,
-    StoreApi,
-    Hybrid,
-}
-
-impl GraphTaskDaemonRoute {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Algorithm => "algorithm",
-            Self::Pipeline => "pipeline",
-            Self::StoreApi => "store_api",
-            Self::Hybrid => "hybrid",
-        }
-    }
-
-    fn from_transmission(spec: &GraphGdslTransmissionSpec) -> Self {
-        match spec.execution_surface_mode_kind() {
-            GraphExecutionSurfaceMode::Hybrid => Self::Hybrid,
-            GraphExecutionSurfaceMode::Single => match spec.primary_execution_surface_kind() {
-                Some(GraphExecutionSurface::Algorithm) => Self::Algorithm,
-                Some(GraphExecutionSurface::Pipeline) => Self::Pipeline,
-                Some(GraphExecutionSurface::StoreApi) => Self::StoreApi,
-                None => Self::None,
-            },
-            GraphExecutionSurfaceMode::None => Self::None,
-        }
-    }
-}
-
-#[derive(Clone)]
-pub struct GraphTaskDaemonSubmission {
-    owner: String,
-    route: GraphTaskDaemonRoute,
-    task_frame: TaskFrame<GraphExecutionIntent>,
-    transmission_spec: GraphGdslTransmissionSpec,
-}
-
-impl GraphTaskDaemonSubmission {
-    pub fn owner(&self) -> &str {
-        &self.owner
-    }
-
-    pub fn route(&self) -> GraphTaskDaemonRoute {
-        self.route
-    }
-
-    pub fn task_frame(&self) -> &TaskFrame<GraphExecutionIntent> {
-        &self.task_frame
-    }
-
-    pub fn transmission_spec(&self) -> &GraphGdslTransmissionSpec {
-        &self.transmission_spec
-    }
-
-    pub fn into_job(self) -> Result<TaskJob<GraphExecutionIntent>, TaskSpecError> {
-        self.task_frame.into_job(self.owner)
-    }
-}
-
 impl GraphAgentProcessingContract {
     pub fn graph_form(&self) -> &GraphFormCompilation {
         &self.graph_form
@@ -168,23 +99,6 @@ impl GraphAgentProcessingContract {
 
     pub fn transmission_spec(&self) -> &GraphGdslTransmissionSpec {
         &self.transmission_spec
-    }
-
-    pub fn daemon_route(&self) -> GraphTaskDaemonRoute {
-        GraphTaskDaemonRoute::from_transmission(self.transmission_spec())
-    }
-
-    pub fn into_task_daemon_submission(
-        self,
-        owner: impl Into<String>,
-    ) -> GraphTaskDaemonSubmission {
-        let route = GraphTaskDaemonRoute::from_transmission(&self.transmission_spec);
-        GraphTaskDaemonSubmission {
-            owner: owner.into(),
-            route,
-            task_frame: self.task_frame,
-            transmission_spec: self.transmission_spec,
-        }
     }
 
     pub fn into_parts(
@@ -215,7 +129,7 @@ impl GraphExecutionIntent {
         self.reciprocity.view_spec()
     }
 
-    pub fn program(&self) -> &ShellComponentPlan {
+    pub fn program(&self) -> &ShellPlan {
         self.reciprocity.shell_plan()
     }
 
@@ -239,17 +153,6 @@ impl GraphExecutionIntent {
         self.estimated_volume
     }
 
-    pub fn execution_kinds(&self) -> Vec<ShellComponentExecutionKind> {
-        self.reciprocity.shell_plan().execution_kinds()
-    }
-
-    pub fn has_algorithm_components(&self) -> bool {
-        self.reciprocity.shell_plan().has_algorithm_components()
-    }
-
-    pub fn has_pipeline_components(&self) -> bool {
-        self.reciprocity.shell_plan().has_pipeline_components()
-    }
 }
 
 impl GraphFrameGdslReciprocity {
@@ -257,7 +160,7 @@ impl GraphFrameGdslReciprocity {
         &self.view_spec
     }
 
-    pub fn shell_plan(&self) -> &ShellComponentPlan {
+    pub fn shell_plan(&self) -> &ShellPlan {
         &self.shell_plan
     }
 
@@ -286,11 +189,7 @@ impl GraphFramePlan {
         }
     }
 
-    pub fn from_store<Store>(store: Arc<Store>) -> Self
-    where
-        Store: crate::types::graph_store::GraphStoreRead + 'static,
-    {
-        let store: SharedGraphStore = store;
+    pub fn from_store(store: SharedGraphStore) -> Self {
         Self::new(store, GraphViewSpec::new())
     }
 
@@ -340,12 +239,8 @@ impl GraphFramePlan {
         self.push_expr(procedure)
     }
 
-    pub fn call(self, component: impl Into<String>, mode: ShellComponentMode) -> Self {
+    pub fn call(self, component: impl Into<String>, mode: ExecutionMode) -> Self {
         self.procedure(GraphProcedureExpr::new(component, mode))
-    }
-
-    pub fn agent_plan(self, plan: &GraphAgentPlanInterface) -> Self {
-        self.procedure(plan.to_graph_procedure_expr())
     }
 
     pub fn compile_view_spec(&self) -> GraphViewSpec {
@@ -382,16 +277,16 @@ impl GraphFramePlan {
         compile_graph_form(&self.expressions, grammar)
     }
 
-    pub fn compile_gdsl_shell_plan(&self) -> Result<ShellComponentPlan, GraphFrameError> {
-        let mut plan = ShellComponentPlan::new(gdsl_shell_address());
+    pub fn compile_gdsl_shell_plan(&self) -> Result<ShellPlan, GraphFrameError> {
+        let mut plan = ShellPlan::new();
 
         for expression in &self.expressions {
             let GraphFrameExpr::Procedure(procedure) = expression else {
                 continue;
             };
-            let mut builder = plan.component(procedure.component(), procedure.mode())?;
+            let mut builder = plan.call(procedure.component(), procedure.mode())?;
             for (key, value) in procedure.inputs() {
-                builder = builder.with_input(key, value.clone());
+                builder = builder.with(key, value.clone());
             }
             plan = builder.finish();
         }
@@ -426,10 +321,7 @@ impl GraphFramePlan {
             matches!(
                 expression,
                 GraphFrameExpr::Procedure(procedure)
-                    if matches!(
-                        procedure.mode(),
-                        ShellComponentMode::Mutate | ShellComponentMode::Write
-                    )
+                    if procedure.mode().is_mutating()
             )
         });
         let return_contract = if persisted {
@@ -658,11 +550,9 @@ mod tests {
     use crate::collections::graphframe::model::GraphFrameModelExt;
     use crate::collections::graphframe::plan::GraphFramePlanExt;
     use crate::collections::graphframe::GraphProcedureExpr;
-    use crate::shell::ShellComponentMode;
+    use crate::projection::eval::algorithm::ExecutionMode;
     use crate::types::graph_store::DefaultGraphStore;
     use crate::types::random::RandomGraphConfig;
-
-    use super::GraphTaskDaemonRoute;
 
     fn deterministic_frame() -> GraphFrame {
         let store = Arc::new(
@@ -698,7 +588,7 @@ mod tests {
             .gp()
             .id("graph-theory.observe-density.v1")
             .into_plan()
-            .call("pagerank", ShellComponentMode::Stats);
+            .call("pagerank", ExecutionMode::Stats);
 
         let contract = plan
             .compile_agent_processing_contract(
@@ -732,12 +622,10 @@ mod tests {
             contract.transmission_spec().execution_surface_mode_kind(),
             GraphExecutionSurfaceMode::Single
         );
-        assert!(!contract.transmission_spec().routes_via_store_api());
-        assert_eq!(contract.daemon_route(), GraphTaskDaemonRoute::Algorithm);
     }
 
     #[test]
-    fn store_api_contract_maps_to_store_route_and_submission_job() {
+    fn hybrid_contract_spans_algorithm_and_pipeline_surfaces() {
         let plan = deterministic_frame()
             .gm()
             .model("graph-theory.density-model.v1")
@@ -746,41 +634,11 @@ mod tests {
             .gp()
             .id("graph-theory.observe-density.v1")
             .into_plan()
-            .call("drop_graph", ShellComponentMode::Mutate);
-
-        let contract = plan
-            .compile_agent_processing_contract(
-                &density_grammar(),
-                GraphAutomationProfile::AgentHybrid,
-                1,
-            )
-            .expect("store api contract should compile");
-
-        assert_eq!(contract.daemon_route(), GraphTaskDaemonRoute::StoreApi);
-
-        let submission = contract.into_task_daemon_submission("organon");
-        assert_eq!(submission.owner(), "organon");
-        assert_eq!(submission.route(), GraphTaskDaemonRoute::StoreApi);
-        assert!(submission.transmission_spec().routes_via_store_api());
-
-        let job = submission
-            .into_job()
-            .expect("submission should produce a task job");
-        assert_eq!(job.owner(), "organon");
-    }
-
-    #[test]
-    fn hybrid_contract_maps_to_hybrid_route() {
-        let plan = deterministic_frame()
-            .gm()
-            .model("graph-theory.density-model.v1")
-            .grammar_with_version("graph_theory", "v1")
-            .into_plan()
-            .gp()
-            .id("graph-theory.observe-density.v1")
-            .into_plan()
-            .call("pagerank", ShellComponentMode::Stats)
-            .call("drop_graph", ShellComponentMode::Mutate);
+            .call("pagerank", ExecutionMode::Stats)
+            .procedure(
+                GraphProcedureExpr::new("node_classification.train", ExecutionMode::Train)
+                    .with_input("pipeline", "recipe"),
+            );
 
         let contract = plan
             .compile_agent_processing_contract(
@@ -790,39 +648,22 @@ mod tests {
             )
             .expect("hybrid contract should compile");
 
-        assert_eq!(contract.daemon_route(), GraphTaskDaemonRoute::Hybrid);
+        assert_eq!(
+            contract.transmission_spec().execution_surface_mode_kind(),
+            GraphExecutionSurfaceMode::Hybrid
+        );
     }
 
     #[test]
     fn agent_analytics_profile_rejects_pipeline_invoke_components() {
         let plan = deterministic_frame().procedure(GraphProcedureExpr::new(
-            "create_node_classification_pipeline",
-            ShellComponentMode::Invoke,
+            "node_classification.train",
+            ExecutionMode::Train,
         ));
 
         assert!(matches!(
             plan.compile_agent_task_frame(GraphAutomationProfile::AgentAnalytics, 1),
             Err(crate::collections::graphframe::graph_form::GraphFormError::InvalidAutomationContract(_))
         ));
-    }
-
-    #[test]
-    fn graph_store_agent_plan_lowers_into_task_frame_shell_program() {
-        use crate::collections::graphframe::agent_plan::GraphAgentPlanInterface;
-
-        let action = GraphAgentPlanInterface::classify("graph_store_catalog", "dropGraph")
-            .expect("dropGraph action should classify");
-        let plan = deterministic_frame().plan().agent_plan(&action);
-        let task_frame = plan
-            .compile_task_frame(1)
-            .expect("task frame should compile for store action");
-
-        assert_eq!(task_frame.workflow().len(), 3);
-        assert!(task_frame.return_contract().requires_persistence());
-        assert!(task_frame.program().program().has_store_api_components());
-        assert_eq!(
-            task_frame.program().program().calls()[0].component.as_str(),
-            "gds.store.catalog.drop"
-        );
     }
 }

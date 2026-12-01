@@ -1,7 +1,7 @@
 Shell TaskFrame Projection
 Track: pe-shell-taskframe-projection
 Objective: graphframe.view::types=[];properties=[];orientation=NATURAL
-Shell component: gds.algorithms.pathfinding.bfs
+Shell component: bfs
 Return policy: Ephemeral
 Expected output: ["graphframe.compute.result"]
 Natural view: 1 Shell result

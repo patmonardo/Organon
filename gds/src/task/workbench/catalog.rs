@@ -14,7 +14,7 @@ pub struct TaskWorkbenchTrack {
     pub status: &'static str,
 }
 
-const TASK_TRACKS: [TaskWorkbenchTrack; 5] = [
+const TASK_TRACKS: [TaskWorkbenchTrack; 4] = [
     TaskWorkbenchTrack {
         id: "taskframe-shell-frame-seed",
         title: "TaskFrame Shell Frame Seed",
@@ -28,13 +28,6 @@ const TASK_TRACKS: [TaskWorkbenchTrack; 5] = [
         focus: "compile a GraphFrame processing contract and run its Shell plan",
         exemplar: "examples/taskframe_shell_model_feature_plan.rs",
         status: "core",
-    },
-    TaskWorkbenchTrack {
-        id: "taskframe-catalog-slice",
-        title: "TaskFrame Catalog Slice",
-        focus: "browse the examples and discover a registered pipeline through Shell",
-        exemplar: "examples/taskframe_catalog_slice.rs",
-        status: "covered",
     },
     TaskWorkbenchTrack {
         id: "taskframe-runtime-lifecycle",

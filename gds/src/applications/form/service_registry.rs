@@ -2,9 +2,10 @@ use crate::applications::form::service_manifest::FormServiceExecutionState;
 use crate::applications::form::service_manifest::FormServiceMachine;
 use crate::applications::form::service_manifest::FormServiceManifest;
 use crate::applications::form::service_manifest::ShellDaemonRuntimeProfile;
+use crate::applications::form::service_manifest::FormServiceComponent;
 use crate::form::ProgramSpec;
-use crate::shell::BuiltinComponentSuite;
-use crate::shell::ShellComponentDescriptor;
+use crate::shell::ShellComponent;
+use crate::shell::ShellComponentKind;
 
 const PROGRAM_SERVICE_ID: &str = "form.program";
 const ALGORITHM_SERVICE_ID: &str = "form.algorithms";
@@ -47,14 +48,11 @@ pub fn service_manifest(
 
     for pattern in &execution_plan.patterns {
         if let Some(alias) = algorithm_alias(pattern) {
-            let suite = BuiltinComponentSuite::algorithms();
-            let component = suite.find(alias).or_else(|| {
-                alias
-                    .rsplit_once('.')
-                    .and_then(|(_, canonical_alias)| suite.find(canonical_alias))
-            });
-            match component {
-                Some(component) => push_unique(&mut algorithm_components, *component.descriptor()),
+            let name = alias.rsplit_once('.').map_or(alias, |(_, name)| name);
+            match ShellComponent::named(name)
+                .filter(|component| component.kind() == ShellComponentKind::Algorithm)
+            {
+                Some(component) => push_unique(&mut algorithm_components, component.into()),
                 None => unresolved_patterns.push(pattern.clone()),
             }
         } else if is_dataset_pattern(pattern) {
@@ -71,7 +69,7 @@ pub fn service_manifest(
         || !unresolved_patterns.is_empty();
     let pagerank_shell_actual = algorithm_components
         .iter()
-        .any(|component| component.id.as_str() == "gds.algorithms.centrality.pagerank");
+        .any(|component| component.name == "pagerank");
     if algorithm_activated {
         let execution_state = if algorithm_components.is_empty() {
             FormServiceExecutionState::Planned
@@ -82,7 +80,7 @@ pub fn service_manifest(
             ALGORITHM_SERVICE_ID,
             "Resolve algorithm operators into Shell-bindable component plans",
             execution_state,
-            "ShellProcedureEvaluator",
+            "ShellEvaluator",
             algorithm_components.clone(),
         ));
     }
@@ -125,13 +123,11 @@ pub fn service_manifest(
                 SHELL_SERVICE_ID,
                 "Mediate canonical Form PageRank plans through Shell procedures",
                 FormServiceExecutionState::Actual,
-                "ShellProcedureEvaluator",
+                "ShellEvaluator",
                 algorithm_components
                     .iter()
-                    .copied()
-                    .filter(|component| {
-                        component.id.as_str() == "gds.algorithms.centrality.pagerank"
-                    })
+                    .filter(|component| component.name == "pagerank")
+                    .cloned()
                     .collect(),
             )
         } else {
@@ -186,12 +182,9 @@ fn is_recursion_pattern(pattern: &str) -> bool {
         || pattern.starts_with("kernel.triadic.")
 }
 
-fn push_unique(
-    components: &mut Vec<ShellComponentDescriptor>,
-    descriptor: ShellComponentDescriptor,
-) {
-    if !components.iter().any(|current| current.id == descriptor.id) {
-        components.push(descriptor);
+fn push_unique(components: &mut Vec<FormServiceComponent>, component: FormServiceComponent) {
+    if !components.iter().any(|current| current.name == component.name) {
+        components.push(component);
     }
 }
 
@@ -204,8 +197,6 @@ mod tests {
     use crate::form::Morph;
     use crate::form::Shape;
     use crate::form::Specification;
-    use crate::shell::ShellComponentCategory;
-    use crate::shell::ShellComponentMode;
     use std::collections::HashMap;
 
     fn program(patterns: Vec<&str>) -> ProgramSpec {
@@ -241,10 +232,10 @@ mod tests {
         );
         assert_eq!(manifest.machines[1].components.len(), 1);
 
-        let pagerank = manifest.machines[1].components[0];
-        assert_eq!(pagerank.id.as_str(), "gds.algorithms.centrality.pagerank");
-        assert_eq!(pagerank.category, ShellComponentCategory::Centrality);
-        assert!(pagerank.modes.contains(&ShellComponentMode::Stream));
+        let pagerank = manifest.machines[1].components[0].clone();
+        assert_eq!(pagerank.name, "pagerank");
+        assert_eq!(pagerank.kind, "algorithm");
+        assert!(pagerank.modes.contains(&"stream"));
         assert!(manifest.unresolved_patterns.is_empty());
 
         let shell = manifest
@@ -253,7 +244,7 @@ mod tests {
             .find(|machine| machine.service_id == SHELL_SERVICE_ID)
             .expect("shell machine expected");
         assert_eq!(shell.execution_state, FormServiceExecutionState::Actual);
-        assert_eq!(shell.runtime_binding, "ShellProcedureEvaluator");
+        assert_eq!(shell.runtime_binding, "ShellEvaluator");
         assert_eq!(shell.components, vec![pagerank]);
         assert!(shell.daemon_runtime.is_none());
     }
@@ -322,10 +313,7 @@ mod tests {
             manifest.activated_services,
             vec!["form.program", "form.algorithms", "form.shell"]
         );
-        assert_eq!(
-            manifest.machines[1].components[0].id.as_str(),
-            "gds.algorithms.centrality.pagerank"
-        );
+        assert_eq!(manifest.machines[1].components[0].name, "pagerank");
     }
 
     #[test]

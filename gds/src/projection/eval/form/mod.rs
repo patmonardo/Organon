@@ -516,9 +516,9 @@ mod tests {
                 Shape::default(),
                 Context::default(),
                 Morph::new(vec![
-                    "procedure.train_node_classification".into(),
-                    "procedure.stream_node_classification".into(),
-                    "procedure.list_pipelines".into(),
+                    "procedure.node_classification.train".into(),
+                    "procedure.node_classification.predict".into(),
+                    "algo.wcc".into(),
                 ]),
             ),
             Specification::new("form.call-agreement".into(), None, HashMap::new()),
@@ -530,19 +530,19 @@ mod tests {
         request.default_input = json!({"graphName": "clusters", "concurrency": 1});
         request.op_inputs = HashMap::from([
             (
-                "train_node_classification".into(),
-                json!({"configuration": {
+                "node_classification.train".into(),
+                json!({
                     "pipeline": PIPELINE,
                     "modelName": "form-call-agreement-model",
                     "targetProperty": "cluster",
                     "metrics": ["ACCURACY"],
                     "randomSeed": 42,
                     "concurrency": 1,
-                }}),
+                }),
             ),
             (
-                "stream_node_classification".into(),
-                json!({"configuration": {"modelName": "no-such-model", "concurrency": 1}}),
+                "node_classification.predict".into(),
+                json!({"modelName": "no-such-model", "concurrency": 1}),
             ),
         ]);
 
@@ -563,9 +563,9 @@ mod tests {
         assert_eq!(
             outcomes,
             vec![
-                ("gds.pipelines.node_classification.train", TaskCallOutcome::Completed),
-                ("gds.pipelines.node_classification.stream", TaskCallOutcome::Failed),
-                ("gds.pipelines.list", TaskCallOutcome::Skipped),
+                ("node_classification.train", TaskCallOutcome::Completed),
+                ("node_classification.predict", TaskCallOutcome::Failed),
+                ("wcc", TaskCallOutcome::Skipped),
             ]
         );
 
@@ -578,8 +578,8 @@ mod tests {
         assert_eq!(
             executed,
             vec![
-                ("train_node_classification", Some("completed")),
-                ("stream_node_classification", Some("failed")),
+                ("node_classification.train", Some("completed")),
+                ("node_classification.predict", Some("failed")),
             ]
         );
         let failed = print
@@ -588,8 +588,8 @@ mod tests {
             .iter()
             .map(|failure| failure.op.as_str())
             .collect::<Vec<_>>();
-        assert_eq!(failed, vec!["stream_node_classification"]);
-        assert_eq!(print.apply.skipped, vec!["procedure.list_pipelines"]);
+        assert_eq!(failed, vec!["node_classification.predict"]);
+        assert_eq!(print.apply.skipped, vec!["algo.wcc"]);
         assert_eq!(
             print.apply.failed[0].response["detail"].as_str(),
             receipt.error.as_deref()

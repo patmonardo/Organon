@@ -180,7 +180,7 @@ pub(crate) fn apply_task_job_receipt(
                         .is_some() =>
             {
                 let op = crate::applications::form::runtime::form_pipeline_component(operator)
-                    .map(|descriptor| descriptor.alias.to_owned())
+                    .map(|component| component.name().to_owned())
                     .or_else(|| normalize_algorithm_op(operator))
                     .unwrap_or_else(|| operator.clone());
                 let call = calls.next();
@@ -302,7 +302,7 @@ fn execute_via_form_bus_nexus(
         payload: payload.clone(),
         execution_mode,
     };
-    let response = FormBusNexus::execute_pagerank(&submission, catalog).unwrap_or_else(|error| {
+    let response = FormBusNexus::execute(&submission, catalog).unwrap_or_else(|error| {
         json!({
             "ok": false,
             "op": op,
