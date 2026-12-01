@@ -1,11 +1,12 @@
-//! What does each stage of a graph job do?
+//! What does each stage of a graph job do, and what happens to its return?
 //!
-//! GraphFrame turns a graph program into a TaskFrame of stages. The seed
-//! stage settles the graph view, the compute stage runs the Shell plan, and,
-//! when the program names an output graph, the persist stage writes the
-//! resulting graph to the catalog. Here PageRank writes a `rank` property
-//! that K-Nearest Neighbors reads in the next call, and the ranked graph is
-//! persisted under a new name. The ledger shows every stage and call.
+//! GraphFrame turns a graph program into a TaskFrame of two stages. The seed
+//! stage settles the graph view and the compute stage runs the Shell plan.
+//! Here PageRank writes a `rank` property that K-Nearest Neighbors reads in
+//! the next call. The job returns the ranked graph; it does not write the
+//! catalog. The Form Server, taking the return back, persists the graph under
+//! the name the program gave. The ledger shows every stage and call; the
+//! catalog write is the Form Server's, not the job's.
 //!
 //! Run with `cargo run -p gds --example graphframe_stages`.
 
@@ -13,9 +14,9 @@ use std::sync::Arc;
 
 use gds::collections::dataframe::TableBuilder;
 use gds::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
-use gds::collections::graphframe::{GraphFrame, GraphProcedureExpr, GraphTaskDaemon};
+use gds::collections::graphframe::{GraphFrame, GraphProcedureExpr};
+use gds::form::FormServer;
 use gds::projection::eval::algorithm::ExecutionMode;
-use gds::shell::ShellEvaluator;
 use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
 use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
 use gds::types::graph_store::{GraphSnapshotIdentity, GraphStore};
@@ -44,14 +45,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("  {} → {:?}", stage.pipeline(), stage.io_spec().outputs());
     }
 
-    let receipt = GraphTaskDaemon::new()
-        .with_catalog(Arc::clone(&graphs))
-        .run(
-            task_frame,
-            "stages-lesson",
-            &ShellEvaluator::new("stages-lesson"),
-            TerminationFlag::running_true(),
-        )?;
+    let returned = FormServer::new().run_graph(
+        task_frame,
+        "stages-lesson",
+        Arc::clone(&graphs),
+        TerminationFlag::running_true(),
+    )?;
+    let receipt = &returned.receipt;
     assert_eq!(
         receipt.state(),
         TaskJobState::Succeeded,
@@ -63,6 +63,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("  {line}");
     }
 
+    assert_eq!(returned.persisted_as.as_deref(), Some("roads-ranked"));
+    println!("\nThe Form Server took the return back and persisted it as roads-ranked.");
     let ranked = graphs.get("roads-ranked").ok_or("nothing was persisted")?;
     assert!(ranked.has_node_property("rank"));
     assert!(!roads.has_node_property("rank"));

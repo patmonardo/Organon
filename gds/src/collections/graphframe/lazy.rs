@@ -332,11 +332,13 @@ impl GraphFramePlan {
         let objective =
             TaskObjectiveRef::new("graphstore", graph_view_identity(reciprocity.view_spec()));
         // A mutate call's graph flows to the calls after it; only a named
-        // output makes the work's graph a persisted return.
+        // output makes the work's graph a persisted return, which the Form
+        // Server writes to its catalog when it takes the return back.
+        let outputs = vec!["graphframe.compute.result".to_string()];
         let return_contract = if self.persist_as.is_some() {
-            TaskReturnContract::persisted(vec!["graphframe.catalog.graph".to_string()])
+            TaskReturnContract::persisted(outputs)
         } else {
-            TaskReturnContract::ephemeral(vec!["graphframe.compute.result".to_string()])
+            TaskReturnContract::ephemeral(outputs)
         };
         let estimated_volume = self
             .expressions

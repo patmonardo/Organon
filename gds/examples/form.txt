@@ -52,7 +52,7 @@ form_linking:
   #1 ProjectApplication { application_form: "organon" }
   #2 DetermineGraph { binding: "graphframe.execution-intent" }  ← graphframe.determine
   #3 ConstituteTask { binding: "taskframe.workflow-constitution" }  ← taskframe.constitute
-  #4 ExecuteTask { runtime: "graph-task-daemon" }
+  #4 ExecuteTask { runtime: "task-daemon" }
   #5 InvokeOperator { service: "form.algorithms", operator: "algo.pagerank" }  ← algo.pagerank
   #6 InvokeOperator { service: "form.algorithms", operator: "algo.wcc" }  ← algo.wcc
   #7 CollectEvidence { binding: "dataset.evidence-return" }  ← dataset.evidence
@@ -65,14 +65,14 @@ The Form linked these operations:
   ProjectApplication { application_form: "organon" }
   DetermineGraph { binding: "graphframe.execution-intent" }
   ConstituteTask { binding: "taskframe.workflow-constitution" }
-  ExecuteTask { runtime: "graph-task-daemon" }
+  ExecuteTask { runtime: "task-daemon" }
   InvokeOperator { service: "form.algorithms", operator: "algo.fastrp" }
   InvokeOperator { service: "form.shell", operator: "procedure.node_classification.train" }
   InvokeOperator { service: "form.shell", operator: "procedure.node_classification.predict" }
   CollectEvidence { binding: "dataset.evidence-return" }
   ReturnForm { binding: "eval-form.organic-unity" }
 
-TaskDaemon job fb354be5-144e-4684-97ae-6a183979cae7 reported:
+TaskDaemon job 1f68b9b2-ba42-4d0c-a23b-b2b5ec25f545 reported:
   #0 job begun
   #1 stage pipeline::GraphFrameSeed begun
   #2 stage pipeline::GraphFrameSeed ended
@@ -86,7 +86,7 @@ TaskDaemon job fb354be5-144e-4684-97ae-6a183979cae7 reported:
   #10 stage pipeline::GraphFrameCompute ended
   #11 job ended succeeded
 
-Held-out accuracy 1.000 comes from call 1 (node_classification.train train) in job fb354be5-144e-4684-97ae-6a183979cae7.
+Held-out accuracy 1.000 comes from call 1 (node_classification.train train) in job 1f68b9b2-ba42-4d0c-a23b-b2b5ec25f545.
 32 of 32 predictions match the Dataset's cluster column.
 The given graph still has no embedding property.
 form_pureform_shell_dispatch:
@@ -101,19 +101,19 @@ form_refusals:
   graph `absent` was not found for FormVM
 
 2. An operator names no Shell Component.
-  GraphFrame processing-contract compilation failed: GDSL shell plan compilation failed: unknown Shell Component `no_such_algorithm`
+  GraphFrame plan compilation failed: GDSL shell plan compilation failed: unknown Shell Component `no_such_algorithm`
 
 3. An operator asks for a mode its spec does not declare.
-  GraphFrame processing-contract compilation failed: GDSL shell plan compilation failed: Shell Component `pagerank` does not support mode `train`
+  GraphFrame plan compilation failed: GDSL shell plan compilation failed: Shell Component `pagerank` does not support mode `train`
 
 4. An operator names a mode that does not exist.
   operator `pagerank` names unknown mode `fast`
 
 form_run_report:
-Form run form-vm-1796135521260-1 returned successfully. Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
-  graph contract: graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
+Form run form-vm-1796138529972-1 returned successfully. Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
+  graph plan:     graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
   TaskFrame:      graphframe::shell::pagerank::stream+1
-  task job:       94f1bd36-27a6-47d5-9e2c-6f84039b2dd1
+  task job:       932ae7e1-3c9f-470a-aba8-8d66ed1273da
   evidence:
     principle                  FormServer/Observed lesson.run-report
     linked_executable_form     FormServer/Observed linked-form-d924c3ffccecb42b
@@ -125,17 +125,17 @@ Form run form-vm-1796135521260-1 returned successfully. Return binding eval-form
     morph_pattern              FormServer/Observed dataset.evidence
     morph_pattern              FormServer/Observed form.return
     pure_form_principle        FormServer/Observed linked-form-d924c3ffccecb42b
-    graph_processing_contract  GraphFrame/Observed graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
+    graph_plan                 GraphFrame/Observed graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
     task_frame                 TaskFrame/Observed graphframe::shell::pagerank::stream+1
-    task_daemon_submission     TaskDaemon/Observed graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true
+    task_daemon_submission     TaskDaemon/Observed task-daemon:graphframe::shell::pagerank::stream+1:submitted=true
     form.algorithms            FormServer/Observed algo.pagerank
     form.algorithms            FormServer/Observed algo.wcc
     evidence_contract          Dataset/Declared dataset.evidence-return
     return_contract            Dataset/Declared eval-form.organic-unity
-    task_job                   TaskDaemon/Observed 94f1bd36-27a6-47d5-9e2c-6f84039b2dd1
-    task_component_count       TaskDaemon/Observed 94f1bd36-27a6-47d5-9e2c-6f84039b2dd1:2
+    task_job                   TaskDaemon/Observed 932ae7e1-3c9f-470a-aba8-8d66ed1273da
+    task_component_count       TaskDaemon/Observed 932ae7e1-3c9f-470a-aba8-8d66ed1273da:2
     executed_operations        FormServer/Observed 2
     failed_operations          FormServer/Observed 0
   return: Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
 
-Cancel form-vm-1796135521260-1: accepted=false, Returned → Returned. Cancellation was rejected because Form run form-vm-1796135521260-1 is already Returned.
+Cancel form-vm-1796138529972-1: accepted=false, Returned → Returned. Cancellation was rejected because Form run form-vm-1796138529972-1 is already Returned.

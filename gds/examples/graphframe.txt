@@ -10,7 +10,6 @@ graphframe_stages:
 TaskFrame graphframe::shell::pagerank::mutate+1:
   pipeline::GraphFrameSeed → ["graphframe.seed", "graphframe.relationship_types.0"]
   pipeline::GraphFrameCompute → ["graphframe.compute.result"]
-  pipeline::GraphFramePersist → ["graphframe.catalog.graph"]
 
 The job's ledger:
   #0 job begun
@@ -22,9 +21,8 @@ The job's ledger:
   #6 call 1 knn stream begun
   #7 call 1 knn stream completed
   #8 stage pipeline::GraphFrameCompute ended
-  #9 stage pipeline::GraphFramePersist begun
-  #10 evidence graph_catalog_entry roads-ranked
-  #11 stage pipeline::GraphFramePersist ended
-  #12 job ended succeeded
+  #9 job ended succeeded
+
+The Form Server took the return back and persisted it as roads-ranked.
 
 roads-ranked has a rank property; roads does not. KNN paired 6 Nodes by rank.

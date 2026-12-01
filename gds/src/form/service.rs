@@ -1,9 +1,9 @@
 //! The Form Server: it runs Forms and keeps their runs.
 //!
-//! One run evaluates the Form, prepares its runtime through GraphFrame and
-//! TaskFrame, executes the constituted job with the Shell, collects evidence,
-//! judges the return, and records the run so it can be inspected or
-//! controlled by id.
+//! One run evaluates the Form, decides its GraphFrame plan, hands the
+//! constituted TaskFrame to the TaskDaemon and takes the return back (see
+//! `graph`), collects evidence, judges the return, and records the run so it
+//! can be inspected or controlled by id.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -120,7 +120,7 @@ impl FormServer {
             &op_inputs,
             execution_mode,
             &username,
-            catalog.clone(),
+            catalog.as_ref(),
         )
         .map_err(FormServerError::Runtime)?;
 
@@ -139,18 +139,23 @@ impl FormServer {
                 })?;
         }
 
-        let task_job_receipt = if task_managed {
-            let graph_name = appearance.as_deref().ok_or_else(|| {
-                FormServerError::Runtime(
-                    "task execution requires an appearance or graphName".to_string(),
-                )
-            })?;
-            runtime_preparation
-                .execute_task(graph_name, catalog.clone(), termination)
-                .map_err(FormServerError::Runtime)?
-                .cloned()
-        } else {
-            None
+        // The Form Server hands its TaskFrame over and takes the return back
+        // as its own activity, through the same method as any GraphFrame plan.
+        let mut graph_return = None;
+        let task_job_receipt = match runtime_preparation.submit() {
+            Some(task_frame) => {
+                let returned = self
+                    .run_graph(task_frame, &username, catalog, termination)
+                    .map_err(|error| {
+                        FormServerError::Runtime(format!(
+                            "the TaskDaemon rejected the TaskFrame: {error}"
+                        ))
+                    })?;
+                let receipt = runtime_preparation.record_return(&returned).clone();
+                graph_return = Some(returned);
+                Some(receipt)
+            }
+            None => None,
         };
         for receipt in &runtime_preparation.receipts {
             vm_lifecycle.record_operation_mediation(
@@ -160,6 +165,9 @@ impl FormServer {
                     receipt.evidence_reference.clone(),
                 ),
             );
+        }
+        if let Some(name) = graph_return.and_then(|returned| returned.persisted_as) {
+            vm_lifecycle.add_evidence(FormVmEvidenceRef::new("graph_catalog_entry", name));
         }
         if let Some(receipt) = &task_job_receipt {
             vm_lifecycle
@@ -265,7 +273,7 @@ impl FormServer {
         let managed_run = ManagedFormRun::returned(
             linked_form.form_id.clone(),
             vm_lifecycle.clone(),
-            receipts_of("graph_processing_contract"),
+            receipts_of("graph_plan"),
             receipts_of("task_frame"),
             receipts_of("task_daemon_submission"),
             task_job_receipt

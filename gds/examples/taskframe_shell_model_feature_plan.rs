@@ -10,15 +10,14 @@
 #[path = "support/taskframe.rs"]
 mod lesson;
 
+use gds::algo::bfs::BfsResult;
+use gds::algo::pagerank::PageRankResult;
 use gds::collections::graphframe::{
     validate_graph_feature_grammar, GraphAutomationProfile, GraphFeatureCardinality,
     GraphFeatureGrammarExpr, GraphFeatureGrammarForm, GraphFeatureRule, GraphFeatureStratum,
-    GraphFeatureValueType, GraphFrame, GraphModelExpr, GraphPlanExpr, GraphTaskDaemon,
+    GraphFeatureValueType, GraphFrame, GraphModelExpr, GraphPlanExpr,
 };
-use gds::algo::bfs::BfsResult;
-use gds::algo::pagerank::PageRankResult;
 use gds::projection::eval::algorithm::ExecutionMode;
-use gds::shell::ShellEvaluator;
 use gds::task::{concurrency::TerminationFlag, job::TaskJobState};
 
 fn main() -> lesson::ExampleResult {
@@ -63,12 +62,7 @@ fn main() -> lesson::ExampleResult {
         calls.join(" → "), task.return_contract().outputs()
     );
     let (_, task_frame, _, _, _) = contract.into_parts();
-    let job = GraphTaskDaemon::new().run(
-        task_frame,
-        lesson::OWNER,
-        &ShellEvaluator::new(lesson::OWNER),
-        TerminationFlag::running_true(),
-    )?;
+    let job = lesson::run(task_frame, TerminationFlag::running_true())?;
     assert_eq!(job.state(), TaskJobState::Succeeded, "{:?}", job.error());
     let output = job.output().ok_or("missing Task output")?;
     let [ranking, traversal] = output.calls.as_slice() else {

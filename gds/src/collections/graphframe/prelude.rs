@@ -1,6 +1,6 @@
 //! GraphFrame prelude: curated exports for the graphframe DSL surface.
 
-pub use crate::collections::graphframe::daemon::GraphTaskDaemon;
+pub use crate::collections::graphframe::stages::GraphStageEvaluator;
 pub use crate::collections::graphframe::expr::GraphFeatureGrammarExpr;
 pub use crate::collections::graphframe::expr::GraphFrameExpr;
 pub use crate::collections::graphframe::expr::GraphModelExpr;

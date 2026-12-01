@@ -1,9 +1,10 @@
 //! How GraphFrame constitutes graph work as a TaskFrame.
 //!
 //! Every graph job has a seed stage, which settles the graph view the work
-//! runs on, and a compute stage, which runs the Shell plan. A job whose plan
-//! mutates or writes also has a persist stage, which puts the resulting graph
-//! into a catalog under the intent's output name.
+//! runs on, and a compute stage, which runs the Shell plan. The job returns
+//! the resulting graph. When the plan names an output graph, its return
+//! contract is persisted: the Form Server, taking the return back, writes the
+//! graph to its catalog. Persisting is not a stage of the job.
 
 use super::lazy::GraphExecutionIntent;
 use crate::task::frame::{TaskFrame, TaskFramePolicy};
@@ -13,7 +14,6 @@ use crate::task::spec::{TaskSpecError, TaskWorkflow};
 pub const GRAPH_TASK_NAMESPACE: &str = "graphframe";
 pub const SEED_STAGE: &str = "pipeline::GraphFrameSeed";
 pub const COMPUTE_STAGE: &str = "pipeline::GraphFrameCompute";
-pub const PERSIST_STAGE: &str = "pipeline::GraphFramePersist";
 
 pub(crate) fn constitute(
     intent: GraphExecutionIntent,
@@ -54,26 +54,10 @@ pub(crate) fn constitute(
     .with_inputs(vec!["graphframe.seed".to_string()])
     .with_outputs(vec!["graphframe.compute.result".to_string()]);
 
-    let mut stages = vec![seed, compute];
-    if return_contract.requires_persistence() {
-        stages.push(
-            stage(
-                PERSIST_STAGE,
-                vec!["graphframe.persist.catalog".to_string()],
-                1,
-            )
-            .with_image_kind(TaskFrameKind::ProcedurePipeline)
-            .with_storage_backend(TaskFrameStorageBackend::GraphStore)
-            .with_inputs(vec!["graphframe.compute.result".to_string()])
-            .with_outputs(return_contract.outputs().to_vec())
-            .with_side_effects(vec!["graph.catalog.write".to_string()]),
-        );
-    }
-
     Ok(TaskFrame::new(
         GRAPH_TASK_NAMESPACE,
         objective,
-        TaskWorkflow::new(stages)?,
+        TaskWorkflow::new(vec![seed, compute])?,
         intent,
         return_contract,
     )

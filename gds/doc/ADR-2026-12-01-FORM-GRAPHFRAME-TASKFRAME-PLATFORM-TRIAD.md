@@ -392,6 +392,36 @@ Disk: each example build leaves 1.5–3 GB under `target/debug/build/gds`; runni
 group used about 75 GB, and the disk filled once during this slice (cleared with
 `cargo clean -p gds`, which keeps dependency builds).
 
+### Slice 6 (2026-12-01): the Form Server and its GraphFrame are one
+
+User's direction: "the Form Server should decide the Plan and its GraphFrame is itself.
+In the return GraphFrame -> TaskFrame -> GraphFrame, the Form Server sits in the Middle
+and sees the Return from TaskFrame as its own activity." Also read as MVC, loosely:
+Form Server = Controller, GraphFrame = Model, TaskFrame = View. (The user's Hegelian
+reading of this, Being -> Essence -> the return as Concept, is theirs and is not encoded
+here.)
+
+- **TaskFrame stops at seed -> compute.** The persist stage is gone: a graph job returns
+  the resulting graph and never writes the catalog. A plan that names an output graph
+  still has a `persisted` return contract; it is honoured by whoever takes the return.
+- **`FormServer::run_graph`** (`form/graph.rs`) is the one way graph work leaves and
+  returns: it hands a TaskFrame to the TaskDaemon (with `GraphStageEvaluator` and the
+  Shell), takes the receipt back, and writes the graph to the catalog when the job
+  succeeded and the plan named an output. `GraphTaskDaemon` is removed;
+  `collections/graphframe/daemon.rs` is now `stages.rs` (the stage evaluator only).
+- **`FormServer::run` uses `run_graph`.** The preparation hands its TaskFrame over
+  (`submit`) and records the return (`record_return`); the Form Server sits between.
+  Bare GraphFrame plans (`graphframe_stages`, the TaskFrame examples) take the same path.
+- **The Form's plan compiles like any GraphFrame plan.** `form/runtime.rs` turns the
+  runnable operators into a `GraphFramePlan` and calls `compile_task_frame`; the
+  fabricated feature grammar, the automation profile and the processing contract are no
+  longer used by the Form, and the provider/task-runtime traits are gone. The GDSL layers
+  themselves are untouched. Evidence kind `graph_processing_contract` is now `graph_plan`
+  (`graph_plans` in the run report); the ExecuteTask runtime label is `task-daemon`.
+- **The catalog write is the Form Server's evidence.** A persisting run adds
+  `graph_catalog_entry <name>` (authority FormServer) to its evidence instead of the job's
+  ledger, and a persisted return contract requires it alongside `dataset_artifact`.
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

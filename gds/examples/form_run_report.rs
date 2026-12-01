@@ -1,7 +1,7 @@
 //! What does the Form Server keep about a run?
 //!
 //! Run a Form that ranks and partitions a graph. The server records the run
-//! under its own id: the graph contract GraphFrame determined, the TaskFrame
+//! under its own id: the GraphFrame plan it decided, the TaskFrame
 //! and job that ran it, the evidence the run gathered and the judgment of its
 //! return. The record can be read back by id after the request is gone. A
 //! command to cancel the returned run is answered, and refused, by receipt.
@@ -63,7 +63,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         FormTerminalDisposition::Succeeded
     );
     println!("{}", report.summary);
-    println!("  graph contract: {}", report.graph_contracts.join(", "));
+    println!("  graph plan:     {}", report.graph_plans.join(", "));
     println!("  TaskFrame:      {}", report.task_frames.join(", "));
     println!("  task job:       {}", report.task_jobs.join(", "));
     println!("  evidence:");

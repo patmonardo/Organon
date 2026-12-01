@@ -111,7 +111,7 @@ impl FormLinker {
                     None,
                     None,
                     FormVmOperationKind::ExecuteTask {
-                        runtime: "graph-task-daemon".to_string(),
+                        runtime: "task-daemon".to_string(),
                     },
                 );
             }

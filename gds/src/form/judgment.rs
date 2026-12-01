@@ -169,7 +169,7 @@ pub fn form_return_contract(
     }
     if task_managed {
         required_kinds.extend([
-            "graph_processing_contract".to_string(),
+            "graph_plan".to_string(),
             "task_frame".to_string(),
             "task_daemon_submission".to_string(),
             "task_job".to_string(),
@@ -178,6 +178,8 @@ pub fn form_return_contract(
     let requires_persisted_artifact = runtime_expectation
         .is_some_and(FormRuntimeEvidenceExpectation::requires_persisted_artifact);
     if requires_persisted_artifact {
+        // The Form Server's own catalog write, and the Dataset's artifact.
+        required_kinds.push("graph_catalog_entry".to_string());
         required_kinds.push("dataset_artifact".to_string());
     }
     Some(FormReturnContract {
@@ -327,10 +329,9 @@ mod tests {
             contract.evidence.expected_outputs,
             vec!["graphframe.dataset.graph"]
         );
-        assert!(contract
-            .evidence
-            .required_kinds
-            .contains(&"dataset_artifact".to_string()));
+        for kind in ["graph_catalog_entry", "dataset_artifact"] {
+            assert!(contract.evidence.required_kinds.contains(&kind.to_string()));
+        }
     }
 
     #[test]

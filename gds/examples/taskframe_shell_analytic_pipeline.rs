@@ -143,11 +143,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("missing Form return judgment")?;
     assert!(return_judgment.satisfied);
     assert_eq!(returned.apply.executed.len(), 2);
-    let graph_contract = returned
+    let graph_plan = returned
         .run_report
-        .graph_contracts
+        .graph_plans
         .first()
-        .ok_or("missing graph contract")?;
+        .ok_or("missing graph plan")?;
     let task_frame = returned
         .run_report
         .task_frames
@@ -157,7 +157,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .inspect_run_report(&returned.run_report.run_id)
         .is_some());
 
-    println!("GraphFrame determined {graph_contract}.");
+    println!("GraphFrame determined {graph_plan}.");
     println!("TaskFrame constituted {task_frame}.");
     println!(
         "TaskDaemon returned job {} with state {}.",

@@ -15,9 +15,9 @@ use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::shell::ShellPlanError;
 use crate::types::graph::Graph;
+use crate::types::graph_store::DefaultGraphStore;
 use crate::types::graph_store::GraphStoreOperationalEvent;
 use crate::types::graph_store::GraphStoreOperationalHooks;
-use crate::types::graph_store::DefaultGraphStore;
 use crate::types::graph_store::GraphStoreRead;
 use crate::types::graph_store::GraphViewError;
 use crate::types::graph_store::GraphViewSpec;
@@ -34,7 +34,9 @@ pub enum GraphFrameError {
     DatasetStage(#[from] crate::collections::dataset::core::folder::FrameFolderError),
 
     #[error(transparent)]
-    Projection(#[from] crate::collections::dataset::base_frame::graph_source::GraphStoreProjectionError),
+    Projection(
+        #[from] crate::collections::dataset::base_frame::graph_source::GraphStoreProjectionError,
+    ),
 
     #[error("GDSL shell plan compilation failed: {0}")]
     PureShell(#[from] ShellPlanError),
@@ -197,8 +199,8 @@ mod tests {
     use std::collections::HashSet;
     use std::sync::Arc;
 
-    use crate::projection::RelationshipType;
     use crate::projection::eval::algorithm::ExecutionMode;
+    use crate::projection::RelationshipType;
     use crate::task::runtime::TaskFrameKind;
     use crate::types::graph_store::DefaultGraphStore;
     use crate::types::graph_store::GraphStore;
@@ -274,10 +276,7 @@ mod tests {
         let relationship_type = RelationshipType::of("RELATES");
         let plan = frame
             .select_relationship_type(relationship_type.clone())
-            .procedure(GraphProcedureExpr::new(
-                "pagerank",
-                ExecutionMode::Stats,
-            ));
+            .procedure(GraphProcedureExpr::new("pagerank", ExecutionMode::Stats));
 
         let view_spec = plan.compile_view_spec();
         let shell_plan = plan
@@ -308,10 +307,7 @@ mod tests {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
         let reciprocity = frame
             .select_relationship_type(RelationshipType::of("RELATES"))
-            .procedure(GraphProcedureExpr::new(
-                "pagerank",
-                ExecutionMode::Stats,
-            ))
+            .procedure(GraphProcedureExpr::new("pagerank", ExecutionMode::Stats))
             .compile_gdsl_reciprocity()
             .expect("gdsl reciprocity should compile");
 
@@ -339,10 +335,7 @@ mod tests {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
         let task_plan = frame
             .select_relationship_property(RelationshipType::of("RELATES"), "weight")
-            .procedure(GraphProcedureExpr::new(
-                "pagerank",
-                ExecutionMode::Stream,
-            ))
+            .procedure(GraphProcedureExpr::new("pagerank", ExecutionMode::Stream))
             .compile_task_frame_plan(2)
             .expect("task frame plan should compile");
         let task_frames = task_plan.frames();
@@ -363,10 +356,7 @@ mod tests {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
         let job = frame
             .select_relationship_type(RelationshipType::of("RELATES"))
-            .procedure(GraphProcedureExpr::new(
-                "pagerank",
-                ExecutionMode::Stats,
-            ))
+            .procedure(GraphProcedureExpr::new("pagerank", ExecutionMode::Stats))
             .compile_job("organon", 2)
             .expect("task job should compile");
 
@@ -402,11 +392,8 @@ mod tests {
             .compile_job("organon", 2)
             .expect("persisting task job should compile");
 
-        assert_eq!(job.spec().workflow().len(), 3);
+        // Naming an output graph persists the return, not a third stage.
+        assert_eq!(job.spec().workflow().len(), 2);
         assert!(job.spec().return_contract().requires_persistence());
-        assert_eq!(
-            job.spec().workflow().frames()[2].image_spec().kind(),
-            TaskFrameKind::ProcedurePipeline
-        );
     }
 }

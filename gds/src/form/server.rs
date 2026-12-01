@@ -109,7 +109,7 @@ impl FormEvidenceRecord {
                 (FormEvidenceAuthority::Dataset, FormEvidenceStatus::Declared)
             }
             "dataset_artifact" => (FormEvidenceAuthority::Dataset, FormEvidenceStatus::Observed),
-            "graph_processing_contract" => (
+            "graph_plan" => (
                 FormEvidenceAuthority::GraphFrame,
                 FormEvidenceStatus::Observed,
             ),
@@ -225,7 +225,7 @@ pub struct ManagedFormRun {
     pub linked_form_id: String,
     pub lifecycle: FormVmLifecycle,
     pub control_state: FormControlState,
-    pub graph_contracts: Vec<String>,
+    pub graph_plans: Vec<String>,
     pub task_frames: Vec<String>,
     pub task_submissions: Vec<String>,
     pub task_jobs: Vec<String>,
@@ -249,7 +249,7 @@ impl ManagedFormRun {
             run_id,
             linked_form_id: linked_form_id.into(),
             control_state: FormControlState::Running,
-            graph_contracts: Vec::new(),
+            graph_plans: Vec::new(),
             task_frames: Vec::new(),
             task_submissions: Vec::new(),
             task_jobs: Vec::new(),
@@ -266,7 +266,7 @@ impl ManagedFormRun {
     pub fn returned(
         linked_form_id: impl Into<String>,
         lifecycle: FormVmLifecycle,
-        graph_contracts: Vec<String>,
+        graph_plans: Vec<String>,
         task_frames: Vec<String>,
         task_submissions: Vec<String>,
         task_jobs: Vec<String>,
@@ -284,7 +284,7 @@ impl ManagedFormRun {
             run_id,
             linked_form_id: linked_form_id.into(),
             control_state: control_state(lifecycle.state),
-            graph_contracts,
+            graph_plans,
             task_frames,
             task_submissions,
             task_jobs,
@@ -370,7 +370,7 @@ impl ManagedFormRun {
             linked_form_id: self.linked_form_id.clone(),
             control_state: self.control_state,
             outcome: self.outcome,
-            graph_contracts: self.graph_contracts.clone(),
+            graph_plans: self.graph_plans.clone(),
             task_frames: self.task_frames.clone(),
             task_submissions: self.task_submissions.clone(),
             task_jobs: self.task_jobs.clone(),
@@ -402,7 +402,7 @@ pub struct FormRunReport {
     pub linked_form_id: String,
     pub control_state: FormControlState,
     pub outcome: FormVmOutcome,
-    pub graph_contracts: Vec<String>,
+    pub graph_plans: Vec<String>,
     pub task_frames: Vec<String>,
     pub task_submissions: Vec<String>,
     pub task_jobs: Vec<String>,
@@ -420,7 +420,7 @@ pub struct FormRunStateSummary {
     pub run_id: FormRunId,
     pub control_state: FormControlState,
     pub terminal_disposition: FormTerminalDisposition,
-    pub graph_contract_count: usize,
+    pub graph_plan_count: usize,
     pub task_frame_count: usize,
     pub task_job_count: usize,
     pub declared_evidence_count: usize,
@@ -446,10 +446,10 @@ impl FormRunReport {
             .as_ref()
             .map(|judgment| judgment.satisfied);
         let statement = format!(
-            "Form run {} is {:?}; it has {} GraphFrame contract(s), {} TaskFrame(s), {} task job(s), {} declared evidence binding(s), and {} observed evidence reference(s).",
+            "Form run {} is {:?}; it has {} GraphFrame plan(s), {} TaskFrame(s), {} task job(s), {} declared evidence binding(s), and {} observed evidence reference(s).",
             self.run_id.as_str(),
             self.control_state,
-            self.graph_contracts.len(),
+            self.graph_plans.len(),
             self.task_frames.len(),
             self.task_jobs.len(),
             declared_evidence_count,
@@ -459,7 +459,7 @@ impl FormRunReport {
             run_id: self.run_id.clone(),
             control_state: self.control_state,
             terminal_disposition: self.terminal_disposition,
-            graph_contract_count: self.graph_contracts.len(),
+            graph_plan_count: self.graph_plans.len(),
             task_frame_count: self.task_frames.len(),
             task_job_count: self.task_jobs.len(),
             declared_evidence_count,
@@ -687,11 +687,11 @@ mod tests {
         assert_eq!(stored.linked_form_id, "linked-form-1");
         assert!(stored.report().summary.contains("returned successfully"));
         let state = stored.report().state_summary();
-        assert_eq!(state.graph_contract_count, 1);
+        assert_eq!(state.graph_plan_count, 1);
         assert_eq!(state.task_frame_count, 1);
         assert_eq!(state.task_job_count, 1);
         assert_eq!(state.observed_evidence_count, 1);
-        assert!(state.statement.contains("1 GraphFrame contract(s)"));
+        assert!(state.statement.contains("1 GraphFrame plan(s)"));
     }
 
     #[test]

@@ -1,32 +1,26 @@
-//! The Form's runtime: GraphFrame determines, TaskFrame constitutes, the
-//! TaskDaemon runs the job with the Shell.
+//! The Form's runtime: the Form Server decides the plan, TaskFrame constitutes
+//! it, and the Form Server takes the return back.
 //!
-//! Each linked FormVM operation is prepared here. `DetermineGraph` compiles the
-//! Form's operators into a GraphFrame processing contract, `ConstituteTask`
-//! reads the TaskFrame it carries, and `ExecuteTask` runs that TaskFrame and
-//! keeps the receipt.
+//! Each linked FormVM operation is prepared here. `DetermineGraph` turns the
+//! Form's runnable operators into a GraphFrame plan on the named graph and
+//! compiles it to its TaskFrame, `ConstituteTask` reads that TaskFrame, and
+//! `ExecuteTask` plans its submission. `FormServer::run` then hands the
+//! TaskFrame to `FormServer::run_graph` and records the return here.
 
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::graph::GraphReturn;
 use super::judgment::{is_runnable_operator, operator_component};
 use super::{FormVmOperationKind, LinkedExecutableForm};
-use crate::collections::graphframe::feature_grammar::{
-    validate_graph_feature_grammar, GraphFeatureCardinality, GraphFeatureGrammarForm,
-    GraphFeatureRule, GraphFeatureStratum, GraphFeatureValueType,
-};
-use crate::collections::graphframe::{
-    GraphAgentProcessingContract, GraphAutomationProfile, GraphFeatureGrammarExpr, GraphFrame,
-    GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon,
-};
+use crate::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator};
-use crate::task::concurrency::TerminationFlag;
+use crate::shell::{ShellComponent, ShellComponentKind};
+use crate::task::frame::TaskFrame;
 use crate::task::job::TaskJobState;
-use crate::task::ledger::{TaskCallRecord, TaskObservation};
+use crate::task::ledger::TaskCallRecord;
 use crate::types::catalog::GraphCatalog;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,7 +43,7 @@ pub struct FormVmOperationReceipt {
 }
 
 pub struct FormVmRuntimePreparation {
-    graph_contract: Option<GraphAgentProcessingContract>,
+    task_frame: Option<TaskFrame<GraphExecutionIntent>>,
     evidence_expectation: Option<FormRuntimeEvidenceExpectation>,
     task_submission: Option<FormTaskSubmissionPlan>,
     task_job_receipt: Option<FormTaskJobReceipt>,
@@ -57,17 +51,9 @@ pub struct FormVmRuntimePreparation {
 }
 
 impl FormVmRuntimePreparation {
-    pub fn graph_contract(&self) -> Option<&GraphAgentProcessingContract> {
-        self.graph_contract.as_ref()
-    }
-
-    pub fn task_frame(
-        &self,
-    ) -> Option<&crate::task::frame::TaskFrame<crate::collections::graphframe::GraphExecutionIntent>>
-    {
-        self.graph_contract
-            .as_ref()
-            .map(GraphAgentProcessingContract::task_frame)
+    /// The TaskFrame the Form's plan compiled to, until it is submitted.
+    pub fn task_frame(&self) -> Option<&TaskFrame<GraphExecutionIntent>> {
+        self.task_frame.as_ref()
     }
 
     pub fn task_submission(&self) -> Option<&FormTaskSubmissionPlan> {
@@ -82,35 +68,17 @@ impl FormVmRuntimePreparation {
         self.evidence_expectation.as_ref()
     }
 
-    pub fn execute_task(
-        &mut self,
-        graph_name: &str,
-        catalog: Arc<dyn GraphCatalog>,
-        termination: TerminationFlag,
-    ) -> Result<Option<&FormTaskJobReceipt>, String> {
-        let Some(submission_plan) = self.task_submission.as_mut() else {
-            return Ok(None);
-        };
-        let contract = self.graph_contract.take().ok_or_else(|| {
-            "Task execution requires an owned Graph processing contract".to_string()
-        })?;
-        if catalog.get(graph_name).is_none() {
-            return Err(format!(
-                "graph `{graph_name}` was not found for task execution"
-            ));
-        }
-        let (_, task_frame, _, _, _) = contract.into_parts();
-        let shell = ShellEvaluator::new(submission_plan.owner.as_str());
-        let receipt = GraphTaskDaemon::new()
-            .with_catalog(Arc::clone(&catalog))
-            .run(
-                task_frame,
-                submission_plan.owner.clone(),
-                &shell,
-                termination,
-            )
-            .map_err(|error| format!("Graph task daemon rejected the TaskFrame: {error}"))?;
-        submission_plan.submitted = true;
+    /// Hand the planned TaskFrame over for submission, once.
+    pub fn submit(&mut self) -> Option<TaskFrame<GraphExecutionIntent>> {
+        let submission = self.task_submission.as_mut()?;
+        let task_frame = self.task_frame.take()?;
+        submission.submitted = true;
+        Some(task_frame)
+    }
+
+    /// Record what the submitted TaskFrame returned to the Form Server.
+    pub fn record_return(&mut self, graph_return: &GraphReturn) -> &FormTaskJobReceipt {
+        let receipt = &graph_return.receipt;
         let pipeline_outputs = receipt
             .output()
             .map(|run| {
@@ -128,7 +96,19 @@ impl FormVmRuntimePreparation {
                     .collect()
             })
             .unwrap_or_default();
-        self.task_job_receipt = Some(FormTaskJobReceipt {
+        if let (Some(submission), Some(operation_receipt)) = (
+            self.task_submission.as_ref(),
+            self.receipts
+                .iter_mut()
+                .find(|receipt| receipt.operation == "execute_task"),
+        ) {
+            operation_receipt.status = FormVmOperationStatus::Executed;
+            operation_receipt.evidence_reference = format!(
+                "{}:{}:submitted=true",
+                submission.runtime, submission.task_name
+            );
+        }
+        self.task_job_receipt.insert(FormTaskJobReceipt {
             job_id: receipt.job_id().to_string(),
             task_name: receipt.task_name().to_string(),
             owner: receipt.owner().to_string(),
@@ -136,31 +116,10 @@ impl FormVmRuntimePreparation {
             succeeded: receipt.state() == TaskJobState::Succeeded,
             error: receipt.error().map(ToOwned::to_owned),
             calls: receipt.calls(),
-            persisted_graph: receipt.ledger().entries().iter().find_map(|entry| {
-                match &entry.observation {
-                    TaskObservation::Evidence { kind, reference }
-                        if kind == "graph_catalog_entry" =>
-                    {
-                        Some(reference.clone())
-                    }
-                    _ => None,
-                }
-            }),
+            persisted_graph: graph_return.persisted_as.clone(),
             trace: receipt.trace(),
             pipeline_outputs,
-        });
-        if let Some(operation_receipt) = self
-            .receipts
-            .iter_mut()
-            .find(|receipt| receipt.operation == "execute_task")
-        {
-            operation_receipt.status = FormVmOperationStatus::Executed;
-            operation_receipt.evidence_reference = format!(
-                "{}:{}:submitted=true",
-                submission_plan.runtime, submission_plan.task_name
-            );
-        }
-        Ok(self.task_job_receipt.as_ref())
+        })
     }
 }
 
@@ -188,7 +147,7 @@ pub struct FormTaskJobReceipt {
     pub error: Option<String>,
     /// The outcome of each Shell call, in plan order.
     pub calls: Vec<TaskCallRecord>,
-    /// The catalog name the persist stage wrote the resulting graph under.
+    /// The catalog name the Form Server wrote the resulting graph under.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub persisted_graph: Option<String>,
     pub trace: Vec<String>,
@@ -212,161 +171,78 @@ pub struct FormTaskSubmissionPlan {
     pub submitted: bool,
 }
 
-pub trait FormTaskRuntime: Send + Sync {
-    fn prepare(
-        &self,
-        contract: &GraphAgentProcessingContract,
-        runtime: &str,
-        owner: &str,
-    ) -> Result<FormTaskSubmissionPlan, String>;
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct DeferredGraphTaskRuntime;
-
-impl FormTaskRuntime for DeferredGraphTaskRuntime {
-    fn prepare(
-        &self,
-        contract: &GraphAgentProcessingContract,
-        runtime: &str,
-        owner: &str,
-    ) -> Result<FormTaskSubmissionPlan, String> {
-        Ok(FormTaskSubmissionPlan {
-            runtime: runtime.to_string(),
-            task_name: contract
-                .task_frame()
-                .task_name()
-                .unwrap_or("graphframe::formvm::anonymous")
-                .to_string(),
-            owner: owner.to_string(),
-            submitted: false,
-        })
-    }
-}
-
-pub struct GraphFormRuntimeRequest<'a> {
-    pub executable: &'a LinkedExecutableForm,
-    pub graph_name: &'a str,
-    pub default_input: &'a Value,
-    pub op_inputs: &'a HashMap<String, Value>,
-    pub execution_mode: ExecutionMode,
-    pub catalog: Arc<dyn GraphCatalog>,
-}
-
-pub trait GraphFormRuntimeProvider: Send + Sync {
-    fn compile(
-        &self,
-        request: GraphFormRuntimeRequest<'_>,
-    ) -> Result<GraphAgentProcessingContract, String>;
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct DefaultGraphFormRuntimeProvider;
-
-impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
-    fn compile(
-        &self,
-        request: GraphFormRuntimeRequest<'_>,
-    ) -> Result<GraphAgentProcessingContract, String> {
-        let store = request
-            .catalog
-            .get(request.graph_name)
-            .ok_or_else(|| format!("graph `{}` was not found for FormVM", request.graph_name))?;
-        let frame = GraphFrame::from_store(store)
-            .map_err(|error| format!("GraphFrame determination failed: {error}"))?;
-        let grammar_name = format!("formvm.{}", request.executable.form_id);
-        let mut plan = frame
-            .plan()
-            .push_expr(GraphModelExpr::new(format!(
-                "{}.runtime-model",
-                request.executable.form_id
-            )))
-            .push_expr(GraphFeatureGrammarExpr::new(grammar_name.clone()).with_version("v1"))
-            .push_expr(GraphPlanExpr::new(format!(
-                "{}.runtime-plan",
-                request.executable.form_id
-            )));
-        let mut has_algorithms = false;
-        let mut has_pipelines = false;
-        for candidate in &request.executable.operations {
-            let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
-                continue;
-            };
-            if !is_runnable_operator(service, operator) {
-                continue;
-            }
-            let (name, default_mode) = if service == "form.algorithms" {
-                has_algorithms = true;
-                (operator_component(operator), request.execution_mode)
-            } else if let Some(component) = form_pipeline_component(operator) {
-                has_pipelines = true;
-                let mode = if component.supports(request.execution_mode) {
-                    request.execution_mode
-                } else {
-                    component.modes()[0]
-                };
-                (component.name().to_owned(), mode)
-            } else {
-                continue;
-            };
-            // An operator's inputs may name its own mode; the rest is its
-            // Component's configuration.
-            let inputs = request.op_inputs.get(&name).and_then(Value::as_object);
-            let mode = match inputs.and_then(|inputs| inputs.get("mode")) {
-                Some(Value::String(mode)) => ExecutionMode::from_name(mode)
-                    .ok_or_else(|| format!("operator `{name}` names unknown mode `{mode}`"))?,
-                Some(other) => {
-                    return Err(format!(
-                        "operator `{name}` mode must be a name, not {other}"
-                    ))
-                }
-                None => default_mode,
-            };
-            let mut procedure = GraphProcedureExpr::new(name.clone(), mode);
-            for (key, value) in inputs.into_iter().flatten() {
-                if key != "mode" {
-                    procedure = procedure.with_input(key, value.clone());
-                }
-            }
-            plan = plan.procedure(procedure);
-        }
-        if let Some(name) = request
-            .default_input
-            .get("outputGraphName")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|name| !name.is_empty())
-        {
-            plan = plan.persist_as(name);
-        }
-        let profile = match (has_algorithms, has_pipelines) {
-            (true, true) => GraphAutomationProfile::AgentHybrid,
-            (false, true) => GraphAutomationProfile::AgentPipelines,
-            _ => GraphAutomationProfile::AgentAnalytics,
+/// The Form Server decides the plan: the Form's runnable operators, in order,
+/// become a GraphFrame plan on the named graph, compiled to its TaskFrame.
+fn plan_form(
+    executable: &LinkedExecutableForm,
+    graph_name: &str,
+    default_input: &Value,
+    op_inputs: &HashMap<String, Value>,
+    execution_mode: ExecutionMode,
+    catalog: &dyn GraphCatalog,
+) -> Result<TaskFrame<GraphExecutionIntent>, String> {
+    let store = catalog
+        .get(graph_name)
+        .ok_or_else(|| format!("graph `{graph_name}` was not found for FormVM"))?;
+    let mut plan = GraphFrame::from_store(store)
+        .map_err(|error| format!("GraphFrame determination failed: {error}"))?
+        .plan();
+    for candidate in &executable.operations {
+        let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
+            continue;
         };
-
-        let grammar = validate_graph_feature_grammar(
-            GraphFeatureGrammarForm::new(grammar_name, "v1").with_feature_rule(
-                GraphFeatureRule::new(
-                    GraphFeatureStratum::Graph,
-                    "formvm_runtime",
-                    GraphFeatureValueType::Symbolic,
-                    true,
-                    GraphFeatureCardinality::One,
-                ),
-            ),
-        )
-        .map_err(|error| format!("GraphFrame feature grammar failed: {error}"))?;
-        let concurrency = request
-            .default_input
-            .get("concurrency")
-            .and_then(Value::as_u64)
-            .and_then(|value| usize::try_from(value).ok())
-            .unwrap_or(1)
-            .max(1);
-        plan.compile_agent_processing_contract(&grammar, profile, concurrency)
-            .map_err(|error| format!("GraphFrame processing-contract compilation failed: {error}"))
+        if !is_runnable_operator(service, operator) {
+            continue;
+        }
+        let (name, default_mode) = if service == "form.algorithms" {
+            (operator_component(operator), execution_mode)
+        } else if let Some(component) = form_pipeline_component(operator) {
+            let mode = if component.supports(execution_mode) {
+                execution_mode
+            } else {
+                component.modes()[0]
+            };
+            (component.name().to_owned(), mode)
+        } else {
+            continue;
+        };
+        // An operator's inputs may name its own mode; the rest is its
+        // Component's configuration.
+        let inputs = op_inputs.get(&name).and_then(Value::as_object);
+        let mode = match inputs.and_then(|inputs| inputs.get("mode")) {
+            Some(Value::String(mode)) => ExecutionMode::from_name(mode)
+                .ok_or_else(|| format!("operator `{name}` names unknown mode `{mode}`"))?,
+            Some(other) => {
+                return Err(format!(
+                    "operator `{name}` mode must be a name, not {other}"
+                ))
+            }
+            None => default_mode,
+        };
+        let mut procedure = GraphProcedureExpr::new(name.clone(), mode);
+        for (key, value) in inputs.into_iter().flatten() {
+            if key != "mode" {
+                procedure = procedure.with_input(key, value.clone());
+            }
+        }
+        plan = plan.procedure(procedure);
     }
+    if let Some(name) = default_input
+        .get("outputGraphName")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+    {
+        plan = plan.persist_as(name);
+    }
+    let concurrency = default_input
+        .get("concurrency")
+        .and_then(Value::as_u64)
+        .and_then(|value| usize::try_from(value).ok())
+        .unwrap_or(1)
+        .max(1);
+    plan.compile_task_frame(concurrency)
+        .map_err(|error| format!("GraphFrame plan compilation failed: {error}"))
 }
 
 pub fn prepare_linked_form(
@@ -375,31 +251,9 @@ pub fn prepare_linked_form(
     op_inputs: &HashMap<String, Value>,
     execution_mode: ExecutionMode,
     owner: &str,
-    catalog: Arc<dyn GraphCatalog>,
+    catalog: &dyn GraphCatalog,
 ) -> Result<FormVmRuntimePreparation, String> {
-    prepare_linked_form_with_provider(
-        executable,
-        default_input,
-        op_inputs,
-        execution_mode,
-        owner,
-        catalog,
-        &DefaultGraphFormRuntimeProvider,
-        &DeferredGraphTaskRuntime,
-    )
-}
-
-pub fn prepare_linked_form_with_provider(
-    executable: &LinkedExecutableForm,
-    default_input: &Value,
-    op_inputs: &HashMap<String, Value>,
-    execution_mode: ExecutionMode,
-    owner: &str,
-    catalog: Arc<dyn GraphCatalog>,
-    graph_provider: &dyn GraphFormRuntimeProvider,
-    task_runtime: &dyn FormTaskRuntime,
-) -> Result<FormVmRuntimePreparation, String> {
-    let mut graph_contract = None;
+    let mut task_frame: Option<TaskFrame<GraphExecutionIntent>> = None;
     let mut evidence_expectation = None;
     let mut task_submission = None;
     let mut receipts = Vec::new();
@@ -424,36 +278,38 @@ pub fn prepare_linked_form_with_provider(
             }
             FormVmOperationKind::DetermineGraph { binding } => {
                 let graph_name = graph_name(default_input)?;
-                let contract = graph_provider.compile(GraphFormRuntimeRequest {
+                let planned = plan_form(
                     executable,
                     graph_name,
                     default_input,
                     op_inputs,
                     execution_mode,
-                    catalog: catalog.clone(),
-                })?;
+                    catalog,
+                )?;
                 receipts.push(receipt(
                     operation.sequence,
                     "determine_graph",
                     FormVmOperationStatus::Prepared,
-                    "graph_processing_contract",
-                    &format!(
-                        "{binding}:{graph_name}:{}",
-                        contract.transmission_spec().objective_identity
-                    ),
+                    "graph_plan",
+                    &format!("{binding}:{graph_name}:{}", planned.objective().identity()),
                 ));
+                let return_contract = planned.return_contract();
                 evidence_expectation = Some(FormRuntimeEvidenceExpectation {
-                    return_policy: contract.transmission_spec().return_policy.clone(),
-                    expected_outputs: contract.transmission_spec().expected_outputs.clone(),
+                    return_policy: if return_contract.requires_persistence() {
+                        "persisted"
+                    } else {
+                        "ephemeral"
+                    }
+                    .to_string(),
+                    expected_outputs: return_contract.outputs().to_vec(),
                 });
-                graph_contract = Some(contract);
+                task_frame = Some(planned);
             }
             FormVmOperationKind::ConstituteTask { binding } => {
-                let contract = graph_contract.as_ref().ok_or_else(|| {
-                    "TaskFrame constitution requires a prior Graph processing contract".to_string()
+                let planned = task_frame.as_ref().ok_or_else(|| {
+                    "TaskFrame constitution requires a prior GraphFrame plan".to_string()
                 })?;
-                let task_reference = contract
-                    .task_frame()
+                let task_reference = planned
                     .task_name()
                     .map(ToOwned::to_owned)
                     .unwrap_or_else(|| format!("{binding}:anonymous"));
@@ -466,10 +322,18 @@ pub fn prepare_linked_form_with_provider(
                 ));
             }
             FormVmOperationKind::ExecuteTask { runtime } => {
-                let contract = graph_contract.as_ref().ok_or_else(|| {
-                    "Task execution requires a prior Graph processing contract".to_string()
-                })?;
-                let submission = task_runtime.prepare(contract, runtime, owner)?;
+                let planned = task_frame
+                    .as_ref()
+                    .ok_or_else(|| "Task execution requires a prior GraphFrame plan".to_string())?;
+                let submission = FormTaskSubmissionPlan {
+                    runtime: runtime.clone(),
+                    task_name: planned
+                        .task_name()
+                        .unwrap_or("graphframe::formvm::anonymous")
+                        .to_string(),
+                    owner: owner.to_string(),
+                    submitted: false,
+                };
                 receipts.push(receipt(
                     operation.sequence,
                     "execute_task",
@@ -514,7 +378,7 @@ pub fn prepare_linked_form_with_provider(
     }
 
     Ok(FormVmRuntimePreparation {
-        graph_contract,
+        task_frame,
         evidence_expectation,
         task_submission,
         task_job_receipt: None,
@@ -562,6 +426,8 @@ mod tests {
 
     use serde_json::json;
 
+    use std::sync::Arc;
+
     use super::*;
     use crate::form::{
         ApplicationForm, Context, FormLinker, FormShape, Morph, ProgramSpec, Shape, Specification,
@@ -588,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn prepares_real_graph_intent_and_task_frame_from_linked_operations() {
+    fn prepares_the_form_plan_and_records_the_return_the_server_takes_back() {
         let catalog = Arc::new(InMemoryGraphCatalog::new());
         catalog.set(
             "runtime",
@@ -604,52 +470,60 @@ mod tests {
             &HashMap::new(),
             ExecutionMode::Stream,
             "organon",
-            catalog.clone(),
+            catalog.as_ref(),
         )
         .expect("linked Form should prepare runtime frames");
 
-        let contract = preparation
-            .graph_contract()
-            .expect("Graph processing contract should be determined");
         let evidence_expectation = preparation
             .evidence_expectation()
-            .expect("GraphFrame should declare its empirical return expectation");
+            .expect("the plan should declare its return expectation");
         assert_eq!(evidence_expectation.return_policy, "ephemeral");
         assert_eq!(
             evidence_expectation.expected_outputs,
             vec!["graphframe.compute.result"]
         );
         assert!(!evidence_expectation.requires_persisted_artifact());
-        let intent = contract.task_frame().program();
-        assert_eq!(intent.program().len(), 1);
-        assert_eq!(intent.program().calls()[0].component().name(), "pagerank");
-
         let task_frame = preparation
             .task_frame()
             .expect("TaskFrame should be constituted");
+        assert_eq!(task_frame.program().program().len(), 1);
+        assert_eq!(
+            task_frame.program().program().calls()[0].component().name(),
+            "pagerank"
+        );
         assert_eq!(task_frame.workflow().frames().len(), 2);
         assert!(preparation.receipts.iter().any(|receipt| {
             receipt.operation == "determine_graph"
                 && receipt.status == FormVmOperationStatus::Prepared
-                && receipt.evidence_kind == "graph_processing_contract"
+                && receipt.evidence_kind == "graph_plan"
         }));
         let submission = preparation
             .task_submission()
             .expect("task submission should be planned");
-        assert_eq!(submission.runtime, "graph-task-daemon");
+        assert_eq!(submission.runtime, "task-daemon");
         assert!(!submission.submitted);
 
-        let job = preparation
-            .execute_task("runtime", catalog, TerminationFlag::running_true())
-            .expect("task daemon should accept linked Form")
-            .expect("task receipt should be produced");
+        let task_frame = preparation.submit().expect("the TaskFrame is submitted");
+        assert!(
+            preparation.submit().is_none(),
+            "a TaskFrame is submitted once"
+        );
+        let graph_return = crate::form::FormServer::new()
+            .run_graph(
+                task_frame,
+                "organon",
+                catalog,
+                crate::task::concurrency::TerminationFlag::running_true(),
+            )
+            .expect("the TaskDaemon should accept the TaskFrame");
+        let job = preparation.record_return(&graph_return).clone();
         assert!(job.succeeded, "task failed: {:?}", job.error);
         assert!(!job.job_id.is_empty());
         assert_eq!(job.calls.len(), 1);
+        assert!(job.persisted_graph.is_none());
         assert!(preparation.task_submission().unwrap().submitted);
         assert!(preparation.receipts.iter().any(|receipt| {
-            receipt.operation == "constitute_task"
-                && receipt.status == FormVmOperationStatus::Prepared
+            receipt.operation == "execute_task" && receipt.status == FormVmOperationStatus::Executed
         }));
     }
 }

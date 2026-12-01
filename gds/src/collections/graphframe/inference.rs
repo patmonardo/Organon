@@ -142,7 +142,8 @@ impl GraphInferenceJob {
 }
 
 impl GraphInferenceWorker {
-    pub(crate) fn start(
+    /// Starts an opt-in in-process inference worker on `daemon`.
+    pub fn start(
         daemon: TaskDaemon,
         config: GraphInferenceConfig,
     ) -> Result<Self, GraphInferenceError> {
@@ -346,7 +347,6 @@ fn decode_response(body: impl Read) -> Result<GraphInferenceEvidence, GraphInfer
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::graphframe::GraphTaskDaemon;
     use crate::task::concurrency::TerminationMonitor;
     use crate::task::job::TaskJobState;
     use std::sync::{Arc, Barrier};
@@ -429,7 +429,7 @@ mod tests {
     fn daemon_worker_starts_with_explicit_configuration() {
         let endpoint = Url::parse("https://example.invalid/v1/chat/completions").unwrap();
         let config = GraphInferenceConfig::new(endpoint, "test-model", None).unwrap();
-        let worker = GraphTaskDaemon::new().start_inference(config).unwrap();
+        let worker = GraphInferenceWorker::start(TaskDaemon::default(), config).unwrap();
         let receipt = worker
             .submit(
                 "owner",

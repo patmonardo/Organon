@@ -2,18 +2,18 @@
 
 #![allow(dead_code)] // Each Cargo example imports the operations it demonstrates.
 
-use std::{fs, path::Path};
+use std::{fs, path::Path, sync::Arc};
 
 use gds::collections::dataframe::TableBuilder;
 use gds::collections::dataset::base_frame::graph_source::{
     GraphSources, GraphStoreProjection, LinkSource, NodeSource,
 };
-use gds::collections::graphframe::{
-    GraphExecutionIntent, GraphFrame, GraphProcedureExpr, GraphTaskDaemon,
-};
+use gds::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
+use gds::form::FormServer;
 use gds::projection::eval::algorithm::ExecutionMode;
-use gds::shell::{ShellEvaluator, ShellRun};
+use gds::shell::ShellRun;
 use gds::task::{concurrency::TerminationFlag, frame::TaskFrame, job::TaskJobReceipt};
+use gds::types::catalog::InMemoryGraphCatalog;
 use gds::types::{graph::MappedNodeId, graph_store::GraphSnapshotIdentity};
 
 pub const OWNER: &str = "taskframe-lesson";
@@ -58,12 +58,15 @@ pub fn traversal_frame(
         .compile_task_frame(1)?)
 }
 
+/// Hand a TaskFrame to the Form Server and return the TaskDaemon's receipt.
 pub fn run(
     frame: TaskFrame<GraphExecutionIntent>,
     termination: TerminationFlag,
 ) -> ExampleResult<TaskJobReceipt<ShellRun>> {
-    let shell = ShellEvaluator::new(OWNER);
-    Ok(GraphTaskDaemon::new().run(frame, OWNER, &shell, termination)?)
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    Ok(FormServer::new()
+        .run_graph(frame, OWNER, catalog, termination)?
+        .receipt)
 }
 
 pub fn fixture(folder: &str, filename: &str, body: &str) -> ExampleResult {

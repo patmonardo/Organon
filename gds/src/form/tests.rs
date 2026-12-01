@@ -571,4 +571,14 @@ fn a_mutating_form_persists_its_graph_under_the_output_name() {
     assert!(ranked.has_node_property("rank"));
     assert!(!store.has_node_property("rank"));
     assert!(!catalog.get("world").unwrap().has_node_property("rank"));
+    // The catalog write is the Form Server's own activity, and its evidence.
+    assert!(print.run_report.evidence_records.iter().any(|evidence| {
+        evidence.kind == "graph_catalog_entry"
+            && evidence.reference == "world-ranked"
+            && evidence.authority == crate::form::FormEvidenceAuthority::FormServer
+    }));
+    assert!(!receipt
+        .trace
+        .iter()
+        .any(|line| line.contains("evidence graph_catalog_entry")));
 }

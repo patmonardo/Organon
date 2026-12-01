@@ -1,26 +1,19 @@
-//! GraphFrame's dispatch to the Task system.
+//! The work of each stage of a GraphFrame TaskFrame.
 //!
-//! GraphFrame compiles a graph program into a TaskFrame. The daemon runs that
-//! TaskFrame's job, and `GraphStageEvaluator` does the work of each declared
-//! stage in order: seed settles the graph view, compute runs the Shell plan,
-//! and persist puts the resulting graph into the catalog. Every stage and
-//! every Shell call is reported to the job's ledger.
+//! `GraphStageEvaluator` is what the TaskDaemon runs for a graph job: seed
+//! settles the graph view and compute runs the Shell plan, reporting every
+//! stage and every Shell call to the job's ledger. The job returns the
+//! resulting graph; it does not write the catalog. Taking that return back,
+//! and persisting it, is the Form Server's own activity.
 
 use std::sync::Arc;
 
-use super::inference::{GraphInferenceConfig, GraphInferenceError, GraphInferenceWorker};
 use super::lazy::GraphExecutionIntent;
-use super::task::{COMPUTE_STAGE, PERSIST_STAGE, SEED_STAGE};
+use super::task::{COMPUTE_STAGE, SEED_STAGE};
 use crate::projection::Orientation;
 use crate::shell::{ShellError, ShellEvaluator, ShellRun};
-use crate::task::concurrency::TerminationFlag;
-use crate::task::daemon::TaskDaemon;
 use crate::task::evaluator::{TaskEvaluator, TaskExecutionContext};
-use crate::task::frame::TaskFrame;
-use crate::task::job::TaskJobReceipt;
 use crate::task::ledger::TaskObservation;
-use crate::task::spec::TaskSpecError;
-use crate::types::catalog::GraphCatalog;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum GraphStageError {
@@ -29,15 +22,6 @@ pub enum GraphStageError {
 
     #[error(transparent)]
     Shell(#[from] ShellError),
-
-    #[error("the persist stage has no catalog to write to")]
-    NoPersistCatalog,
-
-    #[error("the persist stage has no output graph name; name one with persist_as")]
-    NoPersistName,
-
-    #[error("the persist stage ran before the compute stage")]
-    PersistBeforeCompute,
 
     #[error("unknown GraphFrame stage `{0}`")]
     UnknownStage(String),
@@ -48,8 +32,7 @@ impl GraphStageError {
         match self {
             Self::SelectedViewUnsupported => "objective",
             Self::Shell(error) => error.classification(),
-            Self::NoPersistCatalog | Self::NoPersistName => "persistence",
-            Self::PersistBeforeCompute | Self::UnknownStage(_) => "workflow",
+            Self::UnknownStage(_) => "workflow",
         }
     }
 }
@@ -57,21 +40,11 @@ impl GraphStageError {
 /// Does the work of every stage of a GraphFrame TaskFrame.
 pub struct GraphStageEvaluator<'a> {
     shell: &'a ShellEvaluator,
-    catalog: Option<Arc<dyn GraphCatalog>>,
 }
 
 impl<'a> GraphStageEvaluator<'a> {
     pub fn new(shell: &'a ShellEvaluator) -> Self {
-        Self {
-            shell,
-            catalog: None,
-        }
-    }
-
-    /// The catalog the persist stage writes to.
-    pub fn with_catalog(mut self, catalog: Arc<dyn GraphCatalog>) -> Self {
-        self.catalog = Some(catalog);
-        self
+        Self { shell }
     }
 
     fn seed(&self, intent: &GraphExecutionIntent) -> Result<(), GraphStageError> {
@@ -82,25 +55,6 @@ impl<'a> GraphStageEvaluator<'a> {
         {
             return Err(GraphStageError::SelectedViewUnsupported);
         }
-        Ok(())
-    }
-
-    fn persist(
-        &self,
-        intent: &GraphExecutionIntent,
-        run: &ShellRun,
-        context: &TaskExecutionContext<'_>,
-    ) -> Result<(), GraphStageError> {
-        let catalog = self
-            .catalog
-            .as_ref()
-            .ok_or(GraphStageError::NoPersistCatalog)?;
-        let name = intent.persist_as().ok_or(GraphStageError::NoPersistName)?;
-        catalog.set(name, Arc::clone(&run.graph));
-        context.observe(TaskObservation::Evidence {
-            kind: "graph_catalog_entry".to_string(),
-            reference: name.to_string(),
-        });
         Ok(())
     }
 }
@@ -131,10 +85,6 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator<'_> {
                     .run_observed(intent.program(), Arc::clone(intent.store()), context)
                     .map(|result| run = Some(result))
                     .map_err(GraphStageError::from),
-                PERSIST_STAGE => match &run {
-                    Some(run) => self.persist(intent, run, context),
-                    None => Err(GraphStageError::PersistBeforeCompute),
-                },
                 _ => Err(GraphStageError::UnknownStage(name.clone())),
             };
             context.observe(TaskObservation::StageEnded { stage: name });
@@ -147,52 +97,6 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator<'_> {
     }
 }
 
-#[derive(Clone, Default)]
-pub struct GraphTaskDaemon {
-    daemon: TaskDaemon,
-    catalog: Option<Arc<dyn GraphCatalog>>,
-}
-
-impl GraphTaskDaemon {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// The catalog persist stages write to.
-    pub fn with_catalog(mut self, catalog: Arc<dyn GraphCatalog>) -> Self {
-        self.catalog = Some(catalog);
-        self
-    }
-
-    pub fn task_daemon(&self) -> TaskDaemon {
-        self.daemon
-    }
-
-    /// Starts an opt-in in-process inference worker for this runtime.
-    pub fn start_inference(
-        &self,
-        config: GraphInferenceConfig,
-    ) -> Result<GraphInferenceWorker, GraphInferenceError> {
-        GraphInferenceWorker::start(self.daemon, config)
-    }
-
-    /// Run a GraphFrame's TaskFrame for `owner`, with the Shell doing the work.
-    pub fn run(
-        &self,
-        task_frame: TaskFrame<GraphExecutionIntent>,
-        owner: impl Into<String>,
-        shell: &ShellEvaluator,
-        termination: TerminationFlag,
-    ) -> Result<TaskJobReceipt<ShellRun>, TaskSpecError> {
-        let job = task_frame.into_job(owner)?;
-        let mut stages = GraphStageEvaluator::new(shell);
-        if let Some(catalog) = &self.catalog {
-            stages = stages.with_catalog(Arc::clone(catalog));
-        }
-        Ok(self.daemon.run(job, &stages, termination))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -202,9 +106,11 @@ mod tests {
     use crate::collections::graphframe::GraphProcedureExpr;
     use crate::projection::eval::algorithm::ExecutionMode;
     use crate::projection::RelationshipType;
-    use crate::task::job::TaskJobState;
+    use crate::task::concurrency::TerminationFlag;
+    use crate::task::daemon::TaskDaemon;
+    use crate::task::frame::TaskFrame;
+    use crate::task::job::{TaskJobReceipt, TaskJobState};
     use crate::task::ledger::TaskCallOutcome;
-    use crate::types::catalog::InMemoryGraphCatalog;
     use crate::types::graph_store::{DefaultGraphStore, GraphStore};
     use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
 
@@ -221,14 +127,12 @@ mod tests {
     }
 
     fn run(frame: TaskFrame<GraphExecutionIntent>) -> TaskJobReceipt<ShellRun> {
-        GraphTaskDaemon::new()
-            .run(
-                frame,
-                "organon",
-                &ShellEvaluator::new("organon"),
-                TerminationFlag::running_true(),
-            )
-            .unwrap()
+        let shell = ShellEvaluator::new("organon");
+        TaskDaemon::default().run(
+            frame.into_job("organon").unwrap(),
+            &GraphStageEvaluator::new(&shell),
+            TerminationFlag::running_true(),
+        )
     }
 
     fn stages_in_ledger(receipt: &TaskJobReceipt<ShellRun>) -> Vec<String> {
@@ -306,17 +210,8 @@ mod tests {
             .persist_as("ranked")
             .compile_task_frame(1)
             .unwrap();
-        let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
 
-        let receipt = GraphTaskDaemon::new()
-            .with_catalog(Arc::clone(&catalog))
-            .run(
-                frame,
-                "organon",
-                &ShellEvaluator::new("organon"),
-                TerminationFlag::running_true(),
-            )
-            .unwrap();
+        let receipt = run(frame);
 
         assert_eq!(
             receipt.state(),
@@ -324,47 +219,13 @@ mod tests {
             "{:?}",
             receipt.error()
         );
-        assert_eq!(
-            stages_in_ledger(&receipt),
-            vec![SEED_STAGE, COMPUTE_STAGE, PERSIST_STAGE]
-        );
+        // Even a plan that names an output graph runs only seed and compute;
+        // the job returns the graph and leaves persisting it to the Form Server.
+        assert_eq!(stages_in_ledger(&receipt), vec![SEED_STAGE, COMPUTE_STAGE]);
         let run = receipt.output().unwrap();
         assert!(run.graph.has_node_property("rank"));
         assert!(!store.has_node_property("rank"));
         assert!(!run.calls[1].output.is_null());
-        let persisted = catalog.get("ranked").expect("persist writes the graph");
-        assert!(Arc::ptr_eq(&persisted, &run.graph));
-        assert!(receipt.trace().contains(&format!(
-            "#{} evidence graph_catalog_entry ranked",
-            receipt
-                .ledger()
-                .entries()
-                .iter()
-                .position(|entry| matches!(&entry.observation, TaskObservation::Evidence { .. }))
-                .unwrap()
-        )));
-    }
-
-    #[test]
-    fn a_mutating_plan_without_a_catalog_fails_at_its_persist_stage() {
-        let frame = GraphFrame::from_store(store())
-            .unwrap()
-            .procedure(
-                GraphProcedureExpr::new("pagerank", ExecutionMode::MutateNodeProperty)
-                    .with_input("mutateProperty", "rank"),
-            )
-            .persist_as("ranked")
-            .compile_task_frame(1)
-            .unwrap();
-
-        let receipt = run(frame);
-
-        assert_eq!(receipt.state(), TaskJobState::Failed);
-        assert_eq!(
-            receipt.error(),
-            Some("the persist stage has no catalog to write to")
-        );
-        assert_eq!(receipt.calls()[0].outcome, TaskCallOutcome::Completed);
     }
 
     #[test]

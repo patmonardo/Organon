@@ -1,5 +1,5 @@
 taskframe_ledger:
-Job ece8992a-075b-40a6-a416-19d17e4fc44e ended Failed.
+Job c6661e96-f9d8-401d-bca0-ee849b134269 ended Failed.
   #0 job begun
   #1 stage pipeline::GraphFrameSeed begun
   #2 stage pipeline::GraphFrameSeed ended
@@ -14,8 +14,8 @@ Job ece8992a-075b-40a6-a416-19d17e4fc44e ended Failed.
   #11 job ended failed
 
 Call by call:
-  0 wcc                          stats   completed 652 µs
-  1 node_classification.predict  stream  failed    163 µs
+  0 wcc                          stats   completed 633 µs
+  1 node_classification.predict  stream  failed    217 µs
   2 pagerank                     stream  skipped   did not run
 taskframe_runtime_lifecycle:
 Traversal: Succeeded, one Shell result
@@ -31,10 +31,10 @@ Procedure registered cluster-by-links with FastRP as its feature step.
 2. Run the same Form with its graph available.
 GraphFrame determined graphframe.execution-intent:analytic-groups:graphframe.view::types=[];properties=[];orientation=NATURAL.
 TaskFrame constituted graphframe::shell::node_classification.train::train+1.
-TaskDaemon returned job 91075092-6597-449a-a21e-9390a4cfd3f3 with state succeeded.
+TaskDaemon returned job 7a4e86fa-84c8-402a-8edd-747c48affb7b with state succeeded.
 
 3. Does the returned evidence satisfy the Form?
-  Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_processing_contract, task_frame, task_daemon_submission, task_job
+  Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_plan, task_frame, task_daemon_submission, task_job
   Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
   call 0 node_classification.train train: completed
   call 1 node_classification.predict stream: completed
