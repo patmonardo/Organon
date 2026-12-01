@@ -97,8 +97,10 @@ impl ModelConfig for GraphSageTrainConfig {
     }
 }
 
-impl GraphSageTrainConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl GraphSageTrainConfig {}
+
+impl crate::config::ValidatedConfig for GraphSageTrainConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         crate::config::validate_non_empty_string(&self.model_user, "modelUser")?;
         crate::config::validate_non_empty_string(&self.model_name, "modelName")?;
 
@@ -135,12 +137,6 @@ impl GraphSageTrainConfig {
             }
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for GraphSageTrainConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        GraphSageTrainConfig::validate(self)
     }
 }
 

@@ -17,6 +17,7 @@ use crate::algo::articulation_points::{
 };
 use crate::collections::backends::vec::VecDouble;
 use crate::collections::BitSet;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::Concurrency;

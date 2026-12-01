@@ -19,6 +19,7 @@ use crate::algo::harmonic::{
     HarmonicResultBuilder, HarmonicStorageRuntime,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;
 use crate::projection::{NodeLabel, RelationshipType};

@@ -1,5 +1,6 @@
 use super::LeidenStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -104,7 +105,25 @@ impl Default for LeidenConfig {
 }
 
 impl LeidenConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+    pub fn validate_for_node_count(&self, node_count: usize) -> Result<(), ConfigError> {
+        self.validate()?;
+        if let Some(seeds) = &self.seed_communities {
+            if !seeds.is_empty() && seeds.len() != node_count {
+                return Err(ConfigError::InvalidParameter {
+                    parameter: "seedCommunities".to_string(),
+                    reason: format!(
+                        "seed_communities length ({}) must be empty or equal node count ({node_count})",
+                        seeds.len()
+                    ),
+                });
+            }
+        }
+        Ok(())
+    }
+}
+
+impl crate::config::ValidatedConfig for LeidenConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -164,28 +183,6 @@ impl LeidenConfig {
             });
         }
         Ok(())
-    }
-
-    pub fn validate_for_node_count(&self, node_count: usize) -> Result<(), ConfigError> {
-        self.validate()?;
-        if let Some(seeds) = &self.seed_communities {
-            if !seeds.is_empty() && seeds.len() != node_count {
-                return Err(ConfigError::InvalidParameter {
-                    parameter: "seedCommunities".to_string(),
-                    reason: format!(
-                        "seed_communities length ({}) must be empty or equal node count ({node_count})",
-                        seeds.len()
-                    ),
-                });
-            }
-        }
-        Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for LeidenConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        LeidenConfig::validate(self)
     }
 }
 

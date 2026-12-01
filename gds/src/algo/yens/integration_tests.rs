@@ -8,6 +8,7 @@ use super::spec::{YensConfig, YensResult};
 use super::YensComputationRuntime;
 use super::YensStorageRuntime;
 use crate::algo::yens::YENSAlgorithmSpec;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmSpec;
 use crate::projection::eval::algorithm::{ExecutionContext, ExecutionMode, ProcedureExecutor};
 use crate::task::concurrency::TerminationFlag;

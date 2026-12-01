@@ -12,6 +12,7 @@ use crate::algo::conductance::{
     ConductanceStorageRuntime,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};

@@ -18,6 +18,7 @@ use crate::algo::embeddings::node2vec::{
     EmbeddingInitializerConfig, Node2VecComputationRuntime, Node2VecConfig, Node2VecResult,
     Node2VecStorageRuntime,
 };
+use crate::config::ValidatedConfig;
 use crate::prints::{PrintEnvelope, PrintKind, PrintProvenance};
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;

@@ -9,6 +9,7 @@ use crate::algo::random_walk::{
     RandomWalkMutationSummary, RandomWalkResult, RandomWalkResultBuilder, RandomWalkRow,
     RandomWalkStats, RandomWalkStorageRuntime, RandomWalkWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;

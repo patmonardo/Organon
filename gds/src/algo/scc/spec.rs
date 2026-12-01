@@ -1,6 +1,7 @@
 //! SCC Algorithm Specification (executor integration)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
@@ -43,8 +44,10 @@ impl Default for SccConfig {
     }
 }
 
-impl SccConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl SccConfig {}
+
+impl crate::config::ValidatedConfig for SccConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -52,12 +55,6 @@ impl SccConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for SccConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        SccConfig::validate(self)
     }
 }
 

@@ -23,6 +23,7 @@ use crate::algo::pagerank::{
     PageRankResultBuilder, PageRankStats, PageRankVariant,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::core::graph_dimensions::ConcreteGraphDimensions;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{Orientation, RelationshipType};

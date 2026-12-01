@@ -91,10 +91,11 @@ Recommended shape, in order of how much it decides for users:
    rules (a property exists and has the right type, a node id is in range). Today the
    second is always empty (audit F1).
 6. **Error messages name the canonical key** only.
-7. **Decide on `DefaultsManager` / `LimitsManager`.** They implement GDS's per-user
-   defaults and limits but are not wired in. Either wire them into
-   `ProcedureExecutor` before parsing, or delete them.
-8. **Retire `algo_config.rs`'s re-exports and the stale README.**
+7. **Done:** `DefaultsManager`, `LimitsManager` and `ConfigPipeline` deleted (built,
+   never wired in), with their test.
+8. **Done:** `algo_config.rs` re-exports deleted; README rewritten.
+9. **Done:** one `validate` per algorithm config. The inherent `validate()` bodies
+   moved into `ValidatedConfig` impls (40 configs); call sites import the trait.
 
 Not done here, deliberately: the per-setting cleanups in the audit (`minBatchSize`,
 BFS/DFS `trackPaths`), shared-settings structs, and the managers.

@@ -41,9 +41,10 @@ impl Default for KSpanningTreeConfig {
     }
 }
 
-impl KSpanningTreeConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl KSpanningTreeConfig {}
+
+impl crate::config::ValidatedConfig for KSpanningTreeConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.k == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "k".to_string(),
@@ -71,12 +72,6 @@ impl KSpanningTreeConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for KSpanningTreeConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        KSpanningTreeConfig::validate(self)
     }
 }
 

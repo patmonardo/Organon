@@ -5,6 +5,7 @@
 use crate::algo::degree_centrality::DegreeCentralityComputationRuntime;
 use crate::algo::degree_centrality::{DegreeCentralityStorageRuntime, Orientation};
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
@@ -58,8 +59,10 @@ impl Default for DegreeCentralityConfig {
     }
 }
 
-impl DegreeCentralityConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl DegreeCentralityConfig {}
+
+impl crate::config::ValidatedConfig for DegreeCentralityConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -83,12 +86,6 @@ impl DegreeCentralityConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for DegreeCentralityConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        DegreeCentralityConfig::validate(self)
     }
 }
 

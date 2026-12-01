@@ -71,9 +71,10 @@ impl RandomWalkConfig {
     fn default_concurrency() -> usize {
         4
     }
+}
 
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for RandomWalkConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "concurrency".to_string(),
@@ -110,12 +111,6 @@ impl RandomWalkConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for RandomWalkConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        RandomWalkConfig::validate(self)
     }
 }
 

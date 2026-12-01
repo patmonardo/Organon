@@ -17,6 +17,7 @@ use crate::algo::label_propagation::spec::{
 };
 use crate::algo::label_propagation::storage::LabelPropStorageRuntime;
 use crate::collections::backends::vec::VecLong;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;

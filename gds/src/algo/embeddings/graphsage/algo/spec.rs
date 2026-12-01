@@ -8,6 +8,7 @@
 
 use crate::collections::HugeObjectArray;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use serde::{Deserialize, Serialize};
@@ -45,8 +46,10 @@ impl GraphSageConfig {
     fn default_concurrency() -> usize {
         num_cpus::get().max(1)
     }
+}
 
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for GraphSageConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.model_name.is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "modelName".to_string(),
@@ -66,12 +69,6 @@ impl GraphSageConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for GraphSageConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        GraphSageConfig::validate(self)
     }
 }
 

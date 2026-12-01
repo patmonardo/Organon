@@ -10,6 +10,7 @@ use crate::algo::dag_longest_path::{
     DagLongestPathResult, DagLongestPathResultBuilder, DagLongestPathRow, DagLongestPathStats,
     DagLongestPathStorageRuntime,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;

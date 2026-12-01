@@ -1,6 +1,7 @@
 //! PageRank algorithm specification (executor integration)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{Orientation, RelationshipType};
@@ -107,8 +108,10 @@ impl Default for PageRankConfig {
     }
 }
 
-impl PageRankConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl PageRankConfig {}
+
+impl crate::config::ValidatedConfig for PageRankConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -140,12 +143,6 @@ impl PageRankConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for PageRankConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        PageRankConfig::validate(self)
     }
 }
 

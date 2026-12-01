@@ -1,5 +1,6 @@
 use super::TriangleStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -32,8 +33,10 @@ fn default_max_degree() -> u64 {
     u64::MAX
 }
 
-impl TriangleConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl TriangleConfig {}
+
+impl crate::config::ValidatedConfig for TriangleConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -41,12 +44,6 @@ impl TriangleConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for TriangleConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        TriangleConfig::validate(self)
     }
 }
 

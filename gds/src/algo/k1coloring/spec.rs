@@ -2,6 +2,7 @@
 
 use crate::algo::k1coloring::K1ColoringStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::utils::partition::DEFAULT_BATCH_SIZE;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -55,8 +56,10 @@ impl Default for K1ColoringConfig {
     }
 }
 
-impl K1ColoringConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl K1ColoringConfig {}
+
+impl crate::config::ValidatedConfig for K1ColoringConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -76,12 +79,6 @@ impl K1ColoringConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for K1ColoringConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        K1ColoringConfig::validate(self)
     }
 }
 

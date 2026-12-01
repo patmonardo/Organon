@@ -8,6 +8,7 @@
 //! - Normalizes by `(nodeCount - 1)`.
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -65,8 +66,10 @@ impl Default for HarmonicConfig {
     }
 }
 
-impl HarmonicConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl HarmonicConfig {}
+
+impl crate::config::ValidatedConfig for HarmonicConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -80,12 +83,6 @@ impl HarmonicConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for HarmonicConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        HarmonicConfig::validate(self)
     }
 }
 

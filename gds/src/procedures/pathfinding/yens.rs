@@ -10,6 +10,7 @@ use crate::algo::yens::{
     YensComputationRuntime, YensConfig, YensMutateResult, YensMutationSummary, YensResult,
     YensResultBuilder, YensStats, YensStorageRuntime, YensWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;

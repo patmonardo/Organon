@@ -1,6 +1,7 @@
 use super::computation::check_running;
 use super::spec::{ModularityConfig, ModularityResult};
 use super::ModularityComputationRuntime;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::TerminationFlag;

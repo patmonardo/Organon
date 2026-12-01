@@ -8,6 +8,7 @@
 //! **Use Case**: Network analysis, centrality measures, graph connectivity
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -88,8 +89,10 @@ impl AllShortestPathsConfig {
     fn default_direction() -> String {
         "outgoing".to_string()
     }
+}
 
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for AllShortestPathsConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         // Validate concurrency
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
@@ -132,12 +135,6 @@ impl AllShortestPathsConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for AllShortestPathsConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        AllShortestPathsConfig::validate(self)
     }
 }
 

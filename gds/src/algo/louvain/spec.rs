@@ -1,6 +1,7 @@
 use super::LouvainComputationRuntime;
 use super::LouvainStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -81,8 +82,10 @@ impl Default for LouvainConfig {
     }
 }
 
-impl LouvainConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl LouvainConfig {}
+
+impl crate::config::ValidatedConfig for LouvainConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         crate::config::validate_positive(self.concurrency as f64, "concurrency")?;
         crate::config::validate_positive(self.max_iterations as f64, "maxIterations")?;
         crate::config::validate_positive(self.max_levels as f64, "maxLevels")?;
@@ -105,12 +108,6 @@ impl LouvainConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for LouvainConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        LouvainConfig::validate(self)
     }
 }
 

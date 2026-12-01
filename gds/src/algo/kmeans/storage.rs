@@ -3,6 +3,7 @@
 use super::computation::check_running;
 use super::spec::{KMeansConfig, KMeansResult};
 use super::KMeansComputationRuntime;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::ProgressTracker;

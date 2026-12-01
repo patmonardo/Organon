@@ -13,6 +13,7 @@ use crate::algo::algorithms::pathfinding::{
 };
 use crate::algo::algorithms::{ExecutionMetadata, ResultBuilder};
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
@@ -102,9 +103,10 @@ impl BellmanDirection {
     }
 }
 
-impl BellmanFordConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl BellmanFordConfig {}
+
+impl crate::config::ValidatedConfig for BellmanFordConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -123,12 +125,6 @@ impl BellmanFordConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for BellmanFordConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        BellmanFordConfig::validate(self)
     }
 }
 

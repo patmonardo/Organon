@@ -3,6 +3,7 @@
 use super::WccComputationRuntime;
 use super::WccStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
@@ -60,8 +61,10 @@ impl Default for WccConfig {
     }
 }
 
-impl WccConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl WccConfig {}
+
+impl crate::config::ValidatedConfig for WccConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -95,12 +98,6 @@ impl WccConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for WccConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        WccConfig::validate(self)
     }
 }
 

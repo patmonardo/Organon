@@ -12,6 +12,7 @@ use crate::algo::delta_stepping::{
     DeltaSteppingMutationSummary, DeltaSteppingResultBuilder, DeltaSteppingStats,
     DeltaSteppingStorageRuntime, DeltaSteppingWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::memory::MemoryRange;

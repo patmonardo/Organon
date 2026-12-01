@@ -1,5 +1,6 @@
 use super::spec::ApproxMaxKCutConfig;
 use super::ApproxMaxKCutComputationRuntime;
+use crate::config::ValidatedConfig;
 
 #[test]
 fn assigns_all_nodes() {

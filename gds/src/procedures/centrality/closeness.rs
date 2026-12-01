@@ -18,6 +18,7 @@ use crate::algo::closeness::{
     ClosenessCentralityResult, ClosenessCentralityResultBuilder, ClosenessCentralityStats,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{NodeLabel, RelationshipType};
 use crate::task::concurrency::{Concurrency, TerminationFlag};

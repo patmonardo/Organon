@@ -2,6 +2,7 @@
 
 use super::KMeansStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::{Concurrency, TerminationFlag};
@@ -68,8 +69,10 @@ impl Default for KMeansConfig {
     }
 }
 
-impl KMeansConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl KMeansConfig {}
+
+impl crate::config::ValidatedConfig for KMeansConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.k == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "k".to_string(),
@@ -107,12 +110,6 @@ impl KMeansConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for KMeansConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        KMeansConfig::validate(self)
     }
 }
 

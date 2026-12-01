@@ -6,6 +6,7 @@
 use super::computation::check_running;
 use super::spec::{KCoreConfig, KCoreResult};
 use super::{KCoreComputationResult, KCoreComputationRuntime};
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;

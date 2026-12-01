@@ -1,6 +1,7 @@
 use super::computation::check_running;
 use super::spec::{TriangleConfig, TriangleResult};
 use super::TriangleComputationRuntime;
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;

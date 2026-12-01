@@ -1,5 +1,6 @@
 use super::ModularityStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -39,8 +40,10 @@ impl Default for ModularityConfig {
     }
 }
 
-impl ModularityConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl ModularityConfig {}
+
+impl crate::config::ValidatedConfig for ModularityConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -64,12 +67,6 @@ impl ModularityConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for ModularityConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        ModularityConfig::validate(self)
     }
 }
 

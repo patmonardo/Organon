@@ -1,5 +1,6 @@
 use super::spec::{KMeansConfig, KMeansSamplerType};
 use super::KMeansComputationRuntime;
+use crate::config::ValidatedConfig;
 
 #[test]
 fn kmeans_two_clusters_converges() {

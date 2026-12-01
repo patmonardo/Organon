@@ -5,6 +5,7 @@
 
 use super::{CELFComputationRuntime, CELFStorageRuntime};
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::{eval::algorithm::AlgorithmError, RelationshipType};
 use crate::task::concurrency::TerminationFlag;
@@ -48,9 +49,10 @@ impl Default for CELFConfig {
     }
 }
 
-impl CELFConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl CELFConfig {}
+
+impl crate::config::ValidatedConfig for CELFConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.seed_set_size == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "seed_set_size".to_string(),
@@ -82,12 +84,6 @@ impl CELFConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for CELFConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        CELFConfig::validate(self)
     }
 }
 

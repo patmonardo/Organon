@@ -20,8 +20,10 @@ pub struct PCSTreeConfig {
     pub relationship_weight_property: Option<String>,
 }
 
-impl PCSTreeConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl PCSTreeConfig {}
+
+impl crate::config::ValidatedConfig for PCSTreeConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.prizes.is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "prizes".to_string(),
@@ -39,12 +41,6 @@ impl PCSTreeConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for PCSTreeConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        PCSTreeConfig::validate(self)
     }
 }
 

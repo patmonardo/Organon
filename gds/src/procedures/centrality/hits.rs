@@ -8,6 +8,7 @@ use crate::algo::hits::{
     HitsStorageRuntime,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::Concurrency;

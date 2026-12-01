@@ -10,6 +10,7 @@ use crate::algo::kspanningtree::{
     KSpanningTreeConfig, KSpanningTreeMappedRow, KSpanningTreeMutateResult, KSpanningTreeResult,
     KSpanningTreeResultBuilder, KSpanningTreeRow, KSpanningTreeStats,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;

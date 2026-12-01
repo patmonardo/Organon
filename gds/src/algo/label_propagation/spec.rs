@@ -1,6 +1,7 @@
 //! Label Propagation algorithm specification (executor integration)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -56,8 +57,10 @@ impl Default for LabelPropConfig {
     }
 }
 
-impl LabelPropConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl LabelPropConfig {}
+
+impl crate::config::ValidatedConfig for LabelPropConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -97,12 +100,6 @@ impl LabelPropConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for LabelPropConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        LabelPropConfig::validate(self)
     }
 }
 

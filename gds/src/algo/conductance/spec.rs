@@ -1,5 +1,6 @@
 use super::ConductanceStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::Concurrency;
@@ -59,8 +60,10 @@ impl Default for ConductanceConfig {
     }
 }
 
-impl ConductanceConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl ConductanceConfig {}
+
+impl crate::config::ValidatedConfig for ConductanceConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.community_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "communityProperty".to_string(),
@@ -90,12 +93,6 @@ impl ConductanceConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for ConductanceConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        ConductanceConfig::validate(self)
     }
 }
 

@@ -10,6 +10,7 @@ use crate::algo::celf::{
     CELFResult, CELFResultBuilder, CELFRow, CELFStats,
 };
 use crate::collections::backends::vec::VecDouble;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::{Concurrency, TerminationFlag};

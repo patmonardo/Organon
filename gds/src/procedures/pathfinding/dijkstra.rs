@@ -19,6 +19,7 @@ use crate::algo::dijkstra::{
     DijkstraMutationSummary, DijkstraResult, DijkstraResultBuilder, DijkstraStats,
     DijkstraStorageRuntime, DijkstraWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::memory::MemoryRange;

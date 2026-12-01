@@ -3,6 +3,7 @@ use super::{
     modularity_optimization_progress_task, ModularityOptimizationComputationRuntime,
     ModularityOptimizationInput,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::TerminationFlag;

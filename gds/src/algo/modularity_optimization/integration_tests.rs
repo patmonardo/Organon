@@ -1,5 +1,6 @@
 use super::spec::ModularityOptimizationConfig;
 use super::{ModularityOptimizationComputationRuntime, ModularityOptimizationInput};
+use crate::config::ValidatedConfig;
 use crate::task::concurrency::TerminationFlag;
 
 #[test]

@@ -3,6 +3,7 @@
 //! Java parity reference: `org.neo4j.gds.bridges.Bridges`.
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -38,8 +39,10 @@ impl Default for BridgesConfig {
     }
 }
 
-impl BridgesConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl BridgesConfig {}
+
+impl crate::config::ValidatedConfig for BridgesConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -47,12 +50,6 @@ impl BridgesConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for BridgesConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        BridgesConfig::validate(self)
     }
 }
 

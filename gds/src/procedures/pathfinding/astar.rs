@@ -25,6 +25,7 @@ use crate::algo::astar::{
     AStarComputationRuntime, AStarConfig, AStarMutateResult, AStarMutationSummary, AStarResult,
     AStarResultBuilder, AStarStats, AStarStorageRuntime, AStarWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
 use crate::projection::Orientation;

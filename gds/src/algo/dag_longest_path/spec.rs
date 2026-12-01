@@ -15,15 +15,11 @@ pub struct DagLongestPathConfig {
     // No specific configuration needed beyond base algorithm settings
 }
 
-impl DagLongestPathConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
-        Ok(())
-    }
-}
+impl DagLongestPathConfig {}
 
 impl crate::config::ValidatedConfig for DagLongestPathConfig {
     fn validate(&self) -> Result<(), ConfigError> {
-        DagLongestPathConfig::validate(self)
+        Ok(())
     }
 }
 

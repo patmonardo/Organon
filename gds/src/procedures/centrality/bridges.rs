@@ -10,6 +10,7 @@ use crate::algo::bridges::{
     BridgesMutationSummary, BridgesResult, BridgesResultBuilder, BridgesRow, BridgesStats,
     STACK_EVENT_SIZE_BYTES,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::{Concurrency, TerminationFlag};

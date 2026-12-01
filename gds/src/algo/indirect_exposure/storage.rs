@@ -8,6 +8,7 @@
 
 use super::spec::{IndirectExposureConfig, IndirectExposureResult};
 use super::{IndirectExposureComputationRuntime, IndirectExposurePregelRuntimeConfig};
+use crate::config::ValidatedConfig;
 use crate::projection::{eval::algorithm::AlgorithmError, Orientation, RelationshipType};
 use crate::task::pregel::{Pregel, PregelResult, ReducingMessenger};
 use crate::types::graph::Graph;

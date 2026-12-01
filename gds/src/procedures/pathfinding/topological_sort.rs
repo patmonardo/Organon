@@ -11,6 +11,7 @@ use crate::algo::topological_sort::{
     TopologicalSortRow, TopologicalSortStats, TopologicalSortStorageRuntime,
     TopologicalSortWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;

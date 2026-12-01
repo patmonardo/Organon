@@ -3,6 +3,7 @@
 
 use super::IndirectExposureStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use serde::{Deserialize, Serialize};
@@ -46,8 +47,10 @@ impl Default for IndirectExposureConfig {
     }
 }
 
-impl IndirectExposureConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl IndirectExposureConfig {}
+
+impl crate::config::ValidatedConfig for IndirectExposureConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.sanctioned_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "sanctioned_property".to_string(),
@@ -67,12 +70,6 @@ impl IndirectExposureConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for IndirectExposureConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        IndirectExposureConfig::validate(self)
     }
 }
 

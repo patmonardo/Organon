@@ -150,8 +150,10 @@ fn application_config_validations() {
 
 #[test]
 fn pagerank_louvain_node_similarity_betweenness_validations() {
+    use gds::algo::betweenness::spec::BetweennessCentralityConfig;
+    use gds::algo::louvain::spec::LouvainConfig;
     use gds::algo::pagerank::PageRankConfig;
-    use gds::config::{BetweennessCentralityConfig, LouvainConfig, NodeSimilarityConfig};
+    use gds::algo::similarity::node_similarity::NodeSimilarityConfig;
 
     let pr = PageRankConfig::default();
     assert!(ValidatedConfig::validate(&pr).is_ok());

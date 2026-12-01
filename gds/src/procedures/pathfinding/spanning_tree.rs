@@ -8,6 +8,7 @@ use crate::algo::spanning_tree::{
     SpanningTreeMutationSummary, SpanningTreeResult, SpanningTreeResultBuilder, SpanningTreeRow,
     SpanningTreeStats, SpanningTreeStorageRuntime, SpanningTreeWriteSummary,
 };
+use crate::config::ValidatedConfig;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::MemoryRange;

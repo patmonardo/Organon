@@ -14,6 +14,7 @@ use crate::algo::k1coloring::{
     K1ColoringResultBuilder, K1ColoringStats, K1ColoringStorageRuntime, INITIAL_FORBIDDEN_COLORS,
 };
 use crate::collections::backends::vec::VecLong;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::memory::{Estimate, MemoryRange};

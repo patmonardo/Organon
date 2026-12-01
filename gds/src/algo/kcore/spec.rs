@@ -1,6 +1,7 @@
 //! K-Core Decomposition algorithm specification (executor integration)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::TerminationFlag;
@@ -35,8 +36,10 @@ impl Default for KCoreConfig {
     }
 }
 
-impl KCoreConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl KCoreConfig {}
+
+impl crate::config::ValidatedConfig for KCoreConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -44,12 +47,6 @@ impl KCoreConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for KCoreConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        KCoreConfig::validate(self)
     }
 }
 

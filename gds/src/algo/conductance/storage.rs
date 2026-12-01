@@ -1,5 +1,6 @@
 use super::spec::{ConductanceConfig, ConductanceResult};
 use super::ConductanceComputationRuntime;
+use crate::config::ValidatedConfig;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::task::concurrency::TerminationFlag;

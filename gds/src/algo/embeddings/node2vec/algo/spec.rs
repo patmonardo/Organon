@@ -14,6 +14,7 @@
 //! - `inOutFactor` is $q$ (in-out / BFS-vs-DFS control)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -179,8 +180,10 @@ impl Node2VecConfig {
     fn default_walk_buffer_size() -> usize {
         8_192
     }
+}
 
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for Node2VecConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.walks_per_node == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "walksPerNode".to_string(),
@@ -262,12 +265,6 @@ impl Node2VecConfig {
     }
 }
 
-impl crate::config::ValidatedConfig for Node2VecConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        Node2VecConfig::validate(self)
-    }
-}
-
 impl Default for Node2VecConfig {
     fn default() -> Self {
         Self {
@@ -312,7 +309,6 @@ define_algorithm_spec! {
     execute: |_self, graph_store, config_input, context| {
         let config: Node2VecConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Failed to parse Node2Vec config: {e}")))?;
-
 
         context.log(
             LogLevel::Info,

@@ -9,6 +9,7 @@ use crate::algo::algorithms::pathfinding::{
 };
 use crate::algo::algorithms::{ExecutionMetadata, ResultBuilder};
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
@@ -90,9 +91,10 @@ impl AStarDirection {
     }
 }
 
-impl AStarConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl AStarConfig {}
+
+impl crate::config::ValidatedConfig for AStarConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "concurrency".to_string(),
@@ -134,12 +136,6 @@ impl AStarConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for AStarConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        AStarConfig::validate(self)
     }
 }
 

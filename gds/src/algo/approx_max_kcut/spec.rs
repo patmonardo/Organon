@@ -2,6 +2,7 @@
 
 use super::ApproxMaxKCutStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::task::concurrency::Concurrency;
@@ -93,7 +94,36 @@ impl Default for ApproxMaxKCutConfig {
 }
 
 impl ApproxMaxKCutConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+    pub fn validate_for_node_count(&self, node_count: usize) -> Result<(), ConfigError> {
+        self.validate()?;
+        if node_count < self.k as usize {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "k".to_string(),
+                reason: format!("k ({}) must not exceed node count ({node_count})", self.k),
+            });
+        }
+        let total_min = self
+            .min_community_sizes
+            .iter()
+            .try_fold(0usize, |total, &size| total.checked_add(size))
+            .ok_or_else(|| ConfigError::InvalidParameter {
+                parameter: "minCommunitySizes".into(),
+                reason: "sum of min_community_sizes exceeds the supported size".into(),
+            })?;
+        if total_min > node_count {
+            return Err(ConfigError::InvalidParameter {
+                parameter: "minCommunitySizes".to_string(),
+                reason: format!(
+                    "sum of min_community_sizes ({total_min}) must not exceed node count ({node_count})"
+                ),
+            });
+        }
+        Ok(())
+    }
+}
+
+impl crate::config::ValidatedConfig for ApproxMaxKCutConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.k < 2 || self.k > 127 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "k".to_string(),
@@ -141,39 +171,6 @@ impl ApproxMaxKCutConfig {
             });
         }
         Ok(())
-    }
-
-    pub fn validate_for_node_count(&self, node_count: usize) -> Result<(), ConfigError> {
-        self.validate()?;
-        if node_count < self.k as usize {
-            return Err(ConfigError::InvalidParameter {
-                parameter: "k".to_string(),
-                reason: format!("k ({}) must not exceed node count ({node_count})", self.k),
-            });
-        }
-        let total_min = self
-            .min_community_sizes
-            .iter()
-            .try_fold(0usize, |total, &size| total.checked_add(size))
-            .ok_or_else(|| ConfigError::InvalidParameter {
-                parameter: "minCommunitySizes".into(),
-                reason: "sum of min_community_sizes exceeds the supported size".into(),
-            })?;
-        if total_min > node_count {
-            return Err(ConfigError::InvalidParameter {
-                parameter: "minCommunitySizes".to_string(),
-                reason: format!(
-                    "sum of min_community_sizes ({total_min}) must not exceed node count ({node_count})"
-                ),
-            });
-        }
-        Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for ApproxMaxKCutConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        ApproxMaxKCutConfig::validate(self)
     }
 }
 

@@ -3,6 +3,7 @@
 use crate::algo::hits::HitsComputationRuntime;
 use crate::algo::hits::HitsStorageRuntime;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::RelationshipType;
@@ -66,8 +67,10 @@ impl Default for HitsConfig {
     }
 }
 
-impl HitsConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl HitsConfig {}
+
+impl crate::config::ValidatedConfig for HitsConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -105,12 +108,6 @@ impl HitsConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for HitsConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        HitsConfig::validate(self)
     }
 }
 

@@ -5,6 +5,7 @@
 
 use super::spec::{k1coloring_progress_task, K1ColoringConfig, K1ColoringResult};
 use super::K1ColoringComputationRuntime;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;

@@ -5,6 +5,7 @@
 //! - `org.neo4j.gds.closeness.ClosenessCentralityAlgorithmFactory` (progress task layout)
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::{Orientation, RelationshipType};
@@ -53,8 +54,10 @@ impl Default for ClosenessCentralityConfig {
     }
 }
 
-impl ClosenessCentralityConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl ClosenessCentralityConfig {}
+
+impl crate::config::ValidatedConfig for ClosenessCentralityConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "concurrency".to_string(),
@@ -68,12 +71,6 @@ impl ClosenessCentralityConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for ClosenessCentralityConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        ClosenessCentralityConfig::validate(self)
     }
 }
 

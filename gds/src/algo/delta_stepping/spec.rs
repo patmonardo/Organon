@@ -13,6 +13,7 @@ use crate::algo::algorithms::pathfinding::{
 };
 use crate::algo::algorithms::{ExecutionMetadata, ResultBuilder};
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
@@ -98,9 +99,10 @@ impl DeltaDirection {
     }
 }
 
-impl DeltaSteppingConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl DeltaSteppingConfig {}
+
+impl crate::config::ValidatedConfig for DeltaSteppingConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "concurrency".to_string(),
@@ -137,12 +139,6 @@ impl DeltaSteppingConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for DeltaSteppingConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        DeltaSteppingConfig::validate(self)
     }
 }
 

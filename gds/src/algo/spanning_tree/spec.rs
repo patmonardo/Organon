@@ -8,6 +8,7 @@
 use super::SpanningTreeStorageRuntime;
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
 use crate::projection::relationship_type::RelationshipType;
@@ -90,13 +91,10 @@ impl SpanningTreeConfig {
     fn default_direction() -> String {
         "undirected".to_string()
     }
+}
 
-    /// Validates the configuration.
-    ///
-    /// # Returns
-    ///
-    /// A `Result` indicating success or failure with details.
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for SpanningTreeConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "concurrency".to_string(),
@@ -131,12 +129,6 @@ impl SpanningTreeConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for SpanningTreeConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        SpanningTreeConfig::validate(self)
     }
 }
 

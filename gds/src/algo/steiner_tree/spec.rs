@@ -40,8 +40,10 @@ fn default_apply_rerouting() -> bool {
     true
 }
 
-impl SteinerTreeConfig {
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl SteinerTreeConfig {}
+
+impl crate::config::ValidatedConfig for SteinerTreeConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.target_nodes.is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "target_nodes".to_string(),
@@ -66,12 +68,6 @@ impl SteinerTreeConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for SteinerTreeConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        SteinerTreeConfig::validate(self)
     }
 }
 

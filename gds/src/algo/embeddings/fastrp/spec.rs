@@ -4,6 +4,7 @@
 
 use crate::collections::backends::vec::VecDoubleArray;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -94,8 +95,10 @@ impl FastRPConfig {
     fn default_min_batch_size() -> usize {
         10_000
     }
+}
 
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for FastRPConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.embedding_dimension == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "embeddingDimension".to_string(),
@@ -149,12 +152,6 @@ impl FastRPConfig {
             });
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for FastRPConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        FastRPConfig::validate(self)
     }
 }
 

@@ -5,6 +5,7 @@
 //! This module contains integration tests for A* algorithm with the executor runtime.
 
 use super::*;
+use crate::config::ValidatedConfig;
 use crate::projection::eval::algorithm::{
     AlgorithmSpec, ExecutionContext, ExecutionMode, ProcedureExecutor,
 };

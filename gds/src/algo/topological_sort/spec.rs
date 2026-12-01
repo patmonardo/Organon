@@ -32,9 +32,10 @@ impl Default for TopologicalSortConfig {
     }
 }
 
-impl TopologicalSortConfig {
-    /// Validate configuration parameters
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl TopologicalSortConfig {}
+
+impl crate::config::ValidatedConfig for TopologicalSortConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
                 name: "concurrency".to_string(),
@@ -43,12 +44,6 @@ impl TopologicalSortConfig {
         }
 
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for TopologicalSortConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        TopologicalSortConfig::validate(self)
     }
 }
 

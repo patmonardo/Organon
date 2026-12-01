@@ -8,6 +8,7 @@
 //! to the computation runtime.
 
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
 use crate::core::LogLevel;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
@@ -96,8 +97,10 @@ impl HashGNNConfig {
     fn default_concurrency() -> usize {
         num_cpus::get().max(1)
     }
+}
 
-    pub fn validate(&self) -> Result<(), ConfigError> {
+impl crate::config::ValidatedConfig for HashGNNConfig {
+    fn validate(&self) -> Result<(), ConfigError> {
         if self.iterations == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "iterations".to_string(),
@@ -153,12 +156,6 @@ impl HashGNNConfig {
             }
         }
         Ok(())
-    }
-}
-
-impl crate::config::ValidatedConfig for HashGNNConfig {
-    fn validate(&self) -> Result<(), ConfigError> {
-        HashGNNConfig::validate(self)
     }
 }
 
@@ -221,7 +218,6 @@ define_algorithm_spec! {
     execute: |_self, graph_store, config_input, context| {
         let config: HashGNNConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Failed to parse HashGNN config: {e}")))?;
-
 
         context.log(
             LogLevel::Info,
