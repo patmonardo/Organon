@@ -27,6 +27,10 @@ use super::Node2VecStorageRuntime;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Node2VecConfig {
+    /// Relationship types to use; empty means all.
+    #[serde(default)]
+    pub relationship_types: Vec<String>,
+
     #[serde(default = "Node2VecConfig::default_walks_per_node")]
     /// How many random walks to start from each `sourceNodes` entry.
     ///
@@ -267,6 +271,7 @@ impl crate::config::ValidatedConfig for Node2VecConfig {
 impl Default for Node2VecConfig {
     fn default() -> Self {
         Self {
+            relationship_types: Vec::new(),
             walks_per_node: Self::default_walks_per_node(),
             walk_length: Self::default_walk_length(),
             return_factor: Self::default_return_factor(),
@@ -300,6 +305,7 @@ pub struct Node2VecResult {
 define_algorithm_spec! {
     name: "node2vec",
     output_type: Node2VecResult,
+    config_type: Node2VecConfig,
     projection_hint: Dense,
     modes: [Stream, Stats],
 
@@ -307,9 +313,6 @@ define_algorithm_spec! {
         let config: Node2VecConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Failed to parse Node2Vec config: {e}")))?;
 
-        config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(e.to_string()))?;
 
         context.log(
             LogLevel::Info,
@@ -323,7 +326,8 @@ define_algorithm_spec! {
             ),
         );
 
-        let rel_types: std::collections::HashSet<RelationshipType> = std::collections::HashSet::new();
+        let rel_types: std::collections::HashSet<RelationshipType> =
+            RelationshipType::list_of(config.relationship_types.clone()).into_iter().collect();
         let graph_view = graph_store
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {e}")))?;

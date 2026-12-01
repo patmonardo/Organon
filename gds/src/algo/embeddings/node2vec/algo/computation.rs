@@ -241,6 +241,7 @@ mod tests {
         let graph = store.graph();
 
         let cfg = Node2VecConfig {
+            relationship_types: vec![],
             walks_per_node: 2,
             walk_length: 6,
             return_factor: 1.0,

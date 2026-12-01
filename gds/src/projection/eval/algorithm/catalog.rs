@@ -694,4 +694,43 @@ mod tests {
             .unwrap_err();
         assert!(missing.to_string().contains("missing field"), "{missing}");
     }
+
+    /// FastRP, HashGNN and Node2Vec parse into their config types, so a
+    /// misspelled key or a bad value is refused before any graph is read.
+    #[test]
+    fn embedding_configs_are_checked_before_any_graph_is_read() {
+        for (name, valid) in [
+            ("fastrp", serde_json::json!({"embeddingDimension": 8})),
+            (
+                "hashgnn",
+                serde_json::json!({"generateFeatures": {"dimension": 8, "densityLevel": 2}}),
+            ),
+            (
+                "node2vec",
+                serde_json::json!({"embeddingDimension": 8, "relationshipTypes": ["REL"]}),
+            ),
+        ] {
+            let entry = algorithm(name).unwrap();
+            entry
+                .check(&valid)
+                .unwrap_or_else(|error| panic!("{name}: {error}"));
+
+            let mut misspelled = valid.clone();
+            misspelled["embeddingDimensions"] = 8.into();
+            let error = entry.check(&misspelled).unwrap_err();
+            assert!(
+                error.to_string().contains("embeddingDimensions"),
+                "{name}: {error}"
+            );
+        }
+        let error = algorithm("fastrp")
+            .unwrap()
+            .check(&serde_json::json!({"embeddingDimension": 0}))
+            .unwrap_err();
+        assert!(error.to_string().contains("mbedding"), "{error}");
+        assert!(algorithm("hashgnn")
+            .unwrap()
+            .check(&serde_json::json!({}))
+            .is_err());
+    }
 }

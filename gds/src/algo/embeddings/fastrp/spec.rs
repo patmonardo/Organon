@@ -32,6 +32,10 @@ pub struct FastRPConfig {
     #[serde(default)]
     pub feature_properties: Vec<String>,
 
+    /// Relationship types to use; empty or `["*"]` means all.
+    #[serde(default)]
+    pub relationship_types: Vec<String>,
+
     /// Iteration weights. Length controls number of propagation steps.
     #[serde(default = "FastRPConfig::default_iteration_weights")]
     pub iteration_weights: Vec<f32>,
@@ -158,6 +162,7 @@ impl Default for FastRPConfig {
     fn default() -> Self {
         Self {
             feature_properties: Vec::new(),
+            relationship_types: Vec::new(),
             iteration_weights: Self::default_iteration_weights(),
             embedding_dimension: Self::default_embedding_dimension(),
             property_dimension: 0,
@@ -189,16 +194,14 @@ pub struct FastRPResult {
 define_algorithm_spec! {
     name: "fastrp",
     output_type: FastRPResult,
+    config_type: FastRPConfig,
     projection_hint: Dense,
     modes: [Stream, Stats, MutateNodeProperty],
 
     execute: |_self, graph_store, config_input, context| {
+        // `parse_config` has already validated this configuration.
         let config: FastRPConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Failed to parse FastRP config: {e}")))?;
-
-        config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(e.to_string()))?;
 
         context.log(
             LogLevel::Info,
@@ -210,19 +213,18 @@ define_algorithm_spec! {
             ),
         );
 
-        let relationship_types = config_input
-            .get("relationshipTypes")
-            .map(|types| serde_json::from_value::<Vec<String>>(types.clone()))
-            .transpose()
-            .map_err(|e| AlgorithmError::Execution(format!("Invalid FastRP relationshipTypes: {e}")))?
-            .unwrap_or_default();
-        let rel_types = if relationship_types.as_slice() == ["*"] {
-            HashSet::new()
-        } else {
-            RelationshipType::list_of(relationship_types).into_iter().collect()
-        };
+        let rel_types: HashSet<RelationshipType> =
+            if config.relationship_types.is_empty() || config.relationship_types.as_slice() == ["*"] {
+                graph_store.relationship_types()
+            } else {
+                RelationshipType::list_of(config.relationship_types.clone()).into_iter().collect()
+            };
+        let selectors: std::collections::HashMap<RelationshipType, String> = rel_types
+            .iter()
+            .filter_map(|t| config.relationship_weight_property.clone().map(|name| (t.clone(), name)))
+            .collect();
         let graph_view = graph_store
-            .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
+            .get_graph_with_types_selectors_and_orientation(&rel_types, &selectors, Orientation::Natural)
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {e}")))?;
 
         let storage = FastRPStorageRuntime::new();

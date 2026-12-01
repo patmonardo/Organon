@@ -273,7 +273,11 @@ impl FastRP {
                 let mut current = vec![0.0; self.parameters.embedding_dimension];
                 let mut relationships_processed = 0usize;
 
-                if self.graph.has_relationship_property() {
+                // Weights are read only when a weight property was named; an
+                // unweighted run ignores any property the graph happens to have.
+                if self.parameters.relationship_weight_property.is_some()
+                    && self.graph.has_relationship_property()
+                {
                     for cursor in self
                         .graph
                         .stream_relationships_weighted(node_id, relationship_weight_fallback)
@@ -479,6 +483,7 @@ mod tests {
 
         let cfg = FastRPConfig {
             feature_properties: vec![],
+            relationship_types: vec![],
             iteration_weights: vec![1.0, 1.0],
             embedding_dimension: 8,
             property_dimension: 0,

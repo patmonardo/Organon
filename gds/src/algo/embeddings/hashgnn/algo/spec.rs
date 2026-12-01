@@ -44,6 +44,10 @@ pub struct BinarizeFeaturesConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HashGNNConfig {
+    /// Relationship types to use; empty means all.
+    #[serde(default)]
+    pub relationship_types: Vec<String>,
+
     #[serde(default = "HashGNNConfig::default_iterations")]
     pub iterations: usize,
 
@@ -161,6 +165,7 @@ impl crate::config::ValidatedConfig for HashGNNConfig {
 impl Default for HashGNNConfig {
     fn default() -> Self {
         Self {
+            relationship_types: Vec::new(),
             iterations: Self::default_iterations(),
             embedding_density: Self::default_embedding_density(),
             neighbor_influence: Self::default_neighbor_influence(),
@@ -209,6 +214,7 @@ pub struct HashGNNResult {
 define_algorithm_spec! {
     name: "hashgnn",
     output_type: HashGNNResult,
+    config_type: HashGNNConfig,
     projection_hint: Dense,
     modes: [Stream, Stats],
 
@@ -216,9 +222,6 @@ define_algorithm_spec! {
         let config: HashGNNConfig = serde_json::from_value(config_input.clone())
             .map_err(|e| AlgorithmError::Execution(format!("Failed to parse HashGNN config: {e}")))?;
 
-        config
-            .validate()
-            .map_err(|e| AlgorithmError::Execution(e.to_string()))?;
 
         context.log(
             LogLevel::Info,
@@ -231,7 +234,8 @@ define_algorithm_spec! {
             ),
         );
 
-        let rel_types: std::collections::HashSet<RelationshipType> = std::collections::HashSet::new();
+        let rel_types: std::collections::HashSet<RelationshipType> =
+            RelationshipType::list_of(config.relationship_types.clone()).into_iter().collect();
         let graph_view = graph_store
             .get_graph_with_types_and_orientation(&rel_types, Orientation::Natural)
             .map_err(|e| AlgorithmError::InvalidGraph(format!("Failed to obtain graph view: {e}")))?;
