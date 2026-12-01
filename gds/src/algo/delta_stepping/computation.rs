@@ -7,7 +7,7 @@
 //! for efficient frontier management.
 
 use crate::types::graph::MappedNodeId;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 /// Delta Stepping Computation Runtime
 ///
@@ -20,8 +20,10 @@ pub struct DeltaSteppingComputationRuntime {
     /// Predecessor for each node in shortest path (if storing predecessors)
     predecessors: HashMap<MappedNodeId, Option<MappedNodeId>>,
 
-    /// Bins for organizing nodes by distance ranges
-    bins: Vec<VecDeque<MappedNodeId>>,
+    /// Bins for organizing nodes by distance ranges, keyed by bin index.
+    /// Only bins that hold nodes exist, so a small delta with large weights
+    /// does not allocate every bin up to the farthest distance.
+    bins: BTreeMap<usize, VecDeque<MappedNodeId>>,
 
     /// Source node
     source_node: MappedNodeId,
@@ -50,7 +52,7 @@ impl DeltaSteppingComputationRuntime {
         Self {
             distances: HashMap::new(),
             predecessors: HashMap::new(),
-            bins: Vec::new(),
+            bins: BTreeMap::new(),
             source_node,
             delta,
             store_predecessors,
@@ -129,35 +131,27 @@ impl DeltaSteppingComputationRuntime {
     ///
     /// Translation of: Bin management in `DeltaSteppingTask.relaxNode()` (lines 270-279)
     pub fn add_to_bin(&mut self, node_id: MappedNodeId, bin_index: usize) {
-        // Ensure we have enough bins
-        while self.bins.len() <= bin_index {
-            self.bins.push(VecDeque::new());
-        }
-
-        self.bins[bin_index].push_back(node_id);
+        self.bins.entry(bin_index).or_default().push_back(node_id);
     }
 
     /// Find the next non-empty bin starting from the given index
     ///
     /// Translation of: `minNonEmptyBin()` method (lines 227-234)
     pub fn find_next_non_empty_bin(&self, start_index: usize) -> Option<usize> {
-        for i in start_index..self.bins.len() {
-            if !self.bins[i].is_empty() {
-                return Some(i);
-            }
-        }
-        None
+        self.bins
+            .range(start_index..)
+            .find(|(_, nodes)| !nodes.is_empty())
+            .map(|(&index, _)| index)
     }
 
     /// Get all nodes in a specific bin
     ///
     /// Translation of: Bin access in `DeltaSteppingTask.updateFrontier()` (lines 291-303)
     pub fn get_bin_nodes(&mut self, bin_index: usize) -> Vec<MappedNodeId> {
-        if bin_index < self.bins.len() {
-            self.bins[bin_index].drain(..).collect()
-        } else {
-            vec![]
-        }
+        self.bins
+            .remove(&bin_index)
+            .map(Vec::from)
+            .unwrap_or_default()
     }
 
     /// Compare and exchange distance (atomic operation)
@@ -218,19 +212,15 @@ impl DeltaSteppingComputationRuntime {
         self.store_predecessors
     }
 
-    /// Get number of bins
+    /// Number of bins holding nodes
     pub fn bin_count(&self) -> usize {
         self.bins.len()
     }
 
     /// Get nodes in a specific bin (without removing them)
     pub fn peek_bin_nodes(&self, bin_index: usize) -> &VecDeque<MappedNodeId> {
-        if bin_index < self.bins.len() {
-            &self.bins[bin_index]
-        } else {
-            static EMPTY: VecDeque<MappedNodeId> = VecDeque::new();
-            &EMPTY
-        }
+        static EMPTY: VecDeque<MappedNodeId> = VecDeque::new();
+        self.bins.get(&bin_index).unwrap_or(&EMPTY)
     }
 }
 
@@ -392,6 +382,24 @@ mod tests {
         let bin_1_nodes = runtime.get_bin_nodes(1);
         assert_eq!(bin_1_nodes.len(), 1);
         assert_eq!(bin_1_nodes[0], second);
+    }
+
+    #[test]
+    fn far_bins_hold_only_the_nodes_in_them() {
+        let source = mapped_node_id(0);
+        let mut runtime = DeltaSteppingComputationRuntime::new(source, 1e-12, 1, true);
+        runtime.initialize(source, 1e-12, true, 10);
+
+        // A distance of 1.0 with delta 1e-12 lands in bin 10^12; nothing is
+        // allocated for the bins before it.
+        runtime.add_to_bin(mapped_node_id(1), 1_000_000_000_000);
+        runtime.add_to_bin(mapped_node_id(2), 3);
+
+        assert_eq!(runtime.bin_count(), 2);
+        assert_eq!(runtime.find_next_non_empty_bin(0), Some(3));
+        assert_eq!(runtime.find_next_non_empty_bin(4), Some(1_000_000_000_000));
+        assert_eq!(runtime.get_bin_nodes(3), vec![mapped_node_id(2)]);
+        assert_eq!(runtime.bin_count(), 1);
     }
 
     #[test]

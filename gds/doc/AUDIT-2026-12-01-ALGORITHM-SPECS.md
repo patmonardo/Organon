@@ -131,7 +131,12 @@ as PageRank variants.
    drop `WriteNodeProperty` until something writes, or give Stats its own summary
    output (F2). Add a catalog test that every declared mutate mode writes a property,
    the check this audit ran by hand.
-3. **Wrong answers.** node_similarity pairing, all_shortest_paths direction,
+3. **Done (2026-12-01): node_similarity pairing (and filtered defaults),
+   approx_max_kcut default, all_shortest_paths direction, delta_stepping bins.**
+   Each has a catalog regression test. Not done: delta_stepping with
+   `store_predecessors=false` still returns no distances (GDS has no such setting;
+   removing it is a config decision), modularity/conductance required property,
+   hashgnn panic, indirect_exposure. Original item: **Wrong answers.** node_similarity pairing, all_shortest_paths direction,
    delta_stepping bins, approx_max_kcut default, modularity/conductance required
    property, hashgnn panic, indirect_exposure.
 4. **Configuration.** `config_type` for fastrp, hashgnn and node2vec (F6); defaults

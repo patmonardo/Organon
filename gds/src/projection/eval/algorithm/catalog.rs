@@ -565,4 +565,31 @@ mod tests {
             );
         }
     }
+
+    /// A tiny delta puts each distance in its own far bin; the run must not
+    /// allocate every bin up to the farthest one.
+    #[test]
+    fn delta_stepping_runs_with_a_tiny_delta() {
+        let graph = graph();
+        let config = |delta: f64| {
+            serde_json::json!({
+                "source_node": 0,
+                "delta": delta,
+                "concurrency": 1,
+                "store_predecessors": true,
+                "weightProperty": "weight",
+            })
+        };
+        let entry = algorithm("delta_stepping").unwrap();
+        let tiny = entry
+            .run(&graph, &config(1e-9), ExecutionMode::Stream)
+            .unwrap();
+        let usual = entry
+            .run(&graph, &config(1.0), ExecutionMode::Stream)
+            .unwrap();
+        assert_eq!(
+            tiny.output["shortest_paths"],
+            usual.output["shortest_paths"]
+        );
+    }
 }
