@@ -1,8 +1,10 @@
-//! Empirical adapters for linked FormVM operations.
+//! The Form's runtime: GraphFrame determines, TaskFrame constitutes, the
+//! TaskDaemon runs the job with the Shell.
 //!
-//! Form core owns the instruction language. This module binds those instructions
-//! to GraphFrame and TaskFrame because graph catalogs and runtime resources are
-//! application/kernel concerns rather than PureForm state.
+//! Each linked FormVM operation is prepared here. `DetermineGraph` compiles the
+//! Form's operators into a GraphFrame processing contract, `ConstituteTask`
+//! reads the TaskFrame it carries, and `ExecuteTask` runs that TaskFrame and
+//! keeps the receipt.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -18,7 +20,8 @@ use crate::collections::graphframe::{
     GraphAgentProcessingContract, GraphAutomationProfile, GraphFeatureGrammarExpr, GraphFrame,
     GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon,
 };
-use crate::form::{FormVmOperationKind, LinkedExecutableForm};
+use super::judgment::{is_runnable_operator, operator_component};
+use super::{FormVmOperationKind, LinkedExecutableForm};
 use crate::projection::eval::algorithm::ExecutionMode;
 use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator};
 use crate::task::concurrency::TerminationFlag;
@@ -267,9 +270,12 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
             let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
                 continue;
             };
+            if !is_runnable_operator(service, operator) {
+                continue;
+            }
             let (name, mode) = if service == "form.algorithms" {
                 has_algorithms = true;
-                (algorithm_alias(operator), request.execution_mode)
+                (operator_component(operator), request.execution_mode)
             } else if let Some(component) = form_pipeline_component(operator) {
                 has_pipelines = true;
                 let mode = if component.supports(request.execution_mode) {
@@ -501,20 +507,11 @@ fn graph_name(default_input: &Value) -> Result<&str, String> {
 }
 
 /// The pipeline Component a `procedure.<component>` pattern names.
-pub(crate) fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
+pub fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
     let name = operator
         .strip_prefix("procedure.")
         .or_else(|| operator.strip_prefix("shell."))?;
     ShellComponent::named(name).filter(|component| component.kind() == ShellComponentKind::Pipeline)
-}
-
-fn algorithm_alias(pattern: &str) -> String {
-    for prefix in ["algo.", "algorithm.", "applications.algorithms."] {
-        if let Some(alias) = pattern.strip_prefix(prefix) {
-            return alias.to_string();
-        }
-    }
-    pattern.to_string()
 }
 
 

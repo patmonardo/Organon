@@ -11,7 +11,6 @@
     "proof": {
       "programForm": {
         "ok": true,
-        "backend": "ExecuteSpec",
         "eval": {
           "selected_forms": [
             "centrality"
@@ -26,78 +25,110 @@
             {
               "pattern": "algo.pagerank",
               "op": "pagerank",
-              "spec_binding": "spec.pagerank",
+              "binding": "graph_task_daemon",
               "response": {
                 "ok": true,
                 "op": "pagerank",
-                "result": [
-                  {
-                    "node_id": 0,
-                    "score": 0.15000000000000002
-                  },
-                  {
-                    "node_id": 1,
-                    "score": 0.21375000000000002
-                  },
-                  {
-                    "node_id": 2,
-                    "score": 0.21375000000000002
-                  },
-                  {
-                    "node_id": 3,
-                    "score": 0.513375
-                  },
-                  {
-                    "node_id": 4,
-                    "score": 0.58636875
-                  }
-                ],
-                "busReceipt": {
-                  "service": "form.shell",
-                  "runtime": "ShellProcedureRuntime",
-                  "operation": "pagerank",
-                  "graphName": "form-shell-dispatch-graph",
-                  "component": "gds.algorithms.centrality.pagerank",
-                  "mode": "stream"
+                "outcome": "completed",
+                "detail": null,
+                "taskJobReceipt": {
+                  "jobId": "3c054955-6640-4c91-82a8-b587f9e444de",
+                  "taskName": "graphframe::shell::pagerank::stream+1",
+                  "owner": "alice",
+                  "state": "succeeded",
+                  "succeeded": true,
+                  "error": null,
+                  "calls": [
+                    {
+                      "stage": "pipeline::GraphFrameCompute",
+                      "index": 0,
+                      "component": "pagerank",
+                      "mode": "stream",
+                      "outcome": "completed",
+                      "detail": null,
+                      "duration": {
+                        "secs": 0,
+                        "nanos": 766175
+                      }
+                    },
+                    {
+                      "stage": "pipeline::GraphFrameCompute",
+                      "index": 1,
+                      "component": "pagerank",
+                      "mode": "stream",
+                      "outcome": "completed",
+                      "detail": null,
+                      "duration": {
+                        "secs": 0,
+                        "nanos": 273881
+                      }
+                    }
+                  ],
+                  "trace": [
+                    "#0 job begun",
+                    "#1 stage pipeline::GraphFrameCompute begun",
+                    "#2 call 0 pagerank stream begun",
+                    "#3 call 0 pagerank stream completed",
+                    "#4 call 1 pagerank stream begun",
+                    "#5 call 1 pagerank stream completed",
+                    "#6 stage pipeline::GraphFrameCompute ended",
+                    "#7 job ended succeeded"
+                  ]
                 }
               }
             },
             {
               "pattern": "algo.pagerank",
               "op": "pagerank",
-              "spec_binding": "spec.pagerank",
+              "binding": "graph_task_daemon",
               "response": {
                 "ok": true,
                 "op": "pagerank",
-                "result": [
-                  {
-                    "node_id": 0,
-                    "score": 0.15000000000000002
-                  },
-                  {
-                    "node_id": 1,
-                    "score": 0.21375000000000002
-                  },
-                  {
-                    "node_id": 2,
-                    "score": 0.21375000000000002
-                  },
-                  {
-                    "node_id": 3,
-                    "score": 0.513375
-                  },
-                  {
-                    "node_id": 4,
-                    "score": 0.58636875
-                  }
-                ],
-                "busReceipt": {
-                  "service": "form.shell",
-                  "runtime": "ShellProcedureRuntime",
-                  "operation": "pagerank",
-                  "graphName": "form-shell-dispatch-graph",
-                  "component": "gds.algorithms.centrality.pagerank",
-                  "mode": "stream"
+                "outcome": "completed",
+                "detail": null,
+                "taskJobReceipt": {
+                  "jobId": "3c054955-6640-4c91-82a8-b587f9e444de",
+                  "taskName": "graphframe::shell::pagerank::stream+1",
+                  "owner": "alice",
+                  "state": "succeeded",
+                  "succeeded": true,
+                  "error": null,
+                  "calls": [
+                    {
+                      "stage": "pipeline::GraphFrameCompute",
+                      "index": 0,
+                      "component": "pagerank",
+                      "mode": "stream",
+                      "outcome": "completed",
+                      "detail": null,
+                      "duration": {
+                        "secs": 0,
+                        "nanos": 766175
+                      }
+                    },
+                    {
+                      "stage": "pipeline::GraphFrameCompute",
+                      "index": 1,
+                      "component": "pagerank",
+                      "mode": "stream",
+                      "outcome": "completed",
+                      "detail": null,
+                      "duration": {
+                        "secs": 0,
+                        "nanos": 273881
+                      }
+                    }
+                  ],
+                  "trace": [
+                    "#0 job begun",
+                    "#1 stage pipeline::GraphFrameCompute begun",
+                    "#2 call 0 pagerank stream begun",
+                    "#3 call 0 pagerank stream completed",
+                    "#4 call 1 pagerank stream begun",
+                    "#5 call 1 pagerank stream completed",
+                    "#6 stage pipeline::GraphFrameCompute ended",
+                    "#7 job ended succeeded"
+                  ]
                 }
               }
             }
@@ -172,41 +203,41 @@
           "reasons": []
         },
         "vm_lifecycle": {
-          "runId": "form-vm-1795783843984-1",
+          "runId": "form-vm-1796132678843-1",
           "state": "returned",
           "outcome": "succeeded",
           "events": [
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 0,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "created",
               "event": {
                 "kind": "run_created"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 1,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "loaded",
               "event": {
                 "kind": "form_loaded"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 2,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "principle_established",
               "event": {
                 "kind": "principle_established"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 3,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "linked",
               "event": {
                 "kind": "executable_linked",
@@ -214,9 +245,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 4,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "linked",
               "event": {
                 "kind": "operation_prepared",
@@ -224,9 +255,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 5,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "linked",
               "event": {
                 "kind": "operation_prepared",
@@ -234,9 +265,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 6,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "linked",
               "event": {
                 "kind": "operation_prepared",
@@ -244,9 +275,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 7,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
               "state": "linked",
               "event": {
                 "kind": "operation_prepared",
@@ -254,9 +285,39 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
+              "runId": "form-vm-1796132678843-1",
               "sequence": 8,
-              "observedAtUnixMs": 1795783843984,
+              "observedAtUnixMs": 1796132678843,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 4
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 9,
+              "observedAtUnixMs": 1796132678843,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 5
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 10,
+              "observedAtUnixMs": 1796132678843,
+              "state": "linked",
+              "event": {
+                "kind": "operation_prepared",
+                "subject": 6
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 11,
+              "observedAtUnixMs": 1796132678843,
               "state": "application_projected",
               "event": {
                 "kind": "application_projected",
@@ -264,9 +325,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 9,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 12,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "program_feature_articulated",
@@ -274,9 +335,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 10,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 13,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "program_feature_articulated",
@@ -284,9 +345,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 11,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 14,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "program_feature_articulated",
@@ -294,9 +355,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 12,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 15,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "program_feature_articulated",
@@ -304,9 +365,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 13,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 16,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "morph_pattern_emitted",
@@ -314,9 +375,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 14,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 17,
+              "observedAtUnixMs": 1796132678843,
               "state": "features_articulated",
               "event": {
                 "kind": "morph_pattern_emitted",
@@ -324,27 +385,27 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 15,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 18,
+              "observedAtUnixMs": 1796132678843,
               "state": "ready_for_evaluation",
               "event": {
                 "kind": "evaluation_ready"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 16,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 19,
+              "observedAtUnixMs": 1796132678843,
               "state": "evaluating",
               "event": {
                 "kind": "evaluation_started"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 17,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 20,
+              "observedAtUnixMs": 1796132678845,
               "state": "evaluating",
               "event": {
                 "kind": "operation_mediated",
@@ -352,9 +413,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 18,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 21,
+              "observedAtUnixMs": 1796132678845,
               "state": "evaluating",
               "event": {
                 "kind": "operation_mediated",
@@ -362,9 +423,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 19,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 22,
+              "observedAtUnixMs": 1796132678845,
               "state": "evaluating",
               "event": {
                 "kind": "operation_mediated",
@@ -372,9 +433,9 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 20,
-              "observedAtUnixMs": 1795783843984,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 23,
+              "observedAtUnixMs": 1796132678845,
               "state": "evaluating",
               "event": {
                 "kind": "operation_mediated",
@@ -382,18 +443,74 @@
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 21,
-              "observedAtUnixMs": 1795783843986,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 24,
+              "observedAtUnixMs": 1796132678845,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 4
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 25,
+              "observedAtUnixMs": 1796132678845,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 5
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 26,
+              "observedAtUnixMs": 1796132678845,
+              "state": "evaluating",
+              "event": {
+                "kind": "operation_mediated",
+                "subject": 6
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 27,
+              "observedAtUnixMs": 1796132678845,
+              "state": "evaluating",
+              "event": {
+                "kind": "task_job_observed",
+                "subject": {
+                  "job_id": "3c054955-6640-4c91-82a8-b587f9e444de",
+                  "state": "succeeded"
+                }
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 28,
+              "observedAtUnixMs": 1796132678845,
+              "state": "evaluating",
+              "event": {
+                "kind": "task_components_observed",
+                "subject": {
+                  "job_id": "3c054955-6640-4c91-82a8-b587f9e444de",
+                  "count": 2
+                }
+              }
+            },
+            {
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 29,
+              "observedAtUnixMs": 1796132678845,
               "state": "evaluating",
               "event": {
                 "kind": "evaluation_completed"
               }
             },
             {
-              "runId": "form-vm-1795783843984-1",
-              "sequence": 22,
-              "observedAtUnixMs": 1795783843986,
+              "runId": "form-vm-1796132678843-1",
+              "sequence": 30,
+              "observedAtUnixMs": 1796132678845,
               "state": "returned",
               "event": {
                 "kind": "form_returned"
@@ -422,8 +539,28 @@
               "reference": "linked-form-0b5623936d3f9b6a"
             },
             {
+              "kind": "graph_processing_contract",
+              "reference": "graphframe.execution-intent:form-shell-dispatch-graph:graphframe.view::types=[];properties=[];orientation=NATURAL"
+            },
+            {
+              "kind": "task_frame",
+              "reference": "graphframe::shell::pagerank::stream+1"
+            },
+            {
+              "kind": "task_daemon_submission",
+              "reference": "graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true"
+            },
+            {
               "kind": "form.algorithms",
               "reference": "algo.pagerank"
+            },
+            {
+              "kind": "task_job",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de"
+            },
+            {
+              "kind": "task_component_count",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de:2"
             },
             {
               "kind": "executed_operations",
@@ -457,6 +594,36 @@
             },
             {
               "sequence": 2,
+              "sourcePattern": null,
+              "sourceApplication": null,
+              "kind": {
+                "determine_graph": {
+                  "binding": "graphframe.execution-intent"
+                }
+              }
+            },
+            {
+              "sequence": 3,
+              "sourcePattern": null,
+              "sourceApplication": null,
+              "kind": {
+                "constitute_task": {
+                  "binding": "taskframe.workflow-constitution"
+                }
+              }
+            },
+            {
+              "sequence": 4,
+              "sourcePattern": null,
+              "sourceApplication": null,
+              "kind": {
+                "execute_task": {
+                  "runtime": "graph-task-daemon"
+                }
+              }
+            },
+            {
+              "sequence": 5,
               "sourcePattern": "algo.pagerank",
               "sourceApplication": "centrality",
               "kind": {
@@ -467,7 +634,7 @@
               }
             },
             {
-              "sequence": 3,
+              "sequence": 6,
               "sourcePattern": "algo.pagerank",
               "sourceApplication": "centrality",
               "kind": {
@@ -481,14 +648,26 @@
           "linkReport": {
             "bindings": [
               {
-                "pattern": "algo.pagerank",
+                "pattern": "graphframe.determine",
                 "operationSequence": 2,
+                "status": "linked",
+                "rationale": "Implied: the Form names graph operators, which run through GraphFrame and TaskFrame"
+              },
+              {
+                "pattern": "taskframe.constitute",
+                "operationSequence": 3,
+                "status": "linked",
+                "rationale": "Implied: the Form names graph operators, which run through GraphFrame and TaskFrame"
+              },
+              {
+                "pattern": "algo.pagerank",
+                "operationSequence": 5,
                 "status": "linked",
                 "rationale": "ProgramFeature is bound to an executable operator service"
               },
               {
                 "pattern": "algo.pagerank",
-                "operationSequence": 3,
+                "operationSequence": 6,
                 "status": "linked",
                 "rationale": "ProgramFeature is bound to an executable operator service"
               }
@@ -513,29 +692,101 @@
           },
           {
             "operationSequence": 2,
+            "operation": "determine_graph",
+            "status": "prepared",
+            "evidenceKind": "graph_processing_contract",
+            "evidenceReference": "graphframe.execution-intent:form-shell-dispatch-graph:graphframe.view::types=[];properties=[];orientation=NATURAL"
+          },
+          {
+            "operationSequence": 3,
+            "operation": "constitute_task",
+            "status": "prepared",
+            "evidenceKind": "task_frame",
+            "evidenceReference": "graphframe::shell::pagerank::stream+1"
+          },
+          {
+            "operationSequence": 4,
+            "operation": "execute_task",
+            "status": "executed",
+            "evidenceKind": "task_daemon_submission",
+            "evidenceReference": "graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true"
+          },
+          {
+            "operationSequence": 5,
             "operation": "invoke_operator",
             "status": "delegated",
             "evidenceKind": "form.algorithms",
             "evidenceReference": "algo.pagerank"
           },
           {
-            "operationSequence": 3,
+            "operationSequence": 6,
             "operation": "invoke_operator",
             "status": "delegated",
             "evidenceKind": "form.algorithms",
             "evidenceReference": "algo.pagerank"
           }
         ],
-        "task_job_receipt": null,
+        "task_job_receipt": {
+          "jobId": "3c054955-6640-4c91-82a8-b587f9e444de",
+          "taskName": "graphframe::shell::pagerank::stream+1",
+          "owner": "alice",
+          "state": "succeeded",
+          "succeeded": true,
+          "error": null,
+          "calls": [
+            {
+              "stage": "pipeline::GraphFrameCompute",
+              "index": 0,
+              "component": "pagerank",
+              "mode": "stream",
+              "outcome": "completed",
+              "detail": null,
+              "duration": {
+                "secs": 0,
+                "nanos": 766175
+              }
+            },
+            {
+              "stage": "pipeline::GraphFrameCompute",
+              "index": 1,
+              "component": "pagerank",
+              "mode": "stream",
+              "outcome": "completed",
+              "detail": null,
+              "duration": {
+                "secs": 0,
+                "nanos": 273881
+              }
+            }
+          ],
+          "trace": [
+            "#0 job begun",
+            "#1 stage pipeline::GraphFrameCompute begun",
+            "#2 call 0 pagerank stream begun",
+            "#3 call 0 pagerank stream completed",
+            "#4 call 1 pagerank stream begun",
+            "#5 call 1 pagerank stream completed",
+            "#6 stage pipeline::GraphFrameCompute ended",
+            "#7 job ended succeeded"
+          ]
+        },
         "run_report": {
-          "runId": "form-vm-1795783843984-1",
+          "runId": "form-vm-1796132678843-1",
           "linkedFormId": "linked-form-0b5623936d3f9b6a",
           "controlState": "returned",
           "outcome": "succeeded",
-          "graphContracts": [],
-          "taskFrames": [],
-          "taskSubmissions": [],
-          "taskJobs": [],
+          "graphContracts": [
+            "graphframe.execution-intent:form-shell-dispatch-graph:graphframe.view::types=[];properties=[];orientation=NATURAL"
+          ],
+          "taskFrames": [
+            "graphframe::shell::pagerank::stream+1"
+          ],
+          "taskSubmissions": [
+            "graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true"
+          ],
+          "taskJobs": [
+            "3c054955-6640-4c91-82a8-b587f9e444de"
+          ],
           "evidence": [
             {
               "kind": "principle",
@@ -558,8 +809,28 @@
               "reference": "linked-form-0b5623936d3f9b6a"
             },
             {
+              "kind": "graph_processing_contract",
+              "reference": "graphframe.execution-intent:form-shell-dispatch-graph:graphframe.view::types=[];properties=[];orientation=NATURAL"
+            },
+            {
+              "kind": "task_frame",
+              "reference": "graphframe::shell::pagerank::stream+1"
+            },
+            {
+              "kind": "task_daemon_submission",
+              "reference": "graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true"
+            },
+            {
               "kind": "form.algorithms",
               "reference": "algo.pagerank"
+            },
+            {
+              "kind": "task_job",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de"
+            },
+            {
+              "kind": "task_component_count",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de:2"
             },
             {
               "kind": "executed_operations",
@@ -607,9 +878,44 @@
               "bodyEmbedded": false
             },
             {
+              "kind": "graph_processing_contract",
+              "reference": "graphframe.execution-intent:form-shell-dispatch-graph:graphframe.view::types=[];properties=[];orientation=NATURAL",
+              "authority": "graph_frame",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "task_frame",
+              "reference": "graphframe::shell::pagerank::stream+1",
+              "authority": "task_frame",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "task_daemon_submission",
+              "reference": "graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true",
+              "authority": "task_daemon",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
               "kind": "form.algorithms",
               "reference": "algo.pagerank",
               "authority": "form_server",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "task_job",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de",
+              "authority": "task_daemon",
+              "status": "observed",
+              "bodyEmbedded": false
+            },
+            {
+              "kind": "task_component_count",
+              "reference": "3c054955-6640-4c91-82a8-b587f9e444de:2",
+              "authority": "task_daemon",
               "status": "observed",
               "bodyEmbedded": false
             },
@@ -631,7 +937,7 @@
           "returnContract": null,
           "returnJudgment": null,
           "terminalDisposition": "succeeded",
-          "summary": "Form run form-vm-1795783843984-1 returned successfully after satisfying its executable lifecycle."
+          "summary": "Form run form-vm-1796132678843-1 returned successfully after satisfying its executable lifecycle."
         }
       },
       "programFeatures": {
@@ -725,20 +1031,16 @@
             "serviceId": "form.algorithms",
             "purpose": "Resolve algorithm operators into Shell-bindable component plans",
             "executionState": "bindable",
-            "runtimeBinding": "ShellProcedureRuntime",
+            "runtimeBinding": "ShellEvaluator",
             "components": [
               {
-                "id": "gds.algorithms.centrality.pagerank",
-                "alias": "pagerank",
-                "category": "centrality",
+                "name": "pagerank",
+                "kind": "algorithm",
                 "modes": [
                   "stream",
                   "stats",
-                  "estimate",
-                  "mutate",
-                  "write"
-                ],
-                "executionKind": "algorithm"
+                  "mutate"
+                ]
               }
             ],
             "daemonRuntime": null
@@ -747,20 +1049,16 @@
             "serviceId": "form.shell",
             "purpose": "Mediate canonical Form PageRank plans through Shell procedures",
             "executionState": "actual",
-            "runtimeBinding": "ShellProcedureRuntime",
+            "runtimeBinding": "ShellEvaluator",
             "components": [
               {
-                "id": "gds.algorithms.centrality.pagerank",
-                "alias": "pagerank",
-                "category": "centrality",
+                "name": "pagerank",
+                "kind": "algorithm",
                 "modes": [
                   "stream",
                   "stats",
-                  "estimate",
-                  "mutate",
-                  "write"
-                ],
-                "executionKind": "algorithm"
+                  "mutate"
+                ]
               }
             ],
             "daemonRuntime": null

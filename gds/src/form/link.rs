@@ -85,24 +85,22 @@ impl FormLinker {
             .map(|pattern| {
                 let source_application = source_application(program, pattern);
                 let lowered = lower_pattern(program, pattern, source_application.as_deref());
-                (pattern.clone(), source_application, lowered)
+                (Some(pattern.clone()), source_application, lowered)
             })
             .collect::<Vec<_>>();
+        lowered_patterns.extend(implied_triad(&lowered_patterns));
         lowered_patterns.sort_by_key(|(_, _, (kind, _, _))| operation_phase(kind));
 
         for (pattern, source_application, (kind, status, rationale)) in lowered_patterns {
             let derives_task_execution = matches!(kind, FormVmOperationKind::ConstituteTask { .. });
-            let sequence = push_operation(
-                &mut operations,
-                Some(pattern.clone()),
-                source_application,
-                kind,
-            );
+            let sequence =
+                push_operation(&mut operations, pattern.clone(), source_application, kind);
+            let pattern = pattern.unwrap_or_else(|| implied_pattern_name(&operations[sequence as usize].kind));
             if status == FormLinkBindingStatus::DeferredCompatibility {
                 report.deferred_patterns.push(pattern.clone());
             }
             report.bindings.push(FormLinkBinding {
-                pattern: pattern.clone(),
+                pattern,
                 operation_sequence: sequence,
                 status,
                 rationale,
@@ -129,6 +127,71 @@ impl FormLinker {
             operations,
             link_report: report,
         })
+    }
+}
+
+type LoweredPattern = (
+    Option<String>,
+    Option<String>,
+    (FormVmOperationKind, FormLinkBindingStatus, String),
+);
+
+/// GraphFrame determination and TaskFrame constitution for a Form that names
+/// graph operators without declaring them. Form is the Root Frame of both, so
+/// its graph work always runs through them; linking says so explicitly.
+fn implied_triad(lowered: &[LoweredPattern]) -> Vec<LoweredPattern> {
+    let declares = |phase: u8| {
+        lowered
+            .iter()
+            .any(|(_, _, (kind, _, _))| operation_phase(kind) == phase)
+    };
+    let names_graph_work = lowered.iter().any(|(_, _, (kind, _, _))| {
+        matches!(
+            kind,
+            FormVmOperationKind::InvokeOperator { service, operator }
+                if super::is_runnable_operator(service, operator)
+        )
+    });
+    if !names_graph_work {
+        return Vec::new();
+    }
+
+    let rationale = "Implied: the Form names graph operators, which run through GraphFrame and TaskFrame";
+    let mut implied = Vec::new();
+    if !declares(1) {
+        implied.push((
+            None,
+            None,
+            (
+                FormVmOperationKind::DetermineGraph {
+                    binding: "graphframe.execution-intent".to_string(),
+                },
+                FormLinkBindingStatus::Linked,
+                rationale.to_string(),
+            ),
+        ));
+    }
+    if !declares(2) {
+        implied.push((
+            None,
+            None,
+            (
+                FormVmOperationKind::ConstituteTask {
+                    binding: "taskframe.workflow-constitution".to_string(),
+                },
+                FormLinkBindingStatus::Linked,
+                rationale.to_string(),
+            ),
+        ));
+    }
+    implied
+}
+
+fn implied_pattern_name(kind: &FormVmOperationKind) -> String {
+    match kind {
+        FormVmOperationKind::DetermineGraph { .. } => "graphframe.determine".to_string(),
+        FormVmOperationKind::ConstituteTask { .. } => "taskframe.constitute".to_string(),
+        _ => "implied".to_string(),
     }
 }
 

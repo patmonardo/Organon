@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use gds::form::{ApplicationForm, Context, FormShape, Morph, ProgramSpec, Shape, Specification};
-use gds::projection::eval::{FormEvalRequest, FormEvaluator};
+use gds::form::{FormEvalRequest, FormEvaluator};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("== Form Applications Expository ==");

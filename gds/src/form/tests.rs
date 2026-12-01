@@ -1,0 +1,545 @@
+//! Form Server tests: evaluation, runs through the triad, judgment.
+
+use super::*;
+use crate::form::{FormRequest, FormServer};
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use serde_json::json;
+
+use crate::form::{
+    ApplicationForm, Context, FormShape, Morph, ProgramSpec, PureFormOp, PureFormVmPhase, Shape,
+    Specification,
+};
+use crate::types::catalog::GraphCatalog;
+use crate::types::catalog::InMemoryGraphCatalog;
+use crate::types::graph_store::DefaultGraphStore;
+use crate::types::random::RandomGraphConfig;
+
+struct TestEvidenceProvider;
+
+impl crate::form::FormEvidenceProvider for TestEvidenceProvider {
+    fn collect(
+        &self,
+        request: &crate::form::FormEvidenceCollectionRequest,
+    ) -> Result<Vec<crate::form::FormVmEvidenceRef>, String> {
+        let job_id = request
+            .task_job_id
+            .as_deref()
+            .ok_or_else(|| "test evidence requires a task job".to_string())?;
+        Ok(vec![crate::form::FormVmEvidenceRef::new(
+            "dataset_artifact",
+            format!("dataset://form-runs/{}/{job_id}", request.run_id.as_str()),
+        )])
+    }
+}
+
+fn sample_program() -> ProgramSpec {
+    ProgramSpec {
+        form: FormShape::new(
+            Shape::default(),
+            Context::new(vec![], vec![], "kernel".to_string(), vec![]),
+            Morph::new(vec!["base.normalize".to_string()]),
+        ),
+        gdsl: Specification {
+            name: "gdsl.core".to_string(),
+            version: Some("0.1.0".to_string()),
+            attributes: HashMap::new(),
+        },
+        sdsl: vec![],
+        application_forms: vec![ApplicationForm {
+            name: "centrality".to_string(),
+            domain: "graph-ml".to_string(),
+            features: vec!["feature.centrality".to_string()],
+            patterns: vec!["algo.pagerank".to_string()],
+            specifications: HashMap::new(),
+        }],
+        selected_forms: vec!["centrality".to_string()],
+    }
+}
+
+#[test]
+fn evaluator_preserves_organon_application_form_identity() {
+    let program = ProgramSpec {
+        form: FormShape::new(
+            Shape::default(),
+            Context::new(vec![], vec![], "kernel".to_string(), vec![]),
+            Morph::new(vec!["base.normalize".to_string()]),
+        ),
+        gdsl: Specification::new("form.organon".to_string(), None, HashMap::new()),
+        sdsl: vec![],
+        application_forms: vec![ApplicationForm::organon()],
+        selected_forms: vec!["organon".to_string()],
+    };
+
+    let result = FormEvaluator::new()
+        .evaluate(FormEvalRequest::new(program))
+        .expect("Organon Form evaluation should succeed");
+
+    assert_eq!(result.plan.selected_forms, vec!["organon"]);
+    assert_eq!(result.contract.selected_forms, vec!["organon"]);
+    assert_eq!(
+        result.plan.patterns,
+        vec![
+            "base.normalize",
+            "graphframe.determine",
+            "taskframe.constitute",
+            "dataset.evidence",
+            "form.return",
+        ]
+    );
+    assert_eq!(result.pre_eval.given_forms.len(), 1);
+    assert_eq!(result.pre_eval.given_forms[0].application_form, "organon");
+    assert_eq!(
+        result.pre_eval.given_forms[0].monadic_evaluation,
+        MonadicEvaluationState::Pending
+    );
+    assert_eq!(
+        result.vm_trace.entries.first().map(|entry| entry.phase),
+        Some(PureFormVmPhase::Loaded)
+    );
+    assert!(result.vm_trace.entries.iter().any(|entry| {
+        entry.operation == PureFormOp::ProjectApplicationForm("organon".to_string())
+    }));
+    assert_eq!(
+        result.vm_trace.entries.last().map(|entry| entry.phase),
+        Some(PureFormVmPhase::ReturnedToEval)
+    );
+}
+
+#[test]
+fn evaluates_program_into_plan_and_contract() {
+    let evaluator = FormEvaluator::new();
+    let result = evaluator
+        .evaluate(FormEvalRequest::new(sample_program()))
+        .expect("evaluation should succeed");
+
+    assert_eq!(
+        result.plan.patterns,
+        vec!["base.normalize", "algo.pagerank"]
+    );
+    assert_eq!(result.contract.selected_forms, vec!["centrality"]);
+    assert_eq!(result.pre_eval.given_forms.len(), 1);
+    assert_eq!(
+        result.pre_eval.given_forms[0].effect_entity,
+        "entity::centrality"
+    );
+    assert_eq!(
+        result.pre_eval.given_forms[0].monadic_evaluation,
+        MonadicEvaluationState::Pending
+    );
+}
+
+#[test]
+fn round_trips_contract_to_program_spec() {
+    let program = sample_program();
+    let contract = FormContract::from_program_spec(&program);
+    let rebuilt = contract.into_program_spec();
+
+    assert_eq!(program, rebuilt);
+}
+
+#[test]
+fn a_form_naming_graph_operators_runs_them_through_the_triad() {
+    let server = FormServer::new();
+    let mut request = FormRequest::new(sample_program(), "form-test");
+    request.default_input = json!({"graphName": "world"});
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set(
+        "world",
+        Arc::new(
+            DefaultGraphStore::random(&RandomGraphConfig::seeded(84))
+                .expect("random graph should build"),
+        ),
+    );
+
+    let print = server.run(request, catalog).expect("the Form should run");
+
+    assert_eq!(print.eval.patterns, vec!["base.normalize", "algo.pagerank"]);
+    let implied = print
+        .linked_form
+        .link_report
+        .bindings
+        .iter()
+        .filter(|binding| binding.rationale.starts_with("Implied"))
+        .map(|binding| binding.pattern.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        implied,
+        vec!["graphframe.determine", "taskframe.constitute"]
+    );
+    assert_eq!(print.apply.skipped, vec!["base.normalize"]);
+    assert_eq!(print.apply.executed.len(), 1);
+    assert_eq!(print.apply.executed[0].op, "pagerank");
+    assert_eq!(print.apply.executed[0].binding, crate::form::TASK_BINDING);
+    assert!(print.apply.failed.is_empty());
+    let receipt = print.task_job_receipt.as_ref().expect("a Task receipt");
+    assert!(receipt.succeeded, "{:?}", receipt.error);
+    assert_eq!(
+        print.evaluation_slot.state,
+        MonadicEvaluationState::Succeeded
+    );
+    assert_eq!(
+        print.organic_unity.status,
+        crate::form::OrganicUnityStatus::Coherent
+    );
+    assert!(print.ok);
+    let managed = server
+        .inspect_run(&print.run_report.run_id)
+        .expect("completed Form run should be registered");
+    assert_eq!(managed.linked_form_id, print.linked_form.form_id);
+    assert_eq!(
+        server.inspect_run_report(&print.run_report.run_id),
+        Some(print.run_report)
+    );
+}
+
+#[test]
+fn a_form_without_its_graph_is_refused_before_anything_runs() {
+    let error = FormServer::new()
+        .run(
+            FormRequest::new(sample_program(), "form-test"),
+            Arc::new(InMemoryGraphCatalog::new()),
+        )
+        .unwrap_err();
+
+    assert!(error.to_string().contains("graphName"));
+}
+
+#[test]
+fn organon_form_executes_once_through_task_daemon_and_returns_receipt() {
+    let program = ProgramSpec::new(
+        FormShape::new(
+            Shape::default(),
+            Context::default(),
+            Morph::new(vec!["algo.pagerank".to_string()]),
+        ),
+        Specification::new("form.organon".to_string(), None, HashMap::new()),
+        vec![],
+        vec![ApplicationForm::organon()],
+        vec!["organon".to_string()],
+    );
+    let mut request = FormRequest::new(program, "form-test");
+    request.default_input = json!({"graphName": "organon-runtime"});
+
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set(
+        "organon-runtime",
+        Arc::new(
+            DefaultGraphStore::random(&RandomGraphConfig::seeded(84))
+                .expect("random graph should build"),
+        ),
+    );
+
+    let print = FormServer::new()
+        .with_evidence_provider(Arc::new(TestEvidenceProvider))
+        .run(request, catalog)
+        .expect("Organon Form should execute through task daemon");
+
+    let receipt = print
+        .task_job_receipt
+        .as_ref()
+        .expect("TaskJob receipt should be returned");
+    assert!(receipt.succeeded, "task failed: {:?}", receipt.error);
+    assert_eq!(receipt.calls.len(), 1);
+    assert_eq!(print.apply.executed.len(), 1);
+    assert_eq!(print.apply.executed[0].binding, crate::form::TASK_BINDING);
+    assert_eq!(print.run_report.task_jobs, vec![receipt.job_id.clone()]);
+    let return_judgment = print
+        .run_report
+        .return_judgment
+        .as_ref()
+        .expect("returned Organon Form should include a return judgment");
+    assert!(return_judgment.satisfied);
+    assert!(return_judgment.missing_evidence_kinds.is_empty());
+    assert!(print.run_report.return_contract.is_some());
+    assert!(print.run_report.evidence_records.iter().any(|evidence| {
+        evidence.kind == "task_job"
+            && evidence.authority == crate::form::FormEvidenceAuthority::TaskDaemon
+            && evidence.status == crate::form::FormEvidenceStatus::Observed
+            && !evidence.body_embedded
+    }));
+    assert!(print.vm_lifecycle.events.iter().any(|event| matches!(
+        &event.event,
+        crate::form::FormVmLifecycleEventKind::TaskJobObserved { job_id, state }
+            if job_id == &receipt.job_id && state == "succeeded"
+    )));
+    assert!(print.run_report.evidence_records.iter().any(|evidence| {
+        evidence.kind == "task_component_count"
+            && evidence.authority == crate::form::FormEvidenceAuthority::TaskDaemon
+            && evidence.status == crate::form::FormEvidenceStatus::Observed
+    }));
+    assert!(print.run_report.evidence_records.iter().any(|evidence| {
+        evidence.kind == "evidence_contract"
+            && evidence.authority == crate::form::FormEvidenceAuthority::Dataset
+            && evidence.status == crate::form::FormEvidenceStatus::Declared
+    }));
+    assert!(print.run_report.evidence_records.iter().any(|evidence| {
+        evidence.kind == "dataset_artifact"
+            && evidence.authority == crate::form::FormEvidenceAuthority::Dataset
+            && evidence.status == crate::form::FormEvidenceStatus::Observed
+            && evidence.reference.starts_with("dataset://form-runs/")
+            && !evidence.body_embedded
+    }));
+    assert!(print
+        .operation_receipts
+        .iter()
+        .any(|operation| operation.operation == "execute_task"
+            && operation.status == crate::form::FormVmOperationStatus::Executed));
+}
+
+#[test]
+fn organic_unity_check_reports_coherent_when_all_constraints_hold() {
+    let eval = crate::form::FormEvalPrint {
+        selected_forms: vec!["centrality".to_string()],
+        patterns: vec!["algo.pagerank".to_string()],
+    };
+
+    let apply = crate::form::FormApplyPrint {
+        executed: vec![crate::form::FormExecution {
+            pattern: "algo.pagerank".to_string(),
+            op: "pagerank".to_string(),
+            binding: crate::form::TASK_BINDING.to_string(),
+            response: json!({"ok": true}),
+        }],
+        failed: vec![],
+        skipped: vec![],
+    };
+
+    let pre_eval = FormPreEvalTrace {
+        given_forms: vec![GivenFormSevenFoldTrace {
+            application_form: "centrality".to_string(),
+            principle_shape: "principle.shape".to_string(),
+            principle_context: "principle.context".to_string(),
+            principle_morph: "principle.morph".to_string(),
+            effect_entity: "entity::centrality".to_string(),
+            effect_property: "property::centrality".to_string(),
+            effect_aspect: "aspect::dataset://appearance/main".to_string(),
+            monadic_evaluation: MonadicEvaluationState::Succeeded,
+        }],
+    };
+
+    let report = crate::form::OrganicUnityReport::evaluate(
+        &eval,
+        &apply,
+        &pre_eval,
+        &MonadicEvaluationSlot {
+            state: MonadicEvaluationState::Succeeded,
+        },
+        true,
+    );
+
+    assert_eq!(report.status, crate::form::OrganicUnityStatus::Coherent);
+    assert!(report.reasons.is_empty());
+}
+
+#[test]
+fn operators_name_their_shell_components() {
+    use crate::form::operator_component;
+
+    assert_eq!(operator_component("algo.pagerank"), "pagerank");
+    assert_eq!(operator_component("algorithm.leiden"), "leiden");
+    assert_eq!(operator_component("applications.algorithms.knn"), "knn");
+    assert_eq!(
+        operator_component("procedure.node_classification.train"),
+        "node_classification.train"
+    );
+}
+
+#[test]
+fn a_session_runs_its_forms_on_the_projection_worlds_graph() {
+    let projection = crate::form::RootProjectionContext::new("proj-1", "world_graph", "root-agent");
+    let session = crate::form::FormSession::new(projection, "single-agent-a");
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set(
+        "world_graph",
+        Arc::new(
+            DefaultGraphStore::random(&RandomGraphConfig::seeded(85))
+                .expect("random graph should build"),
+        ),
+    );
+
+    let print = FormServer::new()
+        .run_in_session(&session, sample_program(), catalog)
+        .expect("session execution should complete");
+
+    assert_eq!(print.apply.executed.len(), 1);
+    assert_eq!(print.task_job_receipt.unwrap().owner, "single-agent-a");
+}
+
+/// Two groups of six Nodes, each group fully linked, labelled by `cluster`.
+fn clustered_store() -> Arc<DefaultGraphStore> {
+    use crate::collections::dataframe::TableBuilder;
+    use crate::collections::dataset::base_frame::graph_source::{
+        GraphSources, LinkSource, NodeSource,
+    };
+    use crate::types::graph_store::GraphSnapshotIdentity;
+
+    const GROUP: usize = 6;
+    let ids = (0..2 * GROUP)
+        .map(|i| format!("node-{i:02}"))
+        .collect::<Vec<_>>();
+    let clusters = (0..ids.len())
+        .map(|i| (i / GROUP) as i64)
+        .collect::<Vec<_>>();
+    let nodes = TableBuilder::new()
+        .with_string_column("id", &ids)
+        .with_i64_column("cluster", &clusters)
+        .build()
+        .unwrap();
+    let (mut link_ids, mut sources, mut targets) = (Vec::new(), Vec::new(), Vec::new());
+    for (source, id) in ids.iter().enumerate() {
+        let start = source / GROUP * GROUP;
+        for offset in 1..GROUP {
+            let target = start + (source + offset) % GROUP;
+            link_ids.push(format!("{source}-{target}"));
+            sources.push(id.clone());
+            targets.push(ids[target].clone());
+        }
+    }
+    let links = TableBuilder::new()
+        .with_string_column("id", &link_ids)
+        .with_string_column("source", &sources)
+        .with_string_column("target", &targets)
+        .build()
+        .unwrap();
+    GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy()).unwrap(),
+        LinkSource::from_lazy(links.lazy()).unwrap(),
+    )
+    .collect_graph_store(GraphSnapshotIdentity::new("clusters", "test", 0))
+    .unwrap()
+    .store()
+}
+
+#[test]
+fn form_report_agrees_with_the_job_receipt_call_by_call() {
+    use crate::procedures::pipelines::{
+        AnyMap, LocalPipelinesProcedureFacade, PipelinesProcedureFacade,
+    };
+    use crate::task::ledger::TaskCallOutcome;
+    use crate::types::user::User;
+
+    const OWNER: &str = "form-call-agreement";
+    const PIPELINE: &str = "form-call-agreement-recipe";
+    let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set("clusters", clustered_store());
+
+    let pipelines =
+        LocalPipelinesProcedureFacade::for_graph_catalog(User::from(OWNER), Arc::clone(&catalog));
+    let classification = pipelines.node_classification();
+    classification.create_pipeline(PIPELINE);
+    classification.add_node_property(
+        PIPELINE,
+        "fastRP",
+        serde_json::from_value::<AnyMap>(json!({
+            "mutateProperty": "embedding",
+            "embeddingDimension": 8,
+            "randomSeed": 42,
+        }))
+        .unwrap(),
+    );
+    classification.select_features(PIPELINE, json!(["embedding"]));
+    classification.add_logistic_regression(PIPELINE, AnyMap::new());
+    classification.configure_split(
+        PIPELINE,
+        serde_json::from_value::<AnyMap>(json!({"testFraction": 0.25, "validationFolds": 2}))
+            .unwrap(),
+    );
+
+    let program = ProgramSpec::new(
+        FormShape::new(
+            Shape::default(),
+            Context::default(),
+            Morph::new(vec![
+                "procedure.node_classification.train".into(),
+                "procedure.node_classification.predict".into(),
+                "algo.wcc".into(),
+            ]),
+        ),
+        Specification::new("form.call-agreement".into(), None, HashMap::new()),
+        vec![],
+        vec![ApplicationForm::organon()],
+        vec!["organon".into()],
+    );
+    let mut request = FormRequest::new(program, OWNER);
+    request.default_input = json!({"graphName": "clusters", "concurrency": 1});
+    request.op_inputs = HashMap::from([
+        (
+            "node_classification.train".into(),
+            json!({
+                "pipeline": PIPELINE,
+                "modelName": "form-call-agreement-model",
+                "targetProperty": "cluster",
+                "metrics": ["ACCURACY"],
+                "randomSeed": 42,
+                "concurrency": 1,
+            }),
+        ),
+        (
+            "node_classification.predict".into(),
+            json!({"modelName": "no-such-model", "concurrency": 1}),
+        ),
+    ]);
+
+    let print = FormServer::new()
+        .run(request, catalog)
+        .expect("the Form should return even when a call fails");
+
+    let receipt = print
+        .task_job_receipt
+        .as_ref()
+        .expect("the Task receipt should be returned");
+    assert_eq!(receipt.state, "failed");
+    let outcomes = receipt
+        .calls
+        .iter()
+        .map(|call| (call.component.as_str(), call.outcome))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        outcomes,
+        vec![
+            ("node_classification.train", TaskCallOutcome::Completed),
+            ("node_classification.predict", TaskCallOutcome::Failed),
+            ("wcc", TaskCallOutcome::Skipped),
+        ]
+    );
+
+    let executed = print
+        .apply
+        .executed
+        .iter()
+        .map(|execution| {
+            (
+                execution.op.as_str(),
+                execution.response["outcome"].as_str(),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        executed,
+        vec![
+            ("node_classification.train", Some("completed")),
+            ("node_classification.predict", Some("failed")),
+        ]
+    );
+    let failed = print
+        .apply
+        .failed
+        .iter()
+        .map(|failure| failure.op.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(failed, vec!["node_classification.predict"]);
+    assert_eq!(print.apply.skipped, vec!["algo.wcc"]);
+    assert_eq!(
+        print.apply.failed[0].response["detail"].as_str(),
+        receipt.error.as_deref()
+    );
+    let judgment = print
+        .run_report
+        .return_judgment
+        .as_ref()
+        .expect("a failed run is still judged");
+    assert!(!judgment.satisfied);
+}

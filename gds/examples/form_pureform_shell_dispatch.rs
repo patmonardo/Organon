@@ -109,26 +109,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .and_then(|row| row.get("op"))
         .and_then(Value::as_str)
         .unwrap_or("none");
-    let bus_receipt = proof
+    let task_call = proof
         .get("programForm")
-        .and_then(|v| v.get("apply"))
-        .and_then(|v| v.get("executed"))
+        .and_then(|v| v.get("task_job_receipt"))
+        .and_then(|receipt| receipt.get("calls"))
         .and_then(Value::as_array)
-        .and_then(|rows| rows.first())
-        .and_then(|row| row.get("response"))
-        .and_then(|response| response.get("busReceipt"))
-        .ok_or("programForm.apply execution busReceipt missing")?;
-    let bus_service = bus_receipt
-        .get("service")
+        .and_then(|calls| calls.first())
+        .ok_or("programForm.task_job_receipt has no Shell call")?;
+    let shell_component = task_call
+        .get("component")
         .and_then(Value::as_str)
-        .ok_or("busReceipt.service missing")?;
-    let bus_runtime = bus_receipt
-        .get("runtime")
+        .ok_or("Shell call component missing")?;
+    let shell_outcome = task_call
+        .get("outcome")
         .and_then(Value::as_str)
-        .ok_or("busReceipt.runtime missing")?;
+        .ok_or("Shell call outcome missing")?;
 
-    if bus_service != "form.shell" || bus_runtime != "ShellProcedureEvaluator" {
-        return Err("PageRank did not execute through the canonical Form Bus Nexus".into());
+    if shell_component != "pagerank" || shell_outcome != "completed" {
+        return Err("PageRank did not complete as a Shell call in a TaskDaemon job".into());
     }
 
     let summary = format!(
@@ -139,8 +137,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
          capability_persistent={capability_persistent}\n\
          application_form_count={application_form_count}\n\
          executed_op={executed_op}\n\
-         bus_service={bus_service}\n\
-         bus_runtime={bus_runtime}\n\
+         shell_component={shell_component}\n\
+         shell_outcome={shell_outcome}\n\
             shell_role=job_dispatcher\n\
             shell_view=job_manager\n\
             shell_surface=resident_empirical_mediation\n\

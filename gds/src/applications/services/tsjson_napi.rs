@@ -7,7 +7,7 @@ use crate::applications::services::graph_store_dispatch;
 use crate::applications::services::tsjson_support::{err, ok, parse_facade_context};
 use crate::core::User;
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::projection::eval::form::{ProgramFormApi, ProgramFormRequest};
+use crate::form::{FormRequest, FormServer};
 use crate::types::graph_store::GraphStore;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -422,13 +422,8 @@ fn handle_form_eval(request: &Value) -> Value {
         Err(message) => return err(&ctx.op, "FORM_PROGRAM_ERROR", message),
     };
 
-    let mut form_request = ProgramFormRequest::for_agent_framework(program, ctx.user.username());
+    let mut form_request = FormRequest::new(program, ctx.user.username());
     form_request.execution_mode = parse_execution_mode(request);
-    form_request.fail_fast = request
-        .get("failFast")
-        .or_else(|| request.get("fail_fast"))
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
     form_request.default_input = serde_json::json!({
         "graphName": graph_name,
         "databaseId": request.get("databaseId").cloned().unwrap_or(Value::Null),
@@ -442,8 +437,7 @@ fn handle_form_eval(request: &Value) -> Value {
         Err(message) => return err(&ctx.op, "INVALID_REQUEST", message),
     };
 
-    let api = ProgramFormApi::new();
-    let print = match api.evaluate_apply_print(form_request, ctx.catalog.clone()) {
+    let print = match FormServer::new().run(form_request, ctx.catalog.clone()) {
         Ok(result) => result,
         Err(error) => {
             return err(
@@ -482,7 +476,7 @@ fn handle_form_eval(request: &Value) -> Value {
             "graphName": graph_name,
             "outputGraphName": output_graph_name,
             "persistedOutputGraph": false,
-            "operator": "program_form.evaluate_apply_print",
+            "operator": "form_server.run",
             "nodeCount": node_count,
             "relationshipCount": relationship_count,
             "proof": proof,
@@ -576,6 +570,12 @@ mod tests {
         let user = TsjsonUser::new(username.to_string(), is_admin);
         let db = DatabaseId::new(database_id);
         TSJSON_CATALOG_SERVICE.clone().graph_catalog(&user, &db)
+    }
+
+    /// Give a Form request the graph it names; a Form refuses to run without it.
+    fn seed_form_graph(graph_name: &str) {
+        let store = DefaultGraphStore::random(&RandomGraphConfig::seeded(31)).unwrap();
+        test_catalog("alice", true, "db1").set(graph_name, Arc::new(store));
     }
 
     #[test]
@@ -756,6 +756,7 @@ mod tests {
 
     #[test]
     fn invoke_form_eval_with_store_contract_and_ontology_image_hooks() {
+        seed_form_graph("hook-graph");
         let request = serde_json::json!({
             "facade": "form_eval",
             "op": "evaluate",
@@ -934,6 +935,7 @@ mod tests {
 
     #[test]
     fn invoke_form_eval_accepts_given_form_alias() {
+        seed_form_graph("given-form-graph");
         let request = serde_json::json!({
             "facade": "form_eval",
             "op": "evaluate",
@@ -975,6 +977,7 @@ mod tests {
 
     #[test]
     fn invoke_form_eval_accepts_pureform_component_aliases() {
+        seed_form_graph("pureform-components-graph");
         let request = serde_json::json!({
             "facade": "form_eval",
             "op": "evaluate",

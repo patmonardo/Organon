@@ -170,7 +170,9 @@ Whether "Knowledge pole" means this observational side is a question for the aut
 ## Acceptance checks
 
 - `projection/eval/form` contains no Form logic of its own, only execution through `form/`.
+  **Met in slice 3.**
 - Shell algorithm Components execute through Eval/Algorithm specs, with no `*Facade` calls.
+  **Met in slice 2.**
 - Shell and Task import nothing from GraphFrame or Form.
 - `procedures` imports nothing from `applications`.
 - One GraphFrame compilation path and one TaskFrame constitution path; Form translates
@@ -284,6 +286,36 @@ Known gaps after slice 2, all on the spec side: Stream and Stats return the same
 output; specs have no memory estimate and no Write that writes; `louvain`, `scc`, `wcc`
 and `spanning_tree` declare `MutateNodeProperty` without implementing it; config naming
 is mixed (snake_case for most, camelCase for FastRP and Node2Vec, aliases for BFS).
+
+### Slice 3 (2026-12-01): Form at the root
+
+- **Moved into `form/`** (with `git mv`): `projection/eval/form/concept.rs` →
+  `form/evaluation.rs`; `judgement.rs` → `form/service.rs`; `mediation.rs` →
+  `form/judgment.rs`; `applications/form/runtime.rs` → `form/runtime.rs`; the evidence
+  provider trait → `form/evidence.rs` (the outward JSON `compose` stays in
+  `applications/form/evidence.rs`). The old Eval/Form tests are `form/tests.rs`.
+- **Renamed**: `ProgramFormApi` → `FormServer` (`evaluate_apply_print` → `run`),
+  `ProgramFormRequest` → `FormRequest::new(program, username)`, `ProgramFormPrint` →
+  `FormPrint`, `FormProgramError` → `FormServerError`, `ProgramFormApplyPrint` →
+  `FormApplyPrint` (executions carry `binding`, always `graph_task_daemon`),
+  `ProgramFormSession` → `FormSession`, `apply_task_job_receipt` → `judge_operators`,
+  `OrganicUnityCheck::evaluate` → `OrganicUnityReport::evaluate`.
+- **Removed**: the `ExecuteSpec`/`DirectCompute` apply backends with their spec and
+  direct-dispatch paths, `fail_fast`, the agent/public session split (it chose a backend),
+  and `applications/form/bus_nexus.rs`. The organic-unity rule about spec-driven
+  provenance went with the backends; every other rule is unchanged.
+- **One execution path**: the linker implies the triad. A Form naming runnable operators
+  (algorithm operators, `procedure.<component>`) without declaring
+  `graphframe.determine`/`taskframe.constitute` gets `DetermineGraph`, `ConstituteTask`
+  and `ExecuteTask` operations; the link report records them with the rationale
+  "Implied: the Form names graph operators...". Such a Form now needs `graphName` and the
+  graph, and is refused at runtime preparation without them; before, its operators ran
+  and failed one by one.
+- **Eval/Form** (`projection/eval/form/mod.rs`) is a 40-line `FormExecutor` that calls
+  `FormServer::run`, as Eval/Algorithm's executor calls a spec.
+- TS-JSON `form_eval` runs `FormServer`; its tests now place the graph a Form names in
+  the catalog. `form_pureform_shell_dispatch` checks the Task receipt's PageRank call
+  instead of the bus receipt.
 
 ## Related
 

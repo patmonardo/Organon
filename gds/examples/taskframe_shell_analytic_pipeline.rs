@@ -17,13 +17,12 @@ use std::sync::Arc;
 use gds::collections::dataframe::TableBuilder;
 use gds::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
 use gds::form::{
-    ApplicationForm, Context, FormShape, FormTerminalDisposition, Morph, ProgramSpec, Shape,
-    Specification,
+    ApplicationForm, Context, FormRequest, FormServer, FormServerError, FormShape,
+    FormTerminalDisposition, Morph, ProgramSpec, Shape, Specification,
 };
 use gds::procedures::pipelines::{
     AnyMap, LocalPipelinesProcedureFacade, NodeClassificationStreamResult, PipelinesProcedureFacade,
 };
-use gds::projection::eval::form::{FormProgramError, ProgramFormApi, ProgramFormRequest};
 use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
 use gds::types::graph::OriginalNodeId;
 use gds::types::graph_store::{GraphSnapshotIdentity, GraphStore};
@@ -85,7 +84,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         vec![ApplicationForm::organon()],
         vec!["organon".into()],
     );
-    let mut request = ProgramFormRequest::for_agent_framework(program, OWNER);
+    let mut request = FormRequest::new(program, OWNER);
     request.default_input = json!({"graphName": GRAPH, "concurrency": 1});
     request.op_inputs = HashMap::from([
         (
@@ -109,11 +108,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ),
     ]);
 
-    let form_server = ProgramFormApi::new();
+    let form_server = FormServer::new();
     println!("\n1. Can the Form act without its graph?");
     let empty_catalog = Arc::new(InMemoryGraphCatalog::new());
-    match form_server.evaluate_apply_print(request.clone(), empty_catalog) {
-        Err(FormProgramError::Runtime(reason))
+    match form_server.run(request.clone(), empty_catalog) {
+        Err(FormServerError::Runtime(reason))
             if reason.contains(&format!("graph `{GRAPH}` was not found for FormVM")) =>
         {
             println!("  Runtime preparation refused the request. {reason}");
@@ -123,7 +122,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     println!("\n2. Run the same Form with its graph available.");
-    let returned = form_server.evaluate_apply_print(request, Arc::clone(&graphs))?;
+    let returned = form_server.run(request, Arc::clone(&graphs))?;
     let task = returned
         .task_job_receipt
         .as_ref()
