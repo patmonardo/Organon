@@ -44,9 +44,11 @@ pub struct DeltaSteppingConfig {
     pub weight_property: Option<String>,
 
     /// Delta parameter for binning strategy
+    #[serde(default = "default_delta")]
     pub delta: f64,
 
     /// Concurrency level for parallel processing
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Optional relationship types to include (empty means all types)
@@ -58,12 +60,20 @@ pub struct DeltaSteppingConfig {
     pub direction: String,
 }
 
+fn default_delta() -> f64 {
+    2.0
+}
+
+fn default_concurrency() -> usize {
+    4
+}
+
 impl Default for DeltaSteppingConfig {
     fn default() -> Self {
         Self {
             source_node: MappedNodeId::ZERO,
             weight_property: None,
-            delta: 1.0,
+            delta: default_delta(),
             concurrency: 4,
             relationship_types: vec![],
             direction: DeltaDirection::Outgoing.as_str().to_string(),
@@ -370,7 +380,7 @@ mod tests {
         let config = DeltaSteppingConfig::default();
         assert_eq!(config.source_node, MappedNodeId::ZERO);
         assert_eq!(config.weight_property, None);
-        assert_eq!(config.delta, 1.0);
+        assert_eq!(config.delta, 2.0);
         assert_eq!(config.concurrency, 4);
     }
 
@@ -493,7 +503,7 @@ mod tests {
         // Test that we can create a config
         let config = DeltaSteppingConfig::default();
         assert_eq!(config.source_node, MappedNodeId::ZERO);
-        assert_eq!(config.delta, 1.0);
+        assert_eq!(config.delta, 2.0);
     }
 
     #[test]

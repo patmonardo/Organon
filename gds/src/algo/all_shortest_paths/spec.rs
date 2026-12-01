@@ -33,12 +33,13 @@ use super::{AlgorithmType, AllShortestPathsStorageRuntime, ShortestPathResult};
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AllShortestPathsConfig {
     /// Algorithm type (weighted vs unweighted)
-    #[serde(alias = "algorithmType")]
+    #[serde(default = "default_algorithm_type", alias = "algorithmType")]
     pub algorithm_type: AlgorithmType,
     /// Number of parallel workers
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Whether to stream results (avoid O(V²) memory)
-    #[serde(alias = "streamResults")]
+    #[serde(default = "default_true", alias = "streamResults")]
     pub stream_results: bool,
     /// Maximum number of results to return (for memory control)
     #[serde(alias = "maxResults")]
@@ -63,11 +64,23 @@ pub struct AllShortestPathsConfig {
     pub weight_property: Option<String>,
 }
 
+fn default_algorithm_type() -> AlgorithmType {
+    AlgorithmType::Unweighted
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_concurrency() -> usize {
+    4
+}
+
 impl Default for AllShortestPathsConfig {
     fn default() -> Self {
         Self {
             algorithm_type: AlgorithmType::Unweighted,
-            concurrency: num_cpus::get(),
+            concurrency: default_concurrency(),
             stream_results: true,
             max_results: None,
             relationship_types: vec![],

@@ -36,7 +36,7 @@ pub struct DijkstraConfig {
     pub source_node: MappedNodeId,
 
     /// Target nodes (empty = all targets, single = single target, multiple = many targets)
-    #[serde(alias = "targetNodes")]
+    #[serde(default = "Vec::new", alias = "targetNodes")]
     pub target_nodes: Vec<MappedNodeId>,
 
     /// Relationship property used as edge weight.
@@ -50,14 +50,15 @@ pub struct DijkstraConfig {
     pub weight_property: Option<String>,
 
     /// Whether to track relationship IDs
-    #[serde(alias = "trackRelationships")]
+    #[serde(default = "default_false", alias = "trackRelationships")]
     pub track_relationships: bool,
 
     /// Concurrency level for parallel processing
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Whether to use heuristic function (for A* behavior)
-    #[serde(alias = "useHeuristic")]
+    #[serde(default = "default_false", alias = "useHeuristic")]
     pub use_heuristic: bool,
 
     /// Optional relationship types to include (empty means all types)
@@ -68,6 +69,14 @@ pub struct DijkstraConfig {
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "DijkstraDirection::default_as_str")]
     pub direction: String,
+}
+
+fn default_false() -> bool {
+    false
+}
+
+fn default_concurrency() -> usize {
+    4
 }
 
 impl Default for DijkstraConfig {

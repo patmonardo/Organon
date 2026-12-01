@@ -348,27 +348,22 @@ mod tests {
     }
 
     /// Without a named weight property every relationship costs 1.0, so the
-    /// path from a to d costs 3.0, its number of hops.
+    /// path from a to d costs 3.0, its number of hops. Only the source (and
+    /// target) is given; every other setting has a default.
     #[test]
     fn path_algorithms_run_unweighted_on_a_graph_without_weights() {
         let graph = weightless_chain();
         let runs = [
             (
                 "dijkstra",
-                serde_json::json!({"source_node": 0, "target_nodes": [3], "track_relationships": false, "concurrency": 1, "use_heuristic": false}),
+                serde_json::json!({"sourceNode": 0, "targetNodes": [3]}),
             ),
             (
                 "yens",
-                serde_json::json!({"source_node": 0, "target_node": 3, "k": 1, "track_relationships": false, "concurrency": 1}),
+                serde_json::json!({"sourceNode": 0, "targetNode": 3}),
             ),
-            (
-                "bellman_ford",
-                serde_json::json!({"source_node": 0, "track_negative_cycles": false, "track_paths": true, "concurrency": 1}),
-            ),
-            (
-                "delta_stepping",
-                serde_json::json!({"source_node": 0, "delta": 1.0, "concurrency": 1}),
-            ),
+            ("bellman_ford", serde_json::json!({"sourceNode": 0})),
+            ("delta_stepping", serde_json::json!({"sourceNode": 0})),
         ];
         for (name, config) in runs {
             let run = algorithm(name)

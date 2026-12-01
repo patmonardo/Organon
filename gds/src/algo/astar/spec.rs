@@ -46,6 +46,7 @@ pub struct AStarConfig {
     #[serde(alias = "longitudeProperty")]
     pub longitude_property: String,
     /// Concurrency level
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
     #[serde(default)]
@@ -54,6 +55,10 @@ pub struct AStarConfig {
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "AStarDirection::default_as_str")]
     pub direction: String,
+}
+
+fn default_concurrency() -> usize {
+    4
 }
 
 impl Default for AStarConfig {

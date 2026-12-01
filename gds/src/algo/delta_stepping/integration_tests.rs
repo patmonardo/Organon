@@ -164,7 +164,7 @@ fn test_delta_stepping_focused_macro_integration() {
     // Test that we can create a config
     let config = DeltaSteppingConfig::default();
     assert_eq!(config.source_node, MappedNodeId::ZERO);
-    assert_eq!(config.delta, 1.0);
+    assert_eq!(config.delta, 2.0);
     assert_eq!(config.concurrency, 4);
 }
 

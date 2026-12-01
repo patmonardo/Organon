@@ -37,6 +37,7 @@ pub struct YensConfig {
     #[serde(alias = "targetNode")]
     pub target_node: MappedNodeId,
     /// Number of shortest paths to find (K)
+    #[serde(default = "default_k")]
     pub k: usize,
     /// Property name for relationship weights
     #[serde(
@@ -53,10 +54,23 @@ pub struct YensConfig {
     #[serde(default = "YensConfig::default_direction")]
     pub direction: String,
     /// Whether to track relationships
-    #[serde(alias = "trackRelationships")]
+    #[serde(default = "default_false", alias = "trackRelationships")]
     pub track_relationships: bool,
     /// Concurrency level for parallel processing
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+}
+
+fn default_k() -> usize {
+    1
+}
+
+fn default_false() -> bool {
+    false
+}
+
+fn default_concurrency() -> usize {
+    4
 }
 
 impl Default for YensConfig {
@@ -64,12 +78,12 @@ impl Default for YensConfig {
         Self {
             source_node: MappedNodeId::ZERO,
             target_node: MappedNodeId::new(1),
-            k: 3,
+            k: default_k(),
             weight_property: None,
             relationship_types: vec![],
             direction: Self::default_direction(),
             track_relationships: false,
-            concurrency: 1,
+            concurrency: default_concurrency(),
         }
     }
 }
@@ -421,12 +435,12 @@ mod tests {
         let config = YensConfig::default();
         assert_eq!(config.source_node, node(0));
         assert_eq!(config.target_node, node(1));
-        assert_eq!(config.k, 3);
+        assert_eq!(config.k, 1);
         assert_eq!(config.weight_property, None);
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.direction, "outgoing");
         assert!(!config.track_relationships);
-        assert_eq!(config.concurrency, 1);
+        assert_eq!(config.concurrency, 4);
     }
 
     #[test]

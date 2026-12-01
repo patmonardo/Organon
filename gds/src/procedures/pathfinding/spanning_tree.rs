@@ -391,7 +391,7 @@ mod tests {
         assert!(builder.config.relationship_types.is_empty());
         assert_eq!(builder.config.direction, "undirected");
         assert_eq!(builder.config.weight_property, "weight");
-        assert_eq!(builder.config.concurrency, 1);
+        assert_eq!(builder.config.concurrency, 4);
     }
 
     #[test]

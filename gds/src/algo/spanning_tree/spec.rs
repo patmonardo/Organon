@@ -29,10 +29,11 @@ pub struct SpanningTreeConfig {
     pub start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
-    #[serde(alias = "computeMinimum")]
+    #[serde(default = "default_true", alias = "computeMinimum")]
     pub compute_minimum: bool,
 
     /// Concurrency level
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
     #[serde(default, alias = "relationshipTypes")]
@@ -54,12 +55,20 @@ pub struct SpanningTreeConfig {
     pub direction: String,
 }
 
+fn default_true() -> bool {
+    true
+}
+
+fn default_concurrency() -> usize {
+    4
+}
+
 impl Default for SpanningTreeConfig {
     fn default() -> Self {
         Self {
             start_node_id: MappedNodeId::ZERO,
             compute_minimum: true,
-            concurrency: 1,
+            concurrency: default_concurrency(),
             relationship_types: vec![],
             weight_property: Self::default_weight_property(),
             direction: Self::default_direction(),
@@ -426,7 +435,7 @@ mod tests {
 
         assert_eq!(config.start_node_id, mapped(0));
         assert!(config.compute_minimum);
-        assert_eq!(config.concurrency, 1);
+        assert_eq!(config.concurrency, 4);
         assert!(config.relationship_types.is_empty());
         assert_eq!(config.weight_property, "weight");
         assert_eq!(config.direction, "undirected");

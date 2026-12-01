@@ -33,14 +33,15 @@ pub struct BellmanFordConfig {
     pub source_node: MappedNodeId,
 
     /// Whether to track negative cycles
-    #[serde(alias = "trackNegativeCycles")]
+    #[serde(default = "default_true", alias = "trackNegativeCycles")]
     pub track_negative_cycles: bool,
 
     /// Whether to track shortest paths
-    #[serde(alias = "trackPaths")]
+    #[serde(default = "default_true", alias = "trackPaths")]
     pub track_paths: bool,
 
     /// Concurrency level for parallel processing
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Relationship property used as edge weight. Absent means unweighted:
@@ -58,6 +59,14 @@ pub struct BellmanFordConfig {
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "BellmanDirection::default_as_str")]
     pub direction: String,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_concurrency() -> usize {
+    4
 }
 
 impl Default for BellmanFordConfig {
