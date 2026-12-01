@@ -1,0 +1,131 @@
+proc_pathfinding_procedure:
+== Pathfinding Procedure Facade ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/procedures/032-pathfinding-procedure-facade
+
+-- Stage 0: Procedure Boundary --
+doctrine: Application code enters Pathfinding through GraphFacade procedures.
+nodes: 5
+relationships: 5
+persisted: fixtures/procedures/032-pathfinding-procedure-facade/00-graph.txt
+
+-- Stage 1: BFS Stream Mode --
+doctrine: Breadth-first search emits the level-order procedure view.
+bfs row count: 5
+persisted: fixtures/procedures/032-pathfinding-procedure-facade/01-bfs-stream.txt
+
+-- Stage 2: DFS Stream Mode --
+doctrine: Depth-first search emits the branch-first procedure view.
+dfs row count: 5
+persisted: fixtures/procedures/032-pathfinding-procedure-facade/02-dfs-stream.txt
+
+-- Stage 3: Stats Mode --
+doctrine: Stats mode exposes traversal aggregates from the same procedure surface.
+bfs nodes visited: 5
+dfs nodes visited: 5
+persisted: fixtures/procedures/032-pathfinding-procedure-facade/03-stats.txt
+
+-- Stage 4: Estimate Mode --
+doctrine: Memory estimation belongs to the procedure contract and uses traversal graph size.
+bfs memory: 165..198 bytes
+dfs memory: 165..198 bytes
+persisted: fixtures/procedures/032-pathfinding-procedure-facade/04-memory.txt
+manifest: fixtures/procedures/032-pathfinding-procedure-facade/README.txt
+proc_pipeline_fastrp:
+GQL reads Node identities and their known cluster assignments.
+shape: (4, 2)
+┌─────────┬─────────┐
+│ id      ┆ cluster │
+│ ---     ┆ ---     │
+│ str     ┆ i64     │
+╞═════════╪═════════╡
+│ node-00 ┆ 0       │
+│ node-01 ┆ 0       │
+│ node-02 ┆ 0       │
+│ node-03 ┆ 0       │
+└─────────┴─────────┘
+
+Project the Node and Link tables as a graph with 48 nodes and 240 relationships.
+Build the pipeline with one FastRP step and one selected feature.
+Train on ADJACENT Links and reuse that Link scope when predicting.
+Each selected node supplies a 16-value embedding row to logistic regression.
+FastRP embeds the whole graph before the pipeline holds out labels for evaluation.
+Held-out accuracy on this synthetic graph: 1.000
+Stream scores using the trained model, then recover the Dataset node identities.
+  node-00 → cluster 0 Some([0.7408546579060148, 0.25914534209398465])
+  node-23 → cluster 0 Some([0.7475626558317414, 0.2524373441682581])
+  node-46 → cluster 1 Some([0.27852015058314167, 0.7214798494168578])
+The original graph snapshot kept its source properties.
+proc_pipeline_link_prediction:
+Held-out AUCPR: 0.5597627182186006
+INFO: The graph filters used for filtering in prediction is LPGraphStoreFilter { source_node_labels: [NodeLabel(*)], target_node_labels: [NodeLabel(*)], predict_relationship_types: [RelationshipType(KNOWS)], node_property_steps_base_labels: [NodeLabel(*)] }
+node-13 ↔ node-22  0.736
+node-13 ↔ node-21  0.725
+node-14 ↔ node-22  0.722
+node-15 ↔ node-22  0.719
+node-14 ↔ node-21  0.705
+node-15 ↔ node-21  0.703
+node-12 ↔ node-21  0.698
+node-16 ↔ node-22  0.691
+proc_pipeline_node2vec:
+Node2Vec fit 48 vectors with 16 entries each.
+Skip-gram loss by iteration: [116887.3709256482, 109894.99323724282, 108643.74737114168, 108349.62894194803, 107863.61751271997, 107373.45197451083]
+First four coordinates for node-00: [-0.16130390645953363, 0.9025980510601295, 0.05753305094236438, 0.7652061318415398]
+Classifier accuracy on held-out labels in this graph: 1.000
+node-00 → cluster 0
+node-24 → cluster 1
+proc_pipeline_node_regression:
+Held-out RMSE on this graph: 1.0624
+A fresh request scored 48 nodes without the target property.
+node-00 → 4.334
+node-24 → 12.328
+proc_pipelines_nc:
+== Pipelines Node Classification Setup ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/procedures/033-proc-pipelines-nc
+
+[0] Procedure Boundary
+Application code enters node classification through the pipelines facade.
+persisted: fixtures/procedures/033-proc-pipelines-nc/00-facade.txt
+
+[1] Create Pipeline
+The facade creates a named node classification training pipeline in the catalog.
+pipeline name: nc_demo
+persisted: fixtures/procedures/033-proc-pipelines-nc/01-create-pipeline.json
+
+[2] Split Configuration
+Split configuration is normalized into the pipeline's typed config surface.
+test fraction: 0.2
+validation folds: 5
+persisted: fixtures/procedures/033-proc-pipelines-nc/02-configure-split.json
+
+[3] Auto Tuning
+Auto tuning is another catalog mutation on the same pipeline object.
+max trials: 12
+persisted: fixtures/procedures/033-proc-pipelines-nc/03-configure-auto-tuning.json
+
+[4] Node Property Step
+Node property steps are added as explicit pipeline inputs before training.
+added node property step: gds.debug.writeConstantDouble.mutate
+persisted: fixtures/procedures/033-proc-pipelines-nc/04-add-node-property.json
+
+[5] Feature Selection
+Feature selection replaces the feature list used by the training pipeline.
+feature count: 2
+persisted: fixtures/procedures/033-proc-pipelines-nc/05-select-features.json
+
+[6] Training Methods
+Training methods extend the parameter space and mirror the Java facade shape.
+parameter-space methods: logistic regression, random forest, mlp
+persisted: fixtures/procedures/033-proc-pipelines-nc/06-training-methods.json
+
+[7] Train Request Shape
+Training is driven by a raw procedure map; this example records the exact setup.
+would call: facade.node_classification().train("demo-graph", train_request)
+persisted: fixtures/procedures/033-proc-pipelines-nc/07-train-request.json
+
+[8] Prediction Request Shapes
+Stream, mutate, and write all reuse the same model-backed config surface.
+stream request, mutate request, and write request shapes were captured.
+persisted: fixtures/procedures/033-proc-pipelines-nc/08-stream-request.json
+persisted: fixtures/procedures/033-proc-pipelines-nc/09-mutate-request.json
+persisted: fixtures/procedures/033-proc-pipelines-nc/10-write-request.json
+manifest: fixtures/procedures/033-proc-pipelines-nc/README.txt

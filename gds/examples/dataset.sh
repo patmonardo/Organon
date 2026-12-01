@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+group=${1:-mf}
+if (( $# > 1 )); then
+  echo "Usage: $0 [mf|lf|bf|dsl]" >&2
+  exit 2
+fi
+case "$group" in
+  mf|lf|bf|dsl) ;;
+  *)
+    echo "Usage: $0 [mf|lf|bf|dsl]" >&2
+    exit 2
+    ;;
+esac
+
 cd "$(dirname "$0")/../.."
-for f in gds/examples/dataset_bf_*.rs; do
+for f in gds/examples/dataset_${group}_*.rs; do
   name=${f##*/}
   name=${name%.rs}
   echo "$name:"
   cargo run -p gds --example "$name"
-done | tee > gds/examples/dataset_bf.txt 2>&1
+done | tee > "gds/examples/dataset_${group}.txt" 2>&1

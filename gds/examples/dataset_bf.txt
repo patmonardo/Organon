@@ -56,7 +56,7 @@ shape: (0, 3)
 ╞════════╪══════╪═════════════╡
 └────────┴──────┴─────────────┘
 The empty result means no matching relationship. The endpoint Nodes remain in their own file.
-Stored in /tmp/organon-link-crud-c1e4cafa-4dc5-49fe-a542-bc3a60cc5ceb
+Stored in /tmp/organon-link-crud-5b5c302f-7b0f-4fb1-a7ad-f146bd05bbfe
 dataset_bf_link_gql:
 How does a relationship guide inquiry?
 
@@ -107,7 +107,11 @@ The Path Component holds execution state; this RETURN produces columns, not a pa
 dataset_bf_node_gql_crud:
 What does an analytical write leave on disk?
 
-1. CREATE a, then MATCH its title after reopening:
+1. Create an empty Node store on disk: /tmp/organon-gql-crud-6491ec73-2ea6-4589-9704-ba02811bdee2.parquet
+
+2. Insert Node a with title 'first'.
+   MATCH (n) RETURN n.title
+   In memory and after reopening:
 shape: (1, 1)
 ┌───────┐
 │ title │
@@ -116,7 +120,10 @@ shape: (1, 1)
 ╞═══════╡
 │ first │
 └───────┘
-2. UPDATE the title at the same identity:
+
+3. Replace Node a's row, keeping its identity and updating its title.
+   MATCH (n) RETURN n.title
+   In memory and after reopening:
 shape: (1, 1)
 ┌─────────┐
 │ title   │
@@ -125,7 +132,10 @@ shape: (1, 1)
 ╞═════════╡
 │ updated │
 └─────────┘
-3. DELETE a, then MATCH after reopening:
+
+4. Delete Node a; the query now returns no rows.
+   MATCH (n) RETURN n.title
+   In memory and after reopening:
 shape: (0, 1)
 ┌───────┐
 │ title │
@@ -133,15 +143,20 @@ shape: (0, 1)
 │ str   │
 ╞═══════╡
 └───────┘
-Each write saves the current table. The snapshot sequence lives in the lesson output.
-Parquet file: /tmp/organon-gql-crud-6e154bea-b586-458b-8b42-35c6eb0ca9fb.parquet
+
+The file holds the final empty table; earlier states appear in the output.
 dataset_bf_node_gql:
 What makes a row a match?
 
-1. Source: three Document rows, with id / label / title / status.
-   NodeSource holds a lazy plan; declaring a source does not execute a query.
+1. The in-memory source contains three Documents:
+   a: Concurrency (published)
+   b: Pregel      (published)
+   c: Scratch     (draft)
+   The fixture builds DataFrames, then gives GraphSources lazy Node and Link sources.
+   This question matches Nodes only; it does not follow the source Links.
 
-2. MATCH (d:Document {status: 'published'}) RETURN d.id, d.title
+2. Which Documents are published? Return their id and title.
+   MATCH (d:Document {status: 'published'}) RETURN d.id, d.title
 shape: (2, 2)
 ┌─────┬─────────────┐
 │ id  ┆ title       │
@@ -151,9 +166,11 @@ shape: (2, 2)
 │ a   ┆ Concurrency │
 │ b   ┆ Pregel      │
 └─────┴─────────────┘
-Concurrency and Pregel match. RETURN leaves status off the result.
+   Two source Nodes match: a and b. RETURN omits label and status.
+   The result is the BaseFrame's Node appearance, not a change to the source.
 
-3. Internal NodePattern::with_identity selects the source id 'c'.
+3. What are the title and status of the Node with id 'c'?
+   Identity selects c even though its status is draft.
 shape: (1, 2)
 ┌─────────┬────────┐
 │ title   ┆ status │
@@ -162,9 +179,10 @@ shape: (1, 2)
 ╞═════════╪════════╡
 │ Scratch ┆ draft  │
 └─────────┴────────┘
-Constraints select source rows; RETURN defines the result Node's appearance.
+   This time run() returns the result DataFrame directly.
+   Constraints select source rows; RETURN defines the result columns.
 dataset_bf_node_link_properties:
-Dataset saved at /tmp/organon-baseframe-properties-e8e113c6-70ca-49d1-b341-5185dc601731/.frame
+Dataset saved at /tmp/organon-baseframe-properties-1b576e72-be36-4017-a5d1-608782e83bb8/.frame
 bf/node/0000.properties.parquet
 shape: (2, 2)
 ┌─────────────┬──────────┐
@@ -188,7 +206,7 @@ shape: (2, 5)
 bf/link/0000.computation.parquet holds the deferred Link computation.
 bf/path/0000.plan.parquet replayed the saved Node rows.
 dataset_bf_parquet_rows:
-Wrote three rows to /tmp/organon-parquet-18d96d54-51d2-46d8-a4ff-381c5303b5aa.parquet
+Wrote three rows to /tmp/organon-parquet-fd4d1b5b-9f40-4301-967e-c19c16c28462.parquet
 Query: read one row at offset 2, returning only id and title
 Row: [StringOwned("c"), StringOwned("Plan")]
 Polars can push the column selection and slice into the scan; Parquet still reads in column/page units.
@@ -212,9 +230,9 @@ shape: (3, 5)
 │ ---                             ┆ ---         ┆ ---     ┆ ---    ┆ ---   │
 │ str                             ┆ list[str]   ┆ bool    ┆ str    ┆ i64   │
 ╞═════════════════════════════════╪═════════════╪═════════╪════════╪═══════╡
-│ bda80f26-fd2a-49ce-a4ec-2890ad… ┆ ["Feature"] ┆ true    ┆ words  ┆ 2     │
-│ a6b36b1c-1fa9-415a-a881-872333… ┆ ["Feature"] ┆ true    ┆ tags   ┆ 8     │
-│ 4816d21c-a901-4a02-8d64-d05d5e… ┆ ["Feature"] ┆ false   ┆ syntax ┆ 12    │
+│ a6206217-4bbe-490a-b044-d6e382… ┆ ["Feature"] ┆ true    ┆ words  ┆ 2     │
+│ 77675d42-fc72-4a21-82cc-e921ea… ┆ ["Feature"] ┆ true    ┆ tags   ┆ 8     │
+│ 23ba6a9c-ae7c-4071-9fb5-3d569c… ┆ ["Feature"] ┆ false   ┆ syntax ┆ 12    │
 └─────────────────────────────────┴─────────────┴─────────┴────────┴───────┘
 dataset_bf_path_gql:
 1. Start with a tiny data graph of activities and their dependencies.
@@ -311,7 +329,7 @@ shape: (1, 3)
 ╞════════════════╪═════════╪═════════╡
 │ revised tagger ┆ revised ┆ pos     │
 └────────────────┴─────────┴─────────┘
-Deleting the Model alone is refused because its Link remains: source request: node 550dd348-5b79-4abb-87c5-c2a6812a27b5 still has links; detach is required
+Deleting the Model alone is refused because its Link remains: source request: node f010d415-7518-4d67-894c-59b1145eef1e still has links; detach is required
 Read after refusal:
 shape: (1, 3)
 ┌────────────────┬─────────┬─────────┐
@@ -356,7 +374,7 @@ shape: (0, 3)
 │ str   ┆ str  ┆ str     │
 ╞═══════╪══════╪═════════╡
 └───────┴──────┴─────────┘
-Saved tables under /tmp/organon-gql-snapshots-91bf703b-00b8-42ae-89db-33f7e26abe39
+Saved tables under /tmp/organon-gql-snapshots-b77dcd97-51e3-4b36-a505-e1c7638024a8
 These are analytical snapshots. Each pair is saved explicitly, without a database transaction.
 For Component-owned records and stage continuity, see dataset_mf_gql_saved.
 dataset_bf_path_query:

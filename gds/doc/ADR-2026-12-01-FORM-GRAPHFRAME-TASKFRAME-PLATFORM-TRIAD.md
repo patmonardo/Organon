@@ -1,0 +1,202 @@
+# ADR: The Platform Triad Form : GraphFrame : TaskFrame
+
+- Date: 2026-12-01 (revised same day)
+- Status: provisional; author-stated architecture, mostly not yet implemented. Items marked **speculative** are explicit guesses. Items marked **today** describe the code as read on this date.
+- Layer: Agent over Kernel (Kernel/Agent bridge)
+- Target: rationale coherence first; empirical adequacy through examples
+- Invariants: empirical adequacy, reflexive consistency, dialectical mediation
+
+## Statement
+
+The Platform is a Form Server. Its root division is a triad:
+
+| Moment | Role | Home |
+|---|---|---|
+| Form | The Root Frame of GraphFrame and TaskFrame: PureForm principle, ApplicationForms, ProgramSpec, linking, FormVM, run management; later GDSL source | `form/` |
+| GraphFrame | Master graph service and GDSL compiler. Maestro of BaseFrame and LogicFrame. The Graph as a Form in execution | `collections/graphframe/` (home undecided) |
+| TaskFrame | The agential workflow: objective, stages, resources, return contract, job, receipt | `task/` |
+
+Form's logic lives at the root, in `form/`, and not in Eval. GraphFrame dispatches to
+TaskFrame. The **Shell operates within a TaskFrame**: a TaskFrame's program is a Shell
+Component plan.
+
+LogicFrame is the Form in execution, and GraphFrame is more than LogicFrame. As the GDSL
+compiler it spans the three semantic regions of the 2026-11-24 ADR (GQL, ML, OL) and so
+the Dataset Frames beneath them. The compiled program is itself a graph.
+
+The FormVM operation order already follows the triad:
+`DetermineGraph → ConstituteTask → ExecuteTask`.
+
+## Eval: logic in the root, execution in Eval
+
+The pattern is the one Eval/Algorithm already has. The *logic* lives in a spec at the
+root (`algo/*/spec.rs`); Eval is a thin executor that drives specs
+(`ProcedureExecutor` over `AlgorithmSpec`). Eval/Form should follow it: the Form logic
+(ProgramSpec, linking, FormVM, run registry, control, return judgment) lives in `form/`,
+and `projection/eval/form` only drives a Form spec through it, as a peer of
+Eval/Algorithm and Eval/Pipeline.
+
+**Today:** `projection/eval/form/judgement.rs` (791 lines) holds `ProgramFormApi`, the run
+registry wiring, `control_run`, `evaluate_apply_print` and session starts. That logic
+moves to `form/`.
+
+**Speculative:** where the return judgment lives. My lean is `form/`, since it is the
+Form's reflective closure. It could instead stay in the Eval/Form executor.
+
+## Applications
+
+The top-level `applications/` is the Form Server's outward JSON dispatcher. The platform
+supports calling in through several application *types*, and Form is one dispatch type.
+`applications/services/*_dispatch.rs` and the TS-JSON/N-API transports are that front
+end.
+
+`procedures/pipelines/pipeline_applications.rs` is separate. It is inherited from Java
+GDS, it makes sense there, and it stays.
+
+**Today:** `applications/algorithms/machinery` (and `services/logging`) are imported by
+`procedures` (24 + 4 imports), while `applications/algorithms/*` wrappers import
+`procedures` facades (37). So there is a real but narrow dependency cycle between
+`procedures` and the dispatcher tree. `machinery` looks like a library that sits below
+Procedures but lives under `applications/`. I have not confirmed that it carries no
+dispatcher concerns.
+
+## Shell
+
+- The Shell is a language of Components inside a TaskFrame, not a peer of GraphFrame.
+- **Author's verdict (2026-12-01): the Shell is wrong and confused. Its attempt to turn
+  Procedures into Components is not well thought out.** Intent stays: a Component should
+  be platform-aware. The current mechanism is rejected.
+
+**Diagnosis of today's Components** (`shell/components/builtins.rs`, read in full):
+
+1. It is a second, hand-kept registry: 46 algorithm, 8 pipeline and 25 store-API
+   descriptors. The specs already declare name, config type, projection hint and modes
+   through `define_algorithm_spec!` (47 invocations). The two disagree: the `pagerank`
+   spec declares `[Stream, Stats, MutateNodeProperty]`, while `builtins.rs` gives every
+   `component!` algorithm Stream, Stats, Estimate, Mutate and Write.
+2. A descriptor is only a name: id, alias, category, modes. It carries no config schema,
+   view requirements, memory estimate, cancellation or progress hooks, or evidence kind.
+   Nothing in it is aware of platform execution, so "lifting" only renames.
+3. Three different things share one table and the Java-GDS mode vocabulary: algorithms
+   (Eval/Algorithm), pipelines (Eval/Pipeline) and graph-store catalog operations. In the
+   store table `drop_graph` is "Mutate", `list_graphs` is "Stream" and `graph_memory_usage`
+   is "Estimate".
+4. Calls carry untyped `BTreeMap<String, Value>` inputs. `shell/procedure/algorithms.rs`
+   (3048 lines) re-binds them per algorithm to typed facades, and `ShellProcedureResult`
+   has a variant per algorithm. `AlgorithmSpec` is not object-safe (generic
+   `execute<G: GraphStore>`, associated `Output`), which probably explains why the Shell
+   reimplements dispatch per algorithm: there is no erased layer to call.
+5. `ShellComponentPlan` is a flat list of calls with an `origin: ShellAddress` and step
+   roles Node/Feature/Training/Other. It has no dataflow between calls; outputs flow
+   implicitly through graph-store property names.
+
+**Provisional direction (unconfirmed):** a Component is what a TaskFrame stage may
+schedule: a spec plus a platform contract. Its identity and modes are generated from the
+spec, not listed by hand (for example `define_algorithm_spec!` also emits an object-safe
+registry entry). The contract adds what a Procedure cannot know: view requirements,
+memory estimate and admission, cancellation and progress through the TaskFrame execution
+context, and the receipt it produces. Store-API entries probably belong to TaskFrame's
+existing seed and persist stages, not to compute Components.
+- **Target:** the Shell does not call Procedure Facades. It executes through a direct
+  execution spec in Eval/Algorithm, which calls `algo/*/spec.rs`.
+- **Today:** it does call facades. `shell/procedure/algorithms.rs` mentions `Facade` 122
+  times, and `shell/procedure/pipelines.rs` and `control.rs` use the Local*Facade types.
+  The one spec path is `invoke_projection_eval`, which is PageRank only, with
+  `ExecutionContext::mock` and a hard-coded `"test_graph"`. `ProcedureExecutor` is used
+  outside Eval only by the `algo/*` integration tests and the pipeline node-property
+  executor. There are 51 `spec.rs` files across 48 algo directories, so the spec side is
+  largely there.
+- Execution records a per-call receipt (completed, failed, skipped), carried in the
+  terminal job receipt.
+- Dataset-era Model/Feature/Plan knowledge in `shell/core.rs` and the 3^3 `moments.rs`
+  cube is superseded by the Dataset Frames and should shrink to thin projections.
+
+## Shell and TaskDaemon (provisional division)
+
+History: the Shell predates TaskFrame (both are in the 2026-11-11 initial commit), and
+TaskFrame, TaskDaemon and the GraphFrame daemon are later speculations. The author
+started moving Component-Procedure thinking into TaskFrame without a rule for dividing
+Shell from TaskDaemon, which the author calls the Knowledge pole of Shell execution.
+
+Observed today:
+
+- `task/daemon.rs` `TaskDaemon` is a stateless unit struct. `run` takes a job and any
+  `TaskEvaluator<Program>`, drives it, and returns a receipt with a state, an output and
+  a trace. It never mentions the Shell, so the Shell is already only one evaluator.
+- The trace is a list of strings. The daemon keeps no job registry. Suspend, resume,
+  cancel by id and resource admission do not exist.
+- The Shell's per-call outcomes (completed, failed, skipped) have no typed way into the
+  receipt. That is the pending regression test from the operational plan.
+- Three runtime-dependency bundles do overlapping work: `RequestScopedDependencies`
+  (Procedures), `ShellProcedureControlDependencies`, and the `GraphTask*Injector` family
+  in `graphframe/daemon.rs`.
+- `ShellDataFrameKnowledge`, `ShellModelFeaturePlanKnowledge` and similar in
+  `shell/core.rs` use "Knowledge" in a different sense (what the Shell knows about
+  Dataset moments).
+
+Candidate rule: **the Shell does, the daemon knows.** The Shell executes one stage's
+Component calls through Eval and holds no state across calls. It reports typed
+observations (call begun, ended, failed, skipped, evidence produced) into the
+`TaskExecutionContext`. The daemon owns job identity, the state machine, cancellation,
+resource admission, the registry and the observation ledger, and never calls Eval itself.
+TaskFrame stays the commitment: objective, workflow, return contract. The first trial is
+the pending regression test, where training succeeds, prediction fails and the next call
+is skipped, and the job receipt and Form run report must agree on all three outcomes.
+Whether "Knowledge pole" means this observational side is a question for the author.
+
+
+
+- GraphFrame imports dataset (56), task (42), shell (33): it already sits above them.
+- Shell imports task (50) and `procedures` (131, mostly facades per above).
+- Upward leaks: shell → graphframe (5), shell → form (5), task → applications (3),
+  task → graphframe (1), task → shell (1).
+- `projection/eval/form` imports `applications::form::runtime` (the dispatcher's
+  provisional runtime adapter): Eval reaching into the front end.
+- `graphframe/daemon.rs` (2033 lines) writes the GraphFrame → TaskFrame hand-off inside
+  GraphFrame.
+
+## Open questions
+
+1. Where the return judgment lives (above).
+2. How Shell Components "lift Procedure Facades" while not calling them: presumably the
+   Component keeps the facade's surface (modes stream/stats/mutate/write/estimate, config,
+   result shape) and executes through the spec. Unconfirmed.
+3. Whether `applications/algorithms/machinery` moves below Procedures.
+4. Whether GraphFrame moves out of `collections/` to a top-level module above Dataset.
+5. Whether the run ledger belongs to GraphFrame or to Form (the Root Frame). With Form as
+   Root Frame, the plan's FormVM run management stays in `form/`; undecided.
+6. The mapping of these moments to philosophical levels is not asserted here.
+
+## Acceptance checks
+
+- `projection/eval/form` contains no Form logic of its own, only execution through `form/`.
+- Shell algorithm Components execute through Eval/Algorithm specs, with no `*Facade` calls.
+- Shell and Task import nothing from GraphFrame or Form.
+- `procedures` imports nothing from `applications`.
+- One GraphFrame compilation path and one TaskFrame constitution path; Form translates
+  and records, and does not duplicate either.
+- A run can be inspected independently of its request. The report separates declared,
+  available, linked, executed, empirically successful and contract-satisfied.
+
+## Example ladder (rewrite, `proc_*` style: question title, narrative, assertions, `.txt` transcript)
+
+- `form_*`: define, link, start, inspect; a link-time contradiction; cancel with an
+  invalid transition rejected.
+- `graphframe_*` (none today): compile a fragment, inspect the program graph, `explain()`
+  the lowering, dispatch; objective signature; the selected-view adapter boundary.
+- `taskframe_*`: keep the four question-style examples; add cancellation lineage and
+  stage receipts.
+- `shell_*`: Component catalog; completed/failed/skipped call receipts; one Component run
+  through its spec. Retire the Dataset-era Model/Feature/Plan examples that `dataset_mf_*`
+  supersedes.
+- `eval_*`: Eval/Algorithm and Eval/Pipeline driving specs; Eval/Form driving a Form
+  spec. Retire the catalog stubs and update `eval.sh`.
+- Capstone `form_pipeline_node2vec`: the `proc_pipeline_node2vec` lesson entered through a
+  Form, with a report naming which receipt witnessed the accuracy claim.
+
+## Related
+
+- [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)
+- [TASKFRAME-GRAPHFRAME-FINAL-PLAN](TASKFRAME-GRAPHFRAME-FINAL-PLAN.md)
+- [ADR-2026-11-24-GDSL-EXTERNAL-LANGUAGE-FANTASY](ADR-2026-11-24-GDSL-EXTERNAL-LANGUAGE-FANTASY.md)
+- [ADR-2026-04-24-KERNEL-NON-REFLECTIVE-AGENTIAL-REFLECTIVE](ADR-2026-04-24-KERNEL-NON-REFLECTIVE-AGENTIAL-REFLECTIVE.md)

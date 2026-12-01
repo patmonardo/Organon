@@ -1,0 +1,1129 @@
+dataset_lf_corpus_curation:
+== 1. a folder becomes a Corpus ==
+3 documents, 3 sources
+
+== 2. a tag layer under its Form ==
+guideline pos@0399c3fddfeb : 9 accepted, 1 refused
+shape: (1, 8)
+┌──────────┬────────────┬──────────┬───────────┬───────────┬───────────────┬───────┬───────────────┐
+│ document ┆ span_start ┆ span_end ┆ span_unit ┆ annotator ┆ guideline_ver ┆ value ┆ ground        │
+│ ---      ┆ ---        ┆ ---      ┆ ---       ┆ ---       ┆ sion          ┆ ---   ┆ ---           │
+│ str      ┆ u64        ┆ u64      ┆ str       ┆ str       ┆ ---           ┆ str   ┆ str           │
+│          ┆            ┆          ┆           ┆           ┆ str           ┆       ┆               │
+╞══════════╪════════════╪══════════╪═══════════╪═══════════╪═══════════════╪═══════╪═══════════════╡
+│ b.txt    ┆ 12         ┆ 18       ┆ byte      ┆ lookup    ┆ pos@0399c3fdd ┆ UNK   ┆ `UNK` is not  │
+│          ┆            ┆          ┆           ┆           ┆ feb           ┆       ┆ a sort of the │
+│          ┆            ┆          ┆           ┆           ┆               ┆       ┆ tag…          │
+└──────────┴────────────┴──────────┴───────────┴───────────┴───────────────┴───────┴───────────────┘
+
+== 3. a stage, served by a Model, written with the Corpus ==
+Features run as [1, 0]
+shape: (3, 4)
+┌────────────┬────────────────────┬───────┬───────┐
+│ fileid     ┆ text               ┆ chars ┆ long  │
+│ ---        ┆ ---                ┆ ---   ┆ ---   │
+│ str        ┆ str                ┆ u32   ┆ bool  │
+╞════════════╪════════════════════╪═══════╪═══════╡
+│ a.txt      ┆ the dog barks      ┆ 13    ┆ false │
+│ b.txt      ┆ a cat purrs loudly ┆ 18    ┆ true  │
+│ news/c.txt ┆ the dogs bark      ┆ 13    ┆ false │
+└────────────┴────────────────────┴───────┴───────┘
+stage 0 written; verified. Dropping everything in memory.
+
+== 4. resumed from the folder ==
+stage 0: corpus of 3 documents, 10 annotations, layers {"pos"}
+the Form came back pinned as pos@0399c3fddfeb; the layer still refuses 1 annotation(s): ["`UNK` is not a sort of the tagset"]
+
+== 5. the curator decides: UNK is a sort ==
+proposal: add UNK under word -> conservative (added {"UNK"})
+new guideline pos@7e002c700680 : 10 accepted, 0 refused; old annotations stale by version only: true
+stage 1 written under the new guideline; the chain verifies (2 stages).
+
+.frame/lf/corpus now holds:
+  0000.annotations.parquet
+  0000.documents.parquet
+  0000.layer_forms.parquet
+  0000.layer_tagsets.parquet
+  0000.sources.parquet
+  0000.text.parquet
+  0001.annotations.parquet
+  0001.documents.parquet
+  0001.layer_forms.parquet
+  0001.layer_tagsets.parquet
+  0001.sources.parquet
+  0001.text.parquet
+dataset_lf_corpus_document:
+Document editor snapshots: /tmp/dataset_lf_corpus_document-581592-1796052714860029958
+MeaningSchema enters first: document_key is numeric; status is draft/published.
+It does not yet define a full Document schema or derive FrameSchema.
+
+== create: construct Documents, expose Node, save, reopen ==
+FrameSchema: physical columns checked explicitly by the app
+Node driver schema: [FrameSchema { name: "properties", columns: [], open: true }]
+Stage protocol gap: MetaFrame refuses a Model without Features (MissingFeature).
+Node appearance:
+shape: (2, 5)
+┌────────┬─────────────────────────┬──────────────┬──────────────┬────────┐
+│ fileid ┆ text                    ┆ document_key ┆ title        ┆ status │
+│ ---    ┆ ---                     ┆ ---          ┆ ---          ┆ ---    │
+│ str    ┆ str                     ┆ i64          ┆ str          ┆ str    │
+╞════════╪═════════════════════════╪══════════════╪══════════════╪════════╡
+│ doc/0  ┆ Workers share the work. ┆ 1            ┆ Concurrency  ┆ draft  │
+│ doc/1  ┆ A temporary document.   ┆ 2            ┆ Scratch note ┆ draft  │
+└────────┴─────────────────────────┴──────────────┴──────────────┴────────┘
+  node: 1 object frames checked and read back
+  model: 9 object frames checked and read back
+  corpus: 6 object frames checked and read back
+Reopened Model Form, Node appearance, and Corpus witnesses: /tmp/dataset_lf_corpus_document-581592-1796052714860029958/create
+
+READ document 1: {"document_key": Number(1), "status": Text("draft")}; title=Concurrency
+FrameSchema refuses numeric status: column `status` is i64 but the schema says str
+FrameSchema accepts string 'archived'; MeaningSchema refuses it: rows: the Form does not admit the row: `status` cannot hold `archived`
+UPDATE: edit title/text and publish; reconstruct Corpus with new Source content.
+
+== update: construct Documents, expose Node, save, reopen ==
+FrameSchema: physical columns checked explicitly by the app
+Node driver schema: [FrameSchema { name: "properties", columns: [], open: true }]
+Stage protocol gap: MetaFrame refuses a Model without Features (MissingFeature).
+Node appearance:
+shape: (2, 5)
+┌────────┬─────────────────────────────────┬──────────────┬───────────────┬───────────┐
+│ fileid ┆ text                            ┆ document_key ┆ title         ┆ status    │
+│ ---    ┆ ---                             ┆ ---          ┆ ---           ┆ ---       │
+│ str    ┆ str                             ┆ i64          ┆ str           ┆ str       │
+╞════════╪═════════════════════════════════╪══════════════╪═══════════════╪═══════════╡
+│ doc/0  ┆ Workers share batches of graph… ┆ 1            ┆ Parallel work ┆ published │
+│ doc/1  ┆ A temporary document.           ┆ 2            ┆ Scratch note  ┆ draft     │
+└────────┴─────────────────────────────────┴──────────────┴───────────────┴───────────┘
+  node: 1 object frames checked and read back
+  model: 9 object frames checked and read back
+  corpus: 6 object frames checked and read back
+Reopened Model Form, Node appearance, and Corpus witnesses: /tmp/dataset_lf_corpus_document-581592-1796052714860029958/update
+
+== delete: construct Documents, expose Node, save, reopen ==
+FrameSchema: physical columns checked explicitly by the app
+Node driver schema: [FrameSchema { name: "properties", columns: [], open: true }]
+Stage protocol gap: MetaFrame refuses a Model without Features (MissingFeature).
+Node appearance:
+shape: (1, 5)
+┌────────┬─────────────────────────────────┬──────────────┬───────────────┬───────────┐
+│ fileid ┆ text                            ┆ document_key ┆ title         ┆ status    │
+│ ---    ┆ ---                             ┆ ---          ┆ ---           ┆ ---       │
+│ str    ┆ str                             ┆ i64          ┆ str           ┆ str       │
+╞════════╪═════════════════════════════════╪══════════════╪═══════════════╪═══════════╡
+│ doc/0  ┆ Workers share batches of graph… ┆ 1            ┆ Parallel work ┆ published │
+└────────┴─────────────────────────────────┴──────────────┴───────────────┴───────────┘
+  node: 1 object frames checked and read back
+  model: 9 object frames checked and read back
+  corpus: 6 object frames checked and read back
+Reopened Model Form, Node appearance, and Corpus witnesses: /tmp/dataset_lf_corpus_document-581592-1796052714860029958/delete
+
+Observed boundary: Model validates metadata, Corpus constructs witnesses, Node exposes columns.
+Schema coordination and edit synchronization are explicit here, not a core CRUD protocol.
+dataset_lf_corpus_from_model:
+== 1. the Model's Form, one judged edit at a time ==
+  sort word                            conservative
+  sort N under word                    conservative
+  sort V under word                    conservative
+  sort DET under word                  conservative
+  sort NN under N                      conservative
+  sort VBZ under V                     conservative
+  sort DT under DET                    conservative
+  license pos as sort word             conservative
+
+== 2. what the Form refuses (and is left as it was) ==
+  form: `license tag as sort ADJ` would leave the Form malformed: [UnknownSort { path: "tag", sort: "ADJ" }]
+  form: `sort JJ under modifier`: no sort `modifier`
+  form: `sort NN under N`: `NN` under `N` is already there
+  form: `drop sort word` would leave the Form malformed: [UnknownSort { path: "pos", sort: "word" }]
+  the Form still licenses ["pos"] over 8 sorts
+
+== 3. the Layer Form is read off the Model's Form ==
+  layer `pos` licenses `word`; guideline pos@3f6f8ee3898f
+
+== 4. the Corpus, annotated under it ==
+  accepted 5 tags; refused 1 (clean: false)
+shape: (1, 8)
+┌──────────┬────────────┬──────────┬───────────┬───────────┬───────────────┬───────┬───────────────┐
+│ document ┆ span_start ┆ span_end ┆ span_unit ┆ annotator ┆ guideline_ver ┆ value ┆ ground        │
+│ ---      ┆ ---        ┆ ---      ┆ ---       ┆ ---       ┆ sion          ┆ ---   ┆ ---           │
+│ str      ┆ u64        ┆ u64      ┆ str       ┆ str       ┆ ---           ┆ str   ┆ str           │
+│          ┆            ┆          ┆           ┆           ┆ str           ┆       ┆               │
+╞══════════╪════════════╪══════════╪═══════════╪═══════════╪═══════════════╪═══════╪═══════════════╡
+│ doc/1    ┆ 2          ┆ 5        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee38 ┆ NNP   ┆ `NNP` is not  │
+│          ┆            ┆          ┆           ┆           ┆ 98f           ┆       ┆ a sort of the │
+│          ┆            ┆          ┆           ┆           ┆               ┆       ┆ tag…          │
+└──────────┴────────────┴──────────┴───────────┴───────────┴───────────────┴───────┴───────────────┘
+== 5. the Features marked under the Form, and the MetaFrame ==
+  admitted: ["chars", "long"]
+shape: (1, 3)
+┌─────────┬───────────────┬─────────────────────────────────┐
+│ feature ┆ reason        ┆ ground                          │
+│ ---     ┆ ---           ┆ ---                             │
+│ str     ┆ str           ┆ str                             │
+╞═════════╪═══════════════╪═════════════════════════════════╡
+│ past    ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────┴───────────────┴─────────────────────────────────┘
+== 6. revising the Form: what would it do? ==
+  sort NNS under N                     conservative
+  drop sort NN                         breaking
+  as a whole: breaking; marks that stop being appropriate: ["chars"]
+  the layer under the revised Form is no longer the guideline the Corpus was annotated under
+
+== 7. the Model as it is stored: tables ==
+  model              1 rows
+  seed_input         0 rows
+  seed_outside       0 rows
+  seed_unknown       0 rows
+  form_attributes    1 rows
+  form_relations     0 rows
+  form_sorts         8 rows
+  structure_nodes    0 rows
+  structure_edges    0 rows
+dataset_lf_corpus_gql:
+1. Corpus holds Sources, Document occurrences and Annotations.
+A Source identifies content by hash. A Document identifies its occurrence by fileid.
+Two Documents below have identical text: two occurrences, one shared Source.
+
+shape: (3, 2)
+┌────────┬────────────┐
+│ fileid ┆ text       │
+│ ---    ┆ ---        │
+│ str    ┆ str        │
+╞════════╪════════════╡
+│ doc/0  ┆ dog barks  │
+│ doc/1  ┆ dog barks  │
+│ doc/2  ┆ cat sleeps │
+└────────┴────────────┘
+3 Documents, 2 Sources
+
+2. Give the annotation layer a Form, derived from the Model's MeaningSchema.
+pos licenses word and its subsorts; dog/NN is read after '/'.
+The guideline pin records the layer, its tagset and licensed sort: pos@791968daee1a
+
+3. Annotate under two named provenance records.
+12 annotation records. Both annotators used the same dictionary here.
+Equal values from distinct annotators remain distinct Annotation Objects.
+Each carries document, span, value, layer, annotator, guideline and derivation.
+
+4. Pass the evidence through MetaFrame into LogicFrame.
+  sources: 2 row(s), held in a BaseFrame
+  documents: 3 row(s), held in a BaseFrame
+  annotations: 12 row(s), held in a BaseFrame
+  text: 3 row(s), held in a BaseFrame
+  layer_forms: 1 row(s), held in a BaseFrame
+  layer_tagsets: 6 row(s), held in a BaseFrame
+
+5. Query the live Corpus through Oculus GQL.
+MATCH (d:Document)-[:GROUNDED_IN]->(s:Source) RETURN d.fileid, s.hash, s.len
+
+shape: (3, 3)
+┌──────────┬─────────────────────────────────┬──────────────┐
+│ document ┆ source_hash                     ┆ source_bytes │
+│ ---      ┆ ---                             ┆ ---          │
+│ str      ┆ str                             ┆ u64          │
+╞══════════╪═════════════════════════════════╪══════════════╡
+│ doc/0    ┆ sha256:6b43607ba20981ac4cee235… ┆ 9            │
+│ doc/1    ┆ sha256:6b43607ba20981ac4cee235… ┆ 9            │
+│ doc/2    ┆ sha256:39ed6d01551a172675716c5… ┆ 10           │
+└──────────┴─────────────────────────────────┴──────────────┘
+
+MATCH (d:Document)-[:HAS_ANNOTATION]->(a:Annotation)
+WHERE a.value = 'dog/NN' RETURN d.fileid, a.value, a.annotator, a.span_start, a.span_end
+
+shape: (4, 6)
+┌──────────┬────────┬──────────────┬───────┬─────┬──────┐
+│ document ┆ value  ┆ annotator    ┆ start ┆ end ┆ unit │
+│ ---      ┆ ---    ┆ ---          ┆ ---   ┆ --- ┆ ---  │
+│ str      ┆ str    ┆ str          ┆ u64   ┆ u64 ┆ str  │
+╞══════════╪════════╪══════════════╪═══════╪═════╪══════╡
+│ doc/0    ┆ dog/NN ┆ dictionary-A ┆ 0     ┆ 3   ┆ byte │
+│ doc/1    ┆ dog/NN ┆ dictionary-A ┆ 0     ┆ 3   ┆ byte │
+│ doc/0    ┆ dog/NN ┆ dictionary-B ┆ 0     ┆ 3   ┆ byte │
+│ doc/1    ┆ dog/NN ┆ dictionary-B ┆ 0     ┆ 3   ┆ byte │
+└──────────┴────────┴──────────────┴───────┴─────┴──────┘
+Annotation span offsets in table order
+shape: (4,)
+Series: 'start' [u64]
+[
+	0
+	0
+	0
+	0
+]
+shape: (4,)
+Series: 'end' [u64]
+[
+	3
+	3
+	3
+	3
+]
+
+Read each dog annotation's layer and compare its recorded guideline with the current Form.
+
+shape: (4, 5)
+┌────────┬──────────────┬───────┬──────────┬────────────────┐
+│ value  ┆ annotator    ┆ layer ┆ licensed ┆ same_guideline │
+│ ---    ┆ ---          ┆ ---   ┆ ---      ┆ ---            │
+│ str    ┆ str          ┆ str   ┆ str      ┆ bool           │
+╞════════╪══════════════╪═══════╪══════════╪════════════════╡
+│ dog/NN ┆ dictionary-A ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-A ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-B ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-B ┆ pos   ┆ word     ┆ true           │
+└────────┴──────────────┴───────┴──────────┴────────────────┘
+IN_LAYER records membership; a matching pin does not by itself validate an annotation's value.
+
+Follow an annotation into the current layer's tagset.
+shape: (4, 5)
+┌──────────┬──────────────┬────────────┬───────────┬──────────────────┐
+│ document ┆ annotator    ┆ annotation ┆ read_sort ┆ direct_supersort │
+│ ---      ┆ ---          ┆ ---        ┆ ---       ┆ ---              │
+│ str      ┆ str          ┆ str        ┆ str       ┆ str              │
+╞══════════╪══════════════╪════════════╪═══════════╪══════════════════╡
+│ doc/0    ┆ dictionary-A ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/1    ┆ dictionary-A ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/0    ┆ dictionary-B ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/1    ┆ dictionary-B ┆ dog/NN     ┆ NN        ┆ N                │
+└──────────┴──────────────┴────────────┴───────────┴──────────────────┘
+Declared licensing sort:
+shape: (1, 2)
+┌───────┬───────────────┐
+│ layer ┆ licensed_sort │
+│ ---   ┆ ---           │
+│ str   ┆ str           │
+╞═══════╪═══════════════╡
+│ pos   ┆ word          │
+└───────┴───────────────┘
+READS_AS uses the current Layer Form's reading. Corpus valuation checks licensing and reports guideline currency separately.
+
+6. Reopen the stage and ask the same questions.
+MATCH (d:Document)-[:GROUNDED_IN]->(s:Source) RETURN d.fileid, s.hash, s.len
+
+shape: (3, 3)
+┌──────────┬─────────────────────────────────┬──────────────┐
+│ document ┆ source_hash                     ┆ source_bytes │
+│ ---      ┆ ---                             ┆ ---          │
+│ str      ┆ str                             ┆ u64          │
+╞══════════╪═════════════════════════════════╪══════════════╡
+│ doc/0    ┆ sha256:6b43607ba20981ac4cee235… ┆ 9            │
+│ doc/1    ┆ sha256:6b43607ba20981ac4cee235… ┆ 9            │
+│ doc/2    ┆ sha256:39ed6d01551a172675716c5… ┆ 10           │
+└──────────┴─────────────────────────────────┴──────────────┘
+
+MATCH (d:Document)-[:HAS_ANNOTATION]->(a:Annotation)
+WHERE a.value = 'dog/NN' RETURN d.fileid, a.value, a.annotator, a.span_start, a.span_end
+
+shape: (4, 6)
+┌──────────┬────────┬──────────────┬───────┬─────┬──────┐
+│ document ┆ value  ┆ annotator    ┆ start ┆ end ┆ unit │
+│ ---      ┆ ---    ┆ ---          ┆ ---   ┆ --- ┆ ---  │
+│ str      ┆ str    ┆ str          ┆ u64   ┆ u64 ┆ str  │
+╞══════════╪════════╪══════════════╪═══════╪═════╪══════╡
+│ doc/0    ┆ dog/NN ┆ dictionary-A ┆ 0     ┆ 3   ┆ byte │
+│ doc/1    ┆ dog/NN ┆ dictionary-A ┆ 0     ┆ 3   ┆ byte │
+│ doc/0    ┆ dog/NN ┆ dictionary-B ┆ 0     ┆ 3   ┆ byte │
+│ doc/1    ┆ dog/NN ┆ dictionary-B ┆ 0     ┆ 3   ┆ byte │
+└──────────┴────────┴──────────────┴───────┴─────┴──────┘
+Annotation span offsets in table order
+shape: (4,)
+Series: 'start' [u64]
+[
+	0
+	0
+	0
+	0
+]
+shape: (4,)
+Series: 'end' [u64]
+[
+	3
+	3
+	3
+	3
+]
+
+Read each dog annotation's layer and compare its recorded guideline with the current Form.
+
+shape: (4, 5)
+┌────────┬──────────────┬───────┬──────────┬────────────────┐
+│ value  ┆ annotator    ┆ layer ┆ licensed ┆ same_guideline │
+│ ---    ┆ ---          ┆ ---   ┆ ---      ┆ ---            │
+│ str    ┆ str          ┆ str   ┆ str      ┆ bool           │
+╞════════╪══════════════╪═══════╪══════════╪════════════════╡
+│ dog/NN ┆ dictionary-A ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-A ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-B ┆ pos   ┆ word     ┆ true           │
+│ dog/NN ┆ dictionary-B ┆ pos   ┆ word     ┆ true           │
+└────────┴──────────────┴───────┴──────────┴────────────────┘
+IN_LAYER records membership; a matching pin does not by itself validate an annotation's value.
+
+Follow an annotation into the current layer's tagset.
+shape: (4, 5)
+┌──────────┬──────────────┬────────────┬───────────┬──────────────────┐
+│ document ┆ annotator    ┆ annotation ┆ read_sort ┆ direct_supersort │
+│ ---      ┆ ---          ┆ ---        ┆ ---       ┆ ---              │
+│ str      ┆ str          ┆ str        ┆ str       ┆ str              │
+╞══════════╪══════════════╪════════════╪═══════════╪══════════════════╡
+│ doc/0    ┆ dictionary-A ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/1    ┆ dictionary-A ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/0    ┆ dictionary-B ┆ dog/NN     ┆ NN        ┆ N                │
+│ doc/1    ┆ dictionary-B ┆ dog/NN     ┆ NN        ┆ N                │
+└──────────┴──────────────┴────────────┴───────────┴──────────────────┘
+Declared licensing sort:
+shape: (1, 2)
+┌───────┬───────────────┐
+│ layer ┆ licensed_sort │
+│ ---   ┆ ---           │
+│ str   ┆ str           │
+╞═══════╪═══════════════╡
+│ pos   ┆ word          │
+└───────┴───────────────┘
+READS_AS uses the current Layer Form's reading. Corpus valuation checks licensing and reports guideline currency separately.
+All five query results match after reopening. Saved stage: /tmp/organon-corpus-gql-e60dbb6a-a1fd-46fe-964d-e334a98e38a2
+dataset_lf_corpus_layer_form:
+the layer's guideline (the Form's fingerprint): pos@0399c3fddfeb
+
+8 annotations accepted, 1 refused:
+shape: (1, 8)
+┌──────────┬────────────┬──────────┬───────────┬───────────┬───────────────┬───────┬───────────────┐
+│ document ┆ span_start ┆ span_end ┆ span_unit ┆ annotator ┆ guideline_ver ┆ value ┆ ground        │
+│ ---      ┆ ---        ┆ ---      ┆ ---       ┆ ---       ┆ sion          ┆ ---   ┆ ---           │
+│ str      ┆ u64        ┆ u64      ┆ str       ┆ str       ┆ ---           ┆ str   ┆ str           │
+│          ┆            ┆          ┆           ┆           ┆ str           ┆       ┆               │
+╞══════════╪════════════╪══════════╪═══════════╪═══════════╪═══════════════╪═══════╪═══════════════╡
+│ doc/1    ┆ 6          ┆ 11       ┆ byte      ┆ lookup    ┆ pos@0399c3fdd ┆ UNK   ┆ `UNK` is not  │
+│          ┆            ┆          ┆           ┆           ┆ feb           ┆       ┆ a sort of the │
+│          ┆            ┆          ┆           ┆           ┆               ┆       ┆ tag…          │
+└──────────┴────────────┴──────────┴───────────┴───────────┴───────────────┴───────┴───────────────┘
+
+counts by tag:
+shape: (5, 2)
+┌──────┬─────┐
+│ sort ┆ n   │
+│ ---  ┆ --- │
+│ str  ┆ u32 │
+╞══════╪═════╡
+│ DT   ┆ 3   │
+│ NN   ┆ 2   │
+│ NNS  ┆ 1   │
+│ VB   ┆ 1   │
+│ VBZ  ┆ 1   │
+└──────┴─────┘
+
+rolled up the hierarchy (each annotation counts once at every level above it):
+shape: (9, 2)
+┌──────────┬─────┐
+│ ancestor ┆ n   │
+│ ---      ┆ --- │
+│ str      ┆ u32 │
+╞══════════╪═════╡
+│ DET      ┆ 3   │
+│ DT       ┆ 3   │
+│ N        ┆ 3   │
+│ NN       ┆ 2   │
+│ NNS      ┆ 1   │
+│ V        ┆ 2   │
+│ VB       ┆ 1   │
+│ VBZ      ┆ 1   │
+│ word     ┆ 8   │
+└──────────┴─────┘
+
+what the data supports at every level: {"DET", "DT", "N", "NN", "NNS", "V", "VB", "VBZ", "word"}
+
+guidelines this Form cannot vouch for: {"tagset-v0"}
+dataset_lf_corpus_meta_frame:
+== Corpus x MetaFrame ==
+
+-- the corpus --
+documents:
+shape: (4, 2)
+┌──────────────────────┬─────────────────────────────────┐
+│ fileid               ┆ source                          │
+│ ---                  ┆ ---                             │
+│ str                  ┆ str                             │
+╞══════════════════════╪═════════════════════════════════╡
+│ aristotle/copy.txt   ┆ sha256:3371305232c8dc10ce95c65… │
+│ aristotle/ethics.txt ┆ sha256:6c6c02463ed61109c6a3a51… │
+│ plato/meno.txt       ┆ sha256:3371305232c8dc10ce95c65… │
+│ plato/republic.txt   ┆ sha256:a51dd004d61883bc2be5838… │
+└──────────────────────┴─────────────────────────────────┘
+4 documents over 3 sources (two files say only "virtue"); 16 annotations
+
+-- the stage's appearance --
+shape: (2, 3)
+┌──────────────────────┬─────────────────────────────────┬───────┐
+│ fileid               ┆ text                            ┆ words │
+│ ---                  ┆ ---                             ┆ ---   │
+│ str                  ┆ str                             ┆ u32   │
+╞══════════════════════╪═════════════════════════════════╪═══════╡
+│ aristotle/ethics.txt ┆ virtue is a mean between two v… ┆ 7     │
+│ plato/republic.txt   ┆ justice is the virtue of the s… ┆ 7     │
+└──────────────────────┴─────────────────────────────────┴───────┘
+
+-- the revised corpus: every frame followed, by key --
+documents:
+shape: (2, 2)
+┌──────────────────────┬─────────────────────────────────┐
+│ fileid               ┆ source                          │
+│ ---                  ┆ ---                             │
+│ str                  ┆ str                             │
+╞══════════════════════╪═════════════════════════════════╡
+│ aristotle/ethics.txt ┆ sha256:6c6c02463ed61109c6a3a51… │
+│ plato/republic.txt   ┆ sha256:a51dd004d61883bc2be5838… │
+└──────────────────────┴─────────────────────────────────┘
+2 documents over 2 sources; 14 annotations (was 4 / 3 / 16)
+working dataset columns: ["fileid", "text", "words"]
+
+-- what a revision refuses --
+revision names unknown document `plato/forged.txt`: the corpus horizon cannot grow
+
+== done ==
+dataset_lf_corpus_relational_games:
+== the layer, as a relation ==
+shape: (11, 7)
+┌──────────┬────────────┬──────────┬───────────┬───────────┬───────────────────┬───────┐
+│ document ┆ span_start ┆ span_end ┆ span_unit ┆ annotator ┆ guideline_version ┆ value │
+│ ---      ┆ ---        ┆ ---      ┆ ---       ┆ ---       ┆ ---               ┆ ---   │
+│ str      ┆ u64        ┆ u64      ┆ str       ┆ str       ┆ str               ┆ str   │
+╞══════════╪════════════╪══════════╪═══════════╪═══════════╪═══════════════════╪═══════╡
+│ doc/0    ┆ 0          ┆ 3        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ DT    │
+│ doc/0    ┆ 4          ┆ 7        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ NN    │
+│ doc/0    ┆ 8          ┆ 13       ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ VBZ   │
+│ doc/1    ┆ 0          ┆ 1        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ DT    │
+│ doc/1    ┆ 2          ┆ 5        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ NN    │
+│ …        ┆ …          ┆ …        ┆ …         ┆ …         ┆ …                 ┆ …     │
+│ doc/2    ┆ 0          ┆ 3        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ DT    │
+│ doc/2    ┆ 4          ┆ 7        ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ NN    │
+│ doc/2    ┆ 8          ┆ 12       ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ VBZ   │
+│ doc/2    ┆ 13         ┆ 14       ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ DT    │
+│ doc/2    ┆ 15         ┆ 18       ┆ byte      ┆ lookup    ┆ pos@3f6f8ee3898f  ┆ NN    │
+└──────────┴────────────┴──────────┴───────────┴───────────┴───────────────────┴───────┘
+== game 1: group and order ==
+shape: (3, 2)
+┌──────┬─────┐
+│ sort ┆ n   │
+│ ---  ┆ --- │
+│ str  ┆ u32 │
+╞══════╪═════╡
+│ DT   ┆ 4   │
+│ NN   ┆ 4   │
+│ VBZ  ┆ 3   │
+└──────┴─────┘
+tokens per document, busiest first:
+shape: (3, 2)
+┌──────────┬────────┐
+│ document ┆ tokens │
+│ ---      ┆ ---    │
+│ str      ┆ u32    │
+╞══════════╪════════╡
+│ doc/2    ┆ 5      │
+│ doc/0    ┆ 3      │
+│ doc/1    ┆ 3      │
+└──────────┴────────┘
+== game 2: distinct ==
+9 (document, sort) pairs among 11 annotations
+== game 3: a join on equality ==
+0 of 11 annotations found their class by equality: NN, VBZ and DT are sorts *below* N, V, DET,
+so a relational join on equality loses them.
+== game 4: the same join, through the hierarchy ==
+annotations per class, counted at the sort and every sort above it:
+shape: (2, 2)
+┌────────┬─────┐
+│ class  ┆ n   │
+│ ---    ┆ --- │
+│ str    ┆ u32 │
+╞════════╪═════╡
+│ closed ┆ 4   │
+│ open   ┆ 7   │
+└────────┴─────┘
+dataset_lf_corpus_source:
+== Dataset Source Corpus ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_source_corpus
+
+-- Stage 0: Source Material --
+doctrine: Corpus intake begins from explicit source files.
+persisted: fixtures/collections/dataset/dataset_source_corpus/00-sources.txt
+
+-- Stage 1: Corpus Materialization --
+doctrine: Source files become a corpus object with stable document count.
+documents: 3
+persisted: fixtures/collections/dataset/dataset_source_corpus/01-corpus.txt
+
+-- Stage 2: Reader Surface --
+doctrine: Stdlib readers expose deterministic source views.
+plaintext words: 17
+wordlist entries: 2
+persisted: fixtures/collections/dataset/dataset_source_corpus/02-readers.txt
+manifest: fixtures/collections/dataset/dataset_source_corpus/README.txt
+dataset_lf_corpus_source_stdlib:
+== Dataset Source Stdlib ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_source_stdlib
+
+-- Stage 0: Local Source Material --
+doctrine: Build local corpus files consumed by stdlib readers.
+persisted: fixtures/collections/dataset/dataset_source_stdlib/00-sources.txt
+
+-- Stage 1: Stdlib Resource Helpers --
+doctrine: Inspect stdlib registry + URL normalization without fetching resources.
+stdlib resources known: 15
+persisted: fixtures/collections/dataset/dataset_source_stdlib/01-stdlib-helpers.txt
+
+-- Stage 2: Stdlib Readers --
+doctrine: CorpusFiles + Plaintext/WordList/Xml readers over local source files.
+plaintext words: 15
+wordlist entries: 3
+xml words: 5
+persisted: fixtures/collections/dataset/dataset_source_stdlib/02-readers.txt
+manifest: fixtures/collections/dataset/dataset_source_stdlib/README.txt
+dataset_lf_language_form:
+NNP unify NNS  = Some("NNPS")
+NN  unify NNS  = None (a clash)
+NN  generalize VB = {"word"}
+unify table:
+shape: (32, 3)
+┌──────┬──────┬─────────┐
+│ a    ┆ b    ┆ unifier │
+│ ---  ┆ ---  ┆ ---     │
+│ str  ┆ str  ┆ str     │
+╞══════╪══════╪═════════╡
+│ N    ┆ N    ┆ N       │
+│ N    ┆ NN   ┆ NN      │
+│ N    ┆ NNP  ┆ NNP     │
+│ N    ┆ NNPS ┆ NNPS    │
+│ N    ┆ NNS  ┆ NNS     │
+│ …    ┆ …    ┆ …       │
+│ VB   ┆ bot  ┆ VB      │
+│ VB   ┆ word ┆ VB      │
+│ bot  ┆ bot  ┆ bot     │
+│ bot  ┆ word ┆ word    │
+│ word ┆ word ┆ word    │
+└──────┴──────┴─────────┘
+
+
+Box 1, one Feature at a time:
+  noun         Contingent: seeded essence from mark
+  proper       Contingent: mark unifies and extends accumulated essence
+  plural       Contingent: mark unifies and extends accumulated essence
+  noun_again   Necessary: mark entailed by accumulated essence
+  verb         Impossible: mark contradicts accumulated essence
+essence: [+proper, pos=NNPS]
+
+typed Feature edges (provider promises, reader requires):
+  provider promises NNPS reader requires NNP  data holds NNPS  -> WellTyped { column: "pos" }
+  provider promises N    reader requires NNP  data holds NNP   -> IllTyped { column: "pos", requires: "NNP", provides: "N" }
+      refused is_name: ill-typed-dependency (reads `pos` as `NNP`, but `pos` provides only `N`)
+  provider promises N    reader requires word data holds VB    -> WellTyped { column: "pos" }
+      broken promise: `pos` promised N for `pos`, but the data has {"VB"}
+dataset_lf_language_gql:
+1. Start from Corpus evidence, with a pinned part-of-speech layer.
+shape: (2, 2)
+┌────────┬────────────┐
+│ fileid ┆ text       │
+│ ---    ┆ ---        │
+│ str    ┆ str        │
+╞════════╪════════════╡
+│ doc/0  ┆ dog barks  │
+│ doc/1  ┆ dog sleeps │
+└────────┴────────────┘
+
+2. Fit two Language modules from those witnesses.
+Vocabulary counts token observations. The tagger fits each word's most frequent accepted tag.
+Their module records retain Corpus witnesses, derivation, ports and fingerprints.
+A third module declares a pos requirement. Its opaque payload supplies no executable parser here.
+
+3. Language's existing 8 Object Frames expose a modules graph view.
+Language owns modules; modules own Corpus witness references, ports and fitted entries.
+The references record the fitted base; their presence does not establish that the Corpus is still current.
+
+MATCH (m:LanguageModule)-[:FITTED_FROM]->(w:CorpusWitness) RETURN m.name, w.kind, w.key, w.value
+
+shape: (5, 4)
+┌────────────┬──────────────┬───────┬─────────────────────────────────┐
+│ module     ┆ witness_kind ┆ key   ┆ pin                             │
+│ ---        ┆ ---          ┆ ---   ┆ ---                             │
+│ str        ┆ str          ┆ str   ┆ str                             │
+╞════════════╪══════════════╪═══════╪═════════════════════════════════╡
+│ tagger     ┆ document     ┆ doc/0 ┆ sha256:6b43607ba20981ac4cee235… │
+│ tagger     ┆ document     ┆ doc/1 ┆ sha256:3c3f95b0bd99cc8b360612b… │
+│ tagger     ┆ layer        ┆ pos   ┆ pos@791968daee1a                │
+│ vocabulary ┆ document     ┆ doc/0 ┆ sha256:6b43607ba20981ac4cee235… │
+│ vocabulary ┆ document     ┆ doc/1 ┆ sha256:3c3f95b0bd99cc8b360612b… │
+└────────────┴──────────────┴───────┴─────────────────────────────────┘
+
+Read the declared ports. Logic will judge whether requirements are supplied.
+
+shape: (2, 4)
+┌─────────────────┬───────────┬───────────┬──────┐
+│ module          ┆ direction ┆ attribute ┆ sort │
+│ ---             ┆ ---       ┆ ---       ┆ ---  │
+│ str             ┆ str       ┆ str       ┆ str  │
+╞═════════════════╪═══════════╪═══════════╪══════╡
+│ syntax-consumer ┆ requires  ┆ pos       ┆ word │
+│ tagger          ┆ provides  ┆ pos       ┆ word │
+└─────────────────┴───────────┴───────────┴──────┘
+
+Read vocabulary entries with at least two observations.
+
+shape: (1, 3)
+┌────────────┬───────┬──────────────┐
+│ module     ┆ token ┆ observations │
+│ ---        ┆ ---   ┆ ---          │
+│ str        ┆ str   ┆ u64          │
+╞════════════╪═══════╪══════════════╡
+│ vocabulary ┆ dog   ┆ 2            │
+└────────────┴───────┴──────────────┘
+Vocabulary observation counts in table order
+shape: (1,)
+Series: 'observations' [u64]
+[
+	2
+]
+
+Read the fitted tagger's lexicon entries.
+
+shape: (3, 3)
+┌────────┬────────┬─────┐
+│ module ┆ word   ┆ tag │
+│ ---    ┆ ---    ┆ --- │
+│ str    ┆ str    ┆ str │
+╞════════╪════════╪═════╡
+│ tagger ┆ barks  ┆ VBZ │
+│ tagger ┆ dog    ┆ NN  │
+│ tagger ┆ sleeps ┆ VBZ │
+└────────┴────────┴─────┘
+
+4. Reconstruct the modules, checking their recorded fingerprints, and run the fitted tagger.
+dog sleeps -> [("dog", "NN"), ("sleeps", "VBZ")]
+The GQL queries inspected the fitted records; this last operation used the restored runtime payload.
+Taxonomies and Feature-judgment payloads remain in their existing Frames; this view does not expand them.
+No Object Frames were modified, no files saved, and no frame/folder services changed.
+dataset_lf_language_gql_witnesses:
+Language carries the realized Feature judgment, including the unassessed document.
+Follow the module to its judgment, each value, and its recorded Corpus witness.
+shape: (3, 8)
+┌──────────────┬──────────────┬─────────┬──────────────┬───────┬──────────┬──────────┬─────────────┐
+│ module       ┆ model        ┆ feature ┆ stage_end    ┆ dtype ┆ document ┆ decision ┆ source_hash │
+│ ---          ┆ ---          ┆ ---     ┆ ---          ┆ ---   ┆ ---      ┆ ---      ┆ ---         │
+│ str          ┆ str          ┆ str     ┆ str          ┆ str   ┆ str      ┆ str      ┆ str         │
+╞══════════════╪══════════════╪═════════╪══════════════╪═══════╪══════════╪══════════╪═════════════╡
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/0    ┆ false    ┆ sha256:850f │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 7dc43910ff8 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ 90f8879c…   │
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/1    ┆ true     ┆ sha256:2513 │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 5325b8a1c15 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ ab6d1ebc…   │
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/2    ┆ null     ┆ sha256:012a │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 2e056c84249 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ 26e721e7…   │
+└──────────────┴──────────────┴─────────┴──────────────┴───────┴──────────┴──────────┴─────────────┘
+Read the Language Component again from the verified stage.
+shape: (3, 8)
+┌──────────────┬──────────────┬─────────┬──────────────┬───────┬──────────┬──────────┬─────────────┐
+│ module       ┆ model        ┆ feature ┆ stage_end    ┆ dtype ┆ document ┆ decision ┆ source_hash │
+│ ---          ┆ ---          ┆ ---     ┆ ---          ┆ ---   ┆ ---      ┆ ---      ┆ ---         │
+│ str          ┆ str          ┆ str     ┆ str          ┆ str   ┆ str      ┆ str      ┆ str         │
+╞══════════════╪══════════════╪═════════╪══════════════╪═══════╪══════════╪══════════╪═════════════╡
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/0    ┆ false    ┆ sha256:850f │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 7dc43910ff8 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ 90f8879c…   │
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/1    ┆ true     ┆ sha256:2513 │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 5325b8a1c15 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ ab6d1ebc…   │
+│ document-len ┆ document-len ┆ long    ┆ 12df10ac1680 ┆ bool  ┆ doc/2    ┆ null     ┆ sha256:012a │
+│ gth          ┆ gth          ┆         ┆ 105cd492e391 ┆       ┆          ┆          ┆ 2e056c84249 │
+│              ┆              ┆         ┆ fb7efb…      ┆       ┆          ┆          ┆ 26e721e7…   │
+└──────────────┴──────────────┴─────────┴──────────────┴───────┴──────────┴──────────┴─────────────┘
+Live and saved query results agree. Saved stage at /tmp/organon-language-gql-43594db3-a0dc-41fe-aec6-45d863620868
+dataset_lf_language_tree_structures:
+== Dataset Tree Structures ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_tree_structures
+
+-- Stage 0: Hand-Built Tree --
+doctrine: TreeValue::node / leaf construct a concrete syntax tree.
+leaves: 6
+height: 6
+bracketed: (S (NP (DT The) (NN cat)) (VP (VBZ sat) (PP (IN on) (NP (DT the) (NN mat)))))
+persisted: fixtures/collections/dataset/dataset_tree_structures/00-built.txt
+
+-- Stage 1: Parse Bracketed --
+doctrine: parse_bracketed round-trips a bracketed string to TreeValue.
+input:     (S (NP (DT The) (NN dog)) (VP (VBZ runs) (ADVP (RB quickly))))
+roundtrip: (S (NP (DT The) (NN dog)) (VP (VBZ runs) (ADVP (RB quickly))))
+leaves: 4
+height: 5
+persisted: fixtures/collections/dataset/dataset_tree_structures/01-parse.txt
+
+-- Stage 2: TreeCollection --
+doctrine: TreeCollection holds a set of trees with stable indices.
+collection len: 2
+normalized len: 2
+cnf len: 2
+persisted: fixtures/collections/dataset/dataset_tree_structures/02-collection.txt
+
+-- Stage 3: Parented Tree --
+doctrine: ParentedTree provides parent-pointer navigation over a TreeValue.
+root label:  ?
+root children: 0
+persisted: fixtures/collections/dataset/dataset_tree_structures/03-parented.txt
+
+manifest: fixtures/collections/dataset/dataset_tree_structures/README.txt
+dataset_lf_logic_feature_fol:
+ML determines long by counting Unicode scalar values and testing > 7.
+  doc/0 -> Some("false")
+  doc/1 -> Some("true")
+Language interpretation over documents {"doc/0", "doc/1"}
+Long denotes {["doc/1"]}
+Logic evaluates all x.Long(x) to Bool(false)
+  Counterexample doc/0: "café"
+dataset_lf_logic_gql:
+1. Logic judges Language against Corpus evidence.
+shape: (2, 3)
+┌──────────┬───────────┬───────┐
+│ document ┆ value     ┆ layer │
+│ ---      ┆ ---       ┆ ---   │
+│ str      ┆ str       ┆ str   │
+╞══════════╪═══════════╪═══════╡
+│ doc/0    ┆ dog/NN    ┆ pos   │
+│ doc/0    ┆ barks/VBZ ┆ pos   │
+└──────────┴───────────┴───────┘
+Submit the syntax consumer before its tagger provider, plus a consumer requiring absent lemma data.
+Opaque consumers declare requirements; admission does not implement or run their parsers.
+LogicFrame realizes the BaseFrame/MetaFrame Dyad and retains Corpus, Language and Logic.
+Admitted in dependency order: ["tagger", "syntax-consumer"]
+Refused lemma-consumer: unprovided -- requires `lemma`, which no module provides
+
+2. Read the accepted annotation layer as a first-order model.
+Annotated tokens are individuals; the tagset's sorts are unary predicates.
+dog is NN, hence N and word. barks is VBZ, hence V and word.
+These predicates come from the layer and its tagset; Language module ports do not automatically become FOL predicates.
+Parsed 2 submitted formulas.
+  all x.(NN(x) -> word(x)) | true of Corpus: true | proved from facts/tagset: true
+  all x.(word(x) -> N(x)) | true of Corpus: false | proved from facts/tagset: false
+Truth in this model and derivability from premises are separate operations.
+A bounded prover's 'not proved' outcome alone is not a refutation.
+
+3. Snapshot the actual admission, formulas and proof attempts into Logic's existing Frames.
+  logic: 1 row(s)
+  admitted: 2 row(s)
+  edges: 1 row(s)
+  refused: 1 row(s)
+  formulas: 2 row(s)
+  proofs: 2 row(s)
+  assumptions: 0 row(s)
+The judgments graph preserves admitted and refused module occurrences, dependency edges,
+Formula Objects, ProofAttempt Objects and their ordered assumptions.
+
+All three views are available through frame.query_component(Component, view, query, args).
+First, ask the Corpus Component for its Documents and Sources.
+
+shape: (1, 2)
+┌──────────┬─────────────────────────────────┐
+│ document ┆ witness                         │
+│ ---      ┆ ---                             │
+│ str      ┆ str                             │
+╞══════════╪═════════════════════════════════╡
+│ doc/0    ┆ sha256:6b43607ba20981ac4cee235… │
+└──────────┴─────────────────────────────────┘
+
+Then inspect all submitted Language modules, including the one Logic refused.
+
+shape: (3, 2)
+┌─────────────────┬────────┐
+│ module          ┆ kind   │
+│ ---             ┆ ---    │
+│ str             ┆ str    │
+╞═════════════════╪════════╡
+│ syntax-consumer ┆ parser │
+│ lemma-consumer  ┆ parser │
+│ tagger          ┆ tagger │
+└─────────────────┴────────┘
+
+Now ask Logic about its recorded dependency and judgments.
+
+MATCH (m:ModuleJudgment)-[:DEPENDS_ON]->(d:ModuleJudgment) RETURN m.name, d.name
+
+shape: (1, 2)
+┌─────────────────┬────────────┐
+│ module          ┆ dependency │
+│ ---             ┆ ---        │
+│ str             ┆ str        │
+╞═════════════════╪════════════╡
+│ syntax-consumer ┆ tagger     │
+└─────────────────┴────────────┘
+
+Read the refused module and its ground.
+
+shape: (1, 3)
+┌────────────────┬────────────┬─────────────────────────────────┐
+│ module         ┆ reason     ┆ ground                          │
+│ ---            ┆ ---        ┆ ---                             │
+│ str            ┆ str        ┆ str                             │
+╞════════════════╪════════════╪═════════════════════════════════╡
+│ lemma-consumer ┆ unprovided ┆ requires `lemma`, which no mod… │
+└────────────────┴────────────┴─────────────────────────────────┘
+
+Read recorded proof outcomes, including the unproved attempt.
+
+shape: (2, 4)
+┌──────────────────────────┬────────┬────────────┬──────────┐
+│ goal                     ┆ proved ┆ calculus   ┆ premises │
+│ ---                      ┆ ---    ┆ ---        ┆ ---      │
+│ str                      ┆ bool   ┆ str        ┆ u64      │
+╞══════════════════════════╪════════╪════════════╪══════════╡
+│ all x.(NN(x) -> word(x)) ┆ true   ┆ resolution ┆ 10       │
+│ all x.(word(x) -> N(x))  ┆ false  ┆ resolution ┆ 10       │
+└──────────────────────────┴────────┴────────────┴──────────┘
+GQL inspected receipts. Those reads did not re-admit modules or re-run proofs.
+
+Follow the attempts to their premise basis and inspect the stored prover output.
+Two attempts share a recorded premise basis
+shape: (2, 7)
+┌─────────┬──────────────────────────┬────────┬─────────┬─────────────────┬───────┬───────────────┐
+│ attempt ┆ goal                     ┆ proved ┆ gave_up ┆ basis           ┆ layer ┆ premise_count │
+│ ---     ┆ ---                      ┆ ---    ┆ ---     ┆ ---             ┆ ---   ┆ ---           │
+│ u64     ┆ str                      ┆ bool   ┆ bool    ┆ str             ┆ str   ┆ u64           │
+╞═════════╪══════════════════════════╪════════╪═════════╪═════════════════╪═══════╪═══════════════╡
+│ 0       ┆ all x.(NN(x) -> word(x)) ┆ true   ┆ false   ┆ premise-basis:0 ┆ pos   ┆ 10            │
+│ 1       ┆ all x.(word(x) -> N(x))  ┆ false  ┆ false   ┆ premise-basis:0 ┆ pos   ┆ 10            │
+└─────────┴──────────────────────────┴────────┴─────────┴─────────────────┴───────┴───────────────┘
+Premise counts in table order
+shape: (2,)
+Series: 'premise_count' [u64]
+[
+	10
+	10
+]
+Prover output for the first goal, with original line positions
+shape: (21, 2)
+┌──────┬──────────────────────────┐
+│ line ┆ prover_output            │
+│ ---  ┆ ---                      │
+│ u64  ┆ str                      │
+╞══════╪══════════════════════════╡
+│ 0    ┆ [ 1] {NN(F2)}            │
+│ 1    ┆ [ 2] {-word(F2)}         │
+│ 2    ┆ [ 3] {-N(z2), word(z2)}  │
+│ 3    ┆ [ 4] {-NN(z3), N(z3)}    │
+│ 4    ┆ [ 5] {-V(z4), word(z4)}  │
+│ …    ┆ …                        │
+│ 16   ┆ [17] {-V(F2)}            │
+│ 17   ┆ [18] {-NN(z3), word(z3)} │
+│ 18   ┆ [19] {word(F2)}          │
+│ 19   ┆ [20] {-NN(F2)}           │
+│ 20   ┆ [21] {}                  │
+└──────┴──────────────────────────┘
+
+Read the whole LogicFrame as one Stage graph.
+LogicFrame and what it holds
+shape: (4, 4)
+┌─────────────────────────────────┬─────────────────────────────────┬──────────────┬───────────┐
+│ beginning                       ┆ end                             ┆ relation     ┆ component │
+│ ---                             ┆ ---                             ┆ ---          ┆ ---       │
+│ str                             ┆ str                             ┆ str          ┆ str       │
+╞═════════════════════════════════╪═════════════════════════════════╪══════════════╪═══════════╡
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_DYAD     ┆ Dyad      │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_CORPUS   ┆ Corpus    │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_LANGUAGE ┆ Language  │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_LOGIC    ┆ Logic     │
+└─────────────────────────────────┴─────────────────────────────────┴──────────────┴───────────┘
+The BaseFrame–MetaFrame Dyad
+shape: (2, 4)
+┌────────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
+│ relation       ┆ frame     ┆ beginning                       ┆ end                             │
+│ ---            ┆ ---       ┆ ---                             ┆ ---                             │
+│ str            ┆ str       ┆ str                             ┆ str                             │
+╞════════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
+│ HAS_BASE_FRAME ┆ BaseFrame ┆ f597f956fb8d866e3bf4e39f8baa8a… ┆ b82c68d548eeeaeadc37137f8a6589… │
+│ HAS_META_FRAME ┆ MetaFrame ┆ f597f956fb8d866e3bf4e39f8baa8a… ┆ b82c68d548eeeaeadc37137f8a6589… │
+└────────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+Logic judgments of Language modules
+shape: (3, 3)
+┌─────────────────┬────────┬──────────┐
+│ module          ┆ kind   ┆ status   │
+│ ---             ┆ ---    ┆ ---      │
+│ str             ┆ str    ┆ str      │
+╞═════════════════╪════════╪══════════╡
+│ syntax-consumer ┆ parser ┆ admitted │
+│ lemma-consumer  ┆ parser ┆ refused  │
+│ tagger          ┆ tagger ┆ admitted │
+└─────────────────┴────────┴──────────┘
+Proof attempts and their recorded Corpus layer
+shape: (2, 4)
+┌──────────────────────────┬────────┬──────────────┬───────────────┐
+│ goal                     ┆ proved ┆ corpus_layer ┆ premise_count │
+│ ---                      ┆ ---    ┆ ---          ┆ ---           │
+│ str                      ┆ bool   ┆ str          ┆ u64           │
+╞══════════════════════════╪════════╪══════════════╪═══════════════╡
+│ all x.(NN(x) -> word(x)) ┆ true   ┆ pos          ┆ 10            │
+│ all x.(word(x) -> N(x))  ┆ false  ┆ pos          ┆ 10            │
+└──────────────────────────┴────────┴──────────────┴───────────────┘
+
+4. Reconstruct the records, then explicitly replay each proof attempt.
+  all x.(NN(x) -> word(x)) -> Holds
+  all x.(word(x) -> N(x)) -> Holds
+Replay::Holds means the premises and outcome agree on replay, including an unproved attempt.
+Admission verification needs the Language modules and Corpus; replay needs the layer reading.
+The graph view alone cannot certify those external grounds.
+
+5. Save the whole stage, then reopen and verify its record.
+Verified stage 0 with Corpus, Language, and Logic tables.
+/tmp/organon-logic-gql-94e4855e-730d-4451-892f-58cadd3e013f/.frame (1 stage(s))
+stage 0000 Fit model=example.logic-gql rows=1
+  bf f597f956fb8d866e3bf4e39f8baa8aeac16699a5ad3614105763c901730360ef -> b82c68d548eeeaeadc37137f8a6589a0c83cfd33319e224cf3e8cc621c0cc2b1
+  mf f597f956fb8d866e3bf4e39f8baa8aeac16699a5ad3614105763c901730360ef -> b82c68d548eeeaeadc37137f8a6589a0c83cfd33319e224cf3e8cc621c0cc2b1
+  lf f7a16dd7be6006ef668c1345c21a4bcc0efc892a6a3f934d8d36050216bbc7c6 -> 44a6ba7ad6e465fb354dfcd8be38c1e477f23024be336e1bea68b557f7269db4
+  columns: fileid, text, chars
+  feature chars [model; Contingent] admitted
+  corpus: 1 document(s), 1 layer(s)
+  language tagger [tagger] fit-tagger
+    derivation: fitted from layer `pos`
+  language syntax-consumer [parser] authored
+    derivation: declared consumer
+  logic edge: syntax-consumer <- tagger
+  refused module lemma-consumer [unprovided]: requires `lemma`, which no module provides
+  formulas: 2; proof attempts: 2
+
+
+6. Ask the same GQL questions directly of the saved Component tables.
+Document witnesses:
+shape: (1, 2)
+┌──────────┬─────────────────────────────────┐
+│ document ┆ witness                         │
+│ ---      ┆ ---                             │
+│ str      ┆ str                             │
+╞══════════╪═════════════════════════════════╡
+│ doc/0    ┆ sha256:6b43607ba20981ac4cee235… │
+└──────────┴─────────────────────────────────┘
+Language modules:
+shape: (3, 2)
+┌─────────────────┬────────┐
+│ module          ┆ kind   │
+│ ---             ┆ ---    │
+│ str             ┆ str    │
+╞═════════════════╪════════╡
+│ syntax-consumer ┆ parser │
+│ lemma-consumer  ┆ parser │
+│ tagger          ┆ tagger │
+└─────────────────┴────────┘
+Recorded proof outcomes:
+shape: (2, 4)
+┌──────────────────────────┬────────┬────────────┬──────────┐
+│ goal                     ┆ proved ┆ calculus   ┆ premises │
+│ ---                      ┆ ---    ┆ ---        ┆ ---      │
+│ str                      ┆ bool   ┆ str        ┆ u64      │
+╞══════════════════════════╪════════╪════════════╪══════════╡
+│ all x.(NN(x) -> word(x)) ┆ true   ┆ resolution ┆ 10       │
+│ all x.(word(x) -> N(x))  ┆ false  ┆ resolution ┆ 10       │
+└──────────────────────────┴────────┴────────────┴──────────┘
+Two attempts share a recorded premise basis
+shape: (2, 7)
+┌─────────┬──────────────────────────┬────────┬─────────┬─────────────────┬───────┬───────────────┐
+│ attempt ┆ goal                     ┆ proved ┆ gave_up ┆ basis           ┆ layer ┆ premise_count │
+│ ---     ┆ ---                      ┆ ---    ┆ ---     ┆ ---             ┆ ---   ┆ ---           │
+│ u64     ┆ str                      ┆ bool   ┆ bool    ┆ str             ┆ str   ┆ u64           │
+╞═════════╪══════════════════════════╪════════╪═════════╪═════════════════╪═══════╪═══════════════╡
+│ 0       ┆ all x.(NN(x) -> word(x)) ┆ true   ┆ false   ┆ premise-basis:0 ┆ pos   ┆ 10            │
+│ 1       ┆ all x.(word(x) -> N(x))  ┆ false  ┆ false   ┆ premise-basis:0 ┆ pos   ┆ 10            │
+└─────────┴──────────────────────────┴────────┴─────────┴─────────────────┴───────┴───────────────┘
+Premise counts in table order
+shape: (2,)
+Series: 'premise_count' [u64]
+[
+	10
+	10
+]
+Prover output for the first goal, with original line positions
+shape: (21, 2)
+┌──────┬──────────────────────────┐
+│ line ┆ prover_output            │
+│ ---  ┆ ---                      │
+│ u64  ┆ str                      │
+╞══════╪══════════════════════════╡
+│ 0    ┆ [ 1] {NN(F2)}            │
+│ 1    ┆ [ 2] {-word(F2)}         │
+│ 2    ┆ [ 3] {-N(z2), word(z2)}  │
+│ 3    ┆ [ 4] {-NN(z3), N(z3)}    │
+│ 4    ┆ [ 5] {-V(z4), word(z4)}  │
+│ …    ┆ …                        │
+│ 16   ┆ [17] {-V(F2)}            │
+│ 17   ┆ [18] {-NN(z3), word(z3)} │
+│ 18   ┆ [19] {word(F2)}          │
+│ 19   ┆ [20] {-NN(F2)}           │
+│ 20   ┆ [21] {}                  │
+└──────┴──────────────────────────┘
+Live and saved proof evidence queries agree.
+LogicFrame and what it holds
+shape: (4, 4)
+┌─────────────────────────────────┬─────────────────────────────────┬──────────────┬───────────┐
+│ beginning                       ┆ end                             ┆ relation     ┆ component │
+│ ---                             ┆ ---                             ┆ ---          ┆ ---       │
+│ str                             ┆ str                             ┆ str          ┆ str       │
+╞═════════════════════════════════╪═════════════════════════════════╪══════════════╪═══════════╡
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_DYAD     ┆ Dyad      │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_CORPUS   ┆ Corpus    │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_LANGUAGE ┆ Language  │
+│ f7a16dd7be6006ef668c1345c21a4b… ┆ 44a6ba7ad6e465fb354dfcd8be38c1… ┆ HAS_LOGIC    ┆ Logic     │
+└─────────────────────────────────┴─────────────────────────────────┴──────────────┴───────────┘
+The BaseFrame–MetaFrame Dyad
+shape: (2, 4)
+┌────────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
+│ relation       ┆ frame     ┆ beginning                       ┆ end                             │
+│ ---            ┆ ---       ┆ ---                             ┆ ---                             │
+│ str            ┆ str       ┆ str                             ┆ str                             │
+╞════════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
+│ HAS_BASE_FRAME ┆ BaseFrame ┆ f597f956fb8d866e3bf4e39f8baa8a… ┆ b82c68d548eeeaeadc37137f8a6589… │
+│ HAS_META_FRAME ┆ MetaFrame ┆ f597f956fb8d866e3bf4e39f8baa8a… ┆ b82c68d548eeeaeadc37137f8a6589… │
+└────────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+Logic judgments of Language modules
+shape: (3, 3)
+┌─────────────────┬────────┬──────────┐
+│ module          ┆ kind   ┆ status   │
+│ ---             ┆ ---    ┆ ---      │
+│ str             ┆ str    ┆ str      │
+╞═════════════════╪════════╪══════════╡
+│ syntax-consumer ┆ parser ┆ admitted │
+│ lemma-consumer  ┆ parser ┆ refused  │
+│ tagger          ┆ tagger ┆ admitted │
+└─────────────────┴────────┴──────────┘
+Proof attempts and their recorded Corpus layer
+shape: (2, 4)
+┌──────────────────────────┬────────┬──────────────┬───────────────┐
+│ goal                     ┆ proved ┆ corpus_layer ┆ premise_count │
+│ ---                      ┆ ---    ┆ ---          ┆ ---           │
+│ str                      ┆ bool   ┆ str          ┆ u64           │
+╞══════════════════════════╪════════╪══════════════╪═══════════════╡
+│ all x.(NN(x) -> word(x)) ┆ true   ┆ pos          ┆ 10            │
+│ all x.(word(x) -> N(x))  ┆ false  ┆ pos          ┆ 10            │
+└──────────────────────────┴────────┴──────────────┴───────────────┘
+All four LogicFrame Stage queries match after reopening.
+GraphFrame sees 3 Pipeline Frames, 9 Components, and 41 Object Frames.
+The query reads recorded outcomes. Verification uses Corpus and Language to check their grounds.
+Saved Dataset: /tmp/organon-logic-gql-94e4855e-730d-4451-892f-58cadd3e013f
+Inspect again with: cargo run -p gds --example dataset_dsl_frame_inspect -- "/tmp/organon-logic-gql-94e4855e-730d-4451-892f-58cadd3e013f"
+dataset_lf_logic_modules:
+tagger  fingerprint c8d83a0cdcecf09a
+        base: 2 documents, layer pinned at pos@3f6f8ee3898f
+        provides pos at `word`
+
+== the parser requires `pos` at `N`: but the tagger promises any `word` ==
+admitted: ["tagger"]
+parser refused as ill-typed: requires `pos` at `N`, but `tagger` provides `word`: `word` is not at or below `N`
+
+== the parser requires only `word`: well typed ==
+admitted, in dependency order (written parser first): ["tagger", "parser"]
+edges: [("parser", "tagger")]
+Logic fingerprint ab76ec9d8b2a3c02
+
+== the Corpus moves on: a document is edited ==
+drift: missing {}, changed {"doc/1"}, layers no longer at their pinned guideline {"pos"}
+shape: (2, 3)
+┌────────┬────────────────────┬─────────────────────────────────┐
+│ module ┆ reason             ┆ ground                          │
+│ ---    ┆ ---                ┆ ---                             │
+│ str    ┆ str                ┆ str                             │
+╞════════╪════════════════════╪═════════════════════════════════╡
+│ tagger ┆ stale              ┆ the Corpus has drifted from it… │
+│ parser ┆ depends-on-refused ┆ requires `pos`, but ["tagger"]… │
+└────────┴────────────────────┴─────────────────────────────────┘

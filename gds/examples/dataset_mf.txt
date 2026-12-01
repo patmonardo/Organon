@@ -1,0 +1,475 @@
+dataset_mf_feature_dag:
+written as: ["quad", "plus", "double", "report"]
+runs as:    ["plus", "double", "quad", "report"]
+layers (each layer could run together): [[1, 2], [0], [3]]
+
+the dependencies, a DataFrame (a Feature and the Feature it needs):
+shape: (5, 2)
+┌────────┬────────┐
+│ node   ┆ above  │
+│ ---    ┆ ---    │
+│ str    ┆ str    │
+╞════════╪════════╡
+│ double ┆ null   │
+│ plus   ┆ null   │
+│ quad   ┆ double │
+│ report ┆ plus   │
+│ report ┆ quad   │
+└────────┴────────┘
+
+its closure table (feature, everything it needs, how far):
+shape: (4, 3)
+┌────────┬──────────┬───────┐
+│ node   ┆ ancestor ┆ depth │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ quad   ┆ double   ┆ 1     │
+│ report ┆ plus     ┆ 1     │
+│ report ┆ quad     ┆ 1     │
+│ report ┆ double   ┆ 2     │
+└────────┴──────────┴───────┘
+
+refusing `double` would cost: {"quad", "report"}
+
+admitted: ["quad", "plus", "double", "report"]
+columns, in the order they were added: ["value", "plus", "double", "quad", "report"]
+
+with `double` refused (its mark contradicts the essence):
+admitted: ["plus"]
+shape: (3, 3)
+┌─────────┬─────────────────────┬─────────────────────────────────┐
+│ feature ┆ reason              ┆ ground                          │
+│ ---     ┆ ---                 ┆ ---                             │
+│ str     ┆ str                 ┆ str                             │
+╞═════════╪═════════════════════╪═════════════════════════════════╡
+│ double  ┆ contradicts-essence ┆ mark contradicts accumulated e… │
+│ quad    ┆ depends-on-refused  ┆ depends on `double` for column… │
+│ report  ┆ depends-on-refused  ┆ depends on `quad` for column `… │
+└─────────┴─────────────────────┴─────────────────────────────────┘
+
+a ring: Features depend on each other in a cycle: b -> a -> b
+dataset_mf_feature_frames:
+1. Start with a Dataset: two observations, with a token column.
+
+shape: (2, 1)
+┌──────────┐
+│ token    │
+│ ---      │
+│ str      │
+╞══════════╡
+│ concept  │
+│ judgment │
+└──────────┘
+2. Author two Features.
+
+Here a Feature names an ordered collection of operations.
+An additive Feature adds a named column by evaluating an expression:
+  chars := len_chars(token)
+  long  := chars > 7
+
+For each row, chars produces a character count; long produces a Boolean.
+The Feature names the operation. Each row receives its resulting value.
+These definitions are deferred; authoring them has not computed the columns.
+
+  Feature Some("chars"): 1 operation(s), modality Contingent
+  Feature Some("long"): 1 operation(s), modality Contingent
+
+The dependency inferred from the expressions is [("long", "chars")].
+long reads chars, which the chars Feature supplies.
+
+3. Materialize the MetaFrame: the Plan checks admission and runs the work.
+
+Admitted Features: ["chars", "long"]
+
+shape: (2, 3)
+┌──────────┬───────┬───────┐
+│ token    ┆ chars ┆ long  │
+│ ---      ┆ ---   ┆ ---   │
+│ str      ┆ u32   ┆ bool  │
+╞══════════╪═══════╪═══════╡
+│ concept  ┆ 7     ┆ false │
+│ judgment ┆ 8     ┆ true  │
+└──────────┴───────┴───────┘
+concept has 7 characters, so long is false; judgment has 8, so long is true.
+
+4. Ask Feature's adapter for its Object Frames.
+
+  features: 2 row(s), held in a BaseFrame
+  dependencies: 2 row(s), held in a BaseFrame
+  mark_nodes: 0 row(s), held in a BaseFrame
+  mark_edges: 0 row(s), held in a BaseFrame
+
+features records the operations' names and admission outcomes.
+dependencies records which Feature uses which earlier result.
+mark_nodes and mark_edges hold FeatStruct constraints when supplied;
+they are empty here because we supplied no structural marks.
+
+5. Feature's driver exposes a graph view of those same Frames.
+
+The graph Nodes represent Features:
+shape: (2, 3)
+┌───────┬─────────┬──────────┐
+│ id    ┆ label   ┆ status   │
+│ ---   ┆ ---     ┆ ---      │
+│ str   ┆ str     ┆ str      │
+╞═══════╪═════════╪══════════╡
+│ chars ┆ Feature ┆ admitted │
+│ long  ┆ Feature ┆ admitted │
+└───────┴─────────┴──────────┘
+The graph Links represent dependencies:
+shape: (1, 3)
+┌────────┬────────────┬────────┐
+│ source ┆ kind       ┆ target │
+│ ---    ┆ ---        ┆ ---    │
+│ str    ┆ str        ┆ str    │
+╞════════╪════════════╪════════╡
+│ long   ┆ DEPENDS_ON ┆ chars  │
+└────────┴────────────┴────────┘
+The graph describes the operations and their relation.
+Their per-token values remain in the materialized Dataset shown above.
+
+6. Query that view through the shared Frame API.
+
+  MATCH (f:Feature)-[:DEPENDS_ON]->(dependency:Feature)
+  WHERE f.status = 'admitted'
+  RETURN f.name, dependency.name, f.status
+
+shape: (1, 3)
+┌─────────┬────────────┬──────────┐
+│ feature ┆ depends_on ┆ status   │
+│ ---     ┆ ---        ┆ ---      │
+│ str     ┆ str        ┆ str      │
+╞═════════╪════════════╪══════════╡
+│ long    ┆ chars      ┆ admitted │
+└─────────┴────────────┴──────────┘
+This answers which admitted Feature consumes another Feature's output.
+
+7. Reconstruct the Component's Object container from its Frames.
+
+Reconstructed Feature entries: ["chars", "long"]
+Reconstructed dependencies: [("long", "chars")]
+The adapter checks its schemas and domain rules during reconstruction.
+This restores the Object container's records, not an executable MetaFrame.
+Everything in this walkthrough happened in memory; no folder was opened.
+dataset_mf_feature_gql_appropriateness:
+What makes a Feature appropriate to a Model?
+
+1. GQL supplies two Documents to an ML measurement program.
+shape: (2, 2)
+┌──────────┬──────────┐
+│ document ┆ text     │
+│ ---      ┆ ---      │
+│ str      ┆ str      │
+╞══════════╪══════════╡
+│ a        ┆ café     │
+│ b        ┆ judgment │
+└──────────┴──────────┘
+
+2. The Model's Form licenses unit = characters or bytes.
+  chars proposes [unit=characters]: appropriate to Form
+  bytes proposes [unit=bytes]: appropriate to Form
+  unsupported proposes [unit=syllables]: `unit` cannot hold `syllables`
+  missing proposes [unit=characters]: appropriate to Form
+These checks concern the supplied proposals, not the meaning of their expressions.
+unsupported is a constant placeholder; it does not implement syllable counting.
+
+3. Choose character measurement by submitting chars first.
+No seed is supplied. Its accepted mark establishes unit=characters in accumulated Model content.
+unit is Model-level content here, not a column asserted of each input row.
+Result:
+shape: (2, 3)
+┌──────────┬──────────┬───────┐
+│ document ┆ text     ┆ chars │
+│ ---      ┆ ---      ┆ ---   │
+│ str      ┆ str      ┆ u32   │
+╞══════════╪══════════╪═══════╡
+│ a        ┆ café     ┆ 4     │
+│ b        ┆ judgment ┆ 8     │
+└──────────┴──────────┴───────┘
+café has 4 Unicode scalar values; judgment has 8.
+
+The three refusals have different grounds:
+  bytes — contradicts-essence
+    mark contradicts accumulated essence: [unit=bytes]
+  unsupported — inappropriate
+    not appropriate to the Model's meaning schema: `unit` cannot hold `syllables`
+  missing — unrealizable
+    does not resolve against the frame: not found: unable to find column "absent_text"; valid columns: ["document", "text", "chars"]
+bytes: licensed by Form, but contradicts the already accumulated unit=characters.
+unsupported: unit=syllables is outside the declared Form, even though a constant can execute.
+missing: its unit is appropriate and compatible, but absent_text is not in the input.
+
+4. Read the Model's Form and Feature decisions through GQL.
+Declared Form:
+shape: (2, 2)
+┌───────────┬───────────────────┐
+│ attribute ┆ permitted_meaning │
+│ ---       ┆ ---               │
+│ str       ┆ str               │
+╞═══════════╪═══════════════════╡
+│ unit      ┆ bytes             │
+│ unit      ┆ characters        │
+└───────────┴───────────────────┘
+Recorded decisions:
+shape: (4, 3)
+┌─────────────┬─────────────────────┬─────────────────────────────────┐
+│ feature     ┆ decision            ┆ ground                          │
+│ ---         ┆ ---                 ┆ ---                             │
+│ str         ┆ str                 ┆ str                             │
+╞═════════════╪═════════════════════╪═════════════════════════════════╡
+│ chars       ┆ admitted            ┆ null                            │
+│ bytes       ┆ contradicts-essence ┆ mark contradicts accumulated e… │
+│ unsupported ┆ inappropriate       ┆ not appropriate to the Model's… │
+│ missing     ┆ unrealizable        ┆ does not resolve against the f… │
+└─────────────┴─────────────────────┴─────────────────────────────────┘
+These graph views observe the Form and decisions; they do not decide admission.
+
+5. Give the same bytes Feature a separate Model with the same Form.
+shape: (2, 3)
+┌──────────┬──────────┬───────┐
+│ document ┆ text     ┆ bytes │
+│ ---      ┆ ---      ┆ ---   │
+│ str      ┆ str      ┆ u32   │
+╞══════════╪══════════╪═══════╡
+│ a        ┆ café     ┆ 5     │
+│ b        ┆ judgment ┆ 8     │
+└──────────┴──────────┴───────┘
+Now bytes is admitted. café occupies 5 UTF-8 bytes; judgment occupies 8.
+The Feature is unchanged; its Model context differs.
+To combine both units in one Model, declare separate structural attributes for them.
+A single Model-level unit cannot simultaneously be characters and bytes.
+
+Inspect the character-measurement stage:
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 0c756783cfc5b9b669cc290379ece7a4148432a326833a101a55dc64df03a006
+  End:       347a960a7423e339e2ee0d3a23653de8031dcb582832b1beb875b5cf788274e3
+BaseFrame — realization
+  Node: 2 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "HStack", "Select", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: count-characters
+  Authored source: BaseFrame, 2 row(s), with its Path
+  Authored Plan steps: plan: count-characters
+source base(2 rows)
+  0: project [document, text, chars]
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+    2: unsupported (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `unit` cannot hold `syllables`
+    3: missing (Model, Necessary, 1 operation(s)) — refused: unrealizable: does not resolve against the frame: not found: unable to find column "absent_text"; valid columns: ["document", "text", "chars"]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes", "unsupported", "missing"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+GQL supplied the Base; ML authored the measurements and preserved their grounds.
+Nothing was saved or changed in the source graph.
+dataset_mf_feature_gql_policies:
+What does the same Feature recipe determine under two policies?
+
+1. Start with Documents, Topics, and weighted ABOUT Links.
+shape: (4, 5)
+┌─────┬────────┬────────┬───────┬────────┐
+│ id  ┆ source ┆ target ┆ kind  ┆ weight │
+│ --- ┆ ---    ┆ ---    ┆ ---   ┆ ---    │
+│ str ┆ str    ┆ str    ┆ str   ┆ i64    │
+╞═════╪════════╪════════╪═══════╪════════╡
+│ e1  ┆ d1     ┆ t1     ┆ ABOUT ┆ 5      │
+│ e2  ┆ d1     ┆ t1     ┆ ABOUT ┆ 3      │
+│ e3  ┆ d2     ┆ t1     ┆ ABOUT ┆ 4      │
+│ e4  ┆ d2     ┆ t2     ┆ ABOUT ┆ 9      │
+└─────┴────────┴────────┴───────┴────────┘
+
+2. GQL selects relationship occurrences about the Topic named Logic.
+MATCH (d:Document)-[r:ABOUT]->(t:Topic {text: 'Logic'})
+RETURN d.id, t.id, r.id, d.text, r.weight
+
+shape: (3, 5)
+┌──────────┬───────┬──────────┬──────────┬────────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    │
+╞══════════╪═══════╪══════════╪══════════╪════════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      │
+│ d1       ┆ t1    ┆ e2       ┆ judgment ┆ 3      │
+│ d2       ┆ t1    ┆ e3       ┆ concept  ┆ 4      │
+└──────────┴───────┴──────────┴──────────┴────────┘
+d1 occurs twice: e1 and e2 are distinct Links, not duplicate Documents to discard.
+e4 points to Corpus and therefore does not enter this BaseFrame.
+
+3. Define an ML review recipe over those GQL bindings.
+  chars    := character count of text
+  score    := weight * 2 + chars
+  selected := score >= minimum
+The Plan selects by selected and projects the review columns.
+The weights and score are authored review conventions, not truth values.
+No aggregation is implied: each evidence Link is evaluated separately.
+
+4. Reuse the recipe with minimum 14:
+shape: (3, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+│ d1       ┆ t1    ┆ e2       ┆ judgment ┆ 3      ┆ 14    │
+│ d2       ┆ t1    ┆ e3       ┆ concept  ┆ 4      ┆ 15    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+e1 scores 18; e2 scores 14; e3 scores 15. All three qualify.
+
+Reuse it with minimum 16:
+shape: (1, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+Only e1 qualifies. The same Document's e2 occurrence does not.
+Both policies admit the same Feature definitions:
+  broad:   ["selected", "chars", "score"]
+  focused: ["selected", "chars", "score"]
+A row failing selected is filtered by Plan; it is not a refused Feature.
+
+5. Inspect the focused policy and its BaseFrame realization.
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 8bce3311934079960963f5d07f9b0245278aa63e6cb78f3546a95cb18cc051e3
+  End:       eaff91741cc774b84e8b4a7d90e13eb17b7f797fb182f874419fc9105a4c5e9a
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    topic: str
+    evidence: str
+    text: str
+    weight: i64
+    score: i64
+  Link operators: ["HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: topic-review
+  Model Form: not supplied
+  Plan: review-at-least-16
+  Authored source: BaseFrame, 3 row(s), with its Path
+  Authored Plan steps: plan: review-at-least-16
+source base(3 rows)
+  0: select_where(selected)
+  1: project [document, topic, evidence, text, weight, score]
+  Feature decisions (definition order):
+    0: selected (Model, Contingent, 1 operation(s)) — admitted
+    1: chars (Model, Contingent, 1 operation(s)) — admitted
+    2: score (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["chars", "score", "selected"]
+  Dependencies (reader, provider): [("score", "chars"), ("selected", "score")]
+Recorded decisions and derived dependencies are not a runtime event trace.
+Replay its complete Path:
+shape: (1, 6)
+┌──────────┬───────┬──────────┬──────────┬────────┬───────┐
+│ document ┆ topic ┆ evidence ┆ text     ┆ weight ┆ score │
+│ ---      ┆ ---   ┆ ---      ┆ ---      ┆ ---    ┆ ---   │
+│ str      ┆ str   ┆ str      ┆ str      ┆ i64    ┆ i64   │
+╞══════════╪═══════╪══════════╪══════════╪════════╪═══════╡
+│ d1       ┆ t1    ┆ e1       ┆ judgment ┆ 5      ┆ 18    │
+└──────────┴───────┴──────────┴──────────┴────────┴───────┘
+GQL selected the relationship context; ML supplied the review policy.
+The resulting BaseFrame Path retains both computations.
+Original input unchanged: true
+The example saves no files and changes no graph records.
+dataset_mf_feature_gql:
+1. Feature operations and marks participate in a MetaFrame Plan.
+
+Appearance:
+shape: (2, 3)
+┌──────────┬───────┬───────┐
+│ text     ┆ chars ┆ long  │
+│ ---      ┆ ---   ┆ ---   │
+│ str      ┆ u32   ┆ bool  │
+╞══════════╪═══════╪═══════╡
+│ café     ┆ 4     ┆ false │
+│ judgment ┆ 8     ┆ true  │
+└──────────┴───────┴───────┘
+chars is admitted, long reads chars, and missing cannot resolve its input column.
+  missing — unrealizable: does not resolve against the frame: not found: unable to find column "absent"; valid columns: ["text", "chars", "long"]
+The mark is supplied Model-level content; it is not inferred from the expression.
+
+2. Feature owns four Object Frames for this stage.
+  features: 3 row(s)
+  dependencies: 3 row(s)
+  mark_nodes: 4 row(s)
+  mark_edges: 2 row(s)
+
+3. Query the Feature Component's two graph views in memory.
+Feature decisions:
+shape: (3, 5)
+┌─────────┬────────────┬─────────┬──────────────┬─────────────────────────────────┐
+│ feature ┆ modality   ┆ subject ┆ decision     ┆ ground                          │
+│ ---     ┆ ---        ┆ ---     ┆ ---          ┆ ---                             │
+│ str     ┆ str        ┆ str     ┆ str          ┆ str                             │
+╞═════════╪════════════╪═════════╪══════════════╪═════════════════════════════════╡
+│ chars   ┆ Contingent ┆ model   ┆ admitted     ┆ null                            │
+│ long    ┆ Contingent ┆ model   ┆ admitted     ┆ null                            │
+│ missing ┆ Necessary  ┆ model   ┆ unrealizable ┆ does not resolve against the f… │
+└─────────┴────────────┴─────────┴──────────────┴─────────────────────────────────┘
+Dependencies: reader to provider:
+shape: (1, 3)
+┌────────┬──────────┬──────────┐
+│ reader ┆ provider ┆ decision │
+│ ---    ┆ ---      ┆ ---      │
+│ str    ┆ str      ┆ str      │
+╞════════╪══════════╪══════════╡
+│ long   ┆ chars    ┆ admitted │
+└────────┴──────────┴──────────┘
+Mark attributes: structure owner identifies the Feature:
+shape: (2, 4)
+┌─────────┬───────────┬──────┬────────────┐
+│ feature ┆ attribute ┆ kind ┆ value      │
+│ ---     ┆ ---       ┆ ---  ┆ ---        │
+│ str     ┆ str       ┆ str  ┆ str        │
+╞═════════╪═══════════╪══════╪════════════╡
+│ chars   ┆ unit      ┆ text ┆ characters │
+│ missing ┆ unit      ┆ text ┆ characters │
+└─────────┴───────────┴──────┴────────────┘
+The dependency view includes isolated Features and refusal grounds.
+The marks view contains structural occurrences; its owner is the Feature name.
+These views record decisions and structure, not executable Feature expressions.
+
+4. Save and reopen the stage through the Feature Component driver.
+Feature decisions:
+shape: (3, 5)
+┌─────────┬────────────┬─────────┬──────────────┬─────────────────────────────────┐
+│ feature ┆ modality   ┆ subject ┆ decision     ┆ ground                          │
+│ ---     ┆ ---        ┆ ---     ┆ ---          ┆ ---                             │
+│ str     ┆ str        ┆ str     ┆ str          ┆ str                             │
+╞═════════╪════════════╪═════════╪══════════════╪═════════════════════════════════╡
+│ chars   ┆ Contingent ┆ model   ┆ admitted     ┆ null                            │
+│ long    ┆ Contingent ┆ model   ┆ admitted     ┆ null                            │
+│ missing ┆ Necessary  ┆ model   ┆ unrealizable ┆ does not resolve against the f… │
+└─────────┴────────────┴─────────┴──────────────┴─────────────────────────────────┘
+Dependencies: reader to provider:
+shape: (1, 3)
+┌────────┬──────────┬──────────┐
+│ reader ┆ provider ┆ decision │
+│ ---    ┆ ---      ┆ ---      │
+│ str    ┆ str      ┆ str      │
+╞════════╪══════════╪══════════╡
+│ long   ┆ chars    ┆ admitted │
+└────────┴──────────┴──────────┘
+Mark attributes: structure owner identifies the Feature:
+shape: (2, 4)
+┌─────────┬───────────┬──────┬────────────┐
+│ feature ┆ attribute ┆ kind ┆ value      │
+│ ---     ┆ ---       ┆ ---  ┆ ---        │
+│ str     ┆ str       ┆ str  ┆ str        │
+╞═════════╪═══════════╪══════╪════════════╡
+│ chars   ┆ unit      ┆ text ┆ characters │
+│ missing ┆ unit      ┆ text ┆ characters │
+└─────────┴───────────┴──────┴────────────┘
+The three query results match after reopening; folder verification passed.
+Saved stage: /tmp/organon-feature-gql-51d05845-b023-4b9f-a982-3d3c1d7e1c98
+dataset_mf_feature_gql_saved_featstruct:
