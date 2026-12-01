@@ -43,7 +43,7 @@ pub use procedure::{
     ShellPipelineProcedure, ShellProcedureBinding, ShellProcedureControl,
     ShellProcedureControlDependencies, ShellProcedureError, ShellProcedureEvaluator,
     ShellProcedureInvocation, ShellProcedurePlanBinding, ShellProcedurePlanResult,
-    ShellProcedureResult, ShellProcedureRuntime,
+    ShellProcedureResult,
 };
 pub use program::ShellProgram;
 pub use schema::ShellSchema;

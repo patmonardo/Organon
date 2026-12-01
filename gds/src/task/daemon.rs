@@ -1,10 +1,17 @@
 //! Synchronous Task lifecycle authority.
+//!
+//! The daemon is the knowing side of execution. It gives a job an execution
+//! context, lets an evaluator do the work, and closes the job with a receipt
+//! holding everything the evaluator reported. It never performs the work
+//! itself.
 
 use crate::task::concurrency::TerminationFlag;
 use crate::task::evaluator::TaskEvaluator;
 use crate::task::evaluator::TaskExecutionContext;
 use crate::task::job::TaskJob;
 use crate::task::job::TaskJobReceipt;
+use crate::task::job::TaskJobState;
+use crate::task::ledger::TaskObservation;
 use crate::task::spec::TaskSpec;
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -33,56 +40,36 @@ impl TaskDaemon {
     where
         Evaluator: TaskEvaluator<Program>,
     {
-        let receipt_spec = job.spec().clone();
         let context = TaskExecutionContext::new(job.job_id(), job.owner(), job.spec(), termination);
-        context.push_trace("task.eval.begin");
+        context.observe(TaskObservation::JobBegun);
 
-        if !context.is_running() {
-            context.push_trace("task.eval.end");
-            return TaskJobReceipt::canceled(
-                job.job_id().clone(),
-                job.owner().to_string(),
-                receipt_spec,
-                context.trace(),
-            );
-        }
+        let (state, output, error) = if !context.is_running() {
+            (TaskJobState::Canceled, None, None)
+        } else {
+            match evaluator.evaluate(job.program(), &context) {
+                Ok(output) if context.is_running() => (TaskJobState::Succeeded, Some(output), None),
+                Ok(_) => (TaskJobState::Canceled, None, None),
+                Err(error) => {
+                    context.observe(TaskObservation::JobFailed {
+                        class: evaluator.error_classification(&error).to_string(),
+                        message: error.to_string(),
+                    });
+                    (TaskJobState::Failed, None, Some(error.to_string()))
+                }
+            }
+        };
 
-        match evaluator.evaluate(job.program(), &context) {
-            Ok(output) if context.is_running() => {
-                context.push_trace("task.eval.end");
-                TaskJobReceipt::succeeded(
-                    job.job_id().clone(),
-                    job.owner().to_string(),
-                    receipt_spec,
-                    output,
-                    context.trace(),
-                )
-            }
-            Ok(_) => {
-                context.push_trace("task.eval.end");
-                TaskJobReceipt::canceled(
-                    job.job_id().clone(),
-                    job.owner().to_string(),
-                    receipt_spec,
-                    context.trace(),
-                )
-            }
-            Err(error) => {
-                context.push_trace(format!(
-                    "task.eval.error class={} message={}",
-                    evaluator.error_classification(&error),
-                    error
-                ));
-                context.push_trace("task.eval.end");
-                TaskJobReceipt::failed(
-                    job.job_id().clone(),
-                    job.owner().to_string(),
-                    receipt_spec,
-                    error.to_string(),
-                    context.trace(),
-                )
-            }
-        }
+        context.observe(TaskObservation::JobEnded { state });
+        let ledger = context.into_ledger();
+        TaskJobReceipt::new(
+            job.job_id().clone(),
+            job.owner().to_string(),
+            job.spec().clone(),
+            state,
+            output,
+            error,
+            ledger,
+        )
     }
 }
 
@@ -141,18 +128,10 @@ mod tests {
         );
 
         assert_eq!(receipt.state(), TaskJobState::Succeeded);
-        assert!(receipt
-            .trace()
-            .iter()
-            .any(|entry| entry.contains("task=task::pipeline::Test")));
-        assert!(receipt
-            .trace()
-            .iter()
-            .any(|entry| entry.contains("event=task.eval.begin")));
-        assert!(receipt
-            .trace()
-            .iter()
-            .any(|entry| entry.contains("task.eval.end")));
+        assert_eq!(
+            receipt.trace(),
+            vec!["#0 job begun", "#1 job ended succeeded"]
+        );
     }
 
     #[test]
@@ -202,8 +181,9 @@ mod tests {
 
         assert_eq!(receipt.state(), TaskJobState::Failed);
         assert_eq!(receipt.error(), Some("evaluation failed"));
-        assert!(receipt.trace().iter().any(|entry| entry
-            .contains("event=task.eval.error class=evaluation message=evaluation failed")));
+        assert!(receipt
+            .trace()
+            .contains(&"#1 job failed (evaluation): evaluation failed".to_string()));
         assert_eq!(
             receipt.spec().workflow().frames()[0].pipeline(),
             "pipeline::Test"
@@ -243,5 +223,6 @@ mod tests {
 
         assert_eq!(receipt.state(), TaskJobState::Succeeded);
         assert!(receipt.trace().is_empty());
+        assert_eq!(receipt.ledger().len(), 2);
     }
 }

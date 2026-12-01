@@ -127,7 +127,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .and_then(Value::as_str)
         .ok_or("busReceipt.runtime missing")?;
 
-    if bus_service != "form.shell" || bus_runtime != "ShellProcedureRuntime" {
+    if bus_service != "form.shell" || bus_runtime != "ShellProcedureEvaluator" {
         return Err("PageRank did not execute through the canonical Form Bus Nexus".into());
     }
 

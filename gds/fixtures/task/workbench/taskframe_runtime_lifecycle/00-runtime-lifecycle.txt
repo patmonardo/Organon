@@ -1,0 +1,3 @@
+Traversal: Succeeded, one Shell result
+Pre-canceled traversal: Canceled, no Shell evaluation
+Malformed traversal: Failed, Shell Component input `source` is required

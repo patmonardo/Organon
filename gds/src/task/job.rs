@@ -1,5 +1,9 @@
 //! Job identity and evidence-bearing execution receipts.
 
+use serde::{Deserialize, Serialize};
+
+use crate::task::ledger::TaskCallRecord;
+use crate::task::ledger::TaskLedger;
 use crate::task::progress::JobId;
 use crate::task::spec::TaskSpec;
 
@@ -51,7 +55,8 @@ impl<Program> TaskJob<Program> {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum TaskJobState {
     Accepted,
     Running,
@@ -64,8 +69,19 @@ impl TaskJobState {
     pub fn is_terminal(self) -> bool {
         matches!(self, Self::Succeeded | Self::Failed | Self::Canceled)
     }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Accepted => "accepted",
+            Self::Running => "running",
+            Self::Succeeded => "succeeded",
+            Self::Failed => "failed",
+            Self::Canceled => "canceled",
+        }
+    }
 }
 
+/// The terminal record of one job: its state, output or error, and ledger.
 #[derive(Debug, Clone)]
 pub struct TaskJobReceipt<Output> {
     job_id: JobId,
@@ -74,60 +90,27 @@ pub struct TaskJobReceipt<Output> {
     state: TaskJobState,
     output: Option<Output>,
     error: Option<String>,
-    trace: Vec<String>,
+    ledger: TaskLedger,
 }
 
 impl<Output> TaskJobReceipt<Output> {
-    pub(crate) fn succeeded(
+    pub(crate) fn new(
         job_id: JobId,
         owner: String,
         spec: TaskSpec,
-        output: Output,
-        trace: Vec<String>,
+        state: TaskJobState,
+        output: Option<Output>,
+        error: Option<String>,
+        ledger: TaskLedger,
     ) -> Self {
         Self {
             job_id,
             owner,
             spec,
-            state: TaskJobState::Succeeded,
-            output: Some(output),
-            error: None,
-            trace,
-        }
-    }
-
-    pub(crate) fn failed(
-        job_id: JobId,
-        owner: String,
-        spec: TaskSpec,
-        error: String,
-        trace: Vec<String>,
-    ) -> Self {
-        Self {
-            job_id,
-            owner,
-            spec,
-            state: TaskJobState::Failed,
-            output: None,
-            error: Some(error),
-            trace,
-        }
-    }
-
-    pub(crate) fn canceled(
-        job_id: JobId,
-        owner: String,
-        spec: TaskSpec,
-        trace: Vec<String>,
-    ) -> Self {
-        Self {
-            job_id,
-            owner,
-            spec,
-            state: TaskJobState::Canceled,
-            output: None,
-            error: None,
-            trace,
+            state,
+            output,
+            error,
+            ledger,
         }
     }
 
@@ -159,7 +142,18 @@ impl<Output> TaskJobReceipt<Output> {
         self.error.as_deref()
     }
 
-    pub fn trace(&self) -> &[String] {
-        &self.trace
+    pub fn ledger(&self) -> &TaskLedger {
+        &self.ledger
+    }
+
+    /// The outcome of every call the evaluator reported, including failed,
+    /// skipped and canceled calls.
+    pub fn calls(&self) -> Vec<TaskCallRecord> {
+        self.ledger.calls()
+    }
+
+    /// The ledger rendered at the job's monitoring level.
+    pub fn trace(&self) -> Vec<String> {
+        self.ledger.render(self.spec.monitoring_level())
     }
 }

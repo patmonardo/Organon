@@ -741,30 +741,6 @@ struct GraphTaskRoutedEvaluator<'a, Evaluator> {
     evaluator: &'a Evaluator,
 }
 
-impl<'a, Evaluator> GraphTaskRoutedEvaluator<'a, Evaluator>
-where
-    Evaluator: TaskEvaluator<GraphExecutionIntent>,
-{
-    fn route_stage<'b>(&self, context: &'b TaskExecutionContext<'_>) -> &'b str {
-        context
-            .spec()
-            .workflow()
-            .frames()
-            .iter()
-            .find(|frame| frame.pipeline() == "pipeline::GraphFrameCompute")
-            .map(|frame| frame.pipeline())
-            .or_else(|| {
-                context
-                    .spec()
-                    .workflow()
-                    .frames()
-                    .first()
-                    .map(|frame| frame.pipeline())
-            })
-            .unwrap_or("pipeline::GraphFrameCompute")
-    }
-}
-
 struct GraphTaskRouteRegistryEvaluator<
     'a,
     AlgorithmEvaluator,
@@ -798,52 +774,6 @@ struct GraphTaskRouteRegistryEvaluator<
         StoreApiEvaluator,
         HybridEvaluator,
     >,
-}
-
-impl<'a, AlgorithmEvaluator, PipelineEvaluator, StoreApiEvaluator, HybridEvaluator>
-    GraphTaskRouteRegistryEvaluator<
-        'a,
-        AlgorithmEvaluator,
-        PipelineEvaluator,
-        StoreApiEvaluator,
-        HybridEvaluator,
-    >
-where
-    AlgorithmEvaluator: TaskEvaluator<GraphExecutionIntent>,
-    PipelineEvaluator: TaskEvaluator<
-        GraphExecutionIntent,
-        Output = AlgorithmEvaluator::Output,
-        Error = AlgorithmEvaluator::Error,
-    >,
-    StoreApiEvaluator: TaskEvaluator<
-        GraphExecutionIntent,
-        Output = AlgorithmEvaluator::Output,
-        Error = AlgorithmEvaluator::Error,
-    >,
-    HybridEvaluator: TaskEvaluator<
-        GraphExecutionIntent,
-        Output = AlgorithmEvaluator::Output,
-        Error = AlgorithmEvaluator::Error,
-    >,
-{
-    fn route_stage<'b>(&self, context: &'b TaskExecutionContext<'_>) -> &'b str {
-        context
-            .spec()
-            .workflow()
-            .frames()
-            .iter()
-            .find(|frame| frame.pipeline() == "pipeline::GraphFrameCompute")
-            .map(|frame| frame.pipeline())
-            .or_else(|| {
-                context
-                    .spec()
-                    .workflow()
-                    .frames()
-                    .first()
-                    .map(|frame| frame.pipeline())
-            })
-            .unwrap_or("pipeline::GraphFrameCompute")
-    }
 }
 
 impl<'a, AlgorithmEvaluator, PipelineEvaluator, StoreApiEvaluator, HybridEvaluator>
@@ -903,14 +833,12 @@ where
         program: &GraphExecutionIntent,
         context: &TaskExecutionContext<'_>,
     ) -> Result<Self::Output, Self::Error> {
-        let stage = self.route_stage(context);
         let profile = self
             .profile
             .map(|profile| profile.as_str().to_string())
             .unwrap_or_else(|| "none".to_string());
-        context.push_stage_trace_at(
+        context.note(
             TaskMonitoringLevel::Basic,
-            stage,
             format!(
                 "graphframe.daemon.route_registry.begin route={} profile={}",
                 self.route.as_str(),
@@ -920,10 +848,9 @@ where
 
         if let Some(profile) = self.profile {
             if !profile.allows_route(self.route) {
-                context.push_stage_trace_at(
-                    TaskMonitoringLevel::Basic,
-                    stage,
-                    format!(
+                context.note(
+            TaskMonitoringLevel::Basic,
+            format!(
                         "graphframe.daemon.route_registry.policy_block profile={} route={}",
                         profile.as_str(),
                         self.route.as_str()
@@ -938,10 +865,9 @@ where
             if let Err(component) =
                 validate_profile_components(profile, self.route, program.program())
             {
-                context.push_stage_trace_at(
-                    TaskMonitoringLevel::Basic,
-                    stage,
-                    format!(
+                context.note(
+            TaskMonitoringLevel::Basic,
+            format!(
                         "graphframe.daemon.route_registry.component_block profile={} route={} component={}",
                         profile.as_str(),
                         self.route.as_str(),
@@ -958,10 +884,9 @@ where
 
         if !route_matches_plan(self.route, program.program()) {
             let surfaces = route_plan_surfaces_label(program.program());
-            context.push_stage_trace_at(
-                TaskMonitoringLevel::Basic,
-                stage,
-                format!(
+            context.note(
+            TaskMonitoringLevel::Basic,
+            format!(
                     "graphframe.daemon.route_registry.surface_mismatch route={} surfaces={}",
                     self.route.as_str(),
                     surfaces
@@ -999,9 +924,8 @@ where
                 .map_err(GraphTaskDaemonRunError::Delegate),
         };
 
-        context.push_stage_trace_at(
+        context.note(
             TaskMonitoringLevel::Basic,
-            stage,
             format!(
                 "graphframe.daemon.route_registry.end route={} profile={}",
                 self.route.as_str(),
@@ -1037,10 +961,8 @@ where
         program: &GraphExecutionIntent,
         context: &TaskExecutionContext<'_>,
     ) -> Result<Self::Output, Self::Error> {
-        let stage = self.route_stage(context);
-        context.push_stage_trace_at(
+        context.note(
             TaskMonitoringLevel::Basic,
-            stage,
             format!(
                 "graphframe.daemon.route.begin route={}",
                 self.route.as_str()
@@ -1069,9 +991,8 @@ where
             }
         };
 
-        context.push_stage_trace_at(
+        context.note(
             TaskMonitoringLevel::Basic,
-            stage,
             format!("graphframe.daemon.route.end route={}", self.route.as_str()),
         );
 
@@ -1271,12 +1192,12 @@ mod tests {
         assert_eq!(receipt.output().copied(), Some("ok"));
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route.begin route=algorithm",
+                "graphframe.daemon.route.begin route=algorithm",
             )
         }));
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route.end route=algorithm",
+                "graphframe.daemon.route.end route=algorithm",
             )
         }));
     }
@@ -1313,7 +1234,7 @@ mod tests {
         assert_eq!(receipt.state(), TaskJobState::Succeeded);
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route.begin route=hybrid",
+                "graphframe.daemon.route.begin route=hybrid",
             )
         }));
     }
@@ -1354,7 +1275,7 @@ mod tests {
         assert_eq!(receipt.output().copied(), Some("store_api"));
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=store_api",
+                "graphframe.daemon.route_registry.begin route=store_api",
             )
         }));
     }
@@ -1396,7 +1317,7 @@ mod tests {
         assert_eq!(receipt.output().copied(), Some("hybrid"));
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=hybrid",
+                "graphframe.daemon.route_registry.begin route=hybrid",
             )
         }));
     }
@@ -1432,7 +1353,7 @@ mod tests {
         assert!(receipt.state().is_terminal());
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=algorithm profile=hybrid_balanced",
+                "graphframe.daemon.route_registry.begin route=algorithm profile=hybrid_balanced",
             )
         }));
     }
@@ -1478,7 +1399,7 @@ mod tests {
             .unwrap_or(false));
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.policy_block profile=analytics route=store_api",
+                "graphframe.daemon.route_registry.policy_block profile=analytics route=store_api",
             )
         }));
     }
@@ -1522,7 +1443,7 @@ mod tests {
         );
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=algorithm profile=engineering_strict",
+                "graphframe.daemon.route_registry.begin route=algorithm profile=engineering_strict",
             )
         }));
     }
@@ -1564,7 +1485,7 @@ mod tests {
         assert!(receipt.state().is_terminal());
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=store_api profile=store_management",
+                "graphframe.daemon.route_registry.begin route=store_api profile=store_management",
             )
         }));
         assert!(!receipt
@@ -1697,7 +1618,7 @@ mod tests {
         );
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.begin route=algorithm profile=engineering_strict",
+                "graphframe.daemon.route_registry.begin route=algorithm profile=engineering_strict",
             )
         }));
 
@@ -2026,7 +1947,7 @@ mod tests {
         );
         assert!(receipt.trace().iter().any(|entry| {
             entry.contains(
-                "stage=pipeline::GraphFrameCompute event=graphframe.daemon.route_registry.component_block profile=engineering_strict route=algorithm component=gds.algorithms.community.leiden",
+                "graphframe.daemon.route_registry.component_block profile=engineering_strict route=algorithm component=gds.algorithms.community.leiden",
             )
         }));
     }

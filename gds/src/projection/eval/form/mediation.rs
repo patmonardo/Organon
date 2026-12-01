@@ -7,6 +7,7 @@ use serde_json::{json, Map, Value};
 use crate::applications::form::bus_nexus::FormBusNexus;
 use crate::applications::form::bus_nexus::FormBusSubmission;
 use crate::applications::form::runtime::FormTaskJobReceipt;
+use crate::task::ledger::TaskCallOutcome;
 use crate::applications::services::applications_dispatch;
 use crate::form::{FormVmOperation, FormVmOperationKind};
 use crate::projection::eval::algorithm::{
@@ -143,6 +144,13 @@ pub(crate) fn apply_execution_plan(
     })
 }
 
+/// Report each runnable operator by the outcome of its own Shell call.
+///
+/// Operators lower to Shell calls in order, so the n-th runnable operator is
+/// the n-th call in the receipt. An operator whose call completed or failed
+/// was executed; one whose call was skipped or canceled was not. When the job
+/// ended before the Shell reported a call, the operator fails with the job's
+/// error.
 pub(crate) fn apply_task_job_receipt(
     operations: &[FormVmOperation],
     receipt: &FormTaskJobReceipt,
@@ -163,6 +171,7 @@ pub(crate) fn apply_task_job_receipt(
         summary.remove("pipelineOutputs");
     }
 
+    let mut calls = receipt.calls.iter();
     for operation in operations {
         match &operation.kind {
             FormVmOperationKind::InvokeOperator { service, operator }
@@ -174,9 +183,24 @@ pub(crate) fn apply_task_job_receipt(
                     .map(|descriptor| descriptor.alias.to_owned())
                     .or_else(|| normalize_algorithm_op(operator))
                     .unwrap_or_else(|| operator.clone());
+                let call = calls.next();
+                let outcome = call.map(|call| call.outcome);
+                if matches!(
+                    outcome,
+                    Some(TaskCallOutcome::Skipped | TaskCallOutcome::Canceled)
+                ) {
+                    skipped.push(operator.clone());
+                    continue;
+                }
+                let detail = match call {
+                    Some(call) => call.detail.clone(),
+                    None => receipt.error.clone(),
+                };
                 let response = json!({
-                    "ok": receipt.succeeded,
+                    "ok": outcome == Some(TaskCallOutcome::Completed),
                     "op": op,
+                    "outcome": outcome.map(TaskCallOutcome::as_str).unwrap_or("not_reported"),
+                    "detail": detail,
                     "taskJobReceipt": receipt_json.clone(),
                 });
                 let execution = ProgramFormExecution {
@@ -186,7 +210,7 @@ pub(crate) fn apply_task_job_receipt(
                     response: response.clone(),
                 };
                 executed.push(execution);
-                if !receipt.succeeded {
+                if outcome != Some(TaskCallOutcome::Completed) {
                     failed.push(ProgramFormFailure {
                         pattern: operator.clone(),
                         op,

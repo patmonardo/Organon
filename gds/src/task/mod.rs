@@ -11,6 +11,7 @@ pub mod daemon;
 pub mod evaluator;
 pub mod frame;
 pub mod job;
+pub mod ledger;
 pub mod memory;
 pub mod pregel;
 pub mod prelude;
@@ -27,6 +28,8 @@ pub use evaluator::*;
 pub use frame::*;
 #[allow(unused_imports)]
 pub use job::*;
+#[allow(unused_imports)]
+pub use ledger::*;
 #[allow(unused_imports)]
 pub use pregel::*;
 #[allow(unused_imports)]

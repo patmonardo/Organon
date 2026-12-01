@@ -69,7 +69,7 @@ impl FormBusNexus {
             .ok_or(FormBusNexusError::MissingInvocation)?;
         let receipt = FormBusReceipt {
             service: "form.shell",
-            runtime: "ShellProcedureRuntime",
+            runtime: "ShellProcedureEvaluator",
             operation: submission.operation.clone(),
             graph_name: submission.graph_name.clone(),
             component: invocation.component().as_str().to_string(),
@@ -260,7 +260,7 @@ mod tests {
         assert_eq!(response["ok"], true);
         assert_eq!(response["result"].as_array().unwrap().len(), 8);
         assert_eq!(response["busReceipt"]["service"], "form.shell");
-        assert_eq!(response["busReceipt"]["runtime"], "ShellProcedureRuntime");
+        assert_eq!(response["busReceipt"]["runtime"], "ShellProcedureEvaluator");
         assert_eq!(
             response["busReceipt"]["component"],
             "gds.algorithms.centrality.pagerank"

@@ -132,7 +132,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("Task {} {}: {:?}", task.job_id, task.state, task.error).into());
     }
     assert_eq!(task.owner, OWNER);
-    assert_eq!(task.invocation_count, 2);
+    assert_eq!(task.calls.len(), 2);
     assert_eq!(
         returned.run_report.terminal_disposition,
         FormTerminalDisposition::Succeeded
@@ -175,8 +175,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return_contract.evidence.required_kinds.join(", ")
     );
     println!("  {}", return_judgment.rationale);
-    for entry in &task.trace {
-        println!("  {entry}");
+    for call in &task.calls {
+        println!(
+            "  call {} {} {}: {}",
+            call.index,
+            call.component,
+            call.mode,
+            call.outcome.as_str()
+        );
     }
 
     let [training, prediction] = task.pipeline_outputs.as_slice() else {

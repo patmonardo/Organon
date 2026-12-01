@@ -171,7 +171,7 @@ impl ProgramFormApi {
                 .record_task_observation(
                     receipt.job_id.clone(),
                     receipt.state.clone(),
-                    receipt.invocation_count,
+                    receipt.calls.len(),
                 )
                 .map_err(|error| FormProgramError::Evaluate(FormEvalError::Lifecycle(error)))?;
         }

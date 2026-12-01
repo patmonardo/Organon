@@ -1120,7 +1120,7 @@ mod tests {
                 .and_then(|machines| machines.get(2))
                 .and_then(|machine| machine.get("runtimeBinding"))
                 .and_then(|v| v.as_str()),
-            Some("ShellProcedureRuntime")
+            Some("ShellProcedureEvaluator")
         );
         assert!(service_manifest
             .get("machines")

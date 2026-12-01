@@ -194,6 +194,39 @@ Whether "Knowledge pole" means this observational side is a question for the aut
 - Capstone `form_pipeline_node2vec`: the `proc_pipeline_node2vec` lesson entered through a
   Form, with a report naming which receipt witnessed the accuracy claim.
 
+## Implementation record
+
+### Slice 1 (2026-12-01): the Shell does, the daemon knows
+
+- `task/ledger.rs` is new. `TaskObservation` is a typed fact: job begun, failed or
+  ended; stage begun or ended; call begun or ended with a `TaskCallOutcome` (completed,
+  failed, skipped, canceled); evidence; note. `TaskLedger` keeps them in order with
+  sequence, time since job start and the open stage. `calls()` gives one
+  `TaskCallRecord` per call, with its duration when it ran at all.
+- `TaskExecutionContext` records observations (`observe`, `note`) instead of formatting
+  trace strings. `push_trace`, `push_trace_at` and `push_stage_trace_at` are gone.
+- `TaskDaemon::run` records job begun, failed and ended, and returns the ledger in the
+  receipt in every terminal state. `TaskJobReceipt` has `ledger()` and `calls()`;
+  `trace()` renders the ledger at the job's monitoring level, so monitoring `Off` hides
+  the trace but keeps the call records.
+- `ShellProcedureEvaluator` runs a plan as one stage: bind every call, then invoke in
+  order, checking cancellation before each call. A call that fails to bind leaves every
+  other call skipped; a call that fails while running leaves the rest skipped. The
+  fingerprint, shape and duration trace strings and the `Detailed`-only code path are
+  removed. `ShellProcedureRuntime` (alias) is removed.
+- `FormTaskJobReceipt` carries `calls` instead of `invocation_count`.
+  `apply_task_job_receipt` now reports each operator by its own call's outcome. Before,
+  every operator was reported executed, and failed whenever the job failed, so a
+  completed training call was reported as failed when prediction failed.
+- Tests: `projection::eval::form::tests::form_report_agrees_with_the_job_receipt_call_by_call`
+  (train completed, stream failed, list skipped; the Form's executed, failed and
+  skipped lists agree with the receipt), plus two Shell tests for a run-time failure and
+  a bind-time failure.
+
+Found, not yet fixed: the TaskFrame workflow for a GraphFrame intent declares seed,
+compute and (for Mutate/Write) persist stages, but only the compute stage is ever
+executed. The ledger now makes this visible: a receipt shows one stage.
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

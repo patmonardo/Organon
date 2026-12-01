@@ -27,6 +27,8 @@ use crate::shell::{
     ShellProcedureEvaluator, ShellProcedureResult,
 };
 use crate::task::concurrency::TerminationFlag;
+use crate::task::job::TaskJobState;
+use crate::task::ledger::TaskCallRecord;
 use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
 use crate::types::user::User;
 
@@ -151,14 +153,11 @@ impl FormVmRuntimePreparation {
             job_id: receipt.job_id().to_string(),
             task_name: receipt.task_name().to_string(),
             owner: receipt.owner().to_string(),
-            state: format!("{:?}", receipt.state()).to_ascii_lowercase(),
-            succeeded: matches!(receipt.state(), crate::task::job::TaskJobState::Succeeded),
+            state: receipt.state().as_str().to_string(),
+            succeeded: receipt.state() == TaskJobState::Succeeded,
             error: receipt.error().map(ToOwned::to_owned),
-            trace: receipt.trace().to_vec(),
-            invocation_count: receipt
-                .output()
-                .map(|output| output.invocations().len())
-                .unwrap_or_default(),
+            calls: receipt.calls(),
+            trace: receipt.trace(),
             pipeline_outputs,
         });
         if let Some(operation_receipt) = self
@@ -198,8 +197,9 @@ pub struct FormTaskJobReceipt {
     pub state: String,
     pub succeeded: bool,
     pub error: Option<String>,
+    /// The outcome of each Shell call, in plan order.
+    pub calls: Vec<TaskCallRecord>,
     pub trace: Vec<String>,
-    pub invocation_count: usize,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pipeline_outputs: Vec<FormTaskPipelineOutput>,
 }
@@ -668,7 +668,7 @@ mod tests {
             .expect("task receipt should be produced");
         assert!(job.succeeded, "task failed: {:?}", job.error);
         assert!(!job.job_id.is_empty());
-        assert_eq!(job.invocation_count, 1);
+        assert_eq!(job.calls.len(), 1);
         assert!(preparation.task_submission().unwrap().submitted);
         assert!(preparation.receipts.iter().any(|receipt| {
             receipt.operation == "constitute_task"

@@ -82,7 +82,7 @@ pub fn service_manifest(
             ALGORITHM_SERVICE_ID,
             "Resolve algorithm operators into Shell-bindable component plans",
             execution_state,
-            "ShellProcedureRuntime",
+            "ShellProcedureEvaluator",
             algorithm_components.clone(),
         ));
     }
@@ -125,7 +125,7 @@ pub fn service_manifest(
                 SHELL_SERVICE_ID,
                 "Mediate canonical Form PageRank plans through Shell procedures",
                 FormServiceExecutionState::Actual,
-                "ShellProcedureRuntime",
+                "ShellProcedureEvaluator",
                 algorithm_components
                     .iter()
                     .copied()
@@ -253,7 +253,7 @@ mod tests {
             .find(|machine| machine.service_id == SHELL_SERVICE_ID)
             .expect("shell machine expected");
         assert_eq!(shell.execution_state, FormServiceExecutionState::Actual);
-        assert_eq!(shell.runtime_binding, "ShellProcedureRuntime");
+        assert_eq!(shell.runtime_binding, "ShellProcedureEvaluator");
         assert_eq!(shell.components, vec![pagerank]);
         assert!(shell.daemon_runtime.is_none());
     }

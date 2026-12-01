@@ -250,7 +250,7 @@ mod tests {
             .as_ref()
             .expect("TaskJob receipt should be returned");
         assert!(receipt.succeeded, "task failed: {:?}", receipt.error);
-        assert_eq!(receipt.invocation_count, 1);
+        assert_eq!(receipt.calls.len(), 1);
         assert_eq!(print.apply.executed.len(), 1);
         assert_eq!(print.apply.executed[0].spec_binding, "graph_task_daemon");
         assert_eq!(print.run_report.task_jobs, vec![receipt.job_id.clone()]);
@@ -429,5 +429,176 @@ mod tests {
         assert_eq!(print.backend, ProgramFormApplyBackend::DirectCompute);
         assert_eq!(print.apply.executed.len(), 1);
         assert_eq!(print.apply.executed[0].spec_binding, "direct_compute");
+    }
+
+    /// Two groups of six Nodes, each group fully linked, labelled by `cluster`.
+    fn clustered_store() -> Arc<DefaultGraphStore> {
+        use crate::collections::dataframe::TableBuilder;
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        use crate::types::graph_store::GraphSnapshotIdentity;
+
+        const GROUP: usize = 6;
+        let ids = (0..2 * GROUP)
+            .map(|i| format!("node-{i:02}"))
+            .collect::<Vec<_>>();
+        let clusters = (0..ids.len())
+            .map(|i| (i / GROUP) as i64)
+            .collect::<Vec<_>>();
+        let nodes = TableBuilder::new()
+            .with_string_column("id", &ids)
+            .with_i64_column("cluster", &clusters)
+            .build()
+            .unwrap();
+        let (mut link_ids, mut sources, mut targets) = (Vec::new(), Vec::new(), Vec::new());
+        for (source, id) in ids.iter().enumerate() {
+            let start = source / GROUP * GROUP;
+            for offset in 1..GROUP {
+                let target = start + (source + offset) % GROUP;
+                link_ids.push(format!("{source}-{target}"));
+                sources.push(id.clone());
+                targets.push(ids[target].clone());
+            }
+        }
+        let links = TableBuilder::new()
+            .with_string_column("id", &link_ids)
+            .with_string_column("source", &sources)
+            .with_string_column("target", &targets)
+            .build()
+            .unwrap();
+        GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy()).unwrap(),
+            LinkSource::from_lazy(links.lazy()).unwrap(),
+        )
+        .collect_graph_store(GraphSnapshotIdentity::new("clusters", "test", 0))
+        .unwrap()
+        .store()
+    }
+
+    #[test]
+    fn form_report_agrees_with_the_job_receipt_call_by_call() {
+        use crate::procedures::pipelines::{
+            AnyMap, LocalPipelinesProcedureFacade, PipelinesProcedureFacade,
+        };
+        use crate::task::ledger::TaskCallOutcome;
+        use crate::types::user::User;
+
+        const OWNER: &str = "form-call-agreement";
+        const PIPELINE: &str = "form-call-agreement-recipe";
+        let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+        catalog.set("clusters", clustered_store());
+
+        let pipelines =
+            LocalPipelinesProcedureFacade::for_graph_catalog(User::from(OWNER), Arc::clone(&catalog));
+        let classification = pipelines.node_classification();
+        classification.create_pipeline(PIPELINE);
+        classification.add_node_property(
+            PIPELINE,
+            "fastRP",
+            serde_json::from_value::<AnyMap>(json!({
+                "mutateProperty": "embedding",
+                "embeddingDimension": 8,
+                "randomSeed": 42,
+            }))
+            .unwrap(),
+        );
+        classification.select_features(PIPELINE, json!(["embedding"]));
+        classification.add_logistic_regression(PIPELINE, AnyMap::new());
+        classification.configure_split(
+            PIPELINE,
+            serde_json::from_value::<AnyMap>(json!({"testFraction": 0.25, "validationFolds": 2}))
+                .unwrap(),
+        );
+
+        let program = ProgramSpec::new(
+            FormShape::new(
+                Shape::default(),
+                Context::default(),
+                Morph::new(vec![
+                    "procedure.train_node_classification".into(),
+                    "procedure.stream_node_classification".into(),
+                    "procedure.list_pipelines".into(),
+                ]),
+            ),
+            Specification::new("form.call-agreement".into(), None, HashMap::new()),
+            vec![],
+            vec![ApplicationForm::organon()],
+            vec!["organon".into()],
+        );
+        let mut request = ProgramFormRequest::for_agent_framework(program, OWNER);
+        request.default_input = json!({"graphName": "clusters", "concurrency": 1});
+        request.op_inputs = HashMap::from([
+            (
+                "train_node_classification".into(),
+                json!({"configuration": {
+                    "pipeline": PIPELINE,
+                    "modelName": "form-call-agreement-model",
+                    "targetProperty": "cluster",
+                    "metrics": ["ACCURACY"],
+                    "randomSeed": 42,
+                    "concurrency": 1,
+                }}),
+            ),
+            (
+                "stream_node_classification".into(),
+                json!({"configuration": {"modelName": "no-such-model", "concurrency": 1}}),
+            ),
+        ]);
+
+        let print = ProgramFormApi::new()
+            .evaluate_apply_print(request, catalog)
+            .expect("the Form should return even when a call fails");
+
+        let receipt = print
+            .task_job_receipt
+            .as_ref()
+            .expect("the Task receipt should be returned");
+        assert_eq!(receipt.state, "failed");
+        let outcomes = receipt
+            .calls
+            .iter()
+            .map(|call| (call.component.as_str(), call.outcome))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            outcomes,
+            vec![
+                ("gds.pipelines.node_classification.train", TaskCallOutcome::Completed),
+                ("gds.pipelines.node_classification.stream", TaskCallOutcome::Failed),
+                ("gds.pipelines.list", TaskCallOutcome::Skipped),
+            ]
+        );
+
+        let executed = print
+            .apply
+            .executed
+            .iter()
+            .map(|execution| (execution.op.as_str(), execution.response["outcome"].as_str()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            executed,
+            vec![
+                ("train_node_classification", Some("completed")),
+                ("stream_node_classification", Some("failed")),
+            ]
+        );
+        let failed = print
+            .apply
+            .failed
+            .iter()
+            .map(|failure| failure.op.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(failed, vec!["stream_node_classification"]);
+        assert_eq!(print.apply.skipped, vec!["procedure.list_pipelines"]);
+        assert_eq!(
+            print.apply.failed[0].response["detail"].as_str(),
+            receipt.error.as_deref()
+        );
+        let judgment = print
+            .run_report
+            .return_judgment
+            .as_ref()
+            .expect("a failed run is still judged");
+        assert!(!judgment.satisfied);
     }
 }

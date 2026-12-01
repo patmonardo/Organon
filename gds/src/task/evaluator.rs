@@ -1,8 +1,15 @@
 //! Execution-instrument inversion for Task-owned lifecycle control.
+//!
+//! The daemon hands an evaluator a context; the evaluator does the work and
+//! reports what it did through `observe`. The context keeps those reports as
+//! the job's ledger, which the daemon returns in the receipt.
 
 use std::cell::RefCell;
+use std::time::Instant;
 
 use crate::task::concurrency::TerminationFlag;
+use crate::task::ledger::TaskLedger;
+use crate::task::ledger::TaskObservation;
 use crate::task::progress::JobId;
 use crate::task::spec::TaskMonitoringLevel;
 use crate::task::spec::TaskSpec;
@@ -12,7 +19,9 @@ pub struct TaskExecutionContext<'a> {
     owner: &'a str,
     spec: &'a TaskSpec,
     termination: TerminationFlag,
-    trace: RefCell<Vec<String>>,
+    started: Instant,
+    stage: RefCell<Option<String>>,
+    ledger: RefCell<TaskLedger>,
 }
 
 impl<'a> TaskExecutionContext<'a> {
@@ -27,7 +36,9 @@ impl<'a> TaskExecutionContext<'a> {
             owner,
             spec,
             termination,
-            trace: RefCell::new(Vec::new()),
+            started: Instant::now(),
+            stage: RefCell::new(None),
+            ledger: RefCell::new(TaskLedger::default()),
         }
     }
 
@@ -51,58 +62,44 @@ impl<'a> TaskExecutionContext<'a> {
         &self.termination
     }
 
-    pub fn push_trace(&self, entry: impl Into<String>) {
-        self.push_trace_at(TaskMonitoringLevel::Basic, entry);
+    /// The stage most recently begun and not yet ended.
+    pub fn stage(&self) -> Option<String> {
+        self.stage.borrow().clone()
     }
 
-    pub fn push_trace_at(&self, level: TaskMonitoringLevel, entry: impl Into<String>) {
-        if self.spec.monitoring_level() < level {
-            return;
+    /// Record a fact about this job.
+    ///
+    /// `StageBegun` opens a stage and `StageEnded` closes it; observations in
+    /// between are recorded under that stage.
+    pub fn observe(&self, observation: TaskObservation) {
+        let at = self.started.elapsed();
+        match &observation {
+            TaskObservation::StageBegun { stage } => {
+                *self.stage.borrow_mut() = Some(stage.clone());
+                self.ledger
+                    .borrow_mut()
+                    .record(at, Some(stage.clone()), observation);
+            }
+            TaskObservation::StageEnded { .. } => {
+                let stage = self.stage.borrow_mut().take();
+                self.ledger.borrow_mut().record(at, stage, observation);
+            }
+            _ => {
+                let stage = self.stage();
+                self.ledger.borrow_mut().record(at, stage, observation);
+            }
         }
-
-        self.trace
-            .borrow_mut()
-            .push(self.format_trace_entry(entry.into()));
     }
 
-    pub fn push_stage_trace_at(
-        &self,
-        level: TaskMonitoringLevel,
-        stage: &str,
-        entry: impl Into<String>,
-    ) {
-        if self.spec.monitoring_level() < level {
-            return;
-        }
-
-        self.trace
-            .borrow_mut()
-            .push(self.format_stage_trace_entry(stage, entry.into()));
+    pub fn note(&self, level: TaskMonitoringLevel, message: impl Into<String>) {
+        self.observe(TaskObservation::Note {
+            level,
+            message: message.into(),
+        });
     }
 
-    pub fn trace(&self) -> Vec<String> {
-        self.trace.borrow().clone()
-    }
-
-    fn format_trace_entry(&self, event: String) -> String {
-        format!(
-            "task={} owner={} job={} event={}",
-            self.spec.task_name(),
-            self.owner,
-            self.job_id,
-            event
-        )
-    }
-
-    fn format_stage_trace_entry(&self, stage: &str, event: String) -> String {
-        format!(
-            "task={} owner={} job={} stage={} event={}",
-            self.spec.task_name(),
-            self.owner,
-            self.job_id,
-            stage,
-            event
-        )
+    pub(crate) fn into_ledger(self) -> TaskLedger {
+        self.ledger.into_inner()
     }
 }
 
