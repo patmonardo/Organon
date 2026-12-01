@@ -159,7 +159,6 @@ impl NodeSimilarityStorageRuntime {
             config,
             sources,
             None,
-            true,
             termination,
             on_sources_done,
         )
@@ -172,7 +171,6 @@ impl NodeSimilarityStorageRuntime {
         config: &super::spec::NodeSimilarityConfig,
         sources: Vec<SourceId>,
         target_mask: Option<Vec<bool>>,
-        enforce_ordering: bool,
         termination: &TerminationFlag,
         on_sources_done: Arc<dyn Fn(usize) + Send + Sync>,
     ) -> Result<Vec<NodeSimilarityComputationResult>, TerminatedException>
@@ -186,7 +184,6 @@ impl NodeSimilarityStorageRuntime {
                 config,
                 sources,
                 target_mask,
-                enforce_ordering,
                 termination,
                 on_sources_done,
             )?
@@ -200,7 +197,6 @@ impl NodeSimilarityStorageRuntime {
         config: &super::spec::NodeSimilarityConfig,
         sources: Vec<SourceId>,
         target_mask: Option<Vec<bool>>,
-        enforce_ordering: bool,
         termination: &TerminationFlag,
         on_sources_done: Arc<dyn Fn(usize) + Send + Sync>,
     ) -> Result<NodeSimilarityComputationReport, TerminatedException>
@@ -269,13 +265,8 @@ impl NodeSimilarityStorageRuntime {
                             continue;
                         }
 
-                        let candidates = enumerate_candidates(
-                            &reverse,
-                            source,
-                            source_vec,
-                            target_mask_ref,
-                            enforce_ordering,
-                        );
+                        let candidates =
+                            enumerate_candidates(&reverse, source, source_vec, target_mask_ref);
 
                         local.extend(computation.score_source_from_candidates(
                             source,
@@ -364,12 +355,13 @@ fn enumerate_candidates(
     source: MappedNodeId,
     source_vector: &[usize],
     target_mask: Option<&[bool]>,
-    enforce_ordering: bool,
 ) -> HashSet<MappedNodeId> {
     let mut candidates = HashSet::new();
     for &neighbor in source_vector {
         for &target in &reverse[neighbor] {
-            if target == source || (enforce_ordering && target < source) {
+            // Every candidate is scored from each side, so each node's top-K
+            // is taken over all nodes that share a neighbor with it.
+            if target == source {
                 continue;
             }
 

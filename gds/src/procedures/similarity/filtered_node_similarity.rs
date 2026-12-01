@@ -305,18 +305,20 @@ mod tests {
             .unwrap()
             .collect();
 
-        assert_eq!(results.len(), 1);
-        assert!(results
-            .iter()
-            .all(|r| { r.source < MappedNodeId::new(2) && r.target < MappedNodeId::new(2) }));
-        assert!(results.iter().any(|r| {
-            (r.source, r.target) == (MappedNodeId::new(0), MappedNodeId::new(1))
-                || (r.source, r.target) == (MappedNodeId::new(1), MappedNodeId::new(0))
-        }));
+        // Nodes 0 and 1 each find the other: one row from each side.
+        let mut pairs: Vec<_> = results.iter().map(|r| (r.source, r.target)).collect();
+        pairs.sort();
+        assert_eq!(
+            pairs,
+            [
+                (MappedNodeId::new(0), MappedNodeId::new(1)),
+                (MappedNodeId::new(1), MappedNodeId::new(0))
+            ]
+        );
 
         use crate::algo::similarity::filtered_node_similarity::FilteredNodeSimilarityAlgorithmSpec;
-        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
         use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
         use crate::shell::{ShellEvaluator, ShellPlan};
 
         let read_store: Arc<dyn GraphStoreRead> = store.clone();

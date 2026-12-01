@@ -481,4 +481,40 @@ mod tests {
             assert_eq!(written, ids, "{name}");
         }
     }
+
+    /// Each node's top-K is taken over every node it shares a neighbor with,
+    /// so with a large K every pair appears from both sides, scored alike.
+    #[test]
+    fn node_similarity_scores_every_pair_from_both_sides() {
+        let graph = graph();
+        let run = algorithm("node_similarity")
+            .unwrap()
+            .run(
+                &graph,
+                &serde_json::json!({"topK": 100, "similarityCutoff": 0.0}),
+                ExecutionMode::Stream,
+            )
+            .unwrap();
+        let pairs: std::collections::HashMap<(u64, u64), f64> = run.output["similarities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|pair| {
+                (
+                    (
+                        pair["source"].as_u64().unwrap(),
+                        pair["target"].as_u64().unwrap(),
+                    ),
+                    pair["similarity"].as_f64().unwrap(),
+                )
+            })
+            .collect();
+        assert!(!pairs.is_empty());
+        for ((source, target), similarity) in &pairs {
+            assert_eq!(pairs.get(&(*target, *source)), Some(similarity));
+        }
+        let sources: std::collections::BTreeSet<u64> =
+            pairs.keys().map(|(source, _)| *source).collect();
+        assert_eq!(sources.len(), graph.node_count());
+    }
 }

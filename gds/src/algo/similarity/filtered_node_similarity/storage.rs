@@ -41,9 +41,9 @@ impl FilteredNodeSimilarityStorageRuntime {
             NodeSimilarityStorageRuntime::graph_for_config(graph_store, &config.similarity)?;
         let source_nodes = select_nodes(graph_store, &config.source_labels, "sourceLabels")?;
         let target_nodes = select_nodes(graph_store, &config.target_labels, "targetLabels")?;
-        // A single label selection restricts both endpoints.
-        let sources = source_nodes.as_ref().or(target_nodes.as_ref());
-        let targets = target_nodes.as_ref().or(source_nodes.as_ref());
+        // A filter that is not given selects every node.
+        let sources = source_nodes.as_ref();
+        let targets = target_nodes.as_ref();
 
         progress.begin_subtask_with_volume(sources.map_or(graph.node_count(), HashSet::len));
         let result = compute_filtered_node_similarity(
@@ -82,11 +82,14 @@ impl FilteredNodeSimilarityStorageRuntime {
         let computation = NodeSimilarityComputationRuntime::new();
 
         let sources_vec: Vec<MappedNodeId> = if let Some(source_nodes) = sources {
-            source_nodes
+            let mut sources: Vec<MappedNodeId> = source_nodes
                 .iter()
                 .copied()
                 .filter(|id| id.to_usize().is_some_and(|index| index < node_count))
-                .collect()
+                .collect();
+            // A set has no order; scoring sources in id order keeps runs alike.
+            sources.sort_unstable();
+            sources
         } else {
             (0..node_count)
                 .map(|id| {
@@ -111,7 +114,6 @@ impl FilteredNodeSimilarityStorageRuntime {
             config,
             sources_vec,
             target_mask,
-            sources == targets,
             termination,
             on_sources_done,
         )?;
