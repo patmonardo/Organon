@@ -63,6 +63,15 @@ fn rejects_invalid_config() {
 }
 
 #[test]
+fn any_k_validates_without_community_sizes() {
+    for k in 2..=5 {
+        let config: ApproxMaxKCutConfig =
+            serde_json::from_value(serde_json::json!({"k": k})).unwrap();
+        assert!(config.validate().is_ok(), "k = {k}");
+    }
+}
+
+#[test]
 fn deterministic_for_seed() {
     let config = ApproxMaxKCutConfig {
         iterations: 4,

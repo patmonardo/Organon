@@ -69,8 +69,9 @@ fn default_has_relationship_weight_property() -> bool {
     false
 }
 
+/// No minimum size for any community.
 fn default_min_community_sizes() -> Vec<usize> {
-    vec![0, 0]
+    Vec::new()
 }
 
 fn default_concurrency() -> usize {
@@ -129,7 +130,9 @@ impl ApproxMaxKCutConfig {
                 reason: "min_batch_size must be positive".to_string(),
             });
         }
-        if self.min_community_sizes.len() != self.k as usize {
+        // An empty list means no minimum for any community.
+        if !self.min_community_sizes.is_empty() && self.min_community_sizes.len() != self.k as usize
+        {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minCommunitySizes".to_string(),
                 reason: format!(
