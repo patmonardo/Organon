@@ -39,7 +39,8 @@ pub struct ConductanceConfig {
     pub relationship_types: Vec<String>,
 
     /// Node property key storing community IDs (non-negative long values).
-    #[serde(default, alias = "communityProperty")]
+    /// Required.
+    #[serde(alias = "communityProperty")]
     pub community_property: String,
 }
 
@@ -69,7 +70,7 @@ impl ConductanceConfig {
         if self.community_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "communityProperty".to_string(),
-                reason: "community_property cannot be empty".to_string(),
+                reason: "must name a node property holding community ids".to_string(),
             });
         }
         if self.concurrency == 0 {

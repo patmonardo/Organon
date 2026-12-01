@@ -7,6 +7,7 @@ use crate::task::concurrency::TerminationFlag;
 use crate::task::progress::{LeafTask, ProgressTracker, Tasks};
 use crate::types::graph::{Graph, MappedNodeId};
 use crate::types::graph_store::GraphStoreRead;
+use crate::types::ValueType;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
@@ -115,6 +116,13 @@ impl ModularityStorageRuntime {
                     config.community_property
                 ))
             })?;
+        if community_props.value_type() != ValueType::Long {
+            return Err(AlgorithmError::Execution(format!(
+                "Community property '{}' holds {:?} values; community ids must be integers",
+                config.community_property,
+                community_props.value_type()
+            )));
+        }
         let communities: Vec<_> = (0..node_count)
             .map(|index| {
                 check_running(termination_flag)?;

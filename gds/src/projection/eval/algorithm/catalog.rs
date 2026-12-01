@@ -592,4 +592,50 @@ mod tests {
             usual.output["shortest_paths"]
         );
     }
+
+    /// Modularity and conductance need integer community ids: a missing
+    /// property is named, a decimal property is refused, and ids written by
+    /// WCC are read.
+    #[test]
+    fn community_scores_require_integer_community_ids() {
+        let graph = graph();
+        let communities = algorithm("wcc")
+            .unwrap()
+            .run(
+                &graph,
+                &serde_json::json!({"mutateProperty": "community"}),
+                ExecutionMode::MutateNodeProperty,
+            )
+            .unwrap()
+            .successor
+            .unwrap();
+        for name in ["modularity", "conductance"] {
+            let entry = algorithm(name).unwrap();
+            let missing = entry
+                .run(&graph, &serde_json::json!({}), ExecutionMode::Stream)
+                .unwrap_err();
+            assert!(
+                missing.to_string().contains("missing field"),
+                "{name}: {missing}"
+            );
+            let decimal = entry
+                .run(
+                    &graph,
+                    &serde_json::json!({"communityProperty": "random_score"}),
+                    ExecutionMode::Stream,
+                )
+                .unwrap_err();
+            assert!(
+                decimal.to_string().contains("must be integers"),
+                "{name}: {decimal}"
+            );
+            entry
+                .run(
+                    &communities,
+                    &serde_json::json!({"communityProperty": "community"}),
+                    ExecutionMode::Stream,
+                )
+                .unwrap_or_else(|error| panic!("{name}: {error}"));
+        }
+    }
 }

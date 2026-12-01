@@ -13,7 +13,8 @@ pub struct ModularityConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default, rename = "communityProperty")]
+    /// Node property holding each node's community id. Required.
+    #[serde(rename = "communityProperty")]
     pub community_property: String,
 
     #[serde(default, alias = "relationshipTypes")]
@@ -49,7 +50,7 @@ impl ModularityConfig {
         if self.community_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
                 parameter: "communityProperty".to_string(),
-                reason: "community_property cannot be empty".to_string(),
+                reason: "must name a node property holding community ids".to_string(),
             });
         }
         if self

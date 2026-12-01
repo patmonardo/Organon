@@ -108,6 +108,13 @@ impl ConductanceStorageRuntime {
                     config.community_property
                 )
             })?;
+        if community_props.value_type() != ValueType::Long {
+            return Err(format!(
+                "Community property '{}' holds {:?} values; community ids must be integers",
+                config.community_property,
+                community_props.value_type()
+            ));
+        }
 
         // Root task ("Conductance") and its Java-parity subtasks are driven here.
         progress_tracker.begin_subtask_with_description("Conductance");
