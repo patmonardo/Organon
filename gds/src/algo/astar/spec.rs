@@ -115,13 +115,13 @@ impl crate::config::ValidatedConfig for AStarConfig {
 
         if self.latitude_property.is_empty() {
             return Err(ConfigError::RequiredParameter {
-                name: "latitude_property".to_string(),
+                name: "latitudeProperty".to_string(),
             });
         }
 
         if self.longitude_property.is_empty() {
             return Err(ConfigError::RequiredParameter {
-                name: "longitude_property".to_string(),
+                name: "longitudeProperty".to_string(),
             });
         }
 

@@ -111,13 +111,13 @@ impl KnnConfig {
         }
         if !(0.0..=1.0).contains(&self.perturbation_rate) {
             return Err(AlgorithmError::InvalidGraph(
-                "`perturbation_rate` must be within [0.0, 1.0]".to_string(),
+                "`perturbationRate` must be within [0.0, 1.0]".to_string(),
             ));
         }
         if self.node_properties.is_empty() {
             if self.node_property.trim().is_empty() {
                 return Err(AlgorithmError::InvalidGraph(
-                    "Missing `node_property` (or provide `node_properties`)".to_string(),
+                    "Missing `nodeProperty` (or provide `nodeProperties`)".to_string(),
                 ));
             }
         } else if self
@@ -126,7 +126,7 @@ impl KnnConfig {
             .any(|p| p.name.trim().is_empty())
         {
             return Err(AlgorithmError::InvalidGraph(
-                "`node_properties` contains an empty property name".to_string(),
+                "`nodeProperties` contains an empty property name".to_string(),
             ));
         }
         Ok(())

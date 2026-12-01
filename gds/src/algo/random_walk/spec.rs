@@ -84,29 +84,29 @@ impl crate::config::ValidatedConfig for RandomWalkConfig {
 
         if self.walks_per_node == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "walks_per_node".to_string(),
-                reason: "walks_per_node must be > 0".to_string(),
+                parameter: "walksPerNode".to_string(),
+                reason: "walksPerNode must be > 0".to_string(),
             });
         }
 
         if self.walk_length == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "walk_length".to_string(),
-                reason: "walk_length must be > 0".to_string(),
+                parameter: "walkLength".to_string(),
+                reason: "walkLength must be > 0".to_string(),
             });
         }
 
         if !(0.0..=100.0).contains(&self.return_factor) {
             return Err(ConfigError::InvalidParameter {
-                parameter: "return_factor".to_string(),
-                reason: "return_factor must be in [0, 100]".to_string(),
+                parameter: "returnFactor".to_string(),
+                reason: "returnFactor must be in [0, 100]".to_string(),
             });
         }
 
         if !(0.0..=100.0).contains(&self.in_out_factor) {
             return Err(ConfigError::InvalidParameter {
-                parameter: "in_out_factor".to_string(),
-                reason: "in_out_factor must be in [0, 100]".to_string(),
+                parameter: "inOutFactor".to_string(),
+                reason: "inOutFactor must be in [0, 100]".to_string(),
             });
         }
 

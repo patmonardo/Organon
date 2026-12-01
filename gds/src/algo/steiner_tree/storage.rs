@@ -191,16 +191,16 @@ impl SteinerTreeStorageRuntime {
 
         let source = self.config.source_node;
         let source_index = source.to_usize().ok_or_else(|| {
-            AlgorithmError::InvalidGraph("source_node exceeds physical index space".to_string())
+            AlgorithmError::InvalidGraph("sourceNode exceeds physical index space".to_string())
         })?;
         if source_index >= node_count {
             return Err(AlgorithmError::InvalidGraph(
-                "source_node out of bounds".to_string(),
+                "sourceNode out of bounds".to_string(),
             ));
         }
         if self.config.target_nodes.is_empty() {
             return Err(AlgorithmError::InvalidGraph(
-                "target_nodes must not be empty".to_string(),
+                "targetNodes must not be empty".to_string(),
             ));
         }
 
@@ -213,7 +213,7 @@ impl SteinerTreeStorageRuntime {
             })?;
             if target_index >= node_count {
                 return Err(AlgorithmError::InvalidGraph(
-                    "target_nodes contains out-of-bounds node".to_string(),
+                    "targetNodes contains out-of-bounds node".to_string(),
                 ));
             }
             if seen.insert(t) {

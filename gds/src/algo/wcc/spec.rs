@@ -73,8 +73,8 @@ impl crate::config::ValidatedConfig for WccConfig {
         }
         if self.min_batch_size == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "min_batch_size".to_string(),
-                reason: "min_batch_size must be > 0".to_string(),
+                parameter: "minBatchSize".to_string(),
+                reason: "minBatchSize must be > 0".to_string(),
             });
         }
         if self
@@ -83,8 +83,8 @@ impl crate::config::ValidatedConfig for WccConfig {
             .is_some_and(|property| property.trim().is_empty())
         {
             return Err(ConfigError::InvalidParameter {
-                parameter: "seed_property".to_string(),
-                reason: "seed_property must be non-empty".to_string(),
+                parameter: "seedProperty".to_string(),
+                reason: "seedProperty must be non-empty".to_string(),
             });
         }
         if self

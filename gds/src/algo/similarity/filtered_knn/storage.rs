@@ -294,7 +294,7 @@ impl FilteredKnnStorageRuntime {
         let result = (|| {
             if node_properties.is_empty() {
                 return Err(AlgorithmError::InvalidGraph(
-                    "Missing `node_properties`".to_string(),
+                    "Missing `nodeProperties`".to_string(),
                 ));
             }
 
@@ -305,7 +305,7 @@ impl FilteredKnnStorageRuntime {
                 let name = spec.name.trim();
                 if name.is_empty() {
                     return Err(AlgorithmError::InvalidGraph(
-                        "`node_properties` contains an empty property name".to_string(),
+                        "`nodeProperties` contains an empty property name".to_string(),
                     ));
                 }
                 let values = graph_store
@@ -534,8 +534,8 @@ mod tests {
 
         use crate::algo::similarity::filtered_knn::FilteredKnnAlgorithmSpec;
         use crate::procedures::GraphFacade;
-        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
         use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::projection::eval::algorithm::{AlgorithmSpec, ExecutionContext};
         use crate::shell::{ShellEvaluator, ShellPlan};
 
         let sort = |rows: Vec<FilteredKnnResultRow>| {

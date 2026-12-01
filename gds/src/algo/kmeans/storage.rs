@@ -69,7 +69,7 @@ impl KMeansStorageRuntime {
             .node_property_values(&config.node_property)
             .map_err(|error| {
                 AlgorithmError::Execution(format!(
-                    "failed to load node_property '{}': {error}",
+                    "failed to load nodeProperty '{}': {error}",
                     config.node_property
                 ))
             })?;
@@ -124,7 +124,7 @@ fn read_features(
     let value_type = values.value_type();
     if !matches!(value_type, ValueType::DoubleArray | ValueType::FloatArray) {
         return Err(format!(
-            "node_property '{property}' must be FLOAT_ARRAY or DOUBLE_ARRAY, got {value_type}"
+            "nodeProperty '{property}' must be FLOAT_ARRAY or DOUBLE_ARRAY, got {value_type}"
         ));
     }
 
@@ -141,18 +141,18 @@ fn read_features(
                 .map(|array| array.into_iter().map(f64::from).collect())
         }
         .map_err(|error| {
-            format!("failed to read node_property '{property}' for node {node}: {error}")
+            format!("failed to read nodeProperty '{property}' for node {node}: {error}")
         })?;
 
         if point.is_empty() || point.iter().any(|value| !value.is_finite()) {
             return Err(format!(
-                "node_property '{property}' for node {node} must be a non-empty, finite vector"
+                "nodeProperty '{property}' for node {node} must be a non-empty, finite vector"
             ));
         }
         let dimensions = points.first().map_or(point.len(), Vec::len);
         if point.len() != dimensions {
             return Err(format!(
-                "node_property '{property}' dimension mismatch at node {node}: expected {dimensions}, got {}",
+                "nodeProperty '{property}' dimension mismatch at node {node}: expected {dimensions}, got {}",
                 point.len()
             ));
         }
@@ -163,7 +163,7 @@ fn read_features(
     if !config.seed_centroids.is_empty() {
         if config.seed_centroids.len() != config.k {
             return Err(format!(
-                "seed_centroids must contain exactly k={} centroids, got {}",
+                "seedCentroids must contain exactly k={} centroids, got {}",
                 config.k,
                 config.seed_centroids.len()
             ));
@@ -172,14 +172,12 @@ fn read_features(
         for (index, center) in config.seed_centroids.iter().enumerate() {
             if center.len() != dimensions {
                 return Err(format!(
-                    "seed_centroids[{index}] dimension mismatch: expected {dimensions}, got {}",
+                    "seedCentroids[{index}] dimension mismatch: expected {dimensions}, got {}",
                     center.len()
                 ));
             }
             if center.iter().any(|value| !value.is_finite()) {
-                return Err(format!(
-                    "seed_centroids[{index}] must contain finite values"
-                ));
+                return Err(format!("seedCentroids[{index}] must contain finite values"));
             }
         }
     }

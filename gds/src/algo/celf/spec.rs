@@ -55,26 +55,26 @@ impl crate::config::ValidatedConfig for CELFConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.seed_set_size == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "seed_set_size".to_string(),
-                reason: "seed_set_size must be positive".to_string(),
+                parameter: "seedSetSize".to_string(),
+                reason: "seedSetSize must be positive".to_string(),
             });
         }
         if self.monte_carlo_simulations == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "monte_carlo_simulations".to_string(),
-                reason: "monte_carlo_simulations must be positive".to_string(),
+                parameter: "monteCarloSimulations".to_string(),
+                reason: "monteCarloSimulations must be positive".to_string(),
             });
         }
         if !(0.0..=1.0).contains(&self.propagation_probability) {
             return Err(ConfigError::InvalidParameter {
-                parameter: "propagation_probability".to_string(),
-                reason: "propagation_probability must be in [0, 1]".to_string(),
+                parameter: "propagationProbability".to_string(),
+                reason: "propagationProbability must be in [0, 1]".to_string(),
             });
         }
         if self.batch_size == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "batch_size".to_string(),
-                reason: "batch_size must be positive".to_string(),
+                parameter: "batchSize".to_string(),
+                reason: "batchSize must be positive".to_string(),
             });
         }
         if self.concurrency == 0 {

@@ -79,7 +79,7 @@ impl crate::config::ValidatedConfig for ConductanceConfig {
         if self.min_batch_size == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minBatchSize".to_string(),
-                reason: "min_batch_size must be positive".to_string(),
+                reason: "minBatchSize must be positive".to_string(),
             });
         }
         if self
@@ -89,7 +89,7 @@ impl crate::config::ValidatedConfig for ConductanceConfig {
         {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".into(),
-                reason: "relationship_weight_property cannot be empty".into(),
+                reason: "relationshipWeightProperty cannot be empty".into(),
             });
         }
         Ok(())

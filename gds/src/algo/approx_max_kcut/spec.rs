@@ -108,13 +108,13 @@ impl ApproxMaxKCutConfig {
             .try_fold(0usize, |total, &size| total.checked_add(size))
             .ok_or_else(|| ConfigError::InvalidParameter {
                 parameter: "minCommunitySizes".into(),
-                reason: "sum of min_community_sizes exceeds the supported size".into(),
+                reason: "sum of minCommunitySizes exceeds the supported size".into(),
             })?;
         if total_min > node_count {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minCommunitySizes".to_string(),
                 reason: format!(
-                    "sum of min_community_sizes ({total_min}) must not exceed node count ({node_count})"
+                    "sum of minCommunitySizes ({total_min}) must not exceed node count ({node_count})"
                 ),
             });
         }
@@ -145,7 +145,7 @@ impl crate::config::ValidatedConfig for ApproxMaxKCutConfig {
         if self.min_batch_size == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minBatchSize".to_string(),
-                reason: "min_batch_size must be positive".to_string(),
+                reason: "minBatchSize must be positive".to_string(),
             });
         }
         // An empty list means no minimum for any community.
@@ -154,7 +154,7 @@ impl crate::config::ValidatedConfig for ApproxMaxKCutConfig {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minCommunitySizes".to_string(),
                 reason: format!(
-                    "min_community_sizes length ({}) must equal k ({})",
+                    "minCommunitySizes length ({}) must equal k ({})",
                     self.min_community_sizes.len(),
                     self.k
                 ),

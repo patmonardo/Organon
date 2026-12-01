@@ -94,7 +94,7 @@ impl crate::config::ValidatedConfig for LouvainConfig {
         if matches!(&self.seed_property, Some(property) if property.trim().is_empty()) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "seedProperty".to_string(),
-                reason: "seed_property cannot be empty".to_string(),
+                reason: "seedProperty cannot be empty".to_string(),
             });
         }
         if self
@@ -104,7 +104,7 @@ impl crate::config::ValidatedConfig for LouvainConfig {
         {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
-                reason: "relationship_weight_property cannot be empty".to_string(),
+                reason: "relationshipWeightProperty cannot be empty".to_string(),
             });
         }
         Ok(())

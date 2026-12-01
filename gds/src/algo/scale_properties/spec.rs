@@ -71,7 +71,7 @@ impl ScalePropertiesConfig {
                 .any(|name| name.trim().is_empty())
         {
             return Err(AlgorithmError::Execution(
-                "node_properties must contain non-empty names".into(),
+                "nodeProperties must contain non-empty names".into(),
             ));
         }
         if self.concurrency == 0 || self.concurrency > 1_000_000 {

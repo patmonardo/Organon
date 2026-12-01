@@ -126,7 +126,7 @@ impl crate::config::ValidatedConfig for YensConfig {
             .is_some_and(|name| name.trim().is_empty())
         {
             return Err(ConfigError::InvalidParameter {
-                parameter: "weightProperty".to_string(),
+                parameter: "relationshipWeightProperty".to_string(),
                 reason: "must be non-empty".to_string(),
             });
         }

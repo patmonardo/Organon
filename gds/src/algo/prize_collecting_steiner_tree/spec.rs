@@ -34,8 +34,8 @@ impl crate::config::ValidatedConfig for PCSTreeConfig {
         if let Some(prop) = &self.relationship_weight_property {
             if prop.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
-                    parameter: "relationship_weight_property".to_string(),
-                    reason: "relationship_weight_property cannot be empty".to_string(),
+                    parameter: "relationshipWeightProperty".to_string(),
+                    reason: "relationshipWeightProperty cannot be empty".to_string(),
                 });
             }
         }

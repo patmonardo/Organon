@@ -74,8 +74,8 @@ impl ValidatedConfig for NodeSimilarityConfig {
         if let Some(prop) = &self.weight_property {
             if prop.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
-                    parameter: "weightProperty".to_string(),
-                    reason: "weightProperty cannot be empty".to_string(),
+                    parameter: "relationshipWeightProperty".to_string(),
+                    reason: "relationshipWeightProperty cannot be empty".to_string(),
                 });
             }
         }

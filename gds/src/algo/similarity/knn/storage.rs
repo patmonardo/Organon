@@ -267,7 +267,7 @@ impl KnnStorageRuntime {
         let result = (|| {
             if node_properties.is_empty() {
                 return Err(AlgorithmError::InvalidGraph(
-                    "Missing `node_properties`".to_string(),
+                    "Missing `nodeProperties`".to_string(),
                 ));
             }
 
@@ -278,7 +278,7 @@ impl KnnStorageRuntime {
                 let name = spec.name.trim();
                 if name.is_empty() {
                     return Err(AlgorithmError::InvalidGraph(
-                        "`node_properties` contains an empty property name".to_string(),
+                        "`nodeProperties` contains an empty property name".to_string(),
                     ));
                 }
                 let values = graph_store

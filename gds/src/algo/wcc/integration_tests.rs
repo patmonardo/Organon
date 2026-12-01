@@ -47,7 +47,7 @@ mod tests {
         let error = spec
             .parse_config(&json!({ "minBatchSize": 0 }))
             .unwrap_err();
-        assert!(error.to_string().contains("min_batch_size"));
+        assert!(error.to_string().contains("minBatchSize"));
     }
 
     fn store_from_outgoing(outgoing: Vec<Vec<MappedNodeId>>) -> DefaultGraphStore {

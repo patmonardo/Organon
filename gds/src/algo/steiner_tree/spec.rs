@@ -46,8 +46,8 @@ impl crate::config::ValidatedConfig for SteinerTreeConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.target_nodes.is_empty() {
             return Err(ConfigError::InvalidParameter {
-                parameter: "target_nodes".to_string(),
-                reason: "target_nodes must not be empty".to_string(),
+                parameter: "targetNodes".to_string(),
+                reason: "targetNodes must not be empty".to_string(),
             });
         }
 
@@ -61,8 +61,8 @@ impl crate::config::ValidatedConfig for SteinerTreeConfig {
         if let Some(prop) = &self.relationship_weight_property {
             if prop.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
-                    parameter: "relationship_weight_property".to_string(),
-                    reason: "relationship_weight_property cannot be empty".to_string(),
+                    parameter: "relationshipWeightProperty".to_string(),
+                    reason: "relationshipWeightProperty cannot be empty".to_string(),
                 });
             }
         }

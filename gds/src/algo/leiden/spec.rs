@@ -112,7 +112,7 @@ impl LeidenConfig {
                 return Err(ConfigError::InvalidParameter {
                     parameter: "seedCommunities".to_string(),
                     reason: format!(
-                        "seed_communities length ({}) must be empty or equal node count ({node_count})",
+                        "seedCommunities length ({}) must be empty or equal node count ({node_count})",
                         seeds.len()
                     ),
                 });
@@ -151,7 +151,7 @@ impl crate::config::ValidatedConfig for LeidenConfig {
         if self.max_iterations == 0 || self.max_iterations > 1000 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "maxIterations".to_string(),
-                reason: "max_iterations must be between 1 and 1000".to_string(),
+                reason: "maxIterations must be between 1 and 1000".to_string(),
             });
         }
         for (key, property) in [

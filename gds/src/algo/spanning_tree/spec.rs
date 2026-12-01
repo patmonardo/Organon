@@ -104,7 +104,7 @@ impl crate::config::ValidatedConfig for SpanningTreeConfig {
 
         if self.weight_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
-                parameter: "weight_property".to_string(),
+                parameter: "relationshipWeightProperty".to_string(),
                 reason: "Weight property must be non-empty".to_string(),
             });
         }

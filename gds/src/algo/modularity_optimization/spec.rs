@@ -84,13 +84,13 @@ impl crate::config::ValidatedConfig for ModularityOptimizationConfig {
         if self.min_batch_size == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "minBatchSize".to_string(),
-                reason: "min_batch_size must be positive".to_string(),
+                reason: "minBatchSize must be positive".to_string(),
             });
         }
         if self.max_iterations == 0 {
             return Err(ConfigError::InvalidParameter {
                 parameter: "maxIterations".to_string(),
-                reason: "max_iterations must be positive".to_string(),
+                reason: "maxIterations must be positive".to_string(),
             });
         }
         if !self.tolerance.is_finite() || self.tolerance < 0.0 {
@@ -109,7 +109,7 @@ impl crate::config::ValidatedConfig for ModularityOptimizationConfig {
         {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
-                reason: "relationship_weight_property cannot be empty".to_string(),
+                reason: "relationshipWeightProperty cannot be empty".to_string(),
             });
         }
         Ok(())

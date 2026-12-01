@@ -77,7 +77,7 @@ impl crate::config::ValidatedConfig for LabelPropConfig {
             if prop.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
                     parameter: "nodeWeightProperty".to_string(),
-                    reason: "node_weight_property cannot be empty".to_string(),
+                    reason: "nodeWeightProperty cannot be empty".to_string(),
                 });
             }
         }
@@ -85,7 +85,7 @@ impl crate::config::ValidatedConfig for LabelPropConfig {
             if prop.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
                     parameter: "seedProperty".to_string(),
-                    reason: "seed_property cannot be empty".to_string(),
+                    reason: "seedProperty cannot be empty".to_string(),
                 });
             }
         }
@@ -96,7 +96,7 @@ impl crate::config::ValidatedConfig for LabelPropConfig {
         {
             return Err(ConfigError::InvalidParameter {
                 parameter: "relationshipWeightProperty".to_string(),
-                reason: "relationship_weight_property cannot be empty".to_string(),
+                reason: "relationshipWeightProperty cannot be empty".to_string(),
             });
         }
         Ok(())

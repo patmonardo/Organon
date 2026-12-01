@@ -83,7 +83,7 @@ impl BfsConfig {
         if let Some(depth) = self.max_depth {
             if depth == 0 {
                 return Err(ConfigError::FieldValidation {
-                    field: "max_depth".to_string(),
+                    field: "maxDepth".to_string(),
                     message: "must be > 0 or None".to_string(),
                 });
             }

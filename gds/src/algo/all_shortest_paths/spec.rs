@@ -105,7 +105,7 @@ impl crate::config::ValidatedConfig for AllShortestPathsConfig {
         if let Some(max) = self.max_results {
             if max == 0 {
                 return Err(ConfigError::InvalidParameter {
-                    parameter: "max_results".to_string(),
+                    parameter: "maxResults".to_string(),
                     reason: "Max results must be greater than 0".to_string(),
                 });
             }
@@ -129,7 +129,7 @@ impl crate::config::ValidatedConfig for AllShortestPathsConfig {
             .is_some_and(|name| name.trim().is_empty())
         {
             return Err(ConfigError::InvalidParameter {
-                parameter: "weight_property".to_string(),
+                parameter: "relationshipWeightProperty".to_string(),
                 reason: "Weight property must be non-empty".to_string(),
             });
         }

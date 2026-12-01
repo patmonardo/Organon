@@ -53,14 +53,14 @@ impl crate::config::ValidatedConfig for IndirectExposureConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.sanctioned_property.trim().is_empty() {
             return Err(ConfigError::InvalidParameter {
-                parameter: "sanctioned_property".to_string(),
-                reason: "sanctioned_property must be provided".to_string(),
+                parameter: "sanctionedProperty".to_string(),
+                reason: "sanctionedProperty must be provided".to_string(),
             });
         }
         if self.max_iterations == 0 {
             return Err(ConfigError::InvalidParameter {
-                parameter: "max_iterations".to_string(),
-                reason: "max_iterations must be greater than 0".to_string(),
+                parameter: "maxIterations".to_string(),
+                reason: "maxIterations must be greater than 0".to_string(),
             });
         }
         if self.concurrency == 0 {

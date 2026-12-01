@@ -65,8 +65,8 @@ impl crate::config::ValidatedConfig for KSpanningTreeConfig {
         if let Some(weight_property) = &self.weight_property {
             if weight_property.trim().is_empty() {
                 return Err(ConfigError::InvalidParameter {
-                    parameter: "weight_property".to_string(),
-                    reason: "weight_property must be non-empty".to_string(),
+                    parameter: "relationshipWeightProperty".to_string(),
+                    reason: "relationshipWeightProperty must be non-empty".to_string(),
                 });
             }
         }

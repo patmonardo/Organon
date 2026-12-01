@@ -90,7 +90,7 @@ Recommended shape, in order of how much it decides for users:
    (ranges, cross-field), and the spec's after-load validation for graph-dependent
    rules (a property exists and has the right type, a node id is in range). Today the
    second is always empty (audit F1).
-6. **Error messages name the canonical key** only.
+6. **Done:** configuration error messages in `algo/` name the canonical camelCase key (85 messages). Builder errors that name a Rust method (`weight_property(..)`) are left as they are.
 7. **Done:** `DefaultsManager`, `LimitsManager` and `ConfigPipeline` deleted (built,
    never wired in), with their test.
 8. **Done:** `algo_config.rs` re-exports deleted; README rewritten.
