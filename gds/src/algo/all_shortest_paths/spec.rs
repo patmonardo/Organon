@@ -249,8 +249,10 @@ define_algorithm_spec! {
         };
 
         let (orientation, direction_byte) = match parsed_config.direction.to_ascii_lowercase().as_str() {
-            "incoming" => (Orientation::Reverse, 1u8),
-            "undirected" => (Orientation::Natural, 2u8),
+            // The oriented view carries the direction; the traversal reads it
+            // forward, as Dijkstra does.
+            "incoming" => (Orientation::Reverse, 0u8),
+            "undirected" => (Orientation::Undirected, 0u8),
             _ => (Orientation::Natural, 0u8),
         };
 

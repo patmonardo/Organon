@@ -312,7 +312,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
             1 => self
                 .graph
                 .stream_inverse_relationships(node_id, fallback)
-                .map(|cursor| cursor.target_id())
+                .map(|cursor| cursor.source_id())
                 .collect(),
             2 => {
                 let mut out: Vec<MappedNodeId> = self
@@ -323,7 +323,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
                 out.extend(
                     self.graph
                         .stream_inverse_relationships(node_id, fallback)
-                        .map(|cursor| cursor.target_id()),
+                        .map(|cursor| cursor.source_id()),
                 );
                 out
             }
@@ -353,7 +353,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
             1 => self
                 .graph
                 .stream_inverse_relationships_weighted(node_id, fallback)
-                .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight())))
+                .map(|cursor| (cursor.source_id(), self.weight_of(cursor.weight())))
                 .collect(),
             2 => {
                 let mut out: Vec<(MappedNodeId, f64)> = self
@@ -364,7 +364,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
                 out.extend(
                     self.graph
                         .stream_inverse_relationships_weighted(node_id, fallback)
-                        .map(|cursor| (cursor.target_id(), self.weight_of(cursor.weight()))),
+                        .map(|cursor| (cursor.source_id(), self.weight_of(cursor.weight()))),
                 );
                 out
             }
@@ -545,6 +545,7 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
 
         let node_count = self.graph.node_count();
         let concurrency = self.concurrency.max(1);
+        let weighted = self.weighted;
 
         // AtomicUsize counter: mirrors Java's AtomicInteger in WeightedAllShortestPaths.
         // Each worker increments to claim the next source node.
@@ -650,25 +651,25 @@ impl<'a> AllShortestPathsStorageRuntime<'a> {
                                     let neighbors: Vec<(MappedNodeId, f64)> = match direction {
                                         1 => local_graph
                                             .stream_inverse_relationships_weighted(node, fallback)
-                                            .map(|c| (c.target_id(), c.weight()))
+                                            .map(|c| (c.source_id(), if weighted { c.weight() } else { 1.0 }))
                                             .collect(),
                                         2 => {
                                             let mut v: Vec<(MappedNodeId, f64)> = local_graph
                                                 .stream_relationships_weighted(node, fallback)
-                                                .map(|c| (c.target_id(), c.weight()))
+                                                .map(|c| (c.target_id(), if weighted { c.weight() } else { 1.0 }))
                                                 .collect();
                                             v.extend(
                                                 local_graph
                                                     .stream_inverse_relationships_weighted(
                                                         node, fallback,
                                                     )
-                                                    .map(|c| (c.target_id(), c.weight())),
+                                                    .map(|c| (c.source_id(), if weighted { c.weight() } else { 1.0 })),
                                             );
                                             v
                                         }
                                         _ => local_graph
                                             .stream_relationships_weighted(node, fallback)
-                                            .map(|c| (c.target_id(), c.weight()))
+                                            .map(|c| (c.target_id(), if weighted { c.weight() } else { 1.0 }))
                                             .collect(),
                                     };
 

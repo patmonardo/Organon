@@ -517,4 +517,52 @@ mod tests {
             pairs.keys().map(|(source, _)| *source).collect();
         assert_eq!(sources.len(), graph.node_count());
     }
+
+    /// On the chain a -> b -> c -> d, an outgoing search reaches d from a,
+    /// an incoming search reaches a from d, and an undirected one both.
+    #[test]
+    fn all_shortest_paths_follows_the_requested_direction() {
+        let graph = weightless_chain();
+        for stream_results in [true, false] {
+            let reaches = |direction: &str| {
+                let run = algorithm("all_shortest_paths")
+                    .unwrap()
+                    .run(
+                        &graph,
+                        &serde_json::json!({
+                            "algorithm_type": "Unweighted",
+                            "concurrency": 1,
+                            "stream_results": stream_results,
+                            "direction": direction,
+                        }),
+                        ExecutionMode::Stream,
+                    )
+                    .unwrap_or_else(|error| panic!("{direction}: {error}"));
+                let distance = |source: u64, target: u64| {
+                    run.output["results"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|path| path["source"] == source && path["target"] == target)
+                        .and_then(|path| path["distance"].as_f64())
+                };
+                (distance(0, 3), distance(3, 0))
+            };
+            assert_eq!(
+                reaches("outgoing"),
+                (Some(3.0), None),
+                "stream {stream_results}"
+            );
+            assert_eq!(
+                reaches("incoming"),
+                (None, Some(3.0)),
+                "stream {stream_results}"
+            );
+            assert_eq!(
+                reaches("undirected"),
+                (Some(3.0), Some(3.0)),
+                "stream {stream_results}"
+            );
+        }
+    }
 }
