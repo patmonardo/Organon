@@ -94,8 +94,10 @@ impl<Store: GraphStoreRead + ?Sized> KSpanningTreeBuilder<Store> {
         self
     }
 
-    pub fn weight_property(mut self, prop: &str) -> Self {
-        self.config.weight_property = Some(prop.to_string());
+    /// The relationship property to weight by; none means unweighted.
+    pub fn weight_property<'a>(mut self, property: impl Into<Option<&'a str>>) -> Self {
+        let property = property.into().map(str::to_owned);
+        self.config.weight_property = property.clone();
         self
     }
 

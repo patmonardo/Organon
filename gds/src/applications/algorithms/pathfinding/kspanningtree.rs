@@ -38,9 +38,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
         .unwrap_or("min")
         .to_string();
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .map(|s| s.to_string());
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let graph_resources = match CatalogLoader::load_or_err(catalog.as_ref(), &common.graph_name) {
         Ok(resources) => resources,
@@ -74,7 +72,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
                     .objective(&objective);
 
                 if let Some(ref prop) = weight_property {
-                    builder = builder.weight_property(prop);
+                    builder = builder.weight_property(prop.as_str());
                 }
 
                 let rows = builder
@@ -136,7 +134,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
                     .objective(&objective);
 
                 if let Some(ref prop) = weight_property {
-                    builder = builder.weight_property(prop);
+                    builder = builder.weight_property(prop.as_str());
                 }
 
                 let stats = builder
@@ -182,7 +180,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
                     .objective(&objective);
 
                 if let Some(ref prop) = weight_property {
-                    builder = builder.weight_property(prop);
+                    builder = builder.weight_property(prop.as_str());
                 }
 
                 let memory = builder.estimate_memory();
@@ -221,7 +219,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
                 .objective(&objective);
 
             if let Some(ref prop) = weight_property {
-                builder = builder.weight_property(prop);
+                builder = builder.weight_property(prop.as_str());
             }
 
             match builder.mutate(property_name) {
@@ -264,7 +262,7 @@ pub fn handle_kspanningtree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> 
                 .objective(&objective);
 
             if let Some(ref prop) = weight_property {
-                builder = builder.weight_property(prop);
+                builder = builder.weight_property(prop.as_str());
             }
 
             match builder.write(property_name) {

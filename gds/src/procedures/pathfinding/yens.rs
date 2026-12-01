@@ -112,8 +112,10 @@ impl<Store: GraphStoreRead + ?Sized> YensFacade<Store> {
         self
     }
 
-    pub fn weight_property(mut self, property: &str) -> Self {
-        self.config.weight_property = Some(property.to_string());
+    /// The relationship property to weight by; none means unweighted.
+    pub fn weight_property<'a>(mut self, property: impl Into<Option<&'a str>>) -> Self {
+        let property = property.into().map(str::to_owned);
+        self.config.weight_property = property.clone();
         self
     }
 

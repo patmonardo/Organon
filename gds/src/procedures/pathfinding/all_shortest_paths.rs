@@ -93,8 +93,10 @@ impl<Store: GraphStoreRead + ?Sized> AllShortestPathsBuilder<Store> {
     /// Property must exist on relationships and contain numeric values.
     /// Only used when weighted=true.
     /// Default: "weight"
-    pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = Some(property.to_string());
+    /// The relationship property to weight by; none means unweighted.
+    pub fn weight_property<'a>(mut self, property: impl Into<Option<&'a str>>) -> Self {
+        let property = property.into().map(str::to_owned);
+        self.weight_property = property.clone();
         self
     }
 

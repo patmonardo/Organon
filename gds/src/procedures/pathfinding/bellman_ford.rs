@@ -24,7 +24,7 @@ use crate::task::progress::{ProgressTracker, TaskProgressTracker, TaskRegistryFa
 pub struct BellmanFordFacade<Store: GraphStoreRead + ?Sized = DefaultGraphStore> {
     graph_store: Arc<Store>,
     config: BellmanFordConfig,
-    weight_property: String,
+    weight_property: Option<String>,
     /// Progress tracking components
     task_registry_factory: Option<Box<dyn TaskRegistryFactory>>,
     user_log_registry_factory: Option<Box<dyn TaskRegistryFactory>>, // Placeholder for now
@@ -38,7 +38,7 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
     ///
     /// Defaults:
     /// - source: None (must be set)
-    /// - weight_property: "weight"
+    /// - weight_property: none (unweighted: every relationship costs 1.0)
     /// - relationship_types: all types
     /// - direction: "outgoing"
     /// - track_negative_cycles: true
@@ -48,7 +48,7 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         Self {
             graph_store,
             config: BellmanFordConfig::default(),
-            weight_property: "weight".to_string(),
+            weight_property: None,
             task_registry_factory: None,
             user_log_registry_factory: None,
         }
@@ -63,7 +63,7 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         Ok(Self {
             graph_store,
             config,
-            weight_property: "weight".to_string(),
+            weight_property: None,
             task_registry_factory: None,
             user_log_registry_factory: None,
         })
@@ -94,8 +94,10 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
         self.source_node(MappedNodeId::new(source))
     }
 
-    pub fn weight_property(mut self, property: &str) -> Self {
-        self.weight_property = property.to_string();
+    /// The relationship property to weight by; none means unweighted.
+    pub fn weight_property<'a>(mut self, property: impl Into<Option<&'a str>>) -> Self {
+        let property = property.into().map(str::to_owned);
+        self.weight_property = property.clone();
         self
     }
 
@@ -191,7 +193,7 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
 
         let selectors: HashMap<RelationshipType, String> = rel_types
             .iter()
-            .map(|t| (t.clone(), self.weight_property.clone()))
+            .filter_map(|t| self.weight_property.clone().map(|name| (t.clone(), name)))
             .collect();
 
         let graph_view = self
@@ -204,7 +206,8 @@ impl<Store: GraphStoreRead + ?Sized> BellmanFordFacade<Store> {
             self.config.track_negative_cycles,
             self.config.track_paths,
             self.config.concurrency,
-        );
+        )
+        .with_weighted(self.weight_property.is_some());
 
         let mut computation = BellmanFordComputationRuntime::new(
             source_node,

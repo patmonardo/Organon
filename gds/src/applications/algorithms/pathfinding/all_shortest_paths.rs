@@ -34,12 +34,8 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
         .unwrap_or("outgoing")
         .to_string();
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let relationship_types: Vec<String> = request
         .get("relationshipTypes")
@@ -86,7 +82,7 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
                     .all_shortest_paths()
                     .weighted(weighted)
                     .direction(&direction)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .concurrency(common.concurrency.value());
 
                 if !relationship_types.is_empty() {
@@ -154,7 +150,7 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
                     .all_shortest_paths()
                     .weighted(weighted)
                     .direction(&direction)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .concurrency(common.concurrency.value());
 
                 if !relationship_types.is_empty() {
@@ -204,7 +200,7 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
                     .all_shortest_paths()
                     .weighted(weighted)
                     .direction(&direction)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .concurrency(common.concurrency.value());
 
                 if !relationship_types.is_empty() {
@@ -247,7 +243,7 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
                 .all_shortest_paths()
                 .weighted(weighted)
                 .direction(&direction)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .concurrency(common.concurrency.value());
 
             if !relationship_types.is_empty() {
@@ -291,7 +287,7 @@ pub fn handle_all_shortest_paths(request: &Value, catalog: Arc<dyn GraphCatalog>
                 .all_shortest_paths()
                 .weighted(weighted)
                 .direction(&direction)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .concurrency(common.concurrency.value());
 
             if !relationship_types.is_empty() {

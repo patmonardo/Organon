@@ -33,12 +33,8 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
 
     let delta = request.get("delta").and_then(|v| v.as_f64()).unwrap_or(1.0);
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let direction = get_str(request, "direction")
         .or_else(|| get_str(request, "traversalDirection"))
@@ -85,7 +81,7 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta_stepping()
                     .source(source)
                     .delta(delta)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .concurrency(concurrency_value);
 
@@ -151,7 +147,7 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta_stepping()
                     .source(source)
                     .delta(delta)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .concurrency(concurrency_value);
 
@@ -193,7 +189,7 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                     .delta_stepping()
                     .source(source)
                     .delta(delta)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .concurrency(concurrency_value);
 
@@ -234,7 +230,7 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                 .delta_stepping()
                 .source(source)
                 .delta(delta)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .concurrency(concurrency_value);
 
@@ -279,7 +275,7 @@ pub fn handle_delta_stepping(request: &Value, catalog: Arc<dyn GraphCatalog>) ->
                 .delta_stepping()
                 .source(source)
                 .delta(delta)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .concurrency(concurrency_value);
 

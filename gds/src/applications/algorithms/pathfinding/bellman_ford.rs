@@ -31,12 +31,8 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
         None => return err(op, "INVALID_REQUEST", "Missing 'source' parameter"),
     };
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let direction = get_str(request, "direction")
         .or_else(|| get_str(request, "traversalDirection"))
@@ -90,7 +86,7 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .facade()
                     .bellman_ford()
                     .source(source)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_negative_cycles(track_negative_cycles)
                     .track_paths(track_paths)
@@ -157,7 +153,7 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .facade()
                     .bellman_ford()
                     .source(source)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_negative_cycles(track_negative_cycles)
                     .track_paths(track_paths)
@@ -200,7 +196,7 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .facade()
                     .bellman_ford()
                     .source(source)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_negative_cycles(track_negative_cycles)
                     .track_paths(track_paths)
@@ -242,7 +238,7 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                 .facade()
                 .bellman_ford()
                 .source(source)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_paths(track_paths)
                 .concurrency(concurrency_value);
@@ -283,7 +279,7 @@ pub fn handle_bellman_ford(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                 .facade()
                 .bellman_ford()
                 .source(source)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_paths(track_paths)
                 .concurrency(concurrency_value);

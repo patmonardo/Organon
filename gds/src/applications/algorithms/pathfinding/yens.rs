@@ -41,12 +41,8 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
         .or_else(|| get_usize(request, "maxPaths"))
         .unwrap_or(1);
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let direction = get_str(request, "direction")
         .or_else(|| get_str(request, "traversalDirection"))
@@ -97,7 +93,7 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .source(source)
                     .target(target)
                     .k(k)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -159,7 +155,7 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .source(source)
                     .target(target)
                     .k(k)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -198,7 +194,7 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .source(source)
                     .target(target)
                     .k(k)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -241,7 +237,7 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                 .source(source)
                 .target(target)
                 .k(k)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_relationships(track_relationships)
                 .concurrency(concurrency_value);
@@ -288,7 +284,7 @@ pub fn handle_yens(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                 .source(source)
                 .target(target)
                 .k(k)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_relationships(track_relationships)
                 .concurrency(concurrency_value);

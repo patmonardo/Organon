@@ -44,12 +44,8 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
             Vec::new()
         };
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let direction = get_str(request, "direction")
         .or_else(|| get_str(request, "traversalDirection"))
@@ -88,7 +84,7 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
                     .facade()
                     .dijkstra()
                     .source(source)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -152,7 +148,7 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
                     .facade()
                     .dijkstra()
                     .source(source)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -196,7 +192,7 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
                     builder = builder.targets(targets);
                 }
                 builder = builder
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .track_relationships(track_relationships)
                     .concurrency(concurrency_value);
@@ -233,7 +229,7 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
                 .facade()
                 .dijkstra()
                 .source(source)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_relationships(track_relationships)
                 .concurrency(concurrency_value);
@@ -278,7 +274,7 @@ pub fn handle_dijkstra(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value
                 .facade()
                 .dijkstra()
                 .source(source)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .track_relationships(track_relationships)
                 .concurrency(concurrency_value);

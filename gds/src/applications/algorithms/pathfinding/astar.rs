@@ -41,12 +41,8 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
         None => return err(op, "INVALID_REQUEST", "Missing 'target' parameter"),
     };
 
-    let weight_property = get_str(request, "weightProperty")
-        .or_else(|| get_str(request, "weight_property"))
-        .or_else(|| get_str(request, "relationshipWeightProperty"))
-        .or_else(|| get_str(request, "relationship_weight_property"))
-        .unwrap_or("weight")
-        .to_string();
+    // Absent means unweighted: every relationship costs 1.0.
+    let weight_property = get_str(request, "relationshipWeightProperty").map(str::to_owned);
 
     let direction = get_str(request, "direction")
         .or_else(|| get_str(request, "traversalDirection"))
@@ -98,7 +94,7 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .astar()
                     .source(source)
                     .target(target)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .heuristic(Heuristic::Haversine)
                     .concurrency(concurrency_value);
@@ -160,7 +156,7 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .astar()
                     .source(source)
                     .target(target)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .heuristic(Heuristic::Haversine)
                     .concurrency(concurrency_value);
@@ -200,7 +196,7 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                     .astar()
                     .source(source)
                     .target(target)
-                    .weight_property(&weight_property)
+                    .weight_property(weight_property.as_deref())
                     .direction(&direction)
                     .heuristic(heuristic)
                     .concurrency(concurrency_value);
@@ -243,7 +239,7 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                 .source(source)
                 .target(target)
                 .heuristic(heuristic)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .concurrency(concurrency_value);
 
@@ -281,7 +277,7 @@ pub fn handle_astar(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
                 .source(source)
                 .target(target)
                 .heuristic(heuristic)
-                .weight_property(&weight_property)
+                .weight_property(weight_property.as_deref())
                 .direction(&direction)
                 .concurrency(concurrency_value);
 

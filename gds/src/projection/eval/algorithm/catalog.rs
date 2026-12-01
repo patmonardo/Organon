@@ -808,4 +808,33 @@ mod tests {
             _ => json!({}),
         }
     }
+
+    /// The application dispatchers read one weight key and default to
+    /// unweighted, so a path request on a graph without weights runs.
+    #[test]
+    fn path_dispatchers_run_unweighted_on_a_graph_without_weights() {
+        use crate::applications::algorithms::pathfinding::{
+            handle_bellman_ford, handle_delta_stepping, handle_dijkstra, handle_yens,
+        };
+        use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
+
+        let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+        catalog.set("chain", weightless_chain());
+        let request = serde_json::json!({"graphName": "chain", "sourceNode": 0, "targetNode": 3});
+        for (name, response) in [
+            ("dijkstra", handle_dijkstra(&request, Arc::clone(&catalog))),
+            ("yens", handle_yens(&request, Arc::clone(&catalog))),
+            (
+                "bellman_ford",
+                handle_bellman_ford(&request, Arc::clone(&catalog)),
+            ),
+            (
+                "delta_stepping",
+                handle_delta_stepping(&request, Arc::clone(&catalog)),
+            ),
+        ] {
+            assert_eq!(response["ok"], true, "{name}: {response}");
+            assert!(response.to_string().contains("3.0"), "{name}: {response}");
+        }
+    }
 }
