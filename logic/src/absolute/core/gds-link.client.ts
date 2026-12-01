@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { KernelPort } from './kernel-port';
+import { AlgorithmModeSchema, type AlgorithmMode } from '@schema/algorithms';
 import {
   GdsFormEvalEvaluateDataSchema,
   GdsFormEvalEvaluateData,
@@ -65,9 +66,10 @@ export type GraphExistsData = z.infer<typeof GraphExistsDataSchema>;
 
 export const GraphMemoryUsageDataSchema = z.object({
   graphName: z.string().min(1),
-  bytes: z.number().int().nonnegative(),
-  nodes: z.number().int().nonnegative(),
-  relationships: z.number().int().nonnegative(),
+  memoryUsage: z.string(),
+  sizeInBytes: z.number().int().nonnegative(),
+  nodeCount: z.number().int().nonnegative(),
+  relationshipCount: z.number().int().nonnegative(),
 });
 export type GraphMemoryUsageData = z.infer<typeof GraphMemoryUsageDataSchema>;
 
@@ -78,7 +80,7 @@ export type DropGraphsData = z.infer<typeof DropGraphsDataSchema>;
 
 export const StreamRelationshipsDataSchema = z.object({
   graphName: z.string().min(1),
-  relationships: z.array(
+  results: z.array(
     z.object({
       sourceNodeId: z.number().int(),
       targetNodeId: z.number().int(),
@@ -92,7 +94,7 @@ export type StreamRelationshipsData = z.infer<
 
 export const StreamNodePropertiesDataSchema = z.object({
   graphName: z.string().min(1),
-  rows: z.array(
+  results: z.array(
     z.object({
       nodeId: z.number().int(),
       nodeProperty: z.string().min(1),
@@ -107,7 +109,7 @@ export type StreamNodePropertiesData = z.infer<
 
 export const StreamRelationshipPropertiesDataSchema = z.object({
   graphName: z.string().min(1),
-  rows: z.array(
+  results: z.array(
     z.object({
       sourceNodeId: z.number().int(),
       targetNodeId: z.number().int(),
@@ -127,6 +129,28 @@ export const GraphStorePutDataSchema = z.object({
   relationshipCount: z.number().int().nonnegative(),
 });
 export type GraphStorePutData = z.infer<typeof GraphStorePutDataSchema>;
+
+/** One algorithm the kernel offers, with the modes it runs in. */
+export const AlgorithmListingSchema = z.object({
+  name: z.string().min(1),
+  modes: z.array(AlgorithmModeSchema),
+});
+export type AlgorithmListing = z.infer<typeof AlgorithmListingSchema>;
+
+/**
+ * What an algorithm run returns: the configuration the algorithm used
+ * (defaults filled in, canonical camelCase keys) and its result. A mutate run
+ * also names the node property it wrote to the graph.
+ */
+export const AlgorithmRunDataSchema = z.object({
+  algorithm: z.string().min(1),
+  mode: AlgorithmModeSchema,
+  graphName: z.string().min(1),
+  configuration: z.record(z.string(), z.unknown()),
+  result: z.unknown(),
+  mutateProperty: z.string().optional(),
+});
+export type AlgorithmRunData = z.infer<typeof AlgorithmRunDataSchema>;
 
 // Reuse the canonical schema defined in `schema/program.ts`.
 
@@ -157,7 +181,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'graph_exists',
+          op: 'graphExists',
           graphName,
         } as any);
         return GraphExistsDataSchema.parse(data);
@@ -170,7 +194,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'list_graphs',
+          op: 'listGraphs',
           graphName: opts?.graphName,
           includeDegreeDistribution: opts?.includeDegreeDistribution,
         } as any);
@@ -183,7 +207,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'graph_memory_usage',
+          op: 'graphMemoryUsage',
           graphName,
         } as any);
         return GraphMemoryUsageDataSchema.parse(data);
@@ -196,7 +220,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'drop_graph',
+          op: 'dropGraph',
           graphName,
           failIfMissing: opts?.failIfMissing ?? false,
         } as any);
@@ -210,7 +234,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'drop_graphs',
+          op: 'dropGraphs',
           graphNames,
           failIfMissing: opts?.failIfMissing ?? false,
         } as any);
@@ -224,7 +248,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'stream_relationships',
+          op: 'streamRelationships',
           graphName,
           relationshipTypes: opts?.relationshipTypes ?? [],
         } as any);
@@ -242,7 +266,7 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'stream_node_properties',
+          op: 'streamNodeProperties',
           graphName,
           nodeProperties: opts?.nodeProperties ?? [],
           nodeLabels: opts?.nodeLabels ?? [],
@@ -261,12 +285,42 @@ export function createAbsoluteFormClient(
         const data = await call({
           ...base,
           facade: 'graph_store_catalog',
-          op: 'stream_relationship_properties',
+          op: 'streamRelationshipProperties',
           graphName,
           relationshipProperties: opts?.relationshipProperties ?? [],
           relationshipTypes: opts?.relationshipTypes ?? [],
         } as any);
         return StreamRelationshipPropertiesDataSchema.parse(data);
+      },
+    },
+
+    algorithms: {
+      /** Every algorithm the kernel offers, with its modes. */
+      list: async (): Promise<AlgorithmListing[]> => {
+        const data = await call({ ...base, facade: 'algorithms', op: 'list' });
+        return z.array(AlgorithmListingSchema).parse(data);
+      },
+
+      /**
+       * Run one algorithm on a graph in the catalog. `config` holds the
+       * algorithm's settings (and `mutateProperty` for mutate); the kernel
+       * refuses keys the algorithm does not declare.
+       */
+      run: async (args: {
+        algorithm: string;
+        mode: AlgorithmMode;
+        graphName: string;
+        config?: Record<string, unknown>;
+      }): Promise<AlgorithmRunData> => {
+        const data = await call({
+          ...base,
+          facade: 'algorithms',
+          op: args.algorithm,
+          mode: args.mode,
+          graphName: args.graphName,
+          config: args.config ?? {},
+        });
+        return AlgorithmRunDataSchema.parse(data);
       },
     },
 

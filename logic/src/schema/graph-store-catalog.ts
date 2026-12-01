@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { GdsGraphNameSchema } from './common';
-import { gdsApplicationBase } from './application';
+import { gdsApplicationBase } from './common';
 
 /**
  * Graph Store Catalog facade (mirrors Java: `GraphCatalogApplications`)

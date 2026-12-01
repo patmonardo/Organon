@@ -119,6 +119,7 @@ impl ProjectionResult {
 /// Result for mutating node labels.
 /// Mirrors Java MutateLabelResult class.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MutateLabelResult {
     pub mutate_millis: u64,
     pub graph_name: String,
@@ -211,6 +212,7 @@ impl MutateLabelResultBuilder {
 /// Result for topology operations.
 /// Mirrors Java TopologyResult class.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TopologyResult {
     pub source_node_id: i64,
     pub target_node_id: i64,

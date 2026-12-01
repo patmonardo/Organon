@@ -6,6 +6,7 @@ use serde_json::Value;
 /// Result for streaming node properties.
 /// Mirrors Java GraphStreamNodePropertyResult class.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GraphStreamNodePropertyResult {
     pub node_id: i64,
     pub property_value: Value,
@@ -25,6 +26,7 @@ impl GraphStreamNodePropertyResult {
 /// Result for streaming multiple node properties.
 /// Mirrors Java GraphStreamNodePropertiesResult class.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GraphStreamNodePropertiesResult {
     pub node_id: i64,
     pub node_property: String,
@@ -51,6 +53,7 @@ impl GraphStreamNodePropertiesResult {
 /// Result for streaming relationship properties.
 /// Mirrors Java GraphStreamRelationshipPropertyResult class.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GraphStreamRelationshipPropertyResult {
     pub source_node_id: i64,
     pub target_node_id: i64,
@@ -77,6 +80,7 @@ impl GraphStreamRelationshipPropertyResult {
 /// Result for streaming multiple relationship properties.
 /// Mirrors Java GraphStreamRelationshipPropertiesResult class.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GraphStreamRelationshipPropertiesResult {
     pub source_node_id: i64,
     pub target_node_id: i64,
@@ -88,6 +92,7 @@ pub struct GraphStreamRelationshipPropertiesResult {
 /// Result for streaming graph properties.
 /// Mirrors Java GraphStreamGraphPropertiesResult class.
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GraphStreamGraphPropertiesResult {
     pub graph_property: String,
     pub property_value: Value,

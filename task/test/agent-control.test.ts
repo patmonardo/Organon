@@ -11,8 +11,8 @@ describe('Agent control protocol (schema-first)', () => {
     const action = AgentActionSchema.parse({
       id: 'a1',
       kind: 'gds.call',
-      operationId: 'gds.graph_store_catalog.list_graphs',
-      input: { facade: 'graph_store_catalog', op: 'list_graphs' },
+      operationId: 'gds.graph_store_catalog.listGraphs',
+      input: { facade: 'graph_store_catalog', op: 'listGraphs' },
       correlationId: 'c1',
     });
 
@@ -25,7 +25,7 @@ describe('Agent control protocol (schema-first)', () => {
       id: 'p1',
       version: '1',
       allow: { gdsOps: ['gds.graph_store_catalog.*'] },
-      requireApproval: { gdsOps: ['gds.graph_store_catalog.drop_*'] },
+      requireApproval: { gdsOps: ['gds.graph_store_catalog.drop*'] },
       limits: { maxActionsPerRun: 50 },
     });
 

@@ -1,5 +1,23 @@
 fn main() {
-    use std::io::Read;
+    use std::io::{BufRead, Read, Write};
+
+    // Session mode: one JSON request per input line, one response per output
+    // line, all in this process, so the in-memory catalog lives for the whole
+    // conversation. This is how a client holds a kernel session.
+    if std::env::args().nth(1).as_deref() == Some("--session") {
+        let stdout = std::io::stdout();
+        let mut out = stdout.lock();
+        for line in std::io::stdin().lock().lines() {
+            let line = line.expect("failed to read stdin");
+            if line.trim().is_empty() {
+                continue;
+            }
+            let response = gds::applications::services::tsjson::invoke(line);
+            writeln!(out, "{response}").expect("failed to write stdout");
+            out.flush().expect("failed to flush stdout");
+        }
+        return;
+    }
 
     // Accept JSON request from:
     // 1) first CLI arg, else

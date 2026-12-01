@@ -1,0 +1,556 @@
+== gds-agent-client.ts
+put: {
+  graphName: 'agent-roads-1796158227249',
+  nodeCount: 4,
+  relationshipCount: 4
+}
+exists: true | listed: [
+  {
+    name: 'agent-roads-1796158227249',
+    nodeCount: 4,
+    relationshipCount: 4
+  }
+] | memory: 0 bytes
+relationships: 4 | weights: [ 1, 5, 2, 1 ]
+algorithms: 48, e.g. [
+  { name: 'all_shortest_paths', modes: [ 'stream', 'stats' ] },
+  { name: 'approx_max_kcut', modes: [ 'stream', 'stats' ] },
+  { name: 'articulation_points', modes: [ 'stream', 'stats' ] }
+]
+dijkstra configuration: {
+  sourceNode: 0,
+  targetNodes: [ 3 ],
+  relationshipWeightProperty: 'weight',
+  trackRelationships: false,
+  concurrency: 4,
+  relationshipTypes: [],
+  direction: 'outgoing'
+}
+dijkstra result: {"path_finding_result":{"paths":[{"index":0,"source_node":0,"target_node":3,"node_ids":[0,1,3],"relationship_ids":[],"costs":[0,1,3]}]},"computation_time_ms":0,"nodes_expanded":3,"edges_considered":3,"max_queue_size":2}
+pagerank wrote rank : [
+  0.15000000000000002,
+  0.21375000000000002,
+  0.21375000000000002,
+  0.513375
+]
+a misspelled setting is refused: Configuration error: Invalid value for config: JSON parsing failed: unknown field `max_iterations`, expected one of `direction`, `variant`, `concurrency`, `maxIterations`, `tolerance`, `dampingFactor`, `sourceNodes`, `relationshipWeightProperty`, `relationshipTypes`
+dropped: [ 'agent-roads-1796158227249' ]
+== gds-algorithms-tour.ts
+ok    all_shortest_paths         stream  results[14], node_count, max_distance, min_distance
+ok    all_shortest_paths         stats   results[14], node_count, max_distance, min_distance
+ok    approx_max_kcut            stream  communities[6], cut_cost, k, node_count
+ok    approx_max_kcut            stats   communities[6], cut_cost, k, node_count
+ok    articulation_points        stream  articulation_points[1], node_count, execution_time
+ok    articulation_points        stats   articulation_points[1], node_count, execution_time
+ok    astar                      stream  path[4], total_cost, execution_time_ms, nodes_explored
+ok    bellman_ford               stream  shortest_paths[5], negative_cycles[0], contains_negative_cycle
+ok    betweenness                stream  centralities[6], node_count, execution_time
+ok    betweenness                stats   centralities[6], node_count, execution_time
+ok    bfs                        stream  visited_nodes[6], visited_depths[6], computation_time_ms
+ok    bridges                    stream  bridges[1], node_count, execution_time
+ok    bridges                    stats   bridges[1], node_count, execution_time
+ok    celf                       stream  seed_set_nodes, node_count
+ok    celf                       stats   seed_set_nodes, node_count
+ok    closeness                  stream  centralities[6], node_count, execution_time
+ok    closeness                  stats   centralities[6], node_count, execution_time
+ok    conductance                stream  community_conductances, global_average_conductance, community_count, node_count
+ok    conductance                stats   community_conductances, global_average_conductance, community_count, node_count
+ok    dag_longest_path           stream  paths[6]
+ok    dag_longest_path           stats   paths[6]
+ok    degree_centrality          stream  centralities[6], node_count, execution_time
+ok    degree_centrality          stats   centralities[6], node_count, execution_time
+ok    degree_centrality          mutate  centralities[6], node_count, execution_time
+ok    delta_stepping             stream  shortest_paths[5], computation_time_ms
+ok    dfs                        stream  visited_nodes[6], visited_depths[6], computation_time_ms
+ok    dijkstra                   stream  path_finding_result, computation_time_ms, nodes_expanded, edges_considered
+ok    fastrp                     stream  embeddings[6]
+ok    fastrp                     stats   embeddings[6]
+ok    fastrp                     mutate  embeddings[6]
+ok    hashgnn                    stream  embeddings
+ok    hashgnn                    stats   embeddings
+ok    node2vec                   stream  embeddings[6], lossPerIteration[1], embeddingDimension, nodeCount
+ok    node2vec                   stats   embeddings[6], lossPerIteration[1], embeddingDimension, nodeCount
+ok    harmonic                   stream  centralities[6], node_count, execution_time
+ok    harmonic                   stats   centralities[6], node_count, execution_time
+ok    harmonic                   mutate  centralities[6], node_count, execution_time
+ok    hits                       stream  hub_scores[6], authority_scores[6], hub_property, auth_property
+ok    hits                       stats   hub_scores[6], authority_scores[6], hub_property, auth_property
+ok    hits                       mutate  hub_scores[6], authority_scores[6], hub_property, auth_property
+ok    index_inverse              stats   graph_name, node_count, relationship_count
+ok    indirect_exposure          stats   exposures[6], roots[6], parents[6], hops[6]
+ok    k1coloring                 stream  colors[6], ran_iterations, did_converge, node_count
+ok    k1coloring                 stats   colors[6], ran_iterations, did_converge, node_count
+ok    kcore                      stream  core_values[6], degeneracy, node_count, execution_time
+ok    kcore                      stats   core_values[6], degeneracy, node_count, execution_time
+ok    kspanningtree              stream  parent[6], cost_to_parent[6], total_cost, root
+ok    kspanningtree              stats   parent[6], cost_to_parent[6], total_cost, root
+ok    kmeans                     stream  communities[6], distance_from_center[6], centers[2], average_distance_to_centroid
+ok    kmeans                     stats   communities[6], distance_from_center[6], centers[2], average_distance_to_centroid
+ok    label_propagation          stream  labels[6], did_converge, ran_iterations, node_count
+ok    label_propagation          stats   labels[6], did_converge, ran_iterations, node_count
+ok    leiden                     stream  communities[6], community_count, modularity, levels
+ok    leiden                     stats   communities[6], community_count, modularity, levels
+ok    louvain                    stream  data[6], ran_levels, modularities[2], modularity
+ok    louvain                    stats   data[6], ran_levels, modularities[2], modularity
+ok    louvain                    mutate  data[6], ran_levels, modularities[2], modularity
+ok    modularity                 stream  node_count, total_relationship_weight, total_modularity, community_count
+ok    modularity                 stats   node_count, total_relationship_weight, total_modularity, community_count
+ok    modularity_optimization    stream  communities[6], modularity, ran_iterations, did_converge
+ok    modularity_optimization    stats   communities[6], modularity, ran_iterations, did_converge
+ok    pagerank                   stream  scores[6], ran_iterations, did_converge, node_count
+ok    pagerank                   stats   scores[6], ran_iterations, did_converge, node_count
+ok    pagerank                   mutate  scores[6], ran_iterations, did_converge, node_count
+ok    random_walk                stream  walks[60]
+ok    random_walk                stats   walks[60]
+ok    scale_properties           stream  scaled_properties[6], scaler_statistics
+ok    scale_properties           stats   scaled_properties[6], scaler_statistics
+ok    scc                        stream  components[6], component_count, computation_time_ms, node_count
+ok    scc                        stats   components[6], component_count, computation_time_ms, node_count
+ok    scc                        mutate  components[6], component_count, computation_time_ms, node_count
+ok    filteredknn                stream  rows[12]
+ok    filteredknn                stats   rows[12]
+ok    filtered_node_similarity   stream  similarities[4]
+ok    filtered_node_similarity   stats   similarities[4]
+ok    knn                        stream  rows[12]
+ok    knn                        stats   rows[12]
+ok    node_similarity            stream  similarities[4]
+ok    node_similarity            stats   similarities[4]
+ok    spanning_tree              stream  spanning_tree, computation_time_ms, did_converge, total_weight
+ok    spanning_tree              stats   spanning_tree, computation_time_ms, did_converge, total_weight
+ok    steiner_tree               stream  parent_array[6], relationship_to_parent_cost[6], total_cost, effective_node_count
+ok    steiner_tree               stats   parent_array[6], relationship_to_parent_cost[6], total_cost, effective_node_count
+ok    topological_sort           stream  sorted_nodes[6], max_source_distances
+ok    topological_sort           stats   sorted_nodes[6], max_source_distances
+ok    triangle                   stream  local_triangles[6], global_triangles, node_count, execution_time
+ok    triangle                   stats   local_triangles[6], global_triangles, node_count, execution_time
+ok    to_undirected              stats   graph_name, mutate_relationship_type, node_count, relationship_count
+ok    collapse_path              stats   graph_name, mutate_relationship_type, node_count, relationship_count
+ok    wcc                        stream  components[6], component_count, node_count, execution_time
+ok    wcc                        stats   components[6], component_count, node_count, execution_time
+ok    wcc                        mutate  components[6], component_count, node_count, execution_time
+ok    yens                       stream  paths[1], path_count, computation_time_ms, spur_searches
+
+48 algorithms, 0 failed run(s).
+== gds-graph-exists.ts
+{
+  before: {
+    ok: true,
+    op: 'graphExists',
+    data: { graphName: 'exists-1796158228363', exists: false }
+  },
+  put: {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'exists-1796158228363',
+      nodeCount: 2,
+      relationshipCount: 1
+    }
+  },
+  after: {
+    ok: true,
+    op: 'graphExists',
+    data: { graphName: 'exists-1796158228363', exists: true }
+  }
+}
+== gds-list-graphs-admin-scope.ts
+batch.request: [
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store',
+    op: 'put',
+    user: { username: 'alice', isAdmin: false },
+    databaseId: 'db1',
+    graphName: 'alice-1796158228855',
+    snapshot: { nodes: [Array], relationships: [Array] }
+  },
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store',
+    op: 'put',
+    user: { username: 'bob', isAdmin: false },
+    databaseId: 'db1',
+    graphName: 'bob-1796158228855',
+    snapshot: { nodes: [Array], relationships: [Array] }
+  },
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store_catalog',
+    op: 'listGraphs',
+    user: { username: 'alice', isAdmin: false },
+    databaseId: 'db1'
+  },
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store_catalog',
+    op: 'listGraphs',
+    user: { username: 'bob', isAdmin: false },
+    databaseId: 'db1'
+  },
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store_catalog',
+    op: 'listGraphs',
+    user: { username: 'root', isAdmin: true },
+    databaseId: 'db1'
+  }
+]
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'alice-1796158228855',
+      nodeCount: 2,
+      relationshipCount: 1
+    }
+  },
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'bob-1796158228855',
+      nodeCount: 3,
+      relationshipCount: 1
+    }
+  },
+  { ok: true, op: 'listGraphs', data: { entries: [Array] } },
+  { ok: true, op: 'listGraphs', data: { entries: [Array] } },
+  { ok: true, op: 'listGraphs', data: { entries: [Array] } }
+]
+{
+  aliceEntries: [ 'alice-1796158228855' ],
+  bobEntries: [ 'bob-1796158228855' ],
+  adminEntries: [ 'bob-1796158228855', 'alice-1796158228855' ]
+}
+== gds-list-graphs.ts
+batch.request: [
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store',
+    op: 'put',
+    user: { username: 'alice', isAdmin: true },
+    databaseId: 'db1',
+    graphName: 'demo-1796158229350',
+    snapshot: { nodes: [Array], relationships: [Array] }
+  },
+  {
+    kind: 'ApplicationForm',
+    facade: 'graph_store_catalog',
+    op: 'listGraphs',
+    user: { username: 'alice', isAdmin: true },
+    databaseId: 'db1',
+    graphName: 'demo-1796158229350',
+    includeDegreeDistribution: true
+  }
+]
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'demo-1796158229350',
+      nodeCount: 3,
+      relationshipCount: 2
+    }
+  },
+  { ok: true, op: 'listGraphs', data: { entries: [Array] } }
+]
+{
+  entries: [
+    {
+      name: 'demo-1796158229350',
+      nodeCount: 3,
+      relationshipCount: 2,
+      degreeDistribution: { '0': 1, '1': 2 }
+    }
+  ]
+}
+== gds-ping.ts
+request: { op: 'ping', nonce: 'n-1796158229841' }
+response: { ok: true, op: 'ping', data: { nonce: 'n-1796158229841' } }
+== gds-project-native-prune-properties.ts
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'srcprops-1796158230339',
+      nodeCount: 3,
+      relationshipCount: 2
+    }
+  },
+  {
+    ok: true,
+    op: 'subGraphProject',
+    data: {
+      graphName: 'projprops-1796158230339',
+      fromGraphName: 'srcprops-1796158230339',
+      nodeFilter: '*',
+      relationshipFilter: 'KNOWS',
+      nodeCount: 3,
+      relationshipCount: 2,
+      filterMillis: 0
+    }
+  },
+  {
+    ok: true,
+    op: 'streamNodeProperties',
+    data: { graphName: 'projprops-1796158230339', results: [Array] }
+  },
+  {
+    ok: true,
+    op: 'streamRelationshipProperties',
+    data: { graphName: 'projprops-1796158230339', results: [Array] }
+  }
+]
+{
+  sourceGraphName: 'srcprops-1796158230339',
+  projectedGraphName: 'projprops-1796158230339',
+  nodeRows: [
+    {
+      nodeId: 10,
+      nodeProperty: 'score',
+      propertyValue: 1,
+      nodeLabels: []
+    },
+    {
+      nodeId: 10,
+      nodeProperty: 'weight',
+      propertyValue: 0.1,
+      nodeLabels: []
+    },
+    {
+      nodeId: 11,
+      nodeProperty: 'score',
+      propertyValue: 2,
+      nodeLabels: []
+    },
+    {
+      nodeId: 11,
+      nodeProperty: 'weight',
+      propertyValue: 0.2,
+      nodeLabels: []
+    },
+    {
+      nodeId: 12,
+      nodeProperty: 'score',
+      propertyValue: 3,
+      nodeLabels: []
+    },
+    {
+      nodeId: 12,
+      nodeProperty: 'weight',
+      propertyValue: 0.3,
+      nodeLabels: []
+    }
+  ],
+  relRows: [
+    {
+      sourceNodeId: 10,
+      targetNodeId: 11,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'weight',
+      propertyValue: 1.5
+    },
+    {
+      sourceNodeId: 11,
+      targetNodeId: 12,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'weight',
+      propertyValue: 2.25
+    },
+    {
+      sourceNodeId: 10,
+      targetNodeId: 11,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'hops',
+      propertyValue: 1
+    },
+    {
+      sourceNodeId: 11,
+      targetNodeId: 12,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'hops',
+      propertyValue: 2
+    }
+  ]
+}
+== gds-project-native.ts
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'src-1796158230836',
+      nodeCount: 3,
+      relationshipCount: 2
+    }
+  },
+  {
+    ok: true,
+    op: 'subGraphProject',
+    data: {
+      graphName: 'proj-1796158230836',
+      fromGraphName: 'src-1796158230836',
+      nodeFilter: '*',
+      relationshipFilter: 'KNOWS',
+      nodeCount: 3,
+      relationshipCount: 2,
+      filterMillis: 0
+    }
+  },
+  { ok: true, op: 'listGraphs', data: { entries: [Array] } }
+]
+{
+  sourceGraphName: 'src-1796158230836',
+  projectedGraphName: 'proj-1796158230836',
+  project: {
+    graphName: 'proj-1796158230836',
+    fromGraphName: 'src-1796158230836',
+    nodeFilter: '*',
+    relationshipFilter: 'KNOWS',
+    nodeCount: 3,
+    relationshipCount: 2,
+    filterMillis: 0
+  },
+  entries: [
+    { name: 'proj-1796158230836', nodeCount: 3, relationshipCount: 2 },
+    { name: 'src-1796158230836', nodeCount: 3, relationshipCount: 2 }
+  ]
+}
+== gds-stream-node-properties.ts
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'nodeprops-1796158231343',
+      nodeCount: 3,
+      relationshipCount: 1
+    }
+  },
+  {
+    ok: true,
+    op: 'streamNodeProperties',
+    data: { graphName: 'nodeprops-1796158231343', results: [Array] }
+  }
+]
+{
+  graphName: 'nodeprops-1796158231343',
+  rows: [
+    {
+      nodeId: 100,
+      nodeProperty: 'score',
+      propertyValue: 1,
+      nodeLabels: []
+    },
+    {
+      nodeId: 100,
+      nodeProperty: 'weight',
+      propertyValue: 0.1,
+      nodeLabels: []
+    },
+    {
+      nodeId: 101,
+      nodeProperty: 'score',
+      propertyValue: 2,
+      nodeLabels: []
+    },
+    {
+      nodeId: 101,
+      nodeProperty: 'weight',
+      propertyValue: 0.2,
+      nodeLabels: []
+    },
+    {
+      nodeId: 102,
+      nodeProperty: 'score',
+      propertyValue: 3,
+      nodeLabels: []
+    },
+    {
+      nodeId: 102,
+      nodeProperty: 'weight',
+      propertyValue: 0.3,
+      nodeLabels: []
+    }
+  ]
+}
+== gds-stream-relationship-properties.ts
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'relprops-1796158231847',
+      nodeCount: 3,
+      relationshipCount: 3
+    }
+  },
+  {
+    ok: true,
+    op: 'streamRelationshipProperties',
+    data: { graphName: 'relprops-1796158231847', results: [Array] }
+  }
+]
+{
+  graphName: 'relprops-1796158231847',
+  rows: [
+    {
+      sourceNodeId: 0,
+      targetNodeId: 1,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'weight',
+      propertyValue: 1.5
+    },
+    {
+      sourceNodeId: 1,
+      targetNodeId: 2,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'weight',
+      propertyValue: 2.25
+    },
+    {
+      sourceNodeId: 0,
+      targetNodeId: 1,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'hops',
+      propertyValue: 1
+    },
+    {
+      sourceNodeId: 1,
+      targetNodeId: 2,
+      relationshipType: 'KNOWS',
+      relationshipProperty: 'hops',
+      propertyValue: 2
+    }
+  ]
+}
+== gds-stream-relationships.ts
+batch.response: [
+  {
+    ok: true,
+    op: 'put',
+    data: {
+      graphName: 'stream-1796158232349',
+      nodeCount: 3,
+      relationshipCount: 3
+    }
+  },
+  {
+    ok: true,
+    op: 'streamRelationships',
+    data: { graphName: 'stream-1796158232349', results: [Array] }
+  }
+]
+{
+  graphName: 'stream-1796158232349',
+  rows: [
+    { sourceNodeId: 10, targetNodeId: 11, relationshipType: 'KNOWS' },
+    { sourceNodeId: 11, targetNodeId: 12, relationshipType: 'KNOWS' }
+  ]
+}
+== gds-version.ts
+request: { op: 'version' }
+response: { ok: true, op: 'version', data: { crate: 'gds', version: '0.2.0' } }

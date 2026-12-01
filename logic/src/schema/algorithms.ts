@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import { GdsGraphNameSchema } from './common';
-import { gdsApplicationBase } from './application';
+import { GdsGraphNameSchema, gdsApplicationBase } from './common';
 
 /**
  * Algorithms facade.
