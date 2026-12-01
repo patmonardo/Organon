@@ -3,7 +3,7 @@
 Open this Dataset with the Model example.
 
 ```sh
-cargo run -p gds --example dataset_model_gql -- --fixture
+cargo run -p gds --example dataset_mf_model_gql -- --fixture
 ```
 
 The example verifies stage 0, queries the Model Form, reads the saved Path

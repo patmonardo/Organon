@@ -5,8 +5,8 @@ different file IDs and share one content-addressed Source.
 
 ```sh
 output="$(mktemp -d)/animals"
-cargo run -p gds --example dataset_oculus -- "$output"
-cargo run -p gds --example dataset_frame_inspect -- "$output"
+cargo run -p gds --example dataset_dsl_oculus -- "$output"
+cargo run -p gds --example dataset_dsl_frame_inspect -- "$output"
 ```
 
 Oculus dispatches a typed Corpus payload to a small Rust example plugin. Plan

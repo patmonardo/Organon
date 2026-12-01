@@ -377,13 +377,21 @@ fingerprints and `history/<stage>.instance.parquet` for the Begin:End records
 last. A stage exists only when its instance record exists. `lf/` tables are
 written when the stage is saved with `write_logic_frame()`.
 
-Run `cargo run -p gds --example dataset_dsl_frame_inspect` to inspect the
-complete fixture under `gds/fixtures/collections/dataset/dataset_logic_frame_folder/`.
-It contains the stage produced by `dataset_lf_logic_gql`, including Corpus,
-Language, and Logic tables. To regenerate it, run that example and copy
-the verified `.frame` from the temporary Dataset it prints.
-Pass `-- gds/fixtures/collections/dataset/dataset_frame_folder` to inspect
-the original three-stage BaseFrame–MetaFrame fixture.
+The saved fixtures live in `gds/fixtures/collections/dataset/`. Start with
+`cargo run -p gds --example dataset_dsl_frame_inspect` for the complete LogicFrame,
+or pass a fixture directory after `--` to inspect that Dataset.
+
+| Saved fixture | What to look for | How to regenerate |
+| --- | --- | --- |
+| `dataset_frame_folder` | Three BaseFrame and MetaFrame stages, with Feature admission and refusal across stages. | `cargo run -p gds --example dataset_dsl_frame_folder -- --reset` replaces its saved `.frame`. |
+| `dataset_logic_frame_folder` | One full stage with Corpus witnesses, Language modules, and Logic proof attempts. | Run `cargo run -p gds --example dataset_lf_logic_gql` and replace the fixture's entire `.frame` with the verified one from the printed Dataset directory. |
+| `dataset_model_gql` | The Model Form and the saved walk through its right operand. | Run `cargo run -p gds --example dataset_mf_model_gql -- --save <new-directory>` and replace the fixture's entire `.frame` with the generated one. |
+
+For a BaseFrame stage, start at `bf/node/0000.properties.parquet` for the
+materialized Node table, `bf/link/0000.computation.parquet` for the deferred
+computation, and `bf/path/0000.plan.parquet` for the lowered plan when present.
+The `0000` prefix is the stage number. Regenerate the whole folder from the
+producer so the Component tables, stage fingerprints, and history agree.
 The older `FRAME-PROTOCOL-DESIGN-NOTE.md` is a draft of the intended split;
 use this map and the source above for current implementation behavior.
 
