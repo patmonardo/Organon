@@ -2,7 +2,7 @@
  * Example: Pathfinding facade via Algorithms ApplicationForm (bfs_stream)
  *
  * - Seeds a tiny graph
- * - Runs BFS via `facade: "algorithms"`, `op: "bfs_stream"`
+ * - Runs BFS via `facade: "algorithms"`, `op: "bfs"`, `mode: "stream"`
  * - Prints streamed path rows
  */
 /// <reference types="node" />
@@ -40,12 +40,14 @@ export function bfsStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      targets: [3],
-      maxDepth: 10,
-      trackPaths: true,
-      concurrency: 1,
-      delta: 64,
+      config: {
+        sourceNode: 0,
+        targetNodes: [3],
+        maxDepth: 10,
+        trackPaths: true,
+        concurrency: 1,
+        delta: 64,
+      },
     },
   ];
 
@@ -53,7 +55,7 @@ export function bfsStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const rows = resp?.[1]?.data ?? [];
+  const rows = resp?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir({ graphName, rows }, { depth: null });
 }

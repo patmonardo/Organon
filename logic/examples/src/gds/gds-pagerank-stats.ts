@@ -40,10 +40,12 @@ export function pagerankStatsDemo(): void {
       user,
       databaseId,
       graphName,
-      maxIterations: 20,
-      dampingFactor: 0.85,
-      tolerance: 0.0001,
-      concurrency: 1,
+      config: {
+        maxIterations: 20,
+        dampingFactor: 0.85,
+        tolerance: 0.0001,
+        concurrency: 1,
+      },
     },
   ];
 

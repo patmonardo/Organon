@@ -4,7 +4,7 @@
  * Usage:
  *   node gds-graph-management-modes.ts [mode] [op]
  *
- * mode: stream | stats | estimate | mutate | write (default: mutate)
+ * mode: stream | stats | mutate
  * op: optional filter (e.g. scale_properties, index_inverse)
  */
 
@@ -12,7 +12,7 @@
 
 import { tsjsonInvoke } from '../_tsjson';
 
-type Mode = 'stream' | 'stats' | 'estimate' | 'mutate' | 'write';
+type Mode = 'stream' | 'stats' | 'mutate';
 
 type Request = Record<string, unknown>;
 
@@ -59,7 +59,6 @@ function buildMiscRequests(graphName: string): AlgoRequest[] {
         nodeProperties: ['score', 'vector'],
         scaler: 'minMax',
         mutateProperty: 'scaled_features',
-        writeProperty: 'scaled_features',
       },
     },
     {
@@ -68,7 +67,6 @@ function buildMiscRequests(graphName: string): AlgoRequest[] {
       request: {
         relationshipTypes: ['REL'],
         mutateGraphName: `${graphName}-index-inverse`,
-        writeGraphName: `${graphName}-index-inverse`,
       },
     },
     {
@@ -78,7 +76,6 @@ function buildMiscRequests(graphName: string): AlgoRequest[] {
         pathTemplates: [['REL', 'REL']],
         mutateRelationshipType: 'collapsed',
         mutateGraphName: `${graphName}-collapse-path`,
-        writeGraphName: `${graphName}-collapse-path`,
       },
     },
     {
@@ -88,17 +85,16 @@ function buildMiscRequests(graphName: string): AlgoRequest[] {
         relationshipType: 'REL',
         mutateRelationshipType: 'undirected',
         mutateGraphName: `${graphName}-to-undirected`,
-        writeGraphName: `${graphName}-to-undirected`,
       },
     },
   ];
 }
 
 function addModeProperty(mode: Mode, request: Request): Request {
-  if (mode === 'mutate' || mode === 'write') {
+  if (mode === 'mutate') {
     return request;
   }
-  const { mutateProperty, writeProperty, ...rest } = request;
+  const { mutateProperty, ...rest } = request;
   return rest;
 }
 
@@ -129,8 +125,7 @@ export function graphManagementModesDemo(): void {
       user,
       databaseId,
       graphName: item.graphName,
-      concurrency: 1,
-      ...addModeProperty(mode, item.request),
+      config: addModeProperty(mode, item.request),
     }));
 
   const batch = [...requests, ...algos];

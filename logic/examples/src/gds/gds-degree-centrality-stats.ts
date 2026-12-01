@@ -41,8 +41,10 @@ export function degreeCentralityStatsDemo(): void {
       user,
       databaseId,
       graphName,
-      orientation: 'undirected',
-      concurrency: 1,
+      config: {
+        orientation: 'undirected',
+        concurrency: 1,
+      },
     },
   ];
 

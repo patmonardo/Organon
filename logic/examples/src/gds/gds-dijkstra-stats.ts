@@ -71,9 +71,11 @@ export function dijkstraStatsDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      weightProperty: 'weight',
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        relationshipWeightProperty: 'weight',
+        concurrency: 1,
+      },
     },
   ];
 

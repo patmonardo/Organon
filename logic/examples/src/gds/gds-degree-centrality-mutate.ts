@@ -38,12 +38,14 @@ export function degreeCentralityMutateDemo(): void {
       facade: 'algorithms',
       op: 'degree_centrality',
       mode: 'mutate',
-      mutateProperty: 'degree_score',
       user,
       databaseId,
       graphName,
-      orientation: 'undirected',
-      concurrency: 1,
+      config: {
+        mutateProperty: 'degree_score',
+        orientation: 'undirected',
+        concurrency: 1,
+      },
     },
   ];
 

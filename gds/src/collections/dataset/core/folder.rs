@@ -3290,16 +3290,16 @@ mod tests {
         catalog.set("roads", store.clone());
         let response = handle_algorithms(&serde_json::json!({
             "op": "indirect_exposure", "mode": "stats", "graphName": "roads",
-            "relationshipWeightProperty": "weight",
+            "config": {"sanctionedProperty": "sanctioned", "relationshipWeightProperty": "weight"},
         }), catalog.clone());
         assert_eq!(response["ok"], true, "{response}");
-        assert_eq!(response["data"]["exposures"], serde_json::json!(exposure.exposures));
+        assert_eq!(response["data"]["result"]["exposures"], serde_json::json!(exposure.exposures));
         let response = handle_algorithms(&serde_json::json!({
             "op": "scale_properties", "mode": "stream", "graphName": "roads",
-            "nodeProperties": ["score_f32"],
+            "config": {"nodeProperties": ["score_f32"]},
         }), catalog.clone());
         assert_eq!(response["ok"], true, "{response}");
-        assert_eq!(response["data"][0]["values"], serde_json::json!([1.0 / 3.0]));
+        assert_eq!(response["data"]["result"]["scaled_properties"][0], serde_json::json!([1.0 / 3.0]));
         assert_eq!(GraphStoreRead::relationship_count(store.as_ref()), 4);
 
         for (property, total_weight, expected) in [

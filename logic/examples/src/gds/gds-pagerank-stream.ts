@@ -39,11 +39,13 @@ export function pagerankStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      relationshipTypes: ['KNOWS'],
-      // Wiring: select relationship property to act as "weight" (pagerank still unweighted today,
-      // but this proves the selector path is connected).
-      weightProperty: 'weight',
-      config: { maxIterations: 20, dampingFactor: 0.85, tolerance: 1e-9 },
+      config: {
+        relationshipTypes: ['KNOWS'],
+        relationshipWeightProperty: 'weight',
+        maxIterations: 20,
+        dampingFactor: 0.85,
+        tolerance: 1e-9,
+      },
     },
   ];
 
@@ -51,7 +53,7 @@ export function pagerankStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const rows = resp?.[1]?.data ?? [];
+  const rows = resp?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir({ graphName, rows }, { depth: null });
 }

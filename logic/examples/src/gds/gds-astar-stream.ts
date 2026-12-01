@@ -2,7 +2,7 @@
  * Example: A* shortest path via Algorithms ApplicationForm (astar_stream)
  *
  * - Seeds a weighted graph
- * - Runs A* via `facade: "algorithms"`, `op: "astar_stream"`
+ * - Runs A* via `facade: "algorithms"`, `op: "astar"`, `mode: "stream"`
  * - Prints streamed path rows with costs
  *
  * A* uses heuristic guidance to find optimal paths faster than Dijkstra.
@@ -62,12 +62,15 @@ export function astarStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      targetNode: 5,
-      weightProperty: 'weight',
-      heuristic: 'haversine',
-      direction: 'outgoing',
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        targetNode: 5,
+        latitudeProperty: 'latitude',
+        longitudeProperty: 'longitude',
+        relationshipWeightProperty: 'weight',
+        direction: 'outgoing',
+        concurrency: 1,
+      },
     },
   ];
 
@@ -75,7 +78,7 @@ export function astarStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const result = (resp as any[])?.[1]?.data ?? {};
+  const result = (resp as any[])?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir(result, { depth: null });
 }

@@ -2,7 +2,7 @@
  * Example: Dijkstra shortest path via Algorithms ApplicationForm (dijkstra_stream)
  *
  * - Seeds a weighted graph
- * - Runs Dijkstra via `facade: "algorithms"`, `op: "dijkstra_stream"`
+ * - Runs Dijkstra via `facade: "algorithms"`, `op: "dijkstra"`, `mode: "stream"`
  * - Prints streamed path rows with costs
  */
 /// <reference types="node" />
@@ -51,11 +51,13 @@ export function dijkstraStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      targetNode: 3, // Single target
-      weightProperty: 'weight',
-      direction: 'outgoing',
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        targetNodes: [3],
+        relationshipWeightProperty: 'weight',
+        direction: 'outgoing',
+        concurrency: 1,
+      },
     },
   ];
 
@@ -63,7 +65,7 @@ export function dijkstraStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const result = resp?.[1]?.data ?? {};
+  const result = resp?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir(result, { depth: null });
 }

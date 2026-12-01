@@ -4,7 +4,7 @@
  * Usage:
  *   node gds-community-modes.ts [mode] [op]
  *
- * mode: stream | stats | mutate | estimate (default: mutate)
+ * mode: stream | stats | mutate
  * op: optional filter (e.g. louvain, leiden, wcc)
  */
 
@@ -12,7 +12,7 @@
 
 import { tsjsonInvoke } from '../_tsjson';
 
-type Mode = 'stream' | 'stats' | 'mutate' | 'estimate';
+type Mode = 'stream' | 'stats' | 'mutate';
 
 type Request = Record<string, unknown>;
 
@@ -216,12 +216,14 @@ export function communityModesDemo(): void {
       user,
       databaseId,
       graphName: item.graphName,
-      concurrency: 1,
       expectedPropertyName: item.expectedPropertyName,
-      ...item.request,
+      config: item.request,
     }));
 
-  const batch = [...requests, ...algos];
+  const batch = [
+    ...requests,
+    ...algos.map(({ expectedPropertyName, ...request }) => request),
+  ];
 
   // eslint-disable-next-line no-console
   console.log('Community batch request:', JSON.stringify(batch, null, 2));

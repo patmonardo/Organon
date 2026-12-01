@@ -4,7 +4,7 @@
  * Usage:
  *   node gds-pathfinding-modes.ts [mode] [op]
  *
- * mode: stream | stats | estimate | mutate | write (default: stream)
+ * mode: stream | stats | mutate
  * op: optional filter (e.g. bfs, dijkstra, astar)
  */
 
@@ -12,7 +12,7 @@
 
 import { tsjsonInvoke } from '../_tsjson';
 
-type Mode = 'stream' | 'stats' | 'estimate' | 'mutate' | 'write';
+type Mode = 'stream' | 'stats' | 'mutate';
 
 type Request = Record<string, unknown>;
 
@@ -51,8 +51,8 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'bfs',
       graphName,
       request: {
-        source: 0,
-        targets: [3],
+        sourceNode: 0,
+        targetNodes: [3],
         maxDepth: 10,
         trackPaths: true,
         delta: 64,
@@ -62,8 +62,8 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'dfs',
       graphName,
       request: {
-        source: 0,
-        targets: [3],
+        sourceNode: 0,
+        targetNodes: [3],
         maxDepth: 10,
         trackPaths: true,
       },
@@ -72,9 +72,9 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'dijkstra',
       graphName,
       request: {
-        source: 0,
-        target: 3,
-        weightProperty: 'weight',
+        sourceNode: 0,
+        targetNodes: [3],
+        relationshipWeightProperty: 'weight',
         direction: 'outgoing',
         trackRelationships: true,
       },
@@ -83,19 +83,20 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'astar',
       graphName,
       request: {
-        source: 0,
-        target: 3,
-        weightProperty: 'weight',
+        sourceNode: 0,
+        targetNode: 3,
+        latitudeProperty: 'latitude',
+        longitudeProperty: 'longitude',
+        relationshipWeightProperty: 'weight',
         direction: 'outgoing',
-        heuristic: 'haversine',
       },
     },
     {
       op: 'bellman_ford',
       graphName,
       request: {
-        source: 0,
-        weightProperty: 'weight',
+        sourceNode: 0,
+        relationshipWeightProperty: 'weight',
         direction: 'outgoing',
         trackNegativeCycles: true,
         trackPaths: true,
@@ -105,21 +106,20 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'delta_stepping',
       graphName,
       request: {
-        source: 0,
+        sourceNode: 0,
         delta: 1.0,
-        weightProperty: 'weight',
+        relationshipWeightProperty: 'weight',
         direction: 'outgoing',
-        storePredecessors: true,
       },
     },
     {
       op: 'yens',
       graphName,
       request: {
-        source: 0,
-        target: 3,
+        sourceNode: 0,
+        targetNode: 3,
         k: 3,
-        weightProperty: 'weight',
+        relationshipWeightProperty: 'weight',
         direction: 'outgoing',
       },
     },
@@ -127,9 +127,9 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'all_shortest_paths',
       graphName,
       request: {
-        weighted: true,
+        algorithmType: 'Weighted',
         direction: 'outgoing',
-        weightProperty: 'weight',
+        relationshipWeightProperty: 'weight',
         maxResults: 25,
       },
     },
@@ -137,16 +137,16 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
       op: 'topological_sort',
       graphName,
       request: {
-        computeMaxDistance: false,
+        computeMaxDistanceFromSource: false,
       },
     },
     {
       op: 'spanning_tree',
       graphName,
       request: {
-        startNode: 0,
+        sourceNode: 0,
         computeMinimum: true,
-        weightProperty: 'weight',
+        relationshipWeightProperty: 'weight',
         direction: 'undirected',
       },
     },
@@ -158,7 +158,6 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
         targetNodes: [3],
         relationshipWeightProperty: 'weight',
         delta: 1.0,
-        applyRerouting: true,
       },
     },
     {
@@ -179,7 +178,7 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
         sourceNode: 0,
         k: 4,
         objective: 'min',
-        weightProperty: 'weight',
+        relationshipWeightProperty: 'weight',
       },
     },
     {
@@ -193,9 +192,6 @@ function buildPathfindingRequests(graphName: string): AlgoRequest[] {
 function addModeProperty(op: string, mode: Mode, request: Request): Request {
   if (mode === 'mutate') {
     return { ...request, mutateProperty: `${op}_rel` };
-  }
-  if (mode === 'write') {
-    return { ...request, writeProperty: `${op}_rel` };
   }
   return request;
 }
@@ -227,8 +223,7 @@ export function pathfindingModesDemo(): void {
       user,
       databaseId,
       graphName: item.graphName,
-      concurrency: 1,
-      ...addModeProperty(item.op, mode, item.request),
+      config: addModeProperty(item.op, mode, item.request),
     }));
 
   const batch = [...requests, ...algos];

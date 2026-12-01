@@ -2,7 +2,7 @@
  * Example: Bellman-Ford shortest path via Algorithms ApplicationForm (bellman_ford_stream)
  *
  * - Seeds a weighted graph (including negative weights)
- * - Runs Bellman-Ford via `facade: "algorithms"`, `op: "bellman_ford_stream"`
+ * - Runs Bellman-Ford via `facade: "algorithms"`, `op: "bellman_ford"`, `mode: "stream"`
  * - Prints streamed path rows with costs
  *
  * Bellman-Ford handles negative edge weights (unlike Dijkstra).
@@ -45,12 +45,14 @@ export function bellmanFordStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      weightProperty: 'weight',
-      direction: 'outgoing',
-      trackNegativeCycles: true,
-      trackPaths: true,
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        relationshipWeightProperty: 'weight',
+        direction: 'outgoing',
+        trackNegativeCycles: true,
+        trackPaths: true,
+        concurrency: 1,
+      },
     },
   ];
 
@@ -58,7 +60,7 @@ export function bellmanFordStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const result = resp?.[1]?.data ?? {};
+  const result = resp?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir(result, { depth: null });
 }

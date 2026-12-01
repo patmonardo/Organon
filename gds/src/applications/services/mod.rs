@@ -1,4 +1,3 @@
-pub mod algorithms_dispatch;
 pub mod applications_dispatch;
 pub mod collections_context;
 pub mod collections_dispatch;

@@ -40,11 +40,13 @@ export function bfsStatsDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      targets: [3],
-      maxDepth: 10,
-      trackPaths: true,
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        targetNodes: [3],
+        maxDepth: 10,
+        trackPaths: true,
+        concurrency: 1,
+      },
     },
   ];
 

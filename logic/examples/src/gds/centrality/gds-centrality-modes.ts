@@ -4,7 +4,7 @@
  * Usage:
  *   node gds-centrality-modes.ts [mode] [op]
  *
- * mode: stream | stats | mutate | estimate (default: mutate)
+ * mode: stream | stats | mutate
  * op: optional filter (e.g. pagerank, hits, celf)
  */
 
@@ -12,7 +12,7 @@
 
 import { tsjsonInvoke } from '../_tsjson';
 
-type Mode = 'stream' | 'stats' | 'mutate' | 'estimate';
+type Mode = 'stream' | 'stats' | 'mutate';
 
 type Request = Record<string, unknown>;
 
@@ -71,7 +71,7 @@ function buildCentralityRequests(
       graphName: graphNameUndirected,
       request: {
         direction: 'both',
-        useWasserman: false,
+        useWassermanFaust: false,
         mutateProperty: 'closeness_score',
       },
     },
@@ -97,7 +97,7 @@ function buildCentralityRequests(
       graphName: graphNameDirected,
       request: {
         direction: 'outgoing',
-        iterations: 20,
+        maxIterations: 20,
         dampingFactor: 0.85,
         tolerance: 1e-4,
         mutateProperty: 'pagerank_score',
@@ -128,7 +128,6 @@ function buildCentralityRequests(
       op: 'articulation_points',
       graphName: graphNameUndirected,
       request: {
-        propertyName: 'is_articulation_point',
       },
     },
     {
@@ -175,8 +174,7 @@ export function centralityModesDemo(): void {
       user,
       databaseId,
       graphName: item.graphName,
-      concurrency: 1,
-      ...item.request,
+      config: item.request,
     }));
 
   const batch = [...requests, ...algos];

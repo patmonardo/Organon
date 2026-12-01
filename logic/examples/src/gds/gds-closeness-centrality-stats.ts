@@ -41,7 +41,9 @@ export function closenessCentralityStatsDemo(): void {
       user,
       databaseId,
       graphName,
-      concurrency: 1,
+      config: {
+        concurrency: 1,
+      },
     },
   ];
 

@@ -2,7 +2,7 @@
  * Example: Pathfinding facade via Algorithms ApplicationForm (dfs_stream)
  *
  * - Seeds a tiny graph
- * - Runs DFS via `facade: "algorithms"`, `op: "dfs_stream"`
+ * - Runs DFS via `facade: "algorithms"`, `op: "dfs"`, `mode: "stream"`
  * - Prints streamed path rows
  */
 /// <reference types="node" />
@@ -40,11 +40,13 @@ export function dfsStreamDemo(): void {
       user,
       databaseId,
       graphName,
-      sourceNode: 0,
-      targets: [3],
-      maxDepth: 10,
-      trackPaths: true,
-      concurrency: 1,
+      config: {
+        sourceNode: 0,
+        targetNodes: [3],
+        maxDepth: 10,
+        trackPaths: true,
+        concurrency: 1,
+      },
     },
   ];
 
@@ -52,7 +54,7 @@ export function dfsStreamDemo(): void {
   // eslint-disable-next-line no-console
   console.log('batch.response:', resp);
 
-  const rows = resp?.[1]?.data ?? [];
+  const rows = resp?.[1]?.data?.result ?? {};
   // eslint-disable-next-line no-console
   console.dir({ graphName, rows }, { depth: null });
 }

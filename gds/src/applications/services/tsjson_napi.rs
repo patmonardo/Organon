@@ -6,8 +6,8 @@ use crate::applications::form::service_registry;
 use crate::applications::services::graph_store_dispatch;
 use crate::applications::services::tsjson_support::{err, ok, parse_facade_context};
 use crate::core::User;
-use crate::projection::eval::algorithm::ExecutionMode;
 use crate::form::{FormRequest, FormServer};
+use crate::projection::eval::algorithm::ExecutionMode;
 use crate::types::graph_store::GraphStore;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -1137,5 +1137,38 @@ mod tests {
             .and_then(|machines| machines.get(2))
             .and_then(|machine| machine.get("daemonRuntime"))
             .is_some_and(Value::is_null));
+    }
+
+    /// A weighted graph put through the TS boundary, then a weighted Dijkstra
+    /// in the algorithms service's request shape.
+    #[test]
+    fn invoke_put_weighted_graph_then_run_dijkstra() {
+        let user = serde_json::json!({"username": "invoke-dijkstra", "isAdmin": true});
+        let put = serde_json::json!({
+            "kind": "ApplicationForm", "facade": "graph_store", "op": "put",
+            "user": user, "databaseId": "db-invoke", "graphName": "roads",
+            "snapshot": {
+                "nodes": [0, 1, 2, 3],
+                "relationships": [
+                    {"type": "ROAD", "source": 0, "target": 1, "properties": {"weight": 1.0}},
+                    {"type": "ROAD", "source": 1, "target": 3, "properties": {"weight": 2.0}},
+                    {"type": "ROAD", "source": 0, "target": 2, "properties": {"weight": 5.0}},
+                    {"type": "ROAD", "source": 2, "target": 3, "properties": {"weight": 1.0}}
+                ]
+            }
+        });
+        let response: Value = serde_json::from_str(&invoke(put.to_string())).unwrap();
+        assert_eq!(response["ok"], true, "{response}");
+
+        let dijkstra = serde_json::json!({
+            "kind": "ApplicationForm", "facade": "algorithms", "op": "dijkstra", "mode": "stream",
+            "user": user, "databaseId": "db-invoke", "graphName": "roads",
+            "config": {"sourceNode": 0, "targetNodes": [3], "relationshipWeightProperty": "weight"}
+        });
+        let response: Value = serde_json::from_str(&invoke(dijkstra.to_string())).unwrap();
+        assert_eq!(response["ok"], true, "{response}");
+        let path = &response["data"]["result"]["path_finding_result"]["paths"][0];
+        assert_eq!(path["node_ids"], serde_json::json!([0, 1, 3]));
+        assert_eq!(path["costs"], serde_json::json!([0.0, 1.0, 3.0]));
     }
 }

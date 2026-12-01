@@ -20,7 +20,7 @@ use crate::types::properties::relationship::RelationshipPropertyValues;
 use crate::types::properties::relationship::{
     DefaultDoubleRelationshipPropertyValues, DefaultLongRelationshipPropertyValues,
 };
-use crate::types::schema::GraphSchema;
+use crate::types::schema::{Direction, MutableGraphSchema};
 
 use serde_json::Value;
 use std::collections::HashMap;
@@ -199,11 +199,20 @@ pub(super) fn handle_graph_store(request: &Value, ctx: &FacadeContext) -> Value 
                 DatabaseLocation::remote("tsjson", 0, None, None),
             );
 
+            // The schema declares every relationship type, so their properties
+            // can be added below.
+            let mut schema = MutableGraphSchema::empty();
+            for relationship_type in relationship_topologies.keys() {
+                schema
+                    .relationship_schema_mut()
+                    .add_relationship_type(relationship_type.clone(), Direction::Directed);
+            }
+
             let mut store = match DefaultGraphStore::try_new(
                 GraphStoreConfig::default(),
                 GraphName::new(graph_name),
                 database_info,
-                GraphSchema::empty(),
+                schema.build(),
                 Capabilities::default(),
                 id_map,
                 relationship_topologies,

@@ -4,7 +4,7 @@
  * Usage:
  *   node gds-similarity-modes.ts [mode] [op]
  *
- * mode: stream | stats | estimate | mutate | write (default: mutate)
+ * mode: stream | stats | mutate
  * op: optional filter (e.g. node_similarity, knn)
  */
 
@@ -12,7 +12,7 @@
 
 import { tsjsonInvoke } from '../_tsjson';
 
-type Mode = 'stream' | 'stats' | 'estimate' | 'mutate' | 'write';
+type Mode = 'stream' | 'stats' | 'mutate';
 
 type Request = Record<string, unknown>;
 
@@ -88,7 +88,7 @@ function buildSimilarityRequests(graphName: string): AlgoRequest[] {
       },
     },
     {
-      op: 'filtered_knn',
+      op: 'filteredknn',
       graphName,
       request: {
         nodeProperties: [{ name: 'vector', metric: 'COSINE' }],
@@ -102,9 +102,6 @@ function buildSimilarityRequests(graphName: string): AlgoRequest[] {
 function addModeProperty(op: string, mode: Mode, request: Request): Request {
   if (mode === 'mutate') {
     return { ...request, mutateProperty: `${op}_similarity` };
-  }
-  if (mode === 'write') {
-    return { ...request, writeProperty: `${op}_similarity` };
   }
   return request;
 }
@@ -136,8 +133,7 @@ export function similarityModesDemo(): void {
       user,
       databaseId,
       graphName: item.graphName,
-      concurrency: 1,
-      ...addModeProperty(item.op, mode, item.request),
+      config: addModeProperty(item.op, mode, item.request),
     }));
 
   const batch = [...requests, ...algos];

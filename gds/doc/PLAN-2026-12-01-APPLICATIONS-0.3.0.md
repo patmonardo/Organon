@@ -104,6 +104,25 @@ Each phase is committed and tested on its own; costs are rough.
 Suggested order: decisions -> A -> B -> C (the live interface, and the biggest
 deletion) -> D -> F -> E -> G.
 
+## Status (2026-12-01)
+
+- **Decisions taken for this round** (revisitable): Write dropped; Estimate dropped from
+  the algorithms API; mutate replaces the catalog graph under its name (GDS behaviour);
+  node ids unchanged for now; collections untouched ("good fantasy").
+- **Phase A done:** topological sort, k-spanning tree, Steiner tree, DAG longest path
+  and random walk are cataloged specs (48 algorithms).
+- **Phase C done:** `applications/algorithms/service.rs` is the algorithms service.
+  Request `{op, mode, graphName, config}` (plus the transport's `kind`, `facade`,
+  `user`, `databaseId`); strict; `op: "list"` lists algorithms and modes. The 47
+  dispatchers, the category `shared/` copies, the prelude, `algorithms_dispatch.rs`
+  and the unused KGE handler are deleted (13,500 lines). `machinery/` and `metadata/`
+  stay, as do `procedures/pipelines`. The TS schema for algorithm calls is one generic
+  shape; the TS examples send settings in `config`; the seven estimate examples are
+  deleted.
+- **Found and fixed on the way:** `graph_store` `put` failed for any graph with
+  relationship properties (its store had an empty schema since 2026-11-26).
+- Not done: phase B's envelope for the other facades, D, E, F, G.
+
 ## 6. Risks
 
 - The TS client (`logic/src/absolute/core/gds-link.client.ts` and the examples) changes
