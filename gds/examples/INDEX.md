@@ -75,6 +75,7 @@ bash gds/examples/platform.sh eval        # -> gds/examples/eval.txt
 | `graphframe_selected_view.rs` | What does a view decide about the work? |
 | `taskframe_ledger.rs` | What does the TaskDaemon know about a job that fails partway? |
 | `taskframe_runtime_lifecycle.rs` | What does a job return when it succeeds, fails, or is canceled? |
+| `taskframe_daemon.rs` | What does the TaskDaemon know about its jobs? |
 | `taskframe_shell_frame_seed.rs` | How does a Dataset graph become a runnable TaskFrame? |
 | `taskframe_shell_model_feature_plan.rs` | What do Model, Feature, and Plan contribute to a graph task? |
 | `taskframe_shell_analytic_pipeline.rs` | How does a Form run an analytic pipeline? |

@@ -38,12 +38,15 @@ impl GraphStageError {
 }
 
 /// Does the work of every stage of a GraphFrame TaskFrame.
-pub struct GraphStageEvaluator<'a> {
-    shell: &'a ShellEvaluator,
+///
+/// It owns its Shell, so a graph job can run on a thread of its own
+/// (`TaskDaemon::spawn`).
+pub struct GraphStageEvaluator {
+    shell: ShellEvaluator,
 }
 
-impl<'a> GraphStageEvaluator<'a> {
-    pub fn new(shell: &'a ShellEvaluator) -> Self {
+impl GraphStageEvaluator {
+    pub fn new(shell: ShellEvaluator) -> Self {
         Self { shell }
     }
 
@@ -59,7 +62,7 @@ impl<'a> GraphStageEvaluator<'a> {
     }
 }
 
-impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator<'_> {
+impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
     type Output = ShellRun;
     type Error = GraphStageError;
 
@@ -127,10 +130,9 @@ mod tests {
     }
 
     fn run(frame: TaskFrame<GraphExecutionIntent>) -> TaskJobReceipt<ShellRun> {
-        let shell = ShellEvaluator::new("organon");
         TaskDaemon::default().run(
             frame.into_job("organon").unwrap(),
-            &GraphStageEvaluator::new(&shell),
+            &GraphStageEvaluator::new(ShellEvaluator::new("organon")),
             TerminationFlag::running_true(),
         )
     }

@@ -1,11 +1,14 @@
 //! Execution-instrument inversion for Task-owned lifecycle control.
 //!
 //! The daemon hands an evaluator a context; the evaluator does the work and
-//! reports what it did through `observe`. The context keeps those reports as
-//! the job's ledger, which the daemon returns in the receipt.
+//! reports what it did through `observe`. The context writes those reports to
+//! the job's ledger, which the daemon's job table shares while the job runs
+//! and returns in the receipt when it ends.
 
-use std::cell::RefCell;
+use std::sync::Arc;
 use std::time::Instant;
+
+use parking_lot::Mutex;
 
 use crate::task::concurrency::TerminationFlag;
 use crate::task::ledger::TaskLedger;
@@ -19,9 +22,9 @@ pub struct TaskExecutionContext<'a> {
     owner: &'a str,
     spec: &'a TaskSpec,
     termination: TerminationFlag,
-    started: Instant,
-    stage: RefCell<Option<String>>,
-    ledger: RefCell<TaskLedger>,
+    accepted: Instant,
+    stage: Mutex<Option<String>>,
+    ledger: Arc<Mutex<TaskLedger>>,
 }
 
 impl<'a> TaskExecutionContext<'a> {
@@ -30,15 +33,17 @@ impl<'a> TaskExecutionContext<'a> {
         owner: &'a str,
         spec: &'a TaskSpec,
         termination: TerminationFlag,
+        accepted: Instant,
+        ledger: Arc<Mutex<TaskLedger>>,
     ) -> Self {
         Self {
             job_id,
             owner,
             spec,
             termination,
-            started: Instant::now(),
-            stage: RefCell::new(None),
-            ledger: RefCell::new(TaskLedger::default()),
+            accepted,
+            stage: Mutex::new(None),
+            ledger,
         }
     }
 
@@ -64,7 +69,7 @@ impl<'a> TaskExecutionContext<'a> {
 
     /// The stage most recently begun and not yet ended.
     pub fn stage(&self) -> Option<String> {
-        self.stage.borrow().clone()
+        self.stage.lock().clone()
     }
 
     /// Record a fact about this job.
@@ -72,23 +77,16 @@ impl<'a> TaskExecutionContext<'a> {
     /// `StageBegun` opens a stage and `StageEnded` closes it; observations in
     /// between are recorded under that stage.
     pub fn observe(&self, observation: TaskObservation) {
-        let at = self.started.elapsed();
-        match &observation {
+        let at = self.accepted.elapsed();
+        let stage = match &observation {
             TaskObservation::StageBegun { stage } => {
-                *self.stage.borrow_mut() = Some(stage.clone());
-                self.ledger
-                    .borrow_mut()
-                    .record(at, Some(stage.clone()), observation);
+                *self.stage.lock() = Some(stage.clone());
+                Some(stage.clone())
             }
-            TaskObservation::StageEnded { .. } => {
-                let stage = self.stage.borrow_mut().take();
-                self.ledger.borrow_mut().record(at, stage, observation);
-            }
-            _ => {
-                let stage = self.stage();
-                self.ledger.borrow_mut().record(at, stage, observation);
-            }
-        }
+            TaskObservation::StageEnded { .. } => self.stage.lock().take(),
+            _ => self.stage(),
+        };
+        self.ledger.lock().record(at, stage, observation);
     }
 
     pub fn note(&self, level: TaskMonitoringLevel, message: impl Into<String>) {
@@ -99,7 +97,7 @@ impl<'a> TaskExecutionContext<'a> {
     }
 
     pub(crate) fn into_ledger(self) -> TaskLedger {
-        self.ledger.into_inner()
+        self.ledger.lock().clone()
     }
 }
 

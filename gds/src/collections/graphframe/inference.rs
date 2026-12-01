@@ -168,6 +168,7 @@ impl GraphInferenceWorker {
     {
         let (sender, receiver) = mpsc::sync_channel::<PendingInference>(queue_capacity);
         let (ready, startup) = mpsc::sync_channel(1);
+        let worker_daemon = daemon.clone();
         let thread = thread::Builder::new()
             .name("graphframe-inference".into())
             .spawn(move || match initialize() {
@@ -177,7 +178,8 @@ impl GraphInferenceWorker {
                     }
                     let evaluator = InferenceEvaluator(evaluator);
                     for pending in receiver {
-                        let receipt = daemon.run(pending.job, &evaluator, pending.termination);
+                        let receipt =
+                            worker_daemon.run(pending.job, &evaluator, pending.termination);
                         let _ = pending.reply.send(receipt);
                     }
                 }

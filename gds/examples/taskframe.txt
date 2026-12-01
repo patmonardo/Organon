@@ -1,5 +1,17 @@
+taskframe_daemon:
+1. The Form Server's daemon after two graph jobs:
+  <job> graphframe::shell::bfs::stream succeeded, 1 call(s) ended
+  <job> graphframe::shell::dijkstra::stream failed, 1 call(s) ended
+  the failed job's error: dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: missing field `source_node`
+
+2. A long job, started on a thread of its own and stopped by id:
+  while running: running, in pipeline::GraphFrameCompute
+  stop requested while the job was running
+  ended canceled: 2 call(s) completed, 4 canceled
+  the ledger records it: #7 stop requested
+  the daemon now holds 3 jobs.
 taskframe_ledger:
-Job c6661e96-f9d8-401d-bca0-ee849b134269 ended Failed.
+Job cff8a66b-09b6-4789-be61-f8c142d4b5da ended Failed.
   #0 job begun
   #1 stage pipeline::GraphFrameSeed begun
   #2 stage pipeline::GraphFrameSeed ended
@@ -14,8 +26,8 @@ Job c6661e96-f9d8-401d-bca0-ee849b134269 ended Failed.
   #11 job ended failed
 
 Call by call:
-  0 wcc                          stats   completed 633 µs
-  1 node_classification.predict  stream  failed    217 µs
+  0 wcc                          stats   completed 592 µs
+  1 node_classification.predict  stream  failed    175 µs
   2 pagerank                     stream  skipped   did not run
 taskframe_runtime_lifecycle:
 Traversal: Succeeded, one Shell result
@@ -31,7 +43,7 @@ Procedure registered cluster-by-links with FastRP as its feature step.
 2. Run the same Form with its graph available.
 GraphFrame determined graphframe.execution-intent:analytic-groups:graphframe.view::types=[];properties=[];orientation=NATURAL.
 TaskFrame constituted graphframe::shell::node_classification.train::train+1.
-TaskDaemon returned job 7a4e86fa-84c8-402a-8edd-747c48affb7b with state succeeded.
+TaskDaemon returned job b8a25fc6-4301-4f54-8655-d8eb75d671b9 with state succeeded.
 
 3. Does the returned evidence satisfy the Form?
   Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_plan, task_frame, task_daemon_submission, task_job

@@ -14,7 +14,7 @@ pub struct TaskWorkbenchTrack {
     pub status: &'static str,
 }
 
-const TASK_TRACKS: [TaskWorkbenchTrack; 4] = [
+const TASK_TRACKS: [TaskWorkbenchTrack; 5] = [
     TaskWorkbenchTrack {
         id: "taskframe-shell-frame-seed",
         title: "TaskFrame Shell Frame Seed",
@@ -34,6 +34,13 @@ const TASK_TRACKS: [TaskWorkbenchTrack; 4] = [
         title: "TaskFrame Runtime Lifecycle",
         focus: "compare successful, failed, and canceled TaskDaemon receipts",
         exemplar: "examples/taskframe_runtime_lifecycle.rs",
+        status: "covered",
+    },
+    TaskWorkbenchTrack {
+        id: "taskframe-daemon",
+        title: "TaskFrame Daemon",
+        focus: "list a daemon's jobs, read a running job's status, and stop it by id",
+        exemplar: "examples/taskframe_daemon.rs",
         status: "covered",
     },
     TaskWorkbenchTrack {

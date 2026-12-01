@@ -2,7 +2,7 @@
 //!
 //! The Form Server decides the plan, and its GraphFrame is itself. A
 //! GraphFrame plan compiles to a TaskFrame; `FormServer::run_graph` hands that
-//! TaskFrame to the TaskDaemon, where the Shell does the work of its seed and
+//! TaskFrame to its TaskDaemon, where the Shell does the work of its seed and
 //! compute stages, and takes the return back as the Form Server's own
 //! activity. When the plan names an output graph, the Form Server writes the
 //! returned graph to its catalog; no TaskFrame stage writes the catalog.
@@ -16,7 +16,6 @@ use super::service::FormServer;
 use crate::collections::graphframe::{GraphExecutionIntent, GraphStageEvaluator};
 use crate::shell::{ShellEvaluator, ShellRun};
 use crate::task::concurrency::TerminationFlag;
-use crate::task::daemon::TaskDaemon;
 use crate::task::frame::TaskFrame;
 use crate::task::job::{TaskJobReceipt, TaskJobState};
 use crate::task::spec::TaskSpecError;
@@ -45,8 +44,8 @@ impl FormServer {
     ) -> Result<GraphReturn, TaskSpecError> {
         let output_name = task_frame.program().persist_as().map(str::to_owned);
         let job = task_frame.into_job(owner)?;
-        let shell = ShellEvaluator::new(owner);
-        let receipt = TaskDaemon::new().run(job, &GraphStageEvaluator::new(&shell), termination);
+        let stages = GraphStageEvaluator::new(ShellEvaluator::new(owner));
+        let receipt = self.task_daemon().run(job, &stages, termination);
 
         let persisted_as = match (output_name, receipt.output()) {
             (Some(name), Some(run)) if receipt.state() == TaskJobState::Succeeded => {
@@ -119,6 +118,41 @@ mod tests {
         assert!(Arc::ptr_eq(&persisted, &run.graph));
         assert!(persisted.has_node_property("rank"));
         assert!(!store.has_node_property("rank"));
+    }
+
+    #[test]
+    fn the_form_servers_daemon_knows_every_graph_job_it_ran() {
+        let store = store();
+        let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+        let server = FormServer::new();
+        let mut job_ids = Vec::new();
+        for frame in [
+            ranking(&store).compile_task_frame(1).unwrap(),
+            ranking(&store)
+                .procedure(GraphProcedureExpr::new("dijkstra", ExecutionMode::Stream))
+                .compile_task_frame(1)
+                .unwrap(),
+        ] {
+            let graph_return = server
+                .run_graph(
+                    frame,
+                    "organon",
+                    Arc::clone(&catalog),
+                    TerminationFlag::running_true(),
+                )
+                .unwrap();
+            job_ids.push(graph_return.receipt.job_id().clone());
+        }
+
+        let jobs = server.task_daemon().jobs();
+        assert_eq!(
+            jobs.iter().map(|job| &job.job_id).collect::<Vec<_>>(),
+            job_ids.iter().collect::<Vec<_>>()
+        );
+        assert_eq!(jobs[0].state, TaskJobState::Succeeded);
+        assert_eq!(jobs[0].calls().len(), 1);
+        assert_eq!(jobs[1].state, TaskJobState::Failed);
+        assert_eq!(jobs[1].owner, "organon");
     }
 
     #[test]

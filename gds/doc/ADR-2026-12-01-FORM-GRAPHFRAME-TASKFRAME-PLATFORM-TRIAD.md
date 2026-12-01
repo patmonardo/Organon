@@ -422,6 +422,44 @@ here.)
   `graph_catalog_entry <name>` (authority FormServer) to its evidence instead of the job's
   ledger, and a persisted return contract requires it alongside `dataset_artifact`.
 
+### Slice 7 (2026-12-01): the TaskDaemon is the job controller
+
+The user: the TaskDaemon "was first modeled on a Job controller like SystemD"; it is
+central and should keep advancing. Before this slice it was a stateless
+`struct TaskDaemon;` that ran one job to a receipt and forgot it.
+
+- **Job table.** A `TaskDaemon` is a shared handle (clones share one table). Every job
+  it runs is registered under its id: accepted -> running -> succeeded, failed or
+  canceled. Ended jobs stay for inspection; beyond the retention limit (default 1024,
+  `with_retention`) the oldest ended jobs are dropped. Running a job again under its
+  id replaces the earlier record.
+- **Live status.** The execution context writes to a ledger the table shares
+  (`Arc<Mutex<TaskLedger>>`; the context is now `Sync`). `status(id)` and `jobs()`
+  return `TaskJobStatus`: state, owner, task name, open stage, the ledger so far,
+  error, and whether a stop was requested. Ledger times now run from acceptance.
+- **Stop by id.** `stop(id)` asks a queued or running job to stop at the evaluator's
+  next check and records `stop requested` in the ledger. Stopping an unknown or ended
+  job is refused (`TaskControlError`).
+- **Background start.** `spawn(job, evaluator, termination)` runs a job on its own
+  thread and returns a `TaskJobHandle` (`wait`, `is_finished`). The job is in the table,
+  accepted, before `spawn` returns. `GraphStageEvaluator` now owns its `ShellEvaluator`
+  so graph jobs can be spawned.
+- **Supervision.** An evaluator that panics fails its job (`job failed (panic)`) rather
+  than leaving it running.
+- **Fixed: a stopped Shell job ended `failed (cancellation)`.** The Shell returns an
+  error when it notices a stop; the daemon now reads an evaluator error after a stop
+  request as cancellation. Only cancellation before the job began was tested before.
+- **The Form Server owns a daemon** (`task_daemon()`, `with_task_daemon`): every graph
+  job it runs is in that table. The inference worker's jobs register in the daemon it
+  is given.
+- Example `taskframe_daemon`: list a server's jobs, read a running job's status, stop
+  it by id.
+
+Not yet: dependencies between jobs (systemd's `Requires=`/`After=`), admission limits,
+restart policies, and joining the Form run registry's cancel with `stop` (the Form
+registers its run before the job has an id; today both act on the same termination
+flag).
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

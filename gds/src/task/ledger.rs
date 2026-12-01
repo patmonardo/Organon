@@ -73,6 +73,8 @@ pub enum TaskObservation {
         kind: String,
         reference: String,
     },
+    /// Someone asked the daemon to stop the job.
+    StopRequested,
     Note {
         level: TaskMonitoringLevel,
         message: String,
@@ -117,6 +119,7 @@ impl fmt::Display for TaskObservation {
                 }
             }
             Self::Evidence { kind, reference } => write!(f, "evidence {kind} {reference}"),
+            Self::StopRequested => write!(f, "stop requested"),
             Self::Note { message, .. } => f.write_str(message),
         }
     }
@@ -127,7 +130,7 @@ impl fmt::Display for TaskObservation {
 #[serde(rename_all = "camelCase")]
 pub struct TaskLedgerEntry {
     pub sequence: u64,
-    /// Time since the job began.
+    /// Time since the daemon accepted the job.
     pub at: Duration,
     /// The stage that was open when the observation was made.
     pub stage: Option<String>,
@@ -224,6 +227,20 @@ impl TaskLedger {
             });
         }
         calls
+    }
+
+    /// The stage begun most recently and not yet ended.
+    pub fn open_stage(&self) -> Option<&str> {
+        let entry = self.entries.iter().rev().find(|entry| {
+            matches!(
+                entry.observation,
+                TaskObservation::StageBegun { .. } | TaskObservation::StageEnded { .. }
+            )
+        })?;
+        match &entry.observation {
+            TaskObservation::StageBegun { stage } => Some(stage),
+            _ => None,
+        }
     }
 
     /// Entries visible at a monitoring level, rendered one per line.

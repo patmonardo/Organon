@@ -31,12 +31,14 @@ use super::{
 };
 use crate::projection::eval::algorithm::ExecutionMode;
 use crate::task::concurrency::TerminationFlag;
+use crate::task::daemon::TaskDaemon;
 use crate::types::catalog::GraphCatalog;
 
 pub struct FormServer {
     evaluator: FormEvaluator,
     run_registry: Arc<dyn FormRunRegistry>,
     evidence_provider: Arc<dyn FormEvidenceProvider>,
+    task_daemon: TaskDaemon,
 }
 
 impl FormServer {
@@ -49,12 +51,26 @@ impl FormServer {
             evaluator: FormEvaluator::new(),
             run_registry,
             evidence_provider: Arc::new(DeferredFormEvidenceProvider),
+            task_daemon: TaskDaemon::new(),
         }
     }
 
     pub fn with_evidence_provider(mut self, provider: Arc<dyn FormEvidenceProvider>) -> Self {
         self.evidence_provider = provider;
         self
+    }
+
+    /// Run graph jobs on `daemon`, sharing its job table with whoever else
+    /// holds it.
+    pub fn with_task_daemon(mut self, daemon: TaskDaemon) -> Self {
+        self.task_daemon = daemon;
+        self
+    }
+
+    /// The daemon that runs this server's graph jobs: ask it for their
+    /// status, or to stop one.
+    pub fn task_daemon(&self) -> &TaskDaemon {
+        &self.task_daemon
     }
 
     pub fn inspect_run(&self, run_id: &FormRunId) -> Option<ManagedFormRun> {
