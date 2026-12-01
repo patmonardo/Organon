@@ -2,7 +2,7 @@ taskframe_daemon:
 1. The Form Server's daemon after two graph jobs:
   <job> graphframe::shell::bfs::stream succeeded, 1 call(s) ended
   <job> graphframe::shell::dijkstra::stream failed, 1 call(s) ended
-  the failed job's error: dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: missing field `source_node`
+  the failed job's error: dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: missing field `sourceNode`
 
 2. A long job, started on a thread of its own and stopped by id:
   while running: running, in pipeline::GraphFrameCompute
@@ -11,7 +11,7 @@ taskframe_daemon:
   the ledger records it: #7 stop requested
   the daemon now holds 3 jobs.
 taskframe_ledger:
-Job cff8a66b-09b6-4789-be61-f8c142d4b5da ended Failed.
+Job b6fb248b-7f2a-4571-a190-2799fafc367f ended Failed.
   #0 job begun
   #1 stage pipeline::GraphFrameSeed begun
   #2 stage pipeline::GraphFrameSeed ended
@@ -26,8 +26,8 @@ Job cff8a66b-09b6-4789-be61-f8c142d4b5da ended Failed.
   #11 job ended failed
 
 Call by call:
-  0 wcc                          stats   completed 592 µs
-  1 node_classification.predict  stream  failed    175 µs
+  0 wcc                          stats   completed 906 µs
+  1 node_classification.predict  stream  failed    51 µs
   2 pagerank                     stream  skipped   did not run
 taskframe_runtime_lifecycle:
 Traversal: Succeeded, one Shell result
@@ -43,7 +43,7 @@ Procedure registered cluster-by-links with FastRP as its feature step.
 2. Run the same Form with its graph available.
 GraphFrame determined graphframe.execution-intent:analytic-groups:graphframe.view::types=[];properties=[];orientation=NATURAL.
 TaskFrame constituted graphframe::shell::node_classification.train::train+1.
-TaskDaemon returned job b8a25fc6-4301-4f54-8655-d8eb75d671b9 with state succeeded.
+TaskDaemon returned job db152eea-2576-4c0c-9e10-5e8d1bbf78ba with state succeeded.
 
 3. Does the returned evidence satisfy the Form?
   Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_plan, task_frame, task_daemon_submission, task_job

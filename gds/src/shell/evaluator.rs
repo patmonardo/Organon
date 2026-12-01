@@ -295,7 +295,7 @@ impl ShellEvaluator {
             .map(|(key, value)| (key.clone(), value.clone()))
             .collect();
 
-        // The pipeline applications report failure by panicking.
+        // Some pipeline application paths still report failure by panicking.
         let output = catch_unwind(AssertUnwindSafe(|| {
             let g = PIPELINE_GRAPH;
             match (operation, mode) {
@@ -303,10 +303,10 @@ impl ShellEvaluator {
                     to_value(applications.node_classification_train(g, config))
                 }
                 ("node_classification.predict", ExecutionMode::Stream) => {
-                    to_value(applications.node_classification_predict_stream(g, config))
+                    to_value(applications.node_classification_predict_stream(g, config)?)
                 }
                 ("node_classification.predict", ExecutionMode::MutateNodeProperty) => {
-                    to_value(applications.node_classification_predict_mutate(g, config))
+                    to_value(applications.node_classification_predict_mutate(g, config)?)
                 }
                 ("node_regression.train", ExecutionMode::Train) => {
                     to_value(applications.node_regression_train(g, config))
@@ -388,9 +388,10 @@ mod tests {
             .unwrap_err();
 
         assert_eq!(error.classification(), "execution");
-        assert!(error
-            .to_string()
-            .starts_with("node_classification.predict failed"));
+        assert_eq!(
+            error.to_string(),
+            "node_classification.predict failed: Trained node classification model not found: shell-test/absent-model"
+        );
     }
 
     #[test]

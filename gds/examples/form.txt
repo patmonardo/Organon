@@ -72,7 +72,7 @@ The Form linked these operations:
   CollectEvidence { binding: "dataset.evidence-return" }
   ReturnForm { binding: "eval-form.organic-unity" }
 
-TaskDaemon job 1f68b9b2-ba42-4d0c-a23b-b2b5ec25f545 reported:
+TaskDaemon job c9dc0c36-c69c-482d-8400-2deff02b62da reported:
   #0 job begun
   #1 stage pipeline::GraphFrameSeed begun
   #2 stage pipeline::GraphFrameSeed ended
@@ -86,7 +86,7 @@ TaskDaemon job 1f68b9b2-ba42-4d0c-a23b-b2b5ec25f545 reported:
   #10 stage pipeline::GraphFrameCompute ended
   #11 job ended succeeded
 
-Held-out accuracy 1.000 comes from call 1 (node_classification.train train) in job 1f68b9b2-ba42-4d0c-a23b-b2b5ec25f545.
+Held-out accuracy 1.000 comes from call 1 (node_classification.train train) in job c9dc0c36-c69c-482d-8400-2deff02b62da.
 32 of 32 predictions match the Dataset's cluster column.
 The given graph still has no embedding property.
 form_pureform_shell_dispatch:
@@ -110,10 +110,10 @@ form_refusals:
   operator `pagerank` names unknown mode `fast`
 
 form_run_report:
-Form run form-vm-1796138529972-1 returned successfully. Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
+Form run form-vm-1796162641279-1 returned successfully. Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
   graph plan:     graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
   TaskFrame:      graphframe::shell::pagerank::stream+1
-  task job:       932ae7e1-3c9f-470a-aba8-8d66ed1273da
+  task job:       60e3b55b-3bd5-494c-9490-3e697305cf6a
   evidence:
     principle                  FormServer/Observed lesson.run-report
     linked_executable_form     FormServer/Observed linked-form-d924c3ffccecb42b
@@ -132,10 +132,10 @@ Form run form-vm-1796138529972-1 returned successfully. Return binding eval-form
     form.algorithms            FormServer/Observed algo.wcc
     evidence_contract          Dataset/Declared dataset.evidence-return
     return_contract            Dataset/Declared eval-form.organic-unity
-    task_job                   TaskDaemon/Observed 932ae7e1-3c9f-470a-aba8-8d66ed1273da
-    task_component_count       TaskDaemon/Observed 932ae7e1-3c9f-470a-aba8-8d66ed1273da:2
+    task_job                   TaskDaemon/Observed 60e3b55b-3bd5-494c-9490-3e697305cf6a
+    task_component_count       TaskDaemon/Observed 60e3b55b-3bd5-494c-9490-3e697305cf6a:2
     executed_operations        FormServer/Observed 2
     failed_operations          FormServer/Observed 0
   return: Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
 
-Cancel form-vm-1796138529972-1: accepted=false, Returned → Returned. Cancellation was rejected because Form run form-vm-1796138529972-1 is already Returned.
+Cancel form-vm-1796162641279-1: accepted=false, Returned → Returned. Cancellation was rejected because Form run form-vm-1796162641279-1 is already Returned.

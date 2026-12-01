@@ -750,6 +750,7 @@ impl NodeClassificationFacade for LocalNodeClassificationFacade {
     fn mutate(&self, graph_name: &str, configuration: RawConfig) -> Vec<PredictMutateResult> {
         self.pipeline_applications
             .node_classification_predict_mutate(graph_name, configuration)
+            .unwrap_or_else(|error| panic!("{error}"))
     }
 
     fn mutate_task_frame_plan(&self, graph_name: &str, configuration: RawConfig) -> Vec<TaskStage> {
@@ -800,6 +801,7 @@ impl NodeClassificationFacade for LocalNodeClassificationFacade {
     ) -> Vec<NodeClassificationStreamResult> {
         self.pipeline_applications
             .node_classification_predict_stream(graph_name, configuration)
+            .unwrap_or_else(|error| panic!("{error}"))
     }
 
     fn stream_estimate(
@@ -835,6 +837,7 @@ impl NodeClassificationFacade for LocalNodeClassificationFacade {
     fn write(&self, graph_name: &str, configuration: RawConfig) -> Vec<WriteResult> {
         self.pipeline_applications
             .node_classification_predict_write(graph_name, configuration)
+            .unwrap_or_else(|error| panic!("{error}"))
     }
 
     fn write_estimate(

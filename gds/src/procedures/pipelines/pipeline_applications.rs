@@ -793,7 +793,7 @@ impl PipelineApplications {
         &self,
         graph_name: &str,
         configuration: AnyMap,
-    ) -> Vec<PredictMutateResult> {
+    ) -> Result<Vec<PredictMutateResult>, String> {
         let graph_store = self.graph_store_for(graph_name);
         let mutate_config = parse_node_classification_mutate_config(
             self.user.username().to_string(),
@@ -801,8 +801,10 @@ impl PipelineApplications {
         );
         mutate_config.validate_mutate_properties_differ();
 
-        let trained_model = self
-            .node_classification_model_for(mutate_config.model_user(), mutate_config.model_name());
+        let trained_model = self.node_classification_model_for(
+            mutate_config.model_user(),
+            mutate_config.model_name(),
+        )?;
 
         let predict_config = mutate_config
             .base()
@@ -842,13 +844,13 @@ impl PipelineApplications {
         let builder =
             NodeClassificationPredictPipelineMutateResultBuilder::new(mutate_config.clone());
 
-        vec![builder.build(
+        Ok(vec![builder.build(
             &graph_resources,
             &mutate_config,
             Some(predict_result),
             AlgorithmProcessingTimings::unavailable(),
             Some(metadata),
-        )]
+        )])
     }
 
     pub fn node_classification_predict_mutate_task_frame_plan(
@@ -908,7 +910,7 @@ impl PipelineApplications {
         &self,
         graph_name: &str,
         configuration: AnyMap,
-    ) -> Vec<NodeClassificationStreamResult> {
+    ) -> Result<Vec<NodeClassificationStreamResult>, String> {
         let graph_store = self.graph_store_for(graph_name);
         let base_config = NodeClassificationPredictPipelineBaseConfig::from_map(
             self.user.username().to_string(),
@@ -916,7 +918,7 @@ impl PipelineApplications {
         );
         let stream_config = NodeClassificationPredictPipelineStreamConfig::new(base_config.clone());
         let trained_model =
-            self.node_classification_model_for(base_config.model_user(), base_config.model_name());
+            self.node_classification_model_for(base_config.model_user(), base_config.model_name())?;
 
         let computation = NodeClassificationPredictComputation::new(
             base_config,
@@ -930,9 +932,9 @@ impl PipelineApplications {
 
         let graph_resources = GraphResources::new(graph_store);
         let builder = NodeClassificationPredictPipelineStreamResultBuilder::new(stream_config);
-        builder
+        Ok(builder
             .build(&graph_resources, Some(predict_result))
-            .collect()
+            .collect())
     }
 
     pub fn node_classification_predict_stream_estimate(
@@ -1009,7 +1011,7 @@ impl PipelineApplications {
         &self,
         graph_name: &str,
         configuration: AnyMap,
-    ) -> Vec<WriteResult> {
+    ) -> Result<Vec<WriteResult>, String> {
         let graph_store = self.graph_store_for(graph_name);
         let write_configuration =
             parse_node_classification_write_config(self.user.username().to_string(), configuration);
@@ -1018,7 +1020,7 @@ impl PipelineApplications {
         let trained_model = self.node_classification_model_for(
             write_configuration.model_user(),
             write_configuration.model_name(),
-        );
+        )?;
 
         let predict_config = write_configuration
             .base()
@@ -1058,13 +1060,13 @@ impl PipelineApplications {
         let builder =
             NodeClassificationPredictPipelineWriteResultBuilder::new(write_configuration.clone());
 
-        vec![builder.build(
+        Ok(vec![builder.build(
             &graph_resources,
             &write_configuration,
             Some(predict_result),
             AlgorithmProcessingTimings::unavailable(),
             Some(metadata),
-        )]
+        )])
     }
 
     pub fn node_classification_predict_write_estimate(
@@ -1374,15 +1376,15 @@ impl PipelineApplications {
         &self,
         model_user: &str,
         model_name: &str,
-    ) -> Arc<NodeClassificationModelResult> {
+    ) -> Result<Arc<NodeClassificationModelResult>, String> {
         self.model_store
             .models
             .read()
             .node_classification
             .get(&(model_user.to_string(), model_name.to_string()))
             .cloned()
-            .unwrap_or_else(|| {
-                panic!("Trained node classification model not found: {model_user}/{model_name}")
+            .ok_or_else(|| {
+                format!("Trained node classification model not found: {model_user}/{model_name}")
             })
     }
 

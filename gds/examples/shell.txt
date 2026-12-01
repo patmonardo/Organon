@@ -1,5 +1,5 @@
 shell_components:
-43 algorithm Components and 6 pipeline Components:
+48 algorithm Components and 6 pipeline Components:
   node_classification.train, node_classification.predict, node_regression.train, node_regression.predict, link_prediction.train, link_prediction.predict
   pagerank: stream, stats, mutate
   wcc: stream, stats, mutate, write
@@ -10,8 +10,8 @@ A plan can only ask for a declared mode:
   Shell Component `node2vec` does not support mode `mutate`
 
 The Shell checks every call before running any:
-  dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: missing field `source_node`
-  knn configuration: Configuration error: Invalid value for top_k: knn does not read `top_k`
+  dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: unknown field `relationship_weight_property`, expected one of `sourceNode`, `targetNodes`, `relationshipWeightProperty`, `trackRelationships`, `concurrency`, `relationshipTypes`, `direction`
+  knn configuration: Configuration error: Invalid value for config: JSON parsing failed: unknown field `top_k`, expected one of `nodeProperty`, `nodeProperties`, `topK`, `sampledK`, `maxIterations`, `initialSampler`, `randomSeed`, `perturbationRate`, `randomJoins`, `updateThreshold`, `similarityMetric`, `similarityCutoff`, `concurrency`
 shell_feature_first:
 == Shell Feature First ==
 Feature is Model's companion: predicates and structures the model can evaluate.
@@ -48,7 +48,7 @@ source var(shell)
 address: ShellAddress { register: Unified, pipeline: ModelFeaturePlan, algebra: ProgramFeature }
 rows: 3
 columns: Some(["term_id", "term", "role", "state"])
-print: print-f372271c-fa10-4d4f-a2e6-cdac74322b72
+print: print-a066a806-937b-435d-9bf3-2efd22eb8fcc
 shell_model_first:
 == Shell Model First ==
 Doctrine thread: Shell begins with the Model moment, then descends into Dataset.
@@ -173,9 +173,9 @@ persisted: fixtures/collections/shell/shell_plan_first/03-descent-dataset-model-
 manifest: fixtures/collections/shell/shell_plan_first/README.txt
 shell_successor_graph:
 fastrp mutate → embeddings
-kmeans stream → communities, distance_from_center, centers, average_distance_to_centroid, silhouette, average_silhouette, ran_iterations, restarts, node_count, execution_time
+kmeans stream → communities, distanceFromCenter, centers, averageDistanceToCentroid, silhouette, averageSilhouette, ranIterations, restarts, nodeCount, executionTime
 The run's graph has an embedding property; the given graph does not.
-K-Means placed the 30 Nodes in clusters of [9, 9, 12].
+K-Means placed the 30 Nodes in clusters of [12, 11, 7].
 shell_trilogy:
 == Shell Trilogy: Model:Feature::Plan ==
 One Shell, three Essence moments, one arc.
