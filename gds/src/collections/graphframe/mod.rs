@@ -22,9 +22,10 @@ pub mod plugins;
 pub mod prelude;
 pub mod rational_language;
 pub mod series;
+pub mod task;
 mod dataset_stage;
 
-pub use daemon::GraphTaskDaemon;
+pub use daemon::{GraphStageError, GraphStageEvaluator, GraphTaskDaemon};
 pub use expr::{
     GraphFeatureGrammarExpr, GraphFrameExpr, GraphModelExpr, GraphPlanExpr, GraphProcedureExpr,
     GraphViewExpr,
@@ -58,3 +59,4 @@ pub use rational_language::{
     GraphSemanticProgram, GraphSharedPlanTemplate,
 };
 pub use series::{GraphFrameSeriesNameSpace, SeriesGraphFrameExt};
+pub use task::{COMPUTE_STAGE, GRAPH_TASK_NAMESPACE, PERSIST_STAGE, SEED_STAGE};

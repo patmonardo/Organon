@@ -1,16 +1,12 @@
 //! Agent-facing TaskFrame controller.
 //!
-//! TaskFrame is the shell-facing half of the PureForm operating system. It does
-//! not define graph semantics itself; instead it receives a graph-form intent
-//! from GraphFrame and turns it into a staged workflow that can be executed by
-//! the command shell and its procedure runtime.
+//! A TaskFrame is the Agent's commitment: an objective, a validated workflow of
+//! stages, the program those stages run, and the return the work must produce.
+//! It knows nothing of where its program came from; GraphFrame constitutes the
+//! TaskFrames for graph work.
 
-use crate::collections::graphframe::GraphExecutionIntent;
 use crate::task::concurrency::Concurrency;
 use crate::task::job::TaskJob;
-use crate::task::runtime::TaskFrameKind;
-use crate::task::runtime::TaskFrameStorageBackend;
-use crate::task::runtime::TaskStage;
 use crate::task::spec::TaskMonitoringLevel;
 use crate::task::spec::TaskSpec;
 use crate::task::spec::TaskSpecError;
@@ -199,94 +195,6 @@ impl<Program> TaskFrame<Program> {
         };
         Ok(TaskJob::new(owner, spec, program))
     }
-}
-
-impl TaskFrame<GraphExecutionIntent> {
-    pub fn from_graph_intent(
-        intent: GraphExecutionIntent,
-        policy: TaskFramePolicy,
-    ) -> Result<Self, TaskSpecError> {
-        let concurrency = policy.concurrency();
-        let monitoring_level = policy.monitoring_level();
-        let task_name = graph_execution_task_name(&intent);
-        let objective = intent.objective().clone();
-        let return_contract = intent.return_contract().clone();
-        let seed = TaskStage::new(
-            "graphframe".to_string(),
-            "pipeline::GraphFrameSeed".to_string(),
-            vec!["graphframe.view.compile".to_string()],
-            1,
-            concurrency,
-        )
-        .with_image_kind(TaskFrameKind::ShellProgram)
-        .with_storage_backend(TaskFrameStorageBackend::GraphStore)
-        .with_inputs(vec!["graphstore.view_spec".to_string()])
-        .with_outputs(vec![
-            "graphframe.seed".to_string(),
-            format!(
-                "graphframe.relationship_types.{}",
-                intent.view_spec().relationship_types().len()
-            ),
-        ]);
-        let compute = TaskStage::new(
-            "graphframe".to_string(),
-            "pipeline::GraphFrameCompute".to_string(),
-            intent.compute_steps().to_vec(),
-            intent.estimated_volume(),
-            concurrency,
-        )
-        .with_image_kind(TaskFrameKind::GraphAlgorithm)
-        .with_storage_backend(TaskFrameStorageBackend::GraphStore)
-        .with_inputs(vec!["graphframe.seed".to_string()])
-        .with_outputs(vec!["graphframe.compute.result".to_string()]);
-
-        let mut stages = vec![seed, compute];
-        if return_contract.requires_persistence() {
-            stages.push(
-                TaskStage::new(
-                    "graphframe".to_string(),
-                    "pipeline::GraphFramePersist".to_string(),
-                    vec!["graphframe.persist.dataset".to_string()],
-                    1,
-                    concurrency,
-                )
-                .with_image_kind(TaskFrameKind::ProcedurePipeline)
-                .with_storage_backend(TaskFrameStorageBackend::PolarsPropertyStore)
-                .with_inputs(vec!["graphframe.compute.result".to_string()])
-                .with_outputs(return_contract.outputs().to_vec())
-                .with_side_effects(vec!["dataset.catalog.write".to_string()]),
-            );
-        }
-
-        Ok(Self::new(
-            "graphframe",
-            objective,
-            TaskWorkflow::new(stages)?,
-            intent,
-            return_contract,
-        )
-        .with_task_name(task_name)
-        .with_monitoring_level(monitoring_level))
-    }
-}
-
-fn graph_execution_task_name(intent: &GraphExecutionIntent) -> String {
-    let plan = intent.program();
-    let Some(primary_call) = plan.calls().first() else {
-        return "graphframe::shell::noop".to_string();
-    };
-    let suffix = if plan.len() > 1 {
-        format!("+{}", plan.len() - 1)
-    } else {
-        String::new()
-    };
-
-    format!(
-        "graphframe::shell::{}::{}{}",
-        primary_call.component().name(),
-        primary_call.mode().as_str(),
-        suffix
-    )
 }
 
 #[cfg(test)]

@@ -8,12 +8,12 @@ use gds::collections::dataframe::TableBuilder;
 use gds::collections::dataset::base_frame::graph_source::{
     GraphSources, GraphStoreProjection, LinkSource, NodeSource,
 };
-use gds::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
+use gds::collections::graphframe::{
+    GraphExecutionIntent, GraphFrame, GraphProcedureExpr, GraphTaskDaemon,
+};
 use gds::projection::eval::algorithm::ExecutionMode;
 use gds::shell::{ShellEvaluator, ShellRun};
-use gds::task::{
-    concurrency::TerminationFlag, daemon::TaskDaemon, frame::TaskFrame, job::TaskJobReceipt,
-};
+use gds::task::{concurrency::TerminationFlag, frame::TaskFrame, job::TaskJobReceipt};
 use gds::types::{graph::MappedNodeId, graph_store::GraphSnapshotIdentity};
 
 pub const OWNER: &str = "taskframe-lesson";
@@ -63,7 +63,7 @@ pub fn run(
     termination: TerminationFlag,
 ) -> ExampleResult<TaskJobReceipt<ShellRun>> {
     let shell = ShellEvaluator::new(OWNER);
-    Ok(TaskDaemon::new().run(frame.into_job(OWNER)?, &shell, termination))
+    Ok(GraphTaskDaemon::new().run(frame, OWNER, &shell, termination)?)
 }
 
 pub fn fixture(folder: &str, filename: &str, body: &str) -> ExampleResult {

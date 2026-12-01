@@ -26,7 +26,7 @@ use crate::projection::eval::algorithm::ExecutionMode;
 use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::job::TaskJobState;
-use crate::task::ledger::TaskCallRecord;
+use crate::task::ledger::{TaskCallRecord, TaskObservation};
 use crate::types::catalog::GraphCatalog;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,6 +100,7 @@ impl FormVmRuntimePreparation {
         let (_, task_frame, _, _, _) = contract.into_parts();
         let shell = ShellEvaluator::new(submission_plan.owner.as_str());
         let receipt = GraphTaskDaemon::new()
+            .with_catalog(Arc::clone(&catalog))
             .run(task_frame, submission_plan.owner.clone(), &shell, termination)
             .map_err(|error| format!("Graph task daemon rejected the TaskFrame: {error}"))?;
         submission_plan.submitted = true;
@@ -127,6 +128,16 @@ impl FormVmRuntimePreparation {
             succeeded: receipt.state() == TaskJobState::Succeeded,
             error: receipt.error().map(ToOwned::to_owned),
             calls: receipt.calls(),
+            persisted_graph: receipt.ledger().entries().iter().find_map(|entry| {
+                match &entry.observation {
+                    TaskObservation::Evidence { kind, reference }
+                        if kind == "graph_catalog_entry" =>
+                    {
+                        Some(reference.clone())
+                    }
+                    _ => None,
+                }
+            }),
             trace: receipt.trace(),
             pipeline_outputs,
         });
@@ -169,6 +180,9 @@ pub struct FormTaskJobReceipt {
     pub error: Option<String>,
     /// The outcome of each Shell call, in plan order.
     pub calls: Vec<TaskCallRecord>,
+    /// The catalog name the persist stage wrote the resulting graph under.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub persisted_graph: Option<String>,
     pub trace: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pipeline_outputs: Vec<FormTaskPipelineOutput>,
@@ -294,6 +308,15 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
                 }
             }
             plan = plan.procedure(procedure);
+        }
+        if let Some(name) = request
+            .default_input
+            .get("outputGraphName")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        {
+            plan = plan.persist_as(name);
         }
         let profile = match (has_algorithms, has_pipelines) {
             (true, true) => GraphAutomationProfile::AgentHybrid,

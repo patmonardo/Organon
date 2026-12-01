@@ -174,6 +174,7 @@ Whether "Knowledge pole" means this observational side is a question for the aut
 - Shell algorithm Components execute through Eval/Algorithm specs, with no `*Facade` calls.
   **Met in slice 2.**
 - Shell and Task import nothing from GraphFrame or Form.
+  **Met for the execution path in slice 4** (exceptions listed there).
 - `procedures` imports nothing from `applications`.
 - One GraphFrame compilation path and one TaskFrame constitution path; Form translates
   and records, and does not duplicate either.
@@ -316,6 +317,38 @@ is mixed (snake_case for most, camelCase for FastRP and Node2Vec, aliases for BF
 - TS-JSON `form_eval` runs `FormServer`; its tests now place the graph a Form names in
   the catalog. `form_pureform_shell_dispatch` checks the Task receipt's PageRank call
   instead of the bus receipt.
+
+### Slice 4 (2026-12-01): GraphFrame drives its stages; the layers point down
+
+- **TaskFrame constitution for graph work** moved from `task/frame.rs`
+  (`TaskFrame::from_graph_intent`) to `collections/graphframe/task.rs`, with the stage
+  names `SEED_STAGE`, `COMPUTE_STAGE`, `PERSIST_STAGE`. `task/` no longer imports
+  GraphFrame.
+- **The Shell no longer implements `TaskEvaluator<GraphExecutionIntent>`.** It exposes
+  `ShellEvaluator::run_observed(plan, graph, context)`, which reports calls to whatever
+  stage its caller has open. `ShellError::SelectedViewUnsupported` moved to GraphFrame.
+  The Shell's execution half no longer imports GraphFrame.
+- **`GraphStageEvaluator`** (in `graphframe/daemon.rs`) does every declared stage, each
+  reported to the ledger as begun and ended:
+  - seed refuses a selected view (the adapter is still missing), before any call;
+  - compute runs the Shell plan;
+  - persist writes the run's graph into the catalog under `GraphFramePlan::persist_as(name)`
+    and records `Evidence { kind: "graph_catalog_entry", reference: name }`. Without a
+    catalog or a name the stage fails (`GraphStageError::NoPersistCatalog`,
+    `NoPersistName`) instead of claiming persistence.
+  This closes slice 1's finding that only the compute stage ever ran.
+- `GraphTaskDaemon::with_catalog(catalog)` supplies the persist catalog. The persisted
+  return contract's outputs are now `["graphframe.catalog.graph"]` (were three
+  `graphframe.dataset.*` outputs nothing produced).
+- **Form**: `default_input.outputGraphName` becomes the persist target, the Form's
+  catalog receives the graph, and `FormTaskJobReceipt::persisted_graph` records it.
+  TS-JSON `form_eval` passes `outputGraphName` and reports `persistedOutputGraph` from the
+  receipt (it was always `false`).
+- **Layering now**: Task, the Shell's execution half and GraphFrame import nothing above
+  themselves. Remaining upward imports: the Shell's authoring half (`GdsShell`,
+  `ShellProgram`, `ShellScript`, `shell/pipeline.rs`) uses `form::ProgramFeatures`;
+  `task/memory/memest` uses `applications::graph_store_catalog::loaders`; `procedures`
+  uses `applications/algorithms/machinery` (24), `services/logging` (4) and one loader.
 
 ## Related
 

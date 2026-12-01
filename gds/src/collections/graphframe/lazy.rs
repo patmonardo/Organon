@@ -64,6 +64,8 @@ pub struct GraphFrameGdslReciprocity {
 #[derive(Clone)]
 pub struct GraphExecutionIntent {
     store: SharedGraphStore,
+    /// The catalog name the persist stage writes the resulting graph under.
+    persist_as: Option<String>,
     reciprocity: GraphFrameGdslReciprocity,
     objective: TaskObjectiveRef,
     return_contract: TaskReturnContract,
@@ -129,6 +131,10 @@ impl GraphExecutionIntent {
         self.reciprocity.view_spec()
     }
 
+    pub fn persist_as(&self) -> Option<&str> {
+        self.persist_as.as_deref()
+    }
+
     pub fn program(&self) -> &ShellPlan {
         self.reciprocity.shell_plan()
     }
@@ -178,6 +184,7 @@ pub struct GraphFramePlan {
     store: SharedGraphStore,
     source_spec: GraphViewSpec,
     expressions: Vec<GraphFrameExpr>,
+    persist_as: Option<String>,
 }
 
 impl GraphFramePlan {
@@ -186,6 +193,7 @@ impl GraphFramePlan {
             store,
             source_spec: view_spec,
             expressions: Vec::new(),
+            persist_as: None,
         }
     }
 
@@ -237,6 +245,12 @@ impl GraphFramePlan {
 
     pub fn procedure(self, procedure: GraphProcedureExpr) -> Self {
         self.push_expr(procedure)
+    }
+
+    /// Name the catalog entry the persist stage writes the resulting graph to.
+    pub fn persist_as(mut self, graph_name: impl Into<String>) -> Self {
+        self.persist_as = Some(graph_name.into());
+        self
     }
 
     pub fn call(self, component: impl Into<String>, mode: ExecutionMode) -> Self {
@@ -325,11 +339,7 @@ impl GraphFramePlan {
             )
         });
         let return_contract = if persisted {
-            TaskReturnContract::persisted(vec![
-                "graphframe.dataset.graph".to_string(),
-                "graphframe.dataset.node".to_string(),
-                "graphframe.dataset.relationship".to_string(),
-            ])
+            TaskReturnContract::persisted(vec!["graphframe.catalog.graph".to_string()])
         } else {
             TaskReturnContract::ephemeral(vec!["graphframe.compute.result".to_string()])
         };
@@ -342,6 +352,7 @@ impl GraphFramePlan {
 
         Ok(GraphExecutionIntent {
             store: Arc::clone(&self.store),
+            persist_as: self.persist_as.clone(),
             reciprocity,
             objective,
             return_contract,
@@ -362,7 +373,7 @@ impl GraphFramePlan {
         concurrency: usize,
     ) -> Result<TaskFrame<GraphExecutionIntent>, GraphFrameError> {
         let intent = self.compile_execution_intent()?;
-        Ok(TaskFrame::from_graph_intent(
+        Ok(super::task::constitute(
             intent,
             TaskFramePolicy::new(concurrency),
         )?)
@@ -379,7 +390,7 @@ impl GraphFramePlan {
     ) -> Result<TaskFrame<GraphExecutionIntent>, GraphFormError> {
         let intent = self.compile_execution_intent()?;
         validate_automation_shell_plan(intent.program(), profile)?;
-        Ok(TaskFrame::from_graph_intent(
+        Ok(super::task::constitute(
             intent,
             TaskFramePolicy::new(concurrency),
         )?)

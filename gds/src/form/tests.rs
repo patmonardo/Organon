@@ -543,3 +543,32 @@ fn form_report_agrees_with_the_job_receipt_call_by_call() {
         .expect("a failed run is still judged");
     assert!(!judgment.satisfied);
 }
+
+#[test]
+fn a_mutating_form_persists_its_graph_under_the_output_name() {
+    use crate::projection::eval::algorithm::ExecutionMode;
+    use crate::types::graph_store::GraphStore;
+
+    let store = Arc::new(
+        DefaultGraphStore::random(&RandomGraphConfig::seeded(86))
+            .expect("random graph should build"),
+    );
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set("world", Arc::clone(&store));
+    let mut request = FormRequest::new(sample_program(), "form-test");
+    request.execution_mode = ExecutionMode::MutateNodeProperty;
+    request.default_input = json!({"graphName": "world", "outputGraphName": "world-ranked"});
+    request.op_inputs = HashMap::from([("pagerank".into(), json!({"mutateProperty": "rank"}))]);
+
+    let print = FormServer::new()
+        .run(request, catalog.clone())
+        .expect("the Form should run");
+
+    let receipt = print.task_job_receipt.as_ref().expect("a Task receipt");
+    assert!(receipt.succeeded, "{:?}", receipt.error);
+    assert_eq!(receipt.persisted_graph.as_deref(), Some("world-ranked"));
+    let ranked = catalog.get("world-ranked").expect("the persisted graph");
+    assert!(ranked.has_node_property("rank"));
+    assert!(!store.has_node_property("rank"));
+    assert!(!catalog.get("world").unwrap().has_node_property("rank"));
+}

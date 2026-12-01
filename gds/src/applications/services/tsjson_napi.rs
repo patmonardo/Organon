@@ -426,6 +426,7 @@ fn handle_form_eval(request: &Value) -> Value {
     form_request.execution_mode = parse_execution_mode(request);
     form_request.default_input = serde_json::json!({
         "graphName": graph_name,
+        "outputGraphName": output_graph_name,
         "databaseId": request.get("databaseId").cloned().unwrap_or(Value::Null),
         "user": request.get("user").cloned().unwrap_or(Value::Null),
         "projectionId": request.get("projectionId").cloned().unwrap_or(Value::Null),
@@ -448,6 +449,11 @@ fn handle_form_eval(request: &Value) -> Value {
         }
     };
 
+    let persisted_output_graph = print
+        .task_job_receipt
+        .as_ref()
+        .and_then(|receipt| receipt.persisted_graph.as_deref())
+        .is_some_and(|persisted| output_graph_name.as_deref() == Some(persisted));
     let (node_count, relationship_count) = ctx
         .catalog
         .get(&graph_name)
@@ -475,7 +481,7 @@ fn handle_form_eval(request: &Value) -> Value {
         serde_json::json!({
             "graphName": graph_name,
             "outputGraphName": output_graph_name,
-            "persistedOutputGraph": false,
+            "persistedOutputGraph": persisted_output_graph,
             "operator": "form_server.run",
             "nodeCount": node_count,
             "relationshipCount": relationship_count,

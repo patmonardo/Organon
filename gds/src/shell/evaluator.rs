@@ -5,7 +5,8 @@
 //! replaces the current graph for the calls after it, while the graph the
 //! stage began with is never changed. Under a Task context the evaluator
 //! reports each call's outcome to the daemon's ledger and keeps nothing of its
-//! own between calls.
+//! own between calls. Which stage it works in is its caller's business;
+//! GraphFrame drives the stages of graph work.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
@@ -16,17 +17,14 @@ use serde_json::{Map, Value};
 
 use super::component::ShellComponentKind;
 use super::plan::{ShellCall, ShellPlan};
-use crate::collections::graphframe::GraphExecutionIntent;
 use crate::procedures::pipelines::{
     shared_in_memory_pipeline_catalog, shared_pipeline_model_store, AnyMap, PipelineApplications,
     PipelineModelStore, PipelineRepository,
 };
 use crate::projection::eval::algorithm::{algorithm, ExecutionMode};
 use crate::projection::eval::pipeline::PipelineCatalog;
-use crate::projection::Orientation;
-use crate::task::evaluator::{TaskEvaluator, TaskExecutionContext};
+use crate::task::evaluator::TaskExecutionContext;
 use crate::task::ledger::{TaskCallOutcome, TaskObservation};
-use crate::task::runtime::TaskFrameKind;
 use crate::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
 use crate::types::graph_store::DefaultGraphStore;
 use crate::types::user::User;
@@ -38,9 +36,6 @@ const PIPELINE_GRAPH: &str = "shell";
 pub enum ShellError {
     #[error("Shell evaluation was canceled")]
     Canceled,
-
-    #[error("selected GraphFrame views require a GraphStore view adapter")]
-    SelectedViewUnsupported,
 
     #[error("{component} configuration: {message}")]
     Configuration {
@@ -59,7 +54,6 @@ impl ShellError {
     pub fn classification(&self) -> &'static str {
         match self {
             Self::Canceled => "cancellation",
-            Self::SelectedViewUnsupported => "objective",
             Self::Configuration { .. } => "configuration",
             Self::Execution { .. } => "execution",
         }
@@ -142,6 +136,17 @@ impl ShellEvaluator {
         graph: Arc<DefaultGraphStore>,
     ) -> Result<ShellRun, ShellError> {
         self.evaluate(plan, graph, None)
+    }
+
+    /// Run a plan as the work of a Task stage, reporting every call's outcome
+    /// to the stage's context. The caller opens and closes the stage.
+    pub fn run_observed(
+        &self,
+        plan: &ShellPlan,
+        graph: Arc<DefaultGraphStore>,
+        context: &TaskExecutionContext<'_>,
+    ) -> Result<ShellRun, ShellError> {
+        self.evaluate(plan, graph, Some(context))
     }
 
     /// Check a call's configuration without running it.
@@ -353,56 +358,9 @@ fn describe(output: &Value, mutated: bool) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(", "))
 }
 
-/// The stage a Shell plan runs as: the workflow's compute stage when it has
-/// one, otherwise its first stage.
-fn compute_stage(context: &TaskExecutionContext<'_>) -> String {
-    let stages = context.spec().workflow().frames();
-    stages
-        .iter()
-        .find(|stage| stage.image_spec().kind() == TaskFrameKind::GraphAlgorithm)
-        .or_else(|| stages.first())
-        .map(|stage| stage.pipeline().to_string())
-        .unwrap_or_else(|| "shell".to_string())
-}
-
-impl TaskEvaluator<GraphExecutionIntent> for ShellEvaluator {
-    type Output = ShellRun;
-    type Error = ShellError;
-
-    fn error_classification(&self, error: &Self::Error) -> &'static str {
-        error.classification()
-    }
-
-    fn evaluate(
-        &self,
-        intent: &GraphExecutionIntent,
-        context: &TaskExecutionContext<'_>,
-    ) -> Result<Self::Output, Self::Error> {
-        let view = intent.view_spec();
-        if !view.relationship_types().is_empty()
-            || !view.relationship_property_selectors().is_empty()
-            || view.orientation() != Orientation::Natural
-        {
-            return Err(ShellError::SelectedViewUnsupported);
-        }
-
-        let stage = compute_stage(context);
-        context.observe(TaskObservation::StageBegun {
-            stage: stage.clone(),
-        });
-        let result = self.evaluate(intent.program(), Arc::clone(intent.store()), Some(context));
-        context.observe(TaskObservation::StageEnded { stage });
-        result
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::graphframe::{GraphFrame, GraphProcedureExpr};
-    use crate::task::concurrency::TerminationFlag;
-    use crate::task::daemon::TaskDaemon;
-    use crate::task::job::TaskJobState;
     use crate::types::random::{RandomGraphConfig, RandomRelationshipConfig};
 
     fn graph() -> Arc<DefaultGraphStore> {
@@ -415,34 +373,6 @@ mod tests {
             })
             .unwrap(),
         )
-    }
-
-    #[test]
-    fn a_call_that_fails_its_check_leaves_every_call_unrun() {
-        let job = GraphFrame::from_store(graph())
-            .unwrap()
-            .procedure(GraphProcedureExpr::new("wcc", ExecutionMode::Stream))
-            .procedure(GraphProcedureExpr::new("dijkstra", ExecutionMode::Stream))
-            .compile_job("shell-test", 1)
-            .unwrap();
-
-        let receipt = TaskDaemon::new().run(
-            job,
-            &ShellEvaluator::new("shell-test"),
-            TerminationFlag::running_true(),
-        );
-
-        assert_eq!(receipt.state(), TaskJobState::Failed);
-        let calls = receipt.calls();
-        let wcc = calls.iter().find(|call| call.index == 0).unwrap();
-        let dijkstra = calls.iter().find(|call| call.index == 1).unwrap();
-        assert_eq!(wcc.outcome, TaskCallOutcome::Skipped);
-        assert_eq!(dijkstra.outcome, TaskCallOutcome::Failed);
-        assert!(calls.iter().all(|call| call.duration.is_none()));
-        assert!(receipt
-            .trace()
-            .iter()
-            .any(|line| line.contains("job failed (configuration)")));
     }
 
     #[test]
