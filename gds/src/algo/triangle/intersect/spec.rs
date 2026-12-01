@@ -1,9 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RelationshipIntersectConfig {
-    #[serde(alias = "max_degree")]
     pub max_degree: u64,
 }
 

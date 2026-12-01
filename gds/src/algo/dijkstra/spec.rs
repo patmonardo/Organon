@@ -30,28 +30,21 @@ use std::time::Duration;
 ///
 /// Translation of: Constructor parameters from `Dijkstra.java` (lines 118-140)
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DijkstraConfig {
     /// Source node for shortest path computation
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Target nodes (empty = all targets, single = single target, multiple = many targets)
-    #[serde(default = "Vec::new", alias = "target_nodes")]
+    #[serde(default = "Vec::new")]
     pub target_nodes: Vec<MappedNodeId>,
 
     /// Relationship property used as edge weight.
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
 
     /// Whether to track relationship IDs
-    #[serde(default = "default_false", alias = "track_relationships")]
+    #[serde(default = "default_false")]
     pub track_relationships: bool,
 
     /// Concurrency level for parallel processing
@@ -59,7 +52,7 @@ pub struct DijkstraConfig {
     pub concurrency: usize,
 
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
     /// Direction for traversal ("outgoing" or "incoming")
@@ -539,9 +532,9 @@ mod tests {
 
         // Test with valid config
         let valid_config = json!({
-            "source_node": 0,
-            "target_nodes": [5, 7],
-            "track_relationships": true,
+            "sourceNode": 0,
+            "targetNodes": [5, 7],
+            "trackRelationships": true,
             "concurrency": 4
         });
 
@@ -587,7 +580,6 @@ mod tests {
             "targetNodes": [5, 7],
             "relationshipWeightProperty": "cost",
             "trackRelationships": true,
-            "useHeuristic": false,
             "relationshipTypes": ["ROAD"],
             "direction": "incoming",
             "concurrency": 2

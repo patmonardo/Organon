@@ -13,29 +13,25 @@ use super::LabelPropComputationRuntime;
 use super::LabelPropStorageRuntime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LabelPropConfig {
     /// Number of parallel asynchronous label-update workers.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(
-        default = "default_max_iterations",
-        rename = "maxIterations",
-        alias = "max_iterations"
-    )]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: u64,
 
-    #[serde(default, rename = "nodeWeightProperty", alias = "node_weight_property")]
+    #[serde(default)]
     pub node_weight_property: Option<String>,
 
-    #[serde(default, rename = "seedProperty", alias = "seed_property")]
+    #[serde(default)]
     pub seed_property: Option<String>,
 
-    #[serde(default, alias = "relationship_weight_property")]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

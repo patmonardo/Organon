@@ -25,25 +25,22 @@ use super::Node2VecComputationRuntime;
 use super::Node2VecStorageRuntime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Node2VecConfig {
     /// Relationship types to use; empty means all.
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
     /// How many random walks to start from each `sourceNodes` entry.
     ///
     /// More walks → better coverage / stability, but more work.
-    #[serde(
-        default = "Node2VecConfig::default_walks_per_node",
-        alias = "walks_per_node"
-    )]
+    #[serde(default = "Node2VecConfig::default_walks_per_node")]
     pub walks_per_node: usize,
 
     /// Length of each walk (number of visited nodes).
     ///
     /// Longer walks capture more distant relationships, but increase training cost.
-    #[serde(default = "Node2VecConfig::default_walk_length", alias = "walk_length")]
+    #[serde(default = "Node2VecConfig::default_walk_length")]
     pub walk_length: usize,
 
     /// Return factor ($p$ in the Node2Vec paper).
@@ -51,10 +48,7 @@ pub struct Node2VecConfig {
     /// Controls how much the walk **backtracks** to the previous node.
     /// - Larger $p$ → *discourage* immediate return (less backtracking)
     /// - Smaller $p$ → *encourage* immediate return (more backtracking)
-    #[serde(
-        default = "Node2VecConfig::default_return_factor",
-        alias = "return_factor"
-    )]
+    #[serde(default = "Node2VecConfig::default_return_factor")]
     pub return_factor: f64,
 
     /// In-out factor ($q$ in the Node2Vec paper).
@@ -62,43 +56,28 @@ pub struct Node2VecConfig {
     /// Controls BFS-vs-DFS character of the walk:
     /// - $q > 1$ tends to stay close (BFS-ish)
     /// - $q < 1$ tends to explore outward (DFS-ish)
-    #[serde(
-        default = "Node2VecConfig::default_in_out_factor",
-        alias = "in_out_factor"
-    )]
+    #[serde(default = "Node2VecConfig::default_in_out_factor")]
     pub in_out_factor: f64,
 
     /// Subsampling factor for frequent nodes in the walk corpus.
     ///
     /// This is analogous to Word2Vec subsampling: it can down-weight extremely frequent
     /// nodes so they don't dominate training.
-    #[serde(
-        default = "Node2VecConfig::default_positive_sampling_factor",
-        alias = "positive_sampling_factor"
-    )]
+    #[serde(default = "Node2VecConfig::default_positive_sampling_factor")]
     pub positive_sampling_factor: f64,
 
     /// Exponent applied to the node-frequency distribution for negative sampling.
     ///
     /// Word2Vec commonly uses 0.75.
-    #[serde(
-        default = "Node2VecConfig::default_negative_sampling_exponent",
-        alias = "negative_sampling_exponent"
-    )]
+    #[serde(default = "Node2VecConfig::default_negative_sampling_exponent")]
     pub negative_sampling_exponent: f64,
 
     /// Initial SGD learning rate.
-    #[serde(
-        default = "Node2VecConfig::default_initial_learning_rate",
-        alias = "initial_learning_rate"
-    )]
+    #[serde(default = "Node2VecConfig::default_initial_learning_rate")]
     pub initial_learning_rate: f64,
 
     /// Minimum SGD learning rate (floor for decay schedule).
-    #[serde(
-        default = "Node2VecConfig::default_min_learning_rate",
-        alias = "min_learning_rate"
-    )]
+    #[serde(default = "Node2VecConfig::default_min_learning_rate")]
     pub min_learning_rate: f64,
 
     /// Number of training iterations over the walk corpus.
@@ -108,35 +87,26 @@ pub struct Node2VecConfig {
     /// Skip-gram context window size.
     ///
     /// For each position in the walk, predicts nearby nodes within this window.
-    #[serde(default = "Node2VecConfig::default_window_size", alias = "window_size")]
+    #[serde(default = "Node2VecConfig::default_window_size")]
     pub window_size: usize,
 
     /// Number of negative samples per positive (center, context) pair.
-    #[serde(
-        default = "Node2VecConfig::default_negative_sampling_rate",
-        alias = "negative_sampling_rate"
-    )]
+    #[serde(default = "Node2VecConfig::default_negative_sampling_rate")]
     pub negative_sampling_rate: usize,
 
     /// Size of the embedding vector per node.
-    #[serde(
-        default = "Node2VecConfig::default_embedding_dimension",
-        alias = "embedding_dimension"
-    )]
+    #[serde(default = "Node2VecConfig::default_embedding_dimension")]
     pub embedding_dimension: usize,
 
     /// Embedding initialization strategy.
-    #[serde(
-        default = "Node2VecConfig::default_embedding_initializer",
-        alias = "embedding_initializer"
-    )]
+    #[serde(default = "Node2VecConfig::default_embedding_initializer")]
     pub embedding_initializer: EmbeddingInitializerConfig,
 
     /// Optional subset of nodes to start walks from.
     ///
     /// When empty/not provided, walks start from **all** nodes.
     /// When non-empty, only those nodes seed walks (useful for sampling or debugging).
-    #[serde(default, alias = "source_nodes")]
+    #[serde(default)]
     pub source_nodes: Vec<i64>,
 
     /// Concurrency for walk generation + training.
@@ -146,14 +116,11 @@ pub struct Node2VecConfig {
     /// Controls how often termination is checked during walk generation.
     ///
     /// Larger values reduce overhead; smaller values make cancellation more responsive.
-    #[serde(
-        default = "Node2VecConfig::default_walk_buffer_size",
-        alias = "walk_buffer_size"
-    )]
+    #[serde(default = "Node2VecConfig::default_walk_buffer_size")]
     pub walk_buffer_size: usize,
 
     /// Optional random seed for determinism.
-    #[serde(default, alias = "random_seed")]
+    #[serde(default)]
     pub random_seed: Option<u64>,
 }
 

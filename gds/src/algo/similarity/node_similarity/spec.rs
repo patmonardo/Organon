@@ -16,27 +16,22 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NodeSimilarityConfig {
-    #[serde(default = "default_metric", alias = "similarity_metric")]
+    #[serde(default = "default_metric")]
     pub similarity_metric: NodeSimilarityMetric,
-    #[serde(default = "default_cutoff", alias = "similarity_cutoff")]
+    #[serde(default = "default_cutoff")]
     pub similarity_cutoff: f64,
-    #[serde(default = "default_top_k", alias = "top_k")]
+    #[serde(default = "default_top_k")]
     pub top_k: usize,
-    #[serde(default = "default_top_n", alias = "top_n")]
+    #[serde(default = "default_top_n")]
     pub top_n: usize,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
 
-    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

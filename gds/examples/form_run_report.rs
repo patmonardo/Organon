@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut request = FormRequest::new(program, "report-lesson");
     request.default_input = json!({"graphName": "citations"});
     request.op_inputs = HashMap::from([
-        ("pagerank".into(), json!({"max_iterations": 20})),
+        ("pagerank".into(), json!({"maxIterations": 20})),
         ("wcc".into(), json!({"mode": "stats"})),
     ]);
 

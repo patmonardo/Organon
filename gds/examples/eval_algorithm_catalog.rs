@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let pagerank = algorithm("pagerank").ok_or("pagerank is cataloged")?;
     // One worker keeps the summation order, and so every bit, the same.
-    let config = json!({"max_iterations": 30, "damping_factor": 0.85, "concurrency": 1});
+    let config = json!({"maxIterations": 30, "dampingFactor": 0.85, "concurrency": 1});
     pagerank.check(&config)?;
     let by_name = pagerank.run(&graph, &config, ExecutionMode::Stream)?;
     let by_name: PageRankResult = serde_json::from_value(by_name.output)?;

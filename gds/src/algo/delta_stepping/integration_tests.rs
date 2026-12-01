@@ -34,8 +34,8 @@ fn test_delta_stepping_config_validation() {
 
     // Test valid configuration
     let valid_config = json!({
-        "source_node": 0,
-        "weight_property": "weight",
+        "sourceNode": 0,
+        "relationshipWeightProperty": "weight",
         "delta": 1.0,
         "concurrency": 4
     });
@@ -224,7 +224,7 @@ fn test_delta_stepping_with_executor() {
     let mut algorithm = DELTA_STEPPINGAlgorithmSpec::new("test_graph".to_string());
 
     let config = json!({
-        "source_node": 0,
+        "sourceNode": 0,
         "delta": 1.0,
         "concurrency": 4
     });

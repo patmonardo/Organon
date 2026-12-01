@@ -144,7 +144,7 @@ impl ProcedureExecutor {
         // parameters, so the caller's configuration is kept for the mode
         // parameters (`mutateProperty`, `nodeLabels`) a mutation reads.
         let mode_config = config.clone();
-        let config = algorithm.parse_config(&config)?;
+        let config = algorithm.parse_config(&super::catalog::algorithm_settings(&config))?;
 
         self.context
             .log(LogLevel::Debug, &format!("Config parsed: {}", config));

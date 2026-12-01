@@ -41,33 +41,33 @@ impl PageRankVariant {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PageRankConfig {
     #[serde(default = "default_direction")]
     pub direction: String,
 
-    #[serde(default, alias = "pageRankVariant")]
+    #[serde(default)]
     pub variant: PageRankVariant,
 
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default = "default_max_iterations", alias = "max_iterations")]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: usize,
 
     #[serde(default = "default_tolerance")]
     pub tolerance: f64,
 
-    #[serde(default = "default_damping_factor", alias = "damping_factor")]
+    #[serde(default = "default_damping_factor")]
     pub damping_factor: f64,
 
-    #[serde(default, alias = "source_nodes")]
+    #[serde(default)]
     pub source_nodes: Option<Vec<u64>>,
 
-    #[serde(default, alias = "relationship_weight_property")]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

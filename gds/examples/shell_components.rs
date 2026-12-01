@@ -56,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .finish()
             .call(component, ExecutionMode::Stream)?
             .with(key, value)
-            .with("node_property", "score")
+            .with("nodeProperty", "score")
             .finish();
         let error = shell.run(&plan, Arc::clone(&graph)).unwrap_err();
         assert_eq!(error.classification(), "configuration");

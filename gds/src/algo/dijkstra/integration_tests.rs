@@ -43,9 +43,9 @@ fn test_dijkstra_config_validation() {
 
     // Test valid configuration
     let valid_config = json!({
-        "source_node": 0,
-        "target_nodes": [5, 7],
-        "track_relationships": true,
+        "sourceNode": 0,
+        "targetNodes": [5, 7],
+        "trackRelationships": true,
         "concurrency": 4
     });
 
@@ -203,7 +203,6 @@ fn test_dijkstra_config_accepts_java_aliases() {
         "targetNodes": [5, 7],
         "relationshipWeightProperty": "cost",
         "trackRelationships": true,
-        "useHeuristic": false,
         "relationshipTypes": ["ROAD"],
         "direction": "both",
         "concurrency": 4
@@ -227,8 +226,7 @@ fn test_dijkstra_algorithm_spec_parses_and_validates_config() {
             "sourceNode": 0,
             "targetNodes": [5],
             "trackRelationships": true,
-            "concurrency": 4,
-            "useHeuristic": false
+            "concurrency": 4
         }))
         .unwrap();
     let config: DijkstraConfig = serde_json::from_value(parsed).unwrap();
@@ -244,7 +242,6 @@ fn test_dijkstra_algorithm_spec_parses_and_validates_config() {
             "targetNodes": [5],
             "trackRelationships": false,
             "concurrency": 4,
-            "useHeuristic": false,
             "direction": "sideways"
         }))
         .unwrap_err();
@@ -322,9 +319,9 @@ fn test_dijkstra_with_executor() {
     let mut algorithm = DIJKSTRAAlgorithmSpec::new("test_graph".to_string());
 
     let config = json!({
-        "source_node": 0,
-        "target_nodes": [5, 7],
-        "track_relationships": true,
+        "sourceNode": 0,
+        "targetNodes": [5, 7],
+        "trackRelationships": true,
         "concurrency": 4
     });
 

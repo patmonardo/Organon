@@ -27,18 +27,17 @@ use std::time::Duration;
 ///
 /// Translation of: Constructor parameters from `BellmanFord.java` (lines 55-69)
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BellmanFordConfig {
     /// Source node for shortest path computation
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Whether to track negative cycles
-    #[serde(default = "default_true", alias = "track_negative_cycles")]
+    #[serde(default = "default_true")]
     pub track_negative_cycles: bool,
 
     /// Whether to track shortest paths
-    #[serde(default = "default_true", alias = "track_paths")]
+    #[serde(default = "default_true")]
     pub track_paths: bool,
 
     /// Concurrency level for parallel processing
@@ -47,16 +46,10 @@ pub struct BellmanFordConfig {
 
     /// Relationship property used as edge weight. Absent means unweighted:
     /// every relationship costs 1.0.
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "BellmanDirection::default_as_str")]
@@ -472,9 +465,9 @@ mod tests {
 
         // Test with valid config
         let valid_config = json!({
-            "source_node": 0,
-            "track_negative_cycles": true,
-            "track_paths": true,
+            "sourceNode": 0,
+            "trackNegativeCycles": true,
+            "trackPaths": true,
             "concurrency": 4
         });
 

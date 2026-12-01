@@ -54,6 +54,23 @@ JSON is the configuration the run uses and its receipts record.
   snake spelling of each key parses to the same configuration. A new algorithm that
   drifts fails it.
 
+### Then, the same day: strict, one name per setting
+
+At the user's direction ("no backward compat unless needed"), the snake_case aliases
+went too. Every algorithm config is `deny_unknown_fields`: one camelCase name per
+setting, any other spelling refused with serde's "unknown field `x`, expected one
+of ..." message. 249 aliases removed. Where a setting had a real alternative name,
+GDS's name won: `relationshipWeightProperty`, KNN `topK`, spanning tree
+`sourceNode`, closeness `useWassermanFaust`. The executor and the catalog strip the
+mode parameters (`mutateProperty`, `nodeLabels`, `writeProperty`,
+`catalog::algorithm_settings`) before parsing, and the catalog's key-probing code is
+gone: serde does that job now. The convention test asserts snake spellings are
+refused.
+
+Still open: the application dispatchers (`applications/algorithms/*`) read request
+keys by hand with their own aliases and defaults; they should parse into the spec's
+config instead.
+
 ## 4. For the Config upgrade
 
 Recommended shape, in order of how much it decides for users:
@@ -61,9 +78,7 @@ Recommended shape, in order of how much it decides for users:
 1. **One declaration per setting.** A config struct is the single source of truth:
    camelCase key, type, default (or required), and its rule. No struct-level
    `serde(default)`; required settings have no default and fail as "missing field".
-2. **Drop the snake_case aliases** once callers (tests, examples, the Dataset tests,
-   TS clients) use camelCase. The convention test then also asserts the snake
-   spelling is *refused*.
+2. **Done:** snake_case aliases dropped, configs strict (see section 3).
 3. **Declare the shared settings once.** `concurrency`, `relationshipTypes`,
    `nodeLabels`, `relationshipWeightProperty`, `randomSeed`, `maxIterations`,
    `tolerance` recur in most configs with different defaults and docs. A small set of

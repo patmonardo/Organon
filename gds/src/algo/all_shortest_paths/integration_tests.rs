@@ -28,10 +28,10 @@ mod tests {
 
         // Test config parsing
         let config_input = json!({
-            "algorithm_type": "Unweighted",
+            "algorithmType": "Unweighted",
             "concurrency": 4,
-            "stream_results": true,
-            "max_results": null
+            "streamResults": true,
+            "maxResults": null
         });
 
         let parsed_config = algorithm.parse_config(&config_input);
@@ -110,10 +110,10 @@ mod tests {
         assert_eq!(config.weight_property, None);
 
         let invalid_config = json!({
-            "algorithm_type": "Unweighted",
+            "algorithmType": "Unweighted",
             "concurrency": 0,
-            "stream_results": true,
-            "max_results": null
+            "streamResults": true,
+            "maxResults": null
         });
 
         let error = algorithm.parse_config(&invalid_config).unwrap_err();
@@ -133,10 +133,10 @@ mod tests {
 
         // Create config
         let config = json!({
-            "algorithm_type": "Unweighted",
+            "algorithmType": "Unweighted",
             "concurrency": 2,
-            "stream_results": true,
-            "max_results": 100
+            "streamResults": true,
+            "maxResults": 100
         });
 
         // Execute the algorithm through the executor!
@@ -186,10 +186,10 @@ mod tests {
 
         // Test that validation works
         let config = json!({
-            "algorithm_type": "Unweighted",
+            "algorithmType": "Unweighted",
             "concurrency": 4,
-            "stream_results": true,
-            "max_results": null
+            "streamResults": true,
+            "maxResults": null
         });
         assert!(validation.validate_before_load(&config).is_ok());
 

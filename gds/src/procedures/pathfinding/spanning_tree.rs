@@ -449,11 +449,11 @@ mod tests {
         let facade = SpanningTreeFacade::from_spec_json(
             store,
             &serde_json::json!({
-                "startNodeId": 0,
+                "sourceNode": 0,
                 "computeMinimum": false,
                 "concurrency": 2,
                 "relationshipTypes": ["REL"],
-                "weightProperty": "weight",
+                "relationshipWeightProperty": "weight",
                 "direction": "undirected"
             }),
         )

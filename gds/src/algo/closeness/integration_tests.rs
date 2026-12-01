@@ -147,12 +147,12 @@ mod tests {
 
         assert!(config.wasserman_faust);
 
-        let short_alias: crate::algo::closeness::ClosenessCentralityConfig =
-            serde_json::from_value(serde_json::json!({
-                "useWasserman": true
-            }))
-            .unwrap();
-
-        assert!(short_alias.wasserman_faust);
+        // One name per setting: other spellings are refused.
+        assert!(
+            serde_json::from_value::<crate::algo::closeness::ClosenessCentralityConfig>(
+                serde_json::json!({"useWasserman": true})
+            )
+            .is_err()
+        );
     }
 }

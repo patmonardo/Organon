@@ -77,23 +77,14 @@ where
     }
 
     fn parse(&self, config: &Value) -> Result<Value, ExecutorError> {
-        Ok(A::for_graph(String::new()).parse_config(config)?)
+        Ok(A::for_graph(String::new()).parse_config(&algorithm_settings(config))?)
     }
 
     fn check(&self, config: &Value) -> Result<(), ExecutorError> {
         let spec = A::for_graph(String::new());
-        let parsed = spec.parse_config(config)?;
+        let parsed = spec.parse_config(&algorithm_settings(config))?;
         spec.validation_config(&ExecutionContext::new("shell"))
             .validate_before_load(&parsed)?;
-        if let Value::Object(input) = config {
-            if let Some(key) = unread_key(&spec, input, &parsed) {
-                return Err(super::ConfigError::InvalidValue {
-                    param: key.clone(),
-                    message: format!("{} does not read `{key}`", A::NAME),
-                }
-                .into());
-            }
-        }
         Ok(())
     }
 
@@ -120,49 +111,23 @@ where
     }
 }
 
-/// Parameters a mutation reads from the caller's configuration rather than
-/// from the parsed algorithm configuration.
-const MODE_PARAMETERS: &[&str] = &["mutateProperty", "nodeLabels", "writeProperty"];
+/// Parameters a mode reads from the caller's configuration rather than from
+/// the algorithm's own configuration.
+pub const MODE_PARAMETERS: &[&str] = &["mutateProperty", "nodeLabels", "writeProperty"];
 
-/// The first configuration key the spec does not read, if any.
-///
-/// Parsing fills defaults and drops keys it does not know, so an unknown key
-/// would otherwise pass in silence. A key matching a parsed field name, up to
-/// case and underscores, is read. Any other key is probed: it is read if
-/// removing it, or setting it to `null` or to a probe string, changes the
-/// parse. This accepts aliases such as `topK` for `k`.
-fn unread_key<A: AlgorithmSpec>(
-    spec: &A,
-    input: &serde_json::Map<String, Value>,
-    parsed: &Value,
-) -> Option<String> {
-    let normalize = |key: &str| key.replace('_', "").to_ascii_lowercase();
-    let fields = parsed
-        .as_object()
-        .map(|fields| fields.keys().map(|key| normalize(key)).collect::<Vec<_>>())
-        .unwrap_or_default();
-    input
-        .keys()
-        .filter(|key| !MODE_PARAMETERS.contains(&key.as_str()))
-        .filter(|key| !fields.contains(&normalize(key)))
-        .find(|key| {
-            let probe = |value: Option<Value>| {
-                let mut probed = input.clone();
-                match value {
-                    Some(value) => probed.insert((*key).clone(), value),
-                    None => probed.remove(*key),
-                };
-                spec.parse_config(&Value::Object(probed)).ok()
-            };
-            [
-                None,
-                Some(Value::Null),
-                Some(Value::from("__organon_probe__")),
-            ]
-            .into_iter()
-            .all(|value| probe(value).as_ref() == Some(parsed))
-        })
-        .cloned()
+/// The caller's configuration without its mode parameters: the settings the
+/// algorithm's configuration declares. Algorithm configurations refuse any
+/// key they do not declare.
+pub fn algorithm_settings(config: &Value) -> Value {
+    match config {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(key, _)| !MODE_PARAMETERS.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
 }
 
 macro_rules! algorithm_catalog {
@@ -304,26 +269,29 @@ mod tests {
         assert!(error.to_string().contains("sourceNode"));
         assert!(algorithm("pagerank")
             .unwrap()
-            .check(&serde_json::json!({"max_iterations": 5}))
+            .check(&serde_json::json!({"maxIterations": 5}))
             .is_ok());
     }
 
     #[test]
-    fn check_refuses_a_key_the_spec_would_ignore() {
+    fn check_refuses_a_key_the_spec_does_not_declare() {
         let knn = algorithm("knn").unwrap();
-        let error = knn
-            .check(&serde_json::json!({"node_property": "rank", "top_k": 1}))
-            .unwrap_err();
-        assert!(error.to_string().contains("knn does not read `top_k`"));
-
-        // Aliases are read, even when their value equals the default.
-        for config in [
-            serde_json::json!({"nodeProperty": "rank", "topK": 1}),
-            serde_json::json!({"nodeProperty": "rank", "topK": 10}),
-            serde_json::json!({"node_property": "rank", "k": 1, "mutateProperty": "similar"}),
+        for (config, key) in [
+            (
+                serde_json::json!({"nodeProperty": "rank", "top_k": 1}),
+                "top_k",
+            ),
+            (serde_json::json!({"nodeProperty": "rank", "k": 1}), "`k`"),
         ] {
-            assert!(knn.check(&config).is_ok(), "{config}");
+            let error = knn.check(&config).unwrap_err();
+            assert!(error.to_string().contains(key), "{error}");
         }
+        // Mode parameters are not the algorithm's settings and pass through.
+        assert!(knn
+            .check(
+                &serde_json::json!({"nodeProperty": "rank", "topK": 1, "mutateProperty": "similar"})
+            )
+            .is_ok());
     }
 
     /// A chain a -> b -> c -> d projected from Dataset tables, with no weight
@@ -389,7 +357,7 @@ mod tests {
             .unwrap()
             .run(
                 &graph,
-                &serde_json::json!({"source_node": 0, "target_nodes": [3], "weightProperty": "cost"}),
+                &serde_json::json!({"sourceNode": 0, "targetNodes": [3], "relationshipWeightProperty": "cost"}),
                 ExecutionMode::Stream,
             )
             .unwrap_err();
@@ -533,9 +501,9 @@ mod tests {
                     .run(
                         &graph,
                         &serde_json::json!({
-                            "algorithm_type": "Unweighted",
+                            "algorithmType": "Unweighted",
                             "concurrency": 1,
-                            "stream_results": stream_results,
+                            "streamResults": stream_results,
                             "direction": direction,
                         }),
                         ExecutionMode::Stream,
@@ -576,10 +544,10 @@ mod tests {
         let graph = graph();
         let config = |delta: f64| {
             serde_json::json!({
-                "source_node": 0,
+                "sourceNode": 0,
                 "delta": delta,
                 "concurrency": 1,
-                "weightProperty": "weight",
+                "relationshipWeightProperty": "weight",
             })
         };
         let entry = algorithm("delta_stepping").unwrap();
@@ -769,11 +737,11 @@ mod tests {
         }
     }
 
-    /// Configuration keys are camelCase. Every cataloged algorithm's parsed
-    /// configuration, as receipts record it, uses camelCase keys, and the
-    /// snake_case spelling of each key is still accepted.
+    /// Configuration keys are camelCase, one name per setting. Every
+    /// cataloged algorithm's parsed configuration, as receipts record it,
+    /// uses camelCase keys, and any other spelling of a key is refused.
     #[test]
-    fn configuration_keys_are_camel_case() {
+    fn configuration_keys_are_camel_case_and_strict() {
         let snake = |key: &str| {
             let mut out = String::new();
             for ch in key.chars() {
@@ -786,35 +754,36 @@ mod tests {
             }
             out
         };
-        let mut checked = 0;
         for entry in algorithms() {
-            // Configurations that need a setting have nothing to parse from {}.
-            let parsed = parse_of(*entry, &required_settings(entry.name()))
-                .unwrap_or_else(|| panic!("{} does not parse its required settings", entry.name()));
+            let parsed = entry
+                .parse(&required_settings(entry.name()))
+                .unwrap_or_else(|error| panic!("{}: {error}", entry.name()));
             for (key, value) in parsed.as_object().unwrap() {
                 assert!(
                     !key.contains('_'),
                     "{}: configuration key `{key}` is not camelCase",
                     entry.name()
                 );
-                if value.is_null() || snake(key) == *key {
+                if snake(key) == *key {
                     continue;
                 }
-                // The snake_case spelling with the same value parses to the same config.
                 let mut spelled = parsed.as_object().unwrap().clone();
                 spelled.remove(key);
                 spelled.insert(snake(key), value.clone());
-                assert_eq!(
-                    parse_of(*entry, &serde_json::Value::Object(spelled)).as_ref(),
-                    Some(&parsed),
-                    "{}: `{}` is not accepted for `{key}`",
-                    entry.name(),
-                    snake(key)
+                let error = entry
+                    .parse(&serde_json::Value::Object(spelled))
+                    .expect_err(&format!(
+                        "{}: `{}` should be refused",
+                        entry.name(),
+                        snake(key)
+                    ));
+                assert!(
+                    error.to_string().contains(&snake(key)),
+                    "{}: {error}",
+                    entry.name()
                 );
             }
-            checked += 1;
         }
-        assert_eq!(checked, algorithms().len());
     }
 
     /// The settings an algorithm cannot run without, in canonical spelling.
@@ -826,7 +795,7 @@ mod tests {
             }
             "bellman_ford" | "delta_stepping" | "dijkstra" => json!({"sourceNode": 0}),
             "yens" => json!({"sourceNode": 0, "targetNode": 1}),
-            "spanning_tree" => json!({"startNodeId": 0}),
+            "spanning_tree" => json!({"sourceNode": 0}),
             "conductance" | "modularity" => json!({"communityProperty": "community"}),
             "indirect_exposure" => json!({"sanctionedProperty": "sanctioned"}),
             "kmeans" | "knn" | "filteredknn" => json!({"nodeProperty": "features"}),
@@ -838,12 +807,5 @@ mod tests {
             "collapse_path" => json!({"pathTemplates": [["R", "R"]]}),
             _ => json!({}),
         }
-    }
-
-    fn parse_of(
-        entry: &dyn AlgorithmEntry,
-        config: &serde_json::Value,
-    ) -> Option<serde_json::Value> {
-        entry.parse(config).ok()
     }
 }

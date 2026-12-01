@@ -7,21 +7,16 @@ use std::time::Duration;
 
 /// Configuration for Steiner Tree algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SteinerTreeConfig {
     /// Source node from which to start the tree
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Terminal nodes that must be included in the tree
-    #[serde(alias = "target_nodes")]
     pub target_nodes: Vec<MappedNodeId>,
 
     /// Optional relationship weight property
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        alias = "relationship_weight_property"
-    )]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub relationship_weight_property: Option<String>,
 
     /// Delta parameter for delta-stepping optimization (default: 1.0)
@@ -33,7 +28,7 @@ pub struct SteinerTreeConfig {
     ///
     /// Note: pruning of non-terminal leaves is always applied; this flag only
     /// controls optional rerouting/post-optimizations.
-    #[serde(default = "default_apply_rerouting", alias = "apply_rerouting")]
+    #[serde(default = "default_apply_rerouting")]
     pub apply_rerouting: bool,
 }
 

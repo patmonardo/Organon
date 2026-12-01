@@ -10,14 +10,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct KSpanningTreeConfig {
     /// Source node to start spanning tree from
-    #[serde(
-        alias = "sourceNodeId",
-        alias = "source_node_id",
-        alias = "source_node"
-    )]
     pub source_node: MappedNodeId,
     /// Number of spanning trees to create (k)
     pub k: u64,
@@ -26,10 +21,7 @@ pub struct KSpanningTreeConfig {
     /// Optional relationship weight property
     #[serde(
         rename = "relationshipWeightProperty",
-        default = "default_weight_property",
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
+        default = "default_weight_property"
     )]
     pub weight_property: Option<String>,
 }

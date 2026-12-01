@@ -70,7 +70,7 @@ fn main() -> lesson::ExampleResult {
     for _ in 0..6 {
         plan = plan.procedure(
             GraphProcedureExpr::new("pagerank", ExecutionMode::Stats)
-                .with_input("max_iterations", 200)
+                .with_input("maxIterations", 200)
                 .with_input("tolerance", 1e-300),
         );
     }

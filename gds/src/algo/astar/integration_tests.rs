@@ -35,11 +35,11 @@ fn test_astar_execution_modes() {
 #[test]
 fn test_astar_config_validation() {
     let config_input = r#"{
-        "source_node": 0,
-        "target_node": 1,
-        "weight_property": "weight",
-        "latitude_property": "latitude",
-        "longitude_property": "longitude",
+        "sourceNode": 0,
+        "targetNode": 1,
+        "relationshipWeightProperty": "weight",
+        "latitudeProperty": "latitude",
+        "longitudeProperty": "longitude",
         "concurrency": 4
     }"#;
 
@@ -48,11 +48,11 @@ fn test_astar_config_validation() {
 
     // Test invalid config
     let invalid_config_input = r#"{
-        "source_node": 0,
-        "target_node": 1,
-        "weight_property": "",
-        "latitude_property": "",
-        "longitude_property": "longitude",
+        "sourceNode": 0,
+        "targetNode": 1,
+        "relationshipWeightProperty": "",
+        "latitudeProperty": "",
+        "longitudeProperty": "longitude",
         "concurrency": 0
     }"#;
 
@@ -151,10 +151,10 @@ fn test_astar_with_executor() {
 
     let mut algorithm = ASTARAlgorithmSpec::new("test_graph".to_string());
     let config = json!({
-        "source_node": 0,
-        "target_node": 1,
-        "latitude_property": "latitude",
-        "longitude_property": "longitude",
+        "sourceNode": 0,
+        "targetNode": 1,
+        "latitudeProperty": "latitude",
+        "longitudeProperty": "longitude",
         "concurrency": 4
     });
 
@@ -301,10 +301,10 @@ fn test_astar_algorithm_completeness() {
     let exec_result = executor.compute(
         &mut spec,
         &json!({
-            "source_node": 0,
-            "target_node": 1,
-            "latitude_property": "latitude",
-            "longitude_property": "longitude",
+            "sourceNode": 0,
+            "targetNode": 1,
+            "latitudeProperty": "latitude",
+            "longitudeProperty": "longitude",
             "concurrency": 4
         }),
     );

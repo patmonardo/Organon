@@ -29,34 +29,26 @@ use std::time::Duration;
 /// Translation of: `ShortestPathYensBaseConfig.java`
 /// This defines the parameters for Yen's K-shortest paths algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct YensConfig {
     /// Source node for path finding
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
     /// Target node for path finding
-    #[serde(alias = "target_node")]
     pub target_node: MappedNodeId,
     /// Number of shortest paths to find (K)
     #[serde(default = "default_k")]
     pub k: usize,
     /// Property name for relationship weights
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "YensConfig::default_direction")]
     pub direction: String,
     /// Whether to track relationships
-    #[serde(default = "default_false", alias = "track_relationships")]
+    #[serde(default = "default_false")]
     pub track_relationships: bool,
     /// Concurrency level for parallel processing
     #[serde(default = "default_concurrency")]
@@ -558,10 +550,10 @@ mod tests {
     fn test_yens_config_validation_integration() {
         let spec = YENSAlgorithmSpec::new("test_graph".to_string());
         let valid_config = json!({
-            "source_node": 0,
-            "target_node": 3,
+            "sourceNode": 0,
+            "targetNode": 3,
             "k": 5,
-            "track_relationships": true,
+            "trackRelationships": true,
             "concurrency": 4
         });
 

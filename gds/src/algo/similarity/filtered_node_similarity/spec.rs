@@ -15,25 +15,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FilteredNodeSimilarityConfig {
     #[serde(flatten)]
     pub similarity: NodeSimilarityConfig,
 
-    #[serde(
-        default,
-        rename = "sourceNodeLabels",
-        alias = "source_node_labels",
-        alias = "source_labels"
-    )]
+    #[serde(default, rename = "sourceNodeLabels")]
     pub source_labels: Vec<NodeLabel>,
 
-    #[serde(
-        default,
-        rename = "targetNodeLabels",
-        alias = "target_node_labels",
-        alias = "target_labels"
-    )]
+    #[serde(default, rename = "targetNodeLabels")]
     pub target_labels: Vec<NodeLabel>,
 }
 

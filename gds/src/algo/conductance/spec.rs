@@ -17,30 +17,25 @@ use std::time::Duration;
 ///
 /// Java parity reference: `ConductanceParameters` / `ConductanceConfigTransformer`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConductanceConfig {
     /// Concurrency used for relationship counting.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Minimum batch size for degree partitioning.
-    #[serde(default = "default_min_batch_size", alias = "min_batch_size")]
+    #[serde(default = "default_min_batch_size")]
     pub min_batch_size: usize,
 
     /// Selects the same named weight column on each selected relationship type.
-    #[serde(
-        default,
-        rename = "relationshipWeightProperty",
-        alias = "relationship_weight_property"
-    )]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
     /// Node property key storing community IDs (non-negative long values).
     /// Required.
-    #[serde(alias = "community_property")]
     pub community_property: String,
 }
 

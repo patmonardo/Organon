@@ -43,8 +43,8 @@ pub fn chain() -> ExampleResult<GraphStoreProjection> {
 
 pub fn bfs(source: MappedNodeId) -> GraphProcedureExpr {
     GraphProcedureExpr::new("bfs", ExecutionMode::Stream)
-        .with_input("source_node", source.get())
-        .with_input("track_paths", true)
+        .with_input("sourceNode", source.get())
+        .with_input("trackPaths", true)
 }
 
 pub fn traversal_frame(

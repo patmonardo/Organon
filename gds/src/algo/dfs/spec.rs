@@ -27,19 +27,19 @@ use std::time::Duration;
 /// Translation of: `DFSConfig.java` (lines 32-75)
 /// This defines the parameters for DFS traversal
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DfsConfig {
     /// Source node for DFS traversal
-    #[serde(default, alias = "source_node")]
+    #[serde(default)]
     pub source_node: MappedNodeId,
     /// Target nodes to find (empty means find all reachable)
-    #[serde(default, alias = "target_nodes")]
+    #[serde(default)]
     pub target_nodes: Vec<MappedNodeId>,
     /// Maximum depth to traverse (None means unlimited)
-    #[serde(default, alias = "max_depth")]
+    #[serde(default)]
     pub max_depth: Option<u32>,
     /// Whether to track paths during traversal
-    #[serde(default, alias = "track_paths")]
+    #[serde(default)]
     pub track_paths: bool,
     /// Concurrency level for parallel processing
     #[serde(default = "DfsConfig::default_concurrency")]
@@ -393,10 +393,10 @@ mod tests {
     fn test_dfs_config_validation_integration() {
         let spec = DFSAlgorithmSpec::new("test_graph".to_string());
         let valid_config = json!({
-            "source_node": 0,
-            "target_nodes": [1, 2],
-            "max_depth": 5,
-            "track_paths": true,
+            "sourceNode": 0,
+            "targetNodes": [1, 2],
+            "maxDepth": 5,
+            "trackPaths": true,
             "concurrency": 4
         });
 

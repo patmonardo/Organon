@@ -9,15 +9,13 @@ use serde::{Deserialize, Serialize};
 
 /// Configuration for building inverse relationship indices.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct IndexInverseConfig {
     /// Relationship types to process ("*" or empty = all types).
-    #[serde(alias = "relationship_types")]
     pub relationship_types: Vec<String>,
     /// Concurrency hint (currently unused by the sequential runtime).
     pub concurrency: usize,
     /// Target graph name for the output store.
-    #[serde(alias = "mutate_graph_name")]
     pub mutate_graph_name: String,
 }
 

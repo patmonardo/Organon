@@ -11,23 +11,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModularityOptimizationConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(
-        default = "default_min_batch_size",
-        rename = "minBatchSize",
-        alias = "min_batch_size"
-    )]
+    #[serde(default = "default_min_batch_size")]
     pub min_batch_size: usize,
 
-    #[serde(
-        default = "default_max_iterations",
-        rename = "maxIterations",
-        alias = "max_iterations"
-    )]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: usize,
 
     #[serde(default = "default_tolerance")]
@@ -37,14 +29,10 @@ pub struct ModularityOptimizationConfig {
     #[serde(default = "default_gamma")]
     pub gamma: f64,
 
-    #[serde(
-        default,
-        rename = "relationshipWeightProperty",
-        alias = "relationship_weight_property"
-    )]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

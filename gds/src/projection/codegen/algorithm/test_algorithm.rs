@@ -77,11 +77,11 @@ mod tests {
     #[test]
     fn test_pagerank_json_parsing() {
         let json = serde_json::json!({
-            "damping_factor": 0.9,
+            "dampingFactor": 0.9,
             "tolerance": 1e-5,
-            "max_iterations": 50,
-            "source_nodes": [1, 2, 3],
-            "weight_property": "weight"
+            "maxIterations": 50,
+            "sourceNodes": [1, 2, 3],
+            "relationshipWeightProperty": "weight"
         });
 
         let config: PAGERANKConfig = serde_json::from_value(json).unwrap();

@@ -9,19 +9,18 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModularityConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Node property holding each node's community id. Required.
-    #[serde(rename = "communityProperty", alias = "community_property")]
     pub community_property: String,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
-    #[serde(default, alias = "relationship_weight_property")]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 }
 

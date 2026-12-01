@@ -11,19 +11,15 @@ use crate::types::graph_store::DefaultGraphStore;
 
 /// Configuration for path-collapsing traversal.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct CollapsePathConfig {
     /// Ordered sequences of relationship-type names describing the templates to follow.
-    #[serde(alias = "path_templates")]
     pub path_templates: Vec<Vec<String>>,
     /// Relationship type name to assign to collapsed edges.
-    #[serde(alias = "mutate_relationship_type")]
     pub mutate_relationship_type: String,
     /// Target graph name for the output store.
-    #[serde(alias = "mutate_graph_name")]
     pub mutate_graph_name: String,
     /// Whether to keep self-loops (source == target) in the collapsed output.
-    #[serde(alias = "allow_self_loops")]
     pub allow_self_loops: bool,
     /// Concurrency hint; currently unused by the sequential runtime.
     pub concurrency: usize,

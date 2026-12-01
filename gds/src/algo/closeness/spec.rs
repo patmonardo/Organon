@@ -19,14 +19,9 @@ use super::ClosenessCentralityComputationRuntime;
 use super::ClosenessCentralityStorageRuntime;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClosenessCentralityConfig {
-    #[serde(
-        default,
-        alias = "useWassermanFaust",
-        alias = "useWasserman",
-        alias = "wasserman_faust"
-    )]
+    #[serde(rename = "useWassermanFaust", default)]
     pub wasserman_faust: bool,
 
     #[serde(default = "default_direction")]
@@ -35,7 +30,7 @@ pub struct ClosenessCentralityConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

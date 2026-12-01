@@ -34,9 +34,9 @@ fn test_bellman_ford_config_validation() {
 
     // Test valid configuration
     let valid_config = json!({
-        "source_node": 0,
-        "track_negative_cycles": true,
-        "track_paths": true,
+        "sourceNode": 0,
+        "trackNegativeCycles": true,
+        "trackPaths": true,
         "concurrency": 4
     });
 
@@ -202,9 +202,9 @@ fn test_bellman_ford_with_executor() {
     let mut algorithm = BELLMAN_FORDAlgorithmSpec::new("test_graph".to_string());
 
     let config = json!({
-        "source_node": 0,
-        "track_negative_cycles": true,
-        "track_paths": true,
+        "sourceNode": 0,
+        "trackNegativeCycles": true,
+        "trackPaths": true,
         "concurrency": 4
     });
 

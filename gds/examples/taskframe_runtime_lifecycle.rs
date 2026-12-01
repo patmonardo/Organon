@@ -21,17 +21,14 @@ fn main() -> lesson::ExampleResult {
     let canceled = lesson::run(frame, TerminationFlag::stop_running())?;
     let malformed = GraphFrame::from_store(projected.store())?
         .procedure(
-            GraphProcedureExpr::new("bfs", ExecutionMode::Stream).with_input("source_node", "seed"),
+            GraphProcedureExpr::new("bfs", ExecutionMode::Stream).with_input("sourceNode", "seed"),
         )
         .compile_task_frame(1)?;
     let failed = lesson::run(malformed, TerminationFlag::running_true())?;
 
     assert_eq!(succeeded.state(), TaskJobState::Succeeded);
     assert_eq!(
-        succeeded
-            .output()
-            .ok_or("missing traversal output")?
-            .len(),
+        succeeded.output().ok_or("missing traversal output")?.len(),
         1
     );
     assert_eq!(canceled.state(), TaskJobState::Canceled);

@@ -174,10 +174,10 @@ mod tests {
         let mut spec = YENSAlgorithmSpec::new("test_graph".to_string());
 
         let config = json!({
-            "source_node": 0,
-            "target_node": 3,
+            "sourceNode": 0,
+            "targetNode": 3,
             "k": 5,
-            "track_relationships": true,
+            "trackRelationships": true,
             "concurrency": 4
         });
 

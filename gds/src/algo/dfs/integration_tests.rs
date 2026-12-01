@@ -157,10 +157,10 @@ fn test_dfs_with_executor() {
     let mut algorithm = DFSAlgorithmSpec::new("test_graph".to_string());
 
     let config_input = json!({
-        "source_node": 0,
-        "target_nodes": [3],
-        "max_depth": 5,
-        "track_paths": true,
+        "sourceNode": 0,
+        "targetNodes": [3],
+        "maxDepth": 5,
+        "trackPaths": true,
         "concurrency": 4
     });
 

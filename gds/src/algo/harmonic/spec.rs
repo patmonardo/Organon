@@ -40,14 +40,14 @@ impl Default for HarmonicDirection {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HarmonicConfig {
     #[serde(default)]
     pub direction: HarmonicDirection,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

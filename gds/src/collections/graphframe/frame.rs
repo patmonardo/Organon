@@ -257,7 +257,7 @@ mod tests {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
         let plan = frame.procedure(
             GraphProcedureExpr::new("pagerank", ExecutionMode::Stream)
-                .with_input("max_iterations", 20),
+                .with_input("maxIterations", 20),
         );
 
         let shell_plan = plan
@@ -267,7 +267,7 @@ mod tests {
         assert_eq!(shell_plan.len(), 1);
         assert_eq!(shell_plan.calls()[0].component().name(), "pagerank");
         assert_eq!(shell_plan.calls()[0].mode(), ExecutionMode::Stream);
-        assert_eq!(shell_plan.calls()[0].config()["max_iterations"], 20);
+        assert_eq!(shell_plan.calls()[0].config()["maxIterations"], 20);
     }
 
     #[test]

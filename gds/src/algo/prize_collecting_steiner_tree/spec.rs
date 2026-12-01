@@ -9,17 +9,14 @@ use std::time::Duration;
 /// PCST balances edge costs against node prizes - nodes with higher prizes
 /// are more valuable to include in the tree, but connecting them has edge costs.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PCSTreeConfig {
     /// Prize value for each node (higher prize = more valuable to include)
     /// Nodes with prize 0.0 may be excluded from final tree
     pub prizes: Vec<f64>,
 
     /// Optional relationship weight property name
-    #[serde(
-        skip_serializing_if = "Option::is_none",
-        alias = "relationship_weight_property"
-    )]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub relationship_weight_property: Option<String>,
 }
 

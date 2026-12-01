@@ -11,33 +11,30 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LouvainConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default = "default_max_iterations", alias = "max_iterations")]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: usize,
 
-    #[serde(default = "default_max_levels", alias = "max_levels")]
+    #[serde(default = "default_max_levels")]
     pub max_levels: usize,
 
     #[serde(default = "default_tolerance")]
     pub tolerance: f64,
 
-    #[serde(
-        default = "default_include_intermediate_communities",
-        alias = "include_intermediate_communities"
-    )]
+    #[serde(default = "default_include_intermediate_communities")]
     pub include_intermediate_communities: bool,
 
-    #[serde(default, alias = "seed_property")]
+    #[serde(default)]
     pub seed_property: Option<String>,
 
-    #[serde(default, alias = "relationship_weight_property")]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
     #[serde(default = "default_gamma")]

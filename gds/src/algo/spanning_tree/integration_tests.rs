@@ -35,7 +35,7 @@ fn test_spanning_tree_config_validation() {
     let algorithm = SPANNING_TREEAlgorithmSpec::new("test_graph".to_string());
 
     let valid_config = json!({
-        "startNode": 2,
+        "sourceNode": 2,
         "computeMinimum": false,
         "concurrency": 1
     });
@@ -48,8 +48,8 @@ fn test_spanning_tree_config_validation() {
     assert_eq!(config.direction, "undirected");
 
     let invalid_config = json!({
-        "start_node_id": 0,
-        "compute_minimum": true,
+        "sourceNode": 0,
+        "computeMinimum": true,
         "concurrency": 0
     });
     let error = algorithm.parse_config(&invalid_config).unwrap_err();
@@ -115,8 +115,8 @@ fn test_spanning_tree_focused_macro_integration() {
 
     // Test configuration validation
     let _config = json!({
-        "start_node_id": 0,
-        "compute_minimum": true,
+        "sourceNode": 0,
+        "computeMinimum": true,
         "concurrency": 1
     });
 
@@ -183,8 +183,8 @@ fn test_spanning_tree_with_executor() {
     let mut algorithm = SPANNING_TREEAlgorithmSpec::new("test_graph".to_string());
 
     let config = json!({
-        "start_node_id": 0,
-        "compute_minimum": true,
+        "sourceNode": 0,
+        "computeMinimum": true,
         "concurrency": 1
     });
 

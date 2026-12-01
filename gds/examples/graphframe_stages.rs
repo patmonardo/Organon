@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .procedure(
             GraphProcedureExpr::new("knn", ExecutionMode::Stream)
-                .with_input("node_property", "rank")
+                .with_input("nodeProperty", "rank")
                 .with_input("topK", 1),
         )
         .persist_as("roads-ranked")

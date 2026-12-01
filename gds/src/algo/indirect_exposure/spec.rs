@@ -9,19 +9,18 @@ use serde::{Deserialize, Serialize};
 
 /// Configuration for indirect exposure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct IndirectExposureConfig {
     /// Name of the boolean/flag node property indicating sanctioned nodes
     /// (1 = sanctioned). Required.
-    #[serde(alias = "sanctioned_property")]
     pub sanctioned_property: String,
     /// Optional relationship weight property name. When given, each
     /// transfer is scaled by its relationship's weight and each node's total
     /// is its weighted out-degree; when absent, unweighted degrees are used.
-    #[serde(default, alias = "relationship_weight_property")]
+    #[serde(default)]
     pub relationship_weight_property: Option<String>,
     /// Maximum Pregel iterations (supersteps).
-    #[serde(default = "default_max_iterations", alias = "max_iterations")]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: usize,
     /// Concurrency hint for Pregel execution.
     #[serde(default = "default_concurrency")]

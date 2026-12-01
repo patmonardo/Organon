@@ -12,9 +12,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HitsConfig {
-    #[serde(default = "default_max_iterations", alias = "max_iterations")]
+    #[serde(default = "default_max_iterations")]
     pub max_iterations: usize,
 
     #[serde(default = "default_tolerance")]
@@ -23,13 +23,13 @@ pub struct HitsConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default = "default_hub_property", alias = "hub_property")]
+    #[serde(default = "default_hub_property")]
     pub hub_property: String,
 
-    #[serde(default = "default_auth_property", alias = "auth_property")]
+    #[serde(default = "default_auth_property")]
     pub auth_property: String,
 
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 
@@ -245,7 +245,7 @@ define_algorithm_spec! {
         // Hub and authority scores are written as two properties, each
         // named by `mutateProperty` followed by `hubProperty` or `authProperty`.
         let prefix = crate::projection::eval::algorithm::mutation::mutate_property(config)?;
-        let names: HitsConfig = serde_json::from_value(config.clone())
+        let names: HitsConfig = serde_json::from_value(crate::projection::eval::algorithm::algorithm_settings(config))
             .map_err(|error| AlgorithmError::Execution(error.to_string()))?;
         let hub = format!("{prefix}{}", names.hub_property);
         let authority = format!("{prefix}{}", names.auth_property);

@@ -35,10 +35,10 @@ impl Default for ScalePropertiesScaler {
 
 /// Configuration for scaling node properties.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ScalePropertiesConfig {
     /// Node property names to scale. Array properties are flattened.
-    #[serde(default, alias = "node_properties")]
+    #[serde(default)]
     pub node_properties: Vec<String>,
     /// Scaler variant to apply.
     #[serde(default)]

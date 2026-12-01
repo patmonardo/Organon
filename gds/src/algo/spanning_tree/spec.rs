@@ -23,30 +23,27 @@ use std::sync::Arc;
 ///
 /// **Translation Source**: `org.neo4j.gds.spanningtree.SpanningTreeConfig`
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpanningTreeConfig {
     /// Starting node for the spanning tree
-    #[serde(alias = "startNode", alias = "start_node", alias = "start_node_id")]
+    #[serde(rename = "sourceNode")]
     pub start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
-    #[serde(default = "default_true", alias = "compute_minimum")]
+    #[serde(default = "default_true")]
     pub compute_minimum: bool,
 
     /// Concurrency level
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 
     /// Relationship weight property to use
     #[serde(
         rename = "relationshipWeightProperty",
-        default = "SpanningTreeConfig::default_weight_property",
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
+        default = "SpanningTreeConfig::default_weight_property"
     )]
     pub weight_property: String,
 
@@ -457,7 +454,7 @@ mod tests {
     #[test]
     fn test_spanning_tree_config_java_aliases() {
         let config: SpanningTreeConfig = serde_json::from_value(json!({
-            "startNodeId": 3,
+            "sourceNode": 3,
             "computeMinimum": false,
             "concurrency": 2,
             "relationshipTypes": ["ROAD"],
@@ -527,8 +524,8 @@ mod tests {
 
         // Test valid config
         let _valid_config = json!({
-            "start_node_id": 0,
-            "compute_minimum": true,
+            "sourceNode": 0,
+            "computeMinimum": true,
             "concurrency": 1
         });
 
@@ -541,8 +538,8 @@ mod tests {
 
         // Test invalid config
         let _invalid_config = json!({
-            "start_node_id": 0,
-            "compute_minimum": true,
+            "sourceNode": 0,
+            "computeMinimum": true,
             "concurrency": 0
         });
 
@@ -563,8 +560,8 @@ mod tests {
 
         // Test configuration validation
         let _config = json!({
-            "start_node_id": 0,
-            "compute_minimum": true,
+            "sourceNode": 0,
+            "computeMinimum": true,
             "concurrency": 1
         });
 

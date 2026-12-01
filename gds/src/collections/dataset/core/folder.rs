@@ -3349,7 +3349,7 @@ mod tests {
         let similarity_spec = NodeSimilarityAlgorithmSpec::new("roads".into());
         let parsed = similarity_spec.parse_config(&serde_json::json!({
             "similarityCutoff": 0.0,
-            "weightProperty": "time",
+            "relationshipWeightProperty": "time",
         })).unwrap();
         let evaluated = similarity_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         let direct = similarity().weight_property("time".into()).stream().unwrap().next().unwrap();
@@ -3361,7 +3361,7 @@ mod tests {
         let shell: crate::algo::similarity::node_similarity::NodeSimilarityAlgorithmResult =
             shell_call("node_similarity", ExecutionMode::Stream, serde_json::json!({
                 "similarityCutoff": 0.0,
-                "weightProperty": "time",
+                "relationshipWeightProperty": "time",
             })).decode().unwrap();
         let shell_rows = &shell.similarities;
         assert_eq!(shell_rows.len(), 2);

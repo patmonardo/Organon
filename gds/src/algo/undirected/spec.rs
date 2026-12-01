@@ -49,16 +49,13 @@ impl ToUndirectedAggregations {
 
 /// Configuration for creating an undirected projection from a single relationship type.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct ToUndirectedConfig {
     /// The relationship type to symmetrize.
-    #[serde(alias = "relationship_type")]
     pub relationship_type: String,
     /// Graph name to assign to the mutated graph store.
-    #[serde(alias = "mutate_graph_name")]
     pub mutate_graph_name: String,
     /// Relationship type name to use for the undirected output.
-    #[serde(alias = "mutate_relationship_type")]
     pub mutate_relationship_type: String,
     /// Concurrency hint (currently unused by the sequential runtime).
     pub concurrency: usize,

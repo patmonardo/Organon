@@ -11,16 +11,16 @@ use std::time::Duration;
 pub const EXCLUDED_NODE_TRIANGLE_COUNT: i64 = -1;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TriangleConfig {
     /// Concurrency hint accepted for Java GDS API alignment.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Skip nodes with degree > max_degree (performance / approximation).
-    #[serde(default = "default_max_degree", alias = "max_degree")]
+    #[serde(default = "default_max_degree")]
     pub max_degree: u64,
 
-    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
 }
 

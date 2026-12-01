@@ -28,20 +28,13 @@ use std::time::Duration;
 ///
 /// Translation of: Constructor parameters from `DeltaStepping.java` (lines 86-94)
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DeltaSteppingConfig {
     /// Source node for shortest path computation
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Relationship property used as edge weight.
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
 
     /// Delta parameter for binning strategy
@@ -53,7 +46,7 @@ pub struct DeltaSteppingConfig {
     pub concurrency: usize,
 
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "DeltaDirection::default_as_str")]
@@ -467,8 +460,8 @@ mod tests {
 
         // Test with valid config
         let valid_config = json!({
-            "source_node": 0,
-            "weight_property": "cost",
+            "sourceNode": 0,
+            "relationshipWeightProperty": "cost",
             "delta": 1.0,
             "concurrency": 4
         });

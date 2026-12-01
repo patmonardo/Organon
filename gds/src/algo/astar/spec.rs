@@ -23,34 +23,24 @@ use std::time::Duration;
 ///
 /// Translation of: `org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig`
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AStarConfig {
     /// Source node ID
-    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
     /// Target node ID
-    #[serde(alias = "target_node")]
     pub target_node: MappedNodeId,
     /// Relationship property used as edge weight.
-    #[serde(
-        rename = "relationshipWeightProperty",
-        default,
-        alias = "relationship_weight_property",
-        alias = "weight_property",
-        alias = "weightProperty"
-    )]
+    #[serde(rename = "relationshipWeightProperty", default)]
     pub weight_property: Option<String>,
     /// Latitude property name
-    #[serde(alias = "latitude_property")]
     pub latitude_property: String,
     /// Longitude property name
-    #[serde(alias = "longitude_property")]
     pub longitude_property: String,
     /// Concurrency level
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationship_types")]
+    #[serde(default)]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "AStarDirection::default_as_str")]
@@ -594,11 +584,11 @@ mod tests {
     #[test]
     fn test_astar_config_validation_integration() {
         let config_input = r#"{
-            "source_node": 0,
-            "target_node": 1,
-            "weight_property": "cost",
-            "latitude_property": "lat",
-            "longitude_property": "lon",
+            "sourceNode": 0,
+            "targetNode": 1,
+            "relationshipWeightProperty": "cost",
+            "latitudeProperty": "lat",
+            "longitudeProperty": "lon",
             "concurrency": 4
         }"#;
 

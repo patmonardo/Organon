@@ -20,18 +20,16 @@ use serde::{Deserialize, Serialize};
 ///
 /// JSON field naming is Java GDS aligned (camelCase).
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GraphSageConfig {
     /// Model username
-    #[serde(alias = "model_user")]
     pub model_user: String,
 
     /// Model name
-    #[serde(alias = "model_name")]
     pub model_name: String,
 
     /// Batch size for inference
-    #[serde(default = "GraphSageConfig::default_batch_size", alias = "batch_size")]
+    #[serde(default = "GraphSageConfig::default_batch_size")]
     pub batch_size: usize,
 
     /// Concurrency level
