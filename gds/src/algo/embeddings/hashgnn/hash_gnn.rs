@@ -21,6 +21,23 @@ pub struct MinAndArgmin {
     pub arg_min: Option<usize>,
 }
 
+/// Why a HashGNN run did not produce embeddings.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum HashGnnError {
+    #[error("HashGNN was terminated")]
+    Terminated,
+    /// A feature property holds a value other than 0 or 1 and
+    /// `binarizeFeatures` was not given.
+    #[error("{0}")]
+    InvalidFeature(String),
+}
+
+impl From<TerminatedException> for HashGnnError {
+    fn from(_: TerminatedException) -> Self {
+        Self::Terminated
+    }
+}
+
 pub struct HashGNN {
     graph: Arc<dyn Graph>,
     relationship_graphs: Vec<Arc<dyn Graph>>,
@@ -46,7 +63,7 @@ impl HashGNN {
     pub fn compute(
         self,
         progress_tracker: &mut dyn ProgressTracker,
-    ) -> Result<HashGNNResult, TerminatedException> {
+    ) -> Result<HashGNNResult, HashGnnError> {
         let node_count = self.graph.node_count();
         let concurrency = self.parameters.concurrency;
         let random_seed = self.parameters.random_seed.unwrap_or(42);
@@ -98,7 +115,7 @@ impl HashGNN {
 
         for iteration in 0..self.parameters.iterations {
             if !self.termination_flag.running() {
-                return Err(TerminatedException);
+                return Err(HashGnnError::Terminated);
             }
 
             let (current_embeddings, previous_embeddings) = if iteration % 2 == 0 {
@@ -176,19 +193,19 @@ impl HashGNN {
         &self,
         partitions: &[Partition],
         random_seed: u64,
-    ) -> Result<(HugeObjectArray<Option<Arc<HugeAtomicBitSet>>>, u64), TerminatedException> {
+    ) -> Result<(HugeObjectArray<Option<Arc<HugeAtomicBitSet>>>, u64), HashGnnError> {
         // Translation note: FeatureProperties path depends on FeatureExtraction plumbing.
         if !self.parameters.feature_properties.is_empty() {
             if self.parameters.binarize_features.is_some() {
                 let cfg = self.parameters.binarize_features.clone().unwrap();
-                return super::binarize_task::BinarizeTask::compute(
+                return Ok(super::binarize_task::BinarizeTask::compute(
                     cfg,
                     Arc::clone(&self.graph),
                     partitions.to_vec(),
                     self.parameters.feature_properties.clone(),
                     random_seed,
                     &self.termination_flag,
-                );
+                )?);
             } else {
                 return super::raw_features_task::RawFeaturesTask::compute(
                     Arc::clone(&self.graph),
@@ -345,6 +362,61 @@ mod tests {
                 }
             }
             _ => panic!("expected binary embeddings"),
+        }
+    }
+
+    #[test]
+    fn a_non_binary_feature_without_binarize_is_an_error() {
+        let config = RandomGraphConfig {
+            node_count: 6,
+            node_labels: vec!["N".into()],
+            relationships: vec![RandomRelationshipConfig::new("R", 0.5)],
+            seed: Some(42),
+            ..RandomGraphConfig::default()
+        };
+        let mut store = DefaultGraphStore::random(&config).unwrap();
+        let values = DefaultLongNodePropertyValues::from_collection(
+            VecLong::from(vec![0, 1, 2, 0, 1, 0]),
+            config.node_count,
+        );
+        store
+            .add_node_property(
+                HashSet::from([NodeLabel::of("N")]),
+                "feat",
+                Arc::new(values),
+            )
+            .unwrap();
+        let graph = store.graph();
+        let params = super::super::hash_gnn_parameters::HashGNNParameters {
+            concurrency: Concurrency::of(1),
+            iterations: 1,
+            embedding_density: 4,
+            neighbor_influence: 1.0,
+            feature_properties: vec!["feat".to_string()],
+            heterogeneous: false,
+            output_dimension: None,
+            binarize_features: None,
+            generate_features: None,
+            random_seed: Some(7),
+        };
+        let relationship_graphs = vec![Graph::concurrent_view(graph.as_ref())];
+
+        let error = HashGNN::new(
+            graph,
+            relationship_graphs,
+            params,
+            TerminationFlag::default(),
+        )
+        .compute(&mut NoopProgressTracker)
+        .err()
+        .expect("a feature value of 2 is refused");
+
+        match error {
+            HashGnnError::InvalidFeature(message) => {
+                assert!(message.contains("Node 2"), "{message}");
+                assert!(message.contains("value 2"), "{message}");
+            }
+            other => panic!("expected an invalid feature, got {other:?}"),
         }
     }
 

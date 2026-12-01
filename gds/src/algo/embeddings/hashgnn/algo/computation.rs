@@ -84,7 +84,7 @@ impl HashGNNComputationRuntime {
 
         let raw = algo
             .compute(progress_tracker)
-            .map_err(|_| AlgorithmError::Execution("HashGNN execution terminated".to_string()))?;
+            .map_err(|error| AlgorithmError::Execution(error.to_string()))?;
 
         let embeddings = match raw.embeddings {
             super::super::hash_gnn_result::HashGNNEmbeddings::Binary {
