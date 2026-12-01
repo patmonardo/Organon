@@ -331,14 +331,9 @@ impl GraphFramePlan {
         let reciprocity = self.compile_gdsl_reciprocity()?;
         let objective =
             TaskObjectiveRef::new("graphstore", graph_view_identity(reciprocity.view_spec()));
-        let persisted = self.expressions.iter().any(|expression| {
-            matches!(
-                expression,
-                GraphFrameExpr::Procedure(procedure)
-                    if procedure.mode().is_mutating()
-            )
-        });
-        let return_contract = if persisted {
+        // A mutate call's graph flows to the calls after it; only a named
+        // output makes the work's graph a persisted return.
+        let return_contract = if self.persist_as.is_some() {
             TaskReturnContract::persisted(vec!["graphframe.catalog.graph".to_string()])
         } else {
             TaskReturnContract::ephemeral(vec!["graphframe.compute.result".to_string()])

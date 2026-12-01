@@ -12,6 +12,8 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::judgment::{is_runnable_operator, operator_component};
+use super::{FormVmOperationKind, LinkedExecutableForm};
 use crate::collections::graphframe::feature_grammar::{
     validate_graph_feature_grammar, GraphFeatureCardinality, GraphFeatureGrammarForm,
     GraphFeatureRule, GraphFeatureStratum, GraphFeatureValueType,
@@ -20,8 +22,6 @@ use crate::collections::graphframe::{
     GraphAgentProcessingContract, GraphAutomationProfile, GraphFeatureGrammarExpr, GraphFrame,
     GraphModelExpr, GraphPlanExpr, GraphProcedureExpr, GraphTaskDaemon,
 };
-use super::judgment::{is_runnable_operator, operator_component};
-use super::{FormVmOperationKind, LinkedExecutableForm};
 use crate::projection::eval::algorithm::ExecutionMode;
 use crate::shell::{ShellComponent, ShellComponentKind, ShellEvaluator};
 use crate::task::concurrency::TerminationFlag;
@@ -95,13 +95,20 @@ impl FormVmRuntimePreparation {
             "Task execution requires an owned Graph processing contract".to_string()
         })?;
         if catalog.get(graph_name).is_none() {
-            return Err(format!("graph `{graph_name}` was not found for task execution"));
+            return Err(format!(
+                "graph `{graph_name}` was not found for task execution"
+            ));
         }
         let (_, task_frame, _, _, _) = contract.into_parts();
         let shell = ShellEvaluator::new(submission_plan.owner.as_str());
         let receipt = GraphTaskDaemon::new()
             .with_catalog(Arc::clone(&catalog))
-            .run(task_frame, submission_plan.owner.clone(), &shell, termination)
+            .run(
+                task_frame,
+                submission_plan.owner.clone(),
+                &shell,
+                termination,
+            )
             .map_err(|error| format!("Graph task daemon rejected the TaskFrame: {error}"))?;
         submission_plan.submitted = true;
         let pipeline_outputs = receipt
@@ -110,8 +117,9 @@ impl FormVmRuntimePreparation {
                 run.calls
                     .iter()
                     .filter(|call| {
-                        ShellComponent::named(call.component)
-                            .is_some_and(|component| component.kind() == ShellComponentKind::Pipeline)
+                        ShellComponent::named(call.component).is_some_and(|component| {
+                            component.kind() == ShellComponentKind::Pipeline
+                        })
                     })
                     .map(|call| FormTaskPipelineOutput {
                         component: call.component.to_owned(),
@@ -287,7 +295,7 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
             if !is_runnable_operator(service, operator) {
                 continue;
             }
-            let (name, mode) = if service == "form.algorithms" {
+            let (name, default_mode) = if service == "form.algorithms" {
                 has_algorithms = true;
                 (operator_component(operator), request.execution_mode)
             } else if let Some(component) = form_pipeline_component(operator) {
@@ -301,9 +309,22 @@ impl GraphFormRuntimeProvider for DefaultGraphFormRuntimeProvider {
             } else {
                 continue;
             };
+            // An operator's inputs may name its own mode; the rest is its
+            // Component's configuration.
+            let inputs = request.op_inputs.get(&name).and_then(Value::as_object);
+            let mode = match inputs.and_then(|inputs| inputs.get("mode")) {
+                Some(Value::String(mode)) => ExecutionMode::from_name(mode)
+                    .ok_or_else(|| format!("operator `{name}` names unknown mode `{mode}`"))?,
+                Some(other) => {
+                    return Err(format!(
+                        "operator `{name}` mode must be a name, not {other}"
+                    ))
+                }
+                None => default_mode,
+            };
             let mut procedure = GraphProcedureExpr::new(name.clone(), mode);
-            if let Some(inputs) = request.op_inputs.get(&name).and_then(Value::as_object) {
-                for (key, value) in inputs {
+            for (key, value) in inputs.into_iter().flatten() {
+                if key != "mode" {
                     procedure = procedure.with_input(key, value.clone());
                 }
             }
@@ -456,9 +477,7 @@ pub fn prepare_linked_form_with_provider(
                     "task_daemon_submission",
                     &format!(
                         "{}:{}:submitted={}",
-                        submission.runtime,
-                        submission.task_name,
-                        submission.submitted
+                        submission.runtime, submission.task_name, submission.submitted
                     ),
                 ));
                 task_submission = Some(submission);
@@ -536,7 +555,6 @@ pub fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
         .or_else(|| operator.strip_prefix("shell."))?;
     ShellComponent::named(name).filter(|component| component.kind() == ShellComponentKind::Pipeline)
 }
-
 
 #[cfg(test)]
 mod tests {

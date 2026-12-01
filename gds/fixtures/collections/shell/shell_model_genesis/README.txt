@@ -14,4 +14,4 @@ Doctrine thread:
   The ProgramFeature Law is the compulsory sequence any scientific language
   program must declare to be evaluable by the Shell.
 
-  Descent: gds/examples/dataset_model_feature_plan.rs
+  Descent: gds/examples/dataset_mf_model_feature_plan.rs

@@ -1,8 +1,0 @@
-Shell TaskFrame Projection
-Track: pe-shell-taskframe-projection
-Objective: graphframe.view::types=[];properties=[];orientation=NATURAL
-Shell component: bfs
-Return policy: Ephemeral
-Expected output: ["graphframe.compute.result"]
-Natural view: 1 Shell result
-Reversed view: selected GraphFrame views require a GraphStore view adapter

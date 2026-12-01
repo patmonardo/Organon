@@ -385,16 +385,22 @@ mod tests {
     }
 
     #[test]
-    fn graphframe_write_job_explicitly_requests_persistence() {
+    fn graphframe_named_output_requests_persistence() {
         let frame = GraphFrame::from_store(random_store()).expect("frame should build");
-        let job = frame
-            .select_relationship_type(RelationshipType::of("RELATES"))
-            .procedure(GraphProcedureExpr::new(
-                "wcc",
-                ExecutionMode::WriteNodeProperty,
-            ))
+        let mutating = frame.procedure(
+            GraphProcedureExpr::new("pagerank", ExecutionMode::MutateNodeProperty)
+                .with_input("mutateProperty", "rank"),
+        );
+        let unnamed = mutating
             .compile_job("organon", 2)
-            .expect("write task job should compile");
+            .expect("mutating task job should compile");
+        assert_eq!(unnamed.spec().workflow().len(), 2);
+        assert!(!unnamed.spec().return_contract().requires_persistence());
+
+        let job = mutating
+            .persist_as("ranked")
+            .compile_job("organon", 2)
+            .expect("persisting task job should compile");
 
         assert_eq!(job.spec().workflow().len(), 3);
         assert!(job.spec().return_contract().requires_persistence());

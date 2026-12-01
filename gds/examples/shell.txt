@@ -1,0 +1,236 @@
+shell_components:
+43 algorithm Components and 6 pipeline Components:
+  node_classification.train, node_classification.predict, node_regression.train, node_regression.predict, link_prediction.train, link_prediction.predict
+  pagerank: stream, stats, mutate
+  wcc: stream, stats, mutate, write
+  node2vec: stream, stats
+  node_classification.predict: stream, mutate
+
+A plan can only ask for a declared mode:
+  Shell Component `node2vec` does not support mode `mutate`
+
+The Shell checks every call before running any:
+  dijkstra configuration: Configuration error: Invalid value for config: JSON parsing failed: missing field `source_node`
+  knn configuration: Configuration error: Invalid value for top_k: knn does not read `top_k`
+shell_feature_first:
+== Shell Feature First ==
+Feature is Model's companion: predicates and structures the model can evaluate.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/shell/shell_feature_first
+
+-- Stage 0: Frame Entry --
+doctrine: Shell receives a framed body and orients to Feature as Model companion.
+shape: 3 x 3
+persisted: fixtures/collections/shell/shell_feature_first/00-frame.csv
+
+-- Stage 1: Feature Moment --
+doctrine: Read the Shell Feature report: topics, ProgramFeature law, and FeatStruct primitives.
+feature topics: ["fspec", "fspec_tree", "fpos", "frange", "fcond", "ftemplate", "fexpr", "tree", "tleaf"]
+featstruct primitives: ["parse_featstruct", "parse_featvalue", "format_featstruct", "unify_featstruct", "subsumes_featstruct", "cyclic_featstruct"]
+persisted: fixtures/collections/shell/shell_feature_first/01-shell-feature-moment.txt
+
+-- Stage 2: Dragon Zone --
+doctrine: FeatStruct is where unification, subsumption, and reentrance checks operate.
+dragon note: FeatStruct is the structural magic layer: unification, subsumption, reentrance, and contradiction edges live here.
+persisted: fixtures/collections/shell/shell_feature_first/02-dragon-zone.txt
+
+-- Stage 3: Descent --
+doctrine: Continue into dataset_mf_model_feature_plan.rs for material feature execution.
+next example: gds/examples/dataset_mf_model_feature_plan.rs
+persisted: fixtures/collections/shell/shell_feature_first/03-descent-dataset-model-feature-plan.txt
+manifest: fixtures/collections/shell/shell_feature_first/README.txt
+shell_knowledge_script:
+script:
+plan: derive-mediated-view
+source var(shell)
+  0: with_columns [1 exprs]
+  1: select [4 exprs]
+address: ShellAddress { register: Unified, pipeline: ModelFeaturePlan, algebra: ProgramFeature }
+rows: 3
+columns: Some(["term_id", "term", "role", "state"])
+print: print-f372271c-fa10-4d4f-a2e6-cdac74322b72
+shell_model_first:
+== Shell Model First ==
+Doctrine thread: Shell begins with the Model moment, then descends into Dataset.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/shell/shell_model_first
+
+-- Stage 0: Shell First --
+doctrine: Shell receives a framed body and reads only the Model moment for now.
+shape: 3 x 3
+persisted: fixtures/collections/shell/shell_model_first/00-frame.csv
+
+-- Stage 1: Model Moment --
+doctrine: The Shell names the body as a Model before expanding Feature or Plan.
+model topics: ["ds", "td", "io", "get"]
+persisted: fixtures/collections/shell/shell_model_first/01-shell-model-moment.txt
+
+-- Stage 2: Descend Into Dataset --
+doctrine: The next Doctrinal Method step is the fuller Dataset Model:Feature::Plan example.
+next example: gds/examples/dataset_mf_model_feature_plan.rs
+persisted: fixtures/collections/shell/shell_model_first/02-descend-dataset-model-feature-plan.txt
+manifest: fixtures/collections/shell/shell_model_first/README.txt
+shell_model_genesis:
+== Shell Model Genesis ==
+Three-fold: Preparation (Identity) → Execution (Difference) → Image (Ground)
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/shell/shell_model_genesis
+
+── Stage 0 — Frame Entry ──
+   Shell receives the framed body.
+
+shape: 3 x 4
+persisted: fixtures/collections/shell/shell_model_genesis/00-frame.csv
+
+── Stage 1 — ProgramFeature Law ──
+   The compulsory arc: every scientific language program must declare its feature kinds in this sequence.
+
+doctrine resource: shell::help::model-genesis/prep-exec-image
+fold:   Model:Feature::Plan
+moment: Model
+
+ProgramFeature Law (12 kinds):
+  Source → Observation → Reflection → Logogenesis → Principle → Condition → Concept → Judgment → Syllogism → Inference → Query → Procedure
+
+persisted: fixtures/collections/shell/shell_model_genesis/01-program-feature-law.txt
+
+── Stage 2 — Three Genesis Moments ──
+   Preparation (Identity) → Execution (Difference) → Image (Ground).
+
+  Box 1 — Preparation (Identity)
+    input:  ModelSpec + feature marks
+    output: ModelEssence + PreparationReport
+    fn:     prepare_model
+    note:   Model establishes its essential relations; each feature receives a Modality (Necessary / Contingent / Possible / Impossible / Unknown). Contradictions are detected here — not resolved.
+
+  Box 2 — Execution (Difference)
+    input:  ModelEssence + MarkedFeatures
+    output: Execution (LazyFrame Expr)
+    fn:     execute_essence
+    note:   Model goes out into the field of data; features become executable Polars expressions. Impossible features are skipped; their contradiction is deferred to Box 3.
+
+  Box 3 — Image (Ground)
+    input:  Execution results
+    output: OntologyDataFrameImage + Provenance
+    fn:     realize_from_essence
+    note:   Model returns to itself as a concrete realized artifact. Provenance records what was Necessary, Contingent, or Impossible — the model's full self-knowledge.
+
+persisted: fixtures/collections/shell/shell_model_genesis/02-genesis-moments.txt
+
+── Stage 3 — Genesis Prompt ──
+   AI-ready summary of the genesis arc (ai_assistance_presupposed = true).
+
+Shell Model genesis
+resource: shell::help::model-genesis/prep-exec-image
+fold: Model:Feature::Plan
+moment: Model
+program feature law: Source → Observation → Reflection → Logogenesis → Principle → Condition → Concept → Judgment → Syllogism → Inference → Query → Procedure
+genesis:
+  Box 1 — Preparation (Identity): ModelSpec + feature marks → ModelEssence + PreparationReport  [prepare_model]
+  Box 2 — Execution (Difference): ModelEssence + MarkedFeatures → Execution (LazyFrame Expr)  [execute_essence]
+  Box 3 — Image (Ground): Execution results → OntologyDataFrameImage + Provenance  [realize_from_essence]
+descends to: gds/examples/dataset_mf_model_feature_plan.rs
+ai assistance presupposed: true
+
+persisted: fixtures/collections/shell/shell_model_genesis/03-genesis-prompt.txt
+
+── Stage 4 — Descent ──
+   The three boxes are executable in the Dataset substrate.
+
+descends to: gds/examples/dataset_mf_model_feature_plan.rs
+  → dataset::plan::prep::prepare_model   (Box 1 — Identity)
+  → dataset::plan::exec::execute_essence (Box 2 — Difference)
+  → dataset::plan::image::realize_from_essence (Box 3 — Ground)
+
+persisted: fixtures/collections/shell/shell_model_genesis/04-descent.txt
+
+== done ==
+shell_plan_first:
+== Shell Plan First ==
+Plan turns Principle/Concept declarations into executable order.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/shell/shell_plan_first
+
+-- Stage 0: Frame Entry --
+doctrine: Shell receives a framed body and orients to Plan as execution ordering.
+shape: 3 x 3
+persisted: fixtures/collections/shell/shell_plan_first/00-frame.csv
+
+-- Stage 1: Plan Moment --
+doctrine: Read the Shell Plan report: plan topics and runtime readiness surfaces.
+plan topics: ["pipeline", "plan", "dop"]
+runtime surfaces: ["pipeline_progress_tracker", "estimate_pipeline_memory", "capability_map"]
+persisted: fixtures/collections/shell/shell_plan_first/01-shell-plan-moment.txt
+
+-- Stage 2: Execution Readiness --
+doctrine: Plan readiness is visible through progress, memory estimation, and capability map.
+persisted: fixtures/collections/shell/shell_plan_first/02-execution-readiness.txt
+
+-- Stage 3: Descent --
+doctrine: Continue into dataset_mf_model_feature_plan.rs for material plan execution.
+next example: gds/examples/dataset_mf_model_feature_plan.rs
+persisted: fixtures/collections/shell/shell_plan_first/03-descent-dataset-model-feature-plan.txt
+manifest: fixtures/collections/shell/shell_plan_first/README.txt
+shell_successor_graph:
+fastrp mutate → embeddings
+kmeans stream → communities, distance_from_center, centers, average_distance_to_centroid, silhouette, average_silhouette, ran_iterations, restarts, node_count, execution_time
+The run's graph has an embedding property; the given graph does not.
+K-Means placed the 30 Nodes in clusters of [9, 9, 12].
+shell_trilogy:
+== Shell Trilogy: Model:Feature::Plan ==
+One Shell, three Essence moments, one arc.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/shell/shell_trilogy
+
+-- Stage 0: Frame Entry --
+doctrine: Shell receives one framed body. All three moments read the same shell.
+shape: 3 x 3
+persisted: fixtures/collections/shell/shell_trilogy/00-frame.csv
+
+-- Stage 1: Model Moment --
+doctrine: Model is the naming moment: Shell assigns an identity to the mediated body.
+fold:    Model:Feature::Plan
+moment:  Model
+topics:  ["ds", "td", "io", "get"]
+persisted: fixtures/collections/shell/shell_trilogy/01-model-moment.txt
+
+-- Stage 2: Feature Moment --
+doctrine: Feature is Model's companion: predicates and structures the named body can carry.
+fold:    Model:Feature::Plan
+moment:  Feature
+companion: Model
+topics:  ["fspec", "fspec_tree", "fpos", "frange", "fcond", "ftemplate", "fexpr", "tree", "tleaf"]
+law:     Source -> Observation -> Reflection -> Logogenesis -> Principle -> Condition -> Concept -> Judgment -> Syllogism -> Inference -> Query -> Procedure
+persisted: fixtures/collections/shell/shell_trilogy/02-feature-moment.txt
+
+-- Stage 3: Plan Moment --
+doctrine: Plan is the execution ordering: Principle/Concept declarations become pipeline steps.
+fold:    Model:Feature::Plan
+moment:  Plan
+topics:  ["pipeline", "plan", "dop"]
+surfaces: ["pipeline_progress_tracker", "estimate_pipeline_memory", "capability_map"]
+persisted: fixtures/collections/shell/shell_trilogy/03-plan-moment.txt
+
+-- Stage 4: Trilogy Arc --
+doctrine: Model names → Feature structures → Plan orders. One body, three moments, one arc.
+model:   Model:Feature::Plan / Model
+feature: Model:Feature::Plan / Feature
+plan:    Model:Feature::Plan / Plan
+arc persisted: fixtures/collections/shell/shell_trilogy/04-trilogy-arc.txt
+
+-- Stage 5: Descent --
+doctrine: Continue into dataset_mf_model_feature_plan.rs for material trilogy execution.
+next: gds/examples/dataset_mf_model_feature_plan.rs
+persisted: fixtures/collections/shell/shell_trilogy/05-descent.txt
+manifest: fixtures/collections/shell/shell_trilogy/README.txt
+shell_workbench_catalog:
+== Shell Workbench Catalog ==
+Shell Workbench Slice
+- shell-model-first | Shell Model First | covered | examples/shell_model_first.rs
+- shell-feature-first | Shell Feature First | covered | examples/shell_feature_first.rs
+- shell-plan-first | Shell Plan First | covered | examples/shell_plan_first.rs
+- shell-model-genesis | Shell Model Genesis | covered | examples/shell_model_genesis.rs
+- shell-trilogy | Shell Trilogy | covered | examples/shell_trilogy.rs
+- shell-knowledge-script | Shell Knowledge Script | experimental | examples/shell_knowledge_script.rs
+persisted: fixtures/collections/shell/shell_workbench_catalog/00-shell-workbench-catalog.txt
+manifest: fixtures/collections/shell/shell_workbench_catalog/README.txt

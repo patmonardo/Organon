@@ -1,0 +1,7 @@
+Shell Workbench Slice
+- shell-model-first | Shell Model First | covered | examples/shell_model_first.rs
+- shell-feature-first | Shell Feature First | covered | examples/shell_feature_first.rs
+- shell-plan-first | Shell Plan First | covered | examples/shell_plan_first.rs
+- shell-model-genesis | Shell Model Genesis | covered | examples/shell_model_genesis.rs
+- shell-trilogy | Shell Trilogy | covered | examples/shell_trilogy.rs
+- shell-knowledge-script | Shell Knowledge Script | experimental | examples/shell_knowledge_script.rs

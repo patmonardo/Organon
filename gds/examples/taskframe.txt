@@ -1,0 +1,58 @@
+taskframe_ledger:
+Job ece8992a-075b-40a6-a416-19d17e4fc44e ended Failed.
+  #0 job begun
+  #1 stage pipeline::GraphFrameSeed begun
+  #2 stage pipeline::GraphFrameSeed ended
+  #3 stage pipeline::GraphFrameCompute begun
+  #4 call 0 wcc stats begun
+  #5 call 0 wcc stats completed
+  #6 call 1 node_classification.predict stream begun
+  #7 call 1 node_classification.predict stream failed: node_classification.predict failed: Trained node classification model not found: taskframe-lesson/never-trained
+  #8 call 2 pagerank stream skipped
+  #9 stage pipeline::GraphFrameCompute ended
+  #10 job failed (execution): node_classification.predict failed: Trained node classification model not found: taskframe-lesson/never-trained
+  #11 job ended failed
+
+Call by call:
+  0 wcc                          stats   completed 652 µs
+  1 node_classification.predict  stream  failed    163 µs
+  2 pagerank                     stream  skipped   did not run
+taskframe_runtime_lifecycle:
+Traversal: Succeeded, one Shell result
+Pre-canceled traversal: Canceled, no Shell evaluation
+Malformed traversal: Failed, bfs configuration: Configuration error: Invalid value for config: JSON parsing failed: invalid type: string "seed", expected u64
+taskframe_shell_analytic_pipeline:
+Dataset projected 24 Nodes and 264 Links.
+Procedure registered cluster-by-links with FastRP as its feature step.
+
+1. Can the Form act without its graph?
+  Runtime preparation refused the request. graph `analytic-groups` was not found for FormVM
+
+2. Run the same Form with its graph available.
+GraphFrame determined graphframe.execution-intent:analytic-groups:graphframe.view::types=[];properties=[];orientation=NATURAL.
+TaskFrame constituted graphframe::shell::node_classification.train::train+1.
+TaskDaemon returned job 91075092-6597-449a-a21e-9390a4cfd3f3 with state succeeded.
+
+3. Does the returned evidence satisfy the Form?
+  Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_processing_contract, task_frame, task_daemon_submission, task_job
+  Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
+  call 0 node_classification.train train: completed
+  call 1 node_classification.predict stream: completed
+Shell returned 24 predictions. Held-out accuracy on this fixture was 1.000.
+  node-00 → class 0 Some([0.7930713870610886, 0.206928612938911])
+  node-12 → class 1 Some([0.2159756788530084, 0.7840243211469913])
+taskframe_shell_frame_seed:
+Graph objective: graphframe.view::types=[];properties=[];orientation=NATURAL
+TaskFrame stages: pipeline::GraphFrameSeed → pipeline::GraphFrameCompute
+Task outcome: Succeeded
+Visited seed at depth 0.
+Visited review at depth 1.
+Visited return at depth 2.
+taskframe_shell_model_feature_plan:
+Model: chain-model
+Feature grammar: chain-features v1, scalar Graph.density
+Plan: rank-and-traverse
+Shell calls: pagerank → bfs
+Task return contract: ["graphframe.compute.result"]
+Task outcome: Succeeded
+Observed return: 3 PageRank scores and 3 BFS rows

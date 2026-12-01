@@ -16,4 +16,4 @@ meaning: runtime readiness surfaces (progress/memory/capability).
 
 03 Dataset Descent
 artifact: fixtures/collections/shell/shell_plan_first/03-descent-dataset-model-feature-plan.txt
-meaning: Doctrinal Method handoff to dataset_model_feature_plan.rs.
+meaning: Doctrinal Method handoff to dataset_mf_model_feature_plan.rs.

@@ -77,6 +77,15 @@ where
         let parsed = spec.parse_config(config)?;
         spec.validation_config(&ExecutionContext::new("shell"))
             .validate_before_load(&parsed)?;
+        if let Value::Object(input) = config {
+            if let Some(key) = unread_key(&spec, input, &parsed) {
+                return Err(super::ConfigError::InvalidValue {
+                    param: key.clone(),
+                    message: format!("{} does not read `{key}`", A::NAME),
+                }
+                .into());
+            }
+        }
         Ok(())
     }
 
@@ -101,6 +110,51 @@ where
         })?;
         Ok(AlgorithmRun { output, successor })
     }
+}
+
+/// Parameters a mutation reads from the caller's configuration rather than
+/// from the parsed algorithm configuration.
+const MODE_PARAMETERS: &[&str] = &["mutateProperty", "nodeLabels", "writeProperty"];
+
+/// The first configuration key the spec does not read, if any.
+///
+/// Parsing fills defaults and drops keys it does not know, so an unknown key
+/// would otherwise pass in silence. A key matching a parsed field name, up to
+/// case and underscores, is read. Any other key is probed: it is read if
+/// removing it, or setting it to `null` or to a probe string, changes the
+/// parse. This accepts aliases such as `topK` for `k`.
+fn unread_key<A: AlgorithmSpec>(
+    spec: &A,
+    input: &serde_json::Map<String, Value>,
+    parsed: &Value,
+) -> Option<String> {
+    let normalize = |key: &str| key.replace('_', "").to_ascii_lowercase();
+    let fields = parsed
+        .as_object()
+        .map(|fields| fields.keys().map(|key| normalize(key)).collect::<Vec<_>>())
+        .unwrap_or_default();
+    input
+        .keys()
+        .filter(|key| !MODE_PARAMETERS.contains(&key.as_str()))
+        .filter(|key| !fields.contains(&normalize(key)))
+        .find(|key| {
+            let probe = |value: Option<Value>| {
+                let mut probed = input.clone();
+                match value {
+                    Some(value) => probed.insert((*key).clone(), value),
+                    None => probed.remove(*key),
+                };
+                spec.parse_config(&Value::Object(probed)).ok()
+            };
+            [
+                None,
+                Some(Value::Null),
+                Some(Value::from("__organon_probe__")),
+            ]
+            .into_iter()
+            .all(|value| probe(value).as_ref() == Some(parsed))
+        })
+        .cloned()
 }
 
 macro_rules! algorithm_catalog {
@@ -244,5 +298,23 @@ mod tests {
             .unwrap()
             .check(&serde_json::json!({"max_iterations": 5}))
             .is_ok());
+    }
+
+    #[test]
+    fn check_refuses_a_key_the_spec_would_ignore() {
+        let knn = algorithm("knn").unwrap();
+        let error = knn
+            .check(&serde_json::json!({"node_property": "rank", "top_k": 1}))
+            .unwrap_err();
+        assert!(error.to_string().contains("knn does not read `top_k`"));
+
+        // Aliases are read, even when their value equals the default.
+        for config in [
+            serde_json::json!({"nodeProperty": "rank", "topK": 1}),
+            serde_json::json!({"nodeProperty": "rank", "topK": 10}),
+            serde_json::json!({"node_property": "rank", "k": 1, "mutateProperty": "similar"}),
+        ] {
+            assert!(knn.check(&config).is_ok(), "{config}");
+        }
     }
 }

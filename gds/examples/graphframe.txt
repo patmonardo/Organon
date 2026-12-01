@@ -1,0 +1,30 @@
+graphframe_selected_view:
+Objective: graphframe.view::types=[];properties=[];orientation=NATURAL
+Shell component: bfs
+Return policy: Ephemeral
+Expected output: ["graphframe.compute.result"]
+Natural view: 1 Shell result
+Reversed view objective: graphframe.view::types=[];properties=[];orientation=REVERSE
+Reversed view: selected GraphFrame views require a GraphStore view adapter
+graphframe_stages:
+TaskFrame graphframe::shell::pagerank::mutate+1:
+  pipeline::GraphFrameSeed → ["graphframe.seed", "graphframe.relationship_types.0"]
+  pipeline::GraphFrameCompute → ["graphframe.compute.result"]
+  pipeline::GraphFramePersist → ["graphframe.catalog.graph"]
+
+The job's ledger:
+  #0 job begun
+  #1 stage pipeline::GraphFrameSeed begun
+  #2 stage pipeline::GraphFrameSeed ended
+  #3 stage pipeline::GraphFrameCompute begun
+  #4 call 0 pagerank mutate begun
+  #5 call 0 pagerank mutate completed: graph mutated
+  #6 call 1 knn stream begun
+  #7 call 1 knn stream completed
+  #8 stage pipeline::GraphFrameCompute ended
+  #9 stage pipeline::GraphFramePersist begun
+  #10 evidence graph_catalog_entry roads-ranked
+  #11 stage pipeline::GraphFramePersist ended
+  #12 job ended succeeded
+
+roads-ranked has a rank property; roads does not. KNN paired 6 Nodes by rank.

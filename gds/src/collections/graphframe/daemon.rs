@@ -301,7 +301,7 @@ mod tests {
             .procedure(
                 GraphProcedureExpr::new("knn", ExecutionMode::Stream)
                     .with_input("node_property", "rank")
-                    .with_input("top_k", 2),
+                    .with_input("topK", 2),
             )
             .persist_as("ranked")
             .compile_task_frame(1)

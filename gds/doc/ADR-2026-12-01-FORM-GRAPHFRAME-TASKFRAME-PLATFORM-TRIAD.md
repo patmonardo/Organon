@@ -183,6 +183,8 @@ Whether "Knowledge pole" means this observational side is a question for the aut
 
 ## Example ladder (rewrite, `proc_*` style: question title, narrative, assertions, `.txt` transcript)
 
+Implemented in slice 5 except where noted there; the list below is the original plan.
+
 - `form_*`: define, link, start, inspect; a link-time contradiction; cancel with an
   invalid transition rejected.
 - `graphframe_*` (none today): compile a fragment, inspect the program graph, `explain()`
@@ -349,6 +351,46 @@ is mixed (snake_case for most, camelCase for FastRP and Node2Vec, aliases for BF
   `ShellProgram`, `ShellScript`, `shell/pipeline.rs`) uses `form::ProgramFeatures`;
   `task/memory/memest` uses `applications::graph_store_catalog::loaders`; `procedures`
   uses `applications/algorithms/machinery` (24), `services/logging` (4) and one loader.
+
+### Slice 5 (2026-12-01): the examples, and what writing them exposed
+
+New question-style examples, run per group by `examples/platform.sh <group>`, which
+writes `<group>.txt` beside them (the `proc.sh`/`dataset.sh` convention):
+`form_linking`, `form_run_report`, `form_refusals`, `form_pipeline_fastrp` (the capstone),
+`graphframe_stages`, `graphframe_selected_view` (was `eval_shell_taskframe_projection`),
+`taskframe_ledger`, `shell_components`, `shell_successor_graph`, `eval_algorithm_catalog`.
+`examples/INDEX.md` has a Platform section listing them.
+
+Retired: the six `eval_*` workbench stubs, `eval_node_classification_train_predict`
+(covered by `proc_pipeline_*`), `eval.sh`, `eval_train_predict.sh`, their fixtures, and
+the `projection/eval/workbench` catalog that only indexed them. Kept as they are:
+`form_framing_chunking` (collection framing, not the platform) and the old `shell_*`
+examples of the Shell's authoring half.
+
+Changes the examples forced:
+
+- **Per-operator modes.** A Form operator's `op_inputs` may carry `"mode"` (an
+  `ExecutionMode` name, e.g. `"mutate"`); the rest is the Component's configuration.
+  The capstone needs FastRP in mutate mode followed by train and predict.
+- **Persistence only when asked.** A mutate inside a plan is dataflow to the next call;
+  only `persist_as(name)` (for a Form, `outputGraphName`) adds the persist stage and a
+  persisted return. Before, any mutating call demanded persistence, so the capstone's
+  FastRP step failed at a persist stage it never wanted.
+- **Unread configuration keys are refused.** `AlgorithmEntry::check` refuses a key the
+  spec does not read (KNN silently ignored `top_k`; its field is `k`, alias `topK`). A key
+  is read if it matches a parsed field up to case and underscores, or if removing it or
+  setting it to `null` or a probe string changes the parse; `mutateProperty`,
+  `nodeLabels` and `writeProperty` are mode parameters and always allowed.
+- `FormRunRegistryError` implements `Error`.
+
+Capstone result: FastRP (mutate) → node-classification train → predict in one Form run;
+32 of 32 predictions match the Dataset's clusters; the report names call 1 of the job as
+the witness for held-out accuracy 1.000; the given graph gets no `embedding` property.
+Node2Vec cannot play FastRP's part: its spec declares no mutate mode.
+
+Disk: each example build leaves 1.5–3 GB under `target/debug/build/gds`; running every
+group used about 75 GB, and the disk filled once during this slice (cleared with
+`cargo clean -p gds`, which keeps dependency builds).
 
 ## Related
 

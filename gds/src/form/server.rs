@@ -486,10 +486,13 @@ pub trait FormRunRegistry: Send + Sync {
     ) -> Result<FormControlReceipt, FormRunRegistryError>;
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum FormRunRegistryError {
+    #[error("Form run `{}` is already registered", .0.as_str())]
     DuplicateRun(FormRunId),
+    #[error("no Form run `{}` is registered", .0.as_str())]
     UnknownRun(FormRunId),
+    #[error("the Form run registry is unavailable")]
     Unavailable,
 }
 

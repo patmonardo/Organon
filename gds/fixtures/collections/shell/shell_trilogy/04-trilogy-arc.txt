@@ -9,4 +9,4 @@ Plan coordinates execution: pipeline -> plan -> dop.
 feature_law: Source -> Observation -> Reflection -> Logogenesis -> Principle -> Condition -> Concept -> Judgment -> Syllogism -> Inference -> Query -> Procedure
 plan_surfaces: pipeline_progress_tracker, estimate_pipeline_memory, capability_map
 
-All three moments descend to: gds/examples/dataset_model_feature_plan.rs
+All three moments descend to: gds/examples/dataset_mf_model_feature_plan.rs

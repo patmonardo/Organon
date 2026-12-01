@@ -1,0 +1,141 @@
+form_applications_expository:
+== Form Applications Expository ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/form/form_applications_expository
+
+-- Stage 0: Program Spec --
+doctrine: Assemble a program with two application forms and one selected form.
+persisted: fixtures/collections/form/form_applications_expository/00-program-spec.txt
+
+-- Stage 1: Execution Plan --
+doctrine: Compile selected application forms into ordered operator patterns.
+patterns: ["base.normalize", "algo.pagerank"]
+persisted: fixtures/collections/form/form_applications_expository/01-plan.txt
+
+-- Stage 2: Given Form --
+doctrine: Build Given-Form decomposition from selected application forms.
+given forms: 1
+persisted: fixtures/collections/form/form_applications_expository/02-given-form.txt
+
+-- Stage 3: Evaluator Trace --
+doctrine: Run FormEvaluator and persist selected forms, patterns, and pre-eval count.
+pre-eval given forms: 1
+persisted: fixtures/collections/form/form_applications_expository/03-eval.txt
+manifest: fixtures/collections/form/form_applications_expository/README.txt
+form_framing_chunking:
+== Form Framing and Chunking ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/form/form_framing_chunking
+
+-- Stage 0: Framing Configuration --
+doctrine: Form starts as a shaped enclosure over an immediate sequence.
+cell(1,1): 5
+persisted: fixtures/collections/form/form_framing_chunking/00-framing.txt
+
+-- Stage 1: Chunking Configuration --
+doctrine: Form can also appear as bounded segmental partitioning.
+chunks: 3
+persisted: fixtures/collections/form/form_framing_chunking/01-chunking.txt
+
+-- Stage 2: Form Witness --
+doctrine: Framing and chunking are complementary form operations over one substrate.
+persisted: fixtures/collections/form/form_framing_chunking/02-form-witness.txt
+manifest: fixtures/collections/form/form_framing_chunking/README.txt
+form_linking:
+1. A Form that only names its operators.
+  base.normalize         deferred  Pattern is preserved explicitly for the compatibility evaluator
+  graphframe.determine   linked    Implied: the Form names graph operators, which run through GraphFrame and TaskFrame
+  taskframe.constitute   linked    Implied: the Form names graph operators, which run through GraphFrame and TaskFrame
+  algo.pagerank          linked    ProgramFeature is bound to an executable operator service
+  algo.wcc               linked    ProgramFeature is bound to an executable operator service
+
+2. The same operators under the Organon ApplicationForm.
+  #0 EstablishPrinciple
+  #1 ProjectApplication { application_form: "organon" }
+  #2 DetermineGraph { binding: "graphframe.execution-intent" }  ← graphframe.determine
+  #3 ConstituteTask { binding: "taskframe.workflow-constitution" }  ← taskframe.constitute
+  #4 ExecuteTask { runtime: "graph-task-daemon" }
+  #5 InvokeOperator { service: "form.algorithms", operator: "algo.pagerank" }  ← algo.pagerank
+  #6 InvokeOperator { service: "form.algorithms", operator: "algo.wcc" }  ← algo.wcc
+  #7 CollectEvidence { binding: "dataset.evidence-return" }  ← dataset.evidence
+  #8 ReturnForm { binding: "eval-form.organic-unity" }  ← form.return
+
+The linked Form linked-form-aa533d90ef79d55f is ready: ReadyForEvaluation.
+form_pipeline_fastrp:
+The Form linked these operations:
+  EstablishPrinciple
+  ProjectApplication { application_form: "organon" }
+  DetermineGraph { binding: "graphframe.execution-intent" }
+  ConstituteTask { binding: "taskframe.workflow-constitution" }
+  ExecuteTask { runtime: "graph-task-daemon" }
+  InvokeOperator { service: "form.algorithms", operator: "algo.fastrp" }
+  InvokeOperator { service: "form.shell", operator: "procedure.node_classification.train" }
+  InvokeOperator { service: "form.shell", operator: "procedure.node_classification.predict" }
+  CollectEvidence { binding: "dataset.evidence-return" }
+  ReturnForm { binding: "eval-form.organic-unity" }
+
+TaskDaemon job fb354be5-144e-4684-97ae-6a183979cae7 reported:
+  #0 job begun
+  #1 stage pipeline::GraphFrameSeed begun
+  #2 stage pipeline::GraphFrameSeed ended
+  #3 stage pipeline::GraphFrameCompute begun
+  #4 call 0 fastrp mutate begun
+  #5 call 0 fastrp mutate completed: graph mutated
+  #6 call 1 node_classification.train train begun
+  #7 call 1 node_classification.train train completed: rows=1
+  #8 call 2 node_classification.predict stream begun
+  #9 call 2 node_classification.predict stream completed: rows=32
+  #10 stage pipeline::GraphFrameCompute ended
+  #11 job ended succeeded
+
+Held-out accuracy 1.000 comes from call 1 (node_classification.train train) in job fb354be5-144e-4684-97ae-6a183979cae7.
+32 of 32 predictions match the Dataset's cluster column.
+The given graph still has no embedding property.
+form_pureform_shell_dispatch:
+== PureForm Shell Dispatch ==
+persisted: fixtures/collections/form/form_pureform_shell_dispatch/00-graph-put-response.json
+persisted: fixtures/collections/form/form_pureform_shell_dispatch/01-form-request.json
+persisted: fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json
+persisted: fixtures/collections/form/form_pureform_shell_dispatch/03-dispatch-summary.txt
+manifest: fixtures/collections/form/form_pureform_shell_dispatch/README.txt
+form_refusals:
+1. The Form names a graph that is not in the catalog.
+  graph `absent` was not found for FormVM
+
+2. An operator names no Shell Component.
+  GraphFrame processing-contract compilation failed: GDSL shell plan compilation failed: unknown Shell Component `no_such_algorithm`
+
+3. An operator asks for a mode its spec does not declare.
+  GraphFrame processing-contract compilation failed: GDSL shell plan compilation failed: Shell Component `pagerank` does not support mode `train`
+
+4. An operator names a mode that does not exist.
+  operator `pagerank` names unknown mode `fast`
+
+form_run_report:
+Form run form-vm-1796135521260-1 returned successfully. Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
+  graph contract: graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
+  TaskFrame:      graphframe::shell::pagerank::stream+1
+  task job:       94f1bd36-27a6-47d5-9e2c-6f84039b2dd1
+  evidence:
+    principle                  FormServer/Observed lesson.run-report
+    linked_executable_form     FormServer/Observed linked-form-d924c3ffccecb42b
+    application_form           FormServer/Observed organon
+    morph_pattern              FormServer/Observed algo.pagerank
+    morph_pattern              FormServer/Observed algo.wcc
+    morph_pattern              FormServer/Observed graphframe.determine
+    morph_pattern              FormServer/Observed taskframe.constitute
+    morph_pattern              FormServer/Observed dataset.evidence
+    morph_pattern              FormServer/Observed form.return
+    pure_form_principle        FormServer/Observed linked-form-d924c3ffccecb42b
+    graph_processing_contract  GraphFrame/Observed graphframe.execution-intent:citations:graphframe.view::types=[];properties=[];orientation=NATURAL
+    task_frame                 TaskFrame/Observed graphframe::shell::pagerank::stream+1
+    task_daemon_submission     TaskDaemon/Observed graph-task-daemon:graphframe::shell::pagerank::stream+1:submitted=true
+    form.algorithms            FormServer/Observed algo.pagerank
+    form.algorithms            FormServer/Observed algo.wcc
+    evidence_contract          Dataset/Declared dataset.evidence-return
+    return_contract            Dataset/Declared eval-form.organic-unity
+    task_job                   TaskDaemon/Observed 94f1bd36-27a6-47d5-9e2c-6f84039b2dd1
+    task_component_count       TaskDaemon/Observed 94f1bd36-27a6-47d5-9e2c-6f84039b2dd1:2
+    executed_operations        FormServer/Observed 2
+    failed_operations          FormServer/Observed 0
+  return: Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
+
+Cancel form-vm-1796135521260-1: accepted=false, Returned → Returned. Cancellation was rejected because Form run form-vm-1796135521260-1 is already Returned.

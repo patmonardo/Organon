@@ -16,4 +16,4 @@ meaning: FeatStruct primitive operations and cautions.
 
 03 Dataset Descent
 artifact: fixtures/collections/shell/shell_feature_first/03-descent-dataset-model-feature-plan.txt
-meaning: Doctrinal Method handoff to dataset_model_feature_plan.rs.
+meaning: Doctrinal Method handoff to dataset_mf_model_feature_plan.rs.

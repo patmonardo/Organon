@@ -41,22 +41,49 @@ Allowed top-level prefixes:
 - `algo`
 - `eval`
 - `form`
+- `graphframe`
+- `taskframe`
 - `shell`
 - `dataframe`
 - `dataset`
 
-Eval workbench examples use the `eval_` prefix.
-Run the full eval workbench artifact pass with:
+## Platform examples
+
+The Platform is the Form Server: Form is the Root Frame of GraphFrame and
+TaskFrame, the Shell does a TaskFrame stage's work through Eval, and the
+TaskDaemon keeps the ledger. See
+`gds/doc/ADR-2026-12-01-FORM-GRAPHFRAME-TASKFRAME-PLATFORM-TRIAD.md`.
+
+Each group runs with one script and leaves its transcript beside the examples:
 
 ```text
-./gds/examples/eval.sh
+bash gds/examples/platform.sh form        # -> gds/examples/form.txt
+bash gds/examples/platform.sh graphframe  # -> gds/examples/graphframe.txt
+bash gds/examples/platform.sh taskframe   # -> gds/examples/taskframe.txt
+bash gds/examples/platform.sh shell       # -> gds/examples/shell.txt
+bash gds/examples/platform.sh eval        # -> gds/examples/eval.txt
 ```
 
-Run the rapid train/predict/type loop with:
+| Example | Question |
+|---|---|
+| `form_linking.rs` | What does linking make of a Form? |
+| `form_run_report.rs` | What does the Form Server keep about a run? |
+| `form_refusals.rs` | When does a Form refuse to run? |
+| `form_pipeline_fastrp.rs` | Can one Form embed a graph, train on it, and predict? |
+| `form_pureform_shell_dispatch.rs` | How does a Form arrive through TS-JSON? |
+| `graphframe_stages.rs` | What does each stage of a graph job do? |
+| `graphframe_selected_view.rs` | What does a view decide about the work? |
+| `taskframe_ledger.rs` | What does the TaskDaemon know about a job that fails partway? |
+| `taskframe_runtime_lifecycle.rs` | What does a job return when it succeeds, fails, or is canceled? |
+| `taskframe_shell_frame_seed.rs` | How does a Dataset graph become a runnable TaskFrame? |
+| `taskframe_shell_model_feature_plan.rs` | What do Model, Feature, and Plan contribute to a graph task? |
+| `taskframe_shell_analytic_pipeline.rs` | How does a Form run an analytic pipeline? |
+| `shell_components.rs` | What can the Shell run, and what does it check first? |
+| `shell_successor_graph.rs` | How does one call's result reach the next call? |
+| `eval_algorithm_catalog.rs` | How does Eval run an algorithm it knows only by name? |
 
-```text
-./gds/examples/eval_train_predict.sh
-```
+The older `shell_*` examples (`shell_model_first.rs` and its siblings) show the
+Shell's authoring half, `GdsShell`, which predates the Platform rewrite.
 
 The historical Doctrine roots remain, in order:
 
@@ -147,7 +174,6 @@ not.
 | 025-graphframe-catalog-write           | `dataset_io_catalog_graphframe.rs`      | `examples.old/collections_graphframe_catalog_write.rs`        |
 | 027-model-feature-plan-middle          | `dataset_mf_model_feature_plan.rs`         | `examples.old/collections_model_feature_plan.rs`              |
 | 028-dataframe-intuition                | `dataframe_intuition.rs`                | `examples.old/collections_dataframe_intuition.rs`             |
-| 029-shell-compute-protocol             | `shell_compute_protocol.rs`             | `examples.old/collections_gds_shell.rs`                       |
 | 030-ideal-dataframe-dsl                | design-only for now                     | none                                                          |
 | 031-shell-model-first                  | `shell_model_first.rs`                  | none                                                          |
 | 032-pathfinding-procedure-facade       | `proc_pathfinding_procedure.rs`         | none                                                          |
@@ -165,8 +191,7 @@ Start with a small executable spine before rebuilding the whole curriculum:
 2. `dataset_dsl_frame.rs`
 3. `dataset_dsl_compile_ir.rs`
 4. `dataset_mf_model_feature_plan.rs`
-5. `shell_compute_protocol.rs`
-6. `shell_model_first.rs`
+5. `shell_model_first.rs`
 
 ## Namespace Coverage
 
@@ -198,7 +223,6 @@ Shell namespace coverage:
 | Namespace        | Example                     | Fixture Root                                        | State     |
 | ---------------- | --------------------------- | --------------------------------------------------- | --------- |
 | `shell::model`   | `shell_model_first.rs`      | `fixtures/collections/shell/shell_model_first`      | `covered` |
-| `shell::compute` | `shell_compute_protocol.rs` | `fixtures/collections/shell/shell_compute_protocol` | `covered` |
 
 Procedure namespace coverage:
 
