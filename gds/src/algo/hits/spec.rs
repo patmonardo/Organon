@@ -2,15 +2,12 @@
 
 use crate::algo::hits::HitsComputationRuntime;
 use crate::algo::hits::HitsStorageRuntime;
-use crate::collections::backends::vec::VecDouble;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::{NodeLabel, RelationshipType};
+use crate::projection::RelationshipType;
 use crate::task::concurrency::Concurrency;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
-use crate::types::properties::node::{DefaultDoubleNodePropertyValues, NodePropertyValues};
-use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -244,38 +241,14 @@ define_algorithm_spec! {
     },
 
     mutate_node_property: |_self, graph_store, config, result| {
-        let mutate_property = config
-            .get("mutateProperty")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| AlgorithmError::Execution("Missing mutateProperty".to_string()))?;
-
-        let labels: HashSet<NodeLabel> = config
-            .get("nodeLabels")
-            .and_then(|v| v.as_array())
-            .map(|arr| {
-                arr.iter()
-                    .filter_map(|v| v.as_str().map(|s| NodeLabel::of(s.to_string())))
-                    .collect()
-            })
-            .unwrap_or_else(|| graph_store.node_labels());
-
-        let node_count = graph_store.node_count();
-        if result.hub_scores.len() != node_count {
-            return Err(AlgorithmError::Execution(format!(
-                "hits returned {} hub scores for {} nodes",
-                result.hub_scores.len(),
-                node_count
-            )));
-        }
-
-        let backend = VecDouble::from(result.hub_scores.clone());
-        let values = DefaultDoubleNodePropertyValues::from_collection(backend, node_count);
-        let values: Arc<dyn NodePropertyValues> = Arc::new(values);
-
-        graph_store
-            .add_node_property(labels, mutate_property.to_string(), values)
-            .map_err(|e| AlgorithmError::Execution(e.to_string()))?;
-
-        Ok(node_count)
+        // Hub and authority scores are written as two properties, each
+        // named by `mutateProperty` followed by `hubProperty` or `authProperty`.
+        let prefix = crate::projection::eval::algorithm::mutation::mutate_property(config)?;
+        let names: HitsConfig = serde_json::from_value(config.clone())
+            .map_err(|error| AlgorithmError::Execution(error.to_string()))?;
+        let hub = format!("{prefix}{}", names.hub_property);
+        let authority = format!("{prefix}{}", names.auth_property);
+        crate::projection::eval::algorithm::mutation::mutate_doubles(graph_store, config, &hub, result.hub_scores.clone())?;
+        crate::projection::eval::algorithm::mutation::mutate_doubles(graph_store, config, &authority, result.authority_scores.clone())
     }
 }

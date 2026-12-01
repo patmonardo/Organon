@@ -1,5 +1,5 @@
 eval_algorithm_catalog:
-The catalog holds 43 algorithms; these declare mutate: degree_centrality, fastrp, harmonic, hits, louvain, pagerank, scc, spanning_tree, wcc.
+The catalog holds 43 algorithms; these declare mutate: degree_centrality, fastrp, harmonic, hits, louvain, pagerank, scc, wcc.
 PageRank by name and by spec type agree on all 25 scores after 30 iterations.
 Mutate wrote `rank` to a copy; the original graph has no `rank`.
 A misspelled key is refused before any graph is read: Configuration error: Invalid value for maxIteration: pagerank does not read `maxIteration`

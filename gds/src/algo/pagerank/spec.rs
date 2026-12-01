@@ -1,16 +1,12 @@
 //! PageRank algorithm specification (executor integration)
 
-use crate::collections::backends::vec::VecDouble;
 use crate::config::validation::ConfigError;
 use crate::define_algorithm_spec;
 use crate::projection::eval::algorithm::AlgorithmError;
-use crate::projection::NodeLabel;
 use crate::projection::{Orientation, RelationshipType};
 use crate::task::concurrency::Concurrency;
 use crate::task::progress::{LeafTask, ProgressTracker, TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
-use crate::types::properties::node::{DefaultDoubleNodePropertyValues, NodePropertyValues};
-use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -344,38 +340,7 @@ define_algorithm_spec! {
     },
 
     mutate_node_property: |_self, graph_store, config, result| {
-        let mutate_property = config
-            .get("mutateProperty")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| AlgorithmError::Execution("Missing mutateProperty".to_string()))?;
-
-        let labels: HashSet<NodeLabel> = config
-            .get("nodeLabels")
-            .and_then(|v| v.as_array())
-            .map(|arr| {
-                arr.iter()
-                    .filter_map(|v| v.as_str().map(|s| NodeLabel::of(s.to_string())))
-                    .collect()
-            })
-            .unwrap_or_else(|| graph_store.node_labels());
-
-        let node_count = graph_store.node_count();
-        if result.scores.len() != node_count {
-            return Err(AlgorithmError::Execution(format!(
-                "pagerank returned {} scores for {} nodes",
-                result.scores.len(),
-                node_count
-            )));
-        }
-
-        let backend = VecDouble::from(result.scores.clone());
-        let values = DefaultDoubleNodePropertyValues::from_collection(backend, node_count);
-        let values: Arc<dyn NodePropertyValues> = Arc::new(values);
-
-        graph_store
-            .add_node_property(labels, mutate_property.to_string(), values)
-            .map_err(|e| AlgorithmError::Execution(e.to_string()))?;
-
-        Ok(node_count)
+        let property = crate::projection::eval::algorithm::mutation::mutate_property(config)?;
+        crate::projection::eval::algorithm::mutation::mutate_doubles(graph_store, config, property, result.scores.clone())
     }
 }

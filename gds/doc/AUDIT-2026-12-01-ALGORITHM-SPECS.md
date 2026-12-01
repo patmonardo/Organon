@@ -121,7 +121,13 @@ as PageRank variants.
    Original item: **Weightless graphs (F-high, small).** Make `weight_property` optional in the
    path specs (no selector means unweighted, cost 1.0), add one to bellman_ford.
    This unblocks shortest paths on every Dataset graph.
-2. **Modes that lie.** Implement mutate for wcc, scc and louvain; fix HITS mutate;
+2. **Mutate part done (2026-12-01).** wcc, scc and louvain mutate (community or
+   component id as a long property); HITS writes both scores, named
+   `mutateProperty` + `hubProperty` / `authProperty`; spanning_tree no longer declares
+   mutate (GDS writes relationships there, which needs F3). Mutate blocks share
+   `projection/eval/algorithm/mutation.rs`. Tests: every declared mutate mode writes
+   a property; community ids round-trip. Still open from this item: Write and Stats
+   (F2). Original item: **Modes that lie.** Implement mutate for wcc, scc and louvain; fix HITS mutate;
    drop `WriteNodeProperty` until something writes, or give Stats its own summary
    output (F2). Add a catalog test that every declared mutate mode writes a property,
    the check this audit ran by hand.

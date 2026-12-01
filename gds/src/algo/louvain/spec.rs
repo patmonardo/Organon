@@ -269,5 +269,11 @@ define_algorithm_spec! {
             execution_time: start.elapsed(),
             ..result
         })
+    },
+
+    mutate_node_property: |_self, graph_store, config, result| {
+        let property = crate::projection::eval::algorithm::mutation::mutate_property(config)?;
+        let communities = crate::projection::eval::algorithm::mutation::ids_as_longs(&result.data)?;
+        crate::projection::eval::algorithm::mutation::mutate_longs(graph_store, config, property, communities)
     }
 }

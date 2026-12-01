@@ -392,4 +392,93 @@ mod tests {
             .unwrap_err();
         assert!(error.to_string().contains("cost"), "{error}");
     }
+
+    /// Every algorithm that declares mutate writes its result to a copy of
+    /// the graph and leaves the original alone.
+    #[test]
+    fn every_declared_mutate_mode_writes_a_property() {
+        let graph = graph();
+        let mutating: Vec<_> = algorithms()
+            .iter()
+            .filter(|entry| entry.supports(ExecutionMode::MutateNodeProperty))
+            .collect();
+        assert_eq!(
+            mutating
+                .iter()
+                .map(|entry| entry.name())
+                .collect::<Vec<_>>(),
+            [
+                "degree_centrality",
+                "fastrp",
+                "harmonic",
+                "hits",
+                "louvain",
+                "pagerank",
+                "scc",
+                "wcc"
+            ]
+        );
+        for entry in mutating {
+            let run = entry
+                .run(
+                    &graph,
+                    &serde_json::json!({"mutateProperty": "probe"}),
+                    ExecutionMode::MutateNodeProperty,
+                )
+                .unwrap_or_else(|error| panic!("{}: {error}", entry.name()));
+            let successor = run.successor.expect("mutate returns the changed graph");
+            let written: Vec<String> = successor
+                .node_property_keys()
+                .into_iter()
+                .filter(|key| key.starts_with("probe"))
+                .collect();
+            assert!(!written.is_empty(), "{} wrote no property", entry.name());
+            assert!(written.iter().all(|key| !graph.has_node_property(key)));
+        }
+    }
+
+    #[test]
+    fn hits_mutate_writes_hub_and_authority_scores() {
+        let run = algorithm("hits")
+            .unwrap()
+            .run(
+                &graph(),
+                &serde_json::json!({"mutateProperty": "hits_"}),
+                ExecutionMode::MutateNodeProperty,
+            )
+            .unwrap();
+        let successor = run.successor.unwrap();
+        assert!(successor.has_node_property("hits_hub"));
+        assert!(successor.has_node_property("hits_authority"));
+    }
+
+    #[test]
+    fn community_mutate_writes_each_nodes_id() {
+        let graph = graph();
+        for name in ["wcc", "scc", "louvain"] {
+            let entry = algorithm(name).unwrap();
+            let config = serde_json::json!({"mutateProperty": "community"});
+            let run = entry
+                .run(&graph, &config, ExecutionMode::MutateNodeProperty)
+                .unwrap();
+            let ids = run
+                .output
+                .get("components")
+                .or_else(|| run.output.get("data"))
+                .and_then(Value::as_array)
+                .unwrap()
+                .iter()
+                .map(|id| id.as_i64().unwrap())
+                .collect::<Vec<_>>();
+            let values = run
+                .successor
+                .unwrap()
+                .node_property_values("community")
+                .unwrap();
+            let written = (0..ids.len())
+                .map(|node| values.long_value(node as u64).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(written, ids, "{name}");
+        }
+    }
 }

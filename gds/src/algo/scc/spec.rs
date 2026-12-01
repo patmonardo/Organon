@@ -181,5 +181,11 @@ define_algorithm_spec! {
         out.node_count = graph_store.node_count();
         out.execution_time = start.elapsed();
         Ok(out)
+    },
+
+    mutate_node_property: |_self, graph_store, config, result| {
+        let property = crate::projection::eval::algorithm::mutation::mutate_property(config)?;
+        let components = crate::projection::eval::algorithm::mutation::ids_as_longs(&result.components)?;
+        crate::projection::eval::algorithm::mutation::mutate_longs(graph_store, config, property, components)
     }
 }

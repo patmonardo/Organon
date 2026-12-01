@@ -342,7 +342,7 @@ define_algorithm_spec! {
     output_type: SpanningTreeResult,
     config_type: SpanningTreeConfig,
     projection_hint: Dense,
-    modes: [Stream, Stats, MutateNodeProperty, WriteNodeProperty],
+    modes: [Stream, Stats, WriteNodeProperty],
     execute: |_self, graph_store, config_input, _context| {
         use std::time::Instant;
 
@@ -497,18 +497,18 @@ mod tests {
 
     #[test]
     fn test_spanning_tree_execution_modes() {
-        let algorithm = SPANNING_TREEAlgorithmSpec::new("test_graph".to_string());
+        use crate::projection::eval::algorithm::CatalogedAlgorithm;
 
-        // Test all execution modes
-        let _modes = vec![
-            ExecutionMode::Stream,
-            ExecutionMode::Stats,
-            ExecutionMode::MutateNodeProperty,
-            ExecutionMode::WriteNodeProperty,
-        ];
-
-        // Test that the algorithm can be created
-        assert_eq!(algorithm.graph_name, "test_graph");
+        // Mutating a spanning tree writes relationships, which the executor
+        // cannot do yet, so mutate is not declared.
+        assert_eq!(
+            SPANNING_TREEAlgorithmSpec::MODES,
+            &[
+                ExecutionMode::Stream,
+                ExecutionMode::Stats,
+                ExecutionMode::WriteNodeProperty
+            ]
+        );
     }
 
     #[test]

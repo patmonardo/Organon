@@ -4,6 +4,7 @@ pub mod computation_result;
 pub mod execution_context;
 pub mod execution_mode;
 pub mod executor;
+pub mod mutation;
 pub mod result_consumer;
 pub mod validation_config;
 
