@@ -4,7 +4,16 @@
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::{AlgorithmError, ComputationResult};
+use crate::projection::Orientation;
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
+use std::collections::HashSet;
+
+use super::{TopologicalSortComputationRuntime, TopologicalSortStorageRuntime};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,6 +25,7 @@ pub struct TopologicalSortConfig {
     #[serde(default = "default_compute_max_distance")]
     pub compute_max_distance_from_source: bool,
     /// Concurrency level
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 }
 
@@ -23,18 +33,22 @@ fn default_compute_max_distance() -> bool {
     false
 }
 
+fn default_concurrency() -> usize {
+    4
+}
+
 impl Default for TopologicalSortConfig {
     fn default() -> Self {
         Self {
             compute_max_distance_from_source: default_compute_max_distance(),
-            concurrency: 4,
+            concurrency: default_concurrency(),
         }
     }
 }
 
 impl TopologicalSortConfig {}
 
-impl crate::config::ValidatedConfig for TopologicalSortConfig {
+impl ValidatedConfig for TopologicalSortConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.concurrency == 0 {
             return Err(ConfigError::MustBePositive {
@@ -178,16 +192,46 @@ impl TopologicalSortResultBuilder {
     }
 }
 
-pub struct TopologicalSortAlgorithmSpec {
-    graph_name: String,
-}
+define_algorithm_spec! {
+    name: "topological_sort",
+    output_type: TopologicalSortResult,
+    config_type: TopologicalSortConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
 
-impl TopologicalSortAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
-    pub fn graph_name(&self) -> &str {
-        &self.graph_name
+    execute: |_self, graph_store, config, _context| {
+        let config: TopologicalSortConfig = serde_json::from_value(config.clone())
+            .map_err(|e| AlgorithmError::Execution(format!("topological_sort config: {e}")))?;
+        // Topological order follows the relationships as stored.
+        let graph = graph_store
+            .get_graph_with_types_and_orientation(&HashSet::new(), Orientation::Natural)
+            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        let node_count = graph.node_count();
+        if node_count == 0 {
+            return Ok(ComputationResult::new(
+                TopologicalSortResult {
+                    sorted_nodes: Vec::new(),
+                    max_source_distances: None,
+                },
+                Duration::ZERO,
+            ));
+        }
+        let storage =
+            TopologicalSortStorageRuntime::new(node_count, config.compute_max_distance_from_source);
+        let mut computation = TopologicalSortComputationRuntime::new(
+            node_count,
+            config.compute_max_distance_from_source,
+        );
+        let mut progress = TaskProgressTracker::with_concurrency(
+            Tasks::leaf_with_volume("topological_sort".to_string(), node_count),
+            config.concurrency,
+        );
+        storage.compute_topological_sort_with_context(
+            &mut computation,
+            graph.as_ref(),
+            &mut progress,
+            config.concurrency,
+            &TerminationFlag::running_true(),
+        )
     }
 }

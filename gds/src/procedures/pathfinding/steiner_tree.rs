@@ -36,7 +36,6 @@ pub struct SteinerTreeBuilder<Store: GraphStoreRead + ?Sized = DefaultGraphStore
     relationship_types: HashSet<RelationshipType>,
     relationship_weight_property: Option<String>,
     delta: f64,
-    apply_rerouting: bool,
     concurrency: usize,
     /// Progress tracking components
     task_registry_factory: Option<Box<dyn TaskRegistryFactory>>,
@@ -52,7 +51,6 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
             relationship_types: HashSet::new(),
             relationship_weight_property: None,
             delta: 1.0,
-            apply_rerouting: true,
             concurrency: 4,
             task_registry_factory: None,
             user_log_registry_factory: None,
@@ -93,11 +91,6 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
         self
     }
 
-    pub fn apply_rerouting(mut self, apply: bool) -> Self {
-        self.apply_rerouting = apply;
-        self
-    }
-
     /// Set concurrency level
     ///
     /// Number of parallel threads to use.
@@ -125,7 +118,12 @@ impl<Store: GraphStoreRead + ?Sized> SteinerTreeBuilder<Store> {
             target_nodes: self.target_nodes.clone(),
             relationship_weight_property: self.relationship_weight_property.clone(),
             delta: self.delta,
-            apply_rerouting: self.apply_rerouting,
+            relationship_types: self
+                .relationship_types
+                .iter()
+                .map(|t| t.name().to_string())
+                .collect(),
+            concurrency: self.concurrency,
         }
     }
 
@@ -354,7 +352,6 @@ mod tests {
         assert!(builder.target_nodes.is_empty());
         assert!(builder.relationship_weight_property.is_none());
         assert_eq!(builder.delta, 1.0);
-        assert!(builder.apply_rerouting);
     }
 
     #[test]

@@ -29,7 +29,8 @@ mod tests {
             target_nodes: vec![MappedNodeId::new(1)],
             relationship_weight_property: None,
             delta: 1.0,
-            apply_rerouting: true,
+            relationship_types: Vec::new(),
+            concurrency: 4,
         };
         let storage = SteinerTreeStorageRuntime::new(config, 1);
         let mut computation = SteinerTreeComputationRuntime::new(1.0, 0);
@@ -275,9 +276,6 @@ impl SteinerTreeStorageRuntime {
 
         // Always prune non-terminal leaves; rerouting is optional and separate.
         computation.prune_non_terminal_leaves_with_context(&is_terminal, source, termination)?;
-
-        // Optional rerouting/post-optimization stage (not implemented yet).
-        let _apply_rerouting = self.config.apply_rerouting;
 
         // Aggregate totals.
         let mut total_cost = 0.0;

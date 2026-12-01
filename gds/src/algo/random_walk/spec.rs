@@ -4,7 +4,17 @@
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::AlgorithmError;
+use crate::projection::Orientation;
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
+use std::collections::HashSet;
+
+use super::computation::RandomWalkComputationRuntime;
+use super::storage::RandomWalkStorageRuntime;
 
 pub use super::computation::RandomWalkResult;
 use serde::{Deserialize, Serialize};
@@ -231,16 +241,44 @@ impl RandomWalkResultBuilder {
     }
 }
 
-pub struct RandomWalkAlgorithmSpec {
-    graph_name: String,
-}
+define_algorithm_spec! {
+    name: "random_walk",
+    output_type: RandomWalkResult,
+    config_type: RandomWalkConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
 
-impl RandomWalkAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
-    pub fn graph_name(&self) -> &str {
-        &self.graph_name
+    execute: |_self, graph_store, config, _context| {
+        let config: RandomWalkConfig = serde_json::from_value(config.clone())
+            .map_err(|e| AlgorithmError::Execution(format!("random_walk config: {e}")))?;
+        let graph = graph_store
+            .get_graph_with_types_and_orientation(&HashSet::new(), Orientation::Natural)
+            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        // Without a randomSeed each run draws its own walks.
+        let seed = config.random_seed.unwrap_or_else(|| {
+            std::time::SystemTime::now()
+                .duration_since(std::time::SystemTime::UNIX_EPOCH)
+                .map(|elapsed| elapsed.as_secs())
+                .unwrap_or_default()
+        });
+        let computation = RandomWalkComputationRuntime::new(
+            config.walks_per_node,
+            config.walk_length,
+            config.return_factor,
+            config.in_out_factor,
+            config.source_nodes.clone(),
+            seed,
+        );
+        let mut progress = TaskProgressTracker::with_concurrency(
+            Tasks::leaf_with_volume("random_walk".to_string(), graph.node_count()),
+            config.concurrency,
+        );
+        RandomWalkStorageRuntime::new().compute_random_walk_with_context(
+            &computation,
+            graph.as_ref(),
+            &mut progress,
+            config.concurrency,
+            &TerminationFlag::running_true(),
+        )
     }
 }

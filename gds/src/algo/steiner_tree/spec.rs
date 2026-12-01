@@ -1,6 +1,16 @@
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::{AlgorithmError, ComputationResult};
+use crate::projection::{Orientation, RelationshipType};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
+use std::collections::{HashMap, HashSet};
+
+use super::computation::SteinerTreeComputationRuntime;
+use super::storage::SteinerTreeStorageRuntime;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,25 +34,25 @@ pub struct SteinerTreeConfig {
     #[serde(default = "default_delta")]
     pub delta: f64,
 
-    /// Whether to apply rerouting optimization (default: true)
-    ///
-    /// Note: pruning of non-terminal leaves is always applied; this flag only
-    /// controls optional rerouting/post-optimizations.
-    #[serde(default = "default_apply_rerouting")]
-    pub apply_rerouting: bool,
+    /// Relationship types to use; empty means all.
+    #[serde(default)]
+    pub relationship_types: Vec<String>,
+
+    #[serde(default = "default_concurrency")]
+    pub concurrency: usize,
 }
 
 fn default_delta() -> f64 {
     1.0
 }
 
-fn default_apply_rerouting() -> bool {
-    true
+fn default_concurrency() -> usize {
+    4
 }
 
 impl SteinerTreeConfig {}
 
-impl crate::config::ValidatedConfig for SteinerTreeConfig {
+impl ValidatedConfig for SteinerTreeConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.target_nodes.is_empty() {
             return Err(ConfigError::InvalidParameter {
@@ -258,5 +268,56 @@ impl SteinerTreeResultBuilder {
 
     pub fn execution_time_ms(&self) -> u64 {
         self.execution_time.as_millis() as u64
+    }
+}
+
+define_algorithm_spec! {
+    name: "steiner_tree",
+    output_type: SteinerTreeResult,
+    config_type: SteinerTreeConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
+
+    execute: |_self, graph_store, config, _context| {
+        let config: SteinerTreeConfig = serde_json::from_value(config.clone())
+            .map_err(|e| AlgorithmError::Execution(format!("steiner_tree config: {e}")))?;
+        let rel_types: HashSet<RelationshipType> = if config.relationship_types.is_empty() {
+            graph_store.relationship_types()
+        } else {
+            RelationshipType::list_of(config.relationship_types.clone()).into_iter().collect()
+        };
+        let selectors: HashMap<RelationshipType, String> = rel_types
+            .iter()
+            .filter_map(|t| config.relationship_weight_property.clone().map(|name| (t.clone(), name)))
+            .collect();
+        // A Steiner tree treats every relationship as undirected.
+        let graph = graph_store
+            .get_graph_with_types_selectors_and_orientation(&rel_types, &selectors, Orientation::Undirected)
+            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        let node_count = graph.node_count();
+        if node_count == 0 {
+            return Ok(ComputationResult::new(
+                SteinerTreeResult {
+                    parent_array: Vec::new(),
+                    relationship_to_parent_cost: Vec::new(),
+                    total_cost: 0.0,
+                    effective_node_count: 0,
+                    effective_target_nodes_count: 0,
+                },
+                Duration::ZERO,
+            ));
+        }
+        let mut computation = SteinerTreeComputationRuntime::new(config.delta, node_count);
+        let mut progress = TaskProgressTracker::with_concurrency(
+            Tasks::leaf_with_volume("steiner_tree".to_string(), graph.relationship_count()),
+            config.concurrency,
+        );
+        let concurrency = config.concurrency;
+        SteinerTreeStorageRuntime::new(config, concurrency).compute_steiner_tree_with_context(
+            &mut computation,
+            Some(graph.as_ref()),
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 }

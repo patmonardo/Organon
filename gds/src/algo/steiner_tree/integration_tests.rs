@@ -49,7 +49,8 @@ fn test_steiner_tree_simple_path() {
         target_nodes: vec![node(3)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -94,7 +95,8 @@ fn steiner_tree_relaxes_every_occupied_bucket() {
             target_nodes: vec![node(3)],
             relationship_weight_property: None,
             delta,
-            apply_rerouting: false,
+            relationship_types: Vec::new(),
+            concurrency: 4,
         };
         let storage = SteinerTreeStorageRuntime::new(config, 1);
         let mut computation = SteinerTreeComputationRuntime::new(delta, 4);
@@ -136,7 +138,8 @@ fn test_steiner_tree_multiple_terminals() {
         target_nodes: vec![node(3), node(4)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -189,7 +192,8 @@ fn test_steiner_tree_with_pruning() {
         target_nodes: vec![node(2), node(4)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -241,7 +245,8 @@ fn test_steiner_tree_weighted_edges() {
         target_nodes: vec![node(3)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -271,9 +276,7 @@ fn test_steiner_tree_weighted_edges() {
 
 #[test]
 fn test_steiner_tree_pruning_is_always_applied() {
-    // Same as pruning test but with apply_rerouting disabled.
-    // We still prune non-terminal leaves because pruning is part of Steiner semantics;
-    // apply_rerouting controls optional post-optimizations.
+    // Pruning non-terminal leaves is part of Steiner semantics, so it always runs.
     let edges = vec![
         vec![(1, 1.0), (2, 1.0), (3, 1.0)],
         vec![(4, 1.0)],
@@ -288,7 +291,8 @@ fn test_steiner_tree_pruning_is_always_applied() {
         target_nodes: vec![node(2), node(4)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: false, // Pruning disabled
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -335,7 +339,8 @@ fn test_steiner_tree_unreachable_terminal() {
         target_nodes: vec![node(1), node(2)],
         relationship_weight_property: Some("weight".to_string()),
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -368,7 +373,8 @@ fn test_steiner_tree_delta_must_be_positive() {
         target_nodes: vec![node(1)],
         relationship_weight_property: None,
         delta: 0.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -393,7 +399,8 @@ fn test_steiner_tree_target_nodes_must_not_be_empty() {
         target_nodes: vec![],
         relationship_weight_property: None,
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -418,7 +425,8 @@ fn test_steiner_tree_source_node_out_of_bounds_errors() {
         target_nodes: vec![node(1)],
         relationship_weight_property: None,
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);
@@ -443,7 +451,8 @@ fn test_steiner_tree_target_node_out_of_bounds_errors() {
         target_nodes: vec![node(9)],
         relationship_weight_property: None,
         delta: 1.0,
-        apply_rerouting: true,
+        relationship_types: Vec::new(),
+        concurrency: 4,
     };
 
     let storage = SteinerTreeStorageRuntime::new(config, 1);

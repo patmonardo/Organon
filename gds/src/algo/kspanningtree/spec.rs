@@ -4,7 +4,17 @@
 
 use crate::algo::algorithms::pathfinding::PathResult;
 use crate::config::validation::ConfigError;
+use crate::config::ValidatedConfig;
+use crate::define_algorithm_spec;
+use crate::projection::eval::algorithm::{AlgorithmError, ComputationResult};
+use crate::projection::{Orientation, RelationshipType};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::progress::{TaskProgressTracker, Tasks};
 use crate::types::graph::MappedNodeId;
+use std::collections::HashMap;
+
+use super::computation::KSpanningTreeComputationRuntime;
+use super::storage::KSpanningTreeStorageRuntime;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,6 +27,7 @@ pub struct KSpanningTreeConfig {
     /// Number of spanning trees to create (k)
     pub k: u64,
     /// Objective: "min" for minimum spanning tree, "max" for maximum
+    #[serde(default = "default_objective")]
     pub objective: String,
     /// Optional relationship weight property
     #[serde(
@@ -30,12 +41,16 @@ fn default_weight_property() -> Option<String> {
     None
 }
 
+fn default_objective() -> String {
+    "min".to_string()
+}
+
 impl Default for KSpanningTreeConfig {
     fn default() -> Self {
         Self {
             source_node: MappedNodeId::ZERO,
             k: 1,
-            objective: "min".to_string(),
+            objective: default_objective(),
             weight_property: None,
         }
     }
@@ -43,7 +58,7 @@ impl Default for KSpanningTreeConfig {
 
 impl KSpanningTreeConfig {}
 
-impl crate::config::ValidatedConfig for KSpanningTreeConfig {
+impl ValidatedConfig for KSpanningTreeConfig {
     fn validate(&self) -> Result<(), ConfigError> {
         if self.k == 0 {
             return Err(ConfigError::MustBePositive {
@@ -242,16 +257,55 @@ impl KSpanningTreeResultBuilder {
     }
 }
 
-pub struct KSpanningTreeAlgorithmSpec {
-    graph_name: String,
-}
+define_algorithm_spec! {
+    name: "kspanningtree",
+    output_type: KSpanningTreeResult,
+    config_type: KSpanningTreeConfig,
+    projection_hint: Dense,
+    modes: [Stream, Stats],
 
-impl KSpanningTreeAlgorithmSpec {
-    pub fn new(graph_name: String) -> Self {
-        Self { graph_name }
-    }
-
-    pub fn graph_name(&self) -> &str {
-        &self.graph_name
+    execute: |_self, graph_store, config, _context| {
+        let config: KSpanningTreeConfig = serde_json::from_value(config.clone())
+            .map_err(|e| AlgorithmError::Execution(format!("kspanningtree config: {e}")))?;
+        let rel_types = graph_store.relationship_types();
+        let selectors: HashMap<RelationshipType, String> = rel_types
+            .iter()
+            .filter_map(|t| config.weight_property.clone().map(|name| (t.clone(), name)))
+            .collect();
+        // A spanning tree treats every relationship as undirected.
+        let graph = graph_store
+            .get_graph_with_types_selectors_and_orientation(&rel_types, &selectors, Orientation::Undirected)
+            .map_err(|e| AlgorithmError::Graph(e.to_string()))?;
+        let node_count = graph.node_count();
+        if node_count == 0 {
+            return Ok(ComputationResult::new(
+                KSpanningTreeResult {
+                    parent: Vec::new(),
+                    cost_to_parent: Vec::new(),
+                    total_cost: 0.0,
+                    root: config.source_node,
+                    node_count,
+                },
+                Duration::ZERO,
+            ));
+        }
+        if config.source_node.to_usize().is_none_or(|index| index >= node_count) {
+            return Err(AlgorithmError::Execution(format!(
+                "sourceNode {} out of range [0, {node_count})",
+                config.source_node
+            )));
+        }
+        let storage = KSpanningTreeStorageRuntime::new(config.source_node, config.k, config.objective.clone());
+        let mut computation = KSpanningTreeComputationRuntime::new(node_count);
+        let mut progress = TaskProgressTracker::new(Tasks::leaf_with_volume(
+            "kspanningtree".to_string(),
+            graph.relationship_count(),
+        ));
+        storage.compute_kspanningtree_with_context(
+            &mut computation,
+            Some(graph.as_ref()),
+            &mut progress,
+            &TerminationFlag::running_true(),
+        )
     }
 }

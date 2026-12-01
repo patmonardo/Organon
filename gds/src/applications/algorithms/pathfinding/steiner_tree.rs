@@ -87,7 +87,6 @@ pub fn handle_steiner_tree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .source_node(source_node)
                     .target_nodes(target_nodes.clone())
                     .delta(delta)
-                    .apply_rerouting(apply_rerouting)
                     .concurrency(common.concurrency.value());
 
                 if let Some(ref prop) = relationship_weight_property {
@@ -152,7 +151,6 @@ pub fn handle_steiner_tree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .source_node(source_node)
                     .target_nodes(target_nodes.clone())
                     .delta(delta)
-                    .apply_rerouting(apply_rerouting)
                     .concurrency(common.concurrency.value());
 
                 if let Some(ref prop) = relationship_weight_property {
@@ -200,7 +198,6 @@ pub fn handle_steiner_tree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                     .source_node(source_node)
                     .target_nodes(target_nodes)
                     .delta(delta)
-                    .apply_rerouting(apply_rerouting)
                     .concurrency(common.concurrency.value());
 
                 if let Some(ref prop) = relationship_weight_property {
@@ -241,7 +238,6 @@ pub fn handle_steiner_tree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                 .source_node(source_node)
                 .target_nodes(target_nodes)
                 .delta(delta)
-                .apply_rerouting(apply_rerouting)
                 .concurrency(common.concurrency.value());
 
             if let Some(ref prop) = relationship_weight_property {
@@ -286,7 +282,6 @@ pub fn handle_steiner_tree(request: &Value, catalog: Arc<dyn GraphCatalog>) -> V
                 .source_node(source_node)
                 .target_nodes(target_nodes)
                 .delta(delta)
-                .apply_rerouting(apply_rerouting)
                 .concurrency(common.concurrency.value());
 
             if let Some(ref prop) = relationship_weight_property {
