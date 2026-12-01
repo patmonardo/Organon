@@ -8,6 +8,7 @@ use crate::task::pregel::{
     ComputeContext, DefaultValue, InitContext, Messages, PregelRuntimeConfig, PregelSchema,
     PregelSchemaBuilder, Reducer, ReducingMessageIterator, Visibility,
 };
+use crate::types::graph::MappedNodeId;
 use std::sync::Arc;
 
 const EXPOSURE_KEY: &str = "exposure";
@@ -26,6 +27,8 @@ pub struct IndirectExposureComputationRuntime {
     visited: Arc<HugeAtomicBitSet>,
     /// Shared root tracker (original IDs), used for sender lookups.
     roots: Arc<HugeAtomicLongArray>,
+    /// Whether each message is scaled by its relationship's weight.
+    weighted: bool,
 }
 
 impl IndirectExposureComputationRuntime {
@@ -40,7 +43,15 @@ impl IndirectExposureComputationRuntime {
             total_transfers: Arc::new(total_transfers),
             visited: Arc::new(HugeAtomicBitSet::new(node_count)),
             roots: Arc::new(roots),
+            weighted: false,
         }
+    }
+
+    /// Scale each message by its relationship's weight, as GDS does when a
+    /// relationship weight property is given.
+    pub fn with_weighted(mut self, weighted: bool) -> Self {
+        self.weighted = weighted;
+        self
     }
 
     pub fn schema(&self) -> PregelSchema {
@@ -90,6 +101,25 @@ impl IndirectExposureComputationRuntime {
         let visited = Arc::clone(&self.visited);
         let total_transfers = Arc::clone(&self.total_transfers);
         let roots = Arc::clone(&self.roots);
+        let weighted = self.weighted;
+
+        // Each neighbor receives the exposure times the weight of the
+        // relationship to it (GDS: `applyRelationshipWeight`).
+        let send = move |context: &ComputeContext<
+            IndirectExposurePregelRuntimeConfig,
+            ReducingMessageIterator,
+        >,
+                         exposure: f64| {
+            if !weighted {
+                context.send_to_neighbors(exposure);
+                return;
+            }
+            let graph = context.graph_arc();
+            let node = MappedNodeId::new(context.node_id());
+            for cursor in graph.stream_relationships(node, graph.default_property_value()) {
+                context.send_to(cursor.target_id().get(), exposure * cursor.property());
+            }
+        };
 
         Arc::new(
             move |context: &mut ComputeContext<
@@ -101,7 +131,7 @@ impl IndirectExposureComputationRuntime {
 
                 if context.is_initial_superstep() {
                     if visited.get(node_id) {
-                        context.send_to_neighbors(context.double_node_value(EXPOSURE_KEY));
+                        send(context, context.double_node_value(EXPOSURE_KEY));
                     } else {
                         context.vote_to_halt();
                     }
@@ -121,11 +151,10 @@ impl IndirectExposureComputationRuntime {
                 let sender = messages.sender().unwrap_or(context.node_id());
                 let sender_root = roots.get(sender as usize);
 
-                let denom = total_transfers
-                    .get(node_id)
-                    .copied()
-                    .unwrap_or(1.0)
-                    .max(1.0);
+                // Normalize by this node's own total transfer (its weighted
+                // out-degree), as GDS does. A node that transfers nothing has
+                // a total of 1.0, so the division is defined.
+                let denom = total_transfers.get(node_id).copied().unwrap_or(1.0);
                 let new_exposure = parent_exposure / denom;
 
                 context.set_node_value(EXPOSURE_KEY, new_exposure);
@@ -141,7 +170,7 @@ impl IndirectExposureComputationRuntime {
                 context.set_node_value_long(ROOT_KEY, root_value);
                 roots.set(node_id, root_value);
 
-                context.send_to_neighbors(new_exposure);
+                send(context, new_exposure);
                 context.vote_to_halt();
             },
         )

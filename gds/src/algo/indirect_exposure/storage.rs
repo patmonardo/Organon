@@ -72,7 +72,8 @@ impl IndirectExposureStorageRuntime {
         let sanctioned_mask = self.build_sanctioned_mask(config)?;
         let total_transfers = self.build_total_transfers();
 
-        let computation = IndirectExposureComputationRuntime::new(sanctioned_mask, total_transfers);
+        let computation = IndirectExposureComputationRuntime::new(sanctioned_mask, total_transfers)
+            .with_weighted(self.weight_property.is_some());
         let schema = computation.schema();
         let init_fn = computation.init_fn();
         let compute_fn = computation.compute_fn();

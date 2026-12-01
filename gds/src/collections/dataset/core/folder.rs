@@ -3209,9 +3209,12 @@ mod tests {
         assert_eq!(evaluated.result().scaled_properties, scaled_values);
 
         let exposure = graph.indirect_exposure().relationship_weight_property(Some("weight")).stats().unwrap();
-        assert_eq!(exposure.exposures, [1.0, 0.5, 1.0]);
+        // As in GDS: b takes the larger weighted transfer from a (1 x 9.0) and
+        // divides by its own total transfer (2.0); c takes 1 x 0.5 and, with
+        // no outgoing transfers, divides by 1.
+        assert_eq!(exposure.exposures, [1.0, 4.5, 0.5]);
         let exposure_spec = IndirectExposureAlgorithmSpec::new("roads".into());
-        let parsed = exposure_spec.parse_config(&serde_json::json!({"relationshipWeightProperty": "weight"})).unwrap();
+        let parsed = exposure_spec.parse_config(&serde_json::json!({"sanctionedProperty": "sanctioned", "relationshipWeightProperty": "weight"})).unwrap();
         let evaluated = exposure_spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
         assert_eq!(evaluated.result().exposures, exposure.exposures);
         assert_eq!(evaluated.result().parents, exposure.parents);

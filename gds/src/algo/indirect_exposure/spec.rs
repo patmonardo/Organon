@@ -9,19 +9,31 @@ use serde::{Deserialize, Serialize};
 
 /// Configuration for indirect exposure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub struct IndirectExposureConfig {
-    /// Name of the boolean/flag node property indicating sanctioned nodes (1 = sanctioned).
+    /// Name of the boolean/flag node property indicating sanctioned nodes
+    /// (1 = sanctioned). Required.
     #[serde(alias = "sanctioned_property")]
     pub sanctioned_property: String,
-    /// Optional relationship weight property name. When absent, unweighted degrees are used.
-    #[serde(alias = "relationship_weight_property")]
+    /// Optional relationship weight property name. When given, each
+    /// transfer is scaled by its relationship's weight and each node's total
+    /// is its weighted out-degree; when absent, unweighted degrees are used.
+    #[serde(default, alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
     /// Maximum Pregel iterations (supersteps).
-    #[serde(alias = "max_iterations")]
+    #[serde(default = "default_max_iterations", alias = "max_iterations")]
     pub max_iterations: usize,
     /// Concurrency hint for Pregel execution.
+    #[serde(default = "default_concurrency")]
     pub concurrency: usize,
+}
+
+fn default_max_iterations() -> usize {
+    20
+}
+
+fn default_concurrency() -> usize {
+    4
 }
 
 impl Default for IndirectExposureConfig {
@@ -29,8 +41,8 @@ impl Default for IndirectExposureConfig {
         Self {
             sanctioned_property: "sanctioned".to_string(),
             relationship_weight_property: None,
-            max_iterations: 20,
-            concurrency: 4,
+            max_iterations: default_max_iterations(),
+            concurrency: default_concurrency(),
         }
     }
 }

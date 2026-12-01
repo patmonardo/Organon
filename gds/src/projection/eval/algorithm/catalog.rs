@@ -637,4 +637,66 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{name}: {error}"));
         }
     }
+
+    /// Indirect exposure as GDS computes it: each transfer is scaled by its
+    /// relationship's weight, and each node divides by its own total
+    /// transfer. s -> a (0.4), a -> b (0.2), a -> c (0.3); s is sanctioned.
+    #[test]
+    fn indirect_exposure_scales_by_weight_and_normalizes_by_total_transfer() {
+        use crate::collections::dataframe::TableBuilder;
+        use crate::collections::dataset::base_frame::graph_source::{
+            GraphSources, LinkSource, NodeSource,
+        };
+        use crate::types::graph_store::GraphSnapshotIdentity;
+
+        let names = |values: &[&str]| values.iter().map(|v| (*v).to_owned()).collect::<Vec<_>>();
+        let nodes = TableBuilder::new()
+            .with_string_column("id", &names(&["s", "a", "b", "c"]))
+            .with_i64_column("sanctioned", &[1, 0, 0, 0])
+            .build()
+            .unwrap();
+        let links = TableBuilder::new()
+            .with_string_column("id", &names(&["sa", "ab", "ac"]))
+            .with_string_column("source", &names(&["s", "a", "a"]))
+            .with_string_column("target", &names(&["a", "b", "c"]))
+            .with_f64_column("weight", &[0.4, 0.2, 0.3])
+            .build()
+            .unwrap();
+        let projected = GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy()).unwrap(),
+            LinkSource::from_lazy(links.lazy()).unwrap(),
+        )
+        .collect_graph_store(GraphSnapshotIdentity::new("exposure", "catalog", 0))
+        .unwrap();
+        let graph = projected.store();
+        let exposure = |config: serde_json::Value| {
+            let run = algorithm("indirect_exposure")
+                .unwrap()
+                .run(&graph, &config, ExecutionMode::Stats)
+                .unwrap();
+            ["a", "b", "c"].map(|name| {
+                let node = projected.mapped_node_id(name).unwrap().get() as usize;
+                run.output["exposures"][node].as_f64().unwrap()
+            })
+        };
+        let close = |left: [f64; 3], right: [f64; 3]| {
+            left.iter()
+                .zip(right)
+                .all(|(left, right)| (left - right).abs() < 1e-12)
+        };
+
+        let weighted = exposure(serde_json::json!({
+            "sanctionedProperty": "sanctioned",
+            "relationshipWeightProperty": "weight",
+        }));
+        assert!(close(weighted, [0.8, 0.16, 0.24]), "{weighted:?}");
+        let unweighted = exposure(serde_json::json!({"sanctionedProperty": "sanctioned"}));
+        assert!(close(unweighted, [0.5, 0.5, 0.5]), "{unweighted:?}");
+
+        let missing = algorithm("indirect_exposure")
+            .unwrap()
+            .run(&graph, &serde_json::json!({}), ExecutionMode::Stats)
+            .unwrap_err();
+        assert!(missing.to_string().contains("missing field"), "{missing}");
+    }
 }

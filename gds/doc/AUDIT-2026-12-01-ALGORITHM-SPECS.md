@@ -133,10 +133,14 @@ as PageRank variants.
    the check this audit ran by hand.
 3. **Done (2026-12-01): node_similarity pairing (and filtered defaults),
    approx_max_kcut default, all_shortest_paths direction, delta_stepping bins.**
-   Each has a catalog regression test. Not done: delta_stepping with
-   `store_predecessors=false` still returns no distances (GDS has no such setting;
-   removing it is a config decision), modularity/conductance required property,
-   hashgnn panic, indirect_exposure. Original item: **Wrong answers.** node_similarity pairing, all_shortest_paths direction,
+   Each has a catalog regression test. Also done: delta_stepping's
+   `storePredecessors` removed (internal and always true in GDS);
+   modularity/conductance require an integer `communityProperty`; hashgnn returns
+   an error for a non-binary feature instead of panicking; indirect_exposure follows
+   the Java source (`ref/algo/indirectExposure`): messages scaled by relationship
+   weight, divided by the receiver's own total transfer, no clamp, and
+   `sanctionedProperty` required. Exposures can exceed 1 under that formula, as in
+   GDS; a node with no outgoing transfers divides by 1 where Java would divide by 0. Original item: **Wrong answers.** node_similarity pairing, all_shortest_paths direction,
    delta_stepping bins, approx_max_kcut default, modularity/conductance required
    property, hashgnn panic, indirect_exposure.
 4. **Configuration.** `config_type` for fastrp, hashgnn and node2vec (F6); defaults
