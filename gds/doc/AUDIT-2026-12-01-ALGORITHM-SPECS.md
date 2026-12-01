@@ -143,7 +143,14 @@ as PageRank variants.
    GDS; a node with no outgoing transfers divides by 1 where Java would divide by 0. Original item: **Wrong answers.** node_similarity pairing, all_shortest_paths direction,
    delta_stepping bins, approx_max_kcut default, modularity/conductance required
    property, hashgnn panic, indirect_exposure.
-4. **Configuration.** `config_type` for fastrp, hashgnn and node2vec (F6); defaults
+4. **Done in part (2026-12-01).** Path algorithms default every setting but source
+   and target (GDS values: concurrency 4, Yen's k 1, delta 2.0); fastrp, hashgnn and
+   node2vec declare `config_type` and gain `relationshipTypes`; fastrp selects its
+   named weight property and reads weights only when one is named; removed
+   dijkstra `use_heuristic`, louvain `theta`, and `hasRelationshipWeightProperty`
+   (conductance, approx_max_kcut, whose application dispatcher read the weight
+   property name as a boolean). Not done: `minBatchSize`, bfs/dfs `track_paths`,
+   one naming convention. Original item: **Configuration.** `config_type` for fastrp, hashgnn and node2vec (F6); defaults
    for the fields in section 4; remove or wire up the unused fields; one naming
    convention (camelCase keys with snake_case aliases).
 5. **Framework.** Real `validation_config` (F1), termination and progress in

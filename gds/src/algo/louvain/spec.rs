@@ -41,9 +41,6 @@ pub struct LouvainConfig {
 
     #[serde(default = "default_gamma")]
     pub gamma: f64,
-
-    #[serde(default = "default_theta")]
-    pub theta: f64,
 }
 
 fn default_max_iterations() -> usize {
@@ -66,10 +63,6 @@ fn default_gamma() -> f64 {
     1.0
 }
 
-fn default_theta() -> f64 {
-    0.01
-}
-
 fn default_concurrency() -> usize {
     4
 }
@@ -86,7 +79,6 @@ impl Default for LouvainConfig {
             relationship_weight_property: None,
             relationship_types: Vec::new(),
             gamma: default_gamma(),
-            theta: default_theta(),
         }
     }
 }
@@ -98,7 +90,6 @@ impl LouvainConfig {
         crate::config::validate_positive(self.max_levels as f64, "maxLevels")?;
         crate::config::validate_positive(self.tolerance, "tolerance")?;
         crate::config::validate_range(self.gamma, 0.0, 10.0, "gamma")?;
-        crate::config::validate_range(self.theta, 0.0, 1.0, "theta")?;
         if matches!(&self.seed_property, Some(property) if property.trim().is_empty()) {
             return Err(ConfigError::InvalidParameter {
                 parameter: "seedProperty".to_string(),

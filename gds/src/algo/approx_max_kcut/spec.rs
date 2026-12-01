@@ -25,11 +25,6 @@ pub struct ApproxMaxKCutConfig {
     pub random_seed: u64,
     #[serde(default = "default_minimize")]
     pub minimize: bool,
-    #[serde(
-        default = "default_has_relationship_weight_property",
-        alias = "hasRelationshipWeightProperty"
-    )]
-    pub has_relationship_weight_property: bool,
 
     #[serde(default, rename = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
@@ -65,10 +60,6 @@ fn default_minimize() -> bool {
     false
 }
 
-fn default_has_relationship_weight_property() -> bool {
-    false
-}
-
 /// No minimum size for any community.
 fn default_min_community_sizes() -> Vec<usize> {
     Vec::new()
@@ -93,7 +84,6 @@ impl Default for ApproxMaxKCutConfig {
             iterations: default_iterations(),
             random_seed: default_random_seed(),
             minimize: default_minimize(),
-            has_relationship_weight_property: default_has_relationship_weight_property(),
             relationship_weight_property: None,
             relationship_types: Vec::new(),
             min_community_sizes: default_min_community_sizes(),

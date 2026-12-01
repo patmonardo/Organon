@@ -50,8 +50,8 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
 
     let relationship_weight_property = request
         .get("relationshipWeightProperty")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
+        .and_then(|v| v.as_str())
+        .map(str::to_owned);
 
     let min_community_sizes = request
         .get("minCommunitySizes")
@@ -123,7 +123,7 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
                     .iterations(iterations)
                     .random_seed(random_seed)
                     .minimize(minimize)
-                    .relationship_weight_property(relationship_weight_property)
+                    .relationship_weight_property(relationship_weight_property.as_deref())
                     .concurrency(concurrency_value)
                     .min_batch_size(min_batch_size)
                     .vns_max_neighborhood_order(vns_max_neighborhood_order);
@@ -189,7 +189,7 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
                     .iterations(iterations)
                     .random_seed(random_seed)
                     .minimize(minimize)
-                    .relationship_weight_property(relationship_weight_property)
+                    .relationship_weight_property(relationship_weight_property.as_deref())
                     .concurrency(concurrency_value)
                     .min_batch_size(min_batch_size)
                     .vns_max_neighborhood_order(vns_max_neighborhood_order);
@@ -241,7 +241,7 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
                 .iterations(iterations)
                 .random_seed(random_seed)
                 .minimize(minimize)
-                .relationship_weight_property(relationship_weight_property)
+                .relationship_weight_property(relationship_weight_property.as_deref())
                 .min_community_sizes(min_community_sizes)
                 .concurrency(concurrency_value)
                 .min_batch_size(min_batch_size)
@@ -281,7 +281,7 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
                 .iterations(iterations)
                 .random_seed(random_seed)
                 .minimize(minimize)
-                .relationship_weight_property(relationship_weight_property)
+                .relationship_weight_property(relationship_weight_property.as_deref())
                 .min_community_sizes(min_community_sizes)
                 .concurrency(concurrency_value)
                 .min_batch_size(min_batch_size)
@@ -302,7 +302,7 @@ pub fn handle_approx_max_kcut(request: &Value, catalog: Arc<dyn GraphCatalog>) -
                 .iterations(iterations)
                 .random_seed(random_seed)
                 .minimize(minimize)
-                .relationship_weight_property(relationship_weight_property)
+                .relationship_weight_property(relationship_weight_property.as_deref())
                 .min_community_sizes(min_community_sizes)
                 .concurrency(concurrency_value)
                 .min_batch_size(min_batch_size)

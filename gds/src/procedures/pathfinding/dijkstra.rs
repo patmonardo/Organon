@@ -192,10 +192,6 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
     }
 
     /// Enable heuristic function (A* behavior)
-    pub fn use_heuristic(mut self, enabled: bool) -> Self {
-        self.config.use_heuristic = enabled;
-        self
-    }
 
     /// Set concurrency level
     ///
@@ -266,7 +262,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
             source_node,
             self.config.track_relationships,
             self.config.concurrency,
-            self.config.use_heuristic,
+            false,
         )
         .with_weighted(self.weight_property.is_some());
 
@@ -274,7 +270,7 @@ impl<Store: GraphStoreRead + ?Sized> DijkstraFacade<Store> {
             source_node,
             self.config.track_relationships,
             self.config.concurrency,
-            self.config.use_heuristic,
+            false,
         );
 
         // Use selectors so the algorithm consumes the requested weight property.

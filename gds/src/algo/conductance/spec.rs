@@ -26,11 +26,6 @@ pub struct ConductanceConfig {
     #[serde(default = "default_min_batch_size", alias = "minBatchSize")]
     pub min_batch_size: usize,
 
-    /// When `true`, relationship weights are taken from the projected graph.
-    /// When `false`, every relationship contributes weight `1.0`.
-    #[serde(default, alias = "hasRelationshipWeightProperty")]
-    pub has_relationship_weight_property: bool,
-
     /// Selects the same named weight column on each selected relationship type.
     #[serde(default, rename = "relationshipWeightProperty")]
     pub relationship_weight_property: Option<String>,
@@ -57,7 +52,6 @@ impl Default for ConductanceConfig {
         Self {
             concurrency: default_concurrency(),
             min_batch_size: default_min_batch_size(),
-            has_relationship_weight_property: false,
             relationship_weight_property: None,
             relationship_types: Vec::new(),
             community_property: String::new(),

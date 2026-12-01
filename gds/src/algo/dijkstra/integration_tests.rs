@@ -46,8 +46,7 @@ fn test_dijkstra_config_validation() {
         "source_node": 0,
         "target_nodes": [5, 7],
         "track_relationships": true,
-        "concurrency": 4,
-        "use_heuristic": false
+        "concurrency": 4
     });
 
     let validation_config = spec.validation_config(&ExecutionContext::new("test"));
@@ -63,7 +62,6 @@ fn test_dijkstra_config_validation() {
         weight_property: None,
         track_relationships: false,
         concurrency: 0,
-        use_heuristic: false,
         relationship_types: vec![],
         direction: "outgoing".to_string(),
     };
@@ -327,8 +325,7 @@ fn test_dijkstra_with_executor() {
         "source_node": 0,
         "target_nodes": [5, 7],
         "track_relationships": true,
-        "concurrency": 4,
-        "use_heuristic": false
+        "concurrency": 4
     });
 
     // Execute the algorithm

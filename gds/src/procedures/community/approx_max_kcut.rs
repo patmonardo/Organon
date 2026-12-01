@@ -102,13 +102,12 @@ impl<Store: GraphStoreRead + ?Sized> ApproxMaxKCutFacade<Store> {
         self
     }
 
-    pub fn relationship_weight_property(mut self, use_weights: bool) -> Self {
-        self.config.has_relationship_weight_property = use_weights;
-        self
-    }
-
-    pub fn relationship_weight_column(mut self, property: &str) -> Self {
-        self.config.relationship_weight_property = Some(property.to_owned());
+    /// The relationship property to weight by; none means unweighted.
+    pub fn relationship_weight_property<'a>(
+        mut self,
+        property: impl Into<Option<&'a str>>,
+    ) -> Self {
+        self.config.relationship_weight_property = property.into().map(str::to_owned);
         self
     }
 

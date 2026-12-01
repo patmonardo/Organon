@@ -3455,11 +3455,11 @@ mod tests {
 
         let cut = || graph.approx_max_kcut().relationship_types(roads()).min_community_sizes(vec![1, 1]);
         for (column, expected) in [("weight", 12.0), ("time", 14.0), ("optional_weight", 10.0)] {
-            assert_eq!(cut().relationship_weight_column(column).run().unwrap().cut_cost, expected);
+            assert_eq!(cut().relationship_weight_property(column).run().unwrap().cut_cost, expected);
         }
-        let signed = cut().minimize(true).relationship_weight_column("negative_weight").run().unwrap();
+        let signed = cut().minimize(true).relationship_weight_property("negative_weight").run().unwrap();
         assert_eq!(signed.cut_cost, -2.0);
-        let time_cut = cut().relationship_weight_column("time");
+        let time_cut = cut().relationship_weight_property("time");
         let direct = time_cut.run().unwrap();
         let cut_rows: Vec<_> = time_cut.stream_mapped().unwrap().collect();
         assert_eq!(cut_rows.iter().map(|row| row.node_id).collect::<Vec<_>>(), [a, b, c]);
@@ -3562,16 +3562,16 @@ mod tests {
                                    (Some("time"), 3.0 / 7.0), (Some("optional_weight"), 0.0)] {
             let mut procedure = conductance();
             if let Some(column) = column {
-                procedure = procedure.relationship_weight_column(column);
+                procedure = procedure.relationship_weight_property(column);
             }
             let rows: Vec<_> = procedure.stream().unwrap().collect();
             assert_eq!(rows.iter().map(|row| row.community).collect::<Vec<_>>(), [10, 20]);
             assert!((rows[0].conductance - expected).abs() < 1e-12);
             assert!(rows[1].conductance.is_nan());
         }
-        let error = conductance().relationship_weight_column("negative_weight").run().unwrap_err();
+        let error = conductance().relationship_weight_property("negative_weight").run().unwrap_err();
         assert!(error.to_string().contains("weight must be finite and non-negative"));
-        let error = conductance().relationship_weight_column("note").run().unwrap_err();
+        let error = conductance().relationship_weight_property("note").run().unwrap_err();
         assert!(error.to_string().contains("must be numeric"));
         let spec = CONDUCTANCEAlgorithmSpec::new("roads".into());
         let parsed = spec.parse_config(&serde_json::json!({
@@ -3580,7 +3580,7 @@ mod tests {
             "relationshipWeightProperty": "time",
         })).unwrap();
         let evaluated = spec.execute(store.as_ref(), &parsed, &ExecutionContext::new("test")).unwrap();
-        let direct = conductance().relationship_weight_column("time").run().unwrap();
+        let direct = conductance().relationship_weight_property("time").run().unwrap();
         assert_eq!(evaluated.result().community_count, direct.community_count);
         assert_eq!(evaluated.result().community_conductances[&10], direct.community_conductances[&10]);
         assert!(evaluated.result().community_conductances[&20].is_nan());

@@ -57,10 +57,6 @@ pub struct DijkstraConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    /// Whether to use heuristic function (for A* behavior)
-    #[serde(default = "default_false", alias = "useHeuristic")]
-    pub use_heuristic: bool,
-
     /// Optional relationship types to include (empty means all types)
     #[serde(default)]
     #[serde(alias = "relationshipTypes")]
@@ -87,7 +83,6 @@ impl Default for DijkstraConfig {
             weight_property: None,
             track_relationships: false,
             concurrency: 4,
-            use_heuristic: false,
             relationship_types: vec![],
             direction: DijkstraDirection::Outgoing.as_str().to_string(),
         }
@@ -380,7 +375,7 @@ define_algorithm_spec! {
             config.source_node,
             config.track_relationships,
             config.concurrency,
-            config.use_heuristic
+            false
         )
         .with_weighted(config.weight_property.is_some());
 
@@ -388,7 +383,7 @@ define_algorithm_spec! {
             config.source_node,
             config.track_relationships,
             config.concurrency,
-            config.use_heuristic
+            false
         );
 
         // Execute Dijkstra with filtered/oriented graph view
@@ -457,7 +452,6 @@ mod tests {
         assert!(config.target_nodes.is_empty());
         assert!(!config.track_relationships);
         assert_eq!(config.concurrency, 4);
-        assert!(!config.use_heuristic);
     }
 
     #[test]
@@ -548,8 +542,7 @@ mod tests {
             "source_node": 0,
             "target_nodes": [5, 7],
             "track_relationships": true,
-            "concurrency": 4,
-            "use_heuristic": false
+            "concurrency": 4
         });
 
         let validation_config = spec.validation_config(&ExecutionContext::new("test"));
@@ -565,7 +558,6 @@ mod tests {
             weight_property: None,
             track_relationships: false,
             concurrency: 0,
-            use_heuristic: false,
             relationship_types: vec![],
             direction: DijkstraDirection::Outgoing.as_str().to_string(),
         };

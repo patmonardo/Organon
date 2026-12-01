@@ -43,8 +43,9 @@ mod tests {
         assert!(config.include_intermediate_communities);
         assert_eq!(config.seed_property.as_deref(), Some("seed"));
 
-        let error = spec.parse_config(&json!({ "theta": 2.0 })).unwrap_err();
-        assert!(error.to_string().contains("theta"));
+        // theta is a Leiden setting; Louvain does not read it.
+        let parsed = spec.parse_config(&json!({ "theta": 2.0 })).unwrap();
+        assert!(parsed.get("theta").is_none());
     }
 
     fn node(value: u64) -> MappedNodeId {

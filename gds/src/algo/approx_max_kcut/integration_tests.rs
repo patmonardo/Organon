@@ -8,7 +8,6 @@ fn assigns_all_nodes() {
         iterations: 5,
         random_seed: 42,
         minimize: false,
-        has_relationship_weight_property: false,
         min_community_sizes: vec![0, 0, 0],
         concurrency: 4,
         min_batch_size: 1,

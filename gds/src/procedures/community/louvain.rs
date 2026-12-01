@@ -107,11 +107,6 @@ impl<Store: GraphStoreRead + ?Sized> LouvainFacade<Store> {
         self
     }
 
-    pub fn theta(mut self, theta: f64) -> Self {
-        self.config.theta = theta;
-        self
-    }
-
     pub fn include_intermediate_communities(
         mut self,
         include_intermediate_communities: bool,

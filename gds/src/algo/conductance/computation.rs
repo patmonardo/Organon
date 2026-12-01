@@ -45,8 +45,7 @@ impl ConductanceComputationRuntime {
             Some(config.min_batch_size.max(1)),
         );
 
-        let has_weights = config.has_relationship_weight_property
-            || config.relationship_weight_property.is_some();
+        let has_weights = config.relationship_weight_property.is_some();
         let partitions = Executor::new(concurrency)
             .parallel_map(0, degree_partitions.len(), termination_flag, |index| {
                 let graph = Graph::concurrent_view(graph.as_ref());

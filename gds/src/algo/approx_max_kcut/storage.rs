@@ -129,13 +129,8 @@ fn read_adjacency(
     progress: &mut dyn ProgressTracker,
     termination: &TerminationFlag,
 ) -> Result<Vec<Vec<(usize, f64)>>, String> {
-    let has_selector = config.relationship_weight_property.is_some();
-    let use_weights = has_selector || config.has_relationship_weight_property;
-    let fallback = if config.has_relationship_weight_property && !has_selector {
-        graph.default_property_value()
-    } else {
-        0.0
-    };
+    let use_weights = config.relationship_weight_property.is_some();
+    let fallback = 0.0;
     let node_count = graph.node_count();
     let mut adjacency = Vec::with_capacity(node_count);
     for index in 0..node_count {

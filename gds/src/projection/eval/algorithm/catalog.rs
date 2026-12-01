@@ -381,7 +381,7 @@ mod tests {
             .unwrap()
             .run(
                 &graph,
-                &serde_json::json!({"source_node": 0, "target_nodes": [3], "track_relationships": false, "concurrency": 1, "use_heuristic": false, "weightProperty": "cost"}),
+                &serde_json::json!({"source_node": 0, "target_nodes": [3], "weightProperty": "cost"}),
                 ExecutionMode::Stream,
             )
             .unwrap_err();
@@ -732,5 +732,32 @@ mod tests {
             .unwrap()
             .check(&serde_json::json!({}))
             .is_err());
+    }
+
+    /// Settings that were accepted and then ignored are gone, so the Shell's
+    /// check now refuses them instead of letting them pass in silence.
+    #[test]
+    fn removed_settings_are_refused() {
+        for (name, config, key) in [
+            (
+                "dijkstra",
+                serde_json::json!({"sourceNode": 0, "useHeuristic": true}),
+                "useHeuristic",
+            ),
+            ("louvain", serde_json::json!({"theta": 0.5}), "theta"),
+            (
+                "conductance",
+                serde_json::json!({"communityProperty": "c", "hasRelationshipWeightProperty": true}),
+                "hasRelationshipWeightProperty",
+            ),
+            (
+                "approx_max_kcut",
+                serde_json::json!({"hasRelationshipWeightProperty": true}),
+                "hasRelationshipWeightProperty",
+            ),
+        ] {
+            let error = algorithm(name).unwrap().check(&config).unwrap_err();
+            assert!(error.to_string().contains(key), "{name}: {error}");
+        }
     }
 }
