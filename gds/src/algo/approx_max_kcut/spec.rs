@@ -16,30 +16,35 @@ use std::time::Duration;
 
 /// Configuration for approx max k-cut computation.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ApproxMaxKCutConfig {
     #[serde(default = "default_k")]
     pub k: u8,
     #[serde(default = "default_iterations")]
     pub iterations: usize,
-    #[serde(default = "default_random_seed", alias = "randomSeed")]
+    #[serde(default = "default_random_seed", alias = "random_seed")]
     pub random_seed: u64,
     #[serde(default = "default_minimize")]
     pub minimize: bool,
 
-    #[serde(default, rename = "relationshipWeightProperty")]
+    #[serde(
+        default,
+        rename = "relationshipWeightProperty",
+        alias = "relationship_weight_property"
+    )]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, rename = "relationshipTypes")]
+    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
     pub relationship_types: Vec<String>,
-    #[serde(default = "default_min_community_sizes", alias = "minCommunitySizes")]
+    #[serde(default = "default_min_community_sizes", alias = "min_community_sizes")]
     pub min_community_sizes: Vec<usize>,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
-    #[serde(default = "default_min_batch_size", alias = "minBatchSize")]
+    #[serde(default = "default_min_batch_size", alias = "min_batch_size")]
     pub min_batch_size: usize,
     #[serde(
         default = "default_vns_max_neighborhood_order",
-        alias = "vnsMaxNeighborhoodOrder"
+        alias = "vns_max_neighborhood_order"
     )]
     pub vns_max_neighborhood_order: usize,
 }

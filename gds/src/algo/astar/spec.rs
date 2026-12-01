@@ -23,34 +23,34 @@ use std::time::Duration;
 ///
 /// Translation of: `org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig`
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AStarConfig {
     /// Source node ID
-    #[serde(alias = "sourceNode")]
+    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
     /// Target node ID
-    #[serde(alias = "targetNode")]
+    #[serde(alias = "target_node")]
     pub target_node: MappedNodeId,
     /// Relationship property used as edge weight.
     #[serde(
+        rename = "relationshipWeightProperty",
         default,
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
-        alias = "weightProperty",
-        alias = "weight_property"
+        alias = "weight_property",
+        alias = "weightProperty"
     )]
     pub weight_property: Option<String>,
     /// Latitude property name
-    #[serde(alias = "latitudeProperty")]
+    #[serde(alias = "latitude_property")]
     pub latitude_property: String,
     /// Longitude property name
-    #[serde(alias = "longitudeProperty")]
+    #[serde(alias = "longitude_property")]
     pub longitude_property: String,
     /// Concurrency level
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default)]
-    #[serde(alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "AStarDirection::default_as_str")]

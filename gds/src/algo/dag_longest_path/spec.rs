@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct DagLongestPathConfig {
     // No specific configuration needed beyond base algorithm settings
 }

@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LeidenConfig {
     /// Concurrency hint used by storage/progress plumbing.
     #[serde(default = "default_concurrency")]
@@ -29,33 +30,33 @@ pub struct LeidenConfig {
     pub tolerance: f64,
 
     /// Maximum number of Leiden levels.
-    #[serde(default = "default_max_iterations", alias = "maxIterations")]
+    #[serde(default = "default_max_iterations", alias = "max_iterations")]
     pub max_iterations: usize,
 
     /// Whether to retain per-level community assignments.
     #[serde(
         default = "default_include_intermediate_communities",
-        alias = "includeIntermediateCommunities"
+        alias = "include_intermediate_communities"
     )]
     pub include_intermediate_communities: bool,
 
     /// RNG seed for reproducibility.
-    #[serde(default = "default_random_seed", alias = "randomSeed")]
+    #[serde(default = "default_random_seed", alias = "random_seed")]
     pub random_seed: u64,
 
     /// Optional starting communities for each node.
     ///
     /// If present, must be empty (treated as None) or match `node_count`.
-    #[serde(default, alias = "seedCommunities")]
+    #[serde(default, alias = "seed_communities")]
     pub seed_communities: Option<Vec<u64>>,
 
-    #[serde(default, alias = "seedProperty")]
+    #[serde(default, alias = "seed_property")]
     pub seed_property: Option<String>,
 
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
-    #[serde(default, alias = "relationshipWeightProperty")]
+    #[serde(default, alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
 }
 

@@ -20,12 +20,13 @@ use super::SccStorageRuntime;
 /// accepted for API and Pipeline compatibility, but it does not make the
 /// computation itself parallel.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SccConfig {
     /// Concurrency hint used by surrounding task/progress plumbing.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 }
 

@@ -31,22 +31,23 @@ use super::{AlgorithmType, AllShortestPathsStorageRuntime, ShortestPathResult};
 /// Specifies how to compute all shortest paths.
 /// **Translation Source**: Java GDS AllShortestPathsParameters + user config
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AllShortestPathsConfig {
     /// Algorithm type (weighted vs unweighted)
-    #[serde(default = "default_algorithm_type", alias = "algorithmType")]
+    #[serde(default = "default_algorithm_type", alias = "algorithm_type")]
     pub algorithm_type: AlgorithmType,
     /// Number of parallel workers
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Whether to stream results (avoid O(V²) memory)
-    #[serde(default = "default_true", alias = "streamResults")]
+    #[serde(default = "default_true", alias = "stream_results")]
     pub stream_results: bool,
     /// Maximum number of results to return (for memory control)
-    #[serde(alias = "maxResults")]
+    #[serde(alias = "max_results")]
     pub max_results: Option<usize>,
 
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
     /// Direction to traverse edges: "outgoing", "incoming", or "undirected"
@@ -55,11 +56,11 @@ pub struct AllShortestPathsConfig {
 
     /// Relationship weight property to use (only relevant for weighted runs)
     #[serde(
+        rename = "relationshipWeightProperty",
         default,
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
-        alias = "weightProperty",
-        alias = "weight_property"
+        alias = "weight_property",
+        alias = "weightProperty"
     )]
     pub weight_property: Option<String>,
 }

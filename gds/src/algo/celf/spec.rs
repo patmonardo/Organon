@@ -16,27 +16,27 @@ use std::time::Duration;
 
 /// Configuration for CELF algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(rename_all = "camelCase", default)]
 pub struct CELFConfig {
     /// Number of seed nodes to select
-    #[serde(alias = "seedSetSize")]
+    #[serde(alias = "seed_set_size")]
     pub seed_set_size: usize,
     /// Number of Monte Carlo simulations per evaluation
-    #[serde(alias = "monteCarloSimulations")]
+    #[serde(alias = "monte_carlo_simulations")]
     pub monte_carlo_simulations: usize,
     /// Edge propagation probability for Independent Cascade model
-    #[serde(alias = "propagationProbability")]
+    #[serde(alias = "propagation_probability")]
     pub propagation_probability: f64,
     /// Batch size for lazy forward evaluation (trade-off between accuracy and speed)
-    #[serde(alias = "batchSize")]
+    #[serde(alias = "batch_size")]
     pub batch_size: usize,
     /// Random seed for reproducibility
-    #[serde(alias = "randomSeed")]
+    #[serde(alias = "random_seed")]
     pub random_seed: u64,
     /// Concurrency level
     pub concurrency: usize,
     /// Link types that can carry a cascade. An empty list selects all types.
-    #[serde(alias = "relationshipTypes")]
+    #[serde(alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 }
 

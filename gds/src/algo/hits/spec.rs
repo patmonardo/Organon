@@ -12,8 +12,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HitsConfig {
-    #[serde(default = "default_max_iterations", alias = "maxIterations")]
+    #[serde(default = "default_max_iterations", alias = "max_iterations")]
     pub max_iterations: usize,
 
     #[serde(default = "default_tolerance")]
@@ -22,13 +23,13 @@ pub struct HitsConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default = "default_hub_property", alias = "hubProperty")]
+    #[serde(default = "default_hub_property", alias = "hub_property")]
     pub hub_property: String,
 
-    #[serde(default = "default_auth_property", alias = "authProperty")]
+    #[serde(default = "default_auth_property", alias = "auth_property")]
     pub auth_property: String,
 
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 }
 

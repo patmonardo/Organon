@@ -44,6 +44,10 @@ pub trait AlgorithmEntry: Send + Sync {
         self.modes().contains(&mode)
     }
 
+    /// The configuration as the algorithm reads it: defaults filled in and
+    /// every key in its canonical, camelCase spelling.
+    fn parse(&self, config: &Value) -> Result<Value, ExecutorError>;
+
     /// Parse and validate a configuration without a graph.
     fn check(&self, config: &Value) -> Result<(), ExecutorError>;
 
@@ -70,6 +74,10 @@ where
 
     fn modes(&self) -> &'static [ExecutionMode] {
         A::MODES
+    }
+
+    fn parse(&self, config: &Value) -> Result<Value, ExecutorError> {
+        Ok(A::for_graph(String::new()).parse_config(config)?)
     }
 
     fn check(&self, config: &Value) -> Result<(), ExecutorError> {
@@ -293,7 +301,7 @@ mod tests {
             .unwrap()
             .check(&serde_json::json!({}))
             .unwrap_err();
-        assert!(error.to_string().contains("source_node"));
+        assert!(error.to_string().contains("sourceNode"));
         assert!(algorithm("pagerank")
             .unwrap()
             .check(&serde_json::json!({"max_iterations": 5}))
@@ -759,5 +767,83 @@ mod tests {
             let error = algorithm(name).unwrap().check(&config).unwrap_err();
             assert!(error.to_string().contains(key), "{name}: {error}");
         }
+    }
+
+    /// Configuration keys are camelCase. Every cataloged algorithm's parsed
+    /// configuration, as receipts record it, uses camelCase keys, and the
+    /// snake_case spelling of each key is still accepted.
+    #[test]
+    fn configuration_keys_are_camel_case() {
+        let snake = |key: &str| {
+            let mut out = String::new();
+            for ch in key.chars() {
+                if ch.is_ascii_uppercase() {
+                    out.push('_');
+                    out.push(ch.to_ascii_lowercase());
+                } else {
+                    out.push(ch);
+                }
+            }
+            out
+        };
+        let mut checked = 0;
+        for entry in algorithms() {
+            // Configurations that need a setting have nothing to parse from {}.
+            let parsed = parse_of(*entry, &required_settings(entry.name()))
+                .unwrap_or_else(|| panic!("{} does not parse its required settings", entry.name()));
+            for (key, value) in parsed.as_object().unwrap() {
+                assert!(
+                    !key.contains('_'),
+                    "{}: configuration key `{key}` is not camelCase",
+                    entry.name()
+                );
+                if value.is_null() || snake(key) == *key {
+                    continue;
+                }
+                // The snake_case spelling with the same value parses to the same config.
+                let mut spelled = parsed.as_object().unwrap().clone();
+                spelled.remove(key);
+                spelled.insert(snake(key), value.clone());
+                assert_eq!(
+                    parse_of(*entry, &serde_json::Value::Object(spelled)).as_ref(),
+                    Some(&parsed),
+                    "{}: `{}` is not accepted for `{key}`",
+                    entry.name(),
+                    snake(key)
+                );
+            }
+            checked += 1;
+        }
+        assert_eq!(checked, algorithms().len());
+    }
+
+    /// The settings an algorithm cannot run without, in canonical spelling.
+    fn required_settings(name: &str) -> serde_json::Value {
+        use serde_json::json;
+        match name {
+            "astar" => {
+                json!({"sourceNode": 0, "targetNode": 1, "latitudeProperty": "lat", "longitudeProperty": "lon"})
+            }
+            "bellman_ford" | "delta_stepping" | "dijkstra" => json!({"sourceNode": 0}),
+            "yens" => json!({"sourceNode": 0, "targetNode": 1}),
+            "spanning_tree" => json!({"startNodeId": 0}),
+            "conductance" | "modularity" => json!({"communityProperty": "community"}),
+            "indirect_exposure" => json!({"sanctionedProperty": "sanctioned"}),
+            "kmeans" | "knn" | "filteredknn" => json!({"nodeProperty": "features"}),
+            "scale_properties" => json!({"nodeProperties": ["features"]}),
+            "hashgnn" => json!({"generateFeatures": {"dimension": 8, "densityLevel": 2}}),
+            "to_undirected" => {
+                json!({"relationshipType": "R", "mutateRelationshipType": "U", "mutateGraphName": "g"})
+            }
+            "collapse_path" => json!({"pathTemplates": [["R", "R"]]}),
+            _ => json!({}),
+        }
+    }
+
+    fn parse_of(
+        entry: &dyn AlgorithmEntry,
+        config: &serde_json::Value,
+    ) -> Option<serde_json::Value> {
+        entry.parse(config).ok()
     }
 }

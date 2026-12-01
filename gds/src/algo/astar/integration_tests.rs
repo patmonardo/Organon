@@ -243,11 +243,12 @@ fn test_astar_result_serialization() {
 
     // Test JSON serialization
     let json = serde_json::to_string(&config).unwrap();
-    assert!(json.contains("source_node"));
-    assert!(json.contains("target_node"));
-    assert!(json.contains("weight_property"));
-    assert!(json.contains("latitude_property"));
-    assert!(json.contains("longitude_property"));
+    // Configurations serialize with their canonical camelCase keys.
+    assert!(json.contains("sourceNode"));
+    assert!(json.contains("targetNode"));
+    assert!(json.contains("relationshipWeightProperty"));
+    assert!(json.contains("latitudeProperty"));
+    assert!(json.contains("longitudeProperty"));
     assert!(json.contains("concurrency"));
 
     // Test JSON deserialization

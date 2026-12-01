@@ -27,6 +27,7 @@ use super::HashGNNStorageRuntime;
 #[serde(rename_all = "camelCase")]
 pub struct GenerateFeaturesConfig {
     pub dimension: usize,
+    #[serde(alias = "density_level")]
     pub density_level: usize,
 }
 
@@ -45,38 +46,44 @@ pub struct BinarizeFeaturesConfig {
 #[serde(rename_all = "camelCase")]
 pub struct HashGNNConfig {
     /// Relationship types to use; empty means all.
-    #[serde(default)]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
     #[serde(default = "HashGNNConfig::default_iterations")]
     pub iterations: usize,
 
-    #[serde(default = "HashGNNConfig::default_embedding_density")]
+    #[serde(
+        default = "HashGNNConfig::default_embedding_density",
+        alias = "embedding_density"
+    )]
     pub embedding_density: usize,
 
-    #[serde(default = "HashGNNConfig::default_neighbor_influence")]
+    #[serde(
+        default = "HashGNNConfig::default_neighbor_influence",
+        alias = "neighbor_influence"
+    )]
     pub neighbor_influence: f64,
 
-    #[serde(default)]
+    #[serde(default, alias = "feature_properties")]
     pub feature_properties: Vec<String>,
 
     #[serde(default)]
     pub heterogeneous: bool,
 
     /// If set, densifies to a dense embedding of this dimension.
-    #[serde(default)]
+    #[serde(default, alias = "output_dimension")]
     pub output_dimension: Option<usize>,
 
-    #[serde(default)]
+    #[serde(default, alias = "binarize_features")]
     pub binarize_features: Option<BinarizeFeaturesConfig>,
 
-    #[serde(default)]
+    #[serde(default, alias = "generate_features")]
     pub generate_features: Option<GenerateFeaturesConfig>,
 
     #[serde(default = "HashGNNConfig::default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default)]
+    #[serde(default, alias = "random_seed")]
     pub random_seed: Option<u64>,
 }
 

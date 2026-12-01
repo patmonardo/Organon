@@ -15,54 +15,55 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FilteredKnnConfig {
     /// Single-property mode (backwards-compatible).
-    #[serde(default, alias = "nodeProperty")]
+    #[serde(default, alias = "node_property")]
     pub node_property: String,
 
     /// Multi-property mode: if non-empty, this takes precedence over `node_property`.
-    #[serde(default, alias = "nodeProperties")]
+    #[serde(default, alias = "node_properties")]
     pub node_properties: Vec<KnnNodePropertySpec>,
 
     #[serde(default = "default_k", alias = "topK")]
     pub k: usize,
 
-    #[serde(default, alias = "sampledK")]
+    #[serde(default, alias = "sampled_k")]
     pub sampled_k: Option<usize>,
 
-    #[serde(default = "default_max_iterations", alias = "maxIterations")]
+    #[serde(default = "default_max_iterations", alias = "max_iterations")]
     pub max_iterations: usize,
 
-    #[serde(default, alias = "initialSampler")]
+    #[serde(default, alias = "initial_sampler")]
     pub initial_sampler: KnnSamplerType,
 
-    #[serde(default, alias = "randomSeed")]
+    #[serde(default, alias = "random_seed")]
     pub random_seed: Option<u64>,
 
-    #[serde(default = "default_perturbation_rate", alias = "perturbationRate")]
+    #[serde(default = "default_perturbation_rate", alias = "perturbation_rate")]
     pub perturbation_rate: f64,
 
-    #[serde(default = "default_random_joins", alias = "randomJoins")]
+    #[serde(default = "default_random_joins", alias = "random_joins")]
     pub random_joins: usize,
 
-    #[serde(default = "default_update_threshold", alias = "updateThreshold")]
+    #[serde(default = "default_update_threshold", alias = "update_threshold")]
     pub update_threshold: u64,
 
-    #[serde(default, alias = "similarityMetric")]
+    #[serde(default, alias = "similarity_metric")]
     pub similarity_metric: SimilarityMetric,
 
-    #[serde(default = "default_cutoff", alias = "similarityCutoff")]
+    #[serde(default = "default_cutoff", alias = "similarity_cutoff")]
     pub similarity_cutoff: f64,
 
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// If empty, all nodes are eligible sources. Otherwise, a node is a source if it has ANY of these labels.
-    #[serde(default, alias = "sourceNodeLabels")]
+    #[serde(default, alias = "source_node_labels")]
     pub source_node_labels: Vec<NodeLabel>,
 
     /// If empty, all nodes are eligible targets. Otherwise, a node is a target if it has ANY of these labels.
-    #[serde(default, alias = "targetNodeLabels")]
+    #[serde(default, alias = "target_node_labels")]
     pub target_node_labels: Vec<NodeLabel>,
 }
 

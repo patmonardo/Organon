@@ -27,17 +27,18 @@ use std::time::Duration;
 ///
 /// Translation of: Constructor parameters from `BellmanFord.java` (lines 55-69)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BellmanFordConfig {
     /// Source node for shortest path computation
-    #[serde(alias = "sourceNode")]
+    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Whether to track negative cycles
-    #[serde(default = "default_true", alias = "trackNegativeCycles")]
+    #[serde(default = "default_true", alias = "track_negative_cycles")]
     pub track_negative_cycles: bool,
 
     /// Whether to track shortest paths
-    #[serde(default = "default_true", alias = "trackPaths")]
+    #[serde(default = "default_true", alias = "track_paths")]
     pub track_paths: bool,
 
     /// Concurrency level for parallel processing
@@ -47,14 +48,15 @@ pub struct BellmanFordConfig {
     /// Relationship property used as edge weight. Absent means unweighted:
     /// every relationship costs 1.0.
     #[serde(
+        rename = "relationshipWeightProperty",
         default,
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
+        alias = "weight_property",
         alias = "weightProperty"
     )]
     pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "BellmanDirection::default_as_str")]

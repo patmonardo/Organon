@@ -28,18 +28,19 @@ use std::time::Duration;
 ///
 /// Translation of: Constructor parameters from `DeltaStepping.java` (lines 86-94)
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DeltaSteppingConfig {
     /// Source node for shortest path computation
-    #[serde(alias = "sourceNode")]
+    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
 
     /// Relationship property used as edge weight.
     #[serde(
+        rename = "relationshipWeightProperty",
         default,
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
-        alias = "weightProperty",
-        alias = "weight_property"
+        alias = "weight_property",
+        alias = "weightProperty"
     )]
     pub weight_property: Option<String>,
 
@@ -52,8 +53,7 @@ pub struct DeltaSteppingConfig {
     pub concurrency: usize,
 
     /// Optional relationship types to include (empty means all types)
-    #[serde(default)]
-    #[serde(alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "DeltaDirection::default_as_str")]

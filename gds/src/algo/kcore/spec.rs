@@ -12,12 +12,13 @@ use std::time::Duration;
 use super::KCoreStorageRuntime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KCoreConfig {
     /// Parallel worker count for scan/act phases.
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
-    #[serde(default, rename = "relationshipTypes")]
+    #[serde(default, rename = "relationshipTypes", alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 }
 

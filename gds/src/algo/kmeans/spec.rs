@@ -25,37 +25,37 @@ impl Default for KMeansSamplerType {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-#[serde(default)]
+#[serde(rename_all = "camelCase", default)]
 pub struct KMeansConfig {
     pub k: usize,
 
-    #[serde(rename = "maxIterations")]
+    #[serde(rename = "maxIterations", alias = "max_iterations")]
     pub max_iterations: u32,
 
     /// Java parity: `deltaSwaps` in [0,1].
     ///
     /// Stop when `iteration > 1 && swaps <= nodeCount * delta_threshold`.
-    #[serde(rename = "deltaThreshold")]
+    #[serde(rename = "deltaThreshold", alias = "delta_threshold")]
     pub delta_threshold: f64,
 
-    #[serde(rename = "numberOfRestarts")]
+    #[serde(rename = "numberOfRestarts", alias = "number_of_restarts")]
     pub number_of_restarts: u32,
 
-    #[serde(rename = "computeSilhouette")]
+    #[serde(rename = "computeSilhouette", alias = "compute_silhouette")]
     pub compute_silhouette: bool,
 
     pub concurrency: usize,
 
-    #[serde(rename = "nodeProperty")]
+    #[serde(rename = "nodeProperty", alias = "node_property")]
     pub node_property: String,
 
-    #[serde(rename = "samplerType")]
+    #[serde(rename = "samplerType", alias = "sampler_type")]
     pub sampler_type: KMeansSamplerType,
 
-    #[serde(rename = "seedCentroids")]
+    #[serde(rename = "seedCentroids", alias = "seed_centroids")]
     pub seed_centroids: Vec<Vec<f64>>,
 
-    #[serde(rename = "randomSeed")]
+    #[serde(rename = "randomSeed", alias = "random_seed")]
     pub random_seed: Option<u64>,
 }
 

@@ -23,29 +23,30 @@ use std::sync::Arc;
 ///
 /// **Translation Source**: `org.neo4j.gds.spanningtree.SpanningTreeConfig`
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SpanningTreeConfig {
     /// Starting node for the spanning tree
-    #[serde(alias = "startNode", alias = "startNodeId", alias = "start_node")]
+    #[serde(alias = "startNode", alias = "start_node", alias = "start_node_id")]
     pub start_node_id: MappedNodeId,
 
     /// Whether to compute minimum (true) or maximum (false) spanning tree
-    #[serde(default = "default_true", alias = "computeMinimum")]
+    #[serde(default = "default_true", alias = "compute_minimum")]
     pub compute_minimum: bool,
 
     /// Concurrency level
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
     /// Relationship weight property to use
     #[serde(
+        rename = "relationshipWeightProperty",
         default = "SpanningTreeConfig::default_weight_property",
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
-        alias = "weightProperty",
-        alias = "weight_property"
+        alias = "weight_property",
+        alias = "weightProperty"
     )]
     pub weight_property: String,
 

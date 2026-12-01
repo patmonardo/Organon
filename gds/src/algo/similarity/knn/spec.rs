@@ -13,13 +13,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct KnnConfig {
     /// Single-property mode (backwards-compatible).
-    #[serde(default, alias = "nodeProperty")]
+    #[serde(default, alias = "node_property")]
     pub node_property: String,
 
     /// Multi-property mode: if non-empty, this takes precedence over `node_property`.
-    #[serde(default, alias = "nodeProperties")]
+    #[serde(default, alias = "node_properties")]
     pub node_properties: Vec<KnnNodePropertySpec>,
     #[serde(default = "default_k", alias = "topK")]
     pub k: usize,
@@ -27,35 +28,35 @@ pub struct KnnConfig {
     /// NN-Descent sampledK (how many "new" neighbors to explore per iteration).
     ///
     /// If omitted, defaults to `ceil(k / 2)`.
-    #[serde(default, alias = "sampledK")]
+    #[serde(default, alias = "sampled_k")]
     pub sampled_k: Option<usize>,
 
     /// Max iterations for NN-Descent.
-    #[serde(default = "default_max_iterations", alias = "maxIterations")]
+    #[serde(default = "default_max_iterations", alias = "max_iterations")]
     pub max_iterations: usize,
 
     /// Initial sampling strategy.
-    #[serde(default, alias = "initialSampler")]
+    #[serde(default, alias = "initial_sampler")]
     pub initial_sampler: KnnSamplerType,
 
     /// Optional random seed (used for sampling and random joins).
-    #[serde(default, alias = "randomSeed")]
+    #[serde(default, alias = "random_seed")]
     pub random_seed: Option<u64>,
 
     /// Perturbation rate for accepting non-improving neighbors.
-    #[serde(default = "default_perturbation_rate", alias = "perturbationRate")]
+    #[serde(default = "default_perturbation_rate", alias = "perturbation_rate")]
     pub perturbation_rate: f64,
 
     /// Random joins per node per iteration.
-    #[serde(default = "default_random_joins", alias = "randomJoins")]
+    #[serde(default = "default_random_joins", alias = "random_joins")]
     pub random_joins: usize,
 
     /// Convergence update threshold (stop when updates per-iteration <= threshold).
-    #[serde(default = "default_update_threshold", alias = "updateThreshold")]
+    #[serde(default = "default_update_threshold", alias = "update_threshold")]
     pub update_threshold: u64,
-    #[serde(default, alias = "similarityMetric")]
+    #[serde(default, alias = "similarity_metric")]
     pub similarity_metric: SimilarityMetric,
-    #[serde(default = "default_cutoff", alias = "similarityCutoff")]
+    #[serde(default = "default_cutoff", alias = "similarity_cutoff")]
     pub similarity_cutoff: f64,
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,

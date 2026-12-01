@@ -10,12 +10,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TopologicalSortConfig {
     /// Whether to compute maximum distance from source nodes
     #[serde(
         default = "default_compute_max_distance",
-        alias = "computeMaxDistanceFromSource",
-        alias = "computeMaxDistance"
+        alias = "computeMaxDistance",
+        alias = "compute_max_distance_from_source"
     )]
     pub compute_max_distance_from_source: bool,
     /// Concurrency level

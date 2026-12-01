@@ -18,6 +18,7 @@ use super::BetweennessCentralityStorageRuntime;
 
 /// Configuration for betweenness centrality.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BetweennessCentralityConfig {
     /// Traversal direction: "outgoing", "incoming", or "both".
     #[serde(default = "default_direction")]
@@ -28,23 +29,23 @@ pub struct BetweennessCentralityConfig {
     pub concurrency: usize,
 
     /// Optional relationship weight property.
-    #[serde(default, alias = "relationshipWeightProperty")]
+    #[serde(default, alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
 
     /// Relationship types in the graph view. An empty list selects all types.
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
     /// Sampling strategy: "all" or "random_degree".
-    #[serde(default = "default_sampling_strategy", alias = "samplingStrategy")]
+    #[serde(default = "default_sampling_strategy", alias = "sampling_strategy")]
     pub sampling_strategy: String,
 
     /// Optional number of sources to process (<= node_count).
-    #[serde(default, alias = "samplingSize")]
+    #[serde(default, alias = "sampling_size")]
     pub sampling_size: Option<usize>,
 
     /// RNG seed for sampling.
-    #[serde(default = "default_random_seed", alias = "randomSeed")]
+    #[serde(default = "default_random_seed", alias = "random_seed")]
     pub random_seed: u64,
 }
 

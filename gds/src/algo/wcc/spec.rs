@@ -14,27 +14,28 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WccConfig {
     #[serde(default = "default_concurrency")]
     pub concurrency: usize,
 
     /// Minimum batch size for range partitioning in the unsampled strategy.
-    #[serde(default = "default_min_batch_size", alias = "minBatchSize")]
+    #[serde(default = "default_min_batch_size", alias = "min_batch_size")]
     pub min_batch_size: usize,
 
     /// Optional threshold over relationship property values.
     /// Only relationships with `property > threshold` are considered.
-    #[serde(default, alias = "threshold")]
+    #[serde(default)]
     pub threshold: Option<f64>,
 
     /// Optional node property containing initial component ids.
-    #[serde(default, alias = "seedProperty")]
+    #[serde(default, alias = "seed_property")]
     pub seed_property: Option<String>,
 
-    #[serde(default, alias = "relationshipWeightProperty")]
+    #[serde(default, alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
 
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 }
 

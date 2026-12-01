@@ -12,36 +12,37 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RandomWalkConfig {
     /// Number of walks to perform per node
     #[serde(
         default = "RandomWalkConfig::default_walks_per_node",
-        alias = "walksPerNode"
+        alias = "walks_per_node"
     )]
     pub walks_per_node: usize,
     /// Length of each walk (number of steps)
     #[serde(
         default = "RandomWalkConfig::default_walk_length",
-        alias = "walkLength"
+        alias = "walk_length"
     )]
     pub walk_length: usize,
     /// Return factor for node2vec (probability to return to previous node)
     #[serde(
         default = "RandomWalkConfig::default_return_factor",
-        alias = "returnFactor"
+        alias = "return_factor"
     )]
     pub return_factor: f64,
     /// In-out factor for node2vec (probability to explore vs exploit)
     #[serde(
         default = "RandomWalkConfig::default_in_out_factor",
-        alias = "inOutFactor"
+        alias = "in_out_factor"
     )]
     pub in_out_factor: f64,
     /// Optional list of source nodes (if empty, walks from all nodes)
-    #[serde(default, alias = "sourceNodes")]
+    #[serde(default, alias = "source_nodes")]
     pub source_nodes: Vec<MappedNodeId>,
     /// Random seed for reproducibility
-    #[serde(default, alias = "randomSeed")]
+    #[serde(default, alias = "random_seed")]
     pub random_seed: Option<u64>,
     /// Concurrency level
     #[serde(default = "RandomWalkConfig::default_concurrency")]

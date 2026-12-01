@@ -29,32 +29,34 @@ use std::time::Duration;
 /// Translation of: `ShortestPathYensBaseConfig.java`
 /// This defines the parameters for Yen's K-shortest paths algorithm
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct YensConfig {
     /// Source node for path finding
-    #[serde(alias = "sourceNode")]
+    #[serde(alias = "source_node")]
     pub source_node: MappedNodeId,
     /// Target node for path finding
-    #[serde(alias = "targetNode")]
+    #[serde(alias = "target_node")]
     pub target_node: MappedNodeId,
     /// Number of shortest paths to find (K)
     #[serde(default = "default_k")]
     pub k: usize,
     /// Property name for relationship weights
     #[serde(
+        rename = "relationshipWeightProperty",
         default,
-        alias = "relationshipWeightProperty",
         alias = "relationship_weight_property",
+        alias = "weight_property",
         alias = "weightProperty"
     )]
     pub weight_property: Option<String>,
     /// Optional relationship types to include (empty means all types)
-    #[serde(default, alias = "relationshipTypes")]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
     /// Direction for traversal ("outgoing" or "incoming")
     #[serde(default = "YensConfig::default_direction")]
     pub direction: String,
     /// Whether to track relationships
-    #[serde(default = "default_false", alias = "trackRelationships")]
+    #[serde(default = "default_false", alias = "track_relationships")]
     pub track_relationships: bool,
     /// Concurrency level for parallel processing
     #[serde(default = "default_concurrency")]

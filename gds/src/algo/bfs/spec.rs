@@ -27,18 +27,19 @@ use std::time::Duration;
 /// Translation of: `BFSConfig.java` (lines 32-75)
 /// This defines the parameters for BFS traversal
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BfsConfig {
     /// Source node for BFS traversal
-    #[serde(default, alias = "sourceNode")]
+    #[serde(default, alias = "source_node")]
     pub source_node: MappedNodeId,
     /// Target nodes to find (empty means find all reachable)
-    #[serde(default, alias = "targetNodes")]
+    #[serde(default, alias = "target_nodes")]
     pub target_nodes: Vec<MappedNodeId>,
     /// Maximum depth to traverse (None means unlimited)
-    #[serde(default, alias = "maxDepth")]
+    #[serde(default, alias = "max_depth")]
     pub max_depth: Option<u32>,
     /// Whether to track paths during traversal
-    #[serde(default, alias = "trackPaths")]
+    #[serde(default, alias = "track_paths")]
     pub track_paths: bool,
     /// Concurrency level for parallel processing
     #[serde(default = "BfsConfig::default_concurrency")]

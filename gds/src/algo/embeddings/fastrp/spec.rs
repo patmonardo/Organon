@@ -29,35 +29,44 @@ use super::FastRPStorageRuntime;
 #[serde(rename_all = "camelCase")]
 pub struct FastRPConfig {
     /// Node feature properties to include in the embedding tail (optional).
-    #[serde(default)]
+    #[serde(default, alias = "feature_properties")]
     pub feature_properties: Vec<String>,
 
     /// Relationship types to use; empty or `["*"]` means all.
-    #[serde(default)]
+    #[serde(default, alias = "relationship_types")]
     pub relationship_types: Vec<String>,
 
     /// Iteration weights. Length controls number of propagation steps.
-    #[serde(default = "FastRPConfig::default_iteration_weights")]
+    #[serde(
+        default = "FastRPConfig::default_iteration_weights",
+        alias = "iteration_weights"
+    )]
     pub iteration_weights: Vec<f32>,
 
     /// Total embedding dimension.
-    #[serde(default = "FastRPConfig::default_embedding_dimension")]
+    #[serde(
+        default = "FastRPConfig::default_embedding_dimension",
+        alias = "embedding_dimension"
+    )]
     pub embedding_dimension: usize,
 
     /// Dimension reserved for projected property features at the tail.
-    #[serde(default)]
+    #[serde(default, alias = "property_dimension")]
     pub property_dimension: usize,
 
     /// Relationship weight property to use (optional).
-    #[serde(default)]
+    #[serde(default, alias = "relationship_weight_property")]
     pub relationship_weight_property: Option<String>,
 
     /// Normalization exponent applied to degree during initialization.
-    #[serde(default)]
+    #[serde(default, alias = "normalization_strength")]
     pub normalization_strength: f32,
 
     /// Contribution of the initial random vector into the final embedding.
-    #[serde(default = "FastRPConfig::default_node_self_influence")]
+    #[serde(
+        default = "FastRPConfig::default_node_self_influence",
+        alias = "node_self_influence"
+    )]
     pub node_self_influence: f32,
 
     /// Number of parallel workers used by node initialization and propagation.
@@ -65,11 +74,14 @@ pub struct FastRPConfig {
     pub concurrency: usize,
 
     /// Minimum partition size hint retained for Java API parity.
-    #[serde(default = "FastRPConfig::default_min_batch_size")]
+    #[serde(
+        default = "FastRPConfig::default_min_batch_size",
+        alias = "min_batch_size"
+    )]
     pub min_batch_size: usize,
 
     /// Optional random seed.
-    #[serde(default)]
+    #[serde(default, alias = "random_seed")]
     pub random_seed: Option<u64>,
 }
 
