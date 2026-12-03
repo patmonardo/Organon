@@ -1,6 +1,7 @@
 pub mod core;
 pub mod decision_tree;
 pub mod gradient_descent;
+pub mod hol;
 pub mod link_models;
 pub mod metrics;
 pub mod models;

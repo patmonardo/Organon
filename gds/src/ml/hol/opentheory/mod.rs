@@ -1,0 +1,31 @@
+//! OpenTheory's HOL kernel, proof Objects, articles, and theory packages.
+
+pub mod article;
+pub mod article_version;
+pub mod command;
+pub mod interpretation;
+pub mod name;
+pub mod object;
+pub mod object_data;
+pub mod object_dict;
+pub mod object_read;
+pub mod object_stack;
+pub mod object_store;
+pub mod object_symbol;
+pub mod object_thms;
+pub mod object_write;
+pub mod package;
+pub mod package_dependency;
+pub mod package_tarball;
+pub mod package_theorems;
+pub mod repository;
+pub mod repository_query;
+pub mod rule;
+pub mod sequent;
+pub mod term;
+pub mod term_subst;
+pub mod theorem;
+pub mod theory;
+pub mod theory_graph;
+pub mod type_subst;
+pub mod types;
