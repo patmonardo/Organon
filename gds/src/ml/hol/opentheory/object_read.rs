@@ -50,6 +50,7 @@ use super::{
 pub type ArticleObject = Object<Data, Command>;
 type ExecutionError = Box<dyn Error + Send + Sync>;
 
+#[derive(Clone)]
 pub struct TheoremExport {
     pub proof: ArticleObject,
     pub hypotheses: ArticleObject,
@@ -229,6 +230,14 @@ pub(crate) fn construct_object(
     command: &Command,
     arguments: Vec<ArticleObject>,
 ) -> Result<ArticleObject, Box<dyn Error + Send + Sync>> {
+    let [object] = construct_objects(command, arguments)?;
+    Ok(object)
+}
+
+pub(crate) fn construct_objects<const N: usize>(
+    command: &Command,
+    arguments: impl IntoIterator<Item = ArticleObject>,
+) -> Result<[ArticleObject; N], Box<dyn Error + Send + Sync>> {
     let mut state = State::default();
     for argument in arguments {
         state.stack.push(argument);
@@ -239,10 +248,10 @@ pub(crate) fn construct_object(
         &ObjectThms::default(),
         &Interpretation::natural(),
     )?;
-    if state.stack.len() != 1 {
-        return Err("Object constructor must produce exactly one result".into());
+    if state.stack.len() != N {
+        return Err(format!("Object constructor must produce {N} results").into());
     }
-    Ok(state.stack.pop()?)
+    Ok(state.stack.pop_many()?)
 }
 
 #[derive(Default)]

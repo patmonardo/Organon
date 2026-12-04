@@ -30,6 +30,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::{
+    article::Article,
     article_version::ArticleVersion,
     command::Command,
     name::Name,
@@ -38,6 +39,7 @@ use super::{
     object_read::{ArticleObject, ReadArticle, TheoremExport},
     sequent::Sequent,
     term::ConstantProvenance,
+    theory_graph::NativeTheoryBackend,
 };
 
 /// Emit explicit dictionary definitions for repeated payloads and remove each
@@ -93,16 +95,34 @@ pub fn to_commands(
     Ok(commands)
 }
 
-pub fn to_text(article: &ReadArticle) -> Result<String, ArticleWriteError> {
+pub(crate) fn exports_to_text(
+    version: ArticleVersion,
+    exports: &BTreeMap<Sequent, TheoremExport>,
+) -> Result<String, ArticleWriteError> {
     let mut text = String::new();
-    for command in to_commands(article.version, &article.exports)? {
+    for command in to_commands(version, exports)? {
         writeln!(text, "{command}").expect("writing to a String");
     }
     Ok(text)
 }
 
+pub fn to_text(article: &ReadArticle) -> Result<String, ArticleWriteError> {
+    exports_to_text(article.version, &article.exports)
+}
+
 pub fn write_file(path: impl AsRef<Path>, article: &ReadArticle) -> Result<(), ArticleWriteError> {
     let text = to_text(article)?;
+    fs::write(path, text).map_err(ArticleWriteError::Io)
+}
+
+/// Export a realized theory's article with the recorded proofs of its theorems.
+/// The target version must support all commands used by those proofs.
+pub fn write_article(
+    path: impl AsRef<Path>,
+    version: ArticleVersion,
+    article: &Article<NativeTheoryBackend>,
+) -> Result<(), ArticleWriteError> {
+    let text = exports_to_text(version, article.thms(&NativeTheoryBackend).exports())?;
     fs::write(path, text).map_err(ArticleWriteError::Io)
 }
 
@@ -380,6 +400,7 @@ mod tests {
         name::Name,
         object::Object,
         object_read::{read_text, ReadArticle},
+        object_thms::ObjectThms,
         term::{Term, Variable},
         theorem::Theorem,
         types::Type,
@@ -447,6 +468,31 @@ mod tests {
             (0, 0),
             (replay.stack_remaining, replay.dictionary_remaining)
         );
+    }
+
+    #[test]
+    fn realized_article_serializes_the_proof_selected_by_union() {
+        let x = Term::variable(Variable::new(Name::global("x"), Type::bool()));
+        let theorem = Theorem::refl(x.clone()).unwrap();
+        let proof = object(
+            Command::Refl,
+            vec![Object::from_data(ObjectData::Term(x))],
+            &theorem,
+        );
+        let proved = ObjectThms::from_exports([&export(theorem.clone(), proof)]).unwrap();
+        let axiom = Theorem::axiom(theorem.sequent().clone());
+        let proof = Object::from_data(ObjectData::Thm(axiom.clone()));
+        let assumed = ObjectThms::from_exports([&export(axiom, proof)]).unwrap();
+
+        let union = assumed.union(&proved);
+        let text = exports_to_text(ArticleVersion::V6, union.exports()).unwrap();
+        let replay = read_text(&text).unwrap();
+        assert_eq!(replay.exports.len(), 1);
+        assert!(replay.exports[theorem.sequent()]
+            .theorem
+            .axioms()
+            .is_empty());
+        assert_eq!(replay.inferences.get(&Command::Refl), Some(&1));
     }
 
     #[test]

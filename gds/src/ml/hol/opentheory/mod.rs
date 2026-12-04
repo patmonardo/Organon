@@ -16,6 +16,7 @@ pub mod object_thms;
 pub mod object_write;
 pub mod package;
 pub mod package_dependency;
+pub mod package_summary;
 pub mod package_tarball;
 pub mod package_theorems;
 pub mod repository;

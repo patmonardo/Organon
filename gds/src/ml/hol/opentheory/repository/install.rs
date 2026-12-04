@@ -28,7 +28,11 @@ use std::{
 };
 
 use super::super::{
-    interpretation::Interpretation, package_tarball::ChecksumAlgorithm, theory::TheorySet,
+    interpretation::Interpretation,
+    package_tarball::ChecksumAlgorithm,
+    package_theorems::PackageTheorems,
+    theory::TheorySet,
+    theory_graph::{NativeTheoryBackend, RealizedTheory},
 };
 use super::{
     PackageEntry, PackageError, PackageId, PackageTarball, Repository, Specification, TheoryGraph,
@@ -70,6 +74,7 @@ impl Repository {
 
     /// Install a release using the digest returned by staging (or an external
     /// catalog). Re-extract and replay the verified archive before publishing it.
+    /// Generate the release's theorem catalog from the replayed exports.
     /// Concurrent calls through this API fail while a writer holds the lock.
     /// If interrupted, inspect the repository and .organon-opentheory-write
     /// before clearing the lock and retrying.
@@ -102,7 +107,13 @@ impl Repository {
             ));
         }
         let directory = unpack_package(&archive, &work.path)?;
-        repository.check_archive(&archive, checksum, &directory)?;
+        let theory = repository.check_archive(&archive, checksum, &directory)?;
+        let catalog = directory.join(PackageTheorems::filename(id));
+        ensure_absent(&catalog)?;
+        let summary = theory.summary(&NativeTheoryBackend);
+        let text =
+            PackageTheorems::to_text(id, &summary.provides).map_err(|error| at(&catalog, error))?;
+        fs::write(&catalog, text).map_err(|error| at(&catalog, error))?;
 
         let index = root.join("installed.pkg");
         let pending_index = work.path.join("installed.pkg");
@@ -151,7 +162,7 @@ impl Repository {
         archive: &PackageTarball,
         checksum: &str,
         directory: &Path,
-    ) -> Result<(), PackageError> {
+    ) -> Result<RealizedTheory, PackageError> {
         let manifest = directory.join(archive.theory_file());
         for (id, checksum) in archive.information().includes() {
             let installed = self
@@ -180,8 +191,7 @@ impl Repository {
             interpretation: Interpretation::natural(),
         };
         self.import(&mut TheoryGraph::default(), &spec)
-            .map_err(|error| at(&manifest, error))?;
-        Ok(())
+            .map_err(|error| at(&manifest, error))
     }
 }
 

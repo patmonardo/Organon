@@ -38,7 +38,7 @@ use super::{
 /// The proofs and symbol Objects available to a later article.
 #[derive(Clone, Default)]
 pub struct ObjectThms {
-    proofs: BTreeMap<Sequent, ArticleObject>,
+    exports: BTreeMap<Sequent, TheoremExport>,
     constants: BTreeMap<Name, ArticleObject>,
     type_operators: BTreeMap<Name, ArticleObject>,
 }
@@ -53,7 +53,7 @@ impl ObjectThms {
         let mut definitions = ObjectSymbol::default();
         for export in exports {
             let sequent = export.theorem.sequent();
-            insert_earliest(&mut imports.proofs, sequent.clone(), &export.proof);
+            imports.insert_export(sequent, export);
             visible.add(sequent);
             definitions.add(&export.hypotheses);
             definitions.add(&export.conclusion);
@@ -85,19 +85,25 @@ impl ObjectThms {
     }
 
     pub fn len(&self) -> usize {
-        self.proofs.len()
+        self.exports.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.proofs.is_empty()
+        self.exports.is_empty()
     }
 
     pub fn proofs(&self) -> impl Iterator<Item = (&Sequent, &ArticleObject)> {
-        self.proofs.iter()
+        self.exports
+            .iter()
+            .map(|(sequent, export)| (sequent, &export.proof))
     }
 
     pub fn peek_thm(&self, sequent: &Sequent) -> Option<&ArticleObject> {
-        self.proofs.get(sequent)
+        self.exports.get(sequent).map(|export| &export.proof)
+    }
+
+    pub(crate) fn exports(&self) -> &BTreeMap<Sequent, TheoremExport> {
+        &self.exports
     }
 
     pub fn peek_const(&self, name: &Name) -> Option<&ArticleObject> {
@@ -121,8 +127,8 @@ impl ObjectThms {
     /// Combine environments using the earliest Object for duplicate keys.
     pub fn union(&self, other: &Self) -> Self {
         let mut output = self.clone();
-        for (sequent, proof) in &other.proofs {
-            insert_earliest(&mut output.proofs, sequent.clone(), proof);
+        for (sequent, export) in &other.exports {
+            output.insert_export(sequent, export);
         }
         for (name, constant) in &other.constants {
             insert_earliest(&mut output.constants, name.clone(), constant);
@@ -131,6 +137,19 @@ impl ObjectThms {
             insert_earliest(&mut output.type_operators, name.clone(), operator);
         }
         output
+    }
+
+    fn insert_export(&mut self, sequent: &Sequent, export: &TheoremExport) {
+        use std::collections::btree_map::Entry;
+        match self.exports.entry(sequent.clone()) {
+            Entry::Vacant(entry) => {
+                entry.insert(export.clone());
+            }
+            Entry::Occupied(mut entry) if export.proof < entry.get().proof => {
+                entry.insert(export.clone());
+            }
+            Entry::Occupied(_) => {}
+        }
     }
 }
 
