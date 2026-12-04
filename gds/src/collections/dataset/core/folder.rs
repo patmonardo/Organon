@@ -3369,9 +3369,13 @@ mod tests {
             == (direct.source, direct.target, direct.similarity)));
 
         let filtered = || graph.filtered_node_similarity().similarity_cutoff(0.0);
-        let filtered_pair = filtered().weight_property("time".into()).stream().unwrap().next().unwrap();
-        assert_eq!((filtered_pair.source, filtered_pair.target, filtered_pair.similarity),
-                   (direct.source, direct.target, direct.similarity));
+        let mut filtered_rows: Vec<_> = filtered().weight_property("time".into()).stream().unwrap()
+            .map(|row| (row.source, row.target, row.similarity)).collect();
+        let mut direct_rows: Vec<_> = similarity().weight_property("time".into()).stream().unwrap()
+            .map(|row| (row.source, row.target, row.similarity)).collect();
+        filtered_rows.sort_by_key(|row| (row.0, row.1));
+        direct_rows.sort_by_key(|row| (row.0, row.1));
+        assert_eq!(filtered_rows, direct_rows);
         assert_eq!(filtered().relationship_types(roads()).stream().unwrap().count(), 0);
 
         let knn = || graph.knn("embedding").metric(KnnMetric::Euclidean).k(2);

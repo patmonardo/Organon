@@ -512,7 +512,7 @@ impl std::error::Error for PackageError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::name::Name;
+    use crate::ml::hol::opentheory::name::Name;
 
     #[test]
     fn manifest_preserves_metadata_and_realizes_its_blocks_in_import_order() {

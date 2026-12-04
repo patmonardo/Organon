@@ -396,7 +396,7 @@ impl std::error::Error for ArticleWriteError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
+    use crate::ml::hol::opentheory::{
         name::Name,
         object::Object,
         object_read::{read_text, ReadArticle},

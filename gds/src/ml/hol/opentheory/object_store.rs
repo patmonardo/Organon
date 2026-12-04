@@ -209,7 +209,7 @@ impl Error for StoreError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
+    use crate::ml::hol::opentheory::{
         command::Command,
         name::Name,
         object::{Object, Provenance},
