@@ -128,14 +128,172 @@ LogicFrame can check the equations that justify those transformations.
 The correspondence to a graph operation in GraphFrame belongs with the
 theory of that operation.
 
-## Subsequent slices
+## Conditional equations and context
 
-- **Rule collections** — study how HL indexes candidate equations and how
-  simplification uses premises and contexts.
-- **Tactic composition** — study multi-subgoal composition and the instantiations HL passes
-  back to its justifications.
-- **Proof search** — study HL's automation as a way to find derivations and
-  retain the resulting OpenTheory proof.
+HOL Light's `IMP_REWR_CONV` matches the left side of the equation in
+`P ⇒ l = r`. Its simplifier then tries to establish the instantiated
+condition. HOL₁'s `try_conditional_rewr_conv` asks the caller for a
+theorem of that condition and applies modus ponens to obtain the
+rewrite equality. The resulting theorem carries the hypotheses and
+axiom dependencies of both proofs.
+[HOL Light conditional rewrites](../../../../ref/hol-light-ot/simp.ml#L19)
+
+`first_contextual_rewrite` tries ordinary and conditional equations
+in the caller's order. If a condition has no proof, the next rule can
+be tried. A supplied proof of a different proposition is an error.
+The caller chooses how to find condition proofs. In the proposed
+Frame example, this could mean looking up an admitted typed Feature
+and supplying a theorem under the recorded input assumptions.
+
+## Indexing rewrite rules
+
+`RewriteIndex` groups equations and conditional equations by the
+constant at the head of the left side. A lookup includes general
+patterns, such as a variable or an abstraction, and tries all candidates
+in the caller's order. The matcher and condition prover still determine
+whether a candidate applies. The result is the same kind of equality
+theorem used by the unindexed conversion.
+
+HOL Light uses a more detailed discrimination net. The first Rust index
+uses only head constants, a distinction that the current structural
+matcher can rule out before inspecting the rest of a term.
+[HL rule insertion](../../../../ref/hol-light-ot/simp.ml#L91) ·
+[HL nets](../../../../ref/hol-light-ot/nets.ml)
+
+## Simplifying an implication in context
+
+HOL Light registers a congruence theorem for implication. Given
+`p = p'`, it simplifies the consequent under a local assumption of
+`p'`. From `p' ⊢ q = q'` it can then prove
+`⊢ (p ⇒ q) = (p' ⇒ q')`. The assumption `p'` belongs to the
+consequent conversion and is discharged in proving the overall equality.
+[HOL Light's implication congruence](../../../../ref/hol-light-ot/theorems.ml#L406)
+
+HOL₁'s `imp_conv` follows that structure using the existing Rust
+implication rules. For example, beta conversion rewrites
+`(λx. x) p` to `p`, and the assumption of `p` lets the consequent
+conversion rewrite `p` to `T`. The result is
+`⊢ (((λx. x) p) ⇒ p) = (p ⇒ T)`. It can be exported and replayed
+through OpenTheory. The caller chooses the two conversions.
+
+## Proving rewrite conditions by simplification
+
+`RewriteIndex::simplify` uses the same rule collection to simplify the
+target and to prove conditions. It first looks for the condition among
+supplied theorems or the imported truth theorem. It can then simplify the
+condition and use a theorem of the simplified proposition to recover a
+proof of the original condition. This follows the structure of HOL Light's
+[basic_prover](../../../../ref/hol-light-ot/simp.ml#L232).
+
+Condition depth bounds nested proof attempts. The rewrite budget is shared
+by the target and its conditions, and reflexive rewrites are skipped.
+The test uses `T = T` as a condition. Simplifying that proposition to
+`T` supplies the proof needed for the outer rewrite. The result exports
+as an OpenTheory article.
+
+## Local context during simplification
+
+When the indexed simplifier reaches an implication, it simplifies the
+antecedent first. It then supplies the rewritten antecedent as a fact
+while simplifying the consequent. Implication congruence discharges
+that local assumption before the simplifier returns to the surrounding
+term. This follows the context augmentation in HOL Light's
+[RUN_SUB_CONV](../../../../ref/hol-light-ot/simp.ml#L291).
+
+With only the rule `(T = T) ⇒ ((λx. x) q) = q` available, the
+simplifier can rewrite `(λx. x) q` inside the consequent of
+`(T = T) ⇒ ((λx. x) q)`. The same expression by itself has no
+condition proof in that rule set. The test checks both cases and
+replays the proof of the complete implication.
+
+## Context facts as rewrite rules
+
+HOL Light's `AUGMENT_SIMPSET` also turns context theorems into rewrite
+rules. HOL₁ now tries context facts after the configured rules. An
+equation can rewrite its left side. A fact proving `P` can rewrite
+the proposition `P` to `T`, using deduction antisymmetry and the
+imported truth theorem.
+[HOL Light rewrite maker](../../../../ref/hol-light-ot/simp.ml#L138) ·
+[Context augmentation](../../../../ref/hol-light-ot/simp.ml#L269)
+
+This gives `⊢ (p ⇒ p) = (p ⇒ T)` using only the local fact `p`.
+With the local equation `p = q`, it also proves
+`⊢ ((p = q) ⇒ p) = ((p = q) ⇒ q)`. Both use implication congruence
+to discharge the local fact. HOL₁ also projects both conjuncts of a
+context theorem, recursively for nested conjunctions. The projections
+retain the original proof dependencies. For example, the local
+assumption `p ∧ (q = r)` supplies a proof of `p` and an equation for
+`q`, so the consequent `p ∧ q` simplifies to `T ∧ r`.
+A fact proving `¬P` now supplies `P = F` using the OpenTheory
+definitions of negation and falsity. A negated equality supplies
+both orientations. For example, from `¬(p = q)`, the simplifier can
+rewrite both `p = q` and `q = p` to `F`. These rewrites retain
+the fact's hypotheses. [HOL Light EQF_INTRO](../../../../ref/hol-light-ot/bool.ml#L478)
+
+## Ordered rewriting
+
+HOL Light detects permutative equations by matching each side against
+the other. During repeated simplification, it uses an ordering to
+choose an orientation. HOL₁ follows that design with the existing
+Rust alpha-aware term order. A rewrite such as conjunction commutativity
+fires only when the instantiated right side is smaller. Conditional
+rules check orientation before asking for a proof of the condition.
+[HOL Light rule orientation](../../../../ref/hol-light-ot/simp.ml#L27)
+
+Single-step rewriting still uses the direction supplied by the theorem.
+Repeated simplification retains a shared step budget. HOL Light uses a
+different term order designed for associativity and commutativity.
+
+## From simplification to proof search
+
+`simp.ml` already does a limited kind of search. It selects candidate
+equations, tries them, and looks for proofs of their conditions.
+`tactics.ml` supplies the goal operations and combinators a proof search
+can use to try alternatives and compose their justifications.
+
+HOL₁ now has two more goal operations. [`DISCH_TAC`](../../../../ref/hol-light-ot/tactics.ml#L423)
+adds the antecedent to a subgoal's assumptions. [`CONJ_TAC`](../../../../ref/hol-light-ot/tactics.ml#L521)
+creates two subgoals with the same assumptions. The Rust refinements check
+each supplied proof and use the corresponding inference to recover the
+original conclusion.
+
+The first explicit proof search study follows
+[itab.ml](../../../../ref/hol-light-ot/itab.ml#L26).
+`prove_imp_conj` closes goals by truth, known assumptions, or conjunction
+projections. It introduces implications and conjunctions recursively.
+The step budget counts visited goals. A goal outside the supported
+fragment can return without a proof, and budget exhaustion returns an error.
+
+The first example proves `(p ∧ q) ⇒ (q ∧ p)` in four goal visits.
+Discharge the implication, split the new conjunction goal, then prove
+each conjunct from the original conjunction assumption. The proof exports
+and replays through OpenTheory.
+
+[meson.ml](../../../../ref/hol-light-ot/meson.ml#L853) and
+[metis.ml](../../../../ref/hol-light-ot/metis.ml#L10386) are later examples
+of first-order automation. Revisit their search and proof reconstruction
+after the smaller tactic fragment is understood.
+
+## HOL₁ milestone check
+
+The implemented path now reaches from typed rewriting and scoped
+simplification to goal refinement and bounded proof search.
+
+| Part | Rust interface | Worked proof |
+| --- | --- | --- |
+| Rewriting and simplification | [Conversions and RewriteIndex](hol_1.rs) | Rewrite under a lambda, discharge a local implication context, and orient commutativity. |
+| Goal refinement | [Conversion and introduction tactics](hol_1/tactics.rs) | Use `simp_tac` with goal assumptions, or open a goal with `DISCH_TAC` and `CONJ_TAC`. |
+| Propositional proof search | [prove_propositional](hol_1/tactics.rs) | Try both disjuncts, prove goals by cases, and use implications from the context. For example, derive `((p ⇒ r) ∧ (q ⇒ r)) ⇒ ((p ∨ q) ⇒ r)`. |
+
+The search counts goal visits across alternatives and detects a goal
+already being pursued. Its proofs export and replay through OpenTheory.
+The earlier `prove_imp_conj` entry point uses the same search.
+
+The full HL simplifier has richer indexing and configurable provers.
+Its tactic engine tracks metavariables and instantiations, and its
+first-order provers extend proof search beyond this propositional slice.
+Those remain references for future work. The next planned milestone is
+HOL₂'s study of typed cases and Plans.
 
 The shared [theories](theories/) catalog supplies definitions and theorems
-for examples across the milestones. [Grand plan](SPECULATIVE-HOL-PLAN.md)
+across the milestones. [Grand plan](SPECULATIVE-HOL-PLAN.md)

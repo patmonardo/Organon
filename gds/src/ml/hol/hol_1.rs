@@ -1,20 +1,26 @@
 //! Proof-producing term conversions studied from HOL Light.
 
-use std::{collections::BTreeSet, error::Error};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+};
 
 use super::{
-    hol_0::{alpha_link_conv, CoreTheory, UniversalRules},
+    hol_0::{alpha_link_conv, app_beta_rhs_rule, CoreTheory, UniversalRules},
     name::Name,
     rule,
-    sequent::Sequent,
-    term::{Term, TermKind, Variable},
+    term::{Constant, Term, TermKind, Variable},
     term_match::term_match_with_fixed,
     theorem::Theorem,
 };
 
 type ConvResult = Result<Theorem, Box<dyn Error + Send + Sync>>;
 type OptionalConvResult = Result<Option<Theorem>, Box<dyn Error + Send + Sync>>;
-type GoalResult = Result<ConversionGoal, Box<dyn Error + Send + Sync>>;
+mod tactics;
+pub use tactics::{
+    conj_tac, conv_tac, disch_tac, prove_imp_conj, prove_propositional, simp_tac, ConversionGoal,
+    GoalRefinement,
+};
 
 /// Specialize and match an equality theorem's left side against the target.
 ///
@@ -31,6 +37,69 @@ pub fn try_rewr_conv(
     universal: &UniversalRules,
     theorem: &Theorem,
     target: &Term,
+) -> OptionalConvResult {
+    let Some(result) = match_rewrite(universal, theorem, target, |theorem| {
+        rewrite_left(theorem.conclusion())
+    })?
+    else {
+        return Ok(None);
+    };
+    Ok(Some(align_conversion(result, target)?))
+}
+
+/// Match a conditional equation and apply it using a proof of its instantiated condition.
+pub fn try_conditional_rewr_conv(
+    core: &CoreTheory,
+    theorem: &Theorem,
+    target: &Term,
+    prove: impl FnOnce(&Term) -> OptionalConvResult,
+) -> OptionalConvResult {
+    try_conditional_rewrite_where(core, theorem, target, prove, |_| Ok(true))
+}
+
+fn try_conditional_rewrite_where(
+    core: &CoreTheory,
+    theorem: &Theorem,
+    target: &Term,
+    prove: impl FnOnce(&Term) -> OptionalConvResult,
+    accept: impl FnOnce(&Term) -> Result<bool, Box<dyn Error + Send + Sync>>,
+) -> OptionalConvResult {
+    let implication = core.implication_rules();
+    let Some(matched) = match_rewrite(core.universal_rules(), theorem, target, |theorem| {
+        let (_, equality) = implication.implication_sides(theorem)?;
+        rewrite_left(equality)
+    })?
+    else {
+        return Ok(None);
+    };
+    let (condition, equation) = implication.implication_sides(&matched)?;
+    if !accept(equation)? {
+        return Ok(None);
+    }
+    let Some(proof) = prove(condition)? else {
+        return Ok(None);
+    };
+    if !proof.conclusion().alpha_eq(condition) {
+        return Err("proof does not establish the rewrite condition".into());
+    }
+    Ok(Some(align_conversion(
+        implication.mp(&matched, &proof)?,
+        target,
+    )?))
+}
+
+fn rewrite_left(equation: &Term) -> Result<&Term, Box<dyn Error + Send + Sync>> {
+    equation
+        .as_equality()
+        .map(|(left, _)| left)
+        .ok_or_else(|| "expected a rewrite equality".into())
+}
+
+fn match_rewrite(
+    universal: &UniversalRules,
+    theorem: &Theorem,
+    target: &Term,
+    left: impl FnOnce(&Theorem) -> Result<&Term, Box<dyn Error + Send + Sync>>,
 ) -> OptionalConvResult {
     let mut names: BTreeSet<_> = theorem
         .hypotheses()
@@ -49,16 +118,12 @@ pub fn try_rewr_conv(
         specialized = universal.spec(variable, &specialized)?;
     }
 
-    let (left, _) = specialized
-        .conclusion()
-        .as_equality()
-        .ok_or("expected a rewrite equality")?;
     let fixed = specialized
         .hypotheses()
         .iter()
         .flat_map(Term::free_variables)
         .collect();
-    let Ok(substitution) = term_match_with_fixed(left, target, &fixed) else {
+    let Ok(substitution) = term_match_with_fixed(left(&specialized)?, target, &fixed) else {
         return Ok(None);
     };
     let result = specialized.subst(&substitution)?;
@@ -66,7 +131,7 @@ pub fn try_rewr_conv(
         return Ok(None);
     }
 
-    Ok(Some(align_conversion(result, target)?))
+    Ok(Some(result))
 }
 
 /// Compose two successful conversions by transitivity, as in THENC.
@@ -98,6 +163,365 @@ pub fn first_rewrite(
     Ok(None)
 }
 
+/// Try equations and conditional equations in order, skipping unproved conditions.
+pub fn first_contextual_rewrite(
+    core: &CoreTheory,
+    theorems: &[Theorem],
+    term: &Term,
+    mut prove: impl FnMut(&Term) -> OptionalConvResult,
+) -> OptionalConvResult {
+    for theorem in theorems {
+        let result = try_contextual_rule(core, theorem, term, &mut prove, |_| Ok(true))?;
+        if result.is_some() {
+            return Ok(result);
+        }
+    }
+    Ok(None)
+}
+
+fn try_contextual_rule(
+    core: &CoreTheory,
+    theorem: &Theorem,
+    term: &Term,
+    prove: impl FnOnce(&Term) -> OptionalConvResult,
+    accept: impl FnOnce(&Term) -> Result<bool, Box<dyn Error + Send + Sync>>,
+) -> OptionalConvResult {
+    let universal = core.universal_rules();
+    let (_, body) = universal.strip_forall(theorem.conclusion());
+    if body.as_equality().is_some() {
+        if let Some(proof) = try_rewr_conv(universal, theorem, term)? {
+            if accept(proof.conclusion())? {
+                return Ok(Some(proof));
+            }
+        }
+        Ok(None)
+    } else {
+        try_conditional_rewrite_where(core, theorem, term, prove, accept)
+    }
+}
+
+/// Index an ordered collection of rewrite theorems by the constant at
+/// the head of each left side. Other patterns remain general candidates.
+pub struct RewriteIndex<'a> {
+    core: &'a CoreTheory,
+    theorems: &'a [Theorem],
+    constants: BTreeMap<Constant, Vec<usize>>,
+    general: Vec<usize>,
+    permutative: BTreeSet<usize>,
+}
+
+impl<'a> RewriteIndex<'a> {
+    pub fn new(
+        core: &'a CoreTheory,
+        theorems: &'a [Theorem],
+    ) -> Result<Self, Box<dyn Error + Send + Sync>> {
+        let mut index = Self {
+            core,
+            theorems,
+            constants: BTreeMap::new(),
+            general: Vec::new(),
+            permutative: BTreeSet::new(),
+        };
+        let (implication, _) = core
+            .implication_definition()
+            .conclusion()
+            .as_equality()
+            .ok_or("expected an implication definition")?;
+        for (position, theorem) in theorems.iter().enumerate() {
+            let (bound, body) = core.universal_rules().strip_forall(theorem.conclusion());
+            let equation = match body.as_binary_application() {
+                Some((operator, _, consequent)) if operator == implication => consequent,
+                _ => body,
+            };
+            let left = rewrite_left(equation)?;
+            if is_permutative(theorem, &bound, equation) {
+                index.permutative.insert(position);
+            }
+            match head_constant(left) {
+                Some(constant) => index
+                    .constants
+                    .entry(constant.clone())
+                    .or_default()
+                    .push(position),
+                None => index.general.push(position),
+            }
+        }
+        Ok(index)
+    }
+
+    /// Try candidates in the original rule order using the usual proof checks.
+    pub fn rewrite(
+        &self,
+        term: &Term,
+        prove: impl FnMut(&Term) -> OptionalConvResult,
+    ) -> OptionalConvResult {
+        self.rewrite_where(term, prove, false)
+    }
+
+    fn rewrite_where(
+        &self,
+        term: &Term,
+        mut prove: impl FnMut(&Term) -> OptionalConvResult,
+        repeating: bool,
+    ) -> OptionalConvResult {
+        let mut candidates = self.general.clone();
+        if let Some(positions) = head_constant(term).and_then(|head| self.constants.get(head)) {
+            candidates.extend(positions);
+            candidates.sort_unstable();
+        }
+        for position in candidates {
+            let result = try_contextual_rule(
+                self.core,
+                &self.theorems[position],
+                term,
+                &mut prove,
+                |equation| {
+                    if !repeating {
+                        return Ok(true);
+                    }
+                    accepts_repeated_rewrite(equation, self.permutative.contains(&position))
+                },
+            )?;
+            if result.is_some() {
+                return Ok(result);
+            }
+        }
+        Ok(None)
+    }
+
+    /// Simplify bottom-up and prove conditions using truth, supplied facts,
+    /// and recursive simplification. All attempts share the rewrite budget.
+    pub fn simplify(
+        &self,
+        term: &Term,
+        facts: &[Theorem],
+        condition_depth: usize,
+        mut steps: usize,
+    ) -> ConvResult {
+        let mut context = Vec::new();
+        for fact in facts {
+            extend_facts(self.core, &mut context, fact.clone())?;
+        }
+        self.simplify_with_budget(term, &context, condition_depth, &mut steps)
+    }
+
+    fn simplify_with_budget(
+        &self,
+        term: &Term,
+        facts: &[Theorem],
+        condition_depth: usize,
+        steps: &mut usize,
+    ) -> ConvResult {
+        match self.simplify_term(term, facts, condition_depth, steps)? {
+            Some(proof) => Ok(proof),
+            None => Ok(Theorem::refl(term.clone())?),
+        }
+    }
+
+    fn simplify_term(
+        &self,
+        term: &Term,
+        facts: &[Theorem],
+        condition_depth: usize,
+        steps: &mut usize,
+    ) -> OptionalConvResult {
+        let children = if let Some((antecedent, consequent)) = implication_operands(self.core, term)
+        {
+            let left = self.simplify_term(antecedent, facts, condition_depth, steps)?;
+            let rewritten = match &left {
+                Some(proof) => rewrite_right(proof)?,
+                None => antecedent,
+            };
+            let mut local_facts = facts.to_vec();
+            extend_facts(
+                self.core,
+                &mut local_facts,
+                Theorem::assume(rewritten.clone())?,
+            )?;
+            let right = self.simplify_term(consequent, &local_facts, condition_depth, steps)?;
+            if left.is_some() || right.is_some() {
+                Some(imp_conv(
+                    self.core,
+                    |term| left.map_or_else(|| Ok(Theorem::refl(term.clone())?), Ok),
+                    |_, term| right.map_or_else(|| Ok(Theorem::refl(term.clone())?), Ok),
+                    term,
+                )?)
+            } else {
+                None
+            }
+        } else {
+            convert_children(term, |child| {
+                self.simplify_term(child, facts, condition_depth, steps)
+            })?
+        };
+        repeat_at_root(
+            &mut |target, steps| {
+                let rewrite = self.rewrite_where(
+                    target,
+                    |condition| {
+                        let Some(remaining) = condition_depth.checked_sub(1) else {
+                            return Ok(None);
+                        };
+                        let truth = self.core.truth();
+                        let find_fact = |term: &Term| {
+                            std::iter::once(truth)
+                                .chain(facts)
+                                .find(|fact| fact.conclusion().alpha_eq(term))
+                        };
+                        if let Some(fact) = find_fact(condition) {
+                            return Ok(Some(fact.clone()));
+                        }
+                        let proof =
+                            self.simplify_with_budget(condition, facts, remaining, steps)?;
+                        let Some(fact) = find_fact(rewrite_right(&proof)?) else {
+                            return Ok(None);
+                        };
+                        Ok(Some(Theorem::eq_mp(&rule::sym(&proof)?, fact)?))
+                    },
+                    true,
+                )?;
+                if rewrite.is_some() {
+                    return Ok(rewrite);
+                }
+                self.rewrite_from_facts(target, facts)
+            },
+            term,
+            children,
+            steps,
+        )
+    }
+
+    fn rewrite_from_facts(&self, target: &Term, facts: &[Theorem]) -> OptionalConvResult {
+        let truth = self.core.truth();
+        for fact in facts {
+            if let Some(proof) = rewrite_negated_fact(self.core, fact, target)? {
+                return Ok(Some(proof));
+            }
+            let (bound, body) = self.core.universal_rules().strip_forall(fact.conclusion());
+            if body.as_equality().is_some() {
+                if let Some(proof) = try_rewr_conv(self.core.universal_rules(), fact, target)? {
+                    if accepts_repeated_rewrite(
+                        proof.conclusion(),
+                        is_permutative(fact, &bound, body),
+                    )? {
+                        return Ok(Some(proof));
+                    }
+                }
+            }
+            if fact.conclusion().alpha_eq(target) && !truth.conclusion().alpha_eq(target) {
+                let equality = Theorem::deduct_antisym(fact, truth)?;
+                return Ok(Some(align_conversion(equality, target)?));
+            }
+        }
+        Ok(None)
+    }
+}
+
+fn is_permutative(theorem: &Theorem, bound: &[&Variable], equation: &Term) -> bool {
+    let Some((left, right)) = equation.as_equality() else {
+        return false;
+    };
+    let fixed = theorem
+        .hypotheses()
+        .iter()
+        .flat_map(Term::free_variables)
+        .filter(|variable| !bound.contains(&variable))
+        .collect();
+    term_match_with_fixed(left, right, &fixed).is_ok()
+        && term_match_with_fixed(right, left, &fixed).is_ok()
+}
+
+fn accepts_repeated_rewrite(
+    equation: &Term,
+    permutative: bool,
+) -> Result<bool, Box<dyn Error + Send + Sync>> {
+    let (left, right) = equation
+        .as_equality()
+        .ok_or("expected a rewrite equality")?;
+    Ok(if permutative {
+        left.alpha_cmp(right).is_gt()
+    } else {
+        !left.alpha_eq(right)
+    })
+}
+
+fn rewrite_negated_fact(core: &CoreTheory, fact: &Theorem, target: &Term) -> OptionalConvResult {
+    let TermKind::Application(operator, proposition) = fact.conclusion().kind() else {
+        return Ok(None);
+    };
+    let negation = core.negation_definition();
+    if operator != rewrite_left(negation.conclusion())? {
+        return Ok(None);
+    }
+    let falsity = core.falsity_definition();
+    let false_term = rewrite_left(falsity.conclusion())?;
+    if target.alpha_eq(false_term) {
+        return Ok(None);
+    }
+    let premise = if proposition.alpha_eq(target) {
+        Theorem::assume(target.clone())?
+    } else if let Some((left, right)) = target.as_equality() {
+        if !Term::equality(right.clone(), left.clone())?.alpha_eq(proposition) {
+            return Ok(None);
+        }
+        rule::sym(&Theorem::assume(target.clone())?)?
+    } else {
+        return Ok(None);
+    };
+    let expanded = app_beta_rhs_rule(negation, proposition.clone())?;
+    let implication = Theorem::eq_mp(&expanded, fact)?;
+    let false_proof = core.implication_rules().mp(&implication, &premise)?;
+    let all = Theorem::eq_mp(falsity, &Theorem::assume(false_term.clone())?)?;
+    let target_proof = core.universal_rules().spec(target.clone(), &all)?;
+    let mut equality = Theorem::deduct_antisym(&target_proof, &false_proof)?;
+    for hypothesis in fact.hypotheses() {
+        if !equality
+            .hypotheses()
+            .iter()
+            .any(|existing| existing.alpha_eq(hypothesis))
+        {
+            equality = core
+                .implication_rules()
+                .add_asm(hypothesis.clone(), &equality)?;
+        }
+    }
+    Ok(Some(align_conversion(equality, target)?))
+}
+
+fn extend_facts(
+    core: &CoreTheory,
+    facts: &mut Vec<Theorem>,
+    fact: Theorem,
+) -> Result<(), Box<dyn Error + Send + Sync>> {
+    let (conjunction, _) = core
+        .conjunction_definition()
+        .conclusion()
+        .as_equality()
+        .ok_or("expected a conjunction definition")?;
+    let rules = core.conjunction_rules();
+    let mut pending = vec![fact];
+    while let Some(fact) = pending.pop() {
+        if let Some((operator, _, _)) = fact.conclusion().as_binary_application() {
+            if operator == conjunction {
+                pending.push(rules.conjunct2(&fact)?);
+                pending.push(rules.conjunct1(&fact)?);
+            }
+        }
+        facts.push(fact);
+    }
+    Ok(())
+}
+
+fn head_constant(mut term: &Term) -> Option<&Constant> {
+    while let TermKind::Application(function, _) = term.kind() {
+        term = function;
+    }
+    match term.kind() {
+        TermKind::Constant(constant, _) => Some(constant),
+        _ => None,
+    }
+}
+
 /// Try the root first, descending on a miss. Both application children can
 /// contribute a rewrite, as in HOL Light's ONCE_DEPTH_CONV.
 pub fn once_depth_conv(convert: impl Fn(&Term) -> OptionalConvResult, term: &Term) -> ConvResult {
@@ -121,7 +545,7 @@ pub fn depth_conv(
     term: &Term,
     mut steps: usize,
 ) -> ConvResult {
-    let proof = depth(&convert, term, &mut steps)?;
+    let proof = depth(&mut |term, _| convert(term), term, &mut steps)?;
     match proof {
         Some(proof) => Ok(proof),
         None => Ok(Theorem::refl(term.clone())?),
@@ -129,11 +553,20 @@ pub fn depth_conv(
 }
 
 fn depth(
-    convert: &impl Fn(&Term) -> OptionalConvResult,
+    convert: &mut impl FnMut(&Term, &mut usize) -> OptionalConvResult,
     term: &Term,
     steps: &mut usize,
 ) -> OptionalConvResult {
-    let mut proof = convert_children(term, |child| depth(convert, child, steps))?;
+    let proof = convert_children(term, |child| depth(convert, child, steps))?;
+    repeat_at_root(convert, term, proof, steps)
+}
+
+fn repeat_at_root(
+    convert: &mut impl FnMut(&Term, &mut usize) -> OptionalConvResult,
+    term: &Term,
+    mut proof: Option<Theorem>,
+    steps: &mut usize,
+) -> OptionalConvResult {
     loop {
         let current = match &proof {
             Some(theorem) => {
@@ -145,7 +578,7 @@ fn depth(
             }
             None => term,
         };
-        let Some(next) = convert(current)? else {
+        let Some(next) = convert(current, steps)? else {
             return Ok(proof);
         };
         *steps = steps
@@ -209,6 +642,80 @@ pub fn abs_conv(convert: impl FnOnce(&Term) -> ConvResult, term: &Term) -> ConvR
     Ok(Theorem::abs(binder.clone(), &proof)?)
 }
 
+/// Rewrite an implication, making the rewritten antecedent available
+/// as a local assumption while converting the consequent.
+pub fn imp_conv(
+    core: &CoreTheory,
+    convert_antecedent: impl FnOnce(&Term) -> ConvResult,
+    convert_consequent: impl FnOnce(&Theorem, &Term) -> ConvResult,
+    term: &Term,
+) -> ConvResult {
+    let (antecedent, consequent) =
+        implication_operands(core, term).ok_or("expected an implication")?;
+    let (operator, _) = core
+        .implication_definition()
+        .conclusion()
+        .as_equality()
+        .ok_or("expected an implication definition")?;
+
+    let left = align_conversion(convert_antecedent(antecedent)?, antecedent)?;
+    let rewritten_antecedent = rewrite_right(&left)?;
+    let local = Theorem::assume(rewritten_antecedent.clone())?;
+    let right = align_conversion(convert_consequent(&local, consequent)?, consequent)?;
+    let rewritten = Term::apply_many(
+        operator.clone(),
+        [rewritten_antecedent.clone(), rewrite_right(&right)?.clone()],
+    )?;
+    let rules = core.implication_rules();
+
+    let original_antecedent = Theorem::eq_mp(&rule::sym(&left)?, &local)?;
+    let original_consequent = rules.mp(&Theorem::assume(term.clone())?, &original_antecedent)?;
+    let forward = rules.disch(
+        rewritten_antecedent.clone(),
+        &Theorem::eq_mp(&right, &original_consequent)?,
+    )?;
+
+    let new_antecedent = Theorem::eq_mp(&left, &Theorem::assume(antecedent.clone())?)?;
+    let new_consequent = rules.mp(&Theorem::assume(rewritten)?, &new_antecedent)?;
+    let reverse_equality = rule::prove_hyp(&new_antecedent, &rule::sym(&right)?)?;
+    let reverse = rules.disch(
+        antecedent.clone(),
+        &Theorem::eq_mp(&reverse_equality, &new_consequent)?,
+    )?;
+
+    let mut result = Theorem::deduct_antisym(&reverse, &forward)?;
+    let external = left.hypotheses().iter().chain(
+        right
+            .hypotheses()
+            .iter()
+            .filter(|hyp| !hyp.alpha_eq(rewritten_antecedent)),
+    );
+    for hypothesis in external {
+        if !result
+            .hypotheses()
+            .iter()
+            .any(|existing| existing.alpha_eq(hypothesis))
+        {
+            result = rules.add_asm(hypothesis.clone(), &result)?;
+        }
+    }
+    Ok(result)
+}
+
+fn implication_operands<'a>(core: &CoreTheory, term: &'a Term) -> Option<(&'a Term, &'a Term)> {
+    let (operator, antecedent, consequent) = term.as_binary_application()?;
+    let (implication, _) = core.implication_definition().conclusion().as_equality()?;
+    (operator == implication).then_some((antecedent, consequent))
+}
+
+fn rewrite_right(proof: &Theorem) -> Result<&Term, Box<dyn Error + Send + Sync>> {
+    proof
+        .conclusion()
+        .as_equality()
+        .map(|(_, right)| right)
+        .ok_or_else(|| "expected a conversion equality".into())
+}
+
 fn align_conversion(proof: Theorem, term: &Term) -> ConvResult {
     let (left, _) = proof
         .conclusion()
@@ -223,315 +730,5 @@ fn align_conversion(proof: Theorem, term: &Term) -> ConvResult {
     )?)
 }
 
-/// The result of applying a conversion to a goal.
-pub struct ConversionGoal {
-    subgoal: Option<Sequent>,
-    justification: Theorem,
-}
-
-impl ConversionGoal {
-    pub fn subgoal(&self) -> Option<&Sequent> {
-        self.subgoal.as_ref()
-    }
-
-    /// Apply a conversion tactic to the remaining subgoal and compose its justification.
-    pub fn then_conversion(
-        self,
-        core: &CoreTheory,
-        convert: impl FnOnce(&Term) -> ConvResult,
-    ) -> GoalResult {
-        let Some(goal) = &self.subgoal else {
-            return Ok(self);
-        };
-        let next = conv_tac(core, convert, goal)?;
-        let justification = if next.subgoal.is_some() {
-            rule::trans(&next.justification, &self.justification)?
-        } else {
-            self.finish(Some(&next.justification))?
-        };
-        Ok(Self {
-            subgoal: next.subgoal,
-            justification,
-        })
-    }
-
-    /// Supply a proof of the remaining subgoal or retrieve a closed goal's proof.
-    pub fn finish(self, proof: Option<&Theorem>) -> ConvResult {
-        match (self.subgoal, proof) {
-            (None, None) => Ok(self.justification),
-            (Some(goal), Some(proof)) => {
-                if !proof.conclusion().alpha_eq(goal.conclusion()) {
-                    return Err("proof does not establish the conversion subgoal".into());
-                }
-                check_goal_hypotheses(&goal, proof)?;
-                Ok(Theorem::eq_mp(&self.justification, proof)?)
-            }
-            _ => Err("expected one proof for an open subgoal or none for a closed goal".into()),
-        }
-    }
-}
-
-/// Refine a goal through the equality produced by a conversion, as in CONV_TAC.
-/// This slice uses a sequent context and supports at most one subgoal.
-pub fn conv_tac(
-    core: &CoreTheory,
-    convert: impl FnOnce(&Term) -> ConvResult,
-    goal: &Sequent,
-) -> GoalResult {
-    let target = goal.conclusion();
-    let proof = convert(target)?;
-    check_goal_hypotheses(goal, &proof)?;
-    if proof.conclusion().alpha_eq(target) {
-        let sequent = Sequent::new(proof.hypotheses().iter().cloned(), target.clone())?;
-        return Ok(ConversionGoal {
-            subgoal: None,
-            justification: rule::alpha(&sequent, &proof)?,
-        });
-    }
-
-    let equality = align_conversion(proof, target)?;
-    let (_, right) = equality
-        .conclusion()
-        .as_equality()
-        .ok_or("expected a conversion equality")?;
-    let reverse = rule::sym(&equality)?;
-    if right == core.truth().conclusion() {
-        return Ok(ConversionGoal {
-            subgoal: None,
-            justification: Theorem::eq_mp(&reverse, core.truth())?,
-        });
-    }
-    Ok(ConversionGoal {
-        subgoal: Some(Sequent::new(
-            goal.hypotheses().iter().cloned(),
-            right.clone(),
-        )?),
-        justification: reverse,
-    })
-}
-
-fn check_goal_hypotheses(
-    goal: &Sequent,
-    proof: &Theorem,
-) -> Result<(), Box<dyn Error + Send + Sync>> {
-    for hypothesis in proof.hypotheses() {
-        if goal
-            .hypotheses()
-            .binary_search_by(|allowed| allowed.alpha_cmp(hypothesis))
-            .is_err()
-        {
-            return Err("proof uses a hypothesis outside the goal context".into());
-        }
-    }
-    Ok(())
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::ml::hol::{
-        article_version::ArticleVersion,
-        hol_0::PairRules,
-        interpretation::Interpretation,
-        object_read, object_write,
-        repository::Repository,
-        theory_graph::{NativeTheoryBackend, PackageId, Specification, TheoryGraph},
-        types::Type,
-    };
-    use std::path::Path;
-
-    #[test]
-    fn conversion_tactic_refines_a_goal_and_checks_its_justification() {
-        let path =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ml/hol/theories/bool-def/bool-def.art");
-        let article = object_read::read_file(path).unwrap();
-        let imports =
-            super::super::object_thms::ObjectThms::from_exports(article.exports.values()).unwrap();
-        let x = Variable::new(Name::global("x"), Type::bool());
-        let identity = Term::abstract_over(x.clone(), Term::variable(x));
-        let p = Term::variable(Variable::new(Name::global("p"), Type::bool()));
-        let q = Term::variable(Variable::new(Name::global("q"), Type::bool()));
-        let target = Term::apply(identity.clone(), p.clone()).unwrap();
-        let goal = Sequent::new([p.clone()], target).unwrap();
-        let beta = |term: &Term| Ok(Theorem::beta_conv(term.clone())?);
-        let core = CoreTheory::from_bool_def(&article).unwrap();
-        let step = conv_tac(&core, beta, &goal).unwrap();
-        assert_eq!(step.subgoal().unwrap().conclusion(), &p);
-        assert!(step
-            .finish(Some(&Theorem::assume(q.clone()).unwrap()))
-            .is_err());
-        let foreign = rule::prove_hyp(
-            &Theorem::assume(q.clone()).unwrap(),
-            &Theorem::axiom(Sequent::new([q], p.clone()).unwrap()),
-        )
-        .unwrap();
-        assert!(conv_tac(&core, beta, &goal)
-            .unwrap()
-            .finish(Some(&foreign))
-            .is_err());
-
-        let recorded = object_write::derive_article(ArticleVersion::V6, &imports, || {
-            let core = CoreTheory::from_bool_def(&article)?;
-            let premise = Theorem::assume(p.clone())?;
-            conv_tac(&core, beta, &goal)?.finish(Some(&premise))
-        })
-        .unwrap();
-        let replayed = object_read::read_text(&recorded).unwrap();
-        assert!(replayed
-            .exports
-            .get(&goal)
-            .unwrap()
-            .theorem
-            .axioms()
-            .is_empty());
-
-        let nested = Term::apply(identity.clone(), goal.conclusion().clone()).unwrap();
-        let nested_goal = Sequent::new([p.clone()], nested).unwrap();
-        let refined = conv_tac(&core, beta, &nested_goal)
-            .unwrap()
-            .then_conversion(&core, beta)
-            .unwrap();
-        assert_eq!(refined.subgoal().unwrap().conclusion(), &p);
-        let recorded = object_write::derive_article(ArticleVersion::V6, &imports, || {
-            let core = CoreTheory::from_bool_def(&article)?;
-            let premise = Theorem::assume(p.clone())?;
-            conv_tac(&core, beta, &nested_goal)?
-                .then_conversion(&core, beta)?
-                .finish(Some(&premise))
-        })
-        .unwrap();
-        let replayed = object_read::read_text(&recorded).unwrap();
-        assert!(replayed
-            .exports
-            .get(&nested_goal)
-            .unwrap()
-            .theorem
-            .axioms()
-            .is_empty());
-
-        let truth = core.truth().conclusion().clone();
-        let inner = Term::apply(identity.clone(), truth).unwrap();
-        let goal = Sequent::new([], Term::apply(identity, inner).unwrap()).unwrap();
-        let closed = conv_tac(&core, beta, &goal)
-            .unwrap()
-            .then_conversion(&core, beta)
-            .unwrap()
-            .then_conversion(&core, |_| panic!("closed goal has no subgoal to convert"))
-            .unwrap();
-        assert!(closed.subgoal().is_none());
-        assert_eq!(closed.finish(None).unwrap().sequent(), &goal);
-    }
-
-    #[test]
-    fn conversion_order_and_budget_follow_the_selected_traversal() {
-        let x = Variable::new(Name::global("x"), Type::bool());
-        let target = Term::variable(Variable::new(Name::global("p"), Type::bool()));
-        let identity = Term::abstract_over(x.clone(), Term::variable(x));
-        let inner = Term::apply(identity.clone(), target.clone()).unwrap();
-        let outer = Term::apply(identity, inner.clone()).unwrap();
-        let beta = |term: &Term| -> OptionalConvResult {
-            match Theorem::beta_conv(term.clone()) {
-                Ok(proof) => Ok(Some(proof)),
-                Err(super::super::theorem::InferenceError::ExpectedBetaRedex) => Ok(None),
-                Err(error) => Err(error.into()),
-            }
-        };
-        let once = once_depth_conv(beta, &outer).unwrap();
-        assert_eq!(once.conclusion().as_equality(), Some((&outer, &inner)));
-        let both = then_conv(
-            |term| Ok(Theorem::beta_conv(term.clone())?),
-            |term| Ok(Theorem::beta_conv(term.clone())?),
-            &outer,
-        )
-        .unwrap();
-        let deep = depth_conv(beta, &outer, 2).unwrap();
-        assert_eq!(deep.conclusion().as_equality(), Some((&outer, &target)));
-        assert_eq!(both.sequent(), deep.sequent());
-        assert!(depth_conv(beta, &outer, 1).is_err());
-
-        let siblings = Term::equality(inner.clone(), inner).unwrap();
-        let expected = Term::equality(target.clone(), target.clone()).unwrap();
-        let proof = once_depth_conv(beta, &siblings).unwrap();
-        assert_eq!(
-            proof.conclusion().as_equality(),
-            Some((&siblings, &expected))
-        );
-        assert_eq!(
-            depth_conv(beta, &target, 0).unwrap().sequent(),
-            Theorem::refl(target).unwrap().sequent()
-        );
-    }
-
-    #[test]
-    fn quantified_projection_rewrites_under_a_binder_and_replays() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ml/hol/theories");
-        let repository = Repository::open_source(path).unwrap();
-        let spec = Specification {
-            package: PackageId {
-                name: "base".into(),
-                version: vec![1, 221],
-            },
-            checksum: None,
-            imports: Default::default(),
-            interpretation: Interpretation::natural(),
-        };
-        let base = repository
-            .import(&mut TheoryGraph::default(), &spec)
-            .unwrap();
-        let imports = base.article().thms(&NativeTheoryBackend);
-        let (x, y) = (
-            Variable::new(Name::global("x"), Type::variable(Name::global("A"))),
-            Variable::new(Name::global("y"), Type::variable(Name::global("B"))),
-        );
-        let a = Variable::new(Name::global("a"), Type::bool());
-        let b = Term::variable(Variable::new(Name::global("b"), Type::bool()));
-        let expected = Term::abstract_over(a.clone(), Term::variable(a.clone()));
-
-        let conversion = || -> ConvResult {
-            let core = CoreTheory::from_theorems(imports)?;
-            let universal = core.universal_rules();
-            let pairs = PairRules::from_theorems(universal, imports)?;
-            let law = pairs
-                .fst_pair(&pairs.mk_pair(Term::variable(x.clone()), Term::variable(y.clone()))?)?;
-            let law = universal.gen(x.clone(), &universal.gen(y.clone(), &law)?)?;
-            let input = Term::abstract_over(
-                a.clone(),
-                pairs.fst(pairs.mk_pair(Term::variable(a.clone()), b.clone())?)?,
-            );
-            let proof = abs_conv(|body| rewr_conv(universal, &law, body), &input)?;
-            assert_eq!(proof.conclusion().as_equality(), Some((&input, &expected)));
-            assert!(proof.hypotheses().is_empty());
-            assert!(rewr_conv(universal, &law, &b).is_err());
-            let (left, _) = proof.conclusion().as_equality().unwrap();
-            let assumed = Theorem::assume(proof.conclusion().clone())?;
-            assert_eq!(
-                rewr_conv(universal, &assumed, left)?.hypotheses(),
-                assumed.hypotheses()
-            );
-            let different = Term::abstract_over(
-                a.clone(),
-                pairs.fst(
-                    pairs.mk_pair(Term::variable(a.clone()), core.truth().conclusion().clone())?,
-                )?,
-            );
-            assert!(rewr_conv(universal, &assumed, &different).is_err());
-            let renamed = Variable::new(Name::global("renamed"), Type::bool());
-            let alpha_target = Term::abstract_over(renamed.clone(), Term::variable(renamed));
-            let reflexive = Theorem::refl(expected.clone())?;
-            let alpha = rewr_conv(universal, &reflexive, &alpha_target)?;
-            assert_eq!(
-                alpha.conclusion().as_equality(),
-                Some((&alpha_target, &expected))
-            );
-
-            Ok(proof)
-        };
-
-        let proof = conversion().unwrap();
-        let article =
-            object_write::derive_article(ArticleVersion::V6, imports, conversion).unwrap();
-        let replayed = object_read::read_text(&article).unwrap();
-        let theorem = &replayed.exports.get(proof.sequent()).unwrap().theorem;
-        assert_eq!(theorem.axioms(), proof.axioms());
-    }
-}
+mod tests;

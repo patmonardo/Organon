@@ -33,6 +33,9 @@ type RuleResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 /// The Boolean part of HOL Zero's CoreThry, using OpenTheory definitions.
 pub struct CoreTheory {
     truth_definition: Theorem,
+    falsity_definition: Theorem,
+    negation_definition: Theorem,
+    disjunction_definition: Theorem,
     existential_definition: Theorem,
     implication: ImplicationRules,
     universal: UniversalRules,
@@ -61,6 +64,9 @@ impl CoreTheory {
         let truth = prove_truth(&truth_definition)?;
         Ok(Self {
             truth_definition,
+            falsity_definition: definition("F")?,
+            negation_definition: definition("~")?,
+            disjunction_definition: definition("\\/")?,
             existential_definition: definition("?")?,
             implication: ImplicationRules {
                 conjunction: ConjunctionRules {
@@ -82,6 +88,18 @@ impl CoreTheory {
 
     pub fn truth(&self) -> &Theorem {
         &self.universal.truth
+    }
+
+    pub(super) fn falsity_definition(&self) -> &Theorem {
+        &self.falsity_definition
+    }
+
+    pub(super) fn negation_definition(&self) -> &Theorem {
+        &self.negation_definition
+    }
+
+    pub(super) fn disjunction_definition(&self) -> &Theorem {
+        &self.disjunction_definition
     }
 
     pub fn conjunction_definition(&self) -> &Theorem {
@@ -393,7 +411,10 @@ impl ImplicationRules {
         self.undisch(&self.disch(hypothesis, theorem)?)
     }
 
-    fn implication_sides<'a>(&self, theorem: &'a Theorem) -> RuleResult<(&'a Term, &'a Term)> {
+    pub(super) fn implication_sides<'a>(
+        &self,
+        theorem: &'a Theorem,
+    ) -> RuleResult<(&'a Term, &'a Term)> {
         binary_operands(theorem.conclusion(), equation(&self.implication)?.0)
             .ok_or_else(|| "expected an implication theorem".into())
     }
