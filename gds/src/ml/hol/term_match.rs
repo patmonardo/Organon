@@ -1,7 +1,7 @@
 //! Typed term matching after HOL Zero's Utils2.term_match.
 
 use std::{
-    collections::{btree_map::Entry, BTreeMap},
+    collections::{btree_map::Entry, BTreeMap, BTreeSet},
     fmt,
 };
 
@@ -19,7 +19,20 @@ use super::{
 /// identity. The returned substitution uses the OpenTheory convention of
 /// instantiating types before replacing free variables.
 pub fn term_match(pattern: &Term, target: &Term) -> Result<TermSubst, TermMatchError> {
-    let mut constraints = MatchConstraints::default();
+    term_match_with_fixed(pattern, target, &BTreeSet::new())
+}
+
+pub(super) fn term_match_with_fixed(
+    pattern: &Term,
+    target: &Term,
+    fixed: &BTreeSet<Variable>,
+) -> Result<TermSubst, TermMatchError> {
+    let mut constraints = MatchConstraints {
+        types: Vec::new(),
+        replacements: Vec::new(),
+        binders: Vec::new(),
+        fixed,
+    };
     constraints.collect(pattern, target)?;
     let types = TypeSubst::match_types(constraints.types).map_err(TermMatchError::Types)?;
 
@@ -40,11 +53,11 @@ pub fn term_match(pattern: &Term, target: &Term) -> Result<TermSubst, TermMatchE
     TermSubst::new(types, replacements).map_err(TermMatchError::Substitution)
 }
 
-#[derive(Default)]
 struct MatchConstraints<'a> {
     types: Vec<(&'a Type, &'a Type)>,
     replacements: Vec<(&'a Variable, &'a Term)>,
     binders: Vec<(&'a Variable, &'a Variable)>,
+    fixed: &'a BTreeSet<Variable>,
 }
 
 impl<'a> MatchConstraints<'a> {
@@ -99,6 +112,12 @@ impl<'a> MatchConstraints<'a> {
             if self.binders.iter().any(|(_, right)| free.contains(right)) {
                 return Err(TermMatchError::EscapingBinder);
             }
+        }
+        if self.fixed.contains(variable) {
+            return match target.kind() {
+                TermKind::Variable(actual) if variable == actual => Ok(()),
+                _ => Err(TermMatchError::Structure),
+            };
         }
         self.types.push((&variable.ty, target.ty()));
         self.replacements.push((variable, target));

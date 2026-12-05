@@ -275,7 +275,7 @@ mod tests {
     #[test]
     fn derives_and_replays_arithmetic_proofs_from_base() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/ml/hol/hol_0/theories");
+            .join("src/ml/hol/theories");
         let repo = Repository::open_source(path).unwrap();
         let mut graph = TheoryGraph::default();
         let spec = Specification {

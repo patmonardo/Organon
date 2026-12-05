@@ -19,7 +19,7 @@ Start with the reading-list example we already have. It follows `REFERENCES` fro
 
 | Milestone                     | Build                                                                                                                                                                                       | Completion check                                                                                                                                                                                                                                               |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **HOL₀ · Terms and theorems** | Use the existing typed terms, substitution, definitions, numeral conversions, and proof recording.                                                                                          | **Reached for the current slice.** Rust derives a fresh theorem, exports its proof, and the CakeML checker accepts it. [HOL₀ guide](/home/pat/VSCode/Organon/gds/src/ml/hol/opentheory/HOL-0-MODULES.md:234)                                                   |
+| **HOL₀ · Terms and theorems** | Use the existing typed terms, substitution, definitions, numeral conversions, and proof recording.                                                                                          | **Reached for the current slice.** Rust derives a fresh theorem, exports its proof, and the CakeML checker accepts it. [HOL₀ guide](/home/pat/VSCode/Organon/gds/src/ml/hol/HOL_0_MODULES.md:234)                                                   |
 | **HOL₁ · Typed rewriting**    | Take HL’s `REWR_CONV` as the first study. Match an equation against a typed term, instantiate the equation, and return a theorem of the rewrite. Then compose rewrites inside larger terms. | Rewrite an expression such as `fst (x, y)` inside a larger term and independently replay the resulting proof. [HL rewriting](/home/pat/VSCode/Organon/ref/hol-light-ot/simp.ml:22)                                                                             |
 | **HOL₂ · Cases and Plans**    | Represent ordered cases with typed bindings, guards, and a fallback. Give the `Keep`/`Review` Plan an explicit evaluation rule over the bindings BF supplies.                               | Run the same input fixture through the case evaluator and the lowered Plan. Show candidate keys, Feature values, and the branch taken, with examples that exercise both branches.                                                                              |
 | **HOL₃ · Theories of Plans**  | Use H4’s `pattern_matches` as the reference for reasoning about case expressions. Prove coverage and show that lowering preserves first-match behavior for the supported case language.     | Export a theorem saying that the source clauses and their lowered decision agree for every input satisfying the stated schema and Feature assumptions. [H4 pattern matching](/home/pat/GitHub/HOL/src/pattern_matches/README)                                  |
@@ -28,3 +28,23 @@ Start with the reading-list example we already have. It follows `REFERENCES` fro
 The boundary to keep visible is the difference between **the evidence from this run** and **the theorem about the Plan**. The recorded Path and Feature values explain why `doc/2` took its branch. The HOL theorem says what the lowering preserves for *all* admitted inputs. Claiming that theorem for a particular DataFrame execution also requires a correspondence between the modeled operations and the operations that actually ran.
 
 The first build slice is **HOL₁’s `REWR_CONV` over the terms we already have**. The reading-list example gives that work a destination without requiring a Frame integration before the rewrite itself can be checked.
+
+
+## Division of the later milestones
+
+These are design directions. Each milestone builds on the shared Rust HOL
+terms, inference rules, and OpenTheory catalog.
+
+| Milestone | Main subject | Study question |
+| --- | --- | --- |
+| HOL₁ | HL rewriting, conversions, and proof construction | How does a term transformation carry a checked equality? |
+| HOL₂ | Typed cases and MetaFrame Plans | How do ordered patterns, bindings, guards, and fallback determine a branch? |
+| HOL₃ | HOL theories of case semantics | Under which assumptions does a lowered decision preserve the source Plan? |
+| HOL₄ | H4 interoperability and theory tools | Can Rust and H4 exchange and check proofs for a named theory slice? |
+
+These milestones organize our work. Their boundaries can change as we study
+HL and H4. HOL₁ begins with the [module study map](HOL_1_MODULES.md).
+
+GraphFrame is a further destination for this study. Its relationship to the
+DF → BF → MF → LF example needs a concrete graph operation and a separately
+stated correspondence before the plan can claim an implemented connection.

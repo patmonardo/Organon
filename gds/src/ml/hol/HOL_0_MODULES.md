@@ -10,16 +10,16 @@ operations. [HZ source map](../../../../../ref/holzero-0.6.3/src/FILES) ·
 
 ## Bundled OpenTheory library
 
-The [theories directory](hol_zero/theories/) is a snapshot of
+The [theories directory](theories/) is a snapshot of
 `ref/opentheory/data/theories` at OpenTheory commit
 `7a51b621eacd1bfa75600dac3827f1a1f6a89978`. It preserves the package
 manifests, proof articles, and symbol interpretations, together with the
-[OpenTheory](hol_zero/theories/LICENSE.OpenTheory) and
-[HOL Light](hol_zero/theories/LICENSE.HOLLight) license notices.
+[OpenTheory](theories/LICENSE.OpenTheory) and
+[HOL Light](theories/LICENSE.HOLLight) license notices.
 
 Open the directory with [`Repository::open_source`](repository.rs) and
 import packages through `Repository::import` to replay their articles.
-[`base`](hol_zero/theories/base/base.thy) composes the standard library.
+[`base`](theories/base/base.thy) composes the standard library.
 The remaining source packages are available from the same catalog.
 
 **Layer** Logic. **Target** conceptual validity. For each operation we take
@@ -33,7 +33,7 @@ This matters where HZ takes a rule as primitive and OpenTheory derives it.
 | --- | --- |
 | [`type.ml`](../../../../../ref/holzero-0.6.3/src/type.mli) | Type variables, type operators, and function types. Reuse [`types.rs`](types.rs) and [`type_subst.rs`](type_subst.rs). Study how HZ handles the arity of declared type operators. |
 | [`term.ml`](../../../../../ref/holzero-0.6.3/src/term.mli) | Typed variables, constants, applications, and abstractions. Reuse [`term.rs`](term.rs) and [`term_subst.rs`](term_subst.rs) for term construction, alpha-equivalence, and capture-avoiding substitution. |
-| [`thm.ml`](../../../../../ref/holzero-0.6.3/src/thm.mli) | The theorem boundary, assumptions, conclusion, primitive inference, and theory extension. Reuse [`sequent.rs`](sequent.rs) and [`theorem.rs`](theorem.rs). HZ's primitive `disch` and `mp` are derived over OpenTheory in [`hol_zero.rs`](hol_zero.rs). |
+| [`thm.ml`](../../../../../ref/holzero-0.6.3/src/thm.mli) | The theorem boundary, assumptions, conclusion, primitive inference, and theory extension. Reuse [`sequent.rs`](sequent.rs) and [`theorem.rs`](theorem.rs). HZ's primitive `disch` and `mp` are derived over OpenTheory in [`hol_0.rs`](hol_0.rs). |
 
 ## Utils1 and Utils2
 
@@ -63,7 +63,7 @@ in HZ, the corresponding operations are
 [`list_mk_comb`](../../../../../ref/holzero-0.6.3/src/utils1.ml#L152) and
 [`strip_comb`, `list_mk_abs`, `strip_abs`](../../../../../ref/holzero-0.6.3/src/utils2.ml#L45).
 
-For `∀p q. p ⇒ q`, [`UniversalRules::strip_forall`](hol_zero.rs)
+For `∀p q. p ⇒ q`, [`UniversalRules::strip_forall`](hol_0.rs)
 returns the same list of binders and the same body. Each step recognizes
 the imported OpenTheory universal quantifier applied to an abstraction.
 `dest_forall` takes one such step. `spec` uses the same recognition when
@@ -74,8 +74,8 @@ result. [HZ `dest_forall` and `strip_forall`](../../../../../ref/holzero-0.6.3/s
 
 | HZ module | Place in HOL₀ |
 | --- | --- |
-| [`corethry.ml`](../../../../../ref/holzero-0.6.3/src/corethry.mli) | [`CoreTheory`](hol_zero.rs) loads the Boolean definitions, gives access to the corresponding HOL₀ rules, and derives truth and implication antisymmetry. The rest of the source map is below. |
-| [`wrap.ml`](../../../../../ref/holzero-0.6.3/src/wrap.mli) | Use it as a checklist for the basic inference and theory-extension calls a user needs. The current `hol_zero.rs` supplies `disch`, `mp`, and witness-based constant specification. The latter uses an imported existential-choice theorem and defines fresh constants in its context. OpenTheory supplies the primitive definition operations and article replay. |
+| [`corethry.ml`](../../../../../ref/holzero-0.6.3/src/corethry.mli) | [`CoreTheory`](hol_0.rs) loads the Boolean definitions, gives access to the corresponding HOL₀ rules, and derives truth and implication antisymmetry. The rest of the source map is below. |
+| [`wrap.ml`](../../../../../ref/holzero-0.6.3/src/wrap.mli) | Use it as a checklist for the basic inference and theory-extension calls a user needs. The current `hol_0.rs` supplies `disch`, `mp`, and witness-based constant specification. The latter uses an imported existential-choice theorem and defines fresh constants in its context. OpenTheory supplies the primitive definition operations and article replay. |
 
 ### CoreThry in OpenTheory
 
@@ -90,7 +90,7 @@ result. [HZ `dest_forall` and `strip_forall`](../../../../../ref/holzero-0.6.3/s
 
 ### Eta conversion
 
-Given `λx. f x`, [`CoreTheory::eta_conv`](hol_zero.rs) checks that the
+Given `λx. f x`, [`CoreTheory::eta_conv`](hol_0.rs) checks that the
 argument is the bound variable and that the variable is absent from the
 free variables of `f`. It specializes the eta theorem from
 `axiom-extensionality` at the type and term for `f`, then proves
@@ -103,7 +103,7 @@ fails because `x` occurs free in the function part `g x`.
 
 | HZ module | Place in HOL₀ |
 | --- | --- |
-| [`equal.ml`](../../../../../ref/holzero-0.6.3/src/equal.mli) | The inference and conversion interface is covered by [`rule.rs`](rule.rs) and [`hol_zero.rs`](hol_zero.rs). HOL₀ uses direct lambda application for local bindings. |
+| [`equal.ml`](../../../../../ref/holzero-0.6.3/src/equal.mli) | The inference and conversion interface is covered by [`rule.rs`](rule.rs) and [`hol_0.rs`](hol_0.rs). HOL₀ uses direct lambda application for local bindings. |
 | [`eqcong.ml`](../../../../../ref/holzero-0.6.3/src/eqcong.mli) | HOL₀ has `mk_bin_rule` for a curried binary operator and `UniversalRules::mk_forall_rule` for `∀`. Both reuse OpenTheory congruence. |
 | [`bool.ml`](../../../../../ref/holzero-0.6.3/src/bool.mli) | Forward rules for assumptions, implication, conjunction, disjunction, negation, and quantifiers. HOL₀ has `undisch`, `add_asm`, `gen`, and `spec`. `ConjunctionRules` supplies `conj`, `conjunct1`, and `conjunct2`, which the implication derivations also call. |
 | [`boolalg.ml`](../../../../../ref/holzero-0.6.3/src/boolalg.mli) | Read the Boolean identities as theorems we can use in conversions. Draw the laws HOL₀ needs from the OpenTheory Boolean packages. |
@@ -162,14 +162,14 @@ the predicates. The conclusion is an equality between two propositions.
 | HZ module | Place in HOL₀ |
 | --- | --- |
 | [`def1.ml`](../../../../../ref/holzero-0.6.3/src/def1.mli) | Study how HZ gets abstraction and representation functions from a type definition. OpenTheory's `define_type_op` already returns the functions and their theorems together with the new type operator. |
-| [`pair.ml`](../../../../../ref/holzero-0.6.3/src/pair.mli) | [`PairRules`](hol_zero/pair.rs) uses the product type, pair constructor, and projection laws from OpenTheory's [pair-def article](../../../../../ref/opentheory/data/theories/pair-def/pair-def.thy). |
-| [`def2.ml`](../../../../../ref/holzero-0.6.3/src/def2.mli) | [`CoreTheory::new_fun_definition`](hol_zero.rs) covers ordinary equations with variables and nested pair patterns. [`CoreTheory::new_recursive_fun_definition`](hol_zero/recursion.rs) takes a first primitive-recursion slice, one natural-number argument with zero and successor equations. |
-| [`ind.ml`](../../../../../ref/holzero-0.6.3/src/ind.mli) | [`NaturalLaws::infinity`](hol_zero/natural_laws.rs) retrieves the axiom from [`axiom-infinity`](hol_zero/theories/axiom-infinity/axiom-infinity.thy). The construction of naturals that uses it is already carried by `natural-def`. |
-| [`nat.ml`](../../../../../ref/holzero-0.6.3/src/nat.mli) | [`NaturalNumbers`](hol_zero/natural.rs) supplies the type, zero, and successor. [`NaturalLaws`](hol_zero/natural_laws.rs) retrieves cases, induction, recursion, successor injectivity, and successor nonzero. |
-| [`natnumrl.ml`](../../../../../ref/holzero-0.6.3/src/natnumrl.mli) | [`NaturalNumerals`](hol_zero/natural.rs) constructs and reads arbitrary-width binary numerals with the OpenTheory bit constants. `mk_nat` and `dest_nat` remain the `u64` convenience methods. |
-| [`natarith.ml`](../../../../../ref/holzero-0.6.3/src/natarith.mli) | [`NaturalOperations`](hol_zero/natural.rs) supplies term operations for predecessor, addition, subtraction, multiplication, exponentiation, and parity. The general theorems are available through the replayed OpenTheory packages. |
-| [`natrel.ml`](../../../../../ref/holzero-0.6.3/src/natrel.mli) | `NaturalOperations` also supplies `<`, `≤`, `>`, and `≥`. Their laws come from [`natural-order`](hol_zero/theories/natural-order/natural-order.thy) and the arithmetic packages. |
-| [`nateval.ml`](../../../../../ref/holzero-0.6.3/src/nateval.mli) | [`NaturalEvaluation::eval`](hol_zero/natural_eval.rs) covers all thirteen conversion forms through one entry point. It returns an equality theorem whose right side is a canonical numeral or an OpenTheory truth value. |
+| [`pair.ml`](../../../../../ref/holzero-0.6.3/src/pair.mli) | [`PairRules`](hol_0/pair.rs) uses the product type, pair constructor, and projection laws from OpenTheory's [pair-def article](../../../../../ref/opentheory/data/theories/pair-def/pair-def.thy). |
+| [`def2.ml`](../../../../../ref/holzero-0.6.3/src/def2.mli) | [`CoreTheory::new_fun_definition`](hol_0.rs) covers ordinary equations with variables and nested pair patterns. [`CoreTheory::new_recursive_fun_definition`](hol_0/recursion.rs) takes a first primitive-recursion slice, one natural-number argument with zero and successor equations. |
+| [`ind.ml`](../../../../../ref/holzero-0.6.3/src/ind.mli) | [`NaturalLaws::infinity`](hol_0/natural_laws.rs) retrieves the axiom from [`axiom-infinity`](theories/axiom-infinity/axiom-infinity.thy). The construction of naturals that uses it is already carried by `natural-def`. |
+| [`nat.ml`](../../../../../ref/holzero-0.6.3/src/nat.mli) | [`NaturalNumbers`](hol_0/natural.rs) supplies the type, zero, and successor. [`NaturalLaws`](hol_0/natural_laws.rs) retrieves cases, induction, recursion, successor injectivity, and successor nonzero. |
+| [`natnumrl.ml`](../../../../../ref/holzero-0.6.3/src/natnumrl.mli) | [`NaturalNumerals`](hol_0/natural.rs) constructs and reads arbitrary-width binary numerals with the OpenTheory bit constants. `mk_nat` and `dest_nat` remain the `u64` convenience methods. |
+| [`natarith.ml`](../../../../../ref/holzero-0.6.3/src/natarith.mli) | [`NaturalOperations`](hol_0/natural.rs) supplies term operations for predecessor, addition, subtraction, multiplication, exponentiation, and parity. The general theorems are available through the replayed OpenTheory packages. |
+| [`natrel.ml`](../../../../../ref/holzero-0.6.3/src/natrel.mli) | `NaturalOperations` also supplies `<`, `≤`, `>`, and `≥`. Their laws come from [`natural-order`](theories/natural-order/natural-order.thy) and the arithmetic packages. |
+| [`nateval.ml`](../../../../../ref/holzero-0.6.3/src/nateval.mli) | [`NaturalEvaluation::eval`](hol_0/natural_eval.rs) covers all thirteen conversion forms through one entry point. It returns an equality theorem whose right side is a canonical numeral or an OpenTheory truth value. |
 
 ### Ordinary function definition
 
@@ -233,7 +233,7 @@ chain uses the imported numeral laws.
 
 ### Arithmetic and comparison conversions
 
-Replay [`base`](hol_zero/theories/base/base.thy) and take the
+Replay [`base`](theories/base/base.thy) and take the
 `ObjectThms` from its article. Pass those exports to
 `CoreTheory::from_theorems`, `NaturalOperations::from_theorems`, and
 `NaturalEvaluation::from_theorems`. Build `2 + 3` with
@@ -268,9 +268,9 @@ The recorded choice definitions have fuller equations. HOL₀ constructs
 witnesses with the natural recursion theorem, uses the imported choice
 theorem to recover the equations of those same constants, and evaluates
 `pre 0 = 0` and `1 - 2 = 0` from those proofs.
-[`natural-dest-def`](hol_zero/theories/natural-dest-def/natural-dest-def.thy) ·
-[`natural-add-sub-def`](hol_zero/theories/natural-add-sub-def/natural-add-sub-def.thy) ·
-[`natural_laws.rs`](hol_zero/natural_laws.rs)
+[`natural-dest-def`](theories/natural-dest-def/natural-dest-def.thy) ·
+[`natural-add-sub-def`](theories/natural-add-sub-def/natural-add-sub-def.thy) ·
+[`natural_laws.rs`](hol_0/natural_laws.rs)
 
 Open Logic's zero-and-successor account shows why the recursion rule
 defines a function at every natural number. The OpenTheory article
@@ -298,5 +298,5 @@ and `p, q ⊢ q`, preserving the hypotheses in each case.
 
 The current HOL₀ rules return in-memory theorems. For article exchange, the
 writer needs the recorded inference steps. The first replay example can be
-the same `⊢ p ⇒ p`. [HOL₀ rules](hol_zero.rs) ·
+the same `⊢ p ⇒ p`. [HOL₀ rules](hol_0.rs) ·
 [OpenTheory article writer](object_write.rs)
