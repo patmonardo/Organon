@@ -6,7 +6,7 @@ use super::{
     ConstantSpecification, CoreTheory, Name, NaturalNumbers, ObjectThms, RuleResult,
     SubstitutionSite, Term, TermKind, TermSubst, Theorem, Type, TypeSubst, Variable,
 };
-use crate::ml::hol::opentheory::term_match::term_match;
+use crate::ml::hol::term_match::term_match;
 
 /// A fresh constant and its proved zero and successor equations.
 pub struct RecursiveFunctionDefinition {

@@ -6,7 +6,7 @@ use super::{
     NaturalOperations, ObjectThms, RuleResult, Term, TermKind, TermSubst, Theorem, Type, TypeSubst,
     Variable,
 };
-use crate::ml::hol::opentheory::{sequent::Sequent, term_match::term_match};
+use crate::ml::hol::{sequent::Sequent, term_match::term_match};
 
 /// The fundamental natural-number theorems from the bundled OpenTheory packages.
 pub struct NaturalLaws<'a> {

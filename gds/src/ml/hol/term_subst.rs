@@ -252,7 +252,7 @@ impl std::error::Error for TermSubstError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::{sequent::Sequent, theorem::Theorem, types::Type};
+    use crate::ml::hol::{sequent::Sequent, theorem::Theorem, types::Type};
 
     fn variable(name: &str, ty: Type) -> Variable {
         Variable::new(Name::global(name), ty)

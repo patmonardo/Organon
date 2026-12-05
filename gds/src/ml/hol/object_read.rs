@@ -709,7 +709,7 @@ fn decode_subst(data: &Data) -> Result<TermSubst, ExecutionError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::types::Type;
+    use crate::ml::hol::types::Type;
 
     #[test]
     fn reads_a_reflexivity_proof_and_resolves_dictionary_references() {

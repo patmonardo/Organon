@@ -5,7 +5,7 @@ use super::{
     NaturalNumerals, NaturalOp, NaturalOperations, ObjectThms, RuleResult, Term, TermKind, Theorem,
     Variable,
 };
-use crate::ml::hol::opentheory::term_match::term_match;
+use crate::ml::hol::term_match::term_match;
 
 /// Evaluate closed natural expressions and comparisons using imported theorems.
 ///
@@ -263,7 +263,7 @@ impl NaturalEvaluation {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::{
+    use crate::ml::hol::{
         article_version::ArticleVersion,
         interpretation::Interpretation,
         object_read, object_write,

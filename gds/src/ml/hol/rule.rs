@@ -246,7 +246,7 @@ impl std::error::Error for RuleError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::{term::ConstantProvenance, types::Type};
+    use crate::ml::hol::{term::ConstantProvenance, types::Type};
 
     fn variable(name: &str) -> Variable {
         Variable::new(Name::global(name), Type::bool())

@@ -4,7 +4,7 @@ use super::{
     equation, rule, Constant, Name, ObjectThms, RuleResult, Term, TermKind, TermSubst, Theorem,
     Type, TypeKind, TypeSubst, UniversalRules, Variable,
 };
-use crate::ml::hol::opentheory::{term_match::term_match, types::TypeOp};
+use crate::ml::hol::{term_match::term_match, types::TypeOp};
 
 /// The pair constructor and projection laws exported by the pair-def article.
 pub struct PairRules {

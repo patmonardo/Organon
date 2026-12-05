@@ -48,7 +48,9 @@ impl CoreTheory {
     pub fn from_theorems(imports: &ObjectThms) -> RuleResult<Self> {
         Self::from_definitions(|name| {
             find_boolean_definition(
-                imports.proofs().filter_map(|(_, proof)| proof.data().theorem().ok()),
+                imports
+                    .proofs()
+                    .filter_map(|(_, proof)| proof.data().theorem().ok()),
                 name,
             )
         })
@@ -1065,7 +1067,7 @@ fn beta2(function: Term, left: Term, right: Term) -> RuleResult<Theorem> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::sequent::Sequent;
+    use crate::ml::hol::sequent::Sequent;
 
     fn variable(name: &str) -> Variable {
         Variable::new(Name::global(name), Type::ind())

@@ -132,7 +132,7 @@ impl std::error::Error for TermMatchError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ml::hol::opentheory::name::Name;
+    use crate::ml::hol::name::Name;
 
     fn lambda(binder: &str, body: &str, ty: Type) -> Term {
         Term::abstract_over(
