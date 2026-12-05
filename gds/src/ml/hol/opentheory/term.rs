@@ -133,10 +133,48 @@ impl Term {
         ))
     }
 
+    /// Apply the arguments in order, checking the type at each application.
+    pub fn apply_many(
+        function: Self,
+        arguments: impl IntoIterator<Item = Self>,
+    ) -> Result<Self, TermError> {
+        arguments.into_iter().try_fold(function, Self::apply)
+    }
+
+    /// Return the head and the arguments in application order.
+    pub fn strip_applications(&self) -> (&Self, Vec<&Self>) {
+        let mut head = self;
+        let mut arguments = Vec::new();
+        while let TermKind::Application(function, argument) = head.kind() {
+            arguments.push(argument);
+            head = function;
+        }
+        arguments.reverse();
+        (head, arguments)
+    }
+
     pub fn abstract_over(variable: Variable, body: Self) -> Self {
         let ty = Type::function(variable.ty.clone(), body.ty().clone());
         let size = 1 + body.size();
         Self::new(TermKind::Abstraction(variable, body), ty, size)
+    }
+
+    /// Abstract over the variables, with the first variable outermost.
+    pub fn abstract_many(variables: impl DoubleEndedIterator<Item = Variable>, body: Self) -> Self {
+        variables
+            .rev()
+            .fold(body, |body, variable| Self::abstract_over(variable, body))
+    }
+
+    /// Return the outermost binders first, followed by the remaining body.
+    pub fn strip_abstractions(&self) -> (Vec<&Variable>, &Self) {
+        let mut body = self;
+        let mut variables = Vec::new();
+        while let TermKind::Abstraction(variable, inner_body) = body.kind() {
+            variables.push(variable);
+            body = inner_body;
+        }
+        (variables, body)
     }
 
     pub fn equality(left: Self, right: Self) -> Result<Self, TermError> {
@@ -145,16 +183,22 @@ impl Term {
             Constant::undefined(Name::global("=")),
             Type::function(ty.clone(), Type::function(ty, Type::bool())),
         );
-        Self::apply(Self::apply(equality, left)?, right)
+        Self::apply_many(equality, [left, right])
     }
 
-    pub fn as_equality(&self) -> Option<(&Self, &Self)> {
+    /// Decompose a curried application `(operator left) right`.
+    pub fn as_binary_application(&self) -> Option<(&Self, &Self, &Self)> {
         let TermKind::Application(applied, right) = self.kind() else {
             return None;
         };
         let TermKind::Application(operator, left) = applied.kind() else {
             return None;
         };
+        Some((operator, left, right))
+    }
+
+    pub fn as_equality(&self) -> Option<(&Self, &Self)> {
+        let (operator, left, right) = self.as_binary_application()?;
         let TermKind::Constant(constant, ty) = operator.kind() else {
             return None;
         };
@@ -305,3 +349,54 @@ impl fmt::Display for TermError {
 }
 
 impl std::error::Error for TermError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn applications_round_trip_in_argument_order() {
+        let function = Term::variable(Variable::new(
+            Name::global("f"),
+            Type::function(Type::bool(), Type::function(Type::ind(), Type::bool())),
+        ));
+        let p = Term::variable(Variable::new(Name::global("p"), Type::bool()));
+        let x = Term::variable(Variable::new(Name::global("x"), Type::ind()));
+        let term = Term::apply_many(function.clone(), [p.clone(), x.clone()]).unwrap();
+        let (head, arguments) = term.strip_applications();
+
+        assert_eq!(head, &function);
+        assert_eq!(arguments, vec![&p, &x]);
+        assert_eq!(
+            Term::apply_many(head.clone(), arguments.into_iter().cloned()).unwrap(),
+            term
+        );
+        assert_eq!(Term::apply_many(function.clone(), []).unwrap(), function);
+        assert_eq!(
+            Term::apply_many(function, [p.clone(), p]),
+            Err(TermError::IncompatibleArgument)
+        );
+    }
+
+    #[test]
+    fn abstractions_round_trip_from_outermost_to_innermost() {
+        let p = Variable::new(Name::global("p"), Type::bool());
+        let x = Variable::new(Name::global("x"), Type::ind());
+        let body = Term::variable(p.clone());
+        let term = Term::abstract_many([p.clone(), x.clone()].into_iter(), body.clone());
+        let (binders, inner) = term.strip_abstractions();
+
+        assert_eq!(binders, vec![&p, &x]);
+        assert_eq!(inner, &body);
+        assert_eq!(
+            term.ty(),
+            &Type::function(Type::bool(), Type::function(Type::ind(), Type::bool()))
+        );
+        assert!(term.free_variables().is_empty());
+        assert_eq!(
+            Term::abstract_many(binders.into_iter().cloned(), inner.clone()),
+            term
+        );
+        assert_eq!(Term::abstract_many(std::iter::empty(), body.clone()), body);
+    }
+}

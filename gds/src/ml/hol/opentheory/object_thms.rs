@@ -32,6 +32,7 @@ use super::{
     object_symbol::ObjectSymbol,
     sequent::Sequent,
     term::{Constant, ConstantProvenance, TermKind},
+    theorem::Theorem,
     types::{TypeKind, TypeOp},
 };
 
@@ -108,6 +109,19 @@ impl ObjectThms {
 
     pub fn peek_const(&self, name: &Name) -> Option<&ArticleObject> {
         self.constants.get(name)
+    }
+
+    pub(super) fn constant_names(&self) -> impl Iterator<Item = &Name> {
+        self.constants.keys()
+    }
+
+    pub(super) fn theorem_constant_names(theorem: &Theorem) -> impl Iterator<Item = &Name> {
+        let mut visible = VisibleSymbols::default();
+        visible.add(theorem.sequent());
+        for axiom in theorem.axioms() {
+            visible.add(axiom);
+        }
+        visible.constants.into_iter().map(Constant::name)
     }
 
     pub fn peek_type_op(&self, name: &Name) -> Option<&ArticleObject> {

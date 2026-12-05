@@ -23,6 +23,7 @@
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
+use std::error::Error;
 use std::fmt::{self, Write};
 use std::fs;
 use std::io;
@@ -37,8 +38,11 @@ use super::{
     object::Provenance,
     object_data::ObjectData,
     object_read::{ArticleObject, ReadArticle, TheoremExport},
+    object_thms::ObjectThms,
+    proof,
     sequent::Sequent,
     term::ConstantProvenance,
+    theorem::Theorem,
     theory_graph::NativeTheoryBackend,
 };
 
@@ -124,6 +128,18 @@ pub fn write_article(
 ) -> Result<(), ArticleWriteError> {
     let text = exports_to_text(version, article.thms(&NativeTheoryBackend).exports())?;
     fs::write(path, text).map_err(ArticleWriteError::Io)
+}
+
+/// Record a Rust derivation and export it as a standalone OpenTheory article.
+/// Previously derived premises must have matching recorded proofs in `imports`.
+pub fn derive_article(
+    version: ArticleVersion,
+    imports: &ObjectThms,
+    derive: impl FnOnce() -> Result<Theorem, Box<dyn Error + Send + Sync>>,
+) -> Result<String, Box<dyn Error + Send + Sync>> {
+    let export = proof::derive(imports, derive)?;
+    let exports = BTreeMap::from([(export.theorem.sequent().clone(), export)]);
+    Ok(exports_to_text(version, &exports)?)
 }
 
 enum Task<'a> {

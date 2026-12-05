@@ -24,9 +24,13 @@
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 use std::fmt;
+use std::sync::Arc;
 
 use super::{
+    command::Command,
     name::Name,
+    object_data::ObjectData as Data,
+    proof::{self, ProofStep},
     sequent::{NonBooleanSequent, Sequent},
     term::{Constant, ConstantProvenance, Term, TermError, TermKind, Variable},
     term_subst::{TermSubst, TermSubstError},
@@ -37,6 +41,7 @@ use super::{
 pub struct Theorem {
     axioms: BTreeSet<Sequent>,
     sequent: Sequent,
+    pub(super) proof: Option<Arc<ProofStep>>,
 }
 
 impl Theorem {
@@ -48,6 +53,7 @@ impl Theorem {
         Ok(Self {
             axioms,
             sequent: Sequent::new(hypotheses, conclusion)?,
+            proof: None,
         })
     }
 
@@ -71,15 +77,22 @@ impl Theorem {
         Self {
             axioms: BTreeSet::from([sequent.clone()]),
             sequent,
+            proof: None,
         }
     }
 
     pub fn assume(term: Term) -> Result<Self, InferenceError> {
-        Self::new(BTreeSet::new(), [term.clone()], term)
+        Ok(Self::new(BTreeSet::new(), [term.clone()], term.clone())?
+            .record(Command::Assume, || vec![Data::Term(term)]))
     }
 
     pub fn refl(term: Term) -> Result<Self, InferenceError> {
-        Self::new(BTreeSet::new(), [], Term::equality(term.clone(), term)?)
+        Ok(Self::new(
+            BTreeSet::new(),
+            [],
+            Term::equality(term.clone(), term.clone())?,
+        )?
+        .record(Command::Refl, || vec![Data::Term(term)]))
     }
 
     pub fn abs(variable: Variable, theorem: &Self) -> Result<Self, InferenceError> {
@@ -93,13 +106,16 @@ impl Theorem {
         }
         let conclusion = Term::equality(
             Term::abstract_over(variable.clone(), left.clone()),
-            Term::abstract_over(variable, right.clone()),
+            Term::abstract_over(variable.clone(), right.clone()),
         )?;
-        Self::new(
+        Ok(Self::new(
             theorem.axioms.clone(),
             theorem.hypotheses().iter().cloned(),
             conclusion,
-        )
+        )?
+        .record(Command::AbsThm, || {
+            vec![Data::Var(variable), Data::Thm(theorem.clone())]
+        }))
     }
 
     pub fn app(function: &Self, argument: &Self) -> Result<Self, InferenceError> {
@@ -109,7 +125,7 @@ impl Theorem {
             Term::apply(left_function.clone(), left_argument.clone())?,
             Term::apply(right_function.clone(), right_argument.clone())?,
         )?;
-        Self::new(
+        Ok(Self::new(
             function.union_axioms(argument),
             function
                 .hypotheses()
@@ -117,7 +133,10 @@ impl Theorem {
                 .chain(argument.hypotheses())
                 .cloned(),
             conclusion,
-        )
+        )?
+        .record(Command::AppThm, || {
+            vec![Data::Thm(function.clone()), Data::Thm(argument.clone())]
+        }))
     }
 
     pub fn beta_conv(term: Term) -> Result<Self, InferenceError> {
@@ -129,7 +148,10 @@ impl Theorem {
         };
         let substitution = TermSubst::monomorphic([(variable.clone(), argument.clone())])?;
         let reduced = substitution.apply(body)?.unwrap_or_else(|| body.clone());
-        Self::new(BTreeSet::new(), [], Term::equality(term, reduced)?)
+        Ok(
+            Self::new(BTreeSet::new(), [], Term::equality(term.clone(), reduced)?)?
+                .record(Command::BetaConv, || vec![Data::Term(term)]),
+        )
     }
 
     pub fn deduct_antisym(left: &Self, right: &Self) -> Result<Self, InferenceError> {
@@ -144,11 +166,14 @@ impl Theorem {
                     .filter(|term| !term.alpha_eq(left.conclusion())),
             )
             .cloned();
-        Self::new(
+        Ok(Self::new(
             left.union_axioms(right),
             hypotheses,
             Term::equality(left.conclusion().clone(), right.conclusion().clone())?,
-        )
+        )?
+        .record(Command::DeductAntisym, || {
+            vec![Data::Thm(left.clone()), Data::Thm(right.clone())]
+        }))
     }
 
     pub fn eq_mp(equality: &Self, premise: &Self) -> Result<Self, InferenceError> {
@@ -156,7 +181,7 @@ impl Theorem {
         if !left.alpha_eq(premise.conclusion()) {
             return Err(InferenceError::PremiseMismatch);
         }
-        Self::new(
+        Ok(Self::new(
             equality.union_axioms(premise),
             equality
                 .hypotheses()
@@ -164,7 +189,10 @@ impl Theorem {
                 .chain(premise.hypotheses())
                 .cloned(),
             right.clone(),
-        )
+        )?
+        .record(Command::EqMp, || {
+            vec![Data::Thm(equality.clone()), Data::Thm(premise.clone())]
+        }))
     }
 
     /// Instantiate the asserted sequent while retaining the original axiom dependencies.
@@ -187,11 +215,17 @@ impl Theorem {
         if !changed && conclusion.is_none() {
             return Ok(self.clone());
         }
-        Self::new(
+        Ok(Self::new(
             self.axioms.clone(),
             hypotheses,
             conclusion.unwrap_or_else(|| self.conclusion().clone()),
-        )
+        )?
+        .record(Command::Subst, || {
+            vec![
+                proof::substitution_data(substitution),
+                Data::Thm(self.clone()),
+            ]
+        }))
     }
 
     pub fn define_const(name: Name, term: Term) -> Result<(Constant, Self), InferenceError> {
@@ -204,7 +238,10 @@ impl Theorem {
         let constant =
             Constant::with_provenance(name, ConstantProvenance::Definition(term.clone()));
         let lhs = Term::constant(constant.clone(), term.ty().clone());
-        let theorem = Self::new(BTreeSet::new(), [], Term::equality(lhs, term)?)?;
+        let theorem = Self::new(BTreeSet::new(), [], Term::equality(lhs, term.clone())?)?
+            .record(Command::DefineConst, || {
+                vec![Data::Name(constant.name().clone()), Data::Term(term)]
+            });
         Ok((constant, theorem))
     }
 
@@ -284,6 +321,16 @@ impl Theorem {
             abs_rep,
             rep_abs,
         })
+    }
+
+    fn record(mut self, command: Command, arguments: impl FnOnce() -> Vec<Data>) -> Self {
+        if proof::recording() {
+            self.proof = Some(Arc::new(ProofStep {
+                command,
+                arguments: arguments(),
+            }));
+        }
+        self
     }
 
     fn equality_terms(&self) -> Result<(&Term, &Term), InferenceError> {
