@@ -3,6 +3,7 @@
 pub mod article;
 pub mod article_version;
 pub mod command;
+pub mod hol_zero;
 pub mod interpretation;
 pub mod name;
 pub mod object;
