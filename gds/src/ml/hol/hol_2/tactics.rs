@@ -1,13 +1,15 @@
-//! Goal refinement and bounded proof search for HOL₁.
+//! Goal refinement and bounded proof search for HOL₂.
 
 use std::{collections::BTreeSet, error::Error};
 
-use super::{
-    align_conversion, extend_facts, implication_operands, rewrite_left, ConvResult,
-    OptionalConvResult, RewriteIndex,
-};
 use crate::ml::hol::{
     hol_0::{list_app_beta_rhs_rule, CoreTheory},
+    hol_1::{
+        conversion::{align_conversion, implication_operands},
+        rewrite::rewrite_left,
+        simplify::extend_facts,
+        ConvResult, OptionalConvResult, RewriteIndex,
+    },
     name::Name,
     rule,
     sequent::Sequent,
@@ -51,14 +53,11 @@ impl ConversionGoal {
     }
 
     /// Supply a proof of the remaining subgoal or retrieve a closed goal's proof.
-    pub fn finish(self, proof: Option<&Theorem>) -> ConvResult {
-        match (self.subgoal, proof) {
-            (None, None) => Ok(self.justification),
+    pub fn finish(&self, proof: Option<&Theorem>) -> ConvResult {
+        match (&self.subgoal, proof) {
+            (None, None) => Ok(self.justification.clone()),
             (Some(goal), Some(proof)) => {
-                if !proof.conclusion().alpha_eq(goal.conclusion()) {
-                    return Err("proof does not establish the conversion subgoal".into());
-                }
-                check_goal_hypotheses(&goal, proof)?;
+                check_goal_proof(goal, proof)?;
                 Ok(Theorem::eq_mp(&self.justification, proof)?)
             }
             _ => Err("expected one proof for an open subgoal or none for a closed goal".into()),
@@ -119,10 +118,20 @@ pub fn simp_tac(
         .map(Theorem::assume)
         .collect::<Result<Vec<_>, _>>()?;
     conv_tac(
-        index.core,
+        index.core(),
         |term| index.simplify(term, &facts, condition_depth, steps),
         goal,
     )
+}
+
+pub(in crate::ml::hol) fn check_goal_proof(
+    goal: &Sequent,
+    proof: &Theorem,
+) -> Result<(), Box<dyn Error + Send + Sync>> {
+    if !proof.conclusion().alpha_eq(goal.conclusion()) {
+        return Err("proof does not establish the goal".into());
+    }
+    check_goal_hypotheses(goal, proof)
 }
 
 fn check_goal_hypotheses(
@@ -141,30 +150,50 @@ fn check_goal_hypotheses(
     Ok(())
 }
 
-type Justification<'a> = Box<dyn FnOnce(&[Theorem]) -> ConvResult + 'a>;
+type Justification<'a> = Box<dyn Fn(&[Theorem]) -> ConvResult + 'a>;
 
 /// A list of subgoals and the inference that reconstructs the original goal.
 pub struct GoalRefinement<'a> {
+    goal: Sequent,
     subgoals: Vec<Sequent>,
     justify: Justification<'a>,
 }
 
 impl GoalRefinement<'_> {
+    pub fn goal(&self) -> &Sequent {
+        &self.goal
+    }
+
     pub fn subgoals(&self) -> &[Sequent] {
         &self.subgoals
     }
 
-    pub fn finish(self, proofs: &[Theorem]) -> ConvResult {
+    pub fn finish(&self, proofs: &[Theorem]) -> ConvResult {
         if proofs.len() != self.subgoals.len() {
             return Err("expected one proof per subgoal".into());
         }
         for (goal, proof) in self.subgoals.iter().zip(proofs) {
-            if !proof.conclusion().alpha_eq(goal.conclusion()) {
-                return Err("proof does not establish the subgoal".into());
-            }
-            check_goal_hypotheses(goal, proof)?;
+            check_goal_proof(goal, proof)?;
         }
-        (self.justify)(proofs)
+        let theorem = (self.justify)(proofs)?;
+        check_goal_proof(&self.goal, &theorem)?;
+        Ok(theorem)
+    }
+}
+
+impl<'a> GoalRefinement<'a> {
+    /// Assemble a refinement whose justification will be checked against the
+    /// original goal when the branch proofs are supplied.
+    pub(in crate::ml::hol) fn new(
+        goal: Sequent,
+        subgoals: Vec<Sequent>,
+        justify: impl Fn(&[Theorem]) -> ConvResult + 'a,
+    ) -> Self {
+        Self {
+            goal,
+            subgoals,
+            justify: Box::new(justify),
+        }
     }
 }
 
@@ -184,8 +213,12 @@ pub fn disch_tac<'a>(
     )?;
     let antecedent = antecedent.clone();
     Ok(GoalRefinement {
+        goal: goal.clone(),
         subgoals: vec![subgoal],
-        justify: Box::new(move |proofs| core.implication_rules().disch(antecedent, &proofs[0])),
+        justify: Box::new(move |proofs| {
+            core.implication_rules()
+                .disch(antecedent.clone(), &proofs[0])
+        }),
     })
 }
 
@@ -197,6 +230,7 @@ pub fn conj_tac<'a>(
     let (left, right) =
         conjunction_operands(core, goal.conclusion()).ok_or("expected a conjunction goal")?;
     Ok(GoalRefinement {
+        goal: goal.clone(),
         subgoals: vec![
             Sequent::new(goal.hypotheses().iter().cloned(), left.clone())?,
             Sequent::new(goal.hypotheses().iter().cloned(), right.clone())?,

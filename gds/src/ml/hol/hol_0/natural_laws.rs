@@ -1,10 +1,18 @@
 //! Recover the full predecessor and subtraction laws from OpenTheory definitions.
 
 use super::{
-    equation, find_boolean_definition, list_app_beta_rhs_rule, recursion::bind, rule,
-    ConstantProvenance, ConstantSpecification, CoreTheory, Name, NaturalNumbers, NaturalOp,
-    NaturalOperations, ObjectThms, RuleResult, Term, TermKind, TermSubst, Theorem, Type, TypeSubst,
-    Variable,
+    bool::find_boolean_definition, equal::equation, list_app_beta_rhs_rule, recursion::bind,
+    ConstantSpecification, CoreTheory, NaturalNumbers, NaturalOp, NaturalOperations, RuleResult,
+};
+use crate::ml::hol::{
+    name::Name,
+    object_thms::ObjectThms,
+    rule,
+    term::{ConstantProvenance, Term, TermKind, Variable},
+    term_subst::TermSubst,
+    theorem::Theorem,
+    type_subst::TypeSubst,
+    types::Type,
 };
 use crate::ml::hol::{sequent::Sequent, term_match::term_match};
 

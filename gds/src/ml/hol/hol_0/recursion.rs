@@ -1,12 +1,22 @@
 //! Unary primitive recursion using the OpenTheory natural-number theorem.
 
 use super::{
-    app_beta_rhs_rule, binary_operands, equation, equation_term, find_boolean_definition,
-    list_app_beta_rhs_rule, rule, substitution_body, term_variable_names, Constant,
-    ConstantSpecification, CoreTheory, Name, NaturalNumbers, ObjectThms, RuleResult,
-    SubstitutionSite, Term, TermKind, TermSubst, Theorem, Type, TypeSubst, Variable,
+    app_beta_rhs_rule,
+    bool::{binary_operands, find_boolean_definition},
+    equal::{equation, equation_term, substitution_body, term_variable_names, SubstitutionSite},
+    list_app_beta_rhs_rule, ConstantSpecification, CoreTheory, NaturalNumbers, RuleResult,
 };
 use crate::ml::hol::term_match::term_match;
+use crate::ml::hol::{
+    name::Name,
+    object_thms::ObjectThms,
+    rule,
+    term::{Constant, Term, TermKind, Variable},
+    term_subst::TermSubst,
+    theorem::Theorem,
+    type_subst::TypeSubst,
+    types::Type,
+};
 
 /// A fresh constant and its proved zero and successor equations.
 pub struct RecursiveFunctionDefinition {
@@ -49,12 +59,14 @@ impl CoreTheory {
 
         let zero = self.conjunction_rules().conjunct1(&laws)?;
         let successor = self.conjunction_rules().conjunct2(&laws)?;
-        let successor = self.universal.spec(predecessor.clone(), &successor)?;
+        let successor = self
+            .universal_rules()
+            .spec(predecessor.clone(), &successor)?;
         let evaluated =
             list_app_beta_rhs_rule(&Theorem::refl(step)?, [previous_value, predecessor])?;
         let successor = rule::trans(&successor, &evaluated)?;
         let successor = self
-            .universal
+            .universal_rules()
             .gen(clauses.predecessor.clone(), &successor)?;
         let equations = self.conjunction_rules().conj(&zero, &successor)?;
 
@@ -114,13 +126,13 @@ impl CoreTheory {
         )?;
         let recursion = self.find_natural_recursion(symbols, &unique_definition, imports)?;
         let (generic_base, _) = self
-            .universal
+            .universal_rules()
             .dest_forall(recursion.conclusion())
             .ok_or("expected the base parameter of the recursion theorem")?;
         let types = TypeSubst::match_type(&generic_base.ty, base.ty())?;
         let recursion = recursion.subst(&TermSubst::new(types, [])?)?;
-        let specialized = self.universal.spec(base, &recursion)?;
-        let unique = self.universal.spec(step, &specialized)?;
+        let specialized = self.universal_rules().spec(base, &recursion)?;
+        let unique = self.universal_rules().spec(step, &specialized)?;
         self.existence_from_unique(&unique_definition, &unique)
     }
 
@@ -213,7 +225,7 @@ impl<'a> Clauses<'a> {
         if argument != symbols.zero() || !base.free_variables().is_empty() {
             return Err("expected a zero equation with a closed right side".into());
         }
-        let (variables, successor_equation) = core.universal.strip_forall(successor);
+        let (variables, successor_equation) = core.universal_rules().strip_forall(successor);
         let (other_function, argument, step_body) = clause(successor_equation)?;
         let predecessor_term = symbols
             .dest_suc(argument)

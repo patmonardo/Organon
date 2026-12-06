@@ -1,10 +1,13 @@
-use super::*;
+use super::{rewrite::rewrite_left, *};
 use crate::ml::hol::{
     article_version::ArticleVersion,
-    hol_0::PairRules,
+    hol_0::{CoreTheory, PairRules},
     interpretation::Interpretation,
+    name::Name,
     object_read, object_write,
     repository::Repository,
+    term::{Term, Variable},
+    theorem::Theorem,
     theory_graph::{NativeTheoryBackend, PackageId, Specification, TheoryGraph},
     types::Type,
 };
@@ -359,8 +362,7 @@ fn contextual_rewriting_uses_evidence_and_falls_through_on_a_missing_condition()
         let keyed_rule = Theorem::refl(keyed_target.clone())?;
         let rules = [conditional.clone(), keyed_rule.clone()];
         let index = RewriteIndex::new(&core, &rules)?;
-        assert_eq!(index.general.len(), 1);
-        assert_eq!(index.constants.len(), 1);
+        assert_eq!(index.candidate_counts(), (1, 1));
         let applied = index
             .rewrite(&keyed_target, |condition| {
                 Ok(Some(Theorem::assume(condition.clone())?))

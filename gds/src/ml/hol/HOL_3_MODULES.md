@@ -1,5 +1,7 @@
 # HOL₃ Modules
 
+[Official HOL module map](HOL_MODULES.md)
+
 HOL₃ asks **why a lowered Plan makes the same decision as its source
 clauses for every admitted input**. HOL₂ already runs the reading-list
 case, proves individual case equations, and checks three candidate rows
@@ -27,7 +29,7 @@ reading-list case.
 | [H4 `patternMatchesScript.sml`](/home/pat/GitHub/HOL/src/pattern_matches/patternMatchesScript.sml:217) | `PMATCH_ROW_EQ_NONE`, `PMATCH_ROW_EQ_SOME`, and `PMATCH_EVAL` | Derive how miss and success determine whether evaluation falls through or selects the body. Use these equations to connect the source clauses to the lowered conditional. |
 | [H4 `patternMatchesScript.sml`](/home/pat/GitHub/HOL/src/pattern_matches/patternMatchesScript.sml:156) | `PMATCH_ROW_CONG` and `PMATCH_CONG` | Compare guards on successful bindings and compare bodies where those guards hold. Carry the row equation into the ordered case. |
 | [H4 `patternMatchesScript.sml`](/home/pat/GitHub/HOL/src/pattern_matches/patternMatchesScript.sml:1002) | `PMATCH_IS_EXHAUSTIVE_def` and `PMATCH_IS_EXHAUSTIVE_REWRITES` | Express coverage as the existence of a successful clause and prove it for the wildcard fallback. |
-| [H4 `patternMatchesSyntax.sig`](/home/pat/GitHub/HOL/src/pattern_matches/patternMatchesSyntax.sig:10) | `mk_PMATCH_ROW`, `dest_PMATCH_ROW`, and `mk_PMATCH_ROW_PABS` | Study the term interface for building and inspecting a row and its binders. Start from the checked [HOL₂ clause representation](hol_2.rs). |
+| [H4 `patternMatchesSyntax.sig`](/home/pat/GitHub/HOL/src/pattern_matches/patternMatchesSyntax.sig:10) | `mk_PMATCH_ROW`, `dest_PMATCH_ROW`, and `mk_PMATCH_ROW_PABS` | Study the term interface for building and inspecting a row and its binders. Start from the checked [HOL₂ clause representation](hol_2/case_program.rs). |
 | [HL `define.ml`](../../../../ref/hol-light-ot/define.ml#L123) and [`class.ml`](../../../../ref/hol-light-ot/class.ml#L501) | `MATCH_SEQPATTERN`, `COND_TRUE`, and `COND_FALSE` | Continue the HOL₂ bridge from ordered choice to conditionals. Use the shared OpenTheory conditional laws when proving the behavior of the target expression. |
 
 The preservation theorem relates two Organon terms. One denotes
@@ -64,7 +66,7 @@ computation laws, and generalizes over both Features. The lowered result
 is a witness for the separate coverage theorem.
 Different clause indices make a priority error visible even when two
 clauses produce the same action.
-[`CaseTheory`](hol_3.rs) · [HOL₂ case program](hol_2.rs) · [Worked Plan](../../../examples/dataset_bf_path_query.rs)
+[Case denotation](hol_3/case_theory.rs) · [Lowering proof](hol_3/lowering.rs) · [Coverage](hol_3/coverage.rs) · [HOL₂ case program](hol_2/case_program.rs) · [Worked Plan](../../../examples/dataset_bf_path_query.rs)
 
 ## Build order and checks
 

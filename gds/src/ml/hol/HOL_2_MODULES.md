@@ -1,6 +1,8 @@
 # HOL₂ Modules
 
-HOL₂ studies **typed cases and ordered Plans**. HOL₁ can match a typed
+[Official HOL module map](HOL_MODULES.md)
+
+HOL₂ studies **typed cases, ordered Plans, and goal-directed tactics**. HOL₁ can match a typed
 term and justify a rewrite. HOL₂ asks which clause of a case expression
 applies, what it binds, and how those bindings and a guard determine the
 result. Keep the source clauses visible so we can follow that decision
@@ -17,11 +19,11 @@ of a decision.
 
 | Source in `ref/hol-light-ot` | What we take from it | Where it lands in Rust |
 | --- | --- | --- |
-| [`pair.ml`](../../../../ref/hol-light-ot/pair.ml#L42), `GEQ_DEF`, `_UNGUARDED_PATTERN`, `_GUARDED_PATTERN`, `_SEQPATTERN`, `_MATCH` | A guarded clause combines a pattern test, a guard, and a result relation. Sequential patterns consult the later clause when the earlier one has no result. | [`Pattern`, `Clause`, and `CaseProgram::evaluate`](hol_2.rs) express that behavior for the supported typed patterns. The Rust evaluator gives an explicit unmatched outcome and stops at the first successful clause. |
+| [`pair.ml`](../../../../ref/hol-light-ot/pair.ml#L42), `GEQ_DEF`, `_UNGUARDED_PATTERN`, `_GUARDED_PATTERN`, `_SEQPATTERN`, `_MATCH` | A guarded clause combines a pattern test, a guard, and a result relation. Sequential patterns consult the later clause when the earlier one has no result. | [Pattern](hol_2/pattern.rs) and [ordered case evaluation](hol_2/case_program.rs) express that behavior for the supported typed patterns. The Rust evaluator gives an explicit unmatched outcome and stops at the first successful clause. |
 | [`pair.ml`](../../../../ref/hol-light-ot/pair.ml#L171), `is_pair`, `dest_pair`, `mk_pair` | Recognize and decompose an application of the pair constructor. | [`PairRules::dest_pair`](hol_0/pair.rs#L52) recognizes the shared OpenTheory constructor. HOL₂ recursively binds the two components of an explicit pair. |
-| [`define.ml`](../../../../ref/hol-light-ot/define.ml#L123), `MATCH_SEQPATTERN` | This theorem expresses the choice between two sequential clauses as a conditional. | [`CaseProgram::prove_selection`](hol_2.rs#L206) takes that proof direction for a closed input. Structural matching yields the remaining nested conditionals, then the proof reduces them to the chosen body. |
-| [`class.ml`](../../../../ref/hol-light-ot/class.ml#L493), `COND_DEF`, `COND_TRUE`, `COND_FALSE` | The conditional and the exported laws for reducing it at truth and falsity. | [`ConditionalRules`](hol_2.rs#L276) takes the conditional and both laws from the shared [`bool-class` theory](theories/bool-class/bool-class.thy) and applies them through [HOL₁ rewriting](hol_1.rs#L30). |
-| [`bool.ml`](../../../../ref/hol-light-ot/bool.ml#L78), `TRUTH`, `AND_DEF`, `CONJ`, and [`F_DEF`](../../../../ref/hol-light-ot/bool.ml#L447) | The Boolean definitions and conjunction reasoning used by the guard fragment. | [`decide_boolean_guard`](hol_2.rs#L403) uses HOL₀'s imported definitions and derived rules to prove a closed guard equal to truth or falsity. |
+| [`define.ml`](../../../../ref/hol-light-ot/define.ml#L123), `MATCH_SEQPATTERN` | This theorem expresses the choice between two sequential clauses as a conditional. | [`CaseProgram::prove_selection`](hol_2/case_program.rs) takes that proof direction for a closed input. Structural matching yields the remaining nested conditionals, then the proof reduces them to the chosen body. |
+| [`class.ml`](../../../../ref/hol-light-ot/class.ml#L493), `COND_DEF`, `COND_TRUE`, `COND_FALSE` | The conditional and the exported laws for reducing it at truth and falsity. | [`ConditionalRules`](hol_1/conditional.rs) takes the conditional and both laws from the shared [`bool-class` theory](theories/bool-class/bool-class.thy) and applies them through [HOL₁ rewriting](hol_1/rewrite.rs). |
+| [`bool.ml`](../../../../ref/hol-light-ot/bool.ml#L78), `TRUTH`, `AND_DEF`, `CONJ`, and [`F_DEF`](../../../../ref/hol-light-ot/bool.ml#L447) | The Boolean definitions and conjunction reasoning used by the guard fragment. | [`decide_boolean_guard`](hol_2/guard.rs) uses HOL₀'s imported definitions and derived rules to prove a closed guard equal to truth or falsity. |
 
 HL's [`base.int`](../../../../ref/hol-light-ot/opentheory/base/base.int)
 maps `HOLLight.COND`, `HOLLight.prod`, and `HOLLight.,` to the shared
@@ -67,13 +69,67 @@ or falsity. For an input with a matching unconditional fallback,
 `prove_selection` builds the residual HOL conditional expression and
 proves its result. The test exports that theorem and replays it as an
 OpenTheory article.
-[HOL₂ implementation](hol_2.rs)
+[Ordered case program](hol_2/case_program.rs)
+
+## From a conversion to a tactic
+
+[HL CONV_TAC](../../../../ref/hol-light-ot/tactics.ml#L341)
+bridges a forward equality proof and a backward goal step. Our
+[`conv_tac`](hol_2/tactics.rs) follows this step with a sequent as the goal context. Given
+a goal `Γ ⊢ P` and a conversion yielding `Δ ⊢ P = Q`, it offers
+`Γ ⊢ Q` as the subgoal. The justification uses equality modus ponens
+with the symmetric equality to recover a proof of `P`. Both
+`Δ` and the hypotheses of the supplied proof must be allowed by `Γ`.
+
+A theorem of the goal can close it directly. A conversion to the imported
+OpenTheory truth constant also closes the goal. The Rust result carries
+zero or one subgoal and its justification. HL's general tactic machinery
+also tracks metavariables, instantiation, and lists of subgoals.
+
+## Sequencing goal refinements
+
+`ConversionGoal::then_conversion` applies a second conversion to the
+remaining subgoal. Given a goal `P` and justifications `Q = P` and
+`R = Q`, transitivity gives `R = P`. A proof of `R` can then finish
+the original goal. If a step closes the goal, its proof immediately
+discharges the preceding subgoal. This is the single-subgoal slice of
+[HOL Light's THEN](../../../../ref/hol-light-ot/tactics.ml#L133).
+
+## From simplification to proof search
+
+`simp.ml` already does a limited kind of search. It selects candidate
+equations, tries them, and looks for proofs of their conditions.
+`tactics.ml` supplies the goal operations and combinators a proof search
+can use to try alternatives and compose their justifications.
+
+HOL₂ has two introduction tactics. [`DISCH_TAC`](../../../../ref/hol-light-ot/tactics.ml#L423)
+adds the antecedent to a subgoal's assumptions. [`CONJ_TAC`](../../../../ref/hol-light-ot/tactics.ml#L521)
+creates two subgoals with the same assumptions. The Rust refinements check
+each supplied proof and use the corresponding inference to recover the
+original conclusion.
+
+The first explicit proof search study follows
+[itab.ml](../../../../ref/hol-light-ot/itab.ml#L26).
+[`prove_propositional`](hol_2/tactics.rs) closes goals by truth, known assumptions, or conjunction
+projections. It introduces implications and conjunctions recursively.
+The step budget counts visited goals. A goal outside the supported
+fragment can return without a proof, and budget exhaustion returns an error.
+
+The first example proves `(p ∧ q) ⇒ (q ∧ p)` in four goal visits.
+Discharge the implication, split the new conjunction goal, then prove
+each conjunct from the original conjunction assumption. The proof exports
+and replays through OpenTheory.
+
+[meson.ml](../../../../ref/hol-light-ot/meson.ml#L853) and
+[metis.ml](../../../../ref/hol-light-ot/metis.ml#L10386) are later examples
+of first-order automation. Revisit their search and proof reconstruction
+after the smaller tactic fragment is understood.
 
 ## Build order and checks
 
 | Slice | Build | Completion check |
 | --- | --- | --- |
-| 1 · Typed patterns | Define the small case representation in `hol_2.rs` and check pattern types and binding scopes. | A pair pattern binds both components at their declared types. Ill-typed patterns and duplicate names in this fragment are rejected. |
+| 1 · Typed patterns | Define the [pattern](hol_2/pattern.rs) and [case program](hol_2/case_program.rs) and check pattern types and binding scopes. | A pair pattern binds both components at their declared types. Ill-typed patterns and duplicate names in this fragment are rejected. |
 | 2 · Ordered evaluation | Evaluate guards and select the first applicable clause. Return the selected clause, its bindings, and its result. | Work through a pattern miss, a false guard, two applicable clauses where the first wins, and an unmatched input. |
 | 3 · HOL case laws | Use HOL₁ conversions and theorems to study individual case steps over imported pair and Boolean operations. | Prove and replay a concrete case equation, including the selected branch and the reason the preceding clause was passed over. |
 | 4 · Plan lowering | Lower the worked case to operations on the reading-list Features, carrying the input Path and row keys. | Compare the case evaluator and lowered Plan on every candidate. Show the Feature values, clause, and action for each row. |

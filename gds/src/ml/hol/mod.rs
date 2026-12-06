@@ -1,3 +1,5 @@
+//! Shared OpenTheory runtime and HOL level modules. See HOL_MODULES.md for ownership.
+
 pub mod article;
 pub mod article_version;
 pub mod command;
@@ -5,6 +7,7 @@ pub mod hol_0;
 pub mod hol_1;
 pub mod hol_2;
 pub mod hol_3;
+pub mod hol_4;
 pub mod interpretation;
 pub mod name;
 pub mod object;

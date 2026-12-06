@@ -1,11 +1,17 @@
 //! Proof-producing evaluation over the bundled OpenTheory natural-number laws.
 
 use super::{
-    app_beta_rhs_rule, equation, find_boolean_definition, rule, CoreTheory, Name, NaturalNumbers,
-    NaturalNumerals, NaturalOp, NaturalOperations, ObjectThms, RuleResult, Term, TermKind, Theorem,
-    Variable,
+    app_beta_rhs_rule, bool::find_boolean_definition, equal::equation, CoreTheory, NaturalNumbers,
+    NaturalNumerals, NaturalOp, NaturalOperations, RuleResult,
 };
 use crate::ml::hol::term_match::term_match;
+use crate::ml::hol::{
+    name::Name,
+    object_thms::ObjectThms,
+    rule,
+    term::{Term, TermKind, Variable},
+    theorem::Theorem,
+};
 
 /// Evaluate closed natural expressions and comparisons using imported theorems.
 ///
@@ -274,8 +280,7 @@ mod tests {
 
     #[test]
     fn derives_and_replays_arithmetic_proofs_from_base() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/ml/hol/theories");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ml/hol/theories");
         let repo = Repository::open_source(path).unwrap();
         let mut graph = TheoryGraph::default();
         let spec = Specification {

@@ -1,8 +1,18 @@
-//! HZ-style pair operations over the imported OpenTheory product theory.
+//! Shared product syntax and proof rules over OpenTheory.
+//!
+//! Use HZ pair rules, HL pair.ml, and H4 pairSyntax and pairLib as
+//! references for extending this one implementation.
 
-use super::{
-    equation, rule, Constant, Name, ObjectThms, RuleResult, Term, TermKind, TermSubst, Theorem,
-    Type, TypeKind, TypeSubst, UniversalRules, Variable,
+use super::{equal::equation, RuleResult, UniversalRules};
+use crate::ml::hol::{
+    name::Name,
+    object_thms::ObjectThms,
+    rule,
+    term::{Constant, Term, TermKind, Variable},
+    term_subst::TermSubst,
+    theorem::Theorem,
+    type_subst::TypeSubst,
+    types::{Type, TypeKind},
 };
 use crate::ml::hol::{term_match::term_match, types::TypeOp};
 
@@ -69,6 +79,10 @@ impl PairRules {
         self.second.reduce(pair)
     }
 
+    pub fn projection_equations(&self) -> [&Theorem; 2] {
+        [&self.first.quantified_law, &self.second.quantified_law]
+    }
+
     /// Follow both projection paths in a pair pattern, recording the
     /// replacement for each variable and its reduction on the pattern.
     pub(super) fn lower_pattern(
@@ -111,6 +125,7 @@ pub(super) struct PairBinding {
 struct Projection {
     operator: Term,
     law: Theorem,
+    quantified_law: Theorem,
 }
 
 impl Projection {
@@ -157,6 +172,7 @@ impl Projection {
                 return Ok(Self {
                     operator: operator.clone(),
                     law,
+                    quantified_law: theorem.clone(),
                 });
             }
         }

@@ -1,5 +1,7 @@
 # HOL₁ Modules
 
+[Official HOL module map](HOL_MODULES.md)
+
 HOL₁ studies proof-producing rewriting in the HOL Light OpenTheory source.
 The target is a Rust interface for matching and transforming HOL terms while
 retaining a theorem for each transformation.
@@ -28,19 +30,19 @@ A derivation system supplies the rules for constructing such steps. Open
 Logic calls natural deduction a derivation system, and presents assumption
 discharge as one of its characteristic operations. HOL₀ already derives
 implication introduction with `disch`. [Open Logic natural deduction](../../../../reality/src/logos/open-logic/content/first-order-logic/proof-systems/natural-deduction.tex) ·
-[HOL₀ implication rules](hol_0.rs)
+[HOL₀ implication rules](hol_0/bool.rs)
 
 ## HOL Light source map
 
 | Source | Study | Rust starting point |
 | --- | --- | --- |
 | [fusion.ml](../../../../ref/hol-light-ot/fusion.ml) | The core term, theorem, and inference interface underlying derived proof tools. | [Term](term.rs), [Theorem](theorem.rs), and [rule](rule.rs). |
-| [equal.ml](../../../../ref/hol-light-ot/equal.ml) | Conversions for applications and abstractions, conversion composition, and traversal order. | [HOL₀ conversions](hol_0.rs) already derive beta and equality substitution. |
-| [drule.ml](../../../../ref/hol-light-ot/drule.ml) | `PART_MATCH` specializes quantified theorems and matches a selected part of their conclusion. | [term_match](term_match.rs), [UniversalRules](hol_0.rs), and theorem substitution. |
+| [equal.ml](../../../../ref/hol-light-ot/equal.ml) | Conversions for applications and abstractions, conversion composition, and traversal order. | [HOL₀ conversions](hol_0/equal.rs) already derive beta and equality substitution. |
+| [drule.ml](../../../../ref/hol-light-ot/drule.ml) | `PART_MATCH` specializes quantified theorems and matches a selected part of their conclusion. | [Theorem matching](hol_1/theorem_match.rs) combines checked specialization, [term matching](term_match.rs), and theorem substitution. Rewriting and [Drule](hol_4/drule.rs) share it. |
 | [simp.ml](../../../../ref/hol-light-ot/simp.ml) | `REWR_CONV` uses `PART_MATCH lhs`. Its later rewriting and simplification functions organize collections of rewrite rules. | The first HOL₁ slice is one theorem-directed rewrite. |
 | [nets.ml](../../../../ref/hol-light-ot/nets.ml) | Discrimination nets index candidate rules for larger rewrite collections. | Study after the single-rule behavior is established. |
-| [tactics.ml](../../../../ref/hol-light-ot/tactics.ml) | Tactics turn goals into subgoals and justification functions. `CONV_TAC` connects a conversion to a goal. | Study after conversions and their proof recording. |
-| [itab.ml](../../../../ref/hol-light-ot/itab.ml) | The intuitionistic prover used in the surrounding HL development. | A later study of proof search and its relationship to checked inference. |
+| [tactics.ml](../../../../ref/hol-light-ot/tactics.ml) | Tactics turn goals into subgoals and justification functions. `CONV_TAC` connects a conversion to a goal. | [HOL₂ tactics](hol_2/tactics.rs) consume the conversion result. |
+| [itab.ml](../../../../ref/hol-light-ot/itab.ml) | The intuitionistic prover used in the surrounding HL development. | [HOL₂ propositional search](hol_2/tactics.rs) is the bounded Rust slice. |
 
 ## Reading the repository
 
@@ -73,7 +75,7 @@ operations become relevant to our examples.
    `fst (a, b)` using the imported pair projection theorem.
 
 The existing matcher is a useful starting point. It matches free pattern
-variables and checks binders and types. [HOL₁](hol_1.rs) specializes quantifiers, keeps hypothesis variables fixed,
+variables and checks binders and types. [The rewrite conversion](hol_1/rewrite.rs) specializes quantifiers, keeps hypothesis variables fixed,
 and checks that instantiation preserves the hypotheses. Matching supplies a
 substitution. The instantiated theorem supplies the proof. HL's higher-order
 matching and its abstraction conversion's fresh-binder retry remain further
@@ -81,7 +83,7 @@ study.
 
 ## Conversion composition and traversal
 
-[HOL₁](hol_1.rs) now follows `THENC` with `then_conv`. The second
+[Conversion composition](hol_1/conversion.rs) follows `THENC` with `then_conv`. The second
 conversion takes the first theorem's right side, and transitivity joins
 the two proofs. `first_rewrite` tries theorems in caller order.
 
@@ -98,35 +100,11 @@ For `(λx. x) ((λx. x) p)`, the root-first traversal leaves
 `(λx. x) p`. The bottom-up traversal reaches `p` in two beta steps.
 Both results are equality theorems. [HL conversion composition and traversal](../../../../ref/hol-light-ot/equal.ml)
 
-## From a conversion to a tactic
+## Handoff to a proof goal
 
-[HOL Light's CONV_TAC](../../../../ref/hol-light-ot/tactics.ml#L341)
-bridges a forward equality proof and a backward goal step. Our
-`conv_tac` follows this step with a sequent as the goal context. Given
-a goal `Γ ⊢ P` and a conversion yielding `Δ ⊢ P = Q`, it offers
-`Γ ⊢ Q` as the subgoal. The justification uses equality modus ponens
-with the symmetric equality to recover a proof of `P`. Both
-`Δ` and the hypotheses of the supplied proof must be allowed by `Γ`.
-
-A theorem of the goal can close it directly. A conversion to the imported
-OpenTheory truth constant also closes the goal. The Rust result carries
-zero or one subgoal and its justification. HL's general tactic machinery
-also tracks metavariables, instantiation, and lists of subgoals.
-
-## Sequencing goal refinements
-
-`ConversionGoal::then_conversion` applies a second conversion to the
-remaining subgoal. Given a goal `P` and justifications `Q = P` and
-`R = Q`, transitivity gives `R = P`. A proof of `R` can then finish
-the original goal. If a step closes the goal, its proof immediately
-discharges the preceding subgoal. This is the single-subgoal slice of
-[HOL Light's THEN](../../../../ref/hol-light-ot/tactics.ml#L133).
-
-For the proposed Frame integration, BaseFrame supplies typed Path bindings.
-MetaFrame can use conversions when transforming expressions for Features.
-LogicFrame can check the equations that justify those transformations.
-The correspondence to a graph operation in GraphFrame belongs with the
-theory of that operation.
+A conversion yields a checked equality between terms. [HOL₂ tactics](HOL_2_MODULES.md#from-a-conversion-to-a-tactic)
+use that equality to refine a goal and retain the justification for
+reconstructing it from the resulting subgoals.
 
 ## Conditional equations and context
 
@@ -244,56 +222,16 @@ Single-step rewriting still uses the direction supplied by the theorem.
 Repeated simplification retains a shared step budget. HOL Light uses a
 different term order designed for associativity and commutativity.
 
-## From simplification to proof search
-
-`simp.ml` already does a limited kind of search. It selects candidate
-equations, tries them, and looks for proofs of their conditions.
-`tactics.ml` supplies the goal operations and combinators a proof search
-can use to try alternatives and compose their justifications.
-
-HOL₁ now has two more goal operations. [`DISCH_TAC`](../../../../ref/hol-light-ot/tactics.ml#L423)
-adds the antecedent to a subgoal's assumptions. [`CONJ_TAC`](../../../../ref/hol-light-ot/tactics.ml#L521)
-creates two subgoals with the same assumptions. The Rust refinements check
-each supplied proof and use the corresponding inference to recover the
-original conclusion.
-
-The first explicit proof search study follows
-[itab.ml](../../../../ref/hol-light-ot/itab.ml#L26).
-`prove_imp_conj` closes goals by truth, known assumptions, or conjunction
-projections. It introduces implications and conjunctions recursively.
-The step budget counts visited goals. A goal outside the supported
-fragment can return without a proof, and budget exhaustion returns an error.
-
-The first example proves `(p ∧ q) ⇒ (q ∧ p)` in four goal visits.
-Discharge the implication, split the new conjunction goal, then prove
-each conjunct from the original conjunction assumption. The proof exports
-and replays through OpenTheory.
-
-[meson.ml](../../../../ref/hol-light-ot/meson.ml#L853) and
-[metis.ml](../../../../ref/hol-light-ot/metis.ml#L10386) are later examples
-of first-order automation. Revisit their search and proof reconstruction
-after the smaller tactic fragment is understood.
-
 ## HOL₁ milestone check
 
-The implemented path now reaches from typed rewriting and scoped
-simplification to goal refinement and bounded proof search.
-
-| Part | Rust interface | Worked proof |
-| --- | --- | --- |
-| Rewriting and simplification | [Conversions and RewriteIndex](hol_1.rs) | Rewrite under a lambda, discharge a local implication context, and orient commutativity. |
-| Goal refinement | [Conversion and introduction tactics](hol_1/tactics.rs) | Use `simp_tac` with goal assumptions, or open a goal with `DISCH_TAC` and `CONJ_TAC`. |
-| Propositional proof search | [prove_propositional](hol_1/tactics.rs) | Try both disjuncts, prove goals by cases, and use implications from the context. For example, derive `((p ⇒ r) ∧ (q ⇒ r)) ⇒ ((p ∨ q) ⇒ r)`. |
-
-The search counts goal visits across alternatives and detects a goal
-already being pursued. Its proofs export and replay through OpenTheory.
-The earlier `prove_imp_conj` entry point uses the same search.
+The implemented slice covers proof-producing term rewrites and bounded
+contextual simplification. Its tests rewrite under a lambda, use a
+local implication context, and orient commutativity. [Conversions](hol_1/conversion.rs) ·
+[RewriteIndex](hol_1/rewrite.rs) · [Simplification](hol_1/simplify.rs)
 
 The full HL simplifier has richer indexing and configurable provers.
-Its tactic engine tracks metavariables and instantiations, and its
-first-order provers extend proof search beyond this propositional slice.
-Those remain references for future work. The next planned milestone is
-HOL₂'s study of typed cases and Plans.
+[HOL₂](HOL_2_MODULES.md#from-a-conversion-to-a-tactic) uses the conversion
+results in goal refinement and bounded proof search.
 
 The shared [theories](theories/) catalog supplies definitions and theorems
 across the milestones. [Grand plan](SPECULATIVE-HOL-PLAN.md)

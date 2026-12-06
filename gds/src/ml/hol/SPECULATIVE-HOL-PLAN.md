@@ -1,5 +1,8 @@
 # Grand Plan for HOL₀–HOL₄
 
+[Official module map](HOL_MODULES.md) shows where the implemented
+mechanisms live.
+
 Build **one Rust HOL**, with five milestones that progressively let Organon **match a structure, choose what to do with it, and prove that the chosen computation preserves the meaning of the Plan**. OpenTheory remains the shared proof representation. HZ supplies the starting operations, HL supplies the route into rewriting, and H4 gives us both a richer account of pattern matching and the interoperability target.
 
 This is **Logic-layer work aimed at conceptual validity**. Each milestone should give us a runnable example, an inspectable account of how it ran, and a precise statement of what its proof establishes.
@@ -37,8 +40,8 @@ terms, inference rules, and OpenTheory catalog.
 
 | Milestone | Main subject | Study question |
 | --- | --- | --- |
-| HOL₁ | HL rewriting, conversions, and proof construction | How does a term transformation carry a checked equality? |
-| HOL₂ | Typed cases and MetaFrame Plans | How do ordered patterns, bindings, guards, and fallback determine a branch? [HOL₂ module plan](HOL_2_MODULES.md) |
+| HOL₁ | HL rewriting, conversions, and contextual simplification | How does a term transformation carry a checked equality? |
+| HOL₂ | Typed cases, tactics, and MetaFrame Plans | How do ordered patterns determine a branch, and how does a conversion refine a goal? [HOL₂ module plan](HOL_2_MODULES.md) |
 | HOL₃ | HOL theories of case semantics | Under which assumptions does a lowered decision preserve the source Plan? [HOL₃ module plan](HOL_3_MODULES.md) |
 | HOL₄ | H4 interoperability and theory tools | Can Rust and H4 exchange a checked Plan proof, then use H4's pattern compilation to guide generation from Model and Feature into Corpus and Language? [HOL₄ module plan](HOL_4_MODULES.md) |
 

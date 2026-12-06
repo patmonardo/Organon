@@ -2,7 +2,7 @@
 
 use std::{
     cell::Cell,
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeSet, HashMap, HashSet},
     error::Error,
     fmt,
     sync::Arc,
@@ -76,6 +76,7 @@ pub(super) fn derive(
     let _restore = RestoreRecording(RECORDING.replace(false));
     let mut replay = Replay {
         imports,
+        root: &theorem,
         objects: ObjectStore::term_builder(),
         proofs: HashMap::new(),
         loaded_symbols: BTreeSet::new(),
@@ -93,6 +94,7 @@ pub(super) fn derive(
 
 struct Replay<'a> {
     imports: &'a ObjectThms,
+    root: &'a Theorem,
     objects: ObjectStore,
     proofs: HashMap<*const ProofStep, ArticleObject>,
     loaded_symbols: BTreeSet<super::name::Name>,
@@ -169,10 +171,15 @@ impl Replay<'_> {
                 {
                     let constant = self.imports.peek_const(&name);
                     let operator = self.imports.peek_type_op(&name);
-                    if constant.is_none() && operator.is_none() {
+                    if constant.is_some() || operator.is_some() {
+                        self.objects.add_all(constant.into_iter().chain(operator));
+                    } else if let Some(definition) = find_definition(self.root, &name) {
+                        // A term argument may mention a local constant before
+                        // traversal reaches the premise proving its definition.
+                        self.steps(definition)?;
+                    } else {
                         return Err(StoreError::MissingDefinition(name).into());
                     }
-                    self.objects.add_all(constant.into_iter().chain(operator));
                 }
                 Err(error) => return Err(error.into()),
             }
@@ -191,4 +198,25 @@ impl Replay<'_> {
         let conclusion = Data::Term(theorem.conclusion().clone());
         Ok([self.value(&hypotheses)?, self.value(&conclusion)?])
     }
+}
+
+fn find_definition<'a>(root: &'a Theorem, name: &super::name::Name) -> Option<&'a Theorem> {
+    let mut pending = vec![root];
+    let mut visited = HashSet::new();
+    while let Some(theorem) = pending.pop() {
+        let Some(step) = &theorem.proof else { continue };
+        if !visited.insert(Arc::as_ptr(step)) {
+            continue;
+        }
+        if step.command == Command::DefineConst
+            && matches!(step.arguments.first(), Some(Data::Name(defined)) if defined == name)
+        {
+            return Some(theorem);
+        }
+        pending.extend(step.arguments.iter().filter_map(|argument| match argument {
+            Data::Thm(premise) => Some(premise),
+            _ => None,
+        }));
+    }
+    None
 }

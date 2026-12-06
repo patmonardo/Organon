@@ -1,6 +1,12 @@
 //! HOL Zero-style natural-number syntax over imported OpenTheory constants.
 
-use super::{binary_operands, Name, ObjectThms, RuleResult, Term, TermKind, Type};
+use super::{bool::binary_operands, RuleResult};
+use crate::ml::hol::{
+    name::Name,
+    object_thms::ObjectThms,
+    term::{Term, TermKind},
+    types::Type,
+};
 
 /// The natural type and constructors from OpenTheory's natural-def article.
 pub struct NaturalNumbers {
