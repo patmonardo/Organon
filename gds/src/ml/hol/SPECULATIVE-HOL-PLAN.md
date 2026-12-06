@@ -38,9 +38,9 @@ terms, inference rules, and OpenTheory catalog.
 | Milestone | Main subject | Study question |
 | --- | --- | --- |
 | HOL₁ | HL rewriting, conversions, and proof construction | How does a term transformation carry a checked equality? |
-| HOL₂ | Typed cases and MetaFrame Plans | How do ordered patterns, bindings, guards, and fallback determine a branch? |
-| HOL₃ | HOL theories of case semantics | Under which assumptions does a lowered decision preserve the source Plan? |
-| HOL₄ | H4 interoperability and theory tools | Can Rust and H4 exchange and check proofs for a named theory slice? |
+| HOL₂ | Typed cases and MetaFrame Plans | How do ordered patterns, bindings, guards, and fallback determine a branch? [HOL₂ module plan](HOL_2_MODULES.md) |
+| HOL₃ | HOL theories of case semantics | Under which assumptions does a lowered decision preserve the source Plan? [HOL₃ module plan](HOL_3_MODULES.md) |
+| HOL₄ | H4 interoperability and theory tools | Can Rust and H4 exchange a checked Plan proof, then use H4's pattern compilation to guide generation from Model and Feature into Corpus and Language? [HOL₄ module plan](HOL_4_MODULES.md) |
 
 These milestones organize our work. Their boundaries can change as we study
 HL and H4. HOL₁ begins with the [module study map](HOL_1_MODULES.md).
