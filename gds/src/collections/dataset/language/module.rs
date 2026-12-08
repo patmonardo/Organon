@@ -31,9 +31,9 @@ use crate::collections::dataset::core::taxonomy::{Taxonomy, TaxonomyError};
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, LayerError, LayerForm, ValueReading,
 };
-use crate::ml::nlp::lm::Vocabulary;
 use crate::collections::dataset::language::tagger::UnigramTagger;
 use crate::collections::dataset::language::tokenizer::Tokenizer;
+use crate::ml::nlp::stats::lm::Vocabulary;
 
 /// The content hash of a word-to-tag lexicon and its default tag.
 fn lexicon_fingerprint(entries: &BTreeMap<String, String>, default: &str) -> String {
@@ -809,7 +809,9 @@ impl LanguageModule {
         let payload = match record.payload {
             PayloadRecord::FeatureJudgment(judgment) => ModulePayload::FeatureJudgment(judgment),
             PayloadRecord::Taxonomy(taxonomy) => ModulePayload::Taxonomy(taxonomy),
-            PayloadRecord::Signature { .. } => return Err(ModuleError::RetiredSignature(record.id)),
+            PayloadRecord::Signature { .. } => {
+                return Err(ModuleError::RetiredSignature(record.id))
+            }
             PayloadRecord::Vocabulary {
                 counts,
                 cutoff,

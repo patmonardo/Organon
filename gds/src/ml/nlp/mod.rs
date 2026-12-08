@@ -2,7 +2,6 @@ pub mod chunk;
 pub mod classify;
 pub mod cluster;
 pub mod inference;
-pub mod lm;
 pub mod parse;
 pub mod sem;
 pub mod stats;
