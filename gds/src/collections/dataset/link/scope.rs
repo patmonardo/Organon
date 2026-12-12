@@ -30,6 +30,13 @@ impl LinkScope {
         let state = self.state.lock().expect("LinkScope lock");
         state.members.len() > 1 || state.members.values().any(|multi| *multi)
     }
+    pub(crate) fn is_claimed(&self, key: &str) -> bool {
+        self.state
+            .lock()
+            .expect("LinkScope lock")
+            .used
+            .contains(key)
+    }
     pub fn claim(&self, key: &str) -> bool {
         self.state
             .lock()

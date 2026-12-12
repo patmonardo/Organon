@@ -5,11 +5,12 @@
 use super::super::gql_ir::{AstNode, BindingKind, FileFormat, FileUri, Property};
 use crate::collections::dataframe::GDSExpr;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct RunnerMetadata {
     pub info: StatementInfo,
-    /// Names used by scalar expressions and LOAD across the program.
+    /// Names used by scalar expressions, LOAD and row-driven writes across the program.
     pub binding_names: BTreeSet<String>,
     /// Authored file sources. Inspection performs no I/O.
     pub files: BTreeSet<(String, FileFormat)>,
@@ -51,8 +52,20 @@ pub struct ColumnReference {
     pub property: String,
 }
 
+/// Authored counterparts of the physical CaseProbe paths. Direct WITH
+/// aliases share their original decision tree even after a rebinding.
+enum Selection {
+    Inputs(BTreeSet<ColumnReference>),
+    Branch {
+        predicate: BTreeSet<ColumnReference>,
+        yes: Arc<Selection>,
+        no: Arc<Selection>,
+    },
+}
+
 #[derive(Default)]
 pub(super) struct Dependencies {
+    cases: BTreeMap<String, Arc<Selection>>,
     pub file: Option<(FileUri, FileFormat)>,
     pub records: BTreeSet<String>,
     pub record_fields: BTreeSet<String>,
@@ -60,8 +73,32 @@ pub(super) struct Dependencies {
     pub scalars: BTreeSet<String>,
 }
 
+impl Dependencies {
+    pub fn selected(
+        &self,
+        name: &str,
+        path: &[Option<bool>],
+    ) -> Option<BTreeSet<&ColumnReference>> {
+        let mut current = self.cases.get(name)?.as_ref();
+        let mut references = BTreeSet::new();
+        for outcome in path {
+            let Selection::Branch { predicate, yes, no } = current else {
+                return None;
+            };
+            references.extend(predicate);
+            current = if *outcome == Some(true) { yes } else { no };
+        }
+        let Selection::Inputs(inputs) = current else {
+            return None;
+        };
+        references.extend(inputs);
+        Some(references)
+    }
+}
+
 #[derive(Default)]
 struct Crawler {
+    cases: BTreeMap<String, Arc<Selection>>,
     dependencies: Dependencies,
     metadata: RunnerMetadata,
     bindings: BTreeMap<String, (BindingKind, BTreeSet<String>)>,
@@ -232,6 +269,32 @@ impl Crawler {
         }
     }
 
+    fn selection(&mut self, expr: &GDSExpr) -> Option<Arc<Selection>> {
+        match expr {
+            GDSExpr::Alias(inner, _) => self.selection(inner),
+            GDSExpr::Column(name) => self.cases.get(name.strip_prefix("$with.")?).cloned(),
+            GDSExpr::Ternary {
+                predicate,
+                truthy,
+                falsy,
+            } => {
+                let mut arm = |expr: &GDSExpr| {
+                    self.selection(expr).unwrap_or_else(|| {
+                        Arc::new(Selection::Inputs(self.expression(expr).references))
+                    })
+                };
+                let yes = arm(truthy);
+                let no = arm(falsy);
+                Some(Arc::new(Selection::Branch {
+                    predicate: self.expression(predicate).references,
+                    yes,
+                    no,
+                }))
+            }
+            _ => None,
+        }
+    }
+
     fn visit(&mut self, ast: &AstNode) {
         if let AstNode::Exists { input, pattern, .. } | AstNode::Subquery { input, pattern, .. } =
             ast
@@ -240,6 +303,7 @@ impl Crawler {
             // Retain graph reads, restoring the outer alias scope after the branch.
             let bindings = std::mem::take(&mut self.bindings);
             let variables = std::mem::take(&mut self.variables);
+            let cases = std::mem::take(&mut self.cases);
             // Use the same lexical dependencies as the lazy plan, including
             // ancestors read only inside a descendant pattern.
             let names = ast.branch_names();
@@ -274,7 +338,9 @@ impl Crawler {
             }
             self.bindings = bindings;
             self.variables = variables;
+            self.cases = cases;
             if let AstNode::Subquery { alias, .. } = ast {
+                self.cases.remove(alias);
                 // Only shared identities exist in the runtime outer row.
                 self.variables.insert(
                     alias.clone(),
@@ -347,6 +413,10 @@ impl Crawler {
             AstNode::Unwind {
                 items, position, ..
             } => {
+                self.cases.remove(&items.alias);
+                if let Some(name) = position {
+                    self.cases.remove(name);
+                }
                 let mut lineage = self.expression(&items.expression);
                 // An element and its position depend on the list, but neither
                 // is a direct property or the entire upstream reducer result.
@@ -362,6 +432,17 @@ impl Crawler {
                     .iter()
                     .map(|item| (item.alias.clone(), self.expression(&item.expression)))
                     .collect();
+                let cases: Vec<_> = columns
+                    .iter()
+                    .map(|item| (item.alias.clone(), self.selection(&item.expression)))
+                    .collect();
+                for (alias, case) in cases {
+                    if let Some(case) = case {
+                        self.cases.insert(alias, case);
+                    } else {
+                        self.cases.remove(&alias);
+                    }
+                }
                 self.variables.extend(incoming);
             }
             AstNode::Modify { modifier, .. } => {
@@ -404,6 +485,7 @@ impl Crawler {
                 }
                 if matches!(ast, AstNode::AggregatedWith { .. }) {
                     self.bindings.clear();
+                    self.cases.clear();
                     self.variables = outputs;
                 } else {
                     self.metadata.info.returns = outputs;
@@ -411,6 +493,9 @@ impl Crawler {
             }
             AstNode::ReturnExpressions { columns, .. } => {
                 for column in columns {
+                    if let Some(case) = self.selection(&column.expression) {
+                        self.dependencies.cases.insert(column.alias.clone(), case);
+                    }
                     let lineage = self.expression(&column.expression);
                     self.metadata
                         .info

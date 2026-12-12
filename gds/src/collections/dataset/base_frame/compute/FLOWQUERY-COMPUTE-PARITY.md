@@ -27,7 +27,7 @@ Cancellation is cooperative and does not interrupt an in-progress Polars collect
 This is not full runner.ts parity. It does not implement the Operation
 initialize/run/finish linked chain, unrestricted programs,
 full LOAD and expression references, catalog metadata, graph registry
-pinning, write commit/rollback or the flowquery.ts facade. The current internal AST/lowerer restrictions are
+pinning, provider write commit/rollback or the flowquery.ts facade. The current internal AST/lowerer restrictions are
 listed in ../FLOWQUERY-VIRTUAL-PARITY.md.
 
 The record-valued LoadBinding AST and pre-run binding refresh/discovery now
@@ -88,7 +88,11 @@ means no path was captured for that cell.
 The plan carries the Boolean columns alongside the result through sorting
 and pagination. Equal result values can have different paths. This evidence
 describes selection, not physical short-circuit evaluation. The structural
-property references still cover every branch.
+property references still cover every branch. For a captured path,
+[`trace_cell_writes(row, column)`](../FLOWQUERY-WRITE-PARITY.md#from-a-return-cell-to-its-writers)
+selects the tested predicates and chosen arm when pairing inputs with
+their last local writers. Direct scalar WITH aliases retain their original
+decision tree across later rebinding.
 
 This applies to top-level conditional RETURN expressions, including
 ordinary Polars ternaries and direct aliases passed through scalar WITH.
@@ -250,16 +254,23 @@ let base = runner.into_base()?;
 Here `graph` is a DefaultGraph. Either provider can be specified independently.
 Without an override the corresponding local Polars plan stays lazy. A MATCH
 with no hops or optional links skips the Link provider. A LOAD reads its
-binding and skips both graph providers. Provider scans materialize pages
+binding and skips both graph providers. Provider reads materialize pages
 through SourceAccess before Link lowers the AST. Replaying the result Path
 uses those records. Rerunning the Runner opens a fresh context.
 
 The counters describe the most recent attempt, including failed runs. Scans,
 pages and rows count provider interactions, so a virtual provider and its
 backing provider can each contribute rows for the same logical result.
-Sharing a snapshot does not cache scan results. The Runner currently uses
-full scans. Lookup, expansion, query-wide data caching, automatic graph
-selection and incremental provider reads remain pending on this path.
+Sharing a snapshot does not cache scan results. The Runner can use
+[shared scan predicates](../FLOWQUERY-SOURCE-PARITY.md#where-on-shared-statement-scans)
+and pinned Node lookup. A single MATCH can batch Link expansion when
+every hop starts on the same stored side with known IDs. Multiple far
+endpoint IDs require one scan-ordered expansion. With both providers,
+the Runner can also [derive IDs from filtered Node records](../FLOWQUERY-SOURCE-PARITY.md#link-expansion-from-filtered-node-records)
+within one batch, reusing the current snapshot. When a required role is
+empty, a [stable Link schema](../FLOWQUERY-SOURCE-PARITY.md#empty-matches-and-link-schemas)
+can replace the Link read. Polars still checks the complete expression. Query-wide data caching, automatic graph selection
+and incremental provider reads remain pending on this path.
 
 The outer run closes all reads before publishing its BaseFrame. A close
 failure fails the run. If execution also failed, its error takes precedence.
@@ -295,6 +306,11 @@ Run the lifecycle tests with
 
 ## Ordered binding operations and a final query
 
+[Runner scheduling](../FLOWQUERY-WRITE-PARITY.md#runner-scheduling) adds
+concrete changes to this program. Pass an explicit mutable KnowledgeGraph
+to `run_on` for in-memory transactions. A failed transactional run discards
+the staged plan as well as the result.
+
 FlowQuery permits LET before a final retrieval and rejects intermediate
 retrievals. The Rust constructor encodes this subset directly. Each LET runs
 a Statement through the same Link, Path and Node machinery as the final query.
@@ -323,11 +339,13 @@ returns 2 and 3 because LOAD captured a snapshot.
 
 | Rust operation | Effect in execution order |
 | --- | --- |
+| `BindingOperation::Write(change)` | Stage one graph change in a transactional Runner. |
+| `BindingOperation::write_each(name, template)` | Stage [one change per record](../FLOWQUERY-WRITE-PARITY.md#row-driven-writes) from a materialized binding. |
 | `BindingOperation::json(name, value)` | Store in-memory JSON for `gql_load`. |
 | `BindingOperation::scalar(name, value)` | Store a scalar for `gql_binding(name)`. |
 | `BindingOperation::bind(name, query)` | Evaluate eagerly and replace a plain binding. |
 | `BindingOperation::refreshable(name, query, ms)` | Evaluate eagerly and register a new timed binding. |
-| `BindingOperation::Refresh(name)` | Invalidate a timed value. The next LOAD recomputes it. |
+| `BindingOperation::Refresh(name)` | Invalidate a timed value. The next LOAD or row-driven write recomputes it. |
 | `BindingOperation::Drop(name)` | Remove the entry if present. |
 
 The Runner refreshes dependencies immediately before each query. A later LET
@@ -381,11 +399,19 @@ aliases without inventing a label. As in the reference crawler, Literal means
 no property lookup, including an expression over arguments alone.
 
 Rust also tracks LOAD rows as `BindingKind::Record`. The Runner reports
-all scalar LET and LOAD dependencies through `metadata().binding_names` and keeps a separate
+scalar LET, LOAD and row-driven write dependencies through `metadata().binding_names` and keeps a separate
 refresh list per statement.
 Structural metadata covers the supported row expressions and projections.
 Literal values supplied to predicates, virtual source
-and schema discovery, and write counts remain pending.
+and schema discovery, and static write counts remain pending.
+For executed changes, [write provenance](../FLOWQUERY-WRITE-PARITY.md#write-provenance)
+connects each projected field to its producing LET cell when capture is enabled.
+Use [`trace_writes(row, alias)`](../FLOWQUERY-WRITE-PARITY.md#from-a-result-to-its-writes)
+to follow a final MATCH witness back to the committed operations on that element.
+[`trace_property_writes(row, alias, property)`](../FLOWQUERY-WRITE-PARITY.md#last-writer-of-a-property)
+selects the last assignment or clear per contributing element.
+On a LOAD input, [`trace_source_writes()`](../FLOWQUERY-WRITE-PARITY.md#historical-let-writers)
+follows the projection into the writer snapshot of the producing LET.
 
 ## BaseFrame handoff to MetaFrame and LogicFrame
 

@@ -38,12 +38,17 @@ the first row, including where TS array indexing would yield undefined.
 
 ## Cache and resolution
 
-DataCache stores successful, unparameterized, non-provenance reads per query,
-including empty frames. Arguments and provenance bypass it; errors are not
-cached. A loader closure calls a registered definition or provider. It receives the
+For whole tables, DataCache stores successful, unparameterized reads per query,
+including empty frames. Arguments and provenance bypass whole-table reuse.
+Errors are never cached. A loader closure calls a registered definition or provider. It receives the
 provenance flag and captures the arguments and source context. has_args means args is
 present, including an empty map, rather than whether the map has any entries.
 The nested Runner produces the evidence for traced definition reads.
+The [bounded resolver cache](FLOWQUERY-SOURCE-PARITY.md#bounded-resolver-cache)
+also stores completed provider lookups and expansions by ID. These use typed
+argument keys and distinguish the actual predicate sent for each read.
+Node lookups also distinguish label requirements. Traced execution bypasses
+both kinds of entry.
 
 DataResolver accepts an explicit GraphSources pair, two providers, a pair of
 definitions, or a caller-owned Database. Patterns share one resolver for an

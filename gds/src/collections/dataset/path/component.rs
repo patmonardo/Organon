@@ -7,7 +7,7 @@ use super::{
     walk::PathWalk,
 };
 use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataframe::{GDSDataFrame, GDSIrPlan, GDSPlan};
+use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSIrPlan, GDSPlan};
 use crate::collections::dataset::base_frame::{
     data_resolver::DataResolver, graph_source::GraphSources, source_provider::SourceArguments,
 };
@@ -146,6 +146,17 @@ impl Path {
     ) -> PolarsResult<ResolvedRows<'a>> {
         self.operation.run_with_resolver(resolver, args)
     }
+    /// Apply a scalar WHERE to this execution only. OPTIONAL yields a null
+    /// extension when no complete candidate satisfies the expression.
+    pub fn matches_where<'a>(
+        &self,
+        resolver: &'a mut DataResolver,
+        args: Option<&'a SourceArguments>,
+        predicate: &GDSExpr,
+    ) -> PolarsResult<ResolvedRows<'a>> {
+        self.operation.run_filtered(resolver, args, Some(predicate))
+    }
+
     /// Execute this Path as the next MATCH clause for an upstream graph row.
     /// The template and any existing traversal remain unchanged.
     pub fn matches_for_input(

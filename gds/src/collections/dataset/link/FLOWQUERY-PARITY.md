@@ -50,7 +50,9 @@ applies constraints and binds one candidate. Repeated calls advance; call
 `reset` to start over. It does **not** execute FQ's recursive async generator.
 The Path Pattern driver now resumes target-Node candidates and performs
 claim/release across fixed hops and variable hop ranges. A zero-hop match in
-a range binds the Link to null. General AST continuation remains pending.
+a range binds the Link to null. The minimum controls when property checks
+begin. Graph, type and uniqueness checks also apply to earlier Links, which
+remain in the Path evidence. General AST continuation remains pending.
 Explicit claim/release and match-stack operations are available as well.
 
 LinkReference reads the referenced Link's current record at the requested
@@ -66,7 +68,8 @@ reference, as NodeReference does; this query-local wrapper is not persisted.
   IDs are allowed there. KnowledgeGraph construction still requires unique IDs.
 - Exact separation of graph user properties from metadata, including reserved
   property names, graph/virtual-source annotations and flat result formatting.
-- Provider access, source terms, deferred pages, prefetch and cancellation.
+- Live Path traversal uses [provider expansion and prefetch](../base_frame/FLOWQUERY-SOURCE-PARITY.md#variable-length-provider-reads).
+  Streaming individual pages through the cursor remains open.
 - Write-clause `createdRecord` behavior and full expression evaluation through
   the AST. Current constraints use the same primitive Polars equality policy
   as Node; JS object identity semantics are not implemented.

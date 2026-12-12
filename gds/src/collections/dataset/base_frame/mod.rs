@@ -27,6 +27,7 @@ pub mod streaming;
 pub mod source_provider;
 pub mod source_context;
 pub mod source_access;
+pub(crate) mod source_where;
 pub mod polars_source;
 pub mod default_graph;
 pub mod database;

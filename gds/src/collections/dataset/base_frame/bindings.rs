@@ -48,7 +48,7 @@ impl BindingValue {
         }
     }
 }
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct BindingEntry {
     pub provenance: Provenance,
     pub value: Option<BindingValue>,
@@ -58,7 +58,7 @@ pub struct BindingEntry {
     pub cached_at: Option<Instant>,
     pub primed: bool,
 }
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Bindings {
     entries: BTreeMap<String, BindingEntry>,
     materializing: BTreeSet<String>,

@@ -17,6 +17,7 @@ path = "src/bin/workbench.rs"
 required-features = ["workbench"]
 
 [dependencies]
+hashlink = "0.12"
 # Node/N-API bindings are only needed when building the Node addon surface.
 # Keeping them behind a feature avoids requiring a Node host runtime for
 # ordinary Rust binaries/tests/examples.

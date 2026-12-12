@@ -358,6 +358,9 @@ impl Link {
         self.frames.remove(&hop);
     }
     pub fn matches_record(&self, record: &LinkRecord) -> PolarsResult<bool> {
+        self.matches_constraints(record, true)
+    }
+    fn matches_constraints(&self, record: &LinkRecord, properties: bool) -> PolarsResult<bool> {
         if self
             .graph()
             .is_some_and(|graph| graph != record.namespace())
@@ -368,6 +371,9 @@ impl Link {
                     .is_some_and(|kind| self.types.iter().any(|t| t == kind)))
         {
             return Ok(false);
+        }
+        if !properties {
+            return Ok(true);
         }
         record.matches_properties(self.bound_properties.as_ref().unwrap_or(&self.properties))
     }
@@ -433,6 +439,17 @@ impl Link {
             data.rewind_lookup(id, hop, self.direction);
         }
     }
+    pub(crate) fn accepts_hop(
+        &self,
+        record: &LinkRecord,
+        hop: usize,
+        origin: Option<&str>,
+    ) -> PolarsResult<bool> {
+        if origin.is_some_and(|origin| origin != record.endpoint_namespace(self.direction, true)) {
+            return Ok(false);
+        }
+        self.matches_constraints(record, self.hops.reaches_minimum(hop))
+    }
     pub(crate) fn find_candidate(
         &mut self,
         id: &str,
@@ -454,10 +471,7 @@ impl Link {
                 .expect("initialized")
                 .current(hop)
                 .expect("current row");
-            if origin
-                .is_some_and(|origin| origin != record.endpoint_namespace(self.direction, true))
-                || !self.matches_record(&record)?
-            {
+            if !self.accepts_hop(&record, hop, origin)? {
                 continue;
             }
             return Ok(Some(record));

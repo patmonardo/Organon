@@ -1,5 +1,5 @@
 //! Fixed-hop directed MATCH lowered to Polars joins, predicates and projection.
-//! This initial table convention uses a scalar node `label` and Link `kind`.
+//! Registered Link type metadata takes precedence over the flat `kind` column.
 //! It is a deliberately small internal operation, not full Cypher/GQL semantics.
 
 use std::collections::HashMap;
@@ -14,12 +14,13 @@ use super::gql_ir::{
 use super::graph_source::GraphSources;
 use super::kg::KnowledgeGraph;
 use super::source_provider::SourceArguments;
-use crate::collections::dataframe::pl::{JoinArgs, JoinCoalesce, PolarsError};
-use crate::collections::dataframe::{col, GDSDataFrame, GDSExpr, GDSLazyFrame, JoinType};
+use crate::collections::dataframe::pl::{DataType, JoinArgs, JoinCoalesce, PolarsError};
+use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSExpr, GDSLazyFrame, JoinType};
 
 /// Root snapshots and the execution context for file reads driven by rows.
 #[derive(Clone, Copy, Default)]
 pub(super) struct LoadFrames<'a> {
+    pub hop_links: &'a [GDSLazyFrame],
     pub bindings: Option<&'a BindingFrames>,
     pub file: Option<&'a GDSDataFrame>,
     pub signal: Option<&'a super::source_provider::CancellationToken>,
@@ -57,6 +58,25 @@ fn node_frame(
     prefix: &str,
 ) -> Result<GDSLazyFrame, MatchError> {
     renamed(graph.nodes.clone().matching(node)?.scan(), prefix)
+}
+
+fn link_frame(
+    mut plan: GDSLazyFrame,
+    kind: Option<&str>,
+    prefix: &str,
+) -> Result<GDSLazyFrame, MatchError> {
+    if let Some(kind) = kind {
+        // A virtual definition may only project id, source and target.
+        // Preserve any underlying kind property for explicit projection.
+        let schema = plan.collect_schema()?;
+        let key = match (schema.get("_type"), schema.get("kind")) {
+            (Some(DataType::String), Some(DataType::String)) => col("_type").fill_null(col("kind")),
+            (Some(DataType::String), _) => col("_type"),
+            _ => col("kind"),
+        };
+        plan = plan.filter(key.eq(lit(kind.to_owned())));
+    }
+    renamed(plan, prefix)
 }
 
 fn join(
@@ -106,6 +126,7 @@ fn lower_pattern(
     graph: &GraphSources,
     start: &NodePattern,
     links: &[LinkPattern],
+    hop_links: &[GDSLazyFrame],
 ) -> Result<BoundFrame, MatchError> {
     let mut bindings = HashMap::new();
     bindings.insert(start.variable.clone(), ("n0".to_owned(), BindingKind::Node));
@@ -123,11 +144,12 @@ fn lower_pattern(
                 )));
             }
         }
-        let mut source = graph.links.clone();
-        if let Some(kind) = &link.label {
-            source = source.of_types(&[kind.as_str()]);
-        }
-        let links = renamed(source.scan(), &lp)?;
+        let source = if hop_links.is_empty() {
+            graph.links.scan()
+        } else {
+            hop_links[i].clone()
+        };
+        let links = link_frame(source, link.label.as_deref(), &lp)?;
         frame = join(
             frame,
             links,
@@ -879,7 +901,7 @@ impl AstNode {
                 Ok(bound)
             }
             Self::Match { start, links } => {
-                let matched = lower_pattern(graph, start, links)?;
+                let matched = lower_pattern(graph, start, links, records.hop_links)?;
                 match scope {
                     Some((outer, branch)) => matched.inherit(outer, branch),
                     None => Ok(matched),
@@ -907,11 +929,7 @@ impl AstNode {
                 }
                 let left_keys = vec![col(&field(left, "id")), col(&field(right, "id"))];
                 let prefix = format!("o{}", bound.bindings.len());
-                let mut source = graph.links.clone();
-                if let Some(kind) = kind {
-                    source = source.of_types(&[kind.as_str()]);
-                }
-                let candidates = renamed(source.scan(), &prefix)?;
+                let candidates = link_frame(graph.links.scan(), kind.as_deref(), &prefix)?;
                 // Filter the candidates before the left join: a miss null-extends
                 // the fresh binding while preserving every input row and binding.
                 let mut args = JoinArgs::new(JoinType::Left);

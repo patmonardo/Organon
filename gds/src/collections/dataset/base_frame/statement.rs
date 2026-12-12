@@ -5,97 +5,344 @@
 use super::compute::Runner;
 use super::BaseFrame;
 use super::{
-    gql_ir::AstNode,
+    database::Database,
+    gql_expression::ExpressionInputs,
+    gql_ir::{AstNode, BindingKind, Direction},
     graph_source::{GraphSources, LinkSource, NodeSource},
     source_access::{LinkSourceAccess, NodeSourceAccess},
     source_context::SourceContext,
     source_provider::*,
+    source_where::{AnchorResolution, ScanPlan},
 };
-use crate::collections::dataframe::GDSDataFrame;
-use std::{borrow::Cow, sync::Arc};
+use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 #[derive(Clone)]
 pub struct Statement {
+    pub(super) write_snapshot: Option<Arc<super::compute::WriteSnapshot>>,
     ast: AstNode,
     sources: GraphSources,
-    nodes: Option<Arc<dyn NodeSourceProvider>>,
-    links: Option<Arc<dyn LinkSourceProvider>>,
+    nodes: Vec<Arc<dyn NodeSourceProvider>>,
+    links: Vec<Arc<dyn LinkSourceProvider>>,
+    // Provider index in authored traversal order, independent of direction.
+    hop_providers: Vec<usize>,
 }
 impl Statement {
     pub fn new(ast: AstNode, sources: GraphSources) -> Self {
         Self {
+            write_snapshot: None,
             ast,
             sources,
-            nodes: None,
-            links: None,
+            nodes: Vec::new(),
+            links: Vec::new(),
+            hop_providers: Vec::new(),
         }
     }
+    /// Rebind only local plans. Explicit provider overrides retain their scope.
+    pub(super) fn on_graph(&self, sources: GraphSources) -> Self {
+        Self {
+            write_snapshot: None,
+            sources,
+            ..self.clone()
+        }
+    }
+    pub(super) fn reads_local(&self, kind: BindingKind) -> bool {
+        match kind {
+            BindingKind::Node => self.nodes.is_empty(),
+            BindingKind::Link => self.links.is_empty(),
+            BindingKind::Record => false,
+        }
+    }
+
     /// Override the local Node plan for MATCH reads at execution time.
     pub fn with_node_provider(mut self, provider: Arc<dyn NodeSourceProvider>) -> Self {
-        self.nodes = Some(provider);
+        self.nodes = vec![provider];
         self
     }
     /// Override the local Link plan for traversals and optional links.
     pub fn with_link_provider(mut self, provider: Arc<dyn LinkSourceProvider>) -> Self {
-        self.links = Some(provider);
+        self.links = vec![provider];
+        self.hop_providers.clear();
         self
     }
+    /// Bind each explicit MATCH label to its registered statement. Repeated
+    /// labels share one scan, including references in nested branches.
+    pub fn with_virtual_node(mut self, database: &Database) -> SourceResult<Self> {
+        if !self.nodes.is_empty() {
+            return Err(SourceError::Request(
+                "Statement already has a Node provider".into(),
+            ));
+        }
+        let mut labels = HashSet::new();
+        let mut pending = vec![&self.ast];
+        while let Some(input) = pending.pop() {
+            if let AstNode::Match { start, links } = input {
+                for node in std::iter::once(start).chain(links.iter().map(|hop| &hop.target)) {
+                    let label = node.label.as_deref().ok_or_else(|| {
+                        SourceError::Request(format!(
+                            "virtual Node binding requires a label on {}",
+                            node.variable
+                        ))
+                    })?;
+                    if labels.insert(label) {
+                        self.nodes
+                            .push(database.virtual_node(label)?.statement_provider());
+                    }
+                }
+            }
+            pending.extend(input.children());
+        }
+        if self.nodes.is_empty() {
+            return Err(SourceError::Request(
+                "virtual Node binding requires a MATCH".into(),
+            ));
+        }
+        Ok(self)
+    }
+
+    fn read_nodes(
+        &self,
+        context: &mut SourceContext,
+        mut request: NodeScanRequest,
+    ) -> SourceResult<GDSDataFrame> {
+        if let [provider] = self.nodes.as_slice() {
+            return NodeSourceAccess::new(provider.clone())?.start(context, &request, None);
+        }
+
+        // Predicates belong to the aligned table. Check identities before
+        // filtering because captured inner rows also use the unfiltered IDs.
+        let predicate = request.options.predicate.take();
+        let mut frames = Vec::with_capacity(self.nodes.len());
+        for provider in &self.nodes {
+            let frame = NodeSourceAccess::new(provider.clone())?.scan(context, &request, None)?;
+            if frame.dataframe().column("_labels").is_ok() {
+                return Err(SourceError::Response(format!(
+                    "{} projects _labels, which would shadow registered Node labels",
+                    provider.name()
+                )));
+            }
+            frames.push(frame);
+        }
+        Self::merge_records(frames, &["id"], "Node", predicate)
+    }
+
+    fn merge_records(
+        frames: Vec<GDSDataFrame>,
+        keys: &[&str],
+        element: &str,
+        predicate: Option<SourcePredicate>,
+    ) -> SourceResult<GDSDataFrame> {
+        let records = super::data_resolver::union_records(frames, keys)?;
+        let mut ids = HashSet::new();
+        for id in records
+            .dataframe()
+            .column("id")?
+            .str()?
+            .into_iter()
+            .flatten()
+        {
+            if !ids.insert(id) {
+                return Err(SourceError::Response(format!(
+                    "ambiguous virtual {element} identity {id}"
+                )));
+            }
+        }
+        if let Some(predicate) = predicate {
+            let mut plan = records.lazy();
+            let filter = predicate.expression(&mut plan)?;
+            return Ok(plan.filter(filter).collect()?.into());
+        }
+        Ok(records)
+    }
+
+    /// Bind each typed hop by its stored endpoints. Repeated uses of the
+    /// same definition share a provider, even across traversal directions.
+    pub fn with_virtual_link(mut self, database: &Database) -> SourceResult<Self> {
+        if !self.links.is_empty() {
+            return Err(SourceError::Request(
+                "Statement already has a Link provider".into(),
+            ));
+        }
+        let mut input = &self.ast;
+        let invalid = || {
+            SourceError::Request(
+                "virtual Link binding requires one MATCH chain of typed hops".into(),
+            )
+        };
+        let (mut previous, hops) = loop {
+            match input {
+                AstNode::Match { start, links } if !links.is_empty() => break (start, links),
+                AstNode::OptionalLink { .. } => return Err(invalid()),
+                _ => {
+                    let mut children = input.children();
+                    let child = children.next().ok_or_else(invalid)?;
+                    if children.next().is_some() {
+                        return Err(invalid());
+                    }
+                    input = child;
+                }
+            }
+        };
+        let mut selected = HashMap::new();
+        for hop in hops {
+            let kind = hop.label.as_deref().ok_or_else(invalid)?;
+            let (source, target) = match hop.direction {
+                Direction::Outgoing => (previous, &hop.target),
+                Direction::Incoming => (&hop.target, previous),
+            };
+            let definition =
+                database.virtual_link(kind, source.label.as_deref(), target.label.as_deref())?;
+            let index = selected.entry(Arc::as_ptr(&definition)).or_insert_with(|| {
+                self.links.push(definition.statement_provider());
+                self.links.len() - 1
+            });
+            self.hop_providers.push(*index);
+            previous = &hop.target;
+        }
+        Ok(self)
+    }
+
+    fn read_virtual_links(
+        &self,
+        context: &mut SourceContext,
+        mut request: LinkScanRequest,
+    ) -> SourceResult<(GDSDataFrame, Vec<GDSLazyFrame>)> {
+        // Align sparse columns before filtering. union_records stacks frames
+        // in provider order, so each definition occupies one contiguous slice.
+        let predicate = request.options.predicate.take();
+        let mut frames = Vec::with_capacity(self.links.len());
+        let mut ranges = Vec::with_capacity(self.links.len());
+        let mut offset = 0;
+        for provider in &self.links {
+            let frame = LinkSourceAccess::new(provider.clone())?.scan(context, &request)?;
+            LinkSource::from_lazy(frame.clone().lazy())?;
+            ranges.push((offset, frame.row_count()));
+            offset += frame.row_count() as i64;
+            frames.push(frame);
+        }
+        let records = Self::merge_records(frames, &["id", "source", "target"], "Link", None)?;
+        request.options.predicate = predicate;
+        let plans = ranges
+            .into_iter()
+            .map(|(offset, length)| {
+                super::source_access::predicate(
+                    records.slice(offset, length).lazy(),
+                    &request.options,
+                )
+            })
+            .collect::<SourceResult<Vec<_>>>()?;
+        let hops = self
+            .hop_providers
+            .iter()
+            .map(|&i| plans[i].clone())
+            .collect();
+        Ok((records, hops))
+    }
+
     pub(super) fn take_provenance(
         &self,
         context: &mut SourceContext,
         capture: &mut super::compute::provenance::Capture,
     ) {
-        if let Some(provider) = &self.nodes {
-            capture.nodes = context
-                .virtual_rows
-                .remove(&(Arc::as_ptr(provider) as *const () as usize))
-                .unwrap_or_default();
+        for provider in &self.nodes {
+            let key = Arc::as_ptr(provider) as *const () as usize;
+            if let Some(rows) = context.virtual_rows.remove(&key) {
+                capture.nodes.extend(rows);
+            }
         }
-        if let Some(provider) = &self.links {
-            capture.links = context
-                .virtual_rows
-                .remove(&(Arc::as_ptr(provider) as *const () as usize))
-                .unwrap_or_default();
+        for provider in &self.links {
+            let key = Arc::as_ptr(provider) as *const () as usize;
+            if let Some(rows) = context.virtual_rows.remove(&key) {
+                capture.links.extend(rows);
+            }
         }
     }
     pub(super) fn resolve_sources(
         &self,
         context: &mut SourceContext,
-        args: Option<&SourceArguments>,
-    ) -> SourceResult<Cow<'_, GraphSources>> {
+        inputs: ExpressionInputs<'_>,
+    ) -> SourceResult<(Cow<'_, GraphSources>, Vec<GDSLazyFrame>)> {
         let mut sources = Cow::Borrowed(&self.sources);
-        if self.nodes.is_none() && self.links.is_none() {
-            return Ok(sources);
+        if self.nodes.is_empty() && self.links.is_empty() {
+            return Ok((sources, Vec::new()));
         }
-        // A local collection branch needs no graph scan of its own.
-        // Descendant MATCH operations still share this statement's providers.
-        let mut needs_nodes = false;
-        let mut needs_links = false;
-        let mut pending = vec![&self.ast];
-        while let Some(ast) = pending.pop() {
-            match ast {
-                AstNode::Match { links, .. } => {
-                    needs_nodes = true;
-                    needs_links |= !links.is_empty();
-                }
-                AstNode::OptionalLink { .. } => needs_links = true,
-                _ => {}
-            }
-            pending.extend(ast.children());
-        }
-        if let Some(provider) = self.nodes.as_ref().filter(|_| needs_nodes) {
+        let plan = ScanPlan::for_statement(&self.ast, inputs);
+        let mut no_match = false;
+        if plan.nodes && !self.nodes.is_empty() {
             let mut request = NodeScanRequest::default();
-            request.options.args = args.cloned();
-            let frame = NodeSourceAccess::new(provider.clone())?.scan(context, &request, None)?;
+            request.options.args = inputs.args.cloned();
+            if !plan.node_terms.is_empty() {
+                request.options.predicate = Some(SourcePredicate::And(plan.node_terms));
+            }
+            let frame = self.read_nodes(context, request)?;
+            no_match = plan.requires_node_match && frame.row_count() == 0;
             sources.to_mut().nodes = NodeSource::from_lazy(frame.lazy())?;
         }
-        if let Some(provider) = self.links.as_ref().filter(|_| needs_links) {
+        if plan.links && !self.links.is_empty() {
             let mut request = LinkScanRequest::default();
-            request.options.args = args.cloned();
-            let frame = LinkSourceAccess::new(provider.clone())?.scan(context, &request)?;
+            request.options.args = inputs.args.cloned();
+            if !plan.link_terms.is_empty() {
+                request.options.predicate = Some(SourcePredicate::And(plan.link_terms));
+            }
+            let [provider] = self.links.as_slice() else {
+                let (frame, hops) = self.read_virtual_links(context, request)?;
+                sources.to_mut().links = LinkSource::from_lazy(frame.lazy())?;
+                return Ok((sources, hops));
+            };
+            let access = LinkSourceAccess::new(provider.clone())?;
+            // LeftRight joins restore start-node order. At the far end,
+            // grouping by anchor can reorder Links within a single start.
+            let batch = context.batch_size(provider.capabilities().base.max_batch_size);
+            let snapshot = (!self.nodes.is_empty()).then_some(&sources.nodes);
+            let mut best = None;
+            let mut smallest = usize::MAX;
+            for candidate in plan.link_anchors {
+                if no_match {
+                    break;
+                }
+                let anchors = match candidate.resolve(snapshot, batch)? {
+                    AnchorResolution::Unknown => continue,
+                    AnchorResolution::Empty => {
+                        no_match = true;
+                        break;
+                    }
+                    AnchorResolution::Candidates(anchors) => anchors,
+                };
+                if !access.can_expand(anchors.side) {
+                    continue;
+                }
+                let count = anchors.ids.len();
+                if count < smallest
+                    && (count == 1
+                        || anchors.starts_every_hop
+                        || (count <= batch && provider.expansion_preserves_scan_order()))
+                {
+                    smallest = count;
+                    best = Some(anchors);
+                }
+            }
+            // Keep lowering the original query, including property validation,
+            // aggregates and provenance, against the provider's own schema.
+            let schema = if no_match {
+                context.signal().check()?;
+                provider.link_schema()?
+            } else {
+                None
+            };
+            let frame = match (schema, best) {
+                (Some(schema), _) => GDSDataFrame::empty_with_schema(&schema),
+                (None, Some(anchors)) => {
+                    access.expand(context, &anchors.ids, anchors.side, &request, None)?
+                }
+                (None, None) => access.scan(context, &request)?,
+            };
             sources.to_mut().links = LinkSource::from_lazy(frame.lazy())?;
         }
-        Ok(sources)
+        Ok((sources, Vec::new()))
     }
     pub fn ast(&self) -> &AstNode {
         &self.ast

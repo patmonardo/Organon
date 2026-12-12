@@ -16,9 +16,9 @@
 
 pub use polars::df;
 pub use polars::prelude::{RoundMode, NULL};
-pub use polars_plan::dsl::{DataTypeExpr, DataTypeFunction, EvalVariant, ListFunction};
+pub use polars_plan::dsl::{DataTypeExpr, DataTypeFunction, EvalVariant, ListFunction, Operator};
 pub(crate) use polars_utils::idx_vec::UnitVec;
-pub(crate) use polars_plan::plans::visitor::TreeWalker;
+pub(crate) use polars_plan::plans::{visitor::TreeWalker, DynLiteralValue};
 pub use polars_utils::pl_path::PlRefPath;
 pub use polars::prelude::{
     AnyValue, BooleanChunked, BooleanFunction, Column, DataFrame, DataType, Expr, Field, FunctionExpr, JoinArgs, JoinCoalesce, MaintainOrderJoin,

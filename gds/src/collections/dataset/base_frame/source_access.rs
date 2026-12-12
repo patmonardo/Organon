@@ -155,6 +155,9 @@ impl NodeSourceAccess {
         provider.capabilities().base.validate()?;
         Ok(Self { provider })
     }
+    pub(super) fn predicates(&self) -> Option<PredicateCapabilities> {
+        self.provider.capabilities().base.predicates
+    }
     pub fn cacheable(&self) -> bool {
         self.provider.capabilities().base.cacheable
     }
@@ -191,7 +194,7 @@ impl NodeSourceAccess {
         let capabilities = self.provider.capabilities();
         capabilities.base.validate()?;
         if capabilities.lookup {
-            let batch = capabilities.base.max_batch_size.unwrap_or(100).min(100);
+            let batch = context.batch_size(capabilities.base.max_batch_size);
             let mut result = None;
             for ids in wanted.chunks(batch) {
                 let mut pushed = request.clone();
@@ -251,19 +254,13 @@ impl NodeSourceAccess {
         request: &NodeScanRequest,
         origin: Option<&str>,
     ) -> SourceResult<GDSDataFrame> {
-        fn identity(predicate: &SourcePredicate) -> Option<&String> {
-            match predicate {
-                SourcePredicate::Compare {
-                    op: PredicateOperator::Eq,
-                    property,
-                    value: SourceValue::String(value),
-                } if property == "id" => Some(value),
-                SourcePredicate::And(terms) => terms.iter().find_map(identity),
-                _ => None,
-            }
-        }
         if self.can_lookup() {
-            if let Some(id) = request.options.predicate.as_ref().and_then(identity) {
+            if let Some(id) = request
+                .options
+                .predicate
+                .as_ref()
+                .and_then(SourcePredicate::pinned_id)
+            {
                 return self.lookup(context, std::slice::from_ref(id), request, origin);
             }
         }
@@ -278,6 +275,9 @@ impl LinkSourceAccess {
     pub fn new(provider: Arc<dyn LinkSourceProvider>) -> SourceResult<Self> {
         provider.capabilities().base.validate()?;
         Ok(Self { provider })
+    }
+    pub(super) fn predicates(&self) -> Option<PredicateCapabilities> {
+        self.provider.capabilities().base.predicates
     }
     pub fn cacheable(&self) -> bool {
         self.provider.capabilities().base.cacheable
@@ -295,6 +295,13 @@ impl LinkSourceAccess {
                 .collect()?
                 .into(),
         )
+    }
+    pub(crate) fn can_expand(&self, side: EndpointSide) -> bool {
+        let capabilities = self.provider.capabilities();
+        match side {
+            EndpointSide::Source => capabilities.expand_source,
+            EndpointSide::Target => capabilities.expand_target,
+        }
     }
     pub fn expand(
         &self,
@@ -317,7 +324,7 @@ impl LinkSourceAccess {
             EndpointSide::Target => capabilities.expand_target,
         };
         if supported {
-            let batch = capabilities.base.max_batch_size.unwrap_or(100).min(100);
+            let batch = context.batch_size(capabilities.base.max_batch_size);
             let mut result = None;
             for chunk in anchors.chunks(batch) {
                 let mut pushed = request.clone();

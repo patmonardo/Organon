@@ -4,7 +4,8 @@
 use super::pattern::{Pattern, PatternValue, Reads};
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataset::base_frame::{
-    data_resolver::DataResolver, source_provider::SourceArguments,
+    data_resolver::DataResolver,
+    source_provider::{SourceArguments, SourcePredicate},
 };
 use crate::collections::dataset::node::object::NodeRecord;
 use crate::collections::dataset::{base_frame::graph_source::GraphSources, link::scope::LinkScope};
@@ -74,10 +75,16 @@ impl Patterns {
         self.finished = false;
         Ok(())
     }
-    pub(super) fn plan_reads(&mut self) -> PolarsResult<()> {
+    pub(super) fn plan_reads(
+        &mut self,
+        resolver: &DataResolver,
+        args: Option<&SourceArguments>,
+        mut terms: BTreeMap<String, Vec<SourcePredicate>>,
+    ) -> PolarsResult<()> {
         let mut nodes = Default::default();
+        let independent = self.patterns.len() == 1 && self.outer_bindings.is_empty();
         for pattern in &mut self.patterns {
-            pattern.plan_reads(&mut nodes)?;
+            pattern.plan_reads(&mut nodes, resolver, args, independent, &mut terms)?;
         }
         Ok(())
     }

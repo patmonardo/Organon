@@ -25,6 +25,7 @@ pub struct SourceContext {
     pub(super) bindings: Bindings,
     pub(super) capture: bool,
     pub(super) virtual_rows: HashMap<usize, HashMap<String, Arc<super::compute::RowProvenance>>>,
+    max_batch_size: Option<std::num::NonZeroUsize>,
     signal: CancellationToken,
     reads: HashMap<usize, OpenedReadContext>,
     active_statements: HashSet<usize>,
@@ -79,6 +80,23 @@ impl SourceContext {
         self.active_statements.remove(&key);
         result
     }
+    pub fn set_max_batch_size(&mut self, size: usize) -> SourceResult<()> {
+        let size = std::num::NonZeroUsize::new(size)
+            .ok_or_else(|| SourceError::Request("maxBatchSize must be positive".into()))?;
+        self.max_batch_size = Some(size);
+        Ok(())
+    }
+
+    /// FlowQuery defaults to 100 IDs, subject to a smaller provider limit.
+    pub fn max_batch_size(&self) -> usize {
+        self.max_batch_size.map_or(100, std::num::NonZeroUsize::get)
+    }
+    pub(super) fn batch_size(&self, provider_limit: Option<usize>) -> usize {
+        provider_limit.map_or(self.max_batch_size(), |limit| {
+            limit.min(self.max_batch_size())
+        })
+    }
+
     pub fn signal(&self) -> CancellationToken {
         self.signal.clone()
     }
@@ -148,7 +166,10 @@ impl SourceContext {
         if !capabilities.lookup {
             return Err(SourceError::Unsupported("lookup".into()));
         }
-        batch(&request.ids, capabilities.base.max_batch_size)?;
+        batch(
+            &request.ids,
+            self.batch_size(capabilities.base.max_batch_size),
+        )?;
         let context = self.read_context(provider.clone())?;
         self.stats.lock().expect("source stats").lookups += 1;
         Ok(self.pages(
@@ -184,7 +205,10 @@ impl SourceContext {
         if !supported {
             return Err(SourceError::Unsupported("expand".into()));
         }
-        batch(&request.ids, capabilities.base.max_batch_size)?;
+        batch(
+            &request.ids,
+            self.batch_size(capabilities.base.max_batch_size),
+        )?;
         let context = self.read_context(provider.clone())?;
         self.stats.lock().expect("source stats").expansions += 1;
         Ok(self.pages(
@@ -220,8 +244,8 @@ impl Drop for SourceContext {
         let _ = self.close();
     }
 }
-fn batch(ids: &[String], limit: Option<usize>) -> SourceResult<()> {
-    if limit.is_some_and(|limit| ids.len() > limit) {
+fn batch(ids: &[String], limit: usize) -> SourceResult<()> {
+    if ids.len() > limit {
         return Err(SourceError::Request("request exceeds maxBatchSize".into()));
     }
     Ok(())

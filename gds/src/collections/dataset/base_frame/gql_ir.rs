@@ -63,6 +63,13 @@ pub enum Direction {
 }
 
 impl Direction {
+    pub(crate) fn reversed(self) -> Self {
+        match self {
+            Self::Outgoing => Self::Incoming,
+            Self::Incoming => Self::Outgoing,
+        }
+    }
+
     /// Stored endpoint at which a traversal starts.
     pub fn anchor_column(self) -> &'static str {
         match self {

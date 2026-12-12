@@ -11,7 +11,8 @@ use crate::collections::dataset::base_frame::ast_node::AstNode;
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::graph_source::{LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::{
-    data_resolver::arguments, source_provider::SourceArguments,
+    data_resolver::arguments,
+    source_provider::{SourceArguments, SourcePredicate},
 };
 use crate::collections::dataset::link::component::Link;
 
@@ -21,6 +22,8 @@ pub struct Node {
     column: NodeColumn,
     pattern: NodePattern,
     bound_pattern: Option<Box<NodePattern>>,
+    /// Hints on a live MATCH execution copy. The complete WHERE stays on the cursor.
+    pub(in crate::collections::dataset) where_terms: Vec<SourcePredicate>,
     data: Option<NodeData>,
     value: Option<NodeValue>,
     labels: Vec<String>,
@@ -245,6 +248,7 @@ impl Node {
             column,
             pattern: NodePattern::new("", None),
             bound_pattern: None,
+            where_terms: Vec::new(),
             data: None,
             value: None,
             labels: Vec::new(),

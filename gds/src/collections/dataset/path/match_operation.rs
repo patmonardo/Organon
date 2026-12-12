@@ -1,16 +1,19 @@
 //! FlowQuery parsing/operations/match.ts, executed through Path's Patterns.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
-//! This is the graph-binding slice of Match, not a full Operation/WHERE AST.
+//! Graph bindings with an optional execution-scoped WHERE expression.
 
 use super::{
     pattern::{error, Pattern, PatternElement, PatternValue, Reads},
     patterns::Patterns,
 };
-use crate::collections::dataframe::pl::PolarsResult;
+use crate::collections::dataframe::{pl::PolarsResult, GDSExpr};
 use crate::collections::dataset::{
     base_frame::{
-        ast_node::AstNode, data_resolver::DataResolver, graph_source::GraphSources,
+        ast_node::AstNode,
+        data_resolver::{DataResolver, TraversalPlan},
+        graph_source::GraphSources,
         source_provider::SourceArguments,
+        source_where::RowPredicate,
     },
     link::match_collector::LinkMatchRecord,
     node::object::NodeRecord,
@@ -31,6 +34,7 @@ pub type MatchRow = BTreeMap<String, MatchBinding>;
 enum Kind {
     Node,
     Link,
+    Links,
     Path,
 }
 
@@ -103,6 +107,9 @@ impl Match {
             for element in pattern.chain() {
                 let (name, kind) = match element {
                     PatternElement::Node(node) => (node.identifier(), Kind::Node),
+                    PatternElement::Link(link) if link.hops().multi() => {
+                        (link.identifier(), Kind::Links)
+                    }
                     PatternElement::Link(link) => (link.identifier(), Kind::Link),
                 };
                 if let Some(name) = name {
@@ -169,7 +176,7 @@ impl Match {
                 (_, MatchBinding::Null) => {
                     self.null_reference = true;
                 }
-                (Kind::Link, MatchBinding::Link(_) | MatchBinding::Links(_)) => return Err(error(
+                (Kind::Link | Kind::Links, MatchBinding::Link(_) | MatchBinding::Links(_)) => return Err(error(
                     "bound Link references in MATCH require the pending AST reference integration",
                 )),
                 _ => {
@@ -205,7 +212,16 @@ impl Match {
                             row.entry(name.to_owned())
                                 .or_insert_with(|| match link.matches() {
                                     [] => MatchBinding::Null,
-                                    [single] => MatchBinding::Link(single.clone()),
+                                    [single] => {
+                                        let mut binding = single.clone();
+                                        if pattern.reversed() {
+                                            std::mem::swap(
+                                                &mut binding.start_node,
+                                                &mut binding.end_node,
+                                            );
+                                        }
+                                        MatchBinding::Link(binding)
+                                    }
                                     hops => MatchBinding::Links(hops.to_vec()),
                                 });
                         }
@@ -218,13 +234,17 @@ impl Match {
     /// Resume this clause for one incoming row. Rebind input for each upstream
     /// row; a separate clause owns a separate relationship uniqueness scope.
     pub fn next(&mut self) -> PolarsResult<bool> {
-        let result = self.advance(None);
+        let result = self.advance(None, None);
         if result.is_err() {
             self.reset();
         }
         result
     }
-    fn advance(&mut self, reads: Option<&mut Reads<'_>>) -> PolarsResult<bool> {
+    fn advance(
+        &mut self,
+        mut reads: Option<&mut Reads<'_>>,
+        predicate: Option<&RowPredicate>,
+    ) -> PolarsResult<bool> {
         self.value = None;
         if self.finished {
             return Ok(false);
@@ -232,9 +252,23 @@ impl Match {
         if !self.started {
             self.begin()?;
         }
-        if !self.null_reference && self.patterns.advance(reads)? {
+        while !self.null_reference && self.patterns.advance(reads.as_deref_mut())? {
+            let row = self.bound_row();
+            if let Some(predicate) = predicate {
+                if let Some(reads) = reads.as_ref() {
+                    reads
+                        .resolver
+                        .source_context()
+                        .signal()
+                        .check()
+                        .map_err(|e| e.into_polars())?;
+                }
+                if !predicate.accepts(&row)? {
+                    continue;
+                }
+            }
             self.matched = true;
-            self.value = Some(self.bound_row());
+            self.value = Some(row);
             return Ok(true);
         }
         self.finished = true;
@@ -256,15 +290,43 @@ impl Match {
         resolver: &'a mut DataResolver,
         args: Option<&'a SourceArguments>,
     ) -> PolarsResult<ResolvedRows<'a>> {
+        self.run_filtered(resolver, args, None)
+    }
+
+    pub(super) fn run_filtered<'a>(
+        &self,
+        resolver: &'a mut DataResolver,
+        args: Option<&'a SourceArguments>,
+        expression: Option<&GDSExpr>,
+    ) -> PolarsResult<ResolvedRows<'a>> {
         let mut operation = self.clone();
         operation.input = self.input.clone();
         operation.begin()?;
-        operation.patterns.plan_reads()?;
+        let mut terms = BTreeMap::new();
+        let predicate = if let Some(expression) = expression {
+            let declarations = self.declarations()?;
+            let predicate = RowPredicate::prepare(expression, args, |name| {
+                matches!(declarations.get(name), Some(Kind::Node | Kind::Link))
+                    || matches!(
+                        self.input.get(name),
+                        Some(MatchBinding::Node(_) | MatchBinding::Link(_) | MatchBinding::Null)
+                    )
+            })?;
+            if !self.optional {
+                terms = predicate.terms();
+                terms.retain(|alias, _| !self.input.contains_key(alias));
+            }
+            Some(predicate)
+        } else {
+            None
+        };
+        operation.patterns.plan_reads(resolver, args, terms)?;
         if !operation.null_reference {
             operation.patterns.initialize_with_args(resolver, args)?;
         }
         Ok(ResolvedRows {
             operation,
+            predicate,
             reads: Reads { resolver, args },
         })
     }
@@ -383,8 +445,19 @@ impl Iterator for CorrelatedRows {
 
 /// A MATCH cursor that keeps the query context live for dependent reads.
 pub struct ResolvedRows<'a> {
+    predicate: Option<RowPredicate>,
     operation: Match,
     reads: Reads<'a>,
+}
+impl ResolvedRows<'_> {
+    /// Endpoint choice for an eligible resolver-backed pattern, indexed from zero.
+    pub fn traversal_plan(&self, index: usize) -> Option<TraversalPlan> {
+        self.operation
+            .patterns
+            .patterns()
+            .get(index)?
+            .traversal_plan
+    }
 }
 impl Iterator for ResolvedRows<'_> {
     type Item = PolarsResult<MatchRow>;
@@ -399,7 +472,10 @@ impl Iterator for ResolvedRows<'_> {
             .signal()
             .check()
             .map_err(|e| e.into_polars())
-            .and_then(|_| self.operation.advance(Some(&mut self.reads)));
+            .and_then(|_| {
+                self.operation
+                    .advance(Some(&mut self.reads), self.predicate.as_ref())
+            });
         match result {
             Ok(true) => Some(Ok(self.operation.value.take().expect("yielded row"))),
             Ok(false) => None,

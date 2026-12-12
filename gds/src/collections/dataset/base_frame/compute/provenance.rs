@@ -6,7 +6,10 @@ use super::super::{
     gql_match::MatchError,
     source_provider::{SourceError, SourceResult},
 };
-use super::{ColumnLineage, ColumnReference, Runner};
+use super::{
+    metadata::Dependencies, CellWriteTrace, ColumnLineage, ColumnReference, PropertyWriteTrace,
+    Runner, WriteSnapshot,
+};
 use crate::collections::dataframe::{col, pl::Series, GDSDataFrame, GDSExpr, GDSLazyFrame};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -45,6 +48,8 @@ pub struct RowProvenance {
     /// Evaluated inputs in order, including nulls. After regrouping, each
     /// position corresponds to one entry in groups rather than one source row.
     pub inputs: BTreeMap<String, Series>,
+    write_snapshot: Option<Arc<WriteSnapshot>>,
+    dependencies: Arc<Dependencies>,
     summary: Arc<RowSegment>,
     segments: Option<Vec<Arc<RowSegment>>>,
 }
@@ -165,12 +170,29 @@ pub struct LineageReport<'a> {
     pub rows: Vec<RowTrace<'a>>,
 }
 
-fn trace_cell<'a>(
+pub(super) fn trace_cell<'a>(
     name: &str,
     value: Series,
     lineage: &'a ColumnLineage,
     runtime: Option<&'a RowProvenance>,
 ) -> SourceResult<CellTrace<'a>> {
+    let bindings = trace_bindings(lineage, runtime)?;
+    Ok(CellTrace {
+        case_path: runtime
+            .and_then(|row| row.case_paths.get(name))
+            .map(Vec::as_slice)
+            .unwrap_or_default(),
+        inputs: runtime.and_then(|r| r.inputs.get(lineage.reducer_alias.as_ref()?)),
+        value,
+        lineage,
+        bindings,
+    })
+}
+
+fn trace_bindings<'a>(
+    lineage: &'a ColumnLineage,
+    runtime: Option<&'a RowProvenance>,
+) -> SourceResult<Vec<CellBindingTrace<'a>>> {
     let mut bindings = Vec::new();
     if let Some(runtime) = runtime {
         let mut indices = runtime
@@ -193,19 +215,61 @@ fn trace_cell<'a>(
             }
         }
     }
-    Ok(CellTrace {
-        case_path: runtime
-            .and_then(|row| row.case_paths.get(name))
+    Ok(bindings)
+}
+
+impl RowProvenance {
+    /// Trace a materialized LET column against the writers visible to that query.
+    /// Indices belong to the producing run, even when a later Runner loads this row.
+    pub fn trace_snapshot_writes(&self, column: &str) -> SourceResult<Vec<CellWriteTrace<'_>>> {
+        self.cell_writers(column, |binding, property| {
+            self.write_snapshot.as_ref()?.writer(binding, property)
+        })
+    }
+
+    pub(super) fn cell_writers<'a>(
+        &'a self,
+        column: &str,
+        writer: impl Fn(&'a RuntimeBinding, &str) -> Option<PropertyWriteTrace<'a>>,
+    ) -> SourceResult<Vec<CellWriteTrace<'a>>> {
+        let lineage = self
+            .columns
+            .get(column)
+            .ok_or_else(|| SourceError::Request(format!("unknown RETURN column '{column}'")))?;
+        let path = self
+            .case_paths
+            .get(column)
             .map(Vec::as_slice)
-            .unwrap_or_default(),
-        inputs: runtime.and_then(|r| r.inputs.get(lineage.reducer_alias.as_ref()?)),
-        value,
-        lineage,
-        bindings,
-    })
+            .unwrap_or_default();
+        let selected = self.dependencies.selected(column, path);
+        Ok(trace_bindings(lineage, Some(self))?
+            .into_iter()
+            .filter(|input| {
+                selected
+                    .as_ref()
+                    .is_none_or(|refs| refs.contains(input.reference))
+            })
+            .map(|input| CellWriteTrace {
+                writer: writer(input.binding, &input.reference.property),
+                input,
+            })
+            .collect())
+    }
 }
 
 impl<'a> CellBindingTrace<'a> {
+    /// Follow a LOAD property back to the producing LET's historical writers.
+    pub fn trace_source_writes(&self) -> SourceResult<Option<Vec<CellWriteTrace<'a>>>> {
+        let Some(row) = self.binding.source.as_deref() else {
+            return Ok(None);
+        };
+        let name = &self.reference.property;
+        if !row.columns.contains_key(name) {
+            return Ok(None);
+        }
+        row.trace_snapshot_writes(name).map(Some)
+    }
+
     /// Follow a projected property into the query that produced this binding.
     /// Physical inputs and provider-generated metadata have no inner RETURN.
     pub fn trace_source(&self) -> SourceResult<Option<CellTrace<'a>>> {
@@ -267,6 +331,8 @@ struct Slot {
 
 #[derive(Default)]
 pub(crate) struct Capture {
+    pub(super) write_snapshot: Option<Arc<WriteSnapshot>>,
+    dependencies: Arc<Dependencies>,
     slots: Vec<Slot>,
     branches: Vec<BranchCapture>,
     local_with: Vec<BTreeMap<String, String>>,
@@ -427,7 +493,7 @@ impl Capture {
 
     pub fn initialize(&mut self, tree: &AstNode) {
         let mut metadata = super::RunnerMetadata::default();
-        metadata.inspect(tree);
+        self.dependencies = Arc::new(metadata.inspect(tree));
         self.columns = Arc::new(metadata.info.returns);
         self.reserved.extend(self.columns.keys().cloned());
         for op in std::iter::successors(Some(tree), |n| n.children().next()) {
@@ -647,6 +713,8 @@ impl Capture {
         let mut rows = self.decode_rows(&frame, &self)?;
         for (index, row) in rows.iter_mut().enumerate() {
             row.columns = columns.clone();
+            row.write_snapshot = self.write_snapshot.clone();
+            row.dependencies = self.dependencies.clone();
             for (name, probe) in &cases {
                 row.case_paths
                     .insert(name.clone(), probe.path(&frame, index)?);
@@ -932,5 +1000,49 @@ impl Capture {
             }
         }
         Ok(rows)
+    }
+}
+
+impl Runner {
+    /// Walk captured property inputs depth first, starting at depth zero.
+    /// Preserve repeated contributions. Exceeding the total visit budget
+    /// returns an error instead of presenting a partial explanation.
+    pub fn walk_cell_writes(
+        &self,
+        row: usize,
+        column: &str,
+        max_visits: usize,
+    ) -> SourceResult<Vec<(usize, CellWriteTrace<'_>)>> {
+        let mut pending = Vec::new();
+        let mut path = Vec::new();
+        let mut inputs = self.trace_cell_writes(row, column)?;
+        let mut depth = 0;
+        loop {
+            if inputs.len() > max_visits - path.len() - pending.len() {
+                return Err(SourceError::Request(format!(
+                    "cell provenance exceeds {max_visits} visits"
+                )));
+            }
+            pending.extend(inputs.into_iter().rev().map(|input| (depth, input)));
+            let Some((level, trace)) = pending.pop() else {
+                return Ok(path);
+            };
+            // A writer's projected field belongs to its own LET snapshot.
+            // Without a local writer, a LOAD or virtual binding can still
+            // point to the query that produced the property.
+            inputs = if let Some(writer) = &trace.writer {
+                match (&writer.write.origin.input, writer.pointer.as_deref()) {
+                    (Some(input), Some(pointer)) => match (&input.source, input.column(pointer)) {
+                        (Some(source), Some(name)) => source.trace_snapshot_writes(name)?,
+                        _ => Vec::new(),
+                    },
+                    _ => Vec::new(),
+                }
+            } else {
+                trace.input.trace_source_writes()?.unwrap_or_default()
+            };
+            path.push((level, trace));
+            depth = level + 1;
+        }
     }
 }

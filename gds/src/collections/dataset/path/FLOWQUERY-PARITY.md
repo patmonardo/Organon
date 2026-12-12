@@ -57,12 +57,13 @@ the shared Node once. The usual Link cursor then resumes with the positive-hop
 alternatives. As in FlowQuery, the default `0..1` configuration denotes an
 ordinary single Link.
 
-Every traversed Link satisfies the Link constraints, and the named target's
-constraints apply at candidate endpoints. The eager FlowQuery source skips
-its property check and match-stack push below the minimum hop count. Rust
-checks and retains those prefix Links so the returned Path records the full
-walk. A cycle may be returned at a valid endpoint. The driver stops extending
-that segment once the endpoint revisits an earlier Node in the same namespace.
+Link property checks now begin at the minimum hop count in both eager
+and provider traversal. This changes the earlier Rust behavior for ranges
+with minimum greater than one. Type, graph and uniqueness checks apply on
+every hop. FlowQuery skips its match-stack push below the minimum. Oculus
+keeps those prefix Links as evidence for the full walk. A cycle may be
+returned at a valid endpoint. The driver stops extending that segment once
+the endpoint revisits an earlier Node in the same namespace.
 
 Use `Hops { min: 2, max: -1 }` for an open-ended range. The same cursor
 continues until it exhausts the eligible Links or reaches a cycle. The Rust
@@ -80,6 +81,13 @@ cargo test -p gds --lib bounded_variable_hops_keep_parallel_paths_and_resume_at_
 
 NodeData.find now advances the inherited Data scan position, matching FQ
 Data's behavior when find and next are mixed. LinkData already does so.
+
+## Live WHERE
+
+`Path::matches_where` adds an execution-scoped scalar condition to a live
+MATCH. The [provider rules](../base_frame/FLOWQUERY-SOURCE-PARITY.md#where-on-live-match-rows)
+describe eligible Node terms and the final Polars check. OPTIONAL MATCH
+preserves an incoming row when no complete candidate satisfies the condition.
 
 ## Managed Object Frames
 
@@ -126,10 +134,13 @@ pairs of distinct Links and excludes both self-pairs.
   remain separate.
 - Full NodeReference/LinkReference chain elements, mutable AST ownership and
   PatternExpression. Repeated identifiers cover only the binding constraint.
-- Provider lookup and expansion during traversal, including batching across
-  candidates while preserving per-row provenance. The current resolver
-  materializes a table for each dependent read.
-- Provider-dependent traversal reversal and selectivity planning in FQ Pattern.
+- [Fixed-hop provider reads](../base_frame/FLOWQUERY-SOURCE-PARITY.md#fixed-hop-provider-reads)
+  batch starting Nodes and [deeper hops](../base_frame/FLOWQUERY-SOURCE-PARITY.md#batching-deeper-hops)
+  with filtered destination prefetch. [Variable-length reads](../base_frame/FLOWQUERY-SOURCE-PARITY.md#variable-length-provider-reads)
+  suspend independent provider cursors. Cross-branch batching remains open.
+- [Endpoint planning](../base_frame/FLOWQUERY-SOURCE-PARITY.md#endpoint-planning)
+  covers pinned identities, supported static Node equalities and provider
+  estimates. Ranking bound Node references remains open.
 - Multi-graph catalog management and write clauses.
 
 Upstream MIT attribution: `../node/FLOWQUERY-LICENSE`.

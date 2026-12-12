@@ -325,3 +325,125 @@ fn success_rebinds_once_and_rejects_reapplying_a_completed_or_drained_set() {
     assert!(drained.apply_to(&mut graph).is_err());
     assert_eq!(graph.nodes().row_count(), 1);
 }
+
+#[test]
+fn transaction_reads_token_analysis_before_publication_and_rebinds_once() {
+    let mut graph = KnowledgeGraph::empty().unwrap();
+    let original = graph.sources();
+    let mut writes = WriteSet::default();
+    let token = writes.new_ref();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let calls = seen.clone();
+    writes.bind(&token, move |id| calls.lock().unwrap().push(id));
+    writes
+        .add(json!({"op":"createNode","ref":token,"label":"Token","properties":{"text":"ran"}}))
+        .unwrap();
+    let mut tx = writes.begin_on(&mut graph).unwrap();
+    let tokens = gql_return!(matching(node("t").with_label("Token"), []); t.id as id);
+    let first = tx.read(tokens, None).unwrap();
+    let token_id = first
+        .get_column("id")
+        .unwrap()
+        .str()
+        .unwrap()
+        .get(0)
+        .unwrap()
+        .to_owned();
+    assert_eq!(tx.flush().unwrap().ids[&token], token_id);
+    assert!(seen.lock().unwrap().is_empty());
+    let lemma = tx.new_ref();
+    let analysis = tx.new_ref();
+    tx.add(json!({"op":"mergeNode","ref":lemma,"label":"Lemma","key":{"text":"run"}}))
+        .unwrap();
+    tx.add(json!({"op":"createRelationship","ref":analysis,"type":"HAS_LEMMA","start":token,"end":lemma,"properties":{"origin":token}})).unwrap();
+    let pattern = matching(
+        node("t").with_label("Token"),
+        [outgoing("r", node("m").with_label("Lemma")).with_type("HAS_LEMMA")],
+    );
+    let query = gql_return!(pattern; t.text as form, m.text as lemma, r.origin as origin);
+    let staged = tx.read(query.clone(), None).unwrap();
+    assert_eq!(staged.row_count(), 1);
+    assert_eq!(
+        staged.get_column("origin").unwrap().str().unwrap().get(0),
+        Some(token_id.as_str())
+    );
+    assert_eq!(
+        staged.get_column("lemma").unwrap().str().unwrap().get(0),
+        Some("run")
+    );
+    assert_eq!(original.nodes.scan().collect().unwrap().height(), 0);
+    assert!(seen.lock().unwrap().is_empty());
+    tx.add(
+        json!({"op":"setProperties","target":token,"label":"Token","properties":{"text":"runs"}}),
+    )
+    .unwrap();
+    let result = tx.commit().unwrap();
+    assert_eq!(result.stats["nodesCreated"], 2.0);
+    assert_eq!(result.stats["relationshipsCreated"], 1.0);
+    assert_eq!(result.changes[2]["properties"]["origin"], token);
+    assert_eq!(*seen.lock().unwrap(), [json!(token_id)]);
+    assert_eq!(writes.pending(), 0);
+    assert!(writes.sent && writes.committed);
+    let published = Statement::new(query, graph.sources())
+        .run(None, None)
+        .unwrap();
+    assert_eq!(
+        published.get_column("form").unwrap().str().unwrap().get(0),
+        Some("runs")
+    );
+    assert_eq!(
+        staged.get_column("form").unwrap().str().unwrap().get(0),
+        Some("ran")
+    );
+    assert_eq!(original.nodes.scan().collect().unwrap().height(), 0);
+}
+
+#[test]
+fn rollback_restores_collector_and_graph_after_a_successful_flush() {
+    for failure in ["read", "write", "cancel", "explicit", "drop", "duplicate"] {
+        let mut graph = KnowledgeGraph::empty().unwrap();
+        let mut writes = WriteSet::default();
+        let token = writes.new_ref();
+        writes
+            .add(json!({"op":"createNode","ref":token,"label":"Token"}))
+            .unwrap();
+        let mut tx = writes.begin_on(&mut graph).unwrap();
+        assert_eq!(tx.flush().unwrap().stats["nodesCreated"], 1.0);
+        let lemma = tx.new_ref();
+        tx.add(json!({"op":"createNode","ref":lemma,"label":"Lemma"}))
+            .unwrap();
+        match failure {
+            "read" => {
+                let invalid = gql_return!(matching(node("t"), []); t.missing as missing);
+                assert!(tx.read(invalid, None).is_err());
+                assert!(tx.commit().is_err());
+            }
+            "write" => {
+                tx.add(json!({"op":"createRelationship","ref":"$3","type":"HAS_LEMMA","start":token,"end":"unknown"})).unwrap();
+                assert!(tx.commit().is_err());
+            }
+            "cancel" => {
+                tx.signal().cancel();
+                assert!(matches!(tx.commit(), Err(SourceError::Cancelled)));
+            }
+            "explicit" => tx.rollback(),
+            "drop" => drop(tx),
+            "duplicate" => {
+                tx.add(json!({"op":"createNode","ref":token,"label":"Token"}))
+                    .unwrap();
+                assert!(tx.flush().is_err());
+                assert!(tx.commit().is_err());
+            }
+            _ => unreachable!(),
+        }
+        assert_eq!(graph.nodes().row_count(), 0);
+        assert_eq!(graph.links().row_count(), 0);
+        assert_eq!(writes.pending(), 1);
+        assert_eq!(writes.changes().len(), 1);
+        assert!(writes.ids().is_empty() && writes.stats().is_empty());
+        assert!(!writes.sent && !writes.committed);
+        assert_eq!(writes.new_ref(), lemma);
+        writes.apply_to(&mut graph).unwrap();
+        assert_eq!(graph.nodes().row_count(), 1);
+    }
+}

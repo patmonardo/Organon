@@ -1315,6 +1315,7 @@ dependencies = [
  "dyn-clone",
  "either",
  "flate2",
+ "hashlink",
  "hdrhistogram",
  "lazy_static",
  "log",

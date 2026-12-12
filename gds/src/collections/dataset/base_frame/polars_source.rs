@@ -3,7 +3,7 @@
 //! provider therefore does not advertise incremental streaming or writes.
 
 use super::{graph_source::GraphSources, source_access, source_provider::*};
-use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame};
+use crate::collections::dataframe::{pl::SchemaRef, GDSDataFrame, GDSLazyFrame};
 use std::sync::Arc;
 
 pub struct PolarsSourceProvider {
@@ -117,6 +117,19 @@ impl NodeSourceProvider for PolarsSourceProvider {
     }
 }
 impl LinkSourceProvider for PolarsSourceProvider {
+    fn link_schema(&self) -> SourceResult<Option<SchemaRef>> {
+        let schema = self.sources.links.scan().collect_schema()?;
+        if self.graph && schema.get("kind").is_none() {
+            return Err(SourceError::Response("graph Link lacks kind".into()));
+        }
+        Ok(Some(schema))
+    }
+
+    fn expansion_preserves_scan_order(&self) -> bool {
+        // Expansion filters the same lazy scan without grouping by ID.
+        true
+    }
+
     fn capabilities(&self) -> LinkSourceCapabilities {
         LinkSourceCapabilities {
             base: self.base(),

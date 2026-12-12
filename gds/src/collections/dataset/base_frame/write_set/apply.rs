@@ -9,59 +9,349 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value};
 
-use super::{canonical_key, WriteResponse, WriteResult, WriteSet};
+use super::{canonical_key, replace_refs, WriteResponse, WriteResult, WriteSet};
 use crate::collections::dataframe::{
     col, lit,
     pl::{AnyValue, DataFrame, DataType, NamedFrom, Series},
     when, GDSDataFrame, GDSExpr, GDSLazyFrame,
 };
 use crate::collections::dataset::base_frame::{
+    gql_ir::{AstNode, BindingKind},
     kg::KnowledgeGraph,
-    source_provider::{SourceError, SourceResult},
+    source_provider::{CancellationToken, SourceArguments, SourceError, SourceResult},
+    statement::Statement,
 };
 use crate::collections::dataset::node::object::property_equality;
+
+/// How a successful operation reached a graph element. A matched MERGE
+/// can also apply onMatch properties, or leave the element unchanged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WriteAction {
+    Created,
+    Matched,
+    Updated,
+}
+
+pub(in crate::collections::dataset::base_frame) type WriteTargets =
+    BTreeMap<BindingKind, BTreeMap<String, TargetHistory>>;
+
+#[derive(Default)]
+pub(in crate::collections::dataset::base_frame) struct TargetHistory {
+    pub writes: Vec<(usize, WriteAction)>,
+    pub properties: BTreeMap<String, PropertyOrigin>,
+}
+
+#[derive(Clone, Copy)]
+pub(in crate::collections::dataset::base_frame) struct PropertyOrigin {
+    pub index: usize,
+    pub action: WriteAction,
+    pub section: Option<&'static str>,
+    pub cleared: bool,
+}
+
+impl TargetHistory {
+    // Inspect the schema immediately after application. A later operation can
+    // add a column that an earlier replacement could not have cleared.
+    fn record(
+        &mut self,
+        index: usize,
+        action: WriteAction,
+        change: &Value,
+        frame: &GDSDataFrame,
+        link: bool,
+    ) {
+        self.writes.push((index, action));
+        let op = change["op"].as_str().expect("validated write operation");
+        if op == "replaceProperties" {
+            for name in frame.column_names() {
+                if !metadata(&name, link) {
+                    self.properties.insert(
+                        name,
+                        PropertyOrigin {
+                            index,
+                            action,
+                            section: None,
+                            cleared: true,
+                        },
+                    );
+                }
+            }
+        }
+        // Same precedence as Batch::apply. Temporary ID resolution preserves
+        // map keys and the distinction between a scalar and null.
+        let sections: &[&'static str] = match (op, action) {
+            (_, WriteAction::Matched) => &["onMatch"],
+            ("mergeNode" | "mergeRelationship", WriteAction::Created) => &["key", "onCreate"],
+            ("createNode" | "createRelationship" | "setProperties" | "replaceProperties", _) => {
+                &["properties"]
+            }
+            _ => &[],
+        };
+        for &section in sections {
+            if let Some(fields) = change.get(section).and_then(Value::as_object) {
+                for (name, value) in fields {
+                    if value.is_null() && action == WriteAction::Created {
+                        // A null onCreate can suppress a key before insertion.
+                        self.properties.remove(name);
+                        continue;
+                    }
+                    if value.is_null() && frame.dataframe().column(name).is_err() {
+                        continue;
+                    }
+                    self.properties.insert(
+                        name.clone(),
+                        PropertyOrigin {
+                            index,
+                            action,
+                            section: Some(section),
+                            cleared: value.is_null(),
+                        },
+                    );
+                }
+            }
+        }
+    }
+}
 
 impl WriteSet {
     /// Atomically publish one complete batch to an in-memory graph. This is
     /// not a disk commit or a Runner-managed provider transaction. On error,
     /// the graph, pending changes, counters and ID bindings remain unchanged.
     pub fn apply_to(&mut self, graph: &mut KnowledgeGraph) -> SourceResult<WriteResult> {
+        self.begin_on(graph)?.commit()
+    }
+
+    /// Stage one or more batches on a private copy of the graph Frames.
+    /// An explicit rollback or dropping the transaction restores the collector.
+    pub fn begin_on<'a>(
+        &'a mut self,
+        graph: &'a mut KnowledgeGraph,
+    ) -> SourceResult<FrameTransaction<'a>> {
         if self.sent
             || self.committed
             || self.pending.len() != self.changes.len()
             || !self.ids.is_empty()
             || !self.stats.is_empty()
         {
-            return Err(request("apply_to requires a fresh, undrained WriteSet"));
+            return Err(request("Frame writes require a fresh, undrained WriteSet"));
         }
         if self.backend.is_some() || !self.routes.is_empty() {
             return Err(SourceError::Unsupported(
-                "apply_to takes an explicit graph; backend-routed writes require a provider executor".into(),
+                "Frame writes take an explicit graph; backend-routed writes require a provider executor".into(),
             ));
         }
-        if self.pending.is_empty() {
-            return Ok(self.result());
-        }
-
-        let mut batch = Batch {
+        let batch = Batch {
             nodes: graph.nodes().clone(),
             links: graph.links().clone(),
             response: WriteResponse::default(),
             deleted: BTreeSet::new(),
         };
-        batch.check_namespaces()?;
-        for change in &self.pending {
-            batch.apply(change)?;
+        Ok(FrameTransaction {
+            initial_len: self.pending.len(),
+            initial_next: self.next,
+            writes: self,
+            graph,
+            batch,
+            staged: None,
+            flushed: 0,
+            failed: false,
+            signal: CancellationToken::default(),
+            program_refs: BTreeSet::new(),
+            targets: None,
+        })
+    }
+}
+
+/// In-memory counterpart of FlowQuery flushWrites, commitWrites and
+/// rollbackWrites. Only commit publishes the staged graph and ID callbacks.
+#[must_use = "dropping an uncommitted Frame transaction rolls it back"]
+pub struct FrameTransaction<'a> {
+    writes: &'a mut WriteSet,
+    graph: &'a mut KnowledgeGraph,
+    initial_len: usize,
+    initial_next: u64,
+    batch: Batch,
+    staged: Option<KnowledgeGraph>,
+    flushed: usize,
+    failed: bool,
+    signal: CancellationToken,
+    program_refs: BTreeSet<String>,
+    targets: Option<WriteTargets>,
+}
+
+impl FrameTransaction<'_> {
+    pub(in crate::collections::dataset::base_frame) fn for_runner(
+        mut self,
+        signal: CancellationToken,
+        capture: bool,
+    ) -> Self {
+        self.targets = capture.then(WriteTargets::default);
+        self.signal = signal;
+        self
+    }
+
+    pub(in crate::collections::dataset::base_frame) fn snapshot(
+        &mut self,
+    ) -> SourceResult<&KnowledgeGraph> {
+        self.flush()?;
+        Ok(self.staged.as_ref().unwrap_or(self.graph))
+    }
+
+    /// Only the prefix visible in the last validated graph snapshot.
+    pub(in crate::collections::dataset::base_frame) fn captured_writes(
+        &self,
+    ) -> Option<(&WriteTargets, &[Value])> {
+        Some((
+            self.targets.as_ref()?,
+            &self.writes.changes()[..self.flushed],
+        ))
+    }
+
+    pub fn signal(&self) -> CancellationToken {
+        self.signal.clone()
+    }
+
+    fn check(&self) -> SourceResult<()> {
+        self.signal.check()?;
+        if self.failed {
+            return Err(request("cannot continue a failed Frame transaction"));
         }
-        // Constructors rebuild the ID and endpoint indexes for this snapshot.
-        let updated = KnowledgeGraph::new(batch.nodes, batch.links)
-            .map_err(|error| request(error.to_string()))?;
-        *graph = updated;
-        self.pending.clear();
-        self.sent = true;
-        self.committed = true; // Published in RAM, not persisted to disk.
-        self.absorb(batch.response);
-        Ok(self.result())
+        Ok(())
+    }
+
+    pub fn new_ref(&mut self) -> String {
+        self.writes.new_ref()
+    }
+
+    /// Program operations declare their own temporary references instead
+    /// of calling new_ref on the transaction at construction time.
+    pub(in crate::collections::dataset::base_frame) fn add_program_change(
+        &mut self,
+        change: Value,
+    ) -> SourceResult<()> {
+        if let Some(reference) = change
+            .get("ref")
+            .and_then(Value::as_str)
+            .filter(|r| r.starts_with('$'))
+        {
+            self.program_refs.insert(reference.to_owned());
+        }
+        self.add(change)
+    }
+
+    pub fn add(&mut self, change: Value) -> SourceResult<()> {
+        self.check()?;
+        let result = self.writes.add(change);
+        self.failed = result.is_err();
+        result
+    }
+
+    /// Validate only the unsent suffix, retaining earlier IDs and counters.
+    /// A failed flush makes the transaction ineligible for commit.
+    pub fn flush(&mut self) -> SourceResult<&WriteResponse> {
+        self.check()?;
+        if self.flushed == self.writes.pending.len() {
+            return Ok(&self.batch.response);
+        }
+        self.failed = true;
+        if self.flushed == 0 {
+            self.batch.check_namespaces()?;
+        }
+        // Only references resolved by *previous* flushes are substituted
+        // recursively. Within this batch the operation resolves endpoints.
+        let prior = (self.flushed != 0).then(|| {
+            let mut refs = self.writes.refs();
+            refs.extend(self.program_refs.iter().cloned());
+            (refs, self.batch.response.ids.clone())
+        });
+        for (index, change) in self.writes.pending.iter().enumerate().skip(self.flushed) {
+            self.signal.check()?;
+            let target = if let Some((refs, ids)) = &prior {
+                let mut resolved = change.clone();
+                if let Some(fields) = resolved.as_object_mut() {
+                    for (key, value) in fields {
+                        // A declaration must reach Batch::bind unchanged so
+                        // duplicate temporary identities are still rejected.
+                        if key != "ref" {
+                            replace_refs(value, ids, refs);
+                        }
+                    }
+                }
+                self.batch.apply(&resolved)?
+            } else {
+                self.batch.apply(change)?
+            };
+            if let (Some(targets), Some((kind, id, action))) = (&mut self.targets, target) {
+                let link = kind == BindingKind::Link;
+                let frame = if link {
+                    &self.batch.links
+                } else {
+                    &self.batch.nodes
+                };
+                targets
+                    .entry(kind)
+                    .or_default()
+                    .entry(id)
+                    .or_default()
+                    .record(index, action, change, frame, link);
+            }
+        }
+        self.staged = Some(
+            KnowledgeGraph::new(self.batch.nodes.clone(), self.batch.links.clone())
+                .map_err(|error| request(error.to_string()))?,
+        );
+        self.signal.check()?;
+        self.flushed = self.writes.pending.len();
+        self.failed = false;
+        Ok(&self.batch.response)
+    }
+
+    /// Run a fresh Statement against the latest validated Frames. A read
+    /// error aborts the transaction even if the caller handles the error.
+    pub fn read(
+        &mut self,
+        query: AstNode,
+        args: Option<&SourceArguments>,
+    ) -> SourceResult<GDSDataFrame> {
+        let sources = self.snapshot()?.sources();
+        let result = Statement::new(query, sources).run(args, Some(&self.signal));
+        self.failed = result.is_err();
+        result
+    }
+
+    pub fn commit(self) -> SourceResult<WriteResult> {
+        Ok(self.commit_with_targets()?.0)
+    }
+
+    pub(in crate::collections::dataset::base_frame) fn commit_with_targets(
+        mut self,
+    ) -> SourceResult<(WriteResult, WriteTargets)> {
+        self.flush()?;
+        self.signal.check()?;
+        if let Some(updated) = self.staged.take() {
+            *self.graph = updated;
+            self.writes.pending.clear();
+            self.writes.sent = true;
+            self.writes.committed = true;
+            self.writes.absorb(std::mem::take(&mut self.batch.response));
+        }
+        Ok((
+            self.writes.result(),
+            self.targets.take().unwrap_or_default(),
+        ))
+    }
+
+    /// Discard private Frames and changes added since begin_on.
+    pub fn rollback(self) {}
+}
+
+impl Drop for FrameTransaction<'_> {
+    fn drop(&mut self) {
+        if !self.writes.committed {
+            self.writes.pending.truncate(self.initial_len);
+            self.writes.changes.truncate(self.initial_len);
+            self.writes.next = self.initial_next;
+        }
     }
 }
 
@@ -135,7 +425,10 @@ impl Batch {
         Ok(())
     }
 
-    fn apply(&mut self, change: &Value) -> SourceResult<()> {
+    fn apply(
+        &mut self,
+        change: &Value,
+    ) -> SourceResult<Option<(BindingKind, String, WriteAction)>> {
         for field in ["graphName", "startGraph", "endGraph"] {
             if let Some(value) = change.get(field).filter(|v| !v.is_null()) {
                 if value.as_str() != Some("default") {
@@ -159,7 +452,8 @@ impl Batch {
                         let props = properties(change, "onMatch")?;
                         set_properties(&mut self.nodes, &id, &props, false, false)?;
                         self.count("propertiesSet", props.len());
-                        return self.bind(change, &id);
+                        self.bind(change, &id)?;
+                        return Ok(Some((BindingKind::Node, id, WriteAction::Matched)));
                     }
                 }
                 let mut props = if merge {
@@ -186,7 +480,8 @@ impl Batch {
                 append(&mut self.nodes, row)?;
                 self.count("nodesCreated", 1);
                 self.count("propertiesSet", props.len());
-                self.bind(change, &id)
+                self.bind(change, &id)?;
+                Ok(Some((BindingKind::Node, id, WriteAction::Created)))
             }
             "createRelationship" | "mergeRelationship" => {
                 let source = self.resolve(required(change, "start")?)?;
@@ -207,7 +502,8 @@ impl Batch {
                         let props = properties(change, "onMatch")?;
                         set_properties(&mut self.links, &id, &props, false, true)?;
                         self.count("propertiesSet", props.len());
-                        return self.bind(change, &id);
+                        self.bind(change, &id)?;
+                        return Ok(Some((BindingKind::Link, id, WriteAction::Matched)));
                     }
                 }
                 let mut props = if merge {
@@ -236,7 +532,8 @@ impl Batch {
                 append(&mut self.links, row)?;
                 self.count("relationshipsCreated", 1);
                 self.count("propertiesSet", props.len());
-                self.bind(change, &id)
+                self.bind(change, &id)?;
+                Ok(Some((BindingKind::Link, id, WriteAction::Created)))
             }
             "setProperties" | "replaceProperties" => {
                 let link = change.get("type").is_some() && change.get("label").is_none();
@@ -255,7 +552,12 @@ impl Batch {
                     link,
                 )?;
                 self.count("propertiesSet", props.len());
-                Ok(())
+                let kind = if link {
+                    BindingKind::Link
+                } else {
+                    BindingKind::Node
+                };
+                Ok(Some((kind, id, WriteAction::Updated)))
             }
             "addLabels" | "removeLabels" => {
                 let id = self.target(change, false)?;
@@ -278,7 +580,7 @@ impl Batch {
                 let value = label_series(&name, &current, self.nodes.get_column(&name)?.dtype())?;
                 replace_column_value(&mut self.nodes, &id, &name, value)?;
                 self.count(if add { "labelsAdded" } else { "labelsRemoved" }, count);
-                Ok(())
+                Ok(Some((BindingKind::Node, id, WriteAction::Updated)))
             }
             "deleteNode" | "deleteRelationship" => {
                 let link = text(change, "op")? == "deleteRelationship";
@@ -289,7 +591,7 @@ impl Batch {
                     canonical_key(raw)
                 };
                 if self.deleted.contains(&(link, resolved.clone())) {
-                    return Ok(());
+                    return Ok(None);
                 }
                 let id = self.target(change, link)?;
                 if link {
@@ -317,7 +619,7 @@ impl Batch {
                     self.count("nodesDeleted", 1);
                 }
                 self.deleted.insert((link, resolved));
-                Ok(())
+                Ok(None)
             }
             operation => Err(SourceError::Unsupported(format!(
                 "graph write operation {operation}"

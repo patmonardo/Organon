@@ -2,11 +2,14 @@
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 //! TS generators become an explicit Rust cursor, as in Node and Link.
 
+mod batch;
 mod deferred;
+mod range;
 use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
 use crate::collections::dataframe::GDSExpr;
 use crate::collections::dataset::base_frame::{
-    data_resolver::DataResolver, source_provider::SourceArguments,
+    data_resolver::{DataResolver, TraversalPlan, TraversalStart},
+    source_provider::SourceArguments,
 };
 use crate::collections::dataset::{
     base_frame::{ast_node::AstNode, graph_source::GraphSources},
@@ -14,7 +17,7 @@ use crate::collections::dataset::{
     node::{component::Node, data::NodeData, object::NodeRecord},
 };
 pub(super) use deferred::Reads;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Clone)]
 pub enum PatternElement {
@@ -49,6 +52,7 @@ pub(crate) fn error(message: impl Into<String>) -> PolarsError {
 struct Hop {
     anchor: NodeRecord,
     candidate: Option<HopCandidate>,
+    provider: Option<range::Level>,
 }
 
 struct HopCandidate {
@@ -61,12 +65,16 @@ struct Segment {
     hops: Vec<Hop>,
     intermediate: Option<NodeData>,
     target: Option<(String, String)>,
+    batch: Option<batch::Siblings>,
 }
 
 pub struct Pattern {
     identifier: Option<String>,
     chain: Vec<PatternElement>,
+    pub(super) traversal_plan: Option<TraversalPlan>,
     deferred: BTreeMap<usize, PatternElement>,
+    provider_elements: BTreeSet<usize>,
+    pending_starts: VecDeque<NodeRecord>,
     scope: LinkScope,
     value: Option<PatternValue>,
     depth: usize,
@@ -98,7 +106,10 @@ impl Pattern {
         Self {
             identifier: None,
             chain: Vec::new(),
+            traversal_plan: None,
             deferred: BTreeMap::new(),
+            provider_elements: BTreeSet::new(),
+            pending_starts: VecDeque::new(),
             scope: LinkScope::default(),
             value: None,
             depth: 0,
@@ -232,7 +243,7 @@ impl Pattern {
         args: Option<&SourceArguments>,
     ) -> PolarsResult<()> {
         for index in 0..self.chain.len() {
-            if !self.deferred.contains_key(&index) {
+            if !self.deferred.contains_key(&index) && !self.provider_elements.contains(&index) {
                 self.resolve_element(index, resolver, args)?;
             }
         }
@@ -249,7 +260,14 @@ impl Pattern {
         let (element, after) = rest.split_first_mut().expect("chain index");
         match element {
             PatternElement::Node(node) => {
-                node.set_resolved_data(resolver.resolve_node(Some(node), args)?)
+                let data = if index == 0
+                    && (self.provider_elements.contains(&1) || !node.where_terms.is_empty())
+                {
+                    resolver.resolve_start(node, args)?
+                } else {
+                    resolver.resolve_node(Some(node), args)?
+                };
+                node.set_resolved_data(data)
             }
             PatternElement::Link(link) => {
                 let left = match before.last() {
@@ -335,6 +353,60 @@ impl Pattern {
         }
     }
 
+    // Use the execution chain so reversed walks prefetch the physical
+    // destination. Keep the anchor buffer separately borrowable.
+    fn provider_hop(chain: &[PatternElement], depth: usize) -> (&Link, &Node) {
+        let offset = 2 * depth + 1;
+        match (&chain[offset], &chain[offset + 1]) {
+            (PatternElement::Link(link), PatternElement::Node(target)) => (link, target),
+            _ => unreachable!("verified alternating chain"),
+        }
+    }
+
+    fn fixed_provider(&self, depth: usize) -> bool {
+        self.provider_elements.contains(&(depth * 2 + 1))
+            && !Self::provider_hop(&self.chain, depth).0.hops().multi()
+    }
+
+    fn next_start(&mut self, reads: Option<&mut Reads<'_>>) -> PolarsResult<bool> {
+        if !self.fixed_provider(0) {
+            while self.node_mut(0).next()? {
+                if self.accepts_binding(0)? {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
+        }
+        // Buffer occurrences, not just IDs. The Link index can then replay
+        // each anchor in traversal order even if the provider reorders rows.
+        if self.pending_starts.is_empty() {
+            let reads = reads.expect("provider hop planned with a live resolver");
+            let limit = reads.resolver.source_context().max_batch_size();
+            while self.pending_starts.len() < limit && self.node_mut(0).next()? {
+                if self.accepts_binding(0)? {
+                    let anchor = self.node(0).value().expect("bound source").clone();
+                    self.pending_starts.push_back(anchor);
+                }
+            }
+            if self.pending_starts.is_empty() {
+                return Ok(false);
+            }
+            let (link, target) = Self::provider_hop(&self.chain, 0);
+            let (links, nodes) = reads.resolver.expand_hop(
+                self.pending_starts.make_contiguous(),
+                link,
+                target,
+                0,
+                reads.args,
+            )?;
+            self.link_mut(0).set_resolved_data(Some(links));
+            self.node_mut(2).set_resolved_data(nodes);
+        }
+        let anchor = self.pending_starts.pop_front();
+        self.node_mut(0).set_value(anchor);
+        Ok(true)
+    }
+
     fn start_segment(
         &mut self,
         depth: usize,
@@ -345,8 +417,34 @@ impl Pattern {
         }
         let source = self.node(depth * 2).clone();
         let anchor = source.value().expect("bound source").clone();
+        let provider = self.fixed_provider(depth);
+        if provider
+            && self.fixed_provider(depth + 1)
+            && reads
+                .as_ref()
+                .is_some_and(|r| r.resolver.source_context().max_batch_size() > 1)
+        {
+            self.segments[depth].batch = Some(batch::Siblings::default());
+        }
+        if depth > 0 && provider && self.segments[depth - 1].batch.is_none() {
+            let reads = reads
+                .as_deref_mut()
+                .expect("provider hop planned with a live resolver");
+            let (link, target) = Self::provider_hop(&self.chain, depth);
+            let (links, nodes) = reads.resolver.expand_hop(
+                std::slice::from_ref(&anchor),
+                link,
+                target,
+                0,
+                reads.args,
+            )?;
+            self.link_mut(depth).set_resolved_data(Some(links));
+            self.node_mut((depth + 1) * 2).set_resolved_data(nodes);
+        }
         // A dependent source can have a different candidate table on re-entry.
-        if self.link_mut(depth).hops().multi()
+        let live_range = self.provider_elements.contains(&(depth * 2 + 1)) && !provider;
+        if !live_range
+            && self.link_mut(depth).hops().multi()
             && (self.segments[depth].intermediate.is_none()
                 || self.deferred.contains_key(&(depth * 2)))
         {
@@ -357,7 +455,19 @@ impl Pattern {
         link.set_source(Some(source));
         // The default 0..1 configuration is FlowQuery's ordinary single Link.
         let bounds = *link.hops();
-        if bounds.multi() && bounds.min == 0 && self.read_dependent((depth + 1) * 2, reads)? {
+        if bounds.multi()
+            && bounds.min == 0
+            && self.read_dependent((depth + 1) * 2, reads.as_deref_mut())?
+        {
+            if live_range {
+                let reads = reads.expect("live range");
+                let nodes = reads.resolver.lookup_anchor(
+                    anchor.id()?.to_owned(),
+                    self.node(depth * 2).graph(),
+                    reads.args,
+                )?;
+                self.node_mut((depth + 1) * 2).set_resolved_data(nodes);
+            }
             self.segments[depth].target =
                 Some((anchor.id()?.to_owned(), anchor.namespace().to_owned()));
             self.node_mut((depth + 1) * 2).reset();
@@ -365,6 +475,7 @@ impl Pattern {
         self.segments[depth].hops.push(Hop {
             anchor,
             candidate: None,
+            provider: None,
         });
         Ok(())
     }
@@ -382,12 +493,16 @@ impl Pattern {
 
     // Resume the depth-first walk for one relationship pattern. The target
     // Node's constraints apply only at a yielded endpoint, not on descent.
-    fn advance_segment(&mut self, depth: usize) -> PolarsResult<Option<(String, String)>> {
+    fn advance_segment(
+        &mut self,
+        depth: usize,
+        mut reads: Option<&mut Reads<'_>>,
+    ) -> PolarsResult<Option<(String, String)>> {
         let bounds = *self.link_mut(depth).hops();
         while let Some(hop) = self.segments[depth].hops.len().checked_sub(1) {
             if let Some(candidate) = &self.segments[depth].hops[hop].candidate {
                 let (id, origin) = candidate.endpoint.clone();
-                if bounds.max == -1 || hop + 1 < bounds.max as usize {
+                if bounds.can_extend(hop) {
                     let mut cycle = false;
                     for frame in &self.segments[depth].hops {
                         if frame.anchor.namespace() == origin && frame.anchor.id()? == id {
@@ -397,8 +512,10 @@ impl Pattern {
                     }
                     if !cycle {
                         let segment = &mut self.segments[depth];
-                        let intermediate =
-                            segment.intermediate.as_mut().expect("bound source data");
+                        let intermediate = match &mut segment.hops[hop].provider {
+                            Some(level) => &mut level.nodes,
+                            None => segment.intermediate.as_mut().expect("bound source data"),
+                        };
                         if let Some(anchor) = intermediate.lookup(&id, &origin) {
                             let link = self.link_mut(depth);
                             link.bind_hop_end(Some(anchor.clone()));
@@ -406,6 +523,7 @@ impl Pattern {
                             self.segments[depth].hops.push(Hop {
                                 anchor,
                                 candidate: None,
+                                provider: None,
                             });
                             continue;
                         }
@@ -415,9 +533,20 @@ impl Pattern {
             }
 
             let anchor = self.segments[depth].hops[hop].anchor.clone();
-            let link = self.link_mut(depth);
             let id = anchor.id()?;
-            if let Some(record) = link.find_candidate(id, hop, Some(anchor.namespace()))? {
+            let record = if bounds.multi() && self.provider_elements.contains(&(depth * 2 + 1)) {
+                self.range_candidate(
+                    depth,
+                    hop,
+                    &anchor,
+                    reads.as_deref_mut().expect("live range"),
+                )?
+            } else {
+                self.link_mut(depth)
+                    .find_candidate(id, hop, Some(anchor.namespace()))?
+            };
+            if let Some(record) = record {
+                let link = self.link_mut(depth);
                 if let Some(claim) = link.claim(&record) {
                     let direction = link.direction();
                     let endpoint = (
@@ -430,7 +559,7 @@ impl Pattern {
                         endpoint: endpoint.clone(),
                         claim,
                     });
-                    if hop + 1 >= bounds.min {
+                    if bounds.reaches_minimum(hop) {
                         return Ok(Some(endpoint));
                     }
                 }
@@ -439,10 +568,46 @@ impl Pattern {
 
             self.segments[depth].hops.pop();
             if hop > 0 {
+                if let Some(level) = &self.segments[depth].hops[hop - 1].provider {
+                    let nodes = level.nodes.clone();
+                    self.node_mut((depth + 1) * 2).set_resolved_data(nodes);
+                }
                 self.release_candidate(depth);
             }
         }
         Ok(None)
+    }
+
+    fn find_target(&mut self, position: usize, id: &str, origin: &str) -> PolarsResult<bool> {
+        while self.node_mut(position).find(id, 0, Some(origin))? {
+            if self.accepts_binding(position)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn next_target(
+        &mut self,
+        depth: usize,
+        mut reads: Option<&mut Reads<'_>>,
+    ) -> PolarsResult<bool> {
+        let position = (depth + 1) * 2;
+        loop {
+            if let Some((id, origin)) = self.segments[depth].target.clone() {
+                if self.find_target(position, &id, &origin)? {
+                    return Ok(true);
+                }
+                self.segments[depth].target = None;
+            }
+            let Some(endpoint) = self.advance_segment(depth, reads.as_deref_mut())? else {
+                return Ok(false);
+            };
+            if self.read_dependent(position, reads.as_deref_mut())? {
+                self.segments[depth].target = Some(endpoint);
+                self.node_mut(position).reset();
+            }
+        }
     }
 
     pub fn reset(&mut self) {
@@ -459,6 +624,7 @@ impl Pattern {
             }
         }
         self.segments.clear();
+        self.pending_starts.clear();
         self.value = None;
         self.depth = 0;
         self.started = false;
@@ -518,14 +684,7 @@ impl Pattern {
         }
         loop {
             if self.need_start {
-                let mut found = false;
-                while self.node_mut(0).next()? {
-                    if self.accepts_binding(0)? {
-                        found = true;
-                        break;
-                    }
-                }
-                if !found {
+                if !self.next_start(reads.as_deref_mut())? {
                     self.finished = true;
                     return Ok(false);
                 }
@@ -539,35 +698,24 @@ impl Pattern {
             }
             let depth = self.depth;
             let target_position = (depth + 1) * 2;
-            if let Some((id, origin)) = self.segments[depth].target.clone() {
-                let mut found = false;
-                while self.node_mut(target_position).find(&id, 0, Some(&origin))? {
-                    if self.accepts_binding(target_position)? {
-                        found = true;
-                        break;
-                    }
+            let found = if self.segments[depth].batch.is_some() {
+                self.next_sibling(
+                    depth,
+                    reads.as_deref_mut().expect("live provider traversal"),
+                )?
+            } else {
+                self.next_target(depth, reads.as_deref_mut())?
+            };
+            if found {
+                let target = self.node(target_position).clone();
+                self.link_mut(depth).set_target(Some(target.clone()));
+                self.link_mut(depth).set_end_node(&target);
+                if depth + 1 == links {
+                    self.publish();
+                    return Ok(true);
                 }
-                if found {
-                    let target = self.node(target_position).clone();
-                    self.link_mut(depth).set_target(Some(target.clone()));
-                    self.link_mut(depth).set_end_node(&target);
-                    if depth + 1 == links {
-                        self.publish();
-                        return Ok(true);
-                    }
-                    self.depth += 1;
-                    let child = self.depth;
-                    self.start_segment(child, reads.as_deref_mut())?;
-                    continue;
-                }
-                self.segments[depth].target = None;
-            }
-            if let Some(endpoint) = self.advance_segment(depth)? {
-                if !self.read_dependent(target_position, reads.as_deref_mut())? {
-                    continue;
-                }
-                self.segments[depth].target = Some(endpoint);
-                self.node_mut(target_position).reset();
+                self.depth += 1;
+                self.start_segment(self.depth, reads.as_deref_mut())?;
                 continue;
             }
             if depth == 0 {

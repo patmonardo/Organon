@@ -70,6 +70,28 @@ impl Database {
     pub fn get_node(&self, label: &str) -> Option<Arc<PhysicalNode>> {
         self.nodes.get(label).cloned()
     }
+    pub(super) fn virtual_node(&self, label: &str) -> SourceResult<Arc<PhysicalNode>> {
+        let definition = self.get_node(label).ok_or_else(|| {
+            SourceError::Request(format!("no registered virtual Node for label {label}"))
+        })?;
+        if definition.node().graph().is_some() {
+            return Err(SourceError::Request(format!(
+                "virtual Node {label} is graph-qualified, use Path catalog resolution"
+            )));
+        }
+        if definition
+            .virtual_statement()
+            .lock()
+            .expect("VirtualStatement")
+            .statement()
+            .is_none()
+        {
+            return Err(SourceError::Request(format!(
+                "Node {label} has no virtual statement"
+            )));
+        }
+        Ok(definition)
+    }
     pub fn remove_node(&mut self, label: &str) -> Option<Arc<PhysicalNode>> {
         self.nodes.remove(label)
     }
@@ -123,6 +145,58 @@ impl Database {
                 target_label.map(str::to_owned),
             ))
             .cloned()
+    }
+    /// FlowQuery DataResolver.isRelationshipCompatible, restricted to the
+    /// single unqualified Link table used by a Statement.
+    pub(super) fn virtual_link(
+        &self,
+        kind: &str,
+        source: Option<&str>,
+        target: Option<&str>,
+    ) -> SourceResult<Arc<PhysicalLink>> {
+        let mut matches = self
+            .links
+            .get(kind)
+            .into_iter()
+            .flat_map(|entries| entries.values())
+            .filter(|definition| {
+                let link = definition.link();
+                source.is_none_or(|label| link.source().and_then(|n| n.label()) == Some(label))
+                    && target
+                        .is_none_or(|label| link.target().and_then(|n| n.label()) == Some(label))
+            });
+        let definition = matches.next().ok_or_else(|| {
+            SourceError::Request(format!(
+                "no compatible virtual Link {kind} for {source:?} -> {target:?}"
+            ))
+        })?;
+        if matches.next().is_some() {
+            return Err(SourceError::Request(format!(
+                "ambiguous virtual Link {kind} for {source:?} -> {target:?}"
+            )));
+        }
+        let link = definition.link();
+        if [link.source(), link.target()]
+            .into_iter()
+            .flatten()
+            .any(|node| node.graph().is_some())
+        {
+            return Err(SourceError::Request(format!(
+                "virtual Link {kind} has graph-qualified endpoints, use Path catalog resolution"
+            )));
+        }
+        if definition
+            .virtual_statement()
+            .lock()
+            .expect("VirtualStatement")
+            .statement()
+            .is_none()
+        {
+            return Err(SourceError::Request(format!(
+                "Link {kind} has no virtual statement"
+            )));
+        }
+        Ok(definition.clone())
     }
     pub fn remove_link(
         &mut self,

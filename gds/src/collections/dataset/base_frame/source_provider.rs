@@ -5,7 +5,7 @@
 
 use crate::collections::dataframe::{
     col, lit,
-    pl::{DataType, PolarsError},
+    pl::{DataType, PolarsError, SchemaRef},
     GDSDataFrame, GDSExpr, GDSLazyFrame,
 };
 use std::{
@@ -62,7 +62,7 @@ impl SourceValue {
         }
     }
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PredicateOperator {
     Eq,
     Gt,
@@ -253,12 +253,20 @@ pub struct LinkScanRequest {
     pub target_label: Option<String>,
 }
 /// FQ's stored left/right sides, not traversal direction.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum EndpointSide {
     Source,
     Target,
 }
 impl EndpointSide {
+    pub(super) fn anchor(direction: super::gql_ir::Direction) -> Self {
+        use super::gql_ir::Direction;
+        match direction {
+            Direction::Outgoing => Self::Source,
+            Direction::Incoming => Self::Target,
+        }
+    }
+
     pub fn column(self) -> &'static str {
         match self {
             Self::Source => "source",
@@ -341,6 +349,18 @@ pub trait NodeSourceProvider: SourceProvider {
     }
 }
 pub trait LinkSourceProvider: SourceProvider {
+    /// Exact scan schema when it is stable across requests and snapshots.
+    /// Providers needing a read to determine columns should keep the default.
+    fn link_schema(&self) -> SourceResult<Option<SchemaRef>> {
+        Ok(None)
+    }
+
+    /// Within one expansion, Links for different IDs retain their relative
+    /// scan order. Per-ID order alone is sufficient for forward traversal.
+    fn expansion_preserves_scan_order(&self) -> bool {
+        false
+    }
+
     fn capabilities(&self) -> LinkSourceCapabilities;
     fn scan(
         &self,
@@ -366,6 +386,18 @@ pub trait LinkSourceProvider: SourceProvider {
 }
 
 impl SourcePredicate {
+    pub(super) fn pinned_id(&self) -> Option<&String> {
+        match self {
+            SourcePredicate::Compare {
+                op: PredicateOperator::Eq,
+                property,
+                value: SourceValue::String(value),
+            } if property == "id" => Some(value),
+            SourcePredicate::And(terms) => terms.iter().find_map(Self::pinned_id),
+            _ => None,
+        }
+    }
+
     /// Conservative provider filtering, following FQ matchesPredicate. This is
     /// deliberately not the final Cypher WHERE or Node constraint semantics.
     pub fn expression(&self, plan: &mut GDSLazyFrame) -> SourceResult<GDSExpr> {

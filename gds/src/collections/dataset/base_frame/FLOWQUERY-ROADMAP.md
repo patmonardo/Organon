@@ -14,11 +14,25 @@ A working example does not establish full language parity.
 | 2 | [Expressions](FLOWQUERY-EXPRESSION-PARITY.md) | Scalar and collection expressions, grouping, correlated subqueries and local pages | Which remaining expression gaps block a concrete NLP query? |
 | 3 | [Bindings](FLOWQUERY-BINDINGS-PARITY.md) and [LOAD](compute/FLOWQUERY-LOAD-PARITY.md) | Scalar and query LET, refresh, record, JSON and row-driven local file LOAD | Which further LOAD sources belong behind a provider? |
 | 4 | [Data](FLOWQUERY-DATA-PARITY.md) | Eager Path catalog resolution, qualified definitions, caller arguments, query-local cache, virtual row provenance and correlated reads within and between clauses | Which dependent reads can providers batch without losing witnesses? |
-| 5 | [Sources](FLOWQUERY-SOURCE-PARITY.md) | Provider requests, reads and snapshots | Which source reads can be deferred while preserving one query context? |
-| 6 | [Virtual graph elements](FLOWQUERY-VIRTUAL-PARITY.md) | Explicit registration and statement-backed providers | How should the catalog select a virtual definition? |
-| 7 | [Writes](FLOWQUERY-WRITE-PARITY.md) | Write sets and in-memory batch application | Which transaction guarantees can a provider supply? |
+| 5 | [Sources](FLOWQUERY-SOURCE-PARITY.md) | Batched fixed hops, live variable ranges, filtered prefetch, bounded caching, endpoint planning and WHERE pushdown for live MATCH and shared Statement scans, including ordered multi-ID expansion and [anchors from filtered Nodes](FLOWQUERY-SOURCE-PARITY.md#link-expansion-from-filtered-node-records) | The [empty MATCH checkpoint](FLOWQUERY-SOURCE-PARITY.md#empty-matches-and-link-schemas) closes this pass. How should nested MATCH operations share reads? |
+| 6 | [Virtual graph elements](FLOWQUERY-VIRTUAL-PARITY.md) | [Virtual Nodes from multiple labels](FLOWQUERY-VIRTUAL-PARITY.md#one-virtual-node-table-per-statement) and [virtual Link chains](FLOWQUERY-VIRTUAL-PARITY.md#virtual-link-chains) through statement-backed providers | [Endpoint-specific definitions](FLOWQUERY-VIRTUAL-PARITY.md#one-link-type-with-different-endpoints) close this pass. How should a single ambiguous hop combine candidates? |
+| 7 | [Writes](FLOWQUERY-WRITE-PARITY.md) | In-memory graph transactions, row-driven changes and [recursive provenance](FLOWQUERY-WRITE-PARITY.md#walking-a-cell-back-to-its-inputs) | Paused for Component review. Provider writes and durable transactions remain outside this pass. |
 
-## Steps 2 through 4
+## Reading the Kernel at the Step 7 checkpoint
+
+Start with one question. Which Token supplied the form on a HAS_LEMMA Link?
+
+1. [Runner](compute/runner.rs) runs a LET over Token rows. [Row-driven writes](compute/write_rows.rs) use those rows to fill the Link's endpoints and properties.
+2. [FrameTransaction](write_set/apply.rs) applies changes to private Node and Link tables. The final MATCH reads those tables before commit.
+3. [Statement MATCH](gql_match.rs) builds a lazy Polars query. The Link Component holds that computation, the Path Component holds its plan, and the Node Component holds the collected result table.
+4. [Provenance](compute/provenance.rs) connects the returned form to the property writer and its earlier Token row. This optional evidence belongs to the Runner and captured bindings. Replaying the Path collects the query result without rerunning the write program.
+
+Read [the Token example and assertions](compute/program_tests.rs) starting at
+`let_records_materialize_lemma_links_in_one_program`. The test
+`snapshot_keeps_row_driven_writer_and_its_source_after_replacement` follows a
+saved value after the live property changes.
+
+## Steps 2 through 5
 
 The expression pass reaches [local ordering and pagination](FLOWQUERY-EXPRESSION-PARITY.md#local-ordering-and-pagination).
 The [limits](FLOWQUERY-EXPRESSION-PARITY.md#limits) remain open. Step 3 has begun with [scalar LET reads](FLOWQUERY-BINDINGS-PARITY.md#scalar-let-reads).
@@ -36,6 +50,15 @@ Step 4 now covers [Path catalog resolution](FLOWQUERY-DATA-PARITY.md#catalog-res
 [Correlated MATCH clauses](FLOWQUERY-DATA-PARITY.md#correlation-between-match-clauses) pass properties from an incoming Node or Link into a later Path.
 
 [Dependencies within one MATCH](FLOWQUERY-DATA-PARITY.md#dependencies-within-one-match) let each Node or single Link guide later reads in the same chain.
+
+Step 5 begins with [fixed-hop provider reads](FLOWQUERY-SOURCE-PARITY.md#fixed-hop-provider-reads) on the live Path cursor.
+[Anchor batching](FLOWQUERY-SOURCE-PARITY.md#anchor-batching) shares reads across starting Nodes and preserves each occurrence.
+[Bounded resolver caching](FLOWQUERY-SOURCE-PARITY.md#bounded-resolver-cache) reuses completed reads across overlapping batches.
+
+The Step 5 Statement Runner pass closes with [typed empty Link tables](FLOWQUERY-SOURCE-PARITY.md#empty-matches-and-link-schemas).
+[Remaining source work](FLOWQUERY-SOURCE-PARITY.md#remaining-source-work) stays separate from the virtual graph work.
+
+Step 6 covers explicit catalog binding for virtual Nodes and typed Link chains, including repeated types with different endpoints. Step 7 pauses after [recursive property tracing](FLOWQUERY-WRITE-PARITY.md#walking-a-cell-back-to-its-inputs) over an in-memory KnowledgeGraph.
 
 Run these from the repository root to revisit the checkpoint.
 
@@ -56,6 +79,19 @@ cargo run -p gds --example dataset_bf_path_gql_exists
 
 ## Component reviews after Step 7
 
-8. [Node](../node/FLOWQUERY-PARITY.md) — compare label and identity matching in the Component and Statement paths.
-9. [Link](../link/FLOWQUERY-PARITY.md) — check endpoints, property constraints and uniqueness across traversals.
-10. [Path](../path/FLOWQUERY-PARITY.md) — compare graph walks, provider traversal and replay of deferred computations.
+Steps 8–10 are pending reviews of existing implementations. Start each with
+one shared graph and compare actual rows and identities before changing code.
+
+| Step | Existing behavior | First comparison |
+| --- | --- | --- |
+| 8 · [Node](../node/FLOWQUERY-PARITY.md) | [Live matching](../node/component.rs) supports any/all labels. [Statement matching](../node/object.rs) accepts one pattern label and handles scalar or list-backed labels. | Select the same Token by ID, one label and a property. Compare missing and null properties. Keep graph IDs distinct from user properties. |
+| 9 · [Link](../link/FLOWQUERY-PARITY.md) | [Live uniqueness](../link/component.rs) includes namespace, type and ID. [Fixed-hop joins](gql_match.rs) reject repeated IDs within a chain. | Traverse parallel Links in both directions. Check endpoint order and reuse. Decide what repeated IDs mean across provider scopes before sharing a uniqueness rule. |
+| 10 · [Path](../path/FLOWQUERY-PARITY.md) | [Path](../path/component.rs) exposes live pattern traversal through `next_match` and deferred plan execution through `collect`. Variable ranges already run on the live side. | Compare a fixed-hop walk with Statement output and replay the plan. Check duplicate paths, stable identities and that replay leaves the graph unchanged. |
+
+The most sensitive boundary is the mapping from graph aliases to physical
+Polars columns. [MATCH](gql_match.rs) assigns prefixes such as `n0` and `l0`.
+[Capture](compute/provenance.rs) uses those prefixes to recover witnesses.
+Changing the naming or endpoint conventions requires checking both places.
+The property writer index also relies on graph kind and ID within a single
+local graph. Explicit provider identities stay outside it. Keep these checks
+in BaseFrame while reviewing the Components.

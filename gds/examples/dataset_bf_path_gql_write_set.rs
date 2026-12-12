@@ -5,7 +5,12 @@
 //! cargo run -p gds --example dataset_bf_path_gql_write_set
 use gds::collections::dataframe::GDSDataFrame;
 use gds::collections::dataset::base_frame::{
-    kg::KnowledgeGraph, statement::Statement, write_set::WriteSet,
+    bindings::Bindings,
+    compute::{BindingOperation as Op, Runner},
+    gql_ir::AstNode,
+    kg::KnowledgeGraph,
+    statement::Statement,
+    write_set::WriteSet,
 };
 use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
 use gds::collections::io::parquet;
@@ -13,13 +18,16 @@ use gds::gql_return;
 use serde_json::json;
 use std::path::Path;
 
-fn query(graph: &KnowledgeGraph) -> Result<GDSDataFrame, Box<dyn std::error::Error>> {
+fn model_features() -> AstNode {
     let query = matching(
         node("m").with_label("Model"),
         [outgoing("r", node("f").with_label("Feature")).with_type("USES")],
     );
-    let query = gql_return!(query; m.name as model, r.note as note, f.name as feature);
-    Ok(Statement::new(query, graph.sources()).run(None, None)?)
+    gql_return!(query; m.name as model, r.note as note, f.name as feature)
+}
+
+fn query(graph: &KnowledgeGraph) -> Result<GDSDataFrame, Box<dyn std::error::Error>> {
+    Ok(Statement::new(model_features(), graph.sources()).run(None, None)?)
 }
 
 fn save_snapshot(
@@ -58,11 +66,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "op": "createNode", "ref": feature,
         "labels": ["Feature"], "properties": {"name": "pos"}
     }))?;
-    writes.add(json!({
+    let mut tx = writes.begin_on(&mut graph)?;
+    let features =
+        gql_return!(matching(node("f").with_label("Feature"), []); f.name as feature, f.id as id);
+    println!(
+        "Staged Feature before linking\n{}",
+        tx.read(features, None)?.dataframe()
+    );
+    tx.add(json!({
         "op": "createRelationship", "ref": link,
         "type": "USES", "start": model, "end": feature, "properties": {"note": "initial"}
     }))?;
-    let created = writes.apply_to(&mut graph)?;
+    let staged = tx.read(model_features(), None)?;
+    println!(
+        "Staged Model and Feature before commit\n{}",
+        staged.dataframe()
+    );
+    let created = tx.commit()?;
     let model_id = created.ids[&model].as_str().ok_or("missing Model ID")?;
     let link_id = created.ids[&link].as_str().ok_or("missing Link ID")?;
     println!(
@@ -71,14 +91,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         graph.links().row_count()
     );
     let result = query(&graph)?;
+    assert_eq!(staged.fingerprint(), result.fingerprint());
     save_snapshot(&graph, &directory.join("created"))?;
     println!("MATCH / RETURN:\n{}", result.dataframe());
 
-    let mut updates = WriteSet::default();
-    updates.add(json!({"op":"setProperties", "target":model_id, "label":"Model", "properties":{"name":"revised tagger"}}))?;
-    updates.add(json!({"op":"setProperties", "target":link_id, "type":"USES", "properties":{"note":"revised"}}))?;
-    updates.apply_to(&mut graph)?;
-    let result = query(&graph)?;
+    // The Runner schedules two batches around a query-valued LET.
+    let select = Statement::new(model_features(), graph.sources());
+    let mut updates = Runner::program([
+        Op::Write(json!({"op":"setProperties", "target":model_id, "label":"Model", "properties":{"name":"revised tagger"}})),
+        Op::bind("after_model", select.clone()),
+        Op::Write(json!({"op":"setProperties", "target":link_id, "type":"USES", "properties":{"note":"revised"}})),
+    ], select, None).with_provenance();
+    let mut bindings = Bindings::default();
+    updates.run_on_with_bindings(&mut graph, &mut bindings)?;
+    let intermediate = bindings
+        .get("after_model")
+        .and_then(|value| value.records())
+        .ok_or("missing LET result")?;
+    println!(
+        "After Model change, before Link change\n{}",
+        intermediate.dataframe()
+    );
+    let result = updates.results().ok_or("missing committed result")?;
+    assert_eq!(
+        updates
+            .write_result()
+            .ok_or("missing write outcome")?
+            .changes
+            .len(),
+        2
+    );
+    assert_eq!(result.fingerprint(), query(&graph)?.fingerprint());
     save_snapshot(&graph, &directory.join("updated"))?;
     println!("UPDATE batch / MATCH:\n{}", result.dataframe());
 

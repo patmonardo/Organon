@@ -101,6 +101,30 @@ pub(crate) fn scalar(key: &str, value: AnyValue<'_>) -> PolarsResult<SourceValue
     }
 }
 
+/// Conservative conversion shared by pattern properties and WHERE hints.
+pub(in crate::collections::dataset::base_frame) fn literal_value(
+    expr: &GDSExpr,
+) -> Option<SourceValue> {
+    use crate::collections::dataframe::pl::{DynLiteralValue, LiteralValue};
+    let GDSExpr::Literal(value) = expr else {
+        return None;
+    };
+    if matches!(value, LiteralValue::Dyn(DynLiteralValue::List(_))) {
+        return None;
+    }
+    let LiteralValue::Scalar(value) = value.clone().materialize() else {
+        return None;
+    };
+    finite_value(value.as_any_value())
+}
+
+pub(in crate::collections::dataset::base_frame) fn finite_value(
+    value: AnyValue<'_>,
+) -> Option<SourceValue> {
+    let value = scalar("source predicate", value).ok()?;
+    (!matches!(value,SourceValue::Number(n) if !n.is_finite())).then_some(value)
+}
+
 /// None preserves the ordinary unparameterized cache path. Explicit arguments
 /// remain available to expressions, with authored properties taking precedence.
 pub(super) fn extract(

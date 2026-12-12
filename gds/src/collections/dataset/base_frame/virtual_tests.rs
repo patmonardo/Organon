@@ -1397,3 +1397,800 @@ fn one_match_preflights_dependencies_and_rebinds_sibling_patterns() {
         assert_eq!(a.id().unwrap(), b.id().unwrap());
     }
 }
+
+#[test]
+fn statement_catalog_turns_token_analyses_into_virtual_links_and_a_graph_store() {
+    use super::compute::Runner;
+    use crate::collections::dataset::dsl::functions::graph::{
+        incoming, matching, node as role, outgoing,
+    };
+    use crate::types::graph_store::{GraphSnapshotIdentity, GraphStoreRead};
+    use crate::types::schema::RelationshipType;
+
+    // Two occurrences share one lemma. There are no stored Links.
+    let records = DataFrame::new(
+        3,
+        vec![
+            Series::new("id".into(), ["t1", "t2", "run"]).into(),
+            Series::new("label".into(), ["Token", "Token", "Lemma"]).into(),
+            Series::new("analysis".into(), ["a1", "a2", ""]).into(),
+            Series::new("lemma".into(), ["run", "run", ""]).into(),
+            Series::new("frequency".into(), [0_i64, 0, 27]).into(),
+        ],
+    )
+    .unwrap();
+    let sources = GraphSources::new(
+        NodeSource::from_lazy(GDSDataFrame::new(records).lazy()).unwrap(),
+        LinkSource::from_lazy(graph().links.scan().limit(0)).unwrap(),
+    );
+    let analyses = Statement::new(
+        returns(
+            matching(role("t").with_label("Token"), []),
+            &[
+                ("t", "analysis", "id"),
+                ("t", "id", "source"),
+                ("t", "lemma", "target"),
+            ],
+        ),
+        sources.clone(),
+    );
+    let mut db = Database::default();
+    for (label, column) in [("Token", "analysis"), ("Lemma", "frequency")] {
+        let mut definition = PhysicalNode::new(node());
+        definition.node_mut().set_label(label);
+        definition.set_statement(Some(Statement::new(
+            returns(
+                matching(role("o").with_label(label), []),
+                &[("o", "id", "id"), ("o", column, column)],
+            ),
+            sources.clone(),
+        )));
+        db.add_node(definition).unwrap();
+    }
+    for (from, to) in [("Token", "Lemma"), ("Lemma", "Token")] {
+        let mut definition = PhysicalLink::new(link());
+        definition.link_mut().set_type("HAS_LEMMA");
+        let mut source = node();
+        source.set_label(from);
+        let mut target = node();
+        target.set_label(to);
+        definition.link_mut().set_source(Some(source));
+        definition.link_mut().set_target(Some(target));
+        definition.set_statement(Some(analyses.clone()));
+        db.add_link(definition).unwrap();
+    }
+    let token = role("t").with_label("Token");
+    let lemma = role("m").with_label("Lemma");
+    for pattern in [
+        matching(
+            token.clone(),
+            [outgoing("r", lemma.clone()).with_type("HAS_LEMMA")],
+        ),
+        matching(lemma, [incoming("r", token).with_type("HAS_LEMMA")]),
+    ] {
+        let query = returns(
+            pattern,
+            &[
+                ("r", "id", "id"),
+                ("r", "source", "source"),
+                ("r", "target", "target"),
+                ("r", "_type", "_type"),
+                ("t", "analysis", "analysis"),
+                ("m", "frequency", "frequency"),
+                ("t", "frequency", "missing"),
+            ],
+        );
+        let statement = Statement::new(query, graph())
+            .with_virtual_node(&db)
+            .unwrap()
+            .with_virtual_link(&db)
+            .unwrap();
+        let mut runner = Runner::new(statement, None).with_provenance();
+        runner.run().unwrap();
+        assert_eq!(runner.source_stats().scans, 3);
+        let results = runner.results().unwrap();
+        assert_eq!(
+            results
+                .get_column("frequency")
+                .unwrap()
+                .i64()
+                .unwrap()
+                .get(1),
+            Some(27)
+        );
+        assert_eq!(results.get_column("missing").unwrap().null_count(), 2);
+        assert_eq!(
+            results
+                .get_column("analysis")
+                .unwrap()
+                .str()
+                .unwrap()
+                .get(0),
+            Some("a1")
+        );
+        assert_eq!(runner.provenance().len(), 2);
+        for (row, token) in runner.provenance().iter().zip(["t1", "t2"]) {
+            assert_eq!(row.nodes.len(), 2);
+            for endpoint in &row.nodes {
+                let origin = &endpoint.source.as_ref().unwrap().nodes[0];
+                assert_eq!(origin.id, endpoint.id);
+            }
+            let witness = row.links[0].source.as_ref().unwrap();
+            assert_eq!(witness.nodes[0].id.as_deref(), Some(token));
+        }
+        let computed = GraphSources::new(
+            sources.nodes.clone(),
+            LinkSource::from_lazy(runner.into_results().unwrap().lazy()).unwrap(),
+        );
+        let projection = computed
+            .collect_graph_store(GraphSnapshotIdentity::new("lemmas", "test", 0))
+            .unwrap();
+        assert_eq!(
+            projection
+                .store()
+                .relationship_count_for_type(&RelationshipType::of("HAS_LEMMA")),
+            2
+        );
+    }
+    for (from, to, expected) in [("Token", "Lemma", 2), ("Lemma", "Token", 0)] {
+        let definition = db.get_link("HAS_LEMMA", Some(from), Some(to)).unwrap();
+        assert_eq!(
+            definition
+                .virtual_statement()
+                .lock()
+                .unwrap()
+                .execution_count(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn statement_virtual_link_binding_rejects_ambiguous_missing_and_shared_reads() {
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut db = Database::default();
+    db.add_link(physical_link(false)).unwrap();
+    let mut specific = physical_link(false);
+    specific.link_mut().set_source(Some(node()));
+    specific.link_mut().set_target(Some(node()));
+    db.add_link(specific).unwrap();
+    let hop = outgoing("r", role("b")).with_type("DERIVED");
+    let bind = |pattern| {
+        Statement::new(returns(pattern, &[("r", "id", "id")]), graph()).with_virtual_link(&db)
+    };
+    let ambiguous = matching(role("a"), [hop.clone()]);
+    assert!(
+        matches!(bind(ambiguous.clone()), Err(SourceError::Request(message)) if message.contains("ambiguous"))
+    );
+    assert!(
+        matches!(bind(matching(role("a").with_label("Token"), [hop.clone()])), Err(SourceError::Request(message)) if message.contains("no compatible"))
+    );
+    assert!(bind(ambiguous.clone().where_exists(ambiguous)).is_err());
+    assert!(bind(matching(
+        role("a"),
+        [hop, outgoing("q", role("c")).with_type("DERIVED")]
+    ))
+    .is_err());
+}
+
+#[test]
+fn statement_type_metadata_preserves_kind_and_falls_back_for_untagged_rows() {
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut sources = graph();
+    let mut rows = sources.links.scan().collect().unwrap();
+    rows.with_column(Series::new("_type".into(), [Some("DERIVED"), None, Some("OTHER")]).into())
+        .unwrap();
+    sources.links = LinkSource::from_lazy(GDSDataFrame::new(rows).lazy()).unwrap();
+    let input = matching(role("a"), [outgoing("r", role("b")).with_type("DERIVED")]);
+    let query = AstNode::OptionalLink {
+        input: Box::new(input),
+        source: "a".into(),
+        target: "b".into(),
+        variable: "q".into(),
+        kind: Some("KNOWS".into()),
+    };
+    let result = Statement::new(
+        returns(query, &[("r", "kind", "kind"), ("q", "id", "id")]),
+        sources,
+    )
+    .run(None, None)
+    .unwrap();
+    assert_eq!(result.row_count(), 1);
+    assert_eq!(
+        result.get_column("kind").unwrap().str().unwrap().get(0),
+        Some("KNOWS")
+    );
+    assert_eq!(
+        result.get_column("id").unwrap().str().unwrap().get(0),
+        Some("ab2")
+    );
+}
+
+#[test]
+fn catalog_virtual_tokens_share_one_scan_and_keep_both_endpoint_origins() {
+    use super::compute::Runner;
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_col, matching, node as role, outgoing,
+    };
+
+    // The only stored records are occurrences. Token IDs differ from row IDs.
+    let rows = DataFrame::new(
+        2,
+        vec![
+            Series::new("id".into(), ["row1", "row2"]).into(),
+            Series::new("token".into(), ["t1", "t2"]).into(),
+            Series::new("text".into(), ["birds", "sing"]).into(),
+            Series::new("next".into(), ["t2", ""]).into(),
+        ],
+    )
+    .unwrap();
+    let corpus = GraphSources::new(
+        NodeSource::from_lazy(GDSDataFrame::new(rows).lazy()).unwrap(),
+        LinkSource::from_lazy(graph().links.scan().limit(0)).unwrap(),
+    );
+    let mut db = Database::default();
+    let mut token = node();
+    token.set_label("Token");
+    let mut tokens = PhysicalNode::new(token.clone());
+    tokens.set_statement(Some(Statement::new(
+        returns(
+            matching(role("o"), []),
+            &[("o", "token", "id"), ("o", "text", "text")],
+        ),
+        corpus.clone(),
+    )));
+    db.add_node(tokens).unwrap();
+    let mut next = PhysicalLink::new(link());
+    next.link_mut().set_type("NEXT");
+    next.link_mut().set_source(Some(token.clone()));
+    next.link_mut().set_target(Some(token));
+    next.set_statement(Some(Statement::new(
+        returns(
+            matching(role("o"), []).where_expr(gql_col("o", "next").neq(lit(""))),
+            &[
+                ("o", "id", "id"),
+                ("o", "token", "source"),
+                ("o", "next", "target"),
+            ],
+        ),
+        corpus.clone(),
+    )));
+    db.add_link(next).unwrap();
+
+    let query = returns(
+        matching(
+            role("a").with_label("Token"),
+            [outgoing("r", role("b").with_label("Token")).with_type("NEXT")],
+        ),
+        &[
+            ("a", "text", "first"),
+            ("b", "text", "second"),
+            ("b", "_label", "label"),
+        ],
+    );
+    let statement = Statement::new(query, corpus)
+        .with_virtual_node(&db)
+        .unwrap()
+        .with_virtual_link(&db)
+        .unwrap();
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 2);
+    let result = runner.results().unwrap();
+    assert_eq!(result.row_count(), 1);
+    for (column, expected) in [("first", "birds"), ("second", "sing"), ("label", "Token")] {
+        assert_eq!(
+            result.get_column(column).unwrap().str().unwrap().get(0),
+            Some(expected)
+        );
+    }
+    let row = &runner.provenance()[0];
+    assert_eq!(row.nodes.len(), 2);
+    for (endpoint, origin) in row.nodes.iter().zip(["row1", "row2"]) {
+        assert_eq!(
+            endpoint.source.as_ref().unwrap().nodes[0].id.as_deref(),
+            Some(origin)
+        );
+    }
+    assert_eq!(
+        row.links[0].source.as_ref().unwrap().nodes[0].id.as_deref(),
+        Some("row1")
+    );
+}
+
+#[test]
+fn virtual_node_binding_keeps_its_definition_but_rebinds_arguments() {
+    use super::compute::Runner;
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role};
+    let mut db = Database::default();
+    let mut people = physical_node(false);
+    people.set_statement(Some(node_statement(true)));
+    db.add_node(people).unwrap();
+    let query = returns(
+        matching(role("n").with_label("Person"), []),
+        &[("n", "id", "id")],
+    );
+    let statement = Statement::new(query, graph())
+        .with_virtual_node(&db)
+        .unwrap();
+    db.add_node(physical_node(false)).unwrap();
+    let mut runner = Runner::new(statement, None).with_provenance();
+    for (name, expected) in [("Ben", "b"), ("Ada", "a")] {
+        runner.set_args(Some(name_args(name)));
+        runner.run().unwrap();
+        assert_eq!(runner.source_stats().scans, 1);
+        let result = runner.results().unwrap();
+        assert_eq!(result.row_count(), 1);
+        assert_eq!(
+            result.get_column("id").unwrap().str().unwrap().get(0),
+            Some(expected)
+        );
+        assert_eq!(
+            runner.provenance()[0].nodes[0]
+                .source
+                .as_ref()
+                .unwrap()
+                .nodes[0]
+                .id
+                .as_deref(),
+            Some(expected)
+        );
+    }
+}
+
+#[test]
+fn virtual_node_binding_checks_the_whole_shared_table_before_execution() {
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut db = Database::default();
+    db.add_node(physical_node(false)).unwrap();
+    let person = role("n").with_label("Person");
+    let simple = matching(person.clone(), []);
+    let definition = db.get_node("Person").unwrap();
+    for pattern in [
+        matching(role("n"), []),
+        matching(role("n").with_label("Missing"), []),
+        matching(person.clone(), [outgoing("r", role("other"))]),
+        matching(
+            person.clone(),
+            [outgoing("r", role("other").with_label("Token"))],
+        ),
+        simple
+            .clone()
+            .where_exists(matching(role("other").with_label("Token"), [])),
+    ] {
+        assert!(matches!(
+            Statement::new(pattern, graph()).with_virtual_node(&db),
+            Err(SourceError::Request(_))
+        ));
+    }
+    assert!(Statement::new(simple.clone(), graph())
+        .with_node_provider(definition.statement_provider())
+        .with_virtual_node(&db)
+        .is_err());
+    assert_eq!(
+        definition
+            .virtual_statement()
+            .lock()
+            .unwrap()
+            .execution_count(),
+        0
+    );
+    db.add_node(PhysicalNode::new(node())).unwrap();
+    assert!(Statement::new(simple.clone(), graph())
+        .with_virtual_node(&db)
+        .is_err());
+    let mut qualified = physical_node(false);
+    qualified.node_mut().set_graph(Some("corpus".into()));
+    db.add_node(qualified).unwrap();
+    assert!(Statement::new(simple, graph())
+        .with_virtual_node(&db)
+        .is_err());
+}
+
+#[test]
+fn same_label_nested_match_reads_the_virtual_node_definition_once() {
+    use super::compute::Runner;
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut db = Database::default();
+    db.add_node(physical_node(false)).unwrap();
+    let person = role("n").with_label("Person");
+    let input = matching(person.clone(), []).where_exists(matching(
+        person,
+        [outgoing(
+            "r",
+            role("other").with_label("Person").with_identity(lit("c")),
+        )],
+    ));
+    let query = returns(input, &[("n", "name", "name")]);
+    let statement = Statement::new(query, graph())
+        .with_virtual_node(&db)
+        .unwrap();
+    let mut runner = Runner::new(statement, None);
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 1);
+    let results = runner.results().unwrap();
+    assert_eq!(results.row_count(), 1);
+    assert_eq!(
+        results.get_column("name").unwrap().str().unwrap().get(0),
+        Some("Ben")
+    );
+}
+
+#[test]
+fn mixed_node_definitions_reject_collisions_even_without_capture() {
+    use super::compute::Runner;
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut db = Database::default();
+    for label in ["Token", "Lemma"] {
+        let mut definition = physical_node(false);
+        definition.node_mut().set_label(label);
+        db.add_node(definition).unwrap();
+    }
+    let query = returns(
+        matching(
+            role("a").with_label("Token"),
+            [outgoing("r", role("b").with_label("Lemma"))],
+        ),
+        &[("a", "id", "id")],
+    );
+    let statement = Statement::new(query, graph())
+        .with_virtual_node(&db)
+        .unwrap();
+    for traced in [false, true] {
+        let runner = Runner::new(statement.clone(), None);
+        let mut runner = if traced {
+            runner.with_provenance()
+        } else {
+            runner
+        };
+        assert!(runner
+            .run()
+            .unwrap_err()
+            .to_string()
+            .contains("ambiguous virtual Node identity a"));
+        assert!(runner.results().is_none());
+        assert!(runner.provenance().is_empty());
+    }
+}
+
+#[test]
+fn mixed_node_definitions_preserve_typed_empty_columns_and_reject_conflicts() {
+    use super::gql_ir::ExpressionItem;
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_col, matching, node as role, outgoing,
+    };
+    let run = |property: &str, id: &str| {
+        let mut db = Database::default();
+        let mut tokens = physical_node(false);
+        tokens.node_mut().set_label("Token");
+        db.add_node(tokens).unwrap();
+        let mut lemmas = PhysicalNode::new(node());
+        lemmas.node_mut().set_label("Lemma");
+        let query = matching(role("l").with_identity(lit(id.to_owned())), []).returning_exprs([
+            ExpressionItem::new(gql_col("l", "id"), "id"),
+            ExpressionItem::new(
+                lit(27_i64).cast(crate::collections::dataframe::pl::DataType::Int64),
+                property,
+            ),
+        ]);
+        lemmas.set_statement(Some(Statement::new(query, graph())));
+        db.add_node(lemmas).unwrap();
+        let pattern = matching(
+            role("t").with_label("Token"),
+            [outgoing("r", role("m").with_label("Lemma"))],
+        );
+        let query = returns(pattern, &[("m", property, "value")]);
+        Statement::new(query, graph())
+            .with_virtual_node(&db)
+            .unwrap()
+            .run(None, None)
+    };
+    let empty = run("frequency", "absent").unwrap();
+    assert_eq!(empty.get_column("value").unwrap().i64().unwrap().len(), 0);
+    assert!(run("name", "absent")
+        .unwrap_err()
+        .to_string()
+        .contains("incompatible catalog property name"));
+    assert!(run("_labels", "a")
+        .unwrap_err()
+        .to_string()
+        .contains("shadow registered Node labels"));
+}
+
+#[test]
+fn virtual_token_to_concept_chain_keeps_each_hops_definition_and_evidence() {
+    use super::compute::Runner;
+    use crate::collections::dataset::dsl::functions::graph::{
+        incoming, matching, node as role, outgoing,
+    };
+
+    let rows = DataFrame::new(
+        4,
+        vec![
+            Series::new("id".into(), ["t1", "t2", "run", "motion"]).into(),
+            Series::new("label".into(), ["Token", "Token", "Lemma", "Concept"]).into(),
+            Series::new("edge".into(), ["a1", "a2", "e1", ""]).into(),
+            Series::new("next".into(), ["run", "run", "motion", ""]).into(),
+            Series::new("form".into(), ["runs", "ran", "run", ""]).into(),
+            Series::new("sense".into(), [0_i64, 0, 1, 0]).into(),
+        ],
+    )
+    .unwrap();
+    let corpus = GraphSources::new(
+        NodeSource::from_lazy(GDSDataFrame::new(rows).lazy()).unwrap(),
+        LinkSource::from_lazy(graph().links.scan().limit(0)).unwrap(),
+    );
+    let endpoint = |label: &str| {
+        let mut n = node();
+        n.set_label(label);
+        n
+    };
+    let mut db = Database::default();
+    for label in ["Token", "Lemma", "Concept"] {
+        let mut definition = PhysicalNode::new(endpoint(label));
+        definition.set_statement(Some(Statement::new(
+            returns(
+                matching(role("o").with_label(label), []),
+                &[("o", "id", "id")],
+            ),
+            corpus.clone(),
+        )));
+        db.add_node(definition).unwrap();
+    }
+    for (kind, from, to, prop) in [
+        ("HAS_LEMMA", "Token", "Lemma", "form"),
+        ("EXPRESSES", "Lemma", "Concept", "sense"),
+    ] {
+        let mut definition = PhysicalLink::new(link());
+        definition.link_mut().set_type(kind);
+        definition.link_mut().set_source(Some(endpoint(from)));
+        definition.link_mut().set_target(Some(endpoint(to)));
+        definition.set_statement(Some(Statement::new(
+            returns(
+                matching(role("o").with_label(from), []),
+                &[
+                    ("o", "edge", "id"),
+                    ("o", "id", "source"),
+                    ("o", "next", "target"),
+                    ("o", prop, prop),
+                ],
+            ),
+            corpus.clone(),
+        )));
+        db.add_link(definition).unwrap();
+    }
+
+    let token = role("t").with_label("Token");
+    let lemma = role("m").with_label("Lemma");
+    let concept = role("c").with_label("Concept");
+    let forward = matching(
+        token.clone(),
+        [
+            outgoing("a", lemma.clone()).with_type("HAS_LEMMA"),
+            outgoing("e", concept.clone()).with_type("EXPRESSES"),
+        ],
+    );
+    let reverse = matching(
+        concept,
+        [
+            incoming("e", lemma.clone()).with_type("EXPRESSES"),
+            incoming("a", token.clone()).with_type("HAS_LEMMA"),
+        ],
+    );
+    for pattern in [forward, reverse] {
+        let query = returns(
+            pattern,
+            &[
+                ("a", "form", "form"),
+                ("e", "sense", "sense"),
+                ("a", "sense", "absent"),
+                ("c", "id", "concept"),
+            ],
+        );
+        let statement = Statement::new(query, graph())
+            .with_virtual_node(&db)
+            .unwrap()
+            .with_virtual_link(&db)
+            .unwrap();
+        let mut runner = Runner::new(statement, None).with_provenance();
+        runner.run().unwrap();
+        assert_eq!(runner.source_stats().scans, 5);
+        let result = runner.results().unwrap();
+        assert_eq!(result.row_count(), 2);
+        assert_eq!(result.get_column("absent").unwrap().null_count(), 2);
+        for (i, (token, form)) in [("t1", "runs"), ("t2", "ran")].into_iter().enumerate() {
+            assert_eq!(
+                result.get_column("form").unwrap().str().unwrap().get(i),
+                Some(form)
+            );
+            assert_eq!(
+                result.get_column("sense").unwrap().i64().unwrap().get(i),
+                Some(1)
+            );
+            assert_eq!(
+                result.get_column("concept").unwrap().str().unwrap().get(i),
+                Some("motion")
+            );
+            let row = &runner.provenance()[i];
+            assert_eq!(row.links.len(), 2);
+            for edge in &row.links {
+                let expected = if edge.id.as_deref() == Some("e1") {
+                    "run"
+                } else {
+                    token
+                };
+                assert_eq!(
+                    edge.source.as_ref().unwrap().nodes[0].id.as_deref(),
+                    Some(expected)
+                );
+            }
+        }
+    }
+
+    // Two occurrences of the same definition share one scan. Link
+    // uniqueness still requires a different analysis for the return hop.
+    let siblings = matching(
+        token,
+        [
+            outgoing("a", lemma).with_type("HAS_LEMMA"),
+            incoming("b", role("u").with_label("Token")).with_type("HAS_LEMMA"),
+        ],
+    );
+    let statement = Statement::new(returns(siblings, &[("b", "id", "id")]), graph())
+        .with_virtual_node(&db)
+        .unwrap()
+        .with_virtual_link(&db)
+        .unwrap();
+    let mut runner = Runner::new(statement, None);
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 3);
+    let ids = runner.results().unwrap().get_column("id").unwrap();
+    assert_eq!(
+        ids.str().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+        ["a2", "a1"]
+    );
+}
+
+#[test]
+fn virtual_link_chain_rejects_duplicate_ids() {
+    use crate::collections::dataset::dsl::functions::graph::{matching, node as role, outgoing};
+    let mut db = Database::default();
+    for kind in ["FIRST", "SECOND"] {
+        let mut definition = physical_link(false);
+        definition.link_mut().set_type(kind);
+        db.add_link(definition).unwrap();
+    }
+    let chain = matching(
+        role("a"),
+        [
+            outgoing("r", role("b")).with_type("FIRST"),
+            outgoing("s", role("c")).with_type("SECOND"),
+        ],
+    );
+    let statement = Statement::new(returns(chain, &[("s", "id", "id")]), graph())
+        .with_virtual_link(&db)
+        .unwrap();
+    assert!(statement
+        .run(None, None)
+        .unwrap_err()
+        .to_string()
+        .contains("ambiguous virtual Link identity ab1"));
+}
+
+#[test]
+fn same_type_virtual_links_are_scoped_to_their_stored_endpoints() {
+    use super::compute::Runner;
+    use crate::collections::dataset::dsl::functions::graph::{
+        incoming, matching, node as role, outgoing,
+    };
+
+    // Each definition deliberately returns both endpoint pairs. Filtering the
+    // union by type alone would return four paths instead of one.
+    let corpus = GraphSources::new(
+        NodeSource::from_lazy(
+            GDSDataFrame::new(
+                DataFrame::new(
+                    3,
+                    vec![
+                        Series::new("id".into(), ["runs", "run", "motion"]).into(),
+                        Series::new("label".into(), ["Token", "Lemma", "Concept"]).into(),
+                    ],
+                )
+                .unwrap(),
+            )
+            .lazy(),
+        )
+        .unwrap(),
+        LinkSource::from_lazy(graph().links.scan().limit(0)).unwrap(),
+    );
+    let mut db = Database::default();
+    for (from, to, ids) in [
+        ("Token", "Lemma", ["analysis", "wrong-sense"]),
+        ("Lemma", "Concept", ["wrong-analysis", "sense"]),
+    ] {
+        let records = DataFrame::new(
+            2,
+            vec![
+                Series::new("id".into(), ids).into(),
+                Series::new("left".into(), ["runs", "run"]).into(),
+                Series::new("right".into(), ["run", "motion"]).into(),
+            ],
+        )
+        .unwrap();
+        let query = returns(
+            matching(role("o"), []),
+            &[
+                ("o", "id", "id"),
+                ("o", "left", "source"),
+                ("o", "right", "target"),
+            ],
+        );
+        let sources = GraphSources::new(
+            NodeSource::from_lazy(GDSDataFrame::new(records).lazy()).unwrap(),
+            corpus.links.clone(),
+        );
+        let mut definition = PhysicalLink::new(link());
+        definition.link_mut().set_type("EXPRESSES");
+        let mut source = node();
+        source.set_label(from);
+        let mut target = node();
+        target.set_label(to);
+        definition.link_mut().set_source(Some(source));
+        definition.link_mut().set_target(Some(target));
+        definition.set_statement(Some(Statement::new(query, sources)));
+        db.add_link(definition).unwrap();
+    }
+    let token = role("t").with_label("Token");
+    let lemma = role("m").with_label("Lemma");
+    let concept = role("c").with_label("Concept");
+    let forward = matching(
+        token.clone(),
+        [
+            outgoing("a", lemma.clone()).with_type("EXPRESSES"),
+            outgoing("b", concept.clone()).with_type("EXPRESSES"),
+        ],
+    );
+    let reverse = matching(
+        concept,
+        [
+            incoming("b", lemma.clone()).with_type("EXPRESSES"),
+            incoming("a", token).with_type("EXPRESSES"),
+        ],
+    );
+    for pattern in [forward, reverse] {
+        let query = returns(
+            pattern,
+            &[
+                ("a", "id", "analysis"),
+                ("b", "id", "sense"),
+                ("b", "_type", "kind"),
+            ],
+        );
+        let statement = Statement::new(query, corpus.clone())
+            .with_virtual_link(&db)
+            .unwrap();
+        let mut runner = Runner::new(statement, None).with_provenance();
+        runner.run().unwrap();
+        assert_eq!(runner.source_stats().scans, 2);
+        let result = runner.results().unwrap();
+        assert_eq!(result.row_count(), 1);
+        for (column, expected) in [
+            ("analysis", "analysis"),
+            ("sense", "sense"),
+            ("kind", "EXPRESSES"),
+        ] {
+            assert_eq!(
+                result.get_column(column).unwrap().str().unwrap().get(0),
+                Some(expected)
+            );
+        }
+        let row = &runner.provenance()[0];
+        assert_eq!(row.links.len(), 2);
+        for edge in &row.links {
+            assert_eq!(edge.source.as_ref().unwrap().nodes[0].id, edge.id);
+        }
+    }
+}

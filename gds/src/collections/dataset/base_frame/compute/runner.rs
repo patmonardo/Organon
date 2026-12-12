@@ -6,11 +6,16 @@ use super::super::BaseFrame;
 use super::super::{
     bindings::{BindingFrames, BindingValue, Bindings},
     gql_match::{LoadFrames, MatchError},
+    kg::KnowledgeGraph,
     source_context::{SourceContext, SourceStats},
     source_provider::*,
     statement::Statement,
+    write_set::{
+        FrameTransaction, PropertyOrigin, TargetHistory, WriteAction, WriteChange, WriteResult,
+        WriteSet, WriteTargets,
+    },
 };
-use super::{provenance::Capture, Provenance, RunnerMetadata};
+use super::{provenance::Capture, Provenance, RunnerMetadata, WriteProvenance};
 use crate::collections::dataframe::{GDSDataFrame, GDSPlan};
 use crate::collections::dataset::node::component::Node;
 use crate::collections::dataset::{link::component::Link, path::component::Path};
@@ -19,7 +24,7 @@ use super::super::gql_expression::ExpressionInputs;
 use super::metadata::Dependencies;
 use crate::collections::dataframe::{lit, pl::NULL, GDSExpr};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::{borrow::Cow, collections::BTreeMap};
 
 fn scalar_literal(name: &str, value: &Value) -> SourceResult<GDSExpr> {
     match value {
@@ -47,6 +52,12 @@ fn scalar_literal(name: &str, value: &Value) -> SourceResult<GDSExpr> {
 /// Query-valued LET keeps the original Statement for subsequent timed refresh.
 #[derive(Clone)]
 pub enum BindingOperation {
+    /// An ordered Frame change, executable only through Runner::run_on.
+    Write(WriteChange),
+    WriteEach {
+        name: String,
+        template: WriteChange,
+    },
     Let {
         name: String,
         query: Box<Statement>,
@@ -65,6 +76,16 @@ pub enum BindingOperation {
 }
 
 impl BindingOperation {
+    /// Stage one change per record in binding order. A singleton
+    /// `{"$column":"form"}` reads a scalar column. Keep `op` literal and
+    /// supply a distinct `ref` per row for creates and merges.
+    pub fn write_each(name: impl Into<String>, template: WriteChange) -> Self {
+        Self::WriteEach {
+            name: name.into(),
+            template,
+        }
+    }
+
     /// Store an in-memory value for LOAD without parsing text or fetching URLs.
     pub fn json(name: impl Into<String>, value: Value) -> Self {
         Self::Json {
@@ -123,6 +144,52 @@ impl Lowered {
     }
 }
 
+/// One committed operation targeting a local Node or Link in a final result.
+pub struct WriteTrace<'a> {
+    pub index: usize,
+    pub id: &'a str,
+    pub action: WriteAction,
+    pub change: &'a WriteChange,
+    pub origin: &'a WriteProvenance,
+}
+
+/// The last operation assigning or clearing one property of a final witness.
+pub struct PropertyWriteTrace<'a> {
+    pub write: WriteTrace<'a>,
+    /// JSON pointer in the change. Omitted properties cleared by replacement
+    /// have no authored field.
+    pub pointer: Option<String>,
+    pub cleared: bool,
+}
+
+impl<'a> PropertyWriteTrace<'a> {
+    pub(super) fn new(write: WriteTrace<'a>, origin: &PropertyOrigin, property: &str) -> Self {
+        Self {
+            write,
+            pointer: origin.section.map(|section| {
+                let key = property.replace('~', "~0").replace('/', "~1");
+                format!("/{section}/{key}")
+            }),
+            cleared: origin.cleared,
+        }
+    }
+
+    /// Follow a row-driven assignment into its producing LET projection.
+    pub fn trace_source(&self) -> SourceResult<Option<super::CellTrace<'a>>> {
+        match (&self.write.origin.input, &self.pointer) {
+            (Some(input), Some(pointer)) => input.trace_field(pointer),
+            _ => Ok(None),
+        }
+    }
+}
+
+/// One property occurrence in a RETURN cell, retaining reducer input order.
+pub struct CellWriteTrace<'a> {
+    pub input: super::CellBindingTrace<'a>,
+    /// Absent for inherited values, LOAD records and provider identities.
+    pub writer: Option<PropertyWriteTrace<'a>>,
+}
+
 pub struct Runner {
     capture: bool,
     provenance: Provenance,
@@ -133,6 +200,9 @@ pub struct Runner {
     args: Option<SourceArguments>,
     signal: CancellationToken,
     stats: SourceStats,
+    write_result: Option<WriteResult>,
+    write_provenance: Vec<WriteProvenance>,
+    write_targets: WriteTargets,
     plan: Option<GDSPlan>,
     base: Option<BaseFrame>,
 }
@@ -155,7 +225,12 @@ impl Runner {
             .map(|op| {
                 let dependencies = match &op {
                     BindingOperation::Let { query, .. } => metadata.inspect(query.ast()),
-                    BindingOperation::Json { .. }
+                    BindingOperation::WriteEach { name, .. } => {
+                        metadata.binding_names.insert(name.clone());
+                        Dependencies::default()
+                    }
+                    BindingOperation::Write(_)
+                    | BindingOperation::Json { .. }
                     | BindingOperation::Scalar { .. }
                     | BindingOperation::Refresh(_)
                     | BindingOperation::Drop(_) => Dependencies::default(),
@@ -174,6 +249,9 @@ impl Runner {
             args,
             signal: CancellationToken::default(),
             stats: SourceStats::default(),
+            write_result: None,
+            write_provenance: Vec::new(),
+            write_targets: WriteTargets::new(),
             plan: None,
             base: None,
         }
@@ -182,6 +260,9 @@ impl Runner {
     pub fn with_provenance(mut self) -> Self {
         if !self.capture {
             self.capture = true;
+            self.write_result = None;
+            self.write_provenance.clear();
+            self.write_targets.clear();
             self.base = None;
             self.plan = None;
         }
@@ -207,6 +288,9 @@ impl Runner {
     }
     pub fn set_args(&mut self, args: Option<SourceArguments>) {
         self.args = args;
+        self.write_result = None;
+        self.write_provenance.clear();
+        self.write_targets.clear();
         self.plan = None;
         self.base = None;
         self.provenance.clear();
@@ -241,16 +325,188 @@ impl Runner {
     /// FQ refreshes referenced LET values before running a statement. The
     /// registry is explicit here rather than a process-global singleton.
     pub fn run_with_bindings(&mut self, bindings: &mut Bindings) -> SourceResult<()> {
-        let (base, provenance) = self.run_scoped(bindings, false, |lowered, link, path, _| {
+        let (base, provenance) = self.collect_program(bindings, None)?;
+        self.provenance = provenance;
+        self.base = Some(base);
+        Ok(())
+    }
+
+    /// Apply ordered changes to a private Frame transaction, committing
+    /// only after collection, provenance capture and context cleanup.
+    pub fn run_on(&mut self, graph: &mut KnowledgeGraph) -> SourceResult<()> {
+        self.run_on_with_bindings(graph, &mut Bindings::default())
+    }
+
+    pub fn run_on_with_bindings(
+        &mut self,
+        graph: &mut KnowledgeGraph,
+        bindings: &mut Bindings,
+    ) -> SourceResult<()> {
+        let mut writes = WriteSet::default();
+        let mut tx = writes
+            .begin_on(graph)?
+            .for_runner(self.signal.clone(), self.capture);
+        let mut staged = bindings.clone();
+        let result = self
+            .collect_program(&mut staged, Some(&mut tx))
+            .and_then(|output| Ok((output, tx.commit_with_targets()?)));
+        let ((base, provenance), (outcome, targets)) = match result {
+            Ok(value) => value,
+            Err(error) => {
+                self.write_provenance.clear();
+                self.write_targets.clear();
+                // Never expose a replay plan for a discarded graph.
+                self.plan = None;
+                return Err(error);
+            }
+        };
+        *bindings = staged;
+        self.write_targets = targets;
+        self.write_result = (!outcome.changes.is_empty()).then_some(outcome);
+        self.provenance = provenance;
+        self.base = Some(base);
+        Ok(())
+    }
+
+    /// Committed Frame changes from the last successful writing run.
+    pub fn write_result(&self) -> Option<&WriteResult> {
+        self.write_result.as_ref()
+    }
+
+    /// With capture enabled, one origin per committed change in WriteResult order.
+    pub fn write_provenance(&self) -> &[WriteProvenance] {
+        &self.write_provenance
+    }
+
+    /// Follow a final MATCH alias to its local writes in change order.
+    /// Repeated witnesses of the same change in a group count once.
+    /// Explicit providers, LOAD records and untouched elements have no local writes.
+    pub fn trace_writes(&self, row: usize, alias: &str) -> SourceResult<Vec<WriteTrace<'_>>> {
+        let mut traces = BTreeMap::new();
+        for (id, history) in self.histories(row, alias)? {
+            for &(index, action) in &history.writes {
+                traces
+                    .entry(index)
+                    .or_insert_with(|| self.write_trace(id, index, action));
+            }
+        }
+        Ok(traces.into_values().collect())
+    }
+
+    /// Return the last writer per contributing local element, in change order.
+    /// Properties inherited from before the run have no entry.
+    pub fn trace_property_writes(
+        &self,
+        row: usize,
+        alias: &str,
+        property: &str,
+    ) -> SourceResult<Vec<PropertyWriteTrace<'_>>> {
+        let mut traces = BTreeMap::new();
+        for (id, history) in self.histories(row, alias)? {
+            if let Some(trace) = self.property_writer(id, history, property) {
+                traces.entry(trace.write.index).or_insert(trace);
+            }
+        }
+        Ok(traces.into_values().collect())
+    }
+
+    /// Trace one projected cell to its property occurrences and local last writers.
+    /// Captured CASE paths select tested predicates and the chosen arm. Otherwise
+    /// the references are structural, as in trace_row.
+    pub fn trace_cell_writes(
+        &self,
+        row: usize,
+        column: &str,
+    ) -> SourceResult<Vec<CellWriteTrace<'_>>> {
+        if !self.capture {
+            return Err(SourceError::Request(
+                "write tracing requires with_provenance".into(),
+            ));
+        }
+        let runtime = self
+            .provenance
+            .get(row)
+            .ok_or_else(|| SourceError::Request(format!("trace row {row} out of bounds")))?;
+        runtime.cell_writers(column, |binding, property| {
+            self.history(binding)
+                .and_then(|(id, history)| self.property_writer(id, history, property))
+        })
+    }
+
+    fn property_writer<'a>(
+        &'a self,
+        id: &'a str,
+        history: &TargetHistory,
+        property: &str,
+    ) -> Option<PropertyWriteTrace<'a>> {
+        let origin = history.properties.get(property)?;
+        Some(PropertyWriteTrace::new(
+            self.write_trace(id, origin.index, origin.action),
+            origin,
+            property,
+        ))
+    }
+
+    fn write_trace<'a>(&'a self, id: &'a str, index: usize, action: WriteAction) -> WriteTrace<'a> {
+        WriteTrace {
+            index,
+            id,
+            action,
+            change: &self
+                .write_result
+                .as_ref()
+                .expect("committed write history")
+                .changes[index],
+            origin: &self.write_provenance[index],
+        }
+    }
+
+    fn histories<'a>(
+        &'a self,
+        row: usize,
+        alias: &str,
+    ) -> SourceResult<Vec<(&'a str, &'a TargetHistory)>> {
+        if !self.capture {
+            return Err(SourceError::Request(
+                "write tracing requires with_provenance".into(),
+            ));
+        }
+        let witnesses = self
+            .provenance
+            .get(row)
+            .ok_or_else(|| SourceError::Request(format!("trace row {row} out of bounds")))?;
+        Ok(witnesses
+            .nodes
+            .iter()
+            .chain(&witnesses.links)
+            .filter(|binding| binding.alias.as_deref() == Some(alias))
+            .filter_map(|binding| self.history(binding))
+            .collect())
+    }
+
+    fn history<'a>(
+        &'a self,
+        binding: &'a super::RuntimeBinding,
+    ) -> Option<(&'a str, &'a TargetHistory)> {
+        if !self.statement.reads_local(binding.kind) {
+            return None;
+        }
+        let id = binding.id.as_deref()?;
+        Some((id, self.write_targets.get(&binding.kind)?.get(id)?))
+    }
+
+    fn collect_program(
+        &mut self,
+        bindings: &mut Bindings,
+        tx: Option<&mut FrameTransaction<'_>>,
+    ) -> SourceResult<(BaseFrame, Provenance)> {
+        self.run_scoped(bindings, false, tx, |lowered, link, path, _| {
             let (records, provenance) = lowered.collect()?;
             Ok((
                 BaseFrame::from_components(Node::new(records), link, path),
                 provenance,
             ))
-        })?;
-        self.provenance = provenance;
-        self.base = Some(base);
-        Ok(())
+        })
     }
 
     /// Deliver each final RETURN row as a typed one-row table. The sink is
@@ -268,7 +524,7 @@ impl Runner {
         bindings: &mut Bindings,
         mut sink: impl FnMut(&GDSDataFrame) -> SourceResult<()>,
     ) -> SourceResult<usize> {
-        self.run_scoped(bindings, true, |_, _, path, signal| {
+        self.run_scoped(bindings, true, None, |_, _, path, signal| {
             let mut count = 0;
             path.plan()
                 .lazy()
@@ -290,21 +546,37 @@ impl Runner {
         &mut self,
         bindings: &mut Bindings,
         streaming: bool,
+        tx: Option<&mut FrameTransaction<'_>>,
         finish: impl FnOnce(Lowered, Link, Path, &CancellationToken) -> SourceResult<T>,
     ) -> SourceResult<T> {
         self.base = None;
         self.provenance.clear();
         self.plan = None;
+        self.write_result = None;
+        self.write_provenance.clear();
+        self.write_targets.clear();
+        self.stats = SourceStats::default();
+        if tx.is_none()
+            && self.operations.iter().any(|(op, _)| {
+                matches!(
+                    op,
+                    BindingOperation::Write(_) | BindingOperation::WriteEach { .. }
+                )
+            })
+        {
+            return Err(SourceError::Request(
+                "write programs require Runner::run_on".into(),
+            ));
+        }
         let mut scope = SourceContext::for_run(&self.signal).with_bindings(bindings);
         let context = &mut scope.context;
         context.capture = self.capture;
-        self.stats = SourceStats::default();
         if streaming && self.capture {
             return Err(SourceError::Unsupported(
                 "runtime provenance requires collected results".into(),
             ));
         }
-        let result = self.run_program(context).and_then(|lowered| {
+        let result = self.run_program(context, tx).and_then(|lowered| {
             let link = lowered.public_link();
             let path = Path::from_link(&link);
             self.plan = Some(path.plan().clone());
@@ -344,23 +616,62 @@ impl Runner {
         Ok(records)
     }
 
-    fn run_program(&mut self, context: &mut SourceContext) -> SourceResult<Lowered> {
-        for (op, dependencies) in &self.operations {
+    fn run_program(
+        &mut self,
+        context: &mut SourceContext,
+        mut tx: Option<&mut FrameTransaction<'_>>,
+    ) -> SourceResult<Lowered> {
+        fn scheduled<'a>(
+            query: &'a Statement,
+            tx: Option<&mut FrameTransaction<'_>>,
+        ) -> SourceResult<Cow<'a, Statement>> {
+            match tx {
+                Some(tx) => Ok(Cow::Owned(query.on_graph(tx.snapshot()?.sources()))),
+                None => Ok(Cow::Borrowed(query)),
+            }
+        }
+        for (operation, (op, dependencies)) in self.operations.iter().enumerate() {
             context.signal().check()?;
             match op {
+                BindingOperation::WriteEach { name, template } => {
+                    super::write_rows::stage(
+                        context,
+                        tx.as_deref_mut().expect("write program preflight"),
+                        name,
+                        template,
+                        operation,
+                        &mut self.write_provenance,
+                    )?;
+                }
+                BindingOperation::Write(change) => {
+                    tx.as_deref_mut()
+                        .expect("write program preflight")
+                        .add_program_change(change.clone())?;
+                    if context.capture {
+                        self.write_provenance.push(WriteProvenance {
+                            operation,
+                            input: None,
+                        });
+                    }
+                }
                 BindingOperation::Let {
                     name,
                     query,
                     refresh_every_ms,
                 } => {
+                    let mut query = scheduled(query, tx.as_deref_mut())?;
+                    if let (Cow::Owned(query), Some(tx)) = (&mut query, tx.as_deref()) {
+                        query.write_snapshot =
+                            super::WriteSnapshot::capture(query, tx, &self.write_provenance);
+                    }
                     let (records, provenance) = context.capture_binding(|context| {
-                        Self::collect_records(query, dependencies, self.args.as_ref(), context)
+                        Self::collect_records(&query, dependencies, self.args.as_ref(), context)
                     })?;
                     if let Some(ms) = refresh_every_ms {
                         context.bindings.register_refreshable(
                             name,
                             records,
-                            query.as_ref().clone(),
+                            query.into_owned(),
                             *ms,
                         )?;
                     } else {
@@ -381,8 +692,9 @@ impl Runner {
                 }
             }
         }
+        let statement = scheduled(&self.statement, tx)?;
         Self::lower(
-            &self.statement,
+            &statement,
             &self.final_dependencies,
             self.args.as_ref(),
             context,
@@ -445,15 +757,17 @@ impl Runner {
         } else {
             None
         };
+        let (sources, hop_links) = statement.resolve_sources(context, inputs)?;
         let frames = LoadFrames {
+            hop_links: &hop_links,
             file: file.as_ref(),
             bindings: Some(&records),
             signal: Some(&signal),
             file_fields: Some(&dependencies.file_fields),
         };
-        let sources = statement.resolve_sources(context, args)?;
         signal.check()?;
         if let Some(capture) = &mut capture {
+            capture.write_snapshot = statement.write_snapshot.clone();
             statement.take_provenance(context, capture);
         }
         let link = super::super::gql_match::lower_with_capture(

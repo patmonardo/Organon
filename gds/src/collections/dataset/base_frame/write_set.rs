@@ -6,8 +6,8 @@
 //! mediate between query operations and a backend. Tests check those invariants.
 //!
 //! `apply_to` executes a complete batch against an in-memory KnowledgeGraph's
-//! Polars Frames. It does not persist them. SourceContext/Runner write execution,
-//! commit/rollback dispatch and durable storage remain separate work.
+//! Polars Frames. Runner::run_on uses begin_on to stage changes across reads.
+//! Provider commit/rollback dispatch and durable storage remain separate work.
 //! JSON represents the upstream dynamic values;
 //! JS undefined, bigint, Date and callable values are outside this slice.
 //!
@@ -287,7 +287,7 @@ impl WriteSet {
     }
 }
 
-fn check_change(change: &WriteChange) -> SourceResult<()> {
+pub(super) fn check_change(change: &WriteChange) -> SourceResult<()> {
     if change
         .as_object()
         .and_then(|object| object.get("op"))
@@ -365,3 +365,5 @@ fn canonical_key(value: &Value) -> String {
 mod tests;
 
 mod apply;
+pub use apply::{FrameTransaction, WriteAction};
+pub(super) use apply::{PropertyOrigin, TargetHistory, WriteTargets};

@@ -6,7 +6,7 @@ use crate::collections::dataframe::{
     pl::{AnyValue, NULL},
 };
 use crate::collections::dataset::base_frame::data_resolver::arguments::{bind_row, scalar};
-use std::collections::BTreeSet;
+use crate::collections::dataset::base_frame::source_provider::SourcePredicate;
 
 pub(in crate::collections::dataset::path) struct Reads<'a> {
     pub resolver: &'a mut DataResolver,
@@ -44,7 +44,12 @@ impl Pattern {
     pub(in crate::collections::dataset::path) fn plan_reads(
         &mut self,
         nodes: &mut BTreeSet<String>,
+        resolver: &DataResolver,
+        args: Option<&SourceArguments>,
+        independent: bool,
+        terms: &mut BTreeMap<String, Vec<SourcePredicate>>,
     ) -> PolarsResult<()> {
+        let mut reversible = independent && self.identifier.is_none() && self.chain.len() >= 3;
         let mut links = BTreeSet::new();
         for (index, element) in self.chain.iter().enumerate() {
             let mut dependent = false;
@@ -53,6 +58,8 @@ impl Pattern {
                 PatternElement::Link(link) => (link.properties(), None),
             };
             for expr in properties.values().chain(identity) {
+                reversible &= matches!(expr, GDSExpr::Literal(_))
+                    || matches!(expr, GDSExpr::Column(name) if name.starts_with("$args."));
                 let _ = bind_row(expr, &mut |alias, field| {
                     if !nodes.contains(alias) && !links.contains(alias) {
                         return Err(error(format!(
@@ -67,14 +74,63 @@ impl Pattern {
                 self.deferred.insert(index, element.clone());
             }
             match element {
-                PatternElement::Node(n) => nodes.extend(n.identifier().map(str::to_owned)),
-                PatternElement::Link(l) if !l.hops().multi() => {
-                    links.extend(l.identifier().map(str::to_owned))
+                PatternElement::Node(n) => {
+                    if let Some(name) = n.identifier() {
+                        reversible &= nodes.insert(name.to_owned());
+                    }
                 }
-                _ => {}
+                PatternElement::Link(l) if !l.hops().multi() => {
+                    reversible &= resolver.can_expand_hop(l.direction().reversed());
+                    if let Some(name) = l.identifier() {
+                        reversible &= links.insert(name.to_owned());
+                    }
+                }
+                _ => reversible = false,
+            }
+        }
+        // The first occurrence supplies the published binding for a repeated alias.
+        for element in &mut self.chain {
+            if let PatternElement::Node(node) = element {
+                if let Some(hints) = node.identifier().and_then(|name| terms.remove(name)) {
+                    node.where_terms = hints;
+                }
+            }
+        }
+        if reversible && self.deferred.is_empty() {
+            self.traversal_plan =
+                resolver.plan_traversal(self.start_node()?, self.end_node()?, args)?;
+            // Only this execution copy changes. Plan provider reads in walk order.
+            if self.reversed() {
+                self.chain.reverse();
+                for element in &mut self.chain {
+                    if let PatternElement::Link(link) = element {
+                        link.set_direction(link.direction().reversed());
+                    }
+                }
+            }
+        }
+        for index in (1..self.chain.len()).step_by(2).rev() {
+            let PatternElement::Link(link) = &self.chain[index] else {
+                unreachable!()
+            };
+            // Only eager ranges need a complete table from the preceding
+            // position. Provider ranges fetch their own intermediate Nodes.
+            let feeds_eager_range = matches!(self.chain.get(index+2), Some(PatternElement::Link(next)) if next.hops().multi())
+                && !self.provider_elements.contains(&(index + 2));
+            if !feeds_eager_range
+                && !self.deferred.contains_key(&index)
+                && !self.deferred.contains_key(&(index + 1))
+                && resolver.can_expand_hop(link.direction())
+            {
+                self.provider_elements.extend([index, index + 1]);
             }
         }
         Ok(())
+    }
+
+    pub(in crate::collections::dataset::path) fn reversed(&self) -> bool {
+        self.traversal_plan
+            .is_some_and(|plan| plan.start == TraversalStart::Last)
     }
 
     /// A null dependency rejects just this prefix. Never reuse the data or

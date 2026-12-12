@@ -37,7 +37,10 @@ fn union(mut frames: Vec<ResolvedFrame>, required: &[&str]) -> PolarsResult<Reso
     })
 }
 
-fn union_records(frames: Vec<GDSDataFrame>, required: &[&str]) -> PolarsResult<GDSDataFrame> {
+pub(in crate::collections::dataset::base_frame) fn union_records(
+    frames: Vec<GDSDataFrame>,
+    required: &[&str],
+) -> PolarsResult<GDSDataFrame> {
     if frames.is_empty() {
         let columns = required
             .iter()
