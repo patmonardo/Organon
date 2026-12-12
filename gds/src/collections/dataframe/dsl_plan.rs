@@ -98,10 +98,94 @@ impl GDSPlan {
     }
 
     pub fn from_bytes(bytes: &[u8]) -> PolarsResult<Self> {
-        Ok(Self::new(DslPlan::deserialize_versioned(Cursor::new(
-            bytes,
-        ))?))
+        let mut plan = DslPlan::deserialize_versioned(Cursor::new(bytes))?;
+        restore_functions(&mut plan)?;
+        Ok(Self::new(plan))
     }
+}
+
+/// Restore named Rust expressions in the plan nodes emitted by BaseFrame.
+/// Keep normal expressions and scan data in place.
+fn restore_functions(root: &mut DslPlan) -> PolarsResult<()> {
+    use std::sync::Arc;
+    use DslPlan::*;
+    fn restore(expr: &mut GDSExpr) -> PolarsResult<()> {
+        if expr
+            .into_iter()
+            .any(|e| matches!(e, GDSExpr::AnonymousFunction { .. }))
+        {
+            *expr = super::row_functions::restore(expr.clone())?;
+        }
+        Ok(())
+    }
+    let mut pending = vec![root];
+    while let Some(node) = pending.pop() {
+        let child = match node {
+            Filter { predicate, input } => {
+                restore(predicate)?;
+                input
+            }
+            Select { expr, input, .. }
+            | HStack {
+                exprs: expr, input, ..
+            }
+            | Sort {
+                by_column: expr,
+                input,
+                ..
+            } => {
+                expr.iter_mut().try_for_each(restore)?;
+                input
+            }
+            GroupBy {
+                keys,
+                predicates,
+                aggs,
+                input,
+                ..
+            } => {
+                keys.iter_mut()
+                    .chain(predicates)
+                    .chain(aggs)
+                    .try_for_each(restore)?;
+                input
+            }
+            Join {
+                input_left,
+                input_right,
+                left_on,
+                right_on,
+                predicates,
+                ..
+            } => {
+                left_on
+                    .iter_mut()
+                    .chain(right_on)
+                    .chain(predicates)
+                    .try_for_each(restore)?;
+                pending.push(Arc::make_mut(input_right));
+                input_left
+            }
+            Union { inputs, .. } | HConcat { inputs, .. } | SinkMultiple { inputs } => {
+                pending.extend(inputs);
+                continue;
+            }
+            ExtContext { input, contexts } => {
+                pending.extend(contexts);
+                input
+            }
+            IR { dsl: input, .. }
+            | Distinct { input, .. }
+            | Slice { input, .. }
+            | Cache { input, .. }
+            | MapFunction { input, .. }
+            | Sink { input, .. }
+            | MatchToSchema { input, .. } => input,
+            _ => continue,
+        };
+        pending.push(Arc::make_mut(child));
+    }
+    Ok(())
 }
 
 impl From<GDSPlan> for GDSLazyFrame {

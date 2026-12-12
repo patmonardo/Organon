@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use polars::prelude::{
     col, CsvWriterOptions, DataFrame, DataType, DynamicGroupOptions, Expr, IdxSize,
@@ -16,7 +16,7 @@ use polars_ops::frame::join::AsOfOptions;
 use polars_ops::frame::unpivot::UnpivotDF;
 use polars_plan::dsl::{
     ExtraColumnsPolicy, FileWriteFormat, MatchToSchemaPerColumn, SinkDestination, SinkTarget,
-    SpecialEq, UnifiedSinkArgs,
+    UnifiedSinkArgs,
 };
 use polars_plan::frame::OptFlags;
 use polars_plan::plans::{HintIR, Sorted as SortedHint};
@@ -1004,38 +1004,43 @@ impl GDSLazyFrame {
         })
     }
 
+    /// Drive a Polars callback sink while the caller consumes batches in order.
+    /// A bounded handoff keeps borrowed callbacks on the caller's thread.
+    pub fn try_for_each_batch<E: From<polars::error::PolarsError>>(
+        self,
+        maintain_order: bool,
+        chunk_size: Option<NonZeroUsize>,
+        mut consume: impl FnMut(DataFrame) -> Result<(), E>,
+    ) -> Result<(), E> {
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        // Polars stops producing when the callback returns true.
+        let callback =
+            polars::prelude::PlanCallback::new(move |batch| Ok(send.send(batch).is_err()));
+        let sink = self.sink_batches(callback, maintain_order, chunk_size)?;
+        std::thread::scope(move |scope| {
+            let worker = scope.spawn(move || sink.collect());
+            // Dropping the receiver on error also releases a blocked producer.
+            let delivered = receive.into_iter().try_for_each(&mut consume);
+            let collected = worker
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            delivered?;
+            collected?;
+            Ok(())
+        })
+    }
+
     pub fn collect_batches(
         self,
         maintain_order: bool,
         chunk_size: Option<NonZeroUsize>,
     ) -> PolarsResult<Vec<DataFrame>> {
-        let batches = Arc::new(Mutex::new(Vec::<DataFrame>::new()));
-        let sink_batches = Arc::clone(&batches);
-        let callback = polars::prelude::PlanCallback::Rust(SpecialEq::new(Arc::new(move |df| {
-            let mut guard = sink_batches.lock().map_err(|_| {
-                polars::error::PolarsError::ComputeError(
-                    "collect_batches callback mutex poisoned".into(),
-                )
-            })?;
-            guard.push(df);
-            Ok(true)
-        })));
-
-        let _ = self.lf.sink_batches(callback, maintain_order, chunk_size)?;
-
-        let out = Arc::try_unwrap(batches)
-            .map_err(|_| {
-                polars::error::PolarsError::ComputeError(
-                    "collect_batches internal callback state still shared".into(),
-                )
-            })?
-            .into_inner()
-            .map_err(|_| {
-                polars::error::PolarsError::ComputeError(
-                    "collect_batches internal callback mutex poisoned".into(),
-                )
-            })?;
-        Ok(out)
+        let mut batches = Vec::new();
+        self.try_for_each_batch(maintain_order, chunk_size, |batch| -> PolarsResult<()> {
+            batches.push(batch);
+            Ok(())
+        })?;
+        Ok(batches)
     }
 
     pub fn match_to_schema(

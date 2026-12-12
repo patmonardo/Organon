@@ -1,10 +1,10 @@
 //! FQ SourceContext: query-scoped snapshots, cancellation and page validation.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use super::source_provider::*;
+use super::{bindings::Bindings, source_provider::*};
 use crate::collections::dataframe::{pl::DataType, GDSDataFrame};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Mutex},
 };
 
@@ -22,12 +22,63 @@ struct OpenedReadContext {
 }
 #[derive(Default)]
 pub struct SourceContext {
+    pub(super) bindings: Bindings,
+    pub(super) capture: bool,
+    pub(super) virtual_rows: HashMap<usize, HashMap<String, Arc<super::compute::RowProvenance>>>,
     signal: CancellationToken,
     reads: HashMap<usize, OpenedReadContext>,
+    active_statements: HashSet<usize>,
     stats: Arc<Mutex<SourceStats>>,
     closed: bool,
 }
+/// Lend a caller's registry to one execution, including nested provider reads.
+/// Restore it on every exit, preserving completed LET operations on failure.
+pub(super) struct BindingScope<'a> {
+    pub context: SourceContext,
+    caller: &'a mut Bindings,
+}
+impl Drop for BindingScope<'_> {
+    fn drop(&mut self) {
+        std::mem::swap(&mut self.context.bindings, self.caller);
+    }
+}
+
 impl SourceContext {
+    pub(super) fn with_bindings(mut self, caller: &mut Bindings) -> BindingScope<'_> {
+        self.bindings = std::mem::take(caller);
+        BindingScope {
+            context: self,
+            caller,
+        }
+    }
+
+    pub(super) fn for_run(signal: &CancellationToken) -> Self {
+        let mut context = Self::default();
+        context.signal = signal.child();
+        context
+    }
+    /// Like FQ Let.run, save evidence even if only a later LOAD asks for it.
+    pub(super) fn capture_binding<T>(
+        &mut self,
+        run: impl FnOnce(&mut Self) -> SourceResult<T>,
+    ) -> SourceResult<T> {
+        let previous = std::mem::replace(&mut self.capture, true);
+        let result = run(self);
+        self.capture = previous;
+        result
+    }
+    pub(super) fn with_statement<T>(
+        &mut self,
+        key: usize,
+        run: impl FnOnce(&mut Self) -> SourceResult<T>,
+    ) -> SourceResult<T> {
+        if !self.active_statements.insert(key) {
+            return Err(SourceError::Request("cyclic virtual statement".into()));
+        }
+        let result = run(self);
+        self.active_statements.remove(&key);
+        result
+    }
     pub fn signal(&self) -> CancellationToken {
         self.signal.clone()
     }
@@ -83,11 +134,8 @@ impl SourceContext {
         request.options.validate()?;
         let context = self.read_context(provider.clone())?;
         self.stats.lock().expect("source stats").scans += 1;
-        Ok(self.pages(
-            provider.scan(request, context)?,
-            false,
-            provider.name().to_owned(),
-        ))
+        let pages = provider.scan_in_context(request, context, self)?;
+        Ok(self.pages(pages, false, provider.name().to_owned()))
     }
     pub fn lookup_nodes(
         &mut self,
@@ -118,11 +166,8 @@ impl SourceContext {
         request.options.validate()?;
         let context = self.read_context(provider.clone())?;
         self.stats.lock().expect("source stats").scans += 1;
-        Ok(self.pages(
-            provider.scan(request, context)?,
-            true,
-            provider.name().to_owned(),
-        ))
+        let pages = provider.scan_in_context(request, context, self)?;
+        Ok(self.pages(pages, true, provider.name().to_owned()))
     }
     pub fn expand_links(
         &mut self,

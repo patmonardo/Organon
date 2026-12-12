@@ -1,7 +1,7 @@
 //! BaseFrame's Path Component.
 
 use super::{
-    match_operation::{Match, MatchRow},
+    match_operation::{CorrelatedRows, Match, MatchRow, ResolvedRows},
     pattern::{error, Pattern, PatternValue},
     patterns::Patterns,
     walk::PathWalk,
@@ -9,7 +9,7 @@ use super::{
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::{GDSDataFrame, GDSIrPlan, GDSPlan};
 use crate::collections::dataset::base_frame::{
-    data_resolver::DataResolver, graph_source::GraphSources,
+    data_resolver::DataResolver, graph_source::GraphSources, source_provider::SourceArguments,
 };
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::link::component::Link;
@@ -125,9 +125,36 @@ impl Path {
         &mut self,
         resolver: &mut DataResolver,
     ) -> PolarsResult<()> {
-        self.operation.initialize_with_resolver(resolver)?;
+        self.initialize_patterns_with_args(resolver, None)
+    }
+    /// Stage a new caller scope. Failed initialization preserves the previous Match.
+    pub fn initialize_patterns_with_args(
+        &mut self,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<()> {
+        self.operation.initialize_with_args(resolver, args)?;
         self.initialized = true;
         Ok(())
+    }
+    /// Traverse a single MATCH with left-to-right dependencies. Keep the
+    /// resolver open until this cursor is exhausted or dropped.
+    pub fn matches_with_resolver<'a>(
+        &self,
+        resolver: &'a mut DataResolver,
+        args: Option<&'a SourceArguments>,
+    ) -> PolarsResult<ResolvedRows<'a>> {
+        self.operation.run_with_resolver(resolver, args)
+    }
+    /// Execute this Path as the next MATCH clause for an upstream graph row.
+    /// The template and any existing traversal remain unchanged.
+    pub fn matches_for_input(
+        &self,
+        input: MatchRow,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<CorrelatedRows> {
+        self.operation.run_for_input(input, resolver, args)
     }
     pub fn match_operation(&self) -> &Match {
         &self.operation

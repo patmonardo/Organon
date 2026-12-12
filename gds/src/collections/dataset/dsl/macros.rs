@@ -440,6 +440,19 @@ macro_rules! stream {
 }
 
 
+/// Bind row expressions for later WHERE, WITH and RETURN clauses.
+/// Read the resulting aliases with `gql_var`.
+#[macro_export]
+macro_rules! gql_with {
+    ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
+        ($input).with_exprs([
+            $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+                $expression, stringify!($alias)
+            )),+
+        ])
+    };
+}
+
 /// RETURN properties with explicit aliases from an existing graph-query AST.
 ///
 /// Dynamic names use `Property::new(variable, name).alias(alias)` and

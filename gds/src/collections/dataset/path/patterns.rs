@@ -1,8 +1,11 @@
 //! FlowQuery Patterns: compose patterns and share one MATCH uniqueness scope.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use super::pattern::{Pattern, PatternValue};
+use super::pattern::{Pattern, PatternValue, Reads};
 use crate::collections::dataframe::pl::PolarsResult;
+use crate::collections::dataset::base_frame::{
+    data_resolver::DataResolver, source_provider::SourceArguments,
+};
 use crate::collections::dataset::node::object::NodeRecord;
 use crate::collections::dataset::{base_frame::graph_source::GraphSources, link::scope::LinkScope};
 use std::collections::BTreeMap;
@@ -44,21 +47,37 @@ impl Patterns {
         }
     }
     pub fn initialize(&mut self, sources: &GraphSources) -> PolarsResult<()> {
-        let mut resolver =
-            crate::collections::dataset::base_frame::data_resolver::DataResolver::new(sources);
+        let mut resolver = DataResolver::new(sources);
         let result = self.initialize_with_resolver(&mut resolver);
         let closed = resolver.close().map_err(
             crate::collections::dataset::base_frame::source_provider::SourceError::into_polars,
         );
         result.and(closed)
     }
-    pub fn initialize_with_resolver(
+    pub fn initialize_with_resolver(&mut self, resolver: &mut DataResolver) -> PolarsResult<()> {
+        self.initialize_with_args(resolver, None)
+    }
+    /// All patterns see the same caller scope. Validate before opening any source.
+    pub fn initialize_with_args(
         &mut self,
-        resolver: &mut crate::collections::dataset::base_frame::data_resolver::DataResolver,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
     ) -> PolarsResult<()> {
         self.reset();
+        self.finished = true;
         for pattern in &mut self.patterns {
-            pattern.fetch_data_with(resolver)?;
+            pattern.prepare_arguments(args)?;
+        }
+        for pattern in &mut self.patterns {
+            pattern.resolve_data(resolver, args)?;
+        }
+        self.finished = false;
+        Ok(())
+    }
+    pub(super) fn plan_reads(&mut self) -> PolarsResult<()> {
+        let mut nodes = Default::default();
+        for pattern in &mut self.patterns {
+            pattern.plan_reads(&mut nodes)?;
         }
         Ok(())
     }
@@ -81,13 +100,13 @@ impl Patterns {
             .collect()
     }
     pub fn next(&mut self) -> PolarsResult<bool> {
-        let result = self.advance();
+        let result = self.advance(None);
         if result.is_err() {
             self.reset();
         }
         result
     }
-    fn advance(&mut self) -> PolarsResult<bool> {
+    pub(super) fn advance(&mut self, mut reads: Option<&mut Reads<'_>>) -> PolarsResult<bool> {
         if self.patterns.is_empty() || self.finished {
             return Ok(false);
         }
@@ -97,7 +116,7 @@ impl Patterns {
             self.started = true;
         }
         loop {
-            if self.patterns[self.depth].next()? {
+            if self.patterns[self.depth].advance(reads.as_deref_mut())? {
                 if self.depth + 1 == self.patterns.len() {
                     return Ok(true);
                 }

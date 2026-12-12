@@ -125,6 +125,7 @@ pub type Link = LinkObject;
 /// An ordered vector of directed Links backed by one property table.
 #[derive(Debug, Clone)]
 pub struct LinkColumn {
+    pub(crate) sources: crate::collections::dataset::base_frame::data_resolver::RowSources,
     object: Arc<LinkObject>,
 }
 
@@ -136,6 +137,7 @@ impl LinkColumn {
     pub(crate) fn new(object: LinkObject) -> Self {
         Self {
             object: Arc::new(object),
+            sources: Default::default(),
         }
     }
 
@@ -181,6 +183,12 @@ pub struct LinkValue {
 pub type LinkRecord = LinkValue;
 
 impl LinkValue {
+    /// Producing query evidence when resolved from a traced virtual definition.
+    pub fn provenance(
+        &self,
+    ) -> Option<&crate::collections::dataset::base_frame::compute::RowProvenance> {
+        self.column.sources.get(self.row)
+    }
     pub fn row(&self) -> usize {
         self.row
     }

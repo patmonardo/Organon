@@ -109,6 +109,15 @@ an already selected provider or definition pair. The caller owns the
 resolver and can close it before iterating matches. The Object Frames retain
 the materialized candidates, so a reopened Path can match from those tables.
 
+For [dependent reads within one MATCH](../base_frame/FLOWQUERY-DATA-PARITY.md#dependencies-within-one-match),
+use `Path::matches_with_resolver`. The cursor owns a working copy of the
+clause and borrows the resolver throughout traversal. Specializations stay
+local to the cursor. The authored Path and its persisted layout stay unchanged.
+A Link reads after its anchor binds. A dependent target reads after a candidate
+Link is claimed. Resuming the cursor retains the claim until backtracking.
+A reverse traversal over two parallel Links therefore yields the two ordered
+pairs of distinct Links and excludes both self-pairs.
+
 ## Remaining source work
 
 - An explicit zero-only range. The checked FlowQuery build traversed one Link
@@ -117,11 +126,9 @@ the materialized candidates, so a reopened Path can match from those tables.
   remain separate.
 - Full NodeReference/LinkReference chain elements, mutable AST ownership and
   PatternExpression. Repeated identifiers cover only the binding constraint.
-- Full DataResolver/catalog registration, provider access, virtual definitions,
-  query contexts, cancellation and provenance. An eager query-local DataResolver
-  and DataCache now serve fetch_data, sharing source materialization across
-  Patterns while returning independent in-memory cursors. See
-  `../base_frame/FLOWQUERY-DATA-PARITY.md`.
+- Provider lookup and expansion during traversal, including batching across
+  candidates while preserving per-row provenance. The current resolver
+  materializes a table for each dependent read.
 - Provider-dependent traversal reversal and selectivity planning in FQ Pattern.
 - Multi-graph catalog management and write clauses.
 

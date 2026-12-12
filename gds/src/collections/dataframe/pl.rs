@@ -15,9 +15,13 @@
 //! use `pl::` for what has no GDS wrapper, such as `Series` and `DataType`.
 
 pub use polars::df;
+pub use polars::prelude::{RoundMode, NULL};
+pub use polars_plan::dsl::{DataTypeExpr, DataTypeFunction, EvalVariant, ListFunction};
+pub(crate) use polars_utils::idx_vec::UnitVec;
+pub(crate) use polars_plan::plans::visitor::TreeWalker;
 pub use polars_utils::pl_path::PlRefPath;
 pub use polars::prelude::{
-    AnyValue, BooleanChunked, BooleanFunction, Column, DataFrame, DataType, Expr, Field, FunctionExpr, JoinArgs, JoinCoalesce,
+    AnyValue, BooleanChunked, BooleanFunction, Column, DataFrame, DataType, Expr, Field, FunctionExpr, JoinArgs, JoinCoalesce, MaintainOrderJoin,
     IdxCa, IdxSize, LazyFrame, LiteralValue, NamedFrom, PlSmallStr, PolarsError, PolarsResult, Scalar, Schema,
-    SchemaRef, Series, StringFunction,
+    SchemaRef, Series, SortMultipleOptions, StringFunction,
 };

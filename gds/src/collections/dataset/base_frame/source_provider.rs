@@ -274,14 +274,26 @@ pub struct LinkExpandRequest {
 }
 
 #[derive(Clone, Default)]
-pub struct CancellationToken(Arc<AtomicBool>);
+pub struct CancellationToken {
+    cancelled: Arc<AtomicBool>,
+    parent: Option<Arc<CancellationToken>>,
+}
 impl CancellationToken {
+    /// Closing a query cancels its outstanding reads without cancelling the caller.
+    pub(super) fn child(&self) -> Self {
+        Self {
+            parent: Some(Arc::new(self.clone())),
+            ..Self::default()
+        }
+    }
     pub fn cancel(&self) {
-        self.0.store(true, Ordering::Release);
+        self.cancelled.store(true, Ordering::Release);
     }
     pub fn check(&self) -> SourceResult<()> {
-        if self.0.load(Ordering::Acquire) {
+        if self.cancelled.load(Ordering::Acquire) {
             Err(SourceError::Cancelled)
+        } else if let Some(parent) = &self.parent {
+            parent.check()
         } else {
             Ok(())
         }
@@ -308,6 +320,15 @@ pub trait NodeSourceProvider: SourceProvider {
         request: NodeScanRequest,
         context: SourceReadContext,
     ) -> SourceResult<SourcePages>;
+    /// Statement-backed scans can execute a nested query in the caller's scope.
+    fn scan_in_context(
+        &self,
+        request: NodeScanRequest,
+        read: SourceReadContext,
+        _query: &mut super::source_context::SourceContext,
+    ) -> SourceResult<SourcePages> {
+        self.scan(request, read)
+    }
     fn lookup(
         &self,
         _request: NodeLookupRequest,
@@ -326,6 +347,15 @@ pub trait LinkSourceProvider: SourceProvider {
         request: LinkScanRequest,
         context: SourceReadContext,
     ) -> SourceResult<SourcePages>;
+    /// Statement-backed scans can execute a nested query in the caller's scope.
+    fn scan_in_context(
+        &self,
+        request: LinkScanRequest,
+        read: SourceReadContext,
+        _query: &mut super::source_context::SourceContext,
+    ) -> SourceResult<SourcePages> {
+        self.scan(request, read)
+    }
     fn expand(
         &self,
         _request: LinkExpandRequest,

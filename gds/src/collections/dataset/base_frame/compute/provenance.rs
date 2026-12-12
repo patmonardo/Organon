@@ -1,0 +1,936 @@
+//! Runtime provenance for the fixed-hop and aggregate GQL runtime.
+//! Adapted from FlowQuery compute/provenance.ts and runner.ts (MIT, ../FLOWQUERY-LICENSE).
+//! A binding retains its typed one-row table, including identity and endpoint fields.
+use super::super::{
+    gql_ir::{AstNode, BindingKind, Direction},
+    gql_match::MatchError,
+    source_provider::{SourceError, SourceResult},
+};
+use super::{ColumnLineage, ColumnReference, Runner};
+use crate::collections::dataframe::{col, pl::Series, GDSDataFrame, GDSExpr, GDSLazyFrame};
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    sync::Arc,
+};
+
+pub type Provenance = Vec<Arc<RowProvenance>>;
+
+#[derive(Clone)]
+pub struct RuntimeBinding {
+    pub alias: Option<String>,
+    pub kind: BindingKind,
+    /// Declared Node label or Link type. LOAD records carry their source separately.
+    pub label: Option<String>,
+    pub id: Option<String>,
+    /// Traversal order. The record retains the stored source and target.
+    pub path: Vec<String>,
+    pub record: GDSDataFrame,
+    pub data_source: Option<String>,
+    /// Zero-based LOAD position before filters, grouping or UNWIND.
+    pub source_index: Option<u32>,
+    /// The producing virtual or LET row, when captured.
+    pub source: Option<Arc<RowProvenance>>,
+}
+
+#[derive(Default)]
+pub struct RowProvenance {
+    /// RETURN expressions for this row's own query, shared across its results.
+    pub columns: Arc<BTreeMap<String, ColumnLineage>>,
+    /// Predicate outcomes on the selected path for each conditional RETURN.
+    pub case_paths: BTreeMap<String, Vec<Option<bool>>>,
+    /// Group keys and reducer outputs at an aggregated WITH boundary.
+    pub values: BTreeMap<String, Series>,
+    /// Immediate input groups in reducer order, before flattening to source rows.
+    pub groups: Vec<RowProvenance>,
+    /// Evaluated inputs in order, including nulls. After regrouping, each
+    /// position corresponds to one entry in groups rather than one source row.
+    pub inputs: BTreeMap<String, Series>,
+    summary: Arc<RowSegment>,
+    segments: Option<Vec<Arc<RowSegment>>>,
+}
+
+/// One emitted list element before any downstream alias rebinding.
+pub struct UnwindOccurrence {
+    pub alias: String,
+    pub index: u32,
+    pub value: Series,
+}
+
+/// A subquery evaluated for one input row. Witnesses stay in traversal order
+/// and retain their own nested scopes. An empty vector records a miss.
+pub struct SubqueryTrace {
+    pub alias: Option<String>,
+    pub kind: SubqueryKind,
+    pub witnesses: Vec<RowProvenance>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubqueryKind {
+    Exists,
+    NotExists,
+    Count,
+    Collect,
+}
+
+/// One input binding tuple or the union of a group's binding tuples.
+#[derive(Default)]
+pub struct RowSegment {
+    pub nodes: Vec<RuntimeBinding>,
+    pub links: Vec<RuntimeBinding>,
+    pub data_sources: Vec<RuntimeBinding>,
+    pub occurrences: Vec<UnwindOccurrence>,
+    /// In query order. For grouped results inspect each contributing rows() entry.
+    pub subqueries: Vec<SubqueryTrace>,
+    /// Computed values at each local WITH in this witness, in clause order.
+    pub local_with: Vec<BTreeMap<String, Series>>,
+}
+impl RowSegment {
+    pub fn binding(&self, alias: &str) -> Option<&RuntimeBinding> {
+        self.nodes
+            .iter()
+            .chain(&self.links)
+            .chain(&self.data_sources)
+            .find(|b| b.alias.as_deref() == Some(alias))
+    }
+
+    fn union(rows: &[Arc<Self>]) -> Self {
+        // Preserve first occurrence order. Link IDs distinguish parallel edges.
+        let mut nodes = HashSet::new();
+        let mut links = HashSet::new();
+        let mut summary = Self::default();
+        for row in rows {
+            for node in &row.nodes {
+                if nodes.insert((&node.alias, &node.id)) {
+                    summary.nodes.push(node.clone());
+                }
+            }
+            for link in &row.links {
+                if links.insert((&link.alias, &link.id, &link.path)) {
+                    summary.links.push(link.clone());
+                }
+            }
+            summary
+                .data_sources
+                .extend(row.data_sources.iter().cloned());
+        }
+        summary
+    }
+}
+
+impl std::ops::Deref for RowProvenance {
+    type Target = RowSegment;
+    fn deref(&self) -> &RowSegment {
+        &self.summary
+    }
+}
+
+impl RowProvenance {
+    /// Ordinary projections contribute one row. A global reduction can have none.
+    pub fn rows(&self) -> impl ExactSizeIterator<Item = &RowSegment> {
+        self.segments
+            .as_deref()
+            .unwrap_or_else(|| std::slice::from_ref(&self.summary))
+            .iter()
+            .map(Arc::as_ref)
+    }
+
+    /// A singular binding is only meaningful for a single contributing row.
+    pub fn binding(&self, alias: &str) -> Option<&RuntimeBinding> {
+        let mut rows = self.rows();
+        if rows.len() != 1 {
+            return None;
+        }
+        rows.next()?.binding(alias)
+    }
+}
+
+pub struct CellBindingTrace<'a> {
+    /// Position in the reducer input Series. Multiple rows can share a group.
+    pub input_index: usize,
+    pub reference: &'a ColumnReference,
+    pub binding: &'a RuntimeBinding,
+    pub value: Series,
+}
+pub struct CellTrace<'a> {
+    /// Ordered WHEN results. False and null both follow the fallback edge.
+    pub case_path: &'a [Option<bool>],
+    pub inputs: Option<&'a Series>,
+    pub value: Series,
+    pub lineage: &'a ColumnLineage,
+    pub bindings: Vec<CellBindingTrace<'a>>,
+}
+pub type RowTrace<'a> = BTreeMap<String, CellTrace<'a>>;
+pub struct LineageReport<'a> {
+    pub columns: &'a BTreeMap<String, ColumnLineage>,
+    pub rows: Vec<RowTrace<'a>>,
+}
+
+fn trace_cell<'a>(
+    name: &str,
+    value: Series,
+    lineage: &'a ColumnLineage,
+    runtime: Option<&'a RowProvenance>,
+) -> SourceResult<CellTrace<'a>> {
+    let mut bindings = Vec::new();
+    if let Some(runtime) = runtime {
+        let mut indices = runtime
+            .groups
+            .iter()
+            .enumerate()
+            .flat_map(|(i, group)| std::iter::repeat_n(i, group.rows().len()));
+        for (row_index, row) in runtime.rows().enumerate() {
+            let input_index = indices.next().unwrap_or(row_index);
+            for reference in &lineage.references {
+                let binding = row.binding(&reference.alias).ok_or_else(|| {
+                    SourceError::Response(format!("missing runtime binding {}", reference.alias))
+                })?;
+                bindings.push(CellBindingTrace {
+                    input_index,
+                    reference,
+                    binding,
+                    value: binding.record.get_column(&reference.property)?,
+                });
+            }
+        }
+    }
+    Ok(CellTrace {
+        case_path: runtime
+            .and_then(|row| row.case_paths.get(name))
+            .map(Vec::as_slice)
+            .unwrap_or_default(),
+        inputs: runtime.and_then(|r| r.inputs.get(lineage.reducer_alias.as_ref()?)),
+        value,
+        lineage,
+        bindings,
+    })
+}
+
+impl<'a> CellBindingTrace<'a> {
+    /// Follow a projected property into the query that produced this binding.
+    /// Physical inputs and provider-generated metadata have no inner RETURN.
+    pub fn trace_source(&self) -> SourceResult<Option<CellTrace<'a>>> {
+        let Some(row) = self.binding.source.as_deref() else {
+            return Ok(None);
+        };
+        let Some(lineage) = row.columns.get(&self.reference.property) else {
+            return Ok(None);
+        };
+        trace_cell(
+            &self.reference.property,
+            self.value.clone(),
+            lineage,
+            Some(row),
+        )
+        .map(Some)
+    }
+}
+
+impl Runner {
+    /// Match structural column references to the bindings of exactly one result row.
+    pub fn trace_row(&self, index: usize) -> SourceResult<RowTrace<'_>> {
+        let results = self
+            .results()
+            .filter(|r| index < r.row_count())
+            .ok_or_else(|| SourceError::Request(format!("trace row {index} out of bounds")))?;
+        let row = results.slice(index as i64, 1);
+        let mut cells = BTreeMap::new();
+        for (name, lineage) in &self.metadata().info.returns {
+            let runtime = self.provenance().get(index).map(Arc::as_ref);
+            cells.insert(
+                name.clone(),
+                trace_cell(name, row.get_column(name)?, lineage, runtime)?,
+            );
+        }
+        Ok(cells)
+    }
+    pub fn lineage(&self) -> SourceResult<LineageReport<'_>> {
+        let count = self.results().map_or(0, GDSDataFrame::row_count);
+        Ok(LineageReport {
+            columns: &self.metadata().info.returns,
+            rows: (0..count)
+                .map(|index| self.trace_row(index))
+                .collect::<SourceResult<_>>()?,
+        })
+    }
+}
+
+pub(crate) const LOAD_INDEX: &str = "__fq_load_index";
+
+struct Slot {
+    alias: Option<String>,
+    kind: BindingKind,
+    label: Option<String>,
+    direction: Direction,
+    columns: Vec<(String, String)>,
+    file: Option<(String, String)>,
+}
+
+#[derive(Default)]
+pub(crate) struct Capture {
+    slots: Vec<Slot>,
+    branches: Vec<BranchCapture>,
+    local_with: Vec<BTreeMap<String, String>>,
+    columns: Arc<BTreeMap<String, ColumnLineage>>,
+    pub hidden: Vec<String>,
+    pub nodes: HashMap<String, Arc<RowProvenance>>,
+    pub links: HashMap<String, Arc<RowProvenance>>,
+    pub loaded: Provenance,
+    pub(super) load_name: Option<String>,
+    load_index: Option<String>,
+    case_slots: HashMap<String, Arc<CaseProbe>>,
+    case_outputs: BTreeMap<String, Arc<CaseProbe>>,
+    layers: Vec<GroupCapture>,
+    unwinds: Vec<UnwindSlot>,
+    reserved: HashSet<String>,
+}
+
+struct BranchCapture {
+    alias: Option<String>,
+    kind: SubqueryKind,
+    columns: Vec<String>,
+    inner: Capture,
+}
+
+#[derive(Default)]
+struct GroupCapture {
+    local_with: Vec<BTreeMap<String, String>>,
+    snapshot_count: usize,
+    unwinds: Vec<UnwindSlot>,
+    inputs: BTreeMap<String, String>,
+    values: BTreeMap<String, String>,
+}
+
+struct UnwindSlot {
+    alias: String,
+    element: String,
+    index: String,
+}
+
+impl UnwindSlot {
+    fn read(&self, frame: &GDSDataFrame, row: usize) -> SourceResult<UnwindOccurrence> {
+        let index = frame
+            .dataframe()
+            .column(&self.index)?
+            .u32()?
+            .get(row)
+            .ok_or_else(|| SourceError::Response("missing UNWIND position".into()))?;
+        let mut value = frame.get_column(&self.element)?.slice(row as i64, 1);
+        value.rename(self.alias.clone().into());
+        Ok(UnwindOccurrence {
+            alias: self.alias.clone(),
+            index,
+            value,
+        })
+    }
+}
+
+/// Physical predicate columns follow the same sorts, filters and slices as
+/// the result. Walking the selected edges avoids guessing from equal values.
+struct CaseProbe {
+    key: String,
+    yes: Option<Arc<CaseProbe>>,
+    no: Option<Arc<CaseProbe>>,
+}
+
+impl CaseProbe {
+    fn path(&self, frame: &GDSDataFrame, index: usize) -> SourceResult<Vec<Option<bool>>> {
+        let mut path = Vec::new();
+        let mut current = Some(self);
+        while let Some(test) = current {
+            let outcome = frame.dataframe().column(&test.key)?.bool()?.get(index);
+            path.push(outcome);
+            current = if outcome == Some(true) {
+                test.yes.as_deref()
+            } else {
+                test.no.as_deref()
+            };
+        }
+        Ok(path)
+    }
+}
+
+impl Capture {
+    fn case_probe(&mut self, expr: &GDSExpr, copies: &mut Vec<GDSExpr>) -> Option<Arc<CaseProbe>> {
+        match expr {
+            GDSExpr::Column(name) => self.case_slots.get(name.as_str()).cloned(),
+            GDSExpr::Alias(inner, _) => self.case_probe(inner, copies),
+            GDSExpr::Ternary {
+                predicate,
+                truthy,
+                falsy,
+            } => {
+                let key = self.hidden_key();
+                copies.push(predicate.as_ref().clone().alias(&key));
+                Some(Arc::new(CaseProbe {
+                    key,
+                    yes: self.case_probe(truthy, copies),
+                    no: self.case_probe(falsy, copies),
+                }))
+            }
+            _ => None,
+        }
+    }
+
+    /// Copy the evaluated slots before any later local clause rebinds them.
+    pub fn capture_local_with(
+        &mut self,
+        columns: &[super::super::gql_ir::ExpressionItem],
+        variables: &HashMap<String, String>,
+    ) -> Vec<GDSExpr> {
+        let mut slots = BTreeMap::new();
+        let mut copies = Vec::with_capacity(columns.len());
+        for item in columns {
+            let key = self.hidden_key();
+            copies.push(col(&variables[&item.alias]).alias(&key));
+            slots.insert(item.alias.clone(), key);
+        }
+        if let Some(layer) = self.layers.last_mut() {
+            layer.local_with.push(slots);
+        } else {
+            self.local_with.push(slots);
+        }
+        copies
+    }
+
+    pub fn capture_with_cases(&mut self, expressions: &mut Vec<GDSExpr>) {
+        // All siblings read the incoming scope, including a replaced alias.
+        let mut copies = Vec::new();
+        let mut updates = Vec::new();
+        for expr in expressions.iter() {
+            if let GDSExpr::Alias(inner, slot) = expr {
+                updates.push((slot.to_string(), self.case_probe(inner, &mut copies)));
+            }
+        }
+        for (slot, probe) in updates {
+            self.rebind_case(slot, probe);
+        }
+        expressions.extend(copies);
+    }
+
+    fn rebind_case(&mut self, slot: String, probe: Option<Arc<CaseProbe>>) {
+        if let Some(probe) = probe {
+            self.case_slots.insert(slot, probe);
+        } else {
+            self.case_slots.remove(&slot);
+        }
+    }
+
+    pub fn capture_return_case(&mut self, alias: &str, expr: &GDSExpr, copies: &mut Vec<GDSExpr>) {
+        if let Some(probe) = self.case_probe(expr, copies) {
+            self.case_outputs.insert(alias.into(), probe);
+        }
+    }
+
+    pub fn forget_case(&mut self, slot: &str) {
+        self.case_slots.remove(slot);
+    }
+
+    pub fn initialize(&mut self, tree: &AstNode) {
+        let mut metadata = super::RunnerMetadata::default();
+        metadata.inspect(tree);
+        self.columns = Arc::new(metadata.info.returns);
+        self.reserved.extend(self.columns.keys().cloned());
+        for op in std::iter::successors(Some(tree), |n| n.children().next()) {
+            if let AstNode::AggregatedWith {
+                keys, aggregates, ..
+            } = op
+            {
+                self.reserved.extend(
+                    keys.iter()
+                        .chain(aggregates.iter().map(|a| &a.input))
+                        .map(|item| item.alias.clone()),
+                );
+            }
+        }
+    }
+
+    /// Add snapshot columns to the same plan that produces the projection.
+    /// Copy before RETURN so even an alias like n0_id cannot overwrite evidence.
+    pub fn prepare(
+        &mut self,
+        tree: &AstNode,
+        mut frame: GDSLazyFrame,
+        bindings: &HashMap<String, (String, BindingKind)>,
+    ) -> Result<GDSLazyFrame, MatchError> {
+        // The first grouping snapshots the live bindings. Subsequent groups
+        // carry these columns as nested lists in the same lazy plan.
+        if !self.layers.is_empty() {
+            return Ok(frame);
+        }
+        let names = frame.columns()?;
+        let used = &mut self.reserved;
+        used.extend(names.iter().cloned());
+        let mut copies = Vec::new();
+        let mut next = 0;
+        let mut copy = |name: &str| {
+            let key = loop {
+                let key = format!("__fq_provenance_{next}");
+                next += 1;
+                if used.insert(key.clone()) {
+                    break key;
+                }
+            };
+            copies.push(col(name).alias(&key));
+            self.hidden.push(key.clone());
+            key
+        };
+        let mut slot =
+            |prefix: &str, alias: Option<&str>, kind, label: Option<&String>, direction| {
+                let file = if kind == BindingKind::Record && prefix != "load" {
+                    Some((
+                        copy(&format!("__fq_uri_{prefix}")),
+                        copy(&format!("__fq_index_{prefix}")),
+                    ))
+                } else {
+                    None
+                };
+                let prefix = format!("{prefix}_");
+                let columns = names
+                    .iter()
+                    .filter_map(|name| {
+                        name.strip_prefix(&prefix)
+                            .map(|property| (copy(name), property.to_owned()))
+                    })
+                    .collect();
+                self.slots.push(Slot {
+                    alias: alias.map(str::to_owned),
+                    kind,
+                    label: label.cloned(),
+                    direction,
+                    columns,
+                    file,
+                });
+            };
+        let chain: Vec<_> = std::iter::successors(Some(tree), |n| n.children().next()).collect();
+        for op in chain.into_iter().rev() {
+            match op {
+                AstNode::Match { start, links } => {
+                    let mut seen = HashSet::new();
+                    for node in std::iter::once(start).chain(links.iter().map(|l| &l.target)) {
+                        if seen.insert(&node.variable) {
+                            slot(
+                                &bindings[&node.variable].0,
+                                Some(&node.variable),
+                                BindingKind::Node,
+                                node.label.as_ref(),
+                                Direction::Outgoing,
+                            );
+                        }
+                    }
+                    for (i, link) in links.iter().enumerate() {
+                        slot(
+                            &format!("l{i}"),
+                            link.variable.as_deref(),
+                            BindingKind::Link,
+                            link.label.as_ref(),
+                            link.direction,
+                        );
+                    }
+                }
+                AstNode::OptionalLink { variable, kind, .. } => slot(
+                    &bindings[variable].0,
+                    Some(variable),
+                    BindingKind::Link,
+                    kind.as_ref(),
+                    Direction::Outgoing,
+                ),
+                AstNode::LoadEach { variable, .. }
+                | AstNode::LoadBinding { variable, .. }
+                | AstNode::LoadFile { variable, .. } => {
+                    // Runner already captured the resolved URI for a file input.
+                    if let AstNode::LoadBinding { name, .. } = op {
+                        self.load_name = Some(format!("let://{name}"));
+                    }
+                    slot(
+                        &bindings[variable].0,
+                        Some(variable),
+                        BindingKind::Record,
+                        None,
+                        Direction::Outgoing,
+                    );
+                }
+                _ => {}
+            }
+        }
+        if self.load_name.is_some() {
+            self.load_index = Some(copy(LOAD_INDEX));
+        }
+        Ok(frame.with_columns_exprs(copies))
+    }
+
+    /// Aggregate every inner snapshot alongside the subquery result. Parent
+    /// column names are independent of the names inside the child plan.
+    pub fn register_branch(
+        &mut self,
+        inner: Capture,
+        alias: Option<&str>,
+        kind: SubqueryKind,
+    ) -> Vec<(String, GDSExpr)> {
+        let columns: Vec<_> = inner.hidden.iter().map(|_| self.hidden_key()).collect();
+        let expressions = inner
+            .hidden
+            .iter()
+            .zip(&columns)
+            .map(|(local, outer)| (outer.clone(), col(local).implode()))
+            .collect();
+        self.branches.push(BranchCapture {
+            alias: alias.map(str::to_owned),
+            kind,
+            columns,
+            inner,
+        });
+        expressions
+    }
+
+    pub fn begin_group(&mut self) {
+        self.case_slots.clear();
+        self.layers.push(GroupCapture {
+            snapshot_count: self.hidden.len(),
+            ..Default::default()
+        });
+    }
+
+    pub fn register_unwind(&mut self, alias: &str) -> (String, String) {
+        let element = self.hidden_key();
+        let index = self.hidden_key();
+        let slot = UnwindSlot {
+            alias: alias.into(),
+            element: element.clone(),
+            index: index.clone(),
+        };
+        // A post-group UNWIND belongs to the emitted group, not to every
+        // source row that was reduced to produce its list.
+        match self.layers.last_mut() {
+            Some(layer) => layer.unwinds.push(slot),
+            None => self.unwinds.push(slot),
+        }
+        (element, index)
+    }
+
+    fn hidden_key(&mut self) -> String {
+        let mut index = self.hidden.len();
+        loop {
+            let name = format!("__fq_input_{index}");
+            if self.reserved.insert(name.clone()) {
+                self.hidden.push(name.clone());
+                return name;
+            }
+            index += 1;
+        }
+    }
+
+    pub fn register_input(&mut self, alias: &str) -> String {
+        let key = self.hidden_key();
+        self.layers
+            .last_mut()
+            .expect("active group")
+            .inputs
+            .insert(alias.into(), key.clone());
+        key
+    }
+
+    pub fn register_value(&mut self, alias: &str) -> String {
+        let key = self.hidden_key();
+        self.layers
+            .last_mut()
+            .expect("active group")
+            .values
+            .insert(alias.into(), key.clone());
+        key
+    }
+
+    pub fn split(mut self, frame: GDSDataFrame) -> SourceResult<(GDSDataFrame, Provenance)> {
+        let hidden = self.hidden.iter().map(String::as_str).collect::<Vec<_>>();
+        let public = frame.drop(&hidden, true)?;
+        let columns = self.columns.clone();
+        let cases = std::mem::take(&mut self.case_outputs);
+        let mut rows = self.decode_rows(&frame, &self)?;
+        for (index, row) in rows.iter_mut().enumerate() {
+            row.columns = columns.clone();
+            for (name, probe) in &cases {
+                row.case_paths
+                    .insert(name.clone(), probe.path(&frame, index)?);
+            }
+        }
+        Ok((public, rows.into_iter().map(Arc::new).collect()))
+    }
+
+    fn decode_rows(
+        &self,
+        frame: &GDSDataFrame,
+        sources: &Capture,
+    ) -> SourceResult<Vec<RowProvenance>> {
+        if self.layers.is_empty() {
+            Ok(self
+                .read_segments(frame, sources)?
+                .into_iter()
+                .map(|summary| RowProvenance {
+                    summary: Arc::new(summary),
+                    ..Default::default()
+                })
+                .collect())
+        } else {
+            self.decode_groups(frame, &self.layers, sources)
+        }
+    }
+
+    // Each aggregation adds exactly one list level to earlier snapshots.
+    // Peel one level at a time, preserving the boundaries between groups.
+    fn decode_groups(
+        &self,
+        frame: &GDSDataFrame,
+        layers: &[GroupCapture],
+        sources: &Capture,
+    ) -> SourceResult<Vec<RowProvenance>> {
+        let (layer, earlier) = layers.split_last().expect("active group");
+        let mut groups = (0..frame.row_count())
+            .map(|_| RowProvenance {
+                segments: Some(Vec::new()),
+                ..Default::default()
+            })
+            .collect::<Vec<_>>();
+        for (alias, key) in &layer.values {
+            let values = frame.get_column(key)?;
+            for (i, group) in groups.iter_mut().enumerate() {
+                group
+                    .values
+                    .insert(alias.clone(), values.slice(i as i64, 1));
+            }
+        }
+        for (alias, key) in &layer.inputs {
+            let values = frame.get_column(key)?;
+            let lists = values.list()?;
+            for (i, group) in groups.iter_mut().enumerate() {
+                let inputs = lists
+                    .get_as_series(i)
+                    .ok_or_else(|| SourceError::Response("missing aggregate inputs".into()))?;
+                if group
+                    .inputs
+                    .values()
+                    .next()
+                    .is_some_and(|v| v.len() != inputs.len())
+                {
+                    return Err(SourceError::Response(
+                        "aggregate input length mismatch".into(),
+                    ));
+                }
+                group.inputs.insert(alias.clone(), inputs);
+            }
+        }
+        let snapshots = self.hidden[..layer.snapshot_count]
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        let length = |group: &RowProvenance| group.inputs.values().next().map_or(0, |s| s.len());
+        let total = groups.iter().map(length).sum::<usize>();
+        if total > 0 {
+            let mut inputs = frame.select_columns(&snapshots)?;
+            // Polars explode emits a synthetic null row for an empty list.
+            // Empty global groups have no contributing rows.
+            if groups.iter().any(|group| length(group) == 0) {
+                inputs = inputs.filter(
+                    col(snapshots[0])
+                        .list()
+                        .len()
+                        .gt(crate::collections::dataframe::lit(0u32)),
+                )?;
+            }
+            let flat = inputs.explode(&snapshots)?;
+            if flat.row_count() != total {
+                return Err(SourceError::Response(
+                    "aggregate snapshot length mismatch".into(),
+                ));
+            }
+            if earlier.is_empty() {
+                let mut segments = self
+                    .read_segments(&flat, sources)?
+                    .into_iter()
+                    .map(Arc::new);
+                for group in &mut groups {
+                    let rows: Vec<_> = segments.by_ref().take(length(group)).collect();
+                    group.segments = Some(rows);
+                }
+            } else {
+                let mut inner = self.decode_groups(&flat, earlier, sources)?.into_iter();
+                for group in &mut groups {
+                    group.groups = inner.by_ref().take(length(group)).collect();
+                    let rows: Vec<_> = group
+                        .groups
+                        .iter()
+                        .flat_map(|g| g.segments.iter().flatten().cloned())
+                        .collect();
+                    group.segments = Some(rows);
+                }
+            }
+        }
+        for (i, group) in groups.iter_mut().enumerate() {
+            let mut summary = RowSegment::union(group.segments.as_deref().unwrap_or_default());
+            for slot in &layer.unwinds {
+                summary.occurrences.push(slot.read(frame, i)?);
+            }
+            Self::read_local_with(&layer.local_with, frame, i, &mut summary)?;
+            group.summary = Arc::new(summary);
+        }
+        Ok(groups)
+    }
+
+    fn read_local_with(
+        clauses: &[BTreeMap<String, String>],
+        frame: &GDSDataFrame,
+        i: usize,
+        row: &mut RowSegment,
+    ) -> SourceResult<()> {
+        for clause in clauses {
+            let mut values = BTreeMap::new();
+            for (alias, key) in clause {
+                let mut value = frame.get_column(key)?.slice(i as i64, 1);
+                value.rename(alias.as_str().into());
+                values.insert(alias.clone(), value);
+            }
+            row.local_with.push(values);
+        }
+        Ok(())
+    }
+
+    fn read_segments(
+        &self,
+        frame: &GDSDataFrame,
+        sources: &Capture,
+    ) -> SourceResult<Vec<RowSegment>> {
+        let mut rows: Vec<RowSegment> = (0..frame.row_count())
+            .map(|_| RowSegment::default())
+            .collect();
+        for (i, row) in rows.iter_mut().enumerate() {
+            Self::read_local_with(&self.local_with, frame, i, row)?;
+        }
+        for slot in &self.unwinds {
+            for (i, row) in rows.iter_mut().enumerate() {
+                row.occurrences.push(slot.read(frame, i)?);
+            }
+        }
+        for slot in &self.slots {
+            let columns = slot
+                .columns
+                .iter()
+                .map(|(key, name)| col(key).alias(name))
+                .collect::<Vec<_>>();
+            let table = frame.select(&columns)?;
+            for (i, row) in rows.iter_mut().enumerate() {
+                let text = |key: &str| -> SourceResult<Option<String>> {
+                    Ok(table
+                        .dataframe()
+                        .column(key)?
+                        .str()?
+                        .get(i)
+                        .map(str::to_owned))
+                };
+                let mut binding = RuntimeBinding {
+                    kind: slot.kind,
+                    alias: slot.alias.clone(),
+                    label: slot.label.clone(),
+                    record: table.slice(i as i64, 1),
+                    id: None,
+                    path: Vec::new(),
+                    source: None,
+                    data_source: None,
+                    source_index: None,
+                };
+                match slot.kind {
+                    BindingKind::Node => {
+                        binding.id = text("id")?;
+                        binding.source = binding
+                            .id
+                            .as_ref()
+                            .and_then(|id| sources.nodes.get(id))
+                            .cloned();
+                        row.nodes.push(binding);
+                    }
+                    BindingKind::Link => {
+                        binding.id = text("id")?;
+                        if let Some(id) = &binding.id {
+                            binding.source = sources.links.get(id).cloned();
+                            for endpoint in
+                                [slot.direction.anchor_column(), slot.direction.next_column()]
+                            {
+                                binding.path.push(text(endpoint)?.ok_or_else(|| {
+                                    SourceError::Response("null Link endpoint".into())
+                                })?);
+                            }
+                        }
+                        row.links.push(binding);
+                    }
+                    BindingKind::Record => {
+                        let key = if let Some((uri, index)) = &slot.file {
+                            binding.data_source = frame
+                                .dataframe()
+                                .column(uri)?
+                                .str()?
+                                .get(i)
+                                .map(str::to_owned);
+                            index.as_str()
+                        } else {
+                            binding.data_source = self.load_name.clone();
+                            self.load_index.as_deref().expect("LOAD index")
+                        };
+                        let index = frame
+                            .dataframe()
+                            .column(key)?
+                            .u32()?
+                            .get(i)
+                            .ok_or_else(|| SourceError::Response("missing LOAD index".into()))?;
+                        binding.source_index = Some(index);
+                        if slot.file.is_none() && !self.loaded.is_empty() {
+                            binding.source = Some(
+                                self.loaded
+                                    .get(index as usize)
+                                    .ok_or_else(|| {
+                                        SourceError::Response("invalid LOAD index".into())
+                                    })?
+                                    .clone(),
+                            );
+                        }
+                        row.data_sources.push(binding);
+                    }
+                }
+            }
+        }
+        for branch in &self.branches {
+            // Every matched group contains at least one row. A left-join miss
+            // has null lists and must contribute no synthetic exploded row.
+            let first = &branch.columns[0];
+            let lists = frame.dataframe().column(first)?.list()?;
+            let lengths: Vec<_> = (0..rows.len())
+                .map(|i| lists.get_as_series(i).map_or(0, |s| s.len()))
+                .collect();
+            let mut witnesses = Vec::new();
+            if lengths.iter().any(|&n| n != 0) {
+                let names: Vec<_> = branch.columns.iter().map(String::as_str).collect();
+                let restore: Vec<_> = names
+                    .iter()
+                    .zip(&branch.inner.hidden)
+                    .map(|(key, local)| col(key).alias(local))
+                    .collect();
+                let flat = frame
+                    .select_columns(&names)?
+                    .drop_nulls(Some(&[first]))?
+                    .explode(&names)?
+                    .select(&restore)?;
+                if flat.row_count() != lengths.iter().sum::<usize>() {
+                    return Err(SourceError::Response(
+                        "subquery witness length mismatch".into(),
+                    ));
+                }
+                witnesses = branch.inner.decode_rows(&flat, sources)?;
+            }
+            let mut witnesses = witnesses.into_iter();
+            for (row, length) in rows.iter_mut().zip(lengths) {
+                row.subqueries.push(SubqueryTrace {
+                    kind: branch.kind,
+                    alias: branch.alias.clone(),
+                    witnesses: witnesses.by_ref().take(length).collect(),
+                });
+            }
+        }
+        Ok(rows)
+    }
+}

@@ -22,6 +22,8 @@ pub mod schema;
 pub mod selectors;
 pub mod series;
 pub mod streaming;
+pub(crate) mod row_functions;
+mod string_distance;
 pub mod table;
 pub mod utils;
 pub mod workbench;

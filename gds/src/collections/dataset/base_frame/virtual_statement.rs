@@ -91,12 +91,15 @@ impl VirtualStatement {
         args: Option<&SourceArguments>,
         signal: Option<&CancellationToken>,
     ) -> SourceResult<GDSDataFrame> {
+        self.begin_execution()?.run(args, signal)
+    }
+    pub(super) fn begin_execution(&mut self) -> SourceResult<&Statement> {
         let statement = self
             .statement
             .as_ref()
             .ok_or_else(|| SourceError::Request("Statement is null".into()))?;
         self.executions += 1;
-        statement.run(args, signal)
+        Ok(statement)
     }
     pub fn streamable(&self) -> bool {
         false

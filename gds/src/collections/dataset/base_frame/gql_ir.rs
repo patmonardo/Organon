@@ -1,6 +1,15 @@
 //! Initial internal graph-query representation, constructed independently of text parsing.
 //! GraphFrame's external parser is one consumer. Lowering and execution remain separate.
 
+pub(crate) mod list_scope;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum BindingKind {
+    Node,
+    Link,
+    Record,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct NodePattern {
     pub variable: String,
@@ -140,12 +149,155 @@ impl ExpressionItem {
     }
 }
 
+/// Reducers operate on one evaluated value per input binding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reducer {
+    Count,
+    CountDistinct,
+    Sum,
+    Avg,
+    Min,
+    Max,
+    Collect,
+    CollectDistinct,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct AggregateItem {
+    pub reducer: Reducer,
+    pub input: ExpressionItem,
+}
+
+impl Reducer {
+    pub fn of(
+        self,
+        expression: crate::collections::dataframe::GDSExpr,
+        alias: impl Into<String>,
+    ) -> AggregateItem {
+        AggregateItem {
+            reducer: self,
+            input: ExpressionItem::new(expression, alias),
+        }
+    }
+}
+
+/// One ORDER BY expression. Keys are evaluated in the scope of the clause.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrderItem {
+    pub expression: crate::collections::dataframe::GDSExpr,
+    pub descending: bool,
+}
+
+impl OrderItem {
+    pub fn asc(expression: crate::collections::dataframe::GDSExpr) -> Self {
+        Self {
+            expression,
+            descending: false,
+        }
+    }
+
+    pub fn desc(expression: crate::collections::dataframe::GDSExpr) -> Self {
+        Self {
+            expression,
+            descending: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum RowModifier {
+    OrderBy(Vec<OrderItem>),
+    Skip(u32),
+    Limit(u32),
+}
+
+/// One value per outer row, computed over all matching inner rows.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SubqueryValue {
+    Exists,
+    Count,
+    Collect(crate::collections::dataframe::GDSExpr),
+}
+
+/// Graph names and free expression variables occupy separate DSL namespaces.
+#[derive(Default)]
+pub(super) struct BranchNames {
+    pub from_outer: bool,
+    pub properties: std::collections::BTreeSet<(String, String)>,
+    /// Grouping and pagination need an independent partition per invocation.
+    pub partitioned: bool,
+    pub graph: std::collections::BTreeSet<String>,
+    pub values: std::collections::BTreeSet<String>,
+}
+
+impl BranchNames {
+    pub fn needs_index(&self) -> bool {
+        self.from_outer || self.partitioned || !self.values.is_empty()
+    }
+
+    fn expression(&mut self, expr: &crate::collections::dataframe::GDSExpr) {
+        for part in expr {
+            if let crate::collections::dataframe::GDSExpr::Column(name) = part {
+                match name.split_once('.') {
+                    Some(("$with", alias)) => {
+                        self.values.insert(alias.to_owned());
+                    }
+                    Some(("$args" | "$let", _)) | None => {}
+                    Some((alias, property)) => {
+                        self.properties
+                            .insert((alias.to_owned(), property.to_owned()));
+                        self.graph.insert(alias.to_owned());
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// FlowQuery's local file formats. Text and CSV emit the entire UTF-8 document.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum FileFormat {
+    Json,
+    Text,
+    Csv,
+}
+
+/// A local file URI resolved before reading any input rows.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FileUri {
+    Literal(String),
+    Argument(String),
+    /// Ordered string expressions, corresponding to FlowQuery FString children.
+    Template(Vec<crate::collections::dataframe::GDSExpr>),
+}
+
+impl From<String> for FileUri {
+    fn from(uri: String) -> Self {
+        Self::Literal(uri)
+    }
+}
+
+impl From<&str> for FileUri {
+    fn from(uri: &str) -> Self {
+        Self::Literal(uri.into())
+    }
+}
+
 /// A typed query tree. A Match establishes graph bindings; Project reads a
 /// property from its input. These nodes describe work, not cursor state.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AstNode {
-    /// LOAD of a Polars record-valued LET binding AS variable.
+    /// One row per enclosing invocation. Only valid as the input to a
+    /// subquery's initial UNWIND, e.g. OuterRow.unwind(gql_var("words"), "w").
+    OuterRow,
+    /// LOAD of a JSON or Polars LET binding AS variable.
     LoadBinding { name: String, variable: String },
+    /// Explicit local file URI, resolved only at statement execution.
+    LoadFile {
+        uri: FileUri,
+        format: FileFormat,
+        variable: String,
+    },
     Match {
         start: NodePattern,
         links: Vec<LinkPattern>,
@@ -173,10 +325,56 @@ pub enum AstNode {
         input: Box<AstNode>,
         columns: Vec<ReturnItem>,
     },
+    /// Evaluate a local file URI for each incoming row and expand its records.
+    LoadEach {
+        input: Box<AstNode>,
+        parts: Vec<crate::collections::dataframe::GDSExpr>,
+        format: FileFormat,
+        variable: String,
+    },
+    /// One row per list element, preserving the incoming binding scope.
+    Unwind {
+        input: Box<AstNode>,
+        items: ExpressionItem,
+        position: Option<String>,
+    },
+    /// Bind row expressions for subsequent clauses, preserving incoming bindings.
+    With {
+        input: Box<AstNode>,
+        columns: Vec<ExpressionItem>,
+    },
+    /// Group rows and expose only the keys and reducers to subsequent clauses.
+    AggregatedWith {
+        input: Box<AstNode>,
+        keys: Vec<ExpressionItem>,
+        aggregates: Vec<AggregateItem>,
+    },
+    /// Final grouped RETURN. Empty keys reduce the entire input.
+    Aggregate {
+        input: Box<AstNode>,
+        keys: Vec<ExpressionItem>,
+        aggregates: Vec<AggregateItem>,
+    },
     /// Row-preserving computed RETURN, using graph-qualified Polars expressions.
     ReturnExpressions {
         input: Box<AstNode>,
         columns: Vec<ExpressionItem>,
+    },
+    Modify {
+        input: Box<AstNode>,
+        modifier: RowModifier,
+    },
+    Subquery {
+        input: Box<AstNode>,
+        pattern: Box<AstNode>,
+        value: SubqueryValue,
+        alias: String,
+    },
+    /// A correlated MATCH with its own local graph bindings.
+    Exists {
+        input: Box<AstNode>,
+        pattern: Box<AstNode>,
+        negated: bool,
     },
     /// WHERE evaluated after its input establishes graph or record bindings.
     Where {
@@ -192,11 +390,166 @@ pub enum AstNode {
 }
 
 impl AstNode {
+    fn modify(self, modifier: RowModifier) -> Self {
+        Self::Modify {
+            input: Box::new(self),
+            modifier,
+        }
+    }
+
+    /// Sort stably by one or more keys. Use gql_var for projected aliases.
+    pub fn order_by(self, keys: impl IntoIterator<Item = OrderItem>) -> Self {
+        self.modify(RowModifier::OrderBy(keys.into_iter().collect()))
+    }
+
+    /// Discard the first n rows in the current order, per invocation in a subquery.
+    pub fn skip(self, n: u32) -> Self {
+        self.modify(RowModifier::Skip(n))
+    }
+
+    /// Keep at most n rows in the current order, per invocation in a subquery.
+    pub fn limit(self, n: u32) -> Self {
+        self.modify(RowModifier::Limit(n))
+    }
+
+    fn subquery(self, pattern: AstNode, value: SubqueryValue, alias: impl Into<String>) -> Self {
+        Self::Subquery {
+            input: Box::new(self),
+            pattern: Box::new(pattern),
+            value,
+            alias: alias.into(),
+        }
+    }
+
+    /// Bind EXISTS as a Boolean readable through gql_var.
+    pub fn with_exists(self, pattern: AstNode, alias: impl Into<String>) -> Self {
+        self.subquery(pattern, SubqueryValue::Exists, alias)
+    }
+
+    /// Count matching rows, including parallel paths. An empty match yields zero.
+    pub fn with_count(self, pattern: AstNode, alias: impl Into<String>) -> Self {
+        self.subquery(pattern, SubqueryValue::Count, alias)
+    }
+
+    /// Collect one expression per matching row, retaining duplicates and nulls.
+    pub fn with_collect(
+        self,
+        pattern: AstNode,
+        expression: crate::collections::dataframe::GDSExpr,
+        alias: impl Into<String>,
+    ) -> Self {
+        self.subquery(pattern, SubqueryValue::Collect(expression), alias)
+    }
+
+    /// Keep rows with a witness in a correlated MATCH or local UNWIND.
+    /// Shared graph aliases correlate by identity. Other aliases stay local.
+    pub fn where_exists(self, pattern: AstNode) -> Self {
+        Self::Exists {
+            input: Box::new(self),
+            pattern: Box::new(pattern),
+            negated: false,
+        }
+    }
+
+    /// Keep rows without a witness in the correlated MATCH.
+    pub fn where_not_exists(self, pattern: AstNode) -> Self {
+        Self::Exists {
+            input: Box::new(self),
+            pattern: Box::new(pattern),
+            negated: true,
+        }
+    }
+
     /// Filter matched graph/record rows using the graph-qualified expression DSL.
     pub fn where_expr(self, predicate: crate::collections::dataframe::GDSExpr) -> Self {
         Self::Where {
             input: Box::new(self),
             predicate,
+        }
+    }
+
+    /// Read a trusted file template once per incoming row, in order.
+    pub fn load_file_each(
+        self,
+        parts: impl IntoIterator<Item = crate::collections::dataframe::GDSExpr>,
+        format: FileFormat,
+        variable: impl Into<String>,
+    ) -> Self {
+        Self::LoadEach {
+            input: Box::new(self),
+            parts: parts.into_iter().collect(),
+            format,
+            variable: variable.into(),
+        }
+    }
+
+    /// Expand a list into rows. Read each element with gql_var(alias).
+    pub fn unwind(
+        self,
+        expression: crate::collections::dataframe::GDSExpr,
+        alias: impl Into<String>,
+    ) -> Self {
+        Self::Unwind {
+            input: Box::new(self),
+            items: ExpressionItem::new(expression, alias),
+            position: None,
+        }
+    }
+
+    /// Also expose the original zero-based position within each list.
+    pub fn unwind_indexed(
+        self,
+        expression: crate::collections::dataframe::GDSExpr,
+        alias: impl Into<String>,
+        position: impl Into<String>,
+    ) -> Self {
+        Self::Unwind {
+            input: Box::new(self),
+            items: ExpressionItem::new(expression, alias),
+            position: Some(position.into()),
+        }
+    }
+
+    /// Evaluate all aliases against the same incoming scope.
+    pub fn with_exprs(self, columns: impl IntoIterator<Item = ExpressionItem>) -> Self {
+        Self::With {
+            input: Box::new(self),
+            columns: columns.into_iter().collect(),
+        }
+    }
+
+    /// WITH DISTINCT groups by the complete projected tuple, with no reducers.
+    pub fn with_distinct(self, columns: impl IntoIterator<Item = ExpressionItem>) -> Self {
+        self.with_aggregates(columns, [])
+    }
+
+    /// RETURN DISTINCT retains the first occurrence order of projected tuples.
+    pub fn returning_distinct(self, columns: impl IntoIterator<Item = ExpressionItem>) -> Self {
+        self.aggregate(columns, [])
+    }
+
+    /// Start a new scalar scope populated by one row per group.
+    pub fn with_aggregates(
+        self,
+        keys: impl IntoIterator<Item = ExpressionItem>,
+        aggregates: impl IntoIterator<Item = AggregateItem>,
+    ) -> Self {
+        Self::AggregatedWith {
+            input: Box::new(self),
+            keys: keys.into_iter().collect(),
+            aggregates: aggregates.into_iter().collect(),
+        }
+    }
+
+    pub fn aggregate(
+        self,
+        keys: impl IntoIterator<Item = ExpressionItem>,
+        aggregates: impl IntoIterator<Item = AggregateItem>,
+    ) -> Self {
+        Self::Aggregate {
+            input: Box::new(self),
+            keys: keys.into_iter().collect(),
+            aggregates: aggregates.into_iter().collect(),
         }
     }
 
@@ -215,19 +568,116 @@ impl AstNode {
             columns: columns.into_iter().collect(),
         }
     }
+    /// Names used anywhere in this branch, including graph references inside
+    /// deeper predicates. Intersect with the caller's bindings at each level.
+    pub(super) fn branch_names(&self) -> BranchNames {
+        let mut names = BranchNames::default();
+        let pattern = match self {
+            Self::Exists { pattern, .. } => pattern,
+            Self::Subquery { pattern, value, .. } => {
+                if let SubqueryValue::Collect(expr) = value {
+                    names.expression(expr);
+                }
+                pattern
+            }
+            _ => return names,
+        };
+        // Walk backwards from the projection. A local subquery supplies its
+        // own alias to subsequent operations, but not to its own input.
+        for node in std::iter::successors(Some(pattern.as_ref()), |n| n.children().next()) {
+            match node {
+                Self::Match { start, links } => {
+                    names.graph.insert(start.variable.clone());
+                    for link in links {
+                        names.graph.extend(link.variable.iter().cloned());
+                        names.graph.insert(link.target.variable.clone());
+                    }
+                }
+                Self::OuterRow => names.from_outer = true,
+                Self::Unwind {
+                    items, position, ..
+                } => {
+                    // Resolve the input list before installing either output.
+                    names.values.remove(&items.alias);
+                    if let Some(position) = position {
+                        names.values.remove(position);
+                    }
+                    names.expression(&items.expression);
+                }
+                Self::Where { predicate, .. } => names.expression(predicate),
+                Self::Modify { modifier, .. } => match modifier {
+                    RowModifier::OrderBy(keys) => {
+                        for key in keys {
+                            names.expression(&key.expression);
+                        }
+                    }
+                    RowModifier::Skip(_) | RowModifier::Limit(_) => names.partitioned = true,
+                },
+                Self::AggregatedWith {
+                    keys, aggregates, ..
+                } => {
+                    names.partitioned = true;
+                    let items = keys.iter().chain(aggregates.iter().map(|a| &a.input));
+                    for item in items.clone() {
+                        names.values.remove(&item.alias);
+                    }
+                    for item in items {
+                        names.expression(&item.expression);
+                    }
+                }
+                Self::With { columns, .. } => {
+                    // All outputs become visible together. Remove them before
+                    // finding incoming reads, including a sibling's old value.
+                    for item in columns {
+                        names.values.remove(&item.alias);
+                    }
+                    for item in columns {
+                        names.expression(&item.expression);
+                    }
+                }
+                Self::Subquery { .. } | Self::Exists { .. } => {
+                    if let Self::Subquery { alias, .. } = node {
+                        names.values.remove(alias);
+                    }
+                    let child = node.branch_names();
+                    names.graph.extend(child.graph);
+                    names.properties.extend(child.properties);
+                    names.values.extend(child.values);
+                }
+                _ => {}
+            }
+        }
+        names
+    }
+
     /// Direct children in query-tree order. Match patterns are typed payloads.
     pub fn children(&self) -> impl Iterator<Item = &AstNode> {
+        let mut branch = None;
         match self {
-            Self::Match { .. } | Self::LoadBinding { .. } => None,
+            Self::Exists { input, pattern, .. } | Self::Subquery { input, pattern, .. } => {
+                branch = Some(pattern.as_ref());
+                Some(input.as_ref())
+            }
+            Self::OuterRow
+            | Self::Match { .. }
+            | Self::LoadBinding { .. }
+            | Self::LoadFile { .. } => None,
             Self::Project { input, .. }
             | Self::OptionalLink { input, .. }
             | Self::IsNull { input, .. }
             | Self::Return { input, .. }
             | Self::ReturnExpressions { input, .. }
+            | Self::AggregatedWith { input, .. }
+            | Self::Aggregate { input, .. }
+            | Self::LoadEach { input, .. }
+            | Self::Unwind { input, .. }
+            | Self::With { input, .. }
+            | Self::Modify { input, .. }
             | Self::Where { input, .. }
             | Self::ArgumentEquals { input, .. } => Some(input.as_ref()),
         }
         .into_iter()
+        .chain(branch)
     }
 }
 

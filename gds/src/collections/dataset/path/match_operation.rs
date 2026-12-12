@@ -3,12 +3,15 @@
 //! This is the graph-binding slice of Match, not a full Operation/WHERE AST.
 
 use super::{
-    pattern::{error, Pattern, PatternElement, PatternValue},
+    pattern::{error, Pattern, PatternElement, PatternValue, Reads},
     patterns::Patterns,
 };
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataset::{
-    base_frame::{ast_node::AstNode, data_resolver::DataResolver, graph_source::GraphSources},
+    base_frame::{
+        ast_node::AstNode, data_resolver::DataResolver, graph_source::GraphSources,
+        source_provider::SourceArguments,
+    },
     link::match_collector::LinkMatchRecord,
     node::object::NodeRecord,
 };
@@ -128,9 +131,17 @@ impl Match {
         self.patterns.initialize(sources)
     }
     pub fn initialize_with_resolver(&mut self, resolver: &mut DataResolver) -> PolarsResult<()> {
+        self.initialize_with_args(resolver, None)
+    }
+    /// Stage a new caller scope. Failed initialization preserves the previous Match.
+    pub fn initialize_with_args(
+        &mut self,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<()> {
         self.verify()?;
         let mut patterns = self.patterns.clone();
-        patterns.initialize_with_resolver(resolver)?;
+        patterns.initialize_with_args(resolver, args)?;
         self.reset();
         self.patterns = patterns;
         Ok(())
@@ -154,9 +165,6 @@ impl Match {
             match (kind, binding) {
                 (Kind::Node, MatchBinding::Node(node)) => {
                     nodes.insert(name.clone(), Some(node.clone()));
-                }
-                (Kind::Node, MatchBinding::Null) => {
-                    nodes.insert(name.clone(), None);
                 }
                 (_, MatchBinding::Null) => {
                     self.null_reference = true;
@@ -210,13 +218,13 @@ impl Match {
     /// Resume this clause for one incoming row. Rebind input for each upstream
     /// row; a separate clause owns a separate relationship uniqueness scope.
     pub fn next(&mut self) -> PolarsResult<bool> {
-        let result = self.advance();
+        let result = self.advance(None);
         if result.is_err() {
             self.reset();
         }
         result
     }
-    fn advance(&mut self) -> PolarsResult<bool> {
+    fn advance(&mut self, reads: Option<&mut Reads<'_>>) -> PolarsResult<bool> {
         self.value = None;
         if self.finished {
             return Ok(false);
@@ -224,7 +232,7 @@ impl Match {
         if !self.started {
             self.begin()?;
         }
-        if !self.null_reference && self.patterns.next()? {
+        if !self.null_reference && self.patterns.advance(reads)? {
             self.matched = true;
             self.value = Some(self.bound_row());
             return Ok(true);
@@ -241,6 +249,77 @@ impl Match {
         }
         Ok(false)
     }
+    /// Resolve independent candidates once. Read dependent elements only
+    /// when earlier bindings in this MATCH are available.
+    pub fn run_with_resolver<'a>(
+        &self,
+        resolver: &'a mut DataResolver,
+        args: Option<&'a SourceArguments>,
+    ) -> PolarsResult<ResolvedRows<'a>> {
+        let mut operation = self.clone();
+        operation.input = self.input.clone();
+        operation.begin()?;
+        operation.patterns.plan_reads()?;
+        if !operation.null_reference {
+            operation.patterns.initialize_with_args(resolver, args)?;
+        }
+        Ok(ResolvedRows {
+            operation,
+            reads: Reads { resolver, args },
+        })
+    }
+
+    /// Resolve a fresh MATCH for one upstream row. Candidates are materialized
+    /// now, so the caller can reuse the resolver while iterating the matches.
+    pub fn run_for_input(
+        &self,
+        input: MatchRow,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<CorrelatedRows> {
+        use crate::collections::dataframe::{lit, pl::AnyValue};
+        use crate::collections::dataset::base_frame::data_resolver::arguments::scalar;
+        let mut null_reference = false;
+        let mut lookup = |alias: &str, field: &str| {
+            let value = match input.get(alias) {
+                Some(MatchBinding::Node(node)) => node.property(field)?,
+                Some(MatchBinding::Link(link)) => link.record.property(field)?,
+                Some(MatchBinding::Null) => AnyValue::Null,
+                Some(_) => {
+                    return Err(error(format!(
+                        "incoming binding `{alias}` is not a single Node or Link"
+                    )))
+                }
+                None => {
+                    return Err(error(format!(
+                        "missing incoming binding `{alias}` for {alias}.{field}"
+                    )))
+                }
+            };
+            if matches!(value, AnyValue::Null) {
+                // A null dependency cannot select a source. OPTIONAL still emits
+                // the incoming row with nulls for the new declarations.
+                null_reference = true;
+                return Ok(lit(crate::collections::dataframe::pl::NULL));
+            }
+            Ok(scalar(&format!("{alias}.{field}"), value)?.expression())
+        };
+        let patterns = self
+            .patterns
+            .patterns()
+            .iter()
+            .map(|pattern| pattern.for_input(&mut lookup))
+            .collect::<PolarsResult<Vec<_>>>()?;
+        let mut operation = Self::new(patterns, self.optional);
+        operation.input = input;
+        operation.begin()?;
+        operation.null_reference |= null_reference;
+        if !operation.null_reference {
+            operation.patterns.initialize_with_args(resolver, args)?;
+        }
+        Ok(CorrelatedRows(operation))
+    }
+
     /// Cursor equivalent of FQ Match.run's repeated downstream invocation.
     /// Each yielded row is a snapshot; dropping early releases active claims.
     pub fn run(&mut self) -> MatchRows<'_> {
@@ -283,5 +362,52 @@ impl Iterator for MatchRows<'_> {
 impl Drop for MatchRows<'_> {
     fn drop(&mut self) {
         self.operation.reset();
+    }
+}
+
+/// An independent, single-input cursor. Its Match owns the relationship scope.
+pub struct CorrelatedRows(Match);
+impl Iterator for CorrelatedRows {
+    type Item = PolarsResult<MatchRow>;
+    fn next(&mut self) -> Option<Self::Item> {
+        match self.0.next() {
+            Ok(true) => Some(Ok(self.0.value.take().expect("yielded row"))),
+            Ok(false) => None,
+            Err(error) => {
+                self.0.finished = true;
+                Some(Err(error))
+            }
+        }
+    }
+}
+
+/// A MATCH cursor that keeps the query context live for dependent reads.
+pub struct ResolvedRows<'a> {
+    operation: Match,
+    reads: Reads<'a>,
+}
+impl Iterator for ResolvedRows<'_> {
+    type Item = PolarsResult<MatchRow>;
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.operation.finished {
+            return None;
+        }
+        let result = self
+            .reads
+            .resolver
+            .source_context()
+            .signal()
+            .check()
+            .map_err(|e| e.into_polars())
+            .and_then(|_| self.operation.advance(Some(&mut self.reads)));
+        match result {
+            Ok(true) => Some(Ok(self.operation.value.take().expect("yielded row"))),
+            Ok(false) => None,
+            Err(error) => {
+                self.operation.reset();
+                self.operation.finished = true;
+                Some(Err(error))
+            }
+        }
     }
 }

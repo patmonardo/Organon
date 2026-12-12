@@ -2,11 +2,33 @@
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
 use super::{
-    source_access::materialize, source_context::SourceContext, source_provider::*,
+    compute::{Provenance, Runner},
+    source_access::materialize,
+    source_context::SourceContext,
+    source_provider::*,
     virtual_statement::VirtualStatement,
 };
 use crate::collections::dataframe::{lit, GDSDataFrame};
 use std::sync::{Arc, Mutex};
+
+// Release the definition lock before a nested query enters other providers.
+fn begin(definition: &Mutex<VirtualStatement>) -> SourceResult<super::statement::Statement> {
+    Ok(definition
+        .lock()
+        .expect("VirtualStatement")
+        .begin_execution()?
+        .clone())
+}
+
+pub(super) fn run_definition(
+    definition: &Arc<Mutex<VirtualStatement>>,
+    args: Option<&SourceArguments>,
+    context: &mut SourceContext,
+) -> SourceResult<(GDSDataFrame, Provenance)> {
+    context.with_statement(Arc::as_ptr(definition) as usize, |context| {
+        Runner::run_nested(&begin(definition)?, args, context)
+    })
+}
 
 enum Definition {
     Node(Option<String>),
@@ -32,12 +54,39 @@ impl StatementSourceProvider {
             definition: Definition::Link(kind),
         }
     }
-    fn run(&self, options: ReadOptions, context: SourceReadContext) -> SourceResult<SourcePages> {
-        let mut records = self
-            .statement
-            .lock()
-            .expect("VirtualStatement")
-            .request(&options, &context)?;
+    fn run(
+        &self,
+        options: ReadOptions,
+        context: SourceReadContext,
+        query: Option<&mut SourceContext>,
+    ) -> SourceResult<SourcePages> {
+        options.validate()?;
+        context.signal.check()?;
+        let mut records = match query {
+            Some(query) => {
+                let (records, rows) =
+                    run_definition(&self.statement, options.args.as_ref(), query)?;
+                if query.capture && !rows.is_empty() {
+                    let ids = records.dataframe().column("id")?.str()?;
+                    let mut indexed = std::collections::HashMap::new();
+                    for (id, row) in ids.into_iter().zip(rows) {
+                        let id = id.ok_or_else(|| {
+                            SourceError::Response("missing virtual identity".into())
+                        })?;
+                        if indexed.insert(id.to_owned(), row).is_some() {
+                            return Err(SourceError::Response(format!(
+                                "ambiguous virtual identity {id}"
+                            )));
+                        }
+                    }
+                    query
+                        .virtual_rows
+                        .insert(self as *const Self as usize, indexed);
+                }
+                records
+            }
+            None => begin(&self.statement)?.run(options.args.as_ref(), Some(&context.signal))?,
+        };
         let metadata = match &self.definition {
             Definition::Node(Some(label)) => Some(lit(label.clone()).alias("_label")),
             Definition::Link(Some(kind)) => Some(lit(kind.clone()).alias("_type")),
@@ -75,7 +124,18 @@ impl NodeSourceProvider for StatementSourceProvider {
         if !matches!(self.definition, Definition::Node(_)) {
             return Err(SourceError::Unsupported("not a Node definition".into()));
         }
-        self.run(request.options, context)
+        self.run(request.options, context, None)
+    }
+    fn scan_in_context(
+        &self,
+        request: NodeScanRequest,
+        context: SourceReadContext,
+        query: &mut SourceContext,
+    ) -> SourceResult<SourcePages> {
+        if !matches!(self.definition, Definition::Node(_)) {
+            return Err(SourceError::Unsupported("not a Node definition".into()));
+        }
+        self.run(request.options, context, Some(query))
     }
 }
 impl LinkSourceProvider for StatementSourceProvider {
@@ -90,7 +150,18 @@ impl LinkSourceProvider for StatementSourceProvider {
         if !matches!(self.definition, Definition::Link(_)) {
             return Err(SourceError::Unsupported("not a Link definition".into()));
         }
-        self.run(request.options, context)
+        self.run(request.options, context, None)
+    }
+    fn scan_in_context(
+        &self,
+        request: LinkScanRequest,
+        context: SourceReadContext,
+        query: &mut SourceContext,
+    ) -> SourceResult<SourcePages> {
+        if !matches!(self.definition, Definition::Link(_)) {
+            return Err(SourceError::Unsupported("not a Link definition".into()));
+        }
+        self.run(request.options, context, Some(query))
     }
 }
 fn with_context(

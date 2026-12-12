@@ -55,7 +55,12 @@ safe scan fallback. The statement materializes before pages are sliced; no
 RowChannel/quiesce or incremental production is claimed. Statement requests
 forward args but do not yet inject a general $request AST value.
 
-Computed provenance is refused with Unsupported rather than silently omitted.
+The standalone VirtualStatement.data API still refuses provenance. A collected
+Runner with `with_provenance()` follows StatementSourceProvider scans through
+the inner query by Node or Link ID. See `compute/FLOWQUERY-COMPUTE-PARITY.md`.
+Eager Path traversal uses [virtual row provenance](FLOWQUERY-DATA-PARITY.md#virtual-row-provenance)
+through `DataResolver::with_provenance()`. It uses the same nested execution
+and recursion guard, retaining evidence by output position even for repeated IDs.
 The legacy provider-only data branch has no inner statement provenance to attach.
 
 ## Registration and the running path
@@ -72,11 +77,23 @@ DataCache, calls physical data and attaches FQ _label/_type metadata. Parameteri
 get_node_data_with_args/get_link_data_with_args bypass the query cache too.
 Provider-based construction remains available and honors provider cacheability.
 
-This intentionally does not claim full getData candidate resolution: unlabelled
-and multi-label definition unions, wildcard endpoint selection, qualified names,
-source-access selection and default-graph shadowing are still pending. Callers
-select the pair explicitly. A test runs computed definitions through Patterns,
-Match and Path and round-trips the materialized Object Frames.
+For Pattern traversal, `DataResolver::from_database` selects candidates
+by graph qualifier, label, type and endpoint. Registered definitions shadow
+unqualified default-graph reads. See [catalog resolution](FLOWQUERY-DATA-PARITY.md#catalog-resolution-for-path).
+The resolver passes [computed pattern properties](FLOWQUERY-DATA-PARITY.md#pattern-properties-as-virtual-arguments)
+to matching definitions. [Path caller arguments](FLOWQUERY-DATA-PARITY.md#caller-arguments-in-path)
+supply the execution scope for both property evaluation and local checks.
+Direct Statement execution still uses explicit sources.
+
+## Nested provider scans
+
+When SourceContext calls StatementSourceProvider, the nested Runner borrows
+the same read snapshots, statistics, cancellation token and LET registry.
+Node and Link queries can LOAD a binding from the current program or caller.
+The same provider instance can serve multiple runs with different registries. The provider
+releases the definition lock before executing the query. Recursive scans of
+the same virtual definition fail explicitly. Direct VirtualStatement data
+calls still use their existing static cache and signal-based API.
 
 ## Persistence and remaining work
 
@@ -86,13 +103,14 @@ records, sources and Pattern/Match definitions; they do not retain the backing
 virtual AST for refresh after reload. Full definition Object Frames remain work.
 
 The external parser, full AST ownership/expression execution, multi-operation
-statements, streaming/provenance, LET language operations, general $request dispatch and
-automatic catalog selection remain pending. Physical here means a registered
+statements, streaming provider scans, general $request dispatch and
+automatic Statement catalog selection remain pending. Physical here means a registered
 backing definition; its actual execution/storage backing is Polars.
 
 The native LET-value registry and value-refresh slice are now implemented;
 see `FLOWQUERY-BINDINGS-PARITY.md`. Record-valued binding references now work
-with an explicit Runner/Statement registry; automatic propagation through
-VirtualStatement/source wrappers remains pending.
+with an explicit Runner/Statement registry through nested provider scans.
+Standalone data calls outside the Runner retain their existing cache and
+signal-only interface.
 
 Upstream MIT notice: `../node/FLOWQUERY-LICENSE`.

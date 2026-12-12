@@ -86,13 +86,17 @@ impl Database {
             .link_type()
             .ok_or_else(|| SourceError::Request("Link type is null".into()))?
             .to_owned();
+        // Endpoint labels in separate graphs can share a local spelling.
+        let qualified = |node: &crate::collections::dataset::node::component::Node| {
+            let label = node.label()?;
+            Some(match node.graph() {
+                Some(graph) => format!("{graph}.{label}"),
+                None => label.to_owned(),
+            })
+        };
         let key = (
-            link.link()
-                .source()
-                .and_then(|node| node.label().map(str::to_owned)),
-            link.link()
-                .target()
-                .and_then(|node| node.label().map(str::to_owned)),
+            link.link().source().and_then(qualified),
+            link.link().target().and_then(qualified),
         );
         let definitions = self.links.entry(kind.clone()).or_default();
         if definitions

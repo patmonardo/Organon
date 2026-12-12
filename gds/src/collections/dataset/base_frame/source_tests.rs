@@ -772,3 +772,189 @@ fn bound_graph_responses_refuse_null_link_types() {
         Err(SourceError::Response(_))
     ));
 }
+
+mod runner_lifetime {
+    use super::super::{
+        compute::{BindingOperation, Runner},
+        gql_ir::{AstNode, Property},
+        statement::Statement,
+        statement_source::StatementSourceProvider,
+        virtual_statement::VirtualStatement,
+    };
+    use super::*;
+    use crate::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
+    use std::sync::Mutex;
+
+    fn select(provider: Arc<dyn NodeSourceProvider>) -> Statement {
+        let mut local = sources();
+        local.nodes = NodeSource::from_lazy(nodes().slice(0, 0).lazy()).unwrap();
+        Statement::new(
+            matching(node("n"), []).returning([Property::new("n", "id").alias("id")]),
+            local,
+        )
+        .with_node_provider(provider)
+    }
+
+    #[test]
+    fn collection_only_subquery_does_not_open_a_link_provider() {
+        use crate::collections::dataframe::lit;
+        use crate::collections::dataset::dsl::functions::graph::gql_range;
+        let provider = Provider::new(Behavior::Broad);
+        let query = matching(node("a"), [])
+            .where_exists(AstNode::OuterRow.unwind(gql_range(lit(1i64), lit(2i64)), "i"))
+            .returning([Property::new("a", "id").alias("id")]);
+        let mut runner = Runner::new(
+            Statement::new(query, sources()).with_link_provider(provider.clone()),
+            None,
+        );
+        runner.run().unwrap();
+        assert_eq!(runner.results().unwrap().row_count(), 3);
+        assert_eq!(provider.counts.opens.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn links_used_only_inside_exists_share_the_outer_snapshot() {
+        let provider = Provider::new(Behavior::Broad);
+        let mut local = sources();
+        local.links = LinkSource::from_lazy(links().slice(0, 0).lazy()).unwrap();
+        let query = matching(node("a"), [])
+            .where_exists(matching(node("a"), [outgoing("r", node("b"))]))
+            .returning([Property::new("a", "id").alias("id")]);
+        let statement = Statement::new(query, local)
+            .with_node_provider(provider.clone())
+            .with_link_provider(provider.clone());
+        let mut runner = Runner::new(statement, None);
+        runner.run().unwrap();
+        assert_eq!(runner.results().unwrap().row_count(), 2);
+        assert_eq!(runner.source_stats().scans, 2);
+        assert_eq!(provider.counts.opens.load(Ordering::SeqCst), 1);
+        assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn one_snapshot_across_let_nodes_and_links_and_fresh_on_rerun() {
+        let provider = Provider::new(Behavior::Broad);
+        let query = matching(node("a"), [outgoing("r", node("b"))])
+            .returning([Property::new("r", "id").alias("id")]);
+        let statement = Statement::new(query, sources())
+            .with_node_provider(provider.clone())
+            .with_link_provider(provider.clone());
+        let mut runner = Runner::program(
+            [BindingOperation::bind(
+                "ids",
+                select(provider.clone()).with_link_provider(provider.clone()),
+            )],
+            statement,
+            None,
+        );
+        for attempt in 1..=2 {
+            runner.run().unwrap();
+            let stats = runner.source_stats();
+            assert_eq!((stats.scans, stats.pages, stats.rows), (3, 3, 9));
+            assert_eq!(runner.results().unwrap().row_count(), 3);
+            runner.base().unwrap().path().collect().unwrap();
+            assert_eq!(provider.counts.opens.load(Ordering::SeqCst), attempt);
+            assert_eq!(provider.counts.closes.load(Ordering::SeqCst), attempt);
+            assert_eq!(provider.counts.scans.load(Ordering::SeqCst), attempt * 3);
+            runner.signal().check().unwrap();
+        }
+        runner.cancel();
+        assert!(matches!(runner.run(), Err(SourceError::Cancelled)));
+        assert_eq!(runner.source_stats().scans, 0);
+        assert!(runner.base().is_none());
+    }
+
+    #[test]
+    fn refresh_and_virtual_scan_borrow_outer_context() {
+        let provider = Provider::new(Behavior::Broad);
+        let mut definition = VirtualStatement::default();
+        definition.set_statement(Some(select(provider.clone())));
+        let virtual_provider = Arc::new(StatementSourceProvider::for_node(
+            Arc::new(Mutex::new(definition)),
+            None,
+        ));
+        let load = AstNode::LoadBinding {
+            name: "ids".into(),
+            variable: "row".into(),
+        }
+        .returning([Property::new("row", "id").alias("id")]);
+        let mut runner = Runner::program(
+            [
+                BindingOperation::refreshable("ids", select(provider.clone()), 60000),
+                BindingOperation::Refresh("ids".into()),
+                BindingOperation::bind(
+                    "copy",
+                    Statement::new(load, sources()).with_node_provider(provider.clone()),
+                ),
+            ],
+            select(virtual_provider),
+            None,
+        );
+        runner.run().unwrap();
+        assert_eq!(ids(runner.results().unwrap()), ["a", "b", "c"]);
+        assert_eq!(runner.source_stats().scans, 4);
+        assert_eq!(provider.counts.scans.load(Ordering::SeqCst), 3);
+        assert_eq!(provider.counts.opens.load(Ordering::SeqCst), 1);
+        assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn cleanup_failure_prevents_publication_and_preserves_primary_error() {
+        for behavior in [Behavior::Broad, Behavior::Malformed] {
+            let mut provider = Provider::new(behavior);
+            Arc::get_mut(&mut provider).unwrap().close_fails = true;
+            let mut runner = Runner::new(select(provider.clone()), None);
+            let error = runner.run().unwrap_err().to_string();
+            let malformed = matches!(behavior, Behavior::Malformed);
+            assert!(
+                error.contains(if malformed {
+                    "missing `id`"
+                } else {
+                    "close failed"
+                }),
+                "{error}"
+            );
+            assert_eq!(runner.plan().is_some(), !malformed);
+            assert!(runner.base().is_none());
+            assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+        }
+    }
+
+    #[test]
+    fn parent_cancellation_reaches_open_pages_and_close_only_cancels_child() {
+        let parent = CancellationToken::default();
+        let provider: Arc<dyn NodeSourceProvider> = Provider::new(Behavior::Broad);
+        let mut context = SourceContext::for_run(&parent);
+        let mut pages = context
+            .scan_nodes(&provider, NodeScanRequest::default())
+            .unwrap();
+        parent.cancel();
+        assert!(matches!(pages.next(), Some(Err(SourceError::Cancelled))));
+        let parent = CancellationToken::default();
+        let mut context = SourceContext::for_run(&parent);
+        let child = context.signal();
+        context.close().unwrap();
+        parent.check().unwrap();
+        assert!(matches!(child.check(), Err(SourceError::Cancelled)));
+    }
+
+    #[test]
+    fn recursive_virtual_scan_fails_and_definition_can_be_corrected() {
+        let definition = Arc::new(Mutex::new(VirtualStatement::default()));
+        let provider = Arc::new(StatementSourceProvider::for_node(definition.clone(), None));
+        definition
+            .lock()
+            .unwrap()
+            .set_statement(Some(select(provider.clone())));
+        let mut runner = Runner::new(select(provider), None);
+        let error = runner.run().unwrap_err();
+        definition
+            .lock()
+            .unwrap()
+            .set_statement(Some(select(Provider::new(Behavior::Broad))));
+        assert!(error.to_string().contains("cyclic virtual statement"));
+        assert!(runner.base().is_none());
+        runner.run().unwrap();
+        assert_eq!(runner.results().unwrap().row_count(), 3);
+    }
+}

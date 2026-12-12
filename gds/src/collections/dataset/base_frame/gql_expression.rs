@@ -6,46 +6,66 @@
 //! Source correspondence: FQ parsing/expressions and parsing/operations/where.
 //! This is a typed Rust/Polars scalar slice, not JS coercion or full FQ parity.
 
-use super::{gql_match::MatchError, source_provider::SourceArguments};
+use std::sync::Arc;
+
+use super::{gql_ir::list_scope, gql_match::MatchError, source_provider::SourceArguments};
 use crate::collections::dataframe::{
     col,
-    pl::{BooleanFunction, FunctionExpr, LiteralValue, StringFunction},
-    GDSExpr,
+    pl::{
+        BooleanFunction, DataTypeExpr, DataTypeFunction, EvalVariant, FunctionExpr, ListFunction,
+        LiteralValue, StringFunction, UnitVec,
+    },
+    row_functions, structure, GDSExpr,
 };
+
+/// Runtime constants stay separate from provider arguments and lexical row aliases.
+#[derive(Clone, Copy, Default)]
+pub(super) struct ExpressionInputs<'a> {
+    pub args: Option<&'a SourceArguments>,
+    pub scalars: Option<&'a std::collections::BTreeMap<String, GDSExpr>>,
+}
 
 pub(super) fn lower(
     expression: &GDSExpr,
     mut property: impl FnMut(&str, &str) -> Result<String, MatchError>,
-    args: Option<&SourceArguments>,
+    variables: &std::collections::HashMap<String, String>,
+    args: ExpressionInputs<'_>,
 ) -> Result<GDSExpr, MatchError> {
-    for node in expression {
-        let supported = match node {
-            GDSExpr::Column(_)
-            | GDSExpr::Alias(..)
-            | GDSExpr::BinaryExpr { .. }
-            | GDSExpr::Cast { .. }
-            | GDSExpr::Ternary { .. } => true,
-            GDSExpr::Literal(LiteralValue::Scalar(_) | LiteralValue::Dyn(_)) => true,
-            GDSExpr::Function { function, .. } => row_function(function),
-            _ => false,
-        };
-        if !supported {
-            return Err(MatchError::Invalid(format!(
-                "unsupported row expression {node:?}; aggregates, windows, selectors and row-changing operations require their own query context"
-            )));
-        }
-    }
+    validate(expression, &mut Vec::new())?;
     let mut error = None;
-    let expression = expression.clone().map_expr(|node| {
+    let expression = resolve_columns(expression.clone(), &mut |node| {
+        // map_expr visits the list and its body before the Eval node.
+        if let GDSExpr::Eval {
+            expr,
+            evaluation,
+            variant: EvalVariant::List,
+        } = node
+        {
+            return bind_list_scope(expr, evaluation);
+        }
         let GDSExpr::Column(name) = &node else {
             return node;
         };
+        if list_scope::distance(name).is_some() {
+            return node;
+        }
         let replacement = if let Some(argument) = name.strip_prefix("$args.") {
-            args.and_then(|args| args.get(argument))
+            args.args
+                .and_then(|args| args.get(argument))
                 .map(|value| value.expression())
                 .ok_or_else(|| {
                     MatchError::Invalid(format!("missing statement argument `{argument}`"))
                 })
+        } else if let Some(binding) = name.strip_prefix("$let.") {
+            args.scalars
+                .and_then(|values| values.get(binding))
+                .cloned()
+                .ok_or_else(|| MatchError::Invalid(format!("Binding '{binding}' is not defined")))
+        } else if let Some(alias) = name.strip_prefix("$with.") {
+            variables
+                .get(alias)
+                .map(|key| col(key))
+                .ok_or_else(|| MatchError::Invalid(format!("unbound WITH variable `{alias}`")))
         } else if let Some((variable, name)) = name.split_once('.') {
             if variable.is_empty() || name.is_empty() {
                 Err(MatchError::Invalid(
@@ -75,9 +95,173 @@ pub(super) fn lower(
     }
 }
 
+// Polars treats dtype tests as leaves. Their operands still need the same
+// graph property, argument and WITH resolution as the value being converted.
+pub(super) fn resolve_columns(
+    expr: GDSExpr,
+    resolve: &mut impl FnMut(GDSExpr) -> GDSExpr,
+) -> GDSExpr {
+    expr.map_expr(|node| match node {
+        GDSExpr::DataTypeFunction(DataTypeFunction::Eq(DataTypeExpr::OfExpr(input), dtype)) => {
+            // OfExpr rejects unresolved literal types. Materialize only the
+            // type probe so ordinary arithmetic retains Polars inference.
+            let input = resolve_columns(*input, resolve).map_expr(|expr| match expr {
+                GDSExpr::Literal(value) => GDSExpr::Literal(value.materialize()),
+                other => other,
+            });
+            DataTypeExpr::OfExpr(Box::new(input)).equals(dtype)
+        }
+        _ => resolve(node),
+    })
+}
+
+// Polars list.eval only permits element references. For a correlated
+// body, each element becomes {item, row: {c0, c1, ...}}. Keep the authored
+// expression intact for lineage. Arguments are already literals here.
+fn bind_list_scope(items: Arc<GDSExpr>, body: Arc<GDSExpr>) -> GDSExpr {
+    if !body
+        .as_ref()
+        .into_iter()
+        .any(|node| matches!(node, GDSExpr::Column(_)))
+    {
+        return GDSExpr::Eval {
+            expr: items,
+            evaluation: body,
+            variant: EvalVariant::List,
+        };
+    }
+    let mut fields = std::collections::BTreeMap::new();
+    // Inner evaluations are already bound. Only rewrite this body's
+    // references and the sources supplying those inner evaluations.
+    let body = list_scope::rewrite(
+        Arc::unwrap_or_clone(body),
+        0,
+        &mut |node, depth| match node {
+            _ if depth != 0 => node,
+            GDSExpr::Element => GDSExpr::Element.struct_().field_by_name("item"),
+            GDSExpr::Column(name) => {
+                let next = fields.len();
+                let key = fields.entry(name).or_insert_with(|| format!("c{next}"));
+                GDSExpr::Element
+                    .struct_()
+                    .field_by_name("row")
+                    .struct_()
+                    .field_by_name(key)
+            }
+            other => other,
+        },
+    );
+    let row = structure(
+        fields
+            .into_iter()
+            .map(|(name, key)| {
+                // Pass an outer element through one enclosing list at a time.
+                let source = match list_scope::distance(&name) {
+                    Some(levels) => list_scope::reference(levels - 1),
+                    None => GDSExpr::Column(name),
+                };
+                source.alias(key)
+            })
+            .collect(),
+    );
+    row_functions::LIST_SCOPE
+        .call(vec![Arc::unwrap_or_clone(items), row])
+        .list()
+        .eval(body)
+}
+
+fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchError> {
+    // Only the top of a list body may filter, and only the element itself.
+    // Every node inside the predicate must be a scalar operation.
+    let root = match expression {
+        GDSExpr::Filter { input, by }
+            if !scopes.is_empty() && matches!(input.as_ref(), GDSExpr::Element) =>
+        {
+            *scopes.last_mut().unwrap() = true;
+            by.as_ref()
+        }
+        _ => expression,
+    };
+    let mut pending = UnitVec::from([root]);
+    while let Some(node) = pending.pop() {
+        let supported = match node {
+            GDSExpr::DataTypeFunction(DataTypeFunction::Eq(
+                DataTypeExpr::OfExpr(input),
+                DataTypeExpr::Literal(_),
+            )) => {
+                pending.push(input.as_ref());
+                true
+            }
+            GDSExpr::Element if !scopes.is_empty() => {
+                *scopes.last_mut().unwrap() = true;
+                true
+            }
+            GDSExpr::Column(name) => {
+                if let Some(levels) = list_scope::distance(name) {
+                    let Some(used) = scopes.iter_mut().rev().nth(levels) else {
+                        return Err(MatchError::Invalid("unbound outer list element".into()));
+                    };
+                    *used = true;
+                }
+                true
+            }
+            GDSExpr::Alias(..)
+            | GDSExpr::BinaryExpr { .. }
+            | GDSExpr::Cast { .. }
+            | GDSExpr::Ternary { .. } => true,
+            GDSExpr::Literal(LiteralValue::Scalar(_) | LiteralValue::Dyn(_)) => true,
+            // A nested body can be the only use of an enclosing element.
+            GDSExpr::Eval {
+                expr,
+                evaluation,
+                variant: EvalVariant::List,
+            } => {
+                scopes.push(false);
+                validate(evaluation, scopes)?;
+                if scopes.pop() != Some(true) {
+                    return Err(MatchError::Invalid(
+                        "list evaluation must preserve element scope".into(),
+                    ));
+                }
+                pending.push(expr.as_ref());
+                continue;
+            }
+            GDSExpr::Function {
+                function: FunctionExpr::Coalesce,
+                input,
+            } => !input.is_empty(),
+            GDSExpr::AnonymousFunction { .. } => row_functions::is_builtin(node),
+            GDSExpr::Function { function, .. } => row_function(function),
+            _ => false,
+        };
+        if !supported {
+            return Err(MatchError::Invalid(format!(
+                "unsupported row expression {node:?}; aggregates, windows, selectors and row-changing operations require their own query context"
+            )));
+        }
+        node.nodes(&mut pending);
+    }
+    Ok(())
+}
+
 fn row_function(function: &FunctionExpr) -> bool {
     match function {
-        FunctionExpr::Negate | FunctionExpr::FillNull | FunctionExpr::Pow(_) => true,
+        FunctionExpr::Negate
+        | FunctionExpr::FillNull
+        | FunctionExpr::Pow(_)
+        | FunctionExpr::Log
+        | FunctionExpr::Round { .. } => true,
+        FunctionExpr::ListExpr(function) => matches!(
+            function,
+            ListFunction::Any
+                | ListFunction::All
+                | ListFunction::Sum
+                | ListFunction::Length
+                | ListFunction::Get(true)
+                | ListFunction::Slice
+                | ListFunction::Join(false)
+                | ListFunction::Contains { nulls_equal: true }
+        ),
         FunctionExpr::Boolean(function) => matches!(
             function,
             BooleanFunction::Not
@@ -92,7 +276,8 @@ fn row_function(function: &FunctionExpr) -> bool {
         ),
         FunctionExpr::StringExpr(function) => matches!(
             function,
-            StringFunction::Lowercase
+            StringFunction::Split(false)
+                | StringFunction::Lowercase
                 | StringFunction::Uppercase
                 | StringFunction::LenBytes
                 | StringFunction::LenChars

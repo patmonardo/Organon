@@ -4,6 +4,8 @@
 //! Polars representation; ordinary JSON values retain their JSON shape.
 
 use super::{
+    compute::{Provenance, Runner},
+    source_context::SourceContext,
     source_provider::{CancellationToken, SourceError, SourceResult},
     statement::Statement,
 };
@@ -48,6 +50,7 @@ impl BindingValue {
 }
 #[derive(Default)]
 pub struct BindingEntry {
+    pub provenance: Provenance,
     pub value: Option<BindingValue>,
     pub statement: Option<Statement>,
     pub is_refreshable: bool,
@@ -121,6 +124,7 @@ impl Bindings {
             name,
             BindingEntry {
                 value: Some(value.into()),
+                provenance: Vec::new(),
                 statement: Some(statement),
                 is_refreshable: true,
                 refresh_every_ms: Some(refresh_every_ms),
@@ -130,17 +134,24 @@ impl Bindings {
         );
         Ok(())
     }
+    pub(super) fn set_provenance(&mut self, name: &str, provenance: Provenance) {
+        self.entries
+            .get_mut(name)
+            .expect("just registered")
+            .provenance = provenance;
+    }
     pub fn invalidate(&mut self, name: &str) {
         if let Some(entry) = self.entries.get_mut(name) {
             if entry.is_refreshable {
                 entry.value = None;
+                entry.provenance.clear();
                 entry.primed = false;
                 entry.cached_at = None;
             }
         }
     }
     /// Refresh on explicit materialize; get alone does not run a statement.
-    /// Native refresh produces Polars records without FQ's provenance backlinks.
+    /// Refresh captures the producing rows alongside the replacement records.
     pub fn materialize(&mut self, name: &str) -> SourceResult<()> {
         self.materialize_with_signal(name, None)
     }
@@ -149,10 +160,21 @@ impl Bindings {
         name: &str,
         signal: Option<&CancellationToken>,
     ) -> SourceResult<()> {
-        if let Some(signal) = signal {
-            signal.check()?;
-        }
-        let Some(entry) = self.entries.get(name) else {
+        let mut scope = signal
+            .map(SourceContext::for_run)
+            .unwrap_or_default()
+            .with_bindings(self);
+        let result = scope.context.materialize_binding(name);
+        let closed = scope.context.close();
+        result.and(closed)
+    }
+}
+
+impl SourceContext {
+    /// Nested LOAD uses the same cache and cycle guard as the calling query.
+    pub(super) fn materialize_binding(&mut self, name: &str) -> SourceResult<()> {
+        self.signal().check()?;
+        let Some(entry) = self.bindings.entries.get(name) else {
             return Ok(());
         };
         if !entry.is_refreshable {
@@ -169,18 +191,20 @@ impl Bindings {
         if fresh {
             return Ok(());
         }
-        if !self.materializing.insert(name.to_owned()) {
+        if !self.bindings.materializing.insert(name.to_owned()) {
             return Err(SourceError::Request(format!(
                 "Cyclic refreshable binding dependency while materialising '{name}'"
             )));
         }
-        let result = statement.run_with_bindings(None, signal, self);
-        self.materializing.remove(name);
-        let records = result?;
+        let result = self.capture_binding(|context| Runner::run_nested(&statement, None, context));
+        self.bindings.materializing.remove(name);
+        let (records, provenance) = result?;
         let entry = self
+            .bindings
             .entries
             .get_mut(name)
             .expect("synchronous statement retains its entry");
+        entry.provenance = provenance;
         entry.value = Some(BindingValue::Records(records));
         entry.primed = true;
         entry.cached_at = Some(Instant::now());

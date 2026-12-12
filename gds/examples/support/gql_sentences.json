@@ -1,0 +1,5 @@
+[
+  {"id": "s1", "tokens": ["time", "flies"]},
+  {"id": "s2", "tokens": ["birds", "sing"]},
+  {"id": "s3", "tokens": ["birds", "follow", "birds"]}
+]

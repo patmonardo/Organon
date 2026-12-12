@@ -131,6 +131,7 @@ impl NodeObject {
 /// An ordered vector of Node values backed by a DataFrame's columns.
 #[derive(Clone, Debug)]
 pub struct NodeColumn {
+    pub(crate) sources: crate::collections::dataset::base_frame::data_resolver::RowSources,
     object: Arc<NodeObject>,
 }
 
@@ -142,6 +143,7 @@ impl NodeColumn {
     pub(crate) fn new(object: NodeObject) -> Self {
         Self {
             object: Arc::new(object),
+            sources: Default::default(),
         }
     }
 
@@ -194,6 +196,12 @@ pub struct NodeValue {
 pub type NodeRecord = NodeValue;
 
 impl NodeValue {
+    /// Producing query evidence when resolved from a traced virtual definition.
+    pub fn provenance(
+        &self,
+    ) -> Option<&crate::collections::dataset::base_frame::compute::RowProvenance> {
+        self.column.sources.get(self.row)
+    }
     pub fn row(&self) -> usize {
         self.row
     }

@@ -941,3 +941,41 @@ fn revised_optional_clause_agrees_with_the_early_polars_optional_link_subset() {
     assert_eq!(actual.len(), expected.height());
     assert!(actual.iter().all(|row| binding_id(row, "s").is_none()));
 }
+
+#[test]
+fn dependent_reverse_traversal_keeps_claims_and_releases_them_on_backtracking() {
+    use crate::collections::dataset::{
+        base_frame::data_resolver::DataResolver, dsl::functions::graph::gql_col,
+    };
+    let mut chain = Pattern::new();
+    chain.add_element(node("a", None)).unwrap();
+    let mut forward = link(Direction::Outgoing);
+    forward.set_identifier("r");
+    forward.set_property("source", gql_col("a", "id"));
+    chain.add_element(forward).unwrap();
+    chain.add_element(node("b", None)).unwrap();
+    let mut reverse = link(Direction::Incoming);
+    reverse.set_identifier("s");
+    reverse.set_property("target", gql_col("b", "id"));
+    chain.add_element(reverse).unwrap();
+    chain.add_element(node("a", None)).unwrap();
+    let mut path = Path::from_graph(graph());
+    path.add_pattern(chain);
+    let mut resolver = DataResolver::new(&graph());
+    let rows = path
+        .matches_with_resolver(&mut resolver, None)
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    let pairs: Vec<_> = rows
+        .iter()
+        .map(|row| (binding_id(row, "r").unwrap(), binding_id(row, "s").unwrap()))
+        .collect();
+    assert_eq!(
+        pairs,
+        [
+            ("ab1".to_owned(), "ab2".to_owned()),
+            ("ab2".to_owned(), "ab1".to_owned())
+        ]
+    );
+}

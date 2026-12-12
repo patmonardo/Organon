@@ -6,6 +6,9 @@ use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::{
+    data_resolver::arguments, source_provider::SourceArguments,
+};
+use crate::collections::dataset::base_frame::{
     gql_ir::AstNode as QueryAstNode,
     gql_match::{lower_query, MatchError},
     graph_source::GraphSources,
@@ -35,6 +38,7 @@ pub struct Link {
     types: Vec<String>,
     graph: Option<String>,
     properties: BTreeMap<String, GDSExpr>,
+    bound_properties: Option<BTreeMap<String, GDSExpr>>,
     hops: Hops,
     direction: Direction,
     source: Option<Node>,
@@ -139,6 +143,7 @@ impl Link {
             types: Vec::new(),
             graph: None,
             properties: BTreeMap::new(),
+            bound_properties: None,
             hops: Hops::default(),
             direction: Direction::Outgoing,
             source: None,
@@ -244,9 +249,11 @@ impl Link {
         &self.properties
     }
     pub fn set_properties(&mut self, properties: BTreeMap<String, GDSExpr>) {
+        self.bound_properties = None;
         self.properties = properties;
     }
     pub fn set_property(&mut self, key: impl Into<String>, value: GDSExpr) {
+        self.bound_properties = None;
         self.properties.insert(key.into(), value);
     }
     pub fn get_property(&self, key: &str) -> Option<&GDSExpr> {
@@ -321,7 +328,18 @@ impl Link {
     pub fn get_data(&self) -> Option<&LinkData> {
         self.data.as_ref()
     }
+    pub(crate) fn bind_arguments(&mut self, args: Option<&SourceArguments>) -> PolarsResult<()> {
+        self.bound_properties = None;
+        if !self.properties.is_empty() {
+            self.bound_properties = Some(arguments::bind_properties(&self.properties, args)?);
+        }
+        Ok(())
+    }
     pub fn set_data(&mut self, data: Option<LinkData>) {
+        self.bound_properties = None;
+        self.set_resolved_data(data);
+    }
+    pub(crate) fn set_resolved_data(&mut self, data: Option<LinkData>) {
         self.data = data;
         self.frames.clear();
         self.matches = LinkMatchCollector::default();
@@ -351,7 +369,7 @@ impl Link {
         {
             return Ok(false);
         }
-        record.matches_properties(&self.properties)
+        record.matches_properties(self.bound_properties.as_ref().unwrap_or(&self.properties))
     }
     pub fn push_match(&mut self, record: LinkRecord, traversal_id: &str) {
         let start = self.source.as_ref().and_then(|node| node.value().cloned());

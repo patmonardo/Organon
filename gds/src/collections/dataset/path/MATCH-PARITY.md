@@ -40,6 +40,14 @@ only the incoming bindings. A Rust regression covers that exact ordering.
 This also agrees with the existing Polars OptionalLink null-extension tests.
 We deliberately do not reproduce the stale-Link behavior.
 
+## Reads during traversal
+
+`Path::matches_with_resolver` and `Match::run_with_resolver` add a borrowed
+cursor for [dependencies within one MATCH](../base_frame/FLOWQUERY-DATA-PARITY.md#dependencies-within-one-match).
+It keeps the same relationship scope across patterns, checks cancellation
+on resume and releases active claims on errors or early drop. This extension
+uses the existing depth-first traversal. The original eager APIs remain available.
+
 ## Frames
 
 Path's managed-object Frames now include a one-row match table holding the
@@ -53,7 +61,7 @@ positions remain transient and reconstruct empty.
 This graph-binding operation supports fixed hops and variable hop ranges.
 Full Operation chaining,
 general WHERE evaluation and extraction/pushdown, projection/RETURN, scalar
-row values, LIMIT saturation, source contexts, cancellation and full AST
+row values, LIMIT saturation, incremental provider paging and full AST
 NodeReference/LinkReference behavior remain pending. Bound Link references
 are refused explicitly; an unrelated incoming Link binding is preserved.
 Pattern.verify still refuses a zero-only range.

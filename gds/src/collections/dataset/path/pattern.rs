@@ -2,12 +2,18 @@
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 //! TS generators become an explicit Rust cursor, as in Node and Link.
 
+mod deferred;
 use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
+use crate::collections::dataframe::GDSExpr;
+use crate::collections::dataset::base_frame::{
+    data_resolver::DataResolver, source_provider::SourceArguments,
+};
 use crate::collections::dataset::{
     base_frame::{ast_node::AstNode, graph_source::GraphSources},
     link::{component::Link, match_collector::LinkMatchRecord, scope::LinkScope},
     node::{component::Node, data::NodeData, object::NodeRecord},
 };
+pub(super) use deferred::Reads;
 use std::collections::BTreeMap;
 
 #[derive(Clone)]
@@ -60,12 +66,14 @@ struct Segment {
 pub struct Pattern {
     identifier: Option<String>,
     chain: Vec<PatternElement>,
+    deferred: BTreeMap<usize, PatternElement>,
     scope: LinkScope,
     value: Option<PatternValue>,
     depth: usize,
     started: bool,
     need_start: bool,
     finished: bool,
+    needs_resolution: bool,
     segments: Vec<Segment>,
     outer_bindings: BTreeMap<String, Option<NodeRecord>>,
 }
@@ -78,6 +86,7 @@ impl Clone for Pattern {
     fn clone(&self) -> Self {
         let mut result = Self::new();
         result.identifier = self.identifier.clone();
+        result.needs_resolution = self.needs_resolution;
         for element in &self.chain {
             result.add_element(element.clone()).expect("valid chain");
         }
@@ -89,12 +98,14 @@ impl Pattern {
         Self {
             identifier: None,
             chain: Vec::new(),
+            deferred: BTreeMap::new(),
             scope: LinkScope::default(),
             value: None,
             depth: 0,
             started: false,
             need_start: true,
             finished: false,
+            needs_resolution: false,
             segments: Vec::new(),
             outer_bindings: BTreeMap::new(),
         }
@@ -170,9 +181,20 @@ impl Pattern {
         }
         Ok(())
     }
+    /// Specialize a fresh chain, preserving the template and its live cursor.
+    pub(super) fn for_input(
+        &self,
+        lookup: &mut impl FnMut(&str, &str) -> PolarsResult<GDSExpr>,
+    ) -> PolarsResult<Self> {
+        let mut pattern = self.clone();
+        for element in &mut pattern.chain {
+            element.specialize(lookup)?;
+        }
+        Ok(pattern)
+    }
+
     pub fn fetch_data(&mut self, sources: &GraphSources) -> PolarsResult<()> {
-        let mut resolver =
-            crate::collections::dataset::base_frame::data_resolver::DataResolver::new(sources);
+        let mut resolver = DataResolver::new(sources);
         let result = self.fetch_data_with(&mut resolver);
         let closed = resolver.close().map_err(
             crate::collections::dataset::base_frame::source_provider::SourceError::into_polars,
@@ -181,15 +203,65 @@ impl Pattern {
     }
     /// Patterns share a query resolver/cache, while every element receives an
     /// independent Data cursor. Resolve only the element kinds actually used.
-    pub fn fetch_data_with(
+    pub fn fetch_data_with(&mut self, resolver: &mut DataResolver) -> PolarsResult<()> {
+        self.fetch_data_with_args(resolver, None)
+    }
+    /// Bind parameters for this execution only. A reset replays the same scope.
+    pub fn fetch_data_with_args(
         &mut self,
-        resolver: &mut crate::collections::dataset::base_frame::data_resolver::DataResolver,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
     ) -> PolarsResult<()> {
+        self.prepare_arguments(args)?;
+        self.resolve_data(resolver, args)
+    }
+    pub(super) fn prepare_arguments(&mut self, args: Option<&SourceArguments>) -> PolarsResult<()> {
         self.reset();
+        self.needs_resolution = true;
         for element in &mut self.chain {
             match element {
-                PatternElement::Node(node) => node.set_data(resolver.get_node_data()?),
-                PatternElement::Link(link) => link.set_data(Some(resolver.get_link_data()?)),
+                PatternElement::Node(node) => node.bind_arguments(args)?,
+                PatternElement::Link(link) => link.bind_arguments(args)?,
+            }
+        }
+        Ok(())
+    }
+    pub(super) fn resolve_data(
+        &mut self,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<()> {
+        for index in 0..self.chain.len() {
+            if !self.deferred.contains_key(&index) {
+                self.resolve_element(index, resolver, args)?;
+            }
+        }
+        self.needs_resolution = false;
+        Ok(())
+    }
+    fn resolve_element(
+        &mut self,
+        index: usize,
+        resolver: &mut DataResolver,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<()> {
+        let (before, rest) = self.chain.split_at_mut(index);
+        let (element, after) = rest.split_first_mut().expect("chain index");
+        match element {
+            PatternElement::Node(node) => {
+                node.set_resolved_data(resolver.resolve_node(Some(node), args)?)
+            }
+            PatternElement::Link(link) => {
+                let left = match before.last() {
+                    Some(PatternElement::Node(n)) => Some(n),
+                    _ => link.source(),
+                };
+                let right = match after.first() {
+                    Some(PatternElement::Node(n)) => Some(n),
+                    _ => link.target(),
+                };
+                let data = resolver.resolve_link(Some(link), left, right, args)?;
+                link.set_resolved_data(Some(data));
             }
         }
         Ok(())
@@ -263,10 +335,21 @@ impl Pattern {
         }
     }
 
-    fn start_segment(&mut self, depth: usize) -> PolarsResult<()> {
+    fn start_segment(
+        &mut self,
+        depth: usize,
+        mut reads: Option<&mut Reads<'_>>,
+    ) -> PolarsResult<()> {
+        if !self.read_dependent(depth * 2 + 1, reads.as_deref_mut())? {
+            return Ok(());
+        }
         let source = self.node(depth * 2).clone();
         let anchor = source.value().expect("bound source").clone();
-        if self.link_mut(depth).hops().multi() && self.segments[depth].intermediate.is_none() {
+        // A dependent source can have a different candidate table on re-entry.
+        if self.link_mut(depth).hops().multi()
+            && (self.segments[depth].intermediate.is_none()
+                || self.deferred.contains_key(&(depth * 2)))
+        {
             self.segments[depth].intermediate = source.get_data().cloned();
         }
         let link = self.link_mut(depth);
@@ -274,7 +357,7 @@ impl Pattern {
         link.set_source(Some(source));
         // The default 0..1 configuration is FlowQuery's ordinary single Link.
         let bounds = *link.hops();
-        if bounds.multi() && bounds.min == 0 {
+        if bounds.multi() && bounds.min == 0 && self.read_dependent((depth + 1) * 2, reads)? {
             self.segments[depth].target =
                 Some((anchor.id()?.to_owned(), anchor.namespace().to_owned()));
             self.node_mut((depth + 1) * 2).reset();
@@ -411,21 +494,25 @@ impl Pattern {
     /// Resume FQ's nested candidate generators. A true result leaves all chain
     /// elements bound until the next call or reset; claims survive that yield.
     pub fn next(&mut self) -> PolarsResult<bool> {
-        let result = self.advance();
+        let result = self.advance(None);
         if result.is_err() {
             self.reset();
         }
         result
     }
-    fn advance(&mut self) -> PolarsResult<bool> {
+    pub(super) fn advance(&mut self, mut reads: Option<&mut Reads<'_>>) -> PolarsResult<bool> {
         self.verify()?;
         self.value = None;
-        if self.finished {
+        if self.needs_resolution || self.finished {
             return Ok(false);
         }
         let links = self.chain.len() / 2;
         if !self.started {
             self.reset();
+            if !self.read_dependent(0, reads.as_deref_mut())? {
+                self.finished = true;
+                return Ok(false);
+            }
             self.started = true;
             self.segments = (0..links).map(|_| Segment::default()).collect();
         }
@@ -448,7 +535,7 @@ impl Pattern {
                 }
                 self.need_start = false;
                 self.depth = 0;
-                self.start_segment(0)?;
+                self.start_segment(0, reads.as_deref_mut())?;
             }
             let depth = self.depth;
             let target_position = (depth + 1) * 2;
@@ -470,12 +557,15 @@ impl Pattern {
                     }
                     self.depth += 1;
                     let child = self.depth;
-                    self.start_segment(child)?;
+                    self.start_segment(child, reads.as_deref_mut())?;
                     continue;
                 }
                 self.segments[depth].target = None;
             }
             if let Some(endpoint) = self.advance_segment(depth)? {
+                if !self.read_dependent(target_position, reads.as_deref_mut())? {
+                    continue;
+                }
                 self.segments[depth].target = Some(endpoint);
                 self.node_mut(target_position).reset();
                 continue;

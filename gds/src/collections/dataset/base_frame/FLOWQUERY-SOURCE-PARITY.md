@@ -36,6 +36,12 @@ start can select native lookup when an equality pins a string entity ID.
 Source/Target are the stored endpoint sides (FQ left/right), independently of
 traversal direction. Namespace checks honor _leftGraph/_rightGraph overrides.
 
+The typed Statement Runner can now select Node and Link providers independently
+through `with_node_provider` and `with_link_provider`. It uses SourceAccess
+scans and a shared SourceContext, then lowers the resulting tables through
+the existing Polars join plan. Its execution is separate from the Pattern
+cursor and DataResolver cache path. See `compute/FLOWQUERY-COMPUTE-PARITY.md`.
+
 ## Query lifetime
 
 SourceContext opens read snapshots lazily and shares them across calls to the
@@ -86,8 +92,7 @@ reserved-name collisions and per-row absent-versus-null properties are pending.
 
 Async providers, cursor-token pages, query row-cache/coalescing, configurable
 query batching, prefetch buffers and selectivity/reversal planning; automatic
-catalog pinning in query contexts; automatic definition candidate selection
-and virtual-definition shadowing; full statement-backed request execution;
+catalog pinning in query contexts; deferred catalog candidate access for Statement queries; full statement-backed request execution;
 FunctionFactory/USE GRAPH frontend integration; write backends/transactions;
 full JSON argument values, non-string IDs and dynamic AST source terms.
 

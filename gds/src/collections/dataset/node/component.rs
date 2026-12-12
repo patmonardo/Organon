@@ -10,6 +10,9 @@ use crate::collections::dataframe::{GDSDataFrame, GDSExpr};
 use crate::collections::dataset::base_frame::ast_node::AstNode;
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::graph_source::{LinkSource, NodeSource};
+use crate::collections::dataset::base_frame::{
+    data_resolver::arguments, source_provider::SourceArguments,
+};
 use crate::collections::dataset::link::component::Link;
 
 /// BaseFrame's column of Node values and its current MATCH binding.
@@ -17,6 +20,7 @@ use crate::collections::dataset::link::component::Link;
 pub struct Node {
     column: NodeColumn,
     pattern: NodePattern,
+    bound_pattern: Option<Box<NodePattern>>,
     data: Option<NodeData>,
     value: Option<NodeValue>,
     labels: Vec<String>,
@@ -82,9 +86,11 @@ impl Node {
         &self.pattern.properties
     }
     pub fn set_properties(&mut self, properties: BTreeMap<String, GDSExpr>) {
+        self.bound_pattern = None;
         self.pattern.properties = properties;
     }
     pub fn set_property(&mut self, key: impl Into<String>, expression: GDSExpr) {
+        self.bound_pattern = None;
         self.pattern.set_property(key, expression);
     }
     pub fn get_property(&self, key: &str) -> Option<&GDSExpr> {
@@ -94,6 +100,7 @@ impl Node {
         self.pattern.identity.as_ref()
     }
     pub fn set_identity(&mut self, expression: Option<GDSExpr>) {
+        self.bound_pattern = None;
         self.pattern.identity = expression;
     }
     pub fn value(&self) -> Option<&NodeValue> {
@@ -102,7 +109,24 @@ impl Node {
     pub fn set_value(&mut self, value: Option<NodeValue>) {
         self.value = value;
     }
+    pub(crate) fn bind_arguments(&mut self, args: Option<&SourceArguments>) -> PolarsResult<()> {
+        self.bound_pattern = None;
+        if !self.properties().is_empty() || self.identity().is_some() {
+            let mut bound = self.pattern.clone();
+            bound.properties = arguments::bind_properties(self.properties(), args)?;
+            bound.identity = self
+                .identity()
+                .map(|expr| arguments::bind_local(expr, args))
+                .transpose()?;
+            self.bound_pattern = Some(Box::new(bound));
+        }
+        Ok(())
+    }
     pub fn set_data(&mut self, data: NodeData) {
+        self.bound_pattern = None;
+        self.set_resolved_data(data);
+    }
+    pub(crate) fn set_resolved_data(&mut self, data: NodeData) {
         self.column = data.column().clone();
         self.data = Some(data);
         self.value = None;
@@ -135,7 +159,11 @@ impl Node {
         {
             return Ok(false);
         }
-        let mut constraints = self.pattern.clone();
+        let mut constraints = self
+            .bound_pattern
+            .as_deref()
+            .unwrap_or(&self.pattern)
+            .clone();
         constraints.label = None; // Labels are checked above, including list-backed labels.
         record.matches(&constraints)
     }
@@ -216,6 +244,7 @@ impl Node {
         Self {
             column,
             pattern: NodePattern::new("", None),
+            bound_pattern: None,
             data: None,
             value: None,
             labels: Vec::new(),

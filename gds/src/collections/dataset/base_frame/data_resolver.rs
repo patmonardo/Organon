@@ -1,11 +1,15 @@
 //! FlowQuery DataResolver's eager-data role for explicit Polars graph sources.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
-//! Each resolver belongs to one query and one source binding. Database name
-//! resolution across heterogeneous definitions remains pending. Reads use
+//! Each query owns a fixed source pair or a snapshot of Database bindings. Reads use
 //! provider access and a query-scoped SourceContext before entering DataCache.
 
+pub(crate) mod arguments;
+mod catalog;
+
+use super::database::Database;
 use super::polars_source::PolarsSourceProvider;
 use super::{
+    compute::{Provenance, RowProvenance},
     data_cache::DataCache,
     graph_source::GraphSources,
     source_access::{LinkSourceAccess, NodeSourceAccess},
@@ -17,12 +21,79 @@ use crate::collections::dataframe::{
     pl::{PolarsError, PolarsResult},
     GDSDataFrame,
 };
+use crate::collections::dataset::{link::component::Link, node::component::Node};
 use crate::collections::dataset::{link::physical::PhysicalLink, node::physical::PhysicalNode};
 use crate::collections::dataset::{
-    link::{data::LinkData, object::LinkObject},
-    node::{data::NodeData, object::NodeObject},
+    link::{
+        data::LinkData,
+        object::{LinkColumn, LinkObject},
+    },
+    node::{
+        data::NodeData,
+        object::{NodeColumn, NodeObject},
+    },
 };
 use std::sync::Arc;
+
+/// Row order, including duplicate IDs, is the identity of a materialized occurrence.
+#[derive(Clone, Default)]
+pub(crate) struct RowSources(Arc<[Option<Arc<RowProvenance>>]>);
+
+impl std::fmt::Debug for RowSources {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("RowSources").field(&self.0.len()).finish()
+    }
+}
+impl RowSources {
+    pub(crate) fn get(&self, row: usize) -> Option<&RowProvenance> {
+        self.0.get(row)?.as_deref()
+    }
+}
+
+struct ResolvedFrame {
+    records: GDSDataFrame,
+    sources: Vec<Option<Arc<RowProvenance>>>,
+}
+
+impl ResolvedFrame {
+    fn load(
+        cache: &mut DataCache,
+        key: &str,
+        cacheable: bool,
+        has_args: bool,
+        read: impl FnOnce(Option<&mut Provenance>) -> SourceResult<GDSDataFrame>,
+    ) -> PolarsResult<Self> {
+        let mut rows = Provenance::new();
+        let load = |trace: bool| read(trace.then_some(&mut rows)).map_err(SourceError::into_polars);
+        let records = if cacheable {
+            cache.get(key, load, has_args)?
+        } else {
+            load(cache.provenance())?
+        };
+        Ok(Self {
+            records,
+            sources: rows.into_iter().map(Some).collect(),
+        })
+    }
+}
+
+fn traced_definition(
+    definition: &Arc<std::sync::Mutex<super::virtual_statement::VirtualStatement>>,
+    args: Option<&SourceArguments>,
+    context: &mut SourceContext,
+    rows: &mut Provenance,
+) -> SourceResult<GDSDataFrame> {
+    let (records, evidence) = context.capture_binding(|context| {
+        super::statement_source::run_definition(definition, args, context)
+    })?;
+    if records.row_count() != evidence.len() {
+        return Err(SourceError::Response(
+            "virtual provenance row count mismatch".into(),
+        ));
+    }
+    *rows = evidence;
+    Ok(records)
+}
 
 enum NodeInput {
     Provider(NodeSourceAccess),
@@ -36,13 +107,16 @@ impl NodeInput {
     fn cacheable(&self) -> bool {
         match self {
             Self::Provider(access) => access.cacheable(),
-            Self::Definition(_) => true,
+            Self::Definition(definition) => definition
+                .provider()
+                .is_none_or(|provider| provider.capabilities().base.cacheable),
         }
     }
     fn read(
         &self,
         context: &mut SourceContext,
         args: Option<&SourceArguments>,
+        trace: Option<&mut Provenance>,
     ) -> SourceResult<GDSDataFrame> {
         match self {
             Self::Provider(access) => {
@@ -51,7 +125,19 @@ impl NodeInput {
                 access.scan(context, &request, None)
             }
             Self::Definition(node) => {
-                let records = node.data(args, false, Some(context))?;
+                let records = match trace {
+                    Some(rows)
+                        if node
+                            .virtual_statement()
+                            .lock()
+                            .expect("VirtualStatement")
+                            .statement()
+                            .is_some() =>
+                    {
+                        traced_definition(node.virtual_statement(), args, context, rows)?
+                    }
+                    _ => node.data(args, false, Some(context))?,
+                };
                 match node.node().label() {
                     Some(label) => Ok(records
                         .lazy()
@@ -68,13 +154,16 @@ impl LinkInput {
     fn cacheable(&self) -> bool {
         match self {
             Self::Provider(access) => access.cacheable(),
-            Self::Definition(_) => true,
+            Self::Definition(definition) => definition
+                .provider()
+                .is_none_or(|provider| provider.capabilities().base.cacheable),
         }
     }
     fn read(
         &self,
         context: &mut SourceContext,
         args: Option<&SourceArguments>,
+        trace: Option<&mut Provenance>,
     ) -> SourceResult<GDSDataFrame> {
         match self {
             Self::Provider(access) => {
@@ -83,7 +172,19 @@ impl LinkInput {
                 access.scan(context, &request)
             }
             Self::Definition(link) => {
-                let records = link.data(args, false, Some(context))?;
+                let records = match trace {
+                    Some(rows)
+                        if link
+                            .virtual_statement()
+                            .lock()
+                            .expect("VirtualStatement")
+                            .statement()
+                            .is_some() =>
+                    {
+                        traced_definition(link.virtual_statement(), args, context, rows)?
+                    }
+                    _ => link.data(args, false, Some(context))?,
+                };
                 match link.link().link_type() {
                     Some(kind) => Ok(records
                         .lazy()
@@ -97,9 +198,12 @@ impl LinkInput {
     }
 }
 
+enum Inputs {
+    Pair(NodeInput, LinkInput),
+    Catalog(Database),
+}
 pub struct DataResolver {
-    nodes: NodeInput,
-    links: LinkInput,
+    inputs: Inputs,
     context: SourceContext,
     data_cache: DataCache,
 }
@@ -114,21 +218,34 @@ impl DataResolver {
         links: Arc<dyn LinkSourceProvider>,
     ) -> SourceResult<Self> {
         Ok(Self {
-            nodes: NodeInput::Provider(NodeSourceAccess::new(nodes)?),
-            links: LinkInput::Provider(LinkSourceAccess::new(links)?),
+            inputs: Inputs::Pair(
+                NodeInput::Provider(NodeSourceAccess::new(nodes)?),
+                LinkInput::Provider(LinkSourceAccess::new(links)?),
+            ),
             context: SourceContext::default(),
             data_cache: DataCache::default(),
         })
     }
-    /// Resolve an explicitly selected pair from Database. Automatic label/type
-    /// candidate selection and heterogeneous definition unions are still pending.
-    pub fn from_definitions(node: Arc<PhysicalNode>, link: Arc<PhysicalLink>) -> Self {
+    /// Pin the catalog for this query. Source reads still happen on demand.
+    pub fn from_database(database: &Database) -> Self {
         Self {
-            nodes: NodeInput::Definition(node),
-            links: LinkInput::Definition(link),
+            inputs: Inputs::Catalog(database.clone()),
             context: SourceContext::default(),
             data_cache: DataCache::default(),
         }
+    }
+    /// Resolve an explicitly selected pair from Database.
+    pub fn from_definitions(node: Arc<PhysicalNode>, link: Arc<PhysicalLink>) -> Self {
+        Self {
+            inputs: Inputs::Pair(NodeInput::Definition(node), LinkInput::Definition(link)),
+            context: SourceContext::default(),
+            data_cache: DataCache::default(),
+        }
+    }
+    /// Rerun virtual definitions and retain producing rows on Node and Link values.
+    pub fn with_provenance(mut self) -> Self {
+        self.data_cache = DataCache::new(true);
+        self
     }
     pub fn source_context(&self) -> &SourceContext {
         &self.context
@@ -143,23 +260,43 @@ impl DataResolver {
         &mut self,
         args: Option<&SourceArguments>,
     ) -> PolarsResult<NodeData> {
+        self.resolve_node(None, args)
+    }
+    pub fn resolve_node(
+        &mut self,
+        node: Option<&Node>,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<NodeData> {
         self.context
             .signal()
             .check()
             .map_err(SourceError::into_polars)?;
-        let (nodes, context) = (&self.nodes, &mut self.context);
-        let records = if nodes.cacheable() {
-            self.data_cache.get(
-                "nodes",
-                |_| nodes.read(context, args).map_err(SourceError::into_polars),
-                args.is_some(),
-            )?
-        } else {
-            nodes
-                .read(context, args)
-                .map_err(SourceError::into_polars)?
+        let records = match &self.inputs {
+            Inputs::Pair(input, _) => {
+                let derived = if matches!(input, NodeInput::Definition(_)) {
+                    arguments::extract(
+                        node.filter(|n| !n.labels().is_empty())
+                            .map(Node::properties),
+                        args,
+                    )?
+                } else {
+                    None
+                };
+                read_node(
+                    input,
+                    "nodes",
+                    derived.as_ref().or(args),
+                    &mut self.context,
+                    &mut self.data_cache,
+                )?
+            }
+            Inputs::Catalog(db) => {
+                catalog::nodes(db, node, args, &mut self.context, &mut self.data_cache)?
+            }
         };
-        NodeData::new(NodeObject::from_dataframe(records))
+        let mut column = NodeColumn::new(NodeObject::from_dataframe(records.records));
+        column.sources = RowSources(records.sources.into());
+        NodeData::from_column(column)
     }
     pub fn get_link_data(&mut self) -> PolarsResult<LinkData> {
         self.get_link_data_with_args(None)
@@ -168,26 +305,75 @@ impl DataResolver {
         &mut self,
         args: Option<&SourceArguments>,
     ) -> PolarsResult<LinkData> {
+        self.resolve_link(None, None, None, args)
+    }
+    /// Endpoints follow pattern order. Incoming traversal reverses their stored roles.
+    pub fn resolve_link(
+        &mut self,
+        link: Option<&Link>,
+        left: Option<&Node>,
+        right: Option<&Node>,
+        args: Option<&SourceArguments>,
+    ) -> PolarsResult<LinkData> {
         self.context
             .signal()
             .check()
             .map_err(SourceError::into_polars)?;
-        let (links, context) = (&self.links, &mut self.context);
-        let records = if links.cacheable() {
-            self.data_cache.get(
-                "links",
-                |_| links.read(context, args).map_err(SourceError::into_polars),
-                args.is_some(),
-            )?
-        } else {
-            links
-                .read(context, args)
-                .map_err(SourceError::into_polars)?
+        let records = match &self.inputs {
+            Inputs::Pair(_, input) => {
+                let derived = if matches!(input, LinkInput::Definition(_)) {
+                    arguments::extract(link.map(Link::properties), args)?
+                } else {
+                    None
+                };
+                read_link(
+                    input,
+                    "links",
+                    derived.as_ref().or(args),
+                    &mut self.context,
+                    &mut self.data_cache,
+                )?
+            }
+            Inputs::Catalog(db) => catalog::links(
+                db,
+                link,
+                left,
+                right,
+                args,
+                &mut self.context,
+                &mut self.data_cache,
+            )?,
         };
-        let object = LinkObject::from_dataframe(records)
+        let object = LinkObject::from_dataframe(records.records)
             .map_err(|error| PolarsError::ComputeError(error.to_string().into()))?;
-        Ok(LinkData::new(object))
+        let mut column = LinkColumn::new(object);
+        column.sources = RowSources(records.sources.into());
+        Ok(LinkData::from_column(column))
     }
+}
+
+fn read_node(
+    input: &NodeInput,
+    key: &str,
+    args: Option<&SourceArguments>,
+    context: &mut SourceContext,
+    cache: &mut DataCache,
+) -> PolarsResult<ResolvedFrame> {
+    ResolvedFrame::load(cache, key, input.cacheable(), args.is_some(), |trace| {
+        input.read(context, args, trace)
+    })
+}
+
+fn read_link(
+    input: &LinkInput,
+    key: &str,
+    args: Option<&SourceArguments>,
+    context: &mut SourceContext,
+    cache: &mut DataCache,
+) -> PolarsResult<ResolvedFrame> {
+    ResolvedFrame::load(cache, key, input.cacheable(), args.is_some(), |trace| {
+        input.read(context, args, trace)
+    })
 }
 
 #[cfg(test)]
