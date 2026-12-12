@@ -2,6 +2,7 @@
 //! Registered Link type metadata takes precedence over the flat `kind` column.
 //! It is a deliberately small internal operation, not full Cypher/GQL semantics.
 
+use crate::collections::dataset::link::object::LinkObject;
 use std::collections::HashMap;
 
 use super::bindings::BindingFrames;
@@ -14,7 +15,7 @@ use super::gql_ir::{
 use super::graph_source::GraphSources;
 use super::kg::KnowledgeGraph;
 use super::source_provider::SourceArguments;
-use crate::collections::dataframe::pl::{DataType, JoinArgs, JoinCoalesce, PolarsError};
+use crate::collections::dataframe::pl::{JoinArgs, JoinCoalesce, PolarsError};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSExpr, GDSLazyFrame, JoinType};
 
 /// Root snapshots and the execution context for file reads driven by rows.
@@ -66,14 +67,7 @@ fn link_frame(
     prefix: &str,
 ) -> Result<GDSLazyFrame, MatchError> {
     if let Some(kind) = kind {
-        // A virtual definition may only project id, source and target.
-        // Preserve any underlying kind property for explicit projection.
-        let schema = plan.collect_schema()?;
-        let key = match (schema.get("_type"), schema.get("kind")) {
-            (Some(DataType::String), Some(DataType::String)) => col("_type").fill_null(col("kind")),
-            (Some(DataType::String), _) => col("_type"),
-            _ => col("kind"),
-        };
+        let key = LinkObject::kind_expr(&plan.collect_schema()?).unwrap_or_else(|| col("kind"));
         plan = plan.filter(key.eq(lit(kind.to_owned())));
     }
     renamed(plan, prefix)
@@ -156,16 +150,41 @@ fn lower_pattern(
             field(&format!("n{i}"), "id"),
             field(&lp, link.direction.anchor_column()),
         );
-        for previous in 0..i {
-            frame = frame
-                .filter(col(&field(&lp, "id")).neq(col(&field(&format!("l{previous}"), "id"))));
-        }
         frame = join(
             frame,
             node_frame(graph, &link.target, &np)?,
             field(&lp, link.direction.next_column()),
             field(&np, "id"),
         );
+        // IDs are local to their graph. A Link can name endpoints in
+        // other graphs without changing its own namespace.
+        let schema = frame.collect_schema()?;
+        let namespace = |prefix: &str, side| {
+            super::source_access::namespace_expr(&schema, &format!("{prefix}_"), side)
+        };
+        let anchor = format!("n{i}");
+        let (left, right) = match link.direction {
+            super::gql_ir::Direction::Outgoing => (&anchor, &np),
+            super::gql_ir::Direction::Incoming => (&np, &anchor),
+        };
+        for (node, side) in [(left, "_leftGraph"), (right, "_rightGraph")] {
+            let endpoint = namespace(&lp, Some(side));
+            let actual = namespace(node, None);
+            if endpoint.is_some() || actual.is_some() {
+                frame = frame.filter(
+                    actual
+                        .unwrap_or_else(|| lit("virtual"))
+                        .eq(endpoint.unwrap_or_else(|| lit("virtual"))),
+                );
+            }
+        }
+        for previous in 0..i {
+            frame = frame.filter(LinkObject::distinct_links(
+                &schema,
+                &format!("{lp}_"),
+                &format!("l{previous}_"),
+            ));
+        }
         if let Some((old, is_node)) = bindings.get(&link.target.variable) {
             if *is_node != BindingKind::Node {
                 return Err(MatchError::Invalid(format!(
@@ -174,6 +193,9 @@ fn lower_pattern(
                 )));
             }
             frame = frame.filter(col(&field(old, "id")).eq(col(&field(&np, "id"))));
+            if let (Some(a), Some(b)) = (namespace(old, None), namespace(&np, None)) {
+                frame = frame.filter(a.eq(b));
+            }
         } else {
             bindings.insert(link.target.variable.clone(), (np, BindingKind::Node));
         }
@@ -920,6 +942,7 @@ impl AstNode {
                         "optional Link variable `{variable}` must be fresh"
                     )));
                 }
+                let inputs = bound.frame.collect_schema()?;
                 let (left, left_is_node) = bound.binding(source)?;
                 let (right, right_is_node) = bound.binding(target)?;
                 if *left_is_node != BindingKind::Node || *right_is_node != BindingKind::Node {
@@ -927,22 +950,40 @@ impl AstNode {
                         "optional endpoints must name nodes".into(),
                     ));
                 }
-                let left_keys = vec![col(&field(left, "id")), col(&field(right, "id"))];
                 let prefix = format!("o{}", bound.bindings.len());
-                let candidates = link_frame(graph.links.scan(), kind.as_deref(), &prefix)?;
-                // Filter the candidates before the left join: a miss null-extends
-                // the fresh binding while preserving every input row and binding.
+                let mut candidates = link_frame(graph.links.scan(), kind.as_deref(), &prefix)?;
+                let links = candidates.collect_schema()?;
+                let mut left_keys = vec![col(&field(left, "id")), col(&field(right, "id"))];
+                let mut right_keys = vec![
+                    col(&field(&prefix, "source")),
+                    col(&field(&prefix, "target")),
+                ];
+                // Namespace belongs in the join. Filtering afterwards would
+                // discard an input whose only candidates are in other graphs.
+                for (node, side) in [(left, "_leftGraph"), (right, "_rightGraph")] {
+                    let actual =
+                        super::source_access::namespace_expr(&inputs, &format!("{node}_"), None);
+                    let endpoint = super::source_access::namespace_expr(
+                        &links,
+                        &format!("{prefix}_"),
+                        Some(side),
+                    );
+                    if actual.is_none() && endpoint.is_none() {
+                        continue;
+                    }
+                    let a = actual.unwrap_or_else(|| lit("virtual"));
+                    let b = endpoint.unwrap_or_else(|| lit("virtual"));
+                    // A self-loop can use the same graph key on both ends.
+                    if left_keys.last() != Some(&a) || right_keys.last() != Some(&b) {
+                        left_keys.push(a);
+                        right_keys.push(b);
+                    }
+                }
                 let mut args = JoinArgs::new(JoinType::Left);
                 args.coalesce = JoinCoalesce::KeepColumns;
-                bound.frame = bound.frame.join(
-                    candidates,
-                    left_keys,
-                    vec![
-                        col(&field(&prefix, "source")),
-                        col(&field(&prefix, "target")),
-                    ],
-                    args,
-                );
+                args.maintain_order =
+                    crate::collections::dataframe::pl::MaintainOrderJoin::LeftRight;
+                bound.frame = bound.frame.join(candidates, left_keys, right_keys, args);
                 bound
                     .bindings
                     .insert(variable.clone(), (prefix, BindingKind::Link));

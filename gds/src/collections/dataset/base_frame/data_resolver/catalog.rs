@@ -159,12 +159,11 @@ pub(super) fn nodes(
             context,
             cache,
         )?;
-        let request = NodeScanRequest {
-            labels: wanted.to_vec(),
-            ..Default::default()
-        };
-        frame.records = source_access::node_labels(frame.records, &request)
-            .map_err(SourceError::into_polars)?;
+        if !wanted.is_empty() {
+            frame.records = NodeObject::require_labels(frame.records.lazy(), wanted)?
+                .collect()?
+                .into();
+        }
         frames.push(frame);
     }
     union(frames, &["id"])

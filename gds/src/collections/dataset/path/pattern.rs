@@ -261,7 +261,9 @@ impl Pattern {
         match element {
             PatternElement::Node(node) => {
                 let data = if index == 0
-                    && (self.provider_elements.contains(&1) || !node.where_terms.is_empty())
+                    && (after.is_empty()
+                        || self.provider_elements.contains(&1)
+                        || !node.where_terms.is_empty())
                 {
                     resolver.resolve_start(node, args)?
                 } else {

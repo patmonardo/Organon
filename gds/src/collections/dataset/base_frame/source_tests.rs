@@ -82,6 +82,7 @@ enum Behavior {
 struct Provider {
     counts: Arc<Counts>,
     behavior: Behavior,
+    lookup: bool,
     cacheable: bool,
     close_fails: bool,
 }
@@ -90,6 +91,7 @@ impl Provider {
         Arc::new(Self {
             counts: Arc::new(Counts::default()),
             behavior,
+            lookup: true,
             cacheable: false,
             close_fails: false,
         })
@@ -176,7 +178,7 @@ impl NodeSourceProvider for Provider {
                 }),
                 ..self.base()
             },
-            lookup: true,
+            lookup: self.lookup,
         }
     }
     fn scan(
@@ -463,6 +465,7 @@ fn cancellation_stops_outstanding_pages_and_cached_resolver_reads() {
 #[test]
 fn resolver_honors_noncacheable_sources_and_closes_all_reads_on_close_errors() {
     let first = Arc::new(Provider {
+        lookup: true,
         counts: Arc::new(Counts::default()),
         behavior: Behavior::Broad,
         cacheable: false,
@@ -765,9 +768,11 @@ fn definition_metadata_labels_and_types_override_compatibility_columns() {
     let mut request = NodeScanRequest::default();
     request.label = Some("Person".into());
     assert_eq!(
-        super::source_access::node_labels(frame, &request)
+        super::source_access::node_labels(frame.lazy(), &request)
             .unwrap()
-            .row_count(),
+            .collect()
+            .unwrap()
+            .height(),
         1
     );
     let frame = GDSDataFrame::new(
@@ -2018,6 +2023,44 @@ fn only_supported_static_equalities_can_rank_or_restrict_a_start() {
 }
 
 #[test]
+fn standalone_node_uses_lookup_or_pushes_supported_properties_on_scan() {
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::{
+        node::component::Node,
+        path::{component::Path, pattern::Pattern},
+    };
+
+    for (lookup, id, expected) in [
+        (true, "b", 1),
+        (false, "b", 1),
+        (true, "a", 0),
+        (false, "a", 0),
+    ] {
+        let mut node = Node::new(nodes());
+        node.set_identity(Some(lit(id)));
+        node.set_property("age", lit(30_i64));
+        let mut pattern = Pattern::new();
+        pattern.add_element(node).unwrap();
+        let mut path = Path::from_graph(sources());
+        path.add_pattern(pattern);
+        let mut provider = Provider::new(Behavior::AgePredicate);
+        Arc::get_mut(&mut provider).unwrap().lookup = lookup;
+        let mut resolver = DataResolver::from_providers(provider.clone(), provider).unwrap();
+        let rows = path
+            .matches_with_resolver(&mut resolver, None)
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(rows.len(), expected);
+        let stats = resolver.source_context().stats();
+        assert_eq!(
+            (stats.scans, stats.lookups),
+            if lookup { (0, 1) } else { (1, 0) }
+        );
+    }
+}
+
+#[test]
 fn partial_provider_support_keeps_unpushed_constraints_local() {
     use crate::collections::dataframe::lit;
     use crate::collections::dataset::node::component::Node;
@@ -2104,4 +2147,44 @@ fn live_where_checks_nulls_and_unadvertised_terms_after_a_broad_provider_read() 
         assert_eq!(rows.len(), expected);
     }
     assert_eq!(resolver.source_context().stats().rows, 6);
+}
+
+#[test]
+fn provider_requires_all_labels_before_paging_and_lookup() {
+    let labels = ["Token", "Verb"].map(str::to_owned);
+    let data = DataFrame::new(
+        3,
+        vec![
+            Series::new("id".into(), ["a", "b", "c"]).into(),
+            Series::new(
+                "_labels".into(),
+                [
+                    Series::new("".into(), ["Token"]),
+                    Series::new("".into(), ["Token", "Verb"]),
+                    Series::new("".into(), ["Verb", "Token"]),
+                ],
+            )
+            .into(),
+            Series::new("label".into(), ["Verb", "Other", "Other"]).into(),
+        ],
+    )
+    .unwrap();
+    let mut graph = sources();
+    graph.nodes = NodeSource::from_lazy(GDSDataFrame::new(data).lazy()).unwrap();
+    let provider: Arc<dyn NodeSourceProvider> = Arc::new(PolarsSourceProvider::new(graph));
+    let mut context = SourceContext::default();
+    let mut request = NodeScanRequest::default();
+    request.labels = labels.to_vec();
+    request.options.page_size = 1;
+    let rows = context
+        .scan_nodes(&provider, request.clone())
+        .unwrap()
+        .map(|page| ids(&page.unwrap()))
+        .collect::<Vec<_>>();
+    assert_eq!(rows, [vec!["b"], vec!["c"]]);
+    let access = NodeSourceAccess::new(provider).unwrap();
+    let found = access
+        .lookup(&mut context, &["a".into(), "c".into()], &request, None)
+        .unwrap();
+    assert_eq!(ids(&found), ["c"]);
 }

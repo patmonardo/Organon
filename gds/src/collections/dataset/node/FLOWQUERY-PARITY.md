@@ -6,7 +6,7 @@ a candidate, binds one `NodeRecord`, and can resume the search for another.
 For a pattern such as `(n:Document)`, `n` names the binding. The records it
 might bind come from `NodeData` or a provider.
 
-Start with `ref/FlowQuery/src/graph/node.ts`. Read `value()`, `next()`, and
+Start with [FlowQuery Node](../../../../../ref/flowquery/src/graph/node.ts). Read `value()`, `next()`, and
 `find()` together. They show the current record, the scan for a candidate,
 and the lookup from a relationship endpoint. In FlowQuery the Node can hand
 control to its outgoing Relationship. In Organon, Path drives that continuation
@@ -28,6 +28,13 @@ Graph identity is required when those values are used as MATCH candidates.
 | [NodeData](data.rs) | Candidate records and the index cursors used during MATCH. |
 | [NodeSource](../base_frame/graph_source.rs) | A lazy computation that supplies candidate rows. The provider traits supply a separate scan and lookup boundary. |
 
+The [Component review](../base_frame/FLOWQUERY-COMPONENT-REVIEW.md) tests
+mixed label metadata. MATCH, MERGE and Polars provider reads share
+[NodeObject::require_labels](object.rs). A null falls back per row. An
+empty list ends the search. The live cursor checks alternatives locally.
+For example, a Token with both Token and Verb passes either mode once.
+A Token without Verb passes only the any-label test.
+
 ## What the Driver can restore
 
 The standalone [Node Driver](frames.rs) writes one open-schema Object Frame
@@ -37,8 +44,16 @@ in a Pattern with its identifier, labels, identity and property expressions,
 and table. Cursor positions and current bindings are working state.
 
 The **BaseFrame Node Component** owns the NodeColumn. Its MATCH position can
-bind one value from that column. The graph identity contract still needs to
-account for user properties that share a name with metadata, such as `id`.
+bind one value from that column. A standalone live Node uses the same
+[resolver](../base_frame/data_resolver.rs) as a traversal start. A provider
+with native lookup can fetch a pinned ID directly. A scan-only provider
+receives the property filters it supports. The cursor checks all constraints
+in either case.
+
+FlowQuery's [identityOf](../../../../../ref/flowquery/src/graph/source_access.ts)
+allows an `id` property to select a flat definition row. Stored graphs keep
+identity separate. Oculus retains the flat convention until MetaFrame needs
+a separate user property.
 
 ## Parity by behavior
 
@@ -49,9 +64,9 @@ inspectable.
 | FlowQuery behavior | Organon state |
 | --- | --- |
 | Identifier, labels, identity | The Component supports optional identifiers, any/all labels, and an identity constraint. The separate Statement query IR has a single scalar label constraint. |
-| Property constraints | The Component holds expressions. Record matching evaluates primitive equality without numeric/text coercion. Explicit null equality and missing-property rejection are supported. Host-object identity and exact JavaScript numeric edge cases remain open. |
+| Property constraints | The Component holds expressions. Record matching evaluates primitive equality without numeric/text coercion. Two present nulls match across column types. A missing column fails the constraint. Host-object identity and exact JavaScript numeric edge cases remain open. |
 | User properties and entity identity | The graph tables reserve `id`. FlowQuery can carry both an entity ID and a user property named `id`. That separation and other reserved-name collisions remain open. |
-| `next`, `find`, `value` | Node advances candidate cursors and exposes the current record. Path drives the surrounding match, including traversal in either direction and variable hops. The Statement Runner also has its separate Polars lowering. |
+| `next`, `find`, `value` | Scan and ID lookup share one candidate check and clear the old binding on exhaustion or error. Path drives the surrounding match, including traversal in either direction and variable hops. The Statement Runner also has its separate Polars lowering. |
 | `setData`, `getData` | NodeData keeps duplicate candidate IDs and independent cursor positions per hop. |
 | `setAccess`, source terms, pushed predicates | The resolver can read providers through scan and lookup and materialize candidates for Path. FlowQuery's deferred traversal, prefetch, and full expression-driven source selection remain open. See [source parity](../base_frame/FLOWQUERY-SOURCE-PARITY.md). |
 | Graph and origin | Node checks the row's `_graph` namespace and the origin supplied to `find`. General source selection across graphs remains open. |

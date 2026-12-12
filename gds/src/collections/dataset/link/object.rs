@@ -2,7 +2,7 @@
 //! FQ relationship behavior lives in component.rs.
 //! Adapted in part from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use crate::collections::dataframe::pl::{AnyValue, PolarsResult};
+use crate::collections::dataframe::pl::{AnyValue, DataType, PolarsResult, SchemaRef};
 use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::gql_ir::Direction;
 use crate::collections::dataset::node::object::property_equality;
@@ -277,16 +277,62 @@ impl LinkObject {
             crate::collections::dataframe::pl::PolarsError::ComputeError(error.to_string().into())
         })
     }
-    pub(crate) fn of_types(plan: GDSLazyFrame, types: &[&str]) -> GDSLazyFrame {
+    /// Polars counterpart of LinkRecord::kind. Untagged definitions can
+    /// inherit a registered type without carrying either column.
+    pub(crate) fn kind_expr(schema: &SchemaRef) -> Option<GDSExpr> {
+        Self::kind_expr_at(schema, "")
+    }
+
+    fn kind_expr_at(schema: &SchemaRef, prefix: &str) -> Option<GDSExpr> {
+        let metadata = format!("{prefix}_type");
+        let kind = format!("{prefix}kind");
+        match (schema.get(&metadata), schema.get(&kind)) {
+            (Some(DataType::String), Some(DataType::String)) => {
+                Some(col(&metadata).fill_null(col(&kind)))
+            }
+            (Some(DataType::String), _) => Some(col(&metadata)),
+            (_, Some(DataType::String)) => Some(col(&kind)),
+            _ => None,
+        }
+    }
+
+    /// Compare the same fields as Link::uniqueness_key in a joined MATCH.
+    /// Both prefixes include the separator used by the planner.
+    pub(crate) fn distinct_links(schema: &SchemaRef, left: &str, right: &str) -> GDSExpr {
+        let id = |p: &str| col(&format!("{p}id"));
+        let kind = |p: &str| {
+            Self::kind_expr_at(schema, p).map_or_else(|| lit(""), |k| k.fill_null(lit("")))
+        };
+        let graph = |p: &str| {
+            let name = format!("{p}_graph");
+            if schema.get(&name) == Some(&DataType::String) {
+                col(&name)
+            } else {
+                lit(crate::collections::dataframe::pl::NULL).cast(DataType::String)
+            }
+        };
+        id(left)
+            .neq(id(right))
+            .or(kind(left).neq(kind(right)))
+            .or(graph(left).eq_missing(graph(right)).not())
+    }
+
+    pub(crate) fn of_types(mut plan: GDSLazyFrame, types: &[&str]) -> GDSLazyFrame {
         let Some((first, rest)) = types.split_first() else {
             return plan;
         };
-        let predicate = rest
-            .iter()
-            .fold(col("kind").eq(lit((*first).to_owned())), |p, kind| {
-                p.or(col("kind").eq(lit((*kind).to_owned())))
-            });
-        plan.filter(predicate)
+        // Keep schema errors deferred until collection in this infallible builder.
+        let key = plan
+            .collect_schema()
+            .ok()
+            .as_ref()
+            .and_then(Self::kind_expr)
+            .unwrap_or_else(|| col("kind"));
+        let matches = |kind: &str| key.clone().eq(lit(kind.to_owned()));
+        plan.filter(
+            rest.iter()
+                .fold(matches(first), |p, kind| p.or(matches(kind))),
+        )
     }
     pub(crate) fn with_property_constraint(
         mut plan: GDSLazyFrame,

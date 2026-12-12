@@ -5,10 +5,10 @@
 use super::{source_context::SourceContext, source_provider::*};
 use crate::collections::dataframe::{
     col, lit,
-    pl::{DataFrame, DataType, NamedFrom, Series},
-    GDSDataFrame, GDSLazyFrame,
+    pl::{DataFrame, DataType, NamedFrom, SchemaRef, Series},
+    GDSDataFrame, GDSExpr, GDSLazyFrame,
 };
-use crate::collections::dataset::node::object::NodeColumn;
+use crate::collections::dataset::{link::object::LinkObject, node::object::NodeObject};
 use std::{collections::HashSet, sync::Arc};
 
 pub(crate) fn empty_records(link: bool) -> GDSDataFrame {
@@ -70,46 +70,44 @@ pub(crate) fn namespace(
         return Ok(plan);
     };
     let schema = plan.collect_schema()?;
-    let graph = if schema.get("_graph") == Some(&DataType::String) {
-        col("_graph").fill_null(lit("virtual"))
-    } else {
-        lit("virtual")
-    };
     let key = side.map(|side| match side {
         EndpointSide::Source => "_leftGraph",
         EndpointSide::Target => "_rightGraph",
     });
-    let graph = match key {
-        Some(key) if schema.get(key) == Some(&DataType::String) => col(key).fill_null(graph),
-        _ => graph,
+    let Some(graph) = namespace_expr(&schema, "", key) else {
+        return Ok(plan.filter(lit(origin == "virtual")));
     };
     Ok(plan.filter(graph.eq(lit(origin.to_owned()))))
 }
-pub(crate) fn node_labels(
-    frame: GDSDataFrame,
-    request: &NodeScanRequest,
-) -> SourceResult<GDSDataFrame> {
-    let wanted = if request.labels.is_empty() {
-        request.label.iter().cloned().collect::<Vec<_>>()
-    } else {
-        request.labels.clone()
+
+/// Omit the expression when every row has the default virtual namespace.
+pub(super) fn namespace_expr(
+    schema: &SchemaRef,
+    prefix: &str,
+    endpoint: Option<&str>,
+) -> Option<GDSExpr> {
+    let text = |key: &str| {
+        let name = format!("{prefix}{key}");
+        (schema.get(&name) == Some(&DataType::String)).then(|| col(&name))
     };
-    if wanted.is_empty() || frame.row_count() == 0 {
-        return Ok(frame);
+    let graph = text("_graph").map(|g| g.fill_null(lit("virtual")));
+    match endpoint.and_then(text) {
+        Some(side) => Some(side.fill_null(graph.unwrap_or_else(|| lit("virtual")))),
+        None => graph,
     }
-    let nodes = NodeColumn::from_dataframe(frame.clone());
-    let keep: Result<Vec<_>, _> = nodes
-        .iter()
-        .map(|node| {
-            let labels = node.labels()?;
-            Ok::<_, SourceError>(wanted.iter().all(|label| labels.contains(label)))
-        })
-        .collect();
-    Ok(GDSDataFrame::new(
-        frame
-            .dataframe()
-            .filter(Series::new("keep".into(), keep?).bool()?)?,
-    ))
+}
+pub(crate) fn node_labels(
+    plan: GDSLazyFrame,
+    request: &NodeScanRequest,
+) -> SourceResult<GDSLazyFrame> {
+    // Providers receive a single label or a conjunction. The live cursor
+    // checks alternatives on the full candidate set.
+    let required = if request.labels.is_empty() {
+        request.label.as_slice()
+    } else {
+        &request.labels
+    };
+    Ok(NodeObject::require_labels(plan, required)?)
 }
 pub(crate) fn link_kind(
     mut plan: GDSLazyFrame,
@@ -119,15 +117,8 @@ pub(crate) fn link_kind(
         let schema = plan.collect_schema()?;
         // Untagged definition rows inherit their registered type. Graph rows
         // are validated by DefaultGraph's backend and always carry kind.
-        let key = if schema.get("_type") == Some(&DataType::String) {
-            Some("_type")
-        } else if schema.get("kind") == Some(&DataType::String) {
-            Some("kind")
-        } else {
-            None
-        };
-        if let Some(key) = key {
-            plan = plan.filter(col(key).eq(lit(kind.clone())));
+        if let Some(key) = LinkObject::kind_expr(&schema) {
+            plan = plan.filter(key.eq(lit(kind.clone())));
         }
     }
     Ok(plan)
@@ -244,8 +235,8 @@ impl NodeSourceAccess {
         if let Some(wanted) = wanted {
             plan = ids(plan, "id", wanted);
         }
-        let frame = predicate(plan, &request.options)?.collect()?.into();
-        node_labels(frame, request)
+        let plan = predicate(plan, &request.options)?;
+        Ok(node_labels(plan, request)?.collect()?.into())
     }
     /// FQ start chooses lookup when an identity equality pins a node.
     pub fn start(

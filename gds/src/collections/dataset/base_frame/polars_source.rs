@@ -58,7 +58,6 @@ impl PolarsSourceProvider {
         plan: GDSLazyFrame,
         options: ReadOptions,
         context: SourceReadContext,
-        node: Option<NodeScanRequest>,
         graph_link: bool,
     ) -> SourceResult<SourcePages> {
         options.validate()?;
@@ -70,7 +69,6 @@ impl PolarsSourceProvider {
             offset: 0,
             page_size: options.page_size,
             context,
-            node,
             graph_link,
             finished: false,
         }))
@@ -99,7 +97,8 @@ impl NodeSourceProvider for PolarsSourceProvider {
         context: SourceReadContext,
     ) -> SourceResult<SourcePages> {
         let plan = self.sources(&context)?.nodes.scan();
-        self.pages(plan, request.options.clone(), context, Some(request), false)
+        let plan = source_access::node_labels(plan, &request)?;
+        self.pages(plan, request.options, context, false)
     }
     fn lookup(
         &self,
@@ -107,13 +106,8 @@ impl NodeSourceProvider for PolarsSourceProvider {
         context: SourceReadContext,
     ) -> SourceResult<SourcePages> {
         let plan = source_access::ids(self.sources(&context)?.nodes.scan(), "id", &request.ids);
-        self.pages(
-            plan,
-            request.scan.options.clone(),
-            context,
-            Some(request.scan),
-            false,
-        )
+        let plan = source_access::node_labels(plan, &request.scan)?;
+        self.pages(plan, request.scan.options, context, false)
     }
 }
 impl LinkSourceProvider for PolarsSourceProvider {
@@ -143,7 +137,7 @@ impl LinkSourceProvider for PolarsSourceProvider {
         context: SourceReadContext,
     ) -> SourceResult<SourcePages> {
         let plan = source_access::link_kind(self.sources(&context)?.links.scan(), &request)?;
-        self.pages(plan, request.options, context, None, self.graph)
+        self.pages(plan, request.options, context, self.graph)
     }
     fn expand(
         &self,
@@ -156,7 +150,7 @@ impl LinkSourceProvider for PolarsSourceProvider {
             &request.ids,
         );
         let plan = source_access::link_kind(plan, &request.scan)?;
-        self.pages(plan, request.scan.options, context, None, self.graph)
+        self.pages(plan, request.scan.options, context, self.graph)
     }
 }
 struct PolarsPages {
@@ -165,7 +159,6 @@ struct PolarsPages {
     offset: usize,
     page_size: usize,
     context: SourceReadContext,
-    node: Option<NodeScanRequest>,
     graph_link: bool,
     finished: bool,
 }
@@ -173,11 +166,8 @@ impl PolarsPages {
     fn next_page(&mut self) -> SourceResult<Option<GDSDataFrame>> {
         self.context.signal.check()?;
         if let Some(plan) = self.plan.take() {
-            let mut records = GDSDataFrame::new(plan.collect()?);
+            let records = GDSDataFrame::new(plan.collect()?);
             self.context.signal.check()?;
-            if let Some(request) = &self.node {
-                records = source_access::node_labels(records, request)?;
-            }
             if self.graph_link {
                 let kind = records
                     .dataframe()

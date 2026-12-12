@@ -3,7 +3,7 @@
 use crate::collections::dataframe::pl::AnyValue;
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
+use crate::collections::dataframe::{col, lit, when, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
 use std::collections::{BTreeMap, HashMap};
@@ -257,11 +257,8 @@ pub(crate) fn property_equality(
     let Some(left) = schema.get(name) else {
         return Ok(lit(false));
     };
-    let mut rhs = frame
-        .clone()
-        .select_exprs(vec![value.clone().alias("__value")]);
-    let right_schema = rhs.collect_schema()?;
-    let right = right_schema.get("__value").expect("one aliased expression");
+    let field = value.to_field(&schema)?;
+    let right = field.dtype();
     let compatible = left == right
         || left == &DataType::Null
         || right == &DataType::Null
@@ -269,34 +266,58 @@ pub(crate) fn property_equality(
     Ok(if compatible {
         col(name).eq_missing(value.clone())
     } else {
-        lit(false)
+        // A present null is the same value across typed columns.
+        col(name).is_null().and(value.clone().is_null())
     })
 }
 
+/// FlowQuery metadata precedes the flat compatibility columns. A null
+/// falls through to the next column, while an empty list is authoritative.
+pub(crate) const LABEL_COLUMNS: [&str; 4] = ["_labels", "_label", "labels", "label"];
+
 impl NodeObject {
+    /// Require every label on the same row. MATCH, MERGE and provider
+    /// reads share the precedence used by NodeValue::labels.
+    pub(crate) fn require_labels(
+        mut frame: GDSLazyFrame,
+        labels: &[String],
+    ) -> PolarsResult<GDSLazyFrame> {
+        use crate::collections::dataframe::pl::DataType;
+        if labels.is_empty() {
+            return Ok(frame);
+        }
+        let schema = frame.collect_schema()?;
+        for label in labels {
+            let mut predicate = None;
+            for name in LABEL_COLUMNS.into_iter().rev() {
+                let matches = match schema.get(name) {
+                    Some(DataType::List(_)) => {
+                        col(name).list().contains(lit(label.to_owned()), true)
+                    }
+                    Some(DataType::String) => col(name).eq(lit(label.to_owned())),
+                    _ => continue,
+                };
+                predicate = Some(match predicate {
+                    Some(fallback) => when(col(name).is_not_null())
+                        .then(matches)
+                        .otherwise(fallback),
+                    None => matches,
+                });
+            }
+            frame = frame.filter(predicate.unwrap_or_else(|| lit(false)));
+        }
+        Ok(frame)
+    }
+
     pub(crate) fn matching(
         mut frame: GDSLazyFrame,
         pattern: &NodePattern,
     ) -> PolarsResult<GDSLazyFrame> {
-        use crate::collections::dataframe::pl::DataType;
         if let Some(identity) = &pattern.identity {
             let predicate = property_equality(&mut frame, "id", identity)?;
             frame = frame.filter(predicate);
         }
-        if let Some(label) = &pattern.label {
-            let schema = frame.collect_schema()?;
-            let metadata = ["_labels", "_label", "labels", "label"]
-                .into_iter()
-                .find_map(|name| schema.get(name).map(|dtype| (name, dtype)));
-            let predicate = match metadata {
-                Some((name, DataType::List(_))) => {
-                    col(name).list().contains(lit(label.clone()), true)
-                }
-                Some((name, DataType::String)) => col(name).eq(lit(label.clone())),
-                _ => lit(false),
-            };
-            frame = frame.filter(predicate);
-        }
+        frame = Self::require_labels(frame, pattern.label.as_slice())?;
         for (name, expression) in &pattern.properties {
             let predicate = property_equality(&mut frame, name, expression)?;
             frame = frame.filter(predicate);
@@ -309,7 +330,7 @@ impl NodeValue {
     pub fn labels(&self) -> PolarsResult<Vec<String>> {
         // FQ metadata takes priority over flat compatibility columns. Typed
         // string access also handles Polars' owned single-row scalar columns.
-        for key in ["_labels", "_label", "labels", "label"] {
+        for key in LABEL_COLUMNS {
             if !self.column.object().has_property(key) {
                 continue;
             }

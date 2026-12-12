@@ -66,11 +66,6 @@ impl Node {
         &self.labels
     }
     pub fn set_labels(&mut self, labels: Vec<String>) {
-        self.pattern.label = if labels.len() == 1 {
-            labels.first().cloned()
-        } else {
-            None
-        };
         self.labels = labels;
     }
     pub fn all_labels(&self) -> bool {
@@ -162,47 +157,44 @@ impl Node {
         {
             return Ok(false);
         }
-        let mut constraints = self
-            .bound_pattern
-            .as_deref()
-            .unwrap_or(&self.pattern)
-            .clone();
-        constraints.label = None; // Labels are checked above, including list-backed labels.
-        record.matches(&constraints)
+        // Labels belong to the cursor. Only identity and properties need Polars.
+        let constraints = self.bound_pattern.as_deref().unwrap_or(&self.pattern);
+        if constraints.identity.is_none() && constraints.properties.is_empty() {
+            return Ok(true);
+        }
+        record.matches(constraints)
     }
     /// Rust cursor form of FQ's candidate generator. Call reset to start a new
     /// scan. Link continuation is not wired into this candidate API yet.
     pub fn next(&mut self) -> PolarsResult<bool> {
-        if self.data.is_none() {
-            self.data = Some(NodeData::from_column(self.column.clone())?);
-        }
-        while self.data.as_mut().expect("initialized").next(0) {
-            let record = self
-                .data
-                .as_ref()
-                .expect("initialized")
-                .current(0)
-                .expect("current row");
-            if self.matches_record(&record)? {
-                self.value = Some(record);
-                return Ok(true);
-            }
-        }
-        self.value = None;
-        Ok(false)
+        self.advance(None, 0, None)
     }
+
     pub fn find(&mut self, id: &str, hop: usize, origin: Option<&str>) -> PolarsResult<bool> {
+        self.advance(Some(id), hop, origin)
+    }
+
+    fn advance(
+        &mut self,
+        id: Option<&str>,
+        hop: usize,
+        origin: Option<&str>,
+    ) -> PolarsResult<bool> {
+        self.value = None;
         if self.data.is_none() {
             self.data = Some(NodeData::from_column(self.column.clone())?);
         }
-        while self.data.as_mut().expect("initialized").find(id, hop) {
-            let record = self
-                .data
-                .as_ref()
-                .expect("initialized")
-                .current(hop)
-                .expect("current row");
-            if origin.is_some_and(|origin| origin != record.namespace()) {
+        loop {
+            let data = self.data.as_mut().expect("initialized");
+            let found = match id {
+                Some(id) => data.find(id, hop),
+                None => data.next(hop),
+            };
+            if !found {
+                return Ok(false);
+            }
+            let record = data.current(hop).expect("current row");
+            if origin.is_some_and(|graph| graph != record.namespace()) {
                 continue;
             }
             if self.matches_record(&record)? {
@@ -210,8 +202,6 @@ impl Node {
                 return Ok(true);
             }
         }
-        self.value = None;
-        Ok(false)
     }
     /// A property column, preserving its Polars type and null values.
     pub fn property(&self, name: &str) -> PolarsResult<Series> {
@@ -396,45 +386,47 @@ mod tests {
     #[test]
     fn property_and_identity_constraints_use_fq_primitive_equality() {
         let base = base();
-        let pattern = NodePattern::new("p", Some("Person".into()))
-            .with_property("age", lit(20_i64) + lit(1_i64))
-            .with_identity(lit("b"));
-        assert!(pattern.property("age").is_some());
-        let matched = Path::from_link(&base.node().matching(&pattern).unwrap())
-            .collect()
-            .unwrap();
-        assert_eq!(matched.row_count(), 1);
-        assert_eq!(
-            matched.property("name").unwrap().str().unwrap().get(0),
-            Some("Ben")
-        );
-        let wrong_type = NodePattern::new("p", None).with_property("age", lit("21"));
-        assert_eq!(
-            Path::from_link(&base.node().matching(&wrong_type).unwrap())
+        let null = |dtype| lit(crate::collections::dataframe::pl::Scalar::null(dtype));
+        for (id, key, value, expected) in [
+            ("b", "age", lit(20_i64) + lit(1_i64), true),
+            ("b", "age", lit("21"), false),
+            ("b", "age", lit(40_i64), false),
+            ("c", "name", null(DataType::String), true),
+            ("c", "name", null(DataType::Int64), true),
+            ("c", "missing", null(DataType::String), false),
+        ] {
+            let pattern = NodePattern::new("p", Some("Person".into()))
+                .with_property(key, value.clone())
+                .with_identity(lit(id));
+            let matched = Path::from_link(&base.node().matching(&pattern).unwrap())
                 .collect()
-                .unwrap()
-                .row_count(),
-            0
-        );
-        let null = crate::collections::dataframe::pl::Scalar::null(DataType::String);
-        let null_pattern = NodePattern::new("p", None).with_property("name", lit(null.clone()));
-        assert_eq!(
-            Path::from_link(&base.node().matching(&null_pattern).unwrap())
-                .collect()
-                .unwrap()
-                .row_count(),
-            1
-        );
-        let missing = NodePattern::new("p", None).with_property("missing", lit(null));
-        assert_eq!(
-            Path::from_link(&base.node().matching(&missing).unwrap())
-                .collect()
-                .unwrap()
-                .row_count(),
-            0
-        );
+                .unwrap();
+            assert_eq!(matched.row_count(), usize::from(expected), "{id}.{key}");
+
+            let mut cursor = base.node().clone();
+            cursor.set_label("Person");
+            cursor.set_identity(Some(lit(id)));
+            cursor.set_property(key, value);
+            assert_eq!(cursor.next().unwrap(), expected);
+            if expected {
+                assert_eq!(cursor.value().unwrap().id().unwrap(), id);
+                assert_eq!(
+                    matched.property("id").unwrap().str().unwrap().get(0),
+                    Some(id)
+                );
+            }
+            assert!(!cursor.next().unwrap());
+            cursor.reset();
+            assert!(!cursor.find("a", 0, None).unwrap());
+            assert_eq!(cursor.find(id, 0, None).unwrap(), expected);
+        }
         let invalid = NodePattern::new("p", None).with_property("age", col("missing"));
         assert!(base.node().matching(&invalid).is_err());
+        let mut cursor = base.node().clone();
+        assert!(cursor.next().unwrap());
+        cursor.set_property("age", col("missing"));
+        assert!(cursor.find("b", 0, None).is_err());
+        assert!(cursor.value().is_none());
     }
 
     #[test]

@@ -4,8 +4,8 @@ Layer: Kernel. Target: conceptual validity and empirical adequacy. The FQ
 source mapping, reference execution and explicit limits preserve reflexive
 consistency and dialectical mediation.
 
-Source: `ref/FlowQuery/src/parsing/operations/match.ts`. Rust:
-`match_operation.rs`. Path now owns this Match object; Match owns Patterns.
+Compare [FlowQuery Match](../../../../../ref/flowquery/src/parsing/operations/match.ts)
+with [Rust Match](match_operation.rs). Path owns Match, which owns Patterns.
 The earlier `gql_ir::OptionalLink` remains a narrow Polars lowering operation,
 not the implementation of the new runtime's OPTIONAL MATCH.
 
@@ -66,9 +66,11 @@ NodeReference/LinkReference behavior remain pending. Bound Link references
 are refused explicitly; an unrelated incoming Link binding is preserved.
 Pattern.verify still refuses a zero-only range.
 
-The early Polars lowering remains available and is checked against the new
-runtime for the old optional-between-bound-endpoints subset. The runtime can
-now also introduce fresh Nodes and match complete multi-Link optional chains.
+[Polars OptionalLink](../base_frame/gql_match.rs) joins two bound endpoints
+by ID and namespace. It preserves input order and candidate order within
+each input. The [replay test](tests.rs) compares live bindings with returned
+rows and Link provenance. Live MATCH also supports fresh Nodes and complete
+multi-Link optional chains.
 GraphFrame's small external parser is unchanged; these operations are built
 through the internal Component API.
 

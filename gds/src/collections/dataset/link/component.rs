@@ -51,7 +51,7 @@ pub struct Link {
 
 impl Link {
     /// FQ Relationship.types: any listed type may match. An empty list leaves
-    /// the computation unrestricted; graph Link types live in the `kind` column.
+    /// the computation unrestricted. Each row uses `_type`, falling back to `kind`.
     pub fn of_types(self, types: &[&str]) -> Self {
         Self::new(LinkObject::of_types(self.lazyframe, types))
     }

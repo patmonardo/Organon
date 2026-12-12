@@ -21,6 +21,11 @@ to our `source`, `target`, `kind` columns. Rightward traversal is Outgoing;
 leftward traversal is Incoming. `_graph`, `_leftGraph`, `_rightGraph` retain
 their FlowQuery meanings. Traversal never reverses stored endpoints.
 
+For each row, [Link](object.rs) uses a string `_type` when present and
+falls back to `kind` when it is null or absent. Type selection leaves the
+stored `kind` available for projection. The [mixed type test](../base_frame/virtual_tests.rs)
+covers `of_types`, provider scans, endpoint expansion and Statement MATCH.
+
 The Component retains its existing deferred BaseFrame stage (`GDSLazyFrame`).
 LinkObject owns materialized records, identity/endpoint indexes and Polars
 selection/evaluation. `find` materializes the stage once on first use unless
@@ -76,6 +81,9 @@ reference, as NodeReference does; this query-local wrapper is not persisted.
 
 Scope keys cover namespace, actual type and string identity. Registering
 multiple Links or a multi-hop Link enables uniqueness checks, following FQ.
+[Fixed-hop MATCH](../base_frame/gql_match.rs) checks the same fields within
+a chain. A Link’s own graph determines its identity. Its `_leftGraph` and
+`_rightGraph` overrides determine where to find its stored endpoints.
 The match collector keeps row provenance and scalar/array binding shape in
 Rust types rather than constructing JS records.
 

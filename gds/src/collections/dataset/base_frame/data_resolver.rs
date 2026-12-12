@@ -307,6 +307,7 @@ impl DataResolver {
 
     fn pinned_id(node: &Node, args: Option<&SourceArguments>) -> PolarsResult<Option<String>> {
         use crate::collections::dataframe::{pl::LiteralValue, GDSExpr};
+        // Flat definitions also use the id column as their lookup key.
         if let Some(expr) = node.identity().or_else(|| node.get_property("id")) {
             if let GDSExpr::Literal(LiteralValue::Scalar(value)) =
                 arguments::bind_local(expr, args)?
@@ -314,14 +315,11 @@ impl DataResolver {
                 return Ok(value.as_any_value().extract_str().map(str::to_owned));
             }
         }
-        Ok(node.where_terms.iter().find_map(|term| match term {
-            SourcePredicate::Compare {
-                op: PredicateOperator::Eq,
-                property,
-                value: SourceValue::String(id),
-            } if property == "id" => Some(id.clone()),
-            _ => None,
-        }))
+        Ok(node
+            .where_terms
+            .iter()
+            .find_map(SourcePredicate::pinned_id)
+            .cloned())
     }
 
     /// Only filter on terms the provider accepts. The component still
@@ -426,8 +424,10 @@ impl DataResolver {
         args: Option<&SourceArguments>,
     ) -> PolarsResult<NodeData> {
         if let Inputs::Pair(NodeInput::Provider(nodes), _) = &self.inputs {
-            if let Some(id) = Self::pinned_id(node, args)? {
-                return self.lookup_anchor(id, node.graph(), args);
+            if nodes.can_lookup() {
+                if let Some(id) = Self::pinned_id(node, args)? {
+                    return self.lookup_anchor(id, node.graph(), args);
+                }
             }
             let request = Self::node_request(nodes, node, args)?;
             if request.options.predicate.is_some() {

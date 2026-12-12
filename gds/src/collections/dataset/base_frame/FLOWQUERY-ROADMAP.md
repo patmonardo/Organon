@@ -79,14 +79,17 @@ cargo run -p gds --example dataset_bf_path_gql_exists
 
 ## Component reviews after Step 7
 
-Steps 8–10 are pending reviews of existing implementations. Start each with
-one shared graph and compare actual rows and identities before changing code.
+Step 10 closes the first ten-step review. The
+[Component architecture review](FLOWQUERY-COMPONENT-REVIEW.md) compares live
+Token-to-Lemma walks with Statement witnesses and replay. The Kernel keeps
+the fixed-hop Statement subset and the richer live Path cursor separate.
+The remaining gaps below are candidates for a later pass.
 
-| Step | Existing behavior | First comparison |
+| Step | Existing behavior | Review result |
 | --- | --- | --- |
-| 8 · [Node](../node/FLOWQUERY-PARITY.md) | [Live matching](../node/component.rs) supports any/all labels. [Statement matching](../node/object.rs) accepts one pattern label and handles scalar or list-backed labels. | Select the same Token by ID, one label and a property. Compare missing and null properties. Keep graph IDs distinct from user properties. |
-| 9 · [Link](../link/FLOWQUERY-PARITY.md) | [Live uniqueness](../link/component.rs) includes namespace, type and ID. [Fixed-hop joins](gql_match.rs) reject repeated IDs within a chain. | Traverse parallel Links in both directions. Check endpoint order and reuse. Decide what repeated IDs mean across provider scopes before sharing a uniqueness rule. |
-| 10 · [Path](../path/FLOWQUERY-PARITY.md) | [Path](../path/component.rs) exposes live pattern traversal through `next_match` and deferred plan execution through `collect`. Variable ranges already run on the live side. | Compare a fixed-hop walk with Statement output and replay the plan. Check duplicate paths, stable identities and that replay leaves the graph unchanged. |
+| 8 · [Node](../node/FLOWQUERY-PARITY.md) | [Live matching](../node/component.rs) supports any/all labels. [Statement matching](../node/object.rs) accepts one pattern label and handles scalar or list-backed labels. | Scan, lookup and Polars agree on the [identity and property cases](../node/component.rs). A separate user property named `id` remains open. |
+| 9 · [Link](../link/FLOWQUERY-PARITY.md) | [Live claims](../link/component.rs) and [fixed-hop joins](gql_match.rs) compare namespace, type and ID. | [Scoped return walks](../path/tests.rs) and [type fallback](../link/object.rs) cover this pass. Virtual unions still require unique IDs. |
+| 10 · [Path](../path/FLOWQUERY-PARITY.md) | [Path](../path/component.rs) exposes live pattern traversal through `next_match` and deferred plan execution through `collect`. Variable ranges already run on the live side. | [Repeated inputs and OPTIONAL misses](FLOWQUERY-COMPONENT-REVIEW.md#10--path-owns-traversal-state-and-plan-replay) close this pass. Replay preserves the live cursor. |
 
 The most sensitive boundary is the mapping from graph aliases to physical
 Polars columns. [MATCH](gql_match.rs) assigns prefixes such as `n0` and `l0`.

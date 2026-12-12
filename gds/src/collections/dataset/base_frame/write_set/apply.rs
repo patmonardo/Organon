@@ -21,7 +21,7 @@ use crate::collections::dataset::base_frame::{
     source_provider::{CancellationToken, SourceArguments, SourceError, SourceResult},
     statement::Statement,
 };
-use crate::collections::dataset::node::object::property_equality;
+use crate::collections::dataset::node::object::{property_equality, NodeObject, LABEL_COLUMNS};
 
 /// How a successful operation reached a graph element. A matched MERGE
 /// can also apply onMatch properties, or leave the element unchanged.
@@ -444,10 +444,7 @@ impl Batch {
                 let labels = labels(change)?;
                 let key = properties(change, "key")?;
                 if merge {
-                    let mut candidates = self.nodes.lazy();
-                    for label in &labels {
-                        candidates = filter_label(candidates, &self.nodes, label)?;
-                    }
+                    let candidates = NodeObject::require_labels(self.nodes.lazy(), &labels)?;
                     if let Some(id) = find(candidates, &key)? {
                         let props = properties(change, "onMatch")?;
                         set_properties(&mut self.nodes, &id, &props, false, false)?;
@@ -868,7 +865,7 @@ fn set_properties(
 }
 
 fn label_column(frame: &GDSDataFrame) -> Option<&'static str> {
-    ["_labels", "_label", "labels", "label"]
+    LABEL_COLUMNS
         .into_iter()
         .find(|name| frame.get_column(name).is_ok())
 }
@@ -890,26 +887,36 @@ fn unpack_labels(value: AnyValue<'_>) -> SourceResult<Vec<String>> {
     }
 }
 fn row_labels(frame: &GDSDataFrame, id: &str) -> SourceResult<Vec<String>> {
-    let row = require_id(frame, id)?;
-    match label_column(frame) {
-        Some(name) => unpack_labels(frame.get_column(name)?.get(row)?),
-        None => Ok(Vec::new()),
+    labels_at(frame, require_id(frame, id)?)
+}
+
+fn labels_at(frame: &GDSDataFrame, row: usize) -> SourceResult<Vec<String>> {
+    for key in LABEL_COLUMNS {
+        if let Ok(column) = frame.dataframe().column(key) {
+            let value = column.get(row)?;
+            if !matches!(value, AnyValue::Null) {
+                return unpack_labels(value);
+            }
+        }
     }
+    Ok(Vec::new())
 }
 fn prepare_labels(frame: &mut GDSDataFrame, multiple: bool) -> SourceResult<String> {
     let name = label_column(frame).unwrap_or("labels");
     let column = frame.get_column(name).ok();
+    // An explicit empty list must mask lower-priority labels after removal.
+    let needs_list = multiple
+        || LABEL_COLUMNS
+            .iter()
+            .any(|&other| other != name && frame.dataframe().column(other).is_ok());
     if column
         .as_ref()
         .is_none_or(|value| value.dtype() == &DataType::Null)
-        || multiple && !matches!(column.as_ref().unwrap().dtype(), DataType::List(_))
+        || needs_list && !matches!(column.as_ref().unwrap().dtype(), DataType::List(_))
     {
         let values = (0..frame.row_count())
             .map(|row| {
-                let labels = match &column {
-                    Some(column) => unpack_labels(column.get(row)?)?,
-                    None => Vec::new(),
-                };
+                let labels = labels_at(frame, row)?;
                 Ok(Series::new("".into(), labels))
             })
             .collect::<SourceResult<Vec<_>>>()?;
@@ -938,21 +945,6 @@ fn label_series(name: &str, labels: &[String], dtype: &DataType) -> SourceResult
     }
 }
 
-fn filter_label(
-    frame: GDSLazyFrame,
-    source: &GDSDataFrame,
-    label: &str,
-) -> SourceResult<GDSLazyFrame> {
-    let Some(name) = label_column(source) else {
-        return Ok(frame.filter(lit(false)));
-    };
-    let predicate = match source.get_column(name)?.dtype() {
-        DataType::List(_) => col(name).list().contains(lit(label.to_owned()), true),
-        DataType::String => col(name).eq(lit(label.to_owned())),
-        _ => return Err(request("unsupported label column type")),
-    };
-    Ok(frame.filter(predicate))
-}
 fn find(mut frame: GDSLazyFrame, key: &Map<String, Value>) -> SourceResult<Option<String>> {
     for (name, value) in key {
         if value.is_null() {

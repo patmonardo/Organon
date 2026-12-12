@@ -892,71 +892,99 @@ fn match_refuses_conflicting_variable_types_and_unsupported_bound_link_reference
 }
 
 #[test]
-fn revised_optional_clause_agrees_with_the_early_polars_optional_link_subset() {
-    use super::match_operation::Match;
-    use crate::collections::dataset::base_frame::gql_ir::{
-        AstNode, LinkPattern, NodePattern, Property,
+fn optional_link_preserves_each_input_and_replay_leaves_the_cursor_alone() {
+    use crate::collections::dataset::{
+        base_frame::{compute::Runner, gql_ir::AstNode, statement::Statement},
+        dsl::functions::graph::{matching, node as role, outgoing},
     };
-    let sources = graph();
-    let inner = AstNode::Match {
-        start: NodePattern::new("a", None).with_identity(lit("a")),
-        links: vec![
-            LinkPattern {
-                variable: None,
-                label: Some("KNOWS".into()),
-                direction: Direction::Outgoing,
-                target: NodePattern::new("b", None),
-            },
-            LinkPattern {
-                variable: None,
-                label: Some("KNOWS".into()),
-                direction: Direction::Outgoing,
-                target: NodePattern::new("c", None),
-            },
-        ],
-    };
+    let nodes = crate::tbl_def!(
+        (id: ["t", "run", "walk"]),
+        (label: ["Token", "Lemma", "Lemma"]),
+        (_graph: ["text", "lexicon", "lexicon"]),
+    )
+    .unwrap();
+    // Two occurrences per endpoint pair. Only run has local evidence.
+    let links = crate::tbl_def!(
+        (id: ["a", "b", "c", "d", "x", "y", "wrong-source", "wrong-target"]),
+        (source: ["t", "t", "t", "t", "t", "t", "t", "t"]),
+        (target: ["run", "run", "walk", "walk", "run", "run", "walk", "walk"]),
+        (kind: ["CANDIDATE", "CANDIDATE", "CANDIDATE", "CANDIDATE", "EVIDENCE", "EVIDENCE", "EVIDENCE", "EVIDENCE"]),
+        (_leftGraph: ["text", "text", "text", "text", "text", "text", "other", "text"]),
+        (_rightGraph: ["lexicon", "lexicon", "lexicon", "lexicon", "lexicon", "lexicon", "lexicon", "other"]),
+    ).unwrap();
+    let sources = GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy()).unwrap(),
+        LinkSource::from_lazy(links.lazy()).unwrap(),
+    );
     let optional = AstNode::OptionalLink {
-        input: Box::new(inner),
+        input: Box::new(matching(
+            role("a"),
+            [outgoing("r", role("b")).with_type("CANDIDATE")],
+        )),
         source: "a".into(),
-        target: "c".into(),
-        variable: "r".into(),
-        kind: Some("KNOWS".into()),
+        target: "b".into(),
+        variable: "s".into(),
+        kind: Some("EVIDENCE".into()),
     };
-    let projected = AstNode::Project {
-        input: Box::new(optional),
-        property: Property {
-            variable: "r".into(),
-            name: "id".into(),
-        },
+    let query = crate::gql_return!(optional; r.id as candidate, s.id as evidence);
+    let mut runner = Runner::new(Statement::new(query, sources.clone()), None).with_provenance();
+    runner.run().unwrap();
+    let base = runner.base().unwrap();
+    let clause = |name: &str, kind: &str| {
+        let mut pattern = Pattern::new();
+        let mut token = node("a", None);
+        token.set_label("Token");
+        let mut lemma = node("b", None);
+        lemma.set_label("Lemma");
+        let mut edge = link(Direction::Outgoing);
+        edge.set_type(kind);
+        edge.set_identifier(name);
+        pattern.add_element(token).unwrap();
+        pattern.add_element(edge).unwrap();
+        pattern.add_element(lemma).unwrap();
+        pattern
     };
-    let expected = projected
-        .lower_sources(&sources)
-        .unwrap()
-        .collect()
-        .unwrap();
-    assert_eq!(expected.height(), 2);
-    assert_eq!(expected.columns()[0].null_count(), 2);
-    let mut upstream = named_pattern("KNOWS");
-    upstream.add_element(link(Direction::Outgoing)).unwrap();
-    upstream.add_element(node("c", None)).unwrap();
-    let mut first = Match::new(vec![upstream], false);
-    first.initialize(&sources).unwrap();
-    first.bind_input(input_node("a"));
-    let mut definition = Pattern::new();
-    definition.add_element(node("a", None)).unwrap();
-    let mut edge = link(Direction::Outgoing);
-    edge.set_identifier("s");
-    definition.add_element(edge).unwrap();
-    definition.add_element(node("c", None)).unwrap();
-    let mut optional = Match::new(vec![definition], true);
-    optional.initialize(&sources).unwrap();
-    let mut actual = Vec::new();
-    for row in first.run() {
-        optional.bind_input(row.unwrap());
-        actual.extend(optional.run().collect::<Result<Vec<_>, _>>().unwrap());
+    let mut upstream = Path::from_graph(sources.clone());
+    upstream.add_pattern(clause("r", "CANDIDATE"));
+    let mut path = base.path().clone();
+    path.bind_graph(sources);
+    path.set_optional_match(true);
+    path.add_pattern(clause("s", "EVIDENCE"));
+    let mut walked = Vec::new();
+    while upstream.next_match().unwrap() {
+        path.bind_match_input(upstream.match_value().unwrap().clone());
+        while path.next_match().unwrap() {
+            if walked.is_empty() {
+                assert_eq!(
+                    path.collect().unwrap().fingerprint(),
+                    base.node().fingerprint()
+                );
+            }
+            let row = path.match_value().unwrap();
+            walked.push((binding_id(row, "r").unwrap(), binding_id(row, "s")));
+        }
     }
-    assert_eq!(actual.len(), expected.height());
-    assert!(actual.iter().all(|row| binding_id(row, "s").is_none()));
+    let expected = [
+        ("a", Some("x")),
+        ("a", Some("y")),
+        ("b", Some("x")),
+        ("b", Some("y")),
+        ("c", None),
+        ("d", None),
+    ];
+    assert_eq!(walked.len(), expected.len());
+    let candidates = base.node().property("candidate").unwrap();
+    let evidence = base.node().property("evidence").unwrap();
+    assert_eq!(runner.provenance().len(), expected.len());
+    for (i, (r, s)) in expected.into_iter().enumerate() {
+        assert_eq!((walked[i].0.as_str(), walked[i].1.as_deref()), (r, s));
+        assert_eq!(candidates.str().unwrap().get(i), Some(r));
+        assert_eq!(evidence.str().unwrap().get(i), s);
+        assert_eq!(
+            runner.provenance()[i].binding("s").unwrap().id.as_deref(),
+            s
+        );
+    }
 }
 
 #[test]
@@ -1710,4 +1738,269 @@ fn node_where_pins_an_id_but_keeps_disjunctions_local_and_checks_scope_first() {
         .unwrap();
     assert_eq!(rows.len(), 2);
     assert_eq!(resolver.source_context().stats().rows, 4);
+}
+
+#[test]
+fn token_lemma_walk_agrees_with_statement_witnesses_and_replay() {
+    use crate::collections::dataset::{
+        base_frame::{compute::Runner, kg::KnowledgeGraph, statement::Statement},
+        dsl::functions::graph::{incoming, matching, node as query_node, outgoing},
+    };
+    let nodes = crate::tbl_def!(
+        (id: ["t1", "t2", "run"]),
+        (label: ["Token", "Token", "Lemma"]),
+        (form: ["runs", "ran", "run"]),
+    )
+    .unwrap();
+    let links = crate::tbl_def!(
+        (id: ["a", "b", "c"]),
+        (source: ["t1", "t1", "t2"]),
+        (target: ["run", "run", "run"]),
+        (kind: ["HAS_LEMMA", "HAS_LEMMA", "HAS_LEMMA"]),
+    )
+    .unwrap();
+    let sources = KnowledgeGraph::new(nodes, links).unwrap().sources();
+
+    // Leave a Token through one analysis and return to it through another.
+    let mut token = Node::new(GDSDataFrame::new(DataFrame::empty()));
+    token.set_identifier("t");
+    token.set_identity(Some(lit("t1")));
+    token.set_label("Token");
+    token.set_property("form", lit("runs"));
+    let mut lemma = Node::new(GDSDataFrame::new(DataFrame::empty()));
+    lemma.set_identifier("m");
+    lemma.set_label("Lemma");
+    let mut forward = Link::new(GDSDataFrame::new(DataFrame::empty()).lazy());
+    forward.set_direction(Direction::Outgoing);
+    forward.set_type("HAS_LEMMA");
+    forward.set_identifier("r");
+    let mut backward = Link::new(GDSDataFrame::new(DataFrame::empty()).lazy());
+    backward.set_direction(Direction::Incoming);
+    backward.set_type("HAS_LEMMA");
+    backward.set_identifier("s");
+    let mut chain = Pattern::new();
+    chain.add_element(token.clone()).unwrap();
+    chain.add_element(forward).unwrap();
+    chain.add_element(lemma).unwrap();
+    chain.add_element(backward).unwrap();
+    chain.add_element(token).unwrap();
+    let mut live = Path::from_graph(sources.clone());
+    live.add_pattern(chain);
+    let mut walked = Vec::new();
+    while live.next_match().unwrap() {
+        let row = live.match_value().unwrap();
+        walked.push(["t", "r", "m", "s"].map(|name| binding_id(row, name).unwrap()));
+    }
+    walked.sort();
+    assert_eq!(walked, [["t1", "a", "run", "b"], ["t1", "b", "run", "a"]]);
+
+    let start = query_node("t")
+        .with_label("Token")
+        .with_identity(lit("t1"))
+        .with_property("form", lit("runs"));
+    let pattern = matching(
+        start,
+        [
+            outgoing("r", query_node("m").with_label("Lemma")).with_type("HAS_LEMMA"),
+            incoming("s", query_node("t")).with_type("HAS_LEMMA"),
+        ],
+    );
+    let query =
+        crate::gql_return!(pattern; t.id as token, r.id as first, m.id as lemma, s.id as second);
+    let mut runner = Runner::new(Statement::new(query, sources), None).with_provenance();
+    runner.run().unwrap();
+    let base = runner.base().unwrap();
+    let mut projected = Vec::new();
+    for (i, evidence) in runner.provenance().iter().enumerate() {
+        let ids =
+            ["t", "r", "m", "s"].map(|name| evidence.binding(name).unwrap().id.clone().unwrap());
+        for (name, id) in ["token", "first", "lemma", "second"].into_iter().zip(&ids) {
+            assert_eq!(
+                base.node().property(name).unwrap().str().unwrap().get(i),
+                Some(id.as_str())
+            );
+        }
+        projected.push(ids);
+    }
+    projected.sort();
+    assert_eq!(projected, walked);
+    assert_eq!(
+        base.path().collect().unwrap().fingerprint(),
+        base.node().fingerprint()
+    );
+}
+
+#[test]
+fn missing_label_metadata_falls_back_per_node_in_both_execution_modes() {
+    use crate::collections::dataset::base_frame::{kg::KnowledgeGraph, write_set::WriteSet};
+    use crate::collections::dataset::dsl::functions::graph::node as query_node;
+    use serde_json::json;
+    let data = DataFrame::new(
+        3,
+        vec![
+            Series::new("id".into(), ["t1", "m", "t2"]).into(),
+            Series::new(
+                "_labels".into(),
+                [
+                    None,
+                    Some(Series::new("".into(), ["Lemma"])),
+                    Some(Series::new("".into(), ["Token"])),
+                ],
+            )
+            .into(),
+            Series::new("_label".into(), ["Token", "Token", "Lemma"]).into(),
+            Series::new("form".into(), ["runs", "run", "ran"]).into(),
+        ],
+    )
+    .unwrap();
+    let mut tokens = Node::new(GDSDataFrame::new(data));
+    tokens.set_label("Token");
+    let mut live = Vec::new();
+    while tokens.next().unwrap() {
+        live.push(tokens.value().unwrap().id().unwrap().to_owned());
+    }
+    assert_eq!(live, ["t1", "t2"]);
+    let plan = tokens
+        .matching(&query_node("t").with_label("Token"))
+        .unwrap();
+    let selected = Path::from_link(&plan).collect().unwrap();
+    assert_eq!(
+        selected
+            .property("id")
+            .unwrap()
+            .str()
+            .unwrap()
+            .into_no_null_iter()
+            .collect::<Vec<_>>(),
+        live
+    );
+
+    // MERGE must find t1 rather than insert a duplicate. Label edits must
+    // preserve its fallback label until the final explicit removal.
+    let mut graph = KnowledgeGraph::new(
+        tokens.into_dataframe(),
+        KnowledgeGraph::empty().unwrap().links().clone(),
+    )
+    .unwrap();
+    let mut writes = WriteSet::default();
+    writes
+        .add(json!({"op":"mergeNode","label":"Token","key":{"form":"runs"},"ref":"$t"}))
+        .unwrap();
+    writes
+        .add(json!({"op":"addLabels","label":"Verb","target":"$t"}))
+        .unwrap();
+    let outcome = writes.apply_to(&mut graph).unwrap();
+    assert_eq!(outcome.ids["$t"], "t1");
+    assert_eq!(graph.nodes().row_count(), 3);
+    let labels = |graph: &KnowledgeGraph| {
+        Node::new(graph.nodes().clone())
+            .column()
+            .get(0)
+            .unwrap()
+            .labels()
+            .unwrap()
+    };
+    assert_eq!(labels(&graph), ["Token", "Verb"]);
+
+    // A second label on t1 must not cause the any-label cursor to emit it twice.
+    let mut cursor = Node::new(graph.nodes().clone());
+    cursor.set_labels(vec!["Token".into(), "Verb".into()]);
+    for (all, expected) in [(false, vec!["t1", "t2"]), (true, vec!["t1"])] {
+        cursor.reset();
+        cursor.set_all_labels(all);
+        let mut ids = Vec::new();
+        while cursor.next().unwrap() {
+            ids.push(cursor.value().unwrap().id().unwrap().to_owned());
+        }
+        assert_eq!(ids, expected);
+    }
+
+    let mut remove = WriteSet::default();
+    remove
+        .add(json!({"op":"removeLabels","labels":["Token","Verb"],"target":"t1"}))
+        .unwrap();
+    remove.apply_to(&mut graph).unwrap();
+    assert!(labels(&graph).is_empty());
+}
+
+#[test]
+fn scoped_link_ids_agree_on_a_return_walk_to_the_same_token() {
+    use crate::collections::dataset::{
+        base_frame::statement::Statement,
+        dsl::functions::graph::{incoming, matching, node as role, outgoing},
+    };
+    let nodes = crate::tbl_def!(
+        (id: ["t", "t", "run"]),
+        (label: ["Token", "Token", "Lemma"]),
+        (_graph: ["text", "other", "lexicon"]),
+    )
+    .unwrap();
+    // Three distinct analyses share a local ID. The fourth starts at a
+    // different Token with the same ID and cannot complete a return walk.
+    let links = crate::tbl_def!(
+        (id: ["1", "1", "1", "1"]),
+        (source: ["t", "t", "t", "t"]),
+        (target: ["run", "run", "run", "run"]),
+        (_leftGraph: ["text", "text", "text", "other"]),
+        (_rightGraph: ["lexicon", "lexicon", "lexicon", "lexicon"]),
+        (_graph: ["one", "two", "one", "three"]),
+        (kind: ["LEMMA", "LEMMA", "STEM", "LEMMA"]),
+        (tag: ["a", "b", "c", "d"]),
+    )
+    .unwrap();
+    let sources = GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy()).unwrap(),
+        LinkSource::from_lazy(links.lazy()).unwrap(),
+    );
+    let mut chain = Pattern::new();
+    let mut token = node("t", None);
+    token.set_label("Token");
+    let mut lemma = node("m", None);
+    lemma.set_label("Lemma");
+    chain.add_element(token.clone()).unwrap();
+    for (name, direction, end) in [
+        ("r", Direction::Outgoing, lemma),
+        ("s", Direction::Incoming, token),
+    ] {
+        let mut edge = link(direction);
+        edge.set_types(vec![]);
+        edge.set_identifier(name);
+        chain.add_element(edge).unwrap();
+        chain.add_element(end).unwrap();
+    }
+    let mut path = Path::from_graph(sources.clone());
+    path.add_pattern(chain);
+    let mut walked = 0;
+    while path.next_match().unwrap() {
+        walked += 1;
+    }
+    assert_eq!(walked, 6);
+
+    let pattern = matching(
+        role("t").with_label("Token"),
+        [outgoing("r", role("m")), incoming("s", role("t"))],
+    );
+    let query = crate::gql_return!(pattern; r.tag as first, s.tag as second);
+    let rows = Statement::new(query, sources).run(None, None).unwrap();
+    let tags = |name| {
+        rows.dataframe()
+            .column(name)
+            .unwrap()
+            .str()
+            .unwrap()
+            .into_no_null_iter()
+    };
+    let mut pairs = tags("first").zip(tags("second")).collect::<Vec<_>>();
+    pairs.sort_unstable();
+    assert_eq!(
+        pairs,
+        [
+            ("a", "b"),
+            ("a", "c"),
+            ("b", "a"),
+            ("b", "c"),
+            ("c", "a"),
+            ("c", "b")
+        ]
+    );
 }

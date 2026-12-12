@@ -1581,6 +1581,34 @@ fn statement_type_metadata_preserves_kind_and_falls_back_for_untagged_rows() {
     rows.with_column(Series::new("_type".into(), [Some("DERIVED"), None, Some("OTHER")]).into())
         .unwrap();
     sources.links = LinkSource::from_lazy(GDSDataFrame::new(rows).lazy()).unwrap();
+    // Only ab2 inherits KNOWS. Explicit types on the other rows win.
+    let filtered = Link::new(sources.links.scan()).of_types(&["KNOWS"]);
+    let provider = super::polars_source::PolarsSourceProvider::new(sources.clone());
+    let access = super::source_access::LinkSourceAccess::new(Arc::new(provider)).unwrap();
+    let request = LinkScanRequest {
+        kind: Some("KNOWS".into()),
+        ..Default::default()
+    };
+    let mut context = SourceContext::default();
+    for rows in [
+        GDSDataFrame::new(filtered.lazyframe().clone().collect().unwrap()),
+        access.scan(&mut context, &request).unwrap(),
+        access
+            .expand(
+                &mut context,
+                &["a".into()],
+                EndpointSide::Source,
+                &request,
+                None,
+            )
+            .unwrap(),
+    ] {
+        assert_eq!(rows.row_count(), 1);
+        assert_eq!(
+            rows.get_column("id").unwrap().str().unwrap().get(0),
+            Some("ab2")
+        );
+    }
     let input = matching(role("a"), [outgoing("r", role("b")).with_type("DERIVED")]);
     let query = AstNode::OptionalLink {
         input: Box::new(input),
