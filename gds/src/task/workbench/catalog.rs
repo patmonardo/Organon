@@ -45,7 +45,7 @@ const TASK_TRACKS: [TaskWorkbenchTrack; 5] = [
     },
     TaskWorkbenchTrack {
         id: "taskframe-shell-analytic-pipeline",
-        title: "TaskFrame Shell Analytic Pipeline",
+        title: "TaskFrame Shell GML Pipeline",
         focus: "run FastRP classification through Form Server and return metrics and predictions",
         exemplar: "examples/taskframe_shell_analytic_pipeline.rs",
         status: "covered",

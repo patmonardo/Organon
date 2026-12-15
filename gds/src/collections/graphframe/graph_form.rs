@@ -29,6 +29,7 @@ use crate::collections::graphframe::rational_language::lower_graph_semantic_prog
 use crate::collections::graphframe::rational_language::GraphRationalLanguageError;
 use crate::collections::graphframe::rational_language::GraphSemanticProgram;
 use crate::projection::eval::algorithm::ExecutionMode;
+use crate::shell::PipelineIntension;
 use crate::shell::ShellComponentKind;
 use crate::shell::ShellPlan;
 use crate::task::frame::TaskFrame;
@@ -103,6 +104,7 @@ pub enum GraphExecutionSurfaceMode {
 pub enum GraphDatasetFraming {
     DatasetSdkDataFrame,
     GmlDataset,
+    OculusDataset,
 }
 
 impl GraphDatasetFraming {
@@ -110,6 +112,7 @@ impl GraphDatasetFraming {
         match self {
             Self::DatasetSdkDataFrame => "dataset_sdk_dataframe",
             Self::GmlDataset => "gml_dataset",
+            Self::OculusDataset => "oculus_dataset",
         }
     }
 
@@ -117,6 +120,7 @@ impl GraphDatasetFraming {
         match value {
             "dataset_sdk_dataframe" => Some(Self::DatasetSdkDataFrame),
             "gml_dataset" => Some(Self::GmlDataset),
+            "oculus_dataset" => Some(Self::OculusDataset),
             _ => None,
         }
     }
@@ -215,6 +219,11 @@ impl GraphGdslTransmissionSpec {
         self.dataset_framing_kinds()
             .iter()
             .any(|framing| *framing == GraphDatasetFraming::GmlDataset)
+    }
+
+    pub fn includes_oculus_dataset_framing(&self) -> bool {
+        self.dataset_framing_kinds()
+            .contains(&GraphDatasetFraming::OculusDataset)
     }
 
     /// Initial GML Dataset realization for Enterprise G-DSL contracts.
@@ -445,15 +454,23 @@ pub fn derive_dataset_framings(outflows: &[GraphEmpiricalOutflowAspect]) -> Vec<
             .to_string(),
     );
 
-    let has_graph_surface = outflows.iter().any(|aspect| {
-        matches!(
-            aspect.channel,
-            GraphOutflowChannel::Algorithm | GraphOutflowChannel::Pipeline
-        )
-    });
-
-    if has_graph_surface {
-        // GML dataset form is one framing of the broader Dataset SDK root.
+    let has = |channel| outflows.iter().any(|aspect| aspect.channel == channel);
+    let pipeline = |direction| {
+        outflows.iter().any(|aspect| {
+            aspect.channel == GraphOutflowChannel::Pipeline
+                && aspect.key == "pipeline_intension"
+                && aspect.value == direction
+        })
+    };
+    let analytic = pipeline("analytic");
+    if analytic {
+        framings.insert(GraphDatasetFraming::OculusDataset.as_str().to_string());
+    }
+    // Older pipeline outflows did not distinguish a direction and were GML.
+    if has(GraphOutflowChannel::Algorithm)
+        || pipeline("synthetic")
+        || (has(GraphOutflowChannel::Pipeline) && !analytic)
+    {
         framings.insert(GraphDatasetFraming::GmlDataset.as_str().to_string());
     }
 
@@ -607,6 +624,22 @@ pub fn derive_empirical_outflows(
             "execution_kind",
             "pipeline",
         ));
+        for (direction, label) in [
+            (PipelineIntension::Analytic, "analytic"),
+            (PipelineIntension::Synthetic, "synthetic"),
+        ] {
+            if plan
+                .calls()
+                .iter()
+                .any(|call| call.component().intension() == Some(direction))
+            {
+                outflows.push(GraphEmpiricalOutflowAspect::new(
+                    GraphOutflowChannel::Pipeline,
+                    "pipeline_intension",
+                    label,
+                ));
+            }
+        }
     }
 
     outflows.push(GraphEmpiricalOutflowAspect::new(
@@ -909,11 +942,7 @@ pub fn compile_graph_form(
             )
             .with_meta(
                 "graphform.plan.model_anchor",
-                plan
-                    .synthesis()
-                    .model_anchor
-                    .clone()
-                    .unwrap_or_default(),
+                plan.synthesis().model_anchor.clone().unwrap_or_default(),
             )
             .with_meta(
                 "graphform.plan.feature_anchors",
@@ -921,8 +950,7 @@ pub fn compile_graph_form(
             )
             .with_meta(
                 "graphform.plan.rational_mode",
-                plan
-                    .principle()
+                plan.principle()
                     .map(|principle| principle.mode.as_str().to_string())
                     .unwrap_or_else(|| "unknown".to_string()),
             );
@@ -1218,6 +1246,31 @@ mod tests {
         let primary = derive_primary_execution_surface(&surfaces);
         assert_eq!(primary.as_deref(), Some("algorithm"));
         assert_eq!(derive_execution_surface_mode(&surfaces), "single");
+    }
+
+    #[test]
+    fn pipeline_dataset_framing_preserves_both_directions() {
+        let plan = ShellPlan::new()
+            .call("oculus.validate", ExecutionMode::Stream)
+            .unwrap()
+            .finish();
+        let contract = TaskReturnContract::ephemeral(vec![]);
+        let outflows = derive_empirical_outflows(&plan, &contract);
+        assert_eq!(derive_execution_surfaces(&outflows), ["pipeline"]);
+        assert_eq!(
+            derive_dataset_framings(&outflows),
+            ["dataset_sdk_dataframe", "oculus_dataset"]
+        );
+        let mixed = plan
+            .call("node_classification.train", ExecutionMode::Train)
+            .unwrap()
+            .finish();
+        let outflows = derive_empirical_outflows(&mixed, &contract);
+        assert_eq!(derive_execution_surfaces(&outflows), ["pipeline"]);
+        assert_eq!(
+            derive_dataset_framings(&outflows),
+            ["dataset_sdk_dataframe", "gml_dataset", "oculus_dataset"]
+        );
     }
 
     #[test]

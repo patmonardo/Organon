@@ -23,7 +23,7 @@ use super::evidence::{
 use super::judgment::{
     form_return_contract, judge_operators, FormApplyPrint, FormEvalPrint, OrganicUnityReport,
 };
-use super::runtime::{prepare_linked_form, FormTaskJobReceipt, FormVmOperationReceipt};
+use super::runtime::{prepare_bound_form, FormTaskJobReceipt, FormVmOperationReceipt};
 use super::{
     FormControlCommand, FormControlReceipt, FormLinkReport, FormRunId, FormRunRegistry,
     FormRunRegistryError, FormRunReport, FormTerminalDisposition, FormVmEvidenceRef,
@@ -154,13 +154,14 @@ impl FormServer {
             .begin_evaluation()
             .map_err(|error| FormServerError::Evaluate(FormEvalError::Lifecycle(error)))?;
 
-        let mut runtime_preparation = prepare_linked_form(
+        let mut runtime_preparation = prepare_bound_form(
             &eval.executable,
             &default_input,
             &op_inputs,
             execution_mode,
             &username,
             catalog.as_ref(),
+            oculus,
         )
         .map_err(FormServerError::Runtime)?;
 
@@ -186,7 +187,7 @@ impl FormServer {
         let task_job_receipt = match runtime_preparation.submit() {
             Some(task_frame) => {
                 let returned = self
-                    .run_graph_bound(task_frame, &username, catalog, termination, oculus)
+                    .run_graph(task_frame, &username, catalog, termination)
                     .map_err(|error| {
                         FormServerError::Runtime(format!(
                             "the TaskDaemon rejected the TaskFrame: {error}"

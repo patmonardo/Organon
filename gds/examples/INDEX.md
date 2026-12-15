@@ -78,7 +78,8 @@ bash gds/examples/platform.sh eval        # -> gds/examples/eval.txt
 | `taskframe_daemon.rs` | What does the TaskDaemon know about its jobs? |
 | `taskframe_shell_frame_seed.rs` | How does a Dataset graph become a runnable TaskFrame? |
 | `taskframe_shell_model_feature_plan.rs` | What do Model, Feature, and Plan contribute to a graph task? |
-| `taskframe_shell_analytic_pipeline.rs` | How does a Form run an analytic pipeline? |
+| `taskframe_shell_analytic_pipeline.rs` | How does a synthetic GML pipeline train before prediction? |
+| `dataset_dsl_oculus.rs -- --taskframe` | How does an analytic Oculus pipeline return Document judgments through the same Shell? |
 | `shell_components.rs` | What can the Shell run, and what does it check first? |
 | `shell_successor_graph.rs` | How does one call's result reach the next call? |
 | `eval_algorithm_catalog.rs` | How does Eval run an algorithm it knows only by name? |

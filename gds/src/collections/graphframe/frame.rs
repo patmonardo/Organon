@@ -42,6 +42,9 @@ pub enum GraphFrameError {
     PureShell(#[from] ShellPlanError),
 
     #[error(transparent)]
+    Pipeline(#[from] crate::shell::PipelineGraphError),
+
+    #[error(transparent)]
     TaskSpec(#[from] crate::task::spec::TaskSpecError),
 }
 

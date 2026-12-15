@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use super::service::FormServer;
 use crate::collections::graphframe::{GraphExecutionIntent, GraphStageEvaluator};
-use crate::shell::{OculusPipeline, ShellEvaluator, ShellRun};
+use crate::shell::{ShellEvaluator, ShellRun};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::frame::TaskFrame;
 use crate::task::job::{TaskJobReceipt, TaskJobState};
@@ -42,24 +42,9 @@ impl FormServer {
         catalog: Arc<dyn GraphCatalog>,
         termination: TerminationFlag,
     ) -> Result<GraphReturn, TaskSpecError> {
-        self.run_graph_bound(task_frame, owner, catalog, termination, None)
-    }
-
-    pub(super) fn run_graph_bound(
-        &self,
-        task_frame: TaskFrame<GraphExecutionIntent>,
-        owner: &str,
-        catalog: Arc<dyn GraphCatalog>,
-        termination: TerminationFlag,
-        oculus: Option<OculusPipeline>,
-    ) -> Result<GraphReturn, TaskSpecError> {
         let output_name = task_frame.program().persist_as().map(str::to_owned);
         let job = task_frame.into_job(owner)?;
-        let mut shell = ShellEvaluator::new(owner);
-        if let Some(pipeline) = oculus {
-            shell = shell.with_oculus(pipeline);
-        }
-        let stages = GraphStageEvaluator::new(shell);
+        let stages = GraphStageEvaluator::new(ShellEvaluator::new(owner));
         let receipt = self.task_daemon().run(job, &stages, termination);
 
         let persisted_as = match (output_name, receipt.output()) {

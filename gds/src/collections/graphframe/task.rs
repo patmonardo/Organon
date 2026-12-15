@@ -7,6 +7,7 @@
 //! graph to its catalog. Persisting is not a stage of the job.
 
 use super::lazy::GraphExecutionIntent;
+use crate::shell::ShellComponentKind;
 use crate::task::frame::{TaskFrame, TaskFramePolicy};
 use crate::task::runtime::{TaskFrameKind, TaskFrameStorageBackend, TaskStage};
 use crate::task::spec::{TaskSpecError, TaskWorkflow};
@@ -49,7 +50,11 @@ pub(crate) fn constitute(
         intent.compute_steps().to_vec(),
         intent.estimated_volume(),
     )
-    .with_image_kind(TaskFrameKind::GraphAlgorithm)
+    .with_image_kind(if intent.program().has_kind(ShellComponentKind::Pipeline) {
+        TaskFrameKind::MachineLearning
+    } else {
+        TaskFrameKind::GraphAlgorithm
+    })
     .with_storage_backend(TaskFrameStorageBackend::GraphStore)
     .with_inputs(vec!["graphframe.seed".to_string()])
     .with_outputs(vec!["graphframe.compute.result".to_string()]);
@@ -67,9 +72,10 @@ pub(crate) fn constitute(
 
 fn task_name(intent: &GraphExecutionIntent) -> String {
     let plan = intent.program();
-    let Some(primary_call) = plan.calls().first() else {
+    let Some(&first) = intent.pipeline_graph().execution_order().first() else {
         return "graphframe::shell::noop".to_string();
     };
+    let primary_call = &plan.calls()[first];
     let suffix = if plan.len() > 1 {
         format!("+{}", plan.len() - 1)
     } else {

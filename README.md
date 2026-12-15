@@ -14,12 +14,20 @@ Run the example from the repository root.
 cargo run -p gds --example taskframe_shell_analytic_pipeline
 ```
 
-The example projects a small labeled Dataset into a graph. A Form binds the
-requested operations to the graph through GraphFrame. TaskDaemon runs the
-training and prediction steps using native procedures. The classifier learns
+The example projects a small labeled Dataset into a graph. The Form asks
+for prediction first. GraphFrame finds the model dependency, so TaskDaemon
+runs training before prediction. The classifier learns
 node classes from FastRP embeddings using logistic regression. The example
 prints held-out accuracy and maps the predictions back to Dataset node IDs.
 [Example source](gds/examples/taskframe_shell_analytic_pipeline.rs)
+
+The [Oculus Document lesson](gds/fixtures/collections/dataset/dataset_oculus/README.md)
+uses the same TaskFrame machinery for NLP. Its Shell calls exchange Dataset
+artifacts and return Concept judgments.
+
+```sh
+cargo run -p gds --example dataset_dsl_oculus -- --taskframe
+```
 
 ## Explore the platform
 

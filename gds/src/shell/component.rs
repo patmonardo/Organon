@@ -6,6 +6,8 @@
 
 use std::fmt;
 
+use super::PipelineIntension;
+
 use crate::collections::dataset::core::DatasetPluginOperation;
 use crate::projection::eval::algorithm::{algorithm, algorithms, ExecutionMode};
 
@@ -67,6 +69,16 @@ impl ShellComponent {
         Self {
             oculus: Some(operation),
             ..Self::pipeline(name, &[ExecutionMode::Stream])
+        }
+    }
+
+    pub fn intension(self) -> Option<PipelineIntension> {
+        match self.kind {
+            ShellComponentKind::Algorithm => None,
+            ShellComponentKind::Pipeline if self.oculus.is_some() => {
+                Some(PipelineIntension::Analytic)
+            }
+            ShellComponentKind::Pipeline => Some(PipelineIntension::Synthetic),
         }
     }
 

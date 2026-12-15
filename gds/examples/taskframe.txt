@@ -48,8 +48,9 @@ TaskDaemon returned job db152eea-2576-4c0c-9e10-5e8d1bbf78ba with state succeede
 3. Does the returned evidence satisfy the Form?
   Required evidence kinds: executed_operations, failed_operations, evidence_contract, graph_plan, task_frame, task_daemon_submission, task_job
   Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence.
-  call 0 node_classification.train train: completed
-  call 1 node_classification.predict stream: completed
+  The Form requests prediction first. TaskDaemon executed in dependency order.
+  call 1 node_classification.train train: completed
+  call 0 node_classification.predict stream: completed
 Shell returned 24 predictions. Held-out accuracy on this fixture was 1.000.
   node-00 → class 0 Some([0.7930713870610886, 0.206928612938911])
   node-12 → class 1 Some([0.2159756788530084, 0.7840243211469913])

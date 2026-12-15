@@ -706,6 +706,98 @@ mod oculus {
     }
 
     #[test]
+    fn the_job_computes_producers_first_and_the_form_keeps_operator_identity() {
+        let server = FormServer::new();
+        let (print, dataset) = server
+            .run_with_oculus(
+                form(&[("validate", "review"), ("compile", "build")]),
+                catalog(),
+                pipeline([
+                    envelope("review", Op::Validate, "links"),
+                    envelope("build", Op::Compile, "links"),
+                ]),
+            )
+            .unwrap();
+        let job = print.task_job_receipt.unwrap();
+        assert!(job.succeeded, "{:?}", job.error);
+        let calls = server.task_daemon().jobs()[0].calls();
+        assert_eq!(calls.iter().map(|c| c.index).collect::<Vec<_>>(), [1, 0]);
+        assert_eq!(calls[0].component, "oculus.compile");
+        assert_eq!(job.calls[0].component, "oculus.validate");
+        assert_eq!(job.pipeline_outputs[0].rows["workflow"], "review");
+        assert_eq!(
+            job.pipeline_outputs[1].rows["artifactIds"],
+            json!([ARTIFACT])
+        );
+        assert!(dataset.unwrap().artifact(ARTIFACT).is_some());
+    }
+
+    #[test]
+    fn an_out_of_order_failure_is_charged_to_the_producer() {
+        // The plugin produces a differently named artifact. The compile call
+        // cannot fulfill its declared output and review must never run.
+        let (print, dataset) = FormServer::new()
+            .run_with_oculus(
+                form(&[("validate", "review"), ("compile", "build")]),
+                catalog(),
+                pipeline([
+                    envelope("review", Op::Validate, "links"),
+                    envelope("build", Op::Compile, "other"),
+                ]),
+            )
+            .unwrap();
+        assert_eq!(print.apply.failed[0].op, "oculus.compile");
+        assert_eq!(print.apply.skipped, ["procedure.oculus.validate"]);
+        let job = print.task_job_receipt.unwrap();
+        assert_eq!(job.calls[0].outcome, TaskCallOutcome::Skipped);
+        assert_eq!(job.calls[1].outcome, TaskCallOutcome::Failed);
+        assert!(dataset.is_none());
+    }
+
+    #[test]
+    fn a_bound_task_frame_runs_on_a_fresh_shell() {
+        use crate::collections::graphframe::{GraphFrame, GraphProcedureExpr};
+        use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::shell::{PipelineIntension, PipelineObject};
+        use crate::task::concurrency::TerminationFlag;
+        use crate::task::runtime::TaskFrameKind;
+
+        let graphs = catalog();
+        let step = |op, workflow: &str| {
+            GraphProcedureExpr::new(op, ExecutionMode::Stream).with_input("workflow", workflow)
+        };
+        let task = GraphFrame::from_store(graphs.get("links").unwrap())
+            .unwrap()
+            .plan()
+            .with_oculus(pipeline([
+                envelope("review", Op::Validate, "links"),
+                envelope("build", Op::Compile, "links"),
+            ]))
+            .procedure(step("oculus.validate", "review"))
+            .procedure(step("oculus.compile", "build"))
+            .compile_task_frame(1)
+            .unwrap();
+        let graph = task.program().pipeline_graph();
+        assert_eq!(graph.dependencies().edges(), [(0, 1)]);
+        assert_eq!(
+            graph.nodes()[0].component.intension(),
+            Some(PipelineIntension::Analytic)
+        );
+        assert_eq!(
+            graph.nodes()[0].inputs,
+            [PipelineObject::DatasetArtifact(ARTIFACT.into())]
+        );
+        let compute = &task.workflow().frames()[1];
+        assert_eq!(compute.image_spec().kind(), TaskFrameKind::MachineLearning);
+        assert_eq!(compute.steps()[0], "graphframe.procedure.oculus.compile");
+        let returned = FormServer::new()
+            .run_graph(task, "oculus", graphs, TerminationFlag::running_true())
+            .unwrap();
+        let run = returned.receipt.output().unwrap();
+        assert!(run.dataset.as_ref().unwrap().artifact(ARTIFACT).is_some());
+    }
+
+    #[test]
     fn a_refused_grammar_is_a_completed_call_without_an_artifact() {
         let (print, dataset) = FormServer::new()
             .run_with_oculus(

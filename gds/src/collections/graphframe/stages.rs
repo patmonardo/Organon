@@ -85,7 +85,12 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
                 SEED_STAGE => self.seed(intent),
                 COMPUTE_STAGE => self
                     .shell
-                    .run_observed(intent.program(), Arc::clone(intent.store()), context)
+                    .run_pipeline_observed(
+                        intent.program(),
+                        intent.pipeline_graph(),
+                        Arc::clone(intent.store()),
+                        context,
+                    )
                     .map(|result| run = Some(result))
                     .map_err(GraphStageError::from),
                 _ => Err(GraphStageError::UnknownStage(name.clone())),

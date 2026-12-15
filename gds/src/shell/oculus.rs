@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::ShellCall;
 use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptJudgment};
-use crate::collections::dataset::core::{DatasetOrb, DatasetPluginOperation};
+use crate::collections::dataset::core::{DatasetOrb, DatasetPluginOperation, DatasetPluginRequest};
 use crate::collections::dataset::oculus::OculusHandle;
 
 #[derive(Clone)]
@@ -38,6 +38,12 @@ impl OculusPipeline {
             }
         }
         Ok(Self { dataset, workflows })
+    }
+
+    pub(super) fn request_for(&self, call: &ShellCall) -> Option<&DatasetPluginRequest> {
+        let id = call.config().get("workflow")?.as_str()?;
+        let request = self.workflows.get(id)?.request();
+        (Some(request.operation) == call.component().oculus_operation()).then_some(request)
     }
 
     pub(super) fn prepare(

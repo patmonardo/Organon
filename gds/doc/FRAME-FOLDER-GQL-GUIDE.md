@@ -175,7 +175,7 @@ sources that represent the state before the transaction's writes.
 
 The proposed flow is to resolve the Ocular Graph or a selected subgraph,
 build a GraphStore projection, and supply its registered name to a GML
-pipeline. [The analytic Shell example](../examples/taskframe_shell_analytic_pipeline.rs)
+pipeline. [The GML Shell example](../examples/taskframe_shell_analytic_pipeline.rs)
 already projects explicit Dataset sources and registers a `graphName`.
 [DirectCompute](../src/projection/eval/form/mediation.rs) dispatches against
 the supplied graph catalog. Resolving the Ocular Graph is the missing step.

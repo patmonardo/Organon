@@ -1,6 +1,6 @@
 //! The Shell's evaluator: it does the work of one Task stage.
 //!
-//! Every call is checked before any call runs. Calls then run in order, each
+//! Every call is checked before any call runs. Calls then run in dependency order, each
 //! on the graph the call before it left: a mutate call's successor graph
 //! replaces the current graph for the calls after it, while the graph the
 //! stage began with is never changed. Under a Task context the evaluator
@@ -18,6 +18,7 @@ use serde_json::{Map, Value};
 use super::component::ShellComponentKind;
 use super::oculus::{OculusCall, OculusPipeline};
 use super::plan::{ShellCall, ShellPlan};
+use super::PipelineGraph;
 use crate::collections::dataset::core::DatasetOrb;
 use crate::procedures::pipelines::{
     shared_in_memory_pipeline_catalog, shared_pipeline_model_store, AnyMap, PipelineApplications,
@@ -147,7 +148,7 @@ impl ShellEvaluator {
         plan: &ShellPlan,
         graph: Arc<DefaultGraphStore>,
     ) -> Result<ShellRun, ShellError> {
-        self.evaluate(plan, graph, None)
+        self.evaluate(plan, graph, None, None)
     }
 
     /// Run a plan as the work of a Task stage, reporting every call's outcome
@@ -158,25 +159,37 @@ impl ShellEvaluator {
         graph: Arc<DefaultGraphStore>,
         context: &TaskExecutionContext<'_>,
     ) -> Result<ShellRun, ShellError> {
-        self.evaluate(plan, graph, Some(context))
+        self.evaluate(plan, graph, Some(context), None)
+    }
+
+    /// GraphFrame supplies the graph it compiled for this plan.
+    pub(crate) fn run_pipeline_observed(
+        &self,
+        plan: &ShellPlan,
+        pipeline: &PipelineGraph,
+        graph: Arc<DefaultGraphStore>,
+        context: &TaskExecutionContext<'_>,
+    ) -> Result<ShellRun, ShellError> {
+        self.evaluate(plan, graph, Some(context), Some(pipeline))
     }
 
     /// Check a call's configuration without running it.
     pub fn check(&self, call: &ShellCall) -> Result<(), ShellError> {
-        self.prepare(call).map(|_| ())
+        Self::prepare(call, self.oculus.as_deref()).map(|_| ())
     }
 
-    fn prepare(&self, call: &ShellCall) -> Result<Option<OculusCall<'_>>, ShellError> {
+    fn prepare<'a>(
+        call: &ShellCall,
+        oculus: Option<&'a OculusPipeline>,
+    ) -> Result<Option<OculusCall<'a>>, ShellError> {
         let component = call.component();
         let configuration = |message: String| ShellError::Configuration {
             component: component.name(),
             message,
         };
         if let Some(operation) = component.oculus_operation() {
-            let pipeline = self
-                .oculus
-                .as_ref()
-                .ok_or_else(|| configuration("no Oculus pipeline bound".into()))?;
+            let pipeline =
+                oculus.ok_or_else(|| configuration("no Oculus pipeline bound".into()))?;
             return pipeline
                 .prepare(call, operation)
                 .map(Some)
@@ -207,8 +220,12 @@ impl ShellEvaluator {
         plan: &ShellPlan,
         mut graph: Arc<DefaultGraphStore>,
         context: Option<&TaskExecutionContext<'_>>,
+        pipeline: Option<&PipelineGraph>,
     ) -> Result<ShellRun, ShellError> {
         let calls = plan.calls();
+        let oculus = pipeline
+            .and_then(|p| p.oculus.as_deref())
+            .or(self.oculus.as_deref());
         let report = |index: usize, outcome: TaskCallOutcome, detail: Option<String>| {
             if let Some(context) = context {
                 context.observe(TaskObservation::CallEnded {
@@ -223,7 +240,7 @@ impl ShellEvaluator {
 
         let mut prepared = Vec::with_capacity(calls.len());
         for (index, call) in calls.iter().enumerate() {
-            match self.prepare(call) {
+            match Self::prepare(call, oculus) {
                 Ok(binding) => prepared.push(binding),
                 Err(error) => {
                     // The Form pairs outcomes with operators in plan order,
@@ -241,10 +258,14 @@ impl ShellEvaluator {
         }
 
         let mut dataset = None;
-        let mut outputs = Vec::with_capacity(calls.len());
-        for (index, call) in calls.iter().enumerate() {
+        let mut outputs = vec![None; calls.len()];
+        let ordered =
+            |position: usize| pipeline.map_or(position, |p| p.execution_order()[position]);
+        let mut pending = (0..calls.len()).map(ordered);
+        while let Some(index) = pending.next() {
+            let call = &calls[index];
             if context.is_some_and(|context| !context.is_running()) {
-                for rest in index..calls.len() {
+                for rest in std::iter::once(index).chain(pending) {
                     report(rest, TaskCallOutcome::Canceled, None);
                 }
                 return Err(ShellError::Canceled);
@@ -280,7 +301,7 @@ impl ShellEvaluator {
                     if let Some(successor) = successor {
                         graph = successor;
                     }
-                    outputs.push(ShellCallOutput {
+                    outputs[index] = Some(ShellCallOutput {
                         component: call.component().name(),
                         mode: call.mode().as_str(),
                         output,
@@ -288,7 +309,7 @@ impl ShellEvaluator {
                 }
                 Err(error) => {
                     report(index, TaskCallOutcome::Failed, Some(error.to_string()));
-                    for rest in index + 1..calls.len() {
+                    for rest in pending {
                         report(rest, TaskCallOutcome::Skipped, None);
                     }
                     return Err(error);
@@ -298,7 +319,10 @@ impl ShellEvaluator {
 
         Ok(ShellRun {
             dataset,
-            calls: outputs,
+            calls: outputs
+                .into_iter()
+                .map(|output| output.expect("completed Shell call"))
+                .collect(),
             graph,
         })
     }

@@ -493,6 +493,48 @@ exercises this path. TSJSON cannot construct native plugin bindings. The
 proposed AppFrame could select them through GraphDaemon toolchain services
 for GML and Oculus. That service boundary remains open.
 
+### Slice 9 (2026-12-15) · One execution graph for both pipeline directions
+
+In the Kernel, GraphFrame gives the TaskFrame a graph of Shell calls as part
+of its `GraphExecutionIntent`. The graph selected from the GraphStore remains
+the data those calls work on. The [PipelineGraph](../src/shell/graph.rs)
+describes how one call's return can be another's required input.
+
+| Pipeline | Intension in Organon | Named object connecting calls |
+| --- | --- | --- |
+| Oculus, NLP first | Analytic, the Subject in itself | A Dataset artifact declared in a Concept envelope |
+| GML | Synthetic, determination of the Object | A model named by family and `modelName` within the job's owner scope |
+
+The distinction belongs to the pipeline Component. An ordinary algorithm
+can participate without acquiring either designation. The Agent contract
+retains a common pipeline surface and reports both directions when present.
+MVC remains an application concern. The proposed AppFrame coordinates
+GraphFrame and TaskFrame in the root triad.
+
+1. Bind Oculus on `GraphFramePlan::with_oculus`. The Form Server does this
+   during graph determination. The resulting TaskFrame can run on a fresh
+   Shell with the same typed workflows.
+2. Inspect `task.program().pipeline_graph()`. Each node has the index of
+   its declared call. Dataset's DAG represents an edge as
+   `(consumer, prerequisite)`. An input with no local producer is resolved
+   by the runtime. Explicit `modelUser` lookups are external.
+3. GraphFrame rejects duplicate producers and cycles before job admission.
+   Mutations and writes preserve the graph version seen by each call.
+   Among ready calls the lowest original index runs first. Execution is
+   sequential within the compute stage.
+4. The daemon ledger records chronology. The Form receives outcomes and
+   outputs in declaration order, including failures and skipped operators.
+   Execution success, Oculus admission and the Form's own judgment remain
+   distinct. The dependency graph orders requests. Only actual artifacts
+   satisfy the Dataset's input checks.
+
+The [GML lesson](../examples/taskframe_shell_analytic_pipeline.rs) declares
+prediction first. Training supplies its model and runs first. The
+[Oculus tests](../src/form/tests.rs) make the same demand of grammar review
+and compilation, including a producer that fails to supply its return.
+The graph covers Shell calls. A plugin's internal proof or learning steps
+remain under its own control.
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

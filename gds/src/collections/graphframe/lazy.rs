@@ -33,17 +33,18 @@ use crate::collections::graphframe::rational_language::lower_graph_semantics;
 use crate::collections::graphframe::rational_language::GraphRationalLanguageError;
 use crate::collections::graphframe::rational_language::GraphSemanticLowering;
 use crate::collections::graphframe::rational_language::GraphSemanticProgram;
+use crate::projection::eval::algorithm::ExecutionMode;
 use crate::projection::Orientation;
 use crate::projection::RelationshipType;
 use crate::shell::ShellAddress;
 use crate::shell::ShellAlgebra;
-use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::ShellPlan;
 use crate::shell::ShellGdslReturn;
 use crate::shell::ShellPipeline;
 use crate::shell::ShellPipelineDescriptor;
 use crate::shell::ShellPipelineFacade;
+use crate::shell::ShellPlan;
 use crate::shell::ShellRegister;
+use crate::shell::{OculusPipeline, PipelineGraph};
 use crate::task::frame::TaskFrame;
 use crate::task::frame::TaskFramePolicy;
 use crate::task::frame::TaskObjectiveRef;
@@ -64,7 +65,8 @@ pub struct GraphFrameGdslReciprocity {
 #[derive(Clone)]
 pub struct GraphExecutionIntent {
     store: SharedGraphStore,
-    /// The catalog name the persist stage writes the resulting graph under.
+    pipeline: PipelineGraph,
+    /// The catalog name the Form Server writes the resulting graph under.
     persist_as: Option<String>,
     reciprocity: GraphFrameGdslReciprocity,
     objective: TaskObjectiveRef,
@@ -135,6 +137,10 @@ impl GraphExecutionIntent {
         self.persist_as.as_deref()
     }
 
+    pub fn pipeline_graph(&self) -> &PipelineGraph {
+        &self.pipeline
+    }
+
     pub fn program(&self) -> &ShellPlan {
         self.reciprocity.shell_plan()
     }
@@ -158,7 +164,6 @@ impl GraphExecutionIntent {
     pub fn estimated_volume(&self) -> usize {
         self.estimated_volume
     }
-
 }
 
 impl GraphFrameGdslReciprocity {
@@ -184,6 +189,7 @@ pub struct GraphFramePlan {
     store: SharedGraphStore,
     source_spec: GraphViewSpec,
     expressions: Vec<GraphFrameExpr>,
+    oculus: Option<Arc<OculusPipeline>>,
     persist_as: Option<String>,
 }
 
@@ -193,6 +199,7 @@ impl GraphFramePlan {
             store,
             source_spec: view_spec,
             expressions: Vec::new(),
+            oculus: None,
             persist_as: None,
         }
     }
@@ -211,6 +218,13 @@ impl GraphFramePlan {
 
     pub fn expressions(&self) -> &[GraphFrameExpr] {
         &self.expressions
+    }
+
+    /// Bind native workflows before the TaskFrame is constituted. The job
+    /// carries the same binding when handed to a background worker.
+    pub fn with_oculus(mut self, pipeline: OculusPipeline) -> Self {
+        self.oculus = Some(Arc::new(pipeline));
+        self
     }
 
     pub fn push_expr(mut self, expr: impl Into<GraphFrameExpr>) -> Self {
@@ -329,6 +343,7 @@ impl GraphFramePlan {
 
     pub fn compile_execution_intent(&self) -> Result<GraphExecutionIntent, GraphFrameError> {
         let reciprocity = self.compile_gdsl_reciprocity()?;
+        let pipeline = PipelineGraph::compile(reciprocity.shell_plan(), self.oculus.clone())?;
         let objective =
             TaskObjectiveRef::new("graphstore", graph_view_identity(reciprocity.view_spec()));
         // A mutate call's graph flows to the calls after it; only a named
@@ -353,7 +368,8 @@ impl GraphFramePlan {
             reciprocity,
             objective,
             return_contract,
-            compute_steps: self.task_frame_steps(),
+            compute_steps: self.task_frame_steps(&pipeline),
+            pipeline,
             estimated_volume,
         })
     }
@@ -440,11 +456,15 @@ impl GraphFramePlan {
             .any(|expr| matches!(expr, GraphFrameExpr::Procedure(_)))
     }
 
-    fn task_frame_steps(&self) -> Vec<String> {
+    fn task_frame_steps(&self, pipeline: &PipelineGraph) -> Vec<String> {
         if self.expressions.is_empty() {
             return vec!["graphframe.noop".to_string()];
         }
 
+        let mut scheduled = pipeline
+            .execution_order()
+            .iter()
+            .map(|&index| pipeline.nodes()[index].component.name());
         self.expressions
             .iter()
             .map(|expression| match expression {
@@ -457,8 +477,11 @@ impl GraphFramePlan {
                 GraphFrameExpr::View(GraphViewExpr::Orientation(_)) => {
                     "graphframe.view.orientation".to_string()
                 }
-                GraphFrameExpr::Procedure(procedure) => {
-                    format!("graphframe.procedure.{}", procedure.component())
+                GraphFrameExpr::Procedure(_) => {
+                    format!(
+                        "graphframe.procedure.{}",
+                        scheduled.next().expect("one node per procedure")
+                    )
                 }
                 GraphFrameExpr::FeatureGrammar(_) => "graphframe.grammar.bind".to_string(),
                 GraphFrameExpr::Model(_) => "graphframe.model.bind".to_string(),

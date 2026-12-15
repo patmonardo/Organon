@@ -17,7 +17,7 @@ use super::judgment::{is_runnable_operator, operator_component};
 use super::{FormVmOperationKind, LinkedExecutableForm};
 use crate::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::{ShellComponent, ShellComponentKind};
+use crate::shell::{OculusPipeline, ShellComponent, ShellComponentKind};
 use crate::task::frame::TaskFrame;
 use crate::task::job::TaskJobState;
 use crate::task::ledger::TaskCallRecord;
@@ -79,6 +79,10 @@ impl FormVmRuntimePreparation {
     /// Record what the submitted TaskFrame returned to the Form Server.
     pub fn record_return(&mut self, graph_return: &GraphReturn) -> &FormTaskJobReceipt {
         let receipt = &graph_return.receipt;
+        // The ledger records execution chronology. The Form addresses
+        // operators by declaration index, even when a producer ran first.
+        let mut calls = receipt.calls();
+        calls.sort_by_key(|call| call.index);
         let pipeline_outputs = receipt
             .output()
             .map(|run| {
@@ -115,7 +119,7 @@ impl FormVmRuntimePreparation {
             state: receipt.state().as_str().to_string(),
             succeeded: receipt.state() == TaskJobState::Succeeded,
             error: receipt.error().map(ToOwned::to_owned),
-            calls: receipt.calls(),
+            calls,
             persisted_graph: graph_return.persisted_as.clone(),
             trace: receipt.trace(),
             pipeline_outputs,
@@ -180,6 +184,7 @@ fn plan_form(
     op_inputs: &HashMap<String, Value>,
     execution_mode: ExecutionMode,
     catalog: &dyn GraphCatalog,
+    oculus: Option<OculusPipeline>,
 ) -> Result<TaskFrame<GraphExecutionIntent>, String> {
     let store = catalog
         .get(graph_name)
@@ -187,6 +192,9 @@ fn plan_form(
     let mut plan = GraphFrame::from_store(store)
         .map_err(|error| format!("GraphFrame determination failed: {error}"))?
         .plan();
+    if let Some(pipeline) = oculus {
+        plan = plan.with_oculus(pipeline);
+    }
     for candidate in &executable.operations {
         let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
             continue;
@@ -253,6 +261,26 @@ pub fn prepare_linked_form(
     owner: &str,
     catalog: &dyn GraphCatalog,
 ) -> Result<FormVmRuntimePreparation, String> {
+    prepare_bound_form(
+        executable,
+        default_input,
+        op_inputs,
+        execution_mode,
+        owner,
+        catalog,
+        None,
+    )
+}
+
+pub(super) fn prepare_bound_form(
+    executable: &LinkedExecutableForm,
+    default_input: &Value,
+    op_inputs: &HashMap<String, Value>,
+    execution_mode: ExecutionMode,
+    owner: &str,
+    catalog: &dyn GraphCatalog,
+    mut oculus: Option<OculusPipeline>,
+) -> Result<FormVmRuntimePreparation, String> {
     let mut task_frame: Option<TaskFrame<GraphExecutionIntent>> = None;
     let mut evidence_expectation = None;
     let mut task_submission = None;
@@ -285,6 +313,7 @@ pub fn prepare_linked_form(
                     op_inputs,
                     execution_mode,
                     catalog,
+                    oculus.take(),
                 )?;
                 receipts.push(receipt(
                     operation.sequence,

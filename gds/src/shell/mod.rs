@@ -11,6 +11,7 @@
 mod component;
 mod core;
 mod evaluator;
+mod graph;
 mod help;
 mod moments;
 mod oculus;
@@ -33,6 +34,9 @@ pub use core::{
     ShellSemanticPipelineKnowledge,
 };
 pub use evaluator::{ShellCallOutput, ShellError, ShellEvaluator, ShellRun};
+pub use graph::{
+    PipelineGraph, PipelineGraphError, PipelineIntension, PipelineNode, PipelineObject,
+};
 pub use help::{ShellFold, ShellHelp, ShellHelpEntry, ShellMomentKind, ShellVocabKind};
 pub use moments::{ShellAddress, ShellAlgebra, ShellMoment, ShellPipeline, ShellRegister};
 pub use oculus::OculusPipeline;

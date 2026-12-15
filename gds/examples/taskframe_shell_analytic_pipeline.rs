@@ -1,4 +1,7 @@
-//! How does a Form run an Analytic Path pipeline?
+//! How does a Form run a synthetic GML pipeline?
+//!
+//! The historic example name refers to graph analytics. Here the Form asks
+//! for prediction first. Its model dependency determines execution order.
 //!
 //! The Dataset provides Node identities and the observed class. The native
 //! Procedure builds a recipe with FastRP and logistic regression. A Form
@@ -75,8 +78,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Shape::default(),
             Context::default(),
             Morph::new(vec![
-                "procedure.node_classification.train".into(),
                 "procedure.node_classification.predict".into(),
+                "procedure.node_classification.train".into(),
             ]),
         ),
         Specification::new("analytic.node-classification".into(), None, HashMap::new()),
@@ -174,7 +177,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return_contract.evidence.required_kinds.join(", ")
     );
     println!("  {}", return_judgment.rationale);
-    for call in &task.calls {
+    let ledger = form_server
+        .task_daemon()
+        .status(&task.job_id.clone().into())
+        .ok_or("missing TaskDaemon ledger")?;
+    let calls = ledger.calls();
+    assert_eq!(
+        calls.iter().map(|call| call.index).collect::<Vec<_>>(),
+        [1, 0]
+    );
+    println!("  The Form requests prediction first. TaskDaemon executed in dependency order.");
+    for call in &calls {
         println!(
             "  call {} {} {}: {}",
             call.index,
@@ -184,7 +197,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    let [training, prediction] = task.pipeline_outputs.as_slice() else {
+    let [prediction, training] = task.pipeline_outputs.as_slice() else {
         return Err("expected training and prediction outputs".into());
     };
     assert_eq!(training.component, "node_classification.train");
