@@ -31,6 +31,36 @@ use gds::types::random::{RandomGraphConfig, RandomRelationshipConfig};
 
 fn main() -> lesson::ExampleResult {
     let server = FormServer::new();
+    #[cfg(unix)]
+    if std::env::args().any(|arg| arg == "--watch") {
+        let path = std::env::var_os("ORGANON_TASK_SOCKET")
+            .map(std::path::PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("XDG_RUNTIME_DIR")
+                    .map(|dir| std::path::PathBuf::from(dir).join("organon-jobs.sock"))
+            })
+            .ok_or("set ORGANON_TASK_SOCKET to a socket path in a private directory")?;
+        let _monitor = gds::applications::services::task_monitor::TaskMonitor::bind(
+            &path,
+            server.task_daemon(),
+        )?;
+        println!(
+            "TaskDaemon → {}. Open /jobs in the Dashboard.",
+            path.display()
+        );
+        loop {
+            run_jobs(&server, 4)?;
+            println!("Press Enter to run the jobs again, or q then Enter to quit.");
+            let mut line = String::new();
+            if std::io::stdin().read_line(&mut line)? == 0 || line.trim() == "q" {
+                return Ok(());
+            }
+        }
+    }
+    run_jobs(&server, 1)
+}
+
+fn run_jobs(server: &FormServer, stop_after: usize) -> lesson::ExampleResult {
     let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
     let projected = lesson::chain()?;
     let misnamed = GraphFrame::from_store(projected.store())?
@@ -46,7 +76,8 @@ fn main() -> lesson::ExampleResult {
     }
     println!("1. The Form Server's daemon after two graph jobs:");
     let jobs = server.task_daemon().jobs();
-    for job in &jobs {
+    let jobs = &jobs[jobs.len() - 2..];
+    for job in jobs {
         println!(
             "  {}",
             job.to_string().replacen(job.job_id.as_string(), "<job>", 1)
@@ -83,10 +114,10 @@ fn main() -> lesson::ExampleResult {
     )?;
     let job_id = handle.job_id().clone();
 
-    // Wait until the first call has ended, then stop the job.
+    // Leave at least one call pending when the daemon receives the stop.
     let running = loop {
         let status = daemon.status(&job_id).ok_or("the daemon lost the job")?;
-        if !status.calls().is_empty() || status.state.is_terminal() {
+        if status.calls().len() >= stop_after || status.state.is_terminal() {
             break status;
         }
         thread::sleep(Duration::from_millis(1));

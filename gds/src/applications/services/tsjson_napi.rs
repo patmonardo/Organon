@@ -8,6 +8,7 @@ use crate::applications::services::tsjson_support::{err, ok, parse_facade_contex
 use crate::core::User;
 use crate::form::{FormRequest, FormServer};
 use crate::projection::eval::algorithm::ExecutionMode;
+use crate::task::TaskDaemon;
 use crate::types::graph_store::GraphStore;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -362,7 +363,7 @@ fn parse_form_eval_hook_artifacts(request: &Value) -> Result<Value, String> {
     }))
 }
 
-fn handle_form_eval(request: &Value) -> Value {
+fn handle_form_eval(request: &Value, daemon: &TaskDaemon) -> Value {
     let ctx = match parse_facade_context(request) {
         Ok(v) => v,
         Err(e) => return e,
@@ -438,7 +439,10 @@ fn handle_form_eval(request: &Value) -> Value {
         Err(message) => return err(&ctx.op, "INVALID_REQUEST", message),
     };
 
-    let print = match FormServer::new().run(form_request, ctx.catalog.clone()) {
+    let print = match FormServer::new()
+        .with_task_daemon(daemon.clone())
+        .run(form_request, ctx.catalog.clone())
+    {
         Ok(result) => result,
         Err(error) => {
             return err(
@@ -510,6 +514,11 @@ fn handle_algorithms(request: &serde_json::Value) -> serde_json::Value {
 ///
 /// The internal Rust "applications" layer is free to mirror Java GDS closely.
 pub fn invoke(request_json: String) -> String {
+    invoke_with_daemon(request_json, &TaskDaemon::new())
+}
+
+/// A session keeps one job table across independent Form evaluations.
+pub fn invoke_with_daemon(request_json: String, daemon: &TaskDaemon) -> String {
     let request: serde_json::Value = match serde_json::from_str(&request_json) {
         Ok(v) => v,
         Err(e) => {
@@ -526,13 +535,14 @@ pub fn invoke(request_json: String) -> String {
             "graph_store_catalog" => handle_graph_store_catalog(&request),
             "algorithms" => handle_algorithms(&request),
             "collections" => super::collections_dispatch::handle_collections(&request),
-            "form_eval" => handle_form_eval(&request),
+            "form_eval" => handle_form_eval(&request, daemon),
             _ => err(op, "UNSUPPORTED_FACADE", "Unsupported facade."),
         };
         return response.to_string();
     }
 
     let response = match op {
+        "task.snapshot" => super::task_monitor::snapshot(daemon),
         "ping" => {
             let nonce = request
                 .get("nonce")
@@ -965,7 +975,16 @@ mod tests {
             }
         });
 
-        let response_json = invoke(request.to_string());
+        let daemon = crate::task::TaskDaemon::new();
+        let response_json = super::invoke_with_daemon(request.to_string(), &daemon);
+        let snapshot = super::invoke_with_daemon(r#"{"op":"task.snapshot"}"#.into(), &daemon);
+        let snapshot: Value = serde_json::from_str(&snapshot).unwrap();
+        let jobs = snapshot["data"]["jobs"].as_array().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0]["state"], "succeeded");
+        assert_eq!(jobs[0]["events"][0]["observation"]["event"], "job_ended");
+        assert_eq!(jobs[0]["id"], daemon.jobs()[0].job_id.as_string());
+
         let response: serde_json::Value = serde_json::from_str(&response_json).unwrap();
 
         assert_eq!(response.get("ok").and_then(|v| v.as_bool()), Some(true));

@@ -3,6 +3,7 @@ pub mod collections_context;
 pub mod collections_dispatch;
 pub mod graph_store_catalog_dispatch;
 pub mod logging;
+pub mod task_monitor;
 
 pub mod graph_store_dispatch;
 pub mod tsjson_support;
