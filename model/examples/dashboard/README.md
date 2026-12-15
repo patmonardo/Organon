@@ -16,6 +16,25 @@ The demo uses Bash and PostgreSQL server and client tools on Linux. It starts a 
 
 The paid and pending cards summarize invoices. The chart reads independent monthly revenue records. The demo has no sign-in or authorization layer. Keep it on loopback with sample data.
 
+## Live TaskDaemon jobs
+
+Open [Jobs](http://127.0.0.1:3000/jobs) in the running Dashboard. In another terminal, from the workspace root, run
+
+```sh
+corepack pnpm --filter dashboard-v4 run jobs
+```
+
+The [TaskFrame example](../../../gds/examples/taskframe_daemon.rs) runs a traversal, a deliberately invalid Dijkstra call and a PageRank job stopped by the daemon. Press Enter to run them again on the same daemon. Type `q` and press Enter to close the session. Jobs also works with `corepack pnpm --filter dashboard-v4 run dev` and requires no database.
+
+The page reads the selected daemon every 750 ms while visible. Select a status to filter, search by owner, job ID, task or stage, and select a job to inspect its ledger. Pause freezes the view while the Kernel keeps working. A disconnected view keeps the last confirmed snapshot and retries. A connected empty table means the session has no retained jobs.
+
+The [Kernel monitor](../../../gds/src/applications/services/task_monitor.rs) sends one read-only TSJSON snapshot per local Unix socket connection. The example and the Next server default to `$XDG_RUNTIME_DIR/organon-jobs.sock`. To monitor a different session, set `ORGANON_TASK_SOCKET` in both processes to the same absolute path in a private directory. Only one publisher can own a path. Keep the Dashboard on loopback for trusted local use.
+
+For example, to watch Form evaluations issued by an Agent instead of the sample, quit the sample and start the Agent's `tsjson_cli --session` process with `ORGANON_TASK_SOCKET="$XDG_RUNTIME_DIR/organon-jobs.sock"`. Each CLI session retains its own TaskDaemon across `form_eval` requests. It also accepts `{"op":"task.snapshot"}` on stdin. A Rust host can hold a `TaskMonitor::bind(path, server.task_daemon())` guard for the lifetime of its Form Server. Only jobs submitted to that daemon appear.
+
+- [Snapshot](http://127.0.0.1:3000/jobs/snapshot) validates the [shared Model schema](../../src/sdsl/task-snapshot.ts). It shows all active jobs and up to 50 retained ended jobs, newest admissions first. Each job carries its latest 48 lifecycle events, newest first, timed from acceptance. The call count includes all calls that reached an outcome. The projection omits free-text notes, failure messages, call details and evidence references.
+- [Agent context](http://127.0.0.1:3000/jobs/context) projects a fresh snapshot through [taskContext](../../src/sdsl/task-context.ts). Each job is one observed fact with its Kernel ID and ledger. This endpoint stays live while the human view is paused.
+
 ## Read and write paths
 
 This example runs on Next.js 16, React 19, Recharts 3 and Prisma 7. Use Node 22.12 or newer in the 22.x line. Prisma generates a dashboard-specific client in `generated/prisma`. The CLI, client and PostgreSQL adapter are pinned together.

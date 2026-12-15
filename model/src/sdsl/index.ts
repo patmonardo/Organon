@@ -25,6 +25,8 @@ export {
 // Form MVC Core (Client of Form Processor)
 export * from './record';
 export * from './record-context';
+export * from './task-snapshot';
+export * from './task-context';
 export * from './form-model';
 export * from './form-view';
 export * from './form-controller';

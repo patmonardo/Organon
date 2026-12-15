@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
+      "@organon/model/sdsl": resolve("../../src/sdsl"),
       "@": resolve("app"),
       "@data": resolve("app/data"),
       "@model": resolve("app/model"),
