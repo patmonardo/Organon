@@ -431,8 +431,10 @@ central and should keep advancing. Before this slice it was a stateless
 - **Job table.** A `TaskDaemon` is a shared handle (clones share one table). Every job
   it runs is registered under its id: accepted -> running -> succeeded, failed or
   canceled. Ended jobs stay for inspection; beyond the retention limit (default 1024,
-  `with_retention`) the oldest ended jobs are dropped. Running a job again under its
-  id replaces the earlier record.
+  `with_retention`) the oldest ended jobs are dropped. An id can be reused once its
+  job ends. While the job is accepted or running, a duplicate `spawn` returns
+  `AlreadyExists` and a duplicate `run` returns a separate failed admission receipt.
+  The original job keeps its ledger and remains reachable by `stop`.
 - **Live status.** The execution context writes to a ledger the table shares
   (`Arc<Mutex<TaskLedger>>`; the context is now `Sync`). `status(id)` and `jobs()`
   return `TaskJobStatus`: state, owner, task name, open stage, the ledger so far,
@@ -444,8 +446,9 @@ central and should keep advancing. Before this slice it was a stateless
   thread and returns a `TaskJobHandle` (`wait`, `is_finished`). The job is in the table,
   accepted, before `spawn` returns. `GraphStageEvaluator` now owns its `ShellEvaluator`
   so graph jobs can be spawned.
-- **Supervision.** An evaluator that panics fails its job (`job failed (panic)`) rather
-  than leaving it running.
+- **Supervision.** A panic during evaluation or error reporting fails the job
+  (`job failed (panic)`). The daemon records the terminal observations and updates
+  the job table under one lock, so a stop request cannot follow the final ledger entry.
 - **Fixed: a stopped Shell job ended `failed (cancellation)`.** The Shell returns an
   error when it notices a stop; the daemon now reads an evaluator error after a stop
   request as cancellation. Only cancellation before the job began was tested before.

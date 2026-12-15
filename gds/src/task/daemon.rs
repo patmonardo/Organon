@@ -17,10 +17,11 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::fmt;
+use std::io;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
@@ -67,6 +68,10 @@ struct JobEntry {
 }
 
 impl JobEntry {
+    fn finish(&mut self, end: JobEnd) {
+        (self.state, self.error) = end.record(&mut self.ledger.lock(), self.accepted.elapsed());
+    }
+
     fn status(&self, job_id: &JobId) -> TaskJobStatus {
         let ledger = self.ledger.lock().clone();
         TaskJobStatus {
@@ -81,6 +86,36 @@ impl JobEntry {
                 .flatten(),
             ledger,
         }
+    }
+}
+
+/// One outcome determines both the terminal observations and the status.
+enum JobEnd {
+    Succeeded,
+    Canceled,
+    Failed(&'static str, String),
+}
+
+impl JobEnd {
+    fn record(self, ledger: &mut TaskLedger, at: Duration) -> (TaskJobState, Option<String>) {
+        let stage = ledger.open_stage().map(str::to_owned);
+        let (state, error) = match self {
+            Self::Succeeded => (TaskJobState::Succeeded, None),
+            Self::Canceled => (TaskJobState::Canceled, None),
+            Self::Failed(class, message) => {
+                ledger.record(
+                    at,
+                    stage.clone(),
+                    TaskObservation::JobFailed {
+                        class: class.to_string(),
+                        message: message.clone(),
+                    },
+                );
+                (TaskJobState::Failed, Some(message))
+            }
+        };
+        ledger.record(at, stage, TaskObservation::JobEnded { state });
+        (state, error)
     }
 }
 
@@ -220,6 +255,8 @@ impl TaskDaemon {
     }
 
     /// Run a job on the calling thread and return its receipt.
+    /// A duplicate live id returns a failed receipt without starting the evaluator
+    /// or changing the original job's status. An ended id can be reused.
     pub fn run<Program, Evaluator>(
         &self,
         job: TaskJob<Program>,
@@ -229,12 +266,28 @@ impl TaskDaemon {
     where
         Evaluator: TaskEvaluator<Program>,
     {
-        let (accepted, ledger) = self.accept(&job, &termination);
+        let (accepted, ledger) = match self.accept(&job, &termination) {
+            Ok(accepted) => accepted,
+            Err(error) => {
+                let mut ledger = TaskLedger::default();
+                let (state, error) = JobEnd::Failed("admission", error.to_string())
+                    .record(&mut ledger, Duration::ZERO);
+                return TaskJobReceipt::new(
+                    job.job_id().clone(),
+                    job.owner().to_string(),
+                    job.spec().clone(),
+                    state,
+                    None,
+                    error,
+                    ledger,
+                );
+            }
+        };
         self.execute(job, evaluator, termination, accepted, ledger)
     }
 
     /// Run a job on a thread of its own. The job is in the table, accepted,
-    /// before this returns.
+    /// before this returns. A duplicate live id returns [`io::ErrorKind::AlreadyExists`].
     pub fn spawn<Program, Evaluator>(
         &self,
         job: TaskJob<Program>,
@@ -247,7 +300,7 @@ impl TaskDaemon {
         Evaluator::Output: Send + 'static,
     {
         let job_id = job.job_id().clone();
-        let (accepted, ledger) = self.accept(&job, &termination);
+        let (accepted, ledger) = self.accept(&job, &termination)?;
         let daemon = self.clone();
         let spawned = thread::Builder::new()
             .name(format!("task-{job_id}"))
@@ -255,11 +308,14 @@ impl TaskDaemon {
         match spawned {
             Ok(thread) => Ok(TaskJobHandle { job_id, thread }),
             Err(error) => {
-                self.end(
-                    &job_id,
-                    TaskJobState::Failed,
-                    Some(format!("the job's thread did not start: {error}")),
-                );
+                let mut jobs = self.inner.jobs.lock();
+                let failure =
+                    JobEnd::Failed("spawn", format!("the job's thread did not start: {error}"));
+                jobs.entries
+                    .get_mut(&job_id)
+                    .expect("accepted job")
+                    .finish(failure);
+                jobs.prune(self.inner.retention);
                 Err(error)
             }
         }
@@ -314,13 +370,20 @@ impl TaskDaemon {
         &self,
         job: &TaskJob<Program>,
         termination: &TerminationFlag,
-    ) -> (Instant, Arc<Mutex<TaskLedger>>) {
-        let accepted = Instant::now();
-        let ledger = Arc::new(Mutex::new(TaskLedger::default()));
+    ) -> io::Result<(Instant, Arc<Mutex<TaskLedger>>)> {
         let job_id = job.job_id().clone();
         let mut jobs = self.inner.jobs.lock();
-        // Running a job again under its id replaces the earlier record.
-        jobs.order.retain(|id| id != &job_id);
+        if let Some(entry) = jobs.entries.get(&job_id) {
+            if !entry.state.is_terminal() {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    format!("job {job_id} is already {}", entry.state.as_str()),
+                ));
+            }
+            jobs.order.retain(|id| id != &job_id);
+        }
+        let accepted = Instant::now();
+        let ledger = Arc::new(Mutex::new(TaskLedger::default()));
         jobs.order.push_back(job_id.clone());
         jobs.entries.insert(
             job_id,
@@ -335,22 +398,17 @@ impl TaskDaemon {
                 ledger: Arc::clone(&ledger),
             },
         );
-        (accepted, ledger)
+        Ok((accepted, ledger))
     }
 
-    fn begin(&self, job_id: &JobId) {
-        if let Some(entry) = self.inner.jobs.lock().entries.get_mut(job_id) {
-            entry.state = TaskJobState::Running;
-        }
-    }
-
-    fn end(&self, job_id: &JobId, state: TaskJobState, error: Option<String>) {
+    fn begin(&self, job_id: &JobId) -> bool {
         let mut jobs = self.inner.jobs.lock();
-        if let Some(entry) = jobs.entries.get_mut(job_id) {
-            entry.state = state;
-            entry.error = error;
+        let entry = jobs.entries.get_mut(job_id).expect("accepted job");
+        if entry.stop_requested {
+            return false;
         }
-        jobs.prune(self.inner.retention);
+        entry.state = TaskJobState::Running;
+        true
     }
 
     fn execute<Program, Evaluator>(
@@ -374,38 +432,45 @@ impl TaskDaemon {
         );
         context.observe(TaskObservation::JobBegun);
 
-        let (state, output, error) = if !context.is_running() {
-            (TaskJobState::Canceled, None, None)
-        } else {
-            self.begin(job.job_id());
-            let evaluated = catch_unwind(AssertUnwindSafe(|| {
-                evaluator.evaluate(job.program(), &context)
-            }));
-            // `Ok(None)` is a stopped job; `Err` is a failure. An evaluator
-            // that stops early when asked returns an error, and that error is
-            // the stop, not a failure.
-            let outcome = match evaluated {
-                Ok(Ok(output)) if context.is_running() => Ok(Some(output)),
-                Ok(Ok(_)) => Ok(None),
-                Ok(Err(_)) if !context.is_running() => Ok(None),
-                Ok(Err(error)) => Err((evaluator.error_classification(&error), error.to_string())),
-                Err(payload) => Err(("panic", panic_message(payload.as_ref()))),
-            };
-            match outcome {
-                Ok(Some(output)) => (TaskJobState::Succeeded, Some(output), None),
-                Ok(None) => (TaskJobState::Canceled, None, None),
-                Err((class, message)) => {
-                    context.observe(TaskObservation::JobFailed {
-                        class: class.to_string(),
-                        message: message.clone(),
-                    });
-                    (TaskJobState::Failed, None, Some(message))
+        // Monitors, evaluation and error reporting are all user code. Keep
+        // them outside the table lock and inside the same panic boundary.
+        let mut output = None;
+        let evaluated = catch_unwind(AssertUnwindSafe(|| {
+            if !context.is_running() || !self.begin(job.job_id()) {
+                return JobEnd::Canceled;
+            }
+            let result = evaluator.evaluate(job.program(), &context);
+            if !context.is_running() {
+                return JobEnd::Canceled;
+            }
+            match result {
+                Ok(value) => {
+                    output = Some(value);
+                    JobEnd::Succeeded
+                }
+                Err(error) => {
+                    JobEnd::Failed(evaluator.error_classification(&error), error.to_string())
                 }
             }
-        };
+        }));
 
-        context.observe(TaskObservation::JobEnded { state });
-        self.end(job.job_id(), state, error.clone());
+        // Serialize the last stop check and both terminal records with stop()
+        // and status(). A panic remains a failure even during cancellation.
+        let (state, error) = {
+            let mut jobs = self.inner.jobs.lock();
+            let entry = jobs.entries.get_mut(job.job_id()).expect("accepted job");
+            entry.finish(match evaluated {
+                Err(ref payload) => JobEnd::Failed("panic", panic_message(payload.as_ref())),
+                Ok(_) if entry.stop_requested => JobEnd::Canceled,
+                Ok(end) => end,
+            });
+            let terminal = (entry.state, entry.error.clone());
+            jobs.prune(self.inner.retention);
+            terminal
+        };
+        if state != TaskJobState::Succeeded {
+            output = None;
+        }
         let ledger = context.into_ledger();
         TaskJobReceipt::new(
             job.job_id().clone(),
@@ -665,6 +730,47 @@ mod tests {
     }
 
     #[test]
+    fn a_live_job_keeps_its_id_until_it_ends() {
+        let daemon = TaskDaemon::new();
+        let (gate, entered, _release) = gate();
+        let job = daemon.submit("organon", spec(), "original".to_string());
+        let id = job.job_id().clone();
+        let handle = daemon
+            .spawn(job.clone(), gate, TerminationFlag::running_true())
+            .unwrap();
+        entered.recv().unwrap();
+        let before = daemon.status(&id).unwrap();
+
+        let duplicate = daemon.clone().run(
+            job.clone(),
+            &TestEvaluator { fail: false },
+            TerminationFlag::running_true(),
+        );
+        assert_eq!(duplicate.state(), TaskJobState::Failed);
+        assert!(duplicate.error().unwrap().contains(&id.to_string()));
+        assert!(duplicate.output().is_none());
+        let spawned = daemon.spawn(
+            job.clone(),
+            TestEvaluator { fail: false },
+            TerminationFlag::running_true(),
+        );
+        assert!(matches!(spawned, Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists));
+        assert_eq!(daemon.jobs().len(), 1);
+        assert_eq!(daemon.status(&id).unwrap().ledger, before.ledger);
+        assert_eq!(daemon.stop(&id), Ok(TaskJobState::Running));
+        assert_eq!(handle.wait().state(), TaskJobState::Canceled);
+
+        let retry = daemon.run(
+            job,
+            &TestEvaluator { fail: false },
+            TerminationFlag::running_true(),
+        );
+        assert_eq!(retry.state(), TaskJobState::Succeeded);
+        assert_eq!(daemon.jobs().len(), 1);
+        assert_eq!(daemon.status(&id).unwrap().ledger, *retry.ledger());
+    }
+
+    #[test]
     fn a_stopped_job_ends_canceled_and_its_ledger_records_the_request() {
         let daemon = TaskDaemon::new();
         let (gate, entered, _release) = gate();
@@ -738,6 +844,51 @@ mod tests {
             .trace()
             .contains(&"#1 job failed (panic): the evaluator lost its footing".to_string()));
         assert_eq!(daemon.status(&job_id).unwrap().state, TaskJobState::Failed);
+    }
+
+    struct Classifier<F>(F);
+
+    impl<F: Fn()> TaskEvaluator<String> for Classifier<F> {
+        type Output = ();
+        type Error = &'static str;
+
+        fn evaluate(&self, _: &String, _: &TaskExecutionContext<'_>) -> Result<(), Self::Error> {
+            Err("evaluation failed")
+        }
+
+        fn error_classification(&self, _: &Self::Error) -> &'static str {
+            (self.0)();
+            "evaluation"
+        }
+    }
+
+    #[test]
+    fn a_panic_while_classifying_an_error_does_not_strand_a_running_job() {
+        let daemon = TaskDaemon::new();
+        let job = daemon.submit("organon", spec(), "program".to_string());
+        let evaluator = Classifier(|| panic!("classification failed"));
+        let receipt = daemon.run(job, &evaluator, TerminationFlag::running_true());
+        let status = daemon.status(receipt.job_id()).unwrap();
+        assert_eq!(status.state, TaskJobState::Failed);
+        assert_eq!(status.ledger, *receipt.ledger());
+        assert_eq!(receipt.error(), Some("classification failed"));
+    }
+
+    #[test]
+    fn a_stop_accepted_during_error_reporting_precedes_the_terminal_record() {
+        let daemon = TaskDaemon::new();
+        let job = daemon.submit("organon", spec(), "program".to_string());
+        let id = job.job_id().clone();
+        let evaluator = Classifier(|| {
+            assert_eq!(daemon.stop(&id), Ok(TaskJobState::Running));
+        });
+        let receipt = daemon.run(job, &evaluator, TerminationFlag::running_true());
+        assert_eq!(receipt.state(), TaskJobState::Canceled);
+        assert_eq!(
+            receipt.trace(),
+            ["#0 job begun", "#1 stop requested", "#2 job ended canceled"]
+        );
+        assert_eq!(daemon.status(&id).unwrap().ledger, *receipt.ledger());
     }
 
     #[test]
