@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic';
+import { RecordPlanSchema } from './record-plan';
 
 // A small SDSL for a single model whose Features hold string values.
 // Feature kinds are semantic. The choice of control belongs to the projection.
@@ -15,7 +16,8 @@ export const RecordFeatureSchema = SdslFeatureSpecSchema.extend({
 export const RecordSpecSchema = SdslSpecificationSchema.extend({
   models: z.tuple([SdslModelSpecSchema]),
   features: z.array(RecordFeatureSchema).min(1),
-}).superRefine(({ models, features }, ctx) => {
+  plans: z.array(RecordPlanSchema).default([]),
+}).superRefine(({ models, features, plans }, ctx) => {
   const ids = new Set<string>();
   features.forEach(({ id, modelId }, index) => {
     if (modelId !== models[0]?.id) {
@@ -27,6 +29,32 @@ export const RecordSpecSchema = SdslSpecificationSchema.extend({
         message: 'Duplicate or reserved feature id' });
     }
     ids.add(id);
+  });
+  const operations = new Set<string>();
+  plans.forEach((plan, index) => {
+    const path = ['plans', index];
+    if (plan.modelId !== models[0]?.id) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'modelId'], message: 'Plan must belong to this model' });
+    }
+    if (operations.has(plan.id)) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'id'], message: 'Duplicate record plan' });
+    }
+    operations.add(plan.id);
+    if (plan.id === 'list' && !ids.has(plan.orderBy.featureId)) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'orderBy', 'featureId'], message: 'Unknown sort Feature' });
+    }
+    if (plan.id === 'search') {
+      if (!plans.some(p => p.id === 'list')) {
+        ctx.addIssue({ code: 'custom', path, message: 'Search requires a list plan' });
+      }
+      const searched = new Set<string>();
+      plan.featureIds.forEach((id, i) => {
+        if (!ids.has(id) || searched.has(id)) {
+          ctx.addIssue({ code: 'custom', path: [...path, 'featureIds', i], message: 'Unknown or duplicate search Feature' });
+        }
+        searched.add(id);
+      });
+    }
   });
 });
 

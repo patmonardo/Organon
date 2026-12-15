@@ -1,30 +1,47 @@
 # @organon/model
 
-The Model package is the TypeScript client of [Logic](../../logic/src/schema/sdsl.ts).
-It specializes Model and Feature declarations into representations for people
-and agents. The [Organon Dashboard](../examples/dashboard/README.md) is the
-working React and Next.js example.
+The Model package extends the [Logic SDK's SDSL](../../logic/src/schema/sdsl.ts)
+for the TypeScript Agent. Its record SDSL specializes Models and Features,
+then adds Plans for controller operations. The [Organon Dashboard](../dashboard/README.md) is the
+React and Next.js application for the Organon platform.
 
 ## Start with a Contact
 
-The [Contact declaration](../examples/dashboard/app/data/schema/contact.ts)
+The [Contact declaration](../dashboard/app/data/schema/contact.ts)
 specifies a name, email and optional address. The same declaration answers
-three questions before a single row exists.
+four questions before a single row exists.
 
 | Question | Implementation |
 | --- | --- |
 | Which Features belong to the Model, and which values are valid? | [Record specification and Zod validator](../src/sdsl/record.ts) |
-| What does the human see and edit? | [Contact form and table](../examples/dashboard/app/view/contact.tsx) |
-| What does an Agent learn about the design? | [Feature declarations in an Agent context](../src/sdsl/record-context.ts) |
+| What does the human see and edit? | [Contact form and table](../dashboard/app/view/contact.tsx) |
+| Which operations can the controller perform? | [Record Plans](../src/sdsl/record-plan.ts) and [Contact controller](../dashboard/app/controller/contact.ts) |
+| What does an Agent learn about the design? | [Feature and Plan facts in an Agent context](../src/sdsl/record-context.ts) |
 
-The [schema route](../examples/dashboard/app/(controller)/contacts/schema/route.ts)
+The [schema route](../dashboard/app/(controller)/contacts/schema/route.ts)
 returns the specification, shape and context together. It reads no contact
 records. The [record tests](../test/record.test.ts) check that the projections
-agree on Feature identity and constraints.
+agree on Feature identity, constraints and Plan dependencies.
+
+## Model, Feature and Plan
+
+This is the Agent's analogue of MetaFrame. The Model identifies the record.
+Features describe what can appear in a View. A Plan declares how the
+controller can use those Features. The Plan is data, so the
+[design page](../dashboard/app/view/record-design.tsx) can display it before
+any controller runs.
+
+The [middleware bus](../src/sdsl/agent-bus.ts) carries declarations through
+a request-local [Agent runtime](../src/sdsl/agent-runtime.ts). For example,
+`sdsl.PlanSpec:contact.search` reads `sdsl.FeatureSpec:contact.email`.
+The Agent can inspect this relation without receiving anyone's email address.
+Publishing a Plan does not execute it. The Dashboard binds operations to
+Next.js and Prisma. Rust Dataset Plans and TaskFrame component plans have
+their own execution contracts.
 
 ## The Organon Dashboard
 
-[Jobs](../examples/dashboard/README.md#live-taskdaemon-jobs) projects a running
+[Jobs](../dashboard/README.md#live-taskdaemon-jobs) projects a running
 TaskDaemon into a human view and an Agent context. The [AppFrame design review](graphdaemon-conversation.md)
 traces the existing Form Server and VM, then proposes how a future AppDaemon
 could connect graph questions to execution evidence.

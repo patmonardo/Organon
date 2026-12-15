@@ -3,7 +3,7 @@ packages:
   - model
   - task
   - logic/examples
-  - model/examples/dashboard
+  - model/dashboard
 
 allowBuilds:
   '@prisma/engines': true

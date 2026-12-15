@@ -3,7 +3,7 @@
  *
  * Specialize @organon/logic specifications into Models and Features,
  * then project them into forms, React views and Agent contexts.
- * The dashboard example owns its PostgreSQL persistence.
+ * The Organon Dashboard owns its PostgreSQL persistence.
  */
 export * from './model';
 export * from './sdsl';

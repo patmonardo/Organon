@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ContextDocumentSchema } from '@organon/task';
-import { defineRecord, recordShape, RecordSpecSchema } from '../src/sdsl/record';
+import { defineRecord, recordShape, RecordSpecSchema, requireRecordPlan, resolveRecordList } from '../src/sdsl/record';
 import { prepareRecord } from '../src/sdsl/record-model';
 import { recordContext } from '../src/sdsl/record-context';
 
@@ -54,5 +54,55 @@ describe('Model and Feature declarations', () => {
     expect(context.facts.map(fact => fact.value)).toEqual(specification.features);
     expect(context.facts.every(fact => fact.provenance === 'asserted')).toBe(true);
     expect(recordContext(specification).facts).toEqual(context.facts);
+  });
+});
+
+const list = {
+  modelId: 'person', id: 'list', label: 'Directory', pageSize: 5,
+  orderBy: { featureId: 'title', direction: 'desc' },
+} as const;
+const search = { modelId: 'person', id: 'search', label: 'Find', featureIds: ['mail'] } as const;
+
+describe('Record controller plans', () => {
+  it('resolves only the declared search fields and order, without a Form or a database', () => {
+    const spec = RecordSpecSchema.parse({ ...specification, plans: [list, search] });
+    expect(resolveRecordList(spec, '  Pat  ', '3')).toEqual({
+      pageSize: 5, offset: 10, orderBy: list.orderBy, search: { term: 'Pat', featureIds: ['mail'] },
+    });
+    expect(resolveRecordList(spec, ' ', '-1')).toMatchObject({ offset: 0, search: undefined });
+    expect(() => requireRecordPlan(spec, 'delete')).toThrow(/delete/);
+    expect(() => resolveRecordList({ ...spec, plans: [list] }, 'Pat')).toThrow(/search/);
+    expect(specification.plans).toEqual([]);
+    expect(() => resolveRecordList(specification)).toThrow(/list/);
+  });
+
+  it('rejects ambiguous operations, foreign references and unrecognized settings', () => {
+    for (const plans of [
+      [list, list], [search], [{ ...list, modelId: 'other' }], [{ ...list, pageSize: 0 }],
+      [{ ...list, orderBy: { featureId: 'unknown', direction: 'asc' } }],
+      [list, { ...search, featureIds: ['mail', 'mail'] }], [list, { ...search, featureIds: ['id'] }],
+      [{ ...list, id: 'run' }], [{ ...list, handler: 'run' }],
+    ]) {
+      expect(RecordSpecSchema.safeParse({ ...specification, plans }).success).toBe(false);
+    }
+  });
+
+  it('keeps controller facts separate from fields and links them to declared Features', () => {
+    const plans = [list, search, { modelId: 'person', id: 'edit', label: 'Edit' }];
+    const spec = RecordSpecSchema.parse(JSON.parse(JSON.stringify({ ...specification, plans })));
+    const context = ContextDocumentSchema.parse(recordContext(spec));
+    expect(context.schema).toMatchObject({
+      fieldCount: 3,
+      requiredFields: ['sdsl.FeatureSpec:person.title', 'sdsl.FeatureSpec:person.mail'],
+      optionalFields: ['sdsl.FeatureSpec:person.home'],
+    });
+    expect(context.facts.map(f => f.value)).toEqual([...specification.features, ...plans]);
+    expect(context.dependencies?.filter(d => d.from.endsWith('.search'))).toEqual([
+      { from: 'sdsl.PlanSpec:person.search', to: 'sdsl.FeatureSpec:person.mail', type: 'reads' },
+    ]);
+    expect(context.dependencies).toContainEqual({
+      from: 'sdsl.PlanSpec:person.edit', to: 'sdsl.FeatureSpec:person.home', type: 'writes',
+    });
+    expect(recordShape(spec)).toEqual(shape);
   });
 });

@@ -67,7 +67,7 @@ Evaluation prepares a new one against the current catalog.
 ### Run the TypeScript Contact experiment
 
 The [Contact experiment](../../model/examples/contact-referrals.ts) accepts
-`--rest` to use the [HTTP KernelPort](../../model/examples/application-rest.ts).
+`--rest` to use the [HTTP KernelPort](../../model/dashboard/app/model/application-rest.ts).
 In the same second terminal, with the token from the previous step, run
 
 ```sh
@@ -84,7 +84,7 @@ the experiment in a fresh TSJSON process.
 ### Observe the server in the Dashboard
 
 On Linux, set the following variable in the server terminal **before** starting
-the host. The [Dashboard Jobs page](../../model/examples/dashboard/README.md#live-taskdaemon-jobs)
+the host. The [Dashboard Jobs page](../../model/dashboard/README.md#live-taskdaemon-jobs)
 uses this path by default when it runs under the same login.
 
 ```sh

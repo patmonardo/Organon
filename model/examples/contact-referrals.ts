@@ -7,13 +7,13 @@ import { exampleSession, openKernelSession } from '../../logic/examples/src/gds/
 import { previewForm } from '../src/sdsl/form-preview';
 import { FormReflectionSchema } from '../src/sdsl/form-reflection';
 import { TaskSnapshotSchema } from '../src/sdsl/task-snapshot';
-import { connectApplicationServer } from './application-rest';
-import { contact } from './dashboard/app/data/schema/contact';
+import { connectApplicationServer } from '../dashboard/app/model/application-rest';
+import { names, links, referrals } from '../dashboard/app/data/referrals';
+import { contact } from '../dashboard/app/data/schema/contact';
 
 // Only synthetic IDs and links cross into the graph. Keep the validated records local.
-const contacts = ['Astra', 'Bea', 'Chen', 'Dara', 'Eli'].map(name =>
+const contacts = names.map(name =>
   contact.values.parse({ name, email: name + '@example.com' }));
-const links = [[0, 1], [1, 2], [2, 0], [3, 0], [4, 0]];
 const fields = contact.specification.features;
 const graphName = 'contact-referrals';
 const output = 'ranked-contacts';
@@ -83,10 +83,7 @@ async function run(outputGraphName?: string) {
 }
 
 try {
-  await client.graphStore.put(graphName, {
-    nodes: contacts.map((_, id) => id),
-    relationships: links.map(([source, target]) => ({ type: 'REFERS_TO', source, target })),
-  });
+  await client.graphStore.put(graphName, referrals);
   const before = await jobIds();
   const inspection = await previewForm(kernel, {
     ...session, graphName,
@@ -119,7 +116,7 @@ try {
   console.table(scores);
 
   if (process.argv.includes('--record')) {
-    const file = new URL('./dashboard/app/data/contact-referrals.json', import.meta.url);
+    const file = new URL('../dashboard/app/data/contact-referrals.json', import.meta.url);
     await writeFile(file, JSON.stringify({ ephemeral, published: { ...published, scores } }, null, 2) + '\n');
     console.log('Saved the Dashboard example', file.pathname);
   }

@@ -9,6 +9,7 @@ const RecordShapeSchema = FormShapeSchema.omit(timestamps).extend({
 });
 
 export * from './record-model';
+export * from './record-plan';
 
 export function recordShape(specification: RecordSpec) {
   const [model] = specification.models;

@@ -1,0 +1,126 @@
+{
+  "direct": {
+    "algorithm": "pagerank",
+    "mode": "stream",
+    "graphName": "contact-referrals",
+    "configuration": {
+      "direction": "outgoing",
+      "variant": "pageRank",
+      "concurrency": 4,
+      "maxIterations": 50,
+      "tolerance": 0.0001,
+      "dampingFactor": 0.85,
+      "sourceNodes": null,
+      "relationshipWeightProperty": null,
+      "relationshipTypes": []
+    },
+    "result": {
+      "scores": [
+        1.6602402191932517,
+        1.561119197485957,
+        1.4767531990508849,
+        0.15000000000000002,
+        0.15000000000000002
+      ],
+      "ranIterations": 50,
+      "didConverge": false,
+      "nodeCount": 5,
+      "executionTime": {
+        "secs": 0,
+        "nanos": 1300816
+      }
+    }
+  },
+  "preview": {
+    "version": 1,
+    "operator": "form_server.prepare",
+    "linkedFormId": "linked-form-324b03fe23b3d9bf",
+    "state": "ready_for_evaluation",
+    "selectedForms": [],
+    "logicBinding": null,
+    "graph": {
+      "name": "contact-referrals",
+      "nodes": 5,
+      "links": 5
+    },
+    "task": {
+      "graphName": "contact-referrals",
+      "nodeCount": 5,
+      "relationshipCount": 5,
+      "outputGraphName": null,
+      "stages": [
+        "pipeline::GraphFrameSeed",
+        "pipeline::GraphFrameCompute"
+      ],
+      "outputs": [
+        "graphframe.compute.result"
+      ],
+      "gdsl": {
+        "version": 1,
+        "componentCount": 2,
+        "components": [
+          {
+            "index": 0,
+            "component": "pagerank",
+            "mode": "mutate",
+            "intension": null,
+            "requires": []
+          },
+          {
+            "index": 1,
+            "component": "wcc",
+            "mode": "stream",
+            "intension": null,
+            "requires": [
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "pipeline": {
+    "report": {
+      "runId": "form-vm-1797374278249-9",
+      "linkedFormId": "linked-form-324b03fe23b3d9bf",
+      "terminalDisposition": "succeeded",
+      "returnJudgment": {
+        "satisfied": true,
+        "executionSucceeded": true,
+        "missingEvidenceKinds": [],
+        "rationale": "Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence."
+      }
+    },
+    "job": {
+      "jobId": "e30dd695-a389-4f1e-8790-654b2d4f6812",
+      "state": "succeeded",
+      "error": null,
+      "calls": [
+        {
+          "stage": "pipeline::GraphFrameCompute",
+          "index": 0,
+          "component": "pagerank",
+          "mode": "mutate",
+          "outcome": "completed",
+          "detail": "graph mutated",
+          "duration": {
+            "secs": 0,
+            "nanos": 2054288
+          }
+        },
+        {
+          "stage": "pipeline::GraphFrameCompute",
+          "index": 1,
+          "component": "wcc",
+          "mode": "stream",
+          "outcome": "completed",
+          "detail": null,
+          "duration": {
+            "secs": 0,
+            "nanos": 354514
+          }
+        }
+      ]
+    }
+  }
+}

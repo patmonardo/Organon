@@ -1,32 +1,46 @@
 import { EssenceAgentRuntime } from './agent-runtime';
 import type { RecordSpec } from './record-model';
+import { recordPlanAccess } from './record-plan';
 
-// A fresh bus scopes each projection to the supplied declarations.
-// The payload is the Feature definition, never an instance's value.
-export function recordContext({ id, title, features }: RecordSpec) {
-  const runtime = new EssenceAgentRuntime({ maxEvents: features.length });
-  for (const feature of features) {
+// One bus per projection. Only declarations cross it, never record values or handlers.
+export function recordContext(spec: RecordSpec) {
+  const { id, title, features, plans } = spec;
+  const count = features.length + plans.length;
+  const runtime = new EssenceAgentRuntime({ maxEvents: count });
+  const publish = (
+    kind: 'sdsl.FeatureSpec' | 'sdsl.PlanSpec',
+    declaration: typeof features[number] | typeof plans[number],
+  ) => {
     runtime.publish({
-      kind: 'sdsl.FeatureSpec',
-      payload: feature,
+      kind,
+      payload: declaration,
       meta: {
         factStore: {
-          store: 'sdsl', op: 'assert', kind: feature.label,
-          ids: [`${feature.modelId}.${feature.id}`],
+          store: 'sdsl', op: 'assert', kind: declaration.label,
+          ids: [`${declaration.modelId}.${declaration.id}`],
         },
       },
     });
-  }
+  };
+  for (const feature of features) publish('sdsl.FeatureSpec', feature);
+  for (const plan of plans) publish('sdsl.PlanSpec', plan);
   const context = runtime.toContext({
-    schema: { id, name: title, description: 'Declared model features' },
-    maxFacts: features.length,
+    schema: { id, name: title, description: plans.length ? 'Declared model features and plans' : 'Declared model features' },
+    maxFacts: count,
   });
-  // The generic trace has no notion of required fields. Keep its fact IDs.
-  context.schema.requiredFields = [];
-  context.schema.optionalFields = [];
-  context.facts.forEach((fact, index) => {
-    const key = features[index].required ? 'requiredFields' : 'optionalFields';
-    context.schema[key].push(fact.id);
+
+  // Plans are facts about the controller. Only Features are record fields.
+  const featureId = (name: string) => `sdsl.FeatureSpec:${spec.models[0].id}.${name}`;
+  context.schema.fieldCount = features.length;
+  context.schema.requiredFields = features.filter(f => f.required).map(f => featureId(f.id));
+  context.schema.optionalFields = features.filter(f => !f.required).map(f => featureId(f.id));
+  context.dependencies = plans.flatMap(plan => {
+    const { effect, featureIds } = recordPlanAccess(spec, plan);
+    return featureIds.map(name => ({
+      from: `sdsl.PlanSpec:${plan.modelId}.${plan.id}`,
+      to: featureId(name),
+      type: effect,
+    }));
   });
   return context;
 }
