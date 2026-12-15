@@ -22,6 +22,13 @@ returns the specification, shape and context together. It reads no contact
 records. The [record tests](../test/record.test.ts) check that the projections
 agree on Feature identity and constraints.
 
+## The Organon Dashboard
+
+[Jobs](../examples/dashboard/README.md#live-taskdaemon-jobs) projects a running
+TaskDaemon into a human view and an Agent context. The [AppFrame design review](graphdaemon-conversation.md)
+traces the existing Form Server and VM, then proposes how a future AppDaemon
+could connect graph questions to execution evidence.
+
 ## Package map
 
 | Area | Responsibility |
