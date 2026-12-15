@@ -266,6 +266,7 @@ pub struct MorphContract {
 pub struct SpecificationContract {
     pub name: String,
     pub version: Option<String>,
+    #[serde(default)]
     pub attributes: HashMap<String, String>,
 }
 

@@ -24,7 +24,31 @@ Open **Doctrine** in Forms or Jobs for a reading from the [Kernel references](..
 
 Open [Forms](http://127.0.0.1:3000/forms) to inspect the [recorded PageRank response](../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json) from the Kernel. The page places the PureForm principle alongside its effect through the selected ApplicationForm. Choose a projection when several are present. The monadic evaluation, task outcome, organic unity and return judgment come from separate fields in the response.
 
-**Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) always serves the bundled example. Forms runs without a database or an active daemon.
+**Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) serves the original example by default. Forms runs without a database or an active daemon.
+
+### Compare two Contact runs
+
+Start the Dashboard with `pnpm --filter dashboard-v4 dev` and open [Forms](http://127.0.0.1:3000/forms).
+Both Contact recordings use five synthetic contacts, five directed referrals and the same PageRank settings.
+The only change in the evaluation request is `outputGraphName`.
+
+| Recorded run | What the Agent and the human can verify |
+| --- | --- |
+| [Contact · In memory](http://127.0.0.1:3000/forms/context?run=ephemeral) | TaskDaemon completed the job and the Form accepted the return. |
+| [Contact · Named graph](http://127.0.0.1:3000/forms/context?run=published) | TaskDaemon completed the job and the script read the ranks from `ranked-contacts`. The Form required an additional `dataset_artifact` and rejected the return. |
+
+To run the [experiment](../contact-referrals.ts) from the workspace root with a fresh Kernel session, use
+
+```sh
+pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/contact-referrals.ts
+```
+
+The script validates synthetic records with the Dashboard Contact schema and sends node IDs and links to the graph.
+It first checks that selecting the graph alone produces no task. For each PageRank run it compares the
+previewed component plan with the job recorded by the same session's TaskDaemon. Each evaluation prepares
+its own AppFrame. The named graph lasts for the session. Append `--record` to refresh the bundled
+previews, Form evidence and scores in `app/data/contact-referrals.json`. The page reads these recordings
+without starting a Kernel or loading contacts from PostgreSQL.
 
 ## Live TaskDaemon jobs
 

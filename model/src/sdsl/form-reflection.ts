@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { contextFromFactTrace } from './fact-trace';
+import { LogicBindingSchema } from './form-preview';
+import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
 
 const names = z.array(z.string());
 const evaluation = z.enum(['Pending', 'Succeeded', 'Failed']);
@@ -43,7 +44,11 @@ const programForm = z.object({
     operationSequence: count, operation: z.string(), evidenceKind: z.string(),
     status: z.enum(['prepared', 'delegated', 'deferred', 'executed']),
   })),
+  linked_form: z.object({
+    linkReport: z.object({ logicBinding: LogicBindingSchema.optional() }),
+  }).optional(),
   task_job_receipt: z.object({
+    persistedGraph: z.string().optional(),
     jobId: z.string(), state: z.enum(['accepted', 'running', 'succeeded', 'failed', 'canceled']),
   }).nullable(),
   run_report: z.object({
@@ -58,6 +63,11 @@ const programForm = z.object({
       missingEvidenceKinds: names, rationale: z.string(),
     }).nullable(),
   }),
+});
+
+// A recorded projection can be read without retaining the full Kernel response.
+export const RecordedFormSchema = programForm.extend({
+  graph: z.object({ name: z.string(), nodes: count, links: count }),
 });
 
 // Select only the evidence used by the two views. A successful TSJSON call
@@ -77,12 +87,12 @@ export const FormReflectionSchema = z.object({
 
 export type FormReflection = z.output<typeof FormReflectionSchema>;
 
-export function formContext(form: FormReflection, source: 'example' | 'file') {
+export function formContext(form: FormReflection, source: 'example' | 'file', evidence: FactTraceEvent[] = []) {
   const { runId } = form.run_report;
   const context = contextFromFactTrace([{
     kind: 'form.Evaluation',
     payload: form,
     meta: { factStore: { store: 'FormServer', op: 'index', kind: form.contract.gdsl.name, ids: [runId] } },
-  }], { schema: { id: 'form_eval.evaluate', name: 'Form evaluation' } });
+  }, ...evidence], { schema: { id: 'form_eval.evaluate', name: 'Form evaluation' } });
   return { source, context };
 }

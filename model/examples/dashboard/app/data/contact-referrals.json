@@ -1,0 +1,425 @@
+{
+  "ephemeral": {
+    "preview": {
+      "version": 1,
+      "operator": "form_server.prepare",
+      "linkedFormId": "linked-form-5b9e9017b93048ec",
+      "state": "ready_for_evaluation",
+      "selectedForms": [
+        "Contact"
+      ],
+      "logicBinding": {
+        "name": "MVC",
+        "version": "1",
+        "sourceFeature": {
+          "origin": "sdsl",
+          "index": 0
+        }
+      },
+      "graph": {
+        "name": "contact-referrals",
+        "nodes": 5,
+        "links": 5
+      },
+      "task": {
+        "graphName": "contact-referrals",
+        "nodeCount": 5,
+        "relationshipCount": 5,
+        "outputGraphName": null,
+        "stages": [
+          "pipeline::GraphFrameSeed",
+          "pipeline::GraphFrameCompute"
+        ],
+        "outputs": [
+          "graphframe.compute.result"
+        ],
+        "gdsl": {
+          "version": 1,
+          "componentCount": 1,
+          "components": [
+            {
+              "index": 0,
+              "component": "pagerank",
+              "mode": "mutate",
+              "intension": null,
+              "requires": []
+            }
+          ]
+        }
+      }
+    },
+    "form": {
+      "graph": {
+        "name": "contact-referrals",
+        "nodes": 5,
+        "links": 5
+      },
+      "contract": {
+        "gdsl": {
+          "name": "form.program"
+        },
+        "form": {
+          "shape": {
+            "required_fields": [
+              "name",
+              "email"
+            ],
+            "optional_fields": [
+              "address"
+            ],
+            "type_constraints": {
+              "name": "string",
+              "email": "string",
+              "address": "string"
+            },
+            "validation_rules": {
+              "address": "address",
+              "name": "text",
+              "email": "email"
+            }
+          },
+          "context": {
+            "runtime_strategy": "kernel",
+            "dependencies": [],
+            "conditions": [],
+            "execution_order": []
+          },
+          "morph": {
+            "patterns": [
+              "algo.pagerank",
+              "form.return"
+            ]
+          }
+        },
+        "application_forms": [
+          {
+            "name": "Contact",
+            "domain": "dashboard.contacts",
+            "features": [
+              "name: string",
+              "email: string",
+              "address?: string"
+            ],
+            "patterns": []
+          }
+        ]
+      },
+      "pre_eval": {
+        "given_forms": [
+          {
+            "application_form": "Contact",
+            "principle_shape": "principle.shape",
+            "principle_context": "principle.context",
+            "principle_morph": "principle.morph",
+            "effect_entity": "entity::Contact",
+            "effect_property": "property::Contact",
+            "effect_aspect": "aspect::contact-referrals",
+            "monadic_evaluation": "Succeeded"
+          }
+        ]
+      },
+      "evaluation_slot": {
+        "state": "Succeeded"
+      },
+      "organic_unity": {
+        "status": "Coherent",
+        "reasons": []
+      },
+      "operation_receipts": [
+        {
+          "operationSequence": 0,
+          "operation": "establish_principle",
+          "evidenceKind": "pure_form_principle",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 1,
+          "operation": "project_application",
+          "evidenceKind": "application_form",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 2,
+          "operation": "determine_graph",
+          "evidenceKind": "graph_plan",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 3,
+          "operation": "constitute_task",
+          "evidenceKind": "task_frame",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 4,
+          "operation": "execute_task",
+          "evidenceKind": "task_daemon_submission",
+          "status": "executed"
+        },
+        {
+          "operationSequence": 5,
+          "operation": "invoke_operator",
+          "evidenceKind": "form.algorithms",
+          "status": "delegated"
+        },
+        {
+          "operationSequence": 6,
+          "operation": "return_form",
+          "evidenceKind": "return_contract",
+          "status": "prepared"
+        }
+      ],
+      "linked_form": {
+        "linkReport": {
+          "logicBinding": {
+            "name": "MVC",
+            "version": "1",
+            "sourceFeature": {
+              "origin": "sdsl",
+              "index": 0
+            }
+          }
+        }
+      },
+      "task_job_receipt": {
+        "jobId": "2c1a3e52-5e67-406c-8514-08857912af3c",
+        "state": "succeeded"
+      },
+      "run_report": {
+        "runId": "form-vm-1797369446799-3",
+        "linkedFormId": "linked-form-5b9e9017b93048ec",
+        "terminalDisposition": "succeeded",
+        "returnJudgment": {
+          "satisfied": true,
+          "executionSucceeded": true,
+          "missingEvidenceKinds": [],
+          "rationale": "Return binding eval-form.organic-unity was satisfied by successful execution and all required evidence."
+        }
+      }
+    }
+  },
+  "published": {
+    "preview": {
+      "version": 1,
+      "operator": "form_server.prepare",
+      "linkedFormId": "linked-form-5b9e9017b93048ec",
+      "state": "ready_for_evaluation",
+      "selectedForms": [
+        "Contact"
+      ],
+      "logicBinding": {
+        "name": "MVC",
+        "version": "1",
+        "sourceFeature": {
+          "origin": "sdsl",
+          "index": 0
+        }
+      },
+      "graph": {
+        "name": "contact-referrals",
+        "nodes": 5,
+        "links": 5
+      },
+      "task": {
+        "graphName": "contact-referrals",
+        "nodeCount": 5,
+        "relationshipCount": 5,
+        "outputGraphName": "ranked-contacts",
+        "stages": [
+          "pipeline::GraphFrameSeed",
+          "pipeline::GraphFrameCompute"
+        ],
+        "outputs": [
+          "graphframe.compute.result"
+        ],
+        "gdsl": {
+          "version": 1,
+          "componentCount": 1,
+          "components": [
+            {
+              "index": 0,
+              "component": "pagerank",
+              "mode": "mutate",
+              "intension": null,
+              "requires": []
+            }
+          ]
+        }
+      }
+    },
+    "form": {
+      "graph": {
+        "name": "contact-referrals",
+        "nodes": 5,
+        "links": 5
+      },
+      "contract": {
+        "gdsl": {
+          "name": "form.program"
+        },
+        "form": {
+          "shape": {
+            "required_fields": [
+              "name",
+              "email"
+            ],
+            "optional_fields": [
+              "address"
+            ],
+            "type_constraints": {
+              "address": "string",
+              "name": "string",
+              "email": "string"
+            },
+            "validation_rules": {
+              "address": "address",
+              "name": "text",
+              "email": "email"
+            }
+          },
+          "context": {
+            "runtime_strategy": "kernel",
+            "dependencies": [],
+            "conditions": [],
+            "execution_order": []
+          },
+          "morph": {
+            "patterns": [
+              "algo.pagerank",
+              "form.return"
+            ]
+          }
+        },
+        "application_forms": [
+          {
+            "name": "Contact",
+            "domain": "dashboard.contacts",
+            "features": [
+              "name: string",
+              "email: string",
+              "address?: string"
+            ],
+            "patterns": []
+          }
+        ]
+      },
+      "pre_eval": {
+        "given_forms": [
+          {
+            "application_form": "Contact",
+            "principle_shape": "principle.shape",
+            "principle_context": "principle.context",
+            "principle_morph": "principle.morph",
+            "effect_entity": "entity::Contact",
+            "effect_property": "property::Contact",
+            "effect_aspect": "aspect::contact-referrals",
+            "monadic_evaluation": "Failed"
+          }
+        ]
+      },
+      "evaluation_slot": {
+        "state": "Failed"
+      },
+      "organic_unity": {
+        "status": "Coherent",
+        "reasons": []
+      },
+      "operation_receipts": [
+        {
+          "operationSequence": 0,
+          "operation": "establish_principle",
+          "evidenceKind": "pure_form_principle",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 1,
+          "operation": "project_application",
+          "evidenceKind": "application_form",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 2,
+          "operation": "determine_graph",
+          "evidenceKind": "graph_plan",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 3,
+          "operation": "constitute_task",
+          "evidenceKind": "task_frame",
+          "status": "prepared"
+        },
+        {
+          "operationSequence": 4,
+          "operation": "execute_task",
+          "evidenceKind": "task_daemon_submission",
+          "status": "executed"
+        },
+        {
+          "operationSequence": 5,
+          "operation": "invoke_operator",
+          "evidenceKind": "form.algorithms",
+          "status": "delegated"
+        },
+        {
+          "operationSequence": 6,
+          "operation": "return_form",
+          "evidenceKind": "return_contract",
+          "status": "prepared"
+        }
+      ],
+      "linked_form": {
+        "linkReport": {
+          "logicBinding": {
+            "name": "MVC",
+            "version": "1",
+            "sourceFeature": {
+              "origin": "sdsl",
+              "index": 0
+            }
+          }
+        }
+      },
+      "task_job_receipt": {
+        "persistedGraph": "ranked-contacts",
+        "jobId": "ff2e139e-ccd2-4871-9d83-0abb7223fe7c",
+        "state": "succeeded"
+      },
+      "run_report": {
+        "runId": "form-vm-1797369446818-5",
+        "linkedFormId": "linked-form-5b9e9017b93048ec",
+        "terminalDisposition": "return_contract_failed",
+        "returnJudgment": {
+          "satisfied": false,
+          "executionSucceeded": true,
+          "missingEvidenceKinds": [
+            "dataset_artifact"
+          ],
+          "rationale": "Return binding eval-form.organic-unity was not satisfied because evidence kinds [dataset_artifact] were absent."
+        }
+      }
+    },
+    "scores": [
+      {
+        "name": "Astra",
+        "score": 1.6602402191932517
+      },
+      {
+        "name": "Bea",
+        "score": 1.561119197485957
+      },
+      {
+        "name": "Chen",
+        "score": 1.4767531990508849
+      },
+      {
+        "name": "Dara",
+        "score": 0.15000000000000002
+      },
+      {
+        "name": "Eli",
+        "score": 0.15000000000000002
+      }
+    ]
+  }
+}

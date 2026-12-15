@@ -1,8 +1,9 @@
 //! Deterministic linking from a GivenForm Program into a FormVM executable.
 
 use super::{
-    FormVmOperation, FormVmOperationKind, GivenFormEnvelope, ProgramExecutionPlan, ProgramFeatures,
-    ProgramSpec, ProgramSpecError, PureFormPrinciple,
+    FormVmOperation, FormVmOperationKind, GivenFormEnvelope, LogicBinding, ProgramExecutionPlan,
+    ProgramFeature, ProgramFeatureId, ProgramFeatureKind, ProgramFeatures, ProgramSpec,
+    ProgramSpecError, PureFormPrinciple,
 };
 use serde::{Deserialize, Serialize};
 
@@ -25,6 +26,8 @@ pub struct FormLinkBinding {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FormLinkReport {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logic_binding: Option<LogicBinding>,
     pub bindings: Vec<FormLinkBinding>,
     pub deferred_patterns: Vec<String>,
 }
@@ -54,48 +57,52 @@ impl FormLinker {
         appearance: Option<String>,
     ) -> Result<LinkedExecutableForm, ProgramSpecError> {
         let principle = program.form.as_principle();
-        let plan = program.compile_execution_plan()?;
         let features = program.define_features()?;
+        let plan = ProgramExecutionPlan::new(features.selected_forms.clone(), features.opcodes());
         let given_forms = program.given_forms(appearance)?;
         let mut operations = Vec::new();
-        let mut report = FormLinkReport::default();
+        let mut report = FormLinkReport {
+            logic_binding: features.logic_binding.clone(),
+            ..Default::default()
+        };
 
         push_operation(
             &mut operations,
             None,
-            None,
             FormVmOperationKind::EstablishPrinciple,
         );
 
-        for given_form in &given_forms {
-            let name = given_form.principled_effect.application_form.name.clone();
+        for feature in features
+            .features
+            .iter()
+            .filter(|f| f.kind == ProgramFeatureKind::ApplicationForm)
+        {
             push_operation(
                 &mut operations,
-                None,
-                Some(name.clone()),
+                Some(feature),
                 FormVmOperationKind::ProjectApplication {
-                    application_form: name,
+                    application_form: feature.value.clone(),
                 },
             );
         }
 
-        let mut lowered_patterns = plan
-            .patterns
-            .iter()
-            .map(|pattern| {
-                let source_application = source_application(program, pattern);
-                let lowered = lower_pattern(program, pattern, source_application.as_deref());
-                (Some(pattern.clone()), source_application, lowered)
+        let mut lowered_patterns = features
+            .operators()
+            .map(|feature| {
+                let application = feature.id.as_ref().and_then(ProgramFeatureId::application);
+                let lowered = lower_pattern(program, &feature.value, application);
+                (Some(feature), lowered)
             })
             .collect::<Vec<_>>();
         lowered_patterns.extend(implied_triad(&lowered_patterns));
-        lowered_patterns.sort_by_key(|(_, _, (kind, _, _))| operation_phase(kind));
+        lowered_patterns.sort_by_key(|(_, (kind, _, _))| operation_phase(kind));
 
-        for (pattern, source_application, (kind, status, rationale)) in lowered_patterns {
+        for (source, (kind, status, rationale)) in lowered_patterns {
             let derives_task_execution = matches!(kind, FormVmOperationKind::ConstituteTask { .. });
-            let sequence =
-                push_operation(&mut operations, pattern.clone(), source_application, kind);
-            let pattern = pattern.unwrap_or_else(|| implied_pattern_name(&operations[sequence as usize].kind));
+            let pattern = source
+                .map(|feature| feature.value.clone())
+                .unwrap_or_else(|| implied_pattern_name(&kind));
+            let sequence = push_operation(&mut operations, source, kind);
             if status == FormLinkBindingStatus::DeferredCompatibility {
                 report.deferred_patterns.push(pattern.clone());
             }
@@ -109,7 +116,6 @@ impl FormLinker {
                 push_operation(
                     &mut operations,
                     None,
-                    None,
                     FormVmOperationKind::ExecuteTask {
                         runtime: "task-daemon".to_string(),
                     },
@@ -117,7 +123,7 @@ impl FormLinker {
             }
         }
 
-        let form_id = linked_form_id(program, &operations);
+        let form_id = linked_form_id(&features, &operations);
         Ok(LinkedExecutableForm {
             form_id,
             principle,
@@ -130,22 +136,21 @@ impl FormLinker {
     }
 }
 
-type LoweredPattern = (
-    Option<String>,
-    Option<String>,
+type LoweredPattern<'a> = (
+    Option<&'a ProgramFeature>,
     (FormVmOperationKind, FormLinkBindingStatus, String),
 );
 
 /// GraphFrame determination and TaskFrame constitution for a Form that names
 /// graph operators without declaring them. Form is the Root Frame of both, so
 /// its graph work always runs through them; linking says so explicitly.
-fn implied_triad(lowered: &[LoweredPattern]) -> Vec<LoweredPattern> {
+fn implied_triad<'a>(lowered: &[LoweredPattern<'a>]) -> Vec<LoweredPattern<'a>> {
     let declares = |phase: u8| {
         lowered
             .iter()
-            .any(|(_, _, (kind, _, _))| operation_phase(kind) == phase)
+            .any(|(_, (kind, _, _))| operation_phase(kind) == phase)
     };
-    let names_graph_work = lowered.iter().any(|(_, _, (kind, _, _))| {
+    let names_graph_work = lowered.iter().any(|(_, (kind, _, _))| {
         matches!(
             kind,
             FormVmOperationKind::InvokeOperator { service, operator }
@@ -156,11 +161,11 @@ fn implied_triad(lowered: &[LoweredPattern]) -> Vec<LoweredPattern> {
         return Vec::new();
     }
 
-    let rationale = "Implied: the Form names graph operators, which run through GraphFrame and TaskFrame";
+    let rationale =
+        "Implied: the Form names graph operators, which run through GraphFrame and TaskFrame";
     let mut implied = Vec::new();
     if !declares(1) {
         implied.push((
-            None,
             None,
             (
                 FormVmOperationKind::DetermineGraph {
@@ -173,7 +178,6 @@ fn implied_triad(lowered: &[LoweredPattern]) -> Vec<LoweredPattern> {
     }
     if !declares(2) {
         implied.push((
-            None,
             None,
             (
                 FormVmOperationKind::ConstituteTask {
@@ -211,39 +215,26 @@ fn operation_phase(kind: &FormVmOperationKind) -> u8 {
 
 fn push_operation(
     operations: &mut Vec<FormVmOperation>,
-    source_pattern: Option<String>,
-    source_application: Option<String>,
+    source: Option<&ProgramFeature>,
     kind: FormVmOperationKind,
 ) -> u64 {
     let sequence = operations.len() as u64;
-    operations.push(FormVmOperation::new(
+    let source_pattern = source
+        .filter(|feature| feature.kind.is_operator_pattern())
+        .map(|feature| feature.value.clone());
+    let source_feature = source.and_then(|feature| feature.id.clone());
+    let source_application = source_feature
+        .as_ref()
+        .and_then(ProgramFeatureId::application)
+        .map(str::to_owned);
+    operations.push(FormVmOperation {
         sequence,
         source_pattern,
         source_application,
+        source_feature,
         kind,
-    ));
+    });
     sequence
-}
-
-fn source_application(program: &ProgramSpec, pattern: &str) -> Option<String> {
-    let selected = if program.selected_forms.is_empty() {
-        program
-            .application_forms
-            .iter()
-            .map(|form| form.name.as_str())
-            .collect::<Vec<_>>()
-    } else {
-        program.selected_forms.iter().map(String::as_str).collect()
-    };
-
-    program
-        .application_forms
-        .iter()
-        .find(|form| {
-            selected.contains(&form.name.as_str())
-                && form.patterns.iter().any(|candidate| candidate == pattern)
-        })
-        .map(|form| form.name.clone())
 }
 
 fn lower_pattern(
@@ -340,13 +331,24 @@ fn operator_service(pattern: &str) -> &'static str {
     }
 }
 
-fn linked_form_id(program: &ProgramSpec, operations: &[FormVmOperation]) -> String {
+fn linked_form_id(features: &ProgramFeatures, operations: &[FormVmOperation]) -> String {
     let mut hash = 0xcbf29ce484222325_u64;
-    for value in std::iter::once(program.gdsl.name.as_str()).chain(
-        operations
-            .iter()
-            .filter_map(|operation| operation.source_pattern.as_deref()),
-    ) {
+    // Preserve the existing hash input for Forms without a logic selector.
+    let logic = features.logic_binding.iter().flat_map(|binding| {
+        [
+            "form.logic",
+            binding.name.as_str(),
+            binding.version.as_deref().unwrap_or_default(),
+        ]
+    });
+    for value in std::iter::once(features.program_name.as_str())
+        .chain(logic)
+        .chain(
+            operations
+                .iter()
+                .filter_map(|operation| operation.source_pattern.as_deref()),
+        )
+    {
         for byte in value.as_bytes() {
             hash ^= u64::from(*byte);
             hash = hash.wrapping_mul(0x100000001b3);
@@ -429,6 +431,108 @@ mod tests {
             })
             .unwrap();
         assert!(determine < constitute && constitute < evidence);
+    }
+
+    #[test]
+    fn a_base_pattern_and_an_application_pattern_keep_their_own_origins() {
+        let mut program = organon_program();
+        program.form.morph = Morph::new(vec!["algo.pagerank".into()]);
+        program.application_forms[0].patterns = vec!["algo.pagerank".into()];
+        let linked = FormLinker::new().link(&program, None).unwrap();
+        let origins = linked
+            .operations
+            .iter()
+            .filter(|op| op.source_pattern.as_deref() == Some("algo.pagerank"))
+            .map(|op| op.source_application.as_deref())
+            .collect::<Vec<_>>();
+        assert_eq!(origins, [None, Some("organon")]);
+        let operations = serde_json::to_value(&linked.operations).unwrap();
+        let addresses: Vec<_> = operations
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|op| op["sourcePattern"] == "algo.pagerank")
+            .map(|op| op["sourceFeature"].clone())
+            .collect();
+        assert_eq!(
+            addresses,
+            [
+                serde_json::json!({"origin": "base_pattern", "index": 0}),
+                serde_json::json!({"origin": "application_pattern", "name": "organon", "index": 0}),
+            ]
+        );
+    }
+
+    #[test]
+    fn each_return_uses_its_own_binding_after_selection_and_phase_sorting() {
+        let mut program = organon_program();
+        program.form.morph = Morph::new(vec!["form.return".into()]);
+        let app = |name: &str| {
+            ApplicationForm::new(
+                name.into(),
+                "test".into(),
+                vec![],
+                vec![
+                    "form.return".into(),
+                    "algo.pagerank".into(),
+                    "form.return".into(),
+                ],
+                HashMap::from([("return".into(), format!("return.{name}"))]),
+            )
+        };
+        program.application_forms = vec![app("a"), app("unused"), app("b")];
+        program.selected_forms = vec!["b".into(), "a".into()];
+        let linked = FormLinker::new().link(&program, None).unwrap();
+
+        let returns = linked
+            .operations
+            .iter()
+            .filter_map(|op| {
+                let FormVmOperationKind::ReturnForm { binding } = &op.kind else {
+                    return None;
+                };
+                Some((binding.as_str(), op.source_feature.clone().unwrap()))
+            })
+            .collect::<Vec<_>>();
+        let origin = |name: &str, index| ProgramFeatureId::ApplicationPattern {
+            name: name.into(),
+            index,
+        };
+        assert_eq!(
+            returns,
+            [
+                (
+                    "eval-form.organic-unity",
+                    ProgramFeatureId::BasePattern { index: 0 }
+                ),
+                ("return.b", origin("b", 0)),
+                ("return.b", origin("b", 2)),
+                ("return.a", origin("a", 0)),
+                ("return.a", origin("a", 2)),
+            ]
+        );
+        for op in &linked.operations {
+            if let Some(id) = &op.source_feature {
+                let declaration = linked.features.by_id(id).unwrap();
+                assert_eq!(op.source_application.as_deref(), id.application());
+                if let Some(pattern) = &op.source_pattern {
+                    assert_eq!(pattern, &declaration.value);
+                }
+            } else {
+                assert!(op.source_pattern.is_none() && op.source_application.is_none());
+            }
+        }
+    }
+
+    #[test]
+    fn old_operations_remain_readable_without_inventing_declarations() {
+        let old = serde_json::json!({
+            "sequence": 0, "sourcePattern": "algo.pagerank", "sourceApplication": null,
+            "kind": {"invoke_operator":{"service":"form.algorithms","operator":"algo.pagerank"}}
+        });
+        let operation: FormVmOperation = serde_json::from_value(old.clone()).unwrap();
+        assert_eq!(operation.source_feature, None);
+        assert_eq!(serde_json::to_value(operation).unwrap(), old);
     }
 
     #[test]

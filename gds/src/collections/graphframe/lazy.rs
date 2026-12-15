@@ -125,6 +125,14 @@ impl GraphAgentProcessingContract {
 }
 
 impl GraphExecutionIntent {
+    /// Constitute work on this exact snapshot only when the caller requests a task.
+    pub fn into_task_frame(self, concurrency: usize) -> Result<TaskFrame<Self>, GraphFrameError> {
+        Ok(super::task::constitute(
+            self,
+            TaskFramePolicy::new(concurrency),
+        )?)
+    }
+
     pub fn store(&self) -> &SharedGraphStore {
         &self.store
     }
@@ -385,11 +393,8 @@ impl GraphFramePlan {
         &self,
         concurrency: usize,
     ) -> Result<TaskFrame<GraphExecutionIntent>, GraphFrameError> {
-        let intent = self.compile_execution_intent()?;
-        Ok(super::task::constitute(
-            intent,
-            TaskFramePolicy::new(concurrency),
-        )?)
+        self.compile_execution_intent()?
+            .into_task_frame(concurrency)
     }
 
     pub fn compile_task_spec(&self, concurrency: usize) -> Result<TaskSpec, GraphFrameError> {

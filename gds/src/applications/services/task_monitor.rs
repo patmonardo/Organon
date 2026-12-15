@@ -10,6 +10,16 @@ const HISTORY: usize = 50;
 const EVENTS: usize = 48;
 const COMPONENTS: usize = 64;
 
+/// Preview and observation use the same limit and declaration indices.
+/// A partial graph would leave dangling prerequisite references.
+pub(super) fn component_plan(components: &[crate::task::ledger::TaskComponent]) -> Value {
+    json!({
+        "version": 1,
+        "componentCount": components.len(),
+        "components": (components.len() <= COMPONENTS).then_some(components),
+    })
+}
+
 /// Expose execution facts, excluding evaluator payloads, notes, evidence
 /// references, failure messages and call details.
 fn job(status: TaskJobStatus) -> Value {
@@ -41,16 +51,10 @@ fn job(status: TaskJobStatus) -> Value {
         "events": events,
     });
     // The compiled plan and measured stores outlive the rolling event window.
-    // A partial plan would leave dangling references, so large plans only
-    // expose their count.
     for entry in entries {
         match &entry.observation {
             ComponentPlan { components } => {
-                result["gdsl"] = json!({
-                    "version": 1,
-                    "componentCount": components.len(),
-                    "components": (components.len() <= COMPONENTS).then_some(components),
-                });
+                result["gdsl"] = component_plan(components);
             }
             GraphStore {
                 output,

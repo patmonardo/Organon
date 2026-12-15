@@ -192,6 +192,7 @@ impl Specification {
 }
 
 const ATTR_KIND: &str = "formdb.kind";
+const ATTR_LOGIC: &str = "form.logic";
 const ATTR_SCHEMA_REF: &str = "formdb.schema_ref";
 const ATTR_CYPHER_FACT_GRAPH: &str = "formdb.cypher.fact_graph";
 const ATTR_CYPHER_KNOWLEDGE_GRAPH: &str = "formdb.cypher.knowledge_graph";
@@ -556,9 +557,43 @@ impl ProgramSpec {
         }
     }
 
+    /// Name the SDSL that governs this whole Form, across all its ApplicationForms.
+    pub fn with_logic(mut self, name: impl Into<String>) -> Self {
+        self.gdsl.attributes.insert(ATTR_LOGIC.into(), name.into());
+        self
+    }
+
+    /// Resolve the GDSL selector to exactly one declared SDSL. Merely listing
+    /// an SDSL (even a single one) does not give it authority over a Form.
+    pub fn logic_binding(&self) -> Result<Option<LogicBinding>, ProgramSpecError> {
+        let Some(name) = self.gdsl.attributes.get(ATTR_LOGIC) else {
+            return Ok(None);
+        };
+        if name.trim().is_empty() {
+            return Err(ProgramSpecError::EmptyLogicTarget);
+        }
+        let mut candidates = self
+            .sdsl
+            .iter()
+            .enumerate()
+            .filter(|(_, spec)| &spec.name == name);
+        let Some((index, spec)) = candidates.next() else {
+            return Err(ProgramSpecError::UnknownLogicTarget(name.clone()));
+        };
+        if candidates.next().is_some() {
+            return Err(ProgramSpecError::AmbiguousLogicTarget(name.clone()));
+        }
+        Ok(Some(LogicBinding {
+            name: spec.name.clone(),
+            version: spec.version.clone(),
+            source_feature: ProgramFeatureId::Sdsl { index },
+        }))
+    }
+
     /// Compiles a deterministic execution plan by resolving selected application forms
     /// and appending their patterns after the base `form.morph.patterns` chain.
     pub fn compile_execution_plan(&self) -> Result<ProgramExecutionPlan, ProgramSpecError> {
+        self.logic_binding()?;
         let registry = ApplicationFormRegistry::new(self.application_forms.clone())?;
         registry.compile(&self.form.morph, &self.selected_forms)
     }
@@ -613,52 +648,65 @@ impl ProgramSpec {
     /// The program itself remains the GivenForm; these features are its articulated
     /// determinations for downstream compilation and mediation.
     pub fn define_features(&self) -> Result<ProgramFeatures, ProgramSpecError> {
-        let plan = self.compile_execution_plan()?;
+        let registry = ApplicationFormRegistry::new(self.application_forms.clone())?;
+        let selected = registry.select(&self.selected_forms)?;
         let mut features = Vec::new();
 
-        for form in &plan.selected_forms {
-            features.push(ProgramFeature::new(
-                ProgramFeatureKind::ApplicationForm,
-                form.clone(),
-                format!("application_form::{form}"),
+        for app in &selected {
+            features.push(ProgramFeature::declared(
+                ProgramFeatureId::ApplicationForm {
+                    name: app.name.clone(),
+                },
+                &app.name,
             ));
         }
 
-        for pattern in &plan.patterns {
-            features.push(ProgramFeature::new(
-                ProgramFeatureKind::OperatorPattern,
-                pattern.clone(),
-                format!("operator_pattern::{pattern}"),
+        for (id, pattern) in declared_patterns(&self.form.morph, &selected) {
+            features.push(ProgramFeature::declared(id, pattern));
+        }
+
+        for (index, dependency) in self.form.context.dependencies.iter().enumerate() {
+            features.push(ProgramFeature::declared(
+                ProgramFeatureId::ContextDependency { index },
+                dependency,
             ));
         }
 
-        for dependency in &self.form.context.dependencies {
-            features.push(ProgramFeature::new(
-                ProgramFeatureKind::Import,
-                dependency.clone(),
-                format!("context_dependency::{dependency}"),
+        for (index, condition) in self.form.context.conditions.iter().enumerate() {
+            features.push(ProgramFeature::declared(
+                ProgramFeatureId::ContextCondition { index },
+                condition,
             ));
         }
 
-        for condition in &self.form.context.conditions {
-            features.push(ProgramFeature::new(
-                ProgramFeatureKind::Condition,
-                condition.clone(),
-                format!("context_condition::{condition}"),
-            ));
-        }
-
-        features.push(ProgramFeature::new(
-            ProgramFeatureKind::SpecificationBinding,
-            self.gdsl.name.clone(),
-            format!("specification::{}", self.gdsl.name),
+        features.push(ProgramFeature::declared(
+            ProgramFeatureId::Gdsl,
+            &self.gdsl.name,
         ));
+        // These are declarations only. Selecting a governing logic is a separate decision.
+        for (index, spec) in self.sdsl.iter().enumerate() {
+            features.push(ProgramFeature::declared(
+                ProgramFeatureId::Sdsl { index },
+                &spec.name,
+            ));
+        }
 
-        Ok(ProgramFeatures::new(
-            self.gdsl.name.clone(),
-            plan.selected_forms,
+        Ok(ProgramFeatures {
+            program_name: self.gdsl.name.clone(),
+            selected_forms: selected.iter().map(|app| app.name.clone()).collect(),
             features,
-        ))
+            logic_binding: self.logic_binding()?,
+        })
+    }
+
+    /// Resolve a specification declaration against its owning GivenForm, retaining
+    /// the version and attributes even when two specifications have the same name.
+    pub fn specification_binding(&self, id: &ProgramFeatureId) -> Option<&Specification> {
+        match id {
+            ProgramFeatureId::Gdsl => Some(&self.gdsl),
+            ProgramFeatureId::Sdsl { index } => self.sdsl.get(*index),
+            _ => None,
+        }
     }
 
     /// Project the already-given program form into applied staging envelopes for each
@@ -675,29 +723,17 @@ impl ProgramSpec {
         appearance: Option<String>,
     ) -> Result<Vec<GivenFormEnvelope>, ProgramSpecError> {
         let registry = ApplicationFormRegistry::new(self.application_forms.clone())?;
-        let requested = if self.selected_forms.is_empty() {
-            registry.ordered_names.clone()
-        } else {
-            self.selected_forms.clone()
-        };
-
         let principle = self.form.as_principle();
-        let mut out = Vec::with_capacity(requested.len());
-
-        for name in requested {
-            let app = registry
-                .forms
-                .get(&name)
-                .cloned()
-                .ok_or_else(|| ProgramSpecError::UnknownApplicationForm(name.clone()))?;
-
-            out.push(GivenFormEnvelope::new(
-                principle.clone(),
-                PrincipledEffect::new(app, appearance.clone()),
-            ));
-        }
-
-        Ok(out)
+        Ok(registry
+            .select(&self.selected_forms)?
+            .into_iter()
+            .map(|app| {
+                GivenFormEnvelope::new(
+                    principle.clone(),
+                    PrincipledEffect::new(app.clone(), appearance.clone()),
+                )
+            })
+            .collect())
     }
 }
 
@@ -922,9 +958,35 @@ impl ProgramFeatureKind {
     }
 }
 
+/// Declaration address within one GivenForm. Indices are zero-based within
+/// the named list in the source, independent of selection and VM phase order.
+/// These are local addresses, not persistent identities across source edits.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "origin", rename_all = "snake_case")]
+pub enum ProgramFeatureId {
+    Gdsl,
+    Sdsl { index: usize },
+    ApplicationForm { name: String },
+    BasePattern { index: usize },
+    ApplicationPattern { name: String, index: usize },
+    ContextDependency { index: usize },
+    ContextCondition { index: usize },
+}
+
+impl ProgramFeatureId {
+    pub fn application(&self) -> Option<&str> {
+        match self {
+            Self::ApplicationForm { name } | Self::ApplicationPattern { name, .. } => Some(name),
+            _ => None,
+        }
+    }
+}
+
 /// Atomic program feature used by Dataset/DataFrame composition and compiler inputs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProgramFeature {
+    /// Standalone Shell and Dataset features may have no GivenForm address.
+    pub id: Option<ProgramFeatureId>,
     pub kind: ProgramFeatureKind,
     pub value: String,
     pub source: String,
@@ -933,11 +995,48 @@ pub struct ProgramFeature {
 impl ProgramFeature {
     pub fn new(kind: ProgramFeatureKind, value: String, source: String) -> Self {
         Self {
+            id: None,
             kind,
             value,
             source,
         }
     }
+
+    fn declared(id: ProgramFeatureId, value: &str) -> Self {
+        let (kind, source) = match &id {
+            ProgramFeatureId::Gdsl => (ProgramFeatureKind::SpecificationBinding, "specification"),
+            ProgramFeatureId::Sdsl { .. } => (ProgramFeatureKind::SpecificationBinding, "sdsl"),
+            ProgramFeatureId::ApplicationForm { .. } => {
+                (ProgramFeatureKind::ApplicationForm, "application_form")
+            }
+            ProgramFeatureId::BasePattern { .. } | ProgramFeatureId::ApplicationPattern { .. } => {
+                (ProgramFeatureKind::OperatorPattern, "operator_pattern")
+            }
+            ProgramFeatureId::ContextDependency { .. } => {
+                (ProgramFeatureKind::Import, "context_dependency")
+            }
+            ProgramFeatureId::ContextCondition { .. } => {
+                (ProgramFeatureKind::Condition, "context_condition")
+            }
+        };
+        Self {
+            id: Some(id),
+            kind,
+            value: value.to_owned(),
+            source: format!("{source}::{value}"),
+        }
+    }
+}
+
+/// The SDSL specification selected by GDSL's `form.logic` attribute.
+/// The address resolves to the full specification in the GivenForm's contract.
+/// Binding identifies the target language. It does not install an interpreter.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LogicBinding {
+    pub name: String,
+    pub version: Option<String>,
+    pub source_feature: ProgramFeatureId,
 }
 
 /// Feature-level definition of a Program; compiler artifacts must conform to this.
@@ -946,6 +1045,7 @@ pub struct ProgramFeatures {
     pub program_name: String,
     pub selected_forms: Vec<String>,
     pub features: Vec<ProgramFeature>,
+    pub logic_binding: Option<LogicBinding>,
 }
 
 impl ProgramFeatures {
@@ -958,13 +1058,24 @@ impl ProgramFeatures {
             program_name,
             selected_forms,
             features,
+            logic_binding: None,
         }
     }
 
-    pub fn opcodes(&self) -> Vec<String> {
+    pub fn by_id(&self, id: &ProgramFeatureId) -> Option<&ProgramFeature> {
+        self.features
+            .iter()
+            .find(|feature| feature.id.as_ref() == Some(id))
+    }
+
+    pub fn operators(&self) -> impl Iterator<Item = &ProgramFeature> {
         self.features
             .iter()
             .filter(|feature| feature.kind.is_operator_pattern())
+    }
+
+    pub fn opcodes(&self) -> Vec<String> {
+        self.operators()
             .map(|feature| feature.value.clone())
             .collect()
     }
@@ -1336,36 +1447,71 @@ impl ApplicationFormRegistry {
         base_morph: &Morph,
         selected_forms: &[String],
     ) -> Result<ProgramExecutionPlan, ProgramSpecError> {
-        let requested = if selected_forms.is_empty() {
-            self.ordered_names.clone()
-        } else {
-            selected_forms.to_vec()
-        };
-
-        let mut seen = HashSet::with_capacity(requested.len());
-        let mut selected = Vec::with_capacity(requested.len());
-        let mut patterns = base_morph.patterns.clone();
-
-        for form_name in requested {
-            if !seen.insert(form_name.clone()) {
-                return Err(ProgramSpecError::DuplicateFormSelection(form_name));
-            }
-
-            let form = self
-                .forms
-                .get(&form_name)
-                .ok_or_else(|| ProgramSpecError::UnknownApplicationForm(form_name.clone()))?;
-
-            selected.push(form_name);
-            patterns.extend(form.patterns.iter().cloned());
-        }
-
-        Ok(ProgramExecutionPlan::new(selected, patterns))
+        let selected = self.select(selected_forms)?;
+        let patterns = declared_patterns(base_morph, &selected)
+            .map(|(_, pattern)| pattern.to_owned())
+            .collect();
+        Ok(ProgramExecutionPlan::new(
+            selected.iter().map(|app| app.name.clone()).collect(),
+            patterns,
+        ))
     }
+
+    fn select(&self, names: &[String]) -> Result<Vec<&ApplicationForm>, ProgramSpecError> {
+        let names = if names.is_empty() {
+            &self.ordered_names
+        } else {
+            names
+        };
+        let mut seen = HashSet::with_capacity(names.len());
+        let mut selected = Vec::with_capacity(names.len());
+        for name in names {
+            if !seen.insert(name) {
+                return Err(ProgramSpecError::DuplicateFormSelection(name.clone()));
+            }
+            selected.push(
+                self.forms
+                    .get(name)
+                    .ok_or_else(|| ProgramSpecError::UnknownApplicationForm(name.clone()))?,
+            );
+        }
+        Ok(selected)
+    }
+}
+
+/// Keep the declaring Form and its local position until the caller explicitly
+/// projects the flat opcode list.
+fn declared_patterns<'a>(
+    base: &'a Morph,
+    selected: &'a [&'a ApplicationForm],
+) -> impl Iterator<Item = (ProgramFeatureId, &'a str)> {
+    let base_patterns = base
+        .patterns
+        .iter()
+        .enumerate()
+        .map(|(index, pattern)| (ProgramFeatureId::BasePattern { index }, pattern.as_str()));
+    let app_patterns = selected.iter().flat_map(|app| {
+        app.patterns
+            .iter()
+            .enumerate()
+            .map(move |(index, pattern)| {
+                (
+                    ProgramFeatureId::ApplicationPattern {
+                        name: app.name.clone(),
+                        index,
+                    },
+                    pattern.as_str(),
+                )
+            })
+    });
+    base_patterns.chain(app_patterns)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProgramSpecError {
+    EmptyLogicTarget,
+    UnknownLogicTarget(String),
+    AmbiguousLogicTarget(String),
     DuplicateApplicationForm(String),
     UnknownApplicationForm(String),
     DuplicateFormSelection(String),
@@ -1374,6 +1520,13 @@ pub enum ProgramSpecError {
 impl fmt::Display for ProgramSpecError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::EmptyLogicTarget => write!(f, "form.logic must name an SDSL"),
+            Self::UnknownLogicTarget(name) => {
+                write!(f, "form.logic names an undeclared SDSL: {name}")
+            }
+            Self::AmbiguousLogicTarget(name) => {
+                write!(f, "form.logic matches multiple SDSL declarations: {name}")
+            }
             Self::DuplicateApplicationForm(name) => {
                 write!(f, "duplicate application form registered: {name}")
             }
@@ -1601,6 +1754,54 @@ mod tests {
             feature.kind == ProgramFeatureKind::SpecificationBinding
                 && feature.value == "gdsl.analytics"
         }));
+    }
+
+    #[test]
+    fn declarations_have_local_identities_and_bind_each_specification_in_order() {
+        let mut program = ProgramSpec::from(sample_shape());
+        program.form.context.dependencies = vec!["shared".into(), "shared".into()];
+        program.form.context.conditions = vec!["shared".into()];
+        program.application_forms = vec![
+            app_form("first", "base.normalize"),
+            app_form("second", "base.normalize"),
+        ];
+        program.gdsl.name = "shared".into();
+        program.sdsl = vec![
+            Specification::new("shared".into(), Some("1".into()), HashMap::new()),
+            Specification::new("shared".into(), Some("2".into()), HashMap::new()),
+        ];
+
+        let features = program.define_features().unwrap();
+        let ids = features
+            .features
+            .iter()
+            .map(|feature| feature.id.as_ref().unwrap())
+            .collect::<HashSet<_>>();
+        assert_eq!(ids.len(), features.features.len());
+        assert_eq!(features, program.define_features().unwrap());
+        let bindings = features
+            .features
+            .iter()
+            .filter_map(|feature| program.specification_binding(feature.id.as_ref().unwrap()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            bindings,
+            [&program.gdsl, &program.sdsl[0], &program.sdsl[1]]
+        );
+        assert_eq!(features.opcodes(), vec!["base.normalize"; 3]);
+        assert_eq!(
+            program.compile().unwrap().into_execution_plan(),
+            program.compile_execution_plan().unwrap()
+        );
+
+        let mut reordered = program.clone();
+        reordered.selected_forms = vec!["second".into()];
+        reordered.application_forms[1].patterns[0] = "algo.wcc".into();
+        let changed = reordered.define_features().unwrap();
+        assert_eq!(
+            features.operators().last().unwrap().id,
+            changed.operators().last().unwrap().id
+        );
     }
 
     #[test]

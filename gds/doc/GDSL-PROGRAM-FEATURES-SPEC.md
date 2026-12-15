@@ -28,10 +28,11 @@ not a runtime instruction. It is a _semantic commitment_ authored at the GDSL
 level and compiled into Dataset artifacts, GDS algorithm invocations, and
 ontology image tables.
 
-Three fields define any feature:
+The Kernel represents a feature with these fields.
 
 | Field    | Meaning                                                                        |
 | -------- | ------------------------------------------------------------------------------ |
+| `id`     | Optional declaration address within a GivenForm. Standalone features may omit it. |
 | `kind`   | The epistemic role this feature plays in the knowledge program.                |
 | `value`  | The local name or computed label of this feature instance.                     |
 | `source` | The canonical GDSL phrase it was parsed from; preserved for provenance.        |
@@ -39,6 +40,36 @@ Three fields define any feature:
 Features are collected into `ProgramFeatures`, which is the compiler contract:
 the thing that Dataset/DataFrame composition must conform to, and the thing that
 the GDS kernel receives as a stable specification of what to execute.
+
+### Which Logic governs a Form?
+
+The GDSL specification can select one of the Form's SDSL declarations. In
+this TSJSON `program`, the Form selects MVC for the Contact application.
+
+```json
+{
+  "gdsl": { "name": "form.program", "attributes": { "form.logic": "MVC" } },
+  "sdsl": [{ "name": "MVC", "version": "1" }],
+  "morph": { "patterns": ["form.return"] },
+  "applicationForms": [{ "name": "Contact", "features": ["email: string"] }]
+}
+```
+
+The Rust equivalent of setting the selector is `program.with_logic("MVC")`.
+The Kernel checks for exactly one case-sensitive name match before execution.
+An empty selector, a missing target, or multiple matching versions fail this
+check. Omitting the selector leaves all SDSL declarations available without
+selecting any of them.
+
+The Agent can compare `proof.programFeatures.logicBinding` with
+`proof.programForm.linked_form.linkReport.logicBinding`. Each carries the
+name, version and `sourceFeature`. Its zero-based SDSL index points into
+`proof.programForm.contract.sdsl`. Both paths omit the binding when the
+selector is absent.
+
+The binding records the Form's chosen language. The existing VM still runs
+the declared patterns. MVC field validation and UI generation remain future
+work. Run `cargo run -p gds --example form_linking` to inspect the selection.
 
 ---
 

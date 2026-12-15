@@ -1,9 +1,7 @@
-//! The Form Server: it runs Forms and keeps their runs.
+//! The Form Server hosts evaluation, graph execution and managed runs.
 //!
-//! One run evaluates the Form, decides its GraphFrame plan, hands the
-//! constituted TaskFrame to the TaskDaemon and takes the return back (see
-//! `graph`), collects evidence, judges the return, and records the run so it
-//! can be inspected or controlled by id.
+//! Each AppFrame coordinates a single execution. The server owns the shared
+//! daemon and registry, judges the evidence and records the terminal report.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -14,8 +12,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::evaluation::{
-    appearance_from_input, FormContract, FormEvalError, FormEvalRequest, FormEvalResult,
-    FormEvaluator, FormPreEvalTrace, MonadicEvaluationSlot, MonadicEvaluationState,
+    FormContract, FormEvalError, FormEvalRequest, FormEvalResult, FormEvaluator, FormPreEvalTrace,
+    MonadicEvaluationSlot, MonadicEvaluationState,
 };
 use super::evidence::{
     DeferredFormEvidenceProvider, FormEvidenceCollectionRequest, FormEvidenceProvider,
@@ -23,9 +21,9 @@ use super::evidence::{
 use super::judgment::{
     form_return_contract, judge_operators, FormApplyPrint, FormEvalPrint, OrganicUnityReport,
 };
-use super::runtime::{prepare_bound_form, FormTaskJobReceipt, FormVmOperationReceipt};
+use super::runtime::{FormTaskJobReceipt, FormVmOperationReceipt, FormVmRuntimePreparation};
 use super::{
-    FormControlCommand, FormControlReceipt, FormLinkReport, FormRunId, FormRunRegistry,
+    AppFrame, FormControlCommand, FormControlReceipt, FormLinkReport, FormRunId, FormRunRegistry,
     FormRunRegistryError, FormRunReport, FormTerminalDisposition, FormVmEvidenceRef,
     FormVmLifecycle, FormVmOperation, InMemoryFormRunRegistry, ManagedFormRun, ProgramSpec,
 };
@@ -97,9 +95,36 @@ impl FormServer {
 
     /// Evaluate a Form without running it.
     pub fn evaluate(&self, program: ProgramSpec) -> Result<FormEvalResult, FormServerError> {
+        self.evaluate_with_appearance(program, None)
+    }
+
+    pub(super) fn evaluate_with_appearance(
+        &self,
+        program: ProgramSpec,
+        appearance: Option<String>,
+    ) -> Result<FormEvalResult, FormServerError> {
         self.evaluator
-            .evaluate(FormEvalRequest::new(program))
+            .evaluate_with_appearance(FormEvalRequest::new(program), appearance)
             .map_err(FormServerError::Evaluate)
+    }
+
+    /// Link and plan one Form without registering a run or submitting a job.
+    pub fn prepare(
+        &self,
+        request: FormRequest,
+        catalog: Arc<dyn GraphCatalog>,
+    ) -> Result<AppFrame<'_>, FormServerError> {
+        AppFrame::prepare(self, request, catalog, None)
+    }
+
+    /// Bind native Oculus workflows to this AppFrame's graph plan only.
+    pub fn prepare_with_oculus(
+        &self,
+        request: FormRequest,
+        catalog: Arc<dyn GraphCatalog>,
+        pipeline: OculusPipeline,
+    ) -> Result<AppFrame<'_>, FormServerError> {
+        AppFrame::prepare(self, request, catalog, Some(pipeline))
     }
 
     /// Run a Form once: evaluate, execute through the triad, judge, record.
@@ -108,8 +133,7 @@ impl FormServer {
         request: FormRequest,
         catalog: Arc<dyn GraphCatalog>,
     ) -> Result<FormPrint, FormServerError> {
-        self.run_bound(request, catalog, None)
-            .map(|(print, _)| print)
+        self.prepare(request, catalog)?.run()
     }
 
     /// Bind the host's Oculus workflows for this run only. The Form print
@@ -121,110 +145,39 @@ impl FormServer {
         catalog: Arc<dyn GraphCatalog>,
         pipeline: OculusPipeline,
     ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
-        self.run_bound(request, catalog, Some(pipeline))
+        self.prepare_with_oculus(request, catalog, pipeline)?
+            .run_with_dataset()
     }
 
-    fn run_bound(
+    pub(super) fn activate(
         &self,
-        request: FormRequest,
-        catalog: Arc<dyn GraphCatalog>,
-        oculus: Option<OculusPipeline>,
-    ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
-        let FormRequest {
-            program,
-            default_input,
-            op_inputs,
-            username,
-            execution_mode,
-        } = request;
+        eval: &FormEvalResult,
+    ) -> Result<TerminationFlag, FormServerError> {
+        let termination = TerminationFlag::running_true();
+        self.run_registry
+            .register_active(
+                ManagedFormRun::active(eval.linked_form_id.clone(), eval.vm_lifecycle.clone()),
+                termination.clone(),
+            )
+            .map_err(|error| {
+                FormServerError::Runtime(format!("run registry rejected active Form: {error:?}"))
+            })?;
+        Ok(termination)
+    }
 
-        let appearance = appearance_from_input(&default_input);
-        let eval = self
-            .evaluator
-            .evaluate_with_appearance(FormEvalRequest::new(program), appearance.clone())
-            .map_err(FormServerError::Evaluate)?;
-
+    pub(super) fn finish(
+        &self,
+        eval: FormEvalResult,
+        mut runtime_preparation: FormVmRuntimePreparation,
+    ) -> Result<FormPrint, FormServerError> {
         let mut vm_lifecycle = eval.vm_lifecycle;
         let linked_form = LinkedFormPrint {
             form_id: eval.linked_form_id,
             operations: eval.vm_operations,
             link_report: eval.link_report,
         };
-        vm_lifecycle
-            .begin_evaluation()
-            .map_err(|error| FormServerError::Evaluate(FormEvalError::Lifecycle(error)))?;
-
-        let mut runtime_preparation = prepare_bound_form(
-            &eval.executable,
-            &default_input,
-            &op_inputs,
-            execution_mode,
-            &username,
-            catalog.as_ref(),
-            oculus,
-        )
-        .map_err(FormServerError::Runtime)?;
-
-        let task_managed = runtime_preparation.task_submission().is_some();
-        let termination = TerminationFlag::running_true();
-        if task_managed {
-            self.run_registry
-                .register_active(
-                    ManagedFormRun::active(linked_form.form_id.clone(), vm_lifecycle.clone()),
-                    termination.clone(),
-                )
-                .map_err(|error| {
-                    FormServerError::Runtime(format!(
-                        "run registry rejected active Form: {error:?}"
-                    ))
-                })?;
-        }
-
-        // The Form Server hands its TaskFrame over and takes the return back
-        // as its own activity, through the same method as any GraphFrame plan.
-        let mut dataset = None;
-        let mut graph_return = None;
-        let task_job_receipt = match runtime_preparation.submit() {
-            Some(task_frame) => {
-                let returned = self
-                    .run_graph(task_frame, &username, catalog, termination)
-                    .map_err(|error| {
-                        FormServerError::Runtime(format!(
-                            "the TaskDaemon rejected the TaskFrame: {error}"
-                        ))
-                    })?;
-                let receipt = runtime_preparation.record_return(&returned).clone();
-                dataset = returned
-                    .receipt
-                    .output()
-                    .and_then(|run| run.dataset.clone());
-                graph_return = Some(returned);
-                Some(receipt)
-            }
-            None => None,
-        };
-        for receipt in &runtime_preparation.receipts {
-            vm_lifecycle.record_operation_mediation(
-                receipt.operation_sequence,
-                FormVmEvidenceRef::new(
-                    receipt.evidence_kind.clone(),
-                    receipt.evidence_reference.clone(),
-                ),
-            );
-        }
-        if let Some(name) = graph_return.and_then(|returned| returned.persisted_as) {
-            vm_lifecycle.add_evidence(FormVmEvidenceRef::new("graph_catalog_entry", name));
-        }
-        if let Some(receipt) = &task_job_receipt {
-            vm_lifecycle
-                .record_task_observation(
-                    receipt.job_id.clone(),
-                    receipt.state.clone(),
-                    receipt.calls.len(),
-                )
-                .map_err(|error| FormServerError::Evaluate(FormEvalError::Lifecycle(error)))?;
-        }
-
+        let task_job_receipt = runtime_preparation.take_job_receipt();
+        let task_managed = task_job_receipt.is_some();
         let apply = judge_operators(&eval.executable.operations, task_job_receipt.as_ref());
 
         let completion_evidence = [
@@ -366,7 +319,7 @@ impl FormServer {
             task_job_receipt,
             run_report,
         };
-        Ok((print, dataset))
+        Ok(print)
     }
 
     /// Run a Form for an agent inside a RootAgent's projection world.

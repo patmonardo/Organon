@@ -4,6 +4,7 @@
 //! these operations so the runtime never has to infer architectural meaning
 //! from an untyped string.
 
+use super::ProgramFeatureId;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +27,10 @@ pub struct FormVmOperation {
     pub sequence: u64,
     pub source_pattern: Option<String>,
     pub source_application: Option<String>,
+    /// The source declaration survives VM phase sorting. Implied operations
+    /// and older records have no declaration address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_feature: Option<ProgramFeatureId>,
     pub kind: FormVmOperationKind,
 }
 
@@ -40,6 +45,7 @@ impl FormVmOperation {
             sequence,
             source_pattern,
             source_application,
+            source_feature: None,
             kind,
         }
     }

@@ -535,6 +535,41 @@ and compilation, including a producer that fails to supply its return.
 The graph covers Shell calls. A plugin's internal proof or learning steps
 remain under its own control.
 
+### Slice 10 (2026-12-15) · AppFrame coordinates one Form
+
+The Kernel now has an [AppFrame](../src/form/app_frame.rs) for each
+prepared Form. The FormServer can host many such executions. It retains
+the registry, TaskDaemon and evidence provider across runs.
+
+| Call | Result |
+| --- | --- |
+| `server.evaluate(program)` | FormVM links a GivenForm and resolves its optional [LogicBinding](GDSL-PROGRAM-FEATURES-SPEC.md#which-logic-governs-a-form). |
+| `server.prepare(request, catalog)` | The server evaluates the request once. AppFrame prepares any graph work and exposes it for inspection. |
+| `frame.run()` | Consumes that AppFrame. The server judges the return, records the original run ID and returns a FormPrint. |
+
+`server.run(request, catalog)` combines preparation and execution.
+`prepare_with_oculus` binds the host workflows for this run. Use
+`frame.run_with_dataset()` to receive the native Dataset with the print.
+The existing `run_with_oculus` combines those steps.
+
+At `graphframe.determine`, AppFrame exposes the GraphFrame plan through
+`graph_intent()` and `task_frame()` returns `None` for a graph-only Form.
+At `taskframe.constitute`, GraphFrame turns that same intent into the program
+of a TaskFrame. The graph snapshot stays bound even if its catalog name
+changes while the caller inspects the plan. Dropping the frame before
+execution releases the plan without submitting a job or registering a run.
+For a Form without graph work, both accessors return `None`. The server
+still judges and records the Form.
+
+When a TaskFrame is submitted, AppFrame constructs the job before registering
+the active run and its cancellation flag. Both this path and direct
+`FormServer::run_graph` calls use the same job execution and graph publication
+code. The daemon's receipt comes back to AppFrame as evidence for the Form.
+
+Run `cargo run -p gds --example form_app_frame` to inspect Contact under MVC,
+then add a PageRank request to the same Form. The selected Logic is visible
+on both paths. MVC interpretation and a standing AppDaemon remain open.
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

@@ -1,14 +1,5 @@
-//! The Form Server's GraphFrame: graph work leaves and returns through it.
-//!
-//! The Form Server decides the plan, and its GraphFrame is itself. A
-//! GraphFrame plan compiles to a TaskFrame; `FormServer::run_graph` hands that
-//! TaskFrame to its TaskDaemon, where the Shell does the work of its seed and
-//! compute stages, and takes the return back as the Form Server's own
-//! activity. When the plan names an output graph, the Form Server writes the
-//! returned graph to its catalog; no TaskFrame stage writes the catalog.
-//!
-//! Forms and plans built directly on a `GraphFrame` share the same submission
-//! and publication path, including Forms with a bound Oculus pipeline.
+//! AppFrame and direct GraphFrame clients share one graph job execution path.
+//! The server publishes a named graph only after successful execution.
 
 use std::sync::Arc;
 
@@ -17,7 +8,7 @@ use crate::collections::graphframe::{GraphExecutionIntent, GraphStageEvaluator};
 use crate::shell::{ShellEvaluator, ShellRun};
 use crate::task::concurrency::TerminationFlag;
 use crate::task::frame::TaskFrame;
-use crate::task::job::{TaskJobReceipt, TaskJobState};
+use crate::task::job::{TaskJob, TaskJobReceipt, TaskJobState};
 use crate::task::spec::TaskSpecError;
 use crate::types::catalog::GraphCatalog;
 
@@ -42,9 +33,18 @@ impl FormServer {
         catalog: Arc<dyn GraphCatalog>,
         termination: TerminationFlag,
     ) -> Result<GraphReturn, TaskSpecError> {
-        let output_name = task_frame.program().persist_as().map(str::to_owned);
         let job = task_frame.into_job(owner)?;
-        let stages = GraphStageEvaluator::new(ShellEvaluator::new(owner));
+        Ok(self.run_graph_job(job, catalog, termination))
+    }
+
+    pub(super) fn run_graph_job(
+        &self,
+        job: TaskJob<GraphExecutionIntent>,
+        catalog: Arc<dyn GraphCatalog>,
+        termination: TerminationFlag,
+    ) -> GraphReturn {
+        let output_name = job.program().persist_as().map(str::to_owned);
+        let stages = GraphStageEvaluator::new(ShellEvaluator::new(job.owner()));
         let receipt = self.task_daemon().run(job, &stages, termination);
 
         let persisted_as = match (output_name, receipt.output()) {
@@ -54,10 +54,10 @@ impl FormServer {
             }
             _ => None,
         };
-        Ok(GraphReturn {
+        GraphReturn {
             receipt,
             persisted_as,
-        })
+        }
     }
 }
 

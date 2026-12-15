@@ -60,6 +60,77 @@ fn sample_program() -> ProgramSpec {
 }
 
 #[test]
+fn mvc_is_selected_by_the_form_and_survives_a_contract_round_trip() {
+    let server = FormServer::new();
+    let mut program = sample_program();
+    program.sdsl = vec![Specification::new(
+        "MVC".into(),
+        Some("1".into()),
+        HashMap::from([("model".into(), "Contact".into())]),
+    )];
+    let plain = server.evaluate(program.clone()).unwrap();
+    assert!(plain.link_report.logic_binding.is_none());
+    let legacy = serde_json::to_value(&plain.link_report).unwrap();
+    assert!(legacy.get("logicBinding").is_none());
+    assert_eq!(
+        serde_json::from_value::<FormLinkReport>(legacy).unwrap(),
+        plain.link_report
+    );
+
+    let program = program.with_logic("MVC");
+    let bound = server.evaluate(program.clone()).unwrap();
+    let target = bound.link_report.logic_binding.as_ref().unwrap();
+    let features = &bound.executable.features;
+    assert_eq!(features.logic_binding.as_ref(), Some(target));
+    assert_eq!(features.by_id(&target.source_feature).unwrap().value, "MVC");
+    assert_eq!(
+        program.specification_binding(&target.source_feature),
+        Some(&program.sdsl[0])
+    );
+    assert_eq!(bound.vm_operations, plain.vm_operations);
+    assert_ne!(bound.linked_form_id, plain.linked_form_id);
+    let contract: FormContract =
+        serde_json::from_value(serde_json::to_value(bound.contract).unwrap()).unwrap();
+    let replay = server.evaluate(contract.into_program_spec()).unwrap();
+    assert_eq!(replay.executable, bound.executable);
+}
+
+#[test]
+fn logic_requires_one_matching_sdsl_before_execution() {
+    let mut program = sample_program();
+    program.gdsl.name = "MVC".into();
+    program.application_forms[0].domain = "MVC".into();
+    let reject = |program: ProgramSpec, expected: ProgramSpecError| {
+        assert_eq!(program.compile_execution_plan().unwrap_err(), expected);
+        assert_eq!(program.compile().unwrap_err(), expected);
+        assert_eq!(
+            FormLinker::new().link(&program, None).unwrap_err(),
+            expected
+        );
+    };
+    reject(
+        program.clone().with_logic(" "),
+        ProgramSpecError::EmptyLogicTarget,
+    );
+    reject(
+        program.clone().with_logic("MVC"),
+        ProgramSpecError::UnknownLogicTarget("MVC".into()),
+    );
+    for version in ["1", "2"] {
+        program.sdsl.push(Specification::new(
+            "MVC".into(),
+            Some(version.into()),
+            HashMap::new(),
+        ));
+    }
+    assert!(program.logic_binding().unwrap().is_none());
+    reject(
+        program.with_logic("MVC"),
+        ProgramSpecError::AmbiguousLogicTarget("MVC".into()),
+    );
+}
+
+#[test]
 fn evaluator_preserves_organon_application_form_identity() {
     let program = ProgramSpec {
         form: FormShape::new(
@@ -138,6 +209,85 @@ fn round_trips_contract_to_program_spec() {
     let rebuilt = contract.into_program_spec();
 
     assert_eq!(program, rebuilt);
+}
+
+#[test]
+fn app_frame_binds_one_graph_snapshot_and_runs_the_inspected_task() {
+    let server = FormServer::new();
+    let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+    let store = Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap());
+    catalog.set("world", Arc::clone(&store));
+    let mut program = sample_program().with_logic("MVC");
+    program
+        .sdsl
+        .push(Specification::new("MVC".into(), None, HashMap::new()));
+    let mut request = FormRequest::new(program, "astra");
+    request.default_input = json!({"graphName": "world", "outputGraphName": "result"});
+
+    let frame = server.prepare(request, Arc::clone(&catalog)).unwrap();
+    let lifecycle = &frame.evaluation().vm_lifecycle;
+    assert_eq!(lifecycle.state, FormVmLifecycleState::ReadyForEvaluation);
+    let run_id = FormRunId::new(&lifecycle.run_id);
+    let binding = frame.logic_binding().unwrap().clone();
+    assert_eq!(binding.name, "MVC");
+    let intent = frame.graph_intent().unwrap();
+    assert!(std::ptr::eq(intent, frame.task_frame().unwrap().program()));
+    assert!(Arc::ptr_eq(intent.store(), &store));
+    assert_eq!(intent.persist_as(), Some("result"));
+    assert!(server.inspect_run(&run_id).is_none());
+    assert!(server.task_daemon().jobs().is_empty());
+    assert!(catalog.get("result").is_none());
+
+    // The name can disappear between inspection and execution. No second
+    // catalog lookup or fresh evaluation should be needed.
+    GraphCatalog::drop(catalog.as_ref(), &["world"], true).unwrap();
+    let print = frame.run().unwrap();
+    assert!(print.ok);
+    assert_eq!(print.run_report.run_id, run_id);
+    assert_eq!(print.linked_form.link_report.logic_binding, Some(binding));
+    assert_eq!(server.inspect_run_report(&run_id), Some(print.run_report));
+    let job = print.task_job_receipt.unwrap();
+    assert_eq!(job.owner, "astra");
+    assert_eq!(job.calls.len(), 1);
+    assert_eq!(server.task_daemon().jobs().len(), 1);
+    assert_eq!(job.persisted_graph.as_deref(), Some("result"));
+    assert!(catalog.get("result").is_some());
+}
+
+#[test]
+fn a_contact_app_frame_needs_no_graph_or_daemon_job() {
+    let server = FormServer::new();
+    let catalog: Arc<dyn GraphCatalog> = Arc::new(InMemoryGraphCatalog::new());
+    let mut program = sample_program().with_logic("MVC");
+    program
+        .sdsl
+        .push(Specification::new("MVC".into(), None, HashMap::new()));
+    program.form.morph.patterns = vec!["form.return".into()];
+    program.application_forms = vec![ApplicationForm::new(
+        "Contact".into(),
+        "contacts".into(),
+        vec!["email: string".into()],
+        vec![],
+        HashMap::new(),
+    )];
+    program.selected_forms = vec!["Contact".into()];
+    let request = FormRequest::new(program, "astra");
+    let abandoned = server
+        .prepare(request.clone(), Arc::clone(&catalog))
+        .unwrap();
+    let abandoned_id = FormRunId::new(&abandoned.evaluation().vm_lifecycle.run_id);
+    drop(abandoned);
+    assert!(server.inspect_run(&abandoned_id).is_none());
+
+    let frame = server.prepare(request, catalog).unwrap();
+    assert_eq!(frame.logic_binding().unwrap().name, "MVC");
+    assert!(frame.graph_intent().is_none() && frame.task_frame().is_none());
+    let print = frame.run().unwrap();
+    assert!(print.ok);
+    assert_eq!(print.eval.selected_forms, ["Contact"]);
+    assert!(print.task_job_receipt.is_none());
+    assert!(server.task_daemon().jobs().is_empty());
+    assert!(server.inspect_run(&print.run_report.run_id).is_some());
 }
 
 #[test]

@@ -363,13 +363,54 @@ fn parse_form_eval_hook_artifacts(request: &Value) -> Result<Value, String> {
     }))
 }
 
+/// Describe the prepared work without exporting component inputs, native
+/// bindings, or a run handle. The frame is dropped after this response.
+fn preview_form(frame: &crate::form::AppFrame<'_>, graph_name: &str) -> Value {
+    let eval = frame.evaluation();
+    let graph = frame.graph_intent().map(|intent| {
+        serde_json::json!({
+            "name": graph_name,
+            "nodes": intent.store().node_count(),
+            "links": intent.store().relationship_count(),
+        })
+    });
+    let task = frame.task_frame().map(|task| {
+        let intent = task.program();
+        let stages: Vec<_> = task
+            .workflow()
+            .frames()
+            .iter()
+            .map(|stage| stage.pipeline().to_string())
+            .collect();
+        serde_json::json!({
+            "graphName": graph_name,
+            "nodeCount": intent.store().node_count(),
+            "relationshipCount": intent.store().relationship_count(),
+            "outputGraphName": intent.persist_as(),
+            "stages": stages,
+            "outputs": task.return_contract().outputs(),
+            "gdsl": super::task_monitor::component_plan(&intent.component_plan()),
+        })
+    });
+    serde_json::json!({
+        "version": 1,
+        "operator": "form_server.prepare",
+        "linkedFormId": eval.linked_form_id,
+        "state": eval.vm_lifecycle.state,
+        "selectedForms": eval.plan.selected_forms,
+        "logicBinding": frame.logic_binding(),
+        "graph": graph,
+        "task": task,
+    })
+}
+
 fn handle_form_eval(request: &Value, daemon: &TaskDaemon) -> Value {
     let ctx = match parse_facade_context(request) {
         Ok(v) => v,
         Err(e) => return e,
     };
 
-    if ctx.op != "evaluate" {
+    if !matches!(ctx.op.as_str(), "evaluate" | "preview") {
         return err(
             &ctx.op,
             "UNSUPPORTED_OP",
@@ -384,6 +425,9 @@ fn handle_form_eval(request: &Value, daemon: &TaskDaemon) -> Value {
         .filter(|s| !s.is_empty())
     {
         Some(name) => name.to_string(),
+        // A graph-free AppFrame needs no catalog name. Preparation itself
+        // rejects a missing name if the Form requests graph work.
+        None if ctx.op == "preview" && request.get("graphName").is_none() => String::new(),
         None => return err(&ctx.op, "INVALID_REQUEST", "graphName missing or empty"),
     };
 
@@ -439,10 +483,21 @@ fn handle_form_eval(request: &Value, daemon: &TaskDaemon) -> Value {
         Err(message) => return err(&ctx.op, "INVALID_REQUEST", message),
     };
 
-    let print = match FormServer::new()
-        .with_task_daemon(daemon.clone())
-        .run(form_request, ctx.catalog.clone())
-    {
+    let server = FormServer::new().with_task_daemon(daemon.clone());
+    let frame = match server.prepare(form_request, ctx.catalog.clone()) {
+        Ok(frame) => frame,
+        Err(error) => {
+            return err(
+                &ctx.op,
+                "FORM_PROGRAM_ERROR",
+                format!("Form Program {} failed: {error}", ctx.op),
+            )
+        }
+    };
+    if ctx.op == "preview" {
+        return ok(&ctx.op, preview_form(&frame, &graph_name));
+    }
+    let print = match frame.run() {
         Ok(result) => result,
         Err(error) => {
             return err(
@@ -768,6 +823,187 @@ mod tests {
             .and_then(|v| v.as_array())
             .unwrap();
         assert_eq!(dropped.len(), 2);
+    }
+
+    #[test]
+    fn preview_matches_the_job_plan_without_starting_or_publishing_work() {
+        seed_form_graph("preview-source");
+        let daemon = TaskDaemon::new();
+        let invoke = |request: &Value| {
+            serde_json::from_str::<Value>(&invoke_with_daemon(request.to_string(), &daemon))
+                .unwrap()
+        };
+        let mut request = serde_json::json!({
+            "facade": "form_eval", "op": "preview",
+            "user": { "username": "alice", "isAdmin": true }, "databaseId": "db1",
+            "graphName": "preview-source", "outputGraphName": "preview-result",
+            "program": {
+                "gdsl": {"name": "form.program", "attributes": {"form.logic": "MVC"}},
+                "sdsl": [{"name": "MVC"}],
+                "morph": {"patterns": ["algo.pagerank"]}
+            },
+            "mode": "mutate",
+            "opInputs": { "pagerank": { "mutateProperty": "never-export-this" } }
+        });
+        let preview = invoke(&request);
+        assert_eq!(preview["ok"], true, "{preview}");
+        let plan = &preview["data"];
+        assert_eq!(plan["state"], "ready_for_evaluation");
+        assert_eq!(plan["logicBinding"]["name"], "MVC");
+        assert_eq!(plan["task"]["outputGraphName"], "preview-result");
+        assert_eq!(
+            plan["task"]["gdsl"]["components"][0]["component"],
+            "pagerank"
+        );
+        assert!(!preview.to_string().contains("never-export-this"));
+        assert_eq!(invoke(&request), preview);
+        assert!(daemon.jobs().is_empty());
+        let catalog = test_catalog("alice", true, "db1");
+        assert!(catalog.get("preview-result").is_none());
+
+        request["op"] = "evaluate".into();
+        let evaluated = invoke(&request);
+        let form = &evaluated["data"]["proof"]["programForm"];
+        assert_eq!(form["linked_form"]["formId"], plan["linkedFormId"]);
+        assert_eq!(form["task_job_receipt"]["state"], "succeeded");
+        assert!(catalog.get("preview-result").is_some());
+        let jobs = invoke(&serde_json::json!({"op": "task.snapshot"}));
+        assert_eq!(jobs["data"]["jobs"][0]["gdsl"], plan["task"]["gdsl"]);
+    }
+
+    #[test]
+    fn preview_reports_producer_first_with_original_declaration_indices() {
+        seed_form_graph("preview-training");
+        let daemon = TaskDaemon::new();
+        let request = serde_json::json!({
+            "facade": "form_eval", "op": "preview",
+            "user": {"username": "alice", "isAdmin": true}, "databaseId": "db1",
+            "graphName": "preview-training",
+            "program": { "morph": { "patterns": [
+                "procedure.node_classification.predict",
+                "procedure.node_classification.train"
+            ] } },
+            "opInputs": {
+                "node_classification.train": {"pipeline": "clusters", "modelName": "groups"},
+                "node_classification.predict": {"modelName": "groups"}
+            }
+        });
+        let response: Value =
+            serde_json::from_str(&invoke_with_daemon(request.to_string(), &daemon)).unwrap();
+        assert_eq!(response["ok"], true, "{response}");
+        let calls = &response["data"]["task"]["gdsl"]["components"];
+        assert_eq!(calls[0]["index"], 1);
+        assert_eq!(calls[0]["intension"], "synthetic");
+        assert_eq!(calls[1]["index"], 0);
+        assert_eq!(calls[1]["requires"], serde_json::json!([1]));
+        assert!(daemon.jobs().is_empty());
+    }
+
+    #[test]
+    fn preview_allows_a_graph_free_form_and_refuses_unresolved_work() {
+        let daemon = TaskDaemon::new();
+        let mut request = serde_json::json!({
+            "facade": "form_eval", "op": "preview",
+            "user": {"username": "astra"}, "databaseId": "db1",
+            "givenForm": {
+                "morph": {"patterns": ["form.return"]},
+                "applicationForms": [{"name": "Contact"}]
+            }
+        });
+        let invoke = |request: &Value| {
+            serde_json::from_str::<Value>(&invoke_with_daemon(request.to_string(), &daemon))
+                .unwrap()
+        };
+        let plain = invoke(&request);
+        assert_eq!(
+            plain["data"]["selectedForms"],
+            serde_json::json!(["Contact"])
+        );
+        assert_eq!(plain["data"].get("task"), Some(&Value::Null));
+        assert_eq!(plain["data"].get("graph"), Some(&Value::Null));
+        request["givenForm"]["morph"]["patterns"] = serde_json::json!(["algo.pagerank"]);
+        assert_eq!(invoke(&request)["error"]["code"], "FORM_PROGRAM_ERROR");
+        request["graphName"] = "missing-preview-input".into();
+        assert_eq!(invoke(&request)["error"]["code"], "FORM_PROGRAM_ERROR");
+        assert!(daemon.jobs().is_empty());
+    }
+
+    #[test]
+    fn determining_a_graph_does_not_announce_or_run_a_compute_stage() {
+        seed_form_graph("inspect-only");
+        let daemon = TaskDaemon::new();
+        let mut request = serde_json::json!({
+            "facade": "form_eval", "op": "preview",
+            "user": { "username": "alice", "isAdmin": true }, "databaseId": "db1",
+            "graphName": "inspect-only",
+            "program": {"morph": {"patterns": ["graphframe.determine", "form.return"]}}
+        });
+        let invoke = |request: &Value| {
+            serde_json::from_str::<Value>(&invoke_with_daemon(request.to_string(), &daemon))
+                .unwrap()
+        };
+        let preview = invoke(&request);
+        assert_eq!(preview["data"]["graph"]["name"], "inspect-only");
+        assert_eq!(preview["data"].get("task"), Some(&Value::Null));
+        request["op"] = "evaluate".into();
+        let result = invoke(&request);
+        let report = &result["data"]["proof"]["programForm"]["run_report"];
+        assert_eq!(report["graphPlans"].as_array().unwrap().len(), 1);
+        assert_eq!(report["taskFrames"], serde_json::json!([]));
+        assert_eq!(report["terminalDisposition"], "succeeded");
+        assert!(daemon.jobs().is_empty());
+    }
+
+    #[test]
+    fn mvc_binding_reaches_both_program_features_and_the_executed_form() {
+        seed_form_graph("mvc-form");
+        let mut request = serde_json::json!({
+            "facade": "form_eval", "op": "evaluate",
+            "user": { "username": "alice", "isAdmin": true },
+            "databaseId": "db1", "graphName": "mvc-form",
+            "givenForm": {
+                "gdsl": { "name": "form.program", "attributes": { "form.logic": "MVC" } },
+                "sdsl": [{ "name": "Other" }, { "name": "MVC", "version": "1" }],
+                "morph": { "patterns": ["algo.pagerank"] },
+                "applicationForms": [{ "name": "MVC", "patterns": ["algo.pagerank"] }]
+            }
+        });
+        let run =
+            |request: &Value| serde_json::from_str::<Value>(&invoke(request.to_string())).unwrap();
+        let response = run(&request);
+        assert_eq!(response["ok"], true, "{response}");
+        let proof = &response["data"]["proof"];
+        let binding = serde_json::json!({
+            "name": "MVC", "version": "1", "sourceFeature": {"origin": "sdsl", "index": 1}
+        });
+        assert_eq!(proof["programFeatures"]["logicBinding"], binding);
+        let form = &proof["programForm"];
+        assert_eq!(form["linked_form"]["linkReport"]["logicBinding"], binding);
+        assert_eq!(form["contract"]["sdsl"][1]["name"], "MVC");
+        assert_eq!(form["task_job_receipt"]["state"], "succeeded");
+        assert_eq!(
+            form["task_job_receipt"]["calls"].as_array().unwrap().len(),
+            2
+        );
+        // The identically named SDSL and the base pattern belong to the program.
+        let app = &proof["formCapabilities"]["applicationForms"][0];
+        assert_eq!(app["resolvedProgramFeatures"].as_array().unwrap().len(), 2);
+
+        request["givenForm"]["sdsl"] = serde_json::json!([]);
+        let refused = run(&request);
+        assert_eq!(refused["ok"], false);
+        assert_eq!(refused["error"]["code"], "FORM_PROGRAM_ERROR");
+        assert!(refused["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("undeclared SDSL"));
+        request["givenForm"]["sdsl"] = serde_json::json!({"name":"MVC"});
+        let invalid = run(&request);
+        assert_eq!(invalid["error"]["code"], "INVALID_REQUEST");
+        assert!(invalid["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("invalid program.sdsl"));
     }
 
     #[test]

@@ -9,7 +9,8 @@ import {
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import { formContext, type FormReflection } from '@organon/model/sdsl/form-reflection';
-import { openFormResponse } from '@controller/forms';
+import { openFormResponse, referralContext } from '@controller/forms';
+import type { ContactReferrals, ReferralRun } from '@model/forms';
 
 function Coordinate({ label, value }: { label: string; value: string }) {
   return (
@@ -20,12 +21,58 @@ function Coordinate({ label, value }: { label: string; value: string }) {
   );
 }
 
+function ReferralEvidence({ run }: { run: ReferralRun }) {
+  const { preview, form, scores } = run;
+  const task = preview.task;
+  const judgment = form.run_report.returnJudgment;
+  const maximum = Math.max(...(scores ?? []).map(row => row.score), Number.EPSILON);
+  if (!task) return null;
+  const mode = task.gdsl.components?.[0]?.mode;
+  return (
+    <section aria-label="Contact referrals" className={clsx('grid gap-6 rounded-xl border border-slate-200 p-5',
+      scores && 'lg:grid-cols-2')}>
+      <div>
+        <h2 className="font-semibold">Who receives the most influential referrals?</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          GraphFrame selected {task.nodeCount} synthetic contacts and {task.relationshipCount} directed referrals.
+        </p>
+        <p className="mt-3 text-sm">
+          TaskFrame ran the {task.stages.length}-stage PageRank plan{mode && ' in ' + mode + ' mode'}.
+          {' '}The job {form.task_job_receipt?.state}.
+        </p>
+        {judgment?.satisfied && <p className="mt-3 text-sm text-teal-800">
+          AppFrame received the job receipt. No named output was requested, and the Form accepted the return.
+        </p>}
+        {judgment?.missingEvidenceKinds.includes('dataset_artifact') && <p className="mt-3 text-sm text-amber-900">
+          The job receipt confirmed a named graph. The Form also required a Dataset artifact, so AppFrame
+          returned a failed evaluation.
+        </p>}
+      </div>
+      {scores && <figure>
+        <figcaption className="mb-3 text-sm font-medium">PageRank read from {task.outputGraphName}</figcaption>
+        <ol className="space-y-2 text-sm">
+          {scores.map(({ name, score }) => (
+            <li key={name} className="grid grid-cols-[3rem_1fr_3.5rem] items-center gap-3">
+              <span>{name}</span>
+              <div className="h-2 rounded-full bg-slate-100" aria-hidden="true">
+                <div className="h-full rounded-full bg-teal-600" style={{ width: score / maximum * 100 + '%' }} />
+              </div>
+              <span className="text-right tabular-nums">{score.toFixed(3)}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>}
+    </section>
+  );
+}
+
 function PrincipleAndEffect({ form }: { form: FormReflection }) {
   const [index, setIndex] = useState(0);
   const forms = form.pre_eval.given_forms;
   const effect = forms[index];
   const application = form.contract.application_forms.find(item => item.name === effect?.application_form);
   const { shape, context, morph } = form.contract.form;
+  const logic = form.linked_form?.linkReport.logicBinding;
   const optional = new Set(shape.optional_fields);
   const names = new Set([...shape.required_fields, ...optional, ...Object.keys(shape.type_constraints)]);
   const fields = Array.from(names, name => {
@@ -51,7 +98,9 @@ function PrincipleAndEffect({ form }: { form: FormReflection }) {
           <h3 className="flex items-center gap-2 font-semibold text-blue-800">
             <CubeIcon className="h-5 w-5" />PureForm
           </h3>
-          <p className="mt-1 text-xs text-slate-500">GDSL principle · {form.contract.gdsl.name}</p>
+          <p className="mt-1 text-xs text-slate-500">GDSL principle · {form.contract.gdsl.name}
+            {logic && ' · ' + logic.name + (logic.version ? ' ' + logic.version : '')}
+          </p>
           <dl className="mt-3 divide-y divide-slate-100">
             <Coordinate label="Shape" value={fields.join(', ') || 'No fields declared'} />
             <Coordinate label="Context" value={context.runtime_strategy} />
@@ -138,12 +187,18 @@ function RunEvidence({ form }: { form: FormReflection }) {
   );
 }
 
-export function FormsView({ example, reading }: { example: FormReflection; reading?: ReturnType<typeof doctrineReading> }) {
+export function FormsView({ example, reading, study }: {
+  example: FormReflection;
+  reading?: ReturnType<typeof doctrineReading>;
+  study?: ContactReferrals;
+}) {
+  const [selection, setSelection] = useState<keyof ContactReferrals | 'original'>('original');
   const [local, setLocal] = useState<{ form: FormReflection; name: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [json, setJson] = useState('');
-  const form = local?.form ?? example;
+  const run = !local && selection !== 'original' ? study?.[selection] : undefined;
+  const form = local?.form ?? run?.form ?? example;
   const { graph, run_report: report } = form;
   const disposition = report.terminalDisposition;
   async function open(file: File) {
@@ -169,7 +224,8 @@ export function FormsView({ example, reading }: { example: FormReflection; readi
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {reading && <DoctrineHelp reading={reading} />}
           <button type="button" aria-pressed={!!json} className="flex items-center gap-1.5 text-blue-700 hover:underline"
-            onClick={() => setJson(json ? '' : JSON.stringify(formContext(form, local ? 'file' : 'example'), null, 2))}>
+            onClick={() => setJson(json ? '' : JSON.stringify(
+              run ? referralContext(run) : formContext(form, local ? 'file' : 'example'), null, 2))}>
             <CodeBracketIcon className="w-4" />{json ? 'Form view' : 'Agent context'}
           </button>
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 hover:bg-slate-50 focus-within:ring-2">
@@ -183,6 +239,13 @@ export function FormsView({ example, reading }: { example: FormReflection; readi
           </label>
         </div>
       </header>
+      {study && !local && <div role="group" aria-label="Recorded runs" className="flex flex-wrap gap-2 text-sm">
+        {([['original', 'PageRank'], ['ephemeral', 'Contact · In memory'], ['published', 'Contact · Named graph']] as const)
+          .map(([id, label]) => <button key={id} type="button" disabled={busy} aria-pressed={selection === id}
+            className={clsx('rounded-lg px-3 py-2 font-medium', selection === id
+              ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}
+            onClick={() => { setSelection(id); setJson(''); setError(''); }}>{label}</button>)}
+      </div>}
       {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{error}</p>}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5">
         <div className="flex min-w-0 items-center gap-3">
@@ -212,6 +275,7 @@ export function FormsView({ example, reading }: { example: FormReflection; readi
         </a>
         <pre className="max-h-[60vh] overflow-auto rounded-xl bg-slate-900 p-5 text-xs leading-5 text-slate-100">{json}</pre>
       </section> : <>
+        {run && <ReferralEvidence run={run} />}
         <PrincipleAndEffect key={report.runId} form={form} />
         <RunEvidence form={form} />
       </>}

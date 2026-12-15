@@ -31,7 +31,8 @@ impl FormCapabilitySource for InMemoryDatasetCapabilitySource {
                     .features
                     .iter()
                     .filter(|feature| {
-                        feature.value == form.name || form.patterns.contains(&feature.value)
+                        feature.id.as_ref().and_then(|id| id.application())
+                            == Some(form.name.as_str())
                     })
                     .map(ProgramFeatureCapability::from)
                     .collect();

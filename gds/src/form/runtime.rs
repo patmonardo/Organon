@@ -1,11 +1,6 @@
-//! The Form's runtime: the Form Server decides the plan, TaskFrame constitutes
-//! it, and the Form Server takes the return back.
-//!
-//! Each linked FormVM operation is prepared here. `DetermineGraph` turns the
-//! Form's runnable operators into a GraphFrame plan on the named graph and
-//! compiles it to its TaskFrame, `ConstituteTask` reads that TaskFrame, and
-//! `ExecuteTask` plans its submission. `FormServer::run` then hands the
-//! TaskFrame to `FormServer::run_graph` and records the return here.
+//! Prepare a linked Form for AppFrame. GraphFrame determines the plan on
+//! the selected graph. Only ConstituteTask requests a TaskFrame. Submission and the
+//! return are recorded against the same FormVM operations.
 
 use std::collections::HashMap;
 
@@ -43,6 +38,8 @@ pub struct FormVmOperationReceipt {
 }
 
 pub struct FormVmRuntimePreparation {
+    // Moved into the TaskFrame on constitution. A graph-only Form keeps it here.
+    graph_intent: Option<GraphExecutionIntent>,
     task_frame: Option<TaskFrame<GraphExecutionIntent>>,
     evidence_expectation: Option<FormRuntimeEvidenceExpectation>,
     task_submission: Option<FormTaskSubmissionPlan>,
@@ -51,6 +48,12 @@ pub struct FormVmRuntimePreparation {
 }
 
 impl FormVmRuntimePreparation {
+    pub fn graph_intent(&self) -> Option<&GraphExecutionIntent> {
+        self.graph_intent
+            .as_ref()
+            .or_else(|| self.task_frame().map(TaskFrame::program))
+    }
+
     /// The TaskFrame the Form's plan compiled to, until it is submitted.
     pub fn task_frame(&self) -> Option<&TaskFrame<GraphExecutionIntent>> {
         self.task_frame.as_ref()
@@ -62,6 +65,10 @@ impl FormVmRuntimePreparation {
 
     pub fn task_job_receipt(&self) -> Option<&FormTaskJobReceipt> {
         self.task_job_receipt.as_ref()
+    }
+
+    pub(super) fn take_job_receipt(&mut self) -> Option<FormTaskJobReceipt> {
+        self.task_job_receipt.take()
     }
 
     pub fn evidence_expectation(&self) -> Option<&FormRuntimeEvidenceExpectation> {
@@ -175,8 +182,7 @@ pub struct FormTaskSubmissionPlan {
     pub submitted: bool,
 }
 
-/// The Form Server decides the plan: the Form's runnable operators, in order,
-/// become a GraphFrame plan on the named graph, compiled to its TaskFrame.
+/// Determine the graph and compile its operators without constituting a task.
 fn plan_form(
     executable: &LinkedExecutableForm,
     graph_name: &str,
@@ -185,7 +191,7 @@ fn plan_form(
     execution_mode: ExecutionMode,
     catalog: &dyn GraphCatalog,
     oculus: Option<OculusPipeline>,
-) -> Result<TaskFrame<GraphExecutionIntent>, String> {
+) -> Result<GraphExecutionIntent, String> {
     let store = catalog
         .get(graph_name)
         .ok_or_else(|| format!("graph `{graph_name}` was not found for FormVM"))?;
@@ -243,13 +249,7 @@ fn plan_form(
     {
         plan = plan.persist_as(name);
     }
-    let concurrency = default_input
-        .get("concurrency")
-        .and_then(Value::as_u64)
-        .and_then(|value| usize::try_from(value).ok())
-        .unwrap_or(1)
-        .max(1);
-    plan.compile_task_frame(concurrency)
+    plan.compile_execution_intent()
         .map_err(|error| format!("GraphFrame plan compilation failed: {error}"))
 }
 
@@ -281,6 +281,7 @@ pub(super) fn prepare_bound_form(
     catalog: &dyn GraphCatalog,
     mut oculus: Option<OculusPipeline>,
 ) -> Result<FormVmRuntimePreparation, String> {
+    let mut graph_intent = None;
     let mut task_frame: Option<TaskFrame<GraphExecutionIntent>> = None;
     let mut evidence_expectation = None;
     let mut task_submission = None;
@@ -306,15 +307,20 @@ pub(super) fn prepare_bound_form(
             }
             FormVmOperationKind::DetermineGraph { binding } => {
                 let graph_name = graph_name(default_input)?;
-                let planned = plan_form(
-                    executable,
-                    graph_name,
-                    default_input,
-                    op_inputs,
-                    execution_mode,
-                    catalog,
-                    oculus.take(),
-                )?;
+                // Multiple ApplicationForms can name the same determination.
+                // Resolve the catalog and bind any Oculus pipeline just once.
+                let planned = match &mut graph_intent {
+                    Some(intent) => intent,
+                    None => graph_intent.insert(plan_form(
+                        executable,
+                        graph_name,
+                        default_input,
+                        op_inputs,
+                        execution_mode,
+                        catalog,
+                        oculus.take(),
+                    )?),
+                };
                 receipts.push(receipt(
                     operation.sequence,
                     "determine_graph",
@@ -332,9 +338,19 @@ pub(super) fn prepare_bound_form(
                     .to_string(),
                     expected_outputs: return_contract.outputs().to_vec(),
                 });
-                task_frame = Some(planned);
             }
             FormVmOperationKind::ConstituteTask { binding } => {
+                if let Some(intent) = graph_intent.take() {
+                    let concurrency = default_input
+                        .get("concurrency")
+                        .and_then(Value::as_u64)
+                        .and_then(|value| usize::try_from(value).ok())
+                        .unwrap_or(1)
+                        .max(1);
+                    task_frame = Some(intent.into_task_frame(concurrency).map_err(|error| {
+                        format!("GraphFrame task constitution failed: {error}")
+                    })?);
+                }
                 let planned = task_frame.as_ref().ok_or_else(|| {
                     "TaskFrame constitution requires a prior GraphFrame plan".to_string()
                 })?;
@@ -407,6 +423,7 @@ pub(super) fn prepare_bound_form(
     }
 
     Ok(FormVmRuntimePreparation {
+        graph_intent,
         task_frame,
         evidence_expectation,
         task_submission,

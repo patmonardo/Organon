@@ -74,24 +74,25 @@ fn store_sample(store: &DefaultGraphStore, output: bool) -> TaskObservation {
     }
 }
 
-/// Read the compiled graph without exporting its inputs or plugin bindings.
-fn component_plan(intent: &GraphExecutionIntent) -> TaskObservation {
-    let graph = intent.pipeline_graph();
-    let components = graph
-        .execution_order()
-        .iter()
-        .map(|&index| {
-            let call = &intent.program().calls()[index];
-            TaskComponent {
-                index,
-                component: call.component().name().into(),
-                mode: call.mode().as_str().into(),
-                intension: call.component().intension().map(|i| i.as_str().into()),
-                requires: graph.dependencies().above(&index).copied().collect(),
-            }
-        })
-        .collect();
-    TaskObservation::ComponentPlan { components }
+impl GraphExecutionIntent {
+    /// Read the compiled graph without exporting its inputs or plugin bindings.
+    pub(crate) fn component_plan(&self) -> Vec<TaskComponent> {
+        let graph = self.pipeline_graph();
+        graph
+            .execution_order()
+            .iter()
+            .map(|&index| {
+                let call = &self.program().calls()[index];
+                TaskComponent {
+                    index,
+                    component: call.component().name().into(),
+                    mode: call.mode().as_str().into(),
+                    intension: call.component().intension().map(|i| i.as_str().into()),
+                    requires: graph.dependencies().above(&index).copied().collect(),
+                }
+            })
+            .collect()
+    }
 }
 
 impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
@@ -115,7 +116,9 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
             });
             let outcome = match name.as_str() {
                 SEED_STAGE => self.seed(intent).map(|()| {
-                    context.observe(component_plan(intent));
+                    context.observe(TaskObservation::ComponentPlan {
+                        components: intent.component_plan(),
+                    });
                     context.observe(store_sample(intent.store(), false));
                 }),
                 COMPUTE_STAGE => self

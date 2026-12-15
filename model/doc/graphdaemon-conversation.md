@@ -6,59 +6,75 @@ same evidence and tell exactly what the Kernel has established.
 
 ## Review decision
 
-Give the Agent **one application conversation**. Start by extracting
-**AppFrame**, the controller of one application run, inside the existing
-Form Server. **AppDaemon (AppD)** is the proposed service that could later
-keep that conversation alive across runs. There is no AppD today.
+Give the Agent **one application conversation**. The Kernel now creates
+one [AppFrame](../../gds/src/form/app_frame.rs) for each prepared Form.
+A standing **AppDaemon (AppD)** remains a proposal.
 
-In the proposed root triad `GraphFrame : TaskFrame :: AppFrame`,
-AppFrame coordinates the graph a Form works on and the task that runs
-against it. A reusable AppFrame could eventually be stored as a Form in
-FormDB. Each invocation would still have its own VM lifecycle and run ID.
+## What the Kernel already does
 
-The first change would be internal to the Kernel. Keep the Form Server
-entry points and the working Jobs monitor during the extraction. Once AppD
-can serve the same observations, the Agent and the Dashboard can address
-AppD exclusively. GraphDaemon and TaskDaemon would remain identifiable
-sources of answers without becoming separate clients the Agent must manage.
+The root triad `GraphFrame : TaskFrame :: AppFrame` has a concrete test.
+[FormServer](../../gds/src/form/service.rs) prepares the Form once.
+AppFrame lets a Rust caller inspect the selected Logic, the graph snapshot,
+and any task that would run on it. GraphFrame can determine a graph alone.
+When the Form calls for a task, GraphFrame moves that same intent into the
+TaskFrame as its program. The [Contact example](../../gds/examples/form_app_frame.rs)
+shows both a Form with no graph work and one with a PageRank request.
 
-## Where the controller already exists in parts
-
-The concrete handoff is `ReadyForEvaluation`. The [Form VM](../../gds/src/form/vm.rs)
-has linked the program, projected the Given Forms, articulated the Features
-and prepared the operations. The [evaluator](../../gds/src/form/evaluation.rs)
-returns the executable, contract and lifecycle. At this point a Form is
-ready. No job has been admitted.
-
-| Current responsibility | Proposed placement |
+| Responsibility | Owner |
 | --- | --- |
-| [FormServer::run and run_in_session](../../gds/src/form/service.rs) accept input, select the session and coordinate execution. | Keep the public methods, session, catalog access, run registry and evidence provider on the server. Delegate the sequence of work for one run to AppFrame. |
-| [FormVmLifecycle](../../gds/src/form/vm.rs) validates transitions and records evidence. | Keep the transition rules and the one existing run ID. AppFrame supplies observations and requests transitions on that lifecycle. |
-| [prepare_linked_form and plan_form](../../gds/src/form/runtime.rs) turn linked operations into a graph plan, TaskFrame and evidence expectation. | AppFrame coordinates the existing preparation functions. GraphFrame still determines the graph work. TaskFrame still specifies the objective, workflow and required return. |
-| [FormServer::run_graph](../../gds/src/form/graph.rs) submits a TaskFrame and publishes a named graph on job success. | Share this execution path between AppFrame and direct GraphFrame callers. Preserve the current publication rule and its timing during extraction. |
-| [Operator judgment](../../gds/src/form/judgment.rs), evidence collection and return judgment complete the run. | AppFrame brings the receipt and evidence back to the existing judgment functions, completes the lifecycle and returns the record to the server. |
+| Link the GivenForm and reach `ReadyForEvaluation` | [FormVM](../../gds/src/form/vm.rs) |
+| Determine the graph and compile the workflow | [GraphFrame and TaskFrame](../../gds/src/form/runtime.rs) |
+| Coordinate preparation, submission and the return under one run ID | [AppFrame](../../gds/src/form/app_frame.rs) |
+| Supervise the job and record the execution ledger | [TaskDaemon](../../gds/src/task/daemon.rs) |
+| Publish a named graph on job success | [FormServer graph execution](../../gds/src/form/graph.rs) |
+| Judge the evidence and retain the run report | [FormServer](../../gds/src/form/service.rs) |
 
-The controller's responsibility is **ordering and correlation**. The VM
-defines which transitions are legal. TaskDaemon supervises each job.
-The Form's contract determines whether the evidence suffices. AppFrame
-must keep those decisions together without duplicating any of them.
+Preparation creates no managed run or daemon job. When the caller consumes
+the frame, the server registers a controllable run if there is a task.
+A successful job can still leave the Form's evidence requirement unsatisfied.
+The [Form tests](../../gds/src/form/tests.rs) exercise these distinctions.
 
-### First review before moving code
+## Inspect a plan from the Agent
 
-Trace one Form with a graph operation through the existing server. Then
-compare the same run after extraction. Preserve the order of operation
-receipts, the connection between Form run and job, the published graph,
-the return judgment and the final report. Compare identities within each
-run, since a fresh run receives a fresh ID.
+Use [previewForm](../src/sdsl/form-preview.ts) with the same KernelPort
+and inputs you would use for a Form evaluation. Keep the same session as
+the graph catalog. The helper always sends `facade: "form_eval"` and
+`op: "preview"`, including when passed an evaluation request.
 
-Check three cases that expose the boundary.
+```ts
+const plan = await previewForm(kernel, request);
+const context = formPreviewContext(plan);
+```
 
-- An evaluation that ends at readiness produces no job.
-- A successful Shell job can still leave the Form's evidence requirement
-  unsatisfied. Keep both outcomes visible.
-- A cancellation or error after active registration must leave an
-  inspectable disposition. Review the early error returns in
-  `FormServer::run` before assuming that every path closes its active run.
+The Agent observes a `form.Preview` fact. It includes the selected
+ApplicationForms, optional LogicBinding and linked Form ID. For a Form
+without graph work, `graph` and `task` are both null. A standalone
+`graphframe.determine` reports the graph name and counts with `task: null`.
+When present, the task describes the graph counts, workflow stages, expected
+outputs, optional publication name and compiled GDSL component graph.
+The [Jobs schema](../src/sdsl/task-snapshot.ts) checks the same component
+order and dependencies. Plans larger than 64 calls show only the count.
+The preview excludes operator settings, native plugin bindings and results.
+
+Run the [Agent example](../examples/app-frame-preview.ts) from the workspace root.
+
+```sh
+pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/app-frame-preview.ts
+```
+
+The example creates a small graph in a fresh Kernel session. Prediction
+is declared first, yet the preview schedules training first and records
+the dependency by declaration index. The example then checks the same
+session's TaskDaemon and finds zero jobs.
+
+TSJSON releases the prepared AppFrame after the preview. A later
+`evaluate` prepares again against the current catalog. The linked Form ID
+identifies the program and cannot pin a graph, authorize execution or
+guarantee that a model or algorithm setting will be accepted at runtime.
+
+The [Dashboard Contact experiment](../examples/dashboard/README.md#compare-two-contact-runs)
+compares each preview with the TaskDaemon ledger and the Form return. A named graph
+can be readable even when the Form still lacks a required Dataset artifact.
 
 ### When AppDaemon earns its place
 

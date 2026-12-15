@@ -5,6 +5,8 @@ use crate::form::Morph;
 use crate::form::ProgramSpec;
 use crate::form::Shape;
 use crate::form::Specification;
+use crate::form::SpecificationContract;
+use serde::Deserialize;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -125,12 +127,25 @@ pub fn parse_program_spec(program_value: &Value) -> Result<ProgramSpec, String> 
             .or_else(|| program.get("selected_forms")),
     );
 
-    let gdsl = Specification::new("form.program".to_string(), None, HashMap::new());
+    let gdsl = match program.get("gdsl") {
+        Some(value) => SpecificationContract::deserialize(value)
+            .map_err(|error| format!("invalid program.gdsl: {error}"))?
+            .into(),
+        None => Specification::new("form.program".to_string(), None, HashMap::new()),
+    };
+    let sdsl = match program.get("sdsl") {
+        Some(value) => Vec::<SpecificationContract>::deserialize(value)
+            .map_err(|error| format!("invalid program.sdsl: {error}"))?
+            .into_iter()
+            .map(Specification::from)
+            .collect(),
+        None => Vec::new(),
+    };
 
     Ok(ProgramSpec::new(
         form,
         gdsl,
-        Vec::new(),
+        sdsl,
         application_forms,
         selected_forms,
     ))
@@ -195,10 +210,14 @@ pub fn program_features_json(program: &ProgramSpec) -> Result<Value, String> {
         })
         .collect::<Vec<_>>();
 
-    Ok(serde_json::json!({
+    let mut projection = serde_json::json!({
         "programName": features.program_name,
         "selectedForms": features.selected_forms,
         "selectedComponents": features.selected_forms,
         "features": feature_rows,
-    }))
+    });
+    if let Some(binding) = features.logic_binding {
+        projection["logicBinding"] = serde_json::json!(binding);
+    }
+    Ok(projection)
 }

@@ -71,6 +71,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "\nThe linked Form {} is ready: {:?}.",
         evaluated.linked_form_id, evaluated.vm_lifecycle.state
     );
+
+    println!("\n3. A Contact Form selects MVC as its SDSL.");
+    let contact = ApplicationForm::new(
+        "Contact".into(),
+        "contacts".into(),
+        vec!["email: string".into()],
+        vec![],
+        HashMap::new(),
+    );
+    let mut form = program(vec!["form.return"], vec![contact]).with_logic("MVC");
+    form.sdsl.push(Specification::new(
+        "MVC".into(),
+        Some("1".into()),
+        HashMap::new(),
+    ));
+    let evaluated = server.evaluate(form)?;
+    let binding = evaluated
+        .link_report
+        .logic_binding
+        .expect("MVC was selected");
+    let feature = evaluated
+        .executable
+        .features
+        .by_id(&binding.source_feature)
+        .unwrap();
+    assert_eq!(feature.value, binding.name);
+    assert_eq!(evaluated.plan.patterns, ["form.return"]);
+    println!(
+        "  Contact selects {} through {}",
+        binding.name, feature.source
+    );
     Ok(())
 }
 
