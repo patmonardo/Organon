@@ -11,6 +11,6 @@ Files:
 05-eval-role.csv              — role feature evaluated to Dataset
 README.txt                    — this manifest
 
-Feature roles demonstrated:
-Projection — Plan-backed address; .new(plan), .named(), .chain(), .eval_dataset()
-(Binder, Reentrancy, Annotation are doctrine commitments, not yet typed)
+Feature path demonstrated:
+Feature operations are bound to a source by Plan::from_feature,
+then evaluated and reported by Plan.

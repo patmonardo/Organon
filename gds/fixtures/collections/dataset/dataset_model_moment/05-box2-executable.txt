@@ -4,4 +4,4 @@ Executable features (Necessary + Contingent):
   "pos"  Necessary
 
 Impossible features (Box 3 records as contradictions):
-  "role"  Impossible  mark: [pos=verb]
+  "role"  Impossible  structure: [pos=verb]

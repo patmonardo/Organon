@@ -249,8 +249,8 @@ BaseFrame — realization
     document: str
     text: str
     chars: u32
-  Link operators: ["HStack", "Select", "Select", "Filter", "DataFrameScan"]
-  Path operators: ["Select", "HStack", "Select", "Select", "Filter", "DataFrameScan"]
+  Link operators: ["HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
 MetaFrame — determination
   Model: character-measurement
   Model Form: present
@@ -350,8 +350,8 @@ BaseFrame — realization
     text: str
     weight: i64
     score: i64
-  Link operators: ["HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
-  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+  Link operators: ["HStack", "HStack", "HStack", "Select", "HStack", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "HStack", "Join", "Select", "Filter", "Filter", "DataFrameScan", "Join", "Select", "Filter", "DataFrameScan", "Select", "Filter", "DataFrameScan"]
 MetaFrame — determination
   Model: topic-review
   Model Form: not supplied
@@ -471,5 +471,1777 @@ shape: (2, 4)
 │ missing ┆ unit      ┆ text ┆ characters │
 └─────────┴───────────┴──────┴────────────┘
 The three query results match after reopening; folder verification passed.
-Saved stage: /tmp/organon-feature-gql-51d05845-b023-4b9f-a982-3d3c1d7e1c98
+Saved stage: /tmp/organon-feature-gql-fed5bd72-4793-4bea-82d5-536c9c90e1a7
 dataset_mf_feature_gql_saved_featstruct:
+Stage 0 Model commitments
+shape: (1, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+│ essence   ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+└───────────┴────────┴───────────┴───────┴──────┘
+Stage 0 Feature marks
+shape: (1, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+│ double    ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+└───────────┴────────┴───────────┴───────┴──────┘
+Stage 1 Model commitments
+shape: (2, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+│ seed      ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+│ essence   ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+└───────────┴────────┴───────────┴───────┴──────┘
+Stage 1 Feature marks
+shape: (0, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+└───────────┴────────┴───────────┴───────┴──────┘
+Stage 2 Model commitments
+shape: (2, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+│ seed      ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+│ essence   ┆ 1      ┆ num       ┆ 2     ┆ sg   │
+└───────────┴────────┴───────────┴───────┴──────┘
+Stage 2 Feature marks
+shape: (2, 5)
+┌───────────┬────────┬───────────┬───────┬──────┐
+│ structure ┆ parent ┆ attribute ┆ child ┆ text │
+│ ---       ┆ ---    ┆ ---       ┆ ---   ┆ ---  │
+│ str       ┆ u64    ┆ str       ┆ u64   ┆ str  │
+╞═══════════╪════════╪═══════════╪═══════╪══════╡
+│ plural    ┆ 1      ┆ num       ┆ 2     ┆ pl   │
+│ dual      ┆ 1      ┆ num       ┆ 2     ┆ dual │
+└───────────┴────────┴───────────┴───────┴──────┘
+dataset_mf_feature_gql_trace:
+Realized MetaFrame
+shape: (3, 4)
+┌──────────┬───────┬───────┬───────┐
+│ text     ┆ chars ┆ long  ┆ short │
+│ ---      ┆ ---   ┆ ---   ┆ ---   │
+│ str      ┆ u32   ┆ bool  ┆ bool  │
+╞══════════╪═══════╪═══════╪═══════╡
+│ café     ┆ 4     ┆ false ┆ true  │
+│ judgment ┆ 8     ┆ true  ┆ false │
+│ language ┆ 8     ┆ true  ┆ false │
+└──────────┴───────┴───────┴───────┘
+Character counts
+shape: (3,)
+Series: 'chars' [u32]
+[
+	4
+	8
+	8
+]
+Which Features read the character count?
+shape: (1, 4)
+┌────────┬────────────┬───────┬──────────┐
+│ reader ┆ relation   ┆ input ┆ decision │
+│ ---    ┆ ---        ┆ ---   ┆ ---      │
+│ str    ┆ str        ┆ str   ┆ str      │
+╞════════╪════════════╪═══════╪══════════╡
+│ long   ┆ DEPENDS_ON ┆ chars ┆ admitted │
+└────────┴────────────┴───────┴──────────┘
+shape: (1, 4)
+┌────────┬────────────┬───────┬──────────┐
+│ reader ┆ relation   ┆ input ┆ decision │
+│ ---    ┆ ---        ┆ ---   ┆ ---      │
+│ str    ┆ str        ┆ str   ┆ str      │
+╞════════╪════════════╪═══════╪══════════╡
+│ short  ┆ DEPENDS_ON ┆ chars ┆ admitted │
+└────────┴────────────┴───────┴──────────┘
+2 dependency rows from 2 provider scans
+Replay over the captured provider tables
+shape: (2, 4)
+┌────────┬────────────┬───────┬──────────┐
+│ reader ┆ relation   ┆ input ┆ decision │
+│ ---    ┆ ---        ┆ ---   ┆ ---      │
+│ str    ┆ str        ┆ str   ┆ str      │
+╞════════╪════════════╪═══════╪══════════╡
+│ long   ┆ DEPENDS_ON ┆ chars ┆ admitted │
+│ short  ┆ DEPENDS_ON ┆ chars ┆ admitted │
+└────────┴────────────┴───────┴──────────┘
+
+Runtime provenance for the decision and relationship columns
+Row 0 reads reader.decision through let://features from f.status
+shape: (1, 2)
+┌──────┬──────────┐
+│ id   ┆ status   │
+│ ---  ┆ ---      │
+│ str  ┆ str      │
+╞══════╪══════════╡
+│ long ┆ admitted │
+└──────┴──────────┘
+The inner Link query supplied this dependency
+shape: (1, 4)
+┌─────────────┬────────┬────────────┬────────┐
+│ id          ┆ source ┆ kind       ┆ target │
+│ ---         ┆ ---    ┆ ---        ┆ ---    │
+│ str         ┆ str    ┆ str        ┆ str    │
+╞═════════════╪════════╪════════════╪════════╡
+│ 4:longchars ┆ long   ┆ DEPENDS_ON ┆ chars  │
+└─────────────┴────────┴────────────┴────────┘
+Row 1 reads reader.decision through let://features from f.status
+shape: (1, 2)
+┌───────┬──────────┐
+│ id    ┆ status   │
+│ ---   ┆ ---      │
+│ str   ┆ str      │
+╞═══════╪══════════╡
+│ short ┆ admitted │
+└───────┴──────────┘
+The inner Link query supplied this dependency
+shape: (1, 4)
+┌──────────────┬────────┬────────────┬────────┐
+│ id           ┆ source ┆ kind       ┆ target │
+│ ---          ┆ ---    ┆ ---        ┆ ---    │
+│ str          ┆ str    ┆ str        ┆ str    │
+╞══════════════╪════════╪════════════╪════════╡
+│ 5:shortchars ┆ short  ┆ DEPENDS_ON ┆ chars  │
+└──────────────┴────────┴────────────┴────────┘
+
+Repeat the same pipeline with a new exclusion on each run
+Excluding short
+shape: (1, 4)
+┌────────┬────────────┬───────┬──────────┐
+│ reader ┆ relation   ┆ input ┆ decision │
+│ ---    ┆ ---        ┆ ---   ┆ ---      │
+│ str    ┆ str        ┆ str   ┆ str      │
+╞════════╪════════════╪═══════╪══════════╡
+│ long   ┆ DEPENDS_ON ┆ chars ┆ admitted │
+└────────┴────────────┴───────┴──────────┘
+Excluding long
+shape: (1, 4)
+┌────────┬────────────┬───────┬──────────┐
+│ reader ┆ relation   ┆ input ┆ decision │
+│ ---    ┆ ---        ┆ ---   ┆ ---      │
+│ str    ┆ str        ┆ str   ┆ str      │
+╞════════╪════════════╪═══════╪══════════╡
+│ short  ┆ DEPENDS_ON ┆ chars ┆ admitted │
+└────────┴────────────┴───────┴──────────┘
+dataset_mf_feature_judgment:
+== the Model: more than its Form ==
+  spec        model:things (a feature model)
+  essence     [kind='animal']  (what the Model is about)
+  constraint  `kind` holds a sort of `thing`  (the Form)
+  branches    10 edges below it  (the classification: empirical, revisable)
+
+== judgments of each row: admitted in either order ==
+  listed ["is_mammal", "is_fish", "is_plant"]  ->  admitted ["is_fish", "is_mammal"]
+      refused "is_plant" because row judgment contradicts the Model's essence: the Model cannot be asked it: [kind=plant]
+  listed ["is_fish", "is_mammal", "is_plant"]  ->  admitted ["is_fish", "is_mammal"]
+      refused "is_plant" because row judgment contradicts the Model's essence: the Model cannot be asked it: [kind=plant]
+  (`is_plant` is licensed by the Form. It is refused here because the seed is read as an axiom: see the oak row, below.)
+
+== each judgment, evaluated against the data ==
+    Model standing: Challenged
+    the input challenges the Model's axiom; refusals still express its current essence, not a denial of the counterexample. Neither the axiom nor the Feature admission was revised
+    1 counterexample(s); refusals under the current essence: []
+    is_mammal  [kind=mammal]    admitted
+               over 5 rows: 2 true, 3 false; 0 disagree with the Form
+    is_fish    [kind=fish]      admitted
+               over 5 rows: 2 true, 3 false; 0 disagree with the Form
+    no two incompatible judgments are both true of one row
+shape: (5, 4)
+┌───────┬───────┬───────────┬─────────┐
+│ thing ┆ kind  ┆ is_mammal ┆ is_fish │
+│ ---   ┆ ---   ┆ ---       ┆ ---     │
+│ str   ┆ str   ┆ bool      ┆ bool    │
+╞═══════╪═══════╪═══════════╪═════════╡
+│ rex   ┆ dog   ┆ true      ┆ false   │
+│ tom   ┆ cat   ┆ true      ┆ false   │
+│ moby  ┆ whale ┆ false     ┆ true    │
+│ fin   ┆ trout ┆ false     ┆ true    │
+│ oak   ┆ tree  ┆ false     ┆ false   │
+└───────┴───────┴───────────┴─────────┘
+
+== typed inference: dog judgment entails mammal ==
+  dog => mammal by the Form (taxonomy b4186e15147c482fe1287285d24cca898220c60d1f8c0c82a8ccc5bab7ee3752)
+  null means this inference makes no claim for that row
+shape: (5, 4)
+┌───────┬───────┬────────┬─────────────────┐
+│ thing ┆ kind  ┆ is_dog ┆ inferred_mammal │
+│ ---   ┆ ---   ┆ ---    ┆ ---             │
+│ str   ┆ str   ┆ bool   ┆ bool            │
+╞═══════╪═══════╪════════╪═════════════════╡
+│ rex   ┆ dog   ┆ true   ┆ true            │
+│ tom   ┆ cat   ┆ false  ┆ null            │
+│ moby  ┆ whale ┆ false  ┆ null            │
+│ fin   ┆ trout ┆ false  ┆ null            │
+│ oak   ┆ tree  ┆ false  ┆ null            │
+└───────┴───────┴────────┴─────────────────┘
+
+== what the seed asserts: the oak row ==
+  The seed is [kind='animal'], and the DataFrame holds `oak`, a tree. The Model has to say what the seed claims of the rows.
+
+  the seed read as Axiom:
+    the Model's input:  the axiom [kind=animal] is falsified by 1 row(s) of the input: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.
+      row 4: `kind` = `tree` is not at or below `animal`
+    the appearance:     the axiom [kind=animal] is falsified by 1 row(s) of the appearance: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.
+    Model standing: Challenged
+    the input challenges the Model's axiom; refusals still express its current essence, not a denial of the counterexample. Neither the axiom nor the Feature admission was revised
+    1 counterexample(s); refusals under the current essence: ["is_plant"]
+    is_mammal  [kind=mammal]    admitted
+               over 5 rows: 2 true, 3 false; 0 disagree with the Form
+    is_plant   [kind=plant]     REFUSED (contradicts-essence): row judgment contradicts the Model's essence: the Model cannot be asked it: [kind=plant]
+               not evaluated: refused, so it added no column to evaluate
+    no two incompatible judgments are both true of one row
+    the appearance has 5 rows
+
+  the seed read as Focus:
+    the Model's input:  1 row(s) of the input are outside the Model's focus [kind=animal]: they are not counterexamples, and questions about them are not refused on that ground.
+      row 4: `kind` = `tree` is not at or below `animal`
+    the appearance:     1 row(s) of the appearance are outside the Model's focus [kind=animal]: they are not counterexamples, and questions about them are not refused on that ground.
+    Model standing: Focus
+    is_mammal  [kind=mammal]    admitted
+               over 5 rows: 2 true, 3 false; 0 disagree with the Form
+    is_plant   [kind=plant]     admitted
+               over 5 rows: 1 true, 4 false; 0 disagree with the Form
+    no two incompatible judgments are both true of one row
+    the appearance has 5 rows
+
+== a Plan cannot make the counterexample disappear from the Model's record ==
+  a Plan that filters the oak row away; the appearance has 2 row(s):
+    the Model's input:  the axiom [kind=animal] is falsified by 1 row(s) of the input: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.
+    the appearance:     the axiom [kind=animal] holds of every row of the appearance
+    reported:           by count: the input has 1 counterexample(s) and the appearance shows 0, so the Plan removed 1. This cannot say which rows. The input standing stands.
+  a Plan that filters the row and drops the `kind` column; the appearance has 2 row(s):
+    the Model's input:  the axiom [kind=animal] is falsified by 1 row(s) of the input: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.
+    the appearance:     the axiom [kind=animal] is neither confirmed nor falsified on the appearance: the appearance has no column `kind`, so all 2 row(s) are unknown
+    reported:           by count: the Plan dropped the tested column (the appearance has no column `kind`), so the 1 counterexample(s) in the input are not visible in the appearance. This cannot say which rows. The input standing stands.
+
+== preview evidence is not full evidence ==
+  Preview, 2 rows:
+    the axiom [kind=animal] holds of every row of the preview input (2 of 5 source rows). This is standing over the preview of the source (2 of 5 rows), not over the full source.
+  Fit:
+    the axiom [kind=animal] is falsified by 1 row(s) of the input: the Model is challenged. Neither the rows nor the seed was changed; revise the seed, or exclude those rows from the Model's domain.
+
+== a null or missing tested value is unknown, never a pass ==
+  a null kind:
+    the axiom [kind=animal] holds of every row of the input whose tested value is known; 1 row(s) are unknown (null), so it is not confirmed of them
+      row 1: `kind` is null in the input, so whether the seed holds of it is unknown
+  no `kind` column:
+    the axiom [kind=animal] is neither confirmed nor falsified on the input: the input has no column `kind`, so all 2 row(s) are unknown
+
+== selection by a judgment: keep the rows where it holds ==
+  select_where(is_fish), under the hierarchy as it is:
+shape: (2, 3)
+┌───────┬───────┬─────────┐
+│ thing ┆ kind  ┆ is_fish │
+│ ---   ┆ ---   ┆ ---     │
+│ str   ┆ str   ┆ bool    │
+╞═══════╪═══════╪═════════╡
+│ moby  ┆ whale ┆ true    │
+│ fin   ┆ trout ┆ true    │
+└───────┴───────┴─────────┘
+== a branch changes: `whale` is reclassified from `fish` to `mammal` ==
+  edit:    move sort whale from fish to mammal  ->  breaking
+           no longer: {("fish", "whale")}
+           now:       {("mammal", "whale")}
+  what the revision does to each judgment, in two different senses:
+    sentence           possible meaning (the Form)          over the values present (kinds)
+    [kind='mammal']    gains {"whale"}, loses {}            true: {"whale"}, false: {}
+    [kind='fish']      gains {}, loses {"whale"}            true: {}, false: {"whale"}
+    [kind='dog']       unchanged                            unchanged
+    [kind='animal']    unchanged                            unchanged
+    [kind='plant']     unchanged                            unchanged
+  the constraint is not a branch: form: `drop sort thing` would leave the Form malformed: [UnknownSort { path: "kind", sort: "thing" }]
+  the Model asked, before taking it: breaking; marks that stop being appropriate: []; start: []
+  hierarchy fingerprint: b4186e15147c482fe1287285d24cca898220c60d1f8c0c82a8ccc5bab7ee3752  ->  85f0fc03e6c26cc9756dc5390542db8fef453ba61ef13a83d0c25663127735dc
+
+== the same sentence, the same Plan, under the revised hierarchy ==
+  sentence unchanged: [kind='fish'];  admitted: ["is_fish"]
+shape: (1, 3)
+┌───────┬───────┬─────────┐
+│ thing ┆ kind  ┆ is_fish │
+│ ---   ┆ ---   ┆ ---     │
+│ str   ┆ str   ┆ bool    │
+╞═══════╪═══════╪═════════╡
+│ fin   ┆ trout ┆ true    │
+└───────┴───────┴─────────┘
+  rows kept: 2 -> 1. The sentence and the Plan are the same; the branch changed, and the Feature was
+  rebuilt from the revised hierarchy (an old Feature object would still hold the old extension).
+
+== a Feature that was not rebuilt: `is_fish` extended under the old hierarchy, read under the revised Form ==
+    Model standing: Challenged
+    the input challenges the Model's axiom; refusals still express its current essence, not a denial of the counterexample. Neither the axiom nor the Feature admission was revised
+    1 counterexample(s); refusals under the current essence: []
+    is_fish    [kind=fish]      admitted
+               over 5 rows: 2 true, 3 false; 1 disagree with the Form
+                 row 2: `is_fish` is true, but `kind` = `whale` is not at or below `fish` in the Form
+    is_mammal  [kind=mammal]    admitted
+               over 5 rows: 3 true, 2 false; 0 disagree with the Form
+    CONFLICT row 2: `is_fish` and `is_mammal` are both true, but [kind=fish] and [kind=mammal] cannot both hold of one row
+  Both judgments are admitted; the data bears them out differently. Rows are positions in the appearance.
+
+== a branch grows: `salmon` is added under `fish` ==
+  edit:    sort salmon under fish  ->  conservative
+    sentence           possible meaning (the Form)          over the values present (kinds)
+    [kind='mammal']    unchanged                            unchanged
+    [kind='fish']      gains {"salmon"}, loses {}           unchanged
+    [kind='dog']       unchanged                            unchanged
+    [kind='animal']    gains {"salmon"}, loses {}           unchanged
+    [kind='plant']     unchanged                            unchanged
+  `is_fish` keeps the same answer over the values present, and can now mean something it could not: the
+  semantic change is real, and hidden if only the current data is reported.
+dataset_mf_feature_moment:
+== Dataset Feature Moment ==
+Feature (R5): named, typed addresses into Models. Role 1 — Projection (Plan-backed).
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_feature_moment
+
+-- Stage 0: Frame Entry --
+doctrine: Immediate body: tokens with pos, role, score.
+shape: 5 x 4
+columns: ["term_id", "token", "pos", "role"]
+persisted: fixtures/collections/dataset/dataset_feature_moment/00-frame.csv
+
+-- Stage 1: Feature construction --
+doctrine: Feature::new(plan).named(...) — projection role: Plan-backed address into the Model.
+f_token name: Some("token")
+f_role  name: Some("role")
+persisted: fixtures/collections/dataset/dataset_feature_moment/01-features.txt
+
+-- Stage 2: Feature chaining --
+doctrine: f_token.chain(&f_role) composes two projections: the second reads the first's output.
+chained name: Some("pos")
+chained feature operations: 3
+persisted: fixtures/collections/dataset/dataset_feature_moment/03-chain.txt
+
+-- Stage 3: attention_report --
+doctrine: Plan.attention_report() describes bound Feature steps and planned output columns.
+token report steps: 1
+token planned cols: ["term_id", "token"]
+role  report steps: 1
+chain report steps: 3
+persisted: fixtures/collections/dataset/dataset_feature_moment/04-attention-reports.txt
+
+-- Stage 4: eval_dataset --
+doctrine: Plan.eval_dataset(&env, EvalMode::Preview) materializes the bound Feature.
+token result: 5 x 2
+token cols:   ["term_id", "token"]
+role  result: 5 x 2
+role  cols:   ["term_id", "role"]
+persisted: fixtures/collections/dataset/dataset_feature_moment/05-eval-token.csv
+persisted: fixtures/collections/dataset/dataset_feature_moment/05-eval-role.csv
+
+manifest: fixtures/collections/dataset/dataset_feature_moment/README.txt
+dataset_mf_feature_structures:
+== Dataset Feature Structures ==
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_feature_structures
+
+-- Stage 0: Hand-Built FeatStruct --
+doctrine: FeatStruct::dict constructs a typed attribute-value matrix.
+verb fs: [cat=V, num=sg, tense=past]
+persisted: fixtures/collections/dataset/dataset_feature_structures/00-built.txt
+
+-- Stage 1: Parse FeatStruct --
+doctrine: parse_featstruct decodes the NLTK-style feature structure notation.
+input:     [cat='NP', num='pl', agr=[num='pl', per=3]]
+roundtrip: [agr=[num=pl, per=3], cat=NP, num=pl]
+persisted: fixtures/collections/dataset/dataset_feature_structures/01-parse.txt
+
+-- Stage 2: Unification --
+doctrine: unify_featstruct merges two feature structures by value unification.
+left:  [cat=NP]
+right: [cat=NP, num=pl]
+unified: [cat=NP, num=pl]
+conflict: FAIL (expected)
+persisted: fixtures/collections/dataset/dataset_feature_structures/02-unify.txt
+
+-- Stage 3: Subsumption --
+doctrine: subsumes_featstruct checks whether one structure is more general.
+general subsumes specific: true  (expected: true)
+specific subsumes general: false  (expected: false)
+persisted: fixtures/collections/dataset/dataset_feature_structures/03-subsumes.txt
+
+manifest: fixtures/collections/dataset/dataset_feature_structures/README.txt
+dataset_mf_formed:
+== 1. the Form: what a part is ==
+  12 edits, the whole as bad as: conservative
+
+== 2. the table the Form defines, and its rows judged ==
+  empty, typed: Schema { fields: {"kind": String, "material": String, "qty": Int64, "sku": Int64, "stocked": Boolean}, metadata: () }
+  refused, a kind the hierarchy lacks: rows: the Form does not admit the row: `kind` cannot hold `gizmo`
+  refused, a material outside the atoms: rows: the Form does not admit the row: `material` cannot hold `wood`
+  refused, a key already there: rows: a row with sku = 1 is already there
+  update sku 1: qty Some(Number(40)) -> 35
+  delete sku 4 (kind Some(Text("hardware"))); 3 rows remain
+
+== 3. a DataFrame that exists, taken under a Form ==
+  refused: rows: row 1 is not admitted by the Form: `kind` cannot hold `capacitor`
+
+== 4. a revised Form: what would it do to the rows? ==
+  + capacitor: conservative (rows refused: 0)
+  - resistor: breaking (rows refused: [2])
+  adopting it: rows: the newer Form would refuse 1 row(s), the first at position 2
+  adopting the capacitor: conservative
+
+== 5. the MetaFrame of this DataFrame ==
+shape: (3, 5)
+┌──────────┬──────────┬──────┬─────┬─────────┐
+│ kind     ┆ material ┆ qty  ┆ sku ┆ stocked │
+│ ---      ┆ ---      ┆ ---  ┆ --- ┆ ---     │
+│ str      ┆ str      ┆ i64  ┆ i64 ┆ bool    │
+╞══════════╪══════════╪══════╪═════╪═════════╡
+│ bolt     ┆ steel    ┆ 35   ┆ 1   ┆ null    │
+│ screw    ┆ brass    ┆ 500  ┆ 2   ┆ null    │
+│ resistor ┆ copper   ┆ 2000 ┆ 3   ┆ null    │
+└──────────┴──────────┴──────┴─────┴─────────┘
+  admitted: ["is_low"]
+shape: (1, 3)
+┌─────────┬───────────────┬─────────────────────────────────┐
+│ feature ┆ reason        ┆ ground                          │
+│ ---     ┆ ---           ┆ ---                             │
+│ str     ┆ str           ┆ str                             │
+╞═════════╪═══════════════╪═════════════════════════════════╡
+│ painted ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────┴───────────────┴─────────────────────────────────┘
+== 6. the relational algebra, bound by the Form ==
+  refused: `qty` is not a flag, so it cannot decide which rows are kept
+  refused: `material` can never hold `wood` under this Form, so keeping it would keep nothing
+  refused: the hierarchy has no sort `gizmo`
+  refused: `qty` and `family` cannot be the same kind of thing: they hold different kinds of meaning
+  refused: `kind` is not a number, so it cannot be totalled
+
+  parts, joined with families on kind = sort
+    0 of 3 parts find a family: every kind is *below* `hardware` or `electronic`, and equality cannot see that
+
+  parts, keeping kind under hardware, joined under families on kind below sort, grouped by family totalling count, sum_qty
+shape: (1, 3)
+┌───────┬────────────┬─────────┐
+│ count ┆ family     ┆ sum_qty │
+│ ---   ┆ ---        ┆ ---     │
+│ i64   ┆ str        ┆ i64     │
+╞═══════╪════════════╪═════════╡
+│ 2     ┆ mechanical ┆ 535     │
+└───────┴────────────┴─────────┘
+  parts, joined under families on kind below sort keeping every row
+    3 rows, each part once, with its family and the sort it was found under:
+shape: (3, 7)
+┌────────────┬──────────┬──────────┬──────┬─────┬────────────┬─────────┐
+│ family     ┆ kind     ┆ material ┆ qty  ┆ sku ┆ sort       ┆ stocked │
+│ ---        ┆ ---      ┆ ---      ┆ ---  ┆ --- ┆ ---        ┆ ---     │
+│ str        ┆ str      ┆ str      ┆ i64  ┆ i64 ┆ str        ┆ bool    │
+╞════════════╪══════════╪══════════╪══════╪═════╪════════════╪═════════╡
+│ mechanical ┆ bolt     ┆ steel    ┆ 35   ┆ 1   ┆ hardware   ┆ null    │
+│ mechanical ┆ screw    ┆ brass    ┆ 500  ┆ 2   ┆ hardware   ┆ null    │
+│ electrical ┆ resistor ┆ copper   ┆ 2000 ┆ 3   ┆ electronic ┆ null    │
+└────────────┴──────────┴──────────┴──────┴─────┴────────────┴─────────┘
+  quantity by material, most first:
+shape: (3, 2)
+┌──────────┬─────────┐
+│ material ┆ sum_qty │
+│ ---      ┆ ---     │
+│ str      ┆ i64     │
+╞══════════╪═════════╡
+│ copper   ┆ 2000    │
+│ brass    ┆ 500     │
+│ steel    ┆ 35      │
+└──────────┴─────────┘
+dataset_mf_gql:
+How does an ML judgment become queryable?
+
+1. GQL produces the input BaseFrame.
+MATCH (d:Document {status: 'published'}) RETURN d.id AS fileid, d.text
+
+shape: (2, 2)
+┌────────┬──────────┐
+│ fileid ┆ text     │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ a      ┆ concept  │
+│ b      ┆ judgment │
+└────────┴──────────┘
+
+2. Author an ML Plan in terms of its Model and named Features.
+  chars := len_chars(text)
+  lower := lowercase(text)
+  long  := chars > 7
+chars and lower read the same input; long depends on chars.
+We submit long first: Plan will establish the dependency order.
+
+The Model licenses kind=text. A fourth Feature proposes kind=number.
+Its expression is executable; its structural proposal is inappropriate under this Form.
+kind here is a declared Model attribute, not a Polars dtype.
+Plan: select_where(long), then project the named outputs.
+Plan::from_base retains the GQL input's executable Path.
+Feature dependencies: [("long", "chars")]
+
+3. Materialize the Model–Feature Plan.
+Admitted Features: ["long", "lower", "chars"]
+This admission list follows definition order; it is not an execution trace.
+Refusal with its ground:
+shape: (1, 3)
+┌─────────────┬───────────────┬─────────────────────────────────┐
+│ feature     ┆ reason        ┆ ground                          │
+│ ---         ┆ ---           ┆ ---                             │
+│ str         ┆ str           ┆ str                             │
+╞═════════════╪═══════════════╪═════════════════════════════════╡
+│ unsupported ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────────┴───────────────┴─────────────────────────────────┘
+Actual result:
+shape: (1, 4)
+┌────────┬──────────┬───────┬──────────┐
+│ fileid ┆ text     ┆ chars ┆ lower    │
+│ ---    ┆ ---      ┆ ---   ┆ ---      │
+│ str    ┆ str      ┆ u32   ┆ str      │
+╞════════╪══════════╪═══════╪══════════╡
+│ b      ┆ judgment ┆ 8     ┆ judgment │
+└────────┴──────────┴───────┴──────────┘
+Character counts for the selected documents
+shape: (1,)
+Series: 'chars' [u32]
+[
+	8
+]
+judgment has 8 characters and passes long; concept has 7 and does not.
+
+Inspect both sides of this stage without executing it again:
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 350733e32dbf53ec24c97e17544fdf00c003732896619d29d607ff7764484c47
+  End:       47489ae70945b44d661ac3c15ef861b6af09a33c86ac6abbb38f6d298cf72c46
+BaseFrame — realization
+  Node: 1 row(s)
+    fileid: str
+    text: str
+    chars: u32
+    lower: str
+  Link operators: ["HStack", "HStack", "HStack", "Select", "HStack", "Select", "Filter", "Filter", "DataFrameScan"]
+  Path operators: ["Select", "Filter", "HStack", "HStack", "HStack", "Select", "HStack", "Select", "Filter", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: text-model
+  Model Form: present
+  Plan: published-text-analysis
+  Authored source: BaseFrame, 2 row(s), with its Path
+  Authored Plan steps: plan: published-text-analysis
+source base(2 rows)
+  0: select_where(long)
+  1: project [fileid, text, chars, lower]
+  Feature decisions (definition order):
+    0: long (Model, Contingent, 1 operation(s)) — admitted
+    1: lower (Model, Contingent, 1 operation(s)) — admitted
+    2: chars (Model, Contingent, 1 operation(s)) — admitted
+    3: unsupported (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `kind` cannot hold `number`
+  Dependency order (derived, includes refused definitions): ["lower", "chars", "long", "unsupported"]
+  Dependencies (reader, provider): [("long", "chars")]
+Recorded decisions and derived dependencies are not a runtime event trace.
+
+4. Query Plan's actual mediation report as a graph.
+MATCH (m:Model)-[:conditions]->(f:Feature)-[:projects]->(p:Plan)
+RETURN m.name, f.name, p.name
+
+shape: (3, 3)
+┌────────────┬─────────┬─────────────────────────┐
+│ model      ┆ feature ┆ plan                    │
+│ ---        ┆ ---     ┆ ---                     │
+│ str        ┆ str     ┆ str                     │
+╞════════════╪═════════╪═════════════════════════╡
+│ text-model ┆ long    ┆ published-text-analysis │
+│ text-model ┆ lower   ┆ published-text-analysis │
+│ text-model ┆ chars   ┆ published-text-analysis │
+└────────────┴─────────┴─────────────────────────┘
+All admitted Features project toward the Plan, including long used for selection.
+
+Now read every Model-conditioned Feature, including the refused one.
+
+shape: (4, 1)
+┌─────────────┐
+│ feature     │
+│ ---         │
+│ str         │
+╞═════════════╡
+│ long        │
+│ lower       │
+│ chars       │
+│ unsupported │
+└─────────────┘
+unsupported remains conditioned by the Model, but has no projects Link to Plan.
+These are the existing report's relations. Querying observes the decisions; it does not make them.
+The view includes binding endpoints, not a complete inventory of every stage Object.
+
+5. Inspect the Polars realization through BaseFrame's Path.
+simple π 4/4 ["fileid", "text", "chars", ... 1 other column]
+  FILTER col("long")
+  FROM
+     WITH_COLUMNS:
+     [[(col("chars")) > (7)].alias("long")] 
+       WITH_COLUMNS:
+       [col("text").str.to_lowercase().alias("lower"), col("text").str.len_chars().alias("chars")] 
+        SELECT [col("__fq_return_0").alias("fileid"), col("__fq_return_1").alias("text")]
+           WITH_COLUMNS:
+           [col("n0_id").alias("__fq_return_0"), col("n0_text").alias("__fq_return_1")] 
+            SELECT [col("id").alias("n0_id"), col("text").alias("n0_text")]
+              FILTER [([(col("label")) == ("Document")]) & ([(col("status")) ==v ("published")])]
+              FROM
+                DF ["id", "label", "text", "status"]; PROJECT["id", "text", "status", "label"] 4/4 COLUMNS
+The Model–Feature Plan remains our authored program. Path retains its lowered computation.
+Replay that Path:
+shape: (1, 4)
+┌────────┬──────────┬───────┬──────────┐
+│ fileid ┆ text     ┆ chars ┆ lower    │
+│ ---    ┆ ---      ┆ ---   ┆ ---      │
+│ str    ┆ str      ┆ u32   ┆ str      │
+╞════════╪══════════╪═══════╪══════════╡
+│ b      ┆ judgment ┆ 8     ┆ judgment │
+└────────┴──────────┴───────┴──────────┘
+
+6. Query the MetaFrame instance and its three Components together.
+MetaFrame and its Model:
+shape: (1, 4)
+┌─────────────────────────────────┬─────────────────────────────────┬──────┬────────────┐
+│ beginning                       ┆ end                             ┆ mode ┆ model      │
+│ ---                             ┆ ---                             ┆ ---  ┆ ---        │
+│ str                             ┆ str                             ┆ str  ┆ str        │
+╞═════════════════════════════════╪═════════════════════════════════╪══════╪════════════╡
+│ 350733e32dbf53ec24c97e17544fdf… ┆ 47489ae70945b44d661ac3c15ef861… ┆ Fit  ┆ text-model │
+└─────────────────────────────────┴─────────────────────────────────┴──────┴────────────┘
+MetaFrame's Feature decisions:
+shape: (4, 3)
+┌─────────────┬───────────────┬─────────────────────────────────┐
+│ feature     ┆ decision      ┆ ground                          │
+│ ---         ┆ ---           ┆ ---                             │
+│ str         ┆ str           ┆ str                             │
+╞═════════════╪═══════════════╪═════════════════════════════════╡
+│ long        ┆ admitted      ┆ null                            │
+│ lower       ┆ admitted      ┆ null                            │
+│ chars       ┆ admitted      ┆ null                            │
+│ unsupported ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────────┴───────────────┴─────────────────────────────────┘
+MetaFrame's Plan steps:
+shape: (2, 4)
+┌─────────────────────────┬──────────┬──────────────┬──────────┐
+│ plan                    ┆ position ┆ operation    ┆ argument │
+│ ---                     ┆ ---      ┆ ---          ┆ ---      │
+│ str                     ┆ u64      ┆ str          ┆ str      │
+╞═════════════════════════╪══════════╪══════════════╪══════════╡
+│ published-text-analysis ┆ 0        ┆ select_where ┆ long     │
+│ published-text-analysis ┆ 1        ┆ project      ┆ null     │
+└─────────────────────────┴──────────┴──────────────┴──────────┘
+HAS_FEATURE includes both admitted and refused proposals; the decision and ground remain visible.
+Beginning and End describe the BaseFrame–MetaFrame stage, not the Model's Form.
+
+7. Save, verify, and query the same MetaFrame stage after reopening.
+MetaFrame and its Model:
+shape: (1, 4)
+┌─────────────────────────────────┬─────────────────────────────────┬──────┬────────────┐
+│ beginning                       ┆ end                             ┆ mode ┆ model      │
+│ ---                             ┆ ---                             ┆ ---  ┆ ---        │
+│ str                             ┆ str                             ┆ str  ┆ str        │
+╞═════════════════════════════════╪═════════════════════════════════╪══════╪════════════╡
+│ 350733e32dbf53ec24c97e17544fdf… ┆ 47489ae70945b44d661ac3c15ef861… ┆ Fit  ┆ text-model │
+└─────────────────────────────────┴─────────────────────────────────┴──────┴────────────┘
+MetaFrame's Feature decisions:
+shape: (4, 3)
+┌─────────────┬───────────────┬─────────────────────────────────┐
+│ feature     ┆ decision      ┆ ground                          │
+│ ---         ┆ ---           ┆ ---                             │
+│ str         ┆ str           ┆ str                             │
+╞═════════════╪═══════════════╪═════════════════════════════════╡
+│ long        ┆ admitted      ┆ null                            │
+│ lower       ┆ admitted      ┆ null                            │
+│ chars       ┆ admitted      ┆ null                            │
+│ unsupported ┆ inappropriate ┆ not appropriate to the Model's… │
+└─────────────┴───────────────┴─────────────────────────────────┘
+MetaFrame's Plan steps:
+shape: (2, 4)
+┌─────────────────────────┬──────────┬──────────────┬──────────┐
+│ plan                    ┆ position ┆ operation    ┆ argument │
+│ ---                     ┆ ---      ┆ ---          ┆ ---      │
+│ str                     ┆ u64      ┆ str          ┆ str      │
+╞═════════════════════════╪══════════╪══════════════╪══════════╡
+│ published-text-analysis ┆ 0        ┆ select_where ┆ long     │
+│ published-text-analysis ┆ 1        ┆ project      ┆ null     │
+└─────────────────────────┴──────────┴──────────────┴──────────┘
+All three queries match after reopening; folder verification passed.
+Saved stage: /tmp/organon-metaframe-gql-1d11b4a4-ad14-4ac5-b5ca-64b57ba947f5
+dataset_mf_gql_saved:
+What can we ask of a saved MetaFrame?
+
+Dataset saved under /tmp/organon-gql-dyad-7214010e-b802-4982-84e9-24d090226f78 for later inspection.
+1. GQL produces a BaseFrame; MetaFrame defines work over that Base.
+GQL input:
+shape: (2, 2)
+┌────────┬──────────┐
+│ fileid ┆ text     │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ a      ┆ concept  │
+│ b      ┆ judgment │
+└────────┴──────────┘
+Realized result:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+
+2. Query the Model–Feature–Plan objects in RAM.
+Model Form licenses these values:
+shape: (1, 2)
+┌─────────────┬─────────┐
+│ attribute   ┆ meaning │
+│ ---         ┆ ---     │
+│ str         ┆ str     │
+╞═════════════╪═════════╡
+│ domain.kind ┆ text    │
+└─────────────┴─────────┘
+Model Seed and Essence attribute edges:
+shape: (2, 5)
+┌─────────┬────────┬───────────┬───────┬───────┐
+│ owner   ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---     ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str     ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═════════╪════════╪═══════════╪═══════╪═══════╡
+│ essence ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ essence ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└─────────┴────────┴───────────┴───────┴───────┘
+Feature DAG: a reader points to its provider.
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+Feature mark trees: parent and child IDs are local to each owner.
+shape: (2, 5)
+┌───────┬────────┬───────────┬───────┬───────┐
+│ owner ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---   ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str   ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═══════╪════════╪═══════════╪═══════╪═══════╡
+│ chars ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ chars ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└───────┴────────┴───────────┴───────┴───────┘
+Authored Plan order:
+shape: (1, 2)
+┌──────────────┬─────────┐
+│ first        ┆ next    │
+│ ---          ┆ ---     │
+│ str          ┆ str     │
+╞══════════════╪═════════╡
+│ select_where ┆ project │
+└──────────────┴─────────┘
+Save this stage through its existing Component drivers.
+Saved folder stage 0; verification passed.
+BaseFrame contributes Node, Link and Path.
+MetaFrame contributes Model, Feature and Plan Objects.
+The instance record is written after the Component files.
+Leaving this scope drops the live graph, MetaFrame, realized stage and folder handle.
+
+3. Open the folder again and reconstruct the saved BaseFrame.
+Saved Node appearance:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+Replayed saved Path:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ chars │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 8     │
+└────────┴──────────┴───────┘
+Same appearance fingerprint: true
+This Path includes the original GQL selection and Feature/Plan computation.
+Our source here was an in-memory graph snapshot; replay does not fetch a changed graph.
+Other source plans may still refer to external resources.
+
+4. Ask the same questions of the saved Component tables.
+Model Form licenses these values:
+shape: (1, 2)
+┌─────────────┬─────────┐
+│ attribute   ┆ meaning │
+│ ---         ┆ ---     │
+│ str         ┆ str     │
+╞═════════════╪═════════╡
+│ domain.kind ┆ text    │
+└─────────────┴─────────┘
+Model Seed and Essence attribute edges:
+shape: (2, 5)
+┌─────────┬────────┬───────────┬───────┬───────┐
+│ owner   ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---     ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str     ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═════════╪════════╪═══════════╪═══════╪═══════╡
+│ essence ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ essence ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└─────────┴────────┴───────────┴───────┴───────┘
+Feature DAG: a reader points to its provider.
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+Feature mark trees: parent and child IDs are local to each owner.
+shape: (2, 5)
+┌───────┬────────┬───────────┬───────┬───────┐
+│ owner ┆ parent ┆ attribute ┆ child ┆ value │
+│ ---   ┆ ---    ┆ ---       ┆ ---   ┆ ---   │
+│ str   ┆ u64    ┆ str       ┆ u64   ┆ str   │
+╞═══════╪════════╪═══════════╪═══════╪═══════╡
+│ chars ┆ 1      ┆ domain    ┆ 2     ┆ null  │
+│ chars ┆ 2      ┆ kind      ┆ 3     ┆ text  │
+└───────┴────────┴───────────┴───────┴───────┘
+Authored Plan order:
+shape: (1, 2)
+┌──────────────┬─────────┐
+│ first        ┆ next    │
+│ ---          ┆ ---     │
+│ str          ┆ str     │
+╞══════════════╪═════════╡
+│ select_where ┆ project │
+└──────────────┴─────────┘
+These queries read saved definitions and records. The Plan runs in the next step.
+
+5. Resume and author the next MetaFrame over the saved appearance.
+Resumed Model: published-text; Form present: true
+Second result:
+shape: (1, 3)
+┌────────┬──────────┬───────┐
+│ fileid ┆ text     ┆ score │
+│ ---    ┆ ---      ┆ ---   │
+│ str    ┆ str      ┆ u32   │
+╞════════╪══════════╪═══════╡
+│ b      ┆ judgment ┆ 17    │
+└────────┴──────────┴───────┘
+score is 8 * 2 + 1 = 17.
+This continuation starts at the saved Node appearance, an explicit stage boundary.
+It does not recompose the preceding GQL Path. Use Plan::from_base for explicit Path composition.
+
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: c8b6eeb458941b0f5ea3113c52ae8ebc7a056442534f6612663e8c20c1666dc6
+  End:       4e5fa7f6d7b5c877bc5b6e605a8dab9a9c6bf5f166ef82295bf1c65abdc8fb82
+BaseFrame — realization
+  Node: 1 row(s)
+    fileid: str
+    text: str
+    score: u32
+  Link operators: ["HStack", "DataFrameScan"]
+  Path operators: ["Select", "HStack", "DataFrameScan"]
+MetaFrame — determination
+  Model: scored-text
+  Model Form: present
+  Plan: score-text
+  Authored source: Dataset, 1 row(s)
+  Authored Plan steps: plan: score-text
+source dataset(<unnamed>)
+  0: project [fileid, text, score]
+  Feature decisions (definition order):
+    0: score (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["score"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+
+6. Save the second stage and verify the persisted chain.
+Saved folder stage 1; 2 stages verified.
+Folder stage numbers identify persisted slots; inspection indexes the current in-memory history.
+A resumed process can therefore have local history index 0 at folder stage 1.
+Stage 0 remains addressable after stage 1 is saved.
+Its old Essence becomes the new Model's Seed. Read both stage slots to see the handoff.
+  stage 0 Model published-text started with Seed None and keeps Essence Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))}))
+  stage 1 Model scored-text started with Seed Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))})) and keeps Essence Some(Dict({"domain": Struct(Dict({"kind": Text("text")}))}))
+dataset_mf_gql_two_bases:
+Which conditions come from the Base?
+
+One Model, one Form, one Plan. Only the GQL projection changes.
+
+Document with text
+shape: (1, 2)
+┌──────────┬──────┐
+│ document ┆ text │
+│ ---      ┆ ---  │
+│ str      ┆ str  │
+╞══════════╪══════╡
+│ a        ┆ café │
+└──────────┴──────┘
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "DataFrameScan"]
+  Path operators: ["HStack", "DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: Dataset binding `documents` (resolved input not retained here)
+  Authored Plan steps: plan: measure-available-text
+source var(documents)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ chars │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 4     │
+└──────────┴──────┴───────┘
+
+Document identity only
+shape: (1, 1)
+┌──────────┐
+│ document │
+│ ---      │
+│ str      │
+╞══════════╡
+│ a        │
+└──────────┘
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 8ae292bd8bae0b7acdeb5ee47150043e619b7e1712c181a4f0123d9aa769cfb8
+  End:       8ae292bd8bae0b7acdeb5ee47150043e619b7e1712c181a4f0123d9aa769cfb8
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+  Link operators: ["DataFrameScan"]
+  Path operators: ["DataFrameScan"]
+MetaFrame — determination
+  Model: character-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: Dataset binding `documents` (resolved input not retained here)
+  Authored Plan steps: plan: measure-available-text
+source var(documents)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — refused: unrealizable: does not resolve against the frame: not found: unable to find column "text"; valid columns: ["document"]
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 1)
+┌──────────┐
+│ document │
+│ ---      │
+│ str      │
+╞══════════╡
+│ a        │
+└──────────┘
+
+The missing text accounts for the changed chars decision.
+The bytes proposal conflicts with the prepared character unit in both runs.
+The two Beginning/End pairs describe independent executions of the same Plan.
+dataset_mf_ideal_real:
+
+baseline
+Saved Form {"unit": Atoms({"bytes", "characters"})}
+/tmp/organon-ideal-real-b9f31ade-0102-40f3-a9ed-5a6bd034a078/baseline/.frame (1 stage(s))
+stage 0000 Fit model=document-measurement rows=1
+  bf 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d -> c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+  mf 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d -> c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+  columns: document, text, chars
+  essence: [unit=characters]
+  feature chars [model; Contingent] admitted [unit=characters]
+  feature bytes [model; Impossible] contradicts-essence [unit=bytes]
+    ground: mark contradicts accumulated essence: [unit=bytes]
+
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ chars │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 4     │
+└──────────┴──────┴───────┘
+
+real-observation-changed
+Saved Form {"unit": Atoms({"bytes", "characters"})}
+/tmp/organon-ideal-real-b9f31ade-0102-40f3-a9ed-5a6bd034a078/real-observation-changed/.frame (1 stage(s))
+stage 0000 Fit model=document-measurement rows=1
+  bf bad48e46d2d604303fadc70cfa5b84781e8920710925daa35f5659f9e292e87a -> 5a5c96ec0ded94b7cd221ce9750a2cdc400c07584febf61de32339ec0b23bf8d
+  mf bad48e46d2d604303fadc70cfa5b84781e8920710925daa35f5659f9e292e87a -> 5a5c96ec0ded94b7cd221ce9750a2cdc400c07584febf61de32339ec0b23bf8d
+  columns: document, text, chars
+  essence: [unit=characters]
+  feature chars [model; Contingent] admitted [unit=characters]
+  feature bytes [model; Impossible] contradicts-essence [unit=bytes]
+    ground: mark contradicts accumulated essence: [unit=bytes]
+
+shape: (1, 3)
+┌──────────┬───────┬───────┐
+│ document ┆ text  ┆ chars │
+│ ---      ┆ ---   ┆ ---   │
+│ str      ┆ str   ┆ u32   │
+╞══════════╪═══════╪═══════╡
+│ a        ┆ cafés ┆ 5     │
+└──────────┴───────┴───────┘
+
+ideal-form-revised
+Saved Form {"unit": Atoms({"bytes"})}
+/tmp/organon-ideal-real-b9f31ade-0102-40f3-a9ed-5a6bd034a078/ideal-form-revised/.frame (1 stage(s))
+stage 0000 Fit model=document-measurement rows=1
+  bf 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d -> 00c6fd82a9c641058a323ef47478e7c568290290287da74956b2b7588cf5bab5
+  mf 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d -> 00c6fd82a9c641058a323ef47478e7c568290290287da74956b2b7588cf5bab5
+  columns: document, text, bytes
+  essence: [unit=bytes]
+  feature chars [model; Unknown] inappropriate [unit=characters]
+    ground: not appropriate to the Model's meaning schema: `unit` cannot hold `characters`
+  feature bytes [model; Contingent] admitted [unit=bytes]
+
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ bytes │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 5     │
+└──────────┴──────┴───────┘
+The changed observation has a different Beginning and keeps the original Form.
+The revised Form shares the baseline Beginning and changes the Feature that appears.
+The two comparisons are independent. Each store preserves the grounds of its own judgment.
+Saved stores under /tmp/organon-ideal-real-b9f31ade-0102-40f3-a9ed-5a6bd034a078
+dataset_mf_model_feature_plan:
+== Dataset Model -> Feature -> Plan ==
+
+-- Stage 0: Frame --
+doctrine: The DataFrame body: tokens with their part of speech.
+columns: ["term_id", "token", "pos"]
+
+-- Stage 1: Model --
+doctrine: The model's prior essential commitment: every term is a noun.
+seed: [pos=noun]
+
+-- Stage 2: Features --
+doctrine: Each Feature adds one named column. The last three are the ones that go wrong.
+  token_len  additive: true
+  is_long    additive: true
+  only_token additive: false
+  lemma_len  additive: true
+  verb_flag  additive: true
+
+-- Stage 3: Box 1: prepare_model --
+doctrine: Unify each mark against the essence and stamp a modality.
+  token_len  Necessary - mark entailed by accumulated essence
+  is_long    Contingent - no mark — contingent column
+  only_token Contingent - no mark — contingent column
+  lemma_len  Contingent - no mark — contingent column
+  verb_flag  Impossible - mark contradicts accumulated essence
+
+-- Stage 4: Box 2: execute_essence --
+doctrine: Admit each feature: additive, and it must resolve against the frame.
+  token_len  AppliedRequired
+  is_long    AppliedContingent
+  only_token SkippedUnrealizable
+             ground: step 0 `select` is not additive: a Feature may only add columns
+  lemma_len  SkippedUnrealizable
+             ground: does not resolve against the frame: not found: unable to find column "lemma"; valid columns: ["term_id", "token", "pos", "token_len", "is_long"]
+  verb_flag  SkippedImpossible
+
+-- Stage 5: Box 3: image --
+doctrine: The model's self-knowledge as tables: refusals are rows, not silence.
+  feature     token_len  applied-required
+  feature     is_long    applied-contingent
+  feature     only_token skipped-unrealizable
+  feature     lemma_len  skipped-unrealizable
+  feature     verb_flag  skipped-impossible
+  constraint  featstruct               [pos=noun]
+  constraint  featstruct-contradiction [pos=verb]
+  constraint  realizability            step 0 `select` is not additive: a Feature may only add columns
+  constraint  realizability            does not resolve against the frame: not found: unable to find column "lemma"; valid columns: ["term_id", "token", "pos", "token_len", "is_long"]
+
+-- Stage 6: Plan: the result --
+doctrine: What Polars resolves is what runs: the schema before collect equals the columns after.
+resolved schema: ["term_id", "token", "pos", "token_len", "is_long"]
+shape: (3, 5)
+┌─────────┬───────────┬──────┬───────────┬─────────┐
+│ term_id ┆ token     ┆ pos  ┆ token_len ┆ is_long │
+│ ---     ┆ ---       ┆ ---  ┆ ---       ┆ ---     │
+│ i64     ┆ str       ┆ str  ┆ u32       ┆ bool    │
+╞═════════╪═══════════╪══════╪═══════════╪═════════╡
+│ 1       ┆ concept   ┆ noun ┆ 7         ┆ false   │
+│ 2       ┆ judgment  ┆ noun ┆ 8         ┆ true    │
+│ 3       ┆ syllogism ┆ noun ┆ 9         ┆ true    │
+└─────────┴───────────┴──────┴───────────┴─────────┘
+== done ==
+dataset_mf_model_form_proposal:
+-- proposals to the tagset --
+  add JJ under word
+    -> conservative  (added {"JJ"}, unify gained {})
+  add NNX under NN and NNS (they clashed; now they unify)
+    -> widening  (added {"NNX"}, unify gained {("NN", "NNS")})
+  add X and Y both under NN and VB (two equally general sorts: not a Taxonomy)
+    -> refused: taxonomy is not bounded complete: `N` and `V` have several most general common subsorts ["X", "Y"]; add a sort such as `N&V` below both and above them
+       repaired by adding 6 joins (Some("N&V") ...): widening
+  move NN under V
+    -> breaking  (lost subsumptions {("N", "NN")})
+
+-- proposals to the Model's Form --
+  add an attribute
+    -> conservative  ["proper: added"]
+  add an atom to num
+    -> widening  ["num: atoms +[\"dual\"]"]
+  license only nouns at pos
+    -> breaking  ["pos: licenses `N`, was `word`"]
+  drop num
+    -> breaking  ["num: removed"]
+dataset_mf_model_gql_form_revision:
+What changes when we revise a Form?
+
+Original Form licenses characters and bytes. The first proposal establishes characters.
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       c7fb71790008a0687596b158a2f2d8c1ae3d6b266b201050ea842e216ee68da3
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    chars: u32
+  Link operators: ["HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: document-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: BaseFrame, 1 row(s), with its Path
+  Authored Plan steps: plan: measure-available-text
+source base(1 rows)
+  Feature decisions (definition order):
+    0: chars (Model, Contingent, 1 operation(s)) — admitted
+    1: bytes (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [unit=bytes]
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ chars │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 4     │
+└──────────┴──────┴───────┘
+
+Propose a Form for UTF-8 storage measurement.
+Compatibility Breaking
+Newly inappropriate ["chars"]
+Newly appropriate []
+This comparison checks marks against Form. The bytes mark was already licensed.
+To find out whether bytes can now appear, adopt the Form and run the Plan again.
+
+Revised Form, same GQL Base and Plan
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 31f15462965d18df168ea766e276998bcd32d2c712412035bd12c55c9014023d
+  End:       00c6fd82a9c641058a323ef47478e7c568290290287da74956b2b7588cf5bab5
+BaseFrame — realization
+  Node: 1 row(s)
+    document: str
+    text: str
+    bytes: u32
+  Link operators: ["HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
+  Path operators: ["HStack", "Select", "HStack", "Select", "Filter", "DataFrameScan"]
+MetaFrame — determination
+  Model: document-measurement
+  Model Form: present
+  Plan: measure-available-text
+  Authored source: BaseFrame, 1 row(s), with its Path
+  Authored Plan steps: plan: measure-available-text
+source base(1 rows)
+  Feature decisions (definition order):
+    0: chars (Model, Unknown, 1 operation(s)) — refused: inappropriate: not appropriate to the Model's meaning schema: `unit` cannot hold `characters`
+    1: bytes (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["chars", "bytes"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+Appearance:
+shape: (1, 3)
+┌──────────┬──────┬───────┐
+│ document ┆ text ┆ bytes │
+│ ---      ┆ ---  ┆ ---   │
+│ str      ┆ str  ┆ u32   │
+╞══════════╪══════╪═══════╡
+│ a        ┆ café ┆ 5     │
+└──────────┴──────┴───────┘
+Compare the Beginning and End fingerprints, then compare the recorded grounds.
+dataset_mf_model_gql:
+1. A Model identifies a faculty and declares its input and output views.
+Its optional Form licenses attributes and meanings; Features supply operations.
+Here the Features count token characters and decide whether the count exceeds 7.
+
+The Plan's actual result:
+shape: (2, 3)
+┌──────────┬───────┬───────┐
+│ token    ┆ chars ┆ long  │
+│ ---      ┆ ---   ┆ ---   │
+│ str      ┆ u32   ┆ bool  │
+╞══════════╪═══════╪═══════╡
+│ concept  ┆ 7     ┆ false │
+│ judgment ┆ 8     ┆ true  │
+└──────────┴───────┴───────┘
+
+2. Model's adapter takes its own snapshot of this stage.
+  model: 1 row(s), in a BaseFrame
+  seed_input: 0 row(s), in a BaseFrame
+  seed_outside: 0 row(s), in a BaseFrame
+  seed_unknown: 0 row(s), in a BaseFrame
+  form_attributes: 7 row(s), in a BaseFrame
+  form_relations: 1 row(s), in a BaseFrame
+  form_sorts: 4 row(s), in a BaseFrame
+  structure_nodes: 0 row(s), in a BaseFrame
+  structure_edges: 0 row(s), in a BaseFrame
+
+These retain the spec, Form, seed, empirical seed evidence and resulting essence.
+The form graph below projects the spec and Form; the seed and evidence stay in their Frames.
+
+3. See the Form as Objects (Nodes) connected by Links.
+Nodes:
+shape: (15, 4)
+┌────────────────────┬───────────┬────────────────────────┬───────────────┐
+│ id                 ┆ label     ┆ name                   ┆ kind          │
+│ ---                ┆ ---       ┆ ---                    ┆ ---           │
+│ str                ┆ str       ┆ str                    ┆ str           │
+╞════════════════════╪═══════════╪════════════════════════╪═══════════════╡
+│ model              ┆ Model     ┆ example.token-analysis ┆ feature_model │
+│ attribute:category ┆ Attribute ┆ category               ┆ sort          │
+│ meaning:0          ┆ Meaning   ┆ noun                   ┆ sort          │
+│ attribute:chars    ┆ Attribute ┆ chars                  ┆ number        │
+│ attribute:expected ┆ Attribute ┆ expected               ┆ node          │
+│ …                  ┆ …         ┆ …                      ┆ …             │
+│ relation:0         ┆ Relation  ┆                        ┆ agree         │
+│ sort:bot           ┆ Sort      ┆ bot                    ┆ sort          │
+│ sort:noun          ┆ Sort      ┆ noun                   ┆ sort          │
+│ sort:word          ┆ Sort      ┆ word                   ┆ sort          │
+│ sort:proper_noun   ┆ Sort      ┆ proper_noun            ┆ sort          │
+└────────────────────┴───────────┴────────────────────────┴───────────────┘
+Links:
+shape: (20, 3)
+┌────────────────────┬───────────────┬──────────────────────────┐
+│ source             ┆ kind          ┆ target                   │
+│ ---                ┆ ---           ┆ ---                      │
+│ str                ┆ str           ┆ str                      │
+╞════════════════════╪═══════════════╪══════════════════════════╡
+│ model              ┆ HAS_ATTRIBUTE ┆ attribute:category       │
+│ attribute:category ┆ ALLOWS        ┆ meaning:0                │
+│ model              ┆ HAS_ATTRIBUTE ┆ attribute:chars          │
+│ model              ┆ HAS_ATTRIBUTE ┆ attribute:expected       │
+│ attribute:expected ┆ HAS_ATTRIBUTE ┆ attribute:expected.chars │
+│ …                  ┆ …             ┆ …                        │
+│ sort:noun          ┆ SUBTYPE_OF    ┆ sort:word                │
+│ model              ┆ HAS_SORT      ┆ sort:proper_noun         │
+│ sort:proper_noun   ┆ SUBTYPE_OF    ┆ sort:noun                │
+│ sort:word          ┆ SUBTYPE_OF    ┆ sort:bot                 │
+│ attribute:category ┆ LICENSES_SORT ┆ sort:noun                │
+└────────────────────┴───────────────┴──────────────────────────┘
+Model and nested attributes own attributes through HAS_ATTRIBUTE.
+ALLOWS connects an attribute to each permitted atomic meaning or declared sort.
+Number and flag attributes express open domains through kind, without enumerating values.
+A declared agreement is a Relation Object with left/right path properties.
+
+4. Query the existing Model through the shared Frame API.
+MATCH (m:Model) RETURN m.name, m.kind, m.input, m.output
+
+shape: (1, 4)
+┌────────────────────────┬───────────────┬────────┬──────────┐
+│ model                  ┆ kind          ┆ input  ┆ output   │
+│ ---                    ┆ ---           ┆ ---    ┆ ---      │
+│ str                    ┆ str           ┆ str    ┆ str      │
+╞════════════════════════╪═══════════════╪════════╪══════════╡
+│ example.token-analysis ┆ feature_model ┆ tokens ┆ features │
+└────────────────────────┴───────────────┴────────┴──────────┘
+
+MATCH (a:Attribute)-[:ALLOWS]->(v:Meaning) RETURN a.name, v.value
+
+shape: (3, 2)
+┌───────────┬───────────────────┐
+│ attribute ┆ permitted_meaning │
+│ ---       ┆ ---               │
+│ str       ┆ str               │
+╞═══════════╪═══════════════════╡
+│ category  ┆ noun              │
+│ token     ┆ concept           │
+│ token     ┆ judgment          │
+└───────────┴───────────────────┘
+
+MATCH (r:Relation) RETURN r.kind, r.left, r.right
+
+shape: (1, 3)
+┌────────────┬───────┬────────────────┐
+│ constraint ┆ left  ┆ right          │
+│ ---        ┆ ---   ┆ ---            │
+│ str        ┆ str   ┆ str            │
+╞════════════╪═══════╪════════════════╡
+│ agree      ┆ chars ┆ expected.chars │
+└────────────┴───────┴────────────────┘
+This reads a declared constraint; it does not prove that an observation satisfies it.
+expected.chars is optional here and no value was supplied for it.
+
+5. Reconstruct Model's Object container from the same Frames.
+Restored Model: example.token-analysis
+Restored Form: Some(MeaningSchema { attributes: {"category": Sort("noun"), "chars": Number, "expected": Node(MeaningSchema { attributes: {"chars": Number}, relations: [], sorts: None }), "long": Flag, "token": Atoms({"concept", "judgment"})}, relations: [Agree { left: "chars", right: "expected.chars" }], sorts: Some(Taxonomy { dag: Graph { above: {"bot": {}, "noun": {"word"}, "proper_noun": {"noun"}, "word": {"bot"}} } }) })
+The adapter validates its persisted representation. GQL has not modified it.
+The graph projection creates in-memory query tables; no new files are written.
+core/folder now calls this same Model adapter when it saves a stage.
+
+6. Follow references between the complex declarations.
+Which direct subsort lies below the sort licensed for category?
+shape: (1, 3)
+┌───────────┬───────────────┬────────────────┐
+│ attribute ┆ licensed_sort ┆ direct_subsort │
+│ ---       ┆ ---           ┆ ---            │
+│ str       ┆ str           ┆ str            │
+╞═══════════╪═══════════════╪════════════════╡
+│ category  ┆ noun          ┆ proper_noun    │
+└───────────┴───────────────┴────────────────┘
+Which nested Form owns the right operand of the agreement?
+shape: (1, 3)
+┌──────────┬─────────────┬────────────────┐
+│ relation ┆ nested_form ┆ operand        │
+│ ---      ┆ ---         ┆ ---            │
+│ str      ┆ str         ┆ str            │
+╞══════════╪═════════════╪════════════════╡
+│ agree    ┆ expected    ┆ expected.chars │
+└──────────┴─────────────┴────────────────┘
+
+7. Save the stage and ask the same questions of the reopened Model.
+Which direct subsort lies below the sort licensed for category?
+shape: (1, 3)
+┌───────────┬───────────────┬────────────────┐
+│ attribute ┆ licensed_sort ┆ direct_subsort │
+│ ---       ┆ ---           ┆ ---            │
+│ str       ┆ str           ┆ str            │
+╞═══════════╪═══════════════╪════════════════╡
+│ category  ┆ noun          ┆ proper_noun    │
+└───────────┴───────────────┴────────────────┘
+Which nested Form owns the right operand of the agreement?
+shape: (1, 3)
+┌──────────┬─────────────┬────────────────┐
+│ relation ┆ nested_form ┆ operand        │
+│ ---      ┆ ---         ┆ ---            │
+│ str      ┆ str         ┆ str            │
+╞══════════╪═════════════╪════════════════╡
+│ agree    ┆ expected    ┆ expected.chars │
+└──────────┴─────────────┴────────────────┘
+Same query results after reopening: true
+
+bf/path/0000.properties.parquet queried through the walks view
+shape: (1, 3)
+┌───────────────┬─────────────────────────────┬────────┐
+│ path          ┆ mark                        ┆ length │
+│ ---           ┆ ---                         ┆ ---    │
+│ str           ┆ str                         ┆ u64    │
+╞═══════════════╪═════════════════════════════╪════════╡
+│ right-operand ┆ example.token-analysis/form ┆ 1      │
+└───────────────┴─────────────────────────────┴────────┘
+bf/path/0000.steps.parquet
+shape: (2, 4)
+┌───────────────┬──────────┬──────────────────────────┬──────────────────┐
+│ path_id       ┆ position ┆ node_id                  ┆ incoming_link_id │
+│ ---           ┆ ---      ┆ ---                      ┆ ---              │
+│ str           ┆ u64      ┆ str                      ┆ str              │
+╞═══════════════╪══════════╪══════════════════════════╪══════════════════╡
+│ right-operand ┆ 0        ┆ relation:0               ┆ null             │
+│ right-operand ┆ 1        ┆ attribute:expected.chars ┆ link:11          │
+└───────────────┴──────────┴──────────────────────────┴──────────────────┘
+Resolve the saved Links against the Model Form:
+  relation:0 -[RIGHT_OPERAND]-> attribute:expected.chars
+Verified Dataset: /tmp/organon-model-form-f38a6b57-0865-4614-90eb-0f7cae4818fa/.frame
+dataset_mf_model_moment:
+== Dataset Model Moment ==
+Box 1: prepare_model — ModelSpec + FeatStruct seed + JudgmentInput → ModelEssence.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_model_moment
+
+-- Stage 0: Frame Entry --
+doctrine: Immediate DataFrame body: tokens with POS and role columns.
+shape: 5 x 4
+columns: ["term_id", "token", "pos", "role"]
+persisted: fixtures/collections/dataset/dataset_model_moment/00-frame.csv
+
+-- Stage 1: ModelSpec --
+doctrine: Model names itself: id, kind, input view, output view.
+id:          "doctrine.dataset.model_moment.tagger"
+kind:        Tagger
+input view:  Tokens
+output view: Tags
+persisted: fixtures/collections/dataset/dataset_model_moment/01-model-spec.txt
+
+-- Stage 2: Seed Constraints --
+doctrine: FeatStruct seed: the model's prior essential commitments.
+seed: [pos=noun]
+persisted: fixtures/collections/dataset/dataset_model_moment/02-seed-constraints.txt
+
+-- Stage 3: JudgmentInput entries --
+doctrine: Each feature is stamped before Box 2 execution. Three cases: contingent, optional, required.
+feature marks: 4 entries
+  [0] term_id   — contingent (no mark)            → expected: Contingent
+  [1] token     — optional [pos='noun']           → expected: Necessary (entailed: optional changes nothing when the seed already holds the mark)
+  [2] pos       — required [pos='noun']           → expected: Necessary (entailed)
+  [3] role      — required [pos='verb']           → expected: Impossible (contradicts)
+
+-- Stage 4: prepare_model --
+doctrine: Box 1 walks features in order, unifying each mark against the accumulated essence.
+executable features: 3
+impossible features: 1
+any_impossible: true
+accumulated essence: [pos=noun]
+
+preparation steps:
+  "term_id"  Contingent  — no mark — contingent column
+  "token"  Necessary  — mark entailed by accumulated essence
+  "pos"  Necessary  — mark entailed by accumulated essence
+  "role"  Impossible  — mark contradicts accumulated essence
+
+persisted: fixtures/collections/dataset/dataset_model_moment/04-model-essence.txt
+
+-- Stage 5: Box 2 preview --
+doctrine: Executable features are those Box 2 will lower to Polars Expr / LazyFrame.
+Executable features (Necessary + Contingent):
+  "term_id"  Contingent
+  "token"  Necessary
+  "pos"  Necessary
+
+Impossible features (Box 3 records as contradictions):
+  "role"  Impossible  structure: [pos=verb]
+persisted: fixtures/collections/dataset/dataset_model_moment/05-box2-executable.txt
+manifest: fixtures/collections/dataset/dataset_model_moment/README.txt
+dataset_mf_model_seed_workspace:
+Recall the saved history
+/home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_frame_folder/.frame (3 stage(s))
+stage 0000 Fit model=model:counter rows=3
+  bf 30dd497d09b50d5b29b2c26349b265fcd07112baa03e378768b8d7807a1f301a -> 7b1fea4ff599547900d6ead0e542fd47c380693d09f356b23fbb58f6637590b5
+  mf 30dd497d09b50d5b29b2c26349b265fcd07112baa03e378768b8d7807a1f301a -> 7b1fea4ff599547900d6ead0e542fd47c380693d09f356b23fbb58f6637590b5
+  columns: value, double
+  essence: [num=sg]
+  feature double [model; Necessary] admitted [num=sg]
+stage 0001 Fit model=model:scorer rows=3
+  bf 7b1fea4ff599547900d6ead0e542fd47c380693d09f356b23fbb58f6637590b5 -> a6e483b157577465c23f8262c9d66900be28f14544873342367e2888e6978345
+  mf 7b1fea4ff599547900d6ead0e542fd47c380693d09f356b23fbb58f6637590b5 -> a6e483b157577465c23f8262c9d66900be28f14544873342367e2888e6978345
+  columns: value, double, triple
+  essence: [num=sg]
+  feature triple [model; Contingent] admitted
+stage 0002 Fit model=model:judge rows=3
+  bf a6e483b157577465c23f8262c9d66900be28f14544873342367e2888e6978345 -> 4e0d69ccd1d02fbfde56081410f6f36b42821faadd89b6e4cf738fd0ceccb477
+  mf a6e483b157577465c23f8262c9d66900be28f14544873342367e2888e6978345 -> 4e0d69ccd1d02fbfde56081410f6f36b42821faadd89b6e4cf738fd0ceccb477
+  columns: value, double, triple, fine
+  essence: [num=sg]
+  feature plural [model; Impossible] contradicts-essence [num=pl]
+    ground: mark contradicts accumulated essence: [num=pl]
+  feature dual [model; Unknown] inappropriate [num=dual]
+    ground: not appropriate to the Model's meaning schema: `num` cannot hold `dual`
+  feature fine [model; Contingent] admitted
+
+
+Carry the saved Seed
+Seed [num=sg]
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 4e0d69ccd1d02fbfde56081410f6f36b42821faadd89b6e4cf738fd0ceccb477
+  End:       4e0d69ccd1d02fbfde56081410f6f36b42821faadd89b6e4cf738fd0ceccb477
+BaseFrame — realization
+  Node: 3 row(s)
+    value: i64
+    double: i64
+    triple: i64
+    fine: i64
+  Link operators: ["DataFrameScan"]
+  Path operators: ["DataFrameScan"]
+MetaFrame — determination
+  Model: model:judge
+  Model Form: present
+  Plan: review-plural
+  Authored source: Dataset, 3 row(s)
+  Authored Plan steps: plan: review-plural
+source dataset(<unnamed>)
+  Feature decisions (definition order):
+    0: plural (Model, Impossible, 1 operation(s)) — refused: contradicts-essence: mark contradicts accumulated essence: [num=pl]
+  Dependency order (derived, includes refused definitions): ["plural"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+shape: (3, 4)
+┌───────┬────────┬────────┬──────┐
+│ value ┆ double ┆ triple ┆ fine │
+│ ---   ┆ ---    ┆ ---    ┆ ---  │
+│ i64   ┆ i64    ┆ i64    ┆ i64  │
+╞═══════╪════════╪════════╪══════╡
+│ 1     ┆ 2      ┆ 3      ┆ 4    │
+│ 2     ┆ 4      ┆ 6      ┆ 5    │
+│ 3     ┆ 6      ┆ 9      ┆ 6    │
+└───────┴────────┴────────┴──────┘
+
+Begin without that Seed
+Seed (none)
+BaseFrame–MetaFrame (local history index 0, Fit)
+  Beginning: 4e0d69ccd1d02fbfde56081410f6f36b42821faadd89b6e4cf738fd0ceccb477
+  End:       9d1125e196f8f201b90bc1fb418951a234daa92e30e823718d47c1b9bb1e861b
+BaseFrame — realization
+  Node: 3 row(s)
+    value: i64
+    double: i64
+    triple: i64
+    fine: i64
+    plural: bool
+  Link operators: ["HStack", "DataFrameScan"]
+  Path operators: ["HStack", "DataFrameScan"]
+MetaFrame — determination
+  Model: model:judge
+  Model Form: present
+  Plan: review-plural
+  Authored source: Dataset, 3 row(s)
+  Authored Plan steps: plan: review-plural
+source dataset(<unnamed>)
+  Feature decisions (definition order):
+    0: plural (Model, Contingent, 1 operation(s)) — admitted
+  Dependency order (derived, includes refused definitions): ["plural"]
+  Dependencies (reader, provider): []
+Recorded decisions and derived dependencies are not a runtime event trace.
+shape: (3, 5)
+┌───────┬────────┬────────┬──────┬────────┐
+│ value ┆ double ┆ triple ┆ fine ┆ plural │
+│ ---   ┆ ---    ┆ ---    ┆ ---  ┆ ---    │
+│ i64   ┆ i64    ┆ i64    ┆ i64  ┆ bool   │
+╞═══════╪════════╪════════╪══════╪════════╡
+│ 1     ┆ 2      ┆ 3      ┆ 4    ┆ true   │
+│ 2     ┆ 4      ┆ 6      ┆ 5    ┆ true   │
+│ 3     ┆ 6      ┆ 9      ┆ 6    ┆ true   │
+└───────┴────────┴────────┴──────┴────────┘
+The recorded refusal remains available in the saved history.
+The current decision is made afresh under each trial's Seed.
+These workspace trials were evaluated in memory.
+dataset_mf_plan_gql:
+1. A Plan orders authored work; Features supply the column computations.
+Source:
+shape: (2, 1)
+┌──────────┐
+│ token    │
+│ ---      │
+│ str      │
+╞══════════╡
+│ concept  │
+│ judgment │
+└──────────┘
+Features: chars := len_chars(token); long := chars > 7; ghost := len_chars(absent).
+Plan: keep rows where long, then project token and chars.
+
+2. Inspect the authored Plan before executing it.
+  plan: 1 row(s)
+  steps: 2 row(s)
+  columns: 2 row(s)
+  inferences: 0 row(s)
+These are the existing plan, steps, columns and inferences Object Frames.
+The definition view adds queryable ownership, order and references.
+
+MATCH (p:Plan)-[:HAS_STEP]->(s:PlanStep) RETURN p.name, s.position, s.kind, s.name
+
+shape: (2, 4)
+┌─────────────────────┬──────────┬──────────────┬──────────┐
+│ plan                ┆ position ┆ operation    ┆ argument │
+│ ---                 ┆ ---      ┆ ---          ┆ ---      │
+│ str                 ┆ u64      ┆ str          ┆ str      │
+╞═════════════════════╪══════════╪══════════════╪══════════╡
+│ long-token-analysis ┆ 0        ┆ select_where ┆ long     │
+│ long-token-analysis ┆ 1        ┆ project      ┆ null     │
+└─────────────────────┴──────────┴──────────────┴──────────┘
+
+MATCH (s:PlanStep)-[:PROJECTS]->(c:ColumnRef) RETURN s.position, c.name, c.position
+
+shape: (2, 3)
+┌──────┬────────┬─────────────────┐
+│ step ┆ column ┆ column_position │
+│ ---  ┆ ---    ┆ ---             │
+│ u64  ┆ str    ┆ u64             │
+╞══════╪════════╪═════════════════╡
+│ 1    ┆ token  ┆ 0               │
+│ 1    ┆ chars  ┆ 1               │
+└──────┴────────┴─────────────────┘
+ColumnRef records a name used by the Plan, not the Feature Object that computes it.
+NEXT connects successive steps; HAS_STEP connects every step to its owning Plan.
+
+3. Materialize: Plan admits Features and lowers their work with its own steps.
+Admitted Features: ["chars", "long"]
+Actual result:
+shape: (1, 2)
+┌──────────┬───────┐
+│ token    ┆ chars │
+│ ---      ┆ ---   │
+│ str      ┆ u32   │
+╞══════════╪═══════╡
+│ judgment ┆ 8     │
+└──────────┴───────┘
+
+3a. GQL sees the Plan in its Model:Feature stage context.
+Plan under its Model considers Feature decisions:
+shape: (3, 5)
+┌─────────────────────┬──────────────────┬─────────┬──────────────┬────────────────────────────────┐
+│ plan                ┆ model            ┆ feature ┆ decision     ┆ ground                         │
+│ ---                 ┆ ---              ┆ ---     ┆ ---          ┆ ---                            │
+│ str                 ┆ str              ┆ str     ┆ str          ┆ str                            │
+╞═════════════════════╪══════════════════╪═════════╪══════════════╪════════════════════════════════╡
+│ long-token-analysis ┆ example.plan-gql ┆ chars   ┆ admitted     ┆ null                           │
+│ long-token-analysis ┆ example.plan-gql ┆ long    ┆ admitted     ┆ null                           │
+│ long-token-analysis ┆ example.plan-gql ┆ ghost   ┆ unrealizable ┆ does not resolve against the   │
+│                     ┆                  ┆         ┆              ┆ f…                             │
+└─────────────────────┴──────────────────┴─────────┴──────────────┴────────────────────────────────┘
+Feature dependencies:
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+CONSIDERS records stage proposals, including any refusals; it does not mean every Feature was admitted.
+ColumnRef nodes remain authored column references, not resolved Feature identities.
+
+4. Inspect the executable Path produced by that work.
+Lowered operators (output toward source): ["Select", "Filter", "HStack", "HStack", "DataFrameScan"]
+
+Polars' optimized explanation:
+simple π 2/2 ["token", "chars"]
+  FILTER col("long")
+  FROM
+     WITH_COLUMNS:
+     [[(col("chars")) > (7)].alias("long")] 
+       WITH_COLUMNS:
+       [col("token").str.len_chars().alias("chars")] 
+        DF ["token"]; PROJECT["token"] 1/1 COLUMNS
+Plan's authored definition graph and Path's executable plan answer different questions.
+GQL reads the authored steps; the optimizer explains how their lowered computation runs.
+There is no new GQL optimizer or automatic reasoning engine here.
+
+Replay the executable Path:
+shape: (1, 2)
+┌──────────┬───────┐
+│ token    ┆ chars │
+│ ---      ┆ ---   │
+│ str      ┆ u32   │
+╞══════════╪═══════╡
+│ judgment ┆ 8     │
+└──────────┴───────┘
+
+5. Reconstruct Plan's Object container from its unchanged Frames.
+Restored authored steps: [SelectWhere("long"), Project(["token", "chars"])]
+Raw operations would retain their kind names only, not executable expressions.
+Rebuilding an executable Plan also needs its source and the Component's restore rules.
+This read-only view does not modify Plan, and the folder format is unchanged.
+
+6. Reopen the same stage and query its Model:Feature Plan again.
+Plan under its Model considers Feature decisions:
+shape: (3, 5)
+┌─────────────────────┬──────────────────┬─────────┬──────────────┬────────────────────────────────┐
+│ plan                ┆ model            ┆ feature ┆ decision     ┆ ground                         │
+│ ---                 ┆ ---              ┆ ---     ┆ ---          ┆ ---                            │
+│ str                 ┆ str              ┆ str     ┆ str          ┆ str                            │
+╞═════════════════════╪══════════════════╪═════════╪══════════════╪════════════════════════════════╡
+│ long-token-analysis ┆ example.plan-gql ┆ chars   ┆ admitted     ┆ null                           │
+│ long-token-analysis ┆ example.plan-gql ┆ long    ┆ admitted     ┆ null                           │
+│ long-token-analysis ┆ example.plan-gql ┆ ghost   ┆ unrealizable ┆ does not resolve against the   │
+│                     ┆                  ┆         ┆              ┆ f…                             │
+└─────────────────────┴──────────────────┴─────────┴──────────────┴────────────────────────────────┘
+Feature dependencies:
+shape: (1, 2)
+┌────────┬──────────┐
+│ reader ┆ provider │
+│ ---    ┆ ---      │
+│ str    ┆ str      │
+╞════════╪══════════╡
+│ long   ┆ chars    │
+└────────┴──────────┘
+Both query results match after reopening; folder verification passed.
+Saved stage: /tmp/organon-plan-gql-631ca443-9c5e-4660-bf28-fac564c0a8c3
+dataset_mf_plan_moment:
+== Dataset Plan Moment ==
+Plan (R6): deferred Polars recipe. Steps → describe → report → eval.
+
+fixture root: /home/pat/VSCode/Organon/gds/fixtures/collections/dataset/dataset_plan_moment
+
+-- Stage 0: Frame Entry --
+doctrine: Immediate body: terms with pos, role, score.
+shape: 5 x 5
+columns: ["term_id", "token", "pos", "role", "score"]
+persisted: fixtures/collections/dataset/dataset_plan_moment/00-frame.csv
+
+-- Stage 1: Plan construction --
+doctrine: Plan::new(source) + step-by-step: Filter, Select, WithColumns, Item.
+plan name:  Some("doctrine-plan")
+step count: 5
+has_item:   true
+ends_item:  true
+
+-- Stage 2: describe_steps --
+doctrine: Plan.describe_steps() gives a step-by-step textual trace.
+plan: doctrine-plan
+source dataset(plan-moment-frame)
+  0: filter
+  1: select [4 exprs]
+  2: with_columns [1 exprs]
+  3: batch(100)
+  4: item
+persisted: fixtures/collections/dataset/dataset_plan_moment/02-describe-steps.txt
+
+-- Stage 3: attention_report --
+doctrine: PlanAttentionReport: structured report of steps, planned columns, batch hint.
+plan name:      "doctrine-plan"
+mode:           Preview
+source:         {"dataset":"plan-moment-frame","rows":5,"cols":5}
+step count:     5
+planned cols:   ["term_id", "token", "role", "score"]
+batch hint:     Some(100)
+
+steps:
+  [0] filter  detail: {"roots":["score"]}
+  [1] select  detail: {"expr_count":4,"outputs":["term_id","token","role","score"]}
+  [2] with_columns  detail: {"expr_count":1,"outputs":["label"]}
+  [3] batch  detail: {"size":100}
+  [4] item  detail: {"column":"item","roots":["token"]}
+
+persisted: fixtures/collections/dataset/dataset_plan_moment/03-attention-report.txt
+
+-- Stage 4: eval_dataset (Preview) --
+doctrine: Plan.tabular().eval_dataset(&env, EvalMode::Preview) lowers the tabular steps to one Polars plan; the batch hint is control-plane, so eval_dataset refuses it unless tabular() drops it.
+result shape: 4 x 6
+result cols:  ["term_id", "token", "role", "score", "label", "item"]
+persisted: fixtures/collections/dataset/dataset_plan_moment/04-eval-preview.csv
+
+-- Stage 5: eval_dataset (Fit) --
+doctrine: EvalMode::Fit processes the full dataset without a row limit.
+fit shape: 4 x 6
+fit cols:  ["term_id", "token", "role", "score", "label", "item"]
+persisted: fixtures/collections/dataset/dataset_plan_moment/05-eval-fit.csv
+
+-- Stage 6: Source::Var + PlanEnv binding --
+doctrine: Plan(PlanSource::Var) resolves at eval time; PlanEnv binds the dataset by name.
+var result: 5 x 2
+var cols:   ["token", "score"]
+source:     {"var":"terms"}
+persisted: fixtures/collections/dataset/dataset_plan_moment/06-var-plan.txt
+manifest: fixtures/collections/dataset/dataset_plan_moment/README.txt
