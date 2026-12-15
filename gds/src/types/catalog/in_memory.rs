@@ -85,11 +85,18 @@ impl GraphCatalog for InMemoryGraphCatalog {
         let store = map
             .get(name)
             .ok_or_else(|| CatalogError::NotFound(name.to_string()))?;
-        Ok(GraphMemoryUsage {
-            bytes: estimated_bytes(store.as_ref()),
-            nodes: GraphStore::node_count(store.as_ref()) as u64,
-            relationships: GraphStore::relationship_count(store.as_ref()) as u64,
-        })
+        Ok(GraphMemoryUsage::estimate(store))
+    }
+}
+
+impl GraphMemoryUsage {
+    /// Use the same estimate for a job's actual store and a catalog entry.
+    pub fn estimate(store: &DefaultGraphStore) -> Self {
+        Self {
+            bytes: estimated_bytes(store),
+            nodes: GraphStore::node_count(store) as u64,
+            relationships: GraphStore::relationship_count(store) as u64,
+        }
     }
 }
 

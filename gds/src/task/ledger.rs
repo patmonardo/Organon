@@ -36,6 +36,17 @@ impl TaskCallOutcome {
     }
 }
 
+/// One planned operation in execution order. Indices refer to the original
+/// declarations, including in the list of prerequisites. No call arguments.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskComponent {
+    pub index: usize,
+    pub component: String,
+    pub mode: String,
+    pub intension: Option<String>,
+    pub requires: Vec<usize>,
+}
+
 /// One fact reported during a job.
 ///
 /// Component and mode are plain names so the Task system stays independent of
@@ -44,6 +55,15 @@ impl TaskCallOutcome {
 #[serde(rename_all = "snake_case", tag = "event")]
 pub enum TaskObservation {
     JobBegun,
+    ComponentPlan {
+        components: Vec<TaskComponent>,
+    },
+    GraphStore {
+        output: bool,
+        nodes: u64,
+        relationships: u64,
+        estimated_bytes: u64,
+    },
     JobFailed {
         class: String,
         message: String,
@@ -86,7 +106,9 @@ impl TaskObservation {
     pub fn level(&self) -> TaskMonitoringLevel {
         match self {
             Self::Note { level, .. } => *level,
-            Self::CallBegun { .. } => TaskMonitoringLevel::Detailed,
+            Self::CallBegun { .. } | Self::ComponentPlan { .. } | Self::GraphStore { .. } => {
+                TaskMonitoringLevel::Detailed
+            }
             _ => TaskMonitoringLevel::Basic,
         }
     }
@@ -95,6 +117,10 @@ impl TaskObservation {
 impl fmt::Display for TaskObservation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::ComponentPlan { components } => write!(f, "{} components planned", components.len()),
+            Self::GraphStore { output, nodes, relationships, estimated_bytes } => write!(f,
+                "{} graph: {nodes} nodes, {relationships} relationships, estimated {estimated_bytes} bytes",
+                if *output { "output" } else { "input" }),
             Self::JobBegun => write!(f, "job begun"),
             Self::JobFailed { class, message } => write!(f, "job failed ({class}): {message}"),
             Self::JobEnded { state } => write!(f, "job ended {}", state.as_str()),

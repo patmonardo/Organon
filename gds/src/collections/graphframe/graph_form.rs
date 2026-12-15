@@ -462,13 +462,13 @@ pub fn derive_dataset_framings(outflows: &[GraphEmpiricalOutflowAspect]) -> Vec<
                 && aspect.value == direction
         })
     };
-    let analytic = pipeline("analytic");
+    let analytic = pipeline(PipelineIntension::Analytic.as_str());
     if analytic {
         framings.insert(GraphDatasetFraming::OculusDataset.as_str().to_string());
     }
     // Older pipeline outflows did not distinguish a direction and were GML.
     if has(GraphOutflowChannel::Algorithm)
-        || pipeline("synthetic")
+        || pipeline(PipelineIntension::Synthetic.as_str())
         || (has(GraphOutflowChannel::Pipeline) && !analytic)
     {
         framings.insert(GraphDatasetFraming::GmlDataset.as_str().to_string());
@@ -624,10 +624,7 @@ pub fn derive_empirical_outflows(
             "execution_kind",
             "pipeline",
         ));
-        for (direction, label) in [
-            (PipelineIntension::Analytic, "analytic"),
-            (PipelineIntension::Synthetic, "synthetic"),
-        ] {
+        for direction in [PipelineIntension::Analytic, PipelineIntension::Synthetic] {
             if plan
                 .calls()
                 .iter()
@@ -636,7 +633,7 @@ pub fn derive_empirical_outflows(
                 outflows.push(GraphEmpiricalOutflowAspect::new(
                     GraphOutflowChannel::Pipeline,
                     "pipeline_intension",
-                    label,
+                    direction.as_str(),
                 ));
             }
         }

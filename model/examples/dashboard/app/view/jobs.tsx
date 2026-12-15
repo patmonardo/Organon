@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { DoctrineHelp } from './doctrine';
+import type { doctrineReading } from '@model/doctrine';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import {
   ArrowPathIcon, CheckCircleIcon, CodeBracketIcon, ExclamationCircleIcon, MagnifyingGlassIcon,
@@ -8,7 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import {
-  isActiveJob, TaskSnapshotResponse,
+  componentLimit, isActiveJob, TaskSnapshotResponse,
   type TaskEvent, type TaskJob, type TaskSnapshot,
 } from '@organon/model/sdsl/task-snapshot';
 
@@ -52,6 +54,73 @@ function describe(event: TaskEvent['observation']) {
   }
 }
 
+function memorySize(bytes: number) {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
+  const unit = Math.floor(Math.log2(Math.max(bytes, 1)) / 10);
+  return (bytes / 1024 ** unit).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + units[unit];
+}
+
+function GraphMemory({ store }: { store: NonNullable<TaskJob['graphStore']> }) {
+  return (
+    <section className="border-b border-slate-200 px-5 py-4">
+      <h3 className="mb-2 text-sm font-semibold">Estimated graph memory</h3>
+      <dl className="flex flex-wrap gap-2 tabular-nums">
+        {(['input', 'output'] as const).map(phase => {
+          const sample = store[phase];
+          return sample && (
+            <div key={phase} className={clsx('flex-1 basis-32 rounded-lg px-3 py-2',
+              phase === 'input' ? 'bg-slate-50' : 'bg-blue-50 text-blue-950')}>
+              <dt className="text-xs font-medium capitalize">{phase}</dt>
+              <dd className="text-lg font-semibold" title={sample.estimatedBytes.toLocaleString() + ' bytes'}>
+                {memorySize(sample.estimatedBytes)}
+              </dd>
+              <dd className="text-xs text-slate-600">
+                {sample.nodes.toLocaleString()} nodes · {sample.relationships.toLocaleString()} links
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
+function ComponentPlan({ plan }: { plan: NonNullable<TaskJob['gdsl']> }) {
+  const { componentCount, components } = plan;
+  return (
+    <details open={componentCount <= 4} className="border-b border-slate-200 px-5 py-3">
+      <summary className="cursor-pointer text-sm font-semibold">
+        GDSL plan <span className="ml-1 text-xs font-normal text-slate-600">
+          {componentCount} {componentCount === 1 ? 'component' : 'components'}
+        </span>
+      </summary>
+      {components === null ? (
+        <p className="pt-2 text-xs text-slate-600">Only the count is available above {componentLimit} components.</p>
+      ) : (
+        <ol className="max-h-56 divide-y divide-slate-100 overflow-auto" aria-label="Planned execution order">
+          {components.map(({ index, component, mode, intension, requires }) => (
+            <li key={index} className="flex items-start gap-2 py-2 text-xs">
+              <span className="rounded bg-slate-100 px-2 py-1 font-mono text-slate-700">#{index + 1}</span>
+              <div className="min-w-0 flex-1 break-words">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-medium">{component}</span>
+                  {intension && <span className={clsx('rounded-full px-2 py-0.5',
+                    intension === 'analytic' ? 'bg-violet-50 text-violet-800' : 'bg-teal-50 text-teal-800')}>
+                    {intension}
+                  </span>}
+                </div>
+                <span className="text-slate-600">{mode}
+                  {requires.length > 0 && ' · requires ' + requires.map(id => '#' + (id + 1)).join(', ')}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </details>
+  );
+}
+
 function Ledger({ job }: { job: TaskJob }) {
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200" aria-label="Selected job">
@@ -65,6 +134,8 @@ function Ledger({ job }: { job: TaskJob }) {
         <p className="break-words text-xs text-slate-600">Owner · {job.owner}</p>
         {job.stage && <p className="break-words text-sm text-blue-700">{job.stage}</p>}
       </div>
+      {job.graphStore && <GraphMemory store={job.graphStore} />}
+      {job.gdsl && <ComponentPlan plan={job.gdsl} />}
       <div className="flex justify-between bg-slate-50 px-5 py-3 text-xs font-medium text-slate-600">
         <span>Latest events</span><span>Since acceptance</span>
       </div>
@@ -93,7 +164,8 @@ function JobBrowser({ snapshot }: { snapshot: TaskSnapshot }) {
   const { jobs, omitted } = snapshot;
   const query = search.trim().toLowerCase();
   const rows = jobs.filter(job => matches(job, filter) &&
-    [job.id, job.task, job.owner, job.stage].some(value => value?.toLowerCase().includes(query)));
+    ([job.id, job.task, job.owner, job.stage].some(value => value?.toLowerCase().includes(query)) ||
+      job.gdsl?.components?.some(call => call.component.toLowerCase().includes(query))));
   const current = rows.find(job => job.id === selected) ?? rows.find(isActiveJob) ?? rows[0];
 
   return (
@@ -159,7 +231,7 @@ async function readSnapshot(signal: AbortSignal) {
   return TaskSnapshotResponse.parse(await response.json()).data;
 }
 
-export function JobsView() {
+export function JobsView({ reading }: { reading?: ReturnType<typeof doctrineReading> }) {
   const [client] = useState(() => new QueryClient());
   const [paused, setPaused] = useState(false);
   const { data, dataUpdatedAt, isError, error } = useQuery({
@@ -189,6 +261,7 @@ export function JobsView() {
             {status}
           </span>
           {data && <span className="tabular-nums text-slate-500">{new Date(dataUpdatedAt).toLocaleTimeString()}</span>}
+          {reading && <DoctrineHelp reading={reading} />}
           {data && <a href="/jobs/context" className="flex items-center gap-1.5 text-blue-700 hover:underline">
             <CodeBracketIcon className="w-4" />Agent context
           </a>}

@@ -124,11 +124,21 @@ GraphDaemon could offer toolchain services for both GML and Oculus. AppFrame
 would select the workflow and coordinate its run. The Agent could then inspect
 the job outcome, the Concept judgment and the Form return through AppD.
 
+The [GraphFrame stages](../../gds/src/collections/graphframe/stages.rs)
+already report the compiled component graph and estimated input and output
+graph memory to the job ledger. The Agent and Dashboard read the same
+[Model schema](../src/sdsl/task-snapshot.ts). A dependency says what the
+plan requires. A call outcome says what ran. A returned graph still needs
+publication before a reader can find it in the catalog.
+
 GraphDaemon is a proposed role. The current Jobs example constructs its
 projection directly and does not register it in a shared graph catalog.
 Opening a new CLI process to list graphs would inspect a different session.
 The first integration must share the **actual projection and daemon** with
-the host doing the work.
+the host doing the work. To monitor storage across jobs, that host will
+need to report which graph versions it retains and which operations add,
+replace or release them. Summing per-job estimates would count shared
+graphs repeatedly.
 
 ## How the conversation could run
 

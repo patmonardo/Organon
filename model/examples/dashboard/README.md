@@ -16,6 +16,16 @@ The demo uses Bash and PostgreSQL server and client tools on Linux. It starts a 
 
 The paid and pending cards summarize invoices. The chart reads independent monthly revenue records. The demo has no sign-in or authorization layer. Keep it on loopback with sample data.
 
+## Doctrine and Workbench
+
+Open **Doctrine** in Forms or Jobs for a reading from the [Kernel references](../../../gds/Doctrine/REFERENCES), a Workbench exercise and the recorded output of its Rust example. The Dashboard reads these sources at build time. The panel keeps the teaching example separate from your own records and live jobs.
+
+## Inspect a Form evaluation
+
+Open [Forms](http://127.0.0.1:3000/forms) to inspect the [recorded PageRank response](../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json) from the Kernel. The page places the PureForm principle alongside its effect through the selected ApplicationForm. Choose a projection when several are present. The monadic evaluation, task outcome, organic unity and return judgment come from separate fields in the response.
+
+**Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) always serves the bundled example. Forms runs without a database or an active daemon.
+
 ## Live TaskDaemon jobs
 
 Open [Jobs](http://127.0.0.1:3000/jobs) in the running Dashboard. In another terminal, from the workspace root, run
@@ -24,9 +34,14 @@ Open [Jobs](http://127.0.0.1:3000/jobs) in the running Dashboard. In another ter
 corepack pnpm --filter dashboard-v4 run jobs
 ```
 
-The [TaskFrame example](../../../gds/examples/taskframe_daemon.rs) runs a traversal, a deliberately invalid Dijkstra call and a PageRank job stopped by the daemon. Press Enter to run them again on the same daemon. Type `q` and press Enter to close the session. Jobs also works with `corepack pnpm --filter dashboard-v4 run dev` and requires no database.
+The [TaskFrame example](../../../gds/examples/taskframe_daemon.rs) runs a traversal, a deliberately invalid Dijkstra call and a PageRank job stopped by the daemon. The last job adds a PageRank property and then runs WCC on the resulting graph. Press Enter to run them again on the same daemon. Type `q` and press Enter to close the session. Jobs also works with `corepack pnpm --filter dashboard-v4 run dev` and requires no database.
 
-The page reads the selected daemon every 750 ms while visible. Select a status to filter, search by owner, job ID, task or stage, and select a job to inspect its ledger. Pause freezes the view while the Kernel keeps working. A disconnected view keeps the last confirmed snapshot and retries. A connected empty table means the session has no retained jobs.
+The page reads the selected daemon every 750 ms while visible. Select a status to filter, search by owner, job ID, task, stage or component, and select a job to inspect its ledger. Pause freezes the view while the Kernel keeps working. A disconnected view keeps the last confirmed snapshot and retries. A connected empty table means the session has no retained jobs.
+
+For graph jobs the Kernel can supply two optional fields in the same version 1 snapshot.
+
+- **GDSL plan** (`gdsl`) shows the compiled Shell components in execution order. Numbers refer to the original declarations, starting at 1 on screen and 0 in JSON. A component can require a later declaration. Oculus operations are analytic and GML pipeline operations are synthetic. Check the ledger for which calls actually ran. Plans above 64 components carry only a count to avoid displaying incomplete dependencies.
+- **Estimated graph memory** (`graphStore`) compares the input graph after seed with the graph returned by compute, when available. It uses the [catalog estimate](../../../gds/src/types/catalog/in_memory.rs), which can undercount array properties. Jobs may share graphs. These values cannot be summed to obtain process memory or storage totals, and the output sample says nothing about persistence or disk I/O.
 
 The [Kernel monitor](../../../gds/src/applications/services/task_monitor.rs) sends one read-only TSJSON snapshot per local Unix socket connection. The example and the Next server default to `$XDG_RUNTIME_DIR/organon-jobs.sock`. To monitor a different session, set `ORGANON_TASK_SOCKET` in both processes to the same absolute path in a private directory. Only one publisher can own a path. Keep the Dashboard on loopback for trusted local use.
 

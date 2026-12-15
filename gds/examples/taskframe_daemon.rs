@@ -50,6 +50,20 @@ fn main() -> lesson::ExampleResult {
         );
         loop {
             run_jobs(&server, 4)?;
+            // Give the Dashboard a graph whose estimated size changes during compute.
+            let ranked = GraphFrame::from_store(lesson::chain()?.store())?
+                .procedure(
+                    GraphProcedureExpr::new("pagerank", ExecutionMode::MutateNodeProperty)
+                        .with_input("mutateProperty", "rank"),
+                )
+                .procedure(GraphProcedureExpr::new("wcc", ExecutionMode::Stats))
+                .compile_task_frame(1)?;
+            server.run_graph(
+                ranked,
+                lesson::OWNER,
+                Arc::new(InMemoryGraphCatalog::new()),
+                TerminationFlag::running_true(),
+            )?;
             println!("Press Enter to run the jobs again, or q then Enter to quit.");
             let mut line = String::new();
             if std::io::stdin().read_line(&mut line)? == 0 || line.trim() == "q" {

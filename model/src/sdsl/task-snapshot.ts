@@ -6,6 +6,31 @@ const count = z.number().int().nonnegative();
 const terminal = z.enum(['succeeded', 'failed', 'canceled']);
 const call = { index: count, component: z.string(), mode: z.string() };
 
+// The Kernel sends the complete plan in execution order, or only its size.
+// Call indices always identify declarations, including in the event stream.
+export const componentLimit = 64;
+export const ComponentPlanSchema = z.object({
+  version: z.literal(1),
+  componentCount: count,
+  components: z.array(z.object({
+    ...call,
+    intension: z.enum(['analytic', 'synthetic']).nullable(),
+    requires: z.array(count).max(componentLimit),
+  })).max(componentLimit).nullable(),
+}).refine(({ componentCount, components }) => {
+  if (components === null) return componentCount > componentLimit;
+  if (components.length !== componentCount) return false;
+  const scheduled = new Set<number>();
+  for (const { index, requires } of components) {
+    if (index >= componentCount || scheduled.has(index)) return false;
+    if (new Set(requires).size !== requires.length || requires.some(id => !scheduled.has(id))) return false;
+    scheduled.add(index);
+  }
+  return true;
+}, 'Expected a complete plan with each prerequisite scheduled before its consumer');
+
+const storeSample = z.object({ nodes: count, relationships: count, estimatedBytes: count });
+
 export const TaskEventSchema = z.object({
   sequence: count,
   atMs: count,
@@ -33,6 +58,8 @@ export const TaskJobSchema = z.object({
   stopRequested: z.boolean(),
   calls: count,
   events: z.array(TaskEventSchema),
+  gdsl: ComponentPlanSchema.optional(),
+  graphStore: z.object({ input: storeSample, output: storeSample.optional() }).optional(),
 });
 
 export const TaskSnapshotSchema = z.object({

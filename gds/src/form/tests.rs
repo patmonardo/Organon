@@ -720,6 +720,27 @@ mod oculus {
             .unwrap();
         let job = print.task_job_receipt.unwrap();
         assert!(job.succeeded, "{:?}", job.error);
+        let snapshot = crate::applications::services::task_monitor::snapshot(server.task_daemon());
+        let observed = &snapshot["data"]["jobs"][0];
+        assert_eq!(
+            observed["gdsl"],
+            json!({
+                "version": 1, "componentCount": 2,
+                "components": [
+                    {"index":1, "component":"oculus.compile", "mode":"stream",
+                     "intension":"analytic", "requires":[]},
+                    {"index":0, "component":"oculus.validate", "mode":"stream",
+                     "intension":"analytic", "requires":[1]}
+                ]
+            })
+        );
+        assert_eq!(
+            observed["graphStore"]["input"],
+            observed["graphStore"]["output"]
+        );
+        for private in [ARTIFACT, "links-concept", "review"] {
+            assert!(!observed.to_string().contains(private));
+        }
         let calls = server.task_daemon().jobs()[0].calls();
         assert_eq!(calls.iter().map(|c| c.index).collect::<Vec<_>>(), [1, 0]);
         assert_eq!(calls[0].component, "oculus.compile");

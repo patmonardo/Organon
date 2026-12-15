@@ -19,6 +19,11 @@ afterEach(async () => {
 const job = {
   id: 'job-1', owner: 'example', task: 'pagerank', stage: 'compute',
   state: 'running', stopRequested: false, calls: 0,
+  gdsl: {
+    version: 1, componentCount: 1,
+    components: [{ index: 0, component: 'pagerank', mode: 'stats', intension: null, requires: [] }],
+  },
+  graphStore: { input: { nodes: 3, relationships: 2, estimatedBytes: 80 } },
   events: [{ sequence: 0, atMs: 0, observation: { event: 'job_begun' } }],
 };
 const snapshot = {
@@ -65,6 +70,16 @@ it('rejects an unknown job state without exposing the response', async () => {
     const response = await JobController.snapshot();
     expect(response.status).toBe(502);
     expect((await response.json()).error.code).toBe('INVALID_SNAPSHOT');
+  } finally {
+    server.close();
+  }
+});
+
+it('rejects a plan with an unscheduled prerequisite', async () => {
+  const gdsl = { ...job.gdsl, components: [{ ...job.gdsl.components[0], requires: [0] }] };
+  const server = await serve({ ...snapshot, data: { ...snapshot.data, jobs: [{ ...job, gdsl }] } });
+  try {
+    expect((await JobController.snapshot('agent')).status).toBe(502);
   } finally {
     server.close();
   }

@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 
 const HISTORY: usize = 50;
 const EVENTS: usize = 48;
+const COMPONENTS: usize = 64;
 
 /// Expose execution facts, excluding evaluator payloads, notes, evidence
 /// references, failure messages and call details.
@@ -16,7 +17,7 @@ fn job(status: TaskJobStatus) -> Value {
     let entries = status.ledger.entries();
     let events: Vec<_> = entries.iter().rev().filter_map(|entry| {
         let observation = match &entry.observation {
-            Note { .. } | Evidence { .. } => return None,
+            Note { .. } | Evidence { .. } | ComponentPlan { .. } | GraphStore { .. } => return None,
             JobFailed { class, .. } => json!({"event":"job_failed","class":class}),
             CallEnded { index, component, mode, outcome, .. } =>
                 json!({"event":"call_ended","index":index,"component":component,"mode":mode,"outcome":outcome}),
@@ -29,7 +30,7 @@ fn job(status: TaskJobStatus) -> Value {
             "observation": observation
         }))
     }).take(EVENTS).collect();
-    json!({
+    let mut result = json!({
         "id": status.job_id.as_string(),
         "owner": status.owner,
         "task": status.task_name,
@@ -38,7 +39,34 @@ fn job(status: TaskJobStatus) -> Value {
         "stopRequested": status.stop_requested,
         "calls": entries.iter().filter(|e| matches!(e.observation, CallEnded { .. })).count(),
         "events": events,
-    })
+    });
+    // The compiled plan and measured stores outlive the rolling event window.
+    // A partial plan would leave dangling references, so large plans only
+    // expose their count.
+    for entry in entries {
+        match &entry.observation {
+            ComponentPlan { components } => {
+                result["gdsl"] = json!({
+                    "version": 1,
+                    "componentCount": components.len(),
+                    "components": (components.len() <= COMPONENTS).then_some(components),
+                });
+            }
+            GraphStore {
+                output,
+                nodes,
+                relationships,
+                estimated_bytes,
+            } => {
+                let phase = if *output { "output" } else { "input" };
+                result["graphStore"][phase] = json!({
+                    "nodes": nodes, "relationships": relationships, "estimatedBytes": estimated_bytes,
+                });
+            }
+            _ => {}
+        }
+    }
+    result
 }
 
 /// Newest first, including every live job and a bounded history of ended jobs.
@@ -163,6 +191,74 @@ mod local {
 mod tests {
     use super::*;
     use std::os::unix::net::UnixStream;
+
+    #[test]
+    fn the_monitor_separates_computed_stores_from_plans_and_failed_calls() {
+        use crate::collections::graphframe::{GraphFrame, GraphProcedureExpr};
+        use crate::form::FormServer;
+        use crate::projection::eval::algorithm::ExecutionMode;
+        use crate::task::concurrency::TerminationFlag;
+        use crate::types::catalog::{GraphMemoryUsage, InMemoryGraphCatalog};
+        use crate::types::graph_store::DefaultGraphStore;
+        use crate::types::random::RandomGraphConfig;
+        use std::sync::Arc;
+
+        let server = FormServer::new();
+        let store = Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(5)).unwrap());
+        let input = GraphMemoryUsage::estimate(&store);
+        let run = |frame| {
+            server
+                .run_graph(
+                    frame,
+                    "test",
+                    Arc::new(InMemoryGraphCatalog::new()),
+                    TerminationFlag::running_true(),
+                )
+                .unwrap();
+            snapshot(server.task_daemon())["data"]["jobs"][0].take()
+        };
+        let ranked = GraphFrame::from_store(Arc::clone(&store))
+            .unwrap()
+            .procedure(
+                GraphProcedureExpr::new("pagerank", ExecutionMode::MutateNodeProperty)
+                    .with_input("mutateProperty", "private-rank"),
+            )
+            .procedure(GraphProcedureExpr::new("wcc", ExecutionMode::Stats))
+            .compile_task_frame(1)
+            .unwrap();
+        let job = run(ranked);
+        assert_eq!(job["state"], "succeeded");
+        assert_eq!(job["gdsl"]["components"][1]["requires"], json!([0]));
+        assert!(!job.to_string().contains("private-rank"));
+        assert_eq!(
+            job["graphStore"]["input"],
+            json!({
+                "nodes":input.nodes, "relationships":input.relationships, "estimatedBytes":input.bytes
+            })
+        );
+        assert_eq!(
+            job["graphStore"]["output"]["estimatedBytes"],
+            input.bytes + 8 * input.nodes
+        );
+
+        let mut plan = GraphFrame::from_store(store).unwrap().plan();
+        for _ in 0..COMPONENTS {
+            plan = plan.procedure(GraphProcedureExpr::new("wcc", ExecutionMode::Stats));
+        }
+        let failed = plan
+            .procedure(GraphProcedureExpr::new("dijkstra", ExecutionMode::Stream))
+            .compile_task_frame(1)
+            .unwrap();
+        let job = run(failed);
+        assert_eq!(job["state"], "failed");
+        assert_eq!(job["events"].as_array().unwrap().len(), EVENTS);
+        assert_eq!(
+            job["gdsl"],
+            json!({"version":1, "componentCount":COMPONENTS+1, "components":null})
+        );
+        assert_eq!(job["graphStore"]["input"]["estimatedBytes"], input.bytes);
+        assert!(job["graphStore"].get("output").is_none());
+    }
 
     #[test]
     fn a_reader_gets_one_snapshot_and_cannot_displace_an_active_monitor() {

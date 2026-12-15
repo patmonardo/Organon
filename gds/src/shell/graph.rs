@@ -16,6 +16,15 @@ pub enum PipelineIntension {
     Synthetic,
 }
 
+impl PipelineIntension {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Analytic => "analytic",
+            Self::Synthetic => "synthetic",
+        }
+    }
+}
+
 /// Named returns that another call in the same job may require.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum PipelineObject {

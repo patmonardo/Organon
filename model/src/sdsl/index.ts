@@ -26,6 +26,7 @@ export {
 export * from './record';
 export * from './record-context';
 export * from './task-snapshot';
+export * from './form-reflection';
 export * from './task-context';
 export * from './form-model';
 export * from './form-view';

@@ -13,7 +13,9 @@ use super::task::{COMPUTE_STAGE, SEED_STAGE};
 use crate::projection::Orientation;
 use crate::shell::{ShellError, ShellEvaluator, ShellRun};
 use crate::task::evaluator::{TaskEvaluator, TaskExecutionContext};
-use crate::task::ledger::TaskObservation;
+use crate::task::ledger::{TaskComponent, TaskObservation};
+use crate::types::catalog::GraphMemoryUsage;
+use crate::types::graph_store::DefaultGraphStore;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum GraphStageError {
@@ -62,6 +64,36 @@ impl GraphStageEvaluator {
     }
 }
 
+fn store_sample(store: &DefaultGraphStore, output: bool) -> TaskObservation {
+    let usage = GraphMemoryUsage::estimate(store);
+    TaskObservation::GraphStore {
+        output,
+        nodes: usage.nodes,
+        relationships: usage.relationships,
+        estimated_bytes: usage.bytes,
+    }
+}
+
+/// Read the compiled graph without exporting its inputs or plugin bindings.
+fn component_plan(intent: &GraphExecutionIntent) -> TaskObservation {
+    let graph = intent.pipeline_graph();
+    let components = graph
+        .execution_order()
+        .iter()
+        .map(|&index| {
+            let call = &intent.program().calls()[index];
+            TaskComponent {
+                index,
+                component: call.component().name().into(),
+                mode: call.mode().as_str().into(),
+                intension: call.component().intension().map(|i| i.as_str().into()),
+                requires: graph.dependencies().above(&index).copied().collect(),
+            }
+        })
+        .collect();
+    TaskObservation::ComponentPlan { components }
+}
+
 impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
     type Output = ShellRun;
     type Error = GraphStageError;
@@ -82,7 +114,10 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
                 stage: name.clone(),
             });
             let outcome = match name.as_str() {
-                SEED_STAGE => self.seed(intent),
+                SEED_STAGE => self.seed(intent).map(|()| {
+                    context.observe(component_plan(intent));
+                    context.observe(store_sample(intent.store(), false));
+                }),
                 COMPUTE_STAGE => self
                     .shell
                     .run_pipeline_observed(
@@ -91,7 +126,10 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
                         Arc::clone(intent.store()),
                         context,
                     )
-                    .map(|result| run = Some(result))
+                    .map(|result| {
+                        context.observe(store_sample(&result.graph, true));
+                        run = Some(result);
+                    })
                     .map_err(GraphStageError::from),
                 _ => Err(GraphStageError::UnknownStage(name.clone())),
             };
