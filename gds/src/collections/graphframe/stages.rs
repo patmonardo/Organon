@@ -95,6 +95,7 @@ impl TaskEvaluator<GraphExecutionIntent> for GraphStageEvaluator {
         }
         Ok(run.unwrap_or_else(|| ShellRun {
             calls: Vec::new(),
+            dataset: None,
             graph: Arc::clone(intent.store()),
         }))
     }

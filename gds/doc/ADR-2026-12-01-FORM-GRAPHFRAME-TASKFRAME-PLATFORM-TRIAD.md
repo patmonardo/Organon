@@ -463,6 +463,36 @@ restart policies, and joining the Form run registry's cancel with `stop` (the Fo
 registers its run before the job has an id; today both act on the same termination
 flag).
 
+### Slice 8 (2026-12-15) · Oculus pipelines in the Shell
+
+The Kernel now exposes the four Dataset plugin operations as pipeline
+Components in stream mode. Each call names a workflow on an
+[`OculusPipeline`](../src/shell/oculus.rs) bound by the Rust host for this run.
+
+| Component | Required plugin capability |
+| --- | --- |
+| `oculus.validate` | `Validate` |
+| `oculus.compile` | `Compile` |
+| `oculus.execute` | `Execute` |
+| `oculus.materialize` | `Materialize` |
+
+`FormServer::run_with_oculus` accepts a Dataset with registered plugins and
+typed Concept envelopes packaged as one pipeline. The Shell checks workflow
+bindings and capabilities before running the plan. Each operation passes
+through `OculusHandle::mediate`. Calls share one run-local Dataset, so a
+later operation can require an artifact produced earlier. A graph mutation
+does not rebuild the bound Dataset. The host supplies both inputs.
+
+A refused Concept is a completed evaluation. Its receipt records the grounds.
+It produces no admitted artifact and does not implicitly cancel subsequent
+calls. A missing required input or a plugin error fails the call and skips
+the remaining work. The Form still judges its own return contract.
+
+The [Document lesson](../fixtures/collections/dataset/dataset_oculus/README.md)
+exercises this path. TSJSON cannot construct native plugin bindings. The
+proposed AppFrame could select them through GraphDaemon toolchain services
+for GML and Oculus. That service boundary remains open.
+
 ## Related
 
 - [FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN](FORM-SERVER-OPERATIONAL-MANAGEMENT-PLAN.md)

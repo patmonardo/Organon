@@ -16,7 +16,9 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::component::ShellComponentKind;
+use super::oculus::{OculusCall, OculusPipeline};
 use super::plan::{ShellCall, ShellPlan};
+use crate::collections::dataset::core::DatasetOrb;
 use crate::procedures::pipelines::{
     shared_in_memory_pipeline_catalog, shared_pipeline_model_store, AnyMap, PipelineApplications,
     PipelineModelStore, PipelineRepository,
@@ -83,6 +85,8 @@ pub struct ShellRun {
     /// The graph after the last mutate call; the input graph when no call
     /// mutated.
     pub graph: Arc<DefaultGraphStore>,
+    /// The run's Dataset, including admitted artifacts, when Oculus ran.
+    pub dataset: Option<DatasetOrb>,
 }
 
 impl ShellRun {
@@ -100,6 +104,7 @@ pub struct ShellEvaluator {
     user: User,
     pipeline_catalog: Arc<PipelineCatalog>,
     model_store: Arc<PipelineModelStore>,
+    oculus: Option<Arc<OculusPipeline>>,
 }
 
 impl ShellEvaluator {
@@ -122,7 +127,14 @@ impl ShellEvaluator {
             user: user.into(),
             pipeline_catalog,
             model_store,
+            oculus: None,
         }
+    }
+
+    /// Each evaluation starts from the bound Dataset and owns its changes.
+    pub fn with_oculus(mut self, pipeline: OculusPipeline) -> Self {
+        self.oculus = Some(Arc::new(pipeline));
+        self
     }
 
     pub fn user(&self) -> &User {
@@ -151,11 +163,25 @@ impl ShellEvaluator {
 
     /// Check a call's configuration without running it.
     pub fn check(&self, call: &ShellCall) -> Result<(), ShellError> {
+        self.prepare(call).map(|_| ())
+    }
+
+    fn prepare(&self, call: &ShellCall) -> Result<Option<OculusCall<'_>>, ShellError> {
         let component = call.component();
         let configuration = |message: String| ShellError::Configuration {
             component: component.name(),
             message,
         };
+        if let Some(operation) = component.oculus_operation() {
+            let pipeline = self
+                .oculus
+                .as_ref()
+                .ok_or_else(|| configuration("no Oculus pipeline bound".into()))?;
+            return pipeline
+                .prepare(call, operation)
+                .map(Some)
+                .map_err(configuration);
+        }
         match component.kind() {
             ShellComponentKind::Algorithm => algorithm(component.name())
                 .expect("Shell Components name catalog algorithms")
@@ -172,7 +198,8 @@ impl ShellEvaluator {
                     _ => Err(configuration(format!("`{required}` is required"))),
                 }
             }
-        }
+        }?;
+        Ok(None)
     }
 
     fn evaluate(
@@ -194,16 +221,26 @@ impl ShellEvaluator {
             }
         };
 
+        let mut prepared = Vec::with_capacity(calls.len());
         for (index, call) in calls.iter().enumerate() {
-            if let Err(error) = self.check(call) {
-                report(index, TaskCallOutcome::Failed, Some(error.to_string()));
-                for other in (0..calls.len()).filter(|other| *other != index) {
-                    report(other, TaskCallOutcome::Skipped, None);
+            match self.prepare(call) {
+                Ok(binding) => prepared.push(binding),
+                Err(error) => {
+                    // The Form pairs outcomes with operators in plan order,
+                    // including calls skipped during configuration checks.
+                    for step in 0..calls.len() {
+                        if step == index {
+                            report(step, TaskCallOutcome::Failed, Some(error.to_string()));
+                        } else {
+                            report(step, TaskCallOutcome::Skipped, None);
+                        }
+                    }
+                    return Err(error);
                 }
-                return Err(error);
             }
         }
 
+        let mut dataset = None;
         let mut outputs = Vec::with_capacity(calls.len());
         for (index, call) in calls.iter().enumerate() {
             if context.is_some_and(|context| !context.is_running()) {
@@ -219,12 +256,26 @@ impl ShellEvaluator {
                     mode: call.mode().as_str().to_string(),
                 });
             }
-            match self.execute(call, &graph) {
+            let result = match &prepared[index] {
+                Some(oculus) => oculus
+                    .mediate(&mut dataset)
+                    .map(|output| (output, None))
+                    .map_err(|message| ShellError::Execution {
+                        component: call.component().name(),
+                        message,
+                    }),
+                None => self.execute(call, &graph),
+            };
+            match result {
                 Ok((output, successor)) => {
                     report(
                         index,
                         TaskCallOutcome::Completed,
-                        describe(&output, successor.is_some()),
+                        if call.component().oculus_operation().is_some() {
+                            output["judgment"].as_str().map(|j| format!("Oculus {j}"))
+                        } else {
+                            describe(&output, successor.is_some())
+                        },
                     );
                     if let Some(successor) = successor {
                         graph = successor;
@@ -246,6 +297,7 @@ impl ShellEvaluator {
         }
 
         Ok(ShellRun {
+            dataset,
             calls: outputs,
             graph,
         })

@@ -1,19 +1,19 @@
 //! Shell Components: the work a Shell call can name.
 //!
 //! An algorithm Component is an entry of Eval/Algorithm's catalog; its name
-//! and modes are the spec's own. A pipeline Component is a train or predict
-//! operation of the pipeline applications. The Shell adds no metadata of its
-//! own, so a Component cannot disagree with the spec it runs.
+//! and modes are the spec's own. Pipeline Components name GML or Oculus
+//! operations. The bound Oculus plugin determines which operations it supports.
 
 use std::fmt;
 
+use crate::collections::dataset::core::DatasetPluginOperation;
 use crate::projection::eval::algorithm::{algorithm, algorithms, ExecutionMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ShellComponentKind {
     /// Runs an `AlgorithmSpec` through `ProcedureExecutor`.
     Algorithm,
-    /// Trains or applies a pipeline model.
+    /// Runs a GML or Oculus pipeline operation.
     Pipeline,
 }
 
@@ -31,6 +31,7 @@ pub struct ShellComponent {
     name: &'static str,
     kind: ShellComponentKind,
     modes: &'static [ExecutionMode],
+    oculus: Option<DatasetPluginOperation>,
 }
 
 static PIPELINES: &[ShellComponent] = &[
@@ -46,6 +47,10 @@ static PIPELINES: &[ShellComponent] = &[
     ),
     ShellComponent::pipeline("link_prediction.train", &[ExecutionMode::Train]),
     ShellComponent::pipeline("link_prediction.predict", &[ExecutionMode::Stream]),
+    ShellComponent::oculus("oculus.validate", DatasetPluginOperation::Validate),
+    ShellComponent::oculus("oculus.compile", DatasetPluginOperation::Compile),
+    ShellComponent::oculus("oculus.execute", DatasetPluginOperation::Execute),
+    ShellComponent::oculus("oculus.materialize", DatasetPluginOperation::Materialize),
 ];
 
 impl ShellComponent {
@@ -54,7 +59,19 @@ impl ShellComponent {
             name,
             kind: ShellComponentKind::Pipeline,
             modes,
+            oculus: None,
         }
+    }
+
+    const fn oculus(name: &'static str, operation: DatasetPluginOperation) -> Self {
+        Self {
+            oculus: Some(operation),
+            ..Self::pipeline(name, &[ExecutionMode::Stream])
+        }
+    }
+
+    pub fn oculus_operation(self) -> Option<DatasetPluginOperation> {
+        self.oculus
     }
 
     /// The Component with this name, if the Shell can run it.
@@ -64,6 +81,7 @@ impl ShellComponent {
                 name: entry.name(),
                 kind: ShellComponentKind::Algorithm,
                 modes: entry.modes(),
+                oculus: None,
             });
         }
         PIPELINES
@@ -80,6 +98,7 @@ impl ShellComponent {
                 name: entry.name(),
                 kind: ShellComponentKind::Algorithm,
                 modes: entry.modes(),
+                oculus: None,
             })
             .chain(PIPELINES.iter().copied())
             .collect()

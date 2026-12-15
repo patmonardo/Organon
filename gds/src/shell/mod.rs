@@ -13,8 +13,9 @@ mod core;
 mod evaluator;
 mod help;
 mod moments;
-mod plan;
+mod oculus;
 pub mod pipeline;
+mod plan;
 mod program;
 mod schema;
 mod script;
@@ -34,6 +35,7 @@ pub use core::{
 pub use evaluator::{ShellCallOutput, ShellError, ShellEvaluator, ShellRun};
 pub use help::{ShellFold, ShellHelp, ShellHelpEntry, ShellMomentKind, ShellVocabKind};
 pub use moments::{ShellAddress, ShellAlgebra, ShellMoment, ShellPipeline, ShellRegister};
+pub use oculus::OculusPipeline;
 pub use pipeline::{
     ShellGdslReturn, ShellPipelineDescriptor, ShellPipelineFacade, ShellPipelineKind,
 };

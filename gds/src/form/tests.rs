@@ -582,3 +582,163 @@ fn a_mutating_form_persists_its_graph_under_the_output_name() {
         .iter()
         .any(|line| line.contains("evidence graph_catalog_entry")));
 }
+
+mod oculus {
+    use super::*;
+    use crate::collections::dataframe::GDSDataFrame;
+    use crate::collections::dataset::core::bus::ConceptEnvelope;
+    use crate::collections::dataset::core::{
+        DatasetConcept, DatasetEmpiricalConcept, DatasetOrb, DatasetPluginOperation as Op,
+        DatasetPluginPayload, DatasetPluginRequest, DatasetPluginValidationRequest,
+        DatasetRationalConcept,
+    };
+    use crate::collections::dataset::oculus::OculusHandle;
+    use crate::collections::graphframe::feature_grammar::GraphFeatureGrammarForm;
+    use crate::collections::graphframe::plugins::{
+        GraphFeatureGrammarPlugin, GRAPH_FEATURE_GRAMMAR_LANGUAGE_ID,
+        GRAPH_FEATURE_GRAMMAR_PLUGIN_ID,
+    };
+    use crate::shell::OculusPipeline;
+    use crate::task::ledger::TaskCallOutcome;
+
+    const ARTIFACT: &str = "graph-feature-grammar:links";
+
+    fn envelope(id: &str, operation: Op, name: &str) -> ConceptEnvelope {
+        let mut request = DatasetPluginRequest::new(
+            GRAPH_FEATURE_GRAMMAR_PLUGIN_ID,
+            operation,
+            DatasetConcept::new(
+                DatasetRationalConcept::new("links", vec!["weight".into()], "inspect"),
+                DatasetEmpiricalConcept::new("edges", "graph", "grammar"),
+            ),
+            DatasetPluginValidationRequest::new(
+                GRAPH_FEATURE_GRAMMAR_LANGUAGE_ID,
+                id,
+                DatasetPluginPayload::typed(GraphFeatureGrammarForm::new(name, "v1")),
+            ),
+        );
+        if operation == Op::Compile {
+            request = request.with_output_artifact(ARTIFACT);
+        }
+        if id == "review" {
+            request = request.with_input_artifact(ARTIFACT);
+        }
+        ConceptEnvelope::new("links-concept", request).with_revision(3_u64)
+    }
+
+    fn pipeline(envelopes: impl IntoIterator<Item = ConceptEnvelope>) -> OculusPipeline {
+        let mut dataset =
+            DatasetOrb::new(GDSDataFrame::new(polars::df!("edge" => ["a->b"]).unwrap()));
+        OculusHandle::new()
+            .register_plugin(&mut dataset, Arc::new(GraphFeatureGrammarPlugin::new()))
+            .unwrap();
+        OculusPipeline::new(dataset, envelopes).unwrap()
+    }
+
+    fn form(steps: &[(&str, &str)]) -> FormRequest {
+        let program = ProgramSpec::new(
+            FormShape::new(
+                Shape::default(),
+                Context::default(),
+                Morph::new(
+                    steps
+                        .iter()
+                        .map(|(op, _)| format!("procedure.oculus.{op}"))
+                        .collect(),
+                ),
+            ),
+            Specification::new("test.oculus".into(), None, HashMap::new()),
+            vec![],
+            vec![ApplicationForm::organon()],
+            vec!["organon".into()],
+        );
+        let mut request = FormRequest::new(program, "oculus");
+        request.default_input = json!({"graphName": "links"});
+        for (op, id) in steps {
+            request
+                .op_inputs
+                .insert(format!("oculus.{op}"), json!({"workflow": id}));
+        }
+        request
+    }
+
+    fn catalog() -> Arc<dyn GraphCatalog> {
+        let catalog = Arc::new(InMemoryGraphCatalog::new());
+        catalog.set(
+            "links",
+            Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(5)).unwrap()),
+        );
+        catalog
+    }
+
+    #[test]
+    fn calls_share_artifacts_within_one_job_only() {
+        let server = FormServer::new();
+        let plan = form(&[("compile", "build"), ("validate", "review")]);
+        let inputs = pipeline([
+            envelope("build", Op::Compile, "links"),
+            envelope("review", Op::Validate, "links"),
+        ]);
+        for _ in 0..2 {
+            let (print, dataset) = server
+                .run_with_oculus(plan.clone(), catalog(), inputs.clone())
+                .unwrap();
+            let job = print.task_job_receipt.unwrap();
+            assert!(job.succeeded, "{:?}", job.error);
+            assert!(dataset.unwrap().artifact(ARTIFACT).is_some());
+            assert_eq!(job.calls.len(), 2);
+            assert_eq!(
+                job.pipeline_outputs[0].rows["artifactIds"],
+                json!([ARTIFACT])
+            );
+            let review = &job.pipeline_outputs[1].rows;
+            assert_eq!(review["correlationId"], "links-concept");
+            assert_eq!(review["revision"], 3);
+            assert_eq!(review["judgment"], "admitted");
+        }
+        let job = server
+            .run(plan, catalog())
+            .unwrap()
+            .task_job_receipt
+            .unwrap();
+        assert!(!job.succeeded);
+        assert!(job.error.unwrap().contains("no Oculus pipeline bound"));
+    }
+
+    #[test]
+    fn a_refused_grammar_is_a_completed_call_without_an_artifact() {
+        let (print, dataset) = FormServer::new()
+            .run_with_oculus(
+                form(&[("materialize", "invalid")]),
+                catalog(),
+                pipeline([envelope("invalid", Op::Materialize, "")]),
+            )
+            .unwrap();
+        let job = print.task_job_receipt.unwrap();
+        assert!(job.succeeded);
+        assert_eq!(job.calls[0].outcome, TaskCallOutcome::Completed);
+        assert_eq!(job.calls[0].detail.as_deref(), Some("Oculus refused"));
+        let receipt = &job.pipeline_outputs[0].rows;
+        assert_eq!(receipt["judgment"], "refused");
+        assert!(!receipt["diagnostics"].as_array().unwrap().is_empty());
+        assert_eq!(dataset.unwrap().artifacts().len(), 1);
+    }
+
+    #[test]
+    fn preflight_rejects_a_mismatched_workflow_before_compiling() {
+        let (print, dataset) = FormServer::new()
+            .run_with_oculus(
+                form(&[("compile", "build"), ("execute", "build")]),
+                catalog(),
+                pipeline([envelope("build", Op::Compile, "links")]),
+            )
+            .unwrap();
+        let job = print.task_job_receipt.unwrap();
+        assert!(!job.succeeded);
+        assert_eq!(job.calls[0].outcome, TaskCallOutcome::Skipped);
+        assert_eq!(job.calls[1].outcome, TaskCallOutcome::Failed);
+        assert_eq!(print.apply.failed.len(), 1);
+        assert_eq!(print.apply.failed[0].op, "oculus.execute");
+        assert!(dataset.is_none());
+    }
+}

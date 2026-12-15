@@ -36,7 +36,7 @@ impl DatasetPluginErrorClass {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DatasetPluginOperation {
     Validate,
     Compile,

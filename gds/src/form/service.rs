@@ -29,7 +29,9 @@ use super::{
     FormRunRegistryError, FormRunReport, FormTerminalDisposition, FormVmEvidenceRef,
     FormVmLifecycle, FormVmOperation, InMemoryFormRunRegistry, ManagedFormRun, ProgramSpec,
 };
+use crate::collections::dataset::core::DatasetOrb;
 use crate::projection::eval::algorithm::ExecutionMode;
+use crate::shell::OculusPipeline;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::daemon::TaskDaemon;
 use crate::types::catalog::GraphCatalog;
@@ -106,6 +108,28 @@ impl FormServer {
         request: FormRequest,
         catalog: Arc<dyn GraphCatalog>,
     ) -> Result<FormPrint, FormServerError> {
+        self.run_bound(request, catalog, None)
+            .map(|(print, _)| print)
+    }
+
+    /// Bind the host's Oculus workflows for this run only. The Form print
+    /// carries JSON receipts. A successful Shell run also returns its native
+    /// Dataset when at least one Oculus Component ran.
+    pub fn run_with_oculus(
+        &self,
+        request: FormRequest,
+        catalog: Arc<dyn GraphCatalog>,
+        pipeline: OculusPipeline,
+    ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
+        self.run_bound(request, catalog, Some(pipeline))
+    }
+
+    fn run_bound(
+        &self,
+        request: FormRequest,
+        catalog: Arc<dyn GraphCatalog>,
+        oculus: Option<OculusPipeline>,
+    ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
         let FormRequest {
             program,
             default_input,
@@ -157,17 +181,22 @@ impl FormServer {
 
         // The Form Server hands its TaskFrame over and takes the return back
         // as its own activity, through the same method as any GraphFrame plan.
+        let mut dataset = None;
         let mut graph_return = None;
         let task_job_receipt = match runtime_preparation.submit() {
             Some(task_frame) => {
                 let returned = self
-                    .run_graph(task_frame, &username, catalog, termination)
+                    .run_graph_bound(task_frame, &username, catalog, termination, oculus)
                     .map_err(|error| {
                         FormServerError::Runtime(format!(
                             "the TaskDaemon rejected the TaskFrame: {error}"
                         ))
                     })?;
                 let receipt = runtime_preparation.record_return(&returned).clone();
+                dataset = returned
+                    .receipt
+                    .output()
+                    .and_then(|run| run.dataset.clone());
                 graph_return = Some(returned);
                 Some(receipt)
             }
@@ -310,7 +339,7 @@ impl FormServer {
             FormServerError::Runtime(format!("run registry rejected Form: {error:?}"))
         })?;
 
-        Ok(FormPrint {
+        let print = FormPrint {
             ok: terminal_succeeded,
             eval: eval_print,
             apply,
@@ -323,7 +352,8 @@ impl FormServer {
             operation_receipts: runtime_preparation.receipts,
             task_job_receipt,
             run_report,
-        })
+        };
+        Ok((print, dataset))
     }
 
     /// Run a Form for an agent inside a RootAgent's projection world.

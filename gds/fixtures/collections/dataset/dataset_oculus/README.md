@@ -33,3 +33,22 @@ Feature computation, and Path's lowered plan. Path includes the Plan's filter,
 which keeps rows with a definite dog judgment, including `false`. The command
 uses a fresh output directory, so the source fixture and earlier saved stages
 can be inspected independently.
+
+## Run the same lesson through TaskFrame
+
+```sh
+cargo run -p gds --example dataset_dsl_oculus -- --taskframe
+```
+
+The host projects the Corpus's Document → Source links into a graph and binds
+the original typed Corpus request to the workflow `document-subsort`. The
+Form selects `procedure.oculus.execute` with `{"workflow":"document-subsort"}`.
+The Form Server compiles the GraphFrame plan into a TaskFrame. TaskDaemon
+observes the Shell call, and Oculus mediates the Concept through the same
+plugin as the direct lesson.
+
+The job receipt includes the Concept correlation ID, revision, judgment,
+trace, facts and artifact IDs in `pipelineOutputs`. The returned Dataset
+holds the actual `document-judgments` table. Inspect the judgment separately
+from job success. In this example Oculus admits the request and the Plan
+still refuses the individual Feature `is_bird`.

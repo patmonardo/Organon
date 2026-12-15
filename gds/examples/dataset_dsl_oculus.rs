@@ -1,6 +1,7 @@
 //! A source-grounded Oculus request that produces and saves a Learning stage.
 //!
-//! Run with `cargo run -p gds --example dataset_dsl_oculus -- [new-output-directory]`.
+//! Run directly or through a Form and its TaskFrame:
+//! `cargo run -p gds --example dataset_dsl_oculus -- [--taskframe] [new-output-directory]`.
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -138,14 +139,21 @@ fn evaluate(
     let target = frame.structure_from_feature("is_dog")?;
     let interpretation = target.interpret_unary("Dog")?;
     for sentence in ["exists x.Dog(x)", "all x.Dog(x)"] {
-        println!("{sentence}: {}", Logic::satisfies_unary(&interpretation, sentence)?);
+        println!(
+            "{sentence}: {}",
+            Logic::satisfies_unary(&interpretation, sentence)?
+        );
     }
     let mammal = Structure::new(
         parse_featstruct("[text='mammal']").map_err(|error| error.message().to_owned())?,
     );
     assert_eq!(Logic::evaluate_structure(&form, &target, &mammal)?, target);
 
-    let premise = frame.structure_from_feature("is_dog").map(|structure| structure.module("dogs").expect("realized Structure produces a module"))?;
+    let premise = frame.structure_from_feature("is_dog").map(|structure| {
+        structure
+            .module("dogs")
+            .expect("realized Structure produces a module")
+    })?;
     assert!(frame.admit_modules(vec![premise.clone()])?.is_empty());
     let conclusion = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")?;
     assert!(frame
@@ -215,12 +223,13 @@ fn evaluate(
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let mut args = std::env::args_os().skip(1);
+    let mut args = std::env::args_os().skip(1).peekable();
+    let taskframe = args.next_if(|arg| arg == "--taskframe").is_some();
     let output = args.next().map(PathBuf::from).unwrap_or_else(|| {
         std::env::temp_dir().join(format!("organon-oculus-{}", uuid::Uuid::new_v4()))
     });
     if args.next().is_some() {
-        return Err("usage: dataset_dsl_oculus [new-output-directory]".into());
+        return Err("usage: dataset_dsl_oculus [--taskframe] [new-output-directory]".into());
     }
     // Claim a fresh directory. A previous Learning stage is never overwritten.
     std::fs::create_dir(&output)?;
@@ -229,6 +238,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .join("fixtures/collections/dataset/dataset_oculus/sources");
     let corpus = Corpus::from_folder(fixture)?;
     let source = corpus.dataset().table().clone();
+    let witnesses = taskframe.then(|| corpus.document_witnesses()).transpose()?;
     let plugin = Arc::new(DocumentSubsort {
         output: output.clone(),
     });
@@ -247,6 +257,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     )
     .with_input_artifact("primary")
     .with_output_artifact(OUTPUT);
+    if let Some(witnesses) = witnesses {
+        let mut dataset = gds::collections::dataset::core::DatasetOrb::named("animals", source);
+        OculusHandle::new().register_plugin(&mut dataset, plugin)?;
+        run_taskframe(witnesses, dataset, request)?;
+        println!("Saved folder: {}", output.display());
+        return Ok(());
+    }
     let mediated = OculusHandle::new().mediate_dataframe("animals", source, plugin, &request)?;
     println!("Oculus receipt");
     for line in mediated.evaluation().mediation_trace() {
@@ -260,6 +277,91 @@ fn main() -> Result<(), Box<dyn Error>> {
         "Returned {} rows: {:?}",
         mediated.output().row_count(),
         mediated.output().column_names()
+    );
+    Ok(())
+}
+
+/// Use the Corpus's own Document → Source relation as the graph for this job.
+fn run_taskframe(
+    witnesses: std::collections::BTreeMap<String, String>,
+    dataset: gds::collections::dataset::core::DatasetOrb,
+    request: DatasetPluginRequest,
+) -> Result<(), Box<dyn Error>> {
+    use std::collections::{BTreeSet, HashMap};
+
+    use gds::collections::dataframe::TableBuilder;
+    use gds::collections::dataset::base_frame::graph_source::{
+        GraphSources, LinkSource, NodeSource,
+    };
+    use gds::collections::dataset::core::bus::ConceptEnvelope;
+    use gds::form::{
+        ApplicationForm, Context, FormRequest, FormServer, FormShape, Morph, ProgramSpec, Shape,
+        Specification,
+    };
+    use gds::shell::OculusPipeline;
+    use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
+    use gds::types::graph_store::GraphSnapshotIdentity;
+    use serde_json::json;
+
+    let docs: Vec<_> = witnesses.keys().cloned().collect();
+    let sources: Vec<_> = witnesses.values().cloned().collect();
+    let ids: BTreeSet<_> = docs.iter().chain(&sources).cloned().collect();
+    let nodes = TableBuilder::new()
+        .with_string_column("id", &ids.into_iter().collect::<Vec<_>>())
+        .build()?;
+    let links = TableBuilder::new()
+        .with_string_column("id", &docs)
+        .with_string_column("source", &docs)
+        .with_string_column("target", &sources)
+        .build()?;
+    let projection = GraphSources::new(
+        NodeSource::from_lazy(nodes.lazy())?,
+        LinkSource::from_lazy(links.lazy())?,
+    )
+    .collect_graph_store(GraphSnapshotIdentity::new("animals", "lesson", 0))?;
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set("animals", projection.store());
+
+    let program = ProgramSpec::new(
+        FormShape::new(
+            Shape::default(),
+            Context::default(),
+            Morph::new(vec!["procedure.oculus.execute".into()]),
+        ),
+        Specification::new("animals.subsort".into(), None, HashMap::new()),
+        vec![],
+        vec![ApplicationForm::organon()],
+        vec!["organon".into()],
+    );
+    let mut form = FormRequest::new(program, "oculus-lesson");
+    form.default_input = json!({"graphName": "animals"});
+    form.op_inputs
+        .insert("oculus.execute".into(), json!({"workflow": WORKFLOW}));
+    let pipeline = OculusPipeline::new(dataset, [ConceptEnvelope::from_request(request)])?;
+    let (print, returned) = FormServer::new().run_with_oculus(form, catalog, pipeline)?;
+    let task = print.task_job_receipt.ok_or("no job")?;
+    println!(
+        "Job {} {}. Form satisfied: {}",
+        task.job_id, task.state, print.ok
+    );
+    if !task.succeeded {
+        return Err(format!("Oculus job failed: {:?}", task.error).into());
+    }
+    let [call] = task.pipeline_outputs.as_slice() else {
+        return Err("expected one Oculus receipt".into());
+    };
+    println!("{}", serde_json::to_string_pretty(&call.rows)?);
+    assert_eq!(call.rows["judgment"], "admitted");
+    let dataset = returned.ok_or("no Dataset returned")?;
+    let table = dataset
+        .artifact(OUTPUT)
+        .ok_or("missing Document judgments")?
+        .table();
+    assert_eq!(table.row_count(), docs.len());
+    println!(
+        "Returned {} rows: {:?}",
+        table.row_count(),
+        table.column_names()
     );
     Ok(())
 }
