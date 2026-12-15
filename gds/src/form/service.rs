@@ -239,6 +239,9 @@ impl FormServer {
             task_managed,
             runtime_preparation.evidence_expectation(),
         );
+        // A provider error must reach the caller after the registry has
+        // recorded the terminal Form and its already completed job.
+        let mut collection_error = None;
         if let Some(contract) = &return_contract {
             let collected = self
                 .evidence_provider
@@ -249,19 +252,23 @@ impl FormServer {
                     task_job_id: task_job_receipt
                         .as_ref()
                         .map(|receipt| receipt.job_id.clone()),
-                })
-                .map_err(|error| {
-                    FormServerError::Runtime(format!(
-                        "evidence provider failed to collect Form references: {error}"
-                    ))
-                })?;
-            for evidence in collected {
-                vm_lifecycle.add_evidence(evidence);
+                });
+            match collected {
+                Ok(references) => {
+                    for evidence in references {
+                        vm_lifecycle.add_evidence(evidence);
+                    }
+                }
+                Err(error) => collection_error = Some(error),
             }
         }
-        let return_judgment = return_contract
-            .as_ref()
-            .map(|contract| contract.judge(apply.failed.is_empty(), &vm_lifecycle.evidence));
+        let return_judgment = return_contract.as_ref().map(|contract| {
+            contract.judge_collection(
+                apply.failed.is_empty(),
+                &vm_lifecycle.evidence,
+                collection_error.is_none(),
+            )
+        });
         let canceled = task_job_receipt
             .as_ref()
             .is_some_and(|receipt| receipt.state == "canceled");
@@ -339,6 +346,11 @@ impl FormServer {
         recorded.map_err(|error| {
             FormServerError::Runtime(format!("run registry rejected Form: {error:?}"))
         })?;
+        if let Some(error) = collection_error {
+            return Err(FormServerError::Runtime(format!(
+                "evidence provider failed to collect Form references: {error}"
+            )));
+        }
 
         let print = FormPrint {
             ok: terminal_succeeded,

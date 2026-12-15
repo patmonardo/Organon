@@ -798,6 +798,59 @@ mod oculus {
     }
 
     #[test]
+    fn evidence_collection_failure_closes_the_form_and_retains_the_successful_job() {
+        use std::sync::OnceLock;
+
+        #[derive(Default)]
+        struct Unavailable(OnceLock<FormEvidenceCollectionRequest>);
+
+        impl FormEvidenceProvider for Unavailable {
+            fn collect(
+                &self,
+                request: &FormEvidenceCollectionRequest,
+            ) -> Result<Vec<FormVmEvidenceRef>, String> {
+                self.0.set(request.clone()).unwrap();
+                Err("offline".into())
+            }
+        }
+
+        let provider = Arc::new(Unavailable::default());
+        let server = FormServer::new().with_evidence_provider(provider.clone());
+        let request = form(&[("compile", "build")]);
+        let ready = server.evaluate(request.program.clone()).unwrap();
+        assert_eq!(
+            ready.vm_lifecycle.outcome,
+            FormVmOutcome::ReadyForEvaluation
+        );
+        assert!(server.task_daemon().jobs().is_empty());
+
+        let error = server
+            .run_with_oculus(
+                request,
+                catalog(),
+                pipeline([envelope("build", Op::Compile, "links")]),
+            )
+            .unwrap_err();
+        assert!(matches!(error, FormServerError::Runtime(message) if message.contains("offline")));
+        let observed = provider.0.get().unwrap();
+        let job_id = observed.task_job_id.clone().unwrap();
+        let job = server.task_daemon().status(&job_id.clone().into()).unwrap();
+        assert_eq!(job.state, crate::task::job::TaskJobState::Succeeded);
+        let report = server.inspect_run_report(&observed.run_id).unwrap();
+        assert_eq!(report.control_state, FormControlState::Returned);
+        assert_eq!(report.outcome, FormVmOutcome::Failed);
+        assert_eq!(
+            report.terminal_disposition,
+            FormTerminalDisposition::ReturnContractFailed
+        );
+        assert_eq!(report.task_jobs, [job_id]);
+        let judgment = report.return_judgment.unwrap();
+        assert!(judgment.execution_succeeded);
+        assert!(!judgment.satisfied);
+        assert!(judgment.rationale.contains("evidence collection failed"));
+    }
+
+    #[test]
     fn a_refused_grammar_is_a_completed_call_without_an_artifact() {
         let (print, dataset) = FormServer::new()
             .run_with_oculus(

@@ -182,6 +182,15 @@ impl FormReturnContract {
         execution_succeeded: bool,
         evidence: &[FormVmEvidenceRef],
     ) -> FormReturnJudgment {
+        self.judge_collection(execution_succeeded, evidence, true)
+    }
+
+    pub(super) fn judge_collection(
+        &self,
+        execution_succeeded: bool,
+        evidence: &[FormVmEvidenceRef],
+        collection_succeeded: bool,
+    ) -> FormReturnJudgment {
         let missing_evidence_kinds = self
             .evidence
             .required_kinds
@@ -191,10 +200,17 @@ impl FormReturnContract {
             .collect::<Vec<_>>();
         let execution_requirement_satisfied =
             !self.require_successful_execution || execution_succeeded;
-        let satisfied = execution_requirement_satisfied && missing_evidence_kinds.is_empty();
+        let satisfied = collection_succeeded
+            && execution_requirement_satisfied
+            && missing_evidence_kinds.is_empty();
         let rationale = if satisfied {
             format!(
                 "Return binding {} was satisfied by successful execution and all required evidence.",
+                self.binding
+            )
+        } else if !collection_succeeded {
+            format!(
+                "Return binding {} was not satisfied because evidence collection failed.",
                 self.binding
             )
         } else if !execution_requirement_satisfied {
