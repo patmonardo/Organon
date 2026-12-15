@@ -1,5 +1,13 @@
 # Plan: the Applications interface, v0.3.0 (2026-12-01)
 
+## Application Server update
+
+The [Application Server](APPLICATION-SERVER.md) implements the shared dispatch
+and local REST portions of phases B and G. The five TSJSON facade names and
+their existing request fields remain stable. REST supplies the facade and
+operation through the URL. Direct Compute, catalog maintenance, Collections
+and Form evaluation are peer services. The survey below describes the earlier tree.
+
 A plan, not yet work. It comes from one mechanical survey of `gds/src/applications`
 (28,625 lines) and of the TypeScript callers in `logic/` and `task/`. The aim, in the
 user's words: a "charming third-pass review and upgrade" of a system that never had

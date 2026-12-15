@@ -1,3 +1,7 @@
+//! Request-scoped identity and database selection shared by all applications.
+//! The existing local protocol trusts caller-provided user and role fields.
+
+use crate::applications::response::err;
 use once_cell::sync::Lazy;
 
 use crate::applications::graph_store_catalog::loaders::{
@@ -10,17 +14,17 @@ use crate::types::graph_store::DatabaseId;
 use serde_json::Value;
 use std::sync::Arc;
 
-pub(super) static TSJSON_CATALOG_SERVICE: Lazy<Arc<PerUserDbGraphStoreCatalogService>> =
+pub(super) static GRAPH_CATALOG_SERVICE: Lazy<Arc<PerUserDbGraphStoreCatalogService>> =
     Lazy::new(|| Arc::new(PerUserDbGraphStoreCatalogService::new()));
 
 #[derive(Clone, Debug)]
-pub(super) struct TsjsonUser {
+pub(crate) struct ApplicationUser {
     username: String,
     roles: Vec<String>,
     permissions: Vec<String>,
 }
 
-impl TsjsonUser {
+impl ApplicationUser {
     pub(super) fn new(username: String, is_admin: bool) -> Self {
         Self {
             username,
@@ -34,7 +38,7 @@ impl TsjsonUser {
     }
 }
 
-impl User for TsjsonUser {
+impl User for ApplicationUser {
     fn username(&self) -> &str {
         &self.username
     }
@@ -49,30 +53,19 @@ impl User for TsjsonUser {
     }
 }
 
-pub(super) fn ok(op: &str, data: Value) -> Value {
-    serde_json::json!({
-        "ok": true,
-        "op": op,
-        "data": data,
-    })
-}
-
-pub(super) fn err(op: &str, code: &str, message: impl Into<String>) -> Value {
-    serde_json::json!({
-        "ok": false,
-        "op": op,
-        "error": {
-            "code": code,
-            "message": message.into(),
-        }
-    })
-}
-
 pub(super) struct FacadeContext {
     pub(super) op: String,
-    pub(super) user: TsjsonUser,
+    pub(super) user: ApplicationUser,
     pub(super) db: DatabaseId,
-    pub(super) catalog: Arc<dyn GraphCatalog>,
+}
+
+impl FacadeContext {
+    /// Collections resolves its own Dataset catalog and never needs a graph catalog.
+    pub(super) fn graph_catalog(&self) -> Arc<dyn GraphCatalog> {
+        GRAPH_CATALOG_SERVICE
+            .clone()
+            .graph_catalog(&self.user, &self.db)
+    }
 }
 
 pub(super) fn parse_facade_context(request: &Value) -> Result<FacadeContext, Value> {
@@ -105,7 +98,7 @@ pub(super) fn parse_facade_context(request: &Value) -> Result<FacadeContext, Val
         .and_then(|v| v.as_bool())
         .unwrap_or(false);
 
-    let user = TsjsonUser::new(username, is_admin);
+    let user = ApplicationUser::new(username, is_admin);
 
     let database_id = request
         .get("databaseId")
@@ -116,12 +109,5 @@ pub(super) fn parse_facade_context(request: &Value) -> Result<FacadeContext, Val
 
     let db = DatabaseId::new(database_id);
 
-    let catalog = TSJSON_CATALOG_SERVICE.clone().graph_catalog(&user, &db);
-
-    Ok(FacadeContext {
-        op,
-        user,
-        db,
-        catalog,
-    })
+    Ok(FacadeContext { op, user, db })
 }

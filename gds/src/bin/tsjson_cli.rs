@@ -1,14 +1,20 @@
 fn main() {
+    use gds::applications::services::{tsjson, ApplicationServer};
     use std::io::{BufRead, Read, Write};
 
+    let server = ApplicationServer::new();
     // Session mode: one JSON request per input line, one response per output
     // line, all in this process, so the in-memory catalog lives for the whole
     // conversation. This is how a client holds a kernel session.
     if std::env::args().nth(1).as_deref() == Some("--session") {
-        let daemon = gds::task::TaskDaemon::new();
         #[cfg(unix)]
         let _monitor = std::env::var_os("ORGANON_TASK_SOCKET")
-            .map(|path| gds::applications::services::task_monitor::TaskMonitor::bind(path, &daemon))
+            .map(|path| {
+                gds::applications::services::task_monitor::TaskMonitor::bind(
+                    path,
+                    server.task_daemon(),
+                )
+            })
             .transpose()
             .expect("failed to open ORGANON_TASK_SOCKET");
         let stdout = std::io::stdout();
@@ -18,7 +24,7 @@ fn main() {
             if line.trim().is_empty() {
                 continue;
             }
-            let response = gds::applications::services::tsjson::invoke_with_daemon(line, &daemon);
+            let response = tsjson::invoke_on(&line, &server);
             writeln!(out, "{response}").expect("failed to write stdout");
             out.flush().expect("failed to flush stdout");
         }
@@ -49,19 +55,11 @@ fn main() {
             panic!("expected a JSON array input");
         };
 
-        let daemon = gds::task::TaskDaemon::new();
-        let mut responses: Vec<serde_json::Value> = Vec::with_capacity(arr.len());
-        for req in arr {
-            let resp_json =
-                gds::applications::services::tsjson::invoke_with_daemon(req.to_string(), &daemon);
-            let resp: serde_json::Value =
-                serde_json::from_str(&resp_json).expect("invalid JSON response");
-            responses.push(resp);
-        }
+        let responses = arr.iter().map(|req| server.dispatch(req)).collect();
         print!("{}", serde_json::Value::Array(responses));
         return;
     }
 
-    let response_json = gds::applications::services::tsjson::invoke(request_json);
+    let response_json = tsjson::invoke_on(&request_json, &server);
     print!("{response_json}");
 }

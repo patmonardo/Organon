@@ -1,4 +1,5 @@
-use crate::applications::services::tsjson_support::{err, ok, FacadeContext};
+use super::context::FacadeContext;
+use crate::applications::response::{err, ok};
 use crate::collections::backends::vec::{VecDouble, VecDoubleArray, VecLong};
 use crate::config::GraphStoreConfig;
 use crate::projection::{NodeLabel, RelationshipType};
@@ -422,7 +423,7 @@ pub(super) fn handle_graph_store(request: &Value, ctx: &FacadeContext) -> Value 
             let node_count = GraphStore::node_count(&store) as u64;
             let relationship_count_actual = GraphStore::relationship_count(&store) as u64;
 
-            ctx.catalog.set(graph_name, Arc::new(store));
+            ctx.graph_catalog().set(graph_name, Arc::new(store));
 
             ok(
                 op,

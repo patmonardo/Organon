@@ -1,56 +1,41 @@
-//! TS-JSON dispatcher for the Dataset-first Collections facade.
-//!
-//! Batch 3: the first vertical slice is wired in.
-//! - Catalog: `datasetListCatalog`, `datasetRegisterTablePath`, `datasetLoad`.
-//! - Compilation: `datasetCompileGdslSource`, `datasetMaterializeCompilation`.
-//!
-//! Remaining ops (`datasetIngestTable`, `datasetCompilePipeline`,
-//! `datasetEvalFeature`, `datasetFeatureAttentionReport`,
-//! `datasetCapabilities`) are recognized but return `UNSUPPORTED_OP` until
-//! later batches.
-//!
-//! Kept intentionally thin, matching the graph-store-catalog dispatcher shape.
+//! Route Dataset operations using the caller's Collections catalog.
 
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use super::collections_context::parse_collections_context;
+use super::collections_context::CollectionsContext;
+use super::context::parse_facade_context;
 use crate::applications::collections::applications::{
     catalog_applications, compilation_applications, feature_applications,
     introspection_applications,
 };
+use crate::applications::response::err;
 
-fn err(op: &str, code: &str, message: &str) -> Value {
-    json!({
-        "ok": false,
-        "op": op,
-        "error": { "code": code, "message": message }
-    })
+/// Standalone entry point for existing Collections callers.
+pub fn handle_collections(request: &Value) -> Value {
+    match parse_facade_context(request) {
+        Ok(ctx) => dispatch(request, ctx.into()),
+        Err(error) => error,
+    }
 }
 
-/// Route a `facade = "collections"` TS-JSON request by `op` name.
-pub fn handle_collections(request: &Value) -> Value {
-    let ctx = match parse_collections_context(request) {
-        Ok(v) => v,
-        Err(e) => return e,
-    };
-
+pub(super) fn dispatch(request: &Value, ctx: CollectionsContext) -> Value {
     match ctx.op.as_str() {
-        // Catalog ops (Batch 3 implemented)
+        // Catalog ops
         "datasetListCatalog" => catalog_applications::handle_list_catalog(&ctx, request),
         "datasetRegisterTablePath" => {
             catalog_applications::handle_register_table_path(&ctx, request)
         }
         "datasetLoad" => catalog_applications::handle_load(&ctx, request),
 
-        // Inline ingest (Batch 5 implemented)
+        // Inline ingest
         "datasetIngestTable" => catalog_applications::handle_ingest_table(&ctx, request),
 
-        // Inspection + lifecycle ops (Batch 6 implemented)
+        // Inspection + lifecycle ops
         "datasetSchema" => catalog_applications::handle_schema(&ctx, request),
         "datasetPreview" => catalog_applications::handle_preview(&ctx, request),
         "datasetRemove" => catalog_applications::handle_remove(&ctx, request),
 
-        // Compilation ops (Batch 3 implemented)
+        // Compilation ops
         "datasetCompileGdslSource" => {
             compilation_applications::handle_compile_gdsl_source(&ctx, request)
         }
@@ -58,13 +43,13 @@ pub fn handle_collections(request: &Value) -> Value {
             compilation_applications::handle_materialize_compilation(&ctx, request)
         }
 
-        // Evaluation + reporting ops (Batch 4 implemented)
+        // Evaluation + reporting ops
         "datasetEvalFeature" => feature_applications::handle_eval_feature(&ctx, request),
         "datasetFeatureAttentionReport" => {
             feature_applications::handle_feature_attention_report(&ctx, request)
         }
 
-        // Introspection ops (Batch 4 implemented)
+        // Introspection ops
         "datasetCapabilities" => introspection_applications::handle_capabilities(&ctx, request),
 
         // Scaffolded but deferred

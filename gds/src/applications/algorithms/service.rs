@@ -19,6 +19,7 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 
+use crate::applications::response::{err, ok};
 use crate::projection::eval::algorithm::{
     algorithm, algorithms, ConfigError, ExecutionMode, ExecutorError,
 };
@@ -49,10 +50,8 @@ const REQUEST_KEYS: &[&str] = &[
 pub fn handle_algorithms(request: &Value, catalog: Arc<dyn GraphCatalog>) -> Value {
     let op = request.get("op").and_then(Value::as_str).unwrap_or("");
     match run(op, request, catalog) {
-        Ok(data) => json!({"ok": true, "op": op, "data": data}),
-        Err((code, message)) => {
-            json!({"ok": false, "op": op, "error": {"code": code, "message": message}})
-        }
+        Ok(data) => ok(op, data),
+        Err((code, message)) => err(op, code, message),
     }
 }
 

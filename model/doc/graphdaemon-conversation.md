@@ -78,16 +78,17 @@ can be readable even when the Form still lacks a required Dataset artifact.
 
 ### When AppDaemon earns its place
 
-One AppFrame can finish while the Agent still has questions about its
-return. That is the reason to introduce a longer-lived service. Today the
-[TSJSON session](../../gds/src/bin/tsjson_cli.rs) retains a TaskDaemon and
-[Form evaluation](../../gds/src/applications/services/tsjson_napi.rs) creates
-a fresh Form Server for each call. The shared job table alone cannot answer
-a later question about a prior Form's return judgment.
+One AppFrame can finish while the Agent still has questions about its return.
+The [Application Server](../../gds/doc/APPLICATION-SERVER.md) gives TSJSON and
+REST a common entry point for five applications. Each session retains a
+TaskDaemon, and [Form evaluation](../../gds/src/applications/services/form_dispatch.rs)
+creates a fresh FormServer for each call. A job table alone cannot answer a
+later question about a prior Form's return judgment.
 
-First test whether a session that retains the Form Server can answer that
-follow-up. AppD could be the service role of that server. Its name alone
-does not require another process, a second registry or a second controller.
+AppD belongs at the Application Server layer. An Agent may put a graph,
+run Direct Compute, evaluate a Form and inspect the catalog in one conversation.
+The next design question is which identity, authority and history should
+survive across those calls.
 The architectural test is whether the Agent can ask “Why did this job fail?”
 and then “Which graph did it use?” through one application interface.
 

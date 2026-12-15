@@ -2,7 +2,7 @@
 //! reads one snapshot. No commands are accepted and the evaluator never waits
 //! for a Dashboard client.
 
-use super::tsjson_support::ok;
+use crate::applications::response::ok;
 use crate::task::{TaskDaemon, TaskJobStatus, TaskObservation};
 use serde_json::{json, Value};
 

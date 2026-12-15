@@ -6,7 +6,8 @@
 //! artifact/relations/properties Datasets via
 //! `DatasetCompilation::materialize_artifact_datasets`.
 
-use serde_json::{json, Value};
+use crate::applications::response::{err, ok};
+use serde_json::Value;
 
 use crate::applications::collections::configs::{
     DatasetCompileGdslSourceConfig, DatasetMaterializeCompilationConfig,
@@ -15,18 +16,6 @@ use crate::applications::collections::results::{CompilationSummary, Materializat
 use crate::applications::services::collections_context::CollectionsContext;
 use crate::collections::dataset::lab::compile::DatasetCompilation;
 use crate::collections::dataset::lab::toolchain::DatasetToolChain;
-
-fn ok(op: &str, data: Value) -> Value {
-    json!({ "ok": true, "op": op, "data": data })
-}
-
-fn err(op: &str, code: &str, message: impl Into<String>) -> Value {
-    json!({
-        "ok": false,
-        "op": op,
-        "error": { "code": code, "message": message.into() }
-    })
-}
 
 fn parse_config<T: serde::de::DeserializeOwned>(op: &str, request: &Value) -> Result<T, Value> {
     serde_json::from_value::<T>(request.clone())

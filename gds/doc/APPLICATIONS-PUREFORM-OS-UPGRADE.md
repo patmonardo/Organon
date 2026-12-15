@@ -1,5 +1,9 @@
 # Applications -> PureForm OS Upgrade Blueprint
 
+**Historical proposal.** The [Application Server](APPLICATION-SERVER.md) now
+dispatches Form evaluation alongside Direct Compute, GraphStore operations
+and Collections. PureForm governs requests routed through the Form application.
+
 ## Purpose
 
 Upgrade the entire `applications` surface from facade-first routing into a PureForm-governed Component OS while preserving existing TS-JSON compatibility.

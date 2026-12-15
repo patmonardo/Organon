@@ -1,5 +1,8 @@
 # TS-JSON NAPI Facade (V1)
 
+See the [Application Server](APPLICATION-SERVER.md) for the shared TSJSON and REST
+dispatch contract and a runnable local example.
+
 Goal: make GDS callable from TypeScript via NAPI-RS using a **stable JSON protocol** (“TS-JSON”) while keeping the internal Rust `applications/` layer free to mirror Java GDS.
 
 ## Principles

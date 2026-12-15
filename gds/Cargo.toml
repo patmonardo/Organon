@@ -16,7 +16,14 @@ name = "workbench"
 path = "src/bin/workbench.rs"
 required-features = ["workbench"]
 
+[[bin]]
+name = "applications_http"
+path = "src/bin/applications_http.rs"
+required-features = ["rest"]
+
 [dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"], optional = true }
+tokio = { version = "1", features = ["net", "rt-multi-thread", "sync"], optional = true }
 hashlink = "0.12"
 # Node/N-API bindings are only needed when building the Node addon surface.
 # Keeping them behind a feature avoids requiring a Node host runtime for
@@ -156,6 +163,7 @@ relate = "1.3.0"
 
 [features]
 default = ["dataset", "graphframe"]
+rest = ["dep:axum", "dep:tokio"]
 node = ["dep:napi", "dep:napi-derive"]
 full = ["node", "dataset", "graphframe"]
 

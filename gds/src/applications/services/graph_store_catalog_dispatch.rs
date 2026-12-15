@@ -25,8 +25,9 @@ use crate::applications::graph_store_catalog::services::progress_tracker_factory
     default_task_registry_factory, default_user_log_registry_factory,
 };
 use crate::applications::graph_store_catalog::services::GraphListingService;
+use crate::applications::response::{err, ok};
+use crate::applications::services::context::GRAPH_CATALOG_SERVICE;
 use crate::applications::services::logging::Log;
-use crate::applications::services::tsjson_support::TSJSON_CATALOG_SERVICE;
 use crate::core::User;
 use crate::projection::{NodeLabel, RelationshipType};
 use crate::types::catalog::GraphCatalog;
@@ -36,14 +37,6 @@ use std::sync::Arc;
 
 fn op(request: &Value) -> &str {
     request.get("op").and_then(|v| v.as_str()).unwrap_or("")
-}
-
-fn ok(op: &str, data: Value) -> Value {
-    json!({ "ok": true, "op": op, "data": data })
-}
-
-fn err(op: &str, code: &str, message: impl Into<String>) -> Value {
-    json!({ "ok": false, "op": op, "error": { "code": code, "message": message.into() } })
 }
 
 fn require_str<'a>(op: &str, request: &'a Value, key: &str) -> Result<&'a str, Value> {
@@ -168,7 +161,7 @@ fn resolve_graph_store(
     db: &DatabaseId,
     graph_name: &str,
 ) -> Result<Arc<DefaultGraphStore>, Value> {
-    TSJSON_CATALOG_SERVICE
+    GRAPH_CATALOG_SERVICE
         .get_graph_store(user, db, graph_name)
         .map_err(|e| err(op, "CATALOG_ERROR", e))
 }
@@ -189,7 +182,7 @@ fn handle_list_graphs(_op: &str, request: &Value, user: &dyn User, db: &Database
         .map(str::trim)
         .filter(|v| !v.is_empty());
     let include_degree_distribution = get_bool(request, "includeDegreeDistribution", false);
-    let listing_service = GraphListingService::new(TSJSON_CATALOG_SERVICE.clone());
+    let listing_service = GraphListingService::new(GRAPH_CATALOG_SERVICE.clone());
     let app = ListGraphApplication::new(listing_service);
     app.compute(filter, include_degree_distribution, user, db)
 }
@@ -199,7 +192,7 @@ fn handle_graph_memory_usage(op: &str, request: &Value, user: &dyn User, db: &Da
         Ok(v) => v,
         Err(e) => return e,
     };
-    let app = GraphMemoryUsageApplication::new(TSJSON_CATALOG_SERVICE.clone());
+    let app = GraphMemoryUsageApplication::new(GRAPH_CATALOG_SERVICE.clone());
     let mu = app.compute(user, db, graph_name);
     ok(
         op,
@@ -219,7 +212,7 @@ fn handle_drop_graph(op: &str, request: &Value, user: &dyn User, db: &DatabaseId
         Err(e) => return e,
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
-    let app = DropGraphApplication::new(TSJSON_CATALOG_SERVICE.clone());
+    let app = DropGraphApplication::new(GRAPH_CATALOG_SERVICE.clone());
     match app.compute(&[graph_name.to_string()], fail_if_missing, db, user, None) {
         Ok(dropped) => ok(
             op,
@@ -244,7 +237,7 @@ fn handle_drop_graphs(op: &str, request: &Value, user: &dyn User, db: &DatabaseI
         Err(e) => return e,
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
-    let app = DropGraphApplication::new(TSJSON_CATALOG_SERVICE.clone());
+    let app = DropGraphApplication::new(GRAPH_CATALOG_SERVICE.clone());
     match app.compute(&names, fail_if_missing, db, user, None) {
         Ok(dropped) => ok(
             op,
@@ -300,7 +293,7 @@ fn handle_drop_node_properties(
         store.as_ref(),
     ) {
         Ok((updated_store, removed)) => {
-            TSJSON_CATALOG_SERVICE
+            GRAPH_CATALOG_SERVICE
                 .graph_catalog(user, db)
                 .set(graph_name, Arc::new(updated_store));
             ok(
@@ -347,7 +340,7 @@ fn handle_drop_relationships(op: &str, request: &Value, user: &dyn User, db: &Da
         relationship_type,
     ) {
         Ok((updated_store, deletion_result)) => {
-            TSJSON_CATALOG_SERVICE
+            GRAPH_CATALOG_SERVICE
                 .graph_catalog(user, db)
                 .set(graph_name, Arc::new(updated_store));
 
@@ -392,7 +385,7 @@ fn handle_drop_graph_property(
     let app = DropGraphPropertyApplication::new();
     match app.compute(store.as_ref(), graph_property, fail_if_missing) {
         Ok((updated_store, removed)) => {
-            TSJSON_CATALOG_SERVICE
+            GRAPH_CATALOG_SERVICE
                 .graph_catalog(user, db)
                 .set(graph_name, Arc::new(updated_store));
 
@@ -715,7 +708,7 @@ fn handle_generate_graph(op: &str, request: &Value, user: &dyn User, db: &Databa
         Err(e) => return err(op, "INVALID_REQUEST", e),
     };
 
-    let app = GenerateGraphApplication::new(Log::default(), TSJSON_CATALOG_SERVICE.clone());
+    let app = GenerateGraphApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
     match app.compute(user, db, &cfg) {
         Ok(res) => ok(
             op,
@@ -788,7 +781,7 @@ fn handle_sample_graph(op: &str, request: &Value, user: &dyn User, db: &Database
 
     let cfg = parse_sampling_config(sampling_cfg_value);
 
-    let app = GraphSamplingApplication::new(Log::default(), TSJSON_CATALOG_SERVICE.clone());
+    let app = GraphSamplingApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
     match app.compute(user, db, origin_graph_name, &cfg) {
         Ok(res) => ok(
             op,
@@ -874,7 +867,7 @@ fn handle_sub_graph_project(op: &str, request: &Value, user: &dyn User, db: &Dat
     let sample_ratio = cfg_value.get("sampleRatio").and_then(|v| v.as_f64());
     let seed = cfg_value.get("seed").and_then(|v| v.as_u64());
 
-    let app = SubGraphProjectApplication::new(Log::default(), TSJSON_CATALOG_SERVICE.clone());
+    let app = SubGraphProjectApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
     match app.compute(
         user,
         db,
@@ -908,7 +901,7 @@ fn handle_estimate_native_project(
     };
 
     let app = NativeProjectApplication::default();
-    match app.project(TSJSON_CATALOG_SERVICE.clone(), user, db, &cfg) {
+    match app.project(GRAPH_CATALOG_SERVICE.clone(), user, db, &cfg) {
         Ok(res) => ok(
             op,
             json!({

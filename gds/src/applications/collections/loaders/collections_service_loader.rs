@@ -1,5 +1,5 @@
 //! Process-wide singleton for the Dataset catalog service behind the
-//! Collections facade. Mirrors the `TSJSON_CATALOG_SERVICE` singleton used
+//! Collections facade. Mirrors the `GRAPH_CATALOG_SERVICE` singleton used
 //! by the graph-store-catalog facade.
 
 use once_cell::sync::Lazy;

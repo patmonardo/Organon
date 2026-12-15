@@ -50,6 +50,10 @@ its own AppFrame. The named graph lasts for the session. Append `--record` to re
 previews, Form evidence and scores in `app/data/contact-referrals.json`. The page reads these recordings
 without starting a Kernel or loading contacts from PostgreSQL.
 
+To run the same script against the [local REST Application Server](../../../gds/doc/APPLICATION-SERVER.md#run-the-typescript-contact-experiment),
+set `ORGANON_APP_TOKEN` and append `--rest`. The server retains the demo graphs and
+job history after the script exits. Add `--record` only if you want to update the bundled recordings.
+
 ## Live TaskDaemon jobs
 
 Open [Jobs](http://127.0.0.1:3000/jobs) in the running Dashboard. In another terminal, from the workspace root, run

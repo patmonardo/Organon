@@ -5,24 +5,13 @@
 //! (SIMD / GPU / parallel compute) is deferred until the relevant
 //! compute-kernel layer exposes a classification API.
 
-use serde_json::{json, Value};
+use crate::applications::response::{err, ok};
+use serde_json::Value;
 
 use crate::applications::collections::configs::DatasetCapabilitiesConfig;
 use crate::applications::collections::results::CapabilitySummary;
 use crate::applications::services::collections_context::CollectionsContext;
 use crate::collections::catalog::{CatalogError, CollectionsCatalogDiskEntry};
-
-fn ok(op: &str, data: Value) -> Value {
-    json!({ "ok": true, "op": op, "data": data })
-}
-
-fn err(op: &str, code: &str, message: impl Into<String>) -> Value {
-    json!({
-        "ok": false,
-        "op": op,
-        "error": { "code": code, "message": message.into() }
-    })
-}
 
 fn parse_config<T: serde::de::DeserializeOwned>(op: &str, request: &Value) -> Result<T, Value> {
     serde_json::from_value::<T>(request.clone())

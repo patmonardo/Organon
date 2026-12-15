@@ -4,7 +4,8 @@
 //! the shared `DatasetCatalog` handle resolved by the dispatcher context, and
 //! wrap the typed result into the standard ok/op/data envelope.
 
-use serde_json::{json, Value};
+use crate::applications::response::{err, ok};
+use serde_json::Value;
 
 use crate::applications::collections::configs::{
     DatasetIngestTableConfig, DatasetListCatalogConfig, DatasetLoadConfig, DatasetPreviewConfig,
@@ -19,18 +20,6 @@ use crate::collections::catalog::{CatalogError, CollectionsIoFormat};
 use crate::collections::dataframe::GDSDataFrame;
 use polars_io::json::{JsonFormat, JsonReader, JsonWriter};
 use polars_io::prelude::{SerReader, SerWriter};
-
-fn ok(op: &str, data: Value) -> Value {
-    json!({ "ok": true, "op": op, "data": data })
-}
-
-fn err(op: &str, code: &str, message: impl Into<String>) -> Value {
-    json!({
-        "ok": false,
-        "op": op,
-        "error": { "code": code, "message": message.into() }
-    })
-}
 
 fn parse_config<T: serde::de::DeserializeOwned>(op: &str, request: &Value) -> Result<T, Value> {
     serde_json::from_value::<T>(request.clone())
