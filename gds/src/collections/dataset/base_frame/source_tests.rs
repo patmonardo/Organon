@@ -76,6 +76,7 @@ enum Behavior {
     Unsupported,
     DeferredUnsupported,
     Failure,
+    CancelAtEnd,
     EmptyPages,
     Malformed,
 }
@@ -85,6 +86,7 @@ struct Provider {
     lookup: bool,
     cacheable: bool,
     close_fails: bool,
+    cancel_on_open: Option<CancellationToken>,
 }
 impl Provider {
     fn new(behavior: Behavior) -> Arc<Self> {
@@ -94,6 +96,7 @@ impl Provider {
             lookup: true,
             cacheable: false,
             close_fails: false,
+            cancel_on_open: None,
         })
     }
     fn pages(&self, frame: GDSDataFrame) -> SourceResult<SourcePages> {
@@ -145,6 +148,9 @@ impl SourceProvider for Provider {
     }
     fn open_read_context(&self) -> SourceResult<ReadSnapshot> {
         self.counts.opens.fetch_add(1, Ordering::SeqCst);
+        if let Some(signal) = &self.cancel_on_open {
+            signal.cancel();
+        }
         Ok(Arc::new(7_usize))
     }
     fn close_read_context(&self, snapshot: ReadSnapshot) -> SourceResult<()> {
@@ -201,6 +207,13 @@ impl NodeSourceProvider for Provider {
             assert!(request.options.predicate.is_none());
         }
         self.counts.scans.fetch_add(1, Ordering::SeqCst);
+        if matches!(self.behavior, Behavior::CancelAtEnd) {
+            let first = std::iter::once(Ok(nodes().slice(0, 1)));
+            return Ok(Box::new(first.chain(std::iter::from_fn(move || {
+                context.signal.cancel();
+                None
+            }))));
+        }
         self.pages(nodes())
     }
     fn lookup(
@@ -463,6 +476,36 @@ fn cancellation_stops_outstanding_pages_and_cached_resolver_reads() {
 }
 
 #[test]
+fn cancellation_during_open_closes_the_snapshot_without_dispatching_a_scan() {
+    let mut context = SourceContext::default();
+    let mut provider = Provider::new(Behavior::Broad);
+    Arc::get_mut(&mut provider).unwrap().cancel_on_open = Some(context.signal());
+    let counts = provider.counts.clone();
+    let provider: Arc<dyn LinkSourceProvider> = provider;
+    assert!(matches!(
+        context.scan_links(&provider, LinkScanRequest::default()),
+        Err(SourceError::Cancelled)
+    ));
+    context.close().unwrap();
+    assert_eq!(counts.opens.load(Ordering::SeqCst), 1);
+    assert_eq!(counts.closes.load(Ordering::SeqCst), 1);
+    assert_eq!(counts.scans.load(Ordering::SeqCst), 0);
+    assert_eq!(context.stats().scans, 0);
+}
+
+#[test]
+fn cancellation_at_end_of_stream_cannot_cache_a_partial_node_table() {
+    let mut provider = Provider::new(Behavior::CancelAtEnd);
+    Arc::get_mut(&mut provider).unwrap().cacheable = true;
+    let mut resolver = DataResolver::from_providers(provider.clone(), provider.clone()).unwrap();
+    assert!(resolver.get_node_data().is_err());
+    assert_eq!(resolver.source_context().stats().rows, 1);
+    assert_eq!(resolver.cache_stats().weight, 0);
+    resolver.close().unwrap();
+    assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+}
+
+#[test]
 fn resolver_honors_noncacheable_sources_and_closes_all_reads_on_close_errors() {
     let first = Arc::new(Provider {
         lookup: true,
@@ -470,6 +513,7 @@ fn resolver_honors_noncacheable_sources_and_closes_all_reads_on_close_errors() {
         behavior: Behavior::Broad,
         cacheable: false,
         close_fails: true,
+        cancel_on_open: None,
     });
     let second = Provider::new(Behavior::Broad);
     let first_count = first.counts.clone();
@@ -829,6 +873,7 @@ fn bound_graph_responses_refuse_null_link_types() {
 
 mod runner_lifetime {
     use super::super::{
+        bindings::Bindings,
         compute::{BindingOperation, Runner},
         gql_ir::{AstNode, Property},
         statement::Statement,
@@ -1436,6 +1481,36 @@ mod runner_lifetime {
         assert_eq!(provider.counts.scans.load(Ordering::SeqCst), 3);
         assert_eq!(provider.counts.opens.load(Ordering::SeqCst), 1);
         assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn cancellation_after_a_partial_read_discards_staged_writes_and_bindings() {
+        let provider = Provider::new(Behavior::CancelAtEnd);
+        let mut graph = sources().collect_graph().unwrap();
+        let mut bindings = Bindings::default();
+        let mut runner = Runner::program(
+            [
+                BindingOperation::scalar("tag", "staged"),
+                BindingOperation::Write(
+                    serde_json::json!({"op":"createNode","ref":"$t","label":"Token"}),
+                ),
+            ],
+            select(provider.clone()),
+            None,
+        )
+        .with_provenance();
+
+        assert!(matches!(
+            runner.run_on_with_bindings(&mut graph, &mut bindings),
+            Err(SourceError::Cancelled)
+        ));
+        assert_eq!(runner.source_stats().rows, 1);
+        assert_eq!(provider.counts.closes.load(Ordering::SeqCst), 1);
+        assert_eq!(graph.nodes().row_count(), 3);
+        assert!(!bindings.has("tag"));
+        assert!(runner.write_result().is_none());
+        assert!(runner.write_provenance().is_empty());
+        assert!(runner.base().is_none() && runner.plan().is_none());
     }
 
     #[test]

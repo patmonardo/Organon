@@ -131,6 +131,8 @@ impl SourceContext {
                 close: Box::new(move || provider.close_read_context(closed_snapshot)),
             },
         );
+        // Opening can block. Register cleanup before honoring a stop during open.
+        self.signal.check()?;
         Ok(context)
     }
     fn pages(&self, pages: SourcePages, link: bool, name: String) -> SourcePages {
@@ -268,12 +270,13 @@ impl Iterator for CheckedPages {
             self.finished = true;
             return Some(Err(error));
         }
-        let result = match self.pages.next() {
-            Some(result) => self.signal.check().and_then(|_| result).and_then(|frame| {
-                validate(&frame, self.link, &self.name)?;
-                Ok(frame)
-            }),
-            None => {
+        // A provider can observe cancellation and return EOF. Treating that
+        // as success would publish the pages already received as a full table.
+        let page = self.pages.next();
+        let result = match self.signal.check().and_then(|_| page.transpose()) {
+            Ok(Some(frame)) => validate(&frame, self.link, &self.name).map(|_| frame),
+            Err(error) => Err(error),
+            Ok(None) => {
                 self.finished = true;
                 return None;
             }

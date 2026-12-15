@@ -49,8 +49,11 @@ SourceContext opens read snapshots lazily and shares them across calls to the
 same provider, including its Node and Link interfaces. Explicit close cancels
 outstanding reads and attempts every close even when one fails; repeated close
 and Drop do not close twice. Drop is best-effort; explicit close returns errors.
-Page iterators check cancellation before and after reading a page. This is
-cooperative cancellation, not interruption of a running Polars collect.
+If cancellation arrives while a provider opens a snapshot, the context retains
+the snapshot for cleanup and skips the requested operation. Page iterators
+check cancellation before and after each provider poll, including the poll
+that reports end of stream. This prevents a partial table from entering the
+resolver cache. Cancellation remains cooperative during a Polars collect.
 
 DataResolver honors cacheable: noncacheable providers are read on each data
 request. Cache hits still check cancellation/close. Pattern initialization
