@@ -3,6 +3,7 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
+    "types": ["node"],
     "paths": {
       "@repository": [
         "./src/repository/index"
@@ -35,7 +36,7 @@
     "./src/schema",
     "./src/repository",
     "./src/absolute",
-    "./src/relative",
+    "./src/relative"
   ],
   "exclude": [
     "./src/**/*.test.ts",
@@ -45,6 +46,6 @@
     "./src/relative/form/morph/core",
     "./src/relative/form/morph/form",
     "./src/relative/form/morph/graph",
-    "./src/relative/form/morph/cypher",
+    "./src/relative/form/morph/cypher"
   ]
 }

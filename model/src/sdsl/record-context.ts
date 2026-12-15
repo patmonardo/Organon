@@ -1,5 +1,5 @@
 import { EssenceAgentRuntime } from './agent-runtime';
-import type { RecordSpec } from './record';
+import type { RecordSpec } from './record-model';
 
 // A fresh bus scopes each projection to the supplied declarations.
 // The payload is the Feature definition, never an instance's value.

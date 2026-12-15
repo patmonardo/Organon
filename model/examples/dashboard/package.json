@@ -24,7 +24,7 @@
     "test:ui": "vitest --ui",
     "coverage": "vitest run --coverage",
     "postinstall": "prisma generate --no-hints --schema=./app/data/prisma/schema.prisma",
-    "clean": "rm -rf node_modules .turbo .next .cache .output",
+    "clean": "rm -rf node_modules .turbo .next .cache .output generated/prisma next-env.d.ts tsconfig.tsbuildinfo",
     "typecheck": "tsc --noEmit",
     "test:db": "bash scripts/test-db.sh"
   },
@@ -63,7 +63,7 @@
     "prisma": "7.10.1",
     "react-icons": "^5.5.0",
     "tailwindcss": "^3.4.1",
-    "typescript": "~5.9.3",
+    "typescript": "6.0.3",
     "vitest": "^3.0.6"
   },
   "publishConfig": {

@@ -1,13 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
 import { InMemoryEventBus } from '../../src/absolute/core/bus';
-import { InMemoryRepository } from '../../src/repository/memory';
 
 import { ShapeEngine } from '../../src/relative/form/shape/shape-engine';
 import { ContextEngine } from '../../src/relative/form/context/context-engine';
-import { MorphEngine } from '../../src/relative/form/morph/morph-engine';
-
-import { MorphSchema } from '../../src/schema/morph';
+import { MorphService } from '../../src/relative/form/morph/morph-service';
 
 describe('Engine meta wiring (FactStore + Dialectic)', () => {
   it('ShapeEngine attaches meta on create/setCore/setState', async () => {
@@ -115,11 +112,9 @@ describe('Engine meta wiring (FactStore + Dialectic)', () => {
   });
 
   it('MorphEngine attaches meta on create/setCore/setState', async () => {
-    const bus = new InMemoryEventBus();
-    const repo = new InMemoryRepository(MorphSchema);
-    const engine = new MorphEngine(repo as any, bus);
+    const service = new MorphService();
 
-    const [created] = await engine.handle({
+    const [created] = await service.send({
       kind: 'morph.create',
       payload: { id: 'morph:1', type: 'system.Morph', name: 'Ground' },
     });
@@ -136,7 +131,7 @@ describe('Engine meta wiring (FactStore + Dialectic)', () => {
       expect.arrayContaining([{ layer: 'morph', rule: 'ground' }]),
     );
 
-    const [setCore] = await engine.handle({
+    const [setCore] = await service.send({
       kind: 'morph.setCore',
       payload: { id: 'morph:1', name: 'Ground2' },
     });
@@ -151,7 +146,7 @@ describe('Engine meta wiring (FactStore + Dialectic)', () => {
       expect.arrayContaining([{ layer: 'morph', rule: 'condition' }]),
     );
 
-    const [setState] = await engine.handle({
+    const [setState] = await service.send({
       kind: 'morph.setState',
       payload: { id: 'morph:1', state: { status: 'active' } },
     });

@@ -1,9 +1,16 @@
 import { defineConfig } from 'vitest/config';
-import tsconfigPaths from 'vite-tsconfig-paths';
-import path from 'node:path';
+import { resolve } from 'node:path';
+import tsconfig from './tsconfig.json';
+
+// Each directory alias also resolves its index for bare imports.
+export const alias = Object.fromEntries(
+  Object.entries(tsconfig.compilerOptions.paths)
+    .filter(([key]) => key.endsWith('/*'))
+    .map(([key, [target]]) => [key.slice(0, -2), resolve(__dirname, target.slice(0, -2))]),
+);
 
 export default defineConfig({
-  plugins: [tsconfigPaths({ projects: [path.resolve(__dirname, 'tsconfig.json')] })],
+  resolve: { alias },
   test: {
     environment: 'node',
     include: ['test/**/*.test.ts', 'test/**/*.spec.ts'],

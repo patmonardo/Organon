@@ -1,12 +1,9 @@
 import { describe, it, expect } from 'vitest';
 
 import { InMemoryEventBus } from '../../src/absolute/core/bus';
-import { InMemoryRepository } from '../../src/repository/memory';
 
 import { EntityEngine } from '../../src/relative/form/entity/entity-engine';
-import { PropertyEngine } from '../../src/relative/form/property/property-engine';
-
-import { PropertySchema } from '../../src/schema/property';
+import { PropertyService } from '../../src/relative/form/property/property-service';
 
 describe('Objective World System seed (Thing/World/Relation)', () => {
   it('EntityEngine attaches meta (Thing) on create/setCore/setState', async () => {
@@ -55,11 +52,9 @@ describe('Objective World System seed (Thing/World/Relation)', () => {
   });
 
   it('PropertyEngine attaches meta (Relation/Law) on create/setCore/setState', async () => {
-    const bus = new InMemoryEventBus();
-    const repo = new InMemoryRepository(PropertySchema);
-    const engine = new PropertyEngine(repo as any, bus);
+    const service = new PropertyService();
 
-    const [created] = await engine.handle({
+    const [created] = await service.send({
       kind: 'property.create',
       payload: { id: 'property:1', type: 'system.Property', name: 'MustHaveFormId' },
     });
@@ -75,7 +70,7 @@ describe('Objective World System seed (Thing/World/Relation)', () => {
       expect.arrayContaining([{ layer: 'property', rule: 'relation' }]),
     );
 
-    const [setCore] = await engine.handle({
+    const [setCore] = await service.send({
       kind: 'property.setCore',
       payload: { id: 'property:1', name: 'MustHaveFormId2' },
     });
@@ -87,7 +82,7 @@ describe('Objective World System seed (Thing/World/Relation)', () => {
       ids: ['property:1'],
     });
 
-    const [setState] = await engine.handle({
+    const [setState] = await service.send({
       kind: 'property.setState',
       payload: { id: 'property:1', state: { status: 'active' } },
     });

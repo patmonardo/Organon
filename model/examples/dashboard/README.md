@@ -32,6 +32,8 @@ Start with [Model & Features](http://127.0.0.1:3000/contacts/design) to inspect 
 
 The [Contact declaration](app/data/schema/contact.ts) uses [defineRecord](../../src/sdsl/record.ts) to specialize the [Logic SDSL schemas](../../../logic/src/schema/sdsl.ts). Each Feature belongs to the declared Model. The same ordered Features determine the Zod value validator, Form Shape, table columns and searchable fields. The dashboard binds its React controls and Next.js Server Actions after this projection.
 
+[prepareRecord](../../src/sdsl/record-model.ts) validates a declaration and builds its value validator. An Agent can pass the resulting specification directly to `recordContext`. The Dashboard uses `defineRecord` to also call `recordShape` on that specification. For example, the Agent sees an `address` Feature and the Form renders a `textarea`.
+
 [JSON](http://127.0.0.1:3000/contacts/schema) returns the specification, the Form Shape and an Agent context. [recordContext](../../src/sdsl/record-context.ts) publishes the Feature declarations through a request-local EssenceAgentRuntime. The design paths do not query contact records. The context records the origin of each declaration and the required and optional fields.
 
 This first record SDSL supports one Model and string Features. The Prisma schema and migration are maintained explicitly, including the database index enforcing email uniqueness. The sample has no connection to a live Agent or the Rust MetaFrame.

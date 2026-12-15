@@ -4,11 +4,6 @@
   "license": "GPL-3.0-only",
   "private": false,
   "description": "Organon Research Assistant Platform",
-  "workspaces": [
-    "logic",
-    "model",
-    "task"
-  ],
   "scripts": {
     "all": "pnpm clean && pnpm install && pnpm build && pnpm test",
     "a": "pnpm clean && pnpm install && pnpm build && pnpm test",
@@ -42,23 +37,6 @@
     "picocolors": "^1.0.0",
     "tsx": "^4.15.7",
     "vitest": "^4.0.15"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@swc/core",
-      "@prisma/engines",
-      "bcrypt",
-      "prisma",
-      "sharp"
-    ],
-    "ignoredBuiltDependencies": [
-      "@firebase/util",
-      "@scarf/scarf",
-      "duckdb",
-      "esbuild",
-      "protobufjs",
-      "swipl"
-    ]
   },
   "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }

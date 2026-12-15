@@ -1,9 +1,8 @@
 import { defineConfig } from 'vitest/config';
-import tsconfigPaths from 'vite-tsconfig-paths';
-import path from 'node:path';
+import { alias } from '../vitest.config';
 
 export default defineConfig({
-  plugins: [tsconfigPaths({ projects: [path.resolve(__dirname, 'tsconfig.json')] })],
+  resolve: { alias },
   test: {
     environment: 'node',
     include: ['test/integration/**/*.test.ts', 'test/integration/**/*.spec.ts'],

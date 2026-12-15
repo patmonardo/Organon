@@ -2,6 +2,8 @@
 
 This note records an architectural intent that is easy to lose when we only look at the current code paths.
 
+See [RealityFabric.Pipeline](REALITYFABRIC-PIPELINE.md) for the proposed zero-copy exchange between an Oculus receipt and an Agent's revised judgment.
+
 ## Claim
 
 The `@organon/reality` substrate (RealityFabric) is the *projection medium* for the system’s Organic Unity.

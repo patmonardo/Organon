@@ -175,7 +175,7 @@ Successful validation must show both engines using the same backing storage acro
 | [`KernelPort`](../../logic/src/absolute/core/kernel-port.ts) | A JSON-first request/result boundary whose interface leaves adapters open. |
 | [`reality`](../../reality/src/lib.rs) | Proc-macro placeholders described above. |
 
-These inspected paths do not establish a shared Kernel–Agent buffer contract. A future bounded experiment should select one existing primitive buffer type, define its shared contract, and demonstrate one reciprocal exchange with identity, grounds, and correct lifetime behavior. Implementation remains deferred; selecting that first experiment is a later decision.
+The [RealityFabric.Pipeline design](../../reality/doc/REALITYFABRIC-PIPELINE.md) proposes one bounded experiment. The Agent inspects a pinned Int32 column of Contact email counts and submits a revised judgment over the same evidence. The design specifies the ownership, lifetime and measurement contract. Native implementation and proof of buffer reuse remain open.
 
 The Corpus:Language dyad remains a concrete place to exercise the architecture: Corpus supplies evidence; Language articulates it into determinate forms; Logic judges admissibility and supports inference. The Corpus selection and provenance must survive that movement. The FOL `Model` in `ml/nlp/sem` supplies a particular semantic interpretation; it remains distinct from the Pipeline Model Component and from Reality as the architectural whole.
 
