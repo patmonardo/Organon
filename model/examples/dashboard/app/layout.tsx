@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata = {
-  title: "Dashboard V4 Demo",
+  title: "Organon Dashboard",
   description: "Example data modeling dashboard",
 };
 

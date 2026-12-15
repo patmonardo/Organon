@@ -1,7 +1,6 @@
 'use client';
 
-// Update this import
-import { RevenueChartDisplay } from '@graphics/schema/revenue';
+import type { RevenueChartDisplay } from '@graphics/schema/revenue';
 import { ContainerCard } from '@/graphics/card/card';
 import {
   Bar,
@@ -13,14 +12,17 @@ import {
   YAxis
 } from 'recharts';
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 export function RevenueChart({ data }: { data: RevenueChartDisplay }) {
   return (
-    <ContainerCard>
+    <ContainerCard className="min-w-0">
       <h3 className="text-lg font-medium">Revenue Over Time</h3>
 
       <div className="mt-4 h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
+            title="Monthly revenue in US dollars"
             data={data.data}
             margin={{
               top: 5,
@@ -41,10 +43,11 @@ export function RevenueChart({ data }: { data: RevenueChartDisplay }) {
               tickFormatter={(value) => `$${value}`}
             />
             <Tooltip
-              formatter={(value) => [`$${value}`, 'Revenue']}
+              formatter={(value) => [usd.format(Number(value)), 'Revenue']}
               labelFormatter={(label) => `Date: ${label}`}
             />
             <Bar
+              isAnimationActive={false}
               dataKey="amount"
               fill="#0EA5E9"
               radius={[4, 4, 0, 0]}
@@ -58,11 +61,11 @@ export function RevenueChart({ data }: { data: RevenueChartDisplay }) {
         <div className="flex items-center justify-between text-sm">
           <div>
             <p className="text-gray-500">Total Revenue</p>
-            <p className="text-xl font-medium">${data.totalRevenue.toLocaleString()}</p>
+            <p className="text-xl font-medium">{usd.format(data.totalRevenue)}</p>
           </div>
           {data.growthRate !== undefined && (
             <div>
-              <p className="text-gray-500">Growth</p>
+              <p className="text-gray-500">Growth vs. first half</p>
               <p className={`text-xl font-medium ${data.growthRate >= 0 ? 'text-green-500' : 'text-red-500'}`}>
                 {data.growthRate >= 0 ? '+' : ''}{data.growthRate.toFixed(1)}%
               </p>

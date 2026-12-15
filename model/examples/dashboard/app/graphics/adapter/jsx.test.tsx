@@ -54,7 +54,6 @@ describe("ShapeToJSXAdapter", () => {
     expect(inputElement?.props?.required).toBe(true);
     expect(inputElement?.props?.defaultValue).toBe("john@example.com");
 
-    console.log("React Element:", JSON.stringify(result, null, 2));
   });
 
   // Number input test
@@ -83,7 +82,6 @@ describe("ShapeToJSXAdapter", () => {
     expect(inputElement?.props?.required).toBe(true);
     expect(inputElement?.props?.defaultValue).toBe("30");
 
-    console.log("React Element:", JSON.stringify(result, null, 2));
   });
 
   // Date input test
@@ -112,7 +110,6 @@ describe("ShapeToJSXAdapter", () => {
     expect(inputElement?.props?.required).toBe(true);
     expect(inputElement?.props?.defaultValue).toBe("2023-10-01");
 
-    console.log("React Element:", JSON.stringify(result, null, 2));
   });
 
   // Select input test
@@ -135,22 +132,11 @@ describe("ShapeToJSXAdapter", () => {
     // Render the component
     const result = ShapeToJSXAdapter.renderSelect(field, data) as any;
 
-    // Get the rendered HTML for inspection
-    const selectHTML = JSON.stringify(result);
-
-    console.log("Select HTML:", selectHTML);
-    // Test for the presence of key attributes
-    expect(selectHTML).toContain('"type":"select"');
-    expect(selectHTML).toContain('"required":true');
-    expect(selectHTML).toContain('"value":"us"');
-    expect(selectHTML).toContain('"selected":true');
-    expect(selectHTML).toContain('"children":"United States"');
-    expect(selectHTML).toContain('"children":"Canada"');
-
-    // Specifically check that US is selected and Canada is not
-    expect(selectHTML).toContain('"value":"us","selected":true');
-    expect(selectHTML).not.toContain('"value":"ca","selected":true');
-
-    console.log("React Element:", JSON.stringify(result, null, 2));
+    const [, select] = result.props.children;
+    expect(select.type).toBe("select");
+    expect(select.props.required).toBe(true);
+    expect(select.props.defaultValue).toBe("us");
+    expect(select.props.children[1].map((option: React.ReactElement<{ value: string }>) =>
+      option.props.value)).toEqual(["us", "ca"]);
   });
 });

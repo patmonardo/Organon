@@ -5,8 +5,6 @@
  *
  * This adapter consumes the Generic Display Language produced by FormView
  * and renders it using React components with Tailwind styling.
- *
- * Future: These can be swapped to Shadcn/Radix components
  */
 
 import React, { ChangeEvent } from 'react';

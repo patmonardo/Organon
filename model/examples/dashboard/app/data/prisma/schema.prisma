@@ -3,7 +3,8 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../../../generated/prisma"
 }
 
 enum InvoiceStatus {
@@ -48,4 +49,13 @@ model Revenue {
   month    DateTime
   revenue  Int      // Revenue in cents
   expenses Int      // Expenses in cents
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  address   String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

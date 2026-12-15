@@ -1,17 +1,6 @@
 /**
- * @model/sdsl - SDSL Core (Species DSL)
- *
- * Root SDSL Substrate - RealityPipe/RealityFabric (reality-facing substrate)
- *
- * This is the foundational layer where:
- * - Agent-MVC is the Root Synthesis (Universal Speaker of GDSL + Every SDSL)
- * - Form-MVC is the Client of the Form Processor
- * - All UI SDSLs (React, Radix, Malloy) are particular implementations
- *
- * The Agent alone speaks both GDSL (Genera DSL) and Every SDSL (Sarvadharma).
- * The root sdsl/ folder is the integration point for all SDSLs.
- *
- * Note: kernel representational contracts are sourced from @organon/gdsl.
+ * The Model SDSL extends Logic specifications with record validation,
+ * Form MVC and Agent MVC. Runtime adapters consume those representations.
  */
 
 // Core SDSL (semantic modeling)
@@ -34,6 +23,8 @@ export {
 } from '../data/sdsl';
 
 // Form MVC Core (Client of Form Processor)
+export * from './record';
+export * from './record-context';
 export * from './form-model';
 export * from './form-view';
 export * from './form-controller';

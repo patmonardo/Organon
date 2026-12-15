@@ -34,7 +34,7 @@ export function TableRenderer<T extends TableShape>({
         {layout.addButton && (
           <Link
             href={layout.addButton.href || "#"}
-            className="btn-primary flex items-center gap-2"
+            className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <span>{layout.addButton.label || "Add New"}</span>
             <PlusIcon className="h-5 w-5" />
@@ -89,7 +89,7 @@ function TableComponent<T extends TableShape>({
     <div className="mt-6 flow-root">
       <div className="overflow-x-auto">
         <table
-          className={`min-w-full divide-y divide-gray-300 ${
+          className={`min-w-full divide-y divide-gray-300 ${layout.responsive ? "responsive-table" : ""} ${
             layout.striped ? "table-striped" : ""
           }`}
         >
@@ -124,6 +124,7 @@ function TableComponent<T extends TableShape>({
                 {columns.map((column, colIndex) => (
                   <td
                     key={colIndex}
+                    data-label={column.label}
                     className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
                   >
                     {table.renderCell(column, item)}

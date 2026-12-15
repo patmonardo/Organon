@@ -56,13 +56,13 @@ The **RealityPipe** is the in-process pipe + adapter interface:
          │                 │                 │                 │
          ▼                 ▼                 ▼                 ▼
     ┌─────────┐      ┌─────────┐      ┌─────────┐      ┌─────────┐
-    │  React  │      │  Radix  │      │  Agent  │      │  Agent  │
+    │  React  │      │  HTML   │      │  Agent  │      │  Agent  │
     │ Adapter │      │ Adapter │      │ Adapter │      │ Adapter │
     │         │      │         │      │  (A)    │      │  (B)    │
     └────┬────┘      └────┬────┘      └────┬────┘      └────┬────┘
          │                 │                 │                 │
          ▼                 ▼                 ▼                 ▼
-      React UI         Radix UI         Agent Task        Agent Task
+      React UI         HTML UI          Agent Task        Agent Task
 ```
 
 ## The RealityPipe Components
@@ -94,7 +94,7 @@ Just like people pay $$$ for PCI adapter chips, this is what's happening:
 | PCI Interface Spec | RealityPipe (Adapter Pipe) |
 | Adapter Chip | form-{model,view,controller} |
 | Graphics Card | React Adapter |
-| Network Card | Radix Adapter |
+| Network Card | HTML Adapter |
 | AI Accelerator | Agent Adapter |
 | Device Driver | Runtime-specific code |
 
@@ -232,7 +232,7 @@ await app.process(initialFormShape);
 
 The **RealityPipe** unifies:
 
-1. **UI Adapters** (React, Radix) — Display FormShapes to users
+1. **UI Adapters** (React, HTML) — Display FormShapes to users
 2. **Agent Adapters** — Reason about FormShapes, create Logical Models
 3. **Chain Execution** — Results from one adapter feed the next
 

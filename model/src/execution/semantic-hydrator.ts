@@ -1,6 +1,5 @@
 import type { FormModel } from '../sdsl/form-model';
 import type { DataView } from '../data/sdsl';
-import type { ExecutionOptions } from './polars-engine';
 
 export type RowLike = Record<string, unknown>;
 
@@ -8,6 +7,15 @@ export interface SemanticResult {
   plan: string;
   rows: RowLike[];
   meta?: Record<string, unknown>;
+}
+
+export interface ExecutionOptions {
+  limit?: number;
+}
+
+/** A query result with execution metadata. */
+export interface ExecutionResult extends SemanticResult {
+  meta: Record<string, unknown>;
 }
 
 export interface SemanticDataService {

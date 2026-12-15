@@ -15,15 +15,24 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "baseUrl": ".",
     "paths": {
+      "@organon/model/sdsl/*": [
+        "../../src/sdsl/*"
+      ],
+      "@organon/logic": [
+        "../../../logic/src/index"
+      ],
+      "@organon/task": [
+        "../../../task/src/index"
+      ],
       "@/*": [
         "./app/*"
       ],
       "@schema/*": [
-        ".app/data/schema/*"
+        "./app/data/schema/*"
       ],
       "@controller": [
         "./app/controller/index"
@@ -63,6 +72,8 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "**/*.test.*",
+    "**/*.spec.*"
   ]
 }

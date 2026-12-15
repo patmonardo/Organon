@@ -16,6 +16,8 @@ export const InvoiceFieldShapeSchema = z.object({
   label: z.string(),
   required: z.boolean().default(false),
   defaultValue: z.string().optional(),
+  step: z.number().positive().optional(),
+  min: z.number().optional(),
   options: z.array(FormOptionSchema).optional(),
 });
 

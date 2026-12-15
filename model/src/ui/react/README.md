@@ -6,10 +6,6 @@ This directory contains **basic, reusable dashboard components** that render Sha
 - `components/` = Basic dashboard components (Button, Card, List, etc.)
 - `sdsl/` = React SDSL adapters/controllers
 
-**Note:** This is separate from Malloy-specific components (`ui/malloy/`):
-- `ui/react/components/` = Basic dashboard components
-- `ui/malloy/components/` = Malloy-specific components (ViewRenderer, DashboardRenderer, etc.)
-
 ## Architecture
 
 ```
@@ -86,5 +82,3 @@ function MyComponent() {
 
 - **VS Code-style Breadcrumbs**: Add dropdown segments for advanced navigation
 - **More Morphology**: Consider reintroducing morphology pipeline from Sankara for advanced transforms
-- **Radix Primitives**: Add Radix UI-based renderers for more sophisticated interactions
-

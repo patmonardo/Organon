@@ -1,6 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
-import { InvoiceSchema } from './invoice';
+import { InvoiceSchema, parseAmountInCents } from './invoice';
+
+describe('Invoice amount in dollars', () => {
+  it('converts decimal input to integer cents', () => {
+    expect(parseAmountInCents('19.09')).toBe(1909);
+    expect(parseAmountInCents('0.01')).toBe(1);
+    expect(parseAmountInCents('1.5')).toBe(150);
+    expect(parseAmountInCents('20')).toBe(2000);
+  });
+
+  it.each(['0', '-1', '1.999', '12abc', '21474836.48'])('rejects %s', (input) => {
+    expect(parseAmountInCents(input)).toBeUndefined();
+  });
+});
 
 describe('Invoice Schema', () => {
   it('should validate a valid invoice with enum status', () => {

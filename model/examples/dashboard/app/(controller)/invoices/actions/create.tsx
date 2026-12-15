@@ -1,12 +1,8 @@
 "use server";
 
 import { InvoiceController } from "@controller/invoice";
+import type { RecordDraft } from "@graphics/form/record";
 
-/**
- * Server action that proxies to the controller method for updating a invoice
- * @param id The invoice id to update
- * @param formData Form data with updated invoice information
- */
-export default async function createInvoice(formData: FormData) {
-  return InvoiceController.createInvoice(formData);
+export default async function createInvoice(_draft: RecordDraft, form: FormData) {
+  return InvoiceController.save(null, form);
 }

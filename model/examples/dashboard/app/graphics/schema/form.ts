@@ -30,6 +30,9 @@ export const FormFieldSchema = z.object({
   label: z.string(),
   required: z.boolean(),
   defaultValue: z.string().optional(),
+  step: z.number().positive().optional(),
+  min: z.number().optional(),
+  maxLength: z.number().int().positive().optional(),
   options: z.array(FormOptionSchema).optional(),
 });
 

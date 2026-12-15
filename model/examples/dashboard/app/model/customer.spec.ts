@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CustomerModel } from './customer';
 import { CreateCustomer, UpdateCustomer } from '../data/schema/customer';
-import { prisma } from '../data/client';
+import { getPrisma } from '../data/client';
 import { v4 as uuidv4 } from 'uuid';
 
 describe('CustomerModel (Database)', () => {
@@ -30,7 +30,7 @@ describe('CustomerModel (Database)', () => {
             await Promise.all(
                 createdCustomerIds.map(async (customerId) => {
                     try {
-                        await prisma.customer.delete({ where: { id: customerId } });
+                        await getPrisma().customer.delete({ where: { id: customerId } });
                     } catch (error) {
                         console.error(`Failed to delete customer ${customerId}:`, error);
                     }
@@ -64,7 +64,7 @@ describe('CustomerModel (Database)', () => {
 
         } finally {
             if (customerId) {
-                await prisma.customer.delete({ where: { id: customerId } });
+                await getPrisma().customer.delete({ where: { id: customerId } });
             }
         }
     });
@@ -100,7 +100,7 @@ describe('CustomerModel (Database)', () => {
 
         } finally {
             if (customerId) {
-                await prisma.customer.delete({ where: { id: customerId } });
+                await getPrisma().customer.delete({ where: { id: customerId } });
             }
         }
     });

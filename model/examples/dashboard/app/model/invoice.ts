@@ -1,7 +1,9 @@
-import { prisma } from "@data/client";
+import { getPrisma } from "@data/client";
 import type { OperationResult } from "@/data/schema/base";
 import {
   InvoiceShapeSchema,
+  InvoiceStatusSchema,
+  parseAmountInCents,
   CreateInvoiceSchema,
   UpdateInvoiceSchema,
 } from "@/data/schema/invoice";
@@ -14,6 +16,21 @@ import type {
   InvoiceStatus,
 } from "@/data/schema/invoice";
 import { BaseModel } from "./base";
+
+function invoiceFilter(query: string) {
+  if (!query) return {};
+  const status = InvoiceStatusSchema.safeParse(query.toUpperCase());
+  const amount = parseAmountInCents(query);
+  const contains = { contains: query, mode: "insensitive" as const };
+  return {
+    OR: [
+      { customer: { name: contains } },
+      { customer: { email: contains } },
+      ...(status.success ? [{ status: status.data }] : []),
+      ...(amount !== undefined ? [{ amount }] : []),
+    ],
+  };
+}
 
 export class InvoiceModel extends BaseModel<InvoiceShape> {
   constructor(invoice?: Invoice) {
@@ -43,24 +60,18 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
           message: "Missing Fields. Failed to Create Invoice.",
         };
       }
-      const invoice = await prisma.invoice.create({
-        data: {
-          id: crypto.randomUUID(),
-          ...validated.data,
-          date: data.date ?? new Date(),
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
+      const invoice = await getPrisma().invoice.create({
+        data: validated.data,
         include: { customer: true },
       });
 
       return {
-        data: invoice as InvoiceWithCustomer,
+        data: invoice,
         status: "success",
         message: "Invoice created",
       };
     } catch (error) {
-      console.log(error);
+      console.error("Could not create invoice", error);
       return {
         data: null,
         status: "error",
@@ -83,17 +94,14 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
         };
       }
 
-      const invoice = await prisma.invoice.update({
+      const invoice = await getPrisma().invoice.update({
         where: { id },
-        data: {
-          ...validated.data,
-          updatedAt: new Date(),
-        },
+        data: validated.data,
         include: { customer: true },
       });
 
       return {
-        data: invoice as InvoiceWithCustomer,
+        data: invoice,
         status: "success",
         message: "Invoice updated successfully",
       };
@@ -110,13 +118,13 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
     id: string
   ): Promise<OperationResult<InvoiceWithCustomer>> {
     try {
-      const invoice = await prisma.invoice.delete({
+      const invoice = await getPrisma().invoice.delete({
         where: { id },
         include: { customer: true },
       });
 
       return {
-        data: invoice as InvoiceWithCustomer,
+        data: invoice,
         status: "success",
         message: "Invoice deleted successfully",
       };
@@ -135,7 +143,7 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
     id: string
   ): Promise<OperationResult<InvoiceWithCustomer>> {
     try {
-      const invoice = await prisma.invoice.findUnique({
+      const invoice = await getPrisma().invoice.findUnique({
         where: { id },
         include: { customer: true },
       });
@@ -149,7 +157,7 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
       }
 
       return {
-        data: invoice as InvoiceWithCustomer,
+        data: invoice,
         status: "success",
         message: "Invoice found",
       };
@@ -173,39 +181,8 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
       const { page = 1, pageSize = 10, query = "" } = options;
       const offset = (page - 1) * pageSize;
 
-      // Build where clause based on field types
-      let where = {};
-
-      if (query) {
-        // Array to build our OR conditions
-        const orConditions = [];
-
-        // Customer name and email - these support 'contains'
-        orConditions.push(
-          { customer: { name: { contains: query } } },
-          { customer: { email: { contains: query } } }
-        );
-
-        // Status - enum field requires exact match
-        // Only add if query matches a valid status
-        const uppercaseQuery = query.toUpperCase();
-        const validStatuses = ["PAID", "PENDING", "OVERDUE", "DRAFT"];
-        if (validStatuses.includes(uppercaseQuery)) {
-          orConditions.push({ status: uppercaseQuery });
-        }
-
-        // Amount - numeric field requires numeric comparison
-        // Only add if query is a valid number
-        const numericQuery = parseFloat(query);
-        if (!isNaN(numericQuery)) {
-          orConditions.push({ amount: { equals: numericQuery } });
-        }
-
-        where = { OR: orConditions };
-      }
-
-      const invoices = await prisma.invoice.findMany({
-        where,
+      const invoices = await getPrisma().invoice.findMany({
+        where: invoiceFilter(query),
         skip: offset,
         take: pageSize,
         orderBy: { date: "desc" },
@@ -214,7 +191,7 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
 
       return {
         status: "success",
-        data: invoices as InvoiceWithCustomer[],
+        data: invoices,
         message: "Invoices retrieved successfully",
       };
     } catch (error) {
@@ -228,9 +205,9 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
     }
   }
 
-  static async count(): Promise<OperationResult<number>> {
+  static async count(query = ""): Promise<OperationResult<number>> {
     try {
-      const count = await prisma.invoice.count();
+      const count = await getPrisma().invoice.count({ where: invoiceFilter(query) });
       return {
         data: count,
         status: "success",
@@ -251,24 +228,23 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
     limit = 5
   ): Promise<OperationResult<InvoiceWithCustomer[]>> {
     try {
-      const invoices = await prisma.invoice.findMany({
+      const invoices = await getPrisma().invoice.findMany({
         take: limit,
         orderBy: { date: "desc" },
         include: { customer: true },
       });
 
       return {
-        data: invoices as InvoiceWithCustomer[],
+        data: invoices,
         status: "success",
         message: "Latest invoices retrieved successfully",
       };
     } catch (error) {
       console.error("Error finding latest invoices:", error);
-      // Still provide placeholder data, but with status information
       return {
         data: null,
         status: "error",
-        message: "Using placeholder data - database error occurred",
+        message: "Could not load the latest invoices.",
       };
     }
   }
@@ -295,7 +271,7 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
       // Get counts for each status
       await Promise.all(
         statuses.map(async (status) => {
-          counts[status] = await prisma.invoice.count({
+          counts[status] = await getPrisma().invoice.count({
             where: { status },
           });
         })
@@ -319,7 +295,7 @@ export class InvoiceModel extends BaseModel<InvoiceShape> {
     status: InvoiceStatus
   ): Promise<OperationResult<number>> {
     try {
-      const result = await prisma.invoice.aggregate({
+      const result = await getPrisma().invoice.aggregate({
         where: { status },
         _sum: { amount: true },
       });

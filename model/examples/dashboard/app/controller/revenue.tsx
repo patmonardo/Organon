@@ -11,18 +11,18 @@ export class RevenueController {
     const result = await RevenueModel.getMonthlyMetrics();
     if (result.status !== "success" || !result.data) {
       console.error("Error fetching revenue data:", result.message);
-      return null;
+      return <p role="alert">Revenue is unavailable.</p>;
     }
     const revenueData = result.data;
-    // Transform to display format
+    if (!revenueData.length) return <p>No monthly revenue recorded yet.</p>;
     const chartData: RevenueChartDisplay = {
       interval: "month",
       data: revenueData.map((item) => ({
         date: formatMonthDisplay(item.month),
-        amount: item.revenue,
+        amount: item.revenue / 100,
       })),
-      totalRevenue: revenueData.reduce((sum, item) => sum + item.revenue, 0),
-      previousPeriodRevenue: calculatePreviousPeriod(revenueData),
+      totalRevenue: revenueData.reduce((sum, item) => sum + item.revenue, 0) / 100,
+      previousPeriodRevenue: calculatePreviousPeriod(revenueData) / 100,
       growthRate: calculateGrowthRate(revenueData),
     };
 
@@ -33,7 +33,7 @@ export class RevenueController {
 
 // Helper functions for calculations
 function formatMonthDisplay(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
+  return new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date);
 }
 
 function calculatePreviousPeriod(
@@ -44,15 +44,11 @@ function calculatePreviousPeriod(
   return previousData.reduce((sum, item) => sum + item.revenue, 0);
 }
 
-function calculateGrowthRate(data: { month: Date; revenue: number }[]): number {
-  const midpoint = Math.floor(data.length / 2);
-  const currentPeriod = data
-    .slice(midpoint)
-    .reduce((sum, item) => sum + item.revenue, 0);
-  const previousPeriod = data
-    .slice(0, midpoint)
-    .reduce((sum, item) => sum + item.revenue, 0);
-
-  if (previousPeriod === 0) return 0;
-  return ((currentPeriod - previousPeriod) / previousPeriod) * 100;
+function calculateGrowthRate(data: { month: Date; revenue: number }[]) {
+  // Compare equal periods only. A zero baseline has no defined growth rate.
+  if (data.length % 2) return undefined;
+  const previous = calculatePreviousPeriod(data);
+  if (!previous) return undefined;
+  const current = data.slice(data.length / 2).reduce((sum, item) => sum + item.revenue, 0);
+  return ((current - previous) / previous) * 100;
 }

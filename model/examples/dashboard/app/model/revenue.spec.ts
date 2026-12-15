@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { RevenueModel } from "./revenue";
 import { CreateRevenue, UpdateRevenue } from "../data/schema/revenue";
-import { prisma } from "../data/client";
+import { getPrisma } from "../data/client";
 
 describe("RevenueModel (Database)", () => {
   it("should create and delete revenue entries", async () => {
@@ -43,7 +43,7 @@ describe("RevenueModel (Database)", () => {
       await Promise.all(
         createdIds.map(async (id) => {
           try {
-            await prisma.revenue.delete({ where: { id } });
+            await getPrisma().revenue.delete({ where: { id } });
           } catch (error) {
             console.error(`Failed to delete revenue ${id}:`, error);
           }
@@ -91,7 +91,7 @@ describe("RevenueModel (Database)", () => {
       expect(updatedEntry?.profit).toBe(2500 - 1200);
     } finally {
       if (revenueId) {
-        await prisma.revenue.delete({ where: { id: revenueId } });
+        await getPrisma().revenue.delete({ where: { id: revenueId } });
       }
     }
   });

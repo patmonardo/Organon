@@ -1,141 +1,38 @@
-# Execution Stack: SDSL + Polars + DuckDB
+# Query generation and execution
 
-## Architecture
+The [data SDSL](../src/data/sdsl.ts) describes a source, measures and a view.
+[SqlEngine.toSelect](../src/execution/sql-engine.ts) generates SQL text and
+a list of values. Its supported operations include grouping, aggregates,
+equality filters and a limit.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│ MVC / SDSL (TypeScript)                                 │
-│ - Semantic data modeling layer                          │
-│ - DataModel, DataView, measures, dimensions             │
-└─────────────────────────────────────────────────────────┘
-                         ↓
-┌─────────────────────────────────────────────────────────┐
-│ Execution Layer                                         │
-│                                                         │
-│ ┌──────────────┐   ┌──────────────┐   ┌──────────────┐ │
-│ │ nodejs-polars│   │ DuckDB       │   │ Postgres     │ │
-│ │ DataFrame    │   │ SQL Engine   │   │ Database     │ │
-│ │ Operations   │   │ Analytics    │   │ Backend      │ │
-│ └──────────────┘   └──────────────┘   └──────────────┘ │
-└─────────────────────────────────────────────────────────┘
-```
+```ts
+import { defineModel, SqlEngine, sum } from '@organon/model';
 
-## Execution Engines
-
-### nodejs-polars (DataFrame Operations)
-
-**What it provides:**
-- Fast DataFrame operations
-- Arrow-native
-- TypeScript bindings
-- No custom C++ needed
-
-**Use for:**
-- In-memory analytics
-- Data transformations
-- Feature engineering
-- ETL operations
-
-### DuckDB (SQL Execution)
-
-**What it provides:**
-- Fast SQL execution
-- Embedded database
-- Arrow-native
-- Query planning (EXPLAIN)
-
-**Use for:**
-- Complex SQL queries
-- Aggregations
-- Analytical queries
-- Query plan observability
-
-### Postgres (Database Backend)
-
-**What it provides:**
-- Persistent storage
-- ACID transactions
-- Production-ready
-
-**Use for:**
-- Application data storage
-- Persistent state
-- Multi-user access
-
-## SDSL: Semantic Layer
-
-### DataModel and DataView
-
-```typescript
-import { defineModel, sum, count, avg } from '@model/data';
-
-const customerModel = defineModel({
-  name: 'Customer',
-  source: 'customers',
-  fields: {
-    id: z.string(),
-    name: z.string(),
-    region: z.string(),
-    revenue: z.number(),
-  },
-  measures: {
-    total_revenue: sum('revenue'),
-    customer_count: count(),
-    avg_revenue: avg('revenue'),
-  },
-  dimensions: {
-    region: 'region',
-  },
+const invoices = defineModel({
+  name: 'Invoices',
+  source: 'invoices',
+  measures: { total: sum('amount') },
 });
-
-// Create a view (query)
-const view = customerModel.view({
-  group_by: ['region'],
-  aggregate: ['total_revenue', 'customer_count'],
-  filter: { region: 'North' },
-  limit: 100,
+const view = invoices.view({
+  group_by: ['customer_id'],
+  aggregate: ['total'],
+  filter: { status: 'PAID' },
 });
-
-// Execute with PolarsExecutionEngine
-const result = await engine.execute(view);
+const { text, params } = new SqlEngine().toSelect(view);
 ```
 
-### PolarsExecutionEngine
+This [example query](../test/entrypoint.test.ts) uses illustrative table and
+column names. The generator binds filter values as parameters. Keep source
+names, columns and SQL expressions in trusted application declarations.
+Generating the query performs no database I/O.
 
-```typescript
-const engine = new PolarsExecutionEngine(dataset);
-const result = await engine.execute(view);
+A controller that needs a [SemanticHydrator](semantic-hydrator.md) supplies
+a `SemanticDataService`. The service executes a view and returns rows with
+a plan. The hydrator maps those rows to fields, collections and metrics.
 
-// Result includes:
-// - rows: Array of result records
-// - plan: Query plan (from DuckDB EXPLAIN)
-// - meta: Execution metadata
-```
+## Dashboard persistence
 
-## Data Flow
-
-```
-SDSL Model Definition
-    ↓
-DataView (query spec)
-    ↓
-PolarsExecutionEngine
-    ├─ Compiles to Polars operations
-    ├─ Uses DuckDB for EXPLAIN
-    └─ Returns Arrow-native results
-    ↓
-SemanticResult
-    ↓
-SemanticHydrator
-    ↓
-FormModel (populated)
-```
-
-## Key Insights
-
-1. **No custom C++ NAPI** — nodejs-polars provides performance
-2. **SDSL is our semantic layer** — DataModel/DataView API
-3. **Multiple engines** — Route based on operation type
-4. **TypeScript-first** — High-level code stays in TypeScript
-5. **Arrow interop** — Efficient data transfer between engines
-
+The dashboard calls [Prisma](../examples/dashboard/app/data/client.ts)
+directly from its [models](../examples/dashboard/app/model/) and persists
+records in PostgreSQL. The [Neo4j repositories](../../logic/src/repository/)
+belong to Logic and are separate from dashboard storage.

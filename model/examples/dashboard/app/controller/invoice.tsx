@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { FormHandler } from "@graphics/schema/form";
+import { saveRecord } from "./record";
 import { InvoiceModel } from "@model/invoice";
 import { InvoiceView } from "@view/invoice";
-import { CreateInvoice, UpdateInvoice } from "@/data/schema/invoice";
+import { InvoiceInputSchema } from "@data/schema/invoice";
 import createInvoice from "@/(controller)/invoices/actions/create";
 import updateInvoice from "@/(controller)/invoices/actions/update";
 import cancelInvoice from "@/(controller)/invoices/actions/cancel";
@@ -16,9 +16,9 @@ export class InvoiceController {
   static async createForm(): Promise<ReactNode> {
     const view = new InvoiceView();
     const result = await view.display("create", "jsx", {
-      submit: createInvoice,
-      cancel: cancelInvoice,
-    } as FormHandler);
+      saveAction: createInvoice,
+      cancelAction: cancelInvoice,
+    });
 
     if (result.status === "error") {
       notFound();
@@ -43,9 +43,9 @@ export class InvoiceController {
     const view = new InvoiceView(invoice);
 
     const formResult = await view.display("edit", "jsx", {
-      submit: updateInvoice.bind(null, id),
-      cancel: cancelInvoice,
-    } as FormHandler);
+      saveAction: updateInvoice.bind(null, id),
+      cancelAction: cancelInvoice,
+    });
 
     if (formResult.status === "error") {
       notFound();
@@ -62,124 +62,13 @@ export class InvoiceController {
     redirect("/invoices");
   }
 
-  static async createInvoice(formData: FormData) {
-    try {
-      // Extract data from form
-      const customerId = formData.get("customerId") as string;
-      const amountStr = formData.get("amount") as string;
-      const dateStr = formData.get("date") as string;
-      const status = formData.get("status") as string;
-
-      // Validate data
-      if (!customerId || !amountStr || !dateStr || !status) {
-        return {
-          error: "All fields are required",
-        };
-      }
-
-      // Convert and validate numeric/date values
-      const amount = Number(amountStr);
-      if (isNaN(amount) || amount <= 0) {
-        return {
-          error: "Amount must be a positive number",
-        };
-      }
-
-      const date = new Date(dateStr);
-      if (isNaN(date.getTime())) {
-        return {
-          error: "Invalid date format",
-        };
-      }
-
-      // Create invoice in database
-      const result = await InvoiceModel.create({
-        customerId,
-        amount,
-        date,
-        status,
-      } as CreateInvoice);
-
-      if (result.status !== "success") {
-        return {
-          error: result.message || "Failed to create invoice",
-        };
-      }
-
-      // Clear page cache
-      revalidatePath("/invoices");
-    } catch (error) {
-      console.error("Error creating invoice:", error);
-      return {
-        error: "An unexpected error occurred",
-      };
-    }
-    redirect("/invoices");
-  }
-
-  /**
-   * Updates a invoice
-   * @param id InvoiceCreateInvoice ID
-   * @param formData Form data
-   */
-  static async updateInvoice(id: string, formData: FormData) {
-    try {
-      // Extract data from form
-      const customerId = formData.get("customerId") as string;
-      const amountStr = formData.get("amount") as string;
-      const dateStr = formData.get("date") as string;
-      const status = formData.get("status") as string;
-
-      // Validate required fields
-      if (!customerId || !amountStr || !dateStr || !status) {
-        return {
-          status: "error",
-          message: "All fields are required",
-        };
-      }
-
-      // Convert and validate numbers and dates
-      const amount = Number(amountStr);
-      const date = new Date(dateStr);
-
-      if (isNaN(amount) || amount <= 0) {
-        return {
-          status: "error",
-          message: "Amount must be a positive number",
-        };
-      }
-
-      if (isNaN(date.getTime())) {
-        return {
-          status: "error",
-          message: "Invalid date format",
-        };
-      }
-
-      // Update invoice in database
-      const result = await InvoiceModel.update(id, {
-        customerId,
-        amount,
-        date,
-        status,
-      } as UpdateInvoice);
-
-      if (result.status === "error") {
-        return {
-          status: "error",
-          message: result.message || "Failed to update invoice",
-        };
-      }
-
-      // Clear page cache
-      revalidatePath("/invoices");
-    } catch (error) {
-      console.error("Error updating invoice:", error);
-      return {
-        status: "error",
-        message: "An unexpected error occurred",
-      };
-    }
+  static async save(id: string | null, form: FormData) {
+    const draft = await saveRecord(form, InvoiceInputSchema, data =>
+      id === null ? InvoiceModel.create(data) : InvoiceModel.update(id, data)
+    );
+    if (draft) return draft;
+    revalidatePath("/dashboard");
+    revalidatePath("/invoices");
     redirect("/invoices");
   }
 
@@ -195,6 +84,8 @@ export class InvoiceController {
       notFound();
     }
     if (result.status === "success") {
+      revalidatePath("/dashboard");
+      revalidatePath("/invoices");
       redirect("/invoices");
     }
   }
@@ -223,7 +114,7 @@ export class InvoiceController {
     // Create a view to transform domain objects to UI schema
     const view = new InvoiceView();
 
-    const displayResult = await view.displayTable(result.data);
+    const displayResult = await view.displayTable(result.data, await this.totalPages(pageSize, query));
 
     if (displayResult.status !== "success" || !displayResult.data) {
       return (
@@ -241,8 +132,7 @@ export class InvoiceController {
     // Fetch latest invoices with customer data
     const result = await InvoiceModel.getLatestWithCustomers(5);
     if (result.status !== "success") {
-      console.error("Error fetching latest invoices:", result.message);
-      return null;
+      return <p role="alert">Latest invoices are unavailable.</p>;
     }
 
     // Create a view to transform domain objects to UI schema
@@ -266,9 +156,9 @@ export class InvoiceController {
   /**
    * Get total pages for pagination
    */
-  static async totalPages(pageSize = 10): Promise<number> {
-    const result = await InvoiceModel.count();
-    if (result.status !== "success" || !result.data) {
+  static async totalPages(pageSize = 10, query = ""): Promise<number> {
+    const result = await InvoiceModel.count(query);
+    if (result.status !== "success") {
       console.error("Error counting invoices:", result.message);
       return 0;
     }

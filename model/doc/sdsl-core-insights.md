@@ -35,8 +35,8 @@ const model = DataModel.fromSpec(spec);
 
 ### 3. Model-View-Dashboard
 
-- **Model**: DataModel (Malloy Source)
-- **View**: MalloyView (Query Definition)
+- **Model**: DataModel (source and measures)
+- **View**: DataView (query definition)
 - **Dashboard**: Collection of Views
 
 ## What We Actually Need

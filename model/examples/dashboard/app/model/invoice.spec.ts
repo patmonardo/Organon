@@ -3,7 +3,7 @@ import { InvoiceModel } from './invoice';
 import { CreateInvoice, UpdateInvoice } from '../data/schema/invoice';
 import { CustomerModel } from './customer';
 import { CreateCustomer } from '../data/schema/customer';
-import { prisma } from '../data/client';
+import { getPrisma } from '../data/client';
 import { v4 as uuidv4 } from 'uuid';
 
 describe('InvoiceModel (Database)', () => {
@@ -42,10 +42,10 @@ describe('InvoiceModel (Database)', () => {
         } finally {
             // Clean up: delete the invoice first, then the customer
             if (invoiceId) {
-                await prisma.invoice.delete({ where: { id: invoiceId } });
+                await getPrisma().invoice.delete({ where: { id: invoiceId } });
             }
             if (customerId) {
-                await prisma.customer.delete({ where: { id: customerId } });
+                await getPrisma().customer.delete({ where: { id: customerId } });
             }
         }
     });
@@ -90,10 +90,10 @@ describe('InvoiceModel (Database)', () => {
         } finally {
             // Clean up
             if (invoiceId) {
-                await prisma.invoice.delete({ where: { id: invoiceId } });
+                await getPrisma().invoice.delete({ where: { id: invoiceId } });
             }
             if (customerId) {
-                await prisma.customer.delete({ where: { id: customerId } });
+                await getPrisma().customer.delete({ where: { id: customerId } });
             }
         }
     });
@@ -143,10 +143,10 @@ describe('InvoiceModel (Database)', () => {
         } finally {
             // Clean up
             if (invoiceId) {
-                await prisma.invoice.delete({ where: { id: invoiceId } });
+                await getPrisma().invoice.delete({ where: { id: invoiceId } });
             }
             if (customerId) {
-                await prisma.customer.delete({ where: { id: customerId } });
+                await getPrisma().customer.delete({ where: { id: customerId } });
             }
         }
     });
@@ -193,7 +193,7 @@ describe('InvoiceModel (Database)', () => {
       } finally {
           // Clean up (customer only, as invoice should be deleted)
           if (customerId) {
-              await prisma.customer.delete({ where: { id: customerId } });
+              await getPrisma().customer.delete({ where: { id: customerId } });
           }
       }
   });

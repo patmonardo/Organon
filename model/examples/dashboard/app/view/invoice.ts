@@ -46,6 +46,10 @@ export class InvoiceView extends FormView<InvoiceFormShape> {
       shape.layout.paginated = false;
       shape.layout.addButton = undefined;
       shape.layout.title = "Latest Invoices";
+      shape.columns = shape.columns.filter(({ key }) =>
+        ["customer", "amount", "status"].includes(key)
+      );
+      shape.actions = [];
 
       // State changes
       shape.state.totalPages = 1;

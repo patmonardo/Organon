@@ -1,29 +1,24 @@
-# Dashboard V2 – MVC Mapping and Layout Plan
+# Organon Dashboard MVC
 
-## Quick comparison
-- **dashboard controllers** (`model/examples/dashboard/controller/{customer,invoice}.tsx`): Next entrypoints. Fetch via `CustomerModel`/`InvoiceModel`, call `View.display(...)`, wire server actions (`create/update/cancel`) and use `notFound/redirect/revalidatePath`. Return `ReactNode` for App Router pages.
-- **customer demo**: removed/archived; previously a Radix/SDSL client-heavy demo.
+The [example](../examples/dashboard/README.md) keeps its routes, persistence
+and rendering inside the application. Start with these two paths.
 
-## Fixed layout for the example app (no mainline impact)
-- Location: `model/examples/dashboard/` is a self-contained Next App Router demo. Mainline `src/*` remains untouched.
-- App tree (`model/examples/dashboard/app/`):
-  - `(controller)/...` routes + server actions
-  - `controller/` classes (imported by routes)
-  - `data/` adapters/services
-  - `model/` domain models
-  - `schema/` Zod schemas
-  - `view/` view helpers
-  - `layout.tsx`, `page.tsx` (redirect), `globals.css`
-- Assets/config: `public/`, `tailwind.config.ts`, `postcss.config.js`, `next.config.js`, `tsconfig.json`, `vercel.json`, `package.json` are scoped to this example.
+## Reading totals
 
-## Minimal flow (CRUD/list)
-1) Page (App Router) calls a controller method.  
-2) Controller hits model/data, then passes results to the view (`View.display(...)`).  
-3) View returns JSX for forms/tables/cards; server actions are injected via `FormHandler`.  
-4) Server actions live under `app/(controller)/.../actions/*.ts` and call models, then `revalidatePath`/`redirect`.
+The [dashboard route](../examples/dashboard/app/(controller)/dashboard/page.tsx)
+calls the [controller](../examples/dashboard/app/controller/dashboard.tsx).
+The [model](../examples/dashboard/app/model/dashboard.ts) reads customer and
+invoice totals in a PostgreSQL transaction. The [view](../examples/dashboard/app/view/dashboard.ts)
+formats cents as dollars and supplies card properties. A failed read displays
+an unavailable message.
 
-## Recharts + dashboard shell
-- Keep chart/layout logic where it already lives in the example; add wrappers locally if needed.
-- Mock data can stay in the example model/data layer until Arrow/Polars/DuckDB is wired.
+## Saving a Contact
 
-
+The [server action](../examples/dashboard/app/(controller)/contacts/actions.ts)
+passes the bound record ID and form data to the [controller](../examples/dashboard/app/controller/contact.ts).
+The [shared save function](../examples/dashboard/app/controller/record.ts)
+extracts only declared fields and validates them before the
+[model](../examples/dashboard/app/model/contact.ts) calls Prisma. A rejected
+save returns the submitted values with field or form errors. The
+[React form](../examples/dashboard/app/graphics/form/record.tsx) displays
+those errors and keeps the draft available for correction.

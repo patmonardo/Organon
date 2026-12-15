@@ -1,15 +1,13 @@
-//@graphics/form/form.tsx
+import { RecordForm, type RecordActions } from "@graphics/form/record";
 import React from "react";
 import type {
   FormMatter,
   FormMode,
   FormContent,
-  FormHandler,
   FormState,
   FormShape,
 } from "@graphics/schema/form";
 import { FormShapeAdapter } from "@/graphics/adapter";
-
 
 export abstract class Form<T extends FormShape> {
   protected state: FormState = {
@@ -24,61 +22,34 @@ export abstract class Form<T extends FormShape> {
   async render(
     mode: FormMode,
     content: FormContent,
-    handler: FormHandler
+    handler: RecordActions
   ): Promise<React.ReactNode | string> {
-    let shape: T;
-
-    try {
-      // Get the form shape based on mode
-      switch (mode) {
-        case "create":
-          shape = await this.createForm();
-          break;
-        case "edit":
-          shape = await this.editForm();
-          break;
-        default:
-          throw new Error(`Unsupported mode: ${mode}`);
-      }
-
-      // Render the form in the requested format
-      let form: React.ReactNode | string;
-      switch (content) {
-        case "jsx":
-          form = this.renderJSX(shape, this.data, handler);
-          break;
-        case "json":
-          form = this.renderJSON(shape, this.data, handler);
-          break;
-        case "html":
-          form = this.renderHTML(shape, this.data, handler);
-          break;
-        case "xml":
-          form = this.renderXML(shape, this.data, handler);
-          break;
-        default:
-          throw new Error(`Unsupported format: ${content}`);
-      }
-      return form;
-    } catch (error) {
-      console.error("Error rendering form:", error);
-      return null;
+    const shape = mode === "create" ? await this.createForm() : await this.editForm();
+    switch (content) {
+      case "jsx": return this.renderJSX(shape, this.data, handler);
+      case "json": return this.renderJSON(shape, this.data);
+      case "html": return this.renderHTML(shape, this.data);
+      case "xml": return this.renderXML(shape, this.data);
     }
   }
 
-  renderJSX(shape: T, data: FormMatter, handler: FormHandler): React.ReactNode {
-    return FormShapeAdapter.toJSX(shape, data, handler);
+  renderJSX(shape: T, data: FormMatter, handler: RecordActions): React.ReactNode {
+    const values = Object.fromEntries(shape.fields.map(({ id, defaultValue }) => {
+      const value = data?.[id] ?? defaultValue ?? "";
+      return [id, value instanceof Date ? value.toISOString().slice(0, 10) : String(value)];
+    }));
+    return React.createElement(RecordForm, { shape, values, ...handler });
   }
 
-  renderJSON(shape: T, data: FormMatter, handler: FormHandler): string {
+  renderJSON(shape: T, data: FormMatter): string {
     return FormShapeAdapter.toJSON(shape, data);
   }
 
-  renderHTML(shape: T, data: FormMatter, handler: FormHandler): string {
+  renderHTML(shape: T, data: FormMatter): string {
     return FormShapeAdapter.toHTML(shape, data);
   }
 
-  renderXML(shape: T, data: FormMatter, handler: FormHandler): string {
+  renderXML(shape: T, data: FormMatter): string {
     return FormShapeAdapter.toXML(shape, data);
   }
 

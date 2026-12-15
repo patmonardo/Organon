@@ -1,21 +1,14 @@
-//@/data/client.ts
-import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../generated/prisma/client';
 
-declare global {
-  var prisma: PrismaClient | undefined
+const cache = globalThis as typeof globalThis & { dashboardPrisma?: PrismaClient };
+
+// Next may load modules during a build. Require the database only on first use.
+export function getPrisma(): PrismaClient {
+  if (cache.dashboardPrisma) return cache.dashboardPrisma;
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error('Set DATABASE_URL or run the dashboard demo.');
+  const adapter = new PrismaPg({ connectionString });
+  cache.dashboardPrisma = new PrismaClient({ adapter });
+  return cache.dashboardPrisma;
 }
-
-// Ensure DATABASE_URL is set for Prisma Client
-const databaseUrl = process.env.DATABASE_URL || "postgresql://dashboard_user:dashboard_pass@localhost:5432/dashboard_v3?schema=public"
-
-// Create the adapter with connection string
-const adapter = new PrismaPg({ connectionString: databaseUrl })
-
-const prisma = global.prisma || new PrismaClient({ adapter })
-
-if (process.env.NODE_ENV !== 'production') {
-  global.prisma = prisma
-}
-
-export { prisma }

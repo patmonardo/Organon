@@ -37,7 +37,7 @@ Configure your database connection in `.env`:
 DATABASE_URL="postgresql://user:pass@localhost:5432/dashboard_v4?schema=public"
 ```
 
-Or it will use the default from `prisma.config.ts`.
+The demo supplies its own connection string. Other runs require `DATABASE_URL`. The Prisma 7 client is generated in `generated/prisma` within the dashboard package and is ignored by Git.
 
 ## Design Philosophy
 

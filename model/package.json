@@ -14,7 +14,7 @@
     "dev": "tsc --watch",
     "d": "tsc --watch",
     "demo:loop": "pnpm -w tsx model/src/demo/demo-loop-run.ts",
-    "pretest": "pnpm --filter @organon/gdsl build && pnpm --filter @organon/task build",
+    "pretest": "\"$npm_execpath\" --filter @organon/logic --filter @organon/task run build",
     "test": "vitest run",
     "test:watch": "vitest --watch",
     "test:ui": "vitest --ui",
@@ -35,7 +35,6 @@
     "@organon/logic": "workspace:*",
     "@organon/task": "workspace:*",
     "@prisma/client": "^7.4.2",
-    "apache-arrow": "^21.1.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.5.5",
     "zod": "^4.0.0"

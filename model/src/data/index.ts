@@ -24,7 +24,7 @@ export {
   mockDashboardService
 } from './dashboard.service';
 
-// FactStore - Mock interface (for standalone BI, no Logic dependency)
+// FactStore contract and in-memory implementation
 export {
   type Appearance,
   type Fact,

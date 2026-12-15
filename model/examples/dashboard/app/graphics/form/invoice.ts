@@ -7,7 +7,7 @@ import { Form } from "./form";
 
 export class InvoiceForm extends Form<InvoiceFormShape> {
   constructor(private readonly invoice?: Invoice) {
-    super(invoice);
+    super(invoice && { ...invoice, amount: (invoice.amount / 100).toFixed(2) });
   }
 
   private async getFormShape(
@@ -16,14 +16,7 @@ export class InvoiceForm extends Form<InvoiceFormShape> {
     const isCreate = mode === "create";
 
     // Get customer data for the dropdown
-    const result = await CustomerModel.findAll();
-
-    if (result.status !== "success") {
-      // Handle error case
-      throw new Error("Failed to load customers");
-    }
-
-    const customers = result.data;
+    const customers = await CustomerModel.invoiceOptions();
 
     // Format date properly if it exists
     const formattedDate = this.invoice?.date
@@ -70,6 +63,8 @@ export class InvoiceForm extends Form<InvoiceFormShape> {
           id: "amount",
           type: "number",
           label: "Amount ($)",
+          step: 0.01,
+          min: 0.01,
           required: true,
         },
         {
@@ -81,6 +76,7 @@ export class InvoiceForm extends Form<InvoiceFormShape> {
             { value: "PAID", label: "Paid" },
             { value: "PENDING", label: "Pending" },
             { value: "OVERDUE", label: "Overdue" },
+            { value: "DRAFT", label: "Draft" },
           ],
         },
         {

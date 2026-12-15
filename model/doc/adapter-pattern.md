@@ -12,12 +12,10 @@ MVC (Standard Adapter Device)
 @model (Extension of MVC)
     ├─ Logic Form Processor (Source)
     ├─ React Adaptation
-    ├─ Radix Adaptation
     └─ Other Adaptations
         ↓
 Runtime Adapters
     ├─ React UI
-    ├─ Radix UI
     └─ Other UIs
 ```
 
@@ -71,7 +69,6 @@ Universal MVC (Standard Adapter Device)
 @model (Extension of MVC)
     ├─ DisplayDocument (Standard Output)
     ├─ React Adaptation
-    ├─ Radix Adaptation
     └─ Agent Adaptation
 ```
 
@@ -103,12 +100,6 @@ export class ReactAdapter implements Adapter {
   translate(document: DisplayDocument, context?: RenderContext): React.ReactNode;
 }
 
-// Radix Adapter  
-export class RadixAdapter implements Adapter {
-  name = 'radix';
-  translate(document: DisplayDocument, context?: RenderContext): React.ReactNode;
-}
-
 // JSON Adapter (serialization)
 export class JSONAdapter implements Adapter {
   name = 'json';
@@ -129,7 +120,6 @@ DisplayDocument (Standard Output)
     ↓
 Runtime Adapter (PCI-style)
     ├─ React Adapter
-    ├─ Radix Adapter
     └─ Other Adapters
     ↓
 Runtime UI

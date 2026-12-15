@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **FORM SDK MVC** is the generic foundation that React and Radix clients build upon. It provides:
+The **FORM SDK MVC** is the generic foundation that React clients build upon. It provides:
 
 - **form-model.ts** — Generic Model (data, validation, persistence)
 - **form-view.ts** — Generic View (display transformation, formatting)
@@ -10,17 +10,7 @@ The **FORM SDK MVC** is the generic foundation that React and Radix clients buil
 
 ## Architecture
 
-```
-Generic FORM SDK MVC
-    ├─→ React Client
-    │   ├── react-controller.ts (extends form-controller)
-    │   ├── react-view.tsx (extends form-view)
-    │   └── react-adapter.tsx
-    │
-    └─→ Radix Client
-        ├── radix-controller.tsx (extends form-controller)
-        └── radix-adapter.tsx
-```
+The [React client](../src/ui/react/sdsl/) provides a controller, view and adapter for the shared Form types.
 
 ## FormModel
 
@@ -163,14 +153,6 @@ export class ReactView extends FormView {
   render(): DisplayDocument {
     // React-specific rendering logic
   }
-}
-```
-
-### Radix Client
-
-```typescript
-export class RadixController extends FormController {
-  // Radix-specific state management
 }
 ```
 

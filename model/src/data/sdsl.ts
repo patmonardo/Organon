@@ -1,9 +1,4 @@
-/**
- * SDSL Core - Species DSL (Simplified)
- *
- * Malloy-inspired semantic modeling for standalone BI.
- * All based on Specs - spec-based architecture.
- */
+/** Semantic model, query and view specifications. */
 
 // =============================================================================
 // TYPES
@@ -44,12 +39,11 @@ export interface ViewQuery {
   limit?: number;
   order_by?: Array<{ field: string; direction: 'asc' | 'desc' }>;
 
-  // Malloy-Lite extensions (optional, non-breaking)
+  // Structured filters and parameters
   where?: FilterDefinition[];  // Structured filters
   parameters?: ViewParameter[]; // View parameters
 }
 
-// Malloy-Lite types
 export interface FilterDefinition {
   field: string;
   operator: '=' | '!=' | '>' | '<' | '>=' | '<=' | 'in' | 'not in' | 'like' | 'is null' | 'is not null';
@@ -63,7 +57,7 @@ export interface ViewParameter {
   default?: any;
 }
 
-// ViewSpec - Reusable query definition (Malloy-Lite)
+// ViewSpec - Reusable query definition
 export interface ViewSpec {
   id: string;
   name?: string;
@@ -89,7 +83,7 @@ export class DataModel {
     return new DataView(this, query);
   }
 
-  // Create view from ViewSpec (Malloy-Lite)
+  // Create view from ViewSpec
   viewFromSpec(spec: ViewSpec): DataView {
     // Validate that spec.model matches this model
     if (spec.model !== this.config.name) {

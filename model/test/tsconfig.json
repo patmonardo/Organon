@@ -9,23 +9,17 @@
       "DOM.Iterable"
     ],
     "paths": {
-      "@organon/gdsl": [
-        "../../gdsl/dist/index"
-      ],
-      "@organon/gdsl/*": [
-        "../../gdsl/dist/*"
-      ],
       "@organon/logic": [
         "../../logic/dist/index"
       ],
       "@organon/logic/*": [
         "../../logic/dist/*"
       ],
-      "@organon/reality": [
-        "../../reality/dist/index"
+      "@organon/task": [
+        "../../task/dist/index"
       ],
-      "@organon/reality/*": [
-        "../../reality/dist/*"
+      "@organon/task/*": [
+        "../../task/dist/*"
       ]
     }
   },

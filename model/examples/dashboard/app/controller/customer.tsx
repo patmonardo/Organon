@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { FormHandler } from "@graphics/schema/form";
-import { CreateCustomer, UpdateCustomer } from "@/data/schema/customer";
+import { saveRecord } from "./record";
+import { CustomerInputSchema } from "@data/schema/customer";
 import { CustomerModel } from "@model/customer";
 import { CustomerView } from "@view/customer";
 import createCustomer from "@/(controller)/customers/actions/create";
@@ -16,9 +16,9 @@ export class CustomerController {
   static async createForm(): Promise<ReactNode> {
     const view = new CustomerView();
     const result = await view.display("create", "jsx", {
-      submit: createCustomer,
-      cancel: cancelCustomer,
-    } as FormHandler);
+      saveAction: createCustomer,
+      cancelAction: cancelCustomer,
+    });
 
     if (result.status === "error") {
       notFound();
@@ -43,9 +43,9 @@ export class CustomerController {
     const view = new CustomerView(customer);
 
     const formResult = await view.display("edit", "jsx", {
-      submit: updateCustomer.bind(null, id),
-      cancel: cancelCustomer,
-    } as FormHandler);
+      saveAction: updateCustomer.bind(null, id),
+      cancelAction: cancelCustomer,
+    });
 
     if (formResult.status === "error") {
       notFound();
@@ -62,81 +62,13 @@ export class CustomerController {
     redirect("/customers");
   }
 
-  static async createCustomer(formData: FormData) {
-    try {
-      // Extract data from form
-      const name = formData.get("name") as string;
-      const email = formData.get("email") as string;
-      const imageUrl = (formData.get("imageUrl") as string) || null;
-
-      // Validate data
-      if (!name || !email) {
-        return {
-          error: "Name and email are required",
-        };
-      }
-
-      // Create customer in database
-      const result = await CustomerModel.create({
-        name,
-        email,
-        imageUrl,
-      } as CreateCustomer);
-
-      if (result.status !== "success") {
-        return {
-          error: result.message || "Failed to create customer",
-        };
-      }
-
-      // Clear page cache
-      revalidatePath("/customers");
-    } catch (error) {
-      console.error("Error creating customer:", error);
-      return {
-        error: "An unexpected error occurred",
-      };
-    }
-
-    // Redirect to customer list
-    redirect("/customers");
-  }
-
-  /**
-   * Updates a customer
-   * @param id Customer ID
-   * @param formData Form data
-   */
-  static async updateCustomer(id: string, formData: FormData) {
-    try {
-      // Extract data from the form
-      const name = formData.get("name") as string;
-      const email = formData.get("email") as string;
-      const imageUrl = (formData.get("imageUrl") as string) || null;
-
-      // Update in database
-      const result = await CustomerModel.update(id, {
-        name,
-        email,
-        imageUrl,
-      } as UpdateCustomer);
-
-      if (result.status !== "success") {
-        return {
-          error: result.message || "Failed to update customer",
-        };
-      }
-
-      // Clear page cache
-      revalidatePath("/customers");
-    } catch (error) {
-      console.error("Error updating customer:", error);
-      return {
-        error: "An unexpected error occurred",
-      };
-    }
-
-    // Redirect back to list
+  static async save(id: string | null, form: FormData) {
+    const draft = await saveRecord(form, CustomerInputSchema, data =>
+      id === null ? CustomerModel.create(data) : CustomerModel.update(id, data)
+    );
+    if (draft) return draft;
+    revalidatePath("/dashboard");
+    revalidatePath("/customers");
     redirect("/customers");
   }
 
@@ -152,6 +84,8 @@ export class CustomerController {
       notFound();
     }
     if (result.status === "success") {
+      revalidatePath("/dashboard");
+      revalidatePath("/customers");
       redirect("/customers");
     }
   }
@@ -176,7 +110,7 @@ export class CustomerController {
     }
 
     // Get total pages
-    const totalPages = await this.totalPages();
+    const totalPages = await this.totalPages(10, query);
 
     // Use the view to display the table
     const view = new CustomerView();
@@ -195,8 +129,8 @@ export class CustomerController {
   /**
    * Get total pages for pagination
    */
-  static async totalPages(pageSize = 10): Promise<number> {
-    const totalCustomers = await CustomerModel.count();
+  static async totalPages(pageSize = 10, query = ""): Promise<number> {
+    const totalCustomers = await CustomerModel.count(query);
     return Math.ceil(totalCustomers / pageSize);
   }
 }

@@ -120,7 +120,6 @@ const jsx = renderShape(buttonShape);
 
 - **VS Code-style Breadcrumbs**: Add dropdown segments for parent navigation
 - **Morphology Pipeline**: Reintroduce Sankara's morphology system for advanced transforms
-- **Radix Adapter**: Add Radix UI-based renderers for richer interactions
 - **More Shape Types**: TableShape, FormShape, NavigationShape, etc.
 
 ## Benefits

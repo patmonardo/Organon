@@ -1,5 +1,6 @@
 //@model/customer.ts
-import { prisma } from "@data/client";
+import { Prisma } from "../../generated/prisma/client";
+import { getPrisma } from "@data/client";
 import type { OperationResult } from "@/data/schema/base";
 import type {
   Customer,
@@ -13,6 +14,20 @@ import {
   UpdateCustomerSchema,
 } from "@/data/schema/customer";
 import { BaseModel } from "./base";
+
+function customerFilter(query: string) {
+  if (!query) return {};
+  const contains = { contains: query, mode: "insensitive" as const };
+  return { OR: [{ name: contains }, { email: contains }] };
+}
+
+function saveFailure(error: unknown): OperationResult<Customer> {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    const message = "A customer already uses this email.";
+    return { data: null, status: "error", message, errors: { email: [message] } };
+  }
+  return { data: null, status: "error", message: "Could not save this customer. Please try again." };
+}
 
 export class CustomerModel extends BaseModel<CustomerShape> {
   constructor(customer?: Customer) {
@@ -46,7 +61,7 @@ export class CustomerModel extends BaseModel<CustomerShape> {
           message: "Missing Fields. Failed to Create Customer.",
         };
       }
-      const customer = await prisma.customer.create({
+      const customer = await getPrisma().customer.create({
         data: {
           name: validated.data.name,
           email: validated.data.email,
@@ -60,11 +75,7 @@ export class CustomerModel extends BaseModel<CustomerShape> {
         message: "Customer created",
       };
     } catch (error) {
-      return {
-        data: null,
-        status: "error",
-        message: "Failed to create Customer",
-      };
+      return saveFailure(error);
     }
   }
 
@@ -94,7 +105,7 @@ export class CustomerModel extends BaseModel<CustomerShape> {
           message: "Missing Fields. Failed to Update Customer.",
         };
       }
-      const customer = await prisma.customer.update({
+      const customer = await getPrisma().customer.update({
         where: { id },
         data: {
           ...validated.data,
@@ -107,17 +118,13 @@ export class CustomerModel extends BaseModel<CustomerShape> {
         message: "Customer updated successfully",
       };
     } catch (error) {
-      return {
-        data: null,
-        status: "error",
-        message: "Failed to update Customer",
-      };
+      return saveFailure(error);
     }
   }
 
   static async findById(id: string): Promise<OperationResult<Customer>> {
     try {
-      const customer = await prisma.customer.findUnique({
+      const customer = await getPrisma().customer.findUnique({
         where: { id },
       });
 
@@ -143,6 +150,17 @@ export class CustomerModel extends BaseModel<CustomerShape> {
     }
   }
 
+  static async hasInvoices(id: string) {
+    return (await getPrisma().invoice.count({ where: { customerId: id } })) > 0;
+  }
+
+  static async invoiceOptions() {
+    return getPrisma().customer.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+  }
+
   static async findAll(options: {
     query?: string;
     page?: number;
@@ -154,17 +172,8 @@ export class CustomerModel extends BaseModel<CustomerShape> {
       const { page = 1, pageSize = 10, query = '' } = options;
       const offset = (page - 1) * pageSize;
 
-      const where = query
-        ? {
-            OR: [
-              { name: { contains: query } },
-              { email: { contains: query } },
-            ],
-          }
-        : {};
-
-      customers = await prisma.customer.findMany({
-        where,
+      customers = await getPrisma().customer.findMany({
+        where: customerFilter(query),
         skip: offset,
         take: pageSize,
         orderBy: { name: 'asc' },
@@ -185,13 +194,13 @@ export class CustomerModel extends BaseModel<CustomerShape> {
     }
   }
 
-  static async count() {
-    return await prisma.customer.count();
+  static async count(query = "") {
+    return await getPrisma().customer.count({ where: customerFilter(query) });
   }
 
   static async delete(id: string): Promise<OperationResult<Customer>> {
     try {
-      const customer = await prisma.customer.delete({
+      const customer = await getPrisma().customer.delete({
         where: { id },
       });
 

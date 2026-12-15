@@ -1,5 +1,5 @@
 //@model/revenue.ts
-import { prisma } from "@data/client";
+import { getPrisma } from "@data/client";
 import {
   CreateRevenueSchema,
   UpdateRevenueSchema,
@@ -47,7 +47,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
       }
 
       // Create revenue entry with UUID and timestamps
-      const revenue = await prisma.revenue.create({
+      const revenue = await getPrisma().revenue.create({
         data: {
           id: crypto.randomUUID(), // Manual UUID is fine
           ...validated.data,
@@ -85,7 +85,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
         };
       }
 
-      const revenue = await prisma.revenue.update({
+      const revenue = await getPrisma().revenue.update({
         where: { id },
         data: {
           ...validated.data,
@@ -109,7 +109,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async delete(id: string): Promise<OperationResult<Revenue>> {
     try {
-      const revenue = await prisma.revenue.delete({
+      const revenue = await getPrisma().revenue.delete({
         where: { id },
       });
 
@@ -132,7 +132,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async findById(id: string): Promise<OperationResult<Revenue>> {
     try {
-      const revenue = await prisma.revenue.findUnique({
+      const revenue = await getPrisma().revenue.findUnique({
         where: { id },
       });
 
@@ -161,7 +161,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async findAll(): Promise<OperationResult<Revenue[]>> {
     try {
-      const revenues = await prisma.revenue.findMany({
+      const revenues = await getPrisma().revenue.findMany({
         orderBy: { month: "asc" },
       });
 
@@ -182,7 +182,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async count(): Promise<OperationResult<number>> {
     try {
-      const count = await prisma.revenue.count();
+      const count = await getPrisma().revenue.count();
       return {
         data: count,
         status: "success",
@@ -204,8 +204,8 @@ export class RevenueModel extends BaseModel<RevenueShape> {
     limit = 12
   ): Promise<OperationResult<RevenueMetrics[]>> {
     try {
-      const results = await prisma.revenue.findMany({
-        orderBy: { month: "asc" },
+      const results = await getPrisma().revenue.findMany({
+        orderBy: [{ month: "desc" }, { id: "desc" }],
         take: limit,
         select: {
           month: true,
@@ -214,7 +214,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
         },
       });
 
-      const metrics = results.map((entry) => ({
+      const metrics = results.reverse().map((entry) => ({
         month: entry.month,
         revenue: entry.revenue,
         expenses: entry.expenses,
@@ -236,7 +236,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async getTotalRevenue(): Promise<number> {
     try {
-      const result = await prisma.revenue.aggregate({
+      const result = await getPrisma().revenue.aggregate({
         _sum: { revenue: true },
       });
 
@@ -249,7 +249,7 @@ export class RevenueModel extends BaseModel<RevenueShape> {
 
   static async getTotalProfit(): Promise<OperationResult<number>> {
     try {
-      const result = await prisma.revenue.aggregate({
+      const result = await getPrisma().revenue.aggregate({
         _sum: {
           revenue: true,
           expenses: true,

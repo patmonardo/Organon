@@ -1,11 +1,8 @@
 "use server";
 
 import { CustomerController } from "@controller/customer";
+import type { RecordDraft } from "@graphics/form/record";
 
-/**
- * Server action that proxies to the controller method for updating a customer
- * @param formData Form data with updated customer information
- */
-export default async function createCustomer(formData: FormData) {
-  return CustomerController.createCustomer(formData);
+export default async function createCustomer(_draft: RecordDraft, form: FormData) {
+  return CustomerController.save(null, form);
 }

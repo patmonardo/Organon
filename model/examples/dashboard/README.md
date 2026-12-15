@@ -1,3 +1,45 @@
+# Dashboard example
+
+## Run the local demo
+
+From the Organon workspace root, with workspace dependencies installed, run
+
+```sh
+corepack pnpm --filter dashboard-v4 run demo
+```
+
+The demo builds the app before starting it. For live editing, use `corepack pnpm --filter dashboard-v4 run demo --dev` instead. Run one mode at a time on port 3000. Both commands use Webpack to resolve the workspace TypeScript sources with ESM `.js` imports.
+
+Open [the dashboard](http://127.0.0.1:3000/dashboard). Use the terminal URL if port 3000 was occupied. Stop with Ctrl+C.
+
+The demo uses Bash and PostgreSQL server and client tools on Linux. It starts a private PostgreSQL cluster over a Unix socket with peer authentication. Data persists under `$XDG_DATA_HOME/organon/dashboard` (normally `~/.local/share/organon/dashboard`). It applies the checked-in migrations and loads fictional contacts, example customers, invoices and monthly revenue once. Subsequent launches keep your changes. The demo sets its own `DATABASE_URL` for this process.
+
+The paid and pending cards summarize invoices. The chart reads independent monthly revenue records. The demo has no sign-in or authorization layer. Keep it on loopback with sample data.
+
+## Read and write paths
+
+This example runs on Next.js 16, React 19, Recharts 3 and Prisma 7. Use Node 22.12 or newer in the 22.x line. Prisma generates a dashboard-specific client in `generated/prisma`. The CLI, client and PostgreSQL adapter are pinned together.
+
+The [dashboard controller](app/controller/dashboard.tsx) asks the model for a single PostgreSQL snapshot of customer counts and invoice totals. The view formats the cents as dollars. Empty tables yield zeros. Failed queries display an unavailable message.
+
+The [record controller helper](app/controller/record.ts) reads fields from the input schema and passes validated values to the model. Contacts derive their input schema from Features. Invoices and customers use explicit Zod schemas. All three render the same [React form](app/graphics/form/record.tsx) with pending state and field errors. Customer photos use local paths such as `/customers/amy-burns.png`.
+
+From this package, `corepack pnpm run lint` checks the application, `corepack pnpm run typecheck` checks application types, and `corepack pnpm test` runs the controller, schema and adapter tests. With the demo running, `corepack pnpm run test:db` migrates a temporary database in its private cluster, runs the model tests and removes the test database. The legacy view and widget specs target earlier interfaces and are outside these checks.
+
+## Contacts and Model:Feature
+
+Start with [Model & Features](http://127.0.0.1:3000/contacts/design) to inspect the design, then open the [directory](http://127.0.0.1:3000/contacts). Contacts are separate from billing customers. The demo requires a name and a unique email, normalizes email to lowercase, and accepts a multiline postal address.
+
+The [Contact declaration](app/data/schema/contact.ts) uses [defineRecord](../../src/sdsl/record.ts) to specialize the [Logic SDSL schemas](../../../logic/src/schema/sdsl.ts). Each Feature belongs to the declared Model. The same ordered Features determine the Zod value validator, Form Shape, table columns and searchable fields. The dashboard binds its React controls and Next.js Server Actions after this projection.
+
+[JSON](http://127.0.0.1:3000/contacts/schema) returns the specification, the Form Shape and an Agent context. [recordContext](../../src/sdsl/record-context.ts) publishes the Feature declarations through a request-local EssenceAgentRuntime. The design paths do not query contact records. The context records the origin of each declaration and the required and optional fields.
+
+This first record SDSL supports one Model and string Features. The Prisma schema and migration are maintained explicitly, including the database index enforcing email uniqueness. The sample has no connection to a live Agent or the Rust MetaFrame.
+
+## Use your own database
+
+Set `DATABASE_URL` in `model/examples/dashboard/.env` for a dedicated PostgreSQL database. From that directory run `corepack pnpm run generate`, `corepack pnpm run migrate` and `corepack pnpm run dev`. This path leaves seeding to you.
+
 # Dashboard Example Architecture
 
 This application serves as a reference implementation (Exemplar) for auto-generated Data Model Apps. It demonstrates a clean separation of concerns based on a "Pure Formal Ontology" mapping to modern web technologies.

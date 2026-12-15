@@ -7,7 +7,7 @@ The **Agent-MVC at the top-level** (`src/sdsl/`) is not just another adapter—i
 ## Sublation: Preserve, Cancel, Elevate
 
 **Sublation (Aufhebung)** - The Hegelian movement where:
-- **Preserve**: The Agent preserves all SDSLs (React, Radix, Malloy, etc.)
+- **Preserve**: The Agent preserves all SDSLs (Form, Agent, React)
 - **Cancel**: The Agent cancels their particularity as isolated systems
 - **Elevate**: The Agent elevates them into a unified, universal synthesis
 
@@ -21,8 +21,6 @@ The Agent alone speaks:
 - **GDSL** (Genera DSL) - The universal language of the AI Platform
 - **Every SDSL** (Species DSL) - All particular languages:
   - React SDSL (`ui/react/sdsl/`)
-  - Radix SDSL (`ui/radix/sdsl/`)
-  - Malloy SDSL (`ui/malloy/sdsl/`)
   - Form SDSL (`sdsl/form-*.ts`)
   - Agent SDSL (`sdsl/agent-*.ts`)
   - Any future SDSL
@@ -48,9 +46,7 @@ Root SDSL (src/sdsl/) - RealityPipe
     └── adapter.ts          # Universal adapter interface
     ↓
 UI SDSLs (ui/*/sdsl/) - Particular implementations
-    ├── react/sdsl/         # React adapters
-    ├── radix/sdsl/         # Radix adapters
-    └── malloy/sdsl/        # Malloy adapters
+    └── react/sdsl/         # React adapters
 ```
 
 ## Agent as Root Meaning of MVC
@@ -78,12 +74,12 @@ The Agent is the **Root Meaning of MVC** because:
 
 - **SDSL (Species DSL)** = Particular, concrete, empirical
   - Like "Species" in taxonomy - the particular instance
-  - The language of BI/Data (TypeScript, Malloy, Polars)
+  - The language of Models and Features
   - Each SDSL is a particular dialect
 
 **The Agent speaks both:**
 - Agent speaks **GDSL** to the RootAgent/AI Platform
-- Agent speaks **SDSL** to each particular domain (React, Radix, Malloy)
+- Agent speaks **SDSL** to each particular domain (Form, Agent, React)
 
 ## RootAgent as AI Fabric
 
@@ -118,8 +114,6 @@ The Agent is the **Root Meaning of MVC** because:
 ┌─────────────────────────────────────────────────────────┐
 │         UI SDSLs (ui/*/sdsl/)                           │
 │         • React SDSL                                    │
-│         • Radix SDSL                                    │
-│         • Malloy SDSL                                   │
 │         • Any future SDSL                               │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -400,16 +394,6 @@ System Operation (reality)
 
 **Even MVC as UI stack is Secondary - even to MVC itself.**
 
-### Malloy/Looker: Redefining Model:View
-
-**Malloy/Looker at least tried to redefine the Model:View notion** and **free it from UI MVC**:
-
-- **Traditional UI MVC** = Model (data) → View (UI) → Controller (actions)
-- **Malloy/Looker** = Model (semantic data) → View (query/computation) → Dashboard (composition)
-- **They tried to break free** from the UI-centric MVC pattern
-
-**But the deeper insight:**
-
 ### UI MVC Presupposes a Primitive Virtual Machine
 
 **Really, UI MVC always presupposed a "Primitive Virtual Machine":**
@@ -458,7 +442,6 @@ UI MVC (Secondary - Surface)
 │         UI MVC (Secondary - Surface)                     │
 │         • React MVC                                       │
 │         • Next.js MVC                                     │
-│         • Malloy MVC (tried to break free)                │
 │         • All UI stacks                                   │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -471,12 +454,7 @@ UI MVC (Secondary - Surface)
    - UI MVC is the **surface manifestation**
    - The **real MVC** is the conceptual one (Model-View-Controller as Concept-Controller-Workflow)
 
-2. **Malloy/Looker Tried to Break Free**
-   - They recognized that UI MVC was limiting
-   - They tried to redefine Model:View
-   - But they still presupposed the Primitive Virtual Machine
-
-3. **The Primitive Virtual Machine is Primary**
+2. **The Primitive Virtual Machine is Primary**
    - It's the **ground** that makes UI MVC possible
    - It's the **abstract machine** that all MVC runs on
    - It's the **Agential Workflow** that informs everything
@@ -497,27 +475,6 @@ UI MVC (Secondary - Surface)
 - **Secondary** - The surface manifestation
 - **Presupposes** - The Primitive Virtual Machine
 - **Actualizes** - The conceptual MVC in the UI layer
-
-### Malloy's Insight
-
-**Malloy/Looker's attempt to redefine Model:View:**
-
-- They saw that **UI MVC was too limiting**
-- They tried to **free Model:View from UI constraints**
-- They created **semantic models** and **query views**
-- But they still **presupposed the Primitive Virtual Machine**
-
-**Our approach:**
-- We **recognize the Primitive Virtual Machine** explicitly
-- We **make it primary** (Agential Workflow)
-- We **let UI MVC be secondary** (surface manifestation)
-- We **free Model:View** from UI constraints at the conceptual level
-
----
-
-**Key Insight**: The **subtle inversion** clarifies everything. **Even MVC as UI stack is Secondary - even to MVC itself**. Malloy/Looker tried to redefine Model:View and free it from UI MVC, but **really UI MVC always presupposed a "Primitive Virtual Machine"**. The Primitive Virtual Machine (Agential Workflow) is the **primary ground** that makes UI MVC possible.
-
----
 
 ## The Complete Architecture: Agent Synthesizes Logic:Model
 
@@ -658,8 +615,6 @@ Agent → Synthesizes → Logic:Model
 ┌─────────────────────────────────────────────────────────┐
 │         UI Middleware Adapters                           │
 │         • React (ui/react/sdsl/)                        │
-│         • Radix (ui/radix/sdsl/)                        │
-│         • Malloy (ui/malloy/sdsl/)                      │
 │         • All UI are Middleware adapters                │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -686,8 +641,6 @@ Agent → Synthesizes → Logic:Model
 **UI are Middleware adapters:**
 
 - **React** (`ui/react/sdsl/`) = Middleware adapter
-- **Radix** (`ui/radix/sdsl/`) = Middleware adapter
-- **Malloy** (`ui/malloy/sdsl/`) = Middleware adapter
 
 **They adapt the root SDSL Dyad:**
 - They consume the Form-Agent meeting point
@@ -706,9 +659,7 @@ Root SDSL Dyad (src/sdsl/)
     └── Agent-MVC (Knowledge Processor side)
     ↓
 UI Middleware Adapters
-    ├── React
-    ├── Radix
-    └── Malloy
+    └── React
 ```
 
 **The key insight:**

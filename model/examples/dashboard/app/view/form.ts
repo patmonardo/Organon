@@ -1,3 +1,4 @@
+import type { RecordActions } from "@graphics/form/record";
 //@view/form.ts
 import { ReactNode } from "react";
 import type { OperationResult } from "@/data/schema/base";
@@ -5,7 +6,6 @@ import type {
   FormShape,
   FormMode,
   FormContent,
-  FormHandler,
 } from "@graphics/schema/form";
 import { Form } from "@graphics/form/form";
 
@@ -18,7 +18,7 @@ export class FormView<T extends FormShape> {
   public async display(
     mode: FormMode,
     content: FormContent = "jsx",
-    handler: FormHandler
+    handler: RecordActions
   ): Promise<OperationResult<ReactNode | string>> {
     if (!this.form) {
       return {

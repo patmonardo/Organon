@@ -10,3 +10,30 @@ body {
   min-height: 100vh;
 }
 
+
+/* Preserve the table's column labels and row actions on narrow screens. */
+@media (max-width: 639px) {
+  .responsive-table,
+  .responsive-table tbody {
+    display: block;
+  }
+  .responsive-table thead {
+    @apply sr-only;
+  }
+  .responsive-table tbody tr {
+    @apply block py-3;
+  }
+  .responsive-table tbody th,
+  .responsive-table tbody td {
+    @apply block px-3 py-2;
+  }
+  .responsive-table td[data-label] {
+    @apply grid gap-3 whitespace-normal text-left;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .responsive-table td[data-label]::before {
+    content: attr(data-label);
+    @apply font-medium text-slate-700;
+  }
+}

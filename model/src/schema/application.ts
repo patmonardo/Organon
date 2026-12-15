@@ -4,20 +4,7 @@ import { ListShapeSchema } from './list';
 import { LinkShapeSchema } from './link';
 import { DashboardShapeSchema, DashboardComponentSchema } from './dashboard';
 
-/**
- * Application Schema - "Desktop Neo4j"
- *
- * The Application schema represents a complete FormApp definition,
- * including dashboard, navigation, views, models, and forms.
- *
- * This is the "Desktop Neo4j" concept - a complete application
- * that combines:
- * - Malloy-inspired semantic data models
- * - D3/Recharts visualizations
- * - Navigation (Lists/Links)
- * - Forms (FormShape)
- * - Dashboard layout
- */
+/** An application groups its dashboard, navigation, views, models and forms. */
 
 // Dashboard section schema
 export const DashboardSectionSchema = z.object({
@@ -55,19 +42,17 @@ export const NavigationSchema = z.object({
   }).optional(),
 });
 
-// View schema (Malloy-inspired)
+// View schema
 export const ViewSchema = z.object({
   id: z.string(),
   name: z.string(),
   title: z.string().optional(),
   description: z.string().optional(),
-  type: z.enum(['malloy', 'chart', 'table', 'form', 'custom', 'dashboard']),
+  type: z.enum(['chart', 'table', 'form', 'custom', 'dashboard']),
   source: z.string(), // Reference to DataModel
   query: z.any().optional(), // ViewQuery
   config: z.record(z.string(), z.any()).optional(), // View-specific config
-  // Malloy View technology - TS module ready to execute MVC IR
   module: z.string().optional(), // Path to TS module
-  // DisplayShape for rendering
   // Dashboard component (if type is 'dashboard')
   dashboardComponent: DashboardComponentSchema.optional(),
 });
@@ -92,10 +77,10 @@ export const ApplicationSchema = z.object({
   // Navigation - Lists/Links
   navigation: z.array(NavigationSchema).optional(),
 
-  // Views - Malloy views, charts, tables, forms
+  // Views - charts, tables, forms
   views: z.array(ViewSchema).optional(),
 
-  // Data Models - Malloy-inspired semantic models
+  // Data Models - semantic models
   models: z.array(DataModelRefSchema).optional(),
 
   // Forms - FormShape definitions

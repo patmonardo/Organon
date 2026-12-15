@@ -150,7 +150,7 @@ export class InvoiceTable extends Table<TableShape> {
           if (action.type === "edit") {
             href = `/invoices/${invoice.id}/edit`;
           } else if (action.type === "delete") {
-            href = `/invoices//${invoice.id}/delete`;
+            href = `/invoices/${invoice.id}/delete`;
           } else if (action.type === "view") {
             href = `/invoices/${invoice.id}`;
           }
@@ -219,7 +219,7 @@ export class InvoiceTable extends Table<TableShape> {
     });
 
     // Format the amount but we'll use it for display only
-    const formatted = formatter.format(amount);
+    const formatted = formatter.format(amount / 100);
 
     // Split the formatted string at the decimal point
     const [dollars, cents] = formatted.split(".");
@@ -236,9 +236,9 @@ export class InvoiceTable extends Table<TableShape> {
   // Add this method to your InvoiceTable class
   formatDate(date: Date): React.ReactNode {
     // Get year, month, day with proper padding
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(date.getUTCDate()).padStart(2, "0");
 
     return (
       <div className="tabular-nums text-right">

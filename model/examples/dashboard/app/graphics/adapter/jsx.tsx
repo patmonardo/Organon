@@ -1,6 +1,4 @@
-//ui/graphics/adapters/jsx.tsx
 import React from "react";
-import { z } from "zod";
 
 import type {
   FormMatter,
@@ -16,40 +14,38 @@ export class ShapeToJSXAdapter {
     data: FormMatter,
     handler: FormHandler
   ): React.ReactNode {
-    // Get the main form action from options
-    const formAction = handler.submit as any;
     return (
       <form
-        action={formAction}
-        className="bg-white rounded-md shadow-sm p-4 md:p-6" // Add this class
+        action={handler.submit}
+        className="bg-white rounded-md shadow-sm p-4 md:p-6"
       >
         {/* Form header */}
         <div className="mb-6">
           <h1 className="text-xl font-semibold">{shape.layout.title}</h1>
-          {/*{shape.layout.description && (
-          <p className="text-gray-500 mt-2">{shape.layout.description}</p>
-        )}*/}
+          {shape.state.errors?._form?.map(message => (
+            <p key={message} role="alert" className="text-sm text-red-700">{message}</p>
+          ))}
         </div>
-
-        {/* Render fields */}
-        {/* Fields container */}
         <div className="space-y-4">
           {shape.fields.map((field) => {
-            // Add a key prop for each field
+            const messages = shape.state.errors?.[field.id];
+            const errorId = messages?.length ? field.id + "-error" : undefined;
             const fieldElement = (() => {
               switch (field.type) {
                 case "text":
-                  return ShapeToJSXAdapter.renderText(field, data);
+                  return ShapeToJSXAdapter.renderText(field, data, errorId);
+                case "textarea":
+                  return ShapeToJSXAdapter.renderTextarea(field, data, errorId);
                 case "email":
-                  return ShapeToJSXAdapter.renderEmail(field, data);
+                  return ShapeToJSXAdapter.renderEmail(field, data, errorId);
                 case "number":
-                  return ShapeToJSXAdapter.renderNumber(field, data);
+                  return ShapeToJSXAdapter.renderNumber(field, data, errorId);
                 case "date":
-                  return ShapeToJSXAdapter.renderDate(field, data);
+                  return ShapeToJSXAdapter.renderDate(field, data, errorId);
                 case "select":
-                  return ShapeToJSXAdapter.renderSelect(field, data);
+                  return ShapeToJSXAdapter.renderSelect(field, data, errorId);
                 case "url":
-                  return ShapeToJSXAdapter.renderUrl(field, data);
+                  return ShapeToJSXAdapter.renderUrl(field, data, errorId);
                 default:
                   console.warn(`Unhandled field type: ${field.type}`);
                   return null;
@@ -57,7 +53,12 @@ export class ShapeToJSXAdapter {
             })();
 
             return (
-              <React.Fragment key={field.id}>{fieldElement}</React.Fragment>
+              <React.Fragment key={field.id}>
+                {fieldElement}
+                {errorId && (
+                  <p id={errorId} role="alert" className="text-sm text-red-700">{messages?.join(" ")}</p>
+                )}
+              </React.Fragment>
             );
           })}
         </div>
@@ -74,7 +75,7 @@ export class ShapeToJSXAdapter {
     );
   }
 
-  static renderText(field: FormField, data: FormMatter): React.ReactElement {
+  static renderText(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
     return (
       <div className="mb-4">
         <label htmlFor={field.id} className="block text-sm font-medium mb-1">
@@ -82,6 +83,9 @@ export class ShapeToJSXAdapter {
         </label>
         <input
           type="text"
+          maxLength={field.maxLength}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
@@ -91,7 +95,7 @@ export class ShapeToJSXAdapter {
       </div>
     );
   }
-  static renderEmail(field: FormField, data: FormMatter): React.ReactElement {
+  static renderEmail(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
     return (
       <div className="mb-4">
         <label htmlFor={field.id} className="block text-sm font-medium mb-1">
@@ -99,17 +103,20 @@ export class ShapeToJSXAdapter {
         </label>
         <input
           type="email"
+          maxLength={field.maxLength}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={data?.[field.id] || field.defaultValue}
-          className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm" // Add this class
+          defaultValue={data?.[field.id] ?? field.defaultValue}
+          className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm"
         />
       </div>
     );
   }
 
-  static renderNumber(field: FormField, data: FormMatter): React.ReactElement {
+  static renderNumber(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
     return (
       <div className="mb-4">
         <label htmlFor={field.id} className="block text-sm font-medium mb-1">
@@ -117,33 +124,23 @@ export class ShapeToJSXAdapter {
         </label>
         <input
           type="number"
+          step={field.step}
+          min={field.min}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
           defaultValue={data?.[field.id]}
-          className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm" // Add this class
+          className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm"
         />
       </div>
     );
   }
 
-  static renderDate(field: FormField, data: FormMatter): React.ReactElement {
-    // Format the date for HTML date input (YYYY-MM-DD)
-    let defaultDate = "";
-
-    if (data?.[field.id]) {
-      // If data exists, format it properly
-      const dateObj = new Date(data[field.id]);
-      if (!isNaN(dateObj.getTime())) {
-        defaultDate = dateObj.toISOString().split("T")[0];
-      }
-    } else if (field.defaultValue) {
-      // Try to use field default if no data
-      const dateObj = new Date(field.defaultValue);
-      if (!isNaN(dateObj.getTime())) {
-        defaultDate = dateObj.toISOString().split("T")[0];
-      }
-    }
+  static renderDate(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
+    const date = data?.[field.id] ?? field.defaultValue ?? "";
+    const defaultDate = date instanceof Date ? date.toISOString().slice(0, 10) : date;
 
     return (
       <div className="mb-4">
@@ -152,6 +149,8 @@ export class ShapeToJSXAdapter {
         </label>
         <input
           type="date"
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
@@ -161,9 +160,9 @@ export class ShapeToJSXAdapter {
       </div>
     );
   }
-  static renderSelect(field: FormField, data: FormMatter): React.ReactElement {
-    // Get the currently selected value from data or default
-    const selectedValue = data?.[field.id] || field.defaultValue || "";
+  static renderSelect(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
+    // Remount on a new server draft so React form reset restores the submitted selection.
+    const selectedValue = data?.[field.id] ?? field.defaultValue ?? "";
 
     return (
       <div className="mb-4">
@@ -171,10 +170,13 @@ export class ShapeToJSXAdapter {
           {field.label}
         </label>
         <select
+          key={selectedValue}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={selectedValue} // This handles the selection now
+          defaultValue={selectedValue}
           className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm"
         >
           {/* Placeholder option */}
@@ -184,12 +186,10 @@ export class ShapeToJSXAdapter {
             </option>
           )}
 
-          {/* Remove the selected attribute from options */}
           {field.options?.map((option) => (
             <option
               key={option.value}
               value={option.value}
-              // Remove this line: selected={option.value === selectedValue}
             >
               {option.label}
             </option>
@@ -211,7 +211,7 @@ export class ShapeToJSXAdapter {
             id={field.id}
             name={field.id}
             required={field.required}
-            defaultChecked={data?.[field.id] || field.defaultValue}
+            defaultChecked={data?.[field.id] ?? field.defaultValue}
             className="h-4 w-4 text-blue-600 border-gray-300 rounded"
           />
           <label htmlFor={field.id} className="ml-2 block text-sm font-medium">
@@ -246,16 +246,20 @@ export class ShapeToJSXAdapter {
 
   static renderTextarea(
     field: FormField,
-    data: FormMatter
+    data: FormMatter,
+    errorId?: string,
   ): React.ReactElement {
     return (
       <div className="mb-4">
-        <label htmlFor={field.id}>{field.label}</label>
+        <label htmlFor={field.id} className="block text-sm font-medium mb-1">{field.label}</label>
         <textarea
+          maxLength={field.maxLength}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={data?.[field.id] || field.defaultValue}
+          defaultValue={data?.[field.id] ?? field.defaultValue}
           className="w-full rounded-md border border-gray-200 py-2 px-3 text-sm"
           rows={4}
         />
@@ -263,16 +267,18 @@ export class ShapeToJSXAdapter {
     );
   }
 
-  static renderUrl(field: FormField, data: FormMatter): React.ReactElement {
+  static renderUrl(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {
     return (
       <div className="mb-4">
         <label htmlFor={field.id}>{field.label}</label>
         <input
           type="url"
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={data?.[field.id] || field.defaultValue}
+          defaultValue={data?.[field.id] ?? field.defaultValue}
           placeholder="https://..."
         />
       </div>
@@ -288,7 +294,7 @@ export class ShapeToJSXAdapter {
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={data?.[field.id] || field.defaultValue}
+          defaultValue={data?.[field.id] ?? field.defaultValue}
         />
       </div>
     );
@@ -303,7 +309,7 @@ export class ShapeToJSXAdapter {
           id={field.id}
           name={field.id}
           required={field.required}
-          defaultValue={data?.[field.id] || field.defaultValue}
+          defaultValue={data?.[field.id] ?? field.defaultValue}
         />
       </div>
     );
@@ -327,7 +333,7 @@ export class ShapeToJSXAdapter {
       return (
         <button
           type="submit"
-          formAction={handler.cancel as any}
+          formAction={handler.cancel}
           className={buttonClasses}
           formNoValidate // This is the key - it bypasses form validation
         >

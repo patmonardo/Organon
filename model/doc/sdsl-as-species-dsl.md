@@ -81,7 +81,7 @@ model/src/
 │   ├── core/          # Core abstractions (from GDSL)
 │   ├── config/        # Configuration system (builder pattern)
 │   ├── projection/    # Projection system (SDSL Runtime)
-│   │   ├── factory/   # Data ingestion (Malloy sources)
+│   │   ├── factory/   # Data ingestion
 │   │   ├── eval/      # Execution runtime (query execution)
 │   │   └── codegen/   # Code generation (query plans)
 │   ├── types/         # Type system (measures, dimensions)
@@ -90,11 +90,10 @@ model/src/
 │
 ├── data/              # Data layer
 │   ├── sdsl.ts        # SDSL core (Species DSL)
-│   ├── semantic-hydrator.ts
-│   └── polars-engine.ts
+│   └── semantic-hydrator.ts
 │
 └── schema/            # Schema definitions
-    ├── malloy-view.ts
+    ├── view.ts
     └── dashboard.ts
 ```
 
