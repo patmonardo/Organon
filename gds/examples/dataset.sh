@@ -15,9 +15,12 @@ case "$group" in
 esac
 
 cd "$(dirname "$0")/../.."
+if [[ "$group" != bf ]]; then
+  exec > "gds/examples/dataset_${group}.txt"
+fi
 for f in gds/examples/dataset_${group}_*.rs; do
   name=${f##*/}
   name=${name%.rs}
   echo "$name:"
   cargo run -p gds --example "$name"
-done | tee > "gds/examples/dataset_${group}.txt" 2>&1
+done

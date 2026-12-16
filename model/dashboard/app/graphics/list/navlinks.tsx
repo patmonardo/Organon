@@ -8,6 +8,8 @@ import {
   RectangleStackIcon,
   IdentificationIcon,
   HomeIcon,
+  TableCellsIcon,
+  BookOpenIcon,
   DocumentDuplicateIcon,
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
@@ -18,8 +20,10 @@ import clsx from 'clsx';
 // Depending on the size of the application, this would be stored in a database.
 const links = [
   { name: 'Home', href: '/dashboard', icon: HomeIcon },
+  { name: 'Doctrine', href: '/doctrine', icon: BookOpenIcon },
   { name: 'Jobs', href: '/jobs', icon: QueueListIcon },
   { name: 'Algorithms', href: '/algorithms', icon: ShareIcon },
+  { name: 'BaseFrame', href: '/baseframe', icon: TableCellsIcon },
   { name: 'Forms', href: '/forms', icon: RectangleStackIcon },
   {
     name: 'Invoices',

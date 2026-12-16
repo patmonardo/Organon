@@ -1,0 +1,145 @@
+{
+  "walks": {
+    "nodes": [
+      {
+        "id": "t1",
+        "label": "Token",
+        "form": "runs"
+      },
+      {
+        "id": "t2",
+        "label": "Token",
+        "form": "ran"
+      },
+      {
+        "id": "run",
+        "label": "Lemma",
+        "form": "run"
+      }
+    ],
+    "links": [
+      {
+        "id": "a",
+        "source": "t1",
+        "target": "run",
+        "kind": "HAS_LEMMA"
+      },
+      {
+        "id": "b",
+        "source": "t1",
+        "target": "run",
+        "kind": "HAS_LEMMA"
+      },
+      {
+        "id": "c",
+        "source": "t2",
+        "target": "run",
+        "kind": "HAS_LEMMA"
+      }
+    ],
+    "rows": [
+      {
+        "token": "t1",
+        "first": "a",
+        "lemma": "run",
+        "second": "b"
+      },
+      {
+        "token": "t1",
+        "first": "b",
+        "lemma": "run",
+        "second": "a"
+      }
+    ],
+    "plan": {
+      "authored": "SELECT [col(\"token\"), col(\"first\"), col(\"lemma\"), col(\"second\")]\n  SELECT [col(\"__fq_return_0\").alias(\"token\"), col(\"__fq_return_1\").alias(\"first\"), col(\"__fq_return_2\").alias(\"lemma\"), col(\"__fq_return_3\").alias(\"second\"), col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_provenance_3\"), col(\"__fq_provenance_4\"), col(\"__fq_provenance_5\"), col(\"__fq_provenance_6\"), col(\"__fq_provenance_7\"), col(\"__fq_provenance_8\"), col(\"__fq_provenance_9\"), col(\"__fq_provenance_10\"), col(\"__fq_provenance_11\"), col(\"__fq_provenance_12\"), col(\"__fq_provenance_13\")]\n     WITH_COLUMNS:\n     [col(\"n0_id\").alias(\"__fq_return_0\"), col(\"l0_id\").alias(\"__fq_return_1\"), col(\"n1_id\").alias(\"__fq_return_2\"), col(\"l1_id\").alias(\"__fq_return_3\")] \n       WITH_COLUMNS:\n       [col(\"n0_id\").alias(\"__fq_provenance_0\"), col(\"n0_label\").alias(\"__fq_provenance_1\"), col(\"n0_form\").alias(\"__fq_provenance_2\"), col(\"n1_id\").alias(\"__fq_provenance_3\"), col(\"n1_label\").alias(\"__fq_provenance_4\"), col(\"n1_form\").alias(\"__fq_provenance_5\"), col(\"l0_id\").alias(\"__fq_provenance_6\"), col(\"l0_source\").alias(\"__fq_provenance_7\"), col(\"l0_target\").alias(\"__fq_provenance_8\"), col(\"l0_kind\").alias(\"__fq_provenance_9\"), col(\"l1_id\").alias(\"__fq_provenance_10\"), col(\"l1_source\").alias(\"__fq_provenance_11\"), col(\"l1_target\").alias(\"__fq_provenance_12\"), col(\"l1_kind\").alias(\"__fq_provenance_13\")] \n        FILTER [(col(\"n0_id\")) == (col(\"n2_id\"))]\n        FROM\n          FILTER [([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]\n          FROM\n            INNER JOIN:\n            LEFT PLAN ON: [col(\"l1_source\")]\n              INNER JOIN:\n              LEFT PLAN ON: [col(\"n1_id\")]\n                INNER JOIN:\n                LEFT PLAN ON: [col(\"l0_target\")]\n                  INNER JOIN:\n                  LEFT PLAN ON: [col(\"n0_id\")]\n                    SELECT [col(\"id\").alias(\"n0_id\"), col(\"label\").alias(\"n0_label\"), col(\"form\").alias(\"n0_form\")]\n                      FILTER [(col(\"form\")) ==v (\"runs\")]\n                      FROM\n                        FILTER [(col(\"label\")) == (\"Token\")]\n                        FROM\n                          FILTER [(col(\"id\")) ==v (\"t1\")]\n                          FROM\n                            DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n                  RIGHT PLAN ON: [col(\"l0_source\")]\n                    SELECT [col(\"id\").alias(\"l0_id\"), col(\"source\").alias(\"l0_source\"), col(\"target\").alias(\"l0_target\"), col(\"kind\").alias(\"l0_kind\")]\n                      FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                      FROM\n                        DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n                  END INNER JOIN\n                RIGHT PLAN ON: [col(\"n1_id\")]\n                  SELECT [col(\"id\").alias(\"n1_id\"), col(\"label\").alias(\"n1_label\"), col(\"form\").alias(\"n1_form\")]\n                    FILTER [(col(\"label\")) == (\"Lemma\")]\n                    FROM\n                      DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n                END INNER JOIN\n              RIGHT PLAN ON: [col(\"l1_target\")]\n                SELECT [col(\"id\").alias(\"l1_id\"), col(\"source\").alias(\"l1_source\"), col(\"target\").alias(\"l1_target\"), col(\"kind\").alias(\"l1_kind\")]\n                  FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                  FROM\n                    DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n              END INNER JOIN\n            RIGHT PLAN ON: [col(\"n2_id\")]\n              SELECT [col(\"id\").alias(\"n2_id\"), col(\"label\").alias(\"n2_label\"), col(\"form\").alias(\"n2_form\")]\n                DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n            END INNER JOIN",
+      "optimized": "SELECT [col(\"__fq_return_0\").alias(\"token\"), col(\"__fq_return_1\").alias(\"first\"), col(\"__fq_return_2\").alias(\"lemma\"), col(\"__fq_return_3\").alias(\"second\")]\n   WITH_COLUMNS:\n   [col(\"n0_id\").alias(\"__fq_return_0\"), col(\"l0_id\").alias(\"__fq_return_1\"), col(\"n1_id\").alias(\"__fq_return_2\"), col(\"l1_id\").alias(\"__fq_return_3\")] \n    simple π 7/7 [\"n0_id\", \"l0_id\", \"n1_id\", ... 4 other columns]\n      INNER JOIN:\n      LEFT PLAN ON: [col(\"l1_source\")]\n        FILTER [([([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]) & ([(col(\"n0_id\")) == (col(\"l1_source\"))])]\n        FROM\n          INNER JOIN:\n          LEFT PLAN ON: [col(\"n1_id\")]\n            simple π 4/4 [\"n0_id\", \"l0_id\", \"l0_kind\", ... 1 other column]\n              INNER JOIN:\n              LEFT PLAN ON: [col(\"l0_target\")]\n                INNER JOIN:\n                LEFT PLAN ON: [col(\"n0_id\")]\n                  SELECT [col(\"id\").alias(\"n0_id\")]\n                    FILTER [([([(col(\"id\")) ==v (\"t1\")]) & ([(col(\"form\")) ==v (\"runs\")])]) & ([(col(\"label\")) == (\"Token\")])]\n                    FROM\n                      DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"form\", \"label\"] 3/3 COLUMNS\n                RIGHT PLAN ON: [col(\"l0_source\")]\n                  SELECT [col(\"id\").alias(\"l0_id\"), col(\"source\").alias(\"l0_source\"), col(\"target\").alias(\"l0_target\"), col(\"kind\").alias(\"l0_kind\")]\n                    CACHE[id: 06cc1989-1910-4855-a6af-58c315f59fd4]\n                      FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                      FROM\n                        DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n                END INNER JOIN\n              RIGHT PLAN ON: [col(\"n1_id\")]\n                SELECT [col(\"id\").alias(\"n1_id\")]\n                  FILTER [(col(\"label\")) == (\"Lemma\")]\n                  FROM\n                    DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"label\"] 2/3 COLUMNS\n              END INNER JOIN\n          RIGHT PLAN ON: [col(\"l1_target\")]\n            SELECT [col(\"id\").alias(\"l1_id\"), col(\"source\").alias(\"l1_source\"), col(\"target\").alias(\"l1_target\"), col(\"kind\").alias(\"l1_kind\")]\n              CACHE[id: 06cc1989-1910-4855-a6af-58c315f59fd4]\n                FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                FROM\n                  DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n          END INNER JOIN\n      RIGHT PLAN ON: [col(\"n2_id\")]\n        SELECT [col(\"id\").alias(\"n2_id\")]\n          DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\"] 1/3 COLUMNS\n      END INNER JOIN",
+      "result": "eefc5f4a9a21a656b8b9c20fb73f504c946fc313f2abb2f24dc01a250c1da4a2",
+      "replay": "eefc5f4a9a21a656b8b9c20fb73f504c946fc313f2abb2f24dc01a250c1da4a2"
+    }
+  },
+  "surprisal": {
+    "tokens": [
+      {
+        "id": "t1",
+        "word": "birds"
+      },
+      {
+        "id": "t2",
+        "word": "sing"
+      },
+      {
+        "id": "t3",
+        "word": "birds"
+      },
+      {
+        "id": "t4",
+        "word": "fly"
+      },
+      {
+        "id": "t5",
+        "word": "birds"
+      },
+      {
+        "id": "t6",
+        "word": "sing"
+      },
+      {
+        "id": "t7",
+        "word": "birds"
+      },
+      {
+        "id": "t8",
+        "word": "rest"
+      }
+    ],
+    "rows": [
+      {
+        "word": "birds",
+        "count": 4,
+        "probability": 0.5,
+        "bits": 1.0,
+        "ids": [
+          "t1",
+          "t3",
+          "t5",
+          "t7"
+        ]
+      },
+      {
+        "word": "sing",
+        "count": 2,
+        "probability": 0.25,
+        "bits": 2.0,
+        "ids": [
+          "t2",
+          "t6"
+        ]
+      },
+      {
+        "word": "fly",
+        "count": 1,
+        "probability": 0.125,
+        "bits": 3.0,
+        "ids": [
+          "t4"
+        ]
+      },
+      {
+        "word": "rest",
+        "count": 1,
+        "probability": 0.125,
+        "bits": 3.0,
+        "ids": [
+          "t8"
+        ]
+      }
+    ],
+    "plan": {
+      "authored": "SELECT [col(\"word\"), col(\"n\"), col(\"p\"), col(\"bits\")]\n  SELECT [col(\"__fq_return_0\").alias(\"word\"), col(\"__fq_return_1\").alias(\"n\"), col(\"__fq_return_2\").alias(\"p\"), col(\"__fq_return_3\").alias(\"bits\"), col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_input_3\"), col(\"__fq_input_4\"), col(\"__fq_input_5\")]\n     WITH_COLUMNS:\n     [col(\"__fq_with_0\").alias(\"__fq_return_0\"), col(\"__fq_with_1\").alias(\"__fq_return_1\"), col(\"__fq_with_2\").alias(\"__fq_return_2\"), [([([(col(\"__fq_with_2\").log([dyn float: 2.718281828459045]).negate()) rust_div (2.0.log([dyn float: 2.718281828459045]))]) * (1000.0)].round()) rust_div (1000.0)].alias(\"__fq_return_3\")] \n       WITH_COLUMNS:\n       [[(col(\"__fq_with_1\").cast(Float64)) rust_div (8.0)].alias(\"__fq_with_2\")] \n        SELECT [col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_input_3\"), col(\"word\").alias(\"__fq_with_0\"), col(\"word\").alias(\"__fq_input_4\"), col(\"n\").alias(\"__fq_with_1\"), col(\"n\").alias(\"__fq_input_5\")]\n          AGGREGATE[maintain_order: true]\n            [col(\"n\").count(), col(\"__fq_provenance_0\").implode(), col(\"__fq_provenance_1\").implode(), col(\"__fq_provenance_2\").implode(), col(\"n\").implode().alias(\"__fq_input_3\")] BY [col(\"word\")]\n            FROM\n             WITH_COLUMNS:\n             [col(\"n0_word\").alias(\"word\"), col(\"n0_word\").alias(\"n\")] \n               WITH_COLUMNS:\n               [col(\"n0_id\").alias(\"__fq_provenance_0\"), col(\"n0_label\").alias(\"__fq_provenance_1\"), col(\"n0_word\").alias(\"__fq_provenance_2\")] \n                SELECT [col(\"id\").alias(\"n0_id\"), col(\"label\").alias(\"n0_label\"), col(\"word\").alias(\"n0_word\")]\n                  FILTER [(col(\"label\")) == (\"Token\")]\n                  FROM\n                    DF [\"id\", \"label\", \"word\"]; PROJECT */3 COLUMNS",
+      "optimized": "SELECT [col(\"__fq_return_0\").alias(\"word\"), col(\"__fq_return_1\").alias(\"n\"), col(\"__fq_return_2\").alias(\"p\"), col(\"__fq_return_3\").alias(\"bits\")]\n   WITH_COLUMNS:\n   [col(\"__fq_with_2\").alias(\"__fq_return_2\"), [([([(col(\"__fq_with_2\").log([dyn float: 2.718281828459045]).negate()) rust_div (2.0.log([dyn float: 2.718281828459045]))]) * (1000.0)].round()) rust_div (1000.0)].alias(\"__fq_return_3\")] \n     WITH_COLUMNS:\n     [[(col(\"__fq_with_1\").cast(Float64)) rust_div (8.0)].alias(\"__fq_with_2\"), col(\"__fq_with_0\").alias(\"__fq_return_0\"), col(\"__fq_with_1\").alias(\"__fq_return_1\")] \n      SELECT [col(\"word\").alias(\"__fq_with_0\"), col(\"n\").alias(\"__fq_with_1\")]\n        AGGREGATE[maintain_order: true]\n          [col(\"n\").count()] BY [col(\"word\")]\n          FROM\n           WITH_COLUMNS:\n           [col(\"n0_word\").alias(\"word\"), col(\"n0_word\").alias(\"n\")] \n            SELECT [col(\"word\").alias(\"n0_word\")]\n              FILTER [(col(\"label\")) == (\"Token\")]\n              FROM\n                DF [\"id\", \"label\", \"word\"]; PROJECT[\"word\", \"label\"] 2/3 COLUMNS",
+      "result": "54513cf97b90b947a2dc99bfb0dc698689a867df2122b18d18f6940766a29811",
+      "replay": "54513cf97b90b947a2dc99bfb0dc698689a867df2122b18d18f6940766a29811"
+    }
+  }
+}

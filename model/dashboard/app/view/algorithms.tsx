@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import clsx from 'clsx';
 import {
   ArrowPathIcon, ArrowUpIcon, ArrowDownIcon, CodeBracketIcon, PlayIcon, PlusIcon, XMarkIcon,
@@ -108,13 +109,16 @@ function PipelineEditor({ steps, options, change, pipeline }: {
   </>;
 }
 
-export function AlgorithmsView({ catalog, unavailable }: { catalog?: Catalog; unavailable?: boolean }) {
+export function AlgorithmsView({ catalog, unavailable, initialPipeline }: {
+  catalog?: Catalog; unavailable?: boolean; initialPipeline?: Step[];
+}) {
   const options = catalog?.algorithms ?? exampleAlgorithms;
   const rank = options.find(a => a.name === 'pagerank') ?? options[0];
   const next = options.find(a => a.name === 'wcc' && a !== rank) ?? options.find(a => a !== rank);
-  const [pipeline, setPipeline] = useState(false);
+  const supported = initialPipeline?.every(step => options.some(a => a.name === step.name && a.modes.includes(step.mode)));
+  const [pipeline, setPipeline] = useState(!!supported);
   const [directSteps, setDirectSteps] = useState(() => [makeStep(rank)]);
-  const [pipelineSteps, setPipelineSteps] = useState(() => [
+  const [pipelineSteps, setPipelineSteps] = useState(() => supported && initialPipeline ? initialPipeline : [
     makeStep(rank, rank.modes.includes('mutate') ? 'mutate' : undefined),
     ...(next ? [makeStep(next)] : []),
   ]);
@@ -175,7 +179,8 @@ export function AlgorithmsView({ catalog, unavailable }: { catalog?: Catalog; un
         <h1 className="text-2xl font-semibold tracking-tight">Algorithms</h1>
         <p className="mt-1 text-sm text-slate-600">Run a graph algorithm or build a pipeline.</p>
       </div>
-      <div className="flex items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <Link className="text-blue-700 hover:underline" href={'/doctrine/shell?component=' + steps[0].name}>Shell manual</Link>
         <span className={clsx('rounded-full px-3 py-1 text-xs font-medium', catalog ? 'bg-teal-50 text-teal-800' : 'bg-slate-100')}>
           {catalog ? 'Live · ' + options.length + ' algorithms' : 'Recorded example'}
         </span>
@@ -183,6 +188,9 @@ export function AlgorithmsView({ catalog, unavailable }: { catalog?: Catalog; un
           onClick={() => window.location.reload()}><ArrowPathIcon className="size-4" />Refresh</button>
       </div>
     </header>
+    {initialPipeline && !supported && <p role="alert" className="text-sm text-amber-800">
+      The current catalog cannot run the referral pipeline. Choose an available algorithm below.
+    </p>}
     {!catalog && <p className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-950">
       {unavailable ? 'Application Server unavailable. Check its port and token, then refresh.' :
         <>For live runs, start the Dashboard from the workspace root with <code>pnpm --filter dashboard-v4 workbench</code>.</>}

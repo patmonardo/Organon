@@ -11,7 +11,7 @@ of the platform.
 
 1. [FOUNDING-CHARTER.md](FOUNDING-CHARTER.md) — Why the Doctrine exists and what it replaces
 2. [PRINCIPLE-FOUNDATION.md](PRINCIPLE-FOUNDATION.md) — The high principle in one page
-3. [WORKBENCH.md](WORKBENCH.md) — Runnable researcher path (notebook-like, fixture-backed)
+3. [WORKBENCH.md](WORKBENCH.md) — [Shell manual](WORKBENCH.md#shell-manual) and [BaseFrame collection](WORKBENCH.md#the-baseframe-collection)
 4. [METHOD-HIERARCHY.md](METHOD-HIERARCHY.md) — Canonical Doctrine -> References -> Exemplars -> Examples -> Fixtures hierarchy
 5. [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md) — Server-side app direction for the Workbench
 
@@ -143,11 +143,11 @@ that shows what a stage of the arc teaches.
 
 17. **[017-streaming-dataset-procedure.md](EXEMPLARS/dataset/017-streaming-dataset-procedure.md)**
     File: `gds/examples/dataset_bf_streaming_procedure.rs`
-    Teaches: Streaming Dataset as Procedure and Process emission.
+    Follow the same ten observations across two different batch partitions.
 
 18. **[018-streaming-lazy-deferred.md](EXEMPLARS/dataset/018-streaming-lazy-deferred.md)**
     File: `gds/examples/dataset_bf_streaming_lazy.rs`
-    Teaches: Lazy streaming as deferred Procedure collection.
+    Follow an empty first batch through a lazy filter and recover the five later matches.
 
 19. **[019-expr-basic-judgment-grammar.md](EXEMPLARS/dataframe/019-expr-basic-judgment-grammar.md)**
     File: `gds/examples/dataframe_expr_basic.rs`
@@ -213,6 +213,14 @@ that shows what a stage of the arc teaches.
     File: `gds/examples/proc_pathfinding_procedure.rs`
     Teaches: BFS and DFS as the first Pathfinding workbook pair: frontier-level traversal and branch-first traversal.
 
+### Oculus and Dataset Analysis
+
+34. **[What counts as an observation in BaseFrame?](EXEMPLARS/dataset/034-baseframe-gql.md)**
+    Follow Token and Lemma identities through a GQL match, then trace unigram surprisal to the occurrences behind each count.
+
+35. **[Which examples still need a lesson?](EXEMPLARS/dataset/035-doctrine-dataset.md)**
+    Run a BaseFrame query over the [Doctrine Dataset](DATASET/baseframe.json) and trace each result to its source entry.
+
 ---
 
 ## The References
@@ -245,6 +253,7 @@ References are organized by topic, not by project.
 ### Dataset
 
 - [core-concepts.md](REFERENCES/dataset/core-concepts.md) — Dataset, DataFrame, Mark, Feature, Pipeline, Compilation, Artifact
+- [BaseFrame](REFERENCES/dataset/baseframe.md) — Node, Link and Path in graph matching, Polars execution and replay
 - [namespace-invariants.md](REFERENCES/dataset/namespace-invariants.md) — Canonical nine-moment module homes and shim policy
 - [corpus-structures.md](REFERENCES/dataset/corpus-structures.md) — Documents, spans, annotations, and source identity
 - [io-and-readers.md](REFERENCES/dataset/io-and-readers.md) — Source loading discipline

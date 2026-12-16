@@ -1,22 +1,87 @@
 # Doctrine Workbench
 
-Purpose: turn Doctrine into a runnable learning surface for researchers.
+## Shell manual
 
-This module already has canonical exposition (`EXEMPLARS/` and `REFERENCES/`).
-The workbench adds executable movement so the doctrine can be studied as a
-topic map of software design, not only as static text.
+Open [Doctrine → Shell manual](http://127.0.0.1:3000/doctrine/shell) or use
+the following commands from the Organon root. Start with `cluster` to see
+one Component supply the next one's input.
 
-There are now two workbench surfaces:
+```bash
+bash gds/Doctrine/workbench.sh man
+bash gds/Doctrine/workbench.sh man fastrp
+bash gds/Doctrine/workbench.sh run cluster
+```
 
-- `gds/Doctrine/workbench.sh` for Doctrine-first curricular paths
-- `cargo run -p gds --bin workbench_cli -- ...` for unified domain-level workbench access
-- `cargo run -p gds --bin og_cli -- ...` as the emerging single Organon/OG entry surface
+The **synopsis** shows a Component name, mode and settings. Use the **example**
+to run the whole pipeline with its graph and dependencies. These commands
+build only the selected Cargo example. With `DOCTRINE_WORKBENCH_BUILD=0`
+they reuse the debug binary in `CARGO_TARGET_DIR` or `target`.
 
-The deeper architectural reading is now explicit: Workbench is becoming the **OG Script Extension Framework**.
-Subsystem and module developers define workbench modules, and `og_cli` becomes the single entry
-surface that discovers and runs them.
+| Invocation | What to inspect |
+| --- | --- |
+| `run cluster` | [FastRP → K-Means](../examples/shell_successor_graph.rs) reads its calls from Doctrine. The working graph gains an embedding. The original stays unchanged. |
+| `run classify` | [Train → predict](../examples/taskframe_shell_analytic_pipeline.rs) shows why TaskFrame trains first even when the Form asks for prediction first. |
+| `run oculus` | [Document judgments](../examples/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
+| [Open in Algorithms](http://127.0.0.1:3000/algorithms?pipeline=referrals) | Inspect PageRank → WCC on five synthetic contacts. Live use requires an explicit preview and run. Offline you see the recording. |
 
-## Core Claim
+The [Agent context](http://127.0.0.1:3000/doctrine/shell/context) and manual
+share the [worked calls](DATASET/shell.json), [short descriptions](DATASET/shell-index.json)
+and [recorded registry](../fixtures/collections/shell/shell_components.json).
+The registry tells you which modes the Rust Shell declares. An Oculus call
+also requires a plugin supporting that operation in the current session.
+
+When the registry changes, review the descriptions, regenerate its recording
+with `cargo run --locked -p gds --example shell_components -- --record`, then
+run `cargo test --locked -p gds --example shell_components`. The test compares
+the recording with the Kernel and checks guide modes and algorithm settings.
+Run the examples to check their graph, model and plugin bindings.
+
+## The BaseFrame collection
+
+Open [Doctrine](http://127.0.0.1:3000/doctrine) in the [Organon Dashboard](../../model/dashboard/README.md).
+Begin with a question. **Lessons** pairs a Principle with Rust source and
+recorded evidence. **Needs a lesson** shows the remaining examples.
+The reading list preserves selection order in this browser. Exporting it
+gives you a small JSON selection to share or review.
+
+The [Doctrine Dataset](DATASET/baseframe.json) supplies the order, topic and
+question for each `dataset_bf_*` example. [Exemplar 035](EXEMPLARS/dataset/035-doctrine-dataset.md)
+uses BaseFrame to query this very catalog. The [Agent view](http://127.0.0.1:3000/doctrine/context)
+provides the catalog and the recorded review positions. Its `current` flag
+compares only the pending examples, their positions and the catalog size.
+
+### Curate a lesson
+
+1. Choose one question. Keep its Cargo example name stable.
+2. Write a short exemplar in [EXEMPLARS/dataset](EXEMPLARS/dataset) with a
+   `## Principle` paragraph. Link to the example and the observation that
+   would let a reader challenge its conclusion.
+3. Use the [fixture writer](../examples/support/doctrine_fixture.rs) and
+   run the example with `-- --record`. Inspect the resulting JSON in
+   [the BaseFrame collection](../fixtures/collections/dataset/baseframe).
+4. Add the exemplar filename to its catalog row and index the reading in
+   [Doctrine](INDEX.md). Regenerate the review and run the Dashboard tests
+   from the Organon root.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_framing_curation -- --record
+pnpm --filter dashboard-v4 test
+```
+
+The Dashboard reads checked-in files at build time. Restart development
+or rebuild after changing the collection. No browser action executes Cargo.
+The [archive](ARCHIVE/baseframe/README.md) preserves the earlier recordings.
+
+## Terminal workbenches
+
+List the Rust Dataset tracks, or run one BaseFrame study directly.
+
+```sh
+cargo run --locked -p gds --features workbench --bin workbench -- dataset list
+cargo run --locked -p gds --example dataset_bf_streaming_lazy
+```
+
+## Shell curriculum
 
 The canonical mediation path is:
 
@@ -49,25 +114,6 @@ bash gds/Doctrine/workbench.sh cheap-shell
 bash gds/Doctrine/workbench.sh cheap-example shell_compute_protocol
 ```
 
-Unified workbench CLI:
-
-```bash
-cargo run -p gds --bin workbench_cli -- domains
-cargo run -p gds --bin workbench_cli -- list shell
-cargo run -p gds --bin workbench_cli -- run shell shell-compute-protocol
-cargo run -p gds --bin workbench_cli -- run dataframe 1,3-4
-cargo run -p gds --bin workbench_cli -- list ml-nlp
-```
-
-OG CLI alias:
-
-```bash
-cargo run -p gds --bin og_cli -- domains
-cargo run -p gds --bin og_cli -- modules
-cargo run -p gds --bin og_cli -- list shell
-cargo run -p gds --bin og_cli -- run shell shell-compute-protocol
-```
-
 Mode intent:
 
 - `quick`: short onboarding arc (DataFrame -> Dataset middle -> Shell control)
@@ -81,14 +127,6 @@ Mode intent:
 - `cheap-mediation`: built-in low-cost version of `mediation`
 - `cheap-shell`: built-in low-cost version of `shell`
 - `cheap-example <name>`: built-in low-cost single-example run
-
-Unified CLI intent:
-
-- collapse scattered bin entrypoints into one workbench surface
-- unify example-backed domains: `dataframe`, `dataset`, `shell`, `eval`, `task`
-- retain command-backed domains: `ml-models`, `ml-nlp`, `tsjson`
-- let `og_cli` become the named single-entry surface as Doctrine matures into the Rational Agent IDE app
-- treat workbench modules as the extension units for IDE mode
 
 Each run also emits a session map artifact:
 
@@ -119,7 +157,7 @@ For the broader operating method under monthly budget pressure:
 
 ## Reading Contract
 
-Treat generated fixtures as curricular evidence:
+The numbered recordings in the Shell track follow this convention.
 
 1. `00-*` files: immediate scene and frame seeding
 2. `01-*` files: shell plan and program feature commitments
@@ -153,9 +191,6 @@ examples and persisted fixtures.
 
 ## Server-Side Direction
 
-The CLI workbench is the current execution surface. The target form is a server-side
-application that exposes tracks, run state, and artifact/topic-map APIs.
-
-Architecture and rollout notes:
-
-- [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md)
+The Dashboard reads the Shell manual, BaseFrame collection and recorded
+evidence. The broader server proposal covers track execution, run state
+and artifact APIs in [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md).

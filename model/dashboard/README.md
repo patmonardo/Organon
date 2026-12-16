@@ -66,13 +66,52 @@ Without a connection, the page displays labeled recordings and disables executio
 
 ## Doctrine and Workbench
 
-Open **Doctrine** in Forms or Jobs for a reading from the [Kernel references](../../gds/Doctrine/REFERENCES), a Workbench exercise and the recorded output of its Rust example. The Dashboard reads these sources at build time. The panel keeps the teaching example separate from your own records and live jobs.
+Open the [Shell manual](http://127.0.0.1:3000/doctrine/shell) to search
+Components by task, name or mode. Choose a pipeline, then select a step to
+read its settings. The [terminal commands](../../gds/Doctrine/WORKBENCH.md#shell-manual)
+run from the Organon root. **Rank contact referrals** opens the sample
+pipeline in Algorithms. Opening it starts no job.
 
-## Inspect a Form evaluation
+Open [Doctrine](http://127.0.0.1:3000/doctrine) for the BaseFrame collection.
+Search by question, topic or Rust example. Select **Needs a lesson** to
+review examples that have no paired exemplar. Save questions to a browser-local
+reading list and export the selection as JSON. The [Agent context](http://127.0.0.1:3000/doctrine/context)
+reports the shared catalog and recorded review independently of personal bookmarks.
 
-Open [Forms](http://127.0.0.1:3000/forms) to inspect the [recorded PageRank response](../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json) from the Kernel. The page places the PureForm principle alongside its effect through the selected ApplicationForm. Choose a projection when several are present. The monadic evaluation, task outcome, organic unity and return judgment come from separate fields in the response.
+See [Curate a lesson](../../gds/Doctrine/WORKBENCH.md#curate-a-lesson)
+for the publishing and verification steps.
 
-**Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) serves the original example by default. Forms runs without a database or an active daemon.
+Open **Doctrine** in BaseFrame, Forms or Jobs for a reading from the [Kernel references](../../gds/Doctrine/REFERENCES), a Workbench exercise and the recorded output of its Rust example. The Dashboard reads these sources at build time. The panel keeps the teaching example separate from your own records and live jobs.
+
+## BaseFrame Manager
+
+Open [BaseFrame](http://127.0.0.1:3000/baseframe) with the Dashboard running.
+This page works without PostgreSQL or a daemon. Its two studies come from
+[Exemplar 034](../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
+
+- **Token and Lemma** highlights the two Links of a selected walk back to the same Token.
+- **Unigram surprisal** connects each word's information content to the Tokens that supplied its count.
+
+**GQL notation** displays the two queries as written in Doctrine. The page
+reads the [Rust recording](../../gds/fixtures/collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json)
+for the results, bindings, authored and optimized Polars plans and replay
+fingerprints. **Agent context** serves the same study and selected row as
+[JSON](http://127.0.0.1:3000/baseframe/context?study=surprisal&row=1).
+
+To refresh the recording, run the following from the Organon root and restart
+the Dashboard. Polars can change cache IDs and predicate order between runs.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_path_gql_surprisal -- --record
+```
+
+## Form Manager
+
+Open [Forms](http://127.0.0.1:3000/forms) in the sidebar. The **Form Manager** page keeps the selected run available to its tools. It starts with the Kernel's [recorded PageRank response](../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json).
+
+The **Form Inspector** tool groups several widgets around that run. **GivenForm** shows the general specification (PureForm) alongside its application to a particular domain. If the run includes several applications, use **ApplicationForm** to switch between them. **Run evidence** shows whether the task ran successfully, whether the record is internally consistent (organic unity), and whether the Form received everything it required (return judgment).
+
+**Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) serves the original example by default. Form Manager runs without a database or an active daemon.
 
 ### Compare two Contact runs
 

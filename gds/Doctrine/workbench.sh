@@ -9,6 +9,8 @@ set -euo pipefail
 # - run a canonical mediation path anchored in TaskFrame reasoning
 #
 # Usage:
+#   bash gds/Doctrine/workbench.sh man [component]
+#   bash gds/Doctrine/workbench.sh run cluster|classify|oculus
 #   bash gds/Doctrine/workbench.sh quick
 #   bash gds/Doctrine/workbench.sh mediation
 #   bash gds/Doctrine/workbench.sh shell
@@ -143,7 +145,38 @@ Recommended low-cost example targets
 EOF
 }
 
+# Manual commands build only the requested example and leave the session map alone.
+run_manual_example() {
+  local example="$1"
+  shift
+  if [[ "$build_flag" == "0" ]]; then
+    exec "${CARGO_TARGET_DIR:-target}/debug/examples/$example" "$@"
+  fi
+  CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}" \
+    exec cargo run --quiet --locked -p gds --example "$example" -- "$@"
+}
+
 case "$mode" in
+  man)
+    if (( $# == 1 )); then
+      run_manual_example shell_components --list
+    elif (( $# == 2 )); then
+      run_manual_example shell_components --man "$target_example"
+    fi
+    echo "usage: bash gds/Doctrine/workbench.sh man [component]" >&2
+    exit 2
+    ;;
+  run)
+    if (( $# == 2 )); then
+      case "$target_example" in
+        cluster) run_manual_example shell_successor_graph ;;
+        classify) run_manual_example taskframe_shell_analytic_pipeline ;;
+        oculus) run_manual_example dataset_dsl_oculus --taskframe ;;
+      esac
+    fi
+    echo "usage: bash gds/Doctrine/workbench.sh run cluster|classify|oculus" >&2
+    exit 2
+    ;;
   quick)
     prepare_examples
     run_examples \
@@ -248,7 +281,7 @@ case "$mode" in
     ;;
   *)
     echo "Unknown mode: ${mode}" >&2
-    echo "Expected one of: quick | mediation | shell | full | map | list | example <name> | cheap | cheap-mediation | cheap-shell | cheap-example <name>" >&2
+    echo "Expected one of: man [component] | run <guide> | quick | mediation | shell | full | map | list | example <name> | cheap | cheap-mediation | cheap-shell | cheap-example <name>" >&2
     exit 1
     ;;
 esac

@@ -7,6 +7,12 @@
 //! including keys the spec would silently ignore.
 //!
 //! Run with `cargo run -p gds --example shell_components`.
+//! Add `-- --list`, `-- --man fastrp`, `-- --check` or `-- --record` for Doctrine.
+
+#[path = "support/shell_guide.rs"]
+mod shell_guide;
+#[path = "support/shell_manual.rs"]
+mod shell_manual;
 
 use std::sync::Arc;
 
@@ -16,6 +22,10 @@ use gds::types::graph_store::DefaultGraphStore;
 use gds::types::random::RandomGraphConfig;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if !args.is_empty() {
+        return shell_manual::manual(&args);
+    }
     let components = ShellComponent::all();
     let algorithms = components
         .iter()
@@ -63,4 +73,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("  {error}");
     }
     Ok(())
+}
+
+#[test]
+fn doctrine_matches_the_shell_registry() {
+    shell_manual::manual(&["--check".into()]).unwrap();
 }

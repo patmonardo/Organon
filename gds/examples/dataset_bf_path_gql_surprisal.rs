@@ -1,5 +1,9 @@
 //! Trace unigram surprisal back to the tokens contributing to each count.
 //! cargo run -p gds --example dataset_bf_path_gql_surprisal
+//! Append -- --record to refresh both Dashboard studies from Doctrine 034.
+#[path = "support/baseframe_recording.rs"]
+mod recording;
+
 use gds::collections::dataframe::{lit, pl::DataType};
 use gds::collections::dataset::base_frame::{
     compute::Runner,
@@ -20,7 +24,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     // Every row in this table is one observed token.
     let total = lit(tokens.row_count() as f64);
-    let graph = KnowledgeGraph::new(tokens, KnowledgeGraph::empty()?.links().clone())?;
+    let graph = KnowledgeGraph::new(tokens.clone(), KnowledgeGraph::empty()?.links().clone())?;
     let word = gql_col("t", "word");
     let counts = matching(node("t").with_label("Token"), []).with_aggregates(
         [ExpressionItem::new(word.clone(), "word")],
@@ -60,5 +64,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         base.path().collect()?.fingerprint(),
         base.node().fingerprint()
     );
+    if std::env::args().any(|arg| arg == "--record") {
+        recording::write(&runner, &tokens)?;
+    }
     Ok(())
 }

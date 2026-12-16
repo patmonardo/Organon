@@ -33,6 +33,11 @@ export function DoctrineHelp({ reading }: { reading: ReturnType<typeof doctrineR
             </blockquote>
             <p className="mt-2 font-mono text-xs text-slate-500">gds/Doctrine/REFERENCES/{reading.reference}</p>
           </section>
+          {reading.lesson && <section className="space-y-3 border-t pt-5">
+            <h3 className="font-semibold">{reading.lesson.title}</h3>
+            <p>{reading.lesson.principle}</p>
+            <p className="font-mono text-xs text-slate-500">gds/Doctrine/EXEMPLARS/{reading.lesson.path}</p>
+          </section>}
           <section className="space-y-3 border-t pt-5">
             <p className="text-xs font-medium uppercase tracking-wider text-blue-700">Workbench</p>
             <h3 className="text-base font-semibold">{reading.title}</h3>

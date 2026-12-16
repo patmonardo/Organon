@@ -8,11 +8,13 @@
 //!
 //! Run with `cargo run -p gds --example shell_successor_graph`.
 
+#[path = "support/shell_guide.rs"]
+mod shell_guide;
+
 use std::sync::Arc;
 
 use gds::algo::kmeans::KMeansResult;
-use gds::projection::eval::algorithm::ExecutionMode;
-use gds::shell::{ShellEvaluator, ShellPlan};
+use gds::shell::ShellEvaluator;
 use gds::types::graph_store::{DefaultGraphStore, GraphStore};
 use gds::types::random::{RandomGraphConfig, RandomRelationshipConfig};
 
@@ -24,17 +26,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..RandomGraphConfig::default()
     })?);
 
-    let plan = ShellPlan::new()
-        .call("fastrp", ExecutionMode::MutateNodeProperty)?
-        .with("mutateProperty", "embedding")
-        .with("embeddingDimension", 8)
-        .with("randomSeed", 7)
-        .finish()
-        .call("kmeans", ExecutionMode::Stream)?
-        .with("nodeProperty", "embedding")
-        .with("k", 3)
-        .with("randomSeed", 7)
-        .finish();
+    // The manual and the evaluator use the same ordered calls and settings.
+    let guide = shell_guide::guides()?
+        .into_iter()
+        .find(|g| g.id == "cluster")
+        .ok_or("missing cluster guide")?;
+    let plan = guide.plan()?;
+    println!("{}\n{}", guide.title, guide.input);
+    for step in &guide.calls {
+        println!("  {} · {}", step.name, step.purpose);
+    }
+    let [embed, cluster] = plan.calls() else {
+        return Err("cluster expects an embedding step followed by K-Means".into());
+    };
+    let property = embed
+        .config()
+        .get("mutateProperty")
+        .and_then(|v| v.as_str())
+        .ok_or("cluster requires a vector property")?;
+    if cluster
+        .config()
+        .get("nodeProperty")
+        .and_then(|v| v.as_str())
+        != Some(property)
+    {
+        return Err("K-Means must read the property written by FastRP".into());
+    }
+    println!("Expected output\n  {}", guide.output);
     let run = ShellEvaluator::new("successor-lesson").run(&plan, Arc::clone(&given))?;
 
     for call in &run.calls {
@@ -44,14 +62,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         println!("{} {} → {summary}", call.component, call.mode);
     }
-    assert!(run.graph.has_node_property("embedding"));
-    assert!(!given.has_node_property("embedding"));
-    println!("The run's graph has an embedding property; the given graph does not.");
+    assert!(run.graph.has_node_property(property));
+    assert!(!given.has_node_property(property));
+    println!("Only the working graph has the {property} property.");
 
-    let clusters: KMeansResult = run.calls[1].decode()?;
-    let mut sizes = [0usize; 3];
+    let clusters: KMeansResult = run.calls.last().ok_or("missing K-Means result")?.decode()?;
+    let mut sizes = vec![0usize; clusters.centers.len()];
     for community in &clusters.communities {
-        sizes[*community as usize] += 1;
+        *sizes
+            .get_mut(*community as usize)
+            .ok_or("unknown cluster ID")? += 1;
     }
     assert_eq!(sizes.iter().sum::<usize>(), given.node_count());
     println!(

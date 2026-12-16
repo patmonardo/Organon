@@ -1,0 +1,125 @@
+{
+  "examples": 34,
+  "review": [
+    {
+      "example": "dataset_bf_node_gql",
+      "sourceIndex": 4
+    },
+    {
+      "example": "dataset_bf_link_gql",
+      "sourceIndex": 5
+    },
+    {
+      "example": "dataset_bf_path_gql",
+      "sourceIndex": 6
+    },
+    {
+      "example": "dataset_bf_path_gql_graphs",
+      "sourceIndex": 7
+    },
+    {
+      "example": "dataset_bf_path_gql_correlated",
+      "sourceIndex": 8
+    },
+    {
+      "example": "dataset_bf_path_gql_dependent",
+      "sourceIndex": 9
+    },
+    {
+      "example": "dataset_bf_path_query",
+      "sourceIndex": 10
+    },
+    {
+      "example": "dataset_bf_path_gql_json",
+      "sourceIndex": 11
+    },
+    {
+      "example": "dataset_bf_path_gql_file",
+      "sourceIndex": 12
+    },
+    {
+      "example": "dataset_bf_path_gql_arguments",
+      "sourceIndex": 13
+    },
+    {
+      "example": "dataset_bf_path_gql_catalog",
+      "sourceIndex": 14
+    },
+    {
+      "example": "dataset_bf_path_gql_expressions",
+      "sourceIndex": 15
+    },
+    {
+      "example": "dataset_bf_path_gql_let",
+      "sourceIndex": 16
+    },
+    {
+      "example": "dataset_bf_path_gql_case",
+      "sourceIndex": 17
+    },
+    {
+      "example": "dataset_bf_path_gql_lists",
+      "sourceIndex": 18
+    },
+    {
+      "example": "dataset_bf_path_gql_collections",
+      "sourceIndex": 19
+    },
+    {
+      "example": "dataset_bf_path_gql_predicates",
+      "sourceIndex": 20
+    },
+    {
+      "example": "dataset_bf_path_gql_nested",
+      "sourceIndex": 21
+    },
+    {
+      "example": "dataset_bf_path_gql_scope",
+      "sourceIndex": 22
+    },
+    {
+      "example": "dataset_bf_path_gql_exists",
+      "sourceIndex": 23
+    },
+    {
+      "example": "dataset_bf_path_gql_spelling",
+      "sourceIndex": 24
+    },
+    {
+      "example": "dataset_bf_path_gql_unwind",
+      "sourceIndex": 25
+    },
+    {
+      "example": "dataset_bf_path_gql_distinct",
+      "sourceIndex": 26
+    },
+    {
+      "example": "dataset_bf_path_gql_groups",
+      "sourceIndex": 27
+    },
+    {
+      "example": "dataset_bf_path_gql_order",
+      "sourceIndex": 28
+    },
+    {
+      "example": "dataset_bf_parquet_rows",
+      "sourceIndex": 29
+    },
+    {
+      "example": "dataset_bf_node_link_properties",
+      "sourceIndex": 30
+    },
+    {
+      "example": "dataset_bf_node_gql_crud",
+      "sourceIndex": 31
+    },
+    {
+      "example": "dataset_bf_link_gql_crud",
+      "sourceIndex": 32
+    },
+    {
+      "example": "dataset_bf_path_gql_write_set",
+      "sourceIndex": 33
+    }
+  ]
+}

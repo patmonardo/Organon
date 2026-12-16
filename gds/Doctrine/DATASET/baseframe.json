@@ -1,0 +1,41 @@
+[
+  { "example": "dataset_bf_framing_curation", "topic": "Curation", "question": "Which BaseFrame examples still need a lesson?", "exemplar": "035-doctrine-dataset.md" },
+  { "example": "dataset_bf_path_gql_surprisal", "topic": "Language", "question": "What counts as an observation?", "exemplar": "034-baseframe-gql.md" },
+  { "example": "dataset_bf_streaming_procedure", "topic": "Execution", "question": "Can a Plan change batch boundaries without losing a row?", "exemplar": "017-streaming-dataset-procedure.md" },
+  { "example": "dataset_bf_streaming_lazy", "topic": "Execution", "question": "Does an empty batch end the stream?", "exemplar": "018-streaming-lazy-deferred.md" },
+
+  { "example": "dataset_bf_node_gql", "topic": "Graph", "question": "Which documents are published, and which properties should appear?" },
+  { "example": "dataset_bf_link_gql", "topic": "Graph", "question": "Can we read a reference in reverse without changing it?" },
+  { "example": "dataset_bf_path_gql", "topic": "Graph", "question": "Can we query a Pattern before walking it?" },
+  { "example": "dataset_bf_path_gql_graphs", "topic": "Graph", "question": "When do two identical local IDs name different Tokens?" },
+  { "example": "dataset_bf_path_gql_correlated", "topic": "Graph", "question": "Which sentences survive an optional match with no Token?" },
+  { "example": "dataset_bf_path_gql_dependent", "topic": "Graph", "question": "How does a binding constrain the next hop?" },
+  { "example": "dataset_bf_path_query", "topic": "Curation", "question": "Which references in a reading list qualify for review?" },
+
+  { "example": "dataset_bf_path_gql_json", "topic": "Sources", "question": "Which JSON row supplied each word occurrence?" },
+  { "example": "dataset_bf_path_gql_file", "topic": "Sources", "question": "What changes when the same query reads another corpus?" },
+  { "example": "dataset_bf_path_gql_arguments", "topic": "Sources", "question": "How do pattern properties select a source and its sentences?" },
+  { "example": "dataset_bf_path_gql_catalog", "topic": "Sources", "question": "Which catalog entry and source row supplied a concordance hit?" },
+
+  { "example": "dataset_bf_path_gql_expressions", "topic": "Expressions", "question": "Which values can we compute before returning a match?" },
+  { "example": "dataset_bf_path_gql_let", "topic": "Expressions", "question": "How does changing a frequency threshold change the answer?" },
+  { "example": "dataset_bf_path_gql_case", "topic": "Expressions", "question": "Which predicate selected the sentence label?" },
+  { "example": "dataset_bf_path_gql_lists", "topic": "Expressions", "question": "Can we trace a list of Tokens to its source cell?" },
+  { "example": "dataset_bf_path_gql_collections", "topic": "Expressions", "question": "Which Token occupies a particular position?" },
+  { "example": "dataset_bf_path_gql_predicates", "topic": "Expressions", "question": "How do four list predicates differ on the same Tokens?" },
+  { "example": "dataset_bf_path_gql_nested", "topic": "Expressions", "question": "Does every requested term occur in a sentence?" },
+
+  { "example": "dataset_bf_path_gql_scope", "topic": "Language", "question": "Which actions share a subject in this sentence?" },
+  { "example": "dataset_bf_path_gql_exists", "topic": "Language", "question": "Which sentences contain a Token with the lemma ‘sing’?" },
+  { "example": "dataset_bf_path_gql_spelling", "topic": "Language", "question": "Which original spelling supports each similarity score?" },
+  { "example": "dataset_bf_path_gql_unwind", "topic": "Language", "question": "Which positions in the sentences contributed to a word count?" },
+  { "example": "dataset_bf_path_gql_distinct", "topic": "Language", "question": "What happens to repeated occurrences after DISTINCT?" },
+  { "example": "dataset_bf_path_gql_groups", "topic": "Language", "question": "Which sentences contributed to a grouped count?" },
+  { "example": "dataset_bf_path_gql_order", "topic": "Language", "question": "Which sentences support a frequency on the second page?" },
+
+  { "example": "dataset_bf_parquet_rows", "topic": "Storage", "question": "Which rows and columns can we select before collection?" },
+  { "example": "dataset_bf_node_link_properties", "topic": "Storage", "question": "Which Node and Link properties survive reopening a Dataset?" },
+  { "example": "dataset_bf_node_gql_crud", "topic": "Storage", "question": "How does a stored Node change through its lifetime?" },
+  { "example": "dataset_bf_link_gql_crud", "topic": "Storage", "question": "Can we traverse a Link between two persisted Nodes?" },
+  { "example": "dataset_bf_path_gql_write_set", "topic": "Storage", "question": "Which graph changes can a query see after a write batch?" }
+]

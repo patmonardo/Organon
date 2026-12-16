@@ -5,6 +5,7 @@ import { runAlgorithm } from '@controller/algorithms';
 import { examples, type Catalog } from '@data/schema/algorithms';
 import recording from '@data/algorithm-examples.json';
 import { AlgorithmsView } from './algorithms';
+import { referralPipeline } from '@model/shell-manual';
 
 vi.mock('@controller/algorithms', () => ({ runAlgorithm: vi.fn() }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
@@ -25,7 +26,7 @@ it('shows the recorded examples without launching work', () => {
   expect(screen.getByText(sample.pipeline.job.jobId)).toBeTruthy();
   click('Pipeline IR');
   expect(screen.queryByRole('button', { name: 'Form IR' })).toBeNull();
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('link', { name: /Inspect job/ })).toBeNull();
   expect(runAlgorithm).not.toHaveBeenCalled();
 });
 
@@ -49,7 +50,7 @@ it('invalidates previews on edits and opens the exact job after execution', asyn
     result: { kind: 'evaluate', preview: sample.preview, pipeline: { ...sample.pipeline, ir } },
   });
   click('Run pipeline');
-  expect((await screen.findByRole('link')).getAttribute('href')).toBe('/jobs?job=' + sample.pipeline.job.jobId);
+  expect((await screen.findByRole('link', { name: /Inspect job/ })).getAttribute('href')).toBe('/jobs?job=' + sample.pipeline.job.jobId);
   click('Pipeline IR');
   click('Form IR');
   expect(JSON.parse(screen.getByLabelText('Form IR', { selector: 'pre' }).textContent!)).toEqual(ir);
@@ -90,4 +91,22 @@ it('inspects compiled Direct Compute and pipeline requests before submitting any
   click('Add step');
   expect(screen.queryByRole('button', { name: 'AppFrame' })).toBeNull();
   expect(runAlgorithm).toHaveBeenCalledTimes(1);
+});
+
+it('opens the Doctrine pipeline on the sample without starting work', () => {
+  const steps = referralPipeline();
+  expect(steps.map(({ name, mode }) => [name, mode])).toEqual(
+    sample.pipeline.job.calls.map(({ component, mode }) => [component, mode]));
+  render(<AlgorithmsView catalog={catalog} initialPipeline={steps} />);
+  expect(screen.getByRole('button', { name: 'Preview pipeline' })).toBeTruthy();
+  expect((screen.getByLabelText('Graph') as HTMLSelectElement).value).toBe('');
+  expect((screen.getByLabelText('Settings 1') as HTMLTextAreaElement).value).toBe(steps[0].settings);
+  expect(runAlgorithm).not.toHaveBeenCalled();
+});
+
+it('reports a missing referral mode before offering other algorithms', () => {
+  render(<AlgorithmsView catalog={{ ...catalog, algorithms: catalog.algorithms.slice(1) }} initialPipeline={referralPipeline()} />);
+  expect(screen.getByRole('alert').textContent).toContain('cannot run the referral pipeline');
+  expect(screen.queryByRole('button', { name: 'Preview pipeline' })).toBeNull();
+  expect(runAlgorithm).not.toHaveBeenCalled();
 });

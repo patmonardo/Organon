@@ -1,0 +1,524 @@
+[
+  {
+    "name": "all_shortest_paths",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "approx_max_kcut",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "articulation_points",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "astar",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "bellman_ford",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "betweenness",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "bfs",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "bridges",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "celf",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "closeness",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "conductance",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "dag_longest_path",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "degree_centrality",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate"
+    ]
+  },
+  {
+    "name": "delta_stepping",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "dfs",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "dijkstra",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "fastrp",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate"
+    ]
+  },
+  {
+    "name": "hashgnn",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "node2vec",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "harmonic",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate"
+    ]
+  },
+  {
+    "name": "hits",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate"
+    ]
+  },
+  {
+    "name": "index_inverse",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stats"
+    ]
+  },
+  {
+    "name": "indirect_exposure",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stats"
+    ]
+  },
+  {
+    "name": "k1coloring",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "kcore",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "kspanningtree",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "kmeans",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "label_propagation",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "leiden",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "louvain",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate",
+      "write"
+    ]
+  },
+  {
+    "name": "modularity",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "modularity_optimization",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "pagerank",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate"
+    ]
+  },
+  {
+    "name": "random_walk",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "scale_properties",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "scc",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate",
+      "write"
+    ]
+  },
+  {
+    "name": "filteredknn",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "filtered_node_similarity",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "knn",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "node_similarity",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "spanning_tree",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "write"
+    ]
+  },
+  {
+    "name": "steiner_tree",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "topological_sort",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "triangle",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats"
+    ]
+  },
+  {
+    "name": "to_undirected",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stats"
+    ]
+  },
+  {
+    "name": "collapse_path",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stats"
+    ]
+  },
+  {
+    "name": "wcc",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "stats",
+      "mutate",
+      "write"
+    ]
+  },
+  {
+    "name": "yens",
+    "kind": "algorithm",
+    "intension": null,
+    "modes": [
+      "stream",
+      "write"
+    ]
+  },
+  {
+    "name": "node_classification.train",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "train"
+    ]
+  },
+  {
+    "name": "node_classification.predict",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "stream",
+      "mutate"
+    ]
+  },
+  {
+    "name": "node_regression.train",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "train"
+    ]
+  },
+  {
+    "name": "node_regression.predict",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "stream",
+      "mutate"
+    ]
+  },
+  {
+    "name": "link_prediction.train",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "train"
+    ]
+  },
+  {
+    "name": "link_prediction.predict",
+    "kind": "pipeline",
+    "intension": "synthetic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "oculus.validate",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "oculus.compile",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "oculus.execute",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "oculus.materialize",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  }
+]

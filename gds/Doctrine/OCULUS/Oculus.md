@@ -110,6 +110,8 @@ BaseFrame asks:
 
 The empirical field can be presented through tables and graph sources. Path and Plan meet in the work of forming and realizing a determination: a MetaFrame Plan can explicitly continue a BaseFrame Path.
 
+The [BaseFrame reference](../REFERENCES/dataset/baseframe.md) follows Node, Link and Path from graph matching into Polars execution. [Exemplar 034](../EXEMPLARS/dataset/034-baseframe-gql.md) asks what counts as an observation when a single Token has several analyses, and why the answer matters for statistical language modeling.
+
 BaseFrame and MetaFrame are co-processes: BaseFrame articulates the field and its paths; MetaFrame articulates the Model, Features, and Plan through which the field is determined. Their reciprocity is a governing direction, not a claim that every return has already been automated.
 
 ### 2.4 MetaFrame

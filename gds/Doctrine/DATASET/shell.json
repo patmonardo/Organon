@@ -1,0 +1,107 @@
+[
+  {
+    "id": "cluster",
+    "title": "Cluster nodes by their links",
+    "input": "A seeded graph with 30 nodes. Each link contributes to the vectors that describe its endpoints.",
+    "output": "K-Means assigns all 30 nodes to three clusters. Check the cluster sizes and verify that only the working graph has an embedding.",
+    "calls": [
+      {
+        "name": "fastrp",
+        "purpose": "Turn each node’s neighborhood into a vector.",
+        "mode": "mutate",
+        "settings": { "mutateProperty": "embedding", "embeddingDimension": 8, "randomSeed": 7 },
+        "options": {
+          "mutateProperty": "Name the vector property on a copy of the graph.",
+          "embeddingDimension": "Choose how many numbers describe each node.",
+          "randomSeed": "Seed the projection so you can compare runs."
+        }
+      },
+      {
+        "name": "kmeans",
+        "purpose": "Group nodes with similar vectors.",
+        "mode": "stream",
+        "settings": { "nodeProperty": "embedding", "k": 3, "randomSeed": 7 },
+        "options": {
+          "nodeProperty": "Read the vector property created by FastRP. Both steps must use the same name.",
+          "k": "Set the number of clusters.",
+          "randomSeed": "Seed the choice of initial centers."
+        }
+      }
+    ]
+  },
+  {
+    "id": "referrals",
+    "title": "Rank contact referrals",
+    "input": "Five contacts and five directed referrals. Three people refer to Astra. Do they all belong to one connected group?",
+    "output": "PageRank adds rank to the working graph. WCC checks connectivity using links alone. Inspect the job for both calls, or use Direct Compute for individual scores.",
+    "calls": [
+      {
+        "name": "pagerank",
+        "purpose": "Score nodes by the referrals they receive.",
+        "mode": "mutate",
+        "settings": { "maxIterations": 50, "mutateProperty": "rank" },
+        "options": {
+          "maxIterations": "Limit the number of scoring rounds. The algorithm may converge earlier.",
+          "mutateProperty": "Keep each score on the working copy for subsequent steps."
+        }
+      },
+      {
+        "name": "wcc",
+        "purpose": "Find connected groups while ignoring link direction.",
+        "mode": "stream",
+        "settings": {},
+        "options": {}
+      }
+    ]
+  },
+  {
+    "id": "classify",
+    "title": "Predict node labels",
+    "input": "Two groups of 12 nodes with known labels. The Form asks for prediction first. TaskFrame schedules training first because prediction needs the model.",
+    "output": "Read the job ledger in execution order. Compare held-out accuracy with the 24 predictions returned for the whole graph. The model lives in the example’s session.",
+    "calls": [
+      {
+        "name": "node_classification.train",
+        "purpose": "Fit a classifier to labeled nodes.",
+        "mode": "train",
+        "settings": { "pipeline": "cluster-by-links", "modelName": "analytic-classifier", "targetProperty": "cluster", "metrics": ["ACCURACY"], "randomSeed": 42, "concurrency": 1 },
+        "options": {
+          "pipeline": "Select the registered FastRP and logistic regression recipe.",
+          "modelName": "Give the trained model a name the prediction step can request.",
+          "targetProperty": "Supply the observed class for each node.",
+          "metrics": "Evaluate predictions against held-out labels.",
+          "randomSeed": "Seed the training run.",
+          "concurrency": "Limit parallel work for this call."
+        }
+      },
+      {
+        "name": "node_classification.predict",
+        "purpose": "Use a trained classifier to predict a class for each node.",
+        "mode": "stream",
+        "settings": { "modelName": "analytic-classifier", "includePredictedProbabilities": true, "concurrency": 1 },
+        "options": {
+          "modelName": "Request the classifier from the training step.",
+          "includePredictedProbabilities": "Return class probabilities with the predicted label.",
+          "concurrency": "Limit parallel work for this call."
+        }
+      }
+    ]
+  },
+  {
+    "id": "oculus",
+    "title": "Analyze documents with Oculus",
+    "input": "The example binds a Corpus and a document workflow to the animals graph. The Shell can select only a workflow the host supplied.",
+    "output": "Inspect the document judgments and the saved Learning stage. Each run creates a fresh directory under the system temporary directory and prints its path.",
+    "calls": [
+      {
+        "name": "oculus.execute",
+        "purpose": "Run a bound Dataset workflow through TaskFrame.",
+        "mode": "stream",
+        "settings": { "workflow": "document-subsort" },
+        "options": {
+          "workflow": "Select the bound request by ID. This plugin supports execute only. An unknown ID or a different operation fails before execution."
+        }
+      }
+    ]
+  }
+]

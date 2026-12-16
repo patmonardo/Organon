@@ -1,9 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// A curated reading for each page. The two static pages resolve these paths
+// A curated reading for each page. The static pages resolve these paths
 // at build time. No browser input selects a file or runs an example.
 const topics = {
+  baseframe: {
+    reference: 'dataset/baseframe.md',
+    exemplar: 'dataset/034-baseframe-gql.md',
+    example: 'dataset_bf_path_gql_surprisal',
+    fixture: 'collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json',
+    title: 'Count Tokens and analyses',
+    exercise: 'Select a walk and follow its two Links. How often does “runs” occur among the three Links? How often among the two Tokens? Now choose Unigram surprisal and find the two observations that give “sing” its score.',
+    related: '/doctrine',
+    link: 'Browse the Doctrine Workbench',
+  },
   forms: {
     reference: 'form/pureform.md',
     example: 'form_pureform_shell_dispatch',
@@ -24,6 +34,19 @@ const topics = {
   },
 };
 
+export function readLesson(root: string, path: string) {
+  const text = readFileSync(join(root, 'Doctrine/EXEMPLARS', path), 'utf8').replaceAll('\r\n', '\n');
+  const principle = text.match(/^## Principle\n+([\s\S]+?)\n\n/m)?.[1];
+  if (!principle) throw new Error('Missing Principle in ' + path);
+  return {
+    path,
+    text,
+    title: text.split('\n')[0].replace(/^# /, ''),
+    principle: principle.replaceAll('**', ''),
+    queries: Array.from(text.matchAll(/^```gql\n([\s\S]*?)\n```$/gm), match => match[1]),
+  };
+}
+
 export function doctrineReading(page: keyof typeof topics) {
   const topic = topics[page];
   const root = join(process.cwd(), '../../gds');
@@ -31,8 +54,9 @@ export function doctrineReading(page: keyof typeof topics) {
   const [heading, introduction] = reference.trim().split(/\r?\n\s*\r?\n/);
   return {
     ...topic,
+    lesson: 'exemplar' in topic ? readLesson(root, topic.exemplar) : undefined,
     heading: heading.replace(/^# /, ''),
-    introduction,
+    introduction: introduction.replaceAll('**', ''),
     evidence: readFileSync(join(root, 'fixtures', topic.fixture), 'utf8').trim(),
   };
 }

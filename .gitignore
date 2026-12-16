@@ -68,4 +68,5 @@ gds/fixtures/collections/dataset/*
 !gds/fixtures/collections/dataset/dataset_logic_frame_folder/
 !gds/fixtures/collections/dataset/dataset_oculus/
 !gds/fixtures/collections/dataset/dataset_model_gql/
+!gds/fixtures/collections/dataset/baseframe/
 gds/fixtures/collections/dataset/dataset_oculus/.frame/

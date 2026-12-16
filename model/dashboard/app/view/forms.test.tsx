@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { contactReferrals, exampleForm, formSources } from '@model/forms';
 import { GET } from '../(controller)/forms/context/route';
 import { FormsView } from './forms';
 
 afterEach(cleanup);
+
+it('keeps the selected run when switching between Form Inspector and Agent context', () => {
+  render(<FormsView example={exampleForm} study={contactReferrals} />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Form Manager' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Contact · Named graph' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Agent context' }));
+  expect(screen.getByRole('region', { name: 'Agent context' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Form Inspector' }));
+  const inspector = within(screen.getByRole('region', { name: 'Form Inspector' }));
+  expect(inspector.getByText('Astra')).toBeTruthy();
+  expect(inspector.getByRole('heading', { level: 3, name: 'Run evidence' })).toBeTruthy();
+});
 
 it('mirrors the Contact preview, Form and named graph in the Agent endpoint and download', async () => {
   render(<FormsView example={exampleForm} study={contactReferrals} />);

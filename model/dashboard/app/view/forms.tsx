@@ -33,7 +33,7 @@ function ReferralEvidence({ run }: { run: ReferralRun }) {
     <section aria-label="Contact referrals" className={clsx('grid gap-6 rounded-xl border border-slate-200 p-5',
       scores && 'lg:grid-cols-2')}>
       <div>
-        <h2 className="font-semibold">Who receives the most influential referrals?</h2>
+        <h3 className="font-semibold">Who receives the most influential referrals?</h3>
         <p className="mt-1 text-sm text-slate-600">
           GraphFrame selected {task.nodeCount} synthetic contacts and {task.relationshipCount} directed referrals.
         </p>
@@ -83,7 +83,7 @@ function PrincipleAndEffect({ form }: { form: FormReflection }) {
   return (
     <section aria-label="GivenForm" className="overflow-hidden rounded-xl border border-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-        <h2 className="text-lg font-semibold">GivenForm</h2>
+        <h3 className="text-lg font-semibold">GivenForm</h3>
         {effect && <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <span>ApplicationForm</span>
           {forms.length > 1 ? (
@@ -96,9 +96,9 @@ function PrincipleAndEffect({ form }: { form: FormReflection }) {
       </div>
       <div className="grid divide-y divide-slate-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         <section className="min-w-0 p-5">
-          <h3 className="flex items-center gap-2 font-semibold text-blue-800">
+          <h4 className="flex items-center gap-2 font-semibold text-blue-800">
             <CubeIcon className="h-5 w-5" />PureForm
-          </h3>
+          </h4>
           <p className="mt-1 text-xs text-slate-500">GDSL principle · {form.contract.gdsl.name}
             {logic && ' · ' + logic.name + (logic.version ? ' ' + logic.version : '')}
           </p>
@@ -114,9 +114,9 @@ function PrincipleAndEffect({ form }: { form: FormReflection }) {
           {context.execution_order.length > 0 && <p className="text-xs">Order · {context.execution_order.join(' → ')}</p>}
         </section>
         <section className="min-w-0 p-5">
-          <h3 className="flex items-center gap-2 font-semibold text-teal-800">
+          <h4 className="flex items-center gap-2 font-semibold text-teal-800">
             <RectangleStackIcon className="h-5 w-5" />Principled effect
-          </h3>
+          </h4>
           {effect ? <>
             <p className="mt-1 text-xs text-slate-500">SDSL projection{application && ' · ' + application.domain}</p>
             <dl className="mt-3 divide-y divide-slate-100">
@@ -132,7 +132,7 @@ function PrincipleAndEffect({ form }: { form: FormReflection }) {
         </section>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-sm">
-        <h3 className="font-medium">Monadic evaluation{effect && ' · ' + effect.application_form}</h3>
+        <h4 className="font-medium">Monadic evaluation{effect && ' · ' + effect.application_form}</h4>
         <strong>{effect?.monadic_evaluation ?? form.evaluation_slot.state}</strong>
       </div>
     </section>
@@ -146,7 +146,7 @@ function RunEvidence({ form }: { form: FormReflection }) {
     <section className="rounded-xl border border-slate-200">
       <div className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Run evidence</h2>
+          <h3 className="font-semibold">Run evidence</h3>
           <span className="font-mono text-xs text-slate-500">{report.runId}</span>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm lg:grid-cols-4">
@@ -217,6 +217,25 @@ function formSections(form: FormReflection, run?: ReferralRun, sources?: FormSou
   return sections;
 }
 
+function FormInspector({ form, run, sources, local }: {
+  form: FormReflection;
+  run?: ReferralRun;
+  sources?: FormSources;
+  local: boolean;
+}) {
+  return (
+    <section aria-labelledby="form-inspector" className="space-y-5">
+      <h2 id="form-inspector" className="text-xl font-semibold">Form Inspector</h2>
+      <IrInspector title="GDSL / SDSL IR"
+        source={(local ? 'Local response' : 'Recorded evaluation') + ' · ' + form.run_report.runId}
+        sections={formSections(form, run, local ? undefined : sources)} />
+      {run && <ReferralEvidence run={run} />}
+      <PrincipleAndEffect form={form} />
+      <RunEvidence form={form} />
+    </section>
+  );
+}
+
 export function FormsView({ example, reading, study, sources }: {
   example: FormReflection;
   reading?: ReturnType<typeof doctrineReading>;
@@ -249,15 +268,15 @@ export function FormsView({ example, reading, study, sources }: {
     <main className="mx-auto max-w-6xl space-y-5 [overflow-wrap:anywhere]">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Forms</h1>
-          <p className="mt-1 text-sm text-slate-600">Inspect a recorded FormServer evaluation.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Form Manager</h1>
+          <p className="mt-1 text-sm text-slate-600">Choose a recorded run or open a FormServer response.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {reading && <DoctrineHelp reading={reading} />}
           <button type="button" aria-pressed={!!json} className="flex items-center gap-1.5 text-blue-700 hover:underline"
             onClick={() => setJson(json ? '' : JSON.stringify(
               run ? referralContext(run) : formContext(form, local ? 'file' : 'example'), null, 2))}>
-            <CodeBracketIcon className="w-4" />{json ? 'Form view' : 'Agent context'}
+            <CodeBracketIcon className="w-4" />{json ? 'Form Inspector' : 'Agent context'}
           </button>
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 hover:bg-slate-50 focus-within:ring-2">
             <ArrowUpTrayIcon className="w-4" />{busy ? 'Reading…' : 'Open JSON'}
@@ -299,20 +318,15 @@ export function FormsView({ example, reading, study, sources }: {
           </span>
         </div>
       </section>
-      {json ? <section>
+      {json ? <section aria-labelledby="agent-context">
+        <h2 id="agent-context" className="mb-3 text-xl font-semibold">Agent context</h2>
         <a className="mb-3 inline-flex items-center gap-1 text-sm text-blue-700" download="form-context.json"
           href={'data:application/json;charset=utf-8,' + encodeURIComponent(json)}>
           <ArrowDownTrayIcon className="w-4" />Download Agent context
         </a>
         <pre className="max-h-[60vh] overflow-auto rounded-xl bg-slate-900 p-5 text-xs leading-5 text-slate-100">{json}</pre>
-      </section> : <>
-        <IrInspector title="GDSL / SDSL IR" key={`ir-${local ? 'local' : selection}-${report.runId}`}
-          source={(local ? 'Local response' : 'Recorded evaluation') + ' · ' + report.runId}
-          sections={formSections(form, run, local ? undefined : sources)} />
-        {run && <ReferralEvidence run={run} />}
-        <PrincipleAndEffect key={report.runId} form={form} />
-        <RunEvidence form={form} />
-      </>}
+      </section> : <FormInspector key={`${local ? 'local' : selection}-${report.runId}`}
+        form={form} run={run} sources={sources} local={!!local} />}
       <p className="text-xs text-slate-500">Open a form_eval.evaluate response up to 4 MiB. Files stay in this browser.</p>
     </main>
   );

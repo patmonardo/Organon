@@ -4,6 +4,12 @@ This directory is the new Doctrine-aligned runnable curriculum. The archived
 pre-Doctrine examples live in `gds/examples.old` and are preserved as historical
 source material.
 
+## BaseFrame studies
+
+Start with the [Doctrine Workbench](../Doctrine/WORKBENCH.md#the-baseframe-collection).
+It pairs each question with its Cargo example and identifies which studies have
+a published lesson and a [JSON recording](../fixtures/collections/dataset/baseframe).
+
 ## Relate experiment
 
 The GDS Kernel uses Relate 1.3.0 as a development dependency for this probe.
@@ -109,8 +115,8 @@ Examples of Dataset DSL surfaces use `dataset_dsl_`, including `dataset_dsl_name
 for the DataFrame Series namespace observations and `dataset_dsl_oculus` for
 the cross-Frame Oculus request surface. Frame folder and inspection examples
 also use `dataset_dsl_`; shared Dataset I/O examples retain broader names. The prefixes group Components alphabetically; they do
-not prescribe a sequence of operations. Existing fixture paths remain unchanged.
-Run all GQL-named Dataset examples with `./gds/examples/dataset.sh`.
+not prescribe a sequence of operations. Run the BaseFrame group with `bash gds/examples/dataset.sh bf`.
+The group prints to standard output. Only individual runs with `-- --record` refresh Doctrine recordings.
 
 The Frame introductions include `dataset_base_frame`, `dataset_meta_frame`,
 and `dataset_logic_frame`. The BaseFrame example follows Node, Link, and Path
@@ -268,5 +274,5 @@ Planned Dataset support namespace examples:
 | `dataset::dsl::functions::shell`   | `dataset_dsl_frame.rs`                                        | `covered`              |
 | `dataset::macro`                   | `dataset_dsl_frame.rs`                                        | `covered`              |
 | `dataset::registry`                | `dataset_io_catalog_extensible.rs`                            | `planned`              |
-| `dataset::streaming`               | `dataset_bf_streaming_procedure.rs`, `dataset_bf_streaming_lazy.rs` | `planned`              |
+| `dataset::streaming`               | `dataset_bf_streaming_procedure.rs`, `dataset_bf_streaming_lazy.rs` | `covered`              |
 | `dataset::toolchain`               | `dataset_dsl_compile_ir.rs`, `dataset_dsl_compile_external_gdsl.rs`   | `covered` / `external` |
