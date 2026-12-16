@@ -9,12 +9,12 @@ import { FormReflectionSchema } from '../src/sdsl/form-reflection';
 import { TaskSnapshotSchema } from '../src/sdsl/task-snapshot';
 import { connectApplicationServer } from '../dashboard/app/model/application-rest';
 import { names, links, referrals } from '../dashboard/app/data/referrals';
+import { contactProgram as program } from '../dashboard/app/data/contact-program';
 import { contact } from '../dashboard/app/data/schema/contact';
 
 // Only synthetic IDs and links cross into the graph. Keep the validated records local.
 const contacts = names.map(name =>
   contact.values.parse({ name, email: name + '@example.com' }));
-const fields = contact.specification.features;
 const graphName = 'contact-referrals';
 const output = 'ranked-contacts';
 const local = process.argv.includes('--rest') ? undefined : openKernelSession();
@@ -34,22 +34,6 @@ async function jobs() {
 async function jobIds() {
   return new Set((await jobs()).map(job => job.id));
 }
-
-const program = {
-  gdsl: { name: 'form.program', attributes: { 'form.logic': 'MVC' } },
-  sdsl: [{ name: 'MVC', version: '1' }],
-  shape: {
-    required_fields: fields.filter(f => f.required).map(f => f.id),
-    optional_fields: fields.filter(f => !f.required).map(f => f.id),
-    type_constraints: Object.fromEntries(fields.map(f => [f.id, 'string'])),
-    validation_rules: Object.fromEntries(fields.map(f => [f.id, f.kind])),
-  },
-  applicationForms: [{
-    name: contact.specification.models[0].label, domain: contact.specification.id,
-    features: fields.map(f => f.id + (f.required ? '' : '?') + ': string'),
-  }],
-  morph: { patterns: ['algo.pagerank', 'form.return'] },
-};
 
 async function run(outputGraphName?: string) {
   const input = {

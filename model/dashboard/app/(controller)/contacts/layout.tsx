@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CodeBracketIcon, RectangleStackIcon, UsersIcon } from '@heroicons/react/24/outline';
+import { CodeBracketIcon, RectangleStackIcon, ShareIcon, UsersIcon } from '@heroicons/react/24/outline';
 
 export default function ContactsLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,6 +10,9 @@ export default function ContactsLayout({ children }: { children: React.ReactNode
         </Link>
         <Link href="/contacts/design" className="flex items-center gap-2 hover:underline">
           <RectangleStackIcon className="hidden size-4 sm:block" />Model, Features &amp; Plans
+        </Link>
+        <Link href="/contacts/trace" className="flex items-center gap-2 hover:underline">
+          <ShareIcon className="hidden size-4 sm:block" />Agent trace
         </Link>
         <a href="/contacts/schema" className="ml-auto flex items-center gap-2 hover:underline">
           <CodeBracketIcon className="hidden size-4 sm:block" />JSON

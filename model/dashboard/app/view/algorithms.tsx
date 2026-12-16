@@ -7,10 +7,11 @@ import {
 } from '@heroicons/react/24/outline';
 import { contextFromFactTrace } from '@organon/model/sdsl/fact-trace';
 import { runAlgorithm } from '@controller/algorithms';
-import { examples, sampleName, type Algorithm, type Catalog, type Step, type WorkResult } from '@data/schema/algorithms';
+import { compileRequest, examples, requestSchema, sampleName, type Algorithm, type Catalog, type Step, type WorkResult } from '@data/schema/algorithms';
 import { referrals } from '@data/referrals';
 import recording from '@data/algorithm-examples.json';
 import { AlgorithmResults, GraphHeader } from './algorithm-results';
+import { IrInspector, type IrSection } from './ir-inspector';
 
 const recorded = examples.parse(recording);
 const sample = { name: sampleName, nodeCount: referrals.nodes.length, relationshipCount: referrals.relationships.length };
@@ -128,6 +129,33 @@ export function AlgorithmsView({ catalog, unavailable }: { catalog?: Catalog; un
     ? { kind: 'evaluate', preview: recorded.preview, pipeline: recorded.pipeline }
     : { kind: 'direct', direct: recorded.direct };
   const action = !pipeline ? 'direct' : result?.kind === 'preview' ? 'evaluate' : 'preview';
+  const trace = output ? [{
+    kind: 'algorithm.' + output.kind, payload: { graph: selected, steps, output },
+  }] : [];
+  const sections: IrSection[] = [];
+  if (catalog) {
+    // Use the server's pure compiler, without its session scope or any transport.
+    try {
+      const request = requestSchema.parse({ graph, action, steps });
+      sections.push({ label: 'Next request', description: 'Compiled locally before the server adds its session. Inspecting this sends nothing.',
+        value: compileRequest(request, catalog) });
+    } catch (error) {
+      sections.push({ label: 'Draft', description: 'The current settings cannot be compiled.',
+        value: { steps, error: error instanceof Error ? error.message : 'Invalid request' } });
+    }
+  }
+  if (output && output.kind !== 'direct') {
+    sections.push({ label: 'AppFrame', description: 'Kernel preview with the GDSL component order and dependencies.',
+      value: output.preview });
+  }
+  const formIr = output?.kind === 'evaluate' ? output.pipeline.ir : undefined;
+  if (formIr && Object.keys(formIr).length) {
+    sections.push({ label: 'Form IR', description: 'FormServer contract, linker and operation evidence from this evaluation.',
+      value: formIr });
+  }
+  if (output) {
+    sections.push({ label: 'Fact trace', description: 'The result and settings projected into the Agent context.', value: trace });
+  }
   function clear() { setResult(undefined); setError(''); setAgent(false); }
   async function run() {
     setPending(true);
@@ -201,12 +229,12 @@ export function AlgorithmsView({ catalog, unavailable }: { catalog?: Catalog; un
           <button type="button" aria-expanded={agent} onClick={() => setAgent(!agent)}
             className="flex items-center gap-2 text-sm font-medium text-blue-700"><CodeBracketIcon className="size-4" />Agent context</button>
           {agent && <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-slate-950 p-4 text-xs text-white">
-            {JSON.stringify({ source: catalog ? 'live' : 'example', context: contextFromFactTrace([{
-              kind: 'algorithm.' + output.kind, payload: { graph: selected, steps, output },
-            }]) }, null, 2)}
+            {JSON.stringify({ source: catalog ? 'live' : 'example', context: contextFromFactTrace(trace) }, null, 2)}
           </pre>}
         </div>}
       </section>
     </div>
+    <IrInspector title={pipeline ? 'Pipeline IR' : 'Direct Compute IR'}
+      source={(catalog ? 'Live workbench' : 'Recorded example') + ' · ' + selected.name} sections={sections} />
   </main>;
 }

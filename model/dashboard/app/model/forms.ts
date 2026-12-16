@@ -1,4 +1,7 @@
 import response from '../../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
+import request from '../../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/01-form-request.json';
+import { contact } from '../data/schema/contact';
+import { contactProgram } from '../data/contact-program';
 import { z } from 'zod';
 import { FormPreviewSchema } from '@organon/model/sdsl/form-preview';
 import { FormReflectionSchema, RecordedFormSchema } from '@organon/model/sdsl/form-reflection';
@@ -6,6 +9,12 @@ import recording from '../data/contact-referrals.json';
 
 // Only the validated projection crosses the server / browser boundary.
 export const exampleForm = FormReflectionSchema.parse(response);
+// Keep the host's request envelope and validation functions on the server.
+export const formSources = {
+  pageRank: request.program,
+  contact: { specification: contact.specification, program: contactProgram },
+};
+export type FormSources = typeof formSources;
 
 const referralRun = z.object({
   preview: FormPreviewSchema,

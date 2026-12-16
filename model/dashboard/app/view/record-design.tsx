@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { recordPlanAccess, type RecordPlan, type RecordSpec, type recordShape } from '@organon/model/sdsl/record';
 
-function planSummary(plan: RecordPlan, spec: RecordSpec) {
+export function planSummary(plan: RecordPlan, spec: RecordSpec) {
   const labels = new Map(spec.features.map(f => [f.id, f.label]));
   switch (plan.id) {
     case 'list':

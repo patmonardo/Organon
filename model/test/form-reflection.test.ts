@@ -24,3 +24,23 @@ it('requires a FormServer response and all three principle references', () => {
   expect(FormReflectionSchema.safeParse(invalid).success).toBe(false);
   expect(FormReflectionSchema.safeParse({ ...response, ok: false }).success).toBe(false);
 });
+
+it('preserves the Form contract, VM source and link decisions but excludes host and raw runtime data', () => {
+  const program = structuredClone(response.data.proof.programForm);
+  const contract = {
+    ...program.contract,
+    sdsl: [{ name: 'MVC', version: '1', attributes: { domain: 'dashboard.contacts' } }],
+  };
+  const first = program.linked_form.operations[0];
+  const operation = { ...first, sourceFeature: { origin: 'base_pattern', index: 0 } };
+  const linked = { ...program.linked_form, operations: [operation, ...program.linked_form.operations.slice(1)] };
+  const form = FormReflectionSchema.parse({
+    ...response, data: { ...response.data, proof: { programForm: {
+      ...program, contract, linked_form: { ...linked, session: 'private-session' },
+    } } },
+  });
+  expect(form.contract).toEqual(contract);
+  expect(form.linked_form).toEqual(linked);
+  expect(form).not.toHaveProperty('vm_lifecycle');
+  expect(form.task_job_receipt).not.toHaveProperty('owner');
+});

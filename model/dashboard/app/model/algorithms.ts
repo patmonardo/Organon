@@ -3,14 +3,14 @@ import { FormPreviewSchema } from '@organon/model/sdsl/form-preview';
 import { connectApplicationServer } from './application-rest';
 import { referrals } from '@data/referrals';
 import {
-  algorithmList, compileRequest, directResult, graphList, pipelineResult,
+  algorithmList, compileRequest, directResult, graphList, pipelineIr, pipelineResult,
   requestSchema, sampleName, type Catalog, type WorkResult,
 } from '@data/schema/algorithms';
 
 type Port = ReturnType<typeof connectApplicationServer>;
 const failure = z.object({ message: z.string() });
 const receipt = z.object({
-  proof: z.object({ programForm: z.object({
+  proof: z.object({ programForm: pipelineIr.extend({
     run_report: pipelineResult.shape.report, task_job_receipt: pipelineResult.shape.job,
   }) }),
 });
@@ -74,9 +74,9 @@ export class AlgorithmModel {
       return step?.name !== component.component || step.mode !== component.mode;
     })) throw new Error('The Kernel plan did not match the requested steps.');
     if (request.action === 'preview') return { kind: 'preview', preview };
-    const { run_report: report, task_job_receipt: job } =
+    const { run_report: report, task_job_receipt: job, ...ir } =
       receipt.parse(await this.call(call, example)).proof.programForm;
     if (report.linkedFormId !== preview.linkedFormId) throw new Error('The evaluated Form changed after preview.');
-    return { kind: 'evaluate', preview, pipeline: { report, job } };
+    return { kind: 'evaluate', preview, pipeline: { report, job, ir } };
   }
 }

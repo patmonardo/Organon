@@ -43,7 +43,7 @@ function inferProvenance(op?: any): StructuredFact['provenance'] {
   return undefined;
 }
 
-function factId(evt: FactTraceEvent, idx: number) {
+export function traceFactId(evt: FactTraceEvent, idx: number) {
   const ids = (evt.meta as any)?.factStore?.ids;
   const idPart = Array.isArray(ids) && ids.length ? ids[0] : String(idx);
   return `${evt.kind}:${idPart}`;
@@ -66,7 +66,7 @@ export function contextFromFactTrace(
   const facts: StructuredFact[] = slice.map((evt, i) => {
     const fs = (evt.meta as any)?.factStore;
     return {
-      id: factId(evt, i),
+      id: traceFactId(evt, i),
       label: fs?.kind ?? evt.kind,
       type: evt.kind,
       value: evt.payload ?? null,

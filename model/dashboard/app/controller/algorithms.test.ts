@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AlgorithmModel } from '@model/algorithms';
+import { exampleForm } from '@model/forms';
 import { compileRequest, requestSchema, type Catalog, type WorkRequest } from '@data/schema/algorithms';
 import recording from '@data/algorithm-examples.json';
 
@@ -70,6 +71,16 @@ describe('Algorithm workbench', () => {
     expect(result).toMatchObject({ kind: 'evaluate', pipeline: {
       job: { state: 'succeeded' }, report: { returnJudgment: { satisfied: true } },
     } });
+  });
+
+  it('carries validated Form IR through a pipeline without exposing the host envelope', async () => {
+    const { contract, linked_form, operation_receipts } = exampleForm;
+    const { model } = mockModel({ evaluate: { proof: { programForm: {
+      contract, linked_form, operation_receipts, apply: { owner: 'private-session' },
+      run_report: recording.pipeline.report, task_job_receipt: recording.pipeline.job,
+    } } } });
+    const result = await model.execute({ ...pipeline, action: 'evaluate' });
+    expect(result.kind === 'evaluate' && result.pipeline.ir).toEqual({ contract, linked_form, operation_receipts });
   });
 
   it('rejects a changed component plan before execution', async () => {

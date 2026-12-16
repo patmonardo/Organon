@@ -30,27 +30,7 @@ export class ShapeToJSXAdapter {
           {shape.fields.map((field) => {
             const messages = shape.state.errors?.[field.id];
             const errorId = messages?.length ? field.id + "-error" : undefined;
-            const fieldElement = (() => {
-              switch (field.type) {
-                case "text":
-                  return ShapeToJSXAdapter.renderText(field, data, errorId);
-                case "textarea":
-                  return ShapeToJSXAdapter.renderTextarea(field, data, errorId);
-                case "email":
-                  return ShapeToJSXAdapter.renderEmail(field, data, errorId);
-                case "number":
-                  return ShapeToJSXAdapter.renderNumber(field, data, errorId);
-                case "date":
-                  return ShapeToJSXAdapter.renderDate(field, data, errorId);
-                case "select":
-                  return ShapeToJSXAdapter.renderSelect(field, data, errorId);
-                case "url":
-                  return ShapeToJSXAdapter.renderUrl(field, data, errorId);
-                default:
-                  console.warn(`Unhandled field type: ${field.type}`);
-                  return null;
-              }
-            })();
+            const fieldElement = ShapeToJSXAdapter.renderField(field, data, errorId);
 
             return (
               <React.Fragment key={field.id}>
@@ -73,6 +53,28 @@ export class ShapeToJSXAdapter {
         </div>
       </form>
     );
+  }
+
+  static renderField(field: FormField, data: FormMatter, errorId?: string) {
+    switch (field.type) {
+      case "text":
+        return ShapeToJSXAdapter.renderText(field, data, errorId);
+      case "textarea":
+        return ShapeToJSXAdapter.renderTextarea(field, data, errorId);
+      case "email":
+        return ShapeToJSXAdapter.renderEmail(field, data, errorId);
+      case "number":
+        return ShapeToJSXAdapter.renderNumber(field, data, errorId);
+      case "date":
+        return ShapeToJSXAdapter.renderDate(field, data, errorId);
+      case "select":
+        return ShapeToJSXAdapter.renderSelect(field, data, errorId);
+      case "url":
+        return ShapeToJSXAdapter.renderUrl(field, data, errorId);
+      default:
+        console.warn(`Unhandled field type: ${field.type}`);
+        return null;
+    }
   }
 
   static renderText(field: FormField, data: FormMatter, errorId?: string): React.ReactElement {

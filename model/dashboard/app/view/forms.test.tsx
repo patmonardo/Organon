@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { contactReferrals, exampleForm } from '@model/forms';
+import { contactReferrals, exampleForm, formSources } from '@model/forms';
 import { GET } from '../(controller)/forms/context/route';
 import { FormsView } from './forms';
 
@@ -69,4 +69,41 @@ it('keeps the last record visible after an invalid local file', async () => {
   fireEvent.change(screen.getByLabelText('Open JSON'), { target: { files: [file] } });
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(screen.getByText('entity::centrality')).toBeTruthy();
+});
+
+it('separates current source, recorded evidence and local files in the IR inspector', async () => {
+  render(<FormsView example={exampleForm} study={contactReferrals} sources={formSources} />);
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const value = (name: string) => JSON.parse(screen.getByLabelText(name, { selector: 'pre' }).textContent!);
+  click('GDSL / SDSL IR');
+  expect(value('Program')).toEqual(formSources.pageRank);
+  click('Linker');
+  expect(value('Linker').operations[0].kind).toBe('establish_principle');
+  click('Contact · Named graph');
+  click('GDSL / SDSL IR');
+  expect(value('Record SDSL').id).toBe('dashboard.contacts');
+  click('Program');
+  expect(value('Program').sdsl).toEqual([{ name: 'MVC', version: '1' }]);
+  click('AppFrame');
+  expect(value('AppFrame')).toEqual(contactReferrals.published.preview);
+  click('Fact trace');
+  const trace = value('Fact trace');
+  const agent = await GET(new Request('http://localhost/forms/context?run=published')).json();
+  expect(trace.map((event: { payload: unknown }) => event.payload))
+    .toEqual(agent.context.facts.map((fact: { value: unknown }) => fact.value));
+
+  const file = { name: 'local.json', size: 5000, text: async () => JSON.stringify({
+    ok: true, op: 'evaluate', data: {
+      operator: 'form_server.run', graphName: 'local', nodeCount: 1, relationshipCount: 0,
+      proof: { programForm: { ...exampleForm, raw: 'untrusted' } },
+    },
+  }) };
+  fireEvent.change(screen.getByLabelText('Open JSON'), { target: { files: [file] } });
+  await screen.findByText('Local file · local.json');
+  click('GDSL / SDSL IR');
+  expect(value('Contract')).toEqual(exampleForm.contract);
+  expect(screen.queryByRole('button', { name: 'Program' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'AppFrame' })).toBeNull();
+  click('Fact trace');
+  expect(value('Fact trace')[0].payload).not.toHaveProperty('raw');
 });

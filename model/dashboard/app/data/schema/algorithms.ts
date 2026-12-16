@@ -37,7 +37,13 @@ export const directResult = z.object({
   algorithm: z.string(), graphName: z.string(), mode,
   configuration: object, result: z.unknown(),
 });
+// Keep only the same validated Form fields used by the Forms inspector.
+export const pipelineIr = RecordedFormSchema.omit({
+  graph: true, run_report: true, task_job_receipt: true,
+}).partial();
 export const pipelineResult = z.object({
+  // Older recordings have just the report and job. Live evaluations may also carry Form IR.
+  ir: pipelineIr.optional(),
   report: RecordedFormSchema.shape.run_report,
   job: RecordedFormSchema.shape.task_job_receipt.unwrap().extend({
     error: z.string().nullish(),

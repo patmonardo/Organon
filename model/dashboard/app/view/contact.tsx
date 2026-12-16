@@ -2,6 +2,7 @@ import type { Contact } from '../../generated/prisma/client';
 import Link from 'next/link';
 import { contact } from '@data/schema/contact';
 import { RecordForm } from '@graphics/form/record';
+import { contactFields } from './contact-fields';
 import { FormShapeSchema } from '@graphics/schema/form';
 import { Table } from '@graphics/table/table';
 import { defineTable, type TableColumn, type TableShape } from '@graphics/schema/table';
@@ -11,11 +12,7 @@ const { shape, specification } = contact;
 
 export function ContactView({ row }: { row?: Contact }) {
   const form = FormShapeSchema.parse({
-    fields: shape.fields.map(field => ({
-      ...field,
-      label: field.required ? field.label : `${field.label} (optional)`,
-      maxLength: field.validation?.maxLength,
-    })),
+    fields: contactFields,
     layout: {
       title: row ? 'Edit contact' : 'New contact',
       columns: 'single',

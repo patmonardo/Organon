@@ -23,6 +23,8 @@ it('shows the recorded examples without launching work', () => {
   expect(screen.queryByText('Run algorithm')).toBeNull();
   click('Pipeline');
   expect(screen.getByText(sample.pipeline.job.jobId)).toBeTruthy();
+  click('Pipeline IR');
+  expect(screen.queryByRole('button', { name: 'Form IR' })).toBeNull();
   expect(screen.queryByRole('link')).toBeNull();
   expect(runAlgorithm).not.toHaveBeenCalled();
 });
@@ -40,11 +42,17 @@ it('invalidates previews on edits and opens the exact job after execution', asyn
   click('Remove step 2');
   click('Preview pipeline');
   await screen.findByText('Run pipeline');
+  const ir = { operation_receipts: [
+    { operationSequence: 0, operation: 'execute_task', evidenceKind: 'task_job', status: 'executed' as const },
+  ] };
   vi.mocked(runAlgorithm).mockResolvedValueOnce({
-    result: { kind: 'evaluate', preview: sample.preview, pipeline: sample.pipeline },
+    result: { kind: 'evaluate', preview: sample.preview, pipeline: { ...sample.pipeline, ir } },
   });
   click('Run pipeline');
   expect((await screen.findByRole('link')).getAttribute('href')).toBe('/jobs?job=' + sample.pipeline.job.jobId);
+  click('Pipeline IR');
+  click('Form IR');
+  expect(JSON.parse(screen.getByLabelText('Form IR', { selector: 'pre' }).textContent!)).toEqual(ir);
 });
 
 it('clears old scores on changes and surfaces a Kernel refusal', async () => {
@@ -57,4 +65,29 @@ it('clears old scores on changes and surfaces a Kernel refusal', async () => {
   expect(screen.queryByText('PageRank scores')).toBeNull();
   click('Run algorithm');
   expect((await screen.findByRole('alert')).textContent).toBe('Unsupported setting');
+});
+
+it('inspects compiled Direct Compute and pipeline requests before submitting anything', async () => {
+  render(<AlgorithmsView catalog={catalog} />);
+  const value = (name: string) => JSON.parse(screen.getByLabelText(name, { selector: 'pre' }).textContent!);
+  click('Direct Compute IR');
+  expect(value('Next request')).toEqual({
+    facade: 'algorithms', op: 'pagerank', graphName: 'contact-referrals', mode: 'stream', config: { maxIterations: 50 },
+  });
+  fireEvent.change(screen.getByLabelText('Settings'), { target: { value: '{' } });
+  expect(value('Draft').error).toContain('Invalid JSON');
+  click('Pipeline');
+  expect(value('Next request')).toMatchObject({
+    facade: 'form_eval', op: 'preview', program: { morph: { patterns: ['algo.pagerank', 'algo.wcc', 'form.return'] } },
+  });
+  expect(runAlgorithm).not.toHaveBeenCalled();
+  vi.mocked(runAlgorithm).mockResolvedValueOnce({ result: { kind: 'preview', preview: sample.preview } });
+  click('Preview pipeline');
+  await screen.findByText('Run pipeline');
+  expect(value('Next request').op).toBe('evaluate');
+  click('AppFrame');
+  expect(value('AppFrame')).toEqual(sample.preview);
+  click('Add step');
+  expect(screen.queryByRole('button', { name: 'AppFrame' })).toBeNull();
+  expect(runAlgorithm).toHaveBeenCalledTimes(1);
 });

@@ -8,9 +8,10 @@ import {
   CubeIcon, RectangleStackIcon, ShareIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import { formContext, type FormReflection } from '@organon/model/sdsl/form-reflection';
-import { openFormResponse, referralContext } from '@controller/forms';
-import type { ContactReferrals, ReferralRun } from '@model/forms';
+import { formContext, formTrace, type FormReflection } from '@organon/model/sdsl/form-reflection';
+import { openFormResponse, referralContext, referralEvidence } from '@controller/forms';
+import type { ContactReferrals, FormSources, ReferralRun } from '@model/forms';
+import { IrInspector, type IrSection } from './ir-inspector';
 
 function Coordinate({ label, value }: { label: string; value: string }) {
   return (
@@ -187,10 +188,40 @@ function RunEvidence({ form }: { form: FormReflection }) {
   );
 }
 
-export function FormsView({ example, reading, study }: {
+function formSections(form: FormReflection, run?: ReferralRun, sources?: FormSources) {
+  const sections: IrSection[] = [];
+  if (sources && run) {
+    sections.push(
+      { label: 'Record SDSL', description: 'Current Contact Model, Features and controller Plans in the Dashboard.',
+        value: sources.contact.specification },
+      { label: 'Program', description: 'Current GDSL and MVC declarations shared with the Contact CLI. Select Contract to compare the recorded result.',
+        value: sources.contact.program },
+    );
+  } else if (sources) {
+    sections.push({ label: 'Program', description: 'PageRank program from the recorded request.', value: sources.pageRank });
+  }
+  sections.push({ label: 'Contract', description: 'FormServer contract as retained in this response.', value: form.contract });
+  if (run) sections.push({ label: 'AppFrame', description: 'Recorded preview with the logic binding and compiled GDSL components.',
+    value: run.preview });
+  if (form.linked_form) sections.push({ label: 'Linker', description: 'Link report and VM operations retained by this recording.',
+    value: form.linked_form });
+  sections.push(
+    { label: 'Evaluation', description: 'Application projections, operation receipts, job and return judgment.',
+      value: {
+        pre_eval: form.pre_eval, evaluation_slot: form.evaluation_slot, operation_receipts: form.operation_receipts,
+        task_job_receipt: form.task_job_receipt, organic_unity: form.organic_unity, run_report: form.run_report,
+      } },
+    { label: 'Fact trace', description: 'Events used to build the Agent context, including their origin and identity.',
+      value: formTrace(form, run ? referralEvidence(run) : []) },
+  );
+  return sections;
+}
+
+export function FormsView({ example, reading, study, sources }: {
   example: FormReflection;
   reading?: ReturnType<typeof doctrineReading>;
   study?: ContactReferrals;
+  sources?: FormSources;
 }) {
   const [selection, setSelection] = useState<keyof ContactReferrals | 'original'>('original');
   const [local, setLocal] = useState<{ form: FormReflection; name: string }>();
@@ -275,6 +306,9 @@ export function FormsView({ example, reading, study }: {
         </a>
         <pre className="max-h-[60vh] overflow-auto rounded-xl bg-slate-900 p-5 text-xs leading-5 text-slate-100">{json}</pre>
       </section> : <>
+        <IrInspector title="GDSL / SDSL IR" key={`ir-${local ? 'local' : selection}-${report.runId}`}
+          source={(local ? 'Local response' : 'Recorded evaluation') + ' · ' + report.runId}
+          sections={formSections(form, run, local ? undefined : sources)} />
         {run && <ReferralEvidence run={run} />}
         <PrincipleAndEffect key={report.runId} form={form} />
         <RunEvidence form={form} />

@@ -49,6 +49,12 @@ Set `ORGANON_APP_PORT` to change the Kernel port from 8080.
 3. **Agent context** displays the selected graph, steps and the same result or receipt.
    Direct Compute and previews do not submit jobs. The first sample request seeds the
    graph in the private `workbench` user and `algorithm-sample` database.
+4. Expand **Direct Compute IR** or **Pipeline IR** below the workbench. With a live
+   catalog, **Next request** compiles the current editor settings locally. The server
+   adds the session when you submit. After preview, compare the proposed evaluation
+   with **AppFrame**. After execution, **Form IR** shows the contract and linked
+   operations when supplied by the Kernel. **Fact trace** shows the input to Agent
+   context. Recorded examples only expose the evidence saved with them.
 
 To connect to an [existing Application Server](../../gds/doc/APPLICATION-SERVER.md),
 export its `ORGANON_APP_TOKEN` and `ORGANON_APP_PORT` in the Next.js terminal and run
@@ -69,6 +75,14 @@ Open [Forms](http://127.0.0.1:3000/forms) to inspect the [recorded PageRank resp
 **Open JSON** reads one saved TSJSON `form_eval.evaluate` response (up to 4 MiB) locally in the browser. Opening a response never runs the program. The [shared Model schema](../src/sdsl/form-reflection.ts) checks the record's structure. It cannot authenticate a local file. **Agent context** displays and downloads the same selected evidence. The [server endpoint](http://127.0.0.1:3000/forms/context) serves the original example by default. Forms runs without a database or an active daemon.
 
 ### Compare two Contact runs
+
+Expand **GDSL / SDSL IR**. For Contact, compare the current **Record SDSL** and
+[Program](app/data/contact-program.ts) with the recorded **Contract** and
+**AppFrame** compilation. For PageRank, **Linker** contains the operation sequence
+and the rationale for each binding. Older recordings may omit those fields.
+**Evaluation** shows the return judgment separately from job completion.
+**Download IR** saves every available section, including the **Fact trace** used
+for Agent context. A local file supplies only its own validated evaluation evidence.
 
 Start the Dashboard with `pnpm --filter dashboard-v4 dev` and open [Forms](http://127.0.0.1:3000/forms).
 Both Contact recordings use five synthetic contacts, five directed referrals and the same PageRank settings.
@@ -149,7 +163,22 @@ Expand Search to see its declaration. Removing `address` from its `featureIds` i
 
 [JSON](http://127.0.0.1:3000/contacts/schema) returns the specification, the Form Shape and an Agent context. [recordContext](../src/sdsl/record-context.ts) publishes three Feature facts and five Plan facts through a request-local EssenceAgentRuntime. Dependencies link Plans to the Features they read or write. Only Features count as form fields. Inspecting the design requires no database.
 
-This first record SDSL supports one Model and string Features. The Prisma schema and migration are maintained explicitly, including the database index enforcing email uniqueness. The sample has no connection to a live Agent or the Rust MetaFrame.
+### Follow the Agent trace
+
+Open [Agent trace](http://127.0.0.1:3000/contacts/trace) and select Email.
+The left side uses the same React field renderer as the Contact editor.
+The right side shows the value of the asserted Agent fact. Follow **Search**
+under **Read by** to see the Plan and navigate back to any Feature it reads.
+Inspecting a Plan never runs a database operation.
+
+Expand **Middleware trace** to inspect the bus event, AgentController query,
+AgentView fact and complete context. [Trace JSON](http://127.0.0.1:3000/contacts/trace/context)
+defaults to Email. Supply a fact ID such as
+[`sdsl.PlanSpec:contact.search`](http://127.0.0.1:3000/contacts/trace/context?fact=sdsl.PlanSpec%3Acontact.search)
+to query a different declaration. The [Model SDK example](../doc/INDEX.md#follow-a-declaration-through-agent-mvc)
+shows how to use the same controller from TypeScript.
+
+This first record SDSL supports one Model and string Features. The Prisma schema and migration are maintained explicitly, including the database index enforcing email uniqueness. The trace runs the local TypeScript Agent MVC classes. It requires no LLM, PostgreSQL or Rust MetaFrame.
 
 ## Use your own database
 

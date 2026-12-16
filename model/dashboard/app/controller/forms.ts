@@ -2,7 +2,7 @@ import { formPreviewFact } from '@organon/model/sdsl/form-preview';
 import { formContext, FormReflectionSchema } from '@organon/model/sdsl/form-reflection';
 import type { ReferralRun } from '@model/forms';
 
-export function referralContext({ preview, form, scores }: ReferralRun) {
+export function referralEvidence({ preview, form, scores }: ReferralRun) {
   const facts = [formPreviewFact(preview)];
   if (scores) facts.push({
     kind: 'graph.NodeProperty',
@@ -11,7 +11,11 @@ export function referralContext({ preview, form, scores }: ReferralRun) {
       store: 'GraphStore', op: 'index', kind: 'PageRank', ids: [form.run_report.runId],
     } },
   });
-  return formContext(form, 'example', facts);
+  return facts;
+}
+
+export function referralContext(run: ReferralRun) {
+  return formContext(run.form, 'example', referralEvidence(run));
 }
 
 export async function openFormResponse(file: File) {

@@ -5,6 +5,38 @@ import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
 const names = z.array(z.string());
 const evaluation = z.enum(['Pending', 'Succeeded', 'Failed']);
 const count = z.number().int().nonnegative();
+const attributes = z.record(z.string(), z.string());
+// Older Dashboard recordings retained only the specification name.
+const specification = z.object({
+  name: z.string(), version: z.string().nullable().optional(), attributes: attributes.optional(),
+});
+
+// Declaration addresses survive VM phase sorting. Mirror ProgramFeatureId and
+// FormVmOperationKind without admitting unrelated fields from a local file.
+const sourceFeature = z.discriminatedUnion('origin', [
+  z.object({ origin: z.literal('gdsl') }),
+  z.object({ origin: z.enum(['sdsl', 'base_pattern', 'context_dependency', 'context_condition']), index: count }),
+  z.object({ origin: z.literal('application_form'), name: z.string() }),
+  z.object({ origin: z.literal('application_pattern'), name: z.string(), index: count }),
+]);
+const binding = z.object({ binding: z.string() });
+const operation = z.object({
+  sequence: count,
+  sourcePattern: z.string().nullable(),
+  sourceApplication: z.string().nullable(),
+  sourceFeature: sourceFeature.optional(),
+  kind: z.union([
+    z.literal('establish_principle'),
+    z.object({ project_application: z.object({ application_form: z.string() }) }),
+    z.object({ determine_graph: binding }),
+    z.object({ constitute_task: binding }),
+    z.object({ execute_task: z.object({ runtime: z.string() }) }),
+    z.object({ invoke_operator: z.object({ service: z.string(), operator: z.string() }) }),
+    z.object({ collect_evidence: binding }),
+    z.object({ return_form: binding }),
+    z.object({ deferred_compatibility: z.object({ pattern: z.string() }) }),
+  ]),
+});
 
 // The VM projects the same principle through each selected ApplicationForm.
 // These are the seven coordinates recorded by GivenFormSevenFoldTrace.
@@ -21,7 +53,9 @@ const projection = z.object({
 
 const programForm = z.object({
   contract: z.object({
-    gdsl: z.object({ name: z.string() }),
+    gdsl: specification,
+    sdsl: z.array(specification).optional(),
+    selected_forms: names.optional(),
     form: z.object({
       shape: z.object({
         required_fields: names, optional_fields: names,
@@ -35,6 +69,7 @@ const programForm = z.object({
     }),
     application_forms: z.array(z.object({
       name: z.string(), domain: z.string(), features: names, patterns: names,
+      specifications: attributes.optional(),
     })),
   }),
   pre_eval: z.object({ given_forms: z.array(projection) }),
@@ -45,7 +80,16 @@ const programForm = z.object({
     status: z.enum(['prepared', 'delegated', 'deferred', 'executed']),
   })),
   linked_form: z.object({
-    linkReport: z.object({ logicBinding: LogicBindingSchema.optional() }),
+    formId: z.string().optional(),
+    operations: z.array(operation).optional(),
+    linkReport: z.object({
+      logicBinding: LogicBindingSchema.optional(),
+      bindings: z.array(z.object({
+        pattern: z.string(), operationSequence: count,
+        status: z.enum(['linked', 'deferred_compatibility']), rationale: z.string(),
+      })).optional(),
+      deferredPatterns: names.optional(),
+    }),
   }).optional(),
   task_job_receipt: z.object({
     persistedGraph: z.string().optional(),
@@ -87,12 +131,18 @@ export const FormReflectionSchema = z.object({
 
 export type FormReflection = z.output<typeof FormReflectionSchema>;
 
-export function formContext(form: FormReflection, source: 'example' | 'file', evidence: FactTraceEvent[] = []) {
+export function formTrace(form: FormReflection, evidence: FactTraceEvent[] = []): FactTraceEvent[] {
   const { runId } = form.run_report;
-  const context = contextFromFactTrace([{
+  return [{
     kind: 'form.Evaluation',
     payload: form,
     meta: { factStore: { store: 'FormServer', op: 'index', kind: form.contract.gdsl.name, ids: [runId] } },
-  }, ...evidence], { schema: { id: 'form_eval.evaluate', name: 'Form evaluation' } });
+  }, ...evidence];
+}
+
+export function formContext(form: FormReflection, source: 'example' | 'file', evidence: FactTraceEvent[] = []) {
+  const context = contextFromFactTrace(formTrace(form, evidence), {
+    schema: { id: 'form_eval.evaluate', name: 'Form evaluation' },
+  });
   return { source, context };
 }

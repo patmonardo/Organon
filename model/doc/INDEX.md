@@ -39,6 +39,36 @@ Publishing a Plan does not execute it. The Dashboard binds operations to
 Next.js and Prisma. Rust Dataset Plans and TaskFrame component plans have
 their own execution contracts.
 
+## Follow a declaration through Agent MVC
+
+The [record Agent](../src/sdsl/record-context.ts) is a client of the Model
+SDSL. Start with the same validated specification that supplies the human
+form. These imports use the Dashboard's TypeScript aliases. No React
+components, database connection or AI provider are required.
+
+```ts
+import { recordAgent } from '@organon/model/sdsl/record-context';
+import { contact } from '@data/schema/contact';
+
+const controller = recordAgent(contact.specification);
+const plans = controller.query({ type: 'sdsl.PlanSpec' });
+const email = controller.trace('sdsl.FeatureSpec:contact.email');
+const context = controller.toContext();
+```
+
+Each call to `recordAgent` publishes the declarations on a fresh bus.
+[AgentModel](../src/sdsl/agent-model.ts) holds their values and provenance.
+[AgentController](../src/sdsl/agent-controller.ts) queries those facts.
+[AgentView](../src/sdsl/agent-view.ts) renders the context, with a record
+specialization that keeps Plans out of the form field count and carries
+the read and write relationships. The trace pairs a query result with
+its original event and its fact in that context.
+
+In the [Dashboard trace](../dashboard/app/view/contact-trace.tsx), select
+Address. The shared React adapter renders a textarea. The Agent sees an
+optional `address` Feature. Follow Search to inspect which Features the
+directory searches.
+
 ## The Organon Dashboard
 
 [Jobs](../dashboard/README.md#live-taskdaemon-jobs) projects a running

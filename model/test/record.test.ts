@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ContextDocumentSchema } from '@organon/task';
 import { defineRecord, recordShape, RecordSpecSchema, requireRecordPlan, resolveRecordList } from '../src/sdsl/record';
 import { prepareRecord } from '../src/sdsl/record-model';
-import { recordContext } from '../src/sdsl/record-context';
+import { recordAgent, recordContext } from '../src/sdsl/record-context';
 
 const { specification, shape, values } = defineRecord({
   id: 'directory',
@@ -105,4 +105,22 @@ describe('Record controller plans', () => {
     });
     expect(recordShape(spec)).toEqual(shape);
   });
+});
+
+it('queries the declarations recorded on the bus through Agent MVC', () => {
+  const spec = RecordSpecSchema.parse({ ...specification, plans: [list, search] });
+  const controller = recordAgent(spec);
+  expect(controller.query({ type: 'sdsl.PlanSpec' }).count).toBe(2);
+  expect(controller.query({ type: 'sdsl.FeatureSpec' }).count).toBe(3);
+  expect(controller.query({ fieldId: 'sdsl.FeatureSpec:person.home' }).facts[0].value)
+    .toEqual(spec.features[2]);
+  expect(controller.query({ provenance: 'asserted' }).facts.map(item => item.value))
+    .toEqual(controller.events.map(e => e.payload));
+  const context = ContextDocumentSchema.parse(controller.getView().toContextDocument());
+  expect(context.facts).toEqual(recordContext(spec).facts);
+  expect(context.schema.fieldCount).toBe(3);
+  expect(context.constraints?.map(c => c.fieldId)).toEqual(context.schema.requiredFields);
+  expect(controller.trace('sdsl.PlanSpec:person.search')?.event.payload).toEqual(search);
+  expect(controller.trace('sdsl.FeatureSpec:person.missing')).toBeNull();
+  expect(controller.query({ fieldId: 'sdsl.FeatureSpec:person.missing' }).count).toBe(0);
 });
