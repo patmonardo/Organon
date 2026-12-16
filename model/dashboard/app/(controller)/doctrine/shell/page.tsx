@@ -1,7 +1,7 @@
 import { shellManual } from '@model/shell-manual';
 import { ShellManualView } from '@view/shell-manual';
 
-export const metadata = { title: 'Shell manual · Doctrine · Organon Dashboard' };
+export const metadata = { title: 'Shell · Organon Dashboard' };
 
 export default async function Shell({ searchParams }: {
   searchParams: Promise<{ component?: string; namespace?: string }>;

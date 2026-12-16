@@ -35,7 +35,8 @@
         "component": "Feature",
         "question": "How far does a refusal travel?",
         "reading": "Refuse double. Trace the missing column through quad to report. The independent Feature plus still runs. Compare the ground for the first refusal with the grounds for the next two.",
-        "example": "dataset_mf_feature_dag"
+        "example": "dataset_mf_feature_dag",
+        "href": "/doctrine/features"
       },
       {
         "component": "Plan",
@@ -52,19 +53,25 @@
         "component": "Corpus",
         "question": "Can a rejected annotation become admissible?",
         "reading": "The original tagset refuses UNK. Reopen the stage, find the same refusal and follow the curator’s proposed revision. What must we check again when the guideline changes?",
-        "example": "dataset_lf_corpus_curation"
+        "example": "dataset_lf_corpus_curation",
+        "href": "/doctrine/logicframe/corpus",
+        "exemplar": "039-corpus-guideline.md"
       },
       {
         "component": "Language",
         "question": "Can we keep a witness without assigning a truth value?",
         "reading": "Find the document marked unassessed beside café and judgment. Follow the three values back to their sources, then compare the live result with the one read from the saved Language stage.",
-        "example": "dataset_lf_language_gql_witnesses"
+        "example": "dataset_lf_language_gql_witnesses",
+        "href": "/doctrine/logicframe/language",
+        "exemplar": "040-language-witness.md"
       },
       {
         "component": "Logic",
         "question": "Which document defeats a universal claim?",
         "reading": "Here the domain has just two documents. Count the characters in café and judgment. The predicate Long requires more than seven. Find the counterexample to “every document is long” before asking Logic.",
-        "example": "dataset_lf_logic_feature_fol"
+        "example": "dataset_lf_logic_feature_fol",
+        "href": "/doctrine/logicframe/logic",
+        "exemplar": "041-logic-counterexample.md"
       }
     ]
   }

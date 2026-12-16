@@ -110,17 +110,19 @@ Choose **Why does WCC wait?** in Doctrine or open **Doctrine** in Automation.
 Switch PageRank between `mutate` and `stream` and watch WCC’s prerequisites.
 The [lesson](../../gds/Doctrine/REFERENCES/shell/referral-plans.md) uses
 two recorded AppFrame previews. Switching between them leaves the editor and
-its live preview untouched. The Shell manual’s Agent context includes the
+its live preview untouched. The Shell’s Agent context includes the
 same requests and compiled plans under `referralStudy`.
 
-Open the [Shell manual](http://127.0.0.1:3000/doctrine/shell) to search
+Open [Shell](http://127.0.0.1:3000/doctrine/shell) to search
 Components by task, name, Form operator or mode. Try `shell.analytics` to
 see the five Analytics entries, or `algo.bfs` to compare breadth-first and
 depth-first search. Copy the [Form operator](../../gds/Doctrine/WORKBENCH.md#component-names-and-form-operators)
 and use the adjacent Component name as the `opInputs` key.
 Choose a pipeline, then select a step to read its settings. The [terminal commands](../../gds/Doctrine/WORKBENCH.md#shell-manual)
 run from the Organon root. **Rank contact referrals** opens the sample
-pipeline in Algorithms. Opening it starts no job.
+pipeline in [Automation](http://127.0.0.1:3000/automation?pipeline=referrals) without starting a job.
+Use [Forms](http://127.0.0.1:3000/forms) to inspect a recorded program, its plan and the return judgment.
+For a single Direct Compute call, open [Algorithms](http://127.0.0.1:3000/algorithms).
 
 Open [Doctrine](http://127.0.0.1:3000/doctrine) and switch between **Count Links**
 and **Count Tokens**. Two analyses of “runs” share a single Token. The three
@@ -152,7 +154,7 @@ output. You can consult the contact example while editing your own GQL query.
 
 [Analytics](http://127.0.0.1:3000/analytics) brings together the worked
 `shell.analytics` calls and the recorded BaseFrame studies. **Analyze
-documents** opens the host-bound example in the Shell manual.
+documents** opens the host-bound example in Shell.
 
 ### Analytics GQL
 
@@ -165,12 +167,25 @@ Without the Application Server the page shows a recorded run.
 See the [Analytics GQL manual](../../gds/Doctrine/REFERENCES/shell/analytics-gql.md)
 for the supported one-hop patterns and the 100-value receipt limit.
 
-### BaseFrame studies
+### Doctrine studies
 
 [Document judgments](http://127.0.0.1:3000/doctrine/documents) follows a row
 across [all three Frames](../../gds/Doctrine/WORKBENCH.md#one-document-three-frames).
-The selected document and premise determine the Agent evidence. The Shell
-manual links back to the study from `analytics.execute`.
+The selected document and premise determine the Agent evidence. Shell
+links back to the study from `analytics.execute`.
+
+[Feature dependencies](http://127.0.0.1:3000/doctrine/features) compares five
+MetaFrame fits on the same input. Select a Feature to change its mark or
+**Restore all** to compare the full result. The selected row determines
+the [Agent evidence](http://127.0.0.1:3000/doctrine/features/context?conflict=plus&input=2).
+[Exemplar 038](../../gds/Doctrine/EXEMPLARS/dataset/038-feature-dependencies.md)
+explains how to refresh the recording.
+
+[LogicFrame studies](http://127.0.0.1:3000/doctrine/logicframe/corpus)
+cover a revised tagset, an unassessed document and a counterexample.
+Each selection has a shareable URL and an **Agent evidence** link.
+[Exemplars 039–041](../../gds/Doctrine/WORKBENCH.md#three-logicframe-studies)
+use independent Rust recordings and require no live jobs.
 
 In [Doctrine](http://127.0.0.1:3000/doctrine), use **Test a verb** to compare
 the actions of a shared subject with the verb recorded for each sentence.

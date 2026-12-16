@@ -102,7 +102,7 @@ export function GqlBrowser({ lesson, graphs, unavailable }: {
         <div className="flex items-center gap-4">
           <DoctrineHelp reading={lesson.reading} />
           <Link href={'/doctrine/shell?component=' + gqlComponent} className="flex items-center gap-1 hover:underline">
-            <CommandLineIcon className="size-5" />Shell manual
+            <CommandLineIcon className="size-5" />Shell
           </Link>
         </div>
       </div>

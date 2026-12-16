@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { type CatalogRow, BaseFrameCatalog, batchEvidence, RecordedReview, reviewMatches, SentenceStudy } from '@data/schema/doctrine';
 import { BaseFrameStudies } from '@data/schema/baseframe';
 import { readLesson } from './doctrine';
+import { featureExercise, logicExercises } from './analytics-readings';
 
 const root = join(process.cwd(), '../../gds');
 export const catalog = BaseFrameCatalog.parse(JSON.parse(
@@ -48,7 +49,7 @@ export function doctrineCollection() {
     throw new Error('Exemplar 036 requires the sentence recording and both GQL readings.');
   }
   const language = { example: scope.example, study: SentenceStudy.parse(JSON.parse(scope.evidence)) };
-  return { entries, recorded, featured, language, current: reviewMatches(catalog, recorded) };
+  return { entries, recorded, featured, language, featureExercise, logicExercises, current: reviewMatches(catalog, recorded) };
 }
 
 export type DoctrineCollection = ReturnType<typeof doctrineCollection>;

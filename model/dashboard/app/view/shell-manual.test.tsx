@@ -10,6 +10,9 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 
 it('shows the calls and settings behind a pipeline, including the handoff', () => {
   render(<ShellManualView manual={shellManual} />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Shell' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Automation' }).getAttribute('href')).toBe('/automation');
+  expect(screen.getByRole('link', { name: 'Forms' }).getAttribute('href')).toBe('/forms');
   expect(screen.getByRole('heading', { name: 'fastrp' })).toBeTruthy();
   expect(screen.getByText('bash gds/Doctrine/workbench.sh run cluster')).toBeTruthy();
   click(/kmeans · stream/);
@@ -96,4 +99,26 @@ it('shows the same two Kernel previews to the reader and the Agent', async () =>
   expect(evidence().gdsl.components[1].requires).toEqual([]);
   expect(lesson.textContent).toContain('No dependency');
   expect(evidence().request.program).toEqual(referralStudy.cases.mutate.request.program);
+});
+
+it('marks the worked pipeline and step when following a component link', () => {
+  render(<ShellManualView manual={shellManual} initial="kmeans" />);
+  const pipeline = screen.getByRole('button', { name: 'Cluster nodes by their links' });
+  expect(pipeline.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByText('Step 2 of 2')).toBeTruthy();
+  click(/fastrp · mutate/);
+  expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+  click('Analyze documents');
+  expect(pipeline.getAttribute('aria-pressed')).toBe('false');
+  expect(screen.getByText('Step 1 of 1')).toBeTruthy();
+  expect(screen.getByText('shell.analytics')).toBeTruthy();
+});
+
+it('cross-references application entry points even for a registry-only component', () => {
+  render(<ShellManualView manual={shellManual} initial="dfs" />);
+  const links = screen.getByRole('navigation', { name: 'Related applications' }).querySelectorAll('a');
+  expect(Array.from(links, link => link.getAttribute('href'))).toEqual([
+    '/analytics', '/algorithms', '/automation', '/forms',
+  ]);
+  expect(screen.queryByRole('group', { name: 'Execution order' })).toBeNull();
 });

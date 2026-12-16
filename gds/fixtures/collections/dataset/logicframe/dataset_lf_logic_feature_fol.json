@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "id": "doc/0",
+      "text": "café",
+      "length": 4,
+      "long": false
+    },
+    {
+      "id": "doc/1",
+      "text": "judgment",
+      "length": 8,
+      "long": true
+    }
+  ],
+  "claims": [
+    {
+      "formula": "all x.Long(x)",
+      "truth": false
+    },
+    {
+      "formula": "exists x.Long(x)",
+      "truth": true
+    }
+  ]
+}

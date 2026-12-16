@@ -52,7 +52,7 @@ export function AlgorithmFields({ step, options, update, purpose, number, used =
       {purpose && <p className="mb-1">{purpose}</p>}
       <Link href={'/doctrine/shell?component=' + step.name} target="_blank" rel="noopener"
         className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline">
-        Shell manual · {step.name} <ArrowUpRightIcon className="size-4" /><span className="sr-only"> (new tab)</span>
+        Shell · {step.name} <ArrowUpRightIcon className="size-4" /><span className="sr-only"> (new tab)</span>
       </Link>
     </div>
     <label className="block text-sm font-medium">Mode

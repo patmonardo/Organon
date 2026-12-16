@@ -227,6 +227,18 @@ that shows what a stage of the arc teaches.
 37. **[Why is the cat undetermined?](EXEMPLARS/dataset/037-document-judgment.md)**
     Hold the documents fixed and change one premise. Follow the judgment through the [three Frames](WORKBENCH.md#one-document-three-frames).
 
+38. **[How far does a refusal travel?](EXEMPLARS/dataset/038-feature-dependencies.md)**
+    Change a single Feature mark. Compare the Plan’s prediction with the returned columns and the ground for each refusal.
+
+39. **[Can a rejected annotation become admissible?](EXEMPLARS/dataset/039-corpus-guideline.md)**
+    Read the same tag under two guidelines and check what remains stale.
+
+40. **[Can we keep a witness without assigning a truth value?](EXEMPLARS/dataset/040-language-witness.md)**
+    Reopen a Language judgment and trace each value to its source.
+
+41. **[Which document defeats a universal claim?](EXEMPLARS/dataset/041-logic-counterexample.md)**
+    Change the quantifier over two documents and find the evidence that decides each sentence.
+
 ---
 
 ## The References

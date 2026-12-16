@@ -23,12 +23,14 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 it('shows the recorded examples without launching work', () => {
   render(<AlgorithmsView />);
   expect(screen.getByText('Recorded example')).toBeTruthy();
+  expect(screen.getByText('3 referrals to Astra')).toBeTruthy();
   expect(screen.getByText('1.66024')).toBeTruthy();
   expect(screen.queryByText('Run algorithm')).toBeNull();
   expect(screen.getByRole('link', { name: /Build a pipeline/ }).getAttribute('href')).toBe('/automation');
   expect(screen.queryByText('Preview pipeline')).toBeNull();
   cleanup();
   render(<AutomationView initialPipeline={referralPipeline()} />);
+  expect(screen.getByText('3 referrals to Astra')).toBeTruthy();
   expect(screen.queryByText('Run algorithm')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /algo.wcc/ }));
   expect((screen.getByLabelText('Algorithm 2') as HTMLSelectElement).value).toBe('wcc');

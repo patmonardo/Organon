@@ -17,6 +17,11 @@
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_lf_corpus_curation
+//! Append -- --record to refresh the Doctrine exercise.
+
+#[path = "support/doctrine_fixture.rs"]
+mod doctrine_fixture;
+use serde_json::json;
 
 use std::collections::HashMap;
 
@@ -164,6 +169,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .collect::<Vec<_>>()
     );
 
+    let refused = valuation.refused().dataframe();
+    assert_eq!(refused.row_count(), 1);
+    let document = refused.get_column("document")?;
+    let id = document.str()?.get(0).ok_or("missing document")?;
+    let (_, text) = corpus
+        .document_texts()?
+        .into_iter()
+        .find(|(key, _)| key == id)
+        .ok_or("missing text")?;
+    let prior = json!({
+        "guideline": forms[0].guideline_version()?,
+        "accepted": valuation.accepted().row_count(),
+        "refused": refused.row_count(),
+        "ground": refused.get_column("ground")?.str()?.get(0),
+    });
+    let annotation = json!({
+        "document": id, "text": text,
+        "tag": refused.get_column("value")?.str()?.get(0),
+        "unit": refused.get_column("span_unit")?.str()?.get(0),
+        "start": refused.get_column("span_start")?.u64()?.get(0),
+        "end": refused.get_column("span_end")?.u64()?.get(0),
+    });
+
     println!("\n== 5. the curator decides: UNK is a sort ==");
     let (newer, diff) = forms[0].extended_with([(s("UNK"), s("word"))])?;
     println!(
@@ -203,5 +231,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for file in files {
         println!("  {file}");
     }
-    Ok(())
+    let revised = folder.read_layer_forms(index)?;
+    let checked = folder.read_corpus(index)?.layer_valuation(&revised[0])?;
+    assert_eq!(checked.refused().row_count(), 0);
+    assert!(checked.stale_but_conformant(&forms[0])?);
+    doctrine_fixture::record(json!({
+        "annotation": annotation, "documents": corpus.document_count(),
+        "annotations": corpus.annotation_count(), "original": prior,
+        "revised": {
+            "guideline": revised[0].guideline_version()?,
+            "accepted": checked.accepted().row_count(), "refused": checked.refused().row_count(),
+            "compatibility": diff.compatibility().to_string(),
+            "stale": checked.stale_guidelines(), "conformant": checked.stale_but_conformant(&forms[0])?,
+        }
+    }))
 }

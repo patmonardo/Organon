@@ -168,7 +168,7 @@ export function DoctrineWorkbench({ collection, initial }: { collection: Doctrin
           Why does WCC wait? <ArrowRightIcon className="size-4" />
         </Link>
         <Link href="/doctrine/shell" className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 font-medium hover:bg-blue-100">
-          <CommandLineIcon className="size-5" />Shell manual
+          <CommandLineIcon className="size-5" />Shell
         </Link>
       </div>
     </header>

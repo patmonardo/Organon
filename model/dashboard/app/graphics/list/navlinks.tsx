@@ -14,7 +14,7 @@ const groups = [
   { title: 'Workspace', items: [
     { name: 'Workbench', href: '/workbench', icon: HomeIcon },
     { name: 'Doctrine', href: '/doctrine', icon: BookOpenIcon },
-    { name: 'Shell manual', href: '/doctrine/shell', icon: CommandLineIcon },
+    { name: 'Shell', href: '/doctrine/shell', icon: CommandLineIcon },
   ] },
   { title: 'Applications', items: [
     { name: 'Analytics', href: '/analytics', icon: ChartBarIcon },

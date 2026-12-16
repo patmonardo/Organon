@@ -9,22 +9,23 @@ export function ReferralGraph() {
   return (
     <svg className="mx-auto max-h-52 w-full" viewBox="0 0 416 176" role="img"
       aria-label="Dara, Eli and Chen refer to Astra. Astra refers to Bea, and Bea refers to Chen.">
-      <defs>
-        <marker id="referral-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L6,3 L0,6 Z" fill="#64748b" />
-        </marker>
-      </defs>
-      {links.map(([a,b]) => {
-        const [x,y] = points[a], [u,v] = points[b];
-        const angle = Math.atan2(v-y, u-x);
-        return <line key={a+'-'+b} x1={x} y1={y} x2={u-24*Math.cos(angle)} y2={v-24*Math.sin(angle)}
-          stroke="#94a3b8" strokeWidth="1.8" markerEnd="url(#referral-arrow)" />;
+      {links.map(([a, b]) => {
+        const [x, y] = points[a], [u, v] = points[b];
+        const angle = Math.atan2(v - y, u - x) * 180 / Math.PI;
+        const tip = Math.hypot(u - x, v - y) - 24;
+        return <g key={a + '-' + b} transform={`translate(${x} ${y}) rotate(${angle})`}
+          className={b === 0 ? 'text-amber-300' : 'text-sky-300'}>
+          <line x1="23" x2={tip - 8} stroke="currentColor" strokeWidth="2" />
+          <path transform={`translate(${tip} 0)`} d="M0 0 -11 -5 -9 0 -11 5Z" fill="currentColor" />
+        </g>;
       })}
-      {points.map(([x,y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`} textAnchor="middle">
-          <circle r="18" fill="#eff6ff" stroke="#60a5fa" strokeWidth="1.5" />
-          <text y="5" fontSize="14" fontWeight="600" fill="#1d4ed8">{i}</text>
-          <text x={i ? i < 3 ? 28 : -28 : 0} y={i ? 5 : 37} fontSize="14" fill="#334155"
+      {points.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`} textAnchor="middle"
+          className={i === 0 ? 'text-amber-300' : 'text-sky-300'}>
+          <circle r="22" stroke="currentColor" strokeOpacity=".35" fill="none" />
+          <circle r="18" fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeWidth="1.5" />
+          <text y="5" fontSize="15" fontWeight="600" fill="currentColor">{i}</text>
+          <text x={i ? i < 3 ? 28 : -28 : 0} y={i ? 5 : 41} fontSize="15" fill="#f8fafc"
             textAnchor={i ? i < 3 ? 'start' : 'end' : 'middle'}>{names[i]}</text>
         </g>
       ))}
@@ -114,12 +115,18 @@ export function AlgorithmResults({ result, sample, recorded }: {
 }
 
 export function GraphHeader({ graph, sample }: { graph: {name:string; nodeCount:number; relationshipCount:number}; sample:boolean }) {
-  return <div className="border-b border-slate-200 bg-blue-50/60 p-5">
+  return <div className="border-b border-slate-200 bg-slate-900 bg-[radial-gradient(#ffffff1a_1px,transparent_1px)] bg-[size:12px_12px] p-5 text-white">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="flex min-w-0 items-center gap-2 font-semibold"><ShareIcon className="size-5 shrink-0 text-blue-700" />
+      <h2 className="flex min-w-0 items-center gap-2 font-semibold"><ShareIcon className="size-5 shrink-0 text-sky-300" />
         {sample ? 'Contact referrals' : graph.name}</h2>
-      <span className="text-xs tabular-nums text-slate-600">{graph.nodeCount} nodes · {graph.relationshipCount} links</span>
+      <span className="text-xs tabular-nums text-slate-300">{graph.nodeCount} nodes · {graph.relationshipCount} links</span>
     </div>
-    {sample && <ReferralGraph />}
+    {sample && <figure>
+      <ReferralGraph />
+      <figcaption className="text-center text-xs text-slate-300">
+        <span className="text-amber-300">{links.filter(([, target]) => target === 0).length} referrals to {names[0]}</span>
+        {' · '}Arrows point to the recipient.
+      </figcaption>
+    </figure>}
   </div>;
 }

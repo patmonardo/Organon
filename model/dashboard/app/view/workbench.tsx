@@ -142,8 +142,8 @@ export function WorkbenchView({ model }: { model: Workbench }) {
   const paths = [
     { name: 'Doctrine', icon: BookOpenIcon, tone: 'bg-blue-50 text-blue-700', href: '/doctrine',
       title: 'Explore the BaseFrame collection', detail: `${examples} BaseFrame examples · ${lessons} lessons` },
-    { name: 'Shell manual', icon: CommandLineIcon, tone: 'bg-teal-50 text-teal-800', href: '/doctrine/shell',
-      title: 'Find a Component and its inputs', detail: `${components} Components · ${guides} guides` },
+    { name: 'Shell', icon: CommandLineIcon, tone: 'bg-teal-50 text-teal-800', href: '/doctrine/shell',
+      title: 'Explore components and their inputs', detail: `${components} components · ${guides} pipelines` },
     { name: 'Automation', icon: PuzzlePieceIcon, tone: 'bg-violet-50 text-violet-700', href: '/automation',
       title: 'Build a Form program', detail: 'Compose Shell calls and preview a job' },
     { name: 'Forms', icon: RectangleStackIcon, tone: 'bg-indigo-50 text-indigo-700', href: '/forms',

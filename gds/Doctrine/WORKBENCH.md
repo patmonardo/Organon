@@ -23,6 +23,33 @@ and Dashboard use the same [recording](../fixtures/collections/dataset/dataset_o
 The Rust example computes both fits. The Shell binds the Dog workflow.
 The Dashboard lets you inspect the recorded evidence without running a job.
 
+## Follow a missing column
+
+Open **MetaFrame → Feature** in the document study or go directly to
+[How far does a refusal travel?](http://127.0.0.1:3000/doctrine/features).
+Choose **Restore all** and follow input 2 to the report. Now select
+**double**, then **plus**. Each change removes the report. Which values
+can you still compute in each case?
+
+[Exemplar 038](EXEMPLARS/dataset/038-feature-dependencies.md) follows the two
+branches. The [Agent evidence](http://127.0.0.1:3000/doctrine/features/context?conflict=double&input=2)
+identifies the same input, provider links, available values and recorded
+refusals. Use `conflict=none` to inspect the original result.
+
+## Three LogicFrame studies
+
+Start with [Corpus](http://127.0.0.1:3000/doctrine/logicframe/corpus).
+The sentence stays put while the guideline changes. In
+[Language](http://127.0.0.1:3000/doctrine/logicframe/language), follow a
+null value to its source. In [Logic](http://127.0.0.1:3000/doctrine/logicframe/logic),
+switch quantifiers and find the document that decides each claim.
+
+Each study opens its own Corpus. The tabs connect the questions. They
+do not pass a result from one run to the next. The page and **Agent
+evidence** use the same selection and [recordings](../fixtures/collections/dataset/logicframe).
+For example, compare [the existential claim](http://127.0.0.1:3000/doctrine/logicframe/logic?select=exists)
+with [the Agent’s evidence](http://127.0.0.1:3000/doctrine/logicframe/logic/context?select=exists).
+
 ## What can the Agent conclude?
 
 Start with [The job succeeded. Did the Form?](REFERENCES/form/return-judgment.md).
@@ -32,7 +59,7 @@ judgment in Forms.
 
 ## Shell manual
 
-Open [Doctrine → Shell manual](http://127.0.0.1:3000/doctrine/shell) or use
+Open [Workspace → Shell](http://127.0.0.1:3000/doctrine/shell) or use
 the following commands from the Organon root. Start with `cluster` to see
 one Component supply the next one's input.
 
@@ -55,7 +82,7 @@ they reuse the debug binary in `CARGO_TARGET_DIR` or `target`.
 | `run documents` | [Analyze documents](../examples/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
 | [Open in Automation](http://127.0.0.1:3000/automation?pipeline=referrals) | Inspect PageRank → WCC on five synthetic contacts. Live use requires an explicit preview and run. Offline you see the recording. |
 
-The [Agent context](http://127.0.0.1:3000/doctrine/shell/context) and manual
+The [Agent context](http://127.0.0.1:3000/doctrine/shell/context) and Shell page
 share the [worked calls](DATASET/shell.json), [short descriptions](DATASET/shell-index.json)
 and [recorded registry](../fixtures/collections/shell/shell_components.json).
 The registry tells you which modes the Rust Shell declares.
@@ -63,7 +90,7 @@ The registry tells you which modes the Rust Shell declares.
 ### One algorithm, two ways to run it
 
 Start with [Why does WCC wait for PageRank?](REFERENCES/shell/referral-plans.md)
-or [compare the two plans in the Shell manual](http://127.0.0.1:3000/doctrine/shell?component=wcc#referral-plans).
+or [compare the two plans in Shell](http://127.0.0.1:3000/doctrine/shell?component=wcc#referral-plans).
 The recorded previews work offline.
 
 Open [Algorithms](http://127.0.0.1:3000/algorithms) and run PageRank in

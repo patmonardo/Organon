@@ -12,6 +12,7 @@ afterEach(cleanup);
 
 it('connects the referral counts and recorded scores without losing the selected contact', () => {
   render(<WorkbenchView model={workbench} />);
+  expect(screen.getByRole('link', { name: /^Shell / }).getAttribute('href')).toBe('/doctrine/shell');
   const button = (name: string) => screen.getByRole('button', { name });
   expect(screen.getByText('Recorded example')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Automation/ }).getAttribute('href')).toBe('/automation');
@@ -46,7 +47,7 @@ it('keeps the business demo in the menu and selects only the most specific desti
   render(<NavLinks />);
   const toggle = screen.getByRole('button', { name: 'Menu' });
   fireEvent.click(toggle);
-  expect(screen.getByRole('link', { current: 'page' }).getAttribute('href')).toBe('/doctrine/shell');
+  expect(screen.getByRole('link', { name: 'Shell', current: 'page' }).getAttribute('href')).toBe('/doctrine/shell');
   const demo = within(screen.getByRole('region', { name: 'Business demo' }));
   expect(demo.queryByRole('link', { name: 'Overview' })).toBeNull();
   fireEvent.click(demo.getByRole('button', { name: 'Business demo' }));

@@ -1,0 +1,279 @@
+{
+  "seed": "[unit='count']",
+  "conflictingMark": "[unit='seconds']",
+  "authored": [
+    "quad",
+    "plus",
+    "double",
+    "report"
+  ],
+  "order": [
+    "plus",
+    "double",
+    "quad",
+    "report"
+  ],
+  "links": [
+    {
+      "feature": "quad",
+      "provider": "double",
+      "column": "double"
+    },
+    {
+      "feature": "report",
+      "provider": "plus",
+      "column": "plus"
+    },
+    {
+      "feature": "report",
+      "provider": "quad",
+      "column": "quad"
+    }
+  ],
+  "cases": [
+    {
+      "conflict": null,
+      "downstream": [],
+      "admitted": [
+        "quad",
+        "plus",
+        "double",
+        "report"
+      ],
+      "refusals": [],
+      "columns": [
+        {
+          "name": "value",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "plus",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "double",
+          "values": [
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "quad",
+          "values": [
+            4,
+            8,
+            12
+          ]
+        },
+        {
+          "name": "report",
+          "values": [
+            6,
+            11,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "conflict": "quad",
+      "downstream": [
+        "report"
+      ],
+      "admitted": [
+        "plus",
+        "double"
+      ],
+      "refusals": [
+        {
+          "feature": "quad",
+          "reason": "contradicts-essence",
+          "ground": "mark contradicts accumulated essence: [unit=seconds]"
+        },
+        {
+          "feature": "report",
+          "reason": "depends-on-refused",
+          "ground": "depends on `quad` for column `quad`, which was not admitted (skipped-impossible)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "value",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "plus",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "double",
+          "values": [
+            2,
+            4,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "conflict": "plus",
+      "downstream": [
+        "report"
+      ],
+      "admitted": [
+        "quad",
+        "double"
+      ],
+      "refusals": [
+        {
+          "feature": "plus",
+          "reason": "contradicts-essence",
+          "ground": "mark contradicts accumulated essence: [unit=seconds]"
+        },
+        {
+          "feature": "report",
+          "reason": "depends-on-refused",
+          "ground": "depends on `plus` for column `plus`, which was not admitted (skipped-impossible)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "value",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "double",
+          "values": [
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "quad",
+          "values": [
+            4,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "conflict": "double",
+      "downstream": [
+        "quad",
+        "report"
+      ],
+      "admitted": [
+        "plus"
+      ],
+      "refusals": [
+        {
+          "feature": "quad",
+          "reason": "depends-on-refused",
+          "ground": "depends on `double` for column `double`, which was not admitted (skipped-impossible)"
+        },
+        {
+          "feature": "double",
+          "reason": "contradicts-essence",
+          "ground": "mark contradicts accumulated essence: [unit=seconds]"
+        },
+        {
+          "feature": "report",
+          "reason": "depends-on-refused",
+          "ground": "depends on `quad` for column `quad`, which was not admitted (skipped-dependency: depends on `double` for column `double`, which was not admitted (skipped-impossible))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "value",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "plus",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "conflict": "report",
+      "downstream": [],
+      "admitted": [
+        "quad",
+        "plus",
+        "double"
+      ],
+      "refusals": [
+        {
+          "feature": "report",
+          "reason": "contradicts-essence",
+          "ground": "mark contradicts accumulated essence: [unit=seconds]"
+        }
+      ],
+      "columns": [
+        {
+          "name": "value",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "plus",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "double",
+          "values": [
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "quad",
+          "values": [
+            4,
+            8,
+            12
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "annotation": {
+    "document": "b.txt",
+    "text": "a cat purrs loudly",
+    "tag": "UNK",
+    "unit": "byte",
+    "start": 12,
+    "end": 18
+  },
+  "documents": 3,
+  "annotations": 10,
+  "original": {
+    "guideline": "pos@0399c3fddfeb",
+    "accepted": 9,
+    "refused": 1,
+    "ground": "`UNK` is not a sort of the tagset"
+  },
+  "revised": {
+    "guideline": "pos@7e002c700680",
+    "accepted": 10,
+    "refused": 0,
+    "compatibility": "conservative",
+    "stale": [
+      "pos@0399c3fddfeb"
+    ],
+    "conformant": true
+  }
+}

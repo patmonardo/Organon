@@ -54,7 +54,7 @@ export function ReferralPlanStudy({ study, panel = false }: { study: ReferralStu
     <p><strong>Try it yourself. </strong>{study.exercise}</p>
     {panel && <a href="/doctrine/shell?component=wcc#referral-plans" target="_blank" rel="noopener"
       className="inline-flex items-center gap-2 font-medium text-blue-700 hover:underline">
-      Read in Shell manual <ArrowUpRightIcon className="size-4" /><span className="sr-only"> (new tab)</span>
+      Compare plans in Shell <ArrowUpRightIcon className="size-4" /><span className="sr-only"> (new tab)</span>
     </a>}
   </section>;
 }

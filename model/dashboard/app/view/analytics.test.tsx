@@ -18,11 +18,13 @@ it('presents analytic workflows and keeps the BaseFrame recordings distinct', ()
     .toBe('/doctrine/shell?component=analytics.execute');
   expect(screen.getByRole('link', { name: 'Agent context' }).getAttribute('href'))
     .toBe('/analytics/context?study=walks&row=0');
+  expect(screen.getByRole('link', { name: 'Shell · Analytics' }).getAttribute('href'))
+    .toBe('/doctrine/shell?namespace=shell.analytics');
   expect(analyticsGuides.map(g => g.operator)).toEqual(['shell.analytics.gql', 'shell.analytics.execute']);
   expect(legacyGET).toBe(GET);
 });
 
-it('opens the Analytics manual on its own namespace', () => {
+it('opens Shell on the Analytics namespace', () => {
   render(<ShellManualView manual={shellManual} initial="shell.analytics" />);
   expect(screen.getByRole('searchbox')).toHaveProperty('value', 'shell.analytics');
   const options = screen.getAllByRole('option', { hidden: true });

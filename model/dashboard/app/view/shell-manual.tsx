@@ -4,19 +4,40 @@ import { useState } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
 import {
-  ArrowLeftIcon, ArrowRightIcon, ChartBarIcon, ClipboardDocumentIcon, CodeBracketIcon,
-  CommandLineIcon, DocumentMagnifyingGlassIcon, MagnifyingGlassIcon, ShareIcon, Squares2X2Icon,
+  ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ClipboardDocumentIcon, CodeBracketIcon,
+  CommandLineIcon, MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import { ReferralPlanStudy } from './referral-study';
+import { ShellPipelines } from './shell-pipelines';
 import type { ShellManual } from '@model/shell-manual';
 
 type Entry = ShellManual['components'][number];
 type Guide = ShellManual['guides'][number];
-const icons = { cluster: Squares2X2Icon, referrals: ShareIcon, classify: ChartBarIcon, documents: DocumentMagnifyingGlassIcon, gql: MagnifyingGlassIcon };
-const label = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
+const label = 'text-[0.6875rem] font-semibold uppercase leading-4 tracking-[0.13em] text-slate-600';
+const applications = [
+  ['Analytics', '/analytics', 'Study graph queries and documents'],
+  ['Algorithms', '/algorithms', 'Run one algorithm directly'],
+  ['Automation', '/automation', 'Compose Shell calls in a Form'],
+  ['Forms', '/forms', 'Inspect the program, plan and return judgment'],
+];
 const groups = ['All', 'Algorithms', 'GML', 'Analytics'] as const;
 function group(entry: Entry) {
   return entry.intension === 'analytic' ? 'Analytics' : entry.intension === 'synthetic' ? 'GML' : 'Algorithms';
+}
+
+// A link or pipeline selection can point outside the visible part of the index.
+// Scroll only the index, leaving the reader's position in the manual alone.
+function revealEntry(button: HTMLButtonElement | null) {
+  const list = button?.parentElement;
+  if (!button || !list) return;
+  const bottom = button.offsetTop + button.offsetHeight;
+  if (button.offsetTop < list.scrollTop) list.scrollTop = button.offsetTop;
+  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+}
+
+function qualifiedName(value: string) {
+  const split = value.lastIndexOf('.') + 1;
+  return split ? <>{value.slice(0, split)}<wbr />{value.slice(split)}</> : value;
 }
 
 function Copy({ value, subject }: { value: string; subject: 'command' | 'operator' }) {
@@ -42,28 +63,33 @@ function ManualPage({ entry, guide, choose, study }: {
 }) {
   const call = guide?.calls.find(c => c.name === entry.name);
   return <article className="min-w-0 rounded-xl border border-slate-200 bg-white text-sm leading-6">
-    <header className="border-b border-slate-200 p-5 sm:px-6">
+    <header className="border-b border-slate-200 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={label}>{entry.intension ? group(entry) + ' pipeline' : 'Graph algorithm'}</span>
-        <span className="text-xs text-slate-500">{guide ? 'Worked example' : 'Registry entry'}</span>
+        <span className="text-xs text-slate-500">Namespace <code className="text-slate-700">{entry.namespace}</code></span>
       </div>
-      <h2 className="mt-2 font-mono text-base font-semibold tracking-tight sm:text-2xl">{entry.name}</h2>
-      <p className="mt-1 text-base">{entry.purpose}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-slate-600">Supported modes</span>
-        {entry.modes.map(m => <code key={m} className="rounded bg-slate-100 px-2 py-1 text-slate-700">{m}</code>)}
-      </div>
-      <dl className="mt-4 grid gap-3 rounded-lg bg-slate-50 px-4 py-3 sm:grid-cols-[3fr_2fr]">
-        <div className="min-w-0">
+      <h2 aria-label={entry.name} className="mt-2 font-mono text-xl font-semibold leading-tight tracking-tight sm:text-2xl xl:text-3xl">
+        {qualifiedName(entry.name)}
+      </h2>
+      <p className="mt-1 text-base text-slate-700">{entry.purpose}</p>
+      <dl className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-3">
+        <div className="min-w-0 flex-[3_1_auto]">
           <dt className={label}>Form operator</dt>
           <dd className="flex flex-wrap items-center gap-1">
-            <code className="select-all text-blue-800">{entry.operator}</code>
+            <code className="select-all text-blue-800">{qualifiedName(entry.operator)}</code>
             <Copy value={entry.operator} subject="operator" />
           </dd>
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-[2_1_auto]">
           <dt className={label}>opInputs key</dt>
-          <dd className="py-0.5"><code className="select-all">{entry.name}</code></dd>
+          <dd className="py-0.5"><code className="select-all">{qualifiedName(entry.name)}</code></dd>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <dt className={label}>Supported modes</dt>
+          {entry.modes.map(mode => <dd key={mode} className={clsx('rounded px-2 py-1 font-mono text-xs',
+            mode === call?.mode ? 'bg-teal-50 font-medium text-teal-800 ring-1 ring-inset ring-teal-200' : 'bg-slate-100 text-slate-700')}>
+            {mode}
+          </dd>)}
         </div>
       </dl>
     </header>
@@ -78,24 +104,30 @@ function ManualPage({ entry, guide, choose, study }: {
         </button>)}
       </div>
     </section>)}
-    {guide && call ? <div className="space-y-5 p-5 sm:p-6">
+    {guide && call ? <div className="space-y-5 px-4 py-5 sm:px-6">
       <section>
-        <h3 className={label}>Pipeline · {guide.title}</h3>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={label}>Pipeline · {guide.title}</h3>
+          <span className="font-mono text-xs text-slate-500">Step {guide.calls.indexOf(call) + 1} of {guide.calls.length}</span>
+        </div>
+        <div role="group" aria-label="Execution order" className="mt-3 flex flex-wrap items-center gap-2">
           {guide.calls.map((step, i) => <div key={step.name} className="flex min-w-0 items-center gap-2">
-            {i > 0 && <ArrowRightIcon className="size-4 shrink-0 text-slate-400" />}
-            <button type="button" aria-pressed={step === call} onClick={() => choose(step.name)}
-              className={clsx('min-w-0 rounded-lg border px-3 py-2 text-left font-mono text-xs',
-                step === call ? 'border-blue-600 bg-blue-50 text-blue-900' : 'border-slate-200 hover:border-blue-400')}>
-              <strong>{step.name}</strong> · {step.mode}
+            {i > 0 && <ArrowRightIcon className="size-5 shrink-0 text-slate-400" />}
+            <button type="button" aria-label={step.name + ' · ' + step.mode} aria-pressed={step === call} onClick={() => choose(step.name)}
+              className={clsx('min-w-0 rounded-md border px-3 py-2 text-left font-mono text-xs leading-5',
+                step === call ? 'border-blue-600 bg-blue-50 text-blue-900' : 'border-slate-300 hover:border-blue-400')}>
+              <strong>{qualifiedName(step.name)}</strong> · {step.mode}
             </button>
           </div>)}
         </div>
         <p className="mt-3 text-slate-700">{guide.input}</p>
         {guide.command && <>
-          <p className="mt-3 text-xs font-medium text-slate-600">Run the pipeline from the Organon root</p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950 px-4 py-3 text-white">
-            <code className="min-w-0 select-all text-sky-100">{guide.command}</code>
+          <p className="mt-4 text-xs font-medium text-slate-600">Run the pipeline from the Organon root</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900 px-4 py-3 text-white">
+            <div className="flex min-w-0 gap-2 text-xs leading-5 sm:text-sm">
+              <span aria-hidden="true" className="select-none font-mono text-teal-300">$</span>
+              <code className="select-all text-sky-100">{guide.command}</code>
+            </div>
             <Copy value={guide.command} subject="command" />
           </div>
         </>}
@@ -109,11 +141,10 @@ function ManualPage({ entry, guide, choose, study }: {
           <span className="text-xs text-slate-600">Preview live or inspect the recording offline.</span>
         </div>}
       </section>
-      {guide.id === 'referrals' && <ReferralPlanStudy study={study} />}
       <section>
         <h3 className={label}>Synopsis · Shell call</h3>
         <div className="mt-2 rounded-lg bg-slate-100 p-3 font-mono text-xs leading-5">
-          <strong>{call.name}</strong> <span className="text-blue-700">{call.mode}</span> {JSON.stringify(call.settings)}
+          <strong>{call.name}</strong> <span className="text-blue-700">{call.mode}</span> {JSON.stringify(call.settings, null, 2)}
         </div>
       </section>
       <section>
@@ -131,8 +162,9 @@ function ManualPage({ entry, guide, choose, study }: {
         <h3 className="text-xs font-semibold uppercase tracking-widest">Pipeline output</h3>
         <p className="mt-1">{guide.output}</p>
       </section>
+      {guide.id === 'referrals' && <ReferralPlanStudy study={study} />}
     </div> : <section className="p-5 sm:p-6">
-      <h3 className={label}>Requirements</h3>
+      <h3 className={label}>Registry entry · Requirements</h3>
       <p className="mt-2 text-slate-700">{entry.intension === 'analytic'
         ? 'The host must bind a workflow and a plugin that supports this operation.'
         : entry.intension === 'synthetic'
@@ -184,23 +216,21 @@ export function ShellManualView({ manual, initial }: { manual: ShellManual; init
           <CodeBracketIcon className="size-4" />Agent context
         </a>
       </div>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Shell manual</h1>
-      <p className="mt-1 text-sm text-slate-600">Choose a pipeline to see its calls in execution order. Select a step to inspect its settings.</p>
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Shell</h1>
+        <span className="font-mono text-xs text-slate-500">{components.length} components · {guides.length} pipelines</span>
+      </div>
+      <p className="mt-1 text-sm text-slate-600">Inspect a component’s inputs and modes. Compose calls in{' '}
+        <Link href="/automation" prefetch={false} className="text-blue-700 hover:underline">Automation</Link>{' '}
+        or trace a program in <Link href="/forms" prefetch={false} className="text-blue-700 hover:underline">Forms</Link>.
+      </p>
     </header>
-    <div role="group" aria-label="Pipelines" className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-3">
-      {guides.map(g => {
-        const Icon = icons[g.id];
-        return <button key={g.id} type="button" aria-pressed={guide === g} onClick={() => choose(g.calls[0].name)}
-          className={clsx('flex items-center gap-3 rounded-xl border p-3 text-left text-sm font-medium leading-5',
-            g === guide ? 'border-blue-700 bg-blue-700 text-white shadow-sm' : 'border-slate-200 hover:bg-blue-50')}>
-          <Icon className={clsx('hidden size-6 shrink-0 sm:block', g !== guide && 'text-blue-700')} />{g.title}
-        </button>;
-      })}
-    </div>
-    <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
-      <section aria-label="Component index" className="min-w-0 space-y-3 rounded-xl bg-slate-50 p-3">
-        <div className="flex items-center justify-between text-xs font-medium text-slate-600">
-          <span>Recorded registry</span><span aria-live="polite">{visible.length} of {components.length}</span>
+    <ShellPipelines guides={guides} active={guide} choose={choose} />
+    <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <section aria-label="Component index" className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div className="flex items-center justify-between gap-1">
+          <h2 className={label}>Recorded registry</h2>
+          <span className="font-mono text-xs text-slate-600" aria-live="polite">{visible.length} of {components.length}</span>
         </div>
         <label className="relative block">
           <MagnifyingGlassIcon className="absolute left-3 top-3 size-4 text-slate-500" />
@@ -215,18 +245,37 @@ export function ShellManualView({ manual, initial }: { manual: ShellManual; init
           value={entry.name} onChange={e => choose(e.target.value)}>
           {visible.map(c => <option key={c.name}>{c.name}</option>)}
         </select>}
-        <div className="hidden max-h-[32rem] overflow-y-auto lg:block">
+        <div className="relative hidden max-h-72 overflow-y-auto lg:block">
           {visible.map(c => <button type="button" key={c.name} onClick={() => choose(c.name)} aria-pressed={c === entry}
-            className={clsx('block w-full rounded-lg px-2 py-2 text-left font-mono text-xs leading-5',
+            ref={c === entry ? revealEntry : null}
+            className={clsx('flex w-full items-center justify-between gap-1 rounded-md px-2 py-1.5 text-left font-mono text-xs leading-5',
               c === entry ? 'bg-blue-100 font-semibold text-blue-900' : 'text-slate-700 hover:bg-white')}>{c.name}
-            {worked.includes(c.name) && <span aria-hidden="true" className="ml-1 text-blue-600">•</span>}
+            {worked.includes(c.name) && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-blue-600" />}
           </button>)}
         </div>
+        <p className="hidden items-center gap-2 border-t border-slate-200 px-2 pt-2 text-xs text-slate-600 lg:flex">
+          <span className="size-1.5 rounded-full bg-blue-600" />Worked example
+        </p>
       </section>
-      {entry ? <ManualPage key={entry.name} entry={entry} guide={guide} choose={choose} study={manual.referralStudy} /> :
-        <div className="p-6 text-sm">No matching components.
-          <button type="button" className="ml-2 text-blue-700" onClick={() => { setQuery(''); setCategory('All'); }}>Clear filters</button>
-        </div>}
+      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        {entry ? <ManualPage key={entry.name} entry={entry} guide={guide} choose={choose} study={manual.referralStudy} /> :
+          <div className="p-6 text-sm">No matching components.
+            <button type="button" className="ml-2 text-blue-700" onClick={() => { setQuery(''); setCategory('All'); }}>Clear filters</button>
+          </div>}
+      </div>
+      <nav aria-label="Related applications" className="px-2">
+        <h2 className={label}>Applications</h2>
+        <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200">
+          {applications.map(([title, href, purpose]) => <li key={href}>
+            <Link href={href} prefetch={false} className="group block py-2.5">
+              <span className="flex items-center justify-between text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+                {title}<ArrowUpRightIcon className="size-4 text-blue-700" />
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-slate-600">{purpose}</span>
+            </Link>
+          </li>)}
+        </ul>
+      </nav>
     </div>
   </main>;
 }

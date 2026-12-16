@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon, BookOpenIcon, DocumentMagnifyingGlassIcon, ShareIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, CommandLineIcon } from '@heroicons/react/24/outline';
+import { PipelineDiagram } from './shell-pipelines';
 import type { analyticsGuides } from '@model/analytics';
 
 export function AnalyticsView({ guides, children }: { guides: typeof analyticsGuides; children: ReactNode }) {
@@ -12,25 +13,24 @@ export function AnalyticsView({ guides, children }: { guides: typeof analyticsGu
       </div>
       <Link href="/doctrine/shell?namespace=shell.analytics"
         className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100">
-        <BookOpenIcon className="size-5" />Analytics manual
+        <CommandLineIcon className="size-5" />Shell · Analytics
       </Link>
     </header>
     <section aria-label="Analytics workflows" className="grid gap-4 md:grid-cols-2">
-      {guides.map(guide => {
-        const Icon = guide.manual ? DocumentMagnifyingGlassIcon : ShareIcon;
-        return <Link key={guide.operator} href={guide.href}
-          className="group flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-400">
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <Icon className="size-5 shrink-0 text-blue-700" />
-            <code>{guide.operator}</code>
+      {guides.map(guide => (
+        <Link key={guide.operator} href={guide.href}
+          className="group flex min-w-0 flex-col gap-2 rounded-xl bg-slate-900 bg-[radial-gradient(#ffffff1a_1px,transparent_1px)] bg-[size:12px_12px] p-5 text-white hover:bg-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <code className="text-xs text-slate-300">{guide.operator}</code>
+            <PipelineDiagram id={guide.id} className="w-28" />
           </div>
           <h2 className="font-semibold">{guide.title}</h2>
-          <p className="flex-1 text-sm text-slate-600">{guide.purpose}</p>
-          <span className="mt-1 flex items-center gap-2 text-sm font-medium text-blue-700 group-hover:underline">
+          <p className="flex-1 text-sm text-slate-300">{guide.purpose}</p>
+          <span className="mt-2 flex items-center gap-2 text-sm font-medium text-cyan-200 group-hover:underline">
             {guide.manual ? 'View Shell example' : 'Open Analytics GQL'} <ArrowRightIcon className="size-4" />
           </span>
-        </Link>;
-      })}
+        </Link>
+      ))}
     </section>
     <Link href="/doctrine/documents" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-5 py-4 text-sm font-medium text-amber-950 hover:bg-amber-100">
       <span>Why is the cat undetermined? Follow a document through all three Frames.</span>

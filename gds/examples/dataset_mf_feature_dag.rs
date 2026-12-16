@@ -8,6 +8,10 @@
 //!
 //! Run with:
 //!   cargo run -p gds --example dataset_mf_feature_dag
+//! Append -- --record to write the five comparisons in Doctrine 038.
+
+#[path = "support/feature_recording.rs"]
+mod recording;
 
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::core::dag::closure;
@@ -30,21 +34,39 @@ fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> Feature {
     Feature::additive(name, expr)
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let numbers = || Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"));
+const COUNT: &str = "[unit='count']";
+const SECONDS: &str = "[unit='seconds']";
 
-    // Written backwards: `quad` reads `double`, `double` reads the source's `value`.
-    let meta_frame = MetaFrame::build(
+fn numbers() -> Dataset {
+    Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"))
+}
+
+// Keep the computation fixed. Change just one proposed mark against the seed.
+fn chain(conflict: Option<&str>) -> Result<MetaFrame, Box<dyn std::error::Error>> {
+    let propose = |name: &str, expr| {
+        let mark = if Some(name) == conflict {
+            SECONDS
+        } else {
+            COUNT
+        };
+        JudgmentInput::required(adds(name, expr), parse_featstruct(mark).expect("mark"))
+    };
+    Ok(MetaFrame::build(
         spec("model:chain"),
-        None,
+        Some(parse_featstruct(COUNT).expect("seed")),
         vec![
-            JudgmentInput::contingent(adds("quad", col("double") * lit(2_i64))),
-            JudgmentInput::contingent(adds("plus", col("value") + lit(1_i64))),
-            JudgmentInput::contingent(adds("double", col("value") * lit(2_i64))),
-            JudgmentInput::contingent(adds("report", col("quad") + col("plus"))),
+            // Written before its provider. The Plan has to put double first.
+            propose("quad", col("double") * lit(2_i64)),
+            propose("plus", col("value") + lit(1_i64)),
+            propose("double", col("value") * lit(2_i64)),
+            propose("report", col("quad") + col("plus")),
         ],
         Plan::from_dataset(numbers()),
-    )?;
+    )?)
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let meta_frame = chain(None)?;
     let dependencies = meta_frame.dependencies();
     println!("written as: {:?}", dependencies.labels());
     println!(
@@ -83,24 +105,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Now `double` contradicts the Model's essence and is refused, and its dependents with it.
-    let refusing = MetaFrame::build(
-        spec("model:chain"),
-        Some(parse_featstruct("[pos='noun']").expect("featstruct")),
-        vec![
-            JudgmentInput::required(
-                adds("double", col("value") * lit(2_i64)),
-                parse_featstruct("[pos='verb']").expect("featstruct"),
-            ),
-            JudgmentInput::contingent(adds("quad", col("double") * lit(2_i64))),
-            JudgmentInput::contingent(adds("report", col("quad") + lit(1_i64))),
-            JudgmentInput::contingent(adds("plus", col("value") + lit(1_i64))),
-        ],
-        Plan::from_dataset(numbers()),
-    )?
-    .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+    let refusing = chain(Some("double"))?.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     println!("with `double` refused (its mark contradicts the essence):");
     println!("admitted: {:?}", refusing.admission().admitted());
-    println!("{}", refusing.admission().refusals_frame()?.dataframe().dataframe());
+    println!(
+        "{}",
+        refusing
+            .admission()
+            .refusals_frame()?
+            .dataframe()
+            .dataframe()
+    );
 
     // A ring of Features has no order, and is refused when the MetaFrame is built.
     let ring = MetaFrame::build(
@@ -113,5 +128,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Plan::from_dataset(numbers()),
     );
     println!("\na ring: {}", ring.err().expect("refused"));
+    if std::env::args().any(|arg| arg == "--record") {
+        recording::write(&meta_frame)?;
+    }
     Ok(())
 }

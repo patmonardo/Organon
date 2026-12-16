@@ -30,7 +30,7 @@ export function DocumentInvestigation({ study, chapters, lesson }: {
       </Link>
       <div className="flex flex-wrap items-center gap-4">
         <Link href="/doctrine/shell?component=analytics.execute" className="inline-flex items-center gap-2 hover:underline">
-          <CommandLineIcon className="size-5" />Shell manual
+          <CommandLineIcon className="size-5" />Shell
         </Link>
         <a href={'/doctrine/documents/context?' + query} className="inline-flex items-center gap-2 hover:underline">
           <CodeBracketIcon className="size-5" />Agent evidence
@@ -129,6 +129,9 @@ export function DocumentInvestigation({ study, chapters, lesson }: {
           <span className="mr-2 text-blue-700">{entry.component}</span>{entry.question}
         </summary>
         <p className="mt-3 max-w-3xl leading-6 text-slate-700">{entry.reading}</p>
+        {entry.href && <Link href={entry.href} className="mt-3 inline-flex items-center gap-2 font-medium text-blue-700 hover:underline">
+          Explore the {entry.component} study <ArrowRightIcon className="size-4" />
+        </Link>}
         <code className="mt-3 block rounded-lg bg-slate-100 p-3">cargo run --locked -p gds --example {entry.example}</code>
       </details>)}
       <div className="mt-4 flex flex-wrap justify-between gap-3 text-sm font-medium text-blue-700">

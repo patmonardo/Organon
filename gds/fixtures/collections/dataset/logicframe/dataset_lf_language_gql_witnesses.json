@@ -1,0 +1,23 @@
+{
+  "fingerprint": "412e60f8dcfbf975182d930e2bff214f0c62b7cf5062def135b7aab216053f7e",
+  "rows": [
+    {
+      "id": "doc/0",
+      "text": "café",
+      "source": "sha256:850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e",
+      "decision": false
+    },
+    {
+      "id": "doc/1",
+      "text": "judgment",
+      "source": "sha256:25135325b8a1c15ab6d1ebced745adf737710ed96beda03e029351ea09127f6f",
+      "decision": true
+    },
+    {
+      "id": "doc/2",
+      "text": "unassessed",
+      "source": "sha256:012a2e056c8424926e721e77d788f8f0de02fb5c23ae0675da9ae13214e989b8",
+      "decision": null
+    }
+  ]
+}

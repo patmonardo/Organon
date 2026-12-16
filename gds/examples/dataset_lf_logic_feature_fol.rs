@@ -1,5 +1,11 @@
 //! Logic layer. Interpret a realized Feature as a predicate and check the
 //! judgment against its Corpus witnesses. Target: conceptual validity.
+//! Append -- --record to refresh the Doctrine exercise.
+
+#[path = "support/doctrine_fixture.rs"]
+mod doctrine_fixture;
+use serde_json::json;
+
 use std::collections::BTreeSet;
 
 use gds::collections::dataframe::{col, lit};
@@ -70,10 +76,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let counterexamples =
         model.satisfiers(&parse("-Long(x)")?, &Variable::new("x"), &assignment)?;
+    let witnesses = model.satisfiers(&parse("Long(x)")?, &Variable::new("x"), &assignment)?;
+    let mut claims = Vec::new();
+    for (formula, expected) in [
+        (sentence, counterexamples.is_empty()),
+        ("exists x.Long(x)", !witnesses.is_empty()),
+    ] {
+        let truth = model
+            .evaluate(formula, &assignment)?
+            .as_bool()
+            .ok_or("expected truth value")?;
+        assert_eq!(truth, expected);
+        claims.push(json!({"formula": formula, "truth": truth}));
+    }
+    let mut rows = Vec::new();
     for (id, text) in documents {
+        assert_ne!(witnesses.contains(&id), counterexamples.contains(&id));
+        rows.push(json!({"id": id, "text": text, "length": text.chars().count(), "long": witnesses.contains(&id)}));
         if counterexamples.contains(&id) {
             println!("  Counterexample {id}: {text:?}");
         }
     }
-    Ok(())
+    doctrine_fixture::record(json!({"rows": rows, "claims": claims}))
 }

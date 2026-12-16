@@ -121,8 +121,45 @@ export function DoctrineStudies({ collection, open, initial }: { collection: Doc
       <div hidden={!showVerbs}><VerbStudy {...language} open={open} /></div>
       <div hidden={showVerbs}><Observation graph={featured} open={open} /></div>
     </div>
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Link href="/doctrine/documents" className="group overflow-hidden rounded-xl border border-slate-200 hover:border-blue-500 hover:shadow-sm">
+    <nav aria-label="LogicFrame studies" className="grid gap-3 lg:grid-cols-3">
+      {collection.logicExercises.map((item, i) => <Link key={item.href} href={item.href}
+        className="group flex items-center gap-4 rounded-xl border border-slate-200 p-4 hover:border-blue-500 hover:shadow-sm">
+        <span aria-hidden="true" className={clsx('grid size-12 shrink-0 place-items-center rounded-xl font-mono',
+          ['bg-amber-50 text-sm font-semibold text-amber-900', 'bg-teal-50 text-2xl text-teal-900', 'bg-violet-50 text-2xl text-violet-900'][i])}>
+          {['UNK', '?', '∀'][i]}
+        </span>
+        <span>
+          <span className="flex items-center gap-2 text-xs font-medium text-slate-600">{item.component} · {item.exemplar.slice(0, 3)}
+            <ArrowUpRightIcon className="size-4 text-blue-700" />
+          </span>
+          <span className="mt-1 block text-sm font-semibold group-hover:text-blue-700">{item.question}</span>
+        </span>
+      </Link>)}
+    </nav>
+    <div className="grid gap-4 sm:grid-cols-6 2xl:grid-cols-5">
+      <Link href={collection.featureExercise.href} className="group overflow-hidden rounded-xl border border-slate-200 hover:border-blue-500 hover:shadow-sm sm:col-span-3 2xl:col-span-1">
+        <div className="flex h-24 items-center justify-center bg-slate-900">
+          <svg viewBox="0 0 206 84" className="h-20" aria-hidden="true">
+            <path d="M35 20H101Q130 20 158 44" fill="none" stroke="#fbbf24" strokeWidth="2" strokeDasharray="5 4" />
+            <path d="M35 64H101Q130 64 158 44" fill="none" stroke="#5eead4" strokeWidth="2" />
+            <rect x="16" y="8" width="39" height="24" rx="7" fill="#fecdd3" />
+            <path d="m31 15 10 10m0-10L31 25" stroke="#9f1239" strokeWidth="2" />
+            <rect x="16" y="52" width="39" height="24" rx="7" fill="#5eead4" />
+            <path d="M30 64h12m-6-6v12" stroke="#115e59" strokeWidth="2" />
+            <g fill="#382e32" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="4 3">
+              <rect x="82" y="8" width="39" height="24" rx="7" />
+              <rect x="152" y="31" width="39" height="24" rx="7" />
+            </g>
+          </svg>
+        </div>
+        <div className="p-4">
+          <div className="flex items-center justify-between gap-1 text-xs font-medium text-slate-600">
+            MetaFrame · Exemplar 038 <ArrowUpRightIcon className="size-4 shrink-0 text-blue-700" />
+          </div>
+          <span className="mt-2 block font-semibold group-hover:text-blue-700">{collection.featureExercise.question}</span>
+        </div>
+      </Link>
+      <Link href="/doctrine/documents" className="group overflow-hidden rounded-xl border border-slate-200 hover:border-blue-500 hover:shadow-sm sm:col-span-3 2xl:col-span-1">
         <div className="flex h-24 items-center justify-center gap-1 bg-amber-50">
           <AnimalMark animal="dog" className="size-12" />
           <AnimalMark animal="cat" className="size-16" />
@@ -139,7 +176,7 @@ export function DoctrineStudies({ collection, open, initial }: { collection: Doc
         const entry = collection.entries.find(e => e.example === example);
         if (!entry?.exemplar) return null;
         return <button type="button" key={example} onClick={() => open(example)}
-          className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 text-left hover:border-blue-500 hover:shadow-sm">
+          className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 text-left hover:border-blue-500 hover:shadow-sm sm:col-span-2 2xl:col-span-1">
           <div className="w-full"><Preview entry={entry} collection={collection} /></div>
           <div className="w-full p-4">
             <div className="flex items-center justify-between gap-1 text-xs font-medium text-slate-600">

@@ -79,7 +79,7 @@ cargo run --locked -p gds --example dataset_dsl_oculus -- --record
 bash gds/Doctrine/workbench.sh run documents
 ```
 
-[Open the Shell manual](http://127.0.0.1:3000/doctrine/shell?component=analytics.execute)
+[Open the component in Shell](http://127.0.0.1:3000/doctrine/shell?component=analytics.execute)
 to see how the host binds the workflow. Return to
 [Exemplar 036](036-sentence-scope.md) and ask what a missing VERB link can
 tell us about the birds.
