@@ -188,10 +188,7 @@ impl ShellEvaluator {
             message,
         };
         if let Some(operation) = component.oculus_operation() {
-            let pipeline =
-                oculus.ok_or_else(|| configuration("no Oculus pipeline bound".into()))?;
-            return pipeline
-                .prepare(call, operation)
+            return OculusCall::prepare(call, operation, oculus)
                 .map(Some)
                 .map_err(configuration);
         }
@@ -279,7 +276,7 @@ impl ShellEvaluator {
             }
             let result = match &prepared[index] {
                 Some(oculus) => oculus
-                    .mediate(&mut dataset)
+                    .mediate(&mut dataset, &graph)
                     .map(|output| (output, None))
                     .map_err(|message| ShellError::Execution {
                         component: call.component().name(),
@@ -293,7 +290,7 @@ impl ShellEvaluator {
                         index,
                         TaskCallOutcome::Completed,
                         if call.component().oculus_operation().is_some() {
-                            output["judgment"].as_str().map(|j| format!("Oculus {j}"))
+                            output["judgment"].as_str().map(|j| format!("Analytics {j}"))
                         } else {
                             describe(&output, successor.is_some())
                         },

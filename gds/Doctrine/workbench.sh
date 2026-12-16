@@ -10,7 +10,7 @@ set -euo pipefail
 #
 # Usage:
 #   bash gds/Doctrine/workbench.sh man [component]
-#   bash gds/Doctrine/workbench.sh run cluster|classify|oculus
+#   bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql
 #   bash gds/Doctrine/workbench.sh quick
 #   bash gds/Doctrine/workbench.sh mediation
 #   bash gds/Doctrine/workbench.sh shell
@@ -169,12 +169,13 @@ case "$mode" in
   run)
     if (( $# == 2 )); then
       case "$target_example" in
+        gql) run_manual_example shell_oculus_gql ;;
         cluster) run_manual_example shell_successor_graph ;;
         classify) run_manual_example taskframe_shell_analytic_pipeline ;;
-        oculus) run_manual_example dataset_dsl_oculus --taskframe ;;
+        documents|oculus) run_manual_example dataset_dsl_oculus --taskframe ;;
       esac
     fi
-    echo "usage: bash gds/Doctrine/workbench.sh run cluster|classify|oculus" >&2
+    echo "usage: bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql" >&2
     exit 2
     ;;
   quick)

@@ -469,7 +469,7 @@ impl GraphFramePlan {
         let mut scheduled = pipeline
             .execution_order()
             .iter()
-            .map(|&index| pipeline.nodes()[index].component.name());
+            .map(|&index| pipeline.nodes()[index].component);
         self.expressions
             .iter()
             .map(|expression| match expression {
@@ -483,10 +483,12 @@ impl GraphFramePlan {
                     "graphframe.view.orientation".to_string()
                 }
                 GraphFrameExpr::Procedure(_) => {
-                    format!(
-                        "graphframe.procedure.{}",
-                        scheduled.next().expect("one node per procedure")
-                    )
+                    let component = scheduled.next().expect("one node per Shell call");
+                    if component.graph_workflow().is_some() {
+                        format!("graphframe.shell.{component}")
+                    } else {
+                        format!("graphframe.procedure.{component}")
+                    }
                 }
                 GraphFrameExpr::FeatureGrammar(_) => "graphframe.grammar.bind".to_string(),
                 GraphFrameExpr::Model(_) => "graphframe.model.bind".to_string(),

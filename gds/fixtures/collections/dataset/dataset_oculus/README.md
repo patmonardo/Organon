@@ -3,6 +3,12 @@
 The three source files have no trailing newlines. The two dog Documents have
 different file IDs and share one content-addressed Source.
 
+For [Doctrine 037](../../../../Doctrine/EXEMPLARS/dataset/037-document-judgment.md),
+`cargo run --locked -p gds --example dataset_dsl_oculus -- --record` writes
+[document-subsort.json](document-subsort.json). The two independent fits
+share the Corpus and taxonomy. They use different premises. The default
+and TaskFrame commands below keep the original Dog premise.
+
 ```sh
 output="$(mktemp -d)/animals"
 cargo run -p gds --example dataset_dsl_oculus -- "$output"
@@ -42,7 +48,7 @@ cargo run -p gds --example dataset_dsl_oculus -- --taskframe
 
 The host projects the Corpus's Document → Source links into a graph and binds
 the original typed Corpus request to the workflow `document-subsort`. The
-Form selects `procedure.oculus.execute` with `{"workflow":"document-subsort"}`.
+Form selects `shell.analytics.execute` with `{"workflow":"document-subsort"}`.
 The Form Server compiles the GraphFrame plan into a TaskFrame. TaskDaemon
 observes the Shell call, and Oculus mediates the Concept through the same
 plugin as the direct lesson.

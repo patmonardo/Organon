@@ -2,6 +2,10 @@
 # Start one local Application Server and connect both Algorithms and Jobs to it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+case "$*" in
+  ""|--demo|"--demo --production") ;;
+  *) echo "Usage: pnpm workbench [--demo [--production]]" >&2; exit 2 ;;
+esac
 root="$(cd ../.. && pwd)"
 export ORGANON_APP_PORT="${ORGANON_APP_PORT:-8080}"
 export ORGANON_APP_TOKEN="${ORGANON_APP_TOKEN:-$(node -p 'crypto.randomUUID()')}"
@@ -33,7 +37,11 @@ for _ in {1..100}; do
     }).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))
   '; then
     if [[ ${1:-} == --demo ]]; then
-      bash scripts/demo.sh --dev
+      if [[ ${2:-} == --production ]]; then
+        bash scripts/demo.sh
+      else
+        bash scripts/demo.sh --dev
+      fi
     else
       node_modules/.bin/next dev --webpack --hostname 127.0.0.1
     fi

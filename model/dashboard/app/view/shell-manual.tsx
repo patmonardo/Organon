@@ -7,45 +7,44 @@ import {
   ArrowLeftIcon, ArrowRightIcon, ChartBarIcon, ClipboardDocumentIcon, CodeBracketIcon,
   CommandLineIcon, DocumentMagnifyingGlassIcon, MagnifyingGlassIcon, ShareIcon, Squares2X2Icon,
 } from '@heroicons/react/24/outline';
+import { ReferralPlanStudy } from './referral-study';
 import type { ShellManual } from '@model/shell-manual';
 
 type Entry = ShellManual['components'][number];
 type Guide = ShellManual['guides'][number];
-const icons = { cluster: Squares2X2Icon, referrals: ShareIcon, classify: ChartBarIcon, oculus: DocumentMagnifyingGlassIcon };
+const icons = { cluster: Squares2X2Icon, referrals: ShareIcon, classify: ChartBarIcon, documents: DocumentMagnifyingGlassIcon, gql: MagnifyingGlassIcon };
 const label = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
-const groups = ['All', 'Algorithms', 'GML', 'Oculus'] as const;
+const groups = ['All', 'Algorithms', 'GML', 'Analytics'] as const;
 function group(entry: Entry) {
-  return entry.intension === 'analytic' ? 'Oculus' : entry.intension === 'synthetic' ? 'GML' : 'Algorithms';
+  return entry.intension === 'analytic' ? 'Analytics' : entry.intension === 'synthetic' ? 'GML' : 'Algorithms';
 }
 
-function Command({ value }: { value: string }) {
+function Copy({ value, subject }: { value: string; subject: 'command' | 'operator' }) {
   const [feedback, setFeedback] = useState('');
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
       setFeedback('Copied');
-    } catch { setFeedback('Select the command to copy it manually.'); }
+    } catch { setFeedback('Select the text to copy it manually.'); }
   }
-  return <div className="mt-3 rounded-lg bg-slate-950 px-4 py-3 text-sm text-white">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <code className="min-w-0 select-all text-sky-100">{value}</code>
-      <button type="button" onClick={copy} aria-label="Copy command"
-        className="flex items-center gap-1.5 rounded-md bg-slate-800 px-2.5 py-1.5 text-xs hover:bg-slate-700">
-        <ClipboardDocumentIcon className="size-4" />{feedback === 'Copied' ? feedback : 'Copy'}
-      </button>
-    </div>
+  return <div className="flex items-center gap-2">
+    <button type="button" onClick={copy} aria-label={'Copy ' + subject}
+      className={clsx('flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs',
+        subject === 'command' ? 'bg-slate-800 hover:bg-slate-700' : 'text-blue-700 hover:bg-blue-100')}>
+      <ClipboardDocumentIcon className="size-4" />{feedback === 'Copied' ? feedback : 'Copy'}
+    </button>
     <span role="status" className={feedback === 'Copied' ? 'sr-only' : 'text-xs'}>{feedback}</span>
   </div>;
 }
 
-function ManualPage({ entry, guide, choose }: {
-  entry: Entry; guide?: Guide; choose: (name: string) => void;
+function ManualPage({ entry, guide, choose, study }: {
+  entry: Entry; guide?: Guide; study: ShellManual['referralStudy']; choose: (name: string) => void;
 }) {
   const call = guide?.calls.find(c => c.name === entry.name);
   return <article className="min-w-0 rounded-xl border border-slate-200 bg-white text-sm leading-6">
     <header className="border-b border-slate-200 p-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={label}>{entry.intension ? group(entry) + ' · ' + entry.intension + ' pipeline' : 'Graph algorithm'}</span>
+        <span className={label}>{entry.intension ? group(entry) + ' pipeline' : 'Graph algorithm'}</span>
         <span className="text-xs text-slate-500">{guide ? 'Worked example' : 'Registry entry'}</span>
       </div>
       <h2 className="mt-2 font-mono text-base font-semibold tracking-tight sm:text-2xl">{entry.name}</h2>
@@ -54,7 +53,31 @@ function ManualPage({ entry, guide, choose }: {
         <span className="text-slate-600">Supported modes</span>
         {entry.modes.map(m => <code key={m} className="rounded bg-slate-100 px-2 py-1 text-slate-700">{m}</code>)}
       </div>
+      <dl className="mt-4 grid gap-3 rounded-lg bg-slate-50 px-4 py-3 sm:grid-cols-[3fr_2fr]">
+        <div className="min-w-0">
+          <dt className={label}>Form operator</dt>
+          <dd className="flex flex-wrap items-center gap-1">
+            <code className="select-all text-blue-800">{entry.operator}</code>
+            <Copy value={entry.operator} subject="operator" />
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className={label}>opInputs key</dt>
+          <dd className="py-0.5"><code className="select-all">{entry.name}</code></dd>
+        </div>
+      </dl>
     </header>
+    {entry.comparisons.map(({ question, choices }) => <section key={question} className="border-b border-slate-200 px-5 py-4 sm:px-6">
+      <h3 className="font-medium">{question}</h3>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {choices.map(item => <button type="button" key={item.name} aria-pressed={entry.name === item.name}
+          aria-label={'Inspect ' + item.name} onClick={() => choose(item.name)}
+          className="rounded-lg border border-slate-200 px-3 py-2 text-left hover:border-blue-400 aria-pressed:border-blue-600 aria-pressed:bg-blue-50">
+          <span className="block text-xs text-slate-600">{item.title}</span>
+          <code className="font-medium text-blue-800">{item.name}</code>
+        </button>)}
+      </div>
+    </section>)}
     {guide && call ? <div className="space-y-5 p-5 sm:p-6">
       <section>
         <h3 className={label}>Pipeline · {guide.title}</h3>
@@ -71,15 +94,22 @@ function ManualPage({ entry, guide, choose }: {
         <p className="mt-3 text-slate-700">{guide.input}</p>
         {guide.command && <>
           <p className="mt-3 text-xs font-medium text-slate-600">Run the pipeline from the Organon root</p>
-          <Command value={guide.command} />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950 px-4 py-3 text-white">
+            <code className="min-w-0 select-all text-sky-100">{guide.command}</code>
+            <Copy value={guide.command} subject="command" />
+          </div>
         </>}
+        {guide.id === 'documents' && <Link href="/doctrine/documents" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:underline">
+          Compare the Dog and Cat premises in Doctrine <ArrowRightIcon className="size-4" />
+        </Link>}
         {guide.href && <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link href={guide.href} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
-            Open in Algorithms <ArrowRightIcon className="size-4" />
+            {guide.id === 'gql' ? 'Open Analytics GQL' : 'Open in Automation'} <ArrowRightIcon className="size-4" />
           </Link>
           <span className="text-xs text-slate-600">Preview live or inspect the recording offline.</span>
         </div>}
       </section>
+      {guide.id === 'referrals' && <ReferralPlanStudy study={study} />}
       <section>
         <h3 className={label}>Synopsis · Shell call</h3>
         <div className="mt-2 rounded-lg bg-slate-100 p-3 font-mono text-xs leading-5">
@@ -120,15 +150,21 @@ function ManualPage({ entry, guide, choose }: {
 
 export function ShellManualView({ manual, initial }: { manual: ShellManual; initial?: string }) {
   const { components, guides } = manual;
-  const [name, setName] = useState(initial ?? guides[0].calls[0].name);
-  const [query, setQuery] = useState('');
+  const requested = initial?.replace(/^(shell\.)?oculus\./, 'analytics.');
+  const [name, setName] = useState(components.find(c => c.operator === requested || c.name === requested)?.name
+    ?? guides[0].calls[0].name);
+  const [query, setQuery] = useState(components.find(c => c.namespace === initial)?.namespace ?? '');
   const [category, setCategory] = useState<typeof groups[number]>('All');
   const worked = guides.flatMap(g => g.calls.map(c => c.name));
   const search = query.trim().toLowerCase();
+  const namespace = components.some(c => c.namespace === search);
   const visible = components.filter(c => {
     if (category !== 'All' && category !== group(c)) return false;
+    if (namespace) return c.namespace === search;
     const example = guides.find(g => g.calls.some(step => step.name === c.name));
-    return [c.name, c.purpose, ...c.modes, example?.title].some(text => text?.toLowerCase().includes(search));
+    const titles = c.comparisons.flatMap(pair => pair.choices.filter(item => item.name === c.name).map(item => item.title));
+    return [c.name, c.operator, c.purpose, ...c.modes, example?.title, ...titles]
+      .some(text => text?.toLowerCase().includes(search));
   }).sort((a, b) => {
     const order = (c: Entry) => worked.includes(c.name) ? worked.indexOf(c.name) : worked.length;
     return order(a) - order(b);
@@ -151,7 +187,7 @@ export function ShellManualView({ manual, initial }: { manual: ShellManual; init
       <h1 className="mt-4 text-2xl font-semibold tracking-tight">Shell manual</h1>
       <p className="mt-1 text-sm text-slate-600">Choose a pipeline to see its calls in execution order. Select a step to inspect its settings.</p>
     </header>
-    <div role="group" aria-label="Pipelines" className="grid grid-cols-2 gap-2 xl:grid-cols-4 xl:gap-3">
+    <div role="group" aria-label="Pipelines" className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-3">
       {guides.map(g => {
         const Icon = icons[g.id];
         return <button key={g.id} type="button" aria-pressed={guide === g} onClick={() => choose(g.calls[0].name)}
@@ -168,7 +204,7 @@ export function ShellManualView({ manual, initial }: { manual: ShellManual; init
         </div>
         <label className="relative block">
           <MagnifyingGlassIcon className="absolute left-3 top-3 size-4 text-slate-500" />
-          <input type="search" aria-label="Search components" placeholder="Find a task or name" value={query}
+          <input type="search" aria-label="Search components" placeholder="Find a task or operator" value={query}
             onChange={e => setQuery(e.target.value)} className="w-full rounded-lg border-slate-300 py-2 pl-9 text-sm" />
         </label>
         <div className="flex flex-wrap gap-1">
@@ -187,7 +223,7 @@ export function ShellManualView({ manual, initial }: { manual: ShellManual; init
           </button>)}
         </div>
       </section>
-      {entry ? <ManualPage key={entry.name} entry={entry} guide={guide} choose={choose} /> :
+      {entry ? <ManualPage key={entry.name} entry={entry} guide={guide} choose={choose} study={manual.referralStudy} /> :
         <div className="p-6 text-sm">No matching components.
           <button type="button" className="ml-2 text-blue-700" onClick={() => { setQuery(''); setCategory('All'); }}>Clear filters</button>
         </div>}

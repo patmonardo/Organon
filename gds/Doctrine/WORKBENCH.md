@@ -1,5 +1,35 @@
 # Doctrine Workbench
 
+## One document, three Frames
+
+Open [Why is the cat undetermined?](http://127.0.0.1:3000/doctrine/documents)
+and keep the middle document selected. Change the premise from Dog to Cat.
+The source hash stays fixed. The Feature value and the conclusion change.
+[Exemplar 037](EXEMPLARS/dataset/037-document-judgment.md) explains why.
+
+Select a Frame to inspect the same result from a different direction.
+Each also opens three questions from the [Analytics reading list](DATASET/analytics.json).
+These are independent exercises. The three Frames are views into the work,
+and the nine Components can participate in different combinations.
+
+| Frame | What to inspect | Further exercises |
+| --- | --- | --- |
+| BaseFrame | The row, its source and the filter that kept it | [Node](../examples/dataset_bf_node_gql.rs), [Link](../examples/dataset_bf_link_gql.rs), [Path](../examples/dataset_bf_path_gql_catalog.rs) |
+| MetaFrame | The Boolean Feature and the ground for refusing a different proposal | [Model](../examples/dataset_mf_model_gql_form_revision.rs), [Feature](../examples/dataset_mf_feature_dag.rs), [Plan](../examples/dataset_mf_plan_gql.rs) |
+| LogicFrame | The premise, rule and conclusion for the selected document | [Corpus](../examples/dataset_lf_corpus_curation.rs), [Language](../examples/dataset_lf_language_gql_witnesses.rs), [Logic](../examples/dataset_lf_logic_feature_fol.rs) |
+
+The [Agent evidence](http://127.0.0.1:3000/doctrine/documents/context?document=02-cat.txt&premise=dog)
+and Dashboard use the same [recording](../fixtures/collections/dataset/dataset_oculus/document-subsort.json).
+The Rust example computes both fits. The Shell binds the Dog workflow.
+The Dashboard lets you inspect the recorded evidence without running a job.
+
+## What can the Agent conclude?
+
+Start with [The job succeeded. Did the Form?](REFERENCES/form/return-judgment.md).
+Trace one Program through two recorded PageRank runs in the
+[Workbench](http://127.0.0.1:3000/workbench). Inspect the evidence for each
+judgment in Forms.
+
 ## Shell manual
 
 Open [Doctrine → Shell manual](http://127.0.0.1:3000/doctrine/shell) or use
@@ -21,14 +51,74 @@ they reuse the debug binary in `CARGO_TARGET_DIR` or `target`.
 | --- | --- |
 | `run cluster` | [FastRP → K-Means](../examples/shell_successor_graph.rs) reads its calls from Doctrine. The working graph gains an embedding. The original stays unchanged. |
 | `run classify` | [Train → predict](../examples/taskframe_shell_analytic_pipeline.rs) shows why TaskFrame trains first even when the Form asks for prediction first. |
-| `run oculus` | [Document judgments](../examples/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
-| [Open in Algorithms](http://127.0.0.1:3000/algorithms?pipeline=referrals) | Inspect PageRank → WCC on five synthetic contacts. Live use requires an explicit preview and run. Offline you see the recording. |
+| `run gql` | [Query referral links](REFERENCES/shell/analytics-gql.md) through the Form Application. Compare the [Analytics GQL](http://127.0.0.1:3000/analytics/gql) with the Form receipt. |
+| `run documents` | [Analyze documents](../examples/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
+| [Open in Automation](http://127.0.0.1:3000/automation?pipeline=referrals) | Inspect PageRank → WCC on five synthetic contacts. Live use requires an explicit preview and run. Offline you see the recording. |
 
 The [Agent context](http://127.0.0.1:3000/doctrine/shell/context) and manual
 share the [worked calls](DATASET/shell.json), [short descriptions](DATASET/shell-index.json)
 and [recorded registry](../fixtures/collections/shell/shell_components.json).
-The registry tells you which modes the Rust Shell declares. An Oculus call
-also requires a plugin supporting that operation in the current session.
+The registry tells you which modes the Rust Shell declares.
+
+### One algorithm, two ways to run it
+
+Start with [Why does WCC wait for PageRank?](REFERENCES/shell/referral-plans.md)
+or [compare the two plans in the Shell manual](http://127.0.0.1:3000/doctrine/shell?component=wcc#referral-plans).
+The recorded previews work offline.
+
+Open [Algorithms](http://127.0.0.1:3000/algorithms) and run PageRank in
+`stream` mode to see individual scores. Direct Compute calls the Algorithms
+application and returns the result immediately.
+
+In [Automation](http://127.0.0.1:3000/automation), preview the referral Form.
+PageRank writes `rank` on the working graph. WCC runs afterward because the
+graph changed. It reads the links and ignores the scores. Remove WCC and
+preview again. Even with one Shell call, the Form application still prepares
+a plan. Only **Run pipeline** submits the job.
+
+### Component names and Form operators
+
+The [Agent schema](../../model/src/sdsl/shell-component.ts) gives a Component
+one name across the Shell registry, Form `opInputs`, the compiled AppFrame plan
+and the Jobs ledger. Qualify the operator in `program.morph.patterns`.
+
+| Family | Form namespace | Form operator | Component name and input key |
+| --- | --- | --- | --- |
+| Algorithm | `algo` | `algo.bfs` | `bfs` |
+| GML | `shell.node_classification` | `shell.node_classification.train` | `node_classification.train` |
+| Analytics | `shell.analytics` | `shell.analytics.gql` | `analytics.gql` |
+
+Use the registry's lowercase spelling, including established abbreviations
+such as `scc`, `wcc`, `bfs` and `dfs`. Keep mode and direction separate from
+the name. For example, `analytics.gql` runs in `stream` mode with the direction
+`analytic`. The Shell registry determines which operations exist.
+
+Search the Dashboard by either name or operator. The
+[comparisons](DATASET/shell-pairs.json) connect alternatives by the question
+that distinguishes them. For example, on a single directed link A → B,
+[SCC](http://127.0.0.1:3000/doctrine/shell?component=algo.scc) finds two
+groups because B cannot reach A. WCC finds one. Choosing a related Component
+opens its manual entry without adding a step to the execution plan.
+
+For [Analytics](http://127.0.0.1:3000/doctrine/shell?component=shell.analytics.gql),
+use `shell.analytics.gql` with a graph and a query. For document analysis,
+`shell.analytics.execute` selects a workflow supplied by the host.
+
+### Which GQL?
+
+[Analytics](http://127.0.0.1:3000/analytics) groups the worked
+`shell.analytics` calls. Its [GQL browser](http://127.0.0.1:3000/analytics/gql)
+runs a read-only match through BaseFrame and returns observations. The
+Form operator identifies the pipeline. A graph input or a `MATCH` pattern
+alone cannot establish whether the work is analytic or synthetic.
+
+Keep synthetic GML queries with the GML pipeline that uses them. The
+current registry publishes training and prediction Components for GML.
+The Dashboard provides no GML GQL endpoint. The BaseFrame lesson on
+the Analytics page shows the notation and Polars plans from recorded
+Rust examples separately from the live query browser.
+
+### Checking the registry
 
 When the registry changes, review the descriptions, regenerate its recording
 with `cargo run --locked -p gds --example shell_components -- --record`, then
@@ -39,7 +129,20 @@ Run the examples to check their graph, model and plugin bindings.
 ## The BaseFrame collection
 
 Open [Doctrine](http://127.0.0.1:3000/doctrine) in the [Organon Dashboard](../../model/dashboard/README.md).
-Begin with a question. **Lessons** pairs a Principle with Rust source and
+Start with **Test a verb** in [Exemplar 036](EXEMPLARS/dataset/036-sentence-scope.md).
+Choose **fly** and switch between the two sentences. The same verb remains
+possible for the shared subject. Only one sentence has a direct link to it.
+**Agent evidence** shows the three recorded Links behind your selection.
+
+Switch to **Count observations** in [Exemplar 034](EXEMPLARS/dataset/034-baseframe-gql.md).
+Count Links, then Tokens. The two Links from “runs” have different identities
+but begin at the same occurrence. Follow a row across two batch sizes in
+[017](EXEMPLARS/dataset/017-streaming-dataset-procedure.md), inspect the first
+empty batch in [018](EXEMPLARS/dataset/018-streaming-lazy-deferred.md), or
+switch from the catalog to the query result in 035. Each view reads a
+recording and works without a running Kernel.
+
+**Browse collection** opens the index. **Lessons** pairs a Principle with Rust source and
 recorded evidence. **Needs a lesson** shows the remaining examples.
 The reading list preserves selection order in this browser. Exporting it
 gives you a small JSON selection to share or review.
@@ -47,7 +150,7 @@ gives you a small JSON selection to share or review.
 The [Doctrine Dataset](DATASET/baseframe.json) supplies the order, topic and
 question for each `dataset_bf_*` example. [Exemplar 035](EXEMPLARS/dataset/035-doctrine-dataset.md)
 uses BaseFrame to query this very catalog. The [Agent view](http://127.0.0.1:3000/doctrine/context)
-provides the catalog and the recorded review positions. Its `current` flag
+provides the catalog, the featured graph and the recorded review positions. Its `current` flag
 compares only the pending examples, their positions and the catalog size.
 
 ### Curate a lesson

@@ -28,6 +28,8 @@ export * from './record-context';
 export * from './task-snapshot';
 export * from './form-reflection';
 export * from './form-preview';
+export * from './shell-component';
+export * from './analytics-gql';
 export * from './task-context';
 export * from './form-model';
 export * from './form-view';

@@ -1,0 +1,111 @@
+{
+  "snapshot": {
+    "nodes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "relationships": [
+      {
+        "source": 0,
+        "target": 1,
+        "type": "REFERS_TO"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "type": "REFERS_TO"
+      },
+      {
+        "source": 2,
+        "target": 0,
+        "type": "REFERS_TO"
+      },
+      {
+        "source": 3,
+        "target": 0,
+        "type": "REFERS_TO"
+      },
+      {
+        "source": 4,
+        "target": 0,
+        "type": "REFERS_TO"
+      }
+    ]
+  },
+  "query": "MATCH (a)-[:REFERS_TO]->(b) RETURN b.id",
+  "preview": {
+    "version": 1,
+    "operator": "form_server.prepare",
+    "linkedFormId": "linked-form-f3018ef21674d816",
+    "state": "ready_for_evaluation",
+    "selectedForms": [],
+    "logicBinding": null,
+    "graph": {
+      "name": "contact-referrals",
+      "nodes": 5,
+      "links": 5
+    },
+    "task": {
+      "graphName": "contact-referrals",
+      "nodeCount": 5,
+      "relationshipCount": 5,
+      "outputGraphName": null,
+      "stages": [
+        "pipeline::GraphFrameSeed",
+        "pipeline::GraphFrameCompute"
+      ],
+      "outputs": [
+        "graphframe.compute.result"
+      ],
+      "gdsl": {
+        "version": 1,
+        "componentCount": 1,
+        "components": [
+          {
+            "index": 0,
+            "component": "analytics.gql",
+            "mode": "stream",
+            "intension": "analytic",
+            "requires": []
+          }
+        ]
+      }
+    }
+  },
+  "receipt": {
+    "workflow": "baseframe.gql",
+    "pluginId": "graphframe.gql",
+    "correlationId": "baseframe.gql",
+    "revision": 0,
+    "judgment": "admitted",
+    "summary": "Directed MATCH over GraphStore topology",
+    "diagnostics": [],
+    "facts": {
+      "matches": "5"
+    },
+    "provenance": {},
+    "artifactIds": [
+      "baseframe.gql.matches"
+    ],
+    "mediationTrace": [
+      "rational=graph.topology:b.id:baseframe.match",
+      "empirical=graphstore:gql:directed.match",
+      "judgment=admitted"
+    ],
+    "result": {
+      "column": "b.id",
+      "values": [
+        "1",
+        "2",
+        "0",
+        "0",
+        "0"
+      ],
+      "rowCount": 5,
+      "truncated": false
+    }
+  }
+}

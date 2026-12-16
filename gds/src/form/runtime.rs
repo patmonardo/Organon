@@ -391,13 +391,25 @@ pub(super) fn prepare_bound_form(
                 ));
                 task_submission = Some(submission);
             }
-            FormVmOperationKind::InvokeOperator { service, operator } => receipts.push(receipt(
-                operation.sequence,
-                "invoke_operator",
-                FormVmOperationStatus::Delegated,
-                service,
-                operator,
-            )),
+            FormVmOperationKind::InvokeOperator { service, operator } => {
+                // An unknown pattern may have no graph stage at all. Refuse a
+                // misspelled Analytics call before it can look like a successful no-op.
+                if (operator.starts_with("shell.analytics.")
+                    || operator.starts_with("procedure.analytics.")
+                    || operator.starts_with("shell.oculus.")
+                    || operator.starts_with("procedure.oculus."))
+                    && form_pipeline_component(operator).is_none()
+                {
+                    return Err(format!("Unsupported Analytics operator `{operator}`. Use a registered shell.analytics Component."));
+                }
+                receipts.push(receipt(
+                    operation.sequence,
+                    "invoke_operator",
+                    FormVmOperationStatus::Delegated,
+                    service,
+                    operator,
+                ));
+            }
             FormVmOperationKind::CollectEvidence { binding } => receipts.push(receipt(
                 operation.sequence,
                 "collect_evidence",
@@ -458,12 +470,17 @@ fn graph_name(default_input: &Value) -> Result<&str, String> {
         .ok_or_else(|| "DetermineGraph requires default_input.graphName".to_string())
 }
 
-/// The pipeline Component a `procedure.<component>` pattern names.
+/// Shell Components use `shell.<name>`. Preserve the earlier Procedure spelling
+/// for GML and already published host-bound Oculus workflows.
 pub fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
     let name = operator
-        .strip_prefix("procedure.")
-        .or_else(|| operator.strip_prefix("shell."))?;
-    ShellComponent::named(name).filter(|component| component.kind() == ShellComponentKind::Pipeline)
+        .strip_prefix("shell.")
+        .or_else(|| operator.strip_prefix("procedure."))?;
+    ShellComponent::named(name).filter(|component| {
+        component.kind() == ShellComponentKind::Pipeline
+            && (operator.starts_with("shell.")
+                || (!name.starts_with("analytics.") && component.graph_workflow().is_none()))
+    })
 }
 
 #[cfg(test)]

@@ -236,13 +236,14 @@ function FormInspector({ form, run, sources, local }: {
   );
 }
 
-export function FormsView({ example, reading, study, sources }: {
+export function FormsView({ example, reading, study, sources, initial = 'original' }: {
+  initial?: keyof ContactReferrals | 'original';
   example: FormReflection;
   reading?: ReturnType<typeof doctrineReading>;
   study?: ContactReferrals;
   sources?: FormSources;
 }) {
-  const [selection, setSelection] = useState<keyof ContactReferrals | 'original'>('original');
+  const [selection, setSelection] = useState<keyof ContactReferrals | 'original'>(initial);
   const [local, setLocal] = useState<{ form: FormReflection; name: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -294,7 +295,17 @@ export function FormsView({ example, reading, study, sources }: {
           .map(([id, label]) => <button key={id} type="button" disabled={busy} aria-pressed={selection === id}
             className={clsx('rounded-lg px-3 py-2 font-medium', selection === id
               ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')}
-            onClick={() => { setSelection(id); setJson(''); setError(''); }}>{label}</button>)}
+            onClick={() => {
+              setSelection(id);
+              setJson('');
+              setError('');
+              const url = new URL(window.location.href);
+              if (url.pathname === '/forms') {
+                if (id === 'original') url.searchParams.delete('run');
+                else url.searchParams.set('run', id);
+                window.history.replaceState(null, '', url);
+              }
+            }}>{label}</button>)}
       </div>}
       {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{error}</p>}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-5">

@@ -490,7 +490,7 @@
     ]
   },
   {
-    "name": "oculus.validate",
+    "name": "analytics.validate",
     "kind": "pipeline",
     "intension": "analytic",
     "modes": [
@@ -498,7 +498,7 @@
     ]
   },
   {
-    "name": "oculus.compile",
+    "name": "analytics.compile",
     "kind": "pipeline",
     "intension": "analytic",
     "modes": [
@@ -506,7 +506,7 @@
     ]
   },
   {
-    "name": "oculus.execute",
+    "name": "analytics.execute",
     "kind": "pipeline",
     "intension": "analytic",
     "modes": [
@@ -514,7 +514,15 @@
     ]
   },
   {
-    "name": "oculus.materialize",
+    "name": "analytics.materialize",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "analytics.gql",
     "kind": "pipeline",
     "intension": "analytic",
     "modes": [

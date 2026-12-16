@@ -50,7 +50,7 @@ pub fn manual(args: &[String]) -> Result<(), Box<dyn Error>> {
             println!("SHELL COMPONENTS\n  bash gds/Doctrine/workbench.sh man NAME\n");
             for guide in &guides {
                 let command = if guide.id == "referrals" {
-                    "/algorithms?pipeline=referrals".to_string()
+                    "/automation?pipeline=referrals".to_string()
                 } else {
                     format!("bash gds/Doctrine/workbench.sh run {}", guide.id)
                 };
@@ -64,15 +64,16 @@ pub fn manual(args: &[String]) -> Result<(), Box<dyn Error>> {
         [flag, name] if flag == "--man" => {
             let c = ShellComponent::named(name)
                 .ok_or_else(|| format!("Unknown Shell Component {name}"))?;
+            let name = c.canonical_name();
             println!(
                 "NAME\n  {}  ({})\n\nMODES\n  {}",
-                c.name(),
+                name,
                 c.kind().as_str(),
                 modes(c)
             );
             println!("\nDESCRIPTION\n  {}", index[name]);
             for guide in guides {
-                let Some(call) = guide.calls.iter().find(|call| call.name == *name) else {
+                let Some(call) = guide.calls.iter().find(|call| call.name == name) else {
                     continue;
                 };
                 println!(
@@ -99,7 +100,7 @@ pub fn manual(args: &[String]) -> Result<(), Box<dyn Error>> {
                 );
                 println!("\nOUTPUT\n  {}\n\nEXAMPLE", guide.output);
                 if guide.id == "referrals" {
-                    println!("  Open /algorithms?pipeline=referrals in the Dashboard.");
+                    println!("  Open /automation?pipeline=referrals in the Dashboard.");
                 } else {
                     println!("  bash gds/Doctrine/workbench.sh run {}", guide.id);
                 }

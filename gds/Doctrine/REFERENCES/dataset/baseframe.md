@@ -2,7 +2,7 @@
 
 **What appeared, by what computation, and along which Path can we realize it again?**
 
-In [Oculus](../../OCULUS/Oculus.md#23-baseframe), BaseFrame gives the
+In [Dataset analytics](../../OCULUS/Oculus.md#23-baseframe), BaseFrame gives the
 Dataset a field in which we can pose questions about identity, relation
 and traversal. Polars supplies the tabular operations. BaseFrame preserves
 those operations and gives them a role in answering a question about a

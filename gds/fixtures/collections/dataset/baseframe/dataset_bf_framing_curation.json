@@ -74,10 +74,6 @@
       "sourceIndex": 21
     },
     {
-      "example": "dataset_bf_path_gql_scope",
-      "sourceIndex": 22
-    },
-    {
       "example": "dataset_bf_path_gql_exists",
       "sourceIndex": 23
     },

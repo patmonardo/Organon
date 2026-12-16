@@ -8,7 +8,7 @@ const request = z.looseObject({
 });
 
 /** A local Application Server already running in a separate process. */
-export function connectApplicationServer(): KernelPort {
+export function connectApplicationServer(signal?: AbortSignal): KernelPort {
   const token = process.env.ORGANON_APP_TOKEN;
   if (!token) throw new Error('Set ORGANON_APP_TOKEN to the local Application Server token.');
   const port = z.coerce.number().int().min(1).max(65535).parse(process.env.ORGANON_APP_PORT ?? 8080);
@@ -25,7 +25,7 @@ export function connectApplicationServer(): KernelPort {
         method: facade ? 'POST' : 'GET',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: facade ? JSON.stringify(params) : undefined,
-        redirect: 'error',
+        redirect: 'error', cache: 'no-store', signal,
       });
       const result = GdsTsjsonResponseSchema.parse(await response.json());
       return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };

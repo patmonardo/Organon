@@ -5,6 +5,43 @@ The Dashboard lives in `model/dashboard` and keeps the pnpm package name
 the Application Server, live Jobs monitor, private PostgreSQL demo and Next.js
 development server together.
 
+## Workbench home
+
+Open [Workbench](http://127.0.0.1:3000/workbench) or visit the site root.
+Start with [The job succeeded. Did the Form?](../../gds/Doctrine/REFERENCES/form/return-judgment.md).
+Switch between **Named graph** and **In memory**. Both PageRank jobs finished
+successfully. Only one return met its contract. **Inspect this Form** opens
+the matching recording in Forms. **Agent evidence** opens the same run as
+structured facts. The interpretation on the page is a curated reading of
+those facts.
+
+The graph, referral counts and PageRank scores come from the same five
+sample contacts. Select a contact in the graph or chart, then switch measures.
+The recorded PageRank run stopped after 50 iterations without converging.
+[Agent context](http://127.0.0.1:3000/workbench/context) provides the
+selected contact and measure alongside the full recording and catalog counts.
+
+The home page works without PostgreSQL or a running Kernel. Opening a study
+starts no job. Use **Business demo → Overview** for the original revenue and
+invoice dashboard.
+
+Home checks the Application Server and Jobs monitor independently every
+10 seconds while visible. The referral study stays labeled as a recording
+even when the Kernel is connected. **Open Analytics GQL** leads to the
+live query browser when the local Application Server is available.
+
+For a local production build alongside another dev session, run the following
+from `model/dashboard` with the example ports free.
+
+```sh
+PORT=3001 ORGANON_APP_PORT=8081 corepack pnpm workbench --demo --production
+```
+
+Open [Workbench on port 3001](http://127.0.0.1:3001/workbench). This uses
+the same private PostgreSQL demo directory as development. Each Kernel
+session has its own job monitor and in-memory graph catalog. Stop the
+session with Ctrl+C before rebuilding the production bundle.
+
 ## Run the local demo
 
 From the Organon workspace root, with workspace dependencies installed, run
@@ -15,13 +52,13 @@ corepack pnpm --filter dashboard-v4 run demo
 
 The demo builds the app before starting it. For live editing, use `corepack pnpm --filter dashboard-v4 run demo --dev` instead. Run one mode at a time on port 3000. Both commands use Webpack to resolve the workspace TypeScript sources with ESM `.js` imports.
 
-Open [the dashboard](http://127.0.0.1:3000/dashboard). Use the terminal URL if port 3000 was occupied. Stop with Ctrl+C.
+Open [the business overview](http://127.0.0.1:3000/dashboard). Use the terminal URL if port 3000 was occupied. Stop with Ctrl+C.
 
 The demo uses Bash and PostgreSQL server and client tools on Linux. It starts a private PostgreSQL cluster over a Unix socket with peer authentication. Data persists under `$XDG_DATA_HOME/organon/dashboard` (normally `~/.local/share/organon/dashboard`). It applies the checked-in migrations and loads fictional contacts, example customers, invoices and monthly revenue once. Subsequent launches keep your changes. The demo sets its own `DATABASE_URL` for this process.
 
 The paid and pending cards summarize invoices. The chart reads independent monthly revenue records. The demo has no sign-in or authorization layer. Keep it on loopback with sample data.
 
-## Algorithms workbench
+## Algorithms and Automation
 
 From the Organon root, start a local Application Server, its Jobs monitor and Next.js together.
 
@@ -35,17 +72,20 @@ Append `--demo` to also start the private PostgreSQL demo for the business pages
 Stop the launcher with Ctrl+C. It owns the Kernel process and its temporary monitor socket.
 Set `ORGANON_APP_PORT` to change the Kernel port from 8080.
 
-1. **Direct Compute** starts on a synthetic graph with five contacts and five referrals.
+1. **Algorithms** uses Direct Compute on a synthetic graph with five contacts and five referrals.
    Run PageRank, inspect the scores and expand the resolved Kernel settings. Try breadth-first
    search with `{"sourceNode":0}`. The menu comes from `algorithms/list`. Only read-only
    modes appear here because direct mutation would replace a catalog graph.
-2. **Pipeline** starts with PageRank writing a temporary rank property and weakly connected
-   components reading the working graph. Edit JSON settings, reorder steps and preview the
+2. [Automation](http://127.0.0.1:3000/automation) opens the referral Form program from Doctrine.
+   PageRank writes a temporary rank property. WCC runs on the resulting graph and
+   checks connectivity using links alone. Select a Shell call to edit its mode
+   and JSON settings, reorder steps and preview the
    Kernel's compiled dependencies. Run the pipeline to inspect individual call outcomes,
    the Form judgment and the corresponding TaskDaemon job. Editing invalidates the preview.
    Evaluation prepares a fresh Form. Pipeline results here are receipts, and the working
    graph is discarded. The editor supports up to eight distinct algorithms because
-   `opInputs` identifies settings by component name.
+   `opInputs` identifies settings by component name. Even a single step uses
+   the Form application. Old `/algorithms?pipeline=referrals` bookmarks redirect here.
 3. **Agent context** displays the selected graph, steps and the same result or receipt.
    Direct Compute and previews do not submit jobs. The first sample request seeds the
    graph in the private `workbench` user and `algorithm-sample` database.
@@ -66,14 +106,30 @@ Without a connection, the page displays labeled recordings and disables executio
 
 ## Doctrine and Workbench
 
+Choose **Why does WCC wait?** in Doctrine or open **Doctrine** in Automation.
+Switch PageRank between `mutate` and `stream` and watch WCC’s prerequisites.
+The [lesson](../../gds/Doctrine/REFERENCES/shell/referral-plans.md) uses
+two recorded AppFrame previews. Switching between them leaves the editor and
+its live preview untouched. The Shell manual’s Agent context includes the
+same requests and compiled plans under `referralStudy`.
+
 Open the [Shell manual](http://127.0.0.1:3000/doctrine/shell) to search
-Components by task, name or mode. Choose a pipeline, then select a step to
-read its settings. The [terminal commands](../../gds/Doctrine/WORKBENCH.md#shell-manual)
+Components by task, name, Form operator or mode. Try `shell.analytics` to
+see the five Analytics entries, or `algo.bfs` to compare breadth-first and
+depth-first search. Copy the [Form operator](../../gds/Doctrine/WORKBENCH.md#component-names-and-form-operators)
+and use the adjacent Component name as the `opInputs` key.
+Choose a pipeline, then select a step to read its settings. The [terminal commands](../../gds/Doctrine/WORKBENCH.md#shell-manual)
 run from the Organon root. **Rank contact referrals** opens the sample
 pipeline in Algorithms. Opening it starts no job.
 
-Open [Doctrine](http://127.0.0.1:3000/doctrine) for the BaseFrame collection.
-Search by question, topic or Rust example. Select **Needs a lesson** to
+Open [Doctrine](http://127.0.0.1:3000/doctrine) and switch between **Count Links**
+and **Count Tokens**. Two analyses of “runs” share a single Token. The three
+illustrated studies below let you track a row across batches, inspect an
+empty batch and explore the recorded query over Doctrine itself. All four
+studies use the [BaseFrame recordings](../../gds/fixtures/collections/dataset/baseframe).
+
+Choose **Browse collection** to search by question, topic or Rust example.
+Select **Needs a lesson** to
 review examples that have no paired exemplar. Save questions to a browser-local
 reading list and export the selection as JSON. The [Agent context](http://127.0.0.1:3000/doctrine/context)
 reports the shared catalog and recorded review independently of personal bookmarks.
@@ -81,22 +137,62 @@ reports the shared catalog and recorded review independently of personal bookmar
 See [Curate a lesson](../../gds/Doctrine/WORKBENCH.md#curate-a-lesson)
 for the publishing and verification steps.
 
-Open **Doctrine** in BaseFrame, Forms or Jobs for a reading from the [Kernel references](../../gds/Doctrine/REFERENCES), a Workbench exercise and the recorded output of its Rust example. The Dashboard reads these sources at build time. The panel keeps the teaching example separate from your own records and live jobs.
+On **Workbench**, select Bea, switch to **PageRank** and open **Doctrine**.
+The panel follows your selection. **Read Exemplar 034** opens the
+[lesson](http://127.0.0.1:3000/doctrine?example=dataset_bf_path_gql_surprisal#reading)
+in another tab, so you can return to the same graph. Try explaining why
+three referrals to Astra count three times but two analyses of “runs” count
+as one occurrence. **Agent context** on each page includes the same principle.
 
-## BaseFrame Manager
+Analytics, Analytics GQL, Forms and Jobs also offer a Doctrine panel with a
+[Kernel reading](../../gds/Doctrine/REFERENCES), an exercise and recorded
+output. You can consult the contact example while editing your own GQL query.
 
-Open [BaseFrame](http://127.0.0.1:3000/baseframe) with the Dashboard running.
+## Analytics
+
+[Analytics](http://127.0.0.1:3000/analytics) brings together the worked
+`shell.analytics` calls and the recorded BaseFrame studies. **Analyze
+documents** opens the host-bound example in the Shell manual.
+
+### Analytics GQL
+
+Open the [Analytics GQL](http://127.0.0.1:3000/analytics/gql) to query the
+contact graph or another graph in the local catalog. Use `pnpm workbench`
+from `model/dashboard` for live queries. **Preview query** checks the Form,
+then **Run query** starts a job. Editing the query clears the preview.
+**Form IR** shows the request, AppFrame plan and returned Agent context.
+Without the Application Server the page shows a recorded run.
+See the [Analytics GQL manual](../../gds/Doctrine/REFERENCES/shell/analytics-gql.md)
+for the supported one-hop patterns and the 100-value receipt limit.
+
+### BaseFrame studies
+
+[Document judgments](http://127.0.0.1:3000/doctrine/documents) follows a row
+across [all three Frames](../../gds/Doctrine/WORKBENCH.md#one-document-three-frames).
+The selected document and premise determine the Agent evidence. The Shell
+manual links back to the study from `analytics.execute`.
+
+In [Doctrine](http://127.0.0.1:3000/doctrine), use **Test a verb** to compare
+the actions of a shared subject with the verb recorded for each sentence.
+[Exemplar 036](../../gds/Doctrine/EXEMPLARS/dataset/036-sentence-scope.md)
+explains the query. [Agent evidence](http://127.0.0.1:3000/doctrine/context?example=dataset_bf_path_gql_scope&sentence=s1&verb=v2)
+shows the three Links for a selection. The Dashboard reads the recording offline.
+Refresh it from the Organon root with
+`cargo run --locked -p gds --example dataset_bf_path_gql_scope -- --record`.
+
+Open [Recorded studies](http://127.0.0.1:3000/analytics#studies).
 This page works without PostgreSQL or a daemon. Its two studies come from
 [Exemplar 034](../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
 
 - **Token and Lemma** highlights the two Links of a selected walk back to the same Token.
 - **Unigram surprisal** connects each word's information content to the Tokens that supplied its count.
 
-**GQL notation** displays the two queries as written in Doctrine. The page
+**GQL notation** explains the recorded Rust queries. They use features
+beyond the one-hop Analytics GQL browser. The page
 reads the [Rust recording](../../gds/fixtures/collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json)
 for the results, bindings, authored and optimized Polars plans and replay
 fingerprints. **Agent context** serves the same study and selected row as
-[JSON](http://127.0.0.1:3000/baseframe/context?study=surprisal&row=1).
+[JSON](http://127.0.0.1:3000/analytics/context?study=surprisal&row=1).
 
 To refresh the recording, run the following from the Organon root and restart
 the Dashboard. Polars can change cache IDs and predicate order between runs.
@@ -163,7 +259,7 @@ The page reads the selected daemon every 750 ms while visible. Select a status t
 
 For graph jobs the Kernel can supply two optional fields in the same version 1 snapshot.
 
-- **GDSL plan** (`gdsl`) shows the compiled Shell components in execution order. Numbers refer to the original declarations, starting at 1 on screen and 0 in JSON. A component can require a later declaration. Oculus operations are analytic and GML pipeline operations are synthetic. Check the ledger for which calls actually ran. Plans above 64 components carry only a count to avoid displaying incomplete dependencies.
+- **GDSL plan** (`gdsl`) shows the compiled Shell components in execution order. Numbers refer to the original declarations, starting at 1 on screen and 0 in JSON. A component can require a later declaration. Analytics calls carry the direction `analytic` and GML calls carry `synthetic`. Check the ledger for which calls actually ran. Plans above 64 components carry only a count to avoid displaying incomplete dependencies.
 - **Estimated graph memory** (`graphStore`) compares the input graph after seed with the graph returned by compute, when available. It uses the [catalog estimate](../../gds/src/types/catalog/in_memory.rs), which can undercount array properties. Jobs may share graphs. These values cannot be summed to obtain process memory or storage totals, and the output sample says nothing about persistence or disk I/O.
 
 The [Kernel monitor](../../gds/src/applications/services/task_monitor.rs) sends one read-only TSJSON snapshot per local Unix socket connection. The example and the Next server default to `$XDG_RUNTIME_DIR/organon-jobs.sock`. To monitor a different session, set `ORGANON_TASK_SOCKET` in both processes to the same absolute path in a private directory. Only one publisher can own a path. Keep the Dashboard on loopback for trusted local use.

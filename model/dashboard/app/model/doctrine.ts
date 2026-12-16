@@ -3,16 +3,28 @@ import { join } from 'node:path';
 
 // A curated reading for each page. The static pages resolve these paths
 // at build time. No browser input selects a file or runs an example.
+const observation = {
+  exemplar: 'dataset/034-baseframe-gql.md',
+  related: '/doctrine?example=dataset_bf_path_gql_surprisal#reading',
+  link: 'Read Exemplar 034 in Doctrine',
+};
+
 const topics = {
+  referrals: {
+    ...observation,
+    reference: 'shell/analytics-gql.md',
+    command: 'bash gds/Doctrine/workbench.sh run gql',
+    fixture: 'collections/shell/shell_oculus_gql.json',
+    title: 'What counts as one observation?',
+    exercise: 'Count the links pointing to Astra. Then follow the two analyses of “runs” in Exemplar 034. Why do we keep three links in the first case and count one Token in the second?',
+  },
   baseframe: {
     reference: 'dataset/baseframe.md',
-    exemplar: 'dataset/034-baseframe-gql.md',
+    ...observation,
     example: 'dataset_bf_path_gql_surprisal',
     fixture: 'collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json',
     title: 'Count Tokens and analyses',
     exercise: 'Select a walk and follow its two Links. How often does “runs” occur among the three Links? How often among the two Tokens? Now choose Unigram surprisal and find the two observations that give “sing” its score.',
-    related: '/doctrine',
-    link: 'Browse the Doctrine Workbench',
   },
   forms: {
     reference: 'form/pureform.md',

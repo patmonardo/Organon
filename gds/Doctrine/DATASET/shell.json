@@ -88,18 +88,35 @@
     ]
   },
   {
-    "id": "oculus",
-    "title": "Analyze documents with Oculus",
+    "id": "documents",
+    "title": "Analyze documents",
     "input": "The example binds a Corpus and a document workflow to the animals graph. The Shell can select only a workflow the host supplied.",
     "output": "Inspect the document judgments and the saved Learning stage. Each run creates a fresh directory under the system temporary directory and prints its path.",
     "calls": [
       {
-        "name": "oculus.execute",
+        "name": "analytics.execute",
         "purpose": "Run a bound Dataset workflow through TaskFrame.",
         "mode": "stream",
         "settings": { "workflow": "document-subsort" },
         "options": {
           "workflow": "Select the bound request by ID. This plugin supports execute only. An unknown ID or a different operation fails before execution."
+        }
+      }
+    ]
+  },
+  {
+    "id": "gql",
+    "title": "Query referral links",
+    "input": "Use the five directed links in the contact sample. Each match returns the ID of the contact who received that referral.",
+    "output": "Five matches yield three different recipients. Astra (0) appears three times. The native Dataset holds the full result and the Form receipt carries up to 100 values.",
+    "calls": [
+      {
+        "name": "analytics.gql",
+        "purpose": "Project one field from each directed link match through BaseFrame.",
+        "mode": "stream",
+        "settings": { "query": "MATCH (a)-[:REFERS_TO]->(b) RETURN b.id" },
+        "options": {
+          "query": "Use one directed link, optionally typed. Return a node’s id or a named link’s source, target or kind. Repeated values preserve the number of matches."
         }
       }
     ]

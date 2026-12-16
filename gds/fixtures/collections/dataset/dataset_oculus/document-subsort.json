@@ -1,0 +1,102 @@
+{
+  "documents": [
+    {
+      "id": "01-dog.txt",
+      "text": "dog",
+      "source": "sha256:cd6357efdd966de8c0cb2f876cc89ec74ce35f0968e11743987084bd42fb8944"
+    },
+    {
+      "id": "02-cat.txt",
+      "text": "cat",
+      "source": "sha256:77af778b51abd4a3c51c5ddd97204a9c3ae614ebccb75a606c3b6865aed6744e"
+    },
+    {
+      "id": "03-dog.txt",
+      "text": "dog",
+      "source": "sha256:cd6357efdd966de8c0cb2f876cc89ec74ce35f0968e11743987084bd42fb8944"
+    }
+  ],
+  "runs": {
+    "dog": {
+      "premise": {
+        "model": "model:animals",
+        "feature": "is_dog",
+        "stage_end": "c3cca6a8f328c690065c1d21bbf3760b6b84859848083539aac06c3f37f9b017",
+        "data_type": "bool",
+        "values": {
+          "01-dog.txt": "true",
+          "02-cat.txt": "false",
+          "03-dog.txt": "true"
+        }
+      },
+      "conclusion": {
+        "model": "model:animals",
+        "feature": "is_mammal",
+        "stage_end": "c3cca6a8f328c690065c1d21bbf3760b6b84859848083539aac06c3f37f9b017",
+        "data_type": "bool",
+        "values": {
+          "01-dog.txt": "true",
+          "02-cat.txt": null,
+          "03-dog.txt": "true"
+        },
+        "inference": {
+          "premise_id": "dogs",
+          "premise_fingerprint": "88ed5419aa067187846f5790183fb51e109cbbb3fecdb6eb67849ee84ab37a04",
+          "attribute": "text",
+          "specific": "dog",
+          "general": "mammal",
+          "taxonomy_fingerprint": "b8a2e716687b1985319138a4e5331bd4b94e41e9b17f81f5fb3635bf63b85ed5"
+        }
+      },
+      "predicate": "Dog",
+      "some": true,
+      "all": false,
+      "refusal": {
+        "feature": "is_bird",
+        "reason": "inappropriate",
+        "ground": "not appropriate to the Model's meaning schema: `text` cannot hold `bird`"
+      }
+    },
+    "cat": {
+      "premise": {
+        "model": "model:animals",
+        "feature": "is_cat",
+        "stage_end": "178bc7422a3eec8788349e8956913a2b91cc91945acfbeda7a6a022bcee816de",
+        "data_type": "bool",
+        "values": {
+          "01-dog.txt": "false",
+          "02-cat.txt": "true",
+          "03-dog.txt": "false"
+        }
+      },
+      "conclusion": {
+        "model": "model:animals",
+        "feature": "is_mammal",
+        "stage_end": "178bc7422a3eec8788349e8956913a2b91cc91945acfbeda7a6a022bcee816de",
+        "data_type": "bool",
+        "values": {
+          "01-dog.txt": null,
+          "02-cat.txt": "true",
+          "03-dog.txt": null
+        },
+        "inference": {
+          "premise_id": "cats",
+          "premise_fingerprint": "99ef6fa718f291268535f50ad1a7ac05251502a5867d7246f5d9e0e29f350547",
+          "attribute": "text",
+          "specific": "cat",
+          "general": "mammal",
+          "taxonomy_fingerprint": "b8a2e716687b1985319138a4e5331bd4b94e41e9b17f81f5fb3635bf63b85ed5"
+        }
+      },
+      "predicate": "Cat",
+      "some": true,
+      "all": false,
+      "refusal": {
+        "feature": "is_bird",
+        "reason": "inappropriate",
+        "ground": "not appropriate to the Model's meaning schema: `text` cannot hold `bird`"
+      }
+    }
+  },
+  "plan": "plan:document-judgments"
+}

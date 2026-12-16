@@ -139,7 +139,7 @@ function PlanInspector({ query, plan }: { query: string; plan: Studies[Study]['p
       <Choices label="Plan view" options={panels} value={panel} select={setPanel} />
     </div>
     <p className="my-3 text-sm text-slate-600">{panel === 'query'
-      ? 'Reading guide to the typed Rust query. The Dashboard is showing a recorded run.'
+      ? 'This notation explains a recorded Rust query. The one-hop Analytics GQL browser supports a smaller set of patterns.'
       : 'Polars output from the recorded Path. Compare which columns and filters reach each scan.'}</p>
     <pre aria-label={panels[panel]} tabIndex={0}
       className="max-h-96 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-slate-950 p-4 text-xs leading-6 text-slate-100">{panel === 'query' ? query : plan[panel]}</pre>
@@ -163,25 +163,22 @@ export function BaseFrameView({ studies, notation, reading }: {
 }) {
   const [study, setStudy] = useState<Study>('walks');
   const [index, setIndex] = useState(0);
-  return <main className="mx-auto max-w-6xl space-y-5 text-slate-900">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+  return <section id="studies" aria-label="Recorded BaseFrame studies" className="scroll-mt-4 space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">BaseFrame Manager</h1>
-        <p className="mt-1 text-sm text-slate-600">Explore Node, Link and Path through two recorded Kernel queries.</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">BaseFrame · Recorded studies · Exemplar 034</p>
+        <h2 className="mt-1 text-lg font-semibold">What counts as an observation?</h2>
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <DoctrineHelp reading={reading} />
-        <a className="flex items-center gap-1.5 text-blue-700 hover:underline" href={'/baseframe/context?study=' + study + '&row=' + index}>
+        <a className="flex items-center gap-1.5 text-blue-700 hover:underline" href={'/analytics/context?study=' + study + '&row=' + index}>
           <CodeBracketIcon className="size-4" />Agent context
         </a>
       </div>
     </header>
-    <div className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-4">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Doctrine · Exemplar 034</p>
-        <h2 className="mt-1 text-lg font-semibold">What counts as an observation?</h2>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <Choices label="Study" options={lessons} value={study} select={value => { setStudy(value); setIndex(0); }} />
+      <p className="text-sm text-slate-600">Explore Node, Link and Path through two recorded Kernel queries.</p>
     </div>
     <div className="grid gap-5 lg:grid-cols-2">
       {study === 'walks'
@@ -189,5 +186,5 @@ export function BaseFrameView({ studies, notation, reading }: {
         : <Surprisal data={studies.surprisal} index={index} select={setIndex} />}
     </div>
     <PlanInspector key={study} query={notation[study]} plan={studies[study].plan} />
-  </main>;
+  </section>;
 }

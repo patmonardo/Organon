@@ -40,7 +40,7 @@ pub struct FormFailure {
 }
 
 /// Whether an operator becomes a Shell call: algorithm operators and
-/// `procedure.<component>` pipeline operators do.
+/// registered Shell pipeline operators do.
 pub fn is_runnable_operator(service: &str, operator: &str) -> bool {
     service == "form.algorithms" || form_pipeline_component(operator).is_some()
 }

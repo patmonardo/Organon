@@ -1,7 +1,7 @@
 //! What can the Shell run, and what does it check before running anything?
 //!
 //! The Shell's Components include Eval algorithms, GML training and
-//! prediction, and Oculus operations. A Component's name and modes are its spec's
+//! prediction, and Analytics operations. A Component's name and modes are its spec's
 //! own, so a plan can only ask for what the spec declares. Before any call
 //! runs, the Shell checks every call's configuration against its spec,
 //! including keys the spec would silently ignore.

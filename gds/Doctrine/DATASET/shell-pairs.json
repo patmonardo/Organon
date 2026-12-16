@@ -1,0 +1,23 @@
+[
+  {
+    "question": "Does link direction matter?",
+    "choices": [
+      { "name": "scc", "title": "Strongly connected components" },
+      { "name": "wcc", "title": "Weakly connected components" }
+    ]
+  },
+  {
+    "question": "Which nodes should we visit first?",
+    "choices": [
+      { "name": "bfs", "title": "Breadth-first search" },
+      { "name": "dfs", "title": "Depth-first search" }
+    ]
+  },
+  {
+    "question": "Where does the analysis start?",
+    "choices": [
+      { "name": "analytics.gql", "title": "A graph and a query" },
+      { "name": "analytics.execute", "title": "A workflow supplied by the host" }
+    ]
+  }
+]

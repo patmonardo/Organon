@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { BaseFrameStudies } from '@data/schema/baseframe';
 import { notation, reading, studies } from '@model/baseframe';
-import { GET } from '../(controller)/baseframe/context/route';
+import { GET } from '../(controller)/analytics/context/route';
 import { BaseFrameView } from './baseframe';
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -25,7 +25,7 @@ it('follows both walks through one Token with the original Doctrine notation and
   }
   for (const mode of ['authored', 'optimized'] as const) {
     click(mode === 'authored' ? 'Authored plan' : 'Optimized plan');
-    expect(screen.getByRole('main').querySelector('pre[aria-label]')?.textContent).toBe(studies.walks.plan[mode]);
+    expect(screen.getByRole('region', { name: 'Recorded BaseFrame studies' }).querySelector('pre[aria-label]')?.textContent).toBe(studies.walks.plan[mode]);
   }
   expect(studies.walks.plan.result).toBe(studies.walks.plan.replay);
 });
@@ -60,6 +60,6 @@ it('rejects a reused Link, a missing occurrence and unknown Agent selections', (
   omitted.surprisal.rows[0].ids.pop();
   expect(BaseFrameStudies.safeParse(omitted).success).toBe(false);
   for (const query of ['study=unknown', 'row=-1', 'study=walks&row=2']) {
-    expect(GET(new Request('http://localhost/baseframe/context?' + query)).status).toBe(400);
+    expect(GET(new Request('http://localhost/analytics/context?' + query)).status).toBe(400);
   }
 });

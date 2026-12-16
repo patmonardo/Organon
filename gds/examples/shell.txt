@@ -1,6 +1,6 @@
 shell_components:
-48 algorithm Components and 6 pipeline Components:
-  node_classification.train, node_classification.predict, node_regression.train, node_regression.predict, link_prediction.train, link_prediction.predict
+48 algorithm Components and 11 pipeline Components:
+  node_classification.train, node_classification.predict, node_regression.train, node_regression.predict, link_prediction.train, link_prediction.predict, analytics.validate, analytics.compile, analytics.execute, analytics.materialize, analytics.gql
   pagerank: stream, stats, mutate
   wcc: stream, stats, mutate, write
   node2vec: stream, stats
@@ -145,6 +145,14 @@ descends to: gds/examples/dataset_mf_model_feature_plan.rs
 persisted: fixtures/collections/shell/shell_model_genesis/04-descent.txt
 
 == done ==
+shell_oculus_gql:
+Query referral links
+Use the five directed links in the contact sample. Each match returns the ID of the contact who received that referral.
+Project one field from each directed link match through BaseFrame.
+"MATCH (a)-[:REFERS_TO]->(b) RETURN b.id"
+{"version":1,"componentCount":1,"components":[{"index":0,"component":"analytics.gql","mode":"stream","intension":"analytic","requires":[]}]}
+{"column":"b.id","values":["1","2","0","0","0"],"rowCount":5,"truncated":false}
+Five matches yield three different recipients. Astra (0) appears three times. The native Dataset holds the full result and the Form receipt carries up to 100 values.
 shell_plan_first:
 == Shell Plan First ==
 Plan turns Principle/Concept declarations into executable order.

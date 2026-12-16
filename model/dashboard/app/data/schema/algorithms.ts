@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { AlgorithmNameSchema, formOperator } from '@organon/model/sdsl/shell-component';
 import { FormPreviewSchema } from '@organon/model/sdsl/form-preview';
 import { RecordedFormSchema } from '@organon/model/sdsl/form-reflection';
 
 const mode = z.enum(['stream', 'stats', 'mutate']);
 export const algorithmList = z.array(z.object({
-  name: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  name: AlgorithmNameSchema,
   modes: z.array(mode).min(1),
 })).min(1);
 export type Algorithm = z.infer<typeof algorithmList>[number];
@@ -24,11 +25,12 @@ const step = z.strictObject({
   settings: z.string().max(16384),
 });
 export type Step = z.infer<typeof step>;
+export const maxSteps = 8;
 export const requestSchema = z.strictObject({
   action: z.enum(['direct', 'preview', 'evaluate']),
   // null selects the isolated Contact example, independent of catalog names.
   graph: z.string().min(1).nullable(),
-  steps: z.array(step).min(1).max(8),
+  steps: z.array(step).min(1).max(maxSteps),
 });
 export type WorkRequest = z.infer<typeof requestSchema>;
 
@@ -95,7 +97,7 @@ export function compileRequest(request: WorkRequest, catalog: Catalog) {
   }
   return {
     facade: 'form_eval', op: action, graphName,
-    program: { morph: { patterns: [...inputs.map(s => 'algo.' + s.name), 'form.return'] } },
+    program: { morph: { patterns: [...inputs.map(s => formOperator('algorithm', s.name)), 'form.return'] } },
     opInputs: Object.fromEntries(inputs.map(s => [s.name, { ...s.config, mode: s.mode }])),
   };
 }

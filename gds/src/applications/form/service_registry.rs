@@ -38,6 +38,7 @@ pub fn service_manifest(
         Vec::new(),
     )];
     let mut algorithm_components = Vec::new();
+    let mut shell_components = Vec::new();
     let mut unresolved_patterns = Vec::new();
     let execution_plan = program
         .compile_execution_plan()
@@ -59,6 +60,9 @@ pub fn service_manifest(
             dataset_activated = true;
         } else if is_shell_pattern(pattern) {
             shell_activated = true;
+            if let Some(component) = crate::form::form_pipeline_component(pattern) {
+                push_unique(&mut shell_components, component.into());
+            }
         } else if is_recursion_pattern(pattern) {
             recursion_activated = true;
         }
@@ -118,7 +122,18 @@ pub fn service_manifest(
     }
 
     if shell_activated {
-        let shell_machine = if pagerank_shell_actual {
+        let shell_machine = if !shell_components.is_empty() {
+            for component in algorithm_components {
+                push_unique(&mut shell_components, component);
+            }
+            FormServiceMachine::new(
+                SHELL_SERVICE_ID,
+                "Run the linked Shell Components through GraphFrame and TaskFrame",
+                FormServiceExecutionState::Bindable,
+                "ShellEvaluator",
+                shell_components,
+            )
+        } else if pagerank_shell_actual {
             FormServiceMachine::new(
                 SHELL_SERVICE_ID,
                 "Mediate canonical Form PageRank plans through Shell procedures",

@@ -1,0 +1,71 @@
+[
+  {
+    "frame": "BaseFrame",
+    "entries": [
+      {
+        "component": "Node",
+        "question": "Can a property decide the answer without appearing in it?",
+        "reading": "Look for Scratch among the three documents. The match tests publication status, while the result shows only IDs and titles. Which decision would be invisible if you read only the result?",
+        "example": "dataset_bf_node_gql"
+      },
+      {
+        "component": "Link",
+        "question": "Can we read a reference backwards?",
+        "reading": "Start with Concurrency and follow its reference to Pregel. Now begin at Pregel and ask who cited it. Compare the Link IDs before you decide how many references exist.",
+        "example": "dataset_bf_link_gql"
+      },
+      {
+        "component": "Path",
+        "question": "Why does the same occurrence of “birds” appear twice?",
+        "reading": "Compare the first and last hits. Both lead to the same sentence and token offset. The catalog lists the questions collection twice. The position in the catalog completes the explanation.",
+        "example": "dataset_bf_path_gql_catalog"
+      }
+    ]
+  },
+  {
+    "frame": "MetaFrame",
+    "entries": [
+      {
+        "component": "Model",
+        "question": "When does a measurement change its meaning?",
+        "reading": "The original Form licenses characters and bytes. Look at which mark the first Feature establishes. Now restrict the Form to bytes and run the same Plan. Which column can appear, and why?",
+        "example": "dataset_mf_model_gql_form_revision"
+      },
+      {
+        "component": "Feature",
+        "question": "How far does a refusal travel?",
+        "reading": "Refuse double. Trace the missing column through quad to report. The independent Feature plus still runs. Compare the ground for the first refusal with the grounds for the next two.",
+        "example": "dataset_mf_feature_dag"
+      },
+      {
+        "component": "Plan",
+        "question": "Can a saved stage tell us what we asked for?",
+        "reading": "Compare the steps the author wrote with the operations in the executable Path. Reopen the saved stage and look for the same Model and Feature relationships in the GQL answers.",
+        "example": "dataset_mf_plan_gql"
+      }
+    ]
+  },
+  {
+    "frame": "LogicFrame",
+    "entries": [
+      {
+        "component": "Corpus",
+        "question": "Can a rejected annotation become admissible?",
+        "reading": "The original tagset refuses UNK. Reopen the stage, find the same refusal and follow the curator’s proposed revision. What must we check again when the guideline changes?",
+        "example": "dataset_lf_corpus_curation"
+      },
+      {
+        "component": "Language",
+        "question": "Can we keep a witness without assigning a truth value?",
+        "reading": "Find the document marked unassessed beside café and judgment. Follow the three values back to their sources, then compare the live result with the one read from the saved Language stage.",
+        "example": "dataset_lf_language_gql_witnesses"
+      },
+      {
+        "component": "Logic",
+        "question": "Which document defeats a universal claim?",
+        "reading": "Here the domain has just two documents. Count the characters in café and judgment. The predicate Long requires more than seven. Find the counterexample to “every document is long” before asking Logic.",
+        "example": "dataset_lf_logic_feature_fol"
+      }
+    ]
+  }
+]

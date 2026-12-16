@@ -7,7 +7,7 @@ If we count rows after following every analysis, a word with two analyses
 can acquire twice the statistical weight of a word with one. The query may
 execute perfectly and answer the wrong question.
 
-For Oculus, the Kernel's task here is empirical adequacy. We must be able
+The Kernel’s task here is empirical adequacy. We must be able
 to say *which occurrences* entered a determination and *why those* were
 the units to count. [BaseFrame](../../REFERENCES/dataset/baseframe.md)
 lets us follow that question from graph identity through a Polars computation

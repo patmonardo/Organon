@@ -25,7 +25,7 @@
   { "example": "dataset_bf_path_gql_predicates", "topic": "Expressions", "question": "How do four list predicates differ on the same Tokens?" },
   { "example": "dataset_bf_path_gql_nested", "topic": "Expressions", "question": "Does every requested term occur in a sentence?" },
 
-  { "example": "dataset_bf_path_gql_scope", "topic": "Language", "question": "Which actions share a subject in this sentence?" },
+  { "example": "dataset_bf_path_gql_scope", "topic": "Language", "question": "Which verb belongs to this sentence?", "exemplar": "036-sentence-scope.md" },
   { "example": "dataset_bf_path_gql_exists", "topic": "Language", "question": "Which sentences contain a Token with the lemma ‘sing’?" },
   { "example": "dataset_bf_path_gql_spelling", "topic": "Language", "question": "Which original spelling supports each similarity score?" },
   { "example": "dataset_bf_path_gql_unwind", "topic": "Language", "question": "Which positions in the sentences contributed to a word count?" },

@@ -852,7 +852,7 @@ mod oculus {
             .task_job_receipt
             .unwrap();
         assert!(!job.succeeded);
-        assert!(job.error.unwrap().contains("no Oculus pipeline bound"));
+        assert!(job.error.unwrap().contains("no Analytics pipeline bound"));
     }
 
     #[test]
@@ -1033,7 +1033,7 @@ mod oculus {
         let job = print.task_job_receipt.unwrap();
         assert!(job.succeeded);
         assert_eq!(job.calls[0].outcome, TaskCallOutcome::Completed);
-        assert_eq!(job.calls[0].detail.as_deref(), Some("Oculus refused"));
+        assert_eq!(job.calls[0].detail.as_deref(), Some("Analytics refused"));
         let receipt = &job.pipeline_outputs[0].rows;
         assert_eq!(receipt["judgment"], "refused");
         assert!(!receipt["diagnostics"].as_array().unwrap().is_empty());

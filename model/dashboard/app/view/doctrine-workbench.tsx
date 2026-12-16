@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowDownTrayIcon, ArrowRightIcon, BookmarkIcon, CodeBracketIcon, CommandLineIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
+import { BatchExplorer, DoctrineStudies, ReviewMap } from './doctrine-studies';
+import { SentenceResults } from './sentence-study';
 import type { DoctrineCollection } from '@model/doctrine-catalog';
 
 type Entry = DoctrineCollection['entries'][number];
@@ -37,8 +39,9 @@ function Reading({ entry, saved, toggle, collection, review }: {
   entry: Entry; saved: boolean; toggle: () => void; collection: DoctrineCollection; review: () => void;
 }) {
   const { example, lesson, source, question, topic, fixture, evidence } = entry;
+  const scope = example === collection.language.example;
   const code = 'mt-3 max-h-96 overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-5 text-slate-100';
-  return <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 [overflow-wrap:anywhere] sm:p-6">
+  return <article id="reading" tabIndex={-1} className="min-w-0 scroll-mt-5 rounded-xl border border-slate-200 bg-white p-5 [overflow-wrap:anywhere] sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <span className="font-medium text-blue-700">{topic} · Row {entry.sourceIndex + 1}</span>
       <button type="button" aria-pressed={saved} onClick={toggle}
@@ -52,29 +55,27 @@ function Reading({ entry, saved, toggle, collection, review }: {
       <h3 className="text-sm font-semibold text-blue-800">{lesson.title.split(' — ')[0]} · Principle</h3>
       <p className="mt-2 text-sm leading-6">{lesson.principle}</p>
       {example === 'dataset_bf_framing_curation' && <div className="mt-3 border-t border-blue-200 pt-3 text-sm">
-        <p>The recorded GQL query returned <strong>{collection.recorded.review.length} of {collection.recorded.examples}</strong> examples.</p>
+        <ReviewMap recorded={collection.recorded} />
         <button type="button" className="mt-2 inline-flex items-center gap-2 font-medium text-blue-700" onClick={review}>
           Review unpaired examples <ArrowRightIcon className="size-4" />
         </button>
       </div>}
-      {entry.batches && <div className="mt-3 border-t border-blue-200 pt-3 text-sm">
-        <p className="mb-2 font-medium">Rows per batch</p>
-        {entry.batches.map(({ label, counts }) => <div key={label} className="mt-1 flex flex-wrap items-center gap-2">
-          <span className="w-16">{label}</span>
-          {counts.map((n, i) => <span key={i} className={clsx('rounded px-2 py-1 font-mono',
-            n === 0 ? 'bg-amber-100 text-amber-900' : 'bg-white text-blue-800')}>{n}</span>)}
-          <span className="text-xs text-slate-600">{counts.reduce((a, b) => a + b, 0)} total</span>
-        </div>)}
-      </div>}
+      {entry.batches && <BatchExplorer series={entry.batches} />}
+      {scope && <SentenceResults study={collection.language.study} queries={lesson.queries} />}
       {example === 'dataset_bf_path_gql_surprisal' &&
-        <Link href="/baseframe" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-blue-700">
-          Explore in BaseFrame <ArrowRightIcon className="size-4" />
+        <Link href="/analytics#studies" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-blue-700">
+          Explore in Analytics <ArrowRightIcon className="size-4" />
         </Link>}
     </section> : <p className="mt-3 text-sm leading-6 text-slate-600">
       This example is awaiting a lesson. Which observation in the Rust source would you keep as evidence?
     </p>}
     <h3 className="mt-5 text-sm font-semibold">Run from the Organon root</h3>
     <code className="my-3 block rounded-lg bg-slate-100 p-3 text-sm">cargo run --locked -p gds --example {example}</code>
+    {lesson && !scope && lesson.queries.length > 0 && <details className="border-t py-3 text-sm">
+      <summary className="cursor-pointer font-medium">GQL patterns from the lesson</summary>
+      <p className="mt-2 leading-6 text-slate-600">Use these patterns to read the Rust example. The live Analytics editor supports a smaller set of queries.</p>
+      {lesson.queries.map(query => <pre key={query} tabIndex={0} className={code}>{query}</pre>)}
+    </details>}
     {lesson && <details className="border-t py-3 text-sm">
       <summary className="cursor-pointer font-medium">Doctrine Markdown</summary>
       <p className="mt-2 font-mono text-xs text-slate-500">gds/Doctrine/EXEMPLARS/{lesson.path}</p>
@@ -93,12 +94,12 @@ function Reading({ entry, saved, toggle, collection, review }: {
   </article>;
 }
 
-export function DoctrineWorkbench({ collection }: { collection: DoctrineCollection }) {
+export function DoctrineWorkbench({ collection, initial }: { collection: DoctrineCollection; initial?: string }) {
   const { entries, current } = collection;
   const [shelf, setShelf] = useState<Shelf>('All');
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('');
-  const [chosen, setChosen] = useState('');
+  const [chosen, setChosen] = useState(initial ?? '');
   const saved = useSyncExternalStore(subscribe, snapshot, () => null);
   const [temporary, setTemporary] = useState<string[] | null>(null);
   const ids = temporary ?? savedIds(saved, entries);
@@ -119,6 +120,22 @@ export function DoctrineWorkbench({ collection }: { collection: DoctrineCollecti
     setChosen('');
   }
 
+  function openStudy(example: string) {
+    browse('Lessons');
+    setChosen(example);
+    requestAnimationFrame(() => {
+      if (window.location.pathname === '/doctrine') {
+        const url = new URL(window.location.href);
+        url.searchParams.set('example', example);
+        url.hash = 'reading';
+        window.history.replaceState(null, '', url);
+      }
+      const article = document.getElementById('reading');
+      article?.focus({ preventScroll: true });
+      article?.scrollIntoView?.({ block: 'start' });
+    });
+  }
+
   const list = ids.map(id => entries.find(e => e.example === id)!);
   const shelves = {
     All: entries,
@@ -129,23 +146,42 @@ export function DoctrineWorkbench({ collection }: { collection: DoctrineCollecti
   const visible = shelves[shelf].filter(e => (!topic || topic === e.topic) &&
     [e.question, e.example, e.topic, e.lesson?.title].some(value => value?.toLowerCase().includes(search.trim().toLowerCase())));
   const selected = visible.find(e => e.example === chosen) ?? visible[0];
+  const example = selected?.example;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.pathname !== '/doctrine') return;
+    if (example) url.searchParams.set('example', example);
+    else url.searchParams.delete('example');
+    window.history.replaceState(null, '', url);
+  }, [example]);
   const download = list.map(({ example, question, topic, exemplar }) => ({ example, question, topic, exemplar }));
 
-  return <main className="mx-auto max-w-6xl space-y-5 text-slate-900">
+  return <main id="studies" className="mx-auto max-w-6xl scroll-mt-6 space-y-5 text-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Doctrine Workbench</h1>
-        <p className="mt-1 text-sm text-slate-600">BaseFrame collection · Browse the questions behind the Rust examples.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Doctrine</h1>
+        <p className="mt-1 text-sm text-slate-600">Explore the evidence behind a question. Each study uses a recorded result.</p>
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm text-blue-700">
+        <a href="#collection" className="font-medium hover:underline">Browse collection</a>
+        <Link href="/doctrine/shell?component=wcc#referral-plans" className="inline-flex items-center gap-1.5 hover:underline">
+          Why does WCC wait? <ArrowRightIcon className="size-4" />
+        </Link>
         <Link href="/doctrine/shell" className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 font-medium hover:bg-blue-100">
           <CommandLineIcon className="size-5" />Shell manual
         </Link>
-        <a href="/doctrine/context" className="flex items-center gap-1.5 hover:underline">
+      </div>
+    </header>
+    <DoctrineStudies collection={collection} open={openStudy} initial={initial} />
+    <div id="collection" className="flex scroll-mt-5 flex-wrap items-center justify-between gap-3 pt-3">
+      <h2 className="text-xl font-semibold tracking-tight">BaseFrame collection</h2>
+      <div className="flex items-center gap-4 text-sm font-medium text-blue-700">
+        <a href="#studies" className="hover:underline">Back to studies</a>
+        <a href={example ? '/doctrine/context?example=' + example : '/doctrine/context'} className="flex items-center gap-1.5 hover:underline">
           <CodeBracketIcon className="size-4" />Agent context
         </a>
       </div>
-    </header>
+    </div>
     {!current && <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
       The recorded review list differs from the catalog. The filters use the current catalog. Refresh the recording with
       <code className="block break-all">cargo run --locked -p gds --example dataset_bf_framing_curation -- --record</code>

@@ -22,9 +22,9 @@ use std::collections::HashMap;
 
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::core::folder::FrameFolder;
+use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::corpus::{Corpus, LayerForm, ValueReading};
 use gds::collections::dataset::language::tagger::LookupTagger;
-use gds::collections::dataset::core::taxonomy::Taxonomy;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
@@ -45,14 +45,15 @@ fn spec(id: &str) -> ModelSpec {
 }
 
 fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> JudgmentInput {
-    JudgmentInput::contingent(Feature::additive(name,
-        expr,
-    ))
+    JudgmentInput::contingent(Feature::additive(name, expr))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dot = std::env::temp_dir().join("gds-example-corpus-curation");
-    let _ = std::fs::remove_dir_all(&dot);
+    let dot = std::env::temp_dir().join(format!(
+        "gds-example-corpus-curation-{}",
+        uuid::Uuid::new_v4()
+    ));
+    std::fs::create_dir(&dot)?;
     std::fs::create_dir_all(dot.join("corpus/news"))?;
     std::fs::write(dot.join("corpus/a.txt"), "the dog barks")?;
     std::fs::write(dot.join("corpus/b.txt"), "a cat purrs loudly")?;

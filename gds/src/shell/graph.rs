@@ -50,7 +50,10 @@ impl PipelineNode {
             Some(PipelineIntension::Analytic) => {
                 // A workflow name alone cannot establish a Concept or an
                 // artifact dependency. Shell preflight checks the binding.
-                if let Some(request) = oculus.and_then(|pipeline| pipeline.request_for(call)) {
+                if let Some(spec) = call.component().graph_workflow() {
+                    node.output = Some(PipelineObject::DatasetArtifact(spec.output.into()));
+                } else if let Some(request) = oculus.and_then(|pipeline| pipeline.request_for(call))
+                {
                     node.inputs = request
                         .input_artifact_ids
                         .iter()
@@ -96,6 +99,11 @@ impl PipelineNode {
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum PipelineGraphError {
+    #[error("invalid {component} call: {message}")]
+    Workflow {
+        component: &'static str,
+        message: String,
+    },
     #[error("Shell calls {first} and {second} both produce {object:?}")]
     DuplicateProducer {
         object: PipelineObject,
@@ -121,6 +129,15 @@ impl PipelineGraph {
         plan: &ShellPlan,
         oculus: Option<Arc<OculusPipeline>>,
     ) -> Result<Self, PipelineGraphError> {
+        // Reject malformed queries at preview time without reading graph rows.
+        for call in plan.calls() {
+            if let Some(spec) = call.component().graph_workflow() {
+                (spec.prepare)(call.config()).map_err(|message| PipelineGraphError::Workflow {
+                    component: spec.name,
+                    message,
+                })?;
+            }
+        }
         let nodes: Vec<_> = plan
             .calls()
             .iter()

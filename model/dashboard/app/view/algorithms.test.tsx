@@ -5,7 +5,10 @@ import { runAlgorithm } from '@controller/algorithms';
 import { examples, type Catalog } from '@data/schema/algorithms';
 import recording from '@data/algorithm-examples.json';
 import { AlgorithmsView } from './algorithms';
-import { referralPipeline } from '@model/shell-manual';
+import { AutomationView } from './automation';
+import { DoctrineDialog } from './doctrine';
+import { ReferralPlanStudy } from './referral-study';
+import { referralPipeline, shellManual } from '@model/shell-manual';
 
 vi.mock('@controller/algorithms', () => ({ runAlgorithm: vi.fn() }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
@@ -22,7 +25,13 @@ it('shows the recorded examples without launching work', () => {
   expect(screen.getByText('Recorded example')).toBeTruthy();
   expect(screen.getByText('1.66024')).toBeTruthy();
   expect(screen.queryByText('Run algorithm')).toBeNull();
-  click('Pipeline');
+  expect(screen.getByRole('link', { name: /Build a pipeline/ }).getAttribute('href')).toBe('/automation');
+  expect(screen.queryByText('Preview pipeline')).toBeNull();
+  cleanup();
+  render(<AutomationView initialPipeline={referralPipeline()} />);
+  expect(screen.queryByText('Run algorithm')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /algo.wcc/ }));
+  expect((screen.getByLabelText('Algorithm 2') as HTMLSelectElement).value).toBe('wcc');
   expect(screen.getByText(sample.pipeline.job.jobId)).toBeTruthy();
   click('Pipeline IR');
   expect(screen.queryByRole('button', { name: 'Form IR' })).toBeNull();
@@ -32,8 +41,7 @@ it('shows the recorded examples without launching work', () => {
 
 it('invalidates previews on edits and opens the exact job after execution', async () => {
   vi.mocked(runAlgorithm).mockResolvedValue({ result: { kind: 'preview', preview: sample.preview } });
-  render(<AlgorithmsView catalog={catalog} />);
-  click('Pipeline');
+  render(<AutomationView catalog={catalog} initialPipeline={referralPipeline()} />);
   click('Preview pipeline');
   await screen.findByText('Run pipeline');
   click('Add step');
@@ -77,7 +85,9 @@ it('inspects compiled Direct Compute and pipeline requests before submitting any
   });
   fireEvent.change(screen.getByLabelText('Settings'), { target: { value: '{' } });
   expect(value('Draft').error).toContain('Invalid JSON');
-  click('Pipeline');
+  cleanup();
+  render(<AutomationView catalog={catalog} initialPipeline={referralPipeline()} />);
+  click('Pipeline IR');
   expect(value('Next request')).toMatchObject({
     facade: 'form_eval', op: 'preview', program: { morph: { patterns: ['algo.pagerank', 'algo.wcc', 'form.return'] } },
   });
@@ -97,7 +107,7 @@ it('opens the Doctrine pipeline on the sample without starting work', () => {
   const steps = referralPipeline();
   expect(steps.map(({ name, mode }) => [name, mode])).toEqual(
     sample.pipeline.job.calls.map(({ component, mode }) => [component, mode]));
-  render(<AlgorithmsView catalog={catalog} initialPipeline={steps} />);
+  render(<AutomationView catalog={catalog} initialPipeline={steps} />);
   expect(screen.getByRole('button', { name: 'Preview pipeline' })).toBeTruthy();
   expect((screen.getByLabelText('Graph') as HTMLSelectElement).value).toBe('');
   expect((screen.getByLabelText('Settings 1') as HTMLTextAreaElement).value).toBe(steps[0].settings);
@@ -105,8 +115,46 @@ it('opens the Doctrine pipeline on the sample without starting work', () => {
 });
 
 it('reports a missing referral mode before offering other algorithms', () => {
-  render(<AlgorithmsView catalog={{ ...catalog, algorithms: catalog.algorithms.slice(1) }} initialPipeline={referralPipeline()} />);
+  render(<AutomationView catalog={{ ...catalog, algorithms: catalog.algorithms.slice(1) }} initialPipeline={referralPipeline()} />);
   expect(screen.getByRole('alert').textContent).toContain('cannot run the referral pipeline');
-  expect(screen.queryByRole('button', { name: 'Preview pipeline' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Preview pipeline' })).toBeTruthy();
+  expect(screen.queryByText('Run algorithm')).toBeNull();
+  expect(screen.queryByText('algo.pagerank')).toBeNull();
   expect(runAlgorithm).not.toHaveBeenCalled();
+});
+
+it('keeps direct calls read-only and a single Shell step on the Form route', () => {
+  const choices: Catalog = { ...catalog, algorithms: [...catalog.algorithms, { name: 'write_only', modes: ['mutate'] }] };
+  render(<AlgorithmsView catalog={choices} />);
+  expect(screen.queryByRole('option', { name: 'write only' })).toBeNull();
+  expect(screen.queryByRole('option', { name: 'mutate' })).toBeNull();
+  expect(screen.queryByText('Add step')).toBeNull();
+  cleanup();
+  render(<AutomationView catalog={catalog} initialPipeline={referralPipeline()} />);
+  click('Remove step 1');
+  click('Pipeline IR');
+  const draft = JSON.parse(screen.getByLabelText('Next request', { selector: 'pre' }).textContent!);
+  expect(draft).toMatchObject({
+    facade: 'form_eval', op: 'preview', program: { morph: { patterns: ['algo.wcc', 'form.return'] } },
+  });
+  expect(runAlgorithm).not.toHaveBeenCalled();
+});
+
+it('keeps the live preview intact while comparing recorded plans in Doctrine', async () => {
+  vi.mocked(runAlgorithm).mockResolvedValue({ result: { kind: 'preview', preview: sample.preview } });
+  render(<AutomationView catalog={catalog} initialPipeline={referralPipeline()}
+    help={<DoctrineDialog><ReferralPlanStudy study={shellManual.referralStudy} panel /></DoctrineDialog>} />);
+  click('Preview pipeline');
+  await screen.findByText('Run pipeline');
+  const dialog = screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  click('Doctrine');
+  click('stream');
+  expect(dialog.textContent).toContain('No dependency');
+  click('Close Doctrine');
+  expect(dialog.open).toBe(false);
+  expect((screen.getByLabelText('Mode 1') as HTMLSelectElement).value).toBe('mutate');
+  expect(screen.getByText('Run pipeline')).toBeTruthy();
+  expect(runAlgorithm).toHaveBeenCalledTimes(1);
 });

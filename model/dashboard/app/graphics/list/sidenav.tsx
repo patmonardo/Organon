@@ -1,23 +1,14 @@
-//@graphics/links/sidenav.tsx
-import Link from "next/link";
-import NavLinks from "@graphics/list/navlinks";
-import { OrganonLogo } from "@/graphics/style/logo";
+import Link from 'next/link';
+import NavLinks from '@graphics/list/navlinks';
+import { OrganonLogo } from '@/graphics/style/logo';
 
 export default function SideNav() {
   return (
-    <div className="flex h-full flex-col px-3 py-4 md:px-2">
-      <Link
-        className="mb-2 flex h-20 items-end justify-start rounded-md bg-blue-600 p-4 md:h-40"
-        href="/"
-      >
-        <div className="w-40 text-white">
-          <OrganonLogo />
-        </div>
+    <aside className="border-b border-slate-200 bg-slate-50 px-4 py-3 md:h-full md:overflow-y-auto md:border-b-0 md:border-r md:py-6">
+      <Link className="inline-flex align-middle md:ml-2 md:mb-8" href="/">
+        <OrganonLogo />
       </Link>
-      <div className="flex grow flex-row justify-between space-x-1 md:flex-col md:space-x-0 md:space-y-2">
-        <NavLinks />
-        <div className="hidden h-auto w-full grow rounded-md bg-gray-50 md:block"></div>
-      </div>
-    </div>
+      <NavLinks />
+    </aside>
   );
 }

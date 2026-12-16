@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default function Page() {
   return (
     <main className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Dashboard</h1>
+      <h1 className="mb-6 text-2xl font-bold">Business overview</h1>
 
       {/* Cards row */}
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 mb-6">

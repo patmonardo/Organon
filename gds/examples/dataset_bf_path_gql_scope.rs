@@ -1,5 +1,9 @@
 //! Which possible actions of a shared subject occur in this sentence?
 //! cargo run -p gds --example dataset_bf_path_gql_scope
+//! Append -- --record to refresh the sentence study in Doctrine 036.
+#[path = "support/doctrine_fixture.rs"]
+mod fixture;
+
 use gds::collections::dataframe::lit;
 use gds::collections::dataset::base_frame::{
     compute::Runner, gql_ir::AstNode, kg::KnowledgeGraph, statement::Statement,
@@ -8,6 +12,7 @@ use gds::collections::dataset::dsl::functions::graph::{
     gql_col, gql_in, gql_replace, gql_split, gql_to_lower, gql_var, matching, node, outgoing,
 };
 use gds::{gql_return, gql_with, tbl_def};
+use serde_json::json;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let nodes = tbl_def!(
@@ -39,13 +44,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     let query = gql_return!(input;
         sentence = gql_col("s","text"),
+        subject = gql_col("w","text"),
         possible = gql_var("possible"),
         observed = gql_var("observed"),
     );
     let mut runner = Runner::new(Statement::new(query, graph.sources()), None).with_provenance();
     runner.run()?;
-    println!("{}", runner.results().unwrap().dataframe());
-    for row in runner.provenance() {
+    let result = runner.results().unwrap().dataframe();
+    println!("{result}");
+    // Keep the IDs of the witnesses alongside the projected words. Both
+    // sentences must share the same subject and candidate actions.
+    let mut subjects = Vec::new();
+    let mut readings = Vec::new();
+    for (i, row) in runner.provenance().iter().enumerate() {
+        let possible = result.column("possible")?.list()?.get_as_series(i).unwrap();
+        let candidates = &row.subqueries[0].witnesses;
+        assert_eq!(possible.len(), candidates.len());
+        let mut actions = Vec::new();
+        for (j, candidate) in candidates.iter().enumerate() {
+            actions.push(json!({
+                "id": candidate.binding("v").unwrap().id,
+                "text": possible.str()?.get(j),
+                "link": candidate.binding("a").unwrap().id,
+            }));
+        }
+        subjects.push(json!({
+            "id": row.binding("w").unwrap().id,
+            "text": result.column("subject")?.str()?.get(i),
+            "actions": actions,
+        }));
         let observed = &row.subqueries[1].witnesses;
         assert_eq!(observed.len(), 1);
         let evidence = &observed[0].subqueries[0].witnesses[0];
@@ -54,7 +81,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             row.binding("s").unwrap().id
         );
         println!("Attested by {:?}", evidence.binding("r").unwrap().path);
+        let verb = evidence.binding("v").unwrap();
+        assert_eq!(verb.id, observed[0].binding("v").unwrap().id);
+        let words = result.column("observed")?.list()?.get_as_series(i).unwrap();
+        assert_eq!(words.len(), 1);
+        readings.push(json!({
+            "id": row.binding("s").unwrap().id,
+            "text": result.column("sentence")?.str()?.get(i),
+            "subjectLink": row.binding("p").unwrap().id,
+            "verbLink": evidence.binding("r").unwrap().id,
+            "verbId": verb.id,
+            "verb": words.str()?.get(0),
+        }));
     }
+    assert_eq!(subjects.len(), 2);
+    assert_eq!(subjects[0], subjects[1]);
     // Compute a list from each sentence and a scalar search term. The
     // inner predicate can now read both without repeating the tokenizer.
     let input = gql_with!(sentences.clone();
@@ -141,5 +182,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             action.path
         );
     }
-    Ok(())
+    fixture::record(json!({ "subject": subjects[0], "sentences": readings }))
 }

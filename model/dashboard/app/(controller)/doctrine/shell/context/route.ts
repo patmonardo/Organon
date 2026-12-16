@@ -8,5 +8,5 @@ export function GET() {
     payload: { ...component, guides: guides.filter(g => g.calls.some(call => call.name === component.name)).map(g => g.id) },
     meta: { factStore: { store: 'Doctrine', op: 'index', ids: [component.name] } },
   })), { schema: { id: 'doctrine.shell', name: 'Shell Components' }, maxFacts: components.length });
-  return Response.json({ context, guides, source: 'Recorded Shell registry' });
+  return Response.json({ context, guides, referralStudy: shellManual.referralStudy, source: 'Recorded Shell registry' });
 }

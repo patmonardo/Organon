@@ -28,23 +28,67 @@ export function reviewMatches(rows: CatalogRow[], recording: z.infer<typeof Reco
 const batches = z.array(z.array(z.number().int()));
 const partition = z.object({ defaultBatches: batches, plannedBatches: batches });
 const filtered = z.object({
-  sourceRows: z.number().int(), batchSize: z.number().int(),
+  sourceRows: z.number().int().positive(), batchSize: z.number().int().positive(),
   batches: z.array(z.array(z.tuple([z.number().int(), z.number()]))),
 });
 
-export function batchEvidence(name: string, record: unknown) {
+export type BatchSeries = {
+  label: string;
+  counts: number[];
+  rows?: number[][];
+  pairs?: [number, number][][];
+};
+
+export function batchEvidence(name: string, record: unknown): BatchSeries[] | undefined {
   if (name === 'dataset_bf_streaming_procedure') {
     const run = partition.parse(record);
+    const ids = run.defaultBatches.flat();
+    const planned = run.plannedBatches.flat();
+    if (!ids.length || new Set(ids).size !== ids.length || ids.length !== planned.length || ids.some((id, i) => id !== planned[i])) {
+      throw new Error('The two batch recordings must carry the same IDs in order.');
+    }
     return [
-      { label: 'Default', counts: run.defaultBatches.map(rows => rows.length) },
-      { label: 'Plan', counts: run.plannedBatches.map(rows => rows.length) },
+      { label: 'Default', rows: run.defaultBatches, counts: run.defaultBatches.map(rows => rows.length) },
+      { label: 'Plan', rows: run.plannedBatches, counts: run.plannedBatches.map(rows => rows.length) },
     ];
   }
   if (name === 'dataset_bf_streaming_lazy') {
     const run = filtered.parse(record);
+    const input = run.batches.map((_, i) => Math.min(run.batchSize, run.sourceRows - i * run.batchSize));
+    if (run.batches.length !== Math.ceil(run.sourceRows / run.batchSize) ||
+        run.batches.some((batch, i) => batch.length > input[i])) {
+      throw new Error('The filtered stream must preserve one result per input batch.');
+    }
     return [
-      { label: 'Input', counts: run.batches.map((_, i) => Math.min(run.batchSize, run.sourceRows - i * run.batchSize)) },
-      { label: 'Filtered', counts: run.batches.map(rows => rows.length) },
+      { label: 'Input', counts: input },
+      { label: 'Filtered', counts: run.batches.map(rows => rows.length), pairs: run.batches },
     ];
   }
+}
+
+// Exemplar 036 is a two-by-two experiment. Keep the sentence witness
+// independent of the candidate selected through the shared subject.
+const identity = z.string().min(1);
+const action = z.object({ id: identity, text: identity, link: identity });
+const sentence = z.object({
+  id: identity, text: identity, subjectLink: identity, verbLink: identity, verbId: identity, verb: identity,
+});
+export const SentenceStudy = z.object({
+  subject: z.object({ id: identity, text: identity, actions: z.tuple([action, action]) }),
+  sentences: z.tuple([sentence, sentence]),
+}).refine(({ subject, sentences }) => {
+  const nodes = [subject.id, ...sentences.map(s => s.id), ...subject.actions.map(v => v.id)];
+  const links = [...sentences.flatMap(s => [s.subjectLink, s.verbLink]), ...subject.actions.map(v => v.link)];
+  return new Set(nodes).size === nodes.length && new Set(links).size === links.length &&
+    sentences[0].verbId !== sentences[1].verbId &&
+    sentences.every(s => subject.actions.some(v => v.id === s.verbId && v.text === s.verb));
+}, 'Each sentence must have a distinct recorded verb among the two candidates.');
+export type SentenceStudy = z.infer<typeof SentenceStudy>;
+
+export function testVerb(study: SentenceStudy, sentenceId: string, verbId: string) {
+  const sentence = study.sentences.find(s => s.id === sentenceId);
+  const candidate = study.subject.actions.find(v => v.id === verbId);
+  if (!sentence || !candidate) return;
+  const { id, text } = study.subject;
+  return { sentence, subject: { id, text }, candidate, attested: sentence.verbId === candidate.id };
 }

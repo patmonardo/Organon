@@ -5,7 +5,7 @@
   "astar": "Guide a shortest path search using a heuristic.",
   "bellman_ford": "Find shortest paths with potentially negative weights.",
   "betweenness": "Measure how often a node lies on shortest paths.",
-  "bfs": "Visit nodes in breadth-first order from a starting node.",
+  "bfs": "Visit all neighbors at one distance before moving to the next.",
   "bridges": "Find links whose removal disconnects a region.",
   "celf": "Choose a set of influential seed nodes.",
   "closeness": "Score nodes by their distances to other nodes.",
@@ -13,7 +13,7 @@
   "dag_longest_path": "Find longest paths on a directed acyclic graph.",
   "degree_centrality": "Score nodes by their incident links.",
   "delta_stepping": "Find shortest paths by processing distances in batches.",
-  "dfs": "Explore a branch in depth before backtracking.",
+  "dfs": "Follow one branch as far as possible before backtracking.",
   "dijkstra": "Find least-cost routes with nonnegative weights.",
   "hashgnn": "Build node embeddings by hashing neighborhood features.",
   "node2vec": "Learn node vectors from biased random walks.",
@@ -47,7 +47,7 @@
   "node_regression.predict": "Predict numeric values for nodes with a trained model.",
   "link_prediction.train": "Train a model to recognize likely links.",
   "link_prediction.predict": "Score candidate links with a trained model.",
-  "oculus.validate": "Check a bound Dataset request with its plugin.",
-  "oculus.compile": "Ask the bound plugin to compile a Dataset workflow.",
-  "oculus.materialize": "Ask the bound plugin to materialize a Dataset artifact."
+  "analytics.validate": "Check a bound Dataset request with its plugin.",
+  "analytics.compile": "Ask the bound plugin to compile a Dataset workflow.",
+  "analytics.materialize": "Ask the bound plugin to materialize a Dataset artifact."
 }

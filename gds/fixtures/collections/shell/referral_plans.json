@@ -1,0 +1,95 @@
+{
+  "mutate": {
+    "request": {
+      "facade": "form_eval",
+      "op": "preview",
+      "graphName": "contact-referrals",
+      "program": {
+        "morph": {
+          "patterns": [
+            "algo.pagerank",
+            "algo.wcc",
+            "form.return"
+          ]
+        }
+      },
+      "opInputs": {
+        "pagerank": {
+          "maxIterations": 50,
+          "mutateProperty": "rank",
+          "mode": "mutate"
+        },
+        "wcc": {
+          "mode": "stream"
+        }
+      }
+    },
+    "gdsl": {
+      "version": 1,
+      "componentCount": 2,
+      "components": [
+        {
+          "index": 0,
+          "component": "pagerank",
+          "mode": "mutate",
+          "intension": null,
+          "requires": []
+        },
+        {
+          "index": 1,
+          "component": "wcc",
+          "mode": "stream",
+          "intension": null,
+          "requires": [
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "stream": {
+    "request": {
+      "facade": "form_eval",
+      "op": "preview",
+      "graphName": "contact-referrals",
+      "program": {
+        "morph": {
+          "patterns": [
+            "algo.pagerank",
+            "algo.wcc",
+            "form.return"
+          ]
+        }
+      },
+      "opInputs": {
+        "pagerank": {
+          "maxIterations": 50,
+          "mode": "stream"
+        },
+        "wcc": {
+          "mode": "stream"
+        }
+      }
+    },
+    "gdsl": {
+      "version": 1,
+      "componentCount": 2,
+      "components": [
+        {
+          "index": 0,
+          "component": "pagerank",
+          "mode": "stream",
+          "intension": null,
+          "requires": []
+        },
+        {
+          "index": 1,
+          "component": "wcc",
+          "mode": "stream",
+          "intension": null,
+          "requires": []
+        }
+      ]
+    }
+  }
+}

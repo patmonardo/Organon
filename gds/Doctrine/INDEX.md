@@ -213,13 +213,19 @@ that shows what a stage of the arc teaches.
     File: `gds/examples/proc_pathfinding_procedure.rs`
     Teaches: BFS and DFS as the first Pathfinding workbook pair: frontier-level traversal and branch-first traversal.
 
-### Oculus and Dataset Analysis
+### Dataset Analytics
 
 34. **[What counts as an observation in BaseFrame?](EXEMPLARS/dataset/034-baseframe-gql.md)**
     Follow Token and Lemma identities through a GQL match, then trace unigram surprisal to the occurrences behind each count.
 
 35. **[Which examples still need a lesson?](EXEMPLARS/dataset/035-doctrine-dataset.md)**
     Run a BaseFrame query over the [Doctrine Dataset](DATASET/baseframe.json) and trace each result to its source entry.
+
+36. **[Which verb belongs to this sentence?](EXEMPLARS/dataset/036-sentence-scope.md)**
+    Follow two sentences to one shared subject. Test which candidate verb each sentence actually uses.
+
+37. **[Why is the cat undetermined?](EXEMPLARS/dataset/037-document-judgment.md)**
+    Hold the documents fixed and change one premise. Follow the judgment through the [three Frames](WORKBENCH.md#one-document-three-frames).
 
 ---
 

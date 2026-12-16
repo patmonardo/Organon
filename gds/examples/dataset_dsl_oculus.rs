@@ -1,5 +1,6 @@
 //! A source-grounded Oculus request that produces and saves a Learning stage.
 //!
+//! Use --record by itself to compare two premises for Doctrine 037.
 //! Run directly or through a Form and its TaskFrame:
 //! `cargo run -p gds --example dataset_dsl_oculus -- [--taskframe] [new-output-directory]`.
 
@@ -18,12 +19,13 @@ use gds::collections::dataset::core::{
 };
 use gds::collections::dataset::corpus::{DocumentSection, Span, SpanUnit};
 use gds::collections::dataset::feature::featstruct::parse_featstruct;
-use gds::collections::dataset::language::Structure;
+use gds::collections::dataset::language::{module::FeatureJudgment, Structure};
 use gds::collections::dataset::logic::Logic;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::builder::FormBuilder;
 use gds::collections::dataset::oculus::OculusHandle;
 use gds::collections::dataset::prelude::*;
+use serde_json::json;
 
 const WORKFLOW: &str = "document-subsort";
 const OUTPUT: &str = "document-judgments";
@@ -36,7 +38,7 @@ struct DocumentSubsort {
 
 impl DatasetLanguagePlugin for DocumentSubsort {
     fn plugin_id(&self) -> &'static str {
-        "oculus.example.document-subsort"
+        "analytics.example.document-subsort"
     }
 
     fn language_id(&self) -> &'static str {
@@ -82,22 +84,20 @@ impl DatasetLanguagePlugin for DocumentSubsort {
     }
 }
 
-fn evaluate(
-    corpus: Corpus,
-    output: &Path,
-    report: DatasetPluginValidationReport,
-) -> Result<DatasetPluginResponse, Box<dyn Error>> {
-    let passage = corpus.resolve_section(
-        "01-dog.txt",
-        &DocumentSection {
-            fileid: "01-dog.txt".into(),
-            span: Span::new(0, 3, SpanUnit::Char),
-        },
-    )?;
-    let passage_source = passage.source.as_str().to_owned();
-    let passage_text = passage.text.to_owned();
-    assert_eq!((corpus.document_count(), corpus.source_count()), (3, 2));
+struct AnimalStudy {
+    frame: LogicFrame,
+    premise: FeatureJudgment,
+    conclusion: FeatureJudgment,
+    some: bool,
+    all: bool,
+}
 
+fn analyze(
+    corpus: Corpus,
+    sort: &'static str,
+    symbol: &str,
+) -> Result<AnimalStudy, Box<dyn Error>> {
+    let feature = format!("is_{sort}");
     let mut form = FormBuilder::new();
     form.root_sort("mammal")?;
     form.sort_under("dog", "mammal")?;
@@ -124,42 +124,106 @@ fn evaluate(
     };
     let plan = Plan::from_dataset(corpus.dataset().clone())
         .named(PLAN)
-        .filter(col("is_dog").is_not_null());
+        .filter(col(&feature).is_not_null());
     let meta = MetaFrame::build(
         model,
         None,
         vec![
-            judgment("is_dog", "dog", "[text='dog']")?,
+            judgment(&feature, sort, &format!("[text='{sort}']"))?,
             judgment("is_bird", "bird", "[text='bird']")?,
         ],
         plan,
     )?
     .with_schema(form.clone());
     let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
-    let target = frame.structure_from_feature("is_dog")?;
-    let interpretation = target.interpret_unary("Dog")?;
-    for sentence in ["exists x.Dog(x)", "all x.Dog(x)"] {
-        println!(
-            "{sentence}: {}",
-            Logic::satisfies_unary(&interpretation, sentence)?
-        );
-    }
+    let target = frame.structure_from_feature(&feature)?;
+    let interpretation = target.interpret_unary(symbol)?;
+    let check = |quantifier: &str| {
+        let sentence = format!("{quantifier} x.{symbol}(x)");
+        let answer = Logic::satisfies_unary(&interpretation, &sentence)?;
+        println!("{sentence}: {answer}");
+        Ok::<_, Box<dyn Error>>(answer)
+    };
+    let some = check("exists")?;
+    let all = check("all")?;
     let mammal = Structure::new(
         parse_featstruct("[text='mammal']").map_err(|error| error.message().to_owned())?,
     );
     assert_eq!(Logic::evaluate_structure(&form, &target, &mammal)?, target);
 
-    let premise = frame.structure_from_feature("is_dog").map(|structure| {
-        structure
-            .module("dogs")
-            .expect("realized Structure produces a module")
-    })?;
+    let module = format!("{sort}s");
+    let premise = target.module(&module).ok_or("missing premise")?;
     assert!(frame.admit_modules(vec![premise.clone()])?.is_empty());
-    let conclusion = frame.infer_feature_subsort("dogs", "mammal", "mammals", "is_mammal")?;
+    let conclusion = frame.infer_feature_subsort(&module, "mammal", "mammals", "is_mammal")?;
     assert!(frame
         .admit_modules(vec![premise, conclusion.clone()])?
         .is_empty());
-    let judgment = conclusion.feature_judgment().expect("inferred judgment");
+    Ok(AnimalStudy {
+        frame,
+        premise: target.feature_judgment().ok_or("missing judgment")?.clone(),
+        conclusion: conclusion
+            .feature_judgment()
+            .ok_or("missing conclusion")?
+            .clone(),
+        some,
+        all,
+    })
+}
+
+// The bound Shell workflow still uses the dog premise. Only the recording
+// compares a second, independent fit on the same Corpus.
+fn record(corpus: Corpus) -> Result<(), Box<dyn Error>> {
+    let sources = corpus.document_witnesses()?;
+    let documents = corpus
+        .document_texts()?
+        .into_iter()
+        .map(|(id, text)| json!({"id": id, "text": text, "source": sources[&id]}))
+        .collect::<Vec<_>>();
+    let mut runs = serde_json::Map::new();
+    for (sort, symbol) in [("dog", "Dog"), ("cat", "Cat")] {
+        let study = analyze(corpus.clone(), sort, symbol)?;
+        let refused = study
+            .frame
+            .realized()
+            .ok_or("missing fit")?
+            .admission()
+            .refused();
+        assert_eq!(refused.len(), 1);
+        runs.insert(sort.into(), json!({
+            "premise": study.premise, "conclusion": study.conclusion,
+            "predicate": symbol, "some": study.some, "all": study.all,
+            "refusal": {"feature": refused[0].feature, "reason": refused[0].reason.as_str(), "ground": refused[0].ground},
+        }));
+    }
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_oculus/document-subsort.json");
+    let value = json!({"documents": documents, "runs": runs, "plan": PLAN});
+    std::fs::write(&path, serde_json::to_string_pretty(&value)? + "\n")?;
+    println!("Recorded {}", path.display());
+    Ok(())
+}
+
+fn evaluate(
+    corpus: Corpus,
+    output: &Path,
+    report: DatasetPluginValidationReport,
+) -> Result<DatasetPluginResponse, Box<dyn Error>> {
+    let passage = corpus.resolve_section(
+        "01-dog.txt",
+        &DocumentSection {
+            fileid: "01-dog.txt".into(),
+            span: Span::new(0, 3, SpanUnit::Char),
+        },
+    )?;
+    let passage_source = passage.source.as_str().to_owned();
+    let passage_text = passage.text.to_owned();
+    assert_eq!((corpus.document_count(), corpus.source_count()), (3, 2));
+
+    let AnimalStudy {
+        frame,
+        conclusion: judgment,
+        ..
+    } = analyze(corpus, "dog", "Dog")?;
     let mut rows = String::from("fileid\tis_mammal\n");
     for (fileid, value) in &judgment.values {
         rows.push_str(&format!(
@@ -224,19 +288,27 @@ fn evaluate(
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1).peekable();
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/collections/dataset/dataset_oculus/sources");
+    let corpus = Corpus::from_folder(fixture)?;
+    if args.next_if(|arg| arg == "--record").is_some() {
+        if args.next().is_some() {
+            return Err("--record takes no other arguments".into());
+        }
+        return record(corpus);
+    }
     let taskframe = args.next_if(|arg| arg == "--taskframe").is_some();
     let output = args.next().map(PathBuf::from).unwrap_or_else(|| {
-        std::env::temp_dir().join(format!("organon-oculus-{}", uuid::Uuid::new_v4()))
+        std::env::temp_dir().join(format!("organon-documents-{}", uuid::Uuid::new_v4()))
     });
     if args.next().is_some() {
-        return Err("usage: dataset_dsl_oculus [--taskframe] [new-output-directory]".into());
+        return Err(
+            "usage: dataset_dsl_oculus [--taskframe] [new-output-directory] | --record".into(),
+        );
     }
     // Claim a fresh directory. A previous Learning stage is never overwritten.
     std::fs::create_dir(&output)?;
 
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures/collections/dataset/dataset_oculus/sources");
-    let corpus = Corpus::from_folder(fixture)?;
     let source = corpus.dataset().table().clone();
     let witnesses = taskframe.then(|| corpus.document_witnesses()).transpose()?;
     let plugin = Arc::new(DocumentSubsort {
@@ -265,7 +337,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     let mediated = OculusHandle::new().mediate_dataframe("animals", source, plugin, &request)?;
-    println!("Oculus receipt");
+    println!("Analytics receipt");
     for line in mediated.evaluation().mediation_trace() {
         println!("  {line}");
     }
@@ -301,7 +373,6 @@ fn run_taskframe(
     use gds::shell::OculusPipeline;
     use gds::types::catalog::{GraphCatalog, InMemoryGraphCatalog};
     use gds::types::graph_store::GraphSnapshotIdentity;
-    use serde_json::json;
 
     let docs: Vec<_> = witnesses.keys().cloned().collect();
     let sources: Vec<_> = witnesses.values().cloned().collect();
@@ -326,17 +397,17 @@ fn run_taskframe(
         FormShape::new(
             Shape::default(),
             Context::default(),
-            Morph::new(vec!["procedure.oculus.execute".into()]),
+            Morph::new(vec!["shell.analytics.execute".into()]),
         ),
         Specification::new("animals.subsort".into(), None, HashMap::new()),
         vec![],
         vec![ApplicationForm::organon()],
         vec!["organon".into()],
     );
-    let mut form = FormRequest::new(program, "oculus-lesson");
+    let mut form = FormRequest::new(program, "documents-lesson");
     form.default_input = json!({"graphName": "animals"});
     form.op_inputs
-        .insert("oculus.execute".into(), json!({"workflow": WORKFLOW}));
+        .insert("analytics.execute".into(), json!({"workflow": WORKFLOW}));
     let pipeline = OculusPipeline::new(dataset, [ConceptEnvelope::from_request(request)])?;
     let (print, returned) = FormServer::new().run_with_oculus(form, catalog, pipeline)?;
     let task = print.task_job_receipt.ok_or("no job")?;
@@ -345,10 +416,10 @@ fn run_taskframe(
         task.job_id, task.state, print.ok
     );
     if !task.succeeded {
-        return Err(format!("Oculus job failed: {:?}", task.error).into());
+        return Err(format!("Analytics job failed: {:?}", task.error).into());
     }
     let [call] = task.pipeline_outputs.as_slice() else {
-        return Err("expected one Oculus receipt".into());
+        return Err("expected one Analytics receipt".into());
     };
     println!("{}", serde_json::to_string_pretty(&call.rows)?);
     assert_eq!(call.rows["judgment"], "admitted");

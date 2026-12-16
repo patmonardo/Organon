@@ -1,7 +1,7 @@
 //! Shell Components: the work a Shell call can name.
 //!
 //! An algorithm Component is an entry of Eval/Algorithm's catalog; its name
-//! and modes are the spec's own. Pipeline Components name GML or Oculus
+//! and modes are the spec's own. Pipeline Components name GML or Analytics
 //! operations. The bound Oculus plugin determines which operations it supports.
 
 use std::fmt;
@@ -9,6 +9,7 @@ use std::fmt;
 use super::PipelineIntension;
 
 use crate::collections::dataset::core::DatasetPluginOperation;
+use crate::collections::graphframe::plugins::{GraphWorkflow, GRAPH_WORKFLOWS};
 use crate::projection::eval::algorithm::{algorithm, algorithms, ExecutionMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -49,10 +50,20 @@ static PIPELINES: &[ShellComponent] = &[
     ),
     ShellComponent::pipeline("link_prediction.train", &[ExecutionMode::Train]),
     ShellComponent::pipeline("link_prediction.predict", &[ExecutionMode::Stream]),
-    ShellComponent::oculus("oculus.validate", DatasetPluginOperation::Validate),
-    ShellComponent::oculus("oculus.compile", DatasetPluginOperation::Compile),
-    ShellComponent::oculus("oculus.execute", DatasetPluginOperation::Execute),
-    ShellComponent::oculus("oculus.materialize", DatasetPluginOperation::Materialize),
+    ShellComponent::oculus("analytics.validate", DatasetPluginOperation::Validate),
+    ShellComponent::oculus("analytics.compile", DatasetPluginOperation::Compile),
+    ShellComponent::oculus("analytics.execute", DatasetPluginOperation::Execute),
+    ShellComponent::oculus("analytics.materialize", DatasetPluginOperation::Materialize),
+];
+
+// Existing Forms key their inputs and receipts by the requested name. Only
+// advertise the public names, and limit aliases to previously shipped calls.
+const LEGACY_NAMES: &[(&str, &str)] = &[
+    ("oculus.validate", "analytics.validate"),
+    ("oculus.compile", "analytics.compile"),
+    ("oculus.execute", "analytics.execute"),
+    ("oculus.materialize", "analytics.materialize"),
+    ("oculus.gql", "analytics.gql"),
 ];
 
 impl ShellComponent {
@@ -82,6 +93,19 @@ impl ShellComponent {
         }
     }
 
+    pub(crate) fn graph_workflow(self) -> Option<&'static GraphWorkflow> {
+        let name = self.canonical_name();
+        GRAPH_WORKFLOWS.iter().find(|spec| spec.name == name)
+    }
+
+    fn pipelines() -> impl Iterator<Item = Self> {
+        PIPELINES.iter().copied().chain(
+            GRAPH_WORKFLOWS
+                .iter()
+                .map(|spec| Self::oculus(spec.name, DatasetPluginOperation::Execute)),
+        )
+    }
+
     pub fn oculus_operation(self) -> Option<DatasetPluginOperation> {
         self.oculus
     }
@@ -96,10 +120,22 @@ impl ShellComponent {
                 oculus: None,
             });
         }
-        PIPELINES
+        if let Some(&(legacy, public)) = LEGACY_NAMES.iter().find(|(old, _)| *old == name) {
+            let component = Self::pipelines().find(|c| c.name == public)?;
+            return Some(Self {
+                name: legacy,
+                ..component
+            });
+        }
+        Self::pipelines().find(|component| component.name == name)
+    }
+
+    /// The registry and manual always list a Component under its public name.
+    pub fn canonical_name(self) -> &'static str {
+        LEGACY_NAMES
             .iter()
-            .copied()
-            .find(|component| component.name == name)
+            .find(|(old, _)| *old == self.name)
+            .map_or(self.name, |(_, public)| *public)
     }
 
     /// Every Component: the algorithms in catalog order, then the pipelines.
@@ -112,7 +148,7 @@ impl ShellComponent {
                 modes: entry.modes(),
                 oculus: None,
             })
-            .chain(PIPELINES.iter().copied())
+            .chain(Self::pipelines())
             .collect()
     }
 

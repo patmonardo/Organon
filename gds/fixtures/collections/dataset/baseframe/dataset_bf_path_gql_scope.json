@@ -1,0 +1,36 @@
+{
+  "subject": {
+    "id": "w",
+    "text": "birds",
+    "actions": [
+      {
+        "id": "v1",
+        "text": "sing",
+        "link": "a1"
+      },
+      {
+        "id": "v2",
+        "text": "fly",
+        "link": "a2"
+      }
+    ]
+  },
+  "sentences": [
+    {
+      "id": "s1",
+      "text": "Birds sing.",
+      "subjectLink": "p1",
+      "verbLink": "r1",
+      "verbId": "v1",
+      "verb": "sing"
+    },
+    {
+      "id": "s2",
+      "text": "Birds fly.",
+      "subjectLink": "p2",
+      "verbLink": "r2",
+      "verbId": "v2",
+      "verb": "fly"
+    }
+  ]
+}

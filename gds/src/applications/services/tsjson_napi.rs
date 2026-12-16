@@ -835,3 +835,167 @@ mod tests {
         assert_eq!(path["costs"], serde_json::json!([0.0, 1.0, 3.0]));
     }
 }
+
+#[cfg(test)]
+mod analytics_gql_tests {
+    use super::ApplicationServer;
+    use serde_json::{json, Value};
+
+    fn call(server: &ApplicationServer, graph: &str, mut request: Value) -> Value {
+        request["user"] = json!({"username":"oculus-gql"});
+        request["databaseId"] = json!("oculus-test");
+        request["graphName"] = json!(graph);
+        server.dispatch(&request)
+    }
+
+    fn seed(graph: &str) -> ApplicationServer {
+        let server = ApplicationServer::new();
+        let response = call(
+            &server,
+            graph,
+            json!({
+                "facade":"graph_store", "op":"put",
+                "snapshot":{"nodes":[10,30,90],"relationships":[
+                    {"source":10,"target":30,"type":"REFERS_TO"},
+                    {"source":90,"target":30,"type":"REFERS_TO"},
+                    {"source":30,"target":90,"type":"KNOWS"}
+                ]}
+            }),
+        );
+        assert_eq!(response["ok"], true, "{response}");
+        server
+    }
+
+    fn query(op: &str, statement: &str) -> Value {
+        json!({"facade":"form_eval","op":op,
+            "program":{"morph":{"patterns":["shell.analytics.gql","form.return"]}},
+            "opInputs":{"analytics.gql":{"query":statement}}})
+    }
+
+    #[test]
+    fn preview_then_evaluate_the_same_analytic_component() {
+        let graph = "gql-preview";
+        let server = seed(graph);
+        let text = "MATCH (a)-[:REFERS_TO]->(b) RETURN b.id";
+        let preview = call(&server, graph, query("preview", text));
+        assert_eq!(
+            preview["data"]["task"]["gdsl"]["components"],
+            json!([
+                {"component":"analytics.gql","intension":"analytic","mode":"stream","index":0,"requires":[]}
+            ]),
+            "{preview}"
+        );
+        assert!(!preview.to_string().contains(text));
+        assert!(server.task_daemon().jobs().is_empty());
+        let result = call(&server, graph, query("evaluate", text));
+        let proof = &result["data"]["proof"];
+        let form = &proof["programForm"];
+        assert_eq!(
+            form["linked_form"]["formId"],
+            preview["data"]["linkedFormId"]
+        );
+        let job = &form["task_job_receipt"];
+        assert_eq!(job["state"], "succeeded", "{job}");
+        let receipt = &job["pipelineOutputs"][0]["rows"];
+        assert_eq!(receipt["judgment"], "admitted");
+        assert_eq!(receipt["artifactIds"], json!(["baseframe.gql.matches"]));
+        assert_eq!(
+            receipt["result"],
+            json!({"column":"b.id","values":["30","30"],"rowCount":2,"truncated":false})
+        );
+        assert!(proof["serviceManifest"]["machines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(
+                |m| m["serviceId"] == "form.shell" && m["components"][0]["name"] == "analytics.gql"
+            ));
+        for (statement, expected) in [
+            ("MATCH (s)-[e:KNOWS]->(t) RETURN e.kind", json!(["KNOWS"])),
+            ("MATCH (s)-[:ABSENT]->(t) RETURN s.id", json!([])),
+        ] {
+            let result = call(&server, graph, query("evaluate", statement));
+            let job = &result["data"]["proof"]["programForm"]["task_job_receipt"];
+            assert_eq!(
+                job["pipelineOutputs"][0]["rows"]["result"]["values"], expected,
+                "{job}"
+            );
+        }
+    }
+
+    #[test]
+    fn earlier_gql_forms_keep_their_input_and_receipt_keys() {
+        let graph = "gql-legacy";
+        let server = seed(graph);
+        let request = json!({"facade":"form_eval","op":"evaluate",
+            "program":{"morph":{"patterns":["shell.oculus.gql","form.return"]}},
+            "opInputs":{"oculus.gql":{"query":"MATCH (a)-[:REFERS_TO]->(b) RETURN b.id"}}});
+        let result = call(&server, graph, request);
+        let job = &result["data"]["proof"]["programForm"]["task_job_receipt"];
+        let output = &job["pipelineOutputs"][0];
+        assert_eq!(output["component"], "oculus.gql", "{result}");
+        assert_eq!(output["rows"]["result"]["values"], json!(["30", "30"]));
+    }
+
+    #[test]
+    fn invalid_requests_never_create_jobs() {
+        let graph = "gql-negative";
+        let server = seed(graph);
+        for text in [
+            "",
+            "MATCH (a)-->(b) RETURN b.name",
+            "MATCH (a)-->(b) RETURN a.id LIMIT 1",
+            "MATCH (a)-->(b)-->(c) RETURN c.id",
+            "MATCH (a:X)-->(b) RETURN a.id",
+            "MATCH (a)-[a]->(b) RETURN a.id",
+        ] {
+            let result = call(&server, graph, query("preview", text));
+            assert_eq!(result["ok"], false, "{result}");
+        }
+        let valid = query("evaluate", "MATCH (a)-->(b) RETURN b.id");
+        for pattern in [
+            "procedure.analytics.gql",
+            "procedure.analytics.execute",
+            "shell.analytics.unknown",
+            "procedure.oculus.gql",
+            "shell.oculus.unknown",
+        ] {
+            let mut request = valid.clone();
+            request["program"]["morph"]["patterns"][0] = json!(pattern);
+            let result = call(&server, graph, request);
+            assert_eq!(result["ok"], false, "{result}");
+        }
+        let mut extra = valid;
+        extra["opInputs"]["analytics.gql"]["workflow"] = json!("other");
+        assert_eq!(call(&server, graph, extra)["ok"], false);
+        assert!(server.task_daemon().jobs().is_empty());
+    }
+
+    #[test]
+    fn receipt_is_bounded_and_retains_the_full_match_count() {
+        let server = ApplicationServer::new();
+        let graph = "gql-many";
+        let links = (0..105)
+            .map(|i| json!({"source": i, "target": 105, "type": "REFERS_TO"}))
+            .collect::<Vec<_>>();
+        let seed = call(
+            &server,
+            graph,
+            json!({
+                "facade":"graph_store","op":"put",
+                "snapshot":{"nodes":(0..106).collect::<Vec<_>>(),"relationships":links}
+            }),
+        );
+        assert_eq!(seed["ok"], true, "{seed}");
+        let result = call(
+            &server,
+            graph,
+            query("evaluate", "MATCH (s)-->(t) RETURN t.id"),
+        );
+        let job = &result["data"]["proof"]["programForm"]["task_job_receipt"];
+        let projection = &job["pipelineOutputs"][0]["rows"]["result"];
+        assert_eq!(projection["rowCount"], 105, "{job}");
+        assert_eq!(projection["values"], json!(vec!["105"; 100]));
+        assert_eq!(projection["truncated"], true);
+    }
+}

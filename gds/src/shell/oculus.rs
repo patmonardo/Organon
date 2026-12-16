@@ -1,5 +1,5 @@
-//! Typed Oculus inputs for one Shell plan. A call can select only a workflow
-//! supplied by the host. Its payload, plugin and Concept stay in the Kernel.
+//! A Shell call selects a host-bound workflow or a built-in graph query.
+//! Both return an Oculus receipt. Native plugins and payloads stay in the Kernel.
 
 use std::collections::BTreeMap;
 
@@ -9,6 +9,8 @@ use super::ShellCall;
 use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptJudgment};
 use crate::collections::dataset::core::{DatasetOrb, DatasetPluginOperation, DatasetPluginRequest};
 use crate::collections::dataset::oculus::OculusHandle;
+use crate::collections::graphframe::plugins::PreparedWorkflow;
+use crate::types::graph_store::DefaultGraphStore;
 
 #[derive(Clone)]
 pub struct OculusPipeline {
@@ -16,9 +18,15 @@ pub struct OculusPipeline {
     workflows: BTreeMap<String, ConceptEnvelope>,
 }
 
-pub(super) struct OculusCall<'a> {
-    initial: &'a DatasetOrb,
-    envelope: &'a ConceptEnvelope,
+pub(super) enum OculusCall<'a> {
+    Bound {
+        initial: &'a DatasetOrb,
+        envelope: &'a ConceptEnvelope,
+    },
+    Graph {
+        initial: Option<&'a DatasetOrb>,
+        workflow: Box<dyn PreparedWorkflow>,
+    },
 }
 
 impl OculusPipeline {
@@ -31,10 +39,10 @@ impl OculusPipeline {
         for envelope in envelopes {
             let id = envelope.request().validation.workflow_id.clone();
             if id.trim().is_empty() {
-                return Err("empty Oculus workflow ID".into());
+                return Err("empty Analytics workflow ID".into());
             }
             if workflows.insert(id.clone(), envelope).is_some() {
-                return Err(format!("duplicate Oculus workflow {id:?}"));
+                return Err(format!("duplicate Analytics workflow {id:?}"));
             }
         }
         Ok(Self { dataset, workflows })
@@ -60,7 +68,7 @@ impl OculusPipeline {
         let envelope = self
             .workflows
             .get(id)
-            .ok_or_else(|| format!("unbound Oculus workflow {id:?}"))?;
+            .ok_or_else(|| format!("unbound Analytics workflow {id:?}"))?;
         let request = envelope.request();
         if request.operation != operation {
             return Err(format!("workflow {id:?} requires {:?}", request.operation));
@@ -78,17 +86,50 @@ impl OculusPipeline {
                 request.plugin_id
             ));
         }
-        Ok(OculusCall {
+        Ok(OculusCall::Bound {
             initial: &self.dataset,
             envelope,
         })
     }
 }
 
-impl OculusCall<'_> {
-    pub(super) fn mediate(&self, world: &mut Option<DatasetOrb>) -> Result<Value, String> {
-        let dataset = world.get_or_insert_with(|| self.initial.clone());
-        let envelope = self.envelope;
+impl<'a> OculusCall<'a> {
+    pub(super) fn prepare(
+        call: &ShellCall,
+        operation: DatasetPluginOperation,
+        pipeline: Option<&'a OculusPipeline>,
+    ) -> Result<Self, String> {
+        if let Some(spec) = call.component().graph_workflow() {
+            return Ok(Self::Graph {
+                initial: pipeline.map(|p| &p.dataset),
+                workflow: (spec.prepare)(call.config())?,
+            });
+        }
+        pipeline
+            .ok_or("no Analytics pipeline bound")?
+            .prepare(call, operation)
+    }
+
+    pub(super) fn mediate(
+        &self,
+        world: &mut Option<DatasetOrb>,
+        graph: &DefaultGraphStore,
+    ) -> Result<Value, String> {
+        let envelope = match self {
+            Self::Bound { initial, envelope } => {
+                world.get_or_insert_with(|| (*initial).clone());
+                (*envelope).clone()
+            }
+            Self::Graph { initial, workflow } => {
+                if world.is_none() {
+                    *world = initial.cloned();
+                }
+                workflow.bind(graph, world)?
+            }
+        };
+        let dataset = world
+            .as_mut()
+            .ok_or("Analytics binding did not supply a Dataset")?;
         let request = envelope.request();
         let receipt = OculusHandle::new()
             .mediate(dataset, envelope.clone())
@@ -99,7 +140,9 @@ impl OculusCall<'_> {
             ConceptJudgment::Admitted => {
                 if let Some(id) = &request.output_artifact_id {
                     if !receipt.produced_artifact_ids().contains(id) {
-                        return Err(format!("Oculus did not produce requested artifact {id:?}"));
+                        return Err(format!(
+                            "Analytics did not produce requested artifact {id:?}"
+                        ));
                     }
                 }
                 "admitted"
@@ -117,7 +160,7 @@ impl OculusCall<'_> {
                 })
             })
             .collect();
-        Ok(json!({
+        let mut output = json!({
             "workflow": request.validation.workflow_id,
             "pluginId": report.plugin_id,
             "correlationId": receipt.correlation_id().as_str(),
@@ -129,6 +172,12 @@ impl OculusCall<'_> {
             "provenance": response.provenance,
             "artifactIds": receipt.produced_artifact_ids(),
             "mediationTrace": receipt.mediation_trace(),
-        }))
+        });
+        if let Self::Graph { workflow, .. } = self {
+            if judgment == "admitted" {
+                output["result"] = workflow.result(dataset)?;
+            }
+        }
+        Ok(output)
     }
 }

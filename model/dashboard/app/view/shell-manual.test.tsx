@@ -24,18 +24,22 @@ it('shows the calls and settings behind a pipeline, including the handoff', () =
 
 it('distinguishes registry entries from examples and filters by purpose or family', () => {
   render(<ShellManualView manual={shellManual} initial="oculus.execute" />);
-  expect(screen.getByText('bash gds/Doctrine/workbench.sh run oculus')).toBeTruthy();
-  click('Oculus');
+  expect(screen.getByRole('heading', { name: 'analytics.execute' })).toBeTruthy();
+  expect(screen.getByText('bash gds/Doctrine/workbench.sh run documents')).toBeTruthy();
+  click('Analytics');
   const search = screen.getByRole('searchbox');
   fireEvent.change(search, { target: { value: 'compile' } });
-  expect(screen.getByRole('heading', { name: 'oculus.compile' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'analytics.compile' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Copy command' })).toBeNull();
   fireEvent.change(search, { target: { value: 'routes' } });
   click('Clear filters');
   fireEvent.change(search, { target: { value: 'least-cost' } });
   expect(screen.getByRole('heading', { name: 'dijkstra' })).toBeTruthy();
+  click('Query referral links');
+  expect(screen.getByRole('link', { name: 'Open Analytics GQL' }).getAttribute('href')).toBe('/analytics/gql');
+  expect(screen.getByText('bash gds/Doctrine/workbench.sh run gql')).toBeTruthy();
   click('Rank contact referrals');
-  expect(screen.getByRole('link', { name: 'Open in Algorithms' }).getAttribute('href')).toBe('/algorithms?pipeline=referrals');
+  expect(screen.getByRole('link', { name: 'Open in Automation' }).getAttribute('href')).toBe('/automation?pipeline=referrals');
 });
 
 it('shares a complete, uniquely named registry and the same guides with the Agent', async () => {
@@ -44,6 +48,52 @@ it('shares a complete, uniquely named registry and the same guides with the Agen
   expect(new Set(components.map(c => c.name)).size).toBe(components.length);
   expect(context.facts.map((f: { value: { name: string } }) => f.value.name)).toEqual(components.map(c => c.name));
   expect(agentGuides).toEqual(guides);
-  expect(guides.map(g => g.id).sort()).toEqual(['classify', 'cluster', 'oculus', 'referrals']);
+  expect(components.filter(c => c.intension === 'analytic').every(c => c.name.startsWith('analytics.'))).toBe(true);
+  expect(JSON.stringify({ context, agentGuides })).not.toMatch(/oculus/i);
+  expect(guides.map(g => g.id).sort()).toEqual(['classify', 'cluster', 'documents', 'gql', 'referrals']);
   expect(referralPipeline().map(s => JSON.parse(s.settings))).toEqual([{ maxIterations: 50, mutateProperty: 'rank' }, {}]);
+});
+
+it('finds qualified operators and follows the comparisons in Doctrine', () => {
+  render(<ShellManualView manual={shellManual} initial="shell.analytics.gql" />);
+  expect(screen.getByText('shell.analytics.gql')).toBeTruthy();
+  click('Inspect analytics.execute');
+  expect(screen.getByText('shell.analytics.execute')).toBeTruthy();
+  const search = screen.getByRole('searchbox');
+  fireEvent.change(search, { target: { value: 'algo.scc' } });
+  expect(screen.getByText('Does link direction matter?')).toBeTruthy();
+  click('Inspect wcc');
+  expect(screen.getByText('algo.wcc')).toBeTruthy();
+  fireEvent.change(search, { target: { value: 'breadth-first' } });
+  expect(screen.getByText('algo.bfs')).toBeTruthy();
+  click('Inspect dfs');
+  expect(screen.getByText('algo.dfs')).toBeTruthy();
+  expect(window.location.search).toBe('?component=dfs');
+});
+
+it('gives the Agent the same namespace, operator and comparison as the manual', async () => {
+  const { context } = await GET().json();
+  expect(context.facts).toContainEqual(expect.objectContaining({
+    value: expect.objectContaining({
+      name: 'analytics.gql', operator: 'shell.analytics.gql', namespace: 'shell.analytics',
+      comparisons: shellManual.components.find(c => c.name === 'analytics.gql')?.comparisons,
+    }),
+  }));
+});
+
+it('shows the same two Kernel previews to the reader and the Agent', async () => {
+  render(<ShellManualView manual={shellManual} initial="wcc" />);
+  const { referralStudy } = await GET().json();
+  const lesson = screen.getByRole('region', { name: 'Referral plan study' });
+  expect(lesson.textContent).toContain(referralStudy.title);
+  const evidence = () => JSON.parse(lesson.querySelector('pre')!.textContent!);
+  expect(evidence().gdsl).toEqual(referralStudy.cases.mutate.gdsl);
+  expect(evidence().gdsl.components[1].requires).toEqual([0]);
+  expect(evidence().request.opInputs.pagerank.mutateProperty).toBe('rank');
+  click('stream');
+  expect(evidence().request).toEqual(referralStudy.cases.stream.request);
+  expect(evidence().request.opInputs.pagerank).toEqual({ maxIterations: 50, mode: 'stream' });
+  expect(evidence().gdsl.components[1].requires).toEqual([]);
+  expect(lesson.textContent).toContain('No dependency');
+  expect(evidence().request.program).toEqual(referralStudy.cases.mutate.request.program);
 });
