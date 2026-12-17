@@ -1,4 +1,4 @@
-# VAK_2.62 Bhāṣya — Antecedent, Object, Predominant
+# VAK_2.62 Bhāṣya — Antecedent, Support, Predominant
 
 ## 1. Kārikā Anchor
 
@@ -6,9 +6,9 @@
 >
 > ālambanaṃ sarvadharmāḥ kāraṇākhyo 'dhipaḥ smṛtaḥ // 2.62 //
 
-> Arisen mind and mental factors, except the final ones, are the
-> immediately antecedent Condition. All dharmas can be Supports as
-> Conditions. What is called the conditioning cause is held to be
+> Arisen Consciousness and mental factors, except the final ones, are the
+> immediately antecedent Condition. All dharmas are Support-Conditions.
+> What is called the conditioning cause is held to be
 > the predominant Condition.
 
 ## 2. Continuous Sanskrit
@@ -188,7 +188,7 @@ prevent that fruit from arising.
 
 Are dharmas immediately after mind also uninterrupted by mind?
 The text gives four cases. The first comprises the emerging mind
-from a mindless attainment and the second and later moments of
+from an attainment without Consciousness and the second and later moments of
 that attainment. The second comprises the marks of the first
 moment of attainment and of a state with mind. The third comprises
 the first moment of attainment and a state with mind. The fourth
@@ -233,9 +233,9 @@ an unconditioned dharma in relation to another unconditioned one.
 The three Conditions are differentiated by role: immediate mental
 succession, Support relative to Cognition, and predominance.
 The immediately antecedent debate tests which succession counts,
-including mindless attainment and the arhat's final mind. The
-Support section keeps the object relation distinct from Basis;
-the predominance section then identifies a wider non-obstructive
+including attainment without Consciousness and the arhat's final Consciousness. The
+Support section distinguishes what is taken from the Basis of the act.
+The predominance section then identifies a wider non-obstructive
 relation. These are textual distinctions to test against any
 Organon account of an instrument, not an imposed theory of
 representation.

@@ -357,8 +357,8 @@ and the conditional temporal possession of a middle person’s avijñapti.
 > non-manifest determination. In its first moment that determination is
 > present; afterward it is possessed as both present and past.
 
-This distinguishes state-dependent restraint from occasional karmic
-determination without converting the `madhyastha` into a metaphysical Middle.
+The position of the `madhyastha` lets us distinguish state-dependent
+restraint from the karmic determination of a particular occasion.
 
 ## 10. OWL++ Seed
 

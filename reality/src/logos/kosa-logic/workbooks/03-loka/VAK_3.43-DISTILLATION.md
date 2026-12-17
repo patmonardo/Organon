@@ -4,7 +4,7 @@
 
 The previous determination gave a kind of Cognition and a tone of Feeling.
 Even together they leave further conditions to examine. Could the
-transition occur while mind is concentrated or absent?
+transition occur in one-pointed Consciousness or in its absence?
 
 > These two occur neither in one-pointed consciousness nor in a mindless
 > state. The arhat enters final extinction in one of two indeterminate
@@ -12,7 +12,13 @@ transition occur while mind is concentrated or absent?
 
 [Study translation](../../03-loka/VAK_3.43.md#L128-L130)
 
-The commentary excludes both and distinguishes two indeterminate
+Read “mindless” here as *acitta*, without Consciousness. The
+[argument](../../03-loka/VAK_3.43_bhasya.md#L98-L105) turns on what
+happens when the bodily Basis undergoes fatal alteration. A
+Consciousness bound to that Basis must become manifest and cease.
+At rebirth the argument turns on the requirement of affliction.
+
+The commentary excludes both states and distinguishes two indeterminate
 possibilities for the arhat. A final mind described as indeterminate tells
 us nothing against the completion of the Path. The last episode and the
 history of liberation answer different questions.

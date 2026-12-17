@@ -6,25 +6,27 @@
 
 Both the eye and the visible thing are indispensable. Which has the stronger claim to govern? Try holding the eye fixed while varying what one sees.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+The five Faculties govern their own Meanings. Mind governs apprehension of
+all Meanings. If Mind can cognize blue too, which determination of the eye
+survives? [Bhāṣya](../../02-indriya/VAK_2.02_bhasya.md#L51-L53)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-202-mastery — Why grant the eye priority over visible Form?
 
 Key points: (KeyPoint)
 
-- k1. The five Faculties govern apprehension of their respective meanings.
-- k2. The eye remains a cause across those different objects. Now vary its acuity. The change carries through to apprehension.
+- k1. The five Faculties govern apprehension of their respective Meanings.
+- k2. The eye remains a cause across those different visible Forms. Now vary its acuity. The change carries through to apprehension.
 
 Claims: (Claim)
 
 - c1. id: indriya-202-mastery-c1
   - subject: the five Faculties
   - predicate: govern
-  - object: apprehension of their respective meanings
+  - object: apprehension of their respective Meanings
   - modality: study_translation
   - evidence: [VAK_2.02.md:72](../../02-indriya/VAK_2.02.md#L72)
 
@@ -33,6 +35,20 @@ Claims: (Claim)
   - predicate: exercises
   - object: superior power through generality across visible Forms and variations of acuity
   - modality: commentary
+  - evidence: [VAK_2.02_bhasya.md:53](../../02-indriya/VAK_2.02_bhasya.md#L53)
+
+- c3. id: indriya-202-mastery-c3
+  - subject: Mind Faculty
+  - predicate: governs
+  - object: apprehension of all Meanings
+  - modality: commentary
+  - evidence: [VAK_2.02_bhasya.md:51-53](../../02-indriya/VAK_2.02_bhasya.md#L51-L53)
+
+- c4. id: indriya-202-mastery-c4
+  - subject: the objection from Meaning
+  - predicate: asks_whether
+  - object: the Meanings also exercise governing efficacy in apprehension
+  - modality: objection
   - evidence: [VAK_2.02_bhasya.md:53](../../02-indriya/VAK_2.02_bhasya.md#L53)
 
 Relations: (Relation)
@@ -49,6 +65,18 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-202-mastery-c2`]
   - targetClaimIds: [`dhatu-145-designation-c1`]
   - note: Change with the acuity of the Faculty supplies a test of its distinctive power.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-202-mastery
+  - sourceClaimIds: [`indriya-202-mastery-c3`]
+  - targetClaimIds: [`indriya-202-mastery-c1`]
+  - note: A sensory Faculty governs apprehension of its own Meaning. The scope assigned to Mind calls for a separate determination.
+
+- r4. type: contrasts
+  - targetEntryId: indriya-202-mastery
+  - sourceClaimIds: [`indriya-202-mastery-c4`]
+  - targetClaimIds: [`indriya-202-mastery-c2`]
+  - note: The reply must show superiority in an act to which both contribute.
 
 ## Review and continuation
 

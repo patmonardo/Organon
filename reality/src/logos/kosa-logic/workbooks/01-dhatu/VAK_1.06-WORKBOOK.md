@@ -84,7 +84,7 @@ Relations: (Relation)
 Key points: (KeyPoint)
 
 - k1. A deficiency of conditions can be decisive.
-- k2. The commentary restricts the sensory example to those cognitions and those objects.
+- k2. The commentary restricts the sensory example to the sensory Cognitions and the particular Conditions that have passed.
 
 Claims: (Claim)
 

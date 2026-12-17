@@ -13,9 +13,19 @@ sees.
 
 [Study translation](../../02-indriya/VAK_2.02.md#L72)
 
-The eye remains a cause across those different objects. Now vary its
+The eye remains a cause across those different visible Forms. Now vary its
 acuity. The change carries through to apprehension. This second account of
 Faculty finds an asymmetry inside a relation of joint dependence.
+
+Mind can cognize the same blue. The Eye governs sensory apprehension
+across visible Forms, while Mind governs apprehension of all Meanings.
+Return to the question of why this Cognition bears the name of the Eye. [Bhāṣya](../../02-indriya/VAK_2.02_bhasya.md#L51-L53)
+
+In [1.45](../01-dhatu/VAK_1.45-DISTILLATION.md) the Eye is the
+specific Basis of Eye-Cognition. Visible Form can be shared as Support.
+We can now say what the Faculty contributes to the apprehension of
+Meaning and recover the distinction of Principles from that contribution.
+[Exercise on the return to Dhātu](../BASIS-AND-SUPPORT.md#the-return-from-indriya-to-dhātu)
 
 ---
 

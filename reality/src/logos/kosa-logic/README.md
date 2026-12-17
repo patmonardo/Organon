@@ -38,15 +38,20 @@ This draft leaves the numbered studies in their original order.
 
 ## Pre-Techne
 
-[Volume I technical expressions](../Essays/technical-expressions-vol-i.md)
-governs Dhātu–Indriya; [Volume II technical expressions](../Essays/technical-expressions-vol-ii.md)
+Read the [technical expressions and essays](essays/README.md) with the
+numbered studies. The guides distinguish what the passage says from
+the determination proposed in the Organon. Use their translation
+controls when revising a Workbook or a Distillation.
+
+[Volume I technical expressions](essays/technical-expressions-vol-i.md)
+governs Dhātu–Indriya; [Volume II technical expressions](essays/technical-expressions-vol-ii.md)
 governs Loka–Karma. Each sets source-bound translation controls beside its
 Organon determinations.
 
-[Volume III technical expressions](../Essays/technical-expressions-vol-iii.md)
-develops Anuśaya–Mārga. [Volume IV technical expressions](../Essays/technical-expressions-vol-iv.md)
-opens Jñāna–Samāpatti with a provisional scan index. Its entries are applied
-and revised one kārikā at a time as those chapters are reviewed.
+[Volume III technical expressions](essays/technical-expressions-vol-iii.md)
+develops Anuśaya–Mārga. [Volume IV technical expressions](essays/technical-expressions-vol-iv.md)
+follows Jñāna–Samāpatti through teaching, attainment and transmission.
+Test each determination against the linked kārikā and Bhāṣya.
 
 In the Organon synthesis, Sāṃkhya is a **Rational Overlord** for the
 Kośa inquiry: its ordered account of Manas, Buddhi, Ahaṃkāra, and the
@@ -55,7 +60,7 @@ Kośa's determinations. The Kośa Sanskrit and Bhāṣya still determine
 what each local passage says; the governing comparison belongs to the
 Organon layer and is stated there explicitly.
 
-[Dharma Principle Dossier](../Essays/dharmadhatu-dossier.md) gathers the chapter's
+[Dharma Principle Dossier](essays/dharmadhatu-dossier.md) gathers the chapter's
 Dharmadhātu witnesses in a source-first study sequence and keeps its Pure
 Māyā inquiry explicitly separate from the Kośa's stated classifications.
 

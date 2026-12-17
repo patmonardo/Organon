@@ -16,7 +16,7 @@ taken Feeling, Reflection, Formations and *avijñapti*.
 
 What about all six groups of Cognition? [1.16](VAK_1.16-DISTILLATION.md)
 gave them one place as **Mind Essence**. That leaves the five Faculties
-and the five meanings. Taking **Form Base** supplies all ten.
+and the five Meanings. Taking **Form Base** supplies all ten.
 
 It also supplies *avijñapti* again.
 

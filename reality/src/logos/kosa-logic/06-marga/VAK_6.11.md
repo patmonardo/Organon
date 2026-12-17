@@ -140,10 +140,10 @@ produce the counter-support
 
 **`Atikrānta-manaskāra` — one whose attention has passed beyond**
 
-The third `aśubha` practitioner-stage. The Bhāṣya restricts the designation to
-this particular practice: the practitioner has passed beyond dependence upon
-the constructed skeletal Support, not beyond Consciousness, cognition, or
-attention in an unrestricted metaphysical sense.
+At the third stage of `aśubha`, what has attention passed beyond?
+The practitioner can proceed without dependence on the constructed
+skeletal Support. The attainment thus raises a precise question about
+what has changed in the exercise of attention itself.
 
 **`Bhrūmadhye citta-dhāraṇā` — sustaining Consciousness between the eyebrows**
 

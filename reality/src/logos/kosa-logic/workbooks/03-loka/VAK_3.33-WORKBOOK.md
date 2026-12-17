@@ -4,7 +4,7 @@
 
 ## Reading note
 
-Two people can meet the same visible thing differently. A regularity in one continuum may tempt us to assign its response to the thing itself.
+Two people take the same visible Form as Support. Does the gladness of one person belong to that Form?
 
 ## Decision
 
@@ -12,7 +12,7 @@ The opening claim follows the study translation. The Bhāṣya supplies the
 further cases. Relations express the reading proposed here. All entries
 are `review_pending`.
 
-### Entry loka-333-range — Is an object intrinsically a source of gladness?
+### Entry loka-333-range — Does the Support determine gladness?
 
 Key points: (KeyPoint)
 
@@ -31,7 +31,7 @@ Claims: (Claim)
 - c2. id: loka-333-range-c2
   - subject: an exclusive disposition toward gladness
   - predicate: can_characterize
-  - object: a continuum while leaving the Condition itself unfixed
+  - object: a continuum while leaving the Support itself unfixed
   - modality: commentary
   - evidence: [VAK_3.33_bhasya.md:107-109](../../03-loka/VAK_3.33_bhasya.md#L107-L109)
 
@@ -48,9 +48,13 @@ Relations: (Relation)
   - targetWorkbook: [VAK_3.32-WORKBOOK.md](VAK_3.32-WORKBOOK.md)
   - sourceClaimIds: [`loka-333-range-c1`]
   - targetClaimIds: [`loka-332-feeling-c1`]
-  - note: Count which of the eighteen can take each Realm as Condition.
+  - note: Count which of the eighteen can take each Realm as Support.
 
 ## Review and continuation
+
+Compare *gocara* with [*ālambana*](../../03-loka/VAK_3.33_bhasya.md#L43-L59).
+Distinguish the Support taken from what is known of that Thing.
+[Translation guide](../../essays/technical-expressions-vol-iii.md#basis-support-condition-meaning)
 
 [3.32 · Does Feeling have to wait for Contact?](VAK_3.32-WORKBOOK.md)
 

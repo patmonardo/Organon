@@ -125,11 +125,11 @@ locates the nucleus of that activity in `cetanā`. Thus the chapter moves from
 the accomplished fact of existence to the activity by which existence is
 determined.
 
-This does not identify `cetanā` with an independent metaphysical subject.
-The Kārikā says positively that volition **is mental action**. Nor does it say
-that mind alone immediately creates the World. It articulates a mediated
-sequence in which inward determination generates bodily and verbal action,
-and karmic efficacy generates differentiated result.
+The kārikā locates action within intending itself. Cetanā **is mental
+action**. Bodily and verbal actions arise from it. In our Organon
+reading, **Cetanā projects an Activity**. Compare [3.41](../03-loka/VAK_3.41_bhasya.md#L162-L172).
+What is the ground of freedom to project an act whose realization
+depends upon conditions? The production of its result leaves this open.
 
 The Bhāṣya's mixed-karma objection prevents a crude correspondence theory.
 Attractive enjoyments can coexist with disagreeable embodiment because a

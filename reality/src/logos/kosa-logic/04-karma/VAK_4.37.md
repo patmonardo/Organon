@@ -376,9 +376,9 @@ earnestly pursued action
     may generate a continuing determination
 ```
 
-This does not make intensity a private metaphysical substance. It is one
-Aspect of the complete action through which its persistence-result is
-determined.
+Intensity is one Aspect of the complete action. To determine the
+persistence of its result we must ask how that intensity enters into
+the constitution of the act.
 
 **Acquisition block completed**
 

@@ -1,4 +1,4 @@
-# Dhātu 1.10 · The five meanings and their apprehension
+# Dhātu 1.10 · The five Meanings and their apprehension
 
 [Study map](../README.md) · [Distillation](VAK_1.10-DISTILLATION.md) · [Kārikā](../../01-dhatu/VAK_1.10.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.10_bhasya.md#3-continuous-translation)
 
@@ -47,7 +47,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.09-WORKBOOK.md](VAK_1.09-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-110-visible-c1`]
   - targetClaimIds: [`dhatu-109-range-c2`]
-  - note: Here visible Form occupies the first place among the meanings.
+  - note: Here visible Form occupies the first place among the Meanings.
 
 - r2. type: contrasts
   - targetEntryId: dhatu-110-visible

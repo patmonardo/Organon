@@ -165,7 +165,7 @@ In this verse **ārūpya** names the literal formless existential realm and its 
 
 **`Iha nirvāpaka` — one who completes here**
 
-The final type is the **dṛṣṭadharma-parinirvāyin**, one who attains final nirvāṇa here in the presently experienced existence. Its inclusion prevents the higher-domain map from becoming a compulsory metaphysical itinerary.
+The final type is the **dṛṣṭadharma-parinirvāyin**, one who attains final nirvāṇa here in the presently experienced existence. This case tests the necessity of passage through a higher Realm. Which conditions for completion can already be fulfilled here?
 
 ## 8. Logical Determination
 

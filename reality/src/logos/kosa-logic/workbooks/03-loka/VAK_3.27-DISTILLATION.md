@@ -11,10 +11,12 @@ either end merely moves the same questions one place outward.
 
 [Study translation](../../03-loka/VAK_3.27.md#L96-L98)
 
-Ignorance already belongs to a class that can arise from affliction or
-Vastu. At the far end Feeling enters the explanation of renewed
-affliction. This closes the explanatory gap without supplying a direct
-witnessed arrow from every compatible member to every other.
+The [Thing](VAK_3.26-DISTILLATION.md) (*vastu*) can itself be a
+result and enter into further production. Ignorance already belongs
+to a class that can arise from affliction or from a Thing. At the far
+end Feeling enters the explanation of renewed affliction. The rule
+explains the recurrence. We still have to show which particular
+transitions the commentary names.
 
 [Compare the worked example and the counterexample](../loka-3.27/WORKBOOK.md).
 
@@ -30,6 +32,6 @@ governs how this Knowledge Base can be used.
 
 ---
 
-[3.26 · Where does a result become a basis?](VAK_3.26-DISTILLATION.md)
+[3.26 · How can a Thing be both result and Basis?](VAK_3.26-DISTILLATION.md)
 
 [3.28 · Can one member be both arising and arisen?](VAK_3.28-DISTILLATION.md)

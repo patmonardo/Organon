@@ -122,11 +122,11 @@ the function identified in VAK 7.51. The present extension
 beyond death is disputed. It should not be narrated as
 an uncontested consequence of the preceding verse.
 
-**`Sthira / asthira`.** Stable and unstable, relative
-to the sustained thing in this discussion. The contrast
-is not between metaphysically eternal and impermanent
-entities. It supplies no universal test of material
-durability or duration.
+**`Sthira / asthira`.** Stable and unstable. Determine first
+what is sustained. The distinction concerns how the effect
+persists in this case. Compare the conditions for its production
+with the conditions for its continuance before inferring what
+kind of permanence could belong to it.
 
 **`Asthisaṃkalā / asthiśaṅkalā`.** The transmitted forms
 for the skeletal framework or connected bones. The source

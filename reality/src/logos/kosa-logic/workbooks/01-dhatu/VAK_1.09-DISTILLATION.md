@@ -9,7 +9,7 @@ Cognition of the visible has yet to receive its own place.
 
 ## Read across the two lists
 
-The Bhāṣya calls the meanings (*artha*) the respective Conditions
+The Bhāṣya calls the Meanings (*artha*) the respective Conditions
 (*viṣaya*) of the Faculties. The last column gives the test by which
 the commentary identifies each clarity of Form.
 
@@ -28,12 +28,17 @@ by the eye. Both inquiries lead to the clarity of Form. The scriptural
 citation gives two further determinations of that clarity. The eye is
 an **internal Essence** and depends on the four Great Elements.
 
+For the [return from Indriya](../02-indriya/VAK_2.02-DISTILLATION.md)
+read the table from the middle column. What power governs apprehension
+of this Meaning? Now ask what [Mind](../03-loka/VAK_3.30-DISTILLATION.md)
+can know when “blue” itself is given as a name.
+
 ## The member without a partner
 
 Five pairs give ten. The verse adds *avijñapti*. To make it a sixth
-meaning here we would have to supply a sixth Faculty of Form. The
+Meaning here we would have to supply a sixth Faculty of Form. The
 commentary instead closes the count at eleven, completes the definition
-of the five Faculties and turns to their five meanings.
+of the five Faculties and turns to their five Meanings.
 
 Keep that extra member in view. [1.14](VAK_1.14-DISTILLATION.md) will
 take up precisely ten again. [1.15](VAK_1.15-DISTILLATION.md) will have

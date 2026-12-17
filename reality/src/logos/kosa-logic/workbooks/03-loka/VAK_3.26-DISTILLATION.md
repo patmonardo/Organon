@@ -1,4 +1,4 @@
-# Loka 3.26 · Where does a result become a basis?
+# Loka 3.26 · How can a Thing be both result and Basis?
 
 [Chapter](README.md) · [Kārikā](../../03-loka/VAK_3.26.md#5-translation) · [Bhāṣya](../../03-loka/VAK_3.26_bhasya.md#3-continuous-translation) · [Workbook](VAK_3.26-WORKBOOK.md)
 
@@ -12,10 +12,16 @@ second count.
 
 [Study translation](../../03-loka/VAK_3.26.md#L91-L93)
 
-Feeling belongs among results. It also supplies a basis from which
-affliction can arise. This double determination makes it possible to
-recover the fuller relations compressed at the boundaries from those
-displayed in the middle.
+Take Feeling. With respect to Contact it is a result. With respect
+to renewed affliction it can serve as a Basis. The [study](../../03-loka/VAK_3.26_bhasya.md#L143-L145)
+calls it a **Thing** (*vastu*) and specifies this latter function as
+**Basis** (*āśraya*). The distinction matters. To know that Feeling can
+condition Craving is already to know more than its place in a sequence.
+To comprehend why this Feeling issued in Craving would require a
+judgment about the particular course.
+
+[Volume II](../../essays/technical-expressions-vol-ii.md#dependent-arising-and-the-reproduction-of-a-world)
+uses this distinction to recover the two limits from the middle.
 
 ## Which members belong to which group?
 
@@ -23,7 +29,7 @@ displayed in the middle.
 | --- | --- | --- | --- |
 | Affliction | Ignorance | Craving, Appropriation | — |
 | Karma | Formations | Becoming | — |
-| Vastu and result | — | Discriminative Cognition, Name-and-Form, six Essences, Contact, Feeling | Birth, Aging-and-Death |
+| Thing (*vastu*) and result | — | Discriminative Cognition, Name-and-Form, six Essences, Contact, Feeling | Birth, Aging-and-Death |
 
 Read down for two, eight and two. Read across for three, two and seven.
 An empty cell records the compression of the teaching. It cannot prove

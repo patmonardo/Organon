@@ -64,10 +64,10 @@ mode of abandonment can be twofold. The remaining five
 envelopments are cultivation-abandoned alone; the six
 stains share that Path status. The source also calls the
 remaining five `svatantra` and extends this to the stains.
-Its stated reason, `adhimātrasaṃprayogitva`, is a technical
-claim about strong conjunction. It does not make these
-factors causally unconditioned or metaphysically
-self-sufficient.
+Its stated reason is `adhimātrasaṃprayogitva`, strong conjunction.
+That reason makes the problem precise. Which dependence would
+contradict the independence claimed here, and which association
+makes it possible?
 
 The second part changes axis to ethical value by domain.
 The general Desire Realm rule is `akuśala`, but torpor,

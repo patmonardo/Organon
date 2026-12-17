@@ -1,4 +1,4 @@
-# Indriya 2.37 · Does acquisition inherit every predicate of its object?
+# Indriya 2.37 · Which determinations of a dharma carry over to its acquisition?
 
 [Chapter](README.md) · [Kārikā](../../02-indriya/VAK_2.37.md#5-translation) · [Bhāṣya](../../02-indriya/VAK_2.37_bhasya.md#3-continuous-translation) · [Workbook](VAK_2.37-WORKBOOK.md)
 

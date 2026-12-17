@@ -2,8 +2,8 @@
 
 [Chapter](README.md) · [Kārikā](../../02-indriya/VAK_2.40.md#5-translation) · [Bhāṣya](../../02-indriya/VAK_2.40_bhasya.md#3-continuous-translation) · [Workbook](VAK_2.40-WORKBOOK.md)
 
-The absence in question has a determinate object. Under the reported
-account of ordinary-person status, that object is the Path.
+Which dharma has yet to be acquired? The reported account of
+ordinary-person status specifies the Path.
 
 > Non-acquisition of dharmas included in the Desire, Form, and Formless
 > Realms, and of uncontaminated dharmas, may belong to any of the three

@@ -23,7 +23,7 @@ supply in another arrangement?
 
 | Material under consideration | Essences | Principles |
 | --- | --- | --- |
-| Five Faculties and five meanings | 10 | 10 |
+| Five Faculties and five Meanings | 10 | 10 |
 | Feeling, Reflection, Formations, *avijñapti* and the unconditioned | 1 Dharma Essence | 1 Dharma Principle |
 | Cognition | 1 Mind Essence | 6 Cognition Principles and 1 Mind Principle |
 | **Total** | **12** | **18** |

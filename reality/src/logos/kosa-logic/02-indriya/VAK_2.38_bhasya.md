@@ -156,7 +156,7 @@ the local source. The kārikā Grammar and Logic were left alone in
 this pass. The status transition, respectively matched abandonment classes,
 subtype explanations, temporal exception argument, and attributed
 craft/deportment extension are restored in Sanskrit and English.
-Both aggregate counts are checked through their actual case sets.
+Both combined counts are checked through their actual case sets.
 The main temporal exceptions remain two unnamed superknowledge
 slots and creation-consciousness; the further attributed extension
 is not silently promoted into the verse's enumeration. The next

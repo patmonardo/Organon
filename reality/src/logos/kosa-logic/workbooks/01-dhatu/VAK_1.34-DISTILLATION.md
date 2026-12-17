@@ -13,8 +13,9 @@ changes. What can Consciousness and its factors take up as a living basis?
 
 Consider the difference between a nail at the root and its detached end.
 The commentary asks whether injury or benefit passes between the two
-sides. That reciprocity gives a test for appropriation which the bare
-presence of a cognitive object could never supply.
+sides. That reciprocity tests appropriation. To decide whether a
+Cognition takes a Support we have to ask a different question. What
+Condition does it apprehend?
 
 The associated factors in Dharma Principle take a Support. The whole
 Principle is Unappropriated. Using the answer about a portion as if it

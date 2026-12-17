@@ -61,7 +61,7 @@ Claims: (Claim)
 - c2. id: dhatu-107-course-c2
   - subject: the designation kathāvastu
   - predicate: requires
-  - object: taking a name together with its meaning, to preserve inclusion among the eighteen Principles
+  - object: taking a name together with its Meaning, to preserve inclusion among the eighteen Principles
   - modality: commentary_argument
   - evidence: [VAK_1.07_bhasya.md:49](../../01-dhatu/VAK_1.07_bhasya.md#L49)
 

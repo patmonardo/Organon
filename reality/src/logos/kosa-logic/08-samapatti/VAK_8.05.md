@@ -105,11 +105,11 @@ explicit constraint on their combinations.
 the eight main attainments from access states without
 denying the latter's role in the broader exposition.
 
-**`Samāpattidravya`.** The actual attainment or substantive
-attainment inventory under classification. “Substance”
-would be misleading if taken to imply permanence or
-an independent metaphysical bearer. The prose explicitly
-enumerates the four dhyānas and four formless states.
+**`Samāpattidravya`.** What counts as a distinct attainment?
+The prose enumerates the four dhyānas and the four formless
+states. To ask what *dravya* means here, distinguish the
+attainment counted from the different determinations under
+which one and the same attainment can be considered.
 
 **`Āsvādanavat / āsvādanāsaṃprayukta`.** With savoring,
 or associated with relish. The second is the prose's

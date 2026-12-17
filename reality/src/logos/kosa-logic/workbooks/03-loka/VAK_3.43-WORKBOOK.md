@@ -4,7 +4,7 @@
 
 ## Reading note
 
-The previous determination gave a kind of Cognition and a tone of Feeling. Even together they leave further conditions to examine. Could the transition occur while mind is concentrated or absent?
+The previous determination gave a kind of Cognition and a tone of Feeling. Even together they leave further conditions to examine. Could the transition occur in one-pointed Consciousness or in its absence?
 
 ## Test the reading
 
@@ -17,7 +17,7 @@ The proposed relations remain `review_pending`.
 
 Key points: (KeyPoint)
 
-- k1. Death and rebirth exclude one-pointed Consciousness and a mindless state.
+- k1. Death and rebirth exclude one-pointed Consciousness and a state without Consciousness (acitta).
 - k2. The commentary excludes both and distinguishes two indeterminate possibilities for the arhat. A final mind described as indeterminate tells us nothing against the completion of the Path.
 
 Claims: (Claim)
@@ -25,7 +25,7 @@ Claims: (Claim)
 - c1. id: loka-343-final-mind-c1
   - subject: death and rebirth
   - predicate: exclude
-  - object: one-pointed Consciousness and a mindless state
+  - object: one-pointed Consciousness and a state without Consciousness (acitta)
   - modality: study_translation
   - evidence: [VAK_3.43.md:128-130](../../03-loka/VAK_3.43.md#L128-L130)
 

@@ -247,13 +247,13 @@ relations precedes spatial expansion in the difficulty-conditioned
 procedure, so breadth alone does not establish
 the required steadiness.
 
-The research's Buddha-Mind, Arhat-function, and
-Theory of Māyā comparisons remain project hypotheses.
-The source provides the particular suppression/abandonment
-distinction and training sequence. For Organon representation,
-preserve those operations and their order without
-turning a graded cultivation account into a universal
-metaphysical theory.
+For the Organon study of Buddha Mind, try the sequence
+in reverse. Could I wish well to beings in every direction
+and still be partial when friend and enemy stand before me?
+The order of training makes the distinction testable.
+Next distinguish suppression from abandonment. Which has
+the exercise achieved? What would entitle us to say
+that the source of partiality has itself been abandoned?
 
 **Review status.** Source-collated, Bhāṣya-controlled study.
 The level alternatives, muditā restriction, suppression/path

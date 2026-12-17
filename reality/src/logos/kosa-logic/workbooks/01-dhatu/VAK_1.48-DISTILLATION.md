@@ -23,6 +23,14 @@ other cases, to Prajñā. Discriminating the two portions lets us place
 the very power by which we discriminate. [The closing argument](../../01-dhatu/VAK_1.48_bhasya.md#L70-L82)
 hands Indriya the question of what each Faculty governs.
 
+[Volume I](../../essays/technical-expressions-vol-i.md#cognition-mind-and-what-is-apprehended)
+gives this distinction a further use in the Organon. Mind Essence
+belongs to Reflective Science. Mind Principle concerns Ordinary Logic.
+Mind-Cognition Principle concerns Transcendental Logic. Test the last
+two on the sound. What serves as Basis for the act, and how can that
+act know what hearing also apprehends? The one Mind Faculty requires
+both determinations to be distinguished.
+
 ---
 
 [1.47 · Which restrictions travel from eye to ear?](VAK_1.47-DISTILLATION.md)

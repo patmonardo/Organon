@@ -19,15 +19,15 @@ tridhā bhautikam anyonyaṃ bhūtānām ekadhaiva tat // 2.65 //
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | dvidhā | numeral adverb | In two ways. |
-| bhūtāni | n. nom. pl. | The great elements. |
-| taddhetuḥ | m. nom. sg. compound | Their cause; the elements as cause of elements. |
+| bhūtāni | n. nom. pl. | The Great Elements. |
+| taddhetuḥ | m. nom. sg. compound | Their cause; the Elements as cause of Elements. |
 | bhautikasya | n. gen. sg. | Of derived material form. |
 | tu | particle | But; turns to another causal relation. |
 | pañcadhā | numeral adverb | In five ways. |
 | tridhā | numeral adverb | In three ways. |
-| bhautikam | n. nom. sg. | Derived material form. |
+| bhautikam | n. nom. sg. | Element-dependent Form. |
 | anyonyaṃ | reciprocal adverb | Mutually, one another. |
-| bhūtānām | n. gen. pl. | Of the great elements. |
+| bhūtānām | n. gen. pl. | Of the Great Elements. |
 | ekadhā | numeral adverb | In one way. |
 | eva | particle | Only. |
 | tat | n. nom. sg. | That derived material form. |
@@ -44,9 +44,9 @@ the reciprocal qualification. The normalized tokens open
 
 ## 4. Grammar
 
-The verse presents four class-level causal profiles: elements for
-elements in two ways, elements for derived form in five, derived form
-for derived form mutually in three, and derived form for elements in
+The verse presents four class-level causal profiles: Elements for
+Elements in two ways, Elements for derived Form in five, derived Form
+for derived Form mutually in three, and derived Form for Elements in
 one way only. The Bhāṣya identifies the ways and qualifies their
 actual application. The `SEM` records profiles rather than asserting
 that every pair of material instances stands in every relation.
@@ -81,9 +81,9 @@ THAT[CASE=nom,NUM=sg] -> 'tat'
 'tat' -> 'bhūtānām' | 'ekadhā' | 'eva'
 ```
 
-**Feature chart checkpoints.** Element-to-element spans [0, 3),
-element-to-derived [3, 6), derived-to-derived [6, 9), and
-derived-to-element [9, 13); the root spans [0, 13). The four
+**Feature chart checkpoints.** Element-to-Element spans [0, 3),
+Element-to-derived [3, 6), derived-to-derived [6, 9), and
+derived-to-Element [9, 13); the root spans [0, 13). The four
 numeral features and the genitives constrain the pairings. Mutuality
 is explicit only in the third profile.
 
@@ -91,32 +91,32 @@ is explicit only in the third profile.
 
 ### Literal Translation
 
-> The elements are causes of elements in two ways, but of derived form
-> in five. Derived form is cause of derived form mutually in three ways;
-> of the elements it is cause in just one way.
+> The Elements are causes of Elements in two ways, but of derived Form
+> in five. Derived Form is cause of derived Form mutually in three ways;
+> of the Elements it is cause in just one way.
 
 ### Bhāṣya-informed study translation
 
-> Elements cause other elements in two ways and derived form in five.
-> Derived forms cause one another in three ways; derived form causes
-> elements in one way only.
+> Elements cause other Elements in two ways and derived Form in five.
+> Derived Forms cause one another in three ways; derived Form causes
+> Elements in one way only.
 
 ## 6. Philosophical Translation
 
-> The verse specifies a four-part causal matrix across elements and
-> derived material form. The Bhāṣya identifies the two ways as
+> The verse specifies a four-part causal matrix across Elements and
+> Element-dependent Form. The Bhāṣya identifies the two ways as
 > homogeneous and co-arisen causes, the five as functions of the
 > conditioning cause, the three mutual ways as co-arisen,
 > homogeneous, and maturation causes, and the one return to the
-> elements as maturation.
+> Elements as maturation.
 
 ## 7. Technical Vocabulary
 
 | Term | Rendering |
 |---|---|
-| bhūta | Great element. |
-| bhautika | Derived material form. |
-| taddhetuḥ | Their cause; keeps the first profile element-to-element. |
+| bhūta | Element. |
+| bhautika | Element-dependent Form. |
+| taddhetuḥ | Their cause; keeps the first profile Element-to-Element. |
 | anyonyaṃ | Mutually; qualifies the derived-form-to-derived-form profile. |
 | pañcadhā | Fivefold: generation, dependent support, foundation, sustaining, increase. |
 | ekadhā eva | In one way only: maturation in the Bhāṣya. |
@@ -185,18 +185,18 @@ AlwaysCounted => {}
 The finite valuation witnesses all four verse profiles. Removing any
 one profile makes the verse formula false. The Bhāṣya's fivefold
 conditioning-cause functions and the single maturation relation back
-to elements remain separate from the verse's bare counts.
+to Elements remain separate from the verse's bare counts.
 
 ## 9. Interpretive Note
 
-**Translation note.** The two element-to-element causes are
-homogeneous and co-arisen. The five element-to-derived-form functions
+**Translation note.** The two Element-to-Element causes are
+homogeneous and co-arisen. The five functions of the Elements for derived Form
 are generation, dependent support, foundation, sustaining, and
 increase, described as a fivefold division of the conditioning cause.
-Derived form may cause derived form through co-arising, homogeneity,
+Derived Form may cause derived Form through co-arising, homogeneity,
 and maturation; the prose narrows the co-arisen case to bodily and
-verbal action that accompanies mind. Derived form causes elements
-through maturation when elements are the maturation of bodily or
+verbal action that accompanies mind. Derived Form causes Elements
+through maturation when Elements are the maturation of bodily or
 verbal action. The conditioning cause is not counted in every context.
 
 The verse gives four profiles, while the Bhāṣya determines their

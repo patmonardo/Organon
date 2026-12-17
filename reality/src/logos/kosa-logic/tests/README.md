@@ -5,23 +5,23 @@ and verse range, so the same checks can be applied to different study volumes.
 For Dhātu, the paired test also enforces the exact two Translation subsection
 names and table-first Lexical Analysis layout stated in the Organon README.
 For the translation-boundary inventory across chapters 1–4, run
-`python3 Vasubandhu/Organon/tests/audit_translation_boundaries.py` from the
+`python3 reality/src/logos/kosa-logic/tests/audit_translation_boundaries.py` from the
 repository root; see [the QA record](translation-qa-2026-10-15.md). This
 inventory flags editorial symptoms and does not judge translation fidelity.
 
 ```sh
-python Vasubandhu/Organon/tests/audit_karika_sections.py \
+python reality/src/logos/kosa-logic/tests/audit_karika_sections.py \
   --chapter 3 --check
-python Vasubandhu/Organon/tests/audit_karika_sections.py \
+python reality/src/logos/kosa-logic/tests/audit_karika_sections.py \
   --chapter 4 --check
-python Vasubandhu/Organon/tests/audit_karika_sections.py \
+python reality/src/logos/kosa-logic/tests/audit_karika_sections.py \
   --chapter 4 --start 42 --end 66 --check
-python Vasubandhu/Organon/tests/audit_bhasya_sections.py \
+python reality/src/logos/kosa-logic/tests/audit_bhasya_sections.py \
   --chapter 5 --start 1 --end 69 --check
-python Vasubandhu/Organon/tests/test_karika_bhasya_alignment.py \
+python reality/src/logos/kosa-logic/tests/test_karika_bhasya_alignment.py \
   --chapter 4 --start 1 --end 16
 python -m unittest discover \
-  -s Vasubandhu/Organon/tests -p 'test_*.py'
+  -s reality/src/logos/kosa-logic/tests -p 'test_*.py'
 ```
 
 ## NLTK block audit
@@ -128,9 +128,15 @@ Bhāṣya's Kārikā Anchor, with no translation subheading there. The literal
 rendering remains in the kārikā study. The paired-alignment test's default
 mode checks for the informed translation; an exact comparison can be requested
 with `--translation-match exact` for pairs updated to the current method.
-Historical pairs may still have older anchor layouts. The scientific-terminology
-regression module remains specific to the reviewed Dhātu studies and their
-controlled mappings.
+Historical pairs may still have older anchor layouts. The scientific terminology checks read the
+[four guides](../essays/README.md), scan the numbered studies and
+Workbooks, and retain verse-specific checks for Dhātu. NLTK feature
+grammar and semantic identifiers are checked separately from English
+prose. Run the terminology checks from the repository root.
+
+```sh
+python -B -m unittest discover -s reality/src/logos/kosa-logic/tests -p test_scientific_terminology.py
+```
 
 `audit_bhasya_sections.py` inventories top-level Bhāṣya patterns by default.
 With `--check`, it requires consecutive section numbers, the standard first

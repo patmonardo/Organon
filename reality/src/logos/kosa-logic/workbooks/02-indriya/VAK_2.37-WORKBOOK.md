@@ -12,7 +12,7 @@ The opening claim follows the study translation. The Bhāṣya supplies the
 further cases. Relations express the reading proposed here. All entries
 are `review_pending`.
 
-### Entry indriya-237-time — Does acquisition inherit every predicate of its object?
+### Entry indriya-237-time — Which determinations of a dharma carry over to its acquisition?
 
 Key points: (KeyPoint)
 

@@ -12,15 +12,9 @@ import unittest
 from audit_karika_sections import check_headings, headings_in
 
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 ORGANON_DIR = Path(__file__).resolve().parents[1]
 STUDY_DIR = ORGANON_DIR / "01-dhatu"
-INSTRUCTIONS = (
-    REPO_ROOT
-    / ".github"
-    / "instructions"
-    / "vasubandhu-organon.instructions.md"
-)
+GUIDES = ORGANON_DIR / "essays"
 LEGACY_TERMS = (
     # Capitalised Element(s) is the mandated rendering of bhūta.
     ("lowercase element", re.compile(r"\belement(?:s|al)?\b")),
@@ -62,14 +56,32 @@ OBSOLETE_HEADING = re.compile(
     r"^## (?:\d+\. )?.*\bOrganon\s+(?:Reading|Study|Contact Point|Note|Light)\b",
     re.M,
 )
-REQUIRED_MAPPINGS = (
-    "`skandha` -> **Base**",
-    "`āyatana` -> **Essence**",
-    "`dhātu` -> **Principle**; then, by context only, **Realm**",
-    "`bhūta` -> **Element**; `mahābhūta` -> **Great Element**",
-    "`bhautika` -> **Element-dependent**",
-    "*prajñā* as **Science of Principles**",
-)
+# Each pair checks the Sanskrit expression and its own translation column.
+GUIDE_MAPPINGS = {
+    "i": (
+        ("skandha / rāśi", "Base / collection"),
+        ("āyatana / āyadvāra", "Essence / door of arrival"),
+        ("dhātu / gotra", "Principle / source-kind"),
+        ("bhūta / mahābhūta / bhautika", "Element / Great Element / Element-dependent"),
+        ("abhidharma / kośa / prajñā", "Abhidharma / treasury / discriminative comprehension"),
+        ("āśraya / viṣaya", "Basis / Condition"),
+        ("ālambana / artha / vastu", "Support / Meaning / Thing"),
+        ("samanantarapratyaya / ālambanapratyaya", "Immediately antecedent Condition / Support-Condition"),
+    ),
+    "ii": (("dhātu / bhūmi / sthāna", "Realm / ground / station"),),
+    "iii": (("artha / vastu", "Meaning / Thing"),),
+    "iv": (("mahākaruṇā / saṃvṛtijñāna", "Great compassion / Conventional Knowledge"),),
+}
+
+
+def translation_prose(text):
+    # A grammar variable such as ?elements or a SEM label such as aggregate
+    # is an identifier. Keep the line numbering and scan adjacent prose.
+    return re.sub(
+        r"^```nltk-(?:fcfg|sem)\n.*?^```[ \t]*$",
+        lambda block: "\n" * block[0].count("\n"),
+        text, flags=re.MULTILINE | re.DOTALL,
+    )
 
 
 def all_studies():
@@ -94,7 +106,7 @@ class ScientificTerminologyTests(unittest.TestCase):
     def test_all_studies_use_scientific_vocabulary(self):
         failures = []
         for path in all_studies():
-            text = path.read_text(encoding="utf-8")
+            text = translation_prose(path.read_text(encoding="utf-8"))
             for label, pattern in LEGACY_TERMS:
                 for match in pattern.finditer(text):
                     if label == "Essence Base" and is_declared_logical_handle(text, match):
@@ -171,11 +183,29 @@ class ScientificTerminologyTests(unittest.TestCase):
                         r"\bfield\b|field-support|Principle Pipeline|Pure Principle",
                     )
 
-    def test_governing_instructions_declare_scientific_mappings(self):
-        text = INSTRUCTIONS.read_text(encoding="utf-8")
-        for mapping in REQUIRED_MAPPINGS:
-            with self.subTest(mapping=mapping):
-                self.assertIn(mapping, text)
+    def test_technical_expression_guides_declare_scientific_mappings(self):
+        for volume, mappings in GUIDE_MAPPINGS.items():
+            text = (GUIDES / f"technical-expressions-vol-{volume}.md").read_text(encoding="utf-8")
+            for expression, rendering in mappings:
+                with self.subTest(volume=volume, expression=expression):
+                    self.assertIn(f"| *{expression}* | **{rendering}**", text)
+
+    def test_grammar_symbols_are_distinct_from_translation(self):
+        text = "```nltk-fcfg\nS[SEM=?elements] -> AGGREGATE\n```\nFire Element"
+        prose = translation_prose(text)
+        self.assertEqual(prose, "\n\n\nFire Element")
+        self.assertTrue(any(pattern.search(prose) for _, pattern in LEGACY_TERMS))
+
+    def test_workbooks_keep_principle_distinct_from_element(self):
+        for path in (ORGANON_DIR / "workbooks").rglob("*.md"):
+            text = path.read_text(encoding="utf-8")
+            # Stable graph identifiers such as indriya-265-elements are not glosses.
+            prose = re.sub(r"\b(?:dhatu|indriya|loka)-[0-9]+-[a-z0-9-]+\b", "", text)
+            for label, pattern in LEGACY_TERMS:
+                match = pattern.search(prose)
+                if match:
+                    line = prose.count("\n", 0, match.start()) + 1
+                    self.fail(f"{path.name}:{line}: {label} ({match[0]!r})")
 
     def test_karika_section_structure_follows_pattern_3(self):
         for verse in range(1, 49):

@@ -112,7 +112,7 @@ dharmas, not mind and mental factors.
 | pratyaya | Condition; four kinds are reported in the sūtra. |
 | hetu-pratyaya | Cause-condition; five of the six causes. |
 | kāraṇa-hetu | Conditioning cause; omitted from that five-cause set. |
-| samanantara / ālambana / adhipati | Immediately antecedent / object / predominant; the other three conditions named in prose. |
+| samanantara / ālambana / adhipati | Immediately antecedent / Support / predominant; the other three conditions named in prose. |
 
 ## 8. Logical Determination
 
@@ -195,8 +195,8 @@ the conditioning cause to the cause-condition.
 preceding six-cause discussion. The Bhāṣya specifies that material
 and mind-dissociated dharmas follow the four profiles after the
 associated cause is removed, giving counts of four, four, three, and
-two. It then cites the four conditions: cause, immediately antecedent,
-object, and predominant. Of the six causes, the five apart from the
+two. The four Conditions are cause, immediately antecedent,
+Support and predominant. Of the six causes, the five apart from the
 conditioning cause constitute the cause-condition.
 
 The change of topic occurs within the kārikā. The other three

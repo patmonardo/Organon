@@ -82,7 +82,7 @@ predominant Condition is every dharma other than their own nature.
 
 The two attainments arise through three Conditions. Cessation
 attainment and non-perception attainment have no Support-condition,
-since they do not take an object. Their cause-condition has two
+since they take no Support. Their cause-condition has two
 kinds of cause: their marks, such as arising, as co-arisen causes,
 and earlier wholesome dharmas on the same level as homogeneous
 causes. Their immediately antecedent Condition is the mind of

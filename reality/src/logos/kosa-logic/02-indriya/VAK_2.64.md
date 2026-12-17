@@ -106,15 +106,15 @@ the model keep the single-cause objection distinct from those counts.
 
 | Sanskrit | Running word | Determination |
 |---|---|---|
-| caturbhiḥ | through four | cause, antecedent, object, predominant |
-| tribhiḥ | through three | the attainments lack object |
+| caturbhiḥ | through four | cause, antecedent, Support, predominant |
+| tribhiḥ | through three | the attainments lack a Support-Condition |
 | dvābhyām | through two | Form and dissociated: cause and predominant |
 | īśvarādi | Īśvara and the like | rejected single causes |
 | krama | succession | the observed reason against one cause |
 
 ## 8. Logical Determination
 
-**Kārikā, derived.** The root SEM states the three ranges and the objection to a single world-cause from succession. The identities of the conditions, the lack of object for the attainments, the named proposals, and the claim that beings' own actions generate them in their births are prose elaborations.
+**Kārikā, derived.** The root SEM states the three ranges and the objection to a single world-cause from succession. The identities of the conditions, the absence of a Support-Condition for the attainments, the named proposals, and the claim that beings' own actions generate them in their births are prose elaborations.
 
 ```nltk-sem
 four : all x.(CittaCaitta(x) -> ArisesThrough(x,four))
@@ -183,9 +183,9 @@ The finite model witnesses the three condition counts and the stated objection t
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya identifies the four as cause-condition, immediately antecedent, object, and predominant; the pair of attainments lacks an object-condition, while Form and dharmas dissociated from consciousness arise through cause and predominant conditions. It names Īśvara, Puruṣa, and Pradhāna among proposed world-causes: a single sufficient cause would produce the world at once, but succession is observed. It adds that beings' actions generate them in their births; this does not settle every position.
+**Translation note.** The Bhāṣya identifies the four Conditions as cause, immediately antecedent, Support and predominant. The two attainments lack the Support-Condition. Form and dharmas dissociated from Consciousness arise through the cause and predominant Conditions. It names Īśvara, Puruṣa, and Pradhāna among proposed world-causes: a single sufficient cause would produce the world at once, but succession is observed. It adds that beings' actions generate them in their births; this does not settle every position.
 
-The verse states the ranges and the rejection. The next verse continues with the conditions for the elements.
+The verse states the ranges and the rejection. The next verse continues with the Conditions for the Elements.
 
 ## 10. OWL++ Seed
 

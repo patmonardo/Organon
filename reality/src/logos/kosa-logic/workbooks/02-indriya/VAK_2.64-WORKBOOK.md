@@ -21,7 +21,7 @@ The proposed relations remain `review_pending`.
 Key points: (KeyPoint)
 
 - k1. The world in succession resists explanation by one cause such as Īśvara alone.
-- k2. The opening counts give a concrete comparison. Consciousness requires four Conditions. The two attainments take no object and require three. Other cases require two.
+- k2. The opening counts give a concrete comparison. Consciousness requires four Conditions. The two attainments take no Support and require three. Other cases require two.
 
 Claims: (Claim)
 

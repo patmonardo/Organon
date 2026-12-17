@@ -105,7 +105,7 @@ The next question distinguishes worldly Form from the Principle itself. Not this
 
 ## 8. Logical Determination
 
-**Kārikā, derived.** The root SEM states the four-member roster and the function/character assignments. The specific function list (support, gathering, ripening, spreading), the holding of own-character and derived Form, and the rejection of Wind-as-lightness or lightness-as-fifth-element are prose or rejected theories.
+**Kārikā, derived.** The root SEM states the four-member roster and the function/character assignments. The specific function list (support, gathering, ripening, spreading), the holding of own-character and derived Form, and the rejection of Wind-as-lightness or its proposed status as a fifth Element are prose or rejected theories.
 
 ```nltk-sem
 roster : all x.(GreatElement(x) <-> (x = earth | x = water | x = fire | x = wind))

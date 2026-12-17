@@ -29,13 +29,13 @@ asks a different question of them.
 | Expression | Bhāṣya explanation |
 | --- | --- |
 | *adhvā* | Gone, going, yet to go. An alternative explanation appeals to being consumed by impermanence. |
-| *kathāvastu* | An utterance has a name as its *vastu*. The name must be taken together with its meaning. |
+| *kathāvastu* | An utterance has a name as its *vastu*. The name must be taken together with its Meaning. |
 | *saniḥsāra* | The conditioned has a going-out, identified here with nirvāṇa. |
 | *savastuka* | The conditioned has causes. The gloss of *vastu* as cause is attributed to the Vaibhāṣikas. |
 
 The argument about discourse turns on an objection. If we stop at
 the name alone, how can the *Prakaraṇa* include the subjects of
-discourse among the eighteen Principles? Taking the name with its meaning
+discourse among the eighteen Principles? Taking the name with its Meaning
 lets the designation reach the conditioned dharmas themselves. The
 last designation brings *vastu* back in a different account, with
 an explicit attribution. A uniform substitution of “cause” for

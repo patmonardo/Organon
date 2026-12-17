@@ -45,6 +45,6 @@ Relations: (Relation)
 
 ## Review and continuation
 
-[2.37 · Does acquisition inherit every predicate of its object?](VAK_2.37-WORKBOOK.md)
+[2.37 · Which determinations of a dharma carry over to its acquisition?](VAK_2.37-WORKBOOK.md)
 
 [2.39 · What does never earlier still allow?](VAK_2.39-WORKBOOK.md)

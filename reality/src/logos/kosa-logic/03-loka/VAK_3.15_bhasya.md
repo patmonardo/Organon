@@ -251,8 +251,8 @@ inverted understanding.
 The prose fixes the verse's compressed terms:
 
 - `gatideśa` is the being's own already projected place of rebirth.
-- `ātmany adhimucyate` is reflexive: the being takes the condition to be its
-  own; it does not posit a metaphysical ātman.
+- `ātmany adhimucyate` is reflexive. The being takes the condition to be
+  its own. How does this appropriation enter the explanation of birth?
 - `viparyastamati` denotes cognition under which attraction and aversion
   mispresent the transition, most explicitly when hell appears as relief.
 - `riraṃsayā` is the longing that carries the being into womb-birth; it does

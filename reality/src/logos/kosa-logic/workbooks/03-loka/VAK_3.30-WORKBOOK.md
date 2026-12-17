@@ -4,7 +4,14 @@
 
 ## Reading note
 
-Eye-Cognition cognizes blue. Mind-Cognition can also cognize “blue.” Between the color and its designation lies the problem of how the non-Form Bases incline toward meanings.
+Eye-Cognition cognizes blue. Mind-Cognition can also cognize “blue.” Between the color and its designation lies the problem of how the non-Form Bases incline toward Meanings.
+
+## Follow the two uses of Name
+
+[Which four Bases?](../../03-loka/VAK_3.30_bhasya.md#L235-L249)
+Read the first derivation provisionally. Which term designates the
+whole and which term indicates a Meaning within the explanation?
+Compare the governing efficacy of [Mind in 2.02](../02-indriya/VAK_2.02-WORKBOOK.md).
 
 ## Decision
 
@@ -35,13 +42,27 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_3.30_bhasya.md:127-134](../../03-loka/VAK_3.30_bhasya.md#L127-L134), [VAK_3.30_bhasya.md:184-188](../../03-loka/VAK_3.30_bhasya.md#L184-L188)
 
+- c3. id: loka-330-designation-c3
+  - subject: one explanation of Name
+  - predicate: appeals_to
+  - object: inclination toward Meanings under the influence of name, Faculty and Meaning
+  - modality: reported_position
+  - evidence: [VAK_3.30_bhasya.md:127-132](../../03-loka/VAK_3.30_bhasya.md#L127-L132)
+
+- c4. id: loka-330-designation-c4
+  - subject: a second explanation of Name
+  - predicate: appeals_to
+  - object: inclination toward a further rebirth when the body is laid down
+  - modality: reported_position
+  - evidence: [VAK_3.30_bhasya.md:132-134](../../03-loka/VAK_3.30_bhasya.md#L132-L134)
+
 Relations: (Relation)
 
 - r1. type: refines
   - targetEntryId: loka-330-designation
   - sourceClaimIds: [`loka-330-designation-c2`]
   - targetClaimIds: [`loka-330-designation-c1`]
-  - note: Conventional names help explain the inclination toward meanings and the special range of Mind-Cognition.
+  - note: Conventional names help explain the inclination toward Meanings and the special range of Mind-Cognition.
 
 - r2. type: refines
   - targetEntryId: loka-322-triad
@@ -49,6 +70,18 @@ Relations: (Relation)
   - sourceClaimIds: [`loka-330-designation-c2`]
   - targetClaimIds: [`loka-322-triad-c2`]
   - note: Mental Contact requires an account of designation in addition to the general specification of the triad.
+
+- r3. type: refines
+  - targetEntryId: loka-330-designation
+  - sourceClaimIds: [`loka-330-designation-c3`]
+  - targetClaimIds: [`loka-330-designation-c1`]
+  - note: The first derivation is provisional. A conventional name indicates a Meaning. Name in the classification comprises four Bases.
+
+- r4. type: contrasts
+  - targetEntryId: loka-330-designation
+  - sourceClaimIds: [`loka-330-designation-c4`]
+  - targetClaimIds: [`loka-330-designation-c3`]
+  - note: Both explanations retain the same four Bases. What changes is the direction that explains their name.
 
 ### Entry loka-330-conjunction — How can a past Mind meet a present Condition?
 

@@ -250,8 +250,8 @@ seed-and-field analogy alone.
 
 ## 7. Four-Cornered Inclusion and Four Birth-Modes
 
-The `catuṣkoṭi` is an exact inclusion analysis, not a metaphysical denial of
-four propositions:
+The `catuṣkoṭi` tests the relation between two classifications.
+Each of the four cases has to be exhibited.
 
 | Corner | In the seven | In the four | Bhāṣya case |
 |---|---:|---:|---|

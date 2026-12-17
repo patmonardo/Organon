@@ -4,7 +4,7 @@
 
 “These very ones” sends us back five verses. The eye is a clarity
 of Form. In the enumeration of Essences it is Eye Essence. In the
-enumeration of Principles it is Eye Principle. Follow its meaning,
+enumeration of Principles it is Eye Principle. Follow its Meaning,
 visible Form, through the same change of designation. Repeat the
 operation through the body and the tangible.
 

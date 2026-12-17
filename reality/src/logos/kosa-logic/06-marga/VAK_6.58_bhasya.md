@@ -274,12 +274,12 @@ their root; but that self does not exist. Does this make their
 cognitive Support nonexistent? No: they take the real Truths as
 Support, but take them falsely. Is there any affliction that does not do so?
 There is a distinction. Self-view falsely superimposes a self as
-agent, experiencer, and controller upon form and the other real
-aggregates. Views of the extremes and the rest follow that superimposition,
+agent, experiencer, and controller upon a Thing such as
+Form. Views of the extremes and the rest follow that superimposition,
 and are therefore called baseless. Passion, aversion, conceit, and
 ignorance abandoned by Cultivation instead operate as attachment,
 hostility, self-elevation, and failure to discern with respect to
-form and the other aggregates. There is some real feature in their
+a Thing such as Form. There is some real feature in their
 range, though the witness's `tacdhrātādimātraṃ` is hard to construe;
 there is not even a trace of self. More precisely, Cultivation-abandoned
 afflictions have a determinate agreeable or disagreeable feature in
@@ -404,8 +404,8 @@ transition during Seeing.
 
 **Translation decisions.** `Na pūrvakāt` governs both first
 disposition and first noble fruit. `Avastuka` does not mean without
-a cognitive Support: the Truths and the real aggregates are Supports,
-but self-apprehension of them is false (`vitathālambana`). The
+a cognitive Support: the Truths serve as Supports,
+but self-apprehension is false (`vitathālambana`). The expression `rūpādike vastuni` names the Thing, Form and the like, upon which selfhood is superimposed. The
 Vaibhāṣika fruit-regression thesis and the Sautrāntika denial remain
 attributed. In the latter account, `sāmayikī vimukti` concerns
 conditionally manifest meditative attainment, not intermittent

@@ -134,7 +134,7 @@ is principal; other factors too are origin. How is that known? Elsewhere the
 Blessed One also names them. One cited verse calls action, craving, and
 ignorance causes of formations in a future life. Another passage speaks of
 five kinds of seed as a designation for Cognition with appropriation, and of
-the earth element as a designation for the four stations of Cognition. The
+the Earth Principle as a designation for the four stations of Cognition. The
 sūtras thus speak with a particular intention, while the Abhidharma states
 the defining characteristic.
 

@@ -5,7 +5,7 @@
 A distant army presents many colors and configurations together. If
 Eye-Cognition has a particular Condition, must it see just one patch of
 one color? The commentary spends much of its time differentiating the
-five meanings before it lets this objection arise.
+five Meanings before it lets this objection arise.
 
 ## Two ways of counting the visible
 
@@ -25,7 +25,7 @@ since even in blue one sees a limit such as length. And if both can be
 known, why spare bodily *vijñapti*, the proposed case for configuration
 alone? The local text is damaged at just this point.
 
-## The other four meanings
+## The other four Meanings
 
 - **Sound.** A hand and a voice both draw on taken-up Great Elements.
   Only vocal *vijñapti* warrants the designation “sentient.” Wind and

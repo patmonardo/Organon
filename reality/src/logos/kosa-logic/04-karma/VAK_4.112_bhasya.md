@@ -71,7 +71,7 @@ at `[268|09]` and belongs to 4.113.
 Through the praise of Tiṣya, vigor was completed.
 
 Seeing the Tathāgata Tiṣya in the Ratna Cave, absorbed in an attainment
-of the Fire Element, the Blessed One, while a bodhisattva, stood on
+of the Fire Principle, the Blessed One, while a bodhisattva, stood on
 one foot and praised him for seven days with a single verse:
 
 “Neither in heaven nor on earth, nor in this world, nor in the abode of
@@ -121,7 +121,7 @@ activity in the strict sense and that these three are its bases.
 
 The prose prevents the first line's `anantaram` from being read as
 “immediately after the Tiṣya praise.” It resolves the timing as immediately
-before awakening. The Fire Element belongs to the description of Tiṣya's
+before awakening. The Fire Principle belongs to the description of Tiṣya's
 attainment in the jewel cave, not to the later completion of the perfections.
 
 ## 5. Merit, Activity, and Basis

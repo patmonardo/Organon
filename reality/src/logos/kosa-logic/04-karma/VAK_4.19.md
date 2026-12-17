@@ -43,9 +43,9 @@ kārikā reading printed above. Its prose also has the damaged case sequence
 
 **`nityam`**
 
-`Nityam` means continually while the stated condition holds. It does not
-ascribe metaphysical eternity to avijñapti. The delimiting condition is
-`atyāga`: continued non-relinquishment.
+`Nityam` specifies continuity under a condition. Follow `avijñapti`
+through the interval in which it is retained. The qualification
+`atyāga` fixes the extent of the claim by non-relinquishment.
 
 **`atyāga`**
 

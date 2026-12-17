@@ -30,6 +30,12 @@ derived Form. Support also names the particular function of Earth
 within the four. Taking the second use as exhaustive would leave
 Water, Fire and Wind unable to sustain anything derived.
 
+There is a third question once the hand meets a hard surface. What
+does Body-Cognition take as its Support (*ālambana*)? Hardness can
+be apprehended. Earth’s work of sustaining and the act of apprehending
+hardness give us different reasons for using the English word “support.”
+[Return from the Outer Instrument](../BASIS-AND-SUPPORT.md#where-does-the-outer-instrument-reach-its-limit)
+
 ## Follow the flame
 
 A lamp flame moves. The commentary explains the movement by asking

@@ -103,13 +103,13 @@ unit without changing the verse's local syntax.
 > own co-arising complex remains excluded from that act's
 > object-position.
 
-The universal wording and the particular cognitive occurrence
-must be distinguished. The passage neither guarantees that
-every conventional cognition knows the full field nor requires
-every form of cultivated cognition to encompass all levels
-simultaneously. The local non-self predicate is retained as
-the stated aspect, without turning it into a separate
-metaphysical organizing principle for the study.
+Distinguish a universal determination from its exercise on a
+particular occasion. Under the aspect of non-self, what range can
+Conventional Knowledge take as Support? What would establish that
+one occurrence actually takes that whole range? The distinction
+matters when we return to the two moments of knowing in
+[Dhātu 1.39](../01-dhatu/VAK_1.39_bhasya.md#L168-L172). How does an
+act of knowing itself enter the scope of the universal judgment?
 
 ## 7. Technical Vocabulary
 

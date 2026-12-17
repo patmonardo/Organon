@@ -68,7 +68,7 @@ of obstructing arising. People likewise say of a ruler who does not
 harass them, “We live happily under our lord.” But how can something
 with no power to obstruct be a cause? The objection cites nirvāṇa and
 things that do not arise in relation to any arising, and inhabitants
-of hell in relation to the aggregates of a Form-realm being. Even if
+of hell in relation to the Bases of a Form Realm being. Even if
 these were absent, they would still be incapable of obstruction. The
 reply retains the analogy: people can speak that way even of a ruler
 without such power. The designation is made generally.

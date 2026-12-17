@@ -188,9 +188,9 @@ Vaibhāṣika argument; “mind” would obscure the technical question.
 is equivalent to the simple contrast between conscious and
 unconscious. `Sāśrayām` qualifies `samāpattiṃ`: the attainment is
 savored with its Basis (*āśraya*), not an *ālambana* Support.
-`Ātmabhāva` here denotes the being's constituted mode of
-existence, not a metaphysical self. The precise wording of the sūtra
-quotation and several rough e-text forms need witness comparison.
+`Ātmabhāva` here denotes the being's constituted mode of existence.
+Read the expression in relation to what is savored. The wording of the
+sūtra quotation and several rough e-text forms need witness comparison.
 
 **Organon reconstruction.** The textual debate sets a constraint on
 our Science of Citta: citta, the associated caitta factors, the

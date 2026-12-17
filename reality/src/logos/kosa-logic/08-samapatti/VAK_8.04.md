@@ -111,11 +111,11 @@ manner. The prose gives three formulations of attention
 and derives the names from those formulations. It does
 not offer a complete independent training protocol.
 
-**`Manasikurvāṇa`.** Attending or bringing before the
-mind, the present participial expression used of the
-practitioners. The formulations are modes of attention
-in this meditative context, not assertions that the
-study must adopt as unrestricted metaphysical propositions.
+**`Manasikurvāṇa`.** Attending, bringing before the mind.
+The participle names what the practitioner does. How does
+what is brought before Consciousness determine the mode
+of attention? The question of what is known in that act
+requires us to examine the attainment itself.
 
 **`Vijñāna`.** Cognition in the second attainment's
 name. The controlled referent remains vijñāna; it should not

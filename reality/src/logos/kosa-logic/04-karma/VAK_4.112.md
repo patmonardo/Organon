@@ -99,7 +99,7 @@ to their function.
 - **`Samādhi` / `dhyāna`** — concentration; the Bhāṣya places its
   completion together with the discriminative comprehension in diamond-like
   concentration immediately before awakening.
-- **`Tejodhātu`** — Fire Element, named in the Bhāṣya's description of
+- **`Tejodhātu`** — Fire Principle, named in the Bhāṣya's description of
   Tiṣya's attainment.
 - **`Pāramitā`** — perfection. The Bhāṣya explains the designation through
   reaching the far shore of the capacity's own excellence.

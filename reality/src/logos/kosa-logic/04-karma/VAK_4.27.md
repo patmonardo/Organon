@@ -289,8 +289,8 @@ conditional concession:
     → non-restraint would be acquired
 ```
 
-Restraint and non-restraint are genetically asymmetric without being related
-by a feature-for-feature metaphysical prohibition.
+The asymmetry of restraint and non-restraint concerns their genesis.
+The conditional concession tests what an actual undertaking could effect.
 
 ## 9. Interpretive Note
 

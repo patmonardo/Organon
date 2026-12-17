@@ -147,8 +147,8 @@ be mistaken for a fourth member directly named by the present kārikā.
 
 The prose settles four compressed points:
 
-- `svayaṃbhuvām` denotes two persons here: Pratyekabuddha and
-  Samyaksaṃbuddha; it does not assert metaphysical self-causation.
+- The dual `svayaṃbhuvām` designates the Pratyekabuddha and the
+  Samyaksaṃbuddha. The explanation turns on how each acquired clarity.
 - `yathākramam` coordinates both the persons with their awareness-profiles and
   the profiles with their formative grounds.
 - The personal designations are prospective, as in VAK 3.16's “egg-born.”
@@ -178,11 +178,11 @@ cultivated formation
     → extent of lucid awareness across its phases
 ```
 
-This is a source-grounded relation among karma, knowing, and manifestation.
-It does not yet identify the three with a general Oculus architecture, nor
-does it turn the Buddha's clarity into an abstract metaphysical subject. The
-continuity is named prospectively, while the operative grounds remain
-specific and acquired.
+For the Organon study of the Buddha’s Citta the prospective name
+matters. What allows us to recognize this continuum by a determination
+it will attain? Work back from the clarity manifested in the several
+phases to the distinct grounds already acquired. The name alone could
+never tell us how karma and knowing participate in this manifestation.
 
 ## 10. Review Status
 

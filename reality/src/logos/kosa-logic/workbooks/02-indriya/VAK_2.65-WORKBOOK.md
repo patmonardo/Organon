@@ -6,11 +6,13 @@
 
 Read in one direction and distinguish generation, dependence, location, maintenance and increase. Then reverse the arrow. Which of those five descriptions can simply be read backwards?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+How could the Great Elements themselves be unconditioned if they act as
+homogeneous and co-arisen causes of one another? Which one of the five
+relations to derived Form is illustrated by a picture on a surface? [Bhāṣya](../../02-indriya/VAK_2.65_bhasya.md#L46-L61)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-265-elements — Does reversing a dependence preserve its kind?
 
@@ -35,6 +37,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.65_bhasya.md:72-75](../../02-indriya/VAK_2.65_bhasya.md#L72-L75)
 
+- c3. id: indriya-265-elements-c3
+  - subject: the Great Elements
+  - predicate: serve_as
+  - object: Basis for derived Form by providing its foundation
+  - modality: commentary
+  - evidence: [VAK_2.65_bhasya.md:46-61](../../02-indriya/VAK_2.65_bhasya.md#L46-L61)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +58,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-265-elements-c2`]
   - targetClaimIds: [`indriya-250-reciprocity-c1`]
   - note: A return through maturation differs from the mutual result of the Elements.
+
+- r3. type: refines
+  - targetEntryId: indriya-265-elements
+  - sourceClaimIds: [`indriya-265-elements-c3`]
+  - targetClaimIds: [`indriya-265-elements-c1`]
+  - note: Distinguish furnishing a place from generation, dependence, maintenance and growth.
 
 ## Review and continuation
 

@@ -110,9 +110,9 @@ paryavasthānas.
 
 **`Svatantra` — independent**
 
-The second proposed mark. The Bhāṣya does not define the kind of independence
-here, so the term should not be expanded into a theory of autonomous arising
-or metaphysical self-subsistence.
+Independence is the second proposed mark. In what respect does a
+factor count as independent? Compare [5.52](VAK_5.52_bhasya.md#L63-L70),
+where the account turns on the strength of association.
 
 **`Īrṣyā` — envy**
 

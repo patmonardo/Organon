@@ -143,11 +143,11 @@ that are uncontaminated. This is not a claim
 that all application-born qualities are simultaneously
 worldly and uncontaminated.
 
-**`Vajropama samādhi`.** Vajra-like samādhi. The
-present formulation identifies it in fourth dhyāna
-with cultivation for outflow destruction. Its name
-is retained as the established Path term rather
-than replaced with a new physical or metaphysical mechanism.
+**`Vajropama samādhi`.** Diamond-like samādhi. Here the
+fourth dhyāna supplies the level, and destruction of the
+influxes gives the purpose of cultivation. What does
+this attainment accomplish at that point on the Path?
+[Volume IV](../essays/technical-expressions-vol-iv.md#the-work-of-samādhi-and-the-releases)
 
 **`Ātmopanāyikī … dharmadeśanā`.** Teaching related
 to the Buddha's own case. Kila marks the remark

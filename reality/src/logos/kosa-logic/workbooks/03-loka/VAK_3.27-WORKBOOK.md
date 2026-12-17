@@ -6,6 +6,13 @@
 
 What caused Ignorance? What comes of Aging-and-Death? Adding a member at either end merely moves the same questions one place outward.
 
+## Read the rule
+
+Keep *vastu* as the [Thing](VAK_3.26-WORKBOOK.md) in its capacity as
+Basis for further affliction and karma. In each proposed transition
+identify what arises and what supplies its Basis. Which transitions
+does the commentary itself name?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the
@@ -83,6 +90,6 @@ Relations: (Relation)
 
 ## Review and continuation
 
-[3.26 · Where does a result become a basis?](VAK_3.26-WORKBOOK.md)
+[3.26 · How can a Thing be both result and Basis?](VAK_3.26-WORKBOOK.md)
 
 [3.28 · Can one member be both arising and arisen?](VAK_3.28-WORKBOOK.md)

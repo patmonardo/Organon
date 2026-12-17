@@ -121,7 +121,7 @@ The same principle applies to fruit. One does not regress from one's first noble
 
 **`Darśanaheya / avastuka / vitathālambana` — Seeing and false apprehension**
 
-The Bhāṣya describes afflictions abandoned by Seeing as **avastuka** in a technical sense. This does not mean that they have no cognitive Support. They take the real Truths, including the aggregates, as Support but apprehend them falsely (**vitathālambana**) by superimposing agent, experiencer, controller, or self.
+The Bhāṣya describes afflictions abandoned by Seeing as **avastuka** in a technical sense. This does not mean that they have no cognitive Support. The Truths serve as Supports. The Bhāṣya explains false apprehension (**vitathālambana**) through self-view. On a Thing such as Form (*rūpādike vastuni*) it superimposes a self as agent, experiencer and controller.
 
 ```text
 real Truths as Support

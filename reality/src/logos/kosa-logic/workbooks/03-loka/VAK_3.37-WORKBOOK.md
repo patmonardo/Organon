@@ -17,7 +17,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. Karma and the maturation-result Vastu are compared to grain in its husk and prepared food respectively.
-- k2. Vastu can support further affliction and karma without being a fresh seed of maturation by itself. The plant illustration depends on a conjectural negative in the study.
+- k2. A Thing can serve as Basis for further affliction and karma without being a fresh seed of maturation by itself. The plant illustration depends on a conjectural negative in the study.
 
 Claims: (Claim)
 

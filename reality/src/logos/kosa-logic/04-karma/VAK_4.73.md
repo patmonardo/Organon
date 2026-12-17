@@ -182,7 +182,7 @@ mere causal contribution
 
 **Life under momentariness**
 
-The Bhāṣya asks how killing is possible if the aggregates are momentary. Its
+The Bhāṣya asks how killing is possible if the Bases are momentary. Its
 answer does not posit a permanent living substance:
 
 ```text
@@ -276,10 +276,10 @@ to another is knowingly overridden.
 
 **Textual restraint**
 
-The Bhāṣya uses ordinary possessive grammar and then postpones the question of
-the person. The study therefore affirms the practical reality of killing and
-theft without turning a grammatical possessor into an enduring metaphysical
-subject.
+The Bhāṣya uses ordinary possessive grammar and postpones the
+question of the person. Which determinations already suffice to hold
+a deed to be killing or theft? What further argument would take us
+from the attribution of life or possession to the nature of the person?
 
 This is the project's interpretive synthesis. The constitutive definitions, momentary-life
 analysis, Nirgrantha dispute, property cases, and postponed person-question

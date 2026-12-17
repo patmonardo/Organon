@@ -129,6 +129,13 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-110-remaining-c1`]
   - note: Counting lightness among the seven derived tangibles keeps it distinct from the four Great Elements.
 
+## Test the English word “support”
+
+Earth sustains. Body-Cognition takes a tangible as Support. Distinguish
+the work attributed to Earth from the relation of *ālambana* to a
+Cognition. Compare [1.35](VAK_1.35-WORKBOOK.md) and
+[2.65](../02-indriya/VAK_2.65-WORKBOOK.md).
+
 ## Review and continuation
 
 Check the [three rejected identifications](../../01-dhatu/VAK_1.12.md#L127-L137) against the example of Wind. Substituting lightness for impulsion and adding lightness as a fifth Element would each disturb a different part of the account.

@@ -32,7 +32,7 @@ moment.
 
 The study translation uses “one support.” Read *samāśrayāḥ* with the
 anchor as sharing the very same Basis, the Faculty moment. Two people
-seeing the same object can share a Support (*ālambana*) without meeting
+seeing the same visible Form can share a Support (*ālambana*) without meeting
 this condition. [Bhāṣya anchor](../../02-indriya/VAK_2.53_bhasya.md#1-kārikā-anchor)
 
 ---

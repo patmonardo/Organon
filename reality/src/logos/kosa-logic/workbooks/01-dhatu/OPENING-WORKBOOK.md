@@ -102,7 +102,7 @@ Relations: (Relation)
 Key points: (KeyPoint)
 
 - k1. The commentary first explains *dharma*, then *abhi-*.
-- k2. The two objects of the facing retain their separate descriptions.
+- k2. Abhidharma faces Nirvāṇa or the mark of a dharma. Each direction requires its own explanation.
 
 Claims: (Claim)
 
@@ -131,7 +131,7 @@ Relations: (Relation)
 
 Key points: (KeyPoint)
 
-- k1. The present work gathers the principal meaning of śāstric Abhidharma.
+- k1. The present work gathers the principal Meaning of śāstric Abhidharma.
 - k2. The alternative derivation reverses which term is called the treasury.
 
 Claims: (Claim)
@@ -222,6 +222,17 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-103-need-c2`]
   - note: One question asks who transmitted the teaching. The other asks why the disciple needs it. The pedagogical premise cannot establish the history.
 
+## Return to the teacher
+
+The [fourth volume](../../essays/technical-expressions-vol-iv.md#from-knowledge-to-teaching-and-extraordinary-efficacy)
+takes the teacher's activity up again. Compare the two claims of
+1.01 with the [argument for Conventional Knowledge](../../07-jnana/VAK_7.33_bhasya.md#L53-L75).
+Why does the range of Great Compassion matter to its nature? Does
+equality toward all beings entail giving each the very same instruction?
+
+Then compare [transmission and realization](../../08-samapatti/VAK_8.39_bhasya.md#L55-L67).
+Which one can an exposition sustain? What must the disciple do?
+
 ## Review and continuation
 
 The [textual note on 1.03](../../01-dhatu/VAK_1.03_bhasya.md#L33-L46)
@@ -237,7 +248,7 @@ The tests below ask what would change the judgment in each finite model.
 | Kārikā | What the verse requires | What tests its limit |
 | --- | --- | --- |
 | [1.01](../../01-dhatu/VAK_1.01.md#8-logical-determination) | One witness for the praise, rescue and homage. | Transfer the homage to someone else while leaving the rescue in place. The verse fails. A second teacher alone causes no such failure. |
-| [1.02](../../01-dhatu/VAK_1.02.md#8-logical-determination) | Both conventional members qualify through their purpose. The work contains the principal meaning and draws on Abhidharma as source. | Remove the treatise from the extension of Abhidharma or reverse the source relation. Either change falsifies the formula. |
+| [1.02](../../01-dhatu/VAK_1.02.md#8-logical-determination) | Both conventional members qualify through their purpose. The work contains the principal Meaning and draws on Abhidharma as source. | Remove the treatise from the extension of Abhidharma or reverse the source relation. Either change falsifies the formula. |
 | [1.03](../../01-dhatu/VAK_1.03.md#8-logical-determination) | Whoever has a means to pacify afflictions discriminates dharmas. The teaching is reported. | A learner discriminates without yet having a means. Removing the report falsifies the formula. The report alone leaves the historical question open. |
 
 **Organon question.** How does a treatise serve a practical end? The

@@ -143,10 +143,10 @@ measured terrace structure
 
 The final evaluation, `mahiṣṭha`, is retained as the Bhāṣya's statement about
 the standing of this deva host. The passage itself does not explain whether
-“highest” is based on rank, extent, power, or another comparison. It should
-not be silently converted into a claim about liberation or ultimate
-metaphysical status; the context is the ordering of deva populations in
-Lokanirdeśa.
+“highest” is based on rank, extent, power, or another comparison.
+Lokanirdeśa places this host in an ordering of deva populations. To
+connect that standing with liberation we would have to show which
+determination of the Path such an ordering could express.
 
 ## 9. Interpretation
 

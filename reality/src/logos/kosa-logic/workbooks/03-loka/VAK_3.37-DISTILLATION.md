@@ -12,9 +12,9 @@ inference.
 
 [Study translation](../../03-loka/VAK_3.37.md#L127-L129)
 
-Vastu can support further affliction and karma without being a fresh seed
-of maturation by itself. The plant illustration depends on a conjectural
-negative in the study. The prepared-food comparison makes the distinction
+A Thing (*vastu*) can serve as Basis for further affliction and
+karma without being a fresh seed of maturation by itself. The plant
+illustration depends on a conjectural negative in the study. The prepared-food comparison makes the distinction
 independently intelligible.
 
 ---

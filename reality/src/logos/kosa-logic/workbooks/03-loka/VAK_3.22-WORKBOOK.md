@@ -55,7 +55,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.09-WORKBOOK.md](../01-dhatu/VAK_1.09-WORKBOOK.md)
   - sourceClaimIds: [`loka-322-triad-c2`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
-  - note: Recover the distinction among a Faculty, its meaning and the Cognition it supports.
+  - note: Recover the distinction among a Faculty, its Meaning and the Cognition arising on that Basis.
 
 - r3. type: refines
   - targetEntryId: loka-322-triad

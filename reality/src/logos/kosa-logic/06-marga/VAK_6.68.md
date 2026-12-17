@@ -190,7 +190,7 @@ Vaibhāṣika count
     total = eleven
 ```
 
-Their reason is the non-merging (**asaṃbhinnatva**) of bodily and verbal karma. The dispute shows that *dravya* is an analytical criterion of operative differentiation, not a self-evident metaphysical substance.
+Their reason is the non-merging (**asaṃbhinnatva**) of bodily and verbal karma. What difference in being is established by this difference in operation? The appeal to *dravya* requires us to say why these two actions count separately.
 
 **`Nāman / dravya` — name and constituent dharma**
 

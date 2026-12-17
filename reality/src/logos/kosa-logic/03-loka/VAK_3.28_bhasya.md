@@ -622,10 +622,10 @@ Later readings assign the pair to non-abandonment and arising, or to
 continuity and arising. The continuity reading is challenged for its order;
 a separate reading in terms of the cause's cessation is expressly rejected.
 
-The long grammatical dispute reaches a restrained conclusion: conventional
-agent-action grammar cannot dictate an impossible metaphysics of a thing that
-first exists, then depends, then arises. The sentence expresses conditioned
-occurrence, not the itinerary of an already completed agent.
+The grammatical dispute turns on the unity of agent and act. If
+dependence were an earlier deed of the very being now arising, in
+what sense would it still have to arise? The reply asks in what
+determination it depends and in what determination it arises.
 
 ## 8. Ignorance as an Operative Contrary
 

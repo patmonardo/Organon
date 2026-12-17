@@ -82,8 +82,8 @@ speculation about the unit-names is needed to follow the rule.
 
 The Bhāṣya connects the limiting `paramāṇu` of 3.85 with larger material
 measures through repeated sevenfold aggregation. Each next unit is composed
-from seven of the preceding units. The sequence remains a measure of material
-form; the text does not give the units a separate metaphysical status.
+from seven of the preceding units. Each step changes the scale on
+which material Form is measured.
 
 ## 7. Interpretation
 

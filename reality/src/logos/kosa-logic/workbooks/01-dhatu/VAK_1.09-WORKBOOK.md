@@ -4,7 +4,7 @@
 
 ## Reading note
 
-Read *rūpa* twice. In the first enumeration it names the Base. Within the five meanings it names what is visible. Follow the order of the two lists through the definition of a Faculty.
+Read *rūpa* twice. In the first enumeration it names the Base. Within the five Meanings it names what is visible. Follow the order of the two lists through the definition of a Faculty.
 
 ## Decision
 
@@ -15,7 +15,7 @@ The claims follow the numbered studies. Relations express the reading proposed h
 Key points: (KeyPoint)
 
 - k1. The first five are Faculties.
-- k2. The second five are their respective meanings.
+- k2. The second five are their respective Meanings.
 - k3. The eleventh stands outside both sets of five.
 
 Claims: (Claim)
@@ -23,7 +23,7 @@ Claims: (Claim)
 - c1. id: dhatu-109-range-c1
   - subject: the Form Base
   - predicate: comprises
-  - object: five Faculties, five meanings and *avijñapti*
+  - object: five Faculties, five Meanings and *avijñapti*
   - modality: asserted
   - evidence: [VAK_1.09.md:13-14](../../01-dhatu/VAK_1.09.md#L13-L14), [VAK_1.09.md:78-82](../../01-dhatu/VAK_1.09.md#L78-L82), [VAK_1.09_bhasya.md:41-47](../../01-dhatu/VAK_1.09_bhasya.md#L41-L47)
 
@@ -47,7 +47,7 @@ Relations: (Relation)
 
 Key points: (KeyPoint)
 
-- k1. The order pairs each Faculty with its meaning.
+- k1. The order pairs each Faculty with its Meaning.
 - k2. The definition singles out the Cognition for which the Faculty serves as Basis.
 
 Claims: (Claim)
@@ -86,6 +86,14 @@ Relations: (Relation)
   - sourceClaimIds: [`dhatu-109-clarity-c3`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
   - note: The first case makes the office of the Basis explicit.
+
+## Return from Indriya
+
+The [guide](../../essays/technical-expressions-vol-i.md#cognition-mind-and-what-is-apprehended)
+distinguishes *artha*, *viṣaya* and *ālambana*. The eye’s Meaning is
+Visible Form, its respective Condition. Why give the Eye Faculty the
+governing role in apprehension? Test [2.02](../02-indriya/VAK_2.02-WORKBOOK.md)
+against the shared Support of [1.45](VAK_1.45-WORKBOOK.md).
 
 ## Review and continuation
 

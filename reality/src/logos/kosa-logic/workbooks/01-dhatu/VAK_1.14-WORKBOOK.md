@@ -14,13 +14,13 @@ The claims follow the numbered studies. Relations express the reading proposed h
 
 Key points: (KeyPoint)
 
-- k1. The antecedent of *te eva* is the Faculties and their meanings.
-- k2. Each arrangement alternates a Faculty with its meaning.
+- k1. The antecedent of *te eva* is the Faculties and their Meanings.
+- k2. Each arrangement alternates a Faculty with its Meaning.
 
 Claims: (Claim)
 
 - c1. id: dhatu-114-ten-c1
-  - subject: the five Faculties and five meanings
+  - subject: the five Faculties and five Meanings
   - predicate: are_counted_as
   - object: ten Essences and the same ten Principles
   - modality: asserted

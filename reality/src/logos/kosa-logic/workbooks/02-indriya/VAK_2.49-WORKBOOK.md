@@ -6,6 +6,14 @@
 
 If everything that leaves a result unobstructed is causal, why do all results fail to arise immediately? The breadth of the first cause creates a problem for explaining a particular production.
 
+## Test the reading
+
+[The objection](../../02-indriya/VAK_2.49_bhasya.md#L66-L74)
+asks how beings in hell can count as causes for the arising of the
+Bases of a being in the Form Realm. What would distinguish a cause
+that has the power to obstruct and refrains from one that lacks
+that power altogether?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the

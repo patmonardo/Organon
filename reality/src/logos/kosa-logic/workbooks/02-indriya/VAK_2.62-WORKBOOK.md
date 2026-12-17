@@ -1,4 +1,4 @@
-# Indriya 2.62 · Antecedent, Object, Predominant
+# Indriya 2.62 · Immediately Antecedent, Support and Predominant Conditions
 
 [Chapter](README.md) · [Distillation](VAK_2.62-DISTILLATION.md) · [Kārikā](../../02-indriya/VAK_2.62.md#5-translation) · [Bhāṣya](../../02-indriya/VAK_2.62_bhasya.md#3-continuous-translation)
 
@@ -85,15 +85,17 @@ Relations: (Relation)
 ## Test the Organon reading
 
 [1.04](../../01-dhatu/VAK_1.04_bhasya.md#L32) allows Cessation as
-Support. If the Support is Produced on the object side, what precisely
-is produced in this case? Try answering without making Cessation
+Support. Does our account of the sensory Support as Produced extend
+to this case? Try answering without making Cessation
 conditioned or requiring someone to attend to every possible Support.
 
 ## Review and continuation
 
-Compare “object-conditions” in the study with “Supports as Conditions” in
-the anchor. The account of fuel specifies the sense of Support here. The
-opening also varies between mind and consciousness. [Bhāṣya anchor](../../02-indriya/VAK_2.62_bhasya.md#1-kārikā-anchor)
+The [anchor](../../02-indriya/VAK_2.62_bhasya.md#1-kārikā-anchor)
+gives all dharmas as possible Supports. “As appropriate” belongs to
+the explanation of their distribution. The formal label `object`
+in the study refers to the Support-Condition (*ālambanapratyaya*).
+[Volume I](../../essays/technical-expressions-vol-i.md#causes-conditions-and-succession)
 
 [2.61 · How do six causes enter four Conditions?](VAK_2.61-WORKBOOK.md)
 

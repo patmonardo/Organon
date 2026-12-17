@@ -88,7 +88,7 @@ Abandonment of the “others”, *rāgād anye kleśāḥ*, the afflictions othe
 
 **`Nirodha-dhātu` — Principle of cessation**
 
-The decisive Bhāṣya phrase is *kleśanirmuktasya vastunaḥ prahāṇam*, cessation of the basis already freed from the afflictions. **`Vastu`** is not an unspecified metaphysical thing and not the afflictions themselves; it is the conditioned basis or continuum after afflictive liberation. Virāga and prahāṇa concern the cessation of afflictions; nirodha concerns the cessation of the affliction-free conditioned basis. This is aligned with final cessation, but the immediate passage does not elaborate its temporal or cosmological mechanics.
+The decisive phrase is *kleśanirmuktasya vastunaḥ prahāṇam*. The **Thing** (*vastu*) at issue is the conditioned continuum already freed from afflictions. It serves as Basis here. Virāga and prahāṇa concern the exhaustion of attachment and of the other afflictions respectively. Nirodha concerns the cessation of the very Thing freed from them. What lets one unconditioned liberation bear these three names? [Volume III](../essays/technical-expressions-vol-iii.md#what-the-path-liberates)
 
 **`Eka-artha` — one reality, three names**
 

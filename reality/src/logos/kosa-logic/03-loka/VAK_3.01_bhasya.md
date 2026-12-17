@@ -292,9 +292,9 @@ use(Realm)
     → articulate Realm
 ```
 
-That light Organon contact follows the Bhāṣya's actual explanatory movement.
-It should not be inflated into a complete metaphysics of world before the
-subsequent Loka units have supplied their determinations.
+In this Organon reading a Realm is already at work in the judgments
+that presuppose it. What further determinations will let us know the
+Principle on which a being takes its stand in that Realm?
 
 ## 10. Review Status
 

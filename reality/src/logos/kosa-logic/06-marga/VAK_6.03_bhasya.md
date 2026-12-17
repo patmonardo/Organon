@@ -358,11 +358,11 @@ This is the complete running unit at [328|23–333|02] in `Vasubandhu/Sources/ko
 >
 > How, then, do they see feeling that is pleasant by its own nature as
 > suffering? It is adverse because impermanent. They similarly see Form,
-> Reflection, and the other aggregates as suffering, though these are not
+> Reflection, and the other Bases as suffering, though these are not
 > painful in the way painful feeling is. If one says they are suffering only
 > because they cause pain, that would be an aspect of origin, not of suffering.
 > And how would noble ones then apprehend suffering in Form and Formless
-> rebirth? Those aggregates do not cause painful feeling for them. Why would
+> rebirth? Those Bases do not cause painful feeling for them. Why would
 > the sūtra separately state formation-suffering? Impermanence and suffering
 > have distinct aspects: arising and passing makes a thing impermanent;
 > adversity makes it suffering. Seeing impermanence makes it adverse, so the

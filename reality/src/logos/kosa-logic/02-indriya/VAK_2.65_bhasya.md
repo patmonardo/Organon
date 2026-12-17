@@ -6,9 +6,9 @@
 >
 > tridhā bhautikam anyonyaṃ bhūtānām ekadhaiva tat // 2.65 //
 
-> Elements cause other elements in two ways and derived form in five.
-> Derived forms cause one another in three ways; derived form causes
-> elements in one way only.
+> Elements cause other Elements in two ways and derived Form in five.
+> Derived Forms cause one another in three ways; derived Form causes
+> Elements in one way only.
 
 ## 2. Continuous Sanskrit
 

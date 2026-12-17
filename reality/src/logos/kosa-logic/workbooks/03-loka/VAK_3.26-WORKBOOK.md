@@ -6,31 +6,38 @@
 
 Counting by periods gave two, eight and two. Counting by function gives three, two and seven. To see why both matter, follow Feeling through the second count.
 
+## Test the reading
+
+[Vastu](../../03-loka/VAK_3.26_bhasya.md#L143-L145) names the **Thing**.
+*Āśraya* names its work as **Basis**. Take Feeling. From what has it
+arisen? For what can it provide a Basis? What evidence would show that
+Feeling itself has been taken as Support by a further Cognition?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the
 further cases. Relations express the reading proposed here. All entries
 are `review_pending`.
 
-### Entry loka-326-compression — Where does a result become a basis?
+### Entry loka-326-compression — How can a Thing be both result and Basis?
 
 Key points: (KeyPoint)
 
-- k1. Three afflictions and two members of karma leave seven members having the nature of Vastu and result.
-- k2. Feeling belongs among results. It also supplies a basis from which affliction can arise.
+- k1. Three afflictions and two members of karma leave seven members having the nature of Thing (vastu) and result.
+- k2. Feeling belongs among results. It also supplies a Basis from which affliction can arise.
 
 Claims: (Claim)
 
 - c1. id: loka-326-compression-c1
   - subject: three afflictions and two members of karma
   - predicate: leave
-  - object: seven members having the nature of Vastu and result
+  - object: seven members having the nature of Thing (vastu) and result
   - modality: study_translation
   - evidence: [VAK_3.26.md:91-93](../../03-loka/VAK_3.26.md#L91-L93)
 
 - c2. id: loka-326-compression-c2
-  - subject: the seven Vastu members
-  - predicate: support
+  - subject: the seven Things (vastu)
+  - predicate: serve_as_Basis_for
   - object: affliction and karma
   - modality: commentary
   - evidence: [VAK_3.26_bhasya.md:80-87](../../03-loka/VAK_3.26_bhasya.md#L80-L87)
@@ -69,7 +76,7 @@ Claims: (Claim)
 - c2. id: loka-326-members-c2
   - subject: the seven remaining members
   - predicate: function_as
-  - object: results supporting affliction and karma
+  - object: results serving as Basis for affliction and karma
   - modality: commentary
   - evidence: [VAK_3.26_bhasya.md:80-87](../../03-loka/VAK_3.26_bhasya.md#L80-L87)
 

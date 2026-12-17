@@ -89,12 +89,12 @@ ranging.
 
 ## 4. Argument and Doctrinal Determination
 
-The count `7 + 2 + 2 = 11` is explicit. `Sarvatraga` here concerns
-range within the **corresponding domain** (`sabhāgadhātu`), not
-an unrestricted metaphysical omnipresence. Nor is it merely a
-measure of frequency or intensity. Its Bhāṣya ground is
-`sakalasvadhātvālambanatva`, having the whole of one's own
-domain as cognitive Support.
+The count `7 + 2 + 2 = 11` is explicit. `Sarvatraga` specifies
+range within the corresponding Realm (`sabhāgadhātu`). The ground is
+`sakalasvadhātvālambanatva`, having the whole of one's own Realm as
+Support. To establish universality here we must account for that
+whole range. Frequency and intensity by themselves would leave
+the extent of the range undetermined.
 
 The simultaneous-versus-successive objection tests that
 formula. Successive contact alone would overgenerate the class;

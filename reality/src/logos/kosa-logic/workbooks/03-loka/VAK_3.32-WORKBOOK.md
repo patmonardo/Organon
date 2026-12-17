@@ -31,7 +31,7 @@ Claims: (Claim)
 - c2. id: loka-332-feeling-c2
   - subject: the successive account
   - predicate: assigns
-  - object: Faculty and meaning, Cognition, then Feeling to three moments
+  - object: Faculty and Meaning, Cognition, then Feeling to three moments
   - modality: reported_position
   - evidence: [VAK_3.32_bhasya.md:170-182](../../03-loka/VAK_3.32_bhasya.md#L170-L182)
 
@@ -67,4 +67,4 @@ Relations: (Relation)
 
 [3.31 · How can six Contacts become sixteen?](VAK_3.31-WORKBOOK.md)
 
-[3.33 · Is an object intrinsically a source of gladness?](VAK_3.33-WORKBOOK.md)
+[3.33 · Does the Support determine gladness?](VAK_3.33-WORKBOOK.md)

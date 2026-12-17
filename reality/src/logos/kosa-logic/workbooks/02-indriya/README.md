@@ -96,7 +96,7 @@ cessation to the unity of a spoken name.
 | --- | --- | --- |
 | 2.35 | [Where can a formation fall outside association?](VAK_2.35-DISTILLATION.md) | [Claims](VAK_2.35-WORKBOOK.md) |
 | 2.36 | [What persists when a factor is absent?](VAK_2.36-DISTILLATION.md) | [Claims](VAK_2.36-WORKBOOK.md) |
-| 2.37 | [Does acquisition inherit every predicate of its object?](VAK_2.37-DISTILLATION.md) | [Claims](VAK_2.37-WORKBOOK.md) |
+| 2.37 | [Which determinations of a dharma carry over to its acquisition?](VAK_2.37-DISTILLATION.md) | [Claims](VAK_2.37-WORKBOOK.md) |
 | 2.38 | [How far does simultaneous acquisition extend?](VAK_2.38-DISTILLATION.md) | [Claims](VAK_2.38-WORKBOOK.md) |
 | 2.39 | [What does never earlier still allow?](VAK_2.39-DISTILLATION.md) | [Claims](VAK_2.39-WORKBOOK.md) |
 | 2.40 | [How can non-acquisition end?](VAK_2.40-DISTILLATION.md) | [Claims](VAK_2.40-WORKBOOK.md) |
@@ -170,9 +170,9 @@ especially affect how the claims should be read.
 
 - [2.34](VAK_2.34-WORKBOOK.md#review-and-continuation) and
   [2.53](VAK_2.53-WORKBOOK.md#review-and-continuation) distinguish
-  sharing an object from sharing the same moment of a Faculty.
+  sharing a Support from sharing the same moment of a Faculty.
 - [2.62](VAK_2.62-WORKBOOK.md#review-and-continuation) asks in what
-  sense an object can be a Support even in the absence of attention.
+  sense a dharma can serve as Support even in the absence of attention.
 - [2.73](VAK_2.73-WORKBOOK.md#review-and-continuation) restricts the
   three acquisitions to the wholesome Form Realm case.
 

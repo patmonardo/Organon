@@ -61,7 +61,7 @@ Two further questions concern the two parts of the title.
   dharma, nirvāṇa, or toward the mark of a dharma. Both directions
   matter when we ask what discrimination has to do with liberation.
 - **Kośa.** Which is the treasury of which? On one reading the present
-  work holds what is principal in the meaning of the Abhidharma
+  work holds what is principal in the Meaning of the Abhidharma
   treatises. On the alternative reading Abhidharma itself is the
   treasury from which this work has been drawn.
 
@@ -103,5 +103,26 @@ changes what the reader must do next. We have asked what discrimination
 is for. **Which dharmas are to be discriminated?** With
 [1.04](../../01-dhatu/VAK_1.04.md#5-translation) the teaching begins to
 exercise the very capacity whose necessity it has just explained.
+
+## The Buddha’s Citta and the purpose of the Treasury
+
+Read [7.33](../../07-jnana/VAK_7.33_bhasya.md#L53-L75) back into 1.01.
+Great Compassion operates equally toward all beings. Its nature is
+**Conventional Knowledge** because it takes all beings as Support
+and apprehends the three forms of suffering. The opening tells us
+that the Buddha teaches according to the capacities of those who
+receive the teaching. Equality of concern calls for the discrimination
+of differences in those very capacities.
+
+Here the Organon takes **the Buddha’s Citta** as the question governing
+the inquiry into Agency. What must the teacher know to determine what
+to do for this disciple? [Cetanā](../02-indriya/VAK_2.24-DISTILLATION.md)
+brings us to the formation of the act. [8.39](../../08-samapatti/VAK_8.39_bhasya.md#L55-L67)
+returns us to what the disciple must accomplish. Expounders sustain
+transmission. Practitioners sustain realization.
+
+Try the distinction on the Treasury we are building. An editor can
+preserve both readings of a contested passage. What exercise would
+enable a reader to judge between them?
 
 [Continue to 1.04](VAK_1.04-DISTILLATION.md)

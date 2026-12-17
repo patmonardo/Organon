@@ -68,4 +68,4 @@ Relations: (Relation)
 
 [2.35 · Where can a formation fall outside association?](VAK_2.35-WORKBOOK.md)
 
-[2.37 · Does acquisition inherit every predicate of its object?](VAK_2.37-WORKBOOK.md)
+[2.37 · Which determinations of a dharma carry over to its acquisition?](VAK_2.37-WORKBOOK.md)

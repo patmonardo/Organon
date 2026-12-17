@@ -31,9 +31,9 @@ catasro yonayas tatra sattvānām aṇḍajādayaḥ // 3.8 //
 | sattvānām | genitive plural | of beings / sentient continuities |
 | aṇḍajādayaḥ | nominative feminine plural compound | beginning with the egg-born mode |
 
-`Catuṣkoṭi` here does not introduce a metaphysical tetralemma. The Bhāṣya
-defines it as a four-way inclusion analysis between the seven cosmological
-Cognition-stations and the four Base-stations.
+The Bhāṣya uses `catuṣkoṭi` to test inclusion in the seven cosmological
+Cognition-stations and the four Base-stations. Take each in turn, then
+ask what belongs to both and what belongs to neither.
 
 **Grammar tokens.** Sandhi is opened in verse order; compounds remain single tokens. `yonayas tatra` is normalized as `yonayaḥ tatra`. The Sanskrit witness remains unchanged. The fourfold scope of the first negation and the reference of “there” to the three Realms are supplied by the Bhāṣya.
 

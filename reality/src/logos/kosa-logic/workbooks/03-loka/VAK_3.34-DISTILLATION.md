@@ -18,6 +18,6 @@ question about Support now operates on a different set of possible tones.
 
 ---
 
-[3.33 · Is an object intrinsically a source of gladness?](VAK_3.33-DISTILLATION.md)
+[3.33 · Does the Support determine gladness?](VAK_3.33-DISTILLATION.md)
 
 [3.35 · Does every worldly gladness count as mental ranging?](VAK_3.35-DISTILLATION.md)

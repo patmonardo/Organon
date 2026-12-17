@@ -21,18 +21,18 @@ trayāṇām uttaraḥ dhyānadvaye dvādaśa kāmagāḥ // 3.33 //
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | kāme | locative singular of `kāma` | in the desire realm |
-| svālambanāḥ | nominative masculine plural; `sva` + `ālambana` | having their own realm as cognitive Condition |
+| svālambanāḥ | nominative masculine plural; `sva` + `ālambana` | having their own Realm as Support |
 | sarve | nominative masculine plural | all, namely all eighteen Mental Rangings |
 | rūpī | nominative masculine singular | the Form realm, understood from the doctrinal context |
-| dvādaśagocaraḥ | nominative masculine singular compound | field or range of twelve |
+| dvādaśagocaraḥ | nominative masculine singular compound | range of twelve |
 | trayāṇām | genitive plural numeral | of three mental rangings |
 | uttaraḥ | nominative masculine singular | the higher realm, namely the Formless realm |
 | dhyānadvaye | locative singular compound | in the pair of meditations; the first and second dhyānas |
 | dvādaśa | nominative masculine plural numeral | twelve Mental Rangings |
-| kāmagāḥ | nominative masculine plural; `kāma` + `ga` | going toward desire; taking the desire realm as cognitive Condition |
+| kāmagāḥ | nominative masculine plural; `kāma` + `ga` | going toward desire; taking the Desire Realm as Support |
 
 The compact verse moves between two axes which the Bhāṣya explicitly
-distinguishes: realm-membership (`pratisaṃyukta`) and cognitive Condition
+distinguishes: Realm membership (`pratisaṃyukta`) and Support
 (`ālambana`).
 
 **Grammar tokens.** Sandhi and selected compounds are opened with editorial
@@ -124,15 +124,15 @@ explained in the feature grammar and prose rather than added to the witness.
 
 ### Literal Translation
 > In the desire realm, all [eighteen] have their own [realm] as
-> cognitive Condition. The Form realm is the range of twelve; the higher realm is
+> Support. The Form realm is the range of twelve; the higher realm is
 > the range of three. In the pair of dhyānas there are twelve, and [those
 > twelve] go toward the desire realm.
 
 ### Bhāṣya-informed study translation
 
-> In the desire realm all [eighteen] have their own [realm] as object; the
-> Form realm is object-range for twelve, the higher [Formless realm] for
-> three. In the two dhyānas, twelve go to the desire realm.
+> In the Desire Realm all eighteen take their own Realm as Support.
+> The Form Realm is the range of twelve, the higher Formless Realm
+> of three. In the first two dhyānas, twelve range over the Desire Realm.
 
 ## 6. Philosophical Translation
 
@@ -153,15 +153,15 @@ while the desire realm can condition those same twelve.
 | rūpadhātu | Form realm | range of twelve, excluding Smell- and Taste-Rangings |
 | ārūpyadhātu | Formless realm | range of the three Dharma-Rangings alone |
 | pratisaṃyukta | connected with / belonging to | identifies the realm to which a ranging belongs |
-| ālambana | cognitive Condition / support | that on which the ranging depends |
-| svālambana | own cognitive Condition | one's own realm functioning as Condition |
-| gocara | field / range | admissible range of operation |
+| ālambana | Support | what the ranging takes up |
+| svālambana | one’s own Support | one’s own Realm taken as Support |
+| gocara | range | admissible range of operation |
 | gandha | Smell | sensory Condition absent from the Form realm |
 | rasa | Taste | sensory Condition absent from the Form realm |
 | dharmopavicāra | Dharma-Ranging | Mental Ranging whose Condition is Dharma |
 | dhyānadvaya | pair of dhyānas | first and second meditative levels of the Form realm |
 | daurmanasyopavicāra | distress-Ranging | sixfold affective class absent from the first two dhyānas |
-| kāmaga | desire-going / desire-directed | taking the desire realm as cognitive Condition |
+| kāmaga | desire-going / desire-directed | taking the Desire Realm as Support |
 | gami-prayoga | use of a verb of going | Bhāṣya's explanation of “going” as taking a cognitive Condition |
 
 Two determinations must not be collapsed:
@@ -258,13 +258,13 @@ combinations or prove the group-level count predicates.
 
 The twelve belonging to the first two dhyānas are a different count: six
 gladness plus six equanimity rangings, with six distress rangings excluded.
-They belong to the Form realm yet can take the desire realm as Condition.
+They belong to the Form realm yet can take the Desire Realm as Support.
 The sample in `distinct_axes` illustrates this distinction; it does not
 assert that all twelve are simultaneously occurring events.
 
 The Bhāṣya also asks whether a Form is exclusively a basis for a particular
 feeling mode. It qualifies the answer by reference to a continuum rather
-than fixing the mode in the Condition alone. The two-continuum example is
+than fixing the mode in the Support alone. The two-continuum example is
 one possible interpretation, not an empirical finding or an exhaustive
 formal account of affect. The Sanskrit witness and its repairs in this
 passage remain provisional in the paired Bhāṣya.
@@ -277,7 +277,7 @@ in the desire realm and may take it as their cognitive Condition. The Form realm
 a Condition for twelve, excluding the Smell- and Taste-Rangings; the higher,
 formless realm is a Condition only for the three Dharma-Rangings. In the first two
 dhyānas, twelve occur because the six distress-Rangings are absent, and all twelve
-can take the desire realm as Condition. The identification of the omitted rangings,
+can take the Desire Realm as Support. The identification of the omitted rangings,
 the reference of `rūpī` and `uttaraḥ`, and the interpretation of `kāmagāḥ` are
 Bhāṣya determinations.
 

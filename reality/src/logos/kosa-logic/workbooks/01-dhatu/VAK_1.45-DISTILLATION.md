@@ -27,8 +27,9 @@ why only one names the Cognition. [Bhāṣya](../../01-dhatu/VAK_1.45_bhasya.md#
 
 In the [Organon reading](../BASIS-AND-SUPPORT.md), the formed eye is
 **Produced and Producing** as Basis. The blue I see is **Produced**
-as a determinate object, the Support of this seeing. I can recall
-the same blue. The Support can be shared even as the Basis changes.
+as a determinate sensory Support. I can recall the same blue.
+The Support can be shared even as the Basis changes. What I
+comprehend of the Thing remains to be determined.
 
 ---
 

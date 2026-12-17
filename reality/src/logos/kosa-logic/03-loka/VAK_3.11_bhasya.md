@@ -319,10 +319,10 @@ Appearance can be genuine as appearance while the inferred independent entity
 is counterfeit. This is an Organon formulation drawn from the argument, not a
 technical term used by the Bhāṣya.
 
-For the present translation pass, no larger metaphysics is required. The
-Bhāṣya has established the rational branch of its case: a reflected image
-cannot justify discontinuous rebirth, whereas serial continuity supplies the
-appropriate model. The proof from scripture follows next.
+What can give continuity to a series whose members perish? The Bhāṣya
+presses the analogy of serial arising and contests the appeal to a
+reflected image as evidence for discontinuous rebirth. This completes
+the argument from reasoning. The proof from scripture follows next.
 
 ## 10. Review Status
 

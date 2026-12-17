@@ -89,4 +89,4 @@ Relations: (Relation)
 
 [3.24 · How can four members reappear under one name?](VAK_3.24-WORKBOOK.md)
 
-[3.26 · Where does a result become a basis?](VAK_3.26-WORKBOOK.md)
+[3.26 · How can a Thing be both result and Basis?](VAK_3.26-WORKBOOK.md)

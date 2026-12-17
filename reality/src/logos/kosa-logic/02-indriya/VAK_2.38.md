@@ -95,7 +95,7 @@ Crafts are a further attributed extension. Not every skill is a superknowledge.
 
 ## 8. Logical Determination
 
-The following finite cases distinguish paths by which cessation through Discrimination was acquired. They are not different cessation entities asserted by this model. The aggregate classifications are unions, not unrestricted per-case options.
+The following finite cases distinguish paths by which cessation through Discrimination was acquired. They are not different cessation entities asserted by this model. The combined classifications are unions, not unrestricted per-case options.
 
 ```nltk-sem
 status : all x.(StatusClass(x) -> StatusAggregate(x))
@@ -149,7 +149,7 @@ The unnamed superknowledge slots preserve the source's two without importing lat
 
 ## 9. Interpretive Note
 
-**Translation note.** The commentary resolves both aggregate counts through specific cases, then explicitly calls the simultaneous-only rule an exception to 2.37. It explains the main exceptions by strength and distinctive preparatory practice. The attributed craft/deportment extension follows before the obscured Form discussion of 2.39.
+**Translation note.** The commentary resolves both combined counts through specific cases, then explicitly calls the simultaneous-only rule an exception to 2.37. It explains the main exceptions by strength and distinctive preparatory practice. The attributed craft/deportment extension follows before the obscured Form discussion of 2.39.
 
 In the Organon reading, Cognition joins and governs Perception and Conception and guides the Dharma Base while remaining distinct from consciousness and Mind. Here determination belongs to a relation: cessation's own status does not simply dictate that of acquisition. The classification must retain the acquiring path and temporal relation without confusing an abandonable acquisition with an already abandoned dharma.
 

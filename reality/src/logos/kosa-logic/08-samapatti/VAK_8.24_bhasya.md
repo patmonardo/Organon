@@ -131,11 +131,11 @@ commonality with nirvāṇa.
 
 ## 8. Interpretation
 
-This section is Organon reconstruction. Keep aspect assignment,
-Support, and the explanation of each name distinct. The three
-samādhis are differentiated by the Bhāṣya's own classifications;
-no contentless or purely metaphysical reading is needed to account
-for signlessness.
+For Organon, the signless samādhi gives a precise problem of
+Knowing. Nirvāṇa is its Support. The four aspects of the Truth of
+Cessation specify how that Support is apprehended. How can an
+attainment be free of the ten signs and yet so determinate in
+what it knows?
 
 ## 9. Review Status
 

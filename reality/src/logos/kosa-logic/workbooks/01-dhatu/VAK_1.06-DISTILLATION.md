@@ -29,7 +29,7 @@ a homogeneous cause nor acts as one. Other cessations can still resemble it.
 
 Eye and mind are occupied with one Form. Other sights and sounds pass.
 The corresponding sense cognitions cannot later arise taking those
-very past objects. A later recollection would leave the missed sensory
+very Conditions now past. Recollection would leave the missed sensory
 occasion exactly where it was. The necessary conditions have failed.
 
 The second cessation absolutely obstructs a particular future arising.

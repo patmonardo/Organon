@@ -28,4 +28,4 @@ two quite different grounds of division.
 
 [3.31 · How can six Contacts become sixteen?](VAK_3.31-DISTILLATION.md)
 
-[3.33 · Is an object intrinsically a source of gladness?](VAK_3.33-DISTILLATION.md)
+[3.33 · Does the Support determine gladness?](VAK_3.33-DISTILLATION.md)

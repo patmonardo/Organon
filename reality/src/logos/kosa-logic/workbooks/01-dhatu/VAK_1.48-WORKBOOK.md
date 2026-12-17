@@ -80,6 +80,14 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-148-faculties-c1`]
   - note: The two predicates select different portions. Which part includes Prajñā?
 
+## Return from Indriya
+
+[2.02](../02-indriya/VAK_2.02-WORKBOOK.md) says that Mind governs
+apprehension of all Meanings. Starting with that one Faculty, recover
+the distinction between Manas as Basis and Mind-Cognition as one of
+the six Cognitions. Why does the count of Faculties leave both
+Principles necessary?
+
 ## Review and continuation
 
 [1.47 · Which restrictions travel from eye to ear?](VAK_1.47-WORKBOOK.md)

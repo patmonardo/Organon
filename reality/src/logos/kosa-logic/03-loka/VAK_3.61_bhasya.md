@@ -134,9 +134,9 @@ does not introduce a separate technical term for a solstice or formulate a
 modern astronomical model.
 
 Similarly, “day varies inversely” renders the kārikā's compact expression,
-while the prose supplies its exact two-way meaning. `Viparyaya` here is not a
-general metaphysical inversion. Its scope is the reciprocal variation of the
-durations of day and night.
+while the prose supplies its exact two-way meaning. `Viparyaya` names
+the reciprocal variation of day and night. As one duration increases,
+the other decreases.
 
 The calendrical identifications belong to the Bhāṣya, not to the literal words
 of the kārikā. The root verse says “second month of the rains” and “fourth of

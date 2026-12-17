@@ -60,7 +60,7 @@ PAIRINGS[FORCE=simile,PAIRS=2,SEM=<(MutualResult(citta,follower) & MutualResult(
 'sahabhūḥ' -> 'ye' | 'mithaḥphalāḥ' | 'hetuḥ' | 'bhūtavat' | 'cittacittānuvartilakṣaṇalakṣyavat'
 ```
 
-**Feature chart checkpoints.** The carried definition spans [0, 4), the mutual-result criterion [4, 7), and its examples [7, 9). The root has one closed `SEM`. Ablative and nominative features constrain the first clause; nominative plural and reciprocal force constrain *ye mithaḥphalāḥ*. The example features mark the four-element count as Bhāṣya-supplied
+**Feature chart checkpoints.** The carried definition spans [0, 4), the mutual-result criterion [4, 7), and its examples [7, 9). The root has one closed `SEM`. Ablative and nominative features constrain the first clause; nominative plural and reciprocal force constrain *ye mithaḥphalāḥ*. The example features mark the four-Element count as Bhāṣya-supplied
 and distinguish it from the two compound pairings.
 
 | Span | Constituent | Result |
@@ -103,7 +103,7 @@ and distinguish it from the two compound pairings.
 
 ## 8. Logical Determination
 
-**Kārikā, derived.** The first conjunct carries the prior conditioning-cause definition into this verse. The second makes mutual result the criterion for reciprocal co-arisen causality. The examples instantiate mutual result; the model also tests the Bhāṣya's four-element specification. The one-way secondary-mark case is stated separately as a prose qualification.
+**Kārikā, derived.** The first conjunct carries the prior conditioning-cause definition into this verse. The second makes mutual result the criterion for reciprocal co-arisen causality. The examples instantiate mutual result; the model also tests the Bhāṣya's four-Element specification. The one-way secondary-mark case is stated separately as a prose qualification.
 
 ```nltk-sem
 mutual_criterion : all x.all y.(MutualResult(x,y) -> (MutualResult(y,x) & CoarisenCauseFor(x,y) & CoarisenCauseFor(y,x)))

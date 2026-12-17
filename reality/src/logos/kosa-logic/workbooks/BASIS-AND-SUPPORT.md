@@ -16,15 +16,68 @@ Cognition. What accounts for the difference?
 
 | Question | Determination | Test |
 | --- | --- | --- |
-| On what does this Eye-Cognition arise? | **Basis** (*āśraya*) | Vary the acuity of the eye. The acuity of seeing varies with it. [1.45](01-dhatu/VAK_1.45-DISTILLATION.md) |
+| Which sensory Faculty differentiates this Eye-Cognition? | **Basis** (*āśraya*) | Vary the acuity of the eye. The acuity of seeing varies with it. [1.45](01-dhatu/VAK_1.45-DISTILLATION.md) |
 | What can the eye apprehend? | **Condition** (*viṣaya*) | Visible Form. Try substituting Sound. [1.09](01-dhatu/VAK_1.09-DISTILLATION.md) |
 | What do this Cognition and its accompanying factors take up? | **Support** (*ālambana*) | This visible Form of the moon. Mind-Cognition can take it up too. [2.34](02-indriya/VAK_2.34-DISTILLATION.md) |
 
-The same visible Form answers two questions. We call it a Condition
-in specifying the reach of the Faculty and a Support in specifying
-what is apprehended. Now turn to the eye itself. The eye is Form,
-dependent on the Great Elements. How can what is itself produced
-participate in producing the very act by which Form is known?
+## The return from Indriya to Dhātu
+
+In [1.09](../01-dhatu/VAK_1.09_bhasya.md#L43-L53) the five Meanings
+(*artha*) are the respective Conditions (*viṣaya*) of the five Faculties
+(*indriya*). In [2.02](../02-indriya/VAK_2.02_bhasya.md#L51-L53) the
+Meaning itself has a claim to governing efficacy. How could one see
+blue without blue? The reply asks which power governs the apprehension
+of blue, yellow and every other visible Form. We have recovered the
+Eye Faculty through what it enables us to apprehend.
+
+Now return to [1.45](../01-dhatu/VAK_1.45_bhasya.md#L48-L58). The
+distinction between Eye Principle and Visible Form Principle lets us
+state what we have learned about the act of seeing. The Faculty supplies
+its specific **Basis**. The Meaning, presented as Condition, can be taken
+as **Support** by Eye-Cognition and again by Mind-Cognition.
+
+**Indriya : Artha** asks which power governs the apprehension of which
+Meaning. **Āśraya : Ālambana** asks on what Basis this act arises and
+what it takes as Support. The two pairs correspond in this example.
+They cannot be substituted term for term. The very Cognition that takes
+blue as Support can itself become a Basis on ceasing.
+
+There is a further question. Has knowing the name “blue” disclosed the
+truth of the Thing? [3.30](03-loka/VAK_3.30-DISTILLATION.md) gives us
+the designation as an additional Condition for Mind-Cognition. The
+[technical guide](../essays/technical-expressions-vol-i.md#cognition-mind-and-what-is-apprehended)
+reserves **Object** for the comprehended truth of the **Thing** (*vastu*).
+The distinction matters whenever we credit a word with the work of
+comprehension.
+
+## Where does the Outer Instrument reach its limit?
+
+Touch a hard surface. Hardness is immediately apprehensible. What in
+that touch discloses how the Body Faculty itself came to be? The
+[Bhāṣya on 1.35](../01-dhatu/VAK_1.35_bhasya.md#L87-L93) puts the four
+Great Elements within the Tangible Essence. The Body Faculty by which
+we apprehend the tangible belongs among the Principles dependent on
+those very Elements.
+
+Here is the sense in which we call the Mahābhūtas **Baseless relative
+to the Outer Instrument**. In the relation of Faculty and Meaning,
+hardness is given. The necessity by which the Elements ground the
+Faculty has yet to be comprehended. Our criticism of Empiricism concerns
+the inference from that immediacy to the sufficiency of the given.
+
+Return from the Meaning to the Earth Principle. [1.12](01-dhatu/VAK_1.12-DISTILLATION.md)
+distinguishes hardness from the work of sustaining. [2.50](02-indriya/VAK_2.50-DISTILLATION.md)
+shows the Elements as reciprocal co-arisen causes. [2.65](02-indriya/VAK_2.65-DISTILLATION.md)
+asks how they give derived Form a Basis. The judgment that the Elements
+themselves lack conditions would fail these tests.
+
+Check the word *baseless* against a different problem in
+[Mārga 6.58](../06-marga/VAK_6.58_bhasya.md#L269-L288). There the
+dispute concerns *avastuka*. The Truths can serve as Supports while
+self-view superimposes a controller upon a Thing such as Form.
+The defect lies in what is attributed to the Thing. Here our question
+concerns the ground of the Instrument. We use “Baseless” for the limit
+of a standpoint in this comparison alone.
 
 ## Produced and Producing
 
@@ -39,9 +92,9 @@ The **Organon** question concerns the work of the resulting instrument.
 Manas is **Produced** as a Faculty. In the act of Cognition we place
 the **Basis** on the side of the **Produced and Producing**, and the
 **Support** on the side of the **Produced**. A formed eye contributes
-to the determination of seeing. The visible moon is the determinate
-object seen. Calling the eye productive in this relation adds no new
-member to Sāṃkhya’s seven.
+to the determination of seeing. The visible Form of the moon is the
+determinate Support of this seeing. Calling the eye productive in
+this relation adds no new member to Sāṃkhya’s seven.
 
 Try the distinction on [the snake in 2.06](02-indriya/VAK_2.06-DISTILLATION.md).
 It moves without feet. What sort of instrument is a power of action
@@ -65,10 +118,11 @@ following Cognition to be a reflection on its predecessor.
 Two cases discipline this reading. The arhat’s final Consciousness
 retains the determination of Manas even when another cause is absent
 and no successor arises. The Truth of Cessation can be a Support even
-though Cessation is unconditioned. In the latter case what is Produced
-is the determination of Cessation as object in an act of knowing.
-Cessation itself has no such genesis. And the possibility of serving
-as Support extends beyond any present act of attention.
+though Cessation is unconditioned. In the latter case the act that
+takes Cessation as Support is conditioned. Cessation itself has no
+such genesis. How far can we extend the determination **Produced**
+on the side of Support beyond the sensory example? A dharma can
+remain available as Support even when no one is attending to it.
 [1.04](../01-dhatu/VAK_1.04_bhasya.md#L32) · [2.62](02-indriya/VAK_2.62-DISTILLATION.md)
 
 ## Who sees?

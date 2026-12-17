@@ -139,7 +139,7 @@ The closing comparison adds a small measure of *trivṛt* drawing out long accum
 
 **Bright and dark dharmas — causal asymmetry**
 
-The Bhāṣya says that bright or wholesome dharmas are powerful whereas dark or unwholesome dharmas are weak. This explains why even a momentary mild Noble Path can uproot a strong affliction reinforced throughout beginningless saṃsāra. This is a local account of causal asymmetry, not a general metaphysics of good and evil.
+The Bhāṣya says that bright or wholesome dharmas are powerful whereas dark or unwholesome dharmas are weak. This explains why even a momentary mild Noble Path can uproot a strong affliction reinforced throughout beginningless saṃsāra. How can the power of a moment of the Path exceed that of an affliction reinforced for so long? The comparison requires a measure of efficacy distinct from duration.
 
 ## 8. Logical Determination
 

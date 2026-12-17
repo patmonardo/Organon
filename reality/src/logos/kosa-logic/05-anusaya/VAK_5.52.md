@@ -133,9 +133,9 @@ theory of habit.
 
 **`Svatantra` — independent**
 
-Independent within the Abhidharma classification. The Bhāṣya grounds the term
-in `adhimātra-saṃprayogitva`, an intense or strong mode of association, rather
-than in metaphysical self-subsistence or arising without conditions.
+The Bhāṣya grounds independence in `adhimātra-saṃprayogitva`, an
+intense or strong mode of association. How does this very association
+give the factor the independence at issue in the classification?
 
 **`Adhimātra-saṃprayogitva` — intense mode of association**
 

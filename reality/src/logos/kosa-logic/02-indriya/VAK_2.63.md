@@ -97,7 +97,7 @@ other two conditions. Their identities belong to the Bhāṣya.
 > The verse distinguishes the activity of two causes at the present
 > state directed toward cessation from that of three causes at the
 > future state directed toward arising. The Bhāṣya assigns the
-> immediately antecedent and object-conditions to the opposite sides
+> immediately antecedent Condition and the Support-Condition to the opposite sides
 > of this timing pattern.
 
 ## 7. Technical Vocabulary
@@ -117,7 +117,7 @@ other two conditions. Their identities belong to the Bhāṣya.
 at ceasing, three at arising, and the reverse timing of the other two
 conditions. The Bhāṣya supplies the membership of each group, the
 opening given by the immediately antecedent condition, apprehension
-through the object-condition, and non-obstruction by predominance.
+through the Support-Condition, and non-obstruction by predominance.
 
 ```nltk-sem
 ceasing : TwoCausesActAt(ceasing_state)
@@ -176,7 +176,7 @@ NonObstructionInEveryState => {predominant_condition}
 The finite valuation witnesses the verse's three claims and the
 Bhāṣya's distinct assignments. Removing any of the three verse
 predications makes the verse false. The prose countertests reject
-putting the co-arisen cause or object-condition on the opposite side.
+putting the co-arisen cause or Support-Condition on the opposite side.
 
 ## 9. Interpretive Note
 
@@ -185,7 +185,7 @@ present directed toward cessation and the arising state as the future
 directed toward production. Co-arisen and associated causes act at
 the former; homogeneous, pervasive, and maturation causes act at the
 latter. The immediately antecedent condition gives an opening toward
-arising, while an object is apprehended by present mind and factors
+arising, while present Consciousness and its factors apprehend their Support
 at ceasing. Predominance operates by non-obstruction in every state.
 
 The verse states the temporal contrast; the Bhāṣya assigns the named

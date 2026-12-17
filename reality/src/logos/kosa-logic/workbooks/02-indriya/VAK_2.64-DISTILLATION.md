@@ -13,7 +13,7 @@ answer assigns each event its own divine wish.
 [Study translation](../../02-indriya/VAK_2.64.md#L96-L99)
 
 The opening counts give a concrete comparison. Consciousness requires four
-Conditions. The two attainments take no object and require three. Other
+Conditions. The two attainments take no Support and require three. Other
 cases require two. Each explanation must specify which differences in the
 Conditions account for differences in the result.
 

@@ -13,6 +13,19 @@ follows two observers of one moon through Basis, Condition and Support.
 Read the Kośa disputes alongside Sāṃkhya on the seer and Yoga on
 one-pointedness, then return to Cetanā and Vijñāna in 3.41.
 
+## Reading with the essays
+
+Use the [four technical-expression guides](../essays/README.md) alongside
+the kārikā and Bhāṣya. The Workbook identifies the speaker, warrant and
+scope of a claim. The Distillation lets us try the Principle on another
+case. A comparison with Sāṃkhya, Yoga or the Science of Knowing belongs
+to the Organon reading. Keep the wording of quoted studies visible
+where their English differs from the guides.
+
+Start with [the return from Indriya to Dhātu](BASIS-AND-SUPPORT.md#the-return-from-indriya-to-dhātu).
+Then ask why [Name inclines toward Meaning](03-loka/VAK_3.30-DISTILLATION.md)
+and how [a Thing becomes a Basis](03-loka/VAK_3.26-DISTILLATION.md).
+
 ## Scope of the Agency inquiry
 
 For Organon, **Dhātu and Indriya together give the Principle, Rules

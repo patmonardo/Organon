@@ -4,7 +4,7 @@
 
 ## Reading note
 
-The absence in question has a determinate object. Under the reported account of ordinary-person status, that object is the Path.
+Which dharma has yet to be acquired? The reported account of ordinary-person status specifies the Path.
 
 ## Decision
 

@@ -256,10 +256,10 @@ karma-produced extraordinary movement
     → rapid transit through space
 ```
 
-The assertion that even a Buddha cannot block it is local. It says that, once
-this karmic result is operative, an external intervention does not cancel its
-movement. It does not establish a general metaphysical superiority of karma
-over Buddhahood.
+The striking case is the Buddha himself. Even his intervention cannot
+arrest the movement once this karmic result is operative. The temporal
+qualification matters for Agency. At what point in the production of
+the result could an intervention still alter its course?
 
 `Anivartya` is more important than mere speed. It means that the intermediate
 being cannot exchange its projected destiny:

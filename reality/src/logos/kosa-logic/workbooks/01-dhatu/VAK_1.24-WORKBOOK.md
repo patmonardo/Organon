@@ -49,7 +49,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.09-WORKBOOK.md](VAK_1.09-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-124-naming-c1`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
-  - note: Within the eleven, ordinary usage reserves the unqualified sensory name for just one meaning.
+  - note: Within the eleven, ordinary usage reserves the unqualified sensory name for just one Meaning.
 
 ## Review and continuation
 

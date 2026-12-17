@@ -118,7 +118,7 @@ decision before striking: “Whoever it is, let it be.” This already
 constitutes a `tyāga-citta`, a Consciousness resolved on relinquishing
 life.
 
-How can killing occur when the aggregates are momentary? One account calls
+How can killing occur when the Bases are momentary? One account calls
 `prāṇa` a vital wind dependent on body and Consciousness: killing brings
 that to an end, as one extinguishes a lamp or stops the sound of a bell.
 Alternatively, `prāṇa` is the Life Faculty, and one brings that to

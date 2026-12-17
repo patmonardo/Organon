@@ -35,9 +35,9 @@ is the intermediate dhyāna introduced in VAK 8.22.
 
 `Tat + ca` yields `tac ca`; `savitarkavicāraḥ +
 adhaḥ-` yields `savitarkavicāro 'dhaḥ-`; `parataḥ +
-advayaḥ` yields `parato 'dvayaḥ`. The final dvaya
-refers to vitarka and vicāra, not an unspecified
-metaphysical duality.
+advayaḥ` yields `parato 'dvayaḥ`. The final `dvaya`
+resumes the pair vitarka and vicāra. Read the three
+samādhis in order to recover the force of the negation.
 
 ## 4. Grammar
 
@@ -69,9 +69,9 @@ ADJ[CASE=nom,NUM=sg,GEN=m,FACTORS=neither] -> 'advayaḥ'
 ```
 
 Tridhā here applies to intermediate attainment modes, not the reported first-access view
-of 8.22. Neutral feeling differs from difficult progress; advaya is explicitly absence
-of vitarka and vicāra, not metaphysical nonduality. Vicāra alone marks the pairwise
-middle, not the only mental factor.
+of 8.22. The comparison distinguishes neutral Feeling from difficult
+progress. In the middle, vicāra alone of the pair remains. Above it
+both vitarka and vicāra are absent. This gives `advaya` its local sense.
 
 **Close construe.** Intermediate dhyāna has three modes,
 neutral feeling, and Mahābrahmā as its distinctive
@@ -154,7 +154,7 @@ principal second dhyāna.
 
 ## 8. Logical Determination
 
-The verse characterizes intermediate dhyāna and orders samādhis by the presence of vitarka and vicāra. The Bhāṣya interprets `advaya` as absence of that pair, not metaphysical nonduality. Provenance: `[verse]`, `[prose]`.
+The verse characterizes intermediate dhyāna and orders samādhis by the presence of vitarka and vicāra. The Bhāṣya interprets `advaya` as absence of that pair. Provenance: `[verse]`, `[prose]`.
 
 **Signature.** `Intermediate/1(x)`—intermediate dhyāna kind; `ModeOf/2(x,m)`—m is an available mode of x; `NeutralFeeling/1(x)`—associated with neutral feeling; `MahabrahmaResult/1(x)`—has Mahābrahmā as result; `Samadhi/1(x)`—samādhi kind in the classified range; `Below/1(x)`, `Above/1(x)`—position relative to the intermediate; `Vitarka/1(x)`, `Vicara/1(x)`—presence of the named factor.
 
@@ -203,11 +203,11 @@ appear inconsistent. The source expressly gives neutral
 feeling and then classifies progress as difficult
 through its effortful course. Both should remain explicit.
 
-**Avoid an unsupported metaphysical reading of advaya.**
-The prose identifies the missing pair as vitarka
-and vicāra. No general subject–object nonduality is
-asserted by this local adjective. The positive factor
-classification supplies its meaning.
+**What has become free of the pair?**
+The Bhāṣya identifies the two as vitarka and vicāra.
+A further inquiry into nonduality must account for this
+determinate change. What happens to knowing as initial
+and sustained examination fall away?
 
 **Witness cautions.** The running source prints
 `samādhhir` in its explanation of the middle member.

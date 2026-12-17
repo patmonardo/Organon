@@ -117,9 +117,9 @@ not separately expressed in the verse.
 | hitvā | subtracting / excepting | operator marking the three-yojana adjustment |
 | triyojana | three yojanas | amount subtracted from the expected Anabhraka double |
 
-`āśraya` should not be inflated here into an unconditioned metaphysical
-ground. Its local function is precise: the measurable bodily support produced
-at a given Form Realm station.
+`Āśraya` names the bodily Basis produced at a given Form Realm
+station. The passage asks how that Basis can be measured. Its relation
+to a particular birth determines the scope of the measurement.
 
 ## 8. Logical Determination
 

@@ -257,7 +257,7 @@ VAK 6.63 gives exact form to the claim that the individuals are the Path “in a
 
 In the Organon reconstruction, the two continuities are the longitudinal movement of the Path, while *kāyasākṣin* supplies a transverse determination. The resulting structure is not a simple wheel or ladder but a multidimensional morphology in which one continuum can truthfully bear different names under different relations.
 
-This does not import a metaphysical subject beneath the Kośa's analysis. The Bhāṣya itself distinguishes nominal proliferation from actual non-duplicated person-types and then multiplies classifications combinatorially. The restrained conclusion is that *pudgala* here functions as a determinate Path-position within a system of relations.
+The Bhāṣya distinguishes the number of designations from the number of distinct person-types, then combines the classifications. What remains one across the changes of designation? A determinate Path-position answers the question of how to count a *pudgala* here. The unity of the person across these positions calls for its own account.
 
 ## 10. OWL++ Seed
 

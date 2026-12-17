@@ -414,8 +414,8 @@ fire strengthens the Fire Principle; under its power the water mass thins;
 finally that stream no longer continues. The Bhāṣya states those relations.
 Calling their ordered unity a Sentence is the Organon reading, not a further
 Sanskrit term in this passage.
-In this reading, Fire and Water as Bases name elemental being-there; their
-Essences specify aspects of it; their Principles make heat, cohesion, and
+In this reading, Fire and Water as Bases name the being-there of the Elements. Their
+Essences specify aspects of it. Their Principles make heat, cohesion, and
 the changing relation intelligible. “Boiling point” names the threshold
 at which the water-continuum no longer renews, not a measured temperature
 or a claim that the text speaks of H₂O. The Fire Principle is therefore

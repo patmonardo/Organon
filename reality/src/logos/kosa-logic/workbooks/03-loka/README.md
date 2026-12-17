@@ -81,7 +81,7 @@ positively opposes knowledge.
 
 | Kārikā | Distillation | Workbook |
 | --- | --- | --- |
-| 3.26 | [Where does a result become a basis?](VAK_3.26-DISTILLATION.md) | [Claims](VAK_3.26-WORKBOOK.md) |
+| 3.26 | [How can a Thing be both result and Basis?](VAK_3.26-DISTILLATION.md) | [Claims](VAK_3.26-WORKBOOK.md) |
 | 3.27 | [Why is there no thirteenth member?](VAK_3.27-DISTILLATION.md) | [Claims](VAK_3.27-WORKBOOK.md) |
 | 3.28 | [Can one member be both arising and arisen?](VAK_3.28-DISTILLATION.md) | [Claims](VAK_3.28-WORKBOOK.md) |
 | 3.29 | [Is Ignorance simply bad judgment?](VAK_3.29-DISTILLATION.md) | [Claims](VAK_3.29-WORKBOOK.md) |
@@ -97,7 +97,7 @@ Condition and which to the mind ranging over it?
 | 3.30 | [What does Mind know in addition to blue?](VAK_3.30-DISTILLATION.md) | [Claims](VAK_3.30-WORKBOOK.md) |
 | 3.31 | [How can six Contacts become sixteen?](VAK_3.31-DISTILLATION.md) | [Claims](VAK_3.31-WORKBOOK.md) |
 | 3.32 | [Does Feeling have to wait for Contact?](VAK_3.32-DISTILLATION.md) | [Claims](VAK_3.32-WORKBOOK.md) |
-| 3.33 | [Is an object intrinsically a source of gladness?](VAK_3.33-DISTILLATION.md) | [Claims](VAK_3.33-WORKBOOK.md) |
+| 3.33 | [Does the Support determine gladness?](VAK_3.33-DISTILLATION.md) | [Claims](VAK_3.33-WORKBOOK.md) |
 | 3.34 | [Whose Realm is “their own”?](VAK_3.34-DISTILLATION.md) | [Claims](VAK_3.34-WORKBOOK.md) |
 | 3.35 | [Does every worldly gladness count as mental ranging?](VAK_3.35-DISTILLATION.md) | [Claims](VAK_3.35-WORKBOOK.md) |
 

@@ -34,8 +34,8 @@ for universality requires a second act of knowing. [Bhāṣya](../../01-dhatu/VA
 We can now ask two questions of a single past Cognition. On what
 Basis does the next Cognition arise? What does a later Cognition
 take as its Support when it knows the earlier act? The first question
-concerns [Manas](VAK_1.44-DISTILLATION.md), the second the act as
-an object of knowledge. The answers can name the same Cognition.
+concerns [Manas](VAK_1.44-DISTILLATION.md). The second concerns
+what a later knowing apprehends. The answers can name the same Cognition.
 
 ---
 

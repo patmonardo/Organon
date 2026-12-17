@@ -70,6 +70,12 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-135-tangible-c3`]
   - note: The own-character of the Eye Faculty cannot be inferred from what touch reveals about the accompanying flesh.
 
+## Return from the Body Faculty
+
+The Body Faculty can apprehend hardness and itself depends on the
+Great Elements. What in the act of touching discloses how those Elements
+give a Basis to a Faculty? Compare [2.65](../02-indriya/VAK_2.65-WORKBOOK.md).
+
 ## Review and continuation
 
 [1.34 · Does taking a Support mean being taken up?](VAK_1.34-WORKBOOK.md)

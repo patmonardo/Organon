@@ -253,14 +253,14 @@ a practical orientation can have a determinate
 Support without representing the desired condition
 as already actual.
 
-The research's “Buddha-Mind” and universal Recognition
-language belongs to project interpretation. The
-source here supplies four contemplative forms and
-a qualified range; it does not itself
-identify these with an unrestricted metaphysical
-subject. For Organon representation, keep aspiration
-separate from factual assertion and preserve each
-attributed explanatory step.
+In the Organon inquiry into Buddha Mind, distinguish
+the wish for a being’s welfare from a judgment that this
+welfare has already been achieved. How can the wish extend
+to all beings while each being’s circumstances call for a
+different act? Compare the four contemplations here with
+[Great Compassion](../07-jnana/VAK_7.33_bhasya.md#L53-L75).
+Their respective ranges and work must be established before
+we can determine the relation between them.
 
 **Review status.** Complete [452|18]–[453|11] unit collated
 with `kosabhasya.txt`; [452|17] closes 8.29 and the question at

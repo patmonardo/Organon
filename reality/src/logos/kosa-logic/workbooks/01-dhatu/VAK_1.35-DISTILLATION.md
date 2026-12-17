@@ -23,6 +23,11 @@ explain what enables seeing. Against Buddhadeva the reply locates all four
 Great Elements in just one portion of Tangible Essence. The eye itself is
 an internal Essence dependent on those Elements. [Bhāṣya](../../01-dhatu/VAK_1.35_bhasya.md#L87-L93)
 
+The case turns back upon the Body Faculty. It apprehends the hardness
+of flesh and is itself dependent on the Great Elements. We have reached
+[the limit of the Outer Instrument](../BASIS-AND-SUPPORT.md#where-does-the-outer-instrument-reach-its-limit).
+How shall we comprehend as ground what is given to touch?
+
 ---
 
 [1.34 · Does taking a Support mean being taken up?](VAK_1.34-DISTILLATION.md)

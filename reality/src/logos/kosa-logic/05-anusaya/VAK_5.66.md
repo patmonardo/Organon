@@ -97,9 +97,9 @@ treated like the dhyānas.
 > dispute concerns attribution of a recognized completion to a basis, not the
 > existence of the completion or the ninefold system itself.
 
-The Bhāṣya states these capacities and gives the specific ground of Ghoṣaka's
-additional three; it does not here derive the complete distribution from a
-general metaphysics of transitional and fundamental states.
+The Bhāṣya gives the ground for Ghoṣaka's additional three. A
+systematic account would have to derive the distribution across
+transitional and fundamental states, including that disputed case.
 
 ## 7. Technical Vocabulary
 
