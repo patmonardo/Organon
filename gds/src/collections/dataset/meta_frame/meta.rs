@@ -147,6 +147,14 @@ impl MetaFrame {
         Ok(Self::from_preparation(plan.bind_prepared(essence)?))
     }
 
+    /// Rebind the trial's Features while preserving the source, Form and lineage.
+    pub(super) fn trial_frame(&self, essence: ModelEssence) -> Result<Self, MetaFrameError> {
+        let mut trial = Self::from_essence(essence, self.plan.clone())?;
+        trial.schema = self.schema.clone();
+        trial.lineage = self.lineage.clone();
+        Ok(trial)
+    }
+
     fn from_preparation(prepared: PlanPreparation) -> Self {
         Self {
             essence: prepared.essence,

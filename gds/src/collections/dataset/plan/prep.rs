@@ -154,6 +154,17 @@ pub struct ModelEssence {
 }
 
 impl ModelEssence {
+    /// Recover the proposals before deciding their standing under a new Form or factor.
+    pub(crate) fn judgment_inputs(&self) -> impl Iterator<Item = JudgmentInput> + '_ {
+        self.features.iter().map(|marked| JudgmentInput {
+            feature: marked.feature.clone(),
+            structure: marked.structure.clone(),
+            requirement: marked.requirement,
+            subject: marked.subject,
+            provenance: marked.provenance.clone(),
+        })
+    }
+
     /// Iterate over executable features, i.e. those whose modality is one of
     /// [`Modality::Necessary`] or [`Modality::Contingent`]. Box 2 should
     /// drive its lowering loop from this iterator.
@@ -438,17 +449,7 @@ impl Plan {
         schema: Option<&MeaningSchema>,
         force: SeedForce,
     ) -> Result<ModelEssence, PreparationError> {
-        let marks = essence
-            .features
-            .iter()
-            .map(|marked| JudgmentInput {
-                feature: marked.feature.clone(),
-                structure: marked.structure.clone(),
-                requirement: marked.requirement,
-                subject: marked.subject,
-                provenance: marked.provenance.clone(),
-            })
-            .collect();
+        let marks = essence.judgment_inputs().collect();
         prepare_model_forced(
             essence.spec.clone(),
             essence.seed.clone(),

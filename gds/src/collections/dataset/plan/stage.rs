@@ -18,7 +18,7 @@ use crate::collections::dataset::path::component::Path;
 use crate::collections::dataset::Dataset;
 use std::collections::BTreeSet;
 
-use super::component::{Plan, PlanInference, PlannerError};
+use super::component::{Plan, PlanInference, PlannerError, PlannerResult};
 use super::decision::Admission;
 use super::image::{realize_image, ImageOptions};
 use super::judgment::JudgmentReport;
@@ -108,6 +108,23 @@ impl Plan {
         broken
     }
 
+    /// Resolve admission and lowering against the bound source without collecting rows.
+    pub(crate) fn prepare_stage(
+        &self,
+        essence: &ModelEssence,
+        schema: Option<&MeaningSchema>,
+        appearance: &Dataset,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<PlannerResult, PlannerError> {
+        let input = self.source_lazyframe(appearance, env, mode);
+        let source_node = Node::new(appearance.table().clone());
+        self.plan_stage(essence, schema, &source_node, input, |premise, admitted| {
+            let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
+            Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
+        })
+    }
+
     /// Run the stage under its prepared Model and Form, then return its receipt.
     pub(crate) fn evaluate(
         &self,
@@ -154,13 +171,7 @@ impl Plan {
             .map_err(|ground| SeedReadError { ground, evidence })
         });
 
-        let input = self.source_lazyframe(&appearance, env, mode);
-        let source_node = Node::new(appearance.table().clone());
-        let planned =
-            self.plan_stage(essence, schema, &source_node, input, |premise, admitted| {
-                let judgment = Self::admitted_row_judgment(essence, schema, admitted, premise)?;
-                Ok((judgment.attribute, judgment.sort, judgment.taxonomy))
-            })?;
+        let planned = self.prepare_stage(essence, schema, &appearance, env, mode)?;
         let admission = Admission::from_execution(&planned.execution);
         debug_assert_eq!(planned.admitted.as_slice(), admission.admitted());
         let link = Link::new(planned.execution.lazyframe.clone());

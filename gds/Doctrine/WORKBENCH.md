@@ -50,6 +50,115 @@ The [Shell reference](REFERENCES/shell/analytics-gql.md#query-the-stage-graph)
 gives the supported syntax and source binding. **Model IR** keeps the Form,
 preview and live evidence available for inspection.
 
+## Does the counting rule change every citation count?
+
+Run the [RustScript experiment](../examples/dataset_mf_plan_experiment.rs)
+from the repository root.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo run -p gds --example dataset_mf_plan_experiment
+```
+
+Document `a` cites `b` twice and `c` once. Document `b` cites `c` once. Predict which
+counts will change if we count each cited work only once. The GQL match
+selects citing documents, so `c` contributes as a target. We have no
+measurement for `c` as a citing document.
+
+The [experimental design](../src/collections/dataset/plan/experiment.rs)
+declares the question before either trial runs.
+
+```rust
+let design = ExperimentalDesign::paired(
+    "document", "rule", ["mentions", "works"], ("citations", DataType::UInt32),
+)
+.hold("mentions", DataType::UInt32)
+.hold("works", DataType::UInt32)
+.requiring("Count");
+let study = model.design(design, &env)?;
+```
+
+1. Compare the refusal of `Quantity` with the two admissions in
+   `study.review()`. Both proposals use the same expression. Why does
+   `CitationCount` satisfy `Count`? What can Polars tell us from `UInt32` alone?
+2. Inspect `study.run()`. Both trials begin with the same BaseFrame.
+   Pairing by document gives a change from 3 to 2 for `a` and agreement at
+   1 for `b`. What does that agreement tell us about `b`?
+3. Read the final GQL result. The fitted stage records that `citations`
+   depends on `rule`. The dependency warrants asking about a difference.
+   Only the observations tell us which documents exhibit one.
+
+The [Kernel implementation](../src/collections/dataset/meta_frame/experiment.rs)
+runs in Rust. The Dashboard's additive Model editor has its own bounded
+input language. The [Dataset guide](../src/collections/dataset/README.md#experimental-design)
+describes what the comparison checks and what survives a trial.
+
+## Logic of Experience
+
+**Can lowercasing change recognition for every token and still have zero
+average effect?** Run the [factorial study](../examples/dataset_mf_plan_factorial.rs)
+from the repository root.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo run -p gds --example dataset_mf_plan_factorial
+```
+
+The [Bhāṣya on Kośa II.46](../../reality/src/logos/kosa-logic/02-indriya/VAK_2.46_bhasya.md#L261)
+asks what we must know about a continuum to discern change. Our design
+takes a question from that discussion. **What must we identify again
+to say that something changed?** Here we identify the same token occurrence
+across alternative computations. Trial numbers specify alternatives.
+They carry no claim about temporal succession.
+
+### Design the comparison
+
+Before the first GQL match, specify what counts as a unit, what can vary,
+what must persist and which observation could refute the claim.
+
+```rust
+let design = ExperimentalDesign::factorial("token", ("correct", DataType::Boolean))
+    .factor("lowercase", [false, true])
+    .factor("strip_period", [false, true])
+    .hold("spelling", DataType::String)
+    .hold("expected", DataType::String)
+    .test_invariance("lowercase");
+let matrix = design.matrix(&form)?;
+```
+
+One GQL projection supplies the roster of eligible token IDs. A second
+supplies spelling and expected recognition. Attach the roster with
+`design.population(&roster)?`. If the second query loses an eligible token,
+the Plan refuses the population before Fit. The investigator decides
+which tokens belong on the roster.
+
+Read the matrix and predict the answers for three occurrences. The fruit
+`Apple.` should become `apple`, `Word.` should become `word`, and the
+company `Apple` should remain `Apple`. Inspect the admissions in
+`study.review()` before calling `study.run()?`.
+
+| Trial | Lowercase | Strip period | Fruit | Word | Company | Correct |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Off | Off | No | No | Yes | 1/3 |
+| 1 | On | Off | No | No | No | 0/3 |
+| 2 | Off | On | No | No | Yes | 1/3 |
+| 3 | On | On | Yes | Yes | No | 2/3 |
+
+### Judge the claim
+
+Compare trials 0 and 1. Lowercasing costs one recognition. Compare 2
+and 3. It gains two and costs one. The two changes in accuracy, −1/3
+and +1/3, average to zero. The interaction is half their difference, +1/3.
+
+The claim in `test_invariance` concerns **each occurrence at each fixed
+setting**. The company alone refutes it. Read the six comparisons in
+`evidence.judgments()[0]` to see what happened to the other two tokens.
+Which facts would disappear if we retained only the four accuracy scores?
+
+Finally, the example runs GQL over trial 3. Follow `correct` to
+`candidate` and then to its providers. The graph explains how the
+rules enter the computation. The paired observations show when they
+matter. The [Dataset guide](../src/collections/dataset/README.md#factorial-designs)
+explains which judgments the Kernel can make with incomplete evidence.
+
 ## One document, three Frames
 
 Open [Why is the cat undetermined?](http://127.0.0.1:3000/doctrine/documents)

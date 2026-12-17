@@ -37,6 +37,93 @@ which notes pass the review rule. LogicFrame carries the selected note with its
 Corpus evidence. The example replays the combined Path to reproduce the result.
 [Example source](../../../examples/dataset_bf_path_query.rs)
 
+## Experimental Design
+
+The [citation study](../../../Doctrine/WORKBENCH.md#does-the-counting-rule-change-every-citation-count)
+uses the Kernel to test the conceptual validity of a comparison. In the
+[design of experiments](https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm),
+an investigator chooses a factor to vary and a response to measure. Here
+the intervention changes how a Model counts the same graph evidence.
+The result describes the effect of that rule on this population.
+
+- [Plan](plan/experiment.rs) takes two distinct scalar levels licensed by
+  the Model Form. Each level becomes a required Feature with a mark.
+  The response must depend on the factor through admitted Features.
+  A requested sort needs a compatible declared promise. Numeric values
+  alone cannot establish the meaning of a count.
+- [MetaFrame](meta_frame/experiment.rs) prepares two alternatives over
+  the same source and resolves both output schemas before Fit. Inspect
+  `review()` and `trials()` before choosing `run()`. Use named
+  Features for computation and `project` for column selection. Raw Plan
+  expressions that can replace columns are refused.
+- Fit returns two ordinary materializations. Each retains its own
+  admission, Feature marks and replayable Path. They are siblings.
+  If saving the trials with `FrameFolder::write_stage`, use separate
+  histories. The design and comparison are in-memory results.
+- The comparison BaseFrame has `unit`, `baseline`, `variant` and
+  `changed`. Each input unit needs a unique, non-null string or integer
+  identity. Both trials must retain every unit and every declared
+  control value. Empty populations and missing controls prevent a
+  comparison. Both stages remain inspectable. A null or non-finite
+  response leaves `changed` unknown. Equality uses Polars' exact comparison.
+
+[Executable checks](../../../tests/metaframe_experiment.rs) cover source
+identity, subsumption, refusals, and evidence after Fit.
+
+### Factorial designs
+
+The [Logic of Experience exercise](../../../Doctrine/WORKBENCH.md#logic-of-experience)
+asks how a zero mean effect can coexist with counterexamples. The
+[RustScript study](../../../examples/dataset_mf_plan_factorial.rs) uses a
+full crossing of two rules on three token occurrences.
+
+1. **Specify the question.** `ExperimentalDesign::factorial` names one
+   unit column and one response. Each `factor` takes distinct levels of
+   one kind, drawn from text, integer or Boolean values. Use `hold` for
+   fixed source columns and `requiring` for a semantic response sort.
+   Declare a question with `test_invariance(factor)` before collecting data.
+2. **Inspect the design.** `trial_count()` computes the product of the
+   level counts. `matrix(&form)` checks every joint assignment against
+   the Model Form and returns a BaseFrame. Even individually legal levels
+   can violate an agreement when combined. Trial IDs start at zero.
+   The first factor varies fastest, following
+   [standard order](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm).
+   Preparation is eager and defaults to at most 4,096 trials. Set
+   `trial_limit(n)` on the design to change that bound.
+3. **Bind and review.** Optionally use `population(&roster)` to check
+   the source against independently selected IDs. Otherwise the input
+   defines the population. `model.factorial(design, &env)` checks every
+   trial. Each factor must reach the response through admitted Features.
+   Inspect `review()` and `trials()` before choosing `run()`.
+4. **Examine the evidence.** Fit retains a separate stage for each
+   assignment. Lost units, changed controls, or a broken text promise
+   on the response or an upstream provider prevent comparison. The stages
+   remain available. On success, join `evidence.observations()?` to the
+   matrix on `trial` to recover each observation's factor settings.
+
+The [evidence API](plan/factorial.rs) separates questions specified in
+the design, returned by `judgments()`, from an exploratory
+`invariance(factor)`. Both compare every pair of levels for the same
+unit at each fixed setting of all remaining factors. A factor with *k*
+levels requires *k(k − 1)/2* comparisons per unit and setting.
+
+| Evidence on this population | Judgment |
+| --- | --- |
+| At least one observed difference | `Refuted` |
+| No observed difference and some comparisons unknown | `Undetermined` |
+| Every comparison observed and equal | `Supported` |
+
+For two levels per factor and complete, finite numeric or Boolean
+responses, `effects()` computes every main effect and interaction using
+[Yates’ algorithm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35i.htm).
+The first level receives sign −1 and the second +1. For each term,
+multiply the signs of its factors and subtract the negative group's mean
+from the positive group's mean. Each unit has equal weight. Boolean
+responses count as 0 or 1. These estimates describe the observed
+population. Generalization, significance and the choice of a subsequent
+experiment remain open. [Factorial tests](../../../tests/metaframe_factorial.rs)
+include a known three-factor interaction and a mixed-level study.
+
 ## Oculus
 
 Call the level you need with an [OculusHandle](oculus.rs). Both direct calls
