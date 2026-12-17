@@ -5,6 +5,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use super::analytics::Level;
+use super::sml::{self, PreparedModel};
 use super::{OculusPipeline, ShellCall, ShellComponent, ShellPlan};
 use crate::collections::dataset::core::graph::{DagError, Graph};
 use crate::projection::eval::algorithm::ExecutionMode;
@@ -122,6 +124,7 @@ pub struct PipelineGraph {
     dependencies: Graph<usize>,
     order: Vec<usize>,
     pub(super) oculus: Option<Arc<OculusPipeline>>,
+    pub(super) models: BTreeMap<usize, Arc<PreparedModel>>,
 }
 
 impl PipelineGraph {
@@ -129,20 +132,64 @@ impl PipelineGraph {
         plan: &ShellPlan,
         oculus: Option<Arc<OculusPipeline>>,
     ) -> Result<Self, PipelineGraphError> {
-        // Reject malformed queries at preview time without reading graph rows.
-        for call in plan.calls() {
-            if let Some(spec) = call.component().graph_workflow() {
-                (spec.prepare)(call.config()).map_err(|message| PipelineGraphError::Workflow {
-                    component: spec.name,
-                    message,
-                })?;
+        // Resolve host bindings and the types of edges before the job reads any rows.
+        let mut nodes = Vec::with_capacity(plan.calls().len());
+        let mut produced = BTreeMap::new();
+        let mut required = Vec::new();
+        let mut models = BTreeMap::new();
+        for (index, call) in plan.calls().iter().enumerate() {
+            let component = call.component();
+            let invalid = |message| PipelineGraphError::Workflow {
+                component: component.name(),
+                message,
+            };
+            let frame = if let Some(model) = PreparedModel::prepare(call).map_err(invalid)? {
+                let input = model.input().map(|id| (id, Level::BaseFrame));
+                models.insert(index, Arc::new(model));
+                Some((sml::OUTPUT, input, Level::MetaFrame))
+            } else {
+                OculusPipeline::analysis_for(call, oculus.as_deref())
+                    .map_err(invalid)?
+                    .map(|(id, analysis)| (id, analysis.input(), analysis.output()))
+            };
+            if let Some((id, input, output)) = frame {
+                let mut inputs = Vec::new();
+                if let Some((input, level)) = input {
+                    required.push((component.name(), input, level));
+                    inputs.push(PipelineObject::DatasetArtifact(input.into()));
+                }
+                produced.insert(id, output);
+                nodes.push(PipelineNode {
+                    component,
+                    inputs,
+                    output: Some(PipelineObject::DatasetArtifact(id.into())),
+                });
+            } else {
+                let mut node = PipelineNode::from_call(call, oculus.as_deref());
+                if let Some(spec) = component.graph_workflow() {
+                    let workflow = (spec.prepare)(call.config()).map_err(invalid)?;
+                    produced.insert(spec.output, Level::BaseFrame);
+                    if let Some(input) = workflow.meta_input() {
+                        required.push((component.name(), input, Level::MetaFrame));
+                        node.inputs.push(PipelineObject::DatasetArtifact(input.into()));
+                    }
+                }
+                nodes.push(node);
             }
         }
-        let nodes: Vec<_> = plan
-            .calls()
-            .iter()
-            .map(|call| PipelineNode::from_call(call, oculus.as_deref()))
-            .collect();
+        for (component, id, expected) in required {
+            let existing = oculus
+                .as_ref()
+                .and_then(|p| p.dataset.artifact(id))
+                .and_then(|artifact| artifact.frame())
+                .map(Level::of);
+            if produced.get(id).copied().or(existing) != Some(expected) {
+                return Err(PipelineGraphError::Workflow {
+                    component,
+                    message: format!("expected {expected:?} artifact {id:?}"),
+                });
+            }
+        }
         let mut producers = BTreeMap::new();
         let mut dependencies = Graph::new();
         for (index, node) in nodes.iter().enumerate() {
@@ -183,8 +230,14 @@ impl PipelineGraph {
             nodes,
             dependencies,
             order,
+            models,
             oculus,
         })
+    }
+
+    /// Only one declarative Model can produce the named SML stage per job.
+    pub fn model_review(&self) -> Option<&serde_json::Value> {
+        self.models.values().find_map(|model| model.review())
     }
 
     pub fn nodes(&self) -> &[PipelineNode] {

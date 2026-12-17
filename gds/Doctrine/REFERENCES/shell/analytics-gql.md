@@ -59,6 +59,42 @@ The [recording](../../../fixtures/collections/shell/shell_oculus_gql.json)
 contains five matches. ID 0 occurs three times. IDs 1 and 2 occur once each.
 An absent link type returns zero matches. An unknown field fails preparation.
 
+## Query the stage graph
+
+The [Designer](http://127.0.0.1:3000/doctrine?view=designer) schedules
+`shell.analytics.sml`, `shell.analytics.gql`, then `form.return`. Supply
+the [Model proposal](../../DATASET/model.json) under `analytics.sml.model`
+and use these settings for `analytics.gql` in the same Form.
+
+```json
+{
+  "source": "metaframe.sml.stage",
+  "query": "MATCH (a:Feature)-[:DEPENDS_ON]->(b:Feature) WHERE a.status <> 'admitted' RETURN a.name, a.status, b.name, b.status"
+}
+```
+
+The stage accepts a single node or up to three outgoing links, one
+optional string comparison with `=` or `<>`, and one to eight distinct
+properties. Use a fresh variable per binding. Double a single quote inside
+a string. Preview checks names and returns the vocabulary. The Kernel
+limits the text to 4096 bytes. The receipt preserves nulls and the first
+100 rows across all projected columns, with the total row count and a
+truncation flag. A refused Feature can still appear in the graph.
+
+The live stage exposes one `DEPENDS_ON` link per column read from
+another Feature. Use the link itself to find a mismatch.
+
+```gql
+MATCH (reader:Feature)-[r:DEPENDS_ON]->(provider:Feature)
+WHERE r.typing = 'ill-typed'
+RETURN reader.name, r.column, r.requires, r.provides, provider.name, reader.status
+```
+
+The reader requires a sort and the provider promises one. A missing
+declaration appears as null. The Kernel reports `untyped` when it cannot
+compare the two declarations. A well-typed link says the promise meets
+the requirement. The Plan can still refuse either endpoint.
+
 ## From Form to evidence
 
 1. AppFrame prepares the selected graph. GraphFrame parses the pattern and
@@ -67,7 +103,11 @@ An absent link type returns zero matches. An unknown field fails preparation.
 2. During the job the Shell binds the checked query to the current graph.
    The GQL plugin projects topology into Node and Link tables.
    BaseFrame evaluates the pattern with Polars.
-3. The native Dataset carries the complete `baseframe.gql.matches` table.
+3. The native Dataset carries the complete `baseframe.gql.matches` BaseFrame
+   and its table. In the [live measurement study](http://127.0.0.1:3000/analytics/gql?model=measure),
+   `analytics.sml` uses that BaseFrame in the same job. A Rust host can
+   also pass the result to a prepared Plan by name.
+   See [Shell Analytics over native Objects](../../../doc/OCULUS-CONTROL-FLOW.md#shell-analytics-over-native-objects).
    The Form returns its judgment and a receipt with the column, total count,
    at most 100 values and a truncation flag. The limit bounds the response.
    Projection and collection still use memory proportional to the graph

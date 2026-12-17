@@ -490,6 +490,30 @@
     ]
   },
   {
+    "name": "analytics.sml",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "analytics.hol",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
+    "name": "analytics.inspect",
+    "kind": "pipeline",
+    "intension": "analytic",
+    "modes": [
+      "stream"
+    ]
+  },
+  {
     "name": "analytics.validate",
     "kind": "pipeline",
     "intension": "analytic",

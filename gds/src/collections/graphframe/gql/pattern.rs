@@ -98,10 +98,7 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// Parse `MATCH (a:A)-[:TYPE]->(b)-->(c) RETURN c.name`.
-/// Unsupported forms and trailing input are rejected; execution is separate.
-pub fn parse_match(input: &str) -> Result<MatchQuery, GqlParseError> {
-    let mut p = Parser { input, offset: 0 };
+fn path(p: &mut Parser<'_>) -> Result<(NodePattern, Vec<LinkPattern>), GqlParseError> {
     p.keyword("MATCH")?;
     let start = p.node()?;
     let mut links = Vec::new();
@@ -129,6 +126,79 @@ pub fn parse_match(input: &str) -> Result<MatchQuery, GqlParseError> {
             target,
         });
     }
+    Ok((start, links))
+}
+
+pub(crate) struct Selection {
+    pub start: NodePattern,
+    pub links: Vec<LinkPattern>,
+    pub predicate: Option<(Property, bool, String)>,
+    pub fields: Vec<Property>,
+}
+
+/// Bounded MATCH for a stage graph. Keep the original topology grammar
+/// independent. Only a quoted string literal can appear on the right.
+pub(crate) fn parse_selection(input: &str) -> Result<Selection, GqlParseError> {
+    let mut p = Parser { input, offset: 0 };
+    let (start, links) = path(&mut p)?;
+    let property = |p: &mut Parser<'_>| -> Result<_, GqlParseError> {
+        let variable = p.ident()?;
+        p.expect(".")?;
+        Ok(Property::new(variable, p.ident()?))
+    };
+    let next = p.ident()?;
+    let predicate = if next.eq_ignore_ascii_case("WHERE") {
+        let field = property(&mut p)?;
+        let equal = if p.take("<>") {
+            false
+        } else {
+            p.expect("=")?;
+            true
+        };
+        p.expect("'")?;
+        let mut value = String::new();
+        loop {
+            let len = p
+                .rest()
+                .find('\'')
+                .ok_or_else(|| p.error("unterminated string"))?;
+            value.push_str(&p.rest()[..len]);
+            p.offset += len + 1;
+            if !p.rest().starts_with('\'') {
+                break;
+            }
+            p.offset += 1;
+            value.push('\'');
+        }
+        p.keyword("RETURN")?;
+        Some((field, equal, value))
+    } else if next.eq_ignore_ascii_case("RETURN") {
+        None
+    } else {
+        return Err(p.error("expected WHERE or RETURN"));
+    };
+    let mut fields = vec![property(&mut p)?];
+    while p.take(",") {
+        fields.push(property(&mut p)?);
+    }
+    p.take(";");
+    p.whitespace();
+    if !p.rest().is_empty() {
+        return Err(p.error("unsupported trailing input"));
+    }
+    Ok(Selection {
+        start,
+        links,
+        predicate,
+        fields,
+    })
+}
+
+/// Parse `MATCH (a:A)-[:TYPE]->(b)-->(c) RETURN c.name`.
+/// Unsupported forms and trailing input are rejected; execution is separate.
+pub fn parse_match(input: &str) -> Result<MatchQuery, GqlParseError> {
+    let mut p = Parser { input, offset: 0 };
+    let (start, links) = path(&mut p)?;
     if links.is_empty() {
         return Err(p.error("expected a directed Link pattern"));
     }

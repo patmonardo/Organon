@@ -95,6 +95,81 @@ impl MetaFrameMaterialization {
         StageInspection { stage: self }
     }
 
+    /// A live stage has the executable Feature definitions. Unlike the saved
+    /// DAG (one edge per pair), it can identify each column read from a
+    /// provider. Keep the marks and their typing independent of admission.
+    pub fn typed_stage_sources(
+        &self,
+    ) -> Result<
+        crate::collections::dataset::base_frame::graph_source::GraphSources,
+        crate::collections::dataset::core::frame::FrameError,
+    > {
+        use crate::collections::dataframe::{
+            col, lit,
+            pl::{DataType, NULL},
+            GDSDataFrame,
+        };
+        use crate::collections::dataset::{
+            base_frame::graph_source::{GraphSources, LinkSource},
+            core::table::Table,
+        };
+        let graph = self.stage_sources()?;
+        let model = self.meta_frame();
+        let edges = model.typed_dependencies();
+        let marks: std::collections::BTreeMap<_, _> = model
+            .dependencies()
+            .labels()
+            .iter()
+            .zip(&model.essence().features)
+            .map(|(label, feature)| (label.as_str(), feature.structure.as_ref()))
+            .collect();
+        let sort = |feature: &str, column: &str| {
+            model.schema()?.sort_said_of(*marks.get(feature)?, column)
+        };
+        let dependencies = Table::new("metaframe")
+            .text("id", (0..edges.len()).map(|i| format!("dependency:{i}")))
+            .text(
+                "source",
+                edges.iter().map(|e| format!("feature:{}", e.link.feature)),
+            )
+            .text("kind", edges.iter().map(|_| "DEPENDS_ON"))
+            .text(
+                "target",
+                edges.iter().map(|e| format!("feature:{}", e.link.provider)),
+            )
+            .text("column", edges.iter().map(|e| e.link.column.clone()))
+            .opt_text(
+                "requires",
+                edges
+                    .iter()
+                    .map(|e| sort(&e.link.feature, &e.link.column))
+                    .collect(),
+            )
+            .opt_text(
+                "provides",
+                edges
+                    .iter()
+                    .map(|e| sort(&e.link.provider, &e.link.column))
+                    .collect(),
+            )
+            .text("typing", edges.iter().map(|e| e.typing.as_str()))
+            .build()?;
+        let others = graph
+            .links
+            .scan()
+            .filter(col("kind").neq(lit("DEPENDS_ON")));
+        let links = GDSDataFrame::new(others.collect()?)
+            .with_columns(
+                &["column", "requires", "provides", "typing"]
+                    .map(|field| lit(NULL).cast(DataType::String).alias(field)),
+            )?
+            .vstack(&dependencies)?;
+        Ok(GraphSources::new(
+            graph.nodes,
+            LinkSource::from_lazy(links.lazy())?,
+        ))
+    }
+
     /// Graph view of this materialized stage and its Model, Features and Plan.
     pub fn stage_sources(
         &self,

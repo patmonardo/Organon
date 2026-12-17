@@ -1,11 +1,12 @@
-//! A Shell call selects a host-bound workflow or a built-in graph query.
-//! Both return an Oculus receipt. Native plugins and payloads stay in the Kernel.
+//! A Shell call selects a native Frame analysis, a plugin workflow or a graph query.
+//! Native Objects stay in the Kernel. The Shell reports the outcome of each call.
 
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
-use super::ShellCall;
+use super::sml::PreparedModel;
+use super::{FrameAnalysis, ShellCall};
 use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptJudgment};
 use crate::collections::dataset::core::{DatasetOrb, DatasetPluginOperation, DatasetPluginRequest};
 use crate::collections::dataset::oculus::OculusHandle;
@@ -14,11 +15,21 @@ use crate::types::graph_store::DefaultGraphStore;
 
 #[derive(Clone)]
 pub struct OculusPipeline {
-    dataset: DatasetOrb,
+    pub(super) dataset: DatasetOrb,
+    analyses: BTreeMap<String, FrameAnalysis>,
     workflows: BTreeMap<String, ConceptEnvelope>,
 }
 
 pub(super) enum OculusCall<'a> {
+    Model {
+        initial: Option<&'a DatasetOrb>,
+        model: std::sync::Arc<PreparedModel>,
+    },
+    Analysis {
+        initial: &'a DatasetOrb,
+        id: &'a str,
+        analysis: &'a FrameAnalysis,
+    },
     Bound {
         initial: &'a DatasetOrb,
         envelope: &'a ConceptEnvelope,
@@ -45,7 +56,56 @@ impl OculusPipeline {
                 return Err(format!("duplicate Analytics workflow {id:?}"));
             }
         }
-        Ok(Self { dataset, workflows })
+        Ok(Self {
+            dataset,
+            workflows,
+            analyses: BTreeMap::new(),
+        })
+    }
+
+    /// Bind an analysis under its output name. No execution or writes occur here.
+    pub fn with_analysis(
+        mut self,
+        id: impl Into<String>,
+        analysis: FrameAnalysis,
+    ) -> Result<Self, String> {
+        let id = id.into();
+        if id.trim().is_empty()
+            || self.dataset.artifact(&id).is_some()
+            || self.analyses.contains_key(&id)
+        {
+            return Err(format!("empty or occupied Analytics output {id:?}"));
+        }
+        self.analyses.insert(id, analysis);
+        Ok(self)
+    }
+
+    pub(super) fn has_analyses(&self) -> bool {
+        !self.analyses.is_empty()
+    }
+
+    pub(super) fn analysis_for<'a>(
+        call: &ShellCall,
+        pipeline: Option<&'a Self>,
+    ) -> Result<Option<(&'a str, &'a FrameAnalysis)>, String> {
+        let name = call.component().canonical_name();
+        let bound_query = name == "analytics.gql" && call.config().contains_key("analysis");
+        if !call.component().requires_analysis() && !bound_query {
+            return Ok(None);
+        }
+        let key = call
+            .config()
+            .get("analysis")
+            .and_then(Value::as_str)
+            .filter(|_| call.config().len() == 1)
+            .ok_or("expected only an analysis ID")?;
+        let (id, analysis) = pipeline
+            .and_then(|p| p.analyses.get_key_value(key))
+            .ok_or_else(|| format!("unbound Analytics operation {key:?}"))?;
+        if name != analysis.component() {
+            return Err(format!("analysis {id:?} requires {}", analysis.component()));
+        }
+        Ok(Some((id, analysis)))
     }
 
     pub(super) fn request_for(&self, call: &ShellCall) -> Option<&DatasetPluginRequest> {
@@ -98,7 +158,26 @@ impl<'a> OculusCall<'a> {
         call: &ShellCall,
         operation: DatasetPluginOperation,
         pipeline: Option<&'a OculusPipeline>,
+        compiled: Option<&std::sync::Arc<PreparedModel>>,
     ) -> Result<Self, String> {
+        let model = match compiled {
+            Some(model) => Some(model.clone()),
+            None => PreparedModel::prepare(call)?.map(std::sync::Arc::new),
+        };
+        if let Some(model) = model {
+            return Ok(Self::Model {
+                initial: pipeline.map(|p| &p.dataset),
+                model,
+            });
+        }
+        if let Some((id, analysis)) = OculusPipeline::analysis_for(call, pipeline)? {
+            let initial = &pipeline.ok_or("no Analytics pipeline bound")?.dataset;
+            return Ok(Self::Analysis {
+                initial,
+                id,
+                analysis,
+            });
+        }
         if let Some(spec) = call.component().graph_workflow() {
             return Ok(Self::Graph {
                 initial: pipeline.map(|p| &p.dataset),
@@ -116,6 +195,19 @@ impl<'a> OculusCall<'a> {
         graph: &DefaultGraphStore,
     ) -> Result<Value, String> {
         let envelope = match self {
+            Self::Model { initial, model } => {
+                if world.is_none() {
+                    *world = initial.cloned();
+                }
+                return model.run(world);
+            }
+            Self::Analysis {
+                initial,
+                id,
+                analysis,
+            } => {
+                return analysis.run(id, world.get_or_insert_with(|| (*initial).clone()));
+            }
             Self::Bound { initial, envelope } => {
                 world.get_or_insert_with(|| (*initial).clone());
                 (*envelope).clone()

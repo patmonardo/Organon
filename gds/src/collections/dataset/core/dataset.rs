@@ -19,7 +19,9 @@ use crate::collections::dataframe::selectors::Selector;
 use crate::collections::dataframe::table::TableBuilder;
 use crate::collections::dataframe::GDSFrameError;
 use crate::collections::dataframe::{GDSDataFrame, GDSLazyFrame};
-use crate::collections::dataset::core::artifact::{DatasetArtifactKind, DatasetArtifactProfile};
+use crate::collections::dataset::core::artifact::{
+    DatasetArtifactKind, DatasetArtifactProfile, FrameObject,
+};
 use crate::collections::dataset::core::plugin::{
     DatasetLanguagePlugin, DatasetPluginError, DatasetPluginErrorClass, DatasetPluginRegistry,
     DatasetPluginRequest, DatasetPluginResponse, DatasetPluginValidationReport,
@@ -40,6 +42,7 @@ pub struct DatasetFrameArtifact {
     table: GDSDataFrame,
     profile: DatasetArtifactProfile,
     persistent_snapshot: Option<PersistentPolarsFrame>,
+    frame: Option<FrameObject>,
 }
 
 impl DatasetFrameArtifact {
@@ -53,7 +56,12 @@ impl DatasetFrameArtifact {
             table,
             profile,
             persistent_snapshot: None,
+            frame: None,
         }
+    }
+
+    pub fn frame(&self) -> Option<&FrameObject> {
+        self.frame.as_ref()
     }
 
     pub fn artifact_id(&self) -> &str {
@@ -169,6 +177,29 @@ impl DatasetOrb {
 
     pub fn artifact(&self, artifact_id: &str) -> Option<&DatasetFrameArtifact> {
         self.artifacts.get(artifact_id)
+    }
+
+    /// Bind a native input or publish a result without replacing an existing artifact.
+    pub fn insert_frame(
+        &mut self,
+        id: impl Into<String>,
+        frame: FrameObject,
+    ) -> Result<(), DatasetPluginError> {
+        let id = id.into();
+        if self.artifacts.contains_key(&id) {
+            return Err(DatasetPluginError::new(
+                DatasetPluginErrorClass::ArtifactConflict,
+                format!("output artifact {id} already exists"),
+            ));
+        }
+        let mut artifact = DatasetFrameArtifact::new(
+            id.clone(),
+            frame.table().clone(),
+            DatasetArtifactProfile::default(),
+        );
+        artifact.frame = Some(frame);
+        self.artifacts.insert(id, artifact);
+        Ok(())
     }
 
     pub fn insert_artifact(
@@ -295,11 +326,15 @@ impl DatasetOrb {
         }
 
         for artifact in &response.artifacts {
-            self.insert_artifact(
-                artifact.artifact_id.clone(),
-                artifact.table.clone(),
-                artifact.profile.clone(),
-            );
+            if let Some(frame) = &artifact.frame {
+                self.insert_frame(artifact.artifact_id.clone(), frame.clone())?;
+            } else {
+                self.insert_artifact(
+                    artifact.artifact_id.clone(),
+                    artifact.table.clone(),
+                    artifact.profile.clone(),
+                );
+            }
         }
 
         Ok(response)

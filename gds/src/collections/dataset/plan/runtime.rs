@@ -4,7 +4,7 @@ use crate::collections::dataframe::GDSExpr as Expr;
 
 use crate::collections::dataframe::GDSFrameError;
 use crate::collections::dataset::lab::protocol::dataop::DatasetDataOpExpr;
-use crate::collections::dataset::{Dataset, DatasetSplit};
+use crate::collections::dataset::{BaseFrame, Dataset, DatasetSplit};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EvalMode {
@@ -30,7 +30,7 @@ pub enum PlanError {
 
 #[derive(Debug, Clone)]
 pub struct PlanEnv {
-    datasets: BTreeMap<String, Dataset>,
+    datasets: BTreeMap<String, (Dataset, Option<BaseFrame>)>,
     preview_rows: usize,
 }
 
@@ -54,12 +54,23 @@ impl PlanEnv {
     }
 
     pub fn bind_dataset(mut self, name: impl Into<String>, ds: Dataset) -> Self {
-        self.datasets.insert(name.into(), ds);
+        self.datasets.insert(name.into(), (ds, None));
+        self
+    }
+
+    /// Resolve a Plan variable to a query result while preserving its execution Path.
+    pub fn bind_base(mut self, name: impl Into<String>, base: BaseFrame) -> Self {
+        let dataset = Dataset::new(base.dataframe().clone());
+        self.datasets.insert(name.into(), (dataset, Some(base)));
         self
     }
 
     pub fn get_dataset(&self, name: &str) -> Option<&Dataset> {
-        self.datasets.get(name)
+        self.datasets.get(name).map(|(dataset, _)| dataset)
+    }
+
+    pub(super) fn get_base(&self, name: &str) -> Option<&BaseFrame> {
+        self.datasets.get(name)?.1.as_ref()
     }
 
     pub fn preview_rows(&self) -> usize {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { MetaFrameStudies } from './metaframe-studies';
 import { ArrowRightIcon, CommandLineIcon } from '@heroicons/react/24/outline';
 import { PipelineDiagram } from './shell-pipelines';
 import type { analyticsGuides } from '@model/analytics';
@@ -32,6 +33,7 @@ export function AnalyticsView({ guides, children }: { guides: typeof analyticsGu
         </Link>
       ))}
     </section>
+    <MetaFrameStudies />
     <Link href="/doctrine/documents" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-5 py-4 text-sm font-medium text-amber-950 hover:bg-amber-100">
       <span>Why is the cat undetermined? Follow a document through all three Frames.</span>
       <ArrowRightIcon className="size-5 shrink-0" />

@@ -484,7 +484,7 @@ impl GraphFramePlan {
                 }
                 GraphFrameExpr::Procedure(_) => {
                     let component = scheduled.next().expect("one node per Shell call");
-                    if component.graph_workflow().is_some() {
+                    if component.requires_analysis() || component.graph_workflow().is_some() {
                         format!("graphframe.shell.{component}")
                     } else {
                         format!("graphframe.procedure.{component}")

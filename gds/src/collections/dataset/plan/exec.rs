@@ -40,7 +40,8 @@
 //!   mark is lowered to a `GDSLazyFrame::filter` predicate so the runtime plan
 //!   actually enforces the essence the model committed to. Only scalar
 //!   top-level mark entries (`Text` / `Number` / `Bool`) targeting columns
-//!   present in the lazy schema are lowered; structural mark entries
+//!   present in the lazy schema are lowered. Licensed sort names on numeric
+//!   columns stay on the dependency. Structural mark entries
 //!   (`Struct` / `List` / `Variable` / reentrances) are left untouched and
 //!   stay symbolic in the receipt.
 //! - **Contingent** features are admitted by the Plan without any
@@ -72,7 +73,7 @@ use super::Plan;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
+use crate::collections::dataset::model::appropriateness::{EdgeTyping, Meaning, MeaningSchema};
 use crate::collections::dataset::plan::dependency::{feature_labels, FeatureDependencies};
 use crate::collections::dataset::plan::prep::{
     PreparedFeature, Modality, ModelEssence, PreparationStep,
@@ -245,7 +246,7 @@ pub fn execute_marked_in(
     ) {
         Ok(lowered) => {
             let next = match (&marked.structure, modality) {
-                (Some(m), Modality::Necessary) => enforce_necessary_mark(lowered, m),
+                (Some(m), Modality::Necessary) => enforce_mark_in(lowered, m, schema),
                 _ => lowered,
             };
             (next, true, applied_action, None)
@@ -470,6 +471,14 @@ fn skipped_for(marked: &PreparedFeature, action: ExecutionAction, ground: String
 /// returns `lf` unchanged so Box 2 stays total. The downstream
 /// `.collect()` will surface the original error.
 pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFrame {
+    enforce_mark_in(lf, mark, None)
+}
+
+fn enforce_mark_in(
+    lf: GDSLazyFrame,
+    mark: &FeatStruct,
+    form: Option<&MeaningSchema>,
+) -> GDSLazyFrame {
     let dict = match mark {
         FeatStruct::Dict(d) => d,
         // Non-dict marks have no top-level column mapping to enforce.
@@ -483,7 +492,19 @@ pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFra
 
     let mut current = lf;
     for (key, value) in dict {
-        if !schema.contains(key.as_str()) {
+        let Some(dtype) = schema.get(key.as_str()) else {
+            continue;
+        };
+        // A licensed sort on a numeric column types the dependency. Its
+        // name is never a numeric row value. Preserve scalar predicates
+        // and string-valued tags, including their ordinary equality checks.
+        if dtype.is_numeric()
+            && matches!(value, FeatValue::Text(_))
+            && matches!(
+                form.and_then(|f| f.entries().get(key)),
+                Some(Meaning::Sort(_))
+            )
+        {
             continue;
         }
         let predicate = match value {

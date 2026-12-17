@@ -1,9 +1,13 @@
 import { z } from 'zod';
+import { FeatureProposal } from '@organon/model/sdsl/analytics-sml';
 
 const name = z.enum(['double', 'quad', 'plus', 'report']);
 export type FeatureName = z.infer<typeof name>;
+export const FeatureConflict = name.nullable();
 const run = z.object({
-  conflict: name.nullable(),
+  conflict: FeatureConflict,
+  proposal: FeatureProposal,
+  blockedBy: z.partialRecord(name, name),
   downstream: z.array(name),
   admitted: z.array(name),
   refusals: z.array(z.object({
@@ -16,34 +20,29 @@ const run = z.object({
 
 export type FeatureRun = z.infer<typeof run>;
 
-// Check the five recorded fits as one experiment. Only Rust computes
-// dependencies, decides admission and evaluates the Feature expressions.
+// These checks protect selection and the integrity of repeated records.
+// The Rust study verifies the Plan and the live Shell independently fits each proposal.
 export const FeatureStudy = z.object({
   seed: z.string().min(1), conflictingMark: z.string().min(1),
   authored: z.array(name).length(4), order: z.array(name).length(4),
-  links: z.array(z.object({ provider: name, feature: name, column: name })).length(3),
+  links: z.array(z.object({ provider: name, feature: name, column: name })),
   cases: z.array(run).length(5),
-}).refine(({ authored, order, links, cases }) => {
-  if (new Set(authored).size !== 4 || new Set(order).size !== 4 ||
-      new Set(cases.map(c => c.conflict)).size !== 5) return false;
-  const edges = new Set(links.map(l => l.provider + '/' + l.feature));
-  if (!['double/quad', 'quad/report', 'plus/report'].every(edge => edges.has(edge)) ||
-      links.some(l => l.provider !== l.column || order.indexOf(l.provider) >= order.indexOf(l.feature))) return false;
-  const baseline = cases.find(c => c.conflict === null)!;
-  if (baseline.columns[0].values.join() !== '1,2,3') return false;
-  return cases.every(({ conflict, admitted, downstream, refusals, columns }) => {
-    const blocked = refusals.map(r => r.feature);
-    const results = columns.map(c => c.name);
-    return admitted.length + blocked.length === 4 && new Set([...admitted, ...blocked]).size === 4 &&
-      (conflict === null ? !blocked.length : blocked.includes(conflict)) &&
-      refusals.every(r => (r.feature === conflict) === (r.reason === 'contradicts-essence')) &&
-      downstream.length === blocked.length - Number(conflict !== null) &&
-      new Set(downstream).size === downstream.length && downstream.every(f => f !== conflict && blocked.includes(f)) &&
-      links.every(l => !blocked.includes(l.provider) || blocked.includes(l.feature)) &&
-      results.join() === ['value', ...order.filter(f => admitted.includes(f))].join() &&
-      columns.every(c => c.values.join() === baseline.columns.find(b => b.name === c.name)?.values.join());
+}).refine(({ authored, order, cases }) => {
+  if (new Set(authored).size !== authored.length || new Set(order).size !== order.length ||
+      new Set(cases.map(c => c.conflict)).size !== cases.length) return false;
+  const values = new Map<string, number[]>();
+  return cases.every(({ proposal, downstream, blockedBy, columns }) => {
+    if (proposal.features.length !== authored.length || proposal.features.some((f, i) => f.name !== authored[i]) ||
+        columns[0].name !== 'value' || columns[0].values.join() !== proposal.values.join() ||
+        new Set(downstream).size !== downstream.length ||
+        downstream.length !== Object.keys(blockedBy).length || downstream.some(n => !blockedBy[n])) return false;
+    return columns.every(c => {
+      const previous = values.get(c.name);
+      values.set(c.name, c.values);
+      return !previous || previous.every((v, i) => v === c.values[i]);
+    });
   });
-}, 'The dependency graph, predicted impact, refusal grounds and surviving columns must agree.');
+}, 'Expected complete Feature selections and consistent copies of each recorded column.');
 export type FeatureStudy = z.infer<typeof FeatureStudy>;
 
 export function featureCase(study: FeatureStudy, key: string) {

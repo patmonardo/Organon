@@ -11,7 +11,9 @@ use std::fmt;
 use std::sync::Arc;
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::core::artifact::{DatasetArtifactKind, DatasetArtifactProfile};
+use crate::collections::dataset::core::artifact::{
+    DatasetArtifactKind, DatasetArtifactProfile, FrameObject,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DatasetPluginErrorClass {
@@ -299,6 +301,7 @@ pub struct DatasetPluginArtifact {
     pub artifact_id: String,
     pub table: GDSDataFrame,
     pub profile: DatasetArtifactProfile,
+    pub(crate) frame: Option<FrameObject>,
 }
 
 impl DatasetPluginArtifact {
@@ -311,6 +314,17 @@ impl DatasetPluginArtifact {
             artifact_id: artifact_id.into(),
             table,
             profile,
+            frame: None,
+        }
+    }
+
+    /// Keep the native result alongside its ordinary table projection.
+    pub fn from_frame(artifact_id: impl Into<String>, frame: FrameObject) -> Self {
+        Self {
+            artifact_id: artifact_id.into(),
+            table: frame.table().clone(),
+            profile: DatasetArtifactProfile::default(),
+            frame: Some(frame),
         }
     }
 }

@@ -6,6 +6,7 @@
 //! Pattern payloads are shared with BaseFrame's internal `gql_ir` module.
 
 mod pattern;
+pub(crate) use pattern::parse_selection;
 
 pub use pattern::{
     parse_match, Direction, GqlParseError, LinkPattern, MatchQuery, NodePattern, Property,

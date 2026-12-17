@@ -314,6 +314,7 @@ impl MetaFrame {
         });
         Ok(MetaFrameMaterialization {
             meta_frame: self.clone(),
+            source_fingerprint: stage.source_fingerprint,
             appearance: stage.appearance,
             mode,
             history,
@@ -357,6 +358,8 @@ pub struct StageRecord {
 /// neither side is discarded.
 #[derive(Debug, Clone)]
 pub struct MetaFrameMaterialization {
+    /// Full Plan input, even when the appearance was limited by Preview.
+    pub(crate) source_fingerprint: String,
     meta_frame: MetaFrame,
     appearance: Dataset,
     mode: EvalMode,

@@ -8,6 +8,7 @@
 //! body, while Dataset expands the same moments through framework metadata and
 //! ProgramFeatures.
 
+mod analytics;
 mod component;
 mod core;
 mod evaluator;
@@ -20,10 +21,13 @@ mod plan;
 mod program;
 mod schema;
 mod script;
+mod sml;
+pub(crate) use sml::OUTPUT as SML_OUTPUT;
 pub mod workbench;
 
 pub use crate::dsl::*;
 
+pub use analytics::FrameAnalysis;
 pub use component::{ShellComponent, ShellComponentKind};
 pub use core::{
     GdsShell, ShellCapabilityBand, ShellCapabilityMap, ShellCapabilityState, ShellCorpusError,

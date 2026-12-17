@@ -1,0 +1,11 @@
+{
+  "kind": "features",
+  "values": [1, 2, 3],
+  "schema": { "units": ["count", "seconds"], "sorts": ["Quantity", "Count", "CitationCount"] },
+  "features": [
+    { "name": "references", "left": "citations", "right": 2, "unit": "count", "provides": "Count", "requires": "Count" },
+    { "name": "citations", "left": "value", "right": 1, "unit": "count", "provides": "CitationCount" },
+    { "name": "notes", "left": "value", "right": 3, "unit": "count", "provides": "Count" },
+    { "name": "total", "left": "references", "right": "notes", "unit": "count", "provides": "Count", "requires": "Count" }
+  ]
+}

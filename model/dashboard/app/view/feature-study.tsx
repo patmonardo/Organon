@@ -1,5 +1,6 @@
 'use client';
 
+import { FeatureCheck } from './sml';
 import { useState } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
@@ -9,10 +10,10 @@ import type { lesson as exemplar, exercise as reading } from '@model/feature-stu
 
 // The positions are layout. The recording supplies the arrows and their states.
 const nodes = {
-  double: { x: 75, y: 64, formula: 'value × 2' },
-  quad: { x: 270, y: 64, formula: 'double × 2' },
-  plus: { x: 75, y: 228, formula: 'value + 1' },
-  report: { x: 465, y: 146, formula: 'quad + plus' },
+  double: { x: 75, y: 64 },
+  quad: { x: 270, y: 64 },
+  plus: { x: 75, y: 228 },
+  report: { x: 465, y: 146 },
 };
 
 function Network({ study, run, row, change }: {
@@ -37,7 +38,9 @@ function Network({ study, run, row, change }: {
       })}
     </svg>
     {study.order.map(feature => {
-      const { x, y, formula } = nodes[feature];
+      const { x, y } = nodes[feature];
+      const { left, right } = run.proposal.features.find(f => f.name === feature)!;
+      const formula = left === right ? left + ' × 2' : left + ' + ' + right;
       const conflict = feature === run.conflict;
       const active = run.admitted.includes(feature);
       return <button type="button" key={feature} onClick={() => change(feature)}
@@ -93,12 +96,12 @@ function Grounds({ study, run }: { study: FeatureStudy; run: FeatureRun }) {
       {study.order.map(feature => {
         const refusal = run.refusals.find(r => r.feature === feature);
         const providers = study.links.filter(l => l.feature === feature);
-        const missing = providers.find(l => !run.admitted.includes(l.provider));
+        const missing = run.blockedBy[feature];
         return <li key={feature} className="flex flex-wrap items-baseline justify-between gap-1.5">
           <code className="font-semibold">{feature}</code>
           <span className={clsx('rounded-md px-2 py-1 text-xs font-medium',
             !refusal ? 'bg-teal-50 text-teal-800' : missing ? 'bg-amber-50 text-amber-900' : 'bg-rose-50 text-rose-900')}>
-            {missing ? 'Needs ' + missing.column : refusal ? 'Conflicting unit' :
+            {missing ? 'Needs ' + missing : refusal ? 'Conflicting unit' :
               'Reads ' + (providers.map(l => l.column).join(' and ') || 'value')}
           </span>
         </li>;
@@ -112,7 +115,8 @@ function Grounds({ study, run }: { study: FeatureStudy; run: FeatureRun }) {
   </section>;
 }
 
-export function FeatureInvestigation({ study, lesson, exercise }: {
+export function FeatureInvestigation({ study, lesson, exercise, graphName }: {
+  graphName?: string;
   study: FeatureStudy; lesson: typeof exemplar; exercise: typeof reading;
 }) {
   const [key, choose] = useState('double');
@@ -124,13 +128,15 @@ export function FeatureInvestigation({ study, lesson, exercise }: {
       <Link href="/doctrine" className="inline-flex items-center gap-2 hover:underline">
         <ArrowLeftIcon className="size-4" />Doctrine
       </Link>
+      <Link href="/doctrine?view=model" className="hover:underline">Build a Model →</Link>
+      {graphName && <Link href="/analytics/gql?study=features" className="hover:underline">Query the Feature graph →</Link>}
       <a href={'/doctrine/features/context?conflict=' + key + '&input=' + row.value} className="inline-flex items-center gap-2 hover:underline">
         <CodeBracketIcon className="size-5" />Agent evidence
       </a>
     </header>
     <div className="grid items-center gap-4 rounded-2xl bg-[#101d36] p-4 text-white sm:p-7 xl:grid-cols-[.82fr_1.18fr]">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">MetaFrame · Exemplar 038</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">MetaFrame · Exemplar 038 · Recording</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{exercise.question}</h1>
         <p className="mt-3 text-sm leading-6 text-slate-200">Each Feature should produce a count. Select one to mark it in seconds instead. Follow the arrows from each column to the Feature that reads it.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -147,6 +153,8 @@ export function FeatureInvestigation({ study, lesson, exercise }: {
         <Network study={study} run={run} row={row} change={choose} />
       </div>
     </div>
+    {graphName ? <FeatureCheck graphName={graphName} key={key} recorded={run} study={study} /> :
+      <p className="text-sm text-slate-600">Start <code>pnpm --filter dashboard-v4 workbench</code> to compare this recording with a live MetaFrame.</p>}
     <div className="grid gap-4 lg:grid-cols-2">
       <Grounds study={study} run={run} />
       <Output run={run} selected={index} inspect={inspect} />

@@ -32,6 +32,41 @@
   ],
   "cases": [
     {
+      "proposal": {
+        "kind": "features",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "features": [
+          {
+            "name": "quad",
+            "left": "double",
+            "right": "double",
+            "unit": "count"
+          },
+          {
+            "name": "plus",
+            "left": "value",
+            "right": 1,
+            "unit": "count"
+          },
+          {
+            "name": "double",
+            "left": "value",
+            "right": "value",
+            "unit": "count"
+          },
+          {
+            "name": "report",
+            "left": "quad",
+            "right": "plus",
+            "unit": "count"
+          }
+        ]
+      },
+      "blockedBy": {},
       "conflict": null,
       "downstream": [],
       "admitted": [
@@ -85,6 +120,43 @@
       ]
     },
     {
+      "proposal": {
+        "kind": "features",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "features": [
+          {
+            "name": "quad",
+            "left": "double",
+            "right": "double",
+            "unit": "seconds"
+          },
+          {
+            "name": "plus",
+            "left": "value",
+            "right": 1,
+            "unit": "count"
+          },
+          {
+            "name": "double",
+            "left": "value",
+            "right": "value",
+            "unit": "count"
+          },
+          {
+            "name": "report",
+            "left": "quad",
+            "right": "plus",
+            "unit": "count"
+          }
+        ]
+      },
+      "blockedBy": {
+        "report": "quad"
+      },
       "conflict": "quad",
       "downstream": [
         "report"
@@ -133,6 +205,43 @@
       ]
     },
     {
+      "proposal": {
+        "kind": "features",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "features": [
+          {
+            "name": "quad",
+            "left": "double",
+            "right": "double",
+            "unit": "count"
+          },
+          {
+            "name": "plus",
+            "left": "value",
+            "right": 1,
+            "unit": "seconds"
+          },
+          {
+            "name": "double",
+            "left": "value",
+            "right": "value",
+            "unit": "count"
+          },
+          {
+            "name": "report",
+            "left": "quad",
+            "right": "plus",
+            "unit": "count"
+          }
+        ]
+      },
+      "blockedBy": {
+        "report": "plus"
+      },
       "conflict": "plus",
       "downstream": [
         "report"
@@ -181,6 +290,44 @@
       ]
     },
     {
+      "proposal": {
+        "kind": "features",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "features": [
+          {
+            "name": "quad",
+            "left": "double",
+            "right": "double",
+            "unit": "count"
+          },
+          {
+            "name": "plus",
+            "left": "value",
+            "right": 1,
+            "unit": "count"
+          },
+          {
+            "name": "double",
+            "left": "value",
+            "right": "value",
+            "unit": "seconds"
+          },
+          {
+            "name": "report",
+            "left": "quad",
+            "right": "plus",
+            "unit": "count"
+          }
+        ]
+      },
+      "blockedBy": {
+        "quad": "double",
+        "report": "quad"
+      },
       "conflict": "double",
       "downstream": [
         "quad",
@@ -226,6 +373,41 @@
       ]
     },
     {
+      "proposal": {
+        "kind": "features",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "features": [
+          {
+            "name": "quad",
+            "left": "double",
+            "right": "double",
+            "unit": "count"
+          },
+          {
+            "name": "plus",
+            "left": "value",
+            "right": 1,
+            "unit": "count"
+          },
+          {
+            "name": "double",
+            "left": "value",
+            "right": "value",
+            "unit": "count"
+          },
+          {
+            "name": "report",
+            "left": "quad",
+            "right": "plus",
+            "unit": "seconds"
+          }
+        ]
+      },
+      "blockedBy": {},
       "conflict": "report",
       "downstream": [],
       "admitted": [

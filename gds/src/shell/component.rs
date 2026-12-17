@@ -2,7 +2,7 @@
 //!
 //! An algorithm Component is an entry of Eval/Algorithm's catalog; its name
 //! and modes are the spec's own. Pipeline Components name GML or Analytics
-//! operations. The bound Oculus plugin determines which operations it supports.
+//! operations. Analytics can select a native Frame, a graph query or a plugin.
 
 use std::fmt;
 
@@ -50,6 +50,9 @@ static PIPELINES: &[ShellComponent] = &[
     ),
     ShellComponent::pipeline("link_prediction.train", &[ExecutionMode::Train]),
     ShellComponent::pipeline("link_prediction.predict", &[ExecutionMode::Stream]),
+    ShellComponent::oculus("analytics.sml", DatasetPluginOperation::Execute),
+    ShellComponent::oculus("analytics.hol", DatasetPluginOperation::Execute),
+    ShellComponent::oculus("analytics.inspect", DatasetPluginOperation::Execute),
     ShellComponent::oculus("analytics.validate", DatasetPluginOperation::Validate),
     ShellComponent::oculus("analytics.compile", DatasetPluginOperation::Compile),
     ShellComponent::oculus("analytics.execute", DatasetPluginOperation::Execute),
@@ -91,6 +94,13 @@ impl ShellComponent {
             }
             ShellComponentKind::Pipeline => Some(PipelineIntension::Synthetic),
         }
+    }
+
+    pub(crate) fn requires_analysis(self) -> bool {
+        matches!(
+            self.name,
+            "analytics.sml" | "analytics.hol" | "analytics.inspect"
+        )
     }
 
     pub(crate) fn graph_workflow(self) -> Option<&'static GraphWorkflow> {

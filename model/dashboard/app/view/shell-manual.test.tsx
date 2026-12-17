@@ -25,6 +25,20 @@ it('shows the calls and settings behind a pipeline, including the handoff', () =
   expect(screen.getByText(/Return class probabilities/)).toBeTruthy();
 });
 
+it('names the Shell operation HOL and keeps Logic in the LogicFrame', () => {
+  render(<ShellManualView manual={shellManual} initial="analytics.hol" />);
+  expect(screen.getByRole('heading', { name: 'analytics.hol' })).toBeTruthy();
+  expect(shellManual.components.find(c => c.name === 'analytics.hol')?.operator).toBe('shell.analytics.hol');
+  expect(screen.getByText(/LogicFrame reports which modules Logic/)).toBeTruthy();
+});
+
+it('offers both SML inputs under one Shell component', () => {
+  render(<ShellManualView manual={shellManual} initial="analytics.sml" />);
+  expect(screen.getByRole('heading', { name: 'analytics.sml' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Build a Model/ }).getAttribute('href')).toBe('/doctrine?view=model');
+  expect(screen.getByRole('link', { name: /Measure a GQL result/ }).getAttribute('href')).toBe('/analytics/gql?model=measure');
+});
+
 it('distinguishes registry entries from examples and filters by purpose or family', () => {
   render(<ShellManualView manual={shellManual} initial="oculus.execute" />);
   expect(screen.getByRole('heading', { name: 'analytics.execute' })).toBeTruthy();

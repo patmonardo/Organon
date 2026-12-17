@@ -38,11 +38,11 @@ export class GraphWorkbench {
     return graphs.entries;
   }
 
-  protected async prepareExample() {
-    const graph = { graphName: sampleName };
+  protected async prepareExample(graphName: string = sampleName, snapshot = referrals) {
+    const graph = { graphName };
     const found = await this.call({ ...graph, facade: 'graph_store_catalog', op: 'graphExists' }, true);
     if (!z.object({ exists: z.boolean() }).parse(found).exists) {
-      const put = { ...graph, facade: 'graph_store', op: 'put', snapshot: referrals };
+      const put = { ...graph, facade: 'graph_store', op: 'put', snapshot };
       await this.call(put, true);
     }
   }

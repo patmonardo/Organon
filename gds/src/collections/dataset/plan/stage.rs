@@ -45,6 +45,7 @@ pub struct BrokenPromise {
 /// its appearance and history; it does not reinterpret admission or inference.
 pub(crate) struct PlannedStage {
     pub appearance: Dataset,
+    pub source_fingerprint: String,
     pub beginning: String,
     pub end: String,
     pub admission: Admission,
@@ -118,8 +119,8 @@ impl Plan {
     ) -> Result<PlannedStage, PlannerError> {
         // Bind to the full source before cutting a Preview from it.
         let source = self.source_dataset(env, EvalMode::Fit)?;
+        let actual = source.table().fingerprint();
         if let Some(expected) = expected_source {
-            let actual = source.table().fingerprint();
             if actual != expected {
                 return Err(PlannerError::SourceMismatch {
                     expected: expected.to_owned(),
@@ -132,7 +133,10 @@ impl Plan {
             EvalMode::Preview => source.head(env.preview_rows()),
             EvalMode::Fit => source,
         };
-        let beginning = appearance.table().fingerprint();
+        let beginning = match mode {
+            EvalMode::Fit => actual.clone(),
+            EvalMode::Preview => appearance.table().fingerprint(),
+        };
         let evidence = Evidence {
             preview: mode == EvalMode::Preview,
             rows_checked: appearance.row_count(),
@@ -177,6 +181,7 @@ impl Plan {
 
         Ok(PlannedStage {
             appearance,
+            source_fingerprint: actual,
             beginning,
             end,
             admission,

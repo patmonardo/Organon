@@ -34,33 +34,73 @@ fn adds(name: &str, expr: gds::collections::dataframe::GDSExpr) -> Feature {
     Feature::additive(name, expr)
 }
 
-const COUNT: &str = "[unit='count']";
-const SECONDS: &str = "[unit='seconds']";
+const COUNT: &str = "count";
+const SECONDS: &str = "seconds";
+
+fn mark(unit: &str) -> String {
+    format!("[unit='{unit}']")
+}
 
 fn numbers() -> Dataset {
     Dataset::new(tbl_def!((value: i64 => [1, 2, 3])).expect("table"))
 }
 
-// Keep the computation fixed. Change just one proposed mark against the seed.
-fn chain(conflict: Option<&str>) -> Result<MetaFrame, Box<dyn std::error::Error>> {
-    let propose = |name: &str, expr| {
-        let mark = if Some(name) == conflict {
+// A single declaration supplies both the native experiment and the input
+// for a fresh Shell run. The recording keeps proposals separate from decisions.
+#[derive(serde::Serialize)]
+#[serde(untagged)]
+enum Operand {
+    Column(&'static str),
+    Constant(i32),
+}
+
+#[derive(serde::Serialize)]
+struct Addition {
+    name: &'static str,
+    left: &'static str,
+    right: Operand,
+    unit: &'static str,
+}
+
+fn proposals(conflict: Option<&str>) -> [Addition; 4] {
+    use Operand::{Column, Constant};
+    let add = |name, left, right| Addition {
+        name,
+        left,
+        right,
+        unit: if Some(name) == conflict {
             SECONDS
         } else {
             COUNT
-        };
-        JudgmentInput::required(adds(name, expr), parse_featstruct(mark).expect("mark"))
+        },
     };
+    [
+        // Written before its provider. The Plan has to put double first.
+        add("quad", "double", Column("double")),
+        add("plus", "value", Constant(1)),
+        add("double", "value", Column("value")),
+        add("report", "quad", Column("plus")),
+    ]
+}
+
+fn chain(conflict: Option<&str>) -> Result<MetaFrame, Box<dyn std::error::Error>> {
+    let features = proposals(conflict)
+        .into_iter()
+        .map(|p| {
+            let right = match p.right {
+                Operand::Column(name) => col(name),
+                Operand::Constant(n) => lit(i64::from(n)),
+            };
+            JudgmentInput::required(
+                adds(p.name, col(p.left) + right),
+                parse_featstruct(&mark(p.unit)).expect("mark"),
+            )
+        })
+        .collect();
     Ok(MetaFrame::build(
         spec("model:chain"),
-        Some(parse_featstruct(COUNT).expect("seed")),
-        vec![
-            // Written before its provider. The Plan has to put double first.
-            propose("quad", col("double") * lit(2_i64)),
-            propose("plus", col("value") + lit(1_i64)),
-            propose("double", col("value") * lit(2_i64)),
-            propose("report", col("quad") + col("plus")),
-        ],
+        Some(parse_featstruct(&mark(COUNT)).expect("seed")),
+        features,
         Plan::from_dataset(numbers()),
     )?)
 }

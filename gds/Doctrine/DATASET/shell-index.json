@@ -47,6 +47,9 @@
   "node_regression.predict": "Predict numeric values for nodes with a trained model.",
   "link_prediction.train": "Train a model to recognize likely links.",
   "link_prediction.predict": "Score candidate links with a trained model.",
+  "analytics.sml": "Build and check a Feature Model on a Dataset or a GQL projection. A Rust host can also bind a prepared MetaFrame.",
+  "analytics.hol": "Check a MetaFrame result against its Corpus and judge the supplied Language.",
+  "analytics.inspect": "Query the stage graph of a named LogicFrame without advancing it.",
   "analytics.validate": "Check a bound Dataset request with its plugin.",
   "analytics.compile": "Ask the bound plugin to compile a Dataset workflow.",
   "analytics.materialize": "Ask the bound plugin to materialize a Dataset artifact."

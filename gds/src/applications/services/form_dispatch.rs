@@ -63,7 +63,7 @@ fn preview_form(frame: &crate::form::AppFrame<'_>, graph_name: &str) -> Value {
             .iter()
             .map(|stage| stage.pipeline().to_string())
             .collect();
-        serde_json::json!({
+        let mut task = serde_json::json!({
             "graphName": graph_name,
             "nodeCount": intent.store().node_count(),
             "relationshipCount": intent.store().relationship_count(),
@@ -71,7 +71,11 @@ fn preview_form(frame: &crate::form::AppFrame<'_>, graph_name: &str) -> Value {
             "stages": stages,
             "outputs": task.return_contract().outputs(),
             "gdsl": super::task_monitor::component_plan(&intent.component_plan()),
-        })
+        });
+        if let Some(review) = intent.pipeline_graph().model_review() {
+            task["modelReview"] = review.clone();
+        }
+        task
     });
     serde_json::json!({
         "version": 1,

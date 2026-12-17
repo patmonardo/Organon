@@ -1,5 +1,55 @@
 # Doctrine Workbench
 
+## Build a live MetaFrame
+
+Open the [Model builder](http://127.0.0.1:3000/doctrine?view=model) with
+the [local Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe).
+The [starting Model](DATASET/model.json) supplies only the proposal.
+Choose **Analyze Model**. Why must `citations` precede `references` in the
+Plan when the reader appears first in the editor?
+
+Choose **Run Model**. Change what `citations` provides to `Quantity`.
+Analyze and run again. Inspect the ground for refusing `references`,
+then the ground for refusing `total`. Why does `notes` survive?
+
+Restore `CitationCount`, change the unit of `citations` to `seconds`
+and remove `seconds` from **Licensed units**. Analyze the change. Compare
+the judgment of the mark under each schema with the dependency judgment
+from the previous run. Reset the example to clear the comparison.
+
+## Query a fitted Model
+
+Open the [GQL designer](http://127.0.0.1:3000/doctrine?view=designer).
+Use **Preview query** to check the pattern and load the labels, links and
+fields. **Fit & query** fits the current draft and queries that stage.
+A successful job can tell you precisely why a Feature was refused.
+
+1. **Dependencies** follows `DEPENDS_ON` from reader to provider. Compare
+   the three rows with the Plan's arrows from provider to reader. Remove
+   the status fields to see just the underlying relation.
+2. **Two hops** follows `total → references → citations`. Run it, choose
+   **Pin for comparison**, then select `citations` in the table. Change
+   **Provides** to `Quantity`. Return to the Designer and preview and run
+   the same query. The three names persist. The Plan admits `citations`,
+   refuses `references` on the type of its input and refuses `total` for
+   the loss of its provider.
+3. **Typed links** keeps the same revision. Inspect the requirement,
+   promise and typing of each dependency alongside the decisions at
+   both ends. The link from `total` to `references` is well typed.
+   Why is `total` still refused? Select `ill-typed` to isolate the
+   upstream mismatch. Clear the filter, then clear **Provides** on
+   `citations`. What does the new `untyped` result actually warrant?
+4. Restore `Quantity`. **Plan decisions** asks about marks judged
+   necessary. Change the filter to `b.status <> 'admitted'`. Compare the two grounds. Select
+   a status in the result to make it the next filter.
+5. **Model & Plan** starts at the stage. Remove the last hop and follow
+   `CONSIDERS` from the Plan. Add `c.modality` and `c.status`. Which
+   distinction would disappear if we kept only the returned columns?
+
+The [Shell reference](REFERENCES/shell/analytics-gql.md#query-the-stage-graph)
+gives the supported syntax and source binding. **Model IR** keeps the Form,
+preview and live evidence available for inspection.
+
 ## One document, three Frames
 
 Open [Why is the cat undetermined?](http://127.0.0.1:3000/doctrine/documents)
@@ -35,6 +85,14 @@ can you still compute in each case?
 branches. The [Agent evidence](http://127.0.0.1:3000/doctrine/features/context?conflict=double&input=2)
 identifies the same input, provider links, available values and recorded
 refusals. Use `conflict=none` to inspect the original result.
+
+With the [live Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe),
+select **Preview Model** and **Run Model**. The Shell gives MetaFrame the
+input values and the four proposed Features. It derives the dependencies
+again. **Query the Feature graph** asks BaseFrame about the recorded
+dependencies. Each `PROVIDES` link runs from provider to consumer.
+Two links end at `report`. Refuse `double` and trace the missing
+column through `quad` to `report`. The other branch still produces `plus`.
 
 ## Three LogicFrame studies
 
@@ -155,7 +213,7 @@ Run the examples to check their graph, model and plugin bindings.
 
 ## The BaseFrame collection
 
-Open [Doctrine](http://127.0.0.1:3000/doctrine) in the [Organon Dashboard](../../model/dashboard/README.md).
+Open the [recorded library](http://127.0.0.1:3000/doctrine?view=library) in the [Organon Dashboard](../../model/dashboard/README.md).
 Start with **Test a verb** in [Exemplar 036](EXEMPLARS/dataset/036-sentence-scope.md).
 Choose **fly** and switch between the two sentences. The same verb remains
 possible for the shared subject. Only one sentence has a direct link to it.

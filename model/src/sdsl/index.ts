@@ -30,6 +30,7 @@ export * from './form-reflection';
 export * from './form-preview';
 export * from './shell-component';
 export * from './analytics-gql';
+export * from './analytics-sml';
 export * from './task-context';
 export * from './form-model';
 export * from './form-view';

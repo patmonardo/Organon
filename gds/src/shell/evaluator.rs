@@ -175,12 +175,13 @@ impl ShellEvaluator {
 
     /// Check a call's configuration without running it.
     pub fn check(&self, call: &ShellCall) -> Result<(), ShellError> {
-        Self::prepare(call, self.oculus.as_deref()).map(|_| ())
+        Self::prepare(call, self.oculus.as_deref(), None).map(|_| ())
     }
 
     fn prepare<'a>(
         call: &ShellCall,
         oculus: Option<&'a OculusPipeline>,
+        model: Option<&Arc<super::sml::PreparedModel>>,
     ) -> Result<Option<OculusCall<'a>>, ShellError> {
         let component = call.component();
         let configuration = |message: String| ShellError::Configuration {
@@ -188,7 +189,7 @@ impl ShellEvaluator {
             message,
         };
         if let Some(operation) = component.oculus_operation() {
-            return OculusCall::prepare(call, operation, oculus)
+            return OculusCall::prepare(call, operation, oculus, model)
                 .map(Some)
                 .map_err(configuration);
         }
@@ -219,6 +220,25 @@ impl ShellEvaluator {
         context: Option<&TaskExecutionContext<'_>>,
         pipeline: Option<&PipelineGraph>,
     ) -> Result<ShellRun, ShellError> {
+        // Direct Shell runs use the same named Frame dependencies as TaskD jobs.
+        let compiled;
+        let pipeline = if pipeline.is_none()
+            && (self.oculus.as_ref().is_some_and(|p| p.has_analyses())
+                || plan
+                    .calls()
+                    .iter()
+                    .any(|call| call.component().requires_analysis()))
+        {
+            compiled = PipelineGraph::compile(plan, self.oculus.clone()).map_err(|e| {
+                ShellError::Configuration {
+                    component: "analytics",
+                    message: e.to_string(),
+                }
+            })?;
+            Some(&compiled)
+        } else {
+            pipeline
+        };
         let calls = plan.calls();
         let oculus = pipeline
             .and_then(|p| p.oculus.as_deref())
@@ -237,7 +257,7 @@ impl ShellEvaluator {
 
         let mut prepared = Vec::with_capacity(calls.len());
         for (index, call) in calls.iter().enumerate() {
-            match Self::prepare(call, oculus) {
+            match Self::prepare(call, oculus, pipeline.and_then(|p| p.models.get(&index))) {
                 Ok(binding) => prepared.push(binding),
                 Err(error) => {
                     // The Form pairs outcomes with operators in plan order,
@@ -290,7 +310,10 @@ impl ShellEvaluator {
                         index,
                         TaskCallOutcome::Completed,
                         if call.component().oculus_operation().is_some() {
-                            output["judgment"].as_str().map(|j| format!("Analytics {j}"))
+                            output["judgment"]
+                                .as_str()
+                                .or_else(|| output["frame"].as_str())
+                                .map(|j| format!("Analytics {j}"))
                         } else {
                             describe(&output, successor.is_some())
                         },

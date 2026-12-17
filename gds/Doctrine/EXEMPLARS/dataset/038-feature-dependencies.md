@@ -45,7 +45,15 @@ The [recording helper](../../../examples/support/feature_recording.rs)
 asks the dependency graph which Features are downstream before each fit.
 After execution it compares that prediction, including the chosen Feature,
 with the actual refusal set. The [recording](../../../fixtures/collections/dataset/metaframe/dataset_mf_feature_dag.json)
-also keeps the returned columns and the ground of each refusal.
+keeps the input proposal, the returned columns, the missing providers
+and the ground of each refusal.
+
+In the live Workbench choose **Preview Model** and open **Model IR**.
+The Form supplies the values, additions and marks from the selected
+proposal. The expected order and refusal grounds stay in the recording.
+Choose **Run Model** to compare those observations with a fresh fit.
+For example, the Shell receives `quad` before `double` and must work out
+which one to evaluate first.
 
 The diagram draws the flow of columns from provider to reader. The
 [Plan](../../../src/collections/dataset/plan/dependency.rs) stores a

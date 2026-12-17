@@ -593,15 +593,18 @@ impl Plan {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> GDSLazyFrame {
-        match &self.source {
-            PlanSource::Base(base) => {
-                let lazy = base.plan().lazy();
-                match mode {
-                    EvalMode::Fit => lazy,
-                    EvalMode::Preview => lazy.head(Some(env.preview_rows())),
-                }
-            }
-            _ => source.lazy(),
+        let base = match &self.source {
+            PlanSource::Base(base) => Some(base),
+            PlanSource::Var(name) => env.get_base(name),
+            PlanSource::Value(_) => None,
+        };
+        let Some(base) = base else {
+            return source.lazy();
+        };
+        let lazy = base.plan().lazy();
+        match mode {
+            EvalMode::Fit => lazy,
+            EvalMode::Preview => lazy.head(Some(env.preview_rows())),
         }
     }
 

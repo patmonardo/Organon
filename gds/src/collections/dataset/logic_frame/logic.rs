@@ -598,13 +598,42 @@ impl LogicFrame<BaseFrame, MetaFrame> {
                 }
                 other => LogicFrameError::MetaFrame(other),
             })?;
+        Self::assemble(corpus, layers, language, formulas, beginning, materialization)
+    }
+
+    /// Take up an already executed stage without running its Plan a second time.
+    /// Compare the full input, even when the two previews would be identical.
+    pub fn from_materialization(
+        corpus: Corpus,
+        stage: MetaFrameMaterialization,
+        language: Language,
+    ) -> Result<Self, LogicFrameError> {
+        let expected = corpus.source_fingerprint();
+        if expected != stage.source_fingerprint {
+            return Err(LogicFrameError::SourceMismatch {
+                corpus: expected,
+                plan: stage.source_fingerprint,
+            });
+        }
+        let beginning = CorpusSelection::of(&corpus)?.fingerprint();
+        Self::assemble(corpus, Vec::new(), language.into_modules(), Vec::new(), beginning, stage)
+    }
+
+    fn assemble(
+        corpus: Corpus,
+        layers: Vec<LayerForm>,
+        language: Vec<LanguageModule>,
+        formulas: Vec<Formula>,
+        beginning: String,
+        materialization: MetaFrameMaterialization,
+    ) -> Result<Self, LogicFrameError> {
         let history = materialization.history().to_vec();
         let corpus = corpus.follow_appearance(materialization.appearance())?;
         let language = Language::from_modules(language);
         let admission = Logic::evaluate(&corpus, &language)?;
         Ok(Self {
             // The appearance member of the Dyad is the Base: the Dataset is the client around it.
-            dyad: Dyad::new(materialization.base(), meta_frame),
+            dyad: Dyad::new(materialization.base(), materialization.meta_frame().clone()),
             realized: Some(materialization),
             history,
             corpus,

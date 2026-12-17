@@ -160,9 +160,11 @@ export function DoctrineWorkbench({ collection, initial }: { collection: Doctrin
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Doctrine</h1>
-        <p className="mt-1 text-sm text-slate-600">Explore the evidence behind a question. Each study uses a recorded result.</p>
+        <p className="mt-1 text-sm text-slate-600">Read the recorded studies and check Feature judgments in the live Kernel.</p>
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm text-blue-700">
+        <Link href="/doctrine?view=model" className="font-medium hover:underline">Open Model builder →</Link>
+        <Link href="/doctrine/features" className="font-medium hover:underline">Check Feature judgments →</Link>
         <a href="#collection" className="font-medium hover:underline">Browse collection</a>
         <Link href="/doctrine/shell?component=wcc#referral-plans" className="inline-flex items-center gap-1.5 hover:underline">
           Why does WCC wait? <ArrowRightIcon className="size-4" />

@@ -106,7 +106,7 @@ Without a connection, the page displays labeled recordings and disables executio
 
 ## Doctrine and Workbench
 
-Choose **Why does WCC wait?** in Doctrine or open **Doctrine** in Automation.
+Choose **Why does WCC wait?** in the recorded library or open **Doctrine** in Automation.
 Switch PageRank between `mutate` and `stream` and watch WCC’s prerequisites.
 The [lesson](../../gds/Doctrine/REFERENCES/shell/referral-plans.md) uses
 two recorded AppFrame previews. Switching between them leaves the editor and
@@ -115,7 +115,7 @@ same requests and compiled plans under `referralStudy`.
 
 Open [Shell](http://127.0.0.1:3000/doctrine/shell) to search
 Components by task, name, Form operator or mode. Try `shell.analytics` to
-see the five Analytics entries, or `algo.bfs` to compare breadth-first and
+see the Analytics entries, or `algo.bfs` to compare breadth-first and
 depth-first search. Copy the [Form operator](../../gds/Doctrine/WORKBENCH.md#component-names-and-form-operators)
 and use the adjacent Component name as the `opInputs` key.
 Choose a pipeline, then select a step to read its settings. The [terminal commands](../../gds/Doctrine/WORKBENCH.md#shell-manual)
@@ -124,7 +124,7 @@ pipeline in [Automation](http://127.0.0.1:3000/automation?pipeline=referrals) wi
 Use [Forms](http://127.0.0.1:3000/forms) to inspect a recorded program, its plan and the return judgment.
 For a single Direct Compute call, open [Algorithms](http://127.0.0.1:3000/algorithms).
 
-Open [Doctrine](http://127.0.0.1:3000/doctrine) and switch between **Count Links**
+Open the [recorded library](http://127.0.0.1:3000/doctrine?view=library) and switch between **Count Links**
 and **Count Tokens**. Two analyses of “runs” share a single Token. The three
 illustrated studies below let you track a row across batches, inspect an
 empty batch and explore the recorded query over Doctrine itself. All four
@@ -166,6 +166,48 @@ then **Run query** starts a job. Editing the query clears the preview.
 Without the Application Server the page shows a recorded run.
 See the [Analytics GQL manual](../../gds/Doctrine/REFERENCES/shell/analytics-gql.md)
 for the supported one-hop patterns and the 100-value receipt limit.
+
+### Shell Analytics and the live MetaFrame
+
+Start `pnpm --filter dashboard-v4 workbench` at the repository root.
+On a local Dashboard configured with the Application Server token,
+[Doctrine](http://127.0.0.1:3000/doctrine) opens the **Model builder**.
+Offline it opens the [recorded library](http://127.0.0.1:3000/doctrine?view=library).
+Existing links to individual examples still open their recordings.
+
+* [Build a Model](http://127.0.0.1:3000/doctrine?view=model).
+  Select **Analyze Model** to see the authored marks, their grounds,
+  dependencies and Plan order. **Run Model** starts a job and shows
+  the columns it produced. Try changing the sort that `citations` provides
+  to `Quantity`. Analyze again and inspect the link to `references`.
+  The editor retains the last fitted schema until reset or navigation.
+  Each change clears the displayed evidence. **Model IR** includes
+  the Form, the Kernel preview and, after Fit, the live Agent context.
+  [Shell → analytics.sml](http://127.0.0.1:3000/doctrine/shell?component=analytics.sml)
+  also links to this editor.
+
+* [Query a fitted Model](http://127.0.0.1:3000/doctrine?view=designer).
+  Start with **Two hops**, select **Preview query**, then **Fit & query**.
+  Pin that result, follow a Feature back to the editor and run the same
+  query after a revision. Each job queries its own native SML stage.
+  The [five exercises](../../gds/Doctrine/WORKBENCH.md#query-a-fitted-model)
+  explore dependencies, decisions, refusal grounds and the governing Model.
+* [Measure a GQL result](http://127.0.0.1:3000/analytics/gql?model=measure).
+  Preview and run the query with both units allowed. Keep the query fixed
+  and allow only bytes. Compare the admitted column and the refusal ground.
+  The MetaFrame receives every match, even when the receipt stops at 100 rows.
+  Choose **BaseFrame only** to run the query independently.
+* [Check Doctrine 038](http://127.0.0.1:3000/doctrine/features).
+  Select **double**, then **Preview Model** and **Run Model**. The diagram
+  follows the recording. The live panel compares the independent Kernel
+  result with it. **Model IR** contains the submitted Form, AppFrame plan
+  and live Agent context. **Inspect job** opens the TaskDaemon ledger.
+  [Query the Feature graph](http://127.0.0.1:3000/analytics/gql?study=features)
+  follows the recorded provider links in the same study graph.
+
+A successful job can return refused Features. See the
+[Shell Model contract](../../gds/doc/OCULUS-CONTROL-FLOW.md#workbench-models)
+for the difference between the schema check and the execution outcome.
 
 ### Doctrine studies
 

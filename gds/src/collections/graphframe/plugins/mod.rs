@@ -1,6 +1,7 @@
 //! GraphFrame plugins.
 
 mod gql;
+pub(crate) use gql::{stage::vocabulary as stage_vocabulary, OUTPUT as GQL_OUTPUT};
 pub mod graph_feature_grammar;
 
 pub use graph_feature_grammar::*;
@@ -18,6 +19,11 @@ pub(crate) struct GraphWorkflow {
 }
 
 pub(crate) trait PreparedWorkflow {
+    /// The caller must supply a native MetaFrame artifact in this same run.
+    fn meta_input(&self) -> Option<&'static str> {
+        None
+    }
+
     fn bind(
         &self,
         store: &DefaultGraphStore,

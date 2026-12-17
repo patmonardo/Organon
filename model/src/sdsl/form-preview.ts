@@ -1,6 +1,7 @@
 import type { FormEvalCall, KernelPort } from '@organon/logic/dist/absolute/core/kernel-port.js';
 import { z } from 'zod';
 import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
+import { ModelReviewSchema } from './analytics-sml';
 import { ComponentPlanSchema } from './task-snapshot';
 
 const count = z.number().int().nonnegative();
@@ -31,6 +32,7 @@ export const FormPreviewSchema = z.object({
     stages: z.array(name).min(1),
     outputs: z.array(name),
     gdsl: ComponentPlanSchema,
+    modelReview: ModelReviewSchema.optional(),
   }).nullable(),
 }).refine(({ graph, task }) => !task || graph === undefined || (
   graph !== null && graph.name === task.graphName && graph.nodes === task.nodeCount &&

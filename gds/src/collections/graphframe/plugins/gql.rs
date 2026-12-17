@@ -1,20 +1,23 @@
 //! A read-only Oculus workflow over the graph selected for a Shell call.
 //! Preparation checks only the query. Projection and collection happen in the task.
+pub(super) mod stage;
 use super::{GraphWorkflow, PreparedWorkflow};
+use crate::collections::dataset::base_frame::{gql_ir::AstNode, graph_source::GraphSources};
+use crate::shell::SML_OUTPUT;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::{kg::KnowledgeGraph, BaseFrame};
 use crate::collections::dataset::core::{
-    bus::ConceptEnvelope, DatasetArtifactKind, DatasetArtifactProfile, DatasetConcept,
-    DatasetEmpiricalConcept, DatasetLanguagePlugin, DatasetOrb, DatasetPluginArtifact,
-    DatasetPluginCapabilities, DatasetPluginError, DatasetPluginErrorClass, DatasetPluginOperation,
-    DatasetPluginPayload, DatasetPluginRequest, DatasetPluginResponse,
-    DatasetPluginValidationReport, DatasetPluginValidationRequest, DatasetRationalConcept,
+    bus::ConceptEnvelope, DatasetArtifactKind, DatasetConcept, DatasetEmpiricalConcept,
+    DatasetLanguagePlugin, DatasetOrb, DatasetPluginArtifact, DatasetPluginCapabilities,
+    DatasetPluginError, DatasetPluginErrorClass, DatasetPluginOperation, DatasetPluginPayload,
+    DatasetPluginRequest, DatasetPluginResponse, DatasetPluginValidationReport,
+    DatasetPluginValidationRequest, DatasetRationalConcept, FrameObject,
 };
 use crate::collections::dataset::oculus::OculusHandle;
-use crate::collections::graphframe::gql::{parse_match, MatchQuery};
+use crate::collections::graphframe::gql::parse_match;
 use crate::types::graph::MappedNodeId;
 use crate::types::graph_store::{DefaultGraphStore, GraphStore};
 
@@ -25,16 +28,41 @@ pub(super) const WORKFLOW_SPEC: GraphWorkflow = GraphWorkflow {
         let text = settings
             .get("query")
             .and_then(Value::as_str)
-            .filter(|_| settings.len() == 1)
-            .ok_or("analytics.gql requires only a query string")?;
-        Ok(Box::new(GqlQuery::parse(text)?))
+            .ok_or("analytics.gql requires a query string")?;
+        let query = match settings.get("source") {
+            None if settings.len() == 1 => GqlQuery::parse(text)?,
+            Some(Value::String(source)) if settings.len() == 2 && source == SML_OUTPUT => {
+                let (ast, fields) = stage::compile(text)?;
+                GqlQuery {
+                    ast,
+                    fields,
+                    stage: true,
+                }
+            }
+            _ => {
+                return Err(format!(
+                    "Supply only a query and optionally source {SML_OUTPUT}"
+                ))
+            }
+        };
+        Ok(Box::new(query))
     },
 };
-const OUTPUT: &str = "baseframe.gql.matches";
+pub(crate) const OUTPUT: &str = "baseframe.gql.matches";
 const PLUGIN: &str = "graphframe.gql";
 const WORKFLOW: &str = "baseframe.gql";
 
-struct GqlQuery(MatchQuery);
+struct GqlQuery {
+    ast: AstNode,
+    fields: Vec<String>,
+    stage: bool,
+}
+
+struct BoundMatch {
+    ast: AstNode,
+    sources: GraphSources,
+    stage: bool,
+}
 
 impl GqlQuery {
     fn parse(text: &str) -> Result<Self, String> {
@@ -58,17 +86,42 @@ impl GqlQuery {
         } else if field.name != "id" {
             return Err("Select id from a node".into());
         }
-        Ok(Self(query))
+        let fields = vec![format!("{}.{}", field.variable, field.name)];
+        Ok(Self {
+            ast: query.into(),
+            fields,
+            stage: false,
+        })
     }
 }
 
 impl PreparedWorkflow for GqlQuery {
+    fn meta_input(&self) -> Option<&'static str> {
+        self.stage.then_some(SML_OUTPUT)
+    }
+
     fn result(&self, dataset: &DatasetOrb) -> Result<Value, String> {
         // Keep the complete table in the Dataset. Bound the JSON receipt.
         let table = dataset
             .artifact(OUTPUT)
             .ok_or("Missing GQL result")?
             .table();
+        if self.stage {
+            let mut columns = Vec::new();
+            for column in table.dataframe().columns() {
+                let values: Vec<_> = column
+                    .str()
+                    .map_err(|e| e.to_string())?
+                    .into_iter()
+                    .take(100)
+                    .collect();
+                columns.push(json!({"name":column.name().as_str(),"values":values}));
+            }
+            return Ok(
+                json!({"source":SML_OUTPUT, "columns":columns, "rowCount": table.row_count(),
+                "truncated": table.row_count() > 100}),
+            );
+        }
         let column = table
             .dataframe()
             .columns()
@@ -91,34 +144,56 @@ impl PreparedWorkflow for GqlQuery {
         store: &DefaultGraphStore,
         world: &mut Option<DatasetOrb>,
     ) -> Result<ConceptEnvelope, String> {
-        let graph = topology(store)?;
-        let dataset =
-            world.get_or_insert_with(|| DatasetOrb::named(WORKFLOW, graph.nodes().clone()));
+        let (dataset, sources, source) = if self.stage {
+            let dataset = world.as_mut().ok_or("Missing SML Dataset")?;
+            let Some(FrameObject::Meta(stage)) =
+                dataset.artifact(SML_OUTPUT).and_then(|a| a.frame())
+            else {
+                return Err(format!("Expected a MetaFrame in {SML_OUTPUT}"));
+            };
+            let sources = stage.typed_stage_sources().map_err(|e| e.to_string())?;
+            (dataset, sources, SML_OUTPUT)
+        } else {
+            let graph = topology(store)?;
+            let dataset =
+                world.get_or_insert_with(|| DatasetOrb::named(WORKFLOW, graph.nodes().clone()));
+            (dataset, graph.sources(), "graphstore")
+        };
         if dataset.artifact(OUTPUT).is_some() {
             return Err(format!("Dataset already contains {OUTPUT}"));
         }
         OculusHandle::new()
             .register_plugin(dataset, Arc::new(GqlPlugin))
             .map_err(|e| e.to_string())?;
-        let field = &self.0.projection;
-        let request = DatasetPluginRequest::new(
+        let mut request = DatasetPluginRequest::new(
             PLUGIN,
             DatasetPluginOperation::Execute,
             DatasetConcept::new(
                 DatasetRationalConcept::new(
-                    "graph.topology",
-                    vec![format!("{}.{}", field.variable, field.name).into()],
+                    if self.stage {
+                        "metaframe.stage"
+                    } else {
+                        "graph.topology"
+                    },
+                    self.fields.iter().cloned().map(Into::into).collect(),
                     "baseframe.match",
                 ),
-                DatasetEmpiricalConcept::new("graphstore", "gql", "directed.match"),
+                DatasetEmpiricalConcept::new(source, "gql", "directed.match"),
             ),
             DatasetPluginValidationRequest::new(
                 "gql",
                 WORKFLOW,
-                DatasetPluginPayload::typed((self.0.clone(), graph)),
+                DatasetPluginPayload::typed(BoundMatch {
+                    ast: self.ast.clone(),
+                    sources,
+                    stage: self.stage,
+                }),
             ),
         )
         .with_output_artifact(OUTPUT);
+        if let Some(input) = self.meta_input() {
+            request = request.with_input_artifact(input);
+        }
         Ok(ConceptEnvelope::from_request(request))
     }
 }
@@ -190,10 +265,7 @@ impl DatasetLanguagePlugin for GqlPlugin {
     ) -> Result<DatasetPluginValidationReport, DatasetPluginError> {
         if request.language_id != self.language_id()
             || request.workflow_id != WORKFLOW
-            || request
-                .payload
-                .downcast_ref::<(MatchQuery, KnowledgeGraph)>()
-                .is_none()
+            || request.payload.downcast_ref::<BoundMatch>().is_none()
         {
             return Err(DatasetPluginError::new(
                 DatasetPluginErrorClass::InvalidPayload,
@@ -202,7 +274,15 @@ impl DatasetLanguagePlugin for GqlPlugin {
         }
         Ok(DatasetPluginValidationReport::success(
             PLUGIN,
-            "Directed MATCH over GraphStore topology",
+            if request
+                .payload
+                .downcast_ref::<BoundMatch>()
+                .is_some_and(|m| m.stage)
+            {
+                "MATCH over a fitted MetaFrame"
+            } else {
+                "Directed MATCH over GraphStore topology"
+            },
         ))
     }
 
@@ -211,24 +291,22 @@ impl DatasetLanguagePlugin for GqlPlugin {
         request: &DatasetPluginRequest,
     ) -> Result<DatasetPluginResponse, DatasetPluginError> {
         let report = self.validate(&request.validation)?;
-        let (query, graph) = request
+        let query = request
             .validation
             .payload
-            .downcast_ref::<(MatchQuery, KnowledgeGraph)>()
+            .downcast_ref::<BoundMatch>()
             .expect("validated GQL payload");
-        let result =
-            BaseFrame::match_pattern(&query.clone().into(), &graph.sources()).map_err(|e| {
-                DatasetPluginError::new(DatasetPluginErrorClass::PluginExecution, e.to_string())
-            })?;
+        let result = BaseFrame::match_pattern(&query.ast, &query.sources).map_err(|e| {
+            DatasetPluginError::new(DatasetPluginErrorClass::PluginExecution, e.to_string())
+        })?;
         let table = result.node().dataframe();
         Ok(DatasetPluginResponse::new(
             request.operation,
             report.with_fact("matches", table.row_count().to_string()),
         )
-        .with_artifact(DatasetPluginArtifact::new(
+        .with_artifact(DatasetPluginArtifact::from_frame(
             OUTPUT,
-            table.clone(),
-            DatasetArtifactProfile::new(DatasetArtifactKind::Table),
+            FrameObject::Base(Arc::new(result)),
         )))
     }
 }

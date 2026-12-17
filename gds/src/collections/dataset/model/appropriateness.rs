@@ -915,6 +915,17 @@ pub enum EdgeTyping {
     },
 }
 
+impl EdgeTyping {
+    /// The same judgment is visible in Model preview and on a live dependency.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Untyped => "untyped",
+            Self::WellTyped { .. } => "well-typed",
+            Self::IllTyped { .. } => "ill-typed",
+        }
+    }
+}
+
 type Defs<'a> = HashMap<&'a FeatReentranceId, &'a FeatValue>;
 
 fn collect_defs<'a>(value: &'a FeatValue, defs: &mut Defs<'a>) {

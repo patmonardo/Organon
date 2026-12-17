@@ -138,6 +138,7 @@ function ManualPage({ entry, guide, choose, study }: {
           <Link href={guide.href} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
             {guide.id === 'gql' ? 'Open Analytics GQL' : 'Open in Automation'} <ArrowRightIcon className="size-4" />
           </Link>
+          {guide.id === 'gql' && <Link href="/doctrine?view=designer" className="font-medium text-blue-700 hover:underline">Query a fitted Model →</Link>}
           <span className="text-xs text-slate-600">Preview live or inspect the recording offline.</span>
         </div>}
       </section>
@@ -163,9 +164,27 @@ function ManualPage({ entry, guide, choose, study }: {
         <p className="mt-1">{guide.output}</p>
       </section>
       {guide.id === 'referrals' && <ReferralPlanStudy study={study} />}
-    </div> : <section className="p-5 sm:p-6">
+    </div> : entry.name === 'analytics.sml' ? <section className="space-y-4 p-5 sm:p-6">
+      <h3 className={label}>Analytics.SML</h3>
+      <p>Run SML on supplied values or on the result of an earlier GQL call. Preview the Plan, then run it to see which columns it produces.</p>
+      <div className="space-y-2 rounded-lg bg-blue-50 p-4">
+        <Link href="/analytics/gql?model=measure" className="font-semibold text-blue-800 hover:underline">Measure a GQL result →</Link>
+        <p>Pass every match to the Model. Change the units its schema licenses and compare the refusal grounds.</p>
+        <code className="block text-xs">{JSON.stringify({ model: { kind: 'measure', unit: 'both' } })}</code>
+      </div>
+      <div className="space-y-2 rounded-lg bg-teal-50 p-4">
+        <Link href="/doctrine?view=model" className="font-semibold text-teal-900 hover:underline">Build a Model →</Link>
+        <p>Supply values, a schema and additive Features. Inspect the typed dependencies before running the Plan.</p>
+        <Link href="/doctrine?view=designer" className="inline-block font-medium text-teal-900 hover:underline">SML → GQL · Query a fitted Model →</Link>
+      </div>
+      <p>A Rust host can also select a named analysis with <code>analysis</code>.</p>
+    </section> : <section className="p-5 sm:p-6">
       <h3 className={label}>Registry entry · Requirements</h3>
-      <p className="mt-2 text-slate-700">{entry.intension === 'analytic'
+      <p className="mt-2 text-slate-700">{entry.name === 'analytics.hol'
+        ? 'A Rust host supplies a named MetaFrame result, a Corpus and a Language. The resulting LogicFrame reports which modules Logic admitted or refused.'
+        : entry.name === 'analytics.inspect'
+        ? 'A Rust host must bind a typed analysis and its input Frame.'
+        : entry.intension === 'analytic'
         ? 'The host must bind a workflow and a plugin that supports this operation.'
         : entry.intension === 'synthetic'
           ? 'Supply a graph and a registered pipeline for training, or a trained model for prediction.'

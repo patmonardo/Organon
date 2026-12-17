@@ -1,10 +1,35 @@
-//! Generic artifact classification for Dataset-facing tables.
+//! Dataset artifacts and their optional live Frame objects.
 //!
 //! This keeps the Dataset/DataFrame interface generic while still letting the
 //! caller declare what sort of semantic artifact a table represents.
 //! Program/plan artifacts are one important case, but not the only one.
 
 use std::fmt;
+use std::sync::Arc;
+
+use crate::collections::dataframe::GDSDataFrame;
+use crate::collections::dataset::{
+    base_frame::BaseFrame, logic_frame::LogicFrame, meta_frame::MetaFrameMaterialization,
+};
+
+/// Native results travel with their table for the lifetime of a Dataset.
+/// Saving the table alone does not persist executable Frames.
+#[derive(Clone, Debug)]
+pub enum FrameObject {
+    Base(Arc<BaseFrame>),
+    Meta(Arc<MetaFrameMaterialization>),
+    Logic(Arc<LogicFrame>),
+}
+
+impl FrameObject {
+    pub fn table(&self) -> &GDSDataFrame {
+        match self {
+            Self::Base(base) => base.dataframe(),
+            Self::Meta(stage) => stage.appearance().table(),
+            Self::Logic(logic) => logic.dyad().appearance().dataframe(),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum DatasetArtifactKind {

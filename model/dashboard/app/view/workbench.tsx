@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { MetaFrameStudies } from './metaframe-studies';
 import { useState } from 'react';
 import {
   ArrowRightIcon, ArrowUpRightIcon, BookOpenIcon, CodeBracketIcon, CommandLineIcon,
@@ -141,7 +142,7 @@ export function WorkbenchView({ model }: { model: Workbench }) {
   const { examples, lessons, components, guides } = model.catalog;
   const paths = [
     { name: 'Doctrine', icon: BookOpenIcon, tone: 'bg-blue-50 text-blue-700', href: '/doctrine',
-      title: 'Explore the BaseFrame collection', detail: `${examples} BaseFrame examples · ${lessons} lessons` },
+      title: 'Build a Model or browse recordings', detail: `${examples} BaseFrame examples · ${lessons} lessons` },
     { name: 'Shell', icon: CommandLineIcon, tone: 'bg-teal-50 text-teal-800', href: '/doctrine/shell',
       title: 'Explore components and their inputs', detail: `${components} components · ${guides} pipelines` },
     { name: 'Automation', icon: PuzzlePieceIcon, tone: 'bg-violet-50 text-violet-700', href: '/automation',
@@ -170,6 +171,7 @@ export function WorkbenchView({ model }: { model: Workbench }) {
         <p className="mt-1 text-sm text-slate-600">{detail}</p>
       </Link>)}
     </section>
+    <MetaFrameStudies />
     <GraphStudy graph={model.graph} reading={model.reading} />
     <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 text-sm text-slate-600">
       <a href="#workbench" className="text-blue-700 hover:underline">Back to Workbench</a>
