@@ -1,0 +1,24 @@
+# Loka 3.43 · What is the final mind of an arhat?
+
+[Chapter](README.md) · [Kārikā](../../03-loka/VAK_3.43.md#5-translation) · [Bhāṣya](../../03-loka/VAK_3.43_bhasya.md#3-continuous-translation) · [Workbook](VAK_3.43-WORKBOOK.md)
+
+The previous determination gave a kind of Cognition and a tone of Feeling.
+Even together they leave further conditions to examine. Could the
+transition occur while mind is concentrated or absent?
+
+> These two occur neither in one-pointed consciousness nor in a mindless
+> state. The arhat enters final extinction in one of two indeterminate
+> [states]; in gradual death, Mind ceases at the feet, navel, or heart.
+
+[Study translation](../../03-loka/VAK_3.43.md#L128-L130)
+
+The commentary excludes both and distinguishes two indeterminate
+possibilities for the arhat. A final mind described as indeterminate tells
+us nothing against the completion of the Path. The last episode and the
+history of liberation answer different questions.
+
+---
+
+[3.42 · Which changes belong specifically to mental Cognition?](VAK_3.42-DISTILLATION.md)
+
+[3.44 · When is a course fixed?](VAK_3.44-DISTILLATION.md)

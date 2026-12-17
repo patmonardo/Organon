@@ -15,8 +15,13 @@ whether a text contains more than seven Unicode scalar values.
 * The eight letters of `judgment` make its value true.
 * The example explicitly withholds the test for `unassessed`. Its value is null.
 
-Why would a filter that keeps only true values conceal a distinction
-between the other two rows? Select each one and compare its source hash.
+Cover the decisions and look for the eighth letter. Both `judgment` and
+`unassessed` have one. Why does only one receive a true value? The
+example checks the document name first. For `unassessed` it records a
+missing Boolean before the length comparison can decide anything.
+
+A filter that keeps only true values hides both a failed test and a
+withheld judgment. Select each document and compare its source hash.
 
 ## Follow a value home
 
@@ -41,5 +46,5 @@ all three rows before writing the [recording](../../../fixtures/collections/data
 cargo run --locked -p gds --example dataset_lf_language_gql_witnesses -- --record
 ```
 
-Take the two assessed texts into [Logic](041-logic-counterexample.md).
+The separate [Logic example](041-logic-counterexample.md) starts with the two assessed texts.
 What would go wrong if we silently counted the third as false?

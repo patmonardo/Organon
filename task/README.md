@@ -7,31 +7,46 @@ Provide a type-safe, extensible framework for defining and executing computation
 
 Organon Task is the **Kriya Jnana (Science of Action)** layer: knowledge that is made objective through execution (traces, artifacts, results) and then re-internalized into the next determination.
 
-## Core Concepts
-- Task — a unit of work with id, config, state, and result.  
-- Agent — an active executor with capabilities, health, and assignment logic.  
-- Workflow — an orchestrator of Tasks and Agents (DAGs or sequences), responsible for scheduling, monitoring, and recovery.
+## Task, Agent and Workflow
 
-## Working Mapping (triad)
+| Movement in Organon | Practical question | Task package |
+| --- | --- | --- |
+| Being → Model → Task | What working Model makes this Activity possible? | Goal and Method |
+| Essence → View → Agent | What did our own Method contribute to what we now take as evidence? | Capacity and Awareness |
+| Concept → Controller → Workflow | What should change in the next Task, and who can decide? | Process and Coordination |
 
-This package uses a compact mapping that keeps “final synthesis” precise:
+The [Kośa inquiry](../reality/src/logos/kosa-logic/workbooks/01-dhatu/IDEA.md)
+asks how Dharma itself comes into View in the activity of discrimination.
+The immediate engineering target in the **Agent** layer is rationale
+coherence. A reader must be able to examine the grounds for changing a
+Method, including the consequences of continuing it.
 
-- **Task = Being**: determinate work to be done.
-- **Agent = Essence**: the mediated inner runtime (capability + perspective).
-- **Workflow = Concept**: the composed unity that actually orchestrates execution.
+## Reviewing a completed action
 
-In practical TS terms, you can treat the process as **Active Logic**:
+[RootAgent.step](src/agent/RootAgent.ts) accepts an optional asynchronous
+`review` callback. It receives a completed turn with a matching action and
+result. An editor can identify the working Model, state a judgment, cite
+evidence, explain who could be affected and how, and propose a different
+Method. See the [review fields](src/schema/agent-view.ts) and
+[example using the Loka Workbook](../reality/src/logos/kosa-logic/workbooks/loka-3.27/review.ts).
 
-- **Concept Activation → Controller**: Concept becomes effective only by entering a controller surface (decision + dispatch).
-- **Controller + Concept Activation → Workflow**: together they form the unit that orchestrates Tasks through Agents.
+The result of the review is a reflective [Knowledge Unit](src/schema/knowledge.ts)
+with status `hypothesis`. The step returns it as `view`. After successful
+absorption, the next executor can consult `state.lastView`. That field
+keeps the latest reviewed judgment in memory across unreviewed turns.
+Trace facts remain separate. The host is responsible for retaining earlier
+judgments, identifying the reviewer and deciding whether to adopt a proposal.
 
-In this sense, a **Workflow is synthesized** (it composes Tasks through Agents), while an **Agent’s view is received** (it registers constraints, context, and observations).
+Review follows execution. Rejecting a review leaves the previous state in
+place and cannot undo an action. Use existing action policy and human
+approval before consequential operations. A review grants no permission.
 
-This keeps Organon Task embeddable: if you need a server framework, embed the agent runtime into an external host-adapter package.
+The wider Kośa translation awaits the [Workbook sequence](../reality/src/logos/kosa-logic/workbooks/README.md)
+through Dhātu, Indriya and Loka 3.01–3.44.
 
 ## Schema files
 - `src/schema/task.ts` — Task Zod schema (execution, state, config)  
-- `src/schema/agent.ts` — Agent Zod schema (capabilities, health, assignment)  
+- `src/schema/agent.ts` — Agent Zod schema (Capacity and Awareness)
 - `src/schema/workflow.ts` — Workflow Zod schema (steps, orchestration)  
 - `src/schema/definition.ts` — conceptual foundation (reference)  
 - `src/schema/index.ts` — consolidated exports
@@ -66,4 +81,4 @@ Note: Organon Task intentionally does **not** implement external agent-stack int
 - Use the `src/schema` index for barrel exports to simplify imports.
 
 ## Conceptual context
-This module expresses a practical dialectic of work, actor, and orchestration: Tasks as determinate work, Agents as active executors, and Workflows as the organizing frame that actualizes possibilities
+A Task makes a working Model effective. The Agent can bring the grounds of that activity into View. Workflow can carry a warranted correction back into the Method of a subsequent Task.

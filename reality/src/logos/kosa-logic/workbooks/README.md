@@ -1,0 +1,91 @@
+# Kośa Workbooks
+
+Start with [Why teach the discrimination of dharmas?](01-dhatu/OPENING-DISTILLATION.md)
+or inspect the [claims and evidence](01-dhatu/OPENING-WORKBOOK.md).
+
+## Scope of the Agency inquiry
+
+For Organon, **Dhātu and Indriya together give the Principle, Rules
+and Meaning of Agency**. Read both in full. World Theory and Karma
+Theory then ask where that Agency operates and how action makes a
+difference in that world.
+
+| Chapter | Pairs in LOGOS | Workbook scope | Drafts |
+| --- | ---: | --- | --- |
+| [Dhātu](../01-dhatu/) | 48 | All 48 | [1.01–1.48](01-dhatu/README.md) |
+| [Indriya](../02-indriya/) | 73 | All 73 | [2.01–2.73](02-indriya/README.md) |
+| [Loka](../03-loka/) | 102 | World Theory, 3.01–3.44 inclusive | [3.01–3.44](03-loka/README.md) |
+| [Karma](../04-karma/) | 127 | [Karma Theory, selected by argument](#karma-theory) | — |
+| [Anuśaya](../05-anusaya/) | 70 | Open | — |
+| [Mārga](../06-marga/) | 79 | Open | — |
+| [Jñāna](../07-jnana/) | 56 | Open | — |
+| [Samāpatti](../08-samapatti/) | 43 | Open | — |
+| **Corpus** | **598** | | |
+
+The first three selections cover **165 pairs**. The 598 pairs remain
+available for reference. A question raised in one chapter can still lead
+to a specific passage elsewhere, as [1.04 does for Anuśaya](01-dhatu/README.md#questions-to-carry-forward).
+
+[Read Dhātu kārikā by kārikā](01-dhatu/README.md).
+Follow [Form through the three arrangements](01-dhatu/VAK_1.09-DISTILLATION.md)
+to [inclusion by own-nature](01-dhatu/VAK_1.18-DISTILLATION.md). The
+[Idea of Dharma, View and Jñāna](01-dhatu/IDEA.md) takes up the question
+of Agency across these readings. Continue through [Indriya](02-indriya/README.md)
+to [the sentient world and Samutpāda](03-loka/README.md).
+
+[Agency across the three studies](AGENCY.md) follows a single practical
+case through the Discriminator, the Faculties and the wheel of becoming.
+The sequential selections are drafted through 3.44 and remain under review.
+
+## How to follow the argument
+
+Each selected kārikā and its Bhāṣya receive their own analysis. The opening
+three share a pair of files with separate verse sections. From 1.04
+each verse has its own pair of files. A single verse can require
+several entries to preserve distinct arguments.
+
+- Read the **Distillation** for the argument in continuous prose.
+- Consult the **Workbook** to check a claim, its voice and its evidence.
+  Follow a relation to see why one entry leads to another.
+- Return to the numbered studies for the readings, translations and
+  formal analyses. Keep open problems with the passage that raised them.
+
+The [Hegel Cognition Workbook](../../hegel-logic/concept/idea/COGNITION-WORKBOOK.md)
+shows how to bring parts back together at chapter scale. The
+[Kant Logogenesis Workbook](../../kant-logic/LOGOGENESIS-WORKBOOK.md)
+shows how to follow a single inquiry across several parts.
+
+## World Theory
+
+Begin with [3.01](../03-loka/VAK_3.01.md#5-translation). Stop with
+[3.44](../03-loka/VAK_3.44_bhasya.md#L88-L89), where the Bhāṣya closes
+the account of the sentient world and announces the container-world.
+The cosmography of 3.45–3.102 falls outside this Workbook pass.
+[4.01](../04-karma/VAK_4.01_bhasya.md#3-continuous-translation) reopens
+the question of the differentiation of **both** worlds through karma.
+
+## Karma Theory
+
+Keep a passage when it gives a definition, inference, objection or
+counterexample needed to explain action. Leave the catalogues of vows,
+disciplinary statuses and procedures in the source studies. Where a vow
+supplies the decisive case, preserve enough of the case to test the rule.
+
+These are proposed starting points. The selection remains open as we
+read the paired studies in order.
+
+| Question | Passages to examine |
+| --- | --- |
+| What is action, and what does volition produce? | [4.01](../04-karma/VAK_4.01.md#5-translation) on Cetanā, [4.04](../04-karma/VAK_4.04.md#5-translation) on the disputed status of avijñapti, [4.10](../04-karma/VAK_4.10.md#5-translation) and [4.12](../04-karma/VAK_4.12.md#5-translation) on initiating and accompanying an act. |
+| What continues when the manifestation ends? | [4.13](../04-karma/VAK_4.13.md#5-translation) distinguishes three kinds of avijñapti. [4.22](../04-karma/VAK_4.22.md#5-translation) tests contrary action within an established standing. [4.25](../04-karma/VAK_4.25_bhasya.md#3-continuous-translation) separates possession of vijñapti and avijñapti. [4.37](../04-karma/VAK_4.37.md#5-translation) and [4.41](../04-karma/VAK_4.41.md#5-translation) address acquisition and loss. |
+| What determines whether and when an action ripens? | [4.50](../04-karma/VAK_4.50.md#5-translation) distinguishes determinacy from timing. [4.54](../04-karma/VAK_4.54.md#5-translation) gives conditions of determinacy. |
+| What constitutes a course of action, and who participates? | [4.65](../04-karma/VAK_4.65.md#5-translation) and [4.78](../04-karma/VAK_4.78.md#5-translation) distinguish conduct, karma and courses of karma. [4.68](../04-karma/VAK_4.68.md#5-translation) distinguishes phases. [4.72](../04-karma/VAK_4.72_bhasya.md#3-continuous-translation) tests continuity of the Basis and a common undertaking. |
+| How does action bear results? | Compare the three results of a course in [4.85](../04-karma/VAK_4.85.md#5-translation) with the five-result analysis beginning at [4.87](../04-karma/VAK_4.87.md#5-translation) and projection versus completion in [4.95](../04-karma/VAK_4.95.md#5-translation). |
+| How much weight does an action carry? When does it count as accumulated? | [4.119](../04-karma/VAK_4.119.md#5-translation) gives six factors of weight. [4.120](../04-karma/VAK_4.120_bhasya.md#3-continuous-translation) explains how an action can have been performed without having been accumulated. |
+
+## Separate experiment
+
+[VAK 3.27](loka-3.27/WORKBOOK.md) explores recurrence, the Agential View
+and TypeScript generation. Its [review exercise](loka-3.27/CONCEPT.md#reviewing-the-result)
+uses the selected pairs to test a correction to the Method. It leaves the
+sequential Loka reading open.

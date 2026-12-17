@@ -10,8 +10,11 @@ const active = 'border-teal-300 bg-teal-300/10 text-teal-100';
 const quiet = 'border-slate-600 bg-slate-800 text-slate-300';
 
 function Choices({ study }: { study: Investigation }) {
+  if (study.evidence.kind === 'language') return <Link href="/doctrine/logicframe/logic"
+    className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-teal-200 hover:underline">
+    Test the two assessed texts in Logic <ArrowRightIcon className="size-4" />
+  </Link>;
   const choices = study.evidence.kind === 'corpus' ? [['original', 'Original'], ['revised', 'Admit UNK']] :
-    study.evidence.kind === 'language' ? [['café', 'café'], ['judgment', 'judgment'], ['unassessed', 'unassessed']] :
       [['all', '∀ Every document'], ['exists', '∃ Some document']];
   return <nav aria-label="Compare evidence" className="mt-5 flex flex-wrap gap-2">
     {choices.map(([key, title]) => <Link key={key} scroll={false}
@@ -45,20 +48,26 @@ function Diagram({ evidence }: { evidence: Evidence }) {
     </>;
   }
   if (evidence.kind === 'language') {
-    const { row } = evidence;
+    const { row, comparison } = evidence;
     return <>
-      <p className="font-mono text-xs text-slate-300">document-length · long</p>
-      <p className="mt-3 font-serif text-4xl">{row.text}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-        <code className="rounded-lg border border-sky-400/60 px-3 py-2 text-sky-200">{row.id}</code>
-        <ArrowRightIcon className="size-4 text-slate-400" />
-        <code className={clsx('rounded-lg border px-3 py-2', row.decision === null ? 'border-dashed border-amber-300 text-amber-200' : active)}>
-          {String(row.decision)}
-        </code>
-      </div>
-      <p className="mt-4 text-sm text-slate-200">{row.decision === null
-        ? 'The Feature withheld the test. The witness remains.'
-        : Array.from(row.text).length + ' characters · ' + (row.decision ? 'above' : 'below') + ' the threshold of seven'}</p>
+      <p className="mb-3 text-sm font-medium text-slate-200">Which words have an eighth letter?</p>
+      <nav aria-label="Compare evidence" className="space-y-2">
+        {comparison.map(item => <Link key={item.id} href={'?select=' + encodeURIComponent(item.text)}
+          aria-label={item.text} aria-current={item.id === row.id ? 'page' : undefined} scroll={false}
+          className={clsx('flex items-center gap-1 rounded-lg border p-1.5 hover:border-white sm:gap-3 sm:p-2',
+            item.id === row.id ? active : quiet)}>
+          <span className="grid flex-1 grid-cols-10 gap-px font-mono text-sm sm:gap-1 sm:text-xl">
+            {Array.from(item.text).map((letter, i) => <span key={i} className={clsx('rounded py-1 text-center',
+              i === 7 ? 'bg-violet-300 text-slate-950' : 'bg-white/10')}>{letter}</span>)}
+          </span>
+          <code className={clsx('w-10 text-right text-xs sm:w-12 sm:text-sm', item.decision === null && 'text-amber-200')}>
+            {String(item.decision)}
+          </code>
+        </Link>)}
+      </nav>
+      <p className="mt-4 text-sm text-slate-200"><code>{row.id}</code> · {row.decision === null
+        ? 'Ten letters, but the example skips the test for this document. Its witness remains.'
+        : Array.from(row.text).length + ' letters · ' + (row.decision ? 'above' : 'below') + ' the threshold of seven'}</p>
     </>;
   }
   return <>

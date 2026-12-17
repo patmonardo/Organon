@@ -48,32 +48,33 @@ The running Sanskrit witness reads `śāstrā` at the end of this verse. `Śāst
 ```nltk-fcfg
 % start S
 # tokens: dharmāṇām pravicayam antareṇa na asti kleśānām yataḥ upaśāntaye abhyupāyaḥ kleśaiḥ ca bhramati bhavārṇave atra lokaḥ tad-dhetoḥ ataḥ uditaḥ kila eṣaḥ śāstraḥ
-S[SEM=<(?need & ?wander & ?reason & ?report)>] -> NEED[SEM=?need] WANDER[SEM=?wander] REASON[SEM=?reason] REPORT[SEM=?report]
-NEED[SEM=<all x.(-Discriminates(x,dharmas) -> -HasMeansFor(x,pacification,afflictions))>] -> DHARMAS[CASE=gen] DISCRIM[CASE=acc] WITHOUT[GOVERNS=acc] NEG COPULA AFFLICTIONS[CASE=gen] BECAUSE PURPOSE[CASE=dat] MEANS[CASE=nom]
-DHARMAS[CASE=gen] -> 'dharmāṇām'
-DISCRIM[CASE=acc] -> 'pravicayam'
-WITHOUT[GOVERNS=acc] -> 'antareṇa'
-NEG -> 'na'
-COPULA -> 'asti'
-AFFLICTIONS[CASE=gen] -> 'kleśānām'
-BECAUSE -> 'yataḥ'
-PURPOSE[CASE=dat] -> 'upaśāntaye'
-MEANS[CASE=nom] -> 'abhyupāyaḥ'
-WANDER[SEM=<WandersThrough(world,afflictions,becoming_ocean)>] -> CAUSE[CASE=ins] AND WANDER_V[TENSE=present] PLACE[CASE=loc] HERE WORLD[CASE=nom]
-CAUSE[CASE=ins] -> 'kleśaiḥ'
-AND -> 'ca'
-WANDER_V[TENSE=present] -> 'bhramati'
-PLACE[CASE=loc] -> 'bhavārṇave'
-HERE -> 'atra'
-WORLD[CASE=nom] -> 'lokaḥ'
-REASON[SEM=<ForThatReason(need,wander)>] -> REASON_HEAD THEREFORE
-REASON_HEAD -> 'tad-dhetoḥ'
-THEREFORE -> 'ataḥ'
-REPORT[SEM=<(ReceivedReport(teaching_report) & ReportsTaught(teaching_report,treatise))>] -> TAUGHT[CASE=nom] KILA DEM[CASE=nom] WORK[CASE=nom,READING=conjecture]
-TAUGHT[CASE=nom] -> 'uditaḥ'
-KILA -> 'kila'
-DEM[CASE=nom] -> 'eṣaḥ'
-WORK[CASE=nom,READING=conjecture] -> 'śāstraḥ'
+S[SEM=<?reason(?need)(?wandering)(?report)>] -> NECESSITY[SEM=?need] WANDERING[SEM=?wandering] REASON[SEM=?reason] REPORT[SEM=?report]
+NECESSITY[SEM=<?without(?discriminate)(?neg(?means(?afflictions)(?purpose)))>] -> DISCRIMINATION[CASE=acc,SEM=?discriminate] WITHOUT[GOVERNS=acc,SEM=?without] NEG[SEM=?neg] COPULA[NUM=?n] AFFLICTIONS[CASE=gen,SEM=?afflictions] PTCL[K=because] PURPOSE[CASE=dat,SEM=?purpose] MEANS[CASE=nom,NUM=?n,GEN=m,SEM=?means]
+DISCRIMINATION[CASE=?c,SEM=<?verb(?dharmas)>] -> DHARMAS[CASE=gen,SEM=?dharmas] DISCRIM[CASE=?c,SEM=?verb]
+WANDERING[SEM=<?verb(?cause)(?place)(?world)>] -> CAUSE[CASE=ins,SEM=?cause] PTCL[K=and] WANDER[NUM=?n,PERS=third,TENSE=present,SEM=?verb] PLACE[CASE=loc,SEM=?place] PTCL[K=here] WORLD[CASE=nom,NUM=?n,SEM=?world]
+REASON[SEM=?reason] -> REASONHEAD[SEM=?reason] PTCL[K=therefore]
+REPORT[SEM=<?report(?taught(?work))>] -> TAUGHT[CASE=nom,NUM=?n,GEN=?g,SEM=?taught] REPORTER[SEM=?report] DEM[CASE=nom,NUM=?n,GEN=?g] WORK[CASE=nom,NUM=?n,GEN=?g,READING=conjecture,SEM=?work]
+DHARMAS[CASE=gen,SEM=<dharmas>] -> 'dharmāṇām'
+DISCRIM[CASE=acc,SEM=<\d.\x.Discriminates(x,d)>] -> 'pravicayam'
+WITHOUT[GOVERNS=acc,SEM=<\D.\M.all x.(-D(x) -> M(x))>] -> 'antareṇa'
+NEG[SEM=<\P.\x.-P(x)>] -> 'na'
+COPULA[NUM=sg,TENSE=present] -> 'asti'
+AFFLICTIONS[CASE=gen,SEM=<afflictions>] -> 'kleśānām'
+PTCL[K=because] -> 'yataḥ'
+PURPOSE[CASE=dat,SEM=<pacification>] -> 'upaśāntaye'
+MEANS[CASE=nom,NUM=sg,GEN=m,SEM=<\a.\p.\x.HasMeansFor(x,p,a)>] -> 'abhyupāyaḥ'
+CAUSE[CASE=ins,SEM=<afflictions>] -> 'kleśaiḥ'
+PTCL[K=and] -> 'ca'
+WANDER[NUM=sg,PERS=third,TENSE=present,SEM=<\c.\p.\w.WandersThrough(w,c,p)>] -> 'bhramati'
+PLACE[CASE=loc,SEM=<becoming_ocean>] -> 'bhavārṇave'
+PTCL[K=here] -> 'atra'
+WORLD[CASE=nom,NUM=sg,SEM=<world>] -> 'lokaḥ'
+REASONHEAD[SEM=<\P.\Q.\R.(P & Q & ForThatReason(need,wander) & R)>] -> 'tad-dhetoḥ'
+PTCL[K=therefore] -> 'ataḥ'
+TAUGHT[CASE=nom,NUM=sg,GEN=m,VOICE=passive,SEM=<\w.\r.ReportsTaught(r,w)>] -> 'uditaḥ'
+REPORTER[SEM=<\P.(ReceivedReport(teaching_report) & P(teaching_report))>] -> 'kila'
+DEM[CASE=nom,NUM=sg,GEN=m] -> 'eṣaḥ'
+WORK[CASE=nom,NUM=sg,GEN=m,READING=conjecture,SEM=<treatise>] -> 'śāstraḥ'
 ```
 
 ```nltk-dep
@@ -126,13 +127,11 @@ Organon rendering:
 
 ## 8. Logical Determination
 
-**Kārikā, derived.** The root SEM states the necessity claim, the wandering claim, the reason connective, and the reported teaching. The absent discrimination excludes means to pacification; discrimination alone is not asserted sufficient. `ReportsTaught` keeps the teaching inside a received report. The Bhāṣya's instruction step and the Vaibhāṣika collection account are prose elaborations.
+**Kārikā, derived.** What follows from the two negatives? *Antareṇa* places the absence of discrimination in the antecedent. *Na* denies the availability of a means in the consequent. The model labels this premise `need` and the wandering premise `wander`. `ForThatReason` records their joint explanatory role. It supplies no proof of a historical event. The absent discrimination excludes means to pacification; discrimination alone is not asserted sufficient. `ReportsTaught` keeps the teaching inside a received report. The Bhāṣya's instruction step and the Vaibhāṣika collection account are prose elaborations.
 
 ```nltk-sem
-need : all x.(-Discriminates(x,dharmas) -> -HasMeansFor(x,pacification,afflictions))
-wander : WandersThrough(world,afflictions,becoming_ocean)
-reason : ForThatReason(need,wander)
-report : (ReceivedReport(teaching_report) & ReportsTaught(teaching_report,treatise))
+# derived by the section 4 parse
+((all x.(-Discriminates(x,dharmas) -> -HasMeansFor(x,pacification,afflictions))) & WandersThrough(world,afflictions,becoming_ocean) & ForThatReason(need,wander) & (ReceivedReport(teaching_report) & ReportsTaught(teaching_report,treatise)))
 ```
 
 ```nltk-fol
@@ -142,8 +141,7 @@ report : (ReceivedReport(teaching_report) & ReportsTaught(teaching_report,treati
 
 # THEORY prose_identities
 # EXPECT prose_identities T
-RequiresInstruction(disciple,discrimination)
-IsVaibhasikaAccount(dispersed_teaching_and_collection)
+RequiresInstruction(disciple,discrimination) & IsVaibhasikaAccount(dispersed_teaching_and_collection)
 
 # THEORY rejected_discrimination_sufficient
 # EXPECT rejected_discrimination_sufficient F
@@ -155,7 +153,7 @@ exists x.(-Discriminates(x,dharmas) & HasMeansFor(x,pacification,afflictions))
 
 # THEORY rejected_report_is_fact
 # EXPECT rejected_report_is_fact F
-AssertedAsFact(teaching_event)
+exists r.(ReceivedReport(r) & ReportsEvent(r,teaching_event) & AssertedAsFact(teaching_event))
 ```
 
 ```nltk-valuation
@@ -180,10 +178,11 @@ ReceivedReport => {report}
 ReportsTaught => {(report,work)}
 RequiresInstruction => {(disciple,discrimination)}
 IsVaibhasikaAccount => {collection_account}
+ReportsEvent => {(report,event)}
 AssertedAsFact => {}
 ```
 
-**Model checks.** The disciple discriminates and has means; the learner discriminates without yet having means. Thus the model rejects the converse, which would make discrimination sufficient. Adding a means for someone without discrimination must falsify the verse formula. A report's truth in this model does not assert the reported event as fact. The prose identities (instruction, Vaibhāṣika account) are recorded but not derived from the verse tokens.
+**Model checks.** The disciple discriminates and has means. The learner discriminates without yet having means. Thus the model rejects the converse, which would make discrimination sufficient. Adding a means for someone without discrimination must falsify the verse formula. The valuation links the report to its content while leaving the extension of `AssertedAsFact` empty. This tests the force of *kila* without deciding whether the reported event occurred. The prose identities (instruction, Vaibhāṣika account) are recorded but not derived from the verse tokens.
 
 **Bhāṣya determination and Organon interpretation.** The following pedagogical sequence retains the earlier analysis; its instruction step comes from the commentary. It is not a chain of material implications derived from the verse's token stream.
 

@@ -62,3 +62,17 @@ it('rejects ambiguous selections and unknown studies before opening files', asyn
     expect((await GET(new Request('http://localhost/context?' + query), { params })).status).toBe(400);
   }
 });
+
+it('keeps a withheld judgment distinct from both Boolean results in the Language comparison', async () => {
+  const params = Promise.resolve({ component: 'language' });
+  render(await Study({ params, searchParams: Promise.resolve({}) }));
+  const href = screen.getByRole('link', { name: 'Agent evidence' }).getAttribute('href')!;
+  const agent = await (await GET(new Request(new URL(href, 'http://localhost')), { params })).json();
+  const { row, comparison } = agent.context.facts[0].value;
+  expect(comparison.map((r: { decision: boolean | null }) => r.decision)).toEqual([false, true, null]);
+  for (const item of comparison) {
+    const link = screen.getByRole('link', { name: item.text });
+    expect(link.textContent).toBe(item.text + String(item.decision));
+    expect(link.getAttribute('aria-current') === 'page').toBe(item.id === row.id);
+  }
+});

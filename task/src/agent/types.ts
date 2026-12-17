@@ -1,4 +1,5 @@
 import type { ContextDocument } from '../schema/context-document';
+import type { AgentView } from '../schema/agent-view';
 import type { TraceEvent } from '../schema/trace';
 import type {
   RootAgentAbsorbRequest,
@@ -11,6 +12,8 @@ import type {
 import type { TawActEvent, TawIntentEvent, TawPlanEvent, TawResultEvent } from '../schema/taw';
 
 export type RootAgentState = {
+  /** Latest reviewed judgment, separate from the observations in context. */
+  lastView?: AgentView;
   boot: RootAgentBootEnvelope;
   context: ContextDocument;
   intent: TawIntentEvent;

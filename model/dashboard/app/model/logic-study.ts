@@ -32,6 +32,7 @@ export function logicStudy(component: string, select?: string | string[]) {
     if (!row) return;
     return { ...common, selected, evidence: {
       kind: component, fingerprint: study.fingerprint, row,
+      comparison: study.rows.map(({ id, text, decision }) => ({ id, text, decision })),
     } } as const;
   }
   if (component === 'logic') {

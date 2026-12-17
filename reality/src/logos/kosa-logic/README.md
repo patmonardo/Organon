@@ -1,16 +1,40 @@
 # The Organon Kośa
 
-This directory contains the official Organon study of Vasubandhu's
-*Abhidharmakośabhāṣya* (VAK), called here the **Kośa**.
+**`reality/src/logos/kosa-logic/` is the master workspace for the
+`KOSA-LOGIC` Dataset.** Start here and maintain all Organon Kośa work here.
 
-In the platform architecture, Kośa is the source work. The proposed
-`KOSA-LOGIC` Dataset names the logic inquiry in which this research corpus
-participates; its Corpus registration is not yet a runtime feature. See
+**Kośa** names the source work, Vasubandhu's *Abhidharmakośabhāṣya*
+(VAK). **`KOSA-LOGIC`** names the Organon inquiry.
+
+- Check textual readings against the Sanskrit witnesses. Maintain the
+  paired kārikā and Bhāṣya studies, translations, Grammar and Logic here.
+- Maintain the Knowledge Base in the [Markdown Workbooks](workbooks/README.md).
+  Revise the relevant study or Workbook before regenerating a notebook,
+  graph or TypeScript projection.
+
+Runtime registration of the Corpus as a Dataset Component remains open. See
 [Organon as a Science Corpora Curator](../../../../gds/doc/SCIENCE-CORPORA-CURATOR.md).
 
 The numbered directory and file sequence is part of the exposition. It
 preserves the systematic movement of the Kośa from Dhātu through Jñāna and
 Samāpatti.
+
+## Workbooks
+
+The [Agency study map](workbooks/README.md) distinguishes the full corpus
+from the Workbook selection. It includes all of Dhātu and Indriya,
+Loka 3.01–3.44 for World Theory and selected arguments for Karma Theory.
+Begin with the [opening Distillation](workbooks/01-dhatu/OPENING-DISTILLATION.md)
+and [Workbook](workbooks/01-dhatu/OPENING-WORKBOOK.md) on instruction and
+the Treasury in Dhātu 1.01–1.03. The [Grammar and Logic inventory](tests/README.md#nltk-block-audit)
+records NLTK coverage and audit findings by chapter.
+
+The [VAK 3.27 Workbook](workbooks/loka-3.27/WORKBOOK.md) asks why the wheel
+of becoming needs no thirteenth member. Its [Idea](workbooks/loka-3.27/IDEA.md)
+explores the Agential View in Task, Agent and Workflow. Its
+[Concept](workbooks/loka-3.27/CONCEPT.md) distinguishes allowed transitions
+from named examples and includes a reproducible TypeScript preview.
+This draft leaves the numbered studies in their original order.
 
 ## Pre-Techne
 
@@ -81,9 +105,10 @@ Māyā inquiry explicitly separate from the Kośa's stated classifications.
 - Lexical Analysis begins with one table of `Pada`, `Morphology`, and
   `Force in this passage`. Keep useful sandhi or textual notes after the
   table; a separate prefatory Padaccheda block is unnecessary.
-- In chapter 8, Grammar is an NLTK feature grammar (`nltk-fcfg`) plus a
-  dependency grammar (`nltk-dep`). Logical Determination is NLTK FOL/lambda
-  (`nltk-sem`, `nltk-fol` by `# THEORY`, `nltk-valuation`). Check them with
+- The NLTK studies pair a feature grammar (`nltk-fcfg`) and dependency
+  grammar (`nltk-dep`) with first-order theories (`nltk-fol` by `# THEORY`)
+  and a finite valuation (`nltk-valuation`). A separate `nltk-sem` block
+  occurs in all of 1.01–3.44 and in 24 Samāpatti studies. Check them with
   `tests/audit_nltk_blocks.py`; claim only what was run. A `SEM` feature in
   the grammar may derive the §8 formula by the parse (see 8.13). `Pred => {}`
   means an empty extension; NLTK itself reads it as a phantom `''` element,
@@ -132,8 +157,9 @@ execution outputs.
   a declared logical projection, not a claim to encode every pragmatic or
   temporal distinction. Keep āśraya distinct from other conditioning
   relations; do not introduce Object for viṣaya or ālambana.
-- Validate this stronger pilot contract with
-  `python Vasubandhu/Organon/tests/audit_nltk_blocks.py --chapter 1 --start 1 --end 3 --strict`.
+- Validate this stronger pilot contract
+  from this directory with
+  `python tests/audit_nltk_blocks.py --chapter 1 --start 1 --end 3 --strict`.
   Extend `--end` to `6` for the Pure/Impure division, space, and the two
   cessations. The accepted and rejected theories in 1.04–1.06 have explicit
   truth expectations; taking as ālambana is not conflated with persistence,

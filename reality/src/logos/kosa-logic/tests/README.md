@@ -26,29 +26,73 @@ python -m unittest discover \
 
 ## NLTK block audit
 
-Chapter 8 writes Grammar and Logical Determination as `nltk-*` fenced blocks,
-which the heading audit ignores. Validate them (requires NLTK) with:
+The [Agency study map](../workbooks/README.md) determines which passages
+we take up. This inventory covers the entire Organon copy. All 598 kārikā
+studies have §4 Grammar and §8 Logical Determination. The NLTK columns
+count studies with feature and dependency grammars in §4 and first-order
+theories and valuations in §8. The audit counts require both sections to pass.
+
+| Chapter | Kārikās | NLTK blocks | Standard pass | Strict pass |
+| --- | ---: | ---: | ---: | ---: |
+| Dhātu | 48 | 48 | 27 | 25 |
+| Indriya | 73 | 73 | 72 | 71 |
+| Loka | 102 | 44 | 44 | 44 |
+| Karma | 127 | 0 | — | — |
+| Anuśaya | 70 | 0 | — | — |
+| Mārga | 79 | 0 | — | — |
+| Jñāna | 56 | 0 | — | — |
+| Samāpatti | 43 | 43 | 43 | 0 |
+| **Total** | **598** | **208** | **186** | **140** |
+
+The 2026-12-16 audit gave the same results with Python 3.12.10 / NLTK
+3.9.4 and Python 3.13.5 / NLTK 3.10.3. All 208 feature grammars produced
+one parse. These checks concern internal consistency. Textual fidelity and
+execution in Oculus NLP require separate verification.
+
+### How to read the results
+
+The standard audit loads the dependency grammar, checks for one feature
+parse, looks for a derived `SEM` in §8 when present, and evaluates the
+theories against the finite valuation. It checks declared `# EXPECT`
+values. Strict mode additionally checks §3 tokens, dependency vocabulary,
+a closed truth-valued root `SEM` reused in a FOL theory, formula types,
+symbol declarations and an expectation for each theory.
+
+- **Dhātu.** Standard failures occur at 1.11, 1.17–1.19, 1.24–1.25,
+  1.27, 1.30–1.31, 1.34–1.40 and 1.43–1.47. The derived semantics fail
+  the §8 match at 1.18, 1.24, 1.25 and 1.27. Other errors include missing
+  valuation entries and unexpected truth values. Strict mode also flags
+  1.05 and 1.16. [1.01–1.03](../workbooks/01-dhatu/OPENING-WORKBOOK.md#executable-judgments)
+  pass both modes.
+- **Indriya.** Standard mode flags 2.73. Strict mode also flags 2.72.
+  The four separate Bhāṣya studies with NLTK blocks, 2.53–2.56, pass
+  their own audit and are excluded from the kārikā totals.
+- **Loka.** The executable range is exactly 3.01–3.44, the World Theory
+  selection. All 44 pass both modes.
+- **Karma through Jñāna.** The written analyses still need conversion
+  for selected passages. See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
+  for the distinction between Knowledge and View in tabular and symbolic form.
+- **Samāpatti.** All 43 run under the standard audit. They lack the
+  required matching §3 token annotation and explicit theory expectations
+  for strict mode. Of the 43, 24 have a root `SEM` and a separate
+  `nltk-sem` block. The remaining 19 have executable grammars and theories
+  without this derivation.
+
+### Reproduce the checks
+
+Run from `reality/src/logos/kosa-logic`. Run the kārikā commands again
+with `--strict` for the stronger checks. A nonzero exit indicates findings.
 
 ```sh
-python Vasubandhu/Organon/tests/audit_nltk_blocks.py --chapter 8
+python tests/audit_nltk_blocks.py --chapter 1 --start 1 --end 3 --strict
+python tests/audit_nltk_blocks.py --chapter 1
+python tests/audit_nltk_blocks.py --chapter 2
+python tests/audit_nltk_blocks.py --chapter 3 --end 44
+python tests/audit_nltk_blocks.py --chapter 8
+python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md
 ```
 
-It checks that the grammar parses its `# tokens:` line once, every formula
-parses, and every predicate is declared in the valuation. Chapters 1–7 are not yet converted chapter-wide. VAK 1.04 and 1.09 are
-Dhātu pilots using the same feature grammar, lambda semantics, FOL, and
-valuation pattern. Validate each verse separately:
-
-```sh
-python Vasubandhu/Organon/tests/audit_nltk_blocks.py \
-  --chapter 1 --start 4 --end 4
-python Vasubandhu/Organon/tests/audit_nltk_blocks.py \
-  --chapter 1 --start 9 --end 9
-```
-
-Each pilot's accepted theories should report `T`; its `rejected_...` theories
-should report `F`, demonstrating the commentary's counterexamples in the
-finite valuation. The audit reports truth values but does not itself enforce
-these expected results. Unconverted verses still report missing-block failures.
+## Section and alignment audits
 
 The heading audit applies strict Dhātu Pattern 3 rules to chapter 1 and one
 exact ten-section template to every Loka and Karman kārikā study:

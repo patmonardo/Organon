@@ -648,7 +648,10 @@ class DhatuPilotTests(unittest.TestCase):
         false = text.replace("BowedTo => {(author,teacher)}", "BowedTo => {}")
         self.assertIn("expected T, got F", " ".join(check_logic(false, strict=True)[1]))
         expected_false = false.replace("# EXPECT verse T", "# EXPECT verse F")
-        self.assertEqual(check_logic(expected_false, strict=True), ("verse=F", []))
+        self.assertEqual(check_logic(expected_false, strict=True), (
+            "verse=F prose_identities=T rejected_different_teachers=F "
+            "rejected_rescue_supernatural=F", []
+        ))
         missing = text.replace("# EXPECT verse T\n", "")
         self.assertIn("# EXPECT", " ".join(check_logic(missing, strict=True)[1]))
         undeclared = text.replace("BowedTo => {(author,teacher)}\n", "")
@@ -663,6 +666,10 @@ class DhatuPilotTests(unittest.TestCase):
         changed = Valuation(list(valuation.items()))
         changed["BowedTo"] = {("author", "another_teacher")}
         self.assertFalse(satisfies(changed, formula))
+        # A second teacher need not be the subject of the homage.
+        changed = Valuation(list(valuation.items()))
+        changed["TeachesAccordingToReality"] = {("teacher",), ("another_teacher",)}
+        self.assertTrue(satisfies(changed, formula))
 
     def test_conventional_abhidharma_and_source_direction(self):
         valuation, formula = valuation_and_formula(2)
@@ -672,6 +679,9 @@ class DhatuPilotTests(unittest.TestCase):
             self.assertFalse(satisfies(changed, formula), member)
         changed = Valuation(list(valuation.items()))
         changed["SourceFor"] = {("work", "source")}
+        self.assertFalse(satisfies(changed, formula))
+        changed = Valuation(list(valuation.items()))
+        changed["ContainsByMeaning"] = {("source", "work", "meaning")}
         self.assertFalse(satisfies(changed, formula))
         self.assertFalse(satisfies(
             valuation, Expression.fromstring("all x.(Abhidharma(x) -> Stainless(x))")
@@ -694,6 +704,11 @@ class DhatuPilotTests(unittest.TestCase):
         self.assertIn("ReportsTaught", {str(p) for p in semantics.predicates()})
         self.assertNotIn("Taught", {str(p) for p in semantics.predicates()})
         valuation, formula = valuation_and_formula(3)
+        # The reported teaching alone settles neither assertion nor denial.
+        for facts in (set(), {(valuation["teaching_event"],)}):
+            changed = Valuation(list(valuation.items()))
+            changed["AssertedAsFact"] = facts
+            self.assertTrue(satisfies(changed, formula))
         valuation["ReceivedReport"] = set()
         self.assertFalse(satisfies(valuation, formula))
 
