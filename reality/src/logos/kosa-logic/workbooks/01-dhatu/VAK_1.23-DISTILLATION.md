@@ -18,6 +18,11 @@ The smell of food reaches us before the taste, on the damaged local
 reading. The commentary also permits a bodily ordering. Each comparison
 has its own ground.
 
+Read the six from Eye to Mind first as Essences and then as Principles.
+The order chosen for the Faculties also orders their Conditions and the
+corresponding Cognitions. Only the order of the Faculties needs an
+independent explanation here. [Bhāṣya](../../01-dhatu/VAK_1.23_bhasya.md#L76-L88)
+
 ---
 
 [1.22 · What does the order of the five Bases explain?](VAK_1.22-DISTILLATION.md)

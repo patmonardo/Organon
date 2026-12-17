@@ -15,7 +15,7 @@ The claims follow the numbered studies. Relations express the reading proposed h
 Key points: (KeyPoint)
 
 - k1. The conditioned and the Impure have already been distinguished.
-- k2. Both Essences and Principles reach the entire field.
+- k2. The twelve Essences and the eighteen Principles each include all dharmas, even the unconditioned.
 
 Claims: (Claim)
 

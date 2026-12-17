@@ -6,11 +6,12 @@
 
 Begin with four destinies and six celestial classes. The request for locations changes the resolution of just two entries. Replace one by eight and another by four.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Restore the container-world. Does its inclusion require a twenty-first
+class of beings? [Bhāṣya](../../03-loka/VAK_3.01_bhasya.md#L65-L83)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-301-locations — What is being counted when ten become twenty?
 

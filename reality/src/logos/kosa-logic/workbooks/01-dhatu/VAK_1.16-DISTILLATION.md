@@ -5,8 +5,8 @@
 The definition of Cognition (*vijñāna*) turns on “respective.”
 Apprehension of what? Of each Condition. The Bhāṣya gives six groups
 from Eye-Cognition to Mind-Cognition. In [1.09](VAK_1.09-DISTILLATION.md)
-we could name the eye by the Cognition it supports. We can now place
-that Cognition in a Base of its own.
+we could name the eye by the Cognition for which it serves as Basis.
+We can now place that Cognition in a Base of its own.
 
 ## Two sevens with opposite effects on the count
 

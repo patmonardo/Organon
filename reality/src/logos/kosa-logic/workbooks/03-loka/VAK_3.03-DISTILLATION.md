@@ -16,6 +16,11 @@ instead to a difference in the cause projecting the continuum. Whether the
 series requires Form depends on how that cause stands toward Form. These
 are rival explanations of continuity.
 
+The four are the Essences of infinite space, infinite Cognition,
+nothingness, and neither perception nor non-perception. The commentary
+allows rebirth at the very place of death. Difference of rebirth thus
+supplies a determination that difference of place could never recover. [Bhāṣya](../../03-loka/VAK_3.03_bhasya.md#L137-L144)
+
 ---
 
 [3.02 · Is a higher seat another level?](VAK_3.02-DISTILLATION.md)

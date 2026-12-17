@@ -6,11 +6,12 @@
 
 What does “prior” mean in an existence still to come? Locate the interval after the rebirth moment and before death. Its name is relative to that later death.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Locate the junction-moment. Which of the four determinations of existence
+includes it? [Bhāṣya](../../03-loka/VAK_3.13_bhasya.md#L155-L160)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-313-projection — Why does the intermediate being resemble what comes next?
 

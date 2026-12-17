@@ -35,6 +35,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_3.22_bhasya.md:52-54](../../03-loka/VAK_3.22_bhasya.md#L52-L54), [VAK_3.22_bhasya.md:59-61](../../03-loka/VAK_3.22_bhasya.md#L59-L61)
 
+- c3. id: loka-322-triad-c3
+  - subject: the designation “six Essences”
+  - predicate: marks
+  - object: establishment of the sixfold organization even though the commentary considers naming only four new Essences
+  - modality: commentary
+  - evidence: [VAK_3.22_bhasya.md:44-48](../../03-loka/VAK_3.22_bhasya.md#L44-L48)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +56,12 @@ Relations: (Relation)
   - sourceClaimIds: [`loka-322-triad-c2`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
   - note: Recover the distinction among a Faculty, its meaning and the Cognition it supports.
+
+- r3. type: refines
+  - targetEntryId: loka-322-triad
+  - sourceClaimIds: [`loka-322-triad-c3`]
+  - targetClaimIds: [`loka-322-triad-c1`]
+  - note: Distinguish how many arise anew from what is now constituted.
 
 ## Review and continuation
 

@@ -6,11 +6,12 @@
 
 Return to the final Consciousness of the arhat in 1.17. Which determination depended on an actual connection with a later event?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+The moon is still available to sight when I look away. Does the account of
+a Support also settle the case of a past Basis? [Bhāṣya](../../02-indriya/VAK_2.62_bhasya.md#L204-L217)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-262-antecedent — Can there be Mind without an immediately following Cognition?
 
@@ -54,7 +55,7 @@ Relations: (Relation)
 
 Key points: (KeyPoint)
 
-- k1. The sensory cases specify a particular field for each Cognition.
+- k1. Each sensory Cognition has its own range of Supports, beginning with visible Form for Eye-Cognition.
 - k2. Mind-Cognition extends to all dharmas.
 
 Claims: (Claim)
@@ -80,6 +81,13 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-262-fuel-c2`]
   - targetClaimIds: [`indriya-262-fuel-c1`]
   - note: A particular relation can hold without being exercised in this moment.
+
+## Test the Organon reading
+
+[1.04](../../01-dhatu/VAK_1.04_bhasya.md#L32) allows Cessation as
+Support. If the Support is Produced on the object side, what precisely
+is produced in this case? Try answering without making Cessation
+conditioned or requiring someone to attend to every possible Support.
 
 ## Review and continuation
 

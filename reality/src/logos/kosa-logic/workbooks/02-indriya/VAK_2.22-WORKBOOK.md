@@ -4,7 +4,7 @@
 
 ## Reading note
 
-How can one cluster feel hard and another hot if the Elements occur together? Think of salt mixed into flour. What stands out to taste need not exhaust the mixture.
+How can one cluster feel hard and another hot if the Great Elements occur together? Think of salt mixed into flour. What stands out to taste need not exhaust the mixture.
 
 ## Decision
 
@@ -17,7 +17,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. A soundless cluster without a Faculty in the Desire Realm has eight constituents at minimum.
-- k2. The activities of sustaining, gathering, ripening and spreading supply evidence for the others. Keeping the elemental group fixed, add Body-Faculty for nine and one further sensory Faculty for ten.
+- k2. The activities of sustaining, gathering, ripening and spreading supply evidence for the others. Keeping the eight kinds fixed, add Body-Faculty for nine and one further sensory Faculty for ten.
 
 Claims: (Claim)
 
@@ -35,6 +35,20 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.22_bhasya.md:84](../../02-indriya/VAK_2.22_bhasya.md#L84)
 
+- c3. id: indriya-222-cluster-c3
+  - subject: a count by Essence alone
+  - predicate: would_yield
+  - object: four, since all four Great Elements already fall under Tangible Essence
+  - modality: objection
+  - evidence: [VAK_2.22_bhasya.md:88](../../02-indriya/VAK_2.22_bhasya.md#L88)
+
+- c4. id: indriya-222-cluster-c4
+  - subject: the minimum of eight
+  - predicate: counts
+  - object: the four supporting Elements by kind and the dependent forms by Essence
+  - modality: reply
+  - evidence: [VAK_2.22_bhasya.md:82-88](../../02-indriya/VAK_2.22_bhasya.md#L82-L88)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +63,18 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-222-cluster-c2`]
   - targetClaimIds: [`dhatu-135-tangible-c2`]
   - note: The case of a single cluster separates predominance in perception from the complete composition.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-222-cluster
+  - sourceClaimIds: [`indriya-222-cluster-c3`]
+  - targetClaimIds: [`indriya-222-cluster-c1`]
+  - note: Counting the four supporting Elements again as four Essences would contradict the inclusion being tested.
+
+- r4. type: refines
+  - targetEntryId: indriya-222-cluster
+  - sourceClaimIds: [`indriya-222-cluster-c4`]
+  - targetClaimIds: [`indriya-222-cluster-c3`]
+  - note: Further quartets of supporting Elements introduce no new kinds.
 
 ## Review and continuation
 

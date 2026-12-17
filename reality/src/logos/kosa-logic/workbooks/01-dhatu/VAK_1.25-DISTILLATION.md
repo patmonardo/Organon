@@ -16,6 +16,10 @@ Speech gives the Form Base. Name gives the Formations Base. The
 alternatives make the premise of each inclusion explicit. Counting
 teachings cannot decide between accounts of what a teaching is.
 
+The issue is inclusion. A new name in a discourse gives us a new question
+to answer within Base, Essence and Principle. The dispute over speech and
+name must be settled before we can say which Base includes the teaching. [Bhāṣya](../../01-dhatu/VAK_1.25_bhasya.md#L30-L32)
+
 ---
 
 [1.24 · How can a general name single out one Essence?](VAK_1.24-DISTILLATION.md)

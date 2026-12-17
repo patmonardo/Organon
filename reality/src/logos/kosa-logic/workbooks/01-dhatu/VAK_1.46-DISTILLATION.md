@@ -18,6 +18,11 @@ rule survives even where a local example in the witness is damaged.
 Forcing all four onto one plane would erase exactly the possibilities the
 commentary examines.
 
+Eye-Cognition is further restricted to the Desire Realm or first dhyāna.
+The bound imposed by the eye is necessary. This additional restriction
+shows why the location of the body alone cannot determine where the work
+of the Principle occurs. [Bhāṣya](../../01-dhatu/VAK_1.46_bhasya.md#L91-L95)
+
 ---
 
 [1.45 · Why call it Eye-Cognition when visible Form is equally necessary?](VAK_1.45-DISTILLATION.md)

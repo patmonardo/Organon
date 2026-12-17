@@ -4,6 +4,11 @@
 
 [Dhātu 1.48](../01-dhatu/VAK_1.48-DISTILLATION.md) hands us twenty-two Faculties. Which of them make a difference to what the Agent can do, what the Agent understands and what the Agent can become?
 
+Follow the Earth Principle into [the count of a cluster](VAK_2.22-DISTILLATION.md),
+[the dispute over marks](VAK_2.46-DISTILLATION.md) and [mutual causation](VAK_2.50-DISTILLATION.md).
+What distinguishes a Principle, what reveals it and what it can cause
+are three questions to keep separate.
+
 ## What it means to govern
 
 If causal efficacy were enough, Ignorance would qualify as a Faculty. The
@@ -21,7 +26,9 @@ controversy over where to stop the list gives the chapter its first test.
 ## Feeling, knowledge and ethical determination
 
 Use Distress to separate three questions. What is felt? What ethical
-character does it have? What can it produce?
+character does it have? What can it produce? Then take the
+[arhat’s mastery of concentration](VAK_2.10-DISTILLATION.md#what-moves-an-arhat-to-sustain-life)
+as a test of the relation between present Agency and prior action.
 
 | Kārikā | Distillation | Workbook |
 | --- | --- | --- |

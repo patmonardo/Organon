@@ -16,6 +16,12 @@ sustain the other two directly. The discussion of lifespan thus prepares a
 problem for the four conditioned marks. An account of persistence must
 also allow an ending.
 
+One explanation takes the two intentions as the noble Path of one’s level
+and the approach to a higher level. The Essence of neither reflection nor
+non-reflection tests this pair. The interpretation concerns the
+availability of paths. Reading it as a report about two people’s wishes
+would miss the question. [Bhāṣya](../../02-indriya/VAK_2.45_bhasya.md#L224-L230)
+
 ---
 
 [2.44 · How can Consciousness resume after a long cessation?](VAK_2.44-DISTILLATION.md)

@@ -6,6 +6,10 @@
 
 The previous verse gave the five vitarka. Now the commentary calls them without discrimination. A horse with one foot, it says, might be called footless.
 
+Test *vikalpa* against [the criterion for View](VAK_1.41-WORKBOOK.md).
+If *vitarka* accounts for intrinsic discrimination here, what more
+would we need to establish about the Prajñā in this episode?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the

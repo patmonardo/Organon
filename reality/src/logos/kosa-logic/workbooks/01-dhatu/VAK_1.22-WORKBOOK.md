@@ -6,11 +6,12 @@
 
 Before asking why Form comes first, ask what could occupy any position in the list. Being gathered as a collection is the first condition.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+If cessation of a pot is no pot, can the same analogy determine where
+cessation belongs in all three teachings? [Bhāṣya](../../01-dhatu/VAK_1.22_bhasya.md#L101-L110)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-122-order — What does the order of the five Bases explain?
 

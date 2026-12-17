@@ -52,7 +52,10 @@ colors and configurations still answer to one.
 
 For Body-Cognition the commentators differ. Some allow the four Great
 Elements and one further tangible at a time. Others allow all eleven.
-Counting the kinds available has left this question open.
+Counting the kinds available has left this question open. All eleven
+belong to one Tangible Essence. In [1.35](VAK_1.35-DISTILLATION.md)
+the same eleven have to be distinguished within Tangible Principle.
+Which of them support derived Form and which depend on those supports?
 
 ## A mouthful of food
 

@@ -6,11 +6,12 @@
 
 Listen to the teaching and ask about the sound. Then ask about the name through which something is taught. Which determination of Buddha-word governs the classification?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Would eighty thousand Dharma-collections require another Base, Essence or
+Principle? [Bhāṣya](../../01-dhatu/VAK_1.25_bhasya.md#L30-L32)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-125-buddha-word — Where do eighty thousand Dharma-collections belong?
 

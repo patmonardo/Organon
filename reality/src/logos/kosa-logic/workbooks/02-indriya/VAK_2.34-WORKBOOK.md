@@ -6,11 +6,12 @@
 
 A single referent can be called citta, manas and vijñāna. The commentary asks what each name brings into view. A second question concerns why distinct factors belong to one episode.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Which account of Consciousness, Mind and Cognition distinguishes what
+serves as Basis from what rests upon it? [Bhāṣya](../../02-indriya/VAK_2.34_bhasya.md#L54)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-234-association — What remains distinct when the referent is one?
 
@@ -35,6 +36,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.34_bhasya.md:54-56](../../02-indriya/VAK_2.34_bhasya.md#L54-L56)
 
+- c3. id: indriya-234-association-c3
+  - subject: the alternative explanation of the three names
+  - predicate: distinguishes
+  - object: Citta variegated by wholesome and unwholesome Principles, Manas serving as Basis, and Vijñāna resting on a Basis
+  - modality: reported_position
+  - evidence: [VAK_2.34_bhasya.md:54](../../02-indriya/VAK_2.34_bhasya.md#L54)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +57,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-234-association-c1`]
   - targetClaimIds: [`indriya-225-wholesome-c2`]
   - note: The earlier puzzle about attention and equanimity must now satisfy all five equalities.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-234-association
+  - sourceClaimIds: [`indriya-234-association-c3`]
+  - targetClaimIds: [`indriya-234-association-c2`]
+  - note: Compare the first account by activities with the second by differentiation and dependence.
 
 ### Entry indriya-234-basis — What exactly is shared?
 

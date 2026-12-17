@@ -6,11 +6,12 @@
 
 Follow the same roster through seeing, cultivation and no-more-training. What changes when “I shall know” gives way to knowing?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Do the nine Faculties that can occur with or without outflows include any
+member of Form Base? [Bhāṣya](../../02-indriya/VAK_2.09_bhasya.md#L71)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-209-paths — How do nine Faculties become three?
 

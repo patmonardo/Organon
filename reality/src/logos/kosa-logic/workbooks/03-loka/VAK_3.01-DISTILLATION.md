@@ -12,9 +12,15 @@ and another by four.
 
 [Study translation](../../03-loka/VAK_3.01.md#L82-L84)
 
-The extra seven and three bring ten to twenty. The gain comes from a
-change in what the enumeration distinguishes. A count of locations alone
-cannot tell us how many kinds of beings inhabit the world.
+The [study vocabulary](../../03-loka/VAK_3.01.md#L103-L105) keeps
+*kāmadhātu* as Desire Realm. The name distinguishes a Realm by desire.
+Only a further question about locations calls for the arithmetic.
+
+The four nondeva destinies and six celestial classes give ten. Count eight
+great hells in place of one and four continents in place of the human
+entry. That gives twenty locations. Include the container-world and the
+lower limit extends to the wind-circle. What changes in this last step is
+the extent of the account. [Bhāṣya](../../03-loka/VAK_3.01_bhasya.md#L65-L83)
 
 ---
 

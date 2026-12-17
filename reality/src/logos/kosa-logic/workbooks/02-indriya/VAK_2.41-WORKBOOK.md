@@ -6,11 +6,12 @@
 
 Do we learn the condition of every moment by naming the class of beings? The discussion moves from sameness among beings to a result characteristic of one such class.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+What would an additional entity of commonality explain about recognizing
+different instances of the same Principle? [Bhāṣya](../../02-indriya/VAK_2.41_bhasya.md#L85-L108)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-241-non-reflection — Are non-reflective beings always without Reflection?
 

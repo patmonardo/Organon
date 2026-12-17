@@ -4,7 +4,7 @@
 
 ## Reading note
 
-Imagine a person so taken with a skill that it occupies the whole field of attention. No comparison with anyone else has yet been made.
+Imagine a person so taken with a skill that it absorbs their attention. No comparison with anyone else has yet been made.
 
 ## Decision
 

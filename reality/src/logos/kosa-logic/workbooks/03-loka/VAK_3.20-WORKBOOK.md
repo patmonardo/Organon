@@ -6,11 +6,12 @@
 
 Draw the middle eight between the earlier and later pairs. Now interrupt a life before some of those states are reached. Has the teaching been falsified?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Recover the middle eight in order. Which members stand immediately before
+and after the six Essences? [Bhāṣya](../../03-loka/VAK_3.20_bhasya.md#L58-L61)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-320-periods — Who completes the middle eight?
 

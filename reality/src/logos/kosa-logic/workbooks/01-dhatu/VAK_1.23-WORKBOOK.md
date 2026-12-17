@@ -6,17 +6,18 @@
 
 You see a river too far away to hear. Both eye and ear reach distant Conditions. Their common capacity explains their place together but leaves their relative order open.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+If we change the order of the Faculties, which two series must be
+reordered with them? [Bhāṣya](../../01-dhatu/VAK_1.23_bhasya.md#L76-L88)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-123-range — Why does the eye precede the ear?
 
 Key points: (KeyPoint)
 
-- k1. The order of the Faculties follows temporal scope, elemental dependence and range or speed, alternatively bodily place.
+- k1. The order of the Faculties follows temporal scope, dependence of the Condition on the Great Elements and range or speed, alternatively bodily place.
 - k2. Distance divides the pair. With nose and tongue the example turns to time. The smell of food reaches us before the taste, on the damaged local reading. The commentary also permits a bodily ordering.
 
 Claims: (Claim)
@@ -24,7 +25,7 @@ Claims: (Claim)
 - c1. id: dhatu-123-range-c1
   - subject: the order of the Faculties
   - predicate: follows
-  - object: temporal scope, elemental dependence and range or speed, alternatively bodily place
+  - object: temporal scope, dependence of the Condition on the Great Elements and range or speed, alternatively bodily place
   - modality: study_translation
   - evidence: [VAK_1.23.md:87](../../01-dhatu/VAK_1.23.md#L87)
 

@@ -6,11 +6,13 @@
 
 Do we possess a new capacity precisely when we acquire its exercise? The four cases for Eye and Eye-Cognition let each vary independently, including both together and neither.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Within the first Pure complex place Consciousness and its companions among
+the last three Principles. Which of those Principles also includes the
+unconditioned? [Bhāṣya](../../01-dhatu/VAK_1.38_bhasya.md#L84-L92)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-138-acquisition — What can be acquired separately?
 
@@ -47,4 +49,4 @@ Relations: (Relation)
 
 [1.37 · Can karma account for a voice without Sound being maturation-born?](VAK_1.37-WORKBOOK.md)
 
-[1.39 · How can there be an inside without a self?](VAK_1.39-WORKBOOK.md)
+[1.39 · What makes twelve Principles internal?](VAK_1.39-WORKBOOK.md)

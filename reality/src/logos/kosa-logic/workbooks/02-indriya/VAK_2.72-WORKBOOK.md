@@ -6,11 +6,12 @@
 
 Replace one kind by four and gain three. Replace one by three and gain two. Together with the earlier three additions this brings twelve to twenty.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Does the range of a sensory Cognition that prepares an activity settle the
+range of the Mind-Cognition produced by it? [Bhāṣya](../../02-indriya/VAK_2.72_bhasya.md#L165-L169)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-272-crafts — Where do the remaining five places come from?
 

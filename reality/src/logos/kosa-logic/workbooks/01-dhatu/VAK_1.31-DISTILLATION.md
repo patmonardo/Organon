@@ -12,9 +12,17 @@ division.
 
 [Study translation](../../01-dhatu/VAK_1.31.md#L82)
 
-Ask which instances belong to the Path or the unconditioned. Those count
-as Pure. The range of possible instances within a Principle must be
-distinguished from the Realm in which a particular instance occurs.
+One may ask of a Principle whether it admits Pure instances and of a
+particular dharma whether it is Pure. Only Dharma Principle can include
+the unconditioned. The Path supplies the other ground of purity. The
+threefold constitution of the Formless cannot settle either question by
+itself. [Bhāṣya](../../01-dhatu/VAK_1.31_bhasya.md#L59-L66)
+
+As a [Principle of Principles](../../01-dhatu/VAK_1.31.md#L94), the
+Formless Realm is constituted here by Mind, Dharma and Mind-Cognition.
+[Loka 3.03](../03-loka/VAK_3.03-DISTILLATION.md) will differentiate
+rebirth there four ways. The change from three to four is a change
+of question.
 
 ---
 

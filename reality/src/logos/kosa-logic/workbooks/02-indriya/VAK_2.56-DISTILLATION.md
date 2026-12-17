@@ -18,6 +18,11 @@ succeeding effects and so excludes maturation. Others invoke a crop after
 labor. The disagreement turns on how far in time the efficacy of an act
 can extend.
 
+Ten Essences exercise predominance in relation to the five sensory groups
+of Cognition. Hearing can also awaken the wish to see. This gives Ear an
+indirect efficacy with respect to seeing while leaving Eye in its own
+office as Basis. [Bhāṣya](../../02-indriya/VAK_2.56_bhasya.md#L55-L61)
+
 ---
 
 [2.55 · How can disconnection be a fruit without being produced?](VAK_2.55-DISTILLATION.md)

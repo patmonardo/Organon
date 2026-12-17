@@ -67,7 +67,7 @@ Claims: (Claim)
 - c1. id: dhatu-110-sound-c1
   - subject: sound
   - predicate: has_eight_kinds_by
-  - object: taken-up or not-taken-up elemental cause, sentient or non-sentient designation, agreeable or disagreeable character
+  - object: whether the Great Elements causing Sound are taken up, sentient or non-sentient designation, agreeable or disagreeable character
   - modality: commentary
   - evidence: [VAK_1.10.md:91](../../01-dhatu/VAK_1.10.md#L91), [VAK_1.10_bhasya.md:89](../../01-dhatu/VAK_1.10_bhasya.md#L89)
 
@@ -81,7 +81,7 @@ Claims: (Claim)
 - c3. id: dhatu-110-sound-c3
   - subject: the hand striking a drum
   - predicate: is_proposed_and_rejected_as
-  - object: a case of one sound with both kinds of elemental cause
+  - object: a case of one sound with both kinds of Great Elements as causes
   - modality: reported_dispute
   - evidence: [VAK_1.10_bhasya.md:89](../../01-dhatu/VAK_1.10_bhasya.md#L89)
 

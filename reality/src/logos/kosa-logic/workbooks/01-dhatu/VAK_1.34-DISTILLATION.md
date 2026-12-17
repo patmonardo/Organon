@@ -16,6 +16,10 @@ The commentary asks whether injury or benefit passes between the two
 sides. That reciprocity gives a test for appropriation which the bare
 presence of a cognitive object could never supply.
 
+The associated factors in Dharma Principle take a Support. The whole
+Principle is Unappropriated. Using the answer about a portion as if it
+fixed the answer about the whole would miss the change of relation. [Bhāṣya](../../01-dhatu/VAK_1.34_bhasya.md#L99-L104)
+
 ---
 
 [1.33 · Why call sensory Cognition undiscriminating?](VAK_1.33-DISTILLATION.md)

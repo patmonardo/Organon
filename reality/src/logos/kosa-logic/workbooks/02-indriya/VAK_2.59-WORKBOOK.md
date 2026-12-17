@@ -6,11 +6,12 @@
 
 Taking fruit fixes one temporal question. Giving it raises another. The two coincide when cause and result arise together.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Try to reverse the implication from giving a fruit to taking it. What
+happens with the final Bases of an arhat? [Bhāṣya](../../02-indriya/VAK_2.59_bhasya.md#L114-L117)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-259-fruition — When does a cause give what it takes?
 

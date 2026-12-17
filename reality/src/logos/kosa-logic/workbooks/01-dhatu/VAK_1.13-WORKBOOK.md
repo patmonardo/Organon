@@ -14,7 +14,7 @@ The claims follow the numbered studies. Relations express the reading proposed h
 
 Key points: (KeyPoint)
 
-- k1. Earth, water and fire follow the same convention.
+- k1. What one points out as earth is visible Form. Hardness, the own-character of the Earth Principle, is tangible. Water and fire follow the same naming convention.
 - k2. Wind retains a second use under that very convention.
 
 Claims: (Claim)
@@ -134,7 +134,7 @@ Key points: (KeyPoint)
 Claims: (Claim)
 
 - c1. id: dhatu-113-support-c1
-  - subject: an affected support as sufficient ground for Form
+  - subject: an affected Basis as sufficient ground for Form
   - predicate: would_include
   - object: Eye-Cognition because its eye is affected
   - modality: objection
@@ -167,7 +167,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.09-WORKBOOK.md](VAK_1.09-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-113-support-c1`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
-  - note: The eye supports Eye-Cognition, so any rule based on an affected support must handle this case.
+  - note: The eye supports Eye-Cognition, so any rule based on an affected Basis must handle this case.
 
 ### Entry dhatu-113-division — What distinguishes the supports?
 

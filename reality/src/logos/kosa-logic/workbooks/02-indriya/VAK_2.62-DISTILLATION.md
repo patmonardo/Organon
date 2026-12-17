@@ -31,6 +31,18 @@ Compare “object-conditions” in the study with “Supports as Conditions” i
 the anchor. The account of fuel specifies the sense of Support here. The
 opening also varies between mind and consciousness. [Bhāṣya anchor](../../02-indriya/VAK_2.62_bhasya.md#1-kārikā-anchor)
 
+A Support can be specified by the Essence, entity and characteristic of
+what is supported. The commentary then reopens the question for Basis. It
+reports disagreement over whether past dharmas remain joined to their
+Basis. Carrying the answer about fuel over to Basis would decide that
+debate without an argument. [Bhāṣya](../../02-indriya/VAK_2.62_bhasya.md#L204-L217)
+
+The [Truth of Cessation](../../01-dhatu/VAK_1.04_bhasya.md#L32) tests
+the meaning of **Produced**. In our reading the production concerns
+the determination of an object for Cognition. The act that takes
+Cessation as Support could never account for the arising of Cessation
+itself. [Compare Basis and Support](../BASIS-AND-SUPPORT.md).
+
 ---
 
 [2.61 · How do six causes enter four Conditions?](VAK_2.61-DISTILLATION.md)

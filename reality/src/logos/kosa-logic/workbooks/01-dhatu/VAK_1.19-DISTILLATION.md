@@ -15,8 +15,13 @@ Both eyes give access to visible Form and support Eye-Cognition. Apply the
 same three tests to hearing and smell. The reply about beauty explains why
 the sites come in pairs. It supplies no fourth test of unity.
 
+Reverse the example in [1.17](VAK_1.17-DISTILLATION.md). There one
+Cognition had to be considered again as Mind Principle to account for a
+Basis. Here a second eye supplies no second kind of Basis. Counting
+things would have led us astray in opposite directions.
+
 ---
 
 [1.18](VAK_1.18-DISTILLATION.md)
 
-[1.20 · Why teach the same field three times?](VAK_1.20-DISTILLATION.md)
+[1.20 · Why teach Base, Essence and Principle?](VAK_1.20-DISTILLATION.md)

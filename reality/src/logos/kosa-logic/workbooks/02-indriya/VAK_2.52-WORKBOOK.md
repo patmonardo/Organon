@@ -6,11 +6,12 @@
 
 Similarity alone is symmetrical. Prior arising gives it a direction. The ordinary rule adds class and level. Why can a Path on one level condition a Path elsewhere?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Could indeterminate Form be a homogeneous cause of an indeterminate
+non-Form Base? What is supposed to remain alike? [Bhāṣya](../../02-indriya/VAK_2.52_bhasya.md#L121-L127)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-252-homogeneous — Can a prior cause reach across levels?
 

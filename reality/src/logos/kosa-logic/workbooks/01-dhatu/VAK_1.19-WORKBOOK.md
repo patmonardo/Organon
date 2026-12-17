@@ -54,4 +54,4 @@ Relations: (Relation)
 
 [1.18](VAK_1.18-WORKBOOK.md)
 
-[1.20 · Why teach the same field three times?](VAK_1.20-WORKBOOK.md)
+[1.20 · Why teach Base, Essence and Principle?](VAK_1.20-WORKBOOK.md)

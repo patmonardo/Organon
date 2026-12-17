@@ -17,7 +17,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. The two higher dhyānas admit six mental rangings with six, four or one available by Realm of Support.
-- k2. In the higher pair only equanimity remains. There are six fields with Desire as Support, four with Form, one with the Formless.
+- k2. In the higher pair only equanimity remains. There are six rangings with Desire as Support, four with Form, one with the Formless.
 
 Claims: (Claim)
 

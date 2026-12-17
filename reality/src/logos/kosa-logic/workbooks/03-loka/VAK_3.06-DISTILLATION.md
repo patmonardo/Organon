@@ -16,6 +16,10 @@ Pain, non-perception and cessation enter the discussion as different
 grounds of interruption. The peak case is especially instructive. A place
 among the abodes can coexist with exclusion from the seven stations.
 
+A station comprises five Bases or four as the case requires. The count of
+stations distinguishes circumstances in which Cognition can be
+established. The count by Base asks what is present in one such case. [Bhāṣya](../../03-loka/VAK_3.06_bhasya.md#L62-L64)
+
 ---
 
 [3.05 · How can different bodies share one perception?](VAK_3.05-DISTILLATION.md)

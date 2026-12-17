@@ -17,7 +17,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. The eighteen Desire Realm rangings admit twelve directed toward Form and three toward the Formless.
-- k2. The Realm calculation tests availability of Conditions instead. Remove odor and taste from the six fields and each of the three tones loses two possibilities. Twelve remain for Form.
+- k2. The Realm calculation tests availability of Conditions instead. Remove odor and taste from the six Conditions and each of the three tones loses two possibilities. Twelve remain for Form.
 
 Claims: (Claim)
 

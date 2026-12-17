@@ -16,6 +16,12 @@ The Path enters those levels without being appropriated by the cravings
 peculiar to them. Crossing levels still preserves a restriction on the
 result. It must be equal or superior.
 
+The example allows indeterminate Form to be a cause of all five
+indeterminate Bases. Similarity here can cross the division of the Bases.
+The objection concerns the reverse direction from the four non-Form Bases
+to Form. The reason offered for the restriction remains textually
+uncertain. [Bhāṣya](../../02-indriya/VAK_2.52_bhasya.md#L121-L127)
+
 ---
 
 [2.51 · What holds three sticks upright?](VAK_2.51-DISTILLATION.md)

@@ -17,6 +17,17 @@ emergence through Cognition conditioned by action. Keeping projection
 distinct from realization makes it possible to ask how present conduct
 bears on a future it has yet to produce.
 
+The second pair supplies a precise case for our Sāṃkhya reading. The seed
+of Vijñāna is conditioned by action and brings forth what Cetanā
+projected. It is Produced in the first relation and Producing in the
+second. [Bhāṣya](../../03-loka/VAK_3.41_bhasya.md#L162-L172)
+
+For Organon, **Cetanā projects an Activity**. The verse specifies
+renewed becoming as what is projected here. Our further question
+concerns freedom. What would **Akriyā** have to mean to be the positive
+condition of projecting Kriyā? An account of how a projection bears
+fruit leaves that question open. [Return to the act of discrimination](../BASIS-AND-SUPPORT.md).
+
 ---
 
 [3.40 · What makes a mental event nutriment?](VAK_3.40-DISTILLATION.md)

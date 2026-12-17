@@ -52,6 +52,6 @@ Relations: (Relation)
 
 ## Review and continuation
 
-[1.20 · Why teach the same field three times?](VAK_1.20-WORKBOOK.md)
+[1.20 · Why teach Base, Essence and Principle?](VAK_1.20-WORKBOOK.md)
 
 [1.22 · What does the order of the five Bases explain?](VAK_1.22-WORKBOOK.md)

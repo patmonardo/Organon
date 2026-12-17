@@ -6,11 +6,12 @@
 
 Begin with twelve in unobscured-indeterminate Consciousness. Add torpor. Compare the thirteen allowed under the regional account admitting regret.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Take a view of self in the personal Bases. Would adding it as a separate
+factor to the obscured-indeterminate count give nineteen? [Bhāṣya](../../02-indriya/VAK_2.30_bhasya.md#L41)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-230-torpor — What can a count of thirteen conceal?
 

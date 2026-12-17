@@ -16,6 +16,20 @@ grasping and moving questions the supposed distinction between an
 instrument and the activity named. Multiplying names for what a body can
 do will never by itself settle the count.
 
+In the alternative account, six Faculties supply the Basis for engagement.
+The five beginning with faith provide the Basis for withdrawal. In withdrawal,
+“I shall know” marks arising, the knowledge Faculty marks persistence
+and the Faculty of one who has known marks experience. [Bhāṣya](../../02-indriya/VAK_2.06_bhasya.md#L45)
+
+A snake moves without feet. The [reply](../../02-indriya/VAK_2.06_bhasya.md#L47)
+also asks what would prevent teeth and eyelids from becoming separate
+Faculties. Now give the [Sāṃkhya comparison](VAK_2.05-DISTILLATION.md)
+its strongest reading. Suppose a Faculty of action is a power that can
+be exercised through different bodily arrangements. The snake would
+then be an instance of the power. What distinguishes such a power from
+each particular skill? This is the question a defense of the five owes
+the Kośa.
+
 ---
 
 [2.05 · Why stop at twenty-two?](VAK_2.05-DISTILLATION.md)

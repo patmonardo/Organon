@@ -17,7 +17,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. The six Feelings born of Contact divide into five bodily and one mental with eighteen mental rangings.
-- k2. The competing accounts must answer the universal-factor argument from Indriya. The number eighteen raises a different question. Gladness, distress and equanimity can each range through six fields.
+- k2. The competing accounts must answer the universal-factor argument from Indriya. The number eighteen raises a different question. Gladness, distress and equanimity can each range over six Conditions.
 
 Claims: (Claim)
 
@@ -35,6 +35,13 @@ Claims: (Claim)
   - modality: reported_position
   - evidence: [VAK_3.32_bhasya.md:170-182](../../03-loka/VAK_3.32_bhasya.md#L170-L182)
 
+- c3. id: loka-332-feeling-c3
+  - subject: three affective modes across six Conditions
+  - predicate: yield
+  - object: eighteen mental rangings
+  - modality: commentary
+  - evidence: [VAK_3.32_bhasya.md:229-236](../../03-loka/VAK_3.32_bhasya.md#L229-L236)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -49,6 +56,12 @@ Relations: (Relation)
   - sourceClaimIds: [`loka-332-feeling-c2`]
   - targetClaimIds: [`indriya-224-universal-c1`]
   - note: The proposed delay faces the requirement of Feeling in every Consciousness.
+
+- r3. type: refines
+  - targetEntryId: loka-332-feeling
+  - sourceClaimIds: [`loka-332-feeling-c3`]
+  - targetClaimIds: [`loka-332-feeling-c1`]
+  - note: These eighteen distinguish ways of ranging mentally. The eighteen Principles distinguish supports, Conditions and Cognitions.
 
 ## Review and continuation
 

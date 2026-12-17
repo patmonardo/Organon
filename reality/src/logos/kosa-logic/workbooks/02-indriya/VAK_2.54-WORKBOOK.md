@@ -6,11 +6,13 @@
 
 Take two seeds that yield no crop. One is rotten. The other is sound but lacks moisture. What would be lost by treating both as equally defective?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Count a bodily action with its marks by Base. Now count a maturation
+involving Eye Essence by Essence. Why is there no requirement that the
+totals agree? [Bhāṣya](../../02-indriya/VAK_2.54_bhasya.md#L140-L160)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-254-maturation — Why might a sound seed fail to ripen?
 
@@ -35,6 +37,20 @@ Claims: (Claim)
   - modality: reported_position
   - evidence: [VAK_2.54_bhasya.md:116-124](../../02-indriya/VAK_2.54_bhasya.md#L116-L124)
 
+- c3. id: indriya-254-maturation-c3
+  - subject: bodily or vocal action with its marks in the Desire Realm
+  - predicate: exemplifies
+  - object: a maturation cause comprising two Bases
+  - modality: commentary
+  - evidence: [VAK_2.54_bhasya.md:140-144](../../02-indriya/VAK_2.54_bhasya.md#L140-L144)
+
+- c4. id: indriya-254-maturation-c4
+  - subject: ripening as Eye Essence
+  - predicate: involves
+  - object: Eye, Body, Tangible and Dharma Essences
+  - modality: commentary
+  - evidence: [VAK_2.54_bhasya.md:153-160](../../02-indriya/VAK_2.54_bhasya.md#L153-L160)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +65,18 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-254-maturation-c1`]
   - targetClaimIds: [`indriya-210-distress-c1`]
   - note: Distress is one instance in which production of maturation can be checked against the ethical rule.
+
+- r3. type: refines
+  - targetEntryId: indriya-254-maturation
+  - sourceClaimIds: [`indriya-254-maturation-c3`]
+  - targetClaimIds: [`indriya-254-maturation-c1`]
+  - note: The cause is analyzed by Base.
+
+- r4. type: contrasts
+  - targetEntryId: indriya-254-maturation
+  - sourceClaimIds: [`indriya-254-maturation-c4`]
+  - targetClaimIds: [`indriya-254-maturation-c3`]
+  - note: The result is analyzed by Essence. The two examples do not establish a particular causal connection.
 
 ## Review and continuation
 

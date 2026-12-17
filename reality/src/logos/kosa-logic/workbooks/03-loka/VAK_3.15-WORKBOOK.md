@@ -6,11 +6,11 @@
 
 Someone battered by cold wind sees a fire. The desire for warmth makes the movement intelligible. How could that same movement issue in a painful destination?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Where does the account of longing change into an account of the Bases? [Bhāṣya](../../03-loka/VAK_3.15_bhasya.md#L103-L108)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-315-longing — How can longing direct someone toward suffering?
 

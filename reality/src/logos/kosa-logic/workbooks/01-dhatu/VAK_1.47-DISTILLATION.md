@@ -18,6 +18,10 @@ Body-Cognition admits a lower plane as well. The text reserves the
 variable relations of Mind for the study of attainments. Each extension of
 a rule needs its own warrant.
 
+Keep Body Faculty and Tangible on the plane of birth. Place Body-Cognition
+lower. The exception changes the relation of one of the three Principles
+to the embodied plane while preserving the relation of the other two. [Bhāṣya](../../01-dhatu/VAK_1.47_bhasya.md#L57-L67)
+
 ---
 
 [1.46 · Must the body and its eye occupy the same plane?](VAK_1.46-DISTILLATION.md)

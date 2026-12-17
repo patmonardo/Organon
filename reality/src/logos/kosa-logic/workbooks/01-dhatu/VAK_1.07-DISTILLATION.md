@@ -1,4 +1,4 @@
-# Dhātu 1.07 · One field, four designations
+# Dhātu 1.07 · The five Bases under four designations
 
 [1.06](VAK_1.06-DISTILLATION.md) · [Kārikā](../../01-dhatu/VAK_1.07.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.07_bhasya.md#3-continuous-translation) · [Workbook](VAK_1.07-WORKBOOK.md)
 
@@ -35,7 +35,7 @@ asks a different question of them.
 
 The argument about discourse turns on an objection. If we stop at
 the name alone, how can the *Prakaraṇa* include the subjects of
-discourse among the eighteen dhātus? Taking the name with its meaning
+discourse among the eighteen Principles? Taking the name with its meaning
 lets the designation reach the conditioned dharmas themselves. The
 last designation brings *vastu* back in a different account, with
 an explicit attribution. A uniform substitution of “cause” for
@@ -45,8 +45,8 @@ an explicit attribution. A uniform substitution of “cause” for
 
 The [philosophical translation](../../01-dhatu/VAK_1.07.md#6-philosophical-translation)
 reads the four as Path of Dharma, Essential Reflection, Essential
-Relation and Appearance. Its first constraint is the identity of the
-field. A reading that distributed these functions over four different
+Relation and Appearance. Its first constraint is that the same five Bases
+receive all four determinations. A reading that distributed these functions over four different
 classes of dharmas would lose the force of “these same.” The
 commentary itself gives alternative designations. The wheel is the
 Organon's proposal for thinking their unity.

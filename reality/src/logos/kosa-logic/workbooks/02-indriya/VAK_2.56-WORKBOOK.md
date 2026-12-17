@@ -6,11 +6,12 @@
 
 The verse maps six causes to fewer kinds of fruit. Homogeneous and pervasive causes share homogeneous outflow. Two further causes share efficacy. Are these assignments exclusive?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+A sound prompts me to look. Has the Ear Faculty thereby become the Basis
+of Eye-Cognition? [Bhāṣya](../../02-indriya/VAK_2.56_bhasya.md#L55-L61)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-256-fruits — Does a harvest count as efficacy?
 

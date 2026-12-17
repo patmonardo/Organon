@@ -47,6 +47,12 @@ other it is Dharma Principle. The unconditioned could never enter
 through the subtraction that gave us Formations. It enters here
 because we have changed the arrangement.
 
+Take Prajñā itself as the test. [2.24](../02-indriya/VAK_2.24-DISTILLATION.md)
+identifies it among the mental factors. Set aside Feeling and Reflection.
+Prajñā enters Formations Base, and with Formations it enters Dharma
+Essence and Dharma Principle. We have just employed discrimination to
+locate discrimination within the three teachings.
+
 ## Organon question
 
 If the Agent is Dharma itself, how much would we lose by equating

@@ -4,20 +4,21 @@
 
 ## Reading note
 
-Try placing the world inhabited by beings among the destinies of those beings. The distinction between a domain and a destiny becomes apparent before the disputed intermediate case is even raised.
+Try placing the world inhabited by beings among the destinies of those beings. The distinction between a Realm and a destiny becomes apparent before the disputed intermediate case is even raised.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Where would an Eye Principle belonging to intermediate existence enter a
+list restricted to the five destinies? [Bhāṣya](../../03-loka/VAK_3.04_bhasya.md#L109-L115)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-304-destinies — Is everything in a Realm a destiny?
 
 Key points: (KeyPoint)
 
 - k1. The five destinies exclude intermediate existence in the stated account.
-- k2. A destiny describes beings under a restricted determination. The domain includes their surroundings and other kinds of dharmas.
+- k2. A destiny describes beings under a restricted determination. The Realm includes their surroundings and other kinds of dharmas.
 
 Claims: (Claim)
 
@@ -29,7 +30,7 @@ Claims: (Claim)
   - evidence: [VAK_3.04.md:90-92](../../03-loka/VAK_3.04.md#L90-L92)
 
 - c2. id: loka-304-destinies-c2
-  - subject: the wider field of a Realm
+  - subject: a Realm
   - predicate: includes
   - object: the receptacle-world and wholesome and afflicted dharmas as well
   - modality: commentary
@@ -48,7 +49,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_3.03-WORKBOOK.md](VAK_3.03-WORKBOOK.md)
   - sourceClaimIds: [`loka-304-destinies-c1`]
   - targetClaimIds: [`loka-303-formless-c1`]
-  - note: A Realm and a destiny delimit different fields.
+  - note: A location can belong to a Realm. Only beings can be counted under a destiny.
 
 ## Review and continuation
 

@@ -1,4 +1,4 @@
-# Loka 3.08 · Cognition, Field, Inclusion, and Birth
+# Loka 3.08 · Cognition as Seed and the Four Stations as Its Field
 
 [Chapter](README.md) · [Distillation](VAK_3.08-DISTILLATION.md) · [Kārikā](../../03-loka/VAK_3.08.md#5-translation) · [Bhāṣya](../../03-loka/VAK_3.08_bhasya.md#3-continuous-translation)
 
@@ -35,6 +35,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_3.08_bhasya.md:130-136](../../03-loka/VAK_3.08_bhasya.md#L130-L136)
 
+- c3. id: loka-308-inclusion-c3
+  - subject: Cognition with appropriation
+  - predicate: figures_as
+  - object: seed in relation to the four stations as its field (*kṣetra*)
+  - modality: commentary
+  - evidence: [VAK_3.08_bhasya.md:119-124](../../03-loka/VAK_3.08_bhasya.md#L119-L124)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +56,12 @@ Relations: (Relation)
   - sourceClaimIds: [`loka-308-inclusion-c2`]
   - targetClaimIds: [`loka-307-stations-c1`]
   - note: Cognition cannot itself fill the place assigned to its four stations.
+
+- r3. type: refines
+  - targetEntryId: loka-308-inclusion
+  - sourceClaimIds: [`loka-308-inclusion-c3`]
+  - targetClaimIds: [`loka-308-inclusion-c2`]
+  - note: The seed cannot serve as its own field in this comparison. This explains the exclusion peculiar to the four.
 
 ## Review and continuation
 

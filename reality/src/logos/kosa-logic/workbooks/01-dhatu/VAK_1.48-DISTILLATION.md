@@ -12,10 +12,16 @@ sensory Conditions.
 
 [Study translation](../../01-dhatu/VAK_1.48.md#L100)
 
-Now ask which Principles exercise the office of Faculty. Several
-determinations can fall within a single Principle, as the Body example
-shows. The new total therefore calls for a new reason for counting. The
-opening of Indriya will ask where each Faculty predominates.
+Now reverse the count of [1.16](VAK_1.16-DISTILLATION.md). Mind and
+the six Cognition Principles together constitute **one Mind Faculty**.
+In the other direction, the female and male Faculties each belong to
+a portion of Body Principle. A one-to-one correspondence fails both ways.
+
+Try the same operation on Dharma Principle. Where does permanence
+belong? To the unconditioned portion. Where does Faculty belong? Among
+other cases, to Prajñā. Discriminating the two portions lets us place
+the very power by which we discriminate. [The closing argument](../../01-dhatu/VAK_1.48_bhasya.md#L70-L82)
+hands Indriya the question of what each Faculty governs.
 
 ---
 

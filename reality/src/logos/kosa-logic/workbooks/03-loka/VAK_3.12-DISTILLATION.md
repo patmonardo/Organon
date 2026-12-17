@@ -19,6 +19,12 @@ and discourses. Keep these as distinct warrants. The preceding objections
 to reflection concern causal similarity. The new dispute concerns what
 follows from teachings both sides will admit.
 
+One transmission speaks of dissolution of the Bases. Another discourse
+asks from which direction the gandharva comes. The question of direction
+is intelligible of an arrival. Applying it to dissolution exposes the
+interpretive cost of the substitution, provided that the second discourse
+is admitted. [Bhāṣya](../../03-loka/VAK_3.12_bhasya.md#L152-L159)
+
 ---
 
 [3.11 · What can a grain of rice show about continuity?](VAK_3.11-DISTILLATION.md)

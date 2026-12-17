@@ -17,6 +17,12 @@ three names therefore tell us something a list of nine factors alone
 leaves out. The standing of the stainless triad must be distinguished from
 the wider range of its constituents.
 
+The seven Faculties included in Form Base belong exclusively with
+outflows. Add life, pain and distress to get ten. The nine that can occur
+either way and the three stainless Faculties complete the twenty-two. The
+distinction within the nine is essential to understanding how they can
+serve the three. [Bhāṣya](../../02-indriya/VAK_2.09_bhasya.md#L71)
+
 ---
 
 [2.08 · Why is neutral Feeling counted only once?](VAK_2.08-DISTILLATION.md)

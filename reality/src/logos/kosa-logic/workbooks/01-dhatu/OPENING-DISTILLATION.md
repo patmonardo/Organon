@@ -48,6 +48,12 @@ reflection and cultivation, and that acquired by birth. A treatise can
 bear the same name because it serves as equipment for attaining that
 Prajñā. The end explains why the means bears its name.
 
+Try the distinction on this very page. I can learn the sentence
+“Prajñā is the discrimination of dharmas.” Can I now distinguish the
+Prajñā that accompanies seeing from the Prajñā that ascertains?
+[1.41](VAK_1.41-DISTILLATION.md) will demand just that. Even success
+in this exercise would leave the question of stainlessness open.
+
 Two further questions concern the two parts of the title.
 
 - **Abhidharma.** A dharma bears its own mark. In explaining *abhi-*,
@@ -61,6 +67,12 @@ Two further questions concern the two parts of the title.
 
 The first reading asks what the reader can find in this book. The
 second asks where the book obtained what it can give the reader.
+
+Return to the [Sāṃkhya question in the study](../../01-dhatu/VAK_1.02_bhasya.md#L130-L134).
+A dharma bears its own mark. The Prajñā which discriminates that mark
+is itself a dharma. Our first exercise in discrimination thus comes
+back upon the Discriminator. What must we know of its own determination
+to understand how it can face nirvāṇa?
 
 ## 1.03
 

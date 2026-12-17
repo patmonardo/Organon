@@ -6,11 +6,12 @@
 
 If greed is absent now, what warrants speaking of someone as possessing it? The verse distinguishes coming to possess from continuing to possess. It restricts the relation to one's own conditioned continuum and the two cessations.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+A king possesses treasures. What does the defender of a real acquisition
+mean by possession here? Does that answer explain possession of a dharma? [Bhāṣya](../../02-indriya/VAK_2.36_bhasya.md#L112-L118)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-236-acquisition — What persists when a factor is absent?
 
@@ -35,6 +36,13 @@ Claims: (Claim)
   - modality: reported_position
   - evidence: [VAK_2.36_bhasya.md:118](../../02-indriya/VAK_2.36_bhasya.md#L118)
 
+- c3. id: indriya-236-acquisition-c3
+  - subject: the Vaibhāṣikas
+  - predicate: affirm
+  - object: the reality of both acquisition and non-acquisition
+  - modality: reported_position
+  - evidence: [VAK_2.36_bhasya.md:118](../../02-indriya/VAK_2.36_bhasya.md#L118)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +57,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-236-acquisition-c1`]
   - targetClaimIds: [`indriya-235-dissociation-c1`]
   - note: Acquisition is the first named member of the dissociated group.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-236-acquisition
+  - sourceClaimIds: [`indriya-236-acquisition-c3`]
+  - targetClaimIds: [`indriya-236-acquisition-c2`]
+  - note: Capacity in a transformed continuum and the reality of acquisition are rival accounts of possession.
 
 ## Review and continuation
 

@@ -17,6 +17,11 @@ counteracted in each? Attachment and hatred give different answers. On
 this account the number of collections answers to differences in the
 beings being taught.
 
+One proposed unit is an exposition of a subject such as the Bases,
+Essences or Principles. On the counteragent account, what matters is which
+disposition the teaching addresses. Holding the topic fixed can therefore
+leave the measure of a teaching undecided. [Bhāṣya](../../01-dhatu/VAK_1.26_bhasya.md#L38-L42)
+
 ---
 
 [1.25 · Where do eighty thousand Dharma-collections belong?](VAK_1.25-DISTILLATION.md)

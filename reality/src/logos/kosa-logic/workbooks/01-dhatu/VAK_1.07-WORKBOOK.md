@@ -40,7 +40,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.04-WORKBOOK.md](VAK_1.04-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-107-bases-c1`]
   - targetClaimIds: [`dhatu-104-division-c2`]
-  - note: The domain being specified includes the conditioned Path. The restriction to the Impure applied to a different question.
+  - note: The five Bases include the conditioned Path. The restriction to the Impure applied to a different question.
 
 ### Entry dhatu-107-course — Course and discourse
 
@@ -61,7 +61,7 @@ Claims: (Claim)
 - c2. id: dhatu-107-course-c2
   - subject: the designation kathāvastu
   - predicate: requires
-  - object: taking a name together with its meaning, to preserve inclusion among the eighteen dhātus
+  - object: taking a name together with its meaning, to preserve inclusion among the eighteen Principles
   - modality: commentary_argument
   - evidence: [VAK_1.07_bhasya.md:49](../../01-dhatu/VAK_1.07_bhasya.md#L49)
 
@@ -108,4 +108,4 @@ Relations: (Relation)
 
 The [textual note](../../01-dhatu/VAK_1.07_bhasya.md#L35) records the omitted *saṃjñāskandha*. The [Organon reading of the wheel](../../01-dhatu/VAK_1.07_bhasya.md#L77-L106) is a separate interpretation. The [finite model](../../01-dhatu/VAK_1.07.md#L131-L142) retains a Pure conditioned case.
 
-[1.08 · Restricting the field to the Impure](VAK_1.08-WORKBOOK.md)
+[1.08 · Which Bases are Impure?](VAK_1.08-WORKBOOK.md)

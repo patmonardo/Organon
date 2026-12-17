@@ -17,8 +17,14 @@ complex, receptivity to Dharma-knowledge of suffering. Its unprecedented
 character under this relation matters. The passage gives no general test
 of elapsed time.
 
+The Consciousness associated with receptivity belongs to Mind and
+Mind-Cognition Principles. Its companions belong to Dharma Principle.
+Dharma Principle alone bears *dravya* in the sense specified here, because
+it includes the unconditioned. Its inclusion of the companions gives a
+different reason for its place among the last three. [Bhāṣya](../../01-dhatu/VAK_1.38_bhasya.md#L84-L92)
+
 ---
 
 [1.37 · Can karma account for a voice without Sound being maturation-born?](VAK_1.37-DISTILLATION.md)
 
-[1.39 · How can there be an inside without a self?](VAK_1.39-DISTILLATION.md)
+[1.39 · What makes twelve Principles internal?](VAK_1.39-DISTILLATION.md)

@@ -1,4 +1,4 @@
-# Dhātu 1.41 · Two Portions Are View
+# Dhātu 1.41 · The Eye Principle and the Eightfold View within Dharma Principle
 
 [Chapter](README.md) · [Distillation](VAK_1.41-DISTILLATION.md) · [Kārikā](../../01-dhatu/VAK_1.41.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.41_bhasya.md#3-continuous-translation)
 
@@ -35,6 +35,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_1.41_bhasya.md:63-81](../../01-dhatu/VAK_1.41_bhasya.md#L63-L81)
 
+- c3. id: dhatu-141-ascertainment-c3
+  - subject: the whole Eye Principle
+  - predicate: counts_as
+  - object: View through disclosure of visible Form
+  - modality: commentary
+  - evidence: [VAK_1.41_bhasya.md:79-81](../../01-dhatu/VAK_1.41_bhasya.md#L79-L81)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -49,6 +56,12 @@ Relations: (Relation)
   - sourceClaimIds: [`dhatu-141-ascertainment-c1`]
   - targetClaimIds: [`dhatu-133-discrimination-c1`]
   - note: Specify the discerning activity missing from sensory Prajñā before calling it View.
+
+- r3. type: contrasts
+  - targetEntryId: dhatu-141-ascertainment
+  - sourceClaimIds: [`dhatu-141-ascertainment-c3`]
+  - targetClaimIds: [`dhatu-141-ascertainment-c1`]
+  - note: Ascertainment determines which Prajñā counts as View. Applying that test to the Eye would exclude the Principle that discloses visible Form.
 
 ## Review and continuation
 

@@ -2,7 +2,8 @@
 
 [1.16](VAK_1.16-DISTILLATION.md) · [Kārikā](../../01-dhatu/VAK_1.17.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.17_bhasya.md#3-continuous-translation) · [Workbook](VAK_1.17-WORKBOOK.md)
 
-Choose any one of the six Cognitions. Whichever has just ceased is
+Take the Cognition Base of [1.16](VAK_1.16-DISTILLATION.md).
+Choose any one of its six Cognitions. Whichever has just ceased is
 Mind. That answer removes one difficulty and immediately creates
 another. If we can point to the very same Cognition, why count it
 twice?
@@ -19,9 +20,9 @@ substance and seventeen should do. If the six Cognition Principles
 and Mind Principle include one another, perhaps even twelve will do.
 Why did the teaching insist on eighteen?
 
-## Find the missing support
+## Find the missing Basis
 
-| Basis (*āśraya*) | Cognitive Condition | Supported Cognition |
+| Basis (*āśraya*) | Cognitive Condition | Cognition arising on that Basis |
 | --- | --- | --- |
 | Eye | Visible Form | Eye-Cognition |
 | Ear | Sound | Ear-Cognition |
@@ -37,6 +38,12 @@ eighteenfold account makes the sixth Basis explicit. The first half
 of the verse tells us where to find it, in whichever of the six
 Cognitions has just ceased.
 
+Notice what we had to do to recover eighteen. We asked what would
+remain unexplained if we suppressed a distinction between two offices
+of the same Cognition. The need to specify a Basis for Mind-Cognition
+restores Mind Principle. [Two eyes](VAK_1.19-DISTILLATION.md) will test
+the converse mistake of multiplying Principles whenever we find two sites.
+
 ## The last Consciousness of an arhat
 
 The objector has one more move. Suppose there is no next Cognition.
@@ -46,7 +53,7 @@ as Mind?
 The reply preserves its status as Mind. Another cause required for
 a later Cognition is absent. This is where the analogy of the father
 must give way to the argument. Inferring an actual successor from
-the very name of the support would rule out the case the commentary
+the very name of the Basis would rule out the case the commentary
 expressly admits.
 
 For Organon this puts a limit on any account of a cycle. A relation

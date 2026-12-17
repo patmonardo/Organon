@@ -6,11 +6,12 @@
 
 Look through a window. What is apprehended of the opening? Light and darkness, on the reported account. That answer places this Space Principle among visible Forms.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Place the six supports of birth among the eighteen Principles. How can
+four enter one place while one ranges over seven? [Bhāṣya](../../01-dhatu/VAK_1.28_bhasya.md#L72-L77)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-128-opening — What makes an opening a Space Principle?
 

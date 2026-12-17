@@ -13,7 +13,15 @@ a problem for explaining a particular production.
 
 Compare an unobstructing thing with food for this body or seed for this
 sprout. The principal cases can produce. The distinction matters when
-asking how participation in a causal field bears on responsibility.
+asking whether someone who left an act unobstructed helped bring it about.
+
+The [objection](../../02-indriya/VAK_2.49_bhasya.md#L76-L88) makes
+the stakes explicit. If everything that leaves an act of killing
+unobstructed counts as a cause, does everything share responsibility?
+The reply distinguishes productive agency from non-obstruction. A
+further view argues for indirect efficacy even at a distance. Showing
+a mediated connection would still leave the attribution of the deed
+to be argued.
 
 ---
 

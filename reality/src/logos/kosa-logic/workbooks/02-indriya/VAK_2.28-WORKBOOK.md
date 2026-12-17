@@ -6,11 +6,12 @@
 
 “I did badly in failing to do it.” The omission gives remorse a Support even though the intended performance never took place.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+When an omitted deed is the occasion of regret, what does the name of the
+deed tell us about the present act of Consciousness? [Bhāṣya](../../02-indriya/VAK_2.28_bhasya.md#L58)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-228-regret — Can I regret what I never did?
 

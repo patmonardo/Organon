@@ -6,6 +6,10 @@
 
 Can a single deed exhibit all twelve members even before we follow its effects into a later life? The commentary instead distinguishes delusion, volition and the other determinations within one event.
 
+Follow the appeal to predominance into [the counterexample of an arhat](VAK_3.28-WORKBOOK.md#entry-loka-328-predominance--can-the-earth-principle-justify-naming-a-whole-stage-ignorance).
+What would justify extending a rule for naming a stage to an explanation
+of how that stage conditions the next?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the

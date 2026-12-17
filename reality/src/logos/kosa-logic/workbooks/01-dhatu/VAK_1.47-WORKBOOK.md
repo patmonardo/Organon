@@ -6,11 +6,12 @@
 
 Replace the eye by the ear and visible Form by sound. The earlier comparisons still work. Try the same substitution with smell and the latitude disappears.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Take a being born in the second dhyāna. What must remain on that plane in
+an episode of touch? What occurs lower? [Bhāṣya](../../01-dhatu/VAK_1.47_bhasya.md#L57-L67)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-147-hearing — Which restrictions travel from eye to ear?
 

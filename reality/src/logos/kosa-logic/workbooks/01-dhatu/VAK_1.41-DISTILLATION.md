@@ -13,10 +13,18 @@ actually been ascertained.
 
 [Study translation](../../01-dhatu/VAK_1.41.md#L89)
 
-The eye creates the converse difficulty. It too fails to ascertain, yet it
-counts as view through disclosure of visible Form. Carry both senses
-forward. A capacity to disclose and the determination reached through
-examination raise different questions about the Agent.
+Take the whole Eye Principle. It counts as View because it discloses
+visible Form. Now take the Dharma Principle. Only a portion counts as
+View in the sense of ascertainment. The five views headed by the view
+of a real body, worldly right view and the two views of training and
+beyond training make eight. [The argument](../../01-dhatu/VAK_1.41_bhasya.md#L63-L81)
+therefore includes afflicted View.
+
+Here the [Science of Principles](../../01-dhatu/VAK_1.41_bhasya.md#L98-L100)
+turns upon its own exercise. By what do I distinguish disclosure from
+ascertainment? In exercising Prajñā to make that distinction I have
+still to examine the character of my own View. Ascertainment alone
+could never establish the stainlessness required in [1.02](OPENING-DISTILLATION.md#102).
 
 ---
 

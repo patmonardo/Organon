@@ -17,6 +17,12 @@ possibilities for the arhat. A final mind described as indeterminate tells
 us nothing against the completion of the Path. The last episode and the
 history of liberation answer different questions.
 
+In this account the Water, Fire or Wind Principle becomes predominant. A
+vital point ceases to function and is called cut. The comparison concerns
+loss of function. The exclusion of Earth follows from the three disorders
+in one explanation. Another appeals to the dissolution of the
+container-world. [Bhāṣya](../../03-loka/VAK_3.43_bhasya.md#L136-L147)
+
 ---
 
 [3.42 · Which changes belong specifically to mental Cognition?](VAK_3.42-DISTILLATION.md)

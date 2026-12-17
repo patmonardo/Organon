@@ -6,11 +6,12 @@
 
 The maximal cases can be reconstructed by subtraction. A person with both sex Faculties and a complete complement in the first case lacks all three stainless Faculties.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+The enumeration of Faculties began within the division of Principles. What
+has the maximum of nineteen taught us about that enumeration? [Bhāṣya](../../02-indriya/VAK_2.21_bhasya.md#L41-L43)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-221-maximum — What prevents the maximum reaching twenty-two?
 

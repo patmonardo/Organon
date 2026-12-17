@@ -4,15 +4,19 @@
 
 ## Reading note
 
-The four modes are now distributed over Realms. Why does a theory that has argued at length for intermediate existence allow only three modes in the Formless?
+Which afflictions belong to the level of a particular rebirth? What brings
+one of them to the fore? Then ask why the Formless Realm admits only three
+modes of becoming.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Does “all” require every affliction to occur together? How can linking
+into intermediate becoming be necessarily defiled if intermediate becoming
+admits three ethical determinations? [Bhāṣya](../../03-loka/VAK_3.38_bhasya.md#L73-L87)
 
-### Entry loka-338-modes — Where is intermediate becoming unnecessary?
+The proposed relations remain `review_pending`.
+
+### Entry loka-338-modes — Which affliction comes to the fore at birth?
 
 Key points: (KeyPoint)
 
@@ -35,6 +39,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_3.38_bhasya.md:89-93](../../03-loka/VAK_3.38_bhasya.md#L89-L93)
 
+- c3. id: loka-338-modes-c3
+  - subject: frequent enactment, proximity and the impulse of what preceded
+  - predicate: help_determine
+  - object: which affliction of the relevant level presents itself at linking
+  - modality: commentary
+  - evidence: [VAK_3.38_bhasya.md:73-84](../../03-loka/VAK_3.38_bhasya.md#L73-L84)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -49,6 +60,12 @@ Relations: (Relation)
   - sourceClaimIds: [`loka-338-modes-c2`]
   - targetClaimIds: [`loka-303-formless-c1`]
   - note: The absence of a separate place explains the exception for intermediate becoming.
+
+- r3. type: refines
+  - targetEntryId: loka-338-modes
+  - sourceClaimIds: [`loka-338-modes-c3`]
+  - targetClaimIds: [`loka-338-modes-c1`]
+  - note: The restriction by level and the determination of a particular affliction answer distinct questions. The scope of “all” requires textual review.
 
 ## Review and continuation
 

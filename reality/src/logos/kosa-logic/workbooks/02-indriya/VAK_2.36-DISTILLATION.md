@@ -20,6 +20,12 @@ series changes so that a result can arise immediately or through
 intervening stages. One must explain the capacity to produce a future
 event even where no current manifestation settles the matter.
 
+A king possesses treasures by mastery over them. The defender of
+acquisition allows this use and appeals to a distinct entity in the case
+of dharmas. The critic asks how to discern its own nature or its
+operation. The seed account treats possession as a designation. The
+Vaibhāṣikas affirm the reality of both acquisition and non-acquisition. [Bhāṣya](../../02-indriya/VAK_2.36_bhasya.md#L112-L118)
+
 ---
 
 [2.35 · Where can a formation fall outside association?](VAK_2.35-DISTILLATION.md)

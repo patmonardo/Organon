@@ -12,9 +12,17 @@ example?
 
 [Study translation](../../03-loka/VAK_3.08.md#L91-L93)
 
-Take the other Bases where the seven fail to apply. Now take them where
-both apply. What remains outside both completes the four cases. The
-ensuing four modes of birth open another division entirely.
+The [seed analogy](../../03-loka/VAK_3.08_bhasya.md#L119-L124) explains
+the asymmetry. Cognition with appropriation plays the part of seed.
+The other Bases, as applicable, can serve as its field (*kṣetra*). Counting
+the seed as its own field would undo the distinction. Here the
+[Sanskrit](../../03-loka/VAK_3.08_bhasya.md#L39-L42) gives a precise
+role to *kṣetra*, distinct from *dhātu*, Principle.
+
+Now [reverse the test](../../03-loka/VAK_3.08_bhasya.md#L130-L136).
+The other Bases in the fourth dhyāna provide a case within the four
+alone. Those Bases where the seven apply belong to both. What remains
+outside both completes the four alternatives.
 
 ---
 

@@ -41,7 +41,7 @@ Relations: (Relation)
   - targetEntryId: indriya-223-coexistence
   - sourceClaimIds: [`indriya-223-coexistence-c2`]
   - targetClaimIds: [`indriya-223-coexistence-c1`]
-  - note: Each necessity depends on the field over which the claim runs.
+  - note: Ask separately what must accompany Consciousness, every conditioned dharma and what belongs to a sentient being.
 
 - r2. type: contrasts
   - targetEntryId: indriya-222-cluster

@@ -16,6 +16,11 @@ but the subject under examination has grown. A rule for comparing lists
 must preserve the difference between a leading member and the whole with
 its attendants.
 
+The Bhāṣya leaves the sixty-two Principles to be assigned by the same
+method. Its example of the Essences of Liberation shows why subtraction
+cannot accomplish this. First determine what each name embraces. Only then
+can one establish inclusion. [Bhāṣya](../../01-dhatu/VAK_1.27_bhasya.md#L43-L51)
+
 ---
 
 [1.26 · What measures a teaching?](VAK_1.26-DISTILLATION.md)

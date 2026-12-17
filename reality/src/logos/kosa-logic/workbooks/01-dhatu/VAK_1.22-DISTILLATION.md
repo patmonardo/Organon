@@ -18,6 +18,11 @@ into the maker. This answers the question left open in 1.21 on one of four
 grounds of order. Grossness, affliction and levels offer other routes
 through the same five.
 
+A pot ceases. Its cessation is no pot. Apply this reasoning to the Bases
+and it seems to explain the exclusion of cessation. Apply it consistently
+and cessation would disappear from Dharma Essence and Dharma Principle
+too. The decisive question is where the meaning of collection applies. [Bhāṣya](../../01-dhatu/VAK_1.22_bhasya.md#L101-L110)
+
 ---
 
 [1.21 · Why give Feeling and Reflection separate Bases?](VAK_1.21-DISTILLATION.md)

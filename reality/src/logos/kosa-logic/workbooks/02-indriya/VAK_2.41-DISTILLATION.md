@@ -16,6 +16,12 @@ The comparison with waking from a long sleep draws attention to the end of
 the interval. Reflection arises again. The duration of a maturation and
 the limits of an entire existence must therefore be kept apart.
 
+The preceding dispute about commonality reaches right into Base, Essence
+and Principle. One side appeals to our recognition and common naming of
+distinct instances. The critic asks how an entity that we neither see nor
+discriminate explains that very recognition. Keep this dispute open when
+moving to the next case. [Bhāṣya](../../02-indriya/VAK_2.41_bhasya.md#L85-L108)
+
 ---
 
 [2.40 · How can non-acquisition end?](VAK_2.40-DISTILLATION.md)

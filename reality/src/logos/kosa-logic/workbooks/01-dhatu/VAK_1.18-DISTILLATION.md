@@ -29,8 +29,8 @@ It also supplies *avijñapti* again.
 | Space | — | — | Yes |
 
 Read each row as a question about inclusion in these three alone.
-Every row has an answer. One row has two. The three together cover the field
-while allowing overlap. Requiring exactly one place for each dharma
+Every row has an answer. One row has two. Together these three include
+all dharmas and their extensions overlap. Requiring exactly one place for each dharma
 would force us to undo a determination we had already earned.
 
 ## By what right does the eye enter?

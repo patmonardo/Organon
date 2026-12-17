@@ -12,12 +12,12 @@ The opening claim follows the study translation. The Bhāṣya supplies the
 further cases. Relations express the reading proposed here. All entries
 are `review_pending`.
 
-### Entry dhatu-120-instruction — Why teach the same field three times?
+### Entry dhatu-120-instruction — Why teach Base, Essence and Principle?
 
 Key points: (KeyPoint)
 
 - k1. Base, Essence and Principle mean collection, door of arrival and source-kind.
-- k2. The commentary also reports a reading of Principle as kind or own-nature. Turn now to the pupil. Someone who grasps mental life as a single self needs its collection differentiated. Someone confused about Form needs to see its several doors.
+- k2. Match the three teachings to confusion about mental factors, Form, or both Form and Consciousness. The same pupil need not exemplify the corresponding ranks of Faculty and inclination.
 
 Claims: (Claim)
 
@@ -35,6 +35,20 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_1.20_bhasya.md:189-196](../../01-dhatu/VAK_1.20_bhasya.md#L189-L196)
 
+- c3. id: dhatu-120-instruction-c3
+  - subject: the designation of a collection
+  - predicate: permits
+  - object: speaking of a part under the name of the whole, as with the burned cloth
+  - modality: commentary
+  - evidence: [VAK_1.20_bhasya.md:181-185](../../01-dhatu/VAK_1.20_bhasya.md#L181-L185)
+
+- c4. id: dhatu-120-instruction-c4
+  - subject: cooperation by itself
+  - predicate: fails_to_distinguish
+  - object: the Faculty as an Essence from its Condition as an Essence
+  - modality: reply
+  - evidence: [VAK_1.20_bhasya.md:173-179](../../01-dhatu/VAK_1.20_bhasya.md#L173-L179)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -48,14 +62,26 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.18-WORKBOOK.md](VAK_1.18-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-120-instruction-c1`]
   - targetClaimIds: [`dhatu-118-ground-c1`]
-  - note: The three modes of inclusion ask different questions of the same field.
+  - note: The five Bases include the conditioned. Either the twelve Essences or the eighteen Principles can also include the unconditioned.
+
+- r3. type: refines
+  - targetEntryId: dhatu-120-instruction
+  - sourceClaimIds: [`dhatu-120-instruction-c3`]
+  - targetClaimIds: [`dhatu-120-instruction-c1`]
+  - note: The use of the word Base for one atom leaves the argument for collection intact.
+
+- r4. type: contrasts
+  - targetEntryId: dhatu-120-instruction
+  - sourceClaimIds: [`dhatu-120-instruction-c4`]
+  - targetClaimIds: [`dhatu-120-instruction-c3`]
+  - note: What suffices for using one name for a collection cannot decide how many doors of arrival there are.
 
 ### Entry dhatu-120-mine — Can the unconditioned be a mine?
 
 Key points: (KeyPoint)
 
-- k1. The mine analogy derives a similar result from a source of its own kind.
-- k2. The objection concerns the range of the definition itself.
+- k1. One mountain contains many mines. In one continuum the eighteen Principles are compared with sources of their own kind.
+- k2. Test the analogy against Space within Dharma Principle. If every Principle had to produce a successor of its own kind, the unconditioned would escape the division.
 
 Claims: (Claim)
 
@@ -73,6 +99,13 @@ Claims: (Claim)
   - modality: reported_alternative
   - evidence: [VAK_1.20_bhasya.md:153-157](../../01-dhatu/VAK_1.20_bhasya.md#L153-L157)
 
+- c3. id: dhatu-120-mine-c3
+  - subject: the restriction of Principle to homogeneous causation
+  - predicate: would_exclude
+  - object: the unconditioned
+  - modality: objection
+  - evidence: [VAK_1.20_bhasya.md:153](../../01-dhatu/VAK_1.20_bhasya.md#L153)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -80,6 +113,12 @@ Relations: (Relation)
   - sourceClaimIds: [`dhatu-120-mine-c2`]
   - targetClaimIds: [`dhatu-120-mine-c1`]
   - note: The test concerns whether all eighteen can be included under one explanation.
+
+- r2. type: contrasts
+  - targetEntryId: dhatu-120-mine
+  - sourceClaimIds: [`dhatu-120-mine-c3`]
+  - targetClaimIds: [`dhatu-120-mine-c1`]
+  - note: The objection motivates the alternative in c2. It leaves the causal example available where a series is possible.
 
 ## Review and continuation
 

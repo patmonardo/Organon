@@ -54,4 +54,4 @@ Relations: (Relation)
 
 [3.36 · What does the husk contribute to a future birth?](VAK_3.36-WORKBOOK.md)
 
-[3.38 · Where is intermediate becoming unnecessary?](VAK_3.38-WORKBOOK.md)
+[3.38 · Which affliction comes to the fore at birth?](VAK_3.38-WORKBOOK.md)

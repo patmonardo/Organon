@@ -4,7 +4,11 @@
 
 The question comes from a dependent term. Having distinguished
 *avijñapti* from acquisition by its dependence on the Great Elements,
-the commentator asks what those Elements are.
+the commentator asks what those Elements are. The answer changes the
+term. *Bhūtāni* names the Elements. *Pṛthivīdhātu* names the Earth
+Principle. Rendering both words as “Element” would make the opening
+sound like a repetition. The [Bhāṣya](../../01-dhatu/VAK_1.12_bhasya.md#L45-L63)
+now asks what each holds, what it does and by what character we know it.
 
 ## Holding and acting
 

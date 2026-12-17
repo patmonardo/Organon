@@ -6,18 +6,19 @@
 
 A cultivated restraint of speech is said to issue in a fine voice. How much of the causal history can we put into the word maturation?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+When six Contact Essences are called old karma, in which direction has the
+name been transferred? [Bhāṣya](../../01-dhatu/VAK_1.37_bhasya.md#L119-L124)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-137-voice — Can karma account for a voice without Sound being maturation-born?
 
 Key points: (KeyPoint)
 
 - k1. Sound is excluded from direct birth through maturation.
-- k2. One account inserts a single elemental stage. Another distinguishes matured, reinforced and continuous Elements before Sound. Bodily Feeling tests the limits of the analogy.
+- k2. One account inserts one intervening group of Great Elements. Another distinguishes matured, reinforced and continuous Elements before Sound. Bodily Feeling tests the limits of the analogy.
 
 Claims: (Claim)
 

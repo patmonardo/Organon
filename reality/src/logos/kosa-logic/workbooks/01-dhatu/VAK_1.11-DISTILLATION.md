@@ -43,4 +43,9 @@ Consciousness now? What can another discern? What wholesome or
 unwholesome continuity is still effective? An account built from the
 first two alone would have no way to settle the third.
 
+For the [comparison with Yoga](../../01-dhatu/VAK_1.11_bhasya.md#L160-L166),
+begin with the continuity to be explained. What relation would let
+an earlier act remain ethically effective in the present? The term
+*saṃyoga* would need an argument of its own here.
+
 [1.12 · What do the four Great Elements sustain?](VAK_1.12-DISTILLATION.md)

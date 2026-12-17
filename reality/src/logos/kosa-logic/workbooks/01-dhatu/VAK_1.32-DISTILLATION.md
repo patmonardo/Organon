@@ -11,9 +11,11 @@ from the whole episode to one of the very factors being counted.
 
 [Study translation](../../01-dhatu/VAK_1.32.md#L85)
 
-Vitarka can be with vicāra without accompanying itself. Exchange the terms
-and the mirror case appears. The detailed analysis of the Dharma Principle
-exposes what is lost if every part inherits the description of the whole.
+On a level with both, the other associated dharmas have both. The
+unassociated have neither. *Vitarka* itself has *vicāra* alone. Now
+select *vicāra* itself. It accompanies *vitarka* and there is no second
+*vicāra*. This gives “with vitarka alone.” The fourth case emerges when we
+examine the particular factors included within Dharma Principle. [Bhāṣya](../../01-dhatu/VAK_1.32_bhasya.md#L76-L78)
 
 ---
 

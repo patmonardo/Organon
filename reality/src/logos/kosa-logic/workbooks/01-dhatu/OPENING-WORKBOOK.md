@@ -56,6 +56,16 @@ Relations: (Relation)
 
 [Distillation](OPENING-DISTILLATION.md#102) · [Kārikā](../../01-dhatu/VAK_1.02.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.02_bhasya.md#3-continuous-translation)
 
+In the [Organon reading](../../01-dhatu/VAK_1.02.md#L117), Abhidharma in
+the first sense is the Discriminator. Read *tatprāptaye* back to its
+antecedent. What would be lost if the book and the discrimination it
+serves were treated as two instances of the same attainment?
+
+The [study’s Sāṃkhya comparison](../../01-dhatu/VAK_1.02_bhasya.md#L130-L134)
+asks us to follow the bearer of the mark. If Abhidharma itself is a
+dharma, what is it doing when it faces a mark? What becomes of this
+account of discrimination when it faces nirvāṇa?
+
 ### Entry dhatu-102-attainment — What gives the means its name?
 
 Key points: (KeyPoint)

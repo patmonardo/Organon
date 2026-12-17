@@ -41,8 +41,14 @@ Review follows execution. Rejecting a review leaves the previous state in
 place and cannot undo an action. Use existing action policy and human
 approval before consequential operations. A review grants no permission.
 
-The wider Kośa translation awaits the [Workbook sequence](../reality/src/logos/kosa-logic/workbooks/README.md)
-through Dhātu, Indriya and Loka 3.01–3.44.
+## Proposed decisions on Knowledge Base curation
+
+The [Kośa Workbook sequence](../reality/src/logos/kosa-logic/workbooks/README.md)
+is drafted through Dhātu, Indriya and Loka 3.01–3.44. The
+[TAW architecture decisions](doc/adr/README.md) propose how to maintain
+the Kārikā and Bhāṣya as Base, the Workbook as Essence, and the
+Distillation as Principle. Start with the two observers of the new moon
+in Indriya 2.53. The proposals remain open for review.
 
 ## Schema files
 - `src/schema/task.ts` — Task Zod schema (execution, state, config)  

@@ -30,6 +30,12 @@ explanation succeeds.
 
 [Bhāṣya](../../02-indriya/VAK_2.44_bhasya.md#L228-L237) · [Further argument](../../02-indriya/VAK_2.44_bhasya.md#L239-L245)
 
+The thirty-four-moment account presupposes dispassion already attained
+toward the Essence of nothingness. Only the grades at the summit remain to
+be abandoned after seeing the truths. That prior determination is
+essential to the claim that no interval for a different Consciousness
+occurs here. [Bhāṣya](../../02-indriya/VAK_2.44_bhasya.md#L151-L158)
+
 ---
 
 [2.43 · What distinguishes the attainment of cessation?](VAK_2.43-DISTILLATION.md)

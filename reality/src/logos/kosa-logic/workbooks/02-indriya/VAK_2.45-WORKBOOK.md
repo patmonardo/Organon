@@ -6,11 +6,12 @@
 
 Let warmth and Cognition sustain lifespan in return. What then breaks the circuit? Appealing to their mutual dependence alone seems to make death inexplicable.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+In the example of the highest Formless attainment, what do “one’s own” and
+“another’s” qualify? [Bhāṣya](../../02-indriya/VAK_2.45_bhasya.md#L224-L230)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-245-lifespan — What sustains life itself?
 

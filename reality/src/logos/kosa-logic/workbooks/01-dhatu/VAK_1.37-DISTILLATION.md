@@ -11,10 +11,14 @@ much of the causal history can we put into the word maturation?
 
 [Study translation](../../01-dhatu/VAK_1.37.md#L87)
 
-One account inserts a single elemental stage. Another distinguishes
+One account inserts one intervening group of Great Elements. Another distinguishes
 matured, reinforced and continuous Elements before Sound. Bodily Feeling
 tests the limits of the analogy. A common antecedent alone cannot classify
 every later effect.
+
+Calling the six Contact Essences old karma gives the result the name of
+its cause. Calling a cause “maturation” moves in the opposite direction.
+Recover the direction before drawing any conclusion about Sound. [Bhāṣya](../../01-dhatu/VAK_1.37_bhasya.md#L119-L124)
 
 ---
 

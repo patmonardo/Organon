@@ -17,6 +17,12 @@ specifies the kind of course that traverses every stage. This matters when
 translating a description of a full sequence into judgments about a
 particular life.
 
+Between Formations and Birth come Discriminative Cognition, Name-and-Form,
+the six Essences, Contact, Feeling, Craving, Appropriation and Becoming.
+In particular the six Essences intervene between Name-and-Form and
+Contact. The order already raises the question of what a door contributes
+to an encounter. [Bhāṣya](../../03-loka/VAK_3.20_bhasya.md#L58-L61)
+
 ---
 
 [3.19 · How could a beginningless wheel end?](VAK_3.19-DISTILLATION.md)

@@ -11,10 +11,25 @@ Conditions. Should the corresponding Faculties disappear too?
 
 [Study translation](../../01-dhatu/VAK_1.30.md#L82)
 
-The defended count keeps both. Attachment to embodied existence explains
-how the Faculties can matter apart from appetite for their Conditions.
-Eliminating a Condition and its Cognition therefore licenses a subtraction
-of four. Removing six would require a further premise.
+The reply distinguishes attachment to embodied existence through the six
+Essences from attachment to a specific sensory Condition. This lets it
+retain Nose and Tongue Principles in the Form Realm even after Odor and
+Taste have been excluded. [Bhāṣya](../../01-dhatu/VAK_1.30_bhasya.md#L196)
+
+## At what level is Form a Principle?
+
+The [philosophical translation](../../01-dhatu/VAK_1.30.md#L86-L90)
+draws out a recursion in the name *rūpadhātu*.
+
+| Determination | What the reader has to distinguish |
+| --- | --- |
+| Form Base | What is collected as Form, including *avijñapti* |
+| Visible Form Principle | The Condition of Eye-Cognition, one of the eighteen |
+| Form Realm | Which of the eighteen Principles can occur within this order of rebirth |
+
+In the Organon reading a Realm is a **Principle of Principles**.
+Counting the Realm alongside the fourteen it admits would confuse
+the determination of a World with a further member of that World.
 
 ---
 

@@ -4,19 +4,23 @@
 
 ## Reading note
 
-Set the six Conditions apart. The distinction of internal and external can now be read relative to Consciousness, figuratively called self in the reply.
+An objection asks how “inner” could have meaning given the denial of self.
+The reply takes Citta as the point of reference. It bears the figurative
+name “self” because it sustains I-making. Which Principles are internal by
+virtue of their relation to Citta?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+When all dharmas are taken as without self, where does the very moment of
+knowing this enter the reckoning? [Bhāṣya](../../01-dhatu/VAK_1.39_bhasya.md#L168-L180)
 
-### Entry dhatu-139-internal — How can there be an inside without a self?
+The proposed relations remain `review_pending`.
+
+### Entry dhatu-139-internal — What makes twelve Principles internal?
 
 Key points: (KeyPoint)
 
-- k1. The twelve internal Principles comprise six supports and six Cognitions.
+- k1. The twelve internal Principles comprise six Faculties serving as Bases (āśraya) and six Cognitions.
 - k2. A different division asks whether a Principle performs its own work. Closing one's eyes now does not settle whether this eye ever sees. Even a future operation matters to this test.
 
 Claims: (Claim)
@@ -24,7 +28,7 @@ Claims: (Claim)
 - c1. id: dhatu-139-internal-c1
   - subject: the twelve internal Principles
   - predicate: comprise
-  - object: six supports and six Cognitions
+  - object: six Faculties serving as Bases (āśraya) and six Cognitions
   - modality: study_translation
   - evidence: [VAK_1.39.md:87](../../01-dhatu/VAK_1.39.md#L87)
 
@@ -35,6 +39,20 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_1.39_bhasya.md:150-196](../../01-dhatu/VAK_1.39_bhasya.md#L150-L196)
 
+- c3. id: dhatu-139-internal-c3
+  - subject: the knowing moment excluded from its own Supports
+  - predicate: can_become
+  - object: Support of a subsequent moment
+  - modality: commentary
+  - evidence: [VAK_1.39_bhasya.md:172](../../01-dhatu/VAK_1.39_bhasya.md#L172)
+
+- c4. id: dhatu-139-internal-c4
+  - subject: the reply to the objection about the six Cognitions
+  - predicate: preserves
+  - object: the defining mark of the Mind Principle across the three times
+  - modality: commentary
+  - evidence: [VAK_1.39_bhasya.md:158-166](../../01-dhatu/VAK_1.39_bhasya.md#L158-L166)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -42,6 +60,18 @@ Relations: (Relation)
   - sourceClaimIds: [`dhatu-139-internal-c2`]
   - targetClaimIds: [`dhatu-139-internal-c1`]
   - note: Internal status and exercise of an office are separate tests. An internal eye can fail to perform its work.
+
+- r2. type: contrasts
+  - targetEntryId: dhatu-139-internal
+  - sourceClaimIds: [`dhatu-139-internal-c3`]
+  - targetClaimIds: [`dhatu-139-internal-c2`]
+  - note: The eye is tested by its exercise. Dharma Principle is always sabhāga because all its instances can be Supports across the two moments.
+
+- r3. type: refines
+  - targetEntryId: dhatu-139-internal
+  - sourceClaimIds: [`dhatu-139-internal-c4`]
+  - targetClaimIds: [`dhatu-139-internal-c1`]
+  - note: Each Cognition can be recognized as Manas on ceasing because its defining mark persists across the change of office.
 
 ## Review and continuation
 

@@ -6,11 +6,12 @@
 
 If the eye belongs to Form, why reserve the name Form Essence for what the eye sees? We already have a distinguishing name for the eye.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Begin with the eye. By what right does it enter Form Base while remaining
+distinct from Form Essence? [Bhāṣya](../../01-dhatu/VAK_1.24_bhasya.md#L41-L45)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-124-naming — How can a general name single out one Essence?
 

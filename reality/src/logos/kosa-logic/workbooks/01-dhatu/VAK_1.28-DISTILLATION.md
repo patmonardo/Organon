@@ -17,6 +17,11 @@ present inclusion. Birth supplies the restriction here and explains the
 second surprise as well. Pure Cognition fails the test of a support common
 to the course from rebirth-linking to death.
 
+Earth, Water, Fire and Wind all enter Tangible Principle. The opening
+enters Visible Form Principle. Impure Cognition is distributed among the
+seven mental Principles. The sixfold teaching selects what supports birth
+and rearranges it without adding to the eighteen. [Bhāṣya](../../01-dhatu/VAK_1.28_bhasya.md#L72-L77)
+
 ---
 
 [1.27 · How do unfamiliar lists enter the established divisions?](VAK_1.27-DISTILLATION.md)

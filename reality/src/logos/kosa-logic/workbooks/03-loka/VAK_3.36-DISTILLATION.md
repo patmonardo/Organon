@@ -17,6 +17,11 @@ separates karma from the acquisition of affliction that permits
 germination. A past deed alone cannot explain renewed birth under this
 account.
 
+The commentary directs us back to Discriminative Cognition as Mind Essence
+and to the clear Form Faculties as Bases of their Cognitions. Its
+treatment of the wheel relies on distinctions made in Dhātu. The questions
+of Formations and Becoming lead forward to Karma. [Bhāṣya](../../03-loka/VAK_3.36_bhasya.md#L65-L71)
+
 ---
 
 [3.35 · Does every worldly gladness count as mental ranging?](VAK_3.35-DISTILLATION.md)

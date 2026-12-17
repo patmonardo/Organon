@@ -16,6 +16,11 @@ differently. It gathers many dharmas beginning with Feeling and includes
 nirvāṇa. No inference about the visibility of every member of Form follows
 from the name.
 
+Within Form Base the eye and visible Form have different offices. One has
+the Condition, the other is the Condition. Collapsing ten Essences into
+one because all ten are Form would erase this relation in each of the five
+pairs. [Bhāṣya](../../01-dhatu/VAK_1.24_bhasya.md#L41-L45)
+
 ---
 
 [1.23 · Why does the eye precede the ear?](VAK_1.23-DISTILLATION.md)

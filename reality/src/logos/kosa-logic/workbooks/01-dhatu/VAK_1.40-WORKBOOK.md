@@ -6,11 +6,12 @@
 
 Here seeing names a mode of abandonment. A visual event itself belongs among the fifteen assigned to cultivation. What follows for a dharma arising through Mind?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Can we decide what seeing abandons merely by placing something under
+Dharma Principle? [Bhāṣya](../../01-dhatu/VAK_1.40_bhasya.md#L74-L86)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-140-abandonment — What can seeing abandon?
 
@@ -45,6 +46,6 @@ Relations: (Relation)
 
 ## Review and continuation
 
-[1.39 · How can there be an inside without a self?](VAK_1.39-WORKBOOK.md)
+[1.39 · What makes twelve Principles internal?](VAK_1.39-WORKBOOK.md)
 
 [1.41 · When does Prajñā count as View?](VAK_1.41-WORKBOOK.md)

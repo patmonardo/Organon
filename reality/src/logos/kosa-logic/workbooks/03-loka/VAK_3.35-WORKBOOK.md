@@ -6,11 +6,12 @@
 
 Four separately distinguished Supports at the threshold of the Formless can be taken together as a mixed Support. The count changes with the question. A deeper dispute concerns what deserves to be counted at all.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+What does the threshold of the Essence of Infinite Space still take as its
+Support? [Bhāṣya](../../03-loka/VAK_3.35_bhasya.md#L101-L104)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-335-ranging — Does every worldly gladness count as mental ranging?
 

@@ -52,6 +52,6 @@ Relations: (Relation)
 
 ## Review and continuation
 
-[3.38 · Where is intermediate becoming unnecessary?](VAK_3.38-WORKBOOK.md)
+[3.38 · Which affliction comes to the fore at birth?](VAK_3.38-WORKBOOK.md)
 
 [3.40 · What makes a mental event nutriment?](VAK_3.40-WORKBOOK.md)

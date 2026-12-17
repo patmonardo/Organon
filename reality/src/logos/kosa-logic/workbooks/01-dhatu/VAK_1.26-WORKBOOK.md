@@ -6,11 +6,12 @@
 
 One could measure by a treatise or count an exposition of each topic. The treatise comparison even gives six thousand, with its unit left unspecified.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Teach the eighteen Principles twice to address two different dispositions.
+Which proposed measure might distinguish the lessons? [Bhāṣya](../../01-dhatu/VAK_1.26_bhasya.md#L38-L42)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-126-measure — What measures a teaching?
 

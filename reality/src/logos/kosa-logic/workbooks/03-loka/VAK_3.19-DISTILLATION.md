@@ -17,6 +17,11 @@ Dependence gives a reason against the proposed beginning and a reason for
 the possibility of an end. Beginninglessness carries no promise of endless
 recurrence.
 
+The projection of a Base-continuum depends here on the karma determining
+lifespan. A common order of development therefore permits different
+durations. Beginninglessness of the wheel supplies no uniform measure for
+a life. [Bhāṣya](../../03-loka/VAK_3.19_bhasya.md#L89-L93)
+
 ---
 
 [3.18 · Who crosses the interval?](VAK_3.18-DISTILLATION.md)

@@ -6,11 +6,12 @@
 
 Remove spatial location. What sustains a differentiated continuum of Consciousness? The verse gives class and Life-Faculty as its supports.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Try to order the four Essences by altitude. Which distinction would you
+have to import into this account of rebirth? [Bhāṣya](../../03-loka/VAK_3.03_bhasya.md#L137-L144)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-303-formless — How can the Formless be fourfold without four places?
 

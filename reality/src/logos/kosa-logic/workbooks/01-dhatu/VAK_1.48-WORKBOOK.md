@@ -6,6 +6,10 @@
 
 A sound can be heard and can also be cognized by Mind. The first question of the closing verse thus gives two routes to each of the five external sensory Conditions.
 
+[The sūtra and the Ābhidhārmikas](../../01-dhatu/VAK_1.48_bhasya.md#L78-L80)
+give different placements to Mind in the list. Recover the order of
+the six Essences and then ask why taking a Support could change that order.
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the
@@ -17,7 +21,7 @@ are `review_pending`.
 Key points: (KeyPoint)
 
 - k1. The twelve internal Principles and part of Dharma count as Faculty.
-- k2. Now ask which Principles exercise the office of Faculty. Several determinations can fall within a single Principle, as the Body example shows. The new total therefore calls for a new reason for counting.
+- k2. Trace the seven Citta Principles into Mind Faculty. Then trace the female and male Faculties back to portions of Body Principle. Which direction of counting worked in the first case?
 
 Claims: (Claim)
 
@@ -35,6 +39,20 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_1.48_bhasya.md:62-82](../../01-dhatu/VAK_1.48_bhasya.md#L62-L82)
 
+- c3. id: dhatu-148-faculties-c3
+  - subject: Mind Principle and the six Cognition Principles
+  - predicate: together_constitute
+  - object: Mind Faculty
+  - modality: commentary
+  - evidence: [VAK_1.48_bhasya.md:80](../../01-dhatu/VAK_1.48_bhasya.md#L80)
+
+- c4. id: dhatu-148-faculties-c4
+  - subject: permanence
+  - predicate: belongs_to
+  - object: the unconditioned portion of Dharma Principle
+  - modality: commentary
+  - evidence: [VAK_1.48_bhasya.md:70-72](../../01-dhatu/VAK_1.48_bhasya.md#L70-L72)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -48,7 +66,19 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.39-WORKBOOK.md](VAK_1.39-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-148-faculties-c1`]
   - targetClaimIds: [`dhatu-139-internal-c1`]
-  - note: The count of twelve comes from including the six Cognitions with their six supports.
+  - note: The count of twelve comes from including the six Cognitions with the six Faculties serving as their Bases.
+
+- r3. type: contrasts
+  - targetEntryId: dhatu-148-faculties
+  - sourceClaimIds: [`dhatu-148-faculties-c3`]
+  - targetClaimIds: [`dhatu-148-faculties-c2`]
+  - note: Seven Principles enter one Faculty. In the Body case portions of one Principle enter distinct Faculties.
+
+- r4. type: contrasts
+  - targetEntryId: dhatu-148-faculties
+  - sourceClaimIds: [`dhatu-148-faculties-c4`]
+  - targetClaimIds: [`dhatu-148-faculties-c1`]
+  - note: The two predicates select different portions. Which part includes Prajñā?
 
 ## Review and continuation
 

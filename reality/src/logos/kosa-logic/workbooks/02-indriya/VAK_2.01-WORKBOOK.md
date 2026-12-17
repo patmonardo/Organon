@@ -6,6 +6,10 @@
 
 Hearing danger and hearing a sound give us two reasons to care about the ear. Would an account of auditory Cognition alone bring out the difference?
 
+Recover [the seven Citta Principles](../../01-dhatu/VAK_1.48_bhasya.md#L80)
+that constitute Mind Faculty. Now reverse the direction of inquiry.
+How many offices does one Ear Faculty exercise?
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the

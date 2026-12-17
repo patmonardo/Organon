@@ -16,6 +16,11 @@ The explanation turns on how the place appears under the pressure of
 present distress. The desired relief and the result of pursuing it can
 diverge. An account of intention must preserve both descriptions.
 
+In the womb example the being appropriates the condition as its own. The
+account then describes a thickening of the Bases and the disappearance of
+the Bases of intermediate existence. The direction given by longing and
+the change of the continuum answer different questions. [Bhāṣya](../../03-loka/VAK_3.15_bhasya.md#L103-L108)
+
 ---
 
 [3.14 · Does a fixed destination imply a fixed duration?](VAK_3.14-DISTILLATION.md)

@@ -14,7 +14,7 @@ The claims follow the numbered studies. Relations express the reading proposed h
 
 Key points: (KeyPoint)
 
-- k1. The domain of the opening relative clause comes from 1.07.
+- k1. The opening relative clause selects from the five Bases of 1.07.
 - k2. The commentary tests the converse against Pure formations.
 
 Claims: (Claim)
@@ -40,7 +40,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.07-WORKBOOK.md](VAK_1.07-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-108-restriction-c1`]
   - targetClaimIds: [`dhatu-107-bases-c1`]
-  - note: Select within the five Bases. Applying the predicate to the whole field would include the counterexample.
+  - note: Select within the five Bases. Applying the predicate to all five without qualification would include the Pure Path.
 
 ### Entry dhatu-108-appropriation — Which way does the relation run?
 
@@ -118,7 +118,7 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-104-reason-c1`]
   - note: The Bhāṣya explicitly compares this naming to the explanation of Impure.
 
-### Entry dhatu-108-names — Five explanations for one field
+### Entry dhatu-108-names — Five designations of the Impure Bases
 
 Key points: (KeyPoint)
 

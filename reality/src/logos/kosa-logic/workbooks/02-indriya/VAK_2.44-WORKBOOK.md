@@ -6,11 +6,12 @@
 
 The account of first production among humans raises a deeper problem about the bodily Basis of both attainments. After a long interval, what could condition a fresh Consciousness?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Why can the count of thirty-four moments leave out the work of abandoning
+lower-level afflictions? [Bhāṣya](../../02-indriya/VAK_2.44_bhasya.md#L151-L158)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-244-awakening — How can Consciousness resume after a long cessation?
 

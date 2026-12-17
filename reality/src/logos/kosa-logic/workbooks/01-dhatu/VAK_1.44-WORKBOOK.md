@@ -6,6 +6,10 @@
 
 A mountain can be larger than the eye that sees it. The reported equality of extent concerns the three Faculties beginning with nose. The analysis then changes from spatial reach to time.
 
+Keep two plurals apart. The [question about time](../../01-dhatu/VAK_1.44_bhasya.md#L135-L139)
+asks about supporting Bases (*āśraya*). It does not distribute the five
+Bases (*skandha*) across past and present.
+
 ## Decision
 
 The opening claim follows the study translation. The Bhāṣya supplies the

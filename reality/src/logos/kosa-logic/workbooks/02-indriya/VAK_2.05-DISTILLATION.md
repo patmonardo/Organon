@@ -12,10 +12,19 @@ of Faculties?
 
 [Study translation](../../02-indriya/VAK_2.05.md#L86)
 
-The reply fixes the subject of the inquiry. What supports Consciousness,
-differentiates it, sustains and defiles it? What makes purification
-possible and accomplishes it? A cause outside this specification can still
-be effective.
+The six Faculties as Basis of Consciousness constitute the sixfold
+Essence. The female and male Faculties differentiate it. Life sustains
+it. The five Feelings govern defilement, the five beginning with faith
+provide for purification and the three stainless Faculties accomplish
+it. These six offices account for all twenty-two. Ignorance can condition
+Formations without supplying a further office in this division. [Bhāṣya](../../02-indriya/VAK_2.05_bhasya.md#L40)
+
+The [second proposal](../../02-indriya/VAK_2.05_bhasya.md#L38-L40)
+has a familiar shape. Speech, hand, foot, anus and genital organ
+govern five activities. Compare the five instruments of action in
+[Sāṃkhya Kārikā 26–28](https://yogastudies.org/text-section/samkhya-karika/samkhya-karika-text/).
+The interlocutor here is unnamed. What would the count have to
+explain for these five to belong to it?
 
 ---
 

@@ -19,6 +19,11 @@ rebirth. Familiarity does not make past and future instances available
 with the acquisition of the fourth dhyāna. Each entry calls for its own
 application.
 
+Five Bases enter the account of maturation among non-reflective beings.
+The attainment is wholesome while its maturation is indeterminate. To
+carry the predicate across from the cause would lose the very distinction
+that the count requires us to make. [Bhāṣya](../../02-indriya/VAK_2.42_bhasya.md#L71-L74)
+
 ---
 
 [2.41 · Are non-reflective beings always without Reflection?](VAK_2.41-DISTILLATION.md)

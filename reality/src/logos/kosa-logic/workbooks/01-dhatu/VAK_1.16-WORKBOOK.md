@@ -40,7 +40,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.09-WORKBOOK.md](VAK_1.09-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-116-apprehension-c1`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
-  - note: The earlier account identified each Faculty through the Cognition it supports. Here the supported term receives its definition.
+  - note: The earlier account identified each Faculty as Basis for a particular Cognition. Here Cognition itself receives its definition.
 
 ### Entry dhatu-116-mind — How many times does Mind enter?
 

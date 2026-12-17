@@ -18,6 +18,6 @@ Bases is explained.
 
 ---
 
-[1.20 · Why teach the same field three times?](VAK_1.20-DISTILLATION.md)
+[1.20 · Why teach Base, Essence and Principle?](VAK_1.20-DISTILLATION.md)
 
 [1.22 · What does the order of the five Bases explain?](VAK_1.22-DISTILLATION.md)

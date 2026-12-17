@@ -13,7 +13,7 @@ The Bhāṣya calls the meanings (*artha*) the respective Conditions
 (*viṣaya*) of the Faculties. The last column gives the test by which
 the commentary identifies each clarity of Form.
 
-| Faculty | Meaning | Which Cognition does the Faculty support? |
+| Faculty | Meaning | For which Cognition is it the Basis? |
 | --- | --- | --- |
 | Eye | Visible Form | Eye-Cognition |
 | Ear | Sound | Ear-Cognition |
@@ -22,8 +22,8 @@ the commentary identifies each clarity of Form.
 | Body | The tangible | Body-Cognition |
 
 Only the first two columns enter the count here. One can begin with
-the blue one sees and ask what supports Cognition of it. One can also
-begin with the name Eye-Cognition and ask what the *Prakaraṇa* means
+the blue one sees and ask what serves as Basis for Cognition of it.
+One can also begin with Eye-Cognition and ask what the *Prakaraṇa* means
 by the eye. Both inquiries lead to the clarity of Form. The scriptural
 citation gives two further determinations of that clarity. The eye is
 an **internal Essence** and depends on the four Great Elements.

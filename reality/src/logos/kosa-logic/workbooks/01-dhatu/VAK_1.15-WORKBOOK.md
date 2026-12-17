@@ -4,7 +4,7 @@
 
 ## Reading note
 
-Resolve the two pronouns in order. “The others” requires a restricted field. “These three” reaches back across the boundary between verses.
+Resolve the two pronouns in order. From the conditioned dharmas remove Form, Feeling, Reflection and Cognition. What remains for “the others”? “These three” reaches back across the boundary between verses.
 
 ## Decision
 

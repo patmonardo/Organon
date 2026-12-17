@@ -6,11 +6,13 @@
 
 The cessation of Consciousness and mental factors occurred in the preceding account of a result. Here someone makes an effort to enter a condition described in those same terms.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+How many Bases does the commentary assign to the maturation among
+non-reflective beings? Does its ethical determination follow from the
+attainment? [Bhāṣya](../../02-indriya/VAK_2.42_bhasya.md#L71-L74)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-242-attainment — Why distinguish an attainment from a maturation?
 

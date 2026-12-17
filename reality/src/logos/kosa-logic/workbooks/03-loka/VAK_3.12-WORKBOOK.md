@@ -6,11 +6,12 @@
 
 The first appeal to scripture meets an objection about transmission. Quoting the same passage again could hardly answer someone who does not recite it.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Substitute “dissolution of the Bases” for the disputed term. Could a
+dissolution arrive from the east? [Bhāṣya](../../03-loka/VAK_3.12_bhasya.md#L152-L159)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-312-transmission — What survives a disputed citation?
 

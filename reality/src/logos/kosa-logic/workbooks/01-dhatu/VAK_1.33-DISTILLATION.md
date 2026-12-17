@@ -2,7 +2,7 @@
 
 [Chapter](README.md) · [Kārikā](../../01-dhatu/VAK_1.33.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.33_bhasya.md#3-continuous-translation) · [Workbook](VAK_1.33-WORKBOOK.md)
 
-The previous verse gave the five vitarka. Now the commentary calls them
+The five sensory Cognitions possess *vitarka* according to 1.32. Now the commentary calls them
 without discrimination. A horse with one foot, it says, might be called
 footless.
 
@@ -15,7 +15,11 @@ footless.
 Specify which powers are missing. Examining discrimination involves
 unconcentrated mental Prajñā. Recollection involves mental mindfulness
 whether concentrated or scattered. Denying these two leaves intrinsic
-discrimination intact.
+discrimination intact. Here the [Bhāṣya](../../01-dhatu/VAK_1.33_bhasya.md#L41-L55)
+identifies intrinsic *vikalpa* with *vitarka*. Compare the question of
+[Prajñā as View](VAK_1.41-DISTILLATION.md). A single English word,
+“discrimination”, can conceal which act is being attributed to which
+Principle.
 
 ---
 

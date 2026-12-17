@@ -2,8 +2,7 @@
 
 [Chapter](README.md) · [Kārikā](../../02-indriya/VAK_2.33.md#5-translation) · [Bhāṣya](../../02-indriya/VAK_2.33_bhasya.md#3-continuous-translation) · [Workbook](VAK_2.33-WORKBOOK.md)
 
-Imagine a person so taken with a skill that it occupies the whole field of
-attention. No comparison with anyone else has yet been made.
+Imagine a person so taken with a skill that it absorbs their attention. No comparison with anyone else has yet been made.
 
 > Initial and sustained examination are, respectively, coarseness and
 > subtlety of consciousness. Conceit is elevation of consciousness through a

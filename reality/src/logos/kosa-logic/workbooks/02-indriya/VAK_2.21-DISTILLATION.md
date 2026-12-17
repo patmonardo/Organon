@@ -18,6 +18,12 @@ The trainee in the second case possesses one of the stainless Faculties.
 The gain is offset elsewhere. Maximum possession measures the size of a
 compatible set. It provides no ranking of attainment.
 
+The Bhāṣya closes the inquiry opened by the differentiation of the
+Principles. Twenty-two gives the distinctions required to understand
+governing efficacy. Nineteen gives the maximum compatible in one
+possessor. Confusing the two would turn an account of powers into a
+description of an impossible individual. [Bhāṣya](../../02-indriya/VAK_2.21_bhasya.md#L41-L43)
+
 ---
 
 [2.20 · How little can two minima have in common?](VAK_2.20-DISTILLATION.md)

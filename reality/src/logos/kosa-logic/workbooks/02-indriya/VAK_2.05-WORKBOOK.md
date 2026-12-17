@@ -6,18 +6,19 @@
 
 Ignorance conditions Formations. If governing an effect sufficed, what would prevent the whole series of dependent arising from entering the list of Faculties?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Reconstruct the twenty-two from the sixfold Essence. Which function would
+Ignorance add to the proposed account? [Bhāṣya](../../02-indriya/VAK_2.05_bhasya.md#L40)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-205-scope — Why stop at twenty-two?
 
 Key points: (KeyPoint)
 
 - k1. The scope of Faculty extends through the Basis of Consciousness to purification itself.
-- k2. The reply fixes the subject of the inquiry. What supports Consciousness, differentiates it, sustains and defiles it? What makes purification possible and accomplishes it?
+- k2. The reply fixes the subject of the inquiry. What serves as Basis for Consciousness? What differentiates, sustains and defiles it? What makes purification possible and accomplishes it?
 
 Claims: (Claim)
 
@@ -35,6 +36,13 @@ Claims: (Claim)
   - modality: objection
   - evidence: [VAK_2.05_bhasya.md:38](../../02-indriya/VAK_2.05_bhasya.md#L38)
 
+- c3. id: indriya-205-scope-c3
+  - subject: the objector
+  - predicate: proposes
+  - object: speech, hand, foot, anus and genital organ as Faculties governing their respective activities
+  - modality: objection
+  - evidence: [VAK_2.05_bhasya.md:38](../../02-indriya/VAK_2.05_bhasya.md#L38)
+
 Relations: (Relation)
 
 - r1. type: contrasts
@@ -49,6 +57,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-205-scope-c2`]
   - targetClaimIds: [`indriya-202-mastery-c1`]
   - note: The objection tests how far the criterion of efficacy can be extended.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-205-scope
+  - sourceClaimIds: [`indriya-205-scope-c3`]
+  - targetClaimIds: [`indriya-205-scope-c1`]
+  - note: Governing a particular activity would justify the expansion. The reply specifies what the count of twenty-two is intended to explain.
 
 ## Review and continuation
 

@@ -18,6 +18,12 @@ Mind. For Mind-Cognition consider a factor accompanying the preceding
 Consciousness. Its precedence can condition the successor without giving
 it the office of Mind.
 
+Now distinguish three counts in one act of seeing. [1.19](VAK_1.19-DISTILLATION.md)
+gives one Eye Principle. [1.43](VAK_1.43-DISTILLATION.md) allows two eyes
+to participate. [Here](../../01-dhatu/VAK_1.44_bhasya.md#L164) even within
+one eye the participation of its atoms can vary. Which count bears on
+the unity of the Principle?
+
 ---
 
 [1.43 · Can both eyes see one moon?](VAK_1.43-DISTILLATION.md)

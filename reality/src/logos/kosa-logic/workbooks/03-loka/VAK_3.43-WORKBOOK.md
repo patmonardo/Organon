@@ -6,11 +6,12 @@
 
 The previous determination gave a kind of Cognition and a tone of Feeling. Even together they leave further conditions to examine. Could the transition occur while mind is concentrated or absent?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Does the “cutting” of a vital point require the conditions for cutting
+wood in 1.36? Why are only three Principles named? [Bhāṣya](../../03-loka/VAK_3.43_bhasya.md#L136-L147)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-343-final-mind — What is the final mind of an arhat?
 

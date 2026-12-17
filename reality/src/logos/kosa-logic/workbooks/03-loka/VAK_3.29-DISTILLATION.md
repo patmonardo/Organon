@@ -13,10 +13,22 @@ faultily operating Prajñā?
 
 [Study translation](../../03-loka/VAK_3.29.md#L97-L100)
 
-The teaching speaks both of association and of defilement. Collapsing the
-terms makes the same Prajñā occupy both positions in the explanation of
-its own defilement. The argument places a burden on any theory that treats
-error correction as sufficient for purification.
+The [association argument](../../03-loka/VAK_3.29_bhasya.md#L112-L115)
+requires a premise. Wrong view is itself faulty Prajñā. It is associated
+with Ignorance. Two instances of the same discriminative factor cannot
+stand in the required association. Identify Ignorance with faulty Prajñā
+and the association becomes inexplicable.
+
+The [defilement argument](../../03-loka/VAK_3.29_bhasya.md#L117-L138)
+meets a different challenge. Could afflicted comprehension impair
+wholesome comprehension? The opponent proposes just this. The reply
+retains the received distinction of kind. The word “defiles” alone
+cannot settle the question.
+
+For Organon, [Prajñā as Science of Principles](../../03-loka/VAK_3.29.md#L105-L114)
+must therefore examine both the determination reached and what impairs
+the exercise of discrimination. If I retract an erroneous judgment,
+what evidence have I that the Ignorance associated with it has ceased?
 
 ---
 

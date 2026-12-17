@@ -13,6 +13,10 @@ difference?
 
 [Study translation](../../02-indriya/VAK_2.01.md#L79)
 
+[1.48](../01-dhatu/VAK_1.48-DISTILLATION.md) brought seven Citta
+Principles together as Mind Faculty. Here the count runs the other way.
+A single Ear Faculty can govern in four respects.
+
 The exposition distinguishes preservation, bodily appearance, the arising
 of Cognition with its factors and the specific sensory operation. Nose,
 tongue and body contribute to preservation through food. A shared office

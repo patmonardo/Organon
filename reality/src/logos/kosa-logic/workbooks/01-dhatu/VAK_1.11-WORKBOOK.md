@@ -124,6 +124,13 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-111-scope-c1`]
   - note: The explanation of the name concerns disclosure to another even in the ordinary undistracted case.
 
+## Question for Yoga
+
+The [study](../../01-dhatu/VAK_1.11_bhasya.md#L160-L166) proposes a
+comparison with Patañjali. If we invoke *saṃyoga*, what is joined,
+and how would that joining account for an ethical determination
+remaining effective after attention has turned elsewhere?
+
 ## Review and continuation
 
 The [dependence-only test](../../01-dhatu/VAK_1.11.md#L142-L144) expects false but evaluates true. In the [valuation](../../01-dhatu/VAK_1.11.md#L158-L165) both dependents already bear the name. The eye in [1.09](../../01-dhatu/VAK_1.09_bhasya.md#L51) suggests a missing counterexample. Acquisition tests the other direction.

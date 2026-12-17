@@ -29,6 +29,11 @@ supply that judgment merely from the existence of remorse.
 
 [Bhāṣya](../../02-indriya/VAK_2.28_bhasya.md#L60)
 
+A name can travel from the Support to the remorse that takes it as
+Support. The other explanation transfers a cause’s name to its effect, as
+when the six Contact Essences are called former action. Both readings
+require us to distinguish what was badly done from the present remorse. [Bhāṣya](../../02-indriya/VAK_2.28_bhasya.md#L58)
+
 ---
 
 [2.27 · What limits a limited affliction?](VAK_2.27-DISTILLATION.md)

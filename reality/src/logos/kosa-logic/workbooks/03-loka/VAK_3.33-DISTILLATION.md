@@ -12,7 +12,7 @@ one continuum may tempt us to assign its response to the thing itself.
 [Study translation](../../03-loka/VAK_3.33.md#L133-L135)
 
 The Realm calculation tests availability of Conditions instead. Remove
-odor and taste from the six fields and each of the three tones loses two
+odor and taste from the six Conditions and each of the three tones loses two
 possibilities. Twelve remain for Form. Availability bounds the range
 without prescribing a particular response.
 

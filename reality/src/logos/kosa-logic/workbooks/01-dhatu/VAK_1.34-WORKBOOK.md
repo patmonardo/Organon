@@ -6,11 +6,12 @@
 
 A Cognition takes a Condition as Support. In the next count the direction changes. What can Consciousness and its factors take up as a bodily basis?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Which portion of Dharma Principle takes a Support? Which portion is
+Unappropriated? [Bhāṣya](../../01-dhatu/VAK_1.34_bhasya.md#L99-L104)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-134-appropriation — Does taking a Support mean being taken up?
 

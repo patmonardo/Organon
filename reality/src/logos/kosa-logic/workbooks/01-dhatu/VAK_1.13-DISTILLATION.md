@@ -7,6 +7,12 @@ color and configuration. Hardness answered a different question in
 [1.12](VAK_1.12-DISTILLATION.md). It gave the own-character of the
 Earth Principle. Ordinary speech treats water and fire like earth.
 
+Press the earth you just pointed out. Its color could change while
+its hardness remained the same. Which judgment would you have to revise?
+The distinction cuts across the one clod. As visible Form it conditions
+Eye-Cognition. As hard it conditions Body-Cognition. [1.35](VAK_1.35-DISTILLATION.md)
+will ask what belongs to the Tangible Principle together with hardness.
+
 Wind interrupts the pattern twice. We do call the Wind Principle
 itself wind. Yet a blue whirlwind and a circular whirlwind show us
 using color and configuration once again. Both qualifications in the
@@ -56,9 +62,9 @@ depend on their own Elements. Even granting the comparisons, the
 proposed dependence still has to explain how *avijñapti* can persist
 after its supporting Elements have ceased.
 
-The last reported reply compares the supports themselves. Among the
-supports of Cognition one finds both the affected eye and unaffected
-Mind. The support of *avijñapti* admits no such division. This gives a
+The last reported reply compares the Bases (*āśraya*) themselves.
+Cognition has both the affected eye and unaffected Mind as Bases.
+The Basis of *avijñapti* admits no such division. This gives a
 way to resist the consequence for Eye-Cognition. How a continuity
 outlasts particular supports remains a question in its own right.
 

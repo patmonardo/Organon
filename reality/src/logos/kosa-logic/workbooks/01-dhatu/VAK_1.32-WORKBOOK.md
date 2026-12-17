@@ -6,11 +6,12 @@
 
 Begin with a Cognition accompanied by both factors. Then move the question from the whole episode to one of the very factors being counted.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+On a level where both occur, can you produce a fourth case beyond the
+three given for the last three Principles? [Bhāṣya](../../01-dhatu/VAK_1.32_bhasya.md#L76-L78)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-132-examination — Can a factor accompany itself?
 

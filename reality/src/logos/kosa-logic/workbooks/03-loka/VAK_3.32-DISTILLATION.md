@@ -14,8 +14,15 @@ then becomes of the requirement that Feeling accompany every Cognition?
 
 The competing accounts must answer the universal-factor argument from
 Indriya. The number eighteen raises a different question. Gladness,
-distress and equanimity can each range through six fields. That
+distress and equanimity can each range over six Conditions. That
 multiplication tells us nothing about the elapsed time.
+
+Compare the [eighteen Principles](../01-dhatu/VAK_1.17-DISTILLATION.md).
+There six Faculties as Bases, six Conditions and six Cognitions give three groups
+of six. Here [each of three modes](../../03-loka/VAK_3.32_bhasya.md#L229-L236)
+ranges over all six Conditions. A glad response to Sound is one ranging.
+Ear, Sound and Ear-Cognition are three Principles. The numeral conceals
+two quite different grounds of division.
 
 ---
 

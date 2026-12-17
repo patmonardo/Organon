@@ -14,13 +14,14 @@ arising through Mind?
 
 [Study translation](../../01-dhatu/VAK_1.40.md#L95)
 
-The final restrictions run in one direction. Origin at the sixth Essence
-removes one bar. Form and the unafflicted still have to be excluded. The
-remaining three Principles each allow cases for seeing, cultivation and
-neither.
+Origin at the sixth Essence, Mind Essence, removes one bar. Form and the
+unafflicted still have to be excluded. Consider bodily action leading
+to a bad destination. It can oppose the Path, yet as Form it falls
+outside abandonment by seeing. Mind, Dharma and Mind-Cognition
+Principles each admit cases of all three kinds. [Bhāṣya](../../01-dhatu/VAK_1.40_bhasya.md#L74-L86)
 
 ---
 
-[1.39 · How can there be an inside without a self?](VAK_1.39-DISTILLATION.md)
+[1.39 · What makes twelve Principles internal?](VAK_1.39-DISTILLATION.md)
 
 [1.41 · When does Prajñā count as View?](VAK_1.41-DISTILLATION.md)

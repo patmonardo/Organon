@@ -6,18 +6,23 @@
 
 Subtract Odor and Taste, then the two Cognitions dependent on those Conditions. Should the corresponding Faculties disappear too?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+What difference would it make if craving concerning the six Essences were
+directed exclusively to their respective sensory Conditions? [Bhāṣya](../../01-dhatu/VAK_1.30_bhasya.md#L196)
+
+**Organon reading.** [The study](../../01-dhatu/VAK_1.30.md#L90)
+uses “Principle of Principles” for Realm. Compare Visible Form Principle
+with Form Realm. The same Sanskrit compound answers at two levels.
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-130-fourteen — What survives the loss of smell and taste?
 
 Key points: (KeyPoint)
 
 - k1. The Form Realm retains fourteen Principles after four exclusions.
-- k2. The defended count keeps both. Attachment to embodied existence explains how the Faculties can matter apart from appetite for their Conditions. Eliminating a Condition and its Cognition therefore licenses a subtraction of four.
+- k2. Odor and Taste are two Conditions. Removing them and their two Cognitions removes four Principles. The Nose and Tongue Faculties remain.
 
 Claims: (Claim)
 

@@ -16,6 +16,11 @@ The explanation looks forward from the intermediate phase to this
 interval. The resemblance is grounded in one projection. It requires no
 inference that the two phases occupy the same temporal position.
 
+The five appropriated Bases are considered under four temporal
+determinations. The junction itself is rebirth-existence. Prior-time
+existence begins after that moment and excludes the death-moment. The
+divisions turn on different offices within a continuum. [Bhāṣya](../../03-loka/VAK_3.13_bhasya.md#L155-L160)
+
 ---
 
 [3.12 · What survives a disputed citation?](VAK_3.12-DISTILLATION.md)

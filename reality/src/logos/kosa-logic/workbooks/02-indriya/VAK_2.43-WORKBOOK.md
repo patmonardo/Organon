@@ -6,11 +6,12 @@
 
 Both attainments suspend Consciousness and its factors on this account. Try distinguishing them by what ceases and the inquiry stalls.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Compare the maturation of 2.42 with that at the summit of existence. Which
+Base drops out, and is maturation assured? [Bhāṣya](../../02-indriya/VAK_2.43_bhasya.md#L110-L117)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-243-cessation — What distinguishes the attainment of cessation?
 

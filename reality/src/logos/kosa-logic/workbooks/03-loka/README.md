@@ -4,6 +4,14 @@
 
 [Indriya 2.73](../02-indriya/VAK_2.73-DISTILLATION.md) ends with changes in possession. Here we ask how a continuum carrying those possibilities comes to inhabit a world. For the twelve members begin with [3.18](VAK_3.18-DISTILLATION.md). Compare the [worked 3.27 example](../loka-3.27/WORKBOOK.md) with the sequential reading below.
 
+Read [Desire Realm](../../03-loka/VAK_3.01.md#L104-L105) (*kāmadhātu*),
+[Form Realm](../../03-loka/VAK_3.02.md#L104) (*rūpadhātu*) and
+[Formless Realm](../../03-loka/VAK_3.03.md#L105) (*ārūpyadhātu*) with
+[1.30 on a Realm as Principle of Principles](../01-dhatu/VAK_1.30-DISTILLATION.md).
+The Eye Principle in [3.04](VAK_3.04-DISTILLATION.md) can occur in
+intermediate existence. The Earth Principle in [3.28](VAK_3.28-DISTILLATION.md)
+tests how we name a stage. Follow the work of *dhātu* in each argument.
+
 ## World, station and birth
 
 Follow the difference between a location, a destiny, a station of
@@ -39,11 +47,11 @@ distinguish the clarity with which transitions are experienced.
 | 3.16 | [How far does clear awareness extend?](VAK_3.16-DISTILLATION.md) | [Claims](VAK_3.16-WORKBOOK.md) |
 | 3.17 | [What makes clear awareness possible?](VAK_3.17-DISTILLATION.md) | [Claims](VAK_3.17-WORKBOOK.md) |
 
-## A continuum without a traveler
+## What continues across births?
 
-The objection to a migrating self leads to the question of how a
-beginningless process can end. The twelve members give that process a
-determinate exposition.
+Which sense of ātman does the reply contest, and which does it admit?
+The flame example leads to a further question. How can a beginningless
+process end? The twelve members give that process a determinate exposition.
 
 | Kārikā | Distillation | Workbook |
 | --- | --- | --- |
@@ -103,7 +111,7 @@ another existence.
 | --- | --- | --- |
 | 3.36 | [What does the husk contribute to a future birth?](VAK_3.36-DISTILLATION.md) | [Claims](VAK_3.36-WORKBOOK.md) |
 | 3.37 | [Why compare a result to cooked food?](VAK_3.37-DISTILLATION.md) | [Claims](VAK_3.37-WORKBOOK.md) |
-| 3.38 | [Where is intermediate becoming unnecessary?](VAK_3.38-DISTILLATION.md) | [Claims](VAK_3.38-WORKBOOK.md) |
+| 3.38 | [Which affliction comes to the fore at birth?](VAK_3.38-DISTILLATION.md) | [Claims](VAK_3.38-WORKBOOK.md) |
 | 3.39 | [Does the color of food feed the eye?](VAK_3.39-DISTILLATION.md) | [Claims](VAK_3.39-WORKBOOK.md) |
 | 3.40 | [What makes a mental event nutriment?](VAK_3.40-DISTILLATION.md) | [Claims](VAK_3.40-WORKBOOK.md) |
 | 3.41 | [What is sustained and what is projected?](VAK_3.41-DISTILLATION.md) | [Claims](VAK_3.41-WORKBOOK.md) |

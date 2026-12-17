@@ -1,10 +1,14 @@
-# Dhātu 1.17 · Mind and the sixth support
+# Dhātu 1.17 · Mind and the sixth Basis
 
 [Study map](../README.md) · [Distillation](VAK_1.17-DISTILLATION.md) · [Kārikā](../../01-dhatu/VAK_1.17.md#5-translation) · [Bhāṣya](../../01-dhatu/VAK_1.17_bhasya.md#3-continuous-translation)
 
 ## Reading note
 
 Hold together the two restrictions in *ṣaṇṇām anantarātītam*. Whichever Cognition of the six has immediately ceased qualifies. The purpose of the count and the limit on succession require separate entries.
+
+[1.19](VAK_1.19-WORKBOOK.md) reverses the test. Here identity of the
+Cognition tempts us to omit a Principle. There diversity of bodily sites
+tempts us to add one. State the ground of the count in each case.
 
 ## Decision
 
@@ -47,7 +51,7 @@ Relations: (Relation)
 Key points: (KeyPoint)
 
 - k1. The objection counts by substance.
-- k2. The reply asks which support would otherwise go unnamed.
+- k2. The reply asks which Basis would otherwise go unnamed.
 
 Claims: (Claim)
 
@@ -61,14 +65,14 @@ Claims: (Claim)
 - c2. id: dhatu-117-sixth-c2
   - subject: the eighteenfold teaching
   - predicate: establishes
-  - object: Mind Principle as the sixth support for Mind-Cognition Principle
+  - object: Mind Principle as the sixth Basis for Mind-Cognition Principle
   - modality: asserted_with_gloss
   - evidence: [VAK_1.17.md:79-83](../../01-dhatu/VAK_1.17.md#L79-L83), [VAK_1.17_bhasya.md:71-74](../../01-dhatu/VAK_1.17_bhasya.md#L71-L74)
 
 - c3. id: dhatu-117-sixth-c3
   - subject: the eighteen Principles
   - predicate: comprise
-  - object: six supports, six supported Cognitions and six Cognitive Conditions
+  - object: six Faculties as Bases, six Cognitions and six Cognitive Conditions
   - modality: commentary_summary
   - evidence: [VAK_1.17_bhasya.md:71-75](../../01-dhatu/VAK_1.17_bhasya.md#L71-L75)
 
@@ -78,7 +82,7 @@ Relations: (Relation)
   - targetEntryId: dhatu-117-sixth
   - sourceClaimIds: [`dhatu-117-sixth-c2`]
   - targetClaimIds: [`dhatu-117-sixth-c1`]
-  - note: A reduced count would obscure the support of the sixth Cognition.
+  - note: A reduced count would obscure the Basis of the sixth Cognition.
 
 - r2. type: refines
   - targetEntryId: dhatu-116-reckoning
@@ -87,7 +91,7 @@ Relations: (Relation)
   - targetClaimIds: [`dhatu-116-reckoning-c1`]
   - note: The three groups of six explain the earlier total by the relations among their members.
 
-### Entry dhatu-117-final — Does a support guarantee a successor?
+### Entry dhatu-117-final — Does a Basis guarantee a successor?
 
 Key points: (KeyPoint)
 
@@ -116,7 +120,7 @@ Relations: (Relation)
   - targetEntryId: dhatu-117-sixth
   - sourceClaimIds: [`dhatu-117-final-c2`]
   - targetClaimIds: [`dhatu-117-sixth-c2`]
-  - note: Having the status of support is insufficient to produce a successor.
+  - note: Having the status of Basis is insufficient to produce a successor.
 
 - r2. type: presupposes
   - targetEntryId: dhatu-107-bases

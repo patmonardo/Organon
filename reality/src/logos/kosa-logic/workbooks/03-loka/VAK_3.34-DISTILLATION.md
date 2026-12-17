@@ -12,7 +12,7 @@ omits four smell and taste cases.
 
 [Study translation](../../03-loka/VAK_3.34.md#L147-L149)
 
-In the higher pair only equanimity remains. There are six fields with
+In the higher pair only equanimity remains. There are six rangings with
 Desire as Support, four with Form, one with the Formless. The same
 question about Support now operates on a different set of possible tones.
 

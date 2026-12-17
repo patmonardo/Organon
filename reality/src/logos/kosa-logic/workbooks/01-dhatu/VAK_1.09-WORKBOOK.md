@@ -48,14 +48,14 @@ Relations: (Relation)
 Key points: (KeyPoint)
 
 - k1. The order pairs each Faculty with its meaning.
-- k2. The definition singles out the Cognition the Faculty supports.
+- k2. The definition singles out the Cognition for which the Faculty serves as Basis.
 
 Claims: (Claim)
 
 - c1. id: dhatu-109-clarity-c1
   - subject: the five Faculties
   - predicate: are
-  - object: clarities of Form supporting the respective Cognitions
+  - object: clarities of Form serving as Bases for the respective Cognitions
   - modality: asserted
   - evidence: [VAK_1.09.md:78-82](../../01-dhatu/VAK_1.09.md#L78-L82), [VAK_1.09_bhasya.md:49](../../01-dhatu/VAK_1.09_bhasya.md#L49)
 
@@ -67,7 +67,7 @@ Claims: (Claim)
   - evidence: [VAK_1.09_bhasya.md:51](../../01-dhatu/VAK_1.09_bhasya.md#L51)
 
 - c3. id: dhatu-109-clarity-c3
-  - subject: the clarity supporting Eye-Cognition
+  - subject: the clarity serving as Basis for Eye-Cognition
   - predicate: is_called
   - object: eye in the *Prakaraṇa* cited here
   - modality: treatise_citation
@@ -85,10 +85,10 @@ Relations: (Relation)
   - targetEntryId: dhatu-109-clarity
   - sourceClaimIds: [`dhatu-109-clarity-c3`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
-  - note: The first case makes the direction of support explicit.
+  - note: The first case makes the office of the Basis explicit.
 
 ## Review and continuation
 
-The [editorial note](../../01-dhatu/VAK_1.09_bhasya.md#L37) records the repair to the list. Check the [two rejected readings](../../01-dhatu/VAK_1.09.md#L130-L136) separately. Identifying the eye with Eye-Cognition confuses support with what it supports. Restricting Form to the visible loses the eye itself.
+The [editorial note](../../01-dhatu/VAK_1.09_bhasya.md#L37) records the repair to the list. Check the [two rejected readings](../../01-dhatu/VAK_1.09.md#L130-L136) separately. Identifying the eye with Eye-Cognition confuses the Basis with the Cognition that arises on it. Restricting Form to the visible loses the eye itself.
 
 [1.10 · How can one see a whole array?](VAK_1.10-WORKBOOK.md)

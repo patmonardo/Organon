@@ -6,11 +6,12 @@
 
 The argument against a first birth appeals to the restricted efficacy of seeds. Why do sprouts arise at determinate places and times if an arising can occur without a cause?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Can two Base-continua follow the same general course without developing
+for the same length of time? [Bhāṣya](../../03-loka/VAK_3.19_bhasya.md#L89-L93)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-319-beginninglessness — How could a beginningless wheel end?
 

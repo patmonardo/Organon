@@ -15,8 +15,8 @@ first have bare Consciousness and only afterwards attach all its factors?
 
 The mutual requirement excludes that picture. The rule for conditioned
 marks ranges more widely. Acquisition has a narrower range tied to a
-sentient being. Each necessity depends on the field over which the claim
-runs.
+sentient being. Form can bear the marks of the conditioned without being a
+mental factor. This tests how far each necessity extends.
 
 ---
 

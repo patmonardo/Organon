@@ -2,6 +2,11 @@
 
 [All eight chapters](../README.md) · [Agency across the three studies](../AGENCY.md)
 
+[What makes a Principle known?](SCIENCE-OF-PRINCIPLES.md) follows
+the distinction between ordinary earth and Earth Principle into the
+controversy about Ignorance. Try the paired tests in [1.17](VAK_1.17-DISTILLATION.md)
+and [1.19](VAK_1.19-DISTILLATION.md) before reading the explanation.
+
 ## Instruction and the Treasury
 
 | Kārikā | Distillation | Workbook |
@@ -17,7 +22,7 @@
 | 1.04 | [What persists, and in what?](VAK_1.04-DISTILLATION.md) | [Claims](VAK_1.04-WORKBOOK.md) |
 | 1.05 | [The Pure and Space](VAK_1.05-DISTILLATION.md) | [Claims](VAK_1.05-WORKBOOK.md) |
 | 1.06 | [The two cessations](VAK_1.06-DISTILLATION.md) | [Claims](VAK_1.06-WORKBOOK.md) |
-| 1.07 | [One field, four designations](VAK_1.07-DISTILLATION.md) | [Claims](VAK_1.07-WORKBOOK.md) |
+| 1.07 | [The five Bases under four designations](VAK_1.07-DISTILLATION.md) | [Claims](VAK_1.07-WORKBOOK.md) |
 | 1.08 | [Bases of appropriation](VAK_1.08-DISTILLATION.md) | [Claims](VAK_1.08-WORKBOOK.md) |
 
 ## From Form to inclusion by own-nature
@@ -48,7 +53,7 @@ the reason for teaching three divisions.
 | Kārikā | Distillation | Workbook |
 | --- | --- | --- |
 | 1.19 | [Why do two eyes count as one Principle?](VAK_1.19-DISTILLATION.md) | [Claims](VAK_1.19-WORKBOOK.md) |
-| 1.20 | [Why teach the same field three times?](VAK_1.20-DISTILLATION.md) | [Claims](VAK_1.20-WORKBOOK.md) |
+| 1.20 | [Why teach Base, Essence and Principle?](VAK_1.20-DISTILLATION.md) | [Claims](VAK_1.20-WORKBOOK.md) |
 | 1.21 | [Why give Feeling and Reflection separate Bases?](VAK_1.21-DISTILLATION.md) | [Claims](VAK_1.21-WORKBOOK.md) |
 | 1.22 | [What does the order of the five Bases explain?](VAK_1.22-DISTILLATION.md) | [Claims](VAK_1.22-WORKBOOK.md) |
 | 1.23 | [Why does the eye precede the ear?](VAK_1.23-DISTILLATION.md) | [Claims](VAK_1.23-WORKBOOK.md) |
@@ -68,9 +73,9 @@ into a different list. What secures its place?
 
 ## Different questions about the same eighteen
 
-Keep the field of eighteen fixed while changing the predicate. Visibility,
+Keep all eighteen Principles in view as the predicate changes. Visibility,
 resistance, ethical character, Realm, appropriation and abandonment each
-divide the field differently.
+require a distinct ground of division.
 
 | Kārikā | Distillation | Workbook |
 | --- | --- | --- |
@@ -84,7 +89,7 @@ divide the field differently.
 | 1.36 | [What happens when an axe cuts wood?](VAK_1.36-DISTILLATION.md) | [Claims](VAK_1.36-WORKBOOK.md) |
 | 1.37 | [Can karma account for a voice without Sound being maturation-born?](VAK_1.37-DISTILLATION.md) | [Claims](VAK_1.37-WORKBOOK.md) |
 | 1.38 | [What can be acquired separately?](VAK_1.38-DISTILLATION.md) | [Claims](VAK_1.38-WORKBOOK.md) |
-| 1.39 | [How can there be an inside without a self?](VAK_1.39-DISTILLATION.md) | [Claims](VAK_1.39-WORKBOOK.md) |
+| 1.39 | [What makes twelve Principles internal?](VAK_1.39-DISTILLATION.md) | [Claims](VAK_1.39-WORKBOOK.md) |
 | 1.40 | [What can seeing abandon?](VAK_1.40-DISTILLATION.md) | [Claims](VAK_1.40-WORKBOOK.md) |
 
 ## View, the one who sees and the Basis of Cognition

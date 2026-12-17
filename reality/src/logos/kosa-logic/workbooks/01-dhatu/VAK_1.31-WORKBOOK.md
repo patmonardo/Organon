@@ -6,11 +6,12 @@
 
 Ten disappear with Form. Five more depend upon them. That leaves three, and the verse immediately takes up these same three under a different division.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Does the Dharma Principle count as Pure simply because the three remaining
+Principles admit Pure instances? [Bhāṣya](../../01-dhatu/VAK_1.31_bhasya.md#L59-L66)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-131-formless — Does the Formless settle the question of purity?
 
@@ -31,7 +32,7 @@ Claims: (Claim)
 - c2. id: dhatu-131-formless-c2
   - subject: the absence of the ten Form Principles
   - predicate: removes
-  - object: the supports and Conditions of the five sensory Cognitions in the Formless
+  - object: the Faculties serving as Bases and the Conditions of the five sensory Cognitions in the Formless
   - modality: commentary
   - evidence: [VAK_1.31_bhasya.md:36-46](../../01-dhatu/VAK_1.31_bhasya.md#L36-L46)
 

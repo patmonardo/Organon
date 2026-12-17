@@ -17,6 +17,11 @@ is that already ranging? The alternative account denies it. Having Influx
 is a condition of the eighteen. The converse would erase the very
 distinction under dispute.
 
+At that threshold the four Mental Rangings concern Form, Sound, Tangible
+and Dharma. Their direction toward the fourth dhyāna explains how a
+determination belonging to an approach to the Formless can still concern
+Form. [Bhāṣya](../../03-loka/VAK_3.35_bhasya.md#L101-L104)
+
 ---
 
 [3.34 · Whose Realm is “their own”?](VAK_3.34-DISTILLATION.md)

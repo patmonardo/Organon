@@ -18,7 +18,9 @@ This is a proposal for how to read the movement of Agency in Organon.
 The Kośa supplies distinctions by which we can test it. The technical
 term *Dharma Essence* in [1.15](VAK_1.15-DISTILLATION.md) names a
 particular grouping. The thesis about the Agent concerns the activity
-of discrimination across the whole field.
+of discriminating all dharmas. That inquiry includes the Prajñā by which
+the Agent discriminates. How does Prajñā itself enter the Dharma Principle?
+Compare [1.15](VAK_1.15-DISTILLATION.md) with [1.41](VAK_1.41-DISTILLATION.md).
 
 “Impure” has a precise force here. [1.04](VAK_1.04-DISTILLATION.md)
 asks where the outflows persist. [1.11](VAK_1.11-DISTILLATION.md)

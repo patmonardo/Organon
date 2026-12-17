@@ -6,11 +6,12 @@
 
 Write down four positions before drawing any conclusion. The body places a lower bound on the eye. The eye places an upper bound on both what is seen and the Cognition of it.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Hold the eye at a given level. May its Cognition be placed at any level
+below that bound? [Bhāṣya](../../01-dhatu/VAK_1.46_bhasya.md#L91-L95)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-146-planes — Must the body and its eye occupy the same plane?
 

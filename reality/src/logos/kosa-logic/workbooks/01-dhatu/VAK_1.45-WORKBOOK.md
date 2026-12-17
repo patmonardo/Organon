@@ -6,11 +6,12 @@
 
 Damage the eye while leaving the visible thing in place. The alteration of Cognition follows the change of the Faculty. This identifies a Basis among the conditions required for seeing.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Both Eye and visible Form are Principles. Which change, in which term,
+warrants the further determination of Basis? [Bhāṣya](../../01-dhatu/VAK_1.45_bhasya.md#L50-L54)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-145-designation — Why call it Eye-Cognition when visible Form is equally necessary?
 
@@ -41,7 +42,7 @@ Relations: (Relation)
   - targetEntryId: dhatu-145-designation
   - sourceClaimIds: [`dhatu-145-designation-c2`]
   - targetClaimIds: [`dhatu-145-designation-c1`]
-  - note: The same visible Form can support more than one Cognition. Its role cannot distinguish the sensory act from a mental one.
+  - note: The same visible Form can serve as Support (ālambana) for more than one Cognition. Its role cannot distinguish the sensory act from a mental one.
 
 - r2. type: refines
   - targetEntryId: dhatu-109-clarity
@@ -49,6 +50,12 @@ Relations: (Relation)
   - sourceClaimIds: [`dhatu-145-designation-c1`]
   - targetClaimIds: [`dhatu-109-clarity-c1`]
   - note: Dependence on a specific Faculty explains the names assigned to the sensory Cognitions.
+
+## Organon comparison
+
+Vary the Faculty and then vary the visible Form. In which respect is
+each Produced? Which plays a Producing role in the acuity of seeing?
+[Exercise on Basis and Support](../BASIS-AND-SUPPORT.md)
 
 ## Review and continuation
 

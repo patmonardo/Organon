@@ -35,6 +35,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.49_bhasya.md:76-82](../../02-indriya/VAK_2.49_bhasya.md#L76-L82)
 
+- c3. id: indriya-249-causes-c3
+  - subject: non-obstruction alone
+  - predicate: fails_to_establish
+  - object: productive agency in an act of killing
+  - modality: reply
+  - evidence: [VAK_2.49_bhasya.md:76-82](../../02-indriya/VAK_2.49_bhasya.md#L76-L82)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +56,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-249-causes-c1`]
   - targetClaimIds: [`indriya-246-marks-c1`]
   - note: The treatment of arising calls for a specification of the causes required.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-249-causes
+  - sourceClaimIds: [`indriya-249-causes-c3`]
+  - targetClaimIds: [`indriya-249-causes-c2`]
+  - note: The objection challenges the move from counting something as a cause to attributing the act to it.
 
 ## Review and continuation
 

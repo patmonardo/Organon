@@ -6,11 +6,12 @@
 
 A being can dwell where a condition interrupts Cognition. The possibility of dwelling therefore leaves a further question about the continuity of what is stationed there.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+What do we count if we take a station of Cognition apart according to the
+Bases present there? [Bhāṣya](../../03-loka/VAK_3.06_bhasya.md#L62-L64)
+
+The proposed relations remain `review_pending`.
 
 ### Entry loka-306-interruption — Why are there seven stations but nine abodes?
 

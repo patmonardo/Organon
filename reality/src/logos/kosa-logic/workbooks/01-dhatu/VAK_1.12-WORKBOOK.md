@@ -6,6 +6,11 @@
 
 Read the two ordered lists against the same four Principles. A function can make an own-character evident. This matters most when the Wind Principle receives a second description.
 
+Parse [the first line](../../01-dhatu/VAK_1.12.md#L21-L27) twice. Which
+word names the class (*bhūtāni*)? Which names the Principles (*dhātu*)?
+Keep these questions separate from the size of the mass in which a
+particular activity stands out.
+
 ## Decision
 
 The claims follow the numbered studies. Relations express the reading proposed here. All entries are `review_pending`.
@@ -14,7 +19,7 @@ The claims follow the numbered studies. Relations express the reading proposed h
 
 Key points: (KeyPoint)
 
-- k1. The inquiry begins with the dependence stated in 1.11.
+- k1. The dependence of 1.11 requires the Great Elements (*mahābhūta*). Here each is determined as a Principle (*dhātu*).
 - k2. Two explanations of greatness follow the account of holding.
 
 Claims: (Claim)
@@ -122,7 +127,7 @@ Relations: (Relation)
   - targetWorkbook: [VAK_1.10-WORKBOOK.md](VAK_1.10-WORKBOOK.md)
   - sourceClaimIds: [`dhatu-112-wind-c3`]
   - targetClaimIds: [`dhatu-110-remaining-c1`]
-  - note: Counting lightness among the seven derived tangibles keeps it distinct from their four elemental companions.
+  - note: Counting lightness among the seven derived tangibles keeps it distinct from the four Great Elements.
 
 ## Review and continuation
 

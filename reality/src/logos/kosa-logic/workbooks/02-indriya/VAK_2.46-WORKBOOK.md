@@ -6,11 +6,12 @@
 
 Count one conditioned dharma, four primary marks and four secondary marks. Now select arising from among the nine. Which eight does it generate?
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Does discerning hardness in the Earth Principle require a second entity
+that marks the first? Apply the objection to arising. [Bhāṣya](../../02-indriya/VAK_2.46_bhasya.md#L261-L274)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-246-marks — Do the marks require marks without end?
 
@@ -35,6 +36,13 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.46_bhasya.md:174-189](../../02-indriya/VAK_2.46_bhasya.md#L174-L189)
 
+- c3. id: indriya-246-marks-c3
+  - subject: hardness as characteristic of the Earth Principle
+  - predicate: is_inseparable_from
+  - object: the Principle it marks
+  - modality: objection
+  - evidence: [VAK_2.46_bhasya.md:261-269](../../02-indriya/VAK_2.46_bhasya.md#L261-L269)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +57,12 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-246-marks-c1`]
   - targetClaimIds: [`indriya-245-lifespan-c1`]
   - note: The second half of the lifespan study opens a different problem about how conditioned things persist.
+
+- r3. type: contrasts
+  - targetEntryId: indriya-246-marks
+  - sourceClaimIds: [`indriya-246-marks-c3`]
+  - targetClaimIds: [`indriya-246-marks-c1`]
+  - note: The proposed count of nine presupposes separate marks. This objection questions that presupposition.
 
 ## Review and continuation
 

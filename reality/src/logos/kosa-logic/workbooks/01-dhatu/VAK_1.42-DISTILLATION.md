@@ -18,7 +18,12 @@ Sautrāntikas question the demand for a separate doer once eye, visible
 Form and dependent Cognition have been specified. The disagreement
 concerns what the grammar of agency commits us to.
 
-[Organon inquiry · Dharma self-empties through View](IDEA.md)
+Another reply gives seeing and cognizing to one Cognition, just as Prajñā
+can see and know discriminatively. A further speaker grants that
+Eye-Cognition is seeing and calls the eye the seer as one calls the bell
+what rings. Does naming the instrument decide what seeing is? [Bhāṣya](../../01-dhatu/VAK_1.42_bhasya.md#L184-L194)
+
+[Dharma self-empties through View](IDEA.md) · [Who sees in Sāṃkhya?](../BASIS-AND-SUPPORT.md#who-sees)
 
 ---
 

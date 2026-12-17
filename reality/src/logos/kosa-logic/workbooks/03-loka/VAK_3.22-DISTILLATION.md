@@ -12,9 +12,16 @@ converged with it.
 
 [Study translation](../../03-loka/VAK_3.22.md#L83-L85)
 
-Their meeting supplies a boundary. The next boundary is the capacity to
-distinguish the causes of pleasant and other Feeling. Inventory, encounter
-and discrimination mark three different determinations in the same course.
+The [Bhāṣya](../../03-loka/VAK_3.22_bhasya.md#L44-L54) asks why the
+text says six when it could have spoken of four Essences arising.
+What is now established is the sixfold organization. The name tells
+us which whole has come to be.
+
+Take Eye Essence. For the conjunction, distinguish Eye, visible Form
+and Eye-Cognition. We have just put one row of the [eighteen Principles](../01-dhatu/VAK_1.17-DISTILLATION.md)
+to work. The arising of a door alone could never supply all three terms.
+The next boundary requires yet another determination, the capacity to
+distinguish the causes of pleasant, painful and other Feeling.
 
 ---
 

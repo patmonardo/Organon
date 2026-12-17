@@ -15,6 +15,10 @@ next, allowing a present giver, or later, allowing a past giver.
 Maturation alone requires the cause already to be past. Temporal direction
 belongs to the kind of relation.
 
+The final Bases of an arhat supply a case of taking without giving. A
+record that a cause took a fruit would leave open the very question of
+whether it gave that fruit. [Bhāṣya](../../02-indriya/VAK_2.59_bhasya.md#L114-L117)
+
 ---
 
 [2.58 · What can the force of practice accomplish?](VAK_2.58-DISTILLATION.md)

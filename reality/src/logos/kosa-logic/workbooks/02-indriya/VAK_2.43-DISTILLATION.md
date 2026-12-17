@@ -18,6 +18,11 @@ fails even for a noble person. Application matters. The qualification
 concerning the Sage belongs to the ensuing argument, already anticipated
 in the longer commentary witness.
 
+At the Essence of neither reflection nor non-reflection, maturation
+comprises four Bases. Form drops out. There is a second restriction even
+after the level is settled. Final nirvāṇa here can prevent that maturation
+altogether. [Bhāṣya](../../02-indriya/VAK_2.43_bhasya.md#L110-L117)
+
 ---
 
 [2.42 · Why distinguish an attainment from a maturation?](VAK_2.42-DISTILLATION.md)

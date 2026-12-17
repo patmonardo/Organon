@@ -6,11 +6,12 @@
 
 Take wisdom alone in the five Essences of Liberation. Its place is Dharma Essence. Now restore what accompanies it and try the assignment again.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+A discourse enumerates sixty-two Principles. Have we found forty-four that
+the Kośa missed? [Bhāṣya](../../01-dhatu/VAK_1.27_bhasya.md#L43-L51)
+
+The proposed relations remain `review_pending`.
 
 ### Entry dhatu-127-assignment — How do unfamiliar lists enter the established divisions?
 

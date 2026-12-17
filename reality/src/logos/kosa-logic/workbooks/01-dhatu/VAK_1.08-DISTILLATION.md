@@ -42,9 +42,9 @@ what persists and then the name of that in which it persists.
 | Station of views | Views stand in them through persistence. |
 | Becoming | They come to be. |
 
-One field can receive both “suffering” and “origin” because the
-explanations ask different questions of it. The first concerns its
-character for the Āryas. The second concerns what arises from it.
+The same Impure Bases can be called both “suffering” and “origin”.
+The first designation concerns their character for the Āryas. The second
+concerns what arises from them.
 The verse gives no sequence of five successive events.
 
 For “world,” the [local witness](../../01-dhatu/VAK_1.08_bhasya.md#L37)

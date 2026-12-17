@@ -3,6 +3,16 @@
 Start with [Why teach the discrimination of dharmas?](01-dhatu/OPENING-DISTILLATION.md)
 or inspect the [claims and evidence](01-dhatu/OPENING-WORKBOOK.md).
 
+For the philosophical problem, begin with [What makes a Principle
+known?](01-dhatu/SCIENCE-OF-PRINCIPLES.md) A clod of earth, two eyes
+and the final case of an arhat put the reader’s own discrimination to
+work. The comparison with Fichte belongs to the Organon interpretation.
+
+[What does a Produced instrument produce?](BASIS-AND-SUPPORT.md)
+follows two observers of one moon through Basis, Condition and Support.
+Read the Kośa disputes alongside Sāṃkhya on the seer and Yoga on
+one-pointedness, then return to Cetanā and Vijñāna in 3.41.
+
 ## Scope of the Agency inquiry
 
 For Organon, **Dhātu and Indriya together give the Principle, Rules
@@ -38,6 +48,16 @@ case through the Discriminator, the Faculties and the wheel of becoming.
 The sequential selections are drafted through 3.44 and remain under review.
 
 ## How to follow the argument
+
+The kārikā and Bhāṣya are the **Base** of this work. The Workbook
+expresses the **Essence** of their argument. The Distillation states
+the **Principle** to be exercised in a further judgment.
+
+In the three teachings, *skandha* is **Base**, *āyatana* is **Essence**
+and *dhātu* is **Principle**. [1.20](01-dhatu/VAK_1.20-DISTILLATION.md)
+asks what each means. [1.12](01-dhatu/VAK_1.12-DISTILLATION.md) keeps
+*bhūta* for **Element**. Follow the [Loka study](03-loka/README.md)
+for the use of **Realm** in the three named compounds.
 
 Each selected kārikā and its Bhāṣya receive their own analysis. The opening
 three share a pair of files with separate verse sections. From 1.04

@@ -4,13 +4,17 @@
 
 ## Reading note
 
-Why this event now and another later? If one unchanged cause suffices, what in it accounts for the difference in time? Invoking several volitions restores the plurality the proposal excluded.
+Why this event now and another later? Suppose one unchanging cause
+suffices. Where does the difference in time come from? The proposed answer
+assigns each event its own divine wish.
 
-## Decision
+## Test the reading
 
-The opening claim follows the study translation. The Bhāṣya supplies the
-further cases. Relations express the reading proposed here. All entries
-are `review_pending`.
+Distinguish the proposal of many wishes from the proposal of cooperating
+causes. What accounts for their order? Which objection would still apply
+to a witness who performs no productive act? [Bhāṣya](../../02-indriya/VAK_2.64_bhasya.md#L105-L115)
+
+The proposed relations remain `review_pending`.
 
 ### Entry indriya-264-succession — Why does succession challenge a single cause?
 
@@ -35,6 +39,20 @@ Claims: (Claim)
   - modality: commentary
   - evidence: [VAK_2.64_bhasya.md:105-115](../../02-indriya/VAK_2.64_bhasya.md#L105-L115)
 
+- c3. id: indriya-264-succession-c3
+  - subject: the objection from succession
+  - predicate: challenges
+  - object: Īśvara, Puruṣa or Pradhāna proposed as the single sufficient cause of the world
+  - modality: commentary
+  - evidence: [VAK_2.64_bhasya.md:97-103](../../02-indriya/VAK_2.64_bhasya.md#L97-L103)
+
+- c4. id: indriya-264-succession-c4
+  - subject: the objection from the activity of other agents
+  - predicate: asks_for
+  - object: a distinct productive operation of Īśvara among cooperating causes
+  - modality: commentary
+  - evidence: [VAK_2.64_bhasya.md:125-134](../../02-indriya/VAK_2.64_bhasya.md#L125-L134)
+
 Relations: (Relation)
 
 - r1. type: refines
@@ -49,6 +67,18 @@ Relations: (Relation)
   - sourceClaimIds: [`indriya-264-succession-c1`]
   - targetClaimIds: [`indriya-243-cessation-c1`]
   - note: One of the two attainments requiring three Conditions is the cessation discussed earlier.
+
+- r3. type: refines
+  - targetEntryId: indriya-264-succession
+  - sourceClaimIds: [`indriya-264-succession-c3`]
+  - targetClaimIds: [`indriya-264-succession-c1`]
+  - note: Test the proposed cause against succession before assigning any of these names a particular causal office.
+
+- r4. type: refines
+  - targetEntryId: indriya-264-succession
+  - sourceClaimIds: [`indriya-264-succession-c4`]
+  - targetClaimIds: [`indriya-264-succession-c3`]
+  - note: The text extends applicable objections to Pradhāna and appeals to beings’ own actions in explaining their births.
 
 ## Review and continuation
 
