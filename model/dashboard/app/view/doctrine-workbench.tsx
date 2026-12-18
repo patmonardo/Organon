@@ -164,6 +164,7 @@ export function DoctrineWorkbench({ collection, initial }: { collection: Doctrin
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm text-blue-700">
         <Link href="/doctrine?view=model" className="font-medium hover:underline">Open Model builder →</Link>
+        <Link href="/doctrine/experiments" className="font-medium hover:underline">Experimental design →</Link>
         <Link href="/doctrine/features" className="font-medium hover:underline">Check Feature judgments →</Link>
         <a href="#collection" className="font-medium hover:underline">Browse collection</a>
         <Link href="/doctrine/shell?component=wcc#referral-plans" className="inline-flex items-center gap-1.5 hover:underline">

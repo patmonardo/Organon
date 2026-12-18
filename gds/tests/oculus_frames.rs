@@ -464,6 +464,82 @@ mod shell {
     }
 
     #[test]
+    fn factorial_preview_precedes_fit_and_gql_can_inspect_the_final_trial() -> Result<()> {
+        let catalog = Arc::new(InMemoryGraphCatalog::new());
+        catalog.set("notes", store());
+        let mut study: serde_json::Value =
+            serde_json::from_str(include_str!("../Doctrine/DATASET/recognition.json"))?;
+        for n in [4, 8, 2] {
+            if n == 8 {
+                study["rules"]["trim"] = json!("vary");
+                study["tokens"][0]["spelling"] = json!(" Apple. ");
+            }
+            if n == 2 {
+                study["rules"] = json!({"lowercase":"on","strip_period":"on","trim":"vary"});
+                study["test"] = json!("trim");
+            }
+            let mut request = form(&[("sml", ""), ("gql", "")]);
+            request.op_inputs.insert(
+                "analytics.sml".into(),
+                json!({"model":{"kind":"recognition","study":study}}),
+            );
+            request.op_inputs.insert("analytics.gql".into(),json!({"source":"metaframe.sml.stage","query":"MATCH (a:Feature) WHERE a.name = 'correct' RETURN a.status"}));
+            let server = FormServer::new();
+            let app = server.prepare(request, catalog.clone())?;
+            let review = &app
+                .graph_intent()
+                .unwrap()
+                .pipeline_graph()
+                .model_review()
+                .unwrap()["experiment"];
+            assert_eq!(review["study"], study);
+            assert_eq!(review["trials"].as_array().unwrap().len(), n);
+            assert!(review.get("observations").is_none());
+            let (print, _) = app.run_with_dataset()?;
+            let job = print.task_job_receipt.unwrap();
+            assert!(job.succeeded, "{:?}", job.error);
+            let e = &job.pipeline_outputs[0].rows["experiment"];
+            assert_eq!(e["verdict"], "Refuted");
+            assert_eq!(e["observations"][n - 1][0]["candidate"], "apple");
+            assert_eq!(e["effects"].as_array().unwrap().len(), n - 1);
+            assert_eq!(e["comparisons"].as_array().unwrap().len(), 3 * n / 2);
+            if n == 4 {
+                assert_eq!(e["effects"][0]["estimate"], 0.0);
+                assert_eq!(e["comparisons"][0]["token"], "company");
+                assert_eq!(e["comparisons"][0]["changed"], true);
+            }
+            assert_eq!(
+                job.pipeline_outputs[1].rows["result"]["columns"][0]["values"],
+                json!(["admitted"])
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn recognition_refuses_invalid_units_and_fixed_hypotheses_at_preview() -> Result<()> {
+        let catalog = Arc::new(InMemoryGraphCatalog::new());
+        catalog.set("notes", store());
+        let study: serde_json::Value =
+            serde_json::from_str(include_str!("../Doctrine/DATASET/recognition.json"))?;
+        for (field, value) in [
+            ("test", json!("trim")),
+            ("tokens", json!([study["tokens"][0], study["tokens"][0]])),
+            ("expression", json!("extra")),
+        ] {
+            let mut invalid = study.clone();
+            invalid[field] = value;
+            let mut request = form(&[("sml", "")]);
+            request.op_inputs.insert(
+                "analytics.sml".into(),
+                json!({"model":{"kind":"recognition","study":invalid}}),
+            );
+            assert!(FormServer::new().prepare(request, catalog.clone()).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn preview_types_the_model_and_fit_decides_which_columns_appear() -> Result<()> {
         let mut model: serde_json::Value =
             serde_json::from_str(include_str!("../Doctrine/DATASET/model.json"))?;

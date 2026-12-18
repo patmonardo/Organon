@@ -95,8 +95,40 @@ describes what the comparison checks and what survives a trial.
 ## Logic of Experience
 
 **Can lowercasing change recognition for every token and still have zero
-average effect?** Run the [factorial study](../examples/dataset_mf_plan_factorial.rs)
-from the repository root.
+average effect?** Open [Experimental design](http://127.0.0.1:3000/doctrine/experiments)
+in the [local Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe).
+The [starting study](DATASET/recognition.json) identifies three token
+occurrences. Predict the outcome before you run it.
+
+### Review and revise a live study
+
+1. Keep **Lowercase** and **Strip period** on **Vary**. Choose **Review
+   design**. The highlighted column identifies the rule under test.
+   Inspect the Feature admissions and **Experiment IR → AppFrame**.
+   The Kernel has checked the four trials on an empty typed source.
+   Which column in the matrix still has no observations?
+2. Choose **Run experiment**. Compare **0 → 1** with **2 → 3**. Select
+   **Changes only**. Which token loses recognition twice? Which two gain
+   recognition only when the period is removed?
+3. Choose **Try three factors**. This loads a fresh study with spaces
+   around the fruit spelling and tests trimming. Review and run again.
+   Of twelve pairs, only **3 → 7** changes recognition. Why do the other
+   two rules have to be on for trimming to help this token?
+4. Replace the fruit spelling with `Apple.` without spaces. The edit clears
+   the evidence. Review and run again. What does **Supported** establish
+   about these three occurrences? Could adding another token refute it?
+
+The [Shell study](../src/shell/sml/recognition.rs) takes 1–24 occurrences
+and three rules. Each can stay on, stay off or vary. The Model tests
+exact agreement with the expected spelling. The Kernel returns every
+trial's candidates and responses. An explicit `analytics.sml → analytics.gql`
+composition can query the last trial, where all varying rules are on.
+This choice fixes which stage the query sees regardless of its score.
+
+### Run the RustScript study
+
+The [factorial example](../examples/dataset_mf_plan_factorial.rs) uses the
+same starting question with a GQL roster. Run it from the repository root.
 
 ```sh
 CARGO_PROFILE_DEV_DEBUG=0 cargo run -p gds --example dataset_mf_plan_factorial

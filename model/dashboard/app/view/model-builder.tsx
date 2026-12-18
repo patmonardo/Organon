@@ -167,6 +167,7 @@ export function ModelWorkbench({ initial, enabled, design = false }: { initial: 
         <button type="button" aria-expanded={visible} aria-controls="designer" onClick={() => visible ? setVisible(false) : showDesigner()}>
           {visible ? 'Hide GQL designer' : 'GQL designer'}
         </button>
+        <Link href="/doctrine/experiments">Experimental design</Link>
         <Link href="/analytics/gql?model=measure">GQL → Model</Link>
         <Link href="/doctrine/shell?component=analytics.sml">Shell Analytics</Link>
         <Link href="/doctrine/features">Recording 038</Link>

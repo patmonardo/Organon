@@ -1,6 +1,7 @@
 //! Declarative subset of the MetaFrame IR available to Form clients.
 //! Preview prepares the Feature DAG. Only the task reads the GQL projection
 //! or constructs the supplied Dataset and runs the Plan.
+mod recognition;
 use super::{FrameAnalysis, ShellCall};
 use crate::collections::dataframe::{col, GDSDataFrame};
 use crate::collections::dataset::{
@@ -24,6 +25,9 @@ pub(crate) const OUTPUT: &str = "metaframe.sml.stage";
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 enum Model {
+    Recognition {
+        study: recognition::Study,
+    },
     Measure {
         unit: Unit,
     },
@@ -45,6 +49,7 @@ pub(super) enum Unit {
 }
 
 pub(super) enum PreparedModel {
+    Recognition(Box<recognition::Prepared>),
     Measure(Unit),
     Features {
         frame: Arc<MetaFrame>,
@@ -80,6 +85,9 @@ impl PreparedModel {
         let model: Model =
             serde_json::from_value(call.config()["model"].clone()).map_err(|e| e.to_string())?;
         Ok(Some(match model {
+            Model::Recognition { study } => {
+                Self::Recognition(Box::new(study.prepare().map_err(|e| e.to_string())?))
+            }
             Model::Measure { unit } => Self::Measure(unit),
             Model::Features {
                 values,
@@ -96,33 +104,6 @@ impl PreparedModel {
                     previous_schema.as_ref(),
                     Plan::from_var("values"),
                 )?;
-                let analysis = frame.review();
-                let features: Vec<_> = analysis
-                    .features
-                    .iter()
-                    .map(|f| {
-                        json!({
-                            "name": f.name, "modality": format!("{:?}",f.modality),
-                            "ground":f.ground, "downstream": f.downstream,
-                        })
-                    })
-                    .collect();
-                let links: Vec<_> = analysis
-                    .links
-                    .iter()
-                    .map(|edge| {
-                        let mut typing = json!({"status":edge.typing.as_str()});
-                        if let EdgeTyping::IllTyped {
-                            provides, requires, ..
-                        } = &edge.typing
-                        {
-                            typing["provides"] = json!(provides);
-                            typing["requires"] = json!(requires);
-                        }
-                        json!({"provider":edge.link.provider, "feature":edge.link.feature,
-                        "column":edge.link.column, "typing":typing})
-                    })
-                    .collect();
                 let revision = revision.map(|p| {
                     json!({
                         "compatibility":p.compatibility().to_string(),
@@ -130,8 +111,7 @@ impl PreparedModel {
                         "newlyAppropriate":p.newly_appropriate,
                     })
                 });
-                let review = json!({"model":analysis.model, "features":features,
-                    "order":analysis.order, "links":links, "revision":revision, "graph":stage_vocabulary()});
+                let review = model_review(&frame, json!(revision));
                 Self::Features {
                     frame: Arc::new(frame),
                     values,
@@ -143,6 +123,7 @@ impl PreparedModel {
 
     pub(super) fn review(&self) -> Option<&Value> {
         match self {
+            Self::Recognition(study) => Some(&study.review),
             Self::Features { review, .. } => Some(review),
             Self::Measure(_) => None, // The projected column is known only at execution.
         }
@@ -155,6 +136,7 @@ impl PreparedModel {
     pub(super) fn run(&self, world: &mut Option<DatasetOrb>) -> Result<Value, String> {
         let mut env = PlanEnv::new();
         let frame = match self {
+            Self::Recognition(study) => return study.run(world).map_err(|e| e.to_string()),
             Self::Measure(unit) => {
                 let table = world
                     .as_ref()
@@ -254,4 +236,36 @@ impl PreparedModel {
         });
         Ok(receipt)
     }
+}
+
+fn model_review(frame: &MetaFrame, revision: Value) -> Value {
+    let analysis = frame.review();
+    let features: Vec<_> = analysis
+        .features
+        .iter()
+        .map(|f| {
+            json!({
+                "name": f.name, "modality": format!("{:?}",f.modality),
+                "ground":f.ground, "downstream": f.downstream,
+            })
+        })
+        .collect();
+    let links: Vec<_> = analysis
+        .links
+        .iter()
+        .map(|edge| {
+            let mut typing = json!({"status":edge.typing.as_str()});
+            if let EdgeTyping::IllTyped {
+                provides, requires, ..
+            } = &edge.typing
+            {
+                typing["provides"] = json!(provides);
+                typing["requires"] = json!(requires);
+            }
+            json!({"provider":edge.link.provider, "feature":edge.link.feature,
+                        "column":edge.link.column, "typing":typing})
+        })
+        .collect();
+    json!({"model":analysis.model, "features":features,
+                    "order":analysis.order, "links":links, "revision":revision, "graph":stage_vocabulary()})
 }

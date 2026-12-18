@@ -1,0 +1,9 @@
+{
+  "rules": { "lowercase": "vary", "strip_period": "vary", "trim": "off" },
+  "test": "lowercase",
+  "tokens": [
+    { "token": "fruit", "spelling": "Apple.", "expected": "apple" },
+    { "token": "word", "spelling": "Word.", "expected": "word" },
+    { "token": "company", "spelling": "Apple", "expected": "Apple" }
+  ]
+}

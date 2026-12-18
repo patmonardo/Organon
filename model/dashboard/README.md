@@ -186,6 +186,13 @@ Existing links to individual examples still open their recordings.
   [Shell → analytics.sml](http://127.0.0.1:3000/doctrine/shell?component=analytics.sml)
   also links to this editor.
 
+* [Design an experiment](http://127.0.0.1:3000/doctrine/experiments).
+  Set rules for token recognition, review the full crossing and choose
+  **Run experiment** to fit each trial. Filter the paired observations
+  to see how a zero average effect can coexist with a counterexample.
+  [Try the three-factor revision](../../gds/Doctrine/WORKBENCH.md#review-and-revise-a-live-study)
+  and inspect the Form, AppFrame and execution evidence in **Experiment IR**.
+
 * [Query a fitted Model](http://127.0.0.1:3000/doctrine?view=designer).
   Start with **Two hops**, select **Preview query**, then **Fit & query**.
   Pin that result, follow a Feature back to the editor and run the same

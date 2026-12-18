@@ -1,5 +1,6 @@
 // Shell accepts a bounded Model specification. Oculus owns Feature judgment.
 import { z } from 'zod';
+import { RecognitionReview, type RecognitionStudy } from './recognition';
 import { formOperator } from './shell-component';
 import type { FormPreview } from './form-preview';
 
@@ -70,6 +71,7 @@ export type StageVocabulary = z.infer<typeof StageVocabulary>;
 
 export const ModelReviewSchema = z.object({
   graph: StageVocabulary.optional(),
+  experiment: RecognitionReview.optional(),
   model: name,
   features: z.array(z.object({
     name, modality: name, ground: z.string(), downstream: z.array(name),
@@ -89,7 +91,7 @@ export const ModelReviewSchema = z.object({
 });
 export type ModelReview = z.infer<typeof ModelReviewSchema>;
 
-export function featureForm(graphName: string, model: z.infer<typeof FeatureProposal>, op: 'preview' | 'evaluate') {
+export function featureForm(graphName: string, model: z.infer<typeof FeatureProposal> | { kind: 'recognition'; study: RecognitionStudy }, op: 'preview' | 'evaluate') {
   return {
     facade: 'form_eval', op, graphName,
     program: { morph: { patterns: [smlOperator, 'form.return'] } },
