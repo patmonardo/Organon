@@ -37,5 +37,7 @@
   { "example": "dataset_bf_node_link_properties", "topic": "Storage", "question": "Which Node and Link properties survive reopening a Dataset?" },
   { "example": "dataset_bf_node_gql_crud", "topic": "Storage", "question": "How does a stored Node change through its lifetime?" },
   { "example": "dataset_bf_link_gql_crud", "topic": "Storage", "question": "Can we traverse a Link between two persisted Nodes?" },
-  { "example": "dataset_bf_path_gql_write_set", "topic": "Storage", "question": "Which graph changes can a query see after a write batch?" }
+  { "example": "dataset_bf_path_gql_write_set", "topic": "Storage", "question": "Which graph changes can a query see after a write batch?" },
+
+  { "example": "dataset_bf_link_kosa", "topic": "Graph", "question": "Which two actions does the opening of Kośa 4.02 resume?" }
 ]
