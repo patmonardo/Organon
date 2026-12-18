@@ -57,6 +57,10 @@ The kārikā says exhaustion; the Bhāṣya glosses the function as abandonment.
 The target is a determinate karmic class, not an entity annihilated without
 analysis.
 
+```text
+# tokens: dharma-kṣāntiṣu vairāgye ca ānantarya-patha-aṣṭake yā cetanā dvādaśadhā karma kṛṣṇa-kṣayāya tat
+```
+
 ## 4. Grammar
 
 **The twelvefold volition**
@@ -86,6 +90,32 @@ kṛṣṇa-kṣayāya [bhavati]
 > That karma is for the exhaustion of black karma.
 
 The dative expresses the target and direction of the path-volition's activity.
+
+The two locatives delimit the occurrences of volition. Resolve *yā ... tat* across
+the shift from feminine *cetanā* to neuter *karma*. The dative supplies the aim.
+
+```nltk-fcfg
+% start S
+# tokens: dharma-kṣāntiṣu vairāgye ca ānantarya-patha-aṣṭake yā cetanā dvādaśadhā karma kṛṣṇa-kṣayāya tat
+S[SEM=<(?moments & ?aim)>] -> MOMENTS[SEM=?moments, TWELVE_VOLITIONS=?ref_twelve_volitions] AIM[SEM=?aim, TWELVE_VOLITIONS=?ref_twelve_volitions]
+MOMENTS[SEM=<(Includes(?twelve_volitions,?acceptances) & Includes(?twelve_volitions,?first_eight) & Count(?twelve_volitions,?twelve))>, TWELVE_VOLITIONS=?twelve_volitions] -> ACCEPTANCES[CASE=loc, NUM=pl, SEM=?acceptances] DETACHMENT[CASE=loc, NUM=sg] AND[FORM=particle] EIGHT[CASE=loc, NUM=sg, SEM=?first_eight] REL[CASE=nom, NUM=sg] VOLITION[CASE=nom, NUM=sg, SEM=?twelve_volitions] COUNT[FORM=adverb, SEM=?twelve]
+ACCEPTANCES[CASE=loc, NUM=pl, SEM=<acceptances>] -> 'dharma-kṣāntiṣu'
+DETACHMENT[CASE=loc, NUM=sg] -> 'vairāgye'
+AND[FORM=particle] -> 'ca'
+EIGHT[CASE=loc, NUM=sg, SEM=<first_eight>] -> 'ānantarya-patha-aṣṭake'
+REL[CASE=nom, NUM=sg] -> 'yā'
+VOLITION[CASE=nom, NUM=sg, SEM=<twelve_volitions>] -> 'cetanā'
+COUNT[FORM=adverb, SEM=<twelve>] -> 'dvādaśadhā'
+AIM[SEM=<(Exhausts(?twelve_volitions,?black))>, TWELVE_VOLITIONS=?twelve_volitions] -> ACT[CASE=nom, NUM=sg] PURPOSE[CASE=dat, NUM=sg, SEM=?black] RESUME[CASE=nom, NUM=sg, VOLITIONS=?twelve_volitions]
+ACT[CASE=nom, NUM=sg] -> 'karma'
+PURPOSE[CASE=dat, NUM=sg, SEM=<black>] -> 'kṛṣṇa-kṣayāya'
+RESUME[CASE=nom, NUM=sg, VOLITIONS=<twelve_volitions>] -> 'tat'
+```
+
+```nltk-dep
+'cetanā' -> 'dharma-kṣāntiṣu' | 'vairāgye' | 'ca' | 'ānantarya-patha-aṣṭake' | 'yā' | 'dvādaśadhā' | 'kṛṣṇa-kṣayāya'
+'kṛṣṇa-kṣayāya' -> 'karma' | 'tat'
+```
 
 ## 5. Translation
 
@@ -210,6 +240,42 @@ anāsrava path-volition
 ```
 
 The counter-ground is specified by its target-relation.
+
+The Bhāṣya supplies four acceptances on the Path of Seeing and eight uninterrupted
+paths of detachment from desire. Save the ninth path for IV.62.
+
+```nltk-sem
+moments : Includes(twelve_volitions,acceptances) & Includes(twelve_volitions,first_eight) & Count(twelve_volitions,twelve)
+aim : Exhausts(twelve_volitions,black)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Includes(twelve_volitions,acceptances) & Includes(twelve_volitions,first_eight) & Count(twelve_volitions,twelve)) & (Exhausts(twelve_volitions,black))
+
+# THEORY partition
+# EXPECT partition T
+Count(acceptances,four) & Count(first_eight,eight)
+
+# THEORY premature_ninth
+# EXPECT premature_ninth F
+Includes(twelve_volitions,first_eight) & Includes(twelve_volitions,ninth)
+```
+
+```nltk-valuation
+twelve_volitions => twelve_volitions_d
+acceptances => acceptances_d
+first_eight => first_eight_d
+twelve => twelve_d
+black => black_d
+four => four_d
+eight => eight_d
+ninth => ninth_d
+Includes => {(twelve_volitions_d,acceptances_d), (twelve_volitions_d,first_eight_d)}
+Count => {(twelve_volitions_d,twelve_d), (acceptances_d,four_d), (first_eight_d,eight_d)}
+Exhausts => {(twelve_volitions_d,black_d)}
+```
 
 ## 9. Interpretive Note
 

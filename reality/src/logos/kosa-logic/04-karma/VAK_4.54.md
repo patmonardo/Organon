@@ -67,6 +67,10 @@ A “field of qualities” is an exceptionally qualified recipient-field. The
 Bhāṣya specifies the Three Jewels and distinguished persons who have attained
 a particular fruit or meditative attainment.
 
+```text
+# tokens: tīvra-kleśa-prasādena sātatyena ca yat kṛtam guṇa-kṣetre ca niyatam tat pitroḥ ghātakam ca yat
+```
+
 ## 4. Grammar
 
 **Intensity and continuity**
@@ -111,6 +115,38 @@ tat ca niyatam
 
 The dual `pitroḥ` is unpacked by the Bhāṣya as mother and father. Killing either
 is sufficient; both need not be killed.
+
+Resolve both relatives against *niyatam*. The instrumentals name independent
+grounds. The locative introduces a field and the genitive dual identifies the
+parents.
+
+```nltk-fcfg
+% start S
+# tokens: tīvra-kleśa-prasādena sātatyena ca yat kṛtam guṇa-kṣetre ca niyatam tat pitroḥ ghātakam ca yat
+S[SEM=<(?means & ?fieldcase & ?parents)>] -> MEANS[SEM=?means] FIELDCASE[SEM=?fieldcase] PARENTS[SEM=?parents]
+MEANS[SEM=<(Suffices(?affliction) & Suffices(?confidence) & Suffices(?continuity))>] -> INTENSITY[CASE=ins, NUM=sg, SEM=?affliction, SECOND=?confidence] REPETITION[CASE=ins, NUM=sg, SEM=?continuity] AND[FORM=particle] REL[CASE=nom, NUM=sg] DONE[CASE=nom, NUM=sg]
+INTENSITY[CASE=ins, NUM=sg, SEM=<affliction>, SECOND=<confidence>] -> 'tīvra-kleśa-prasādena'
+REPETITION[CASE=ins, NUM=sg, SEM=<continuity>] -> 'sātatyena'
+AND[FORM=particle] -> 'ca'
+REL[CASE=nom, NUM=sg] -> 'yat'
+DONE[CASE=nom, NUM=sg] -> 'kṛtam'
+FIELDCASE[SEM=<(Suffices(?field))>] -> FIELD[CASE=loc, NUM=sg, SEM=?field] ADD[FORM=particle] FIXED[CASE=nom, NUM=sg] RESUME[CASE=nom, NUM=sg]
+FIELD[CASE=loc, NUM=sg, SEM=<field>] -> 'guṇa-kṣetre'
+ADD[FORM=particle] -> 'ca'
+FIXED[CASE=nom, NUM=sg] -> 'niyatam'
+RESUME[CASE=nom, NUM=sg] -> 'tat'
+PARENTS[SEM=<(KillingSuffices(?mother) & KillingSuffices(?father))>] -> PAIR[CASE=gen, NUM=dual, SEM=?mother, SECOND=?father] LETHAL[CASE=nom, NUM=sg] PLUS[FORM=particle] OTHER[CASE=nom, NUM=sg]
+PAIR[CASE=gen, NUM=dual, SEM=<mother>, SECOND=<father>] -> 'pitroḥ'
+LETHAL[CASE=nom, NUM=sg] -> 'ghātakam'
+PLUS[FORM=particle] -> 'ca'
+OTHER[CASE=nom, NUM=sg] -> 'yat'
+```
+
+```nltk-dep
+'kṛtam' -> 'tīvra-kleśa-prasādena' | 'sātatyena' | 'ca' | 'yat' | 'niyatam' | 'ghātakam'
+'niyatam' -> 'guṇa-kṣetre' | 'ca' | 'tat'
+'ghātakam' -> 'pitroḥ' | 'ca' | 'yat'
+```
 
 ## 5. Translation
 
@@ -247,6 +283,45 @@ intense kleśa
 ```
 
 The affliction conditions the karma; it is not identical with the karma.
+
+Affliction and confidence here mean their intense forms. The distinguished field
+supplies a test case where neither intensity nor repetition is present.
+
+```nltk-sem
+means : Suffices(affliction) & Suffices(confidence) & Suffices(continuity)
+fieldcase : Suffices(field)
+parents : KillingSuffices(mother) & KillingSuffices(father)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Suffices(affliction) & Suffices(confidence) & Suffices(continuity)) & (Suffices(field)) & (KillingSuffices(mother) & KillingSuffices(father))
+
+# THEORY field_alone
+# EXPECT field_alone T
+InField(gift) & Determinate(gift) & -Intense(gift) & -Repeated(gift)
+
+# THEORY repetition_required
+# EXPECT repetition_required F
+all x.(Determinate(x) -> Repeated(x))
+```
+
+```nltk-valuation
+affliction => affliction_d
+confidence => confidence_d
+continuity => continuity_d
+field => field_d
+mother => mother_d
+father => father_d
+gift => gift_d
+Suffices => {affliction_d, confidence_d, continuity_d, field_d}
+KillingSuffices => {mother_d, father_d}
+InField => {gift_d}
+Determinate => {gift_d}
+Intense => {}
+Repeated => {}
+```
 
 ## 9. Interpretive Note
 

@@ -53,6 +53,10 @@ wholesome action as cause
 The Bhāṣya supplies the exact memberships and confirms that the numbers are
 to be read respectively.
 
+```text
+# tokens: anāsravam punaḥ śeṣam tribhiḥ avyākṛtam ca yat catvāri dve tathā trīṇi kuśalasya śubha-ādayaḥ
+```
+
 ## 4. Grammar
 
 **Remaining action without Influx and indeterminate action**
@@ -89,6 +93,36 @@ kuśalasya [karmaṇaḥ]
 `Śubhādayaḥ` initiates the conventional ordered series wholesome,
 unwholesome, and indeterminate. The Bhāṣya makes the distributive force of the
 three numerals explicit through `anukramam`, “respectively.”
+
+The instrumental *tribhiḥ* finishes the classification of IV.87. The nominative
+numerals open a new table. Use *kuśalasya* for the source and expand *śubhādayaḥ*
+in the order good, bad, indeterminate.
+
+```nltk-fcfg
+% start S
+# tokens: anāsravam punaḥ śeṣam tribhiḥ avyākṛtam ca yat catvāri dve tathā trīṇi kuśalasya śubha-ādayaḥ
+S[SEM=<(?remainder & ?quality)>] -> REMAINDER[SEM=?remainder] QUALITY[SEM=?quality]
+REMAINDER[SEM=<(Count(?other_pure,all_results,?three) & Count(?neutral,all_results,?three))>] -> PURE[CASE=nom, NUM=sg, SEM=?other_pure] AGAIN[FORM=adverb] OTHER[CASE=nom, NUM=sg] THREE[CASE=ins, NUM=pl, SEM=?three] NEUTRAL[CASE=nom, NUM=sg, SEM=?neutral] AND[FORM=particle] REL[CASE=nom, NUM=sg]
+PURE[CASE=nom, NUM=sg, SEM=<other_pure>] -> 'anāsravam'
+AGAIN[FORM=adverb] -> 'punaḥ'
+OTHER[CASE=nom, NUM=sg] -> 'śeṣam'
+THREE[CASE=ins, NUM=pl, SEM=<three>] -> 'tribhiḥ'
+NEUTRAL[CASE=nom, NUM=sg, SEM=<neutral>] -> 'avyākṛtam'
+AND[FORM=particle] -> 'ca'
+REL[CASE=nom, NUM=sg] -> 'yat'
+QUALITY[SEM=<(Count(?good,?good,?four) & Count(?good,?bad,?two) & Count(?good,?neutral,?three))>] -> FIRST[CASE=nom, NUM=pl, SEM=?four] SECOND[CASE=nom, NUM=dual, SEM=?two] THEN[FORM=adverb] THIRD[CASE=nom, NUM=pl, SEM=?three] SOURCE[CASE=gen, NUM=sg, SEM=?good] TARGETS[CASE=nom, NUM=pl, SEM=?good, SECOND=?bad, THIRD=?neutral]
+FIRST[CASE=nom, NUM=pl, SEM=<four>] -> 'catvāri'
+SECOND[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+THEN[FORM=adverb] -> 'tathā'
+THIRD[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+SOURCE[CASE=gen, NUM=sg, SEM=<good>] -> 'kuśalasya'
+TARGETS[CASE=nom, NUM=pl, SEM=<good>, SECOND=<bad>, THIRD=<neutral>] -> 'śubha-ādayaḥ'
+```
+
+```nltk-dep
+'tribhiḥ' -> 'anāsravam' | 'punaḥ' | 'śeṣam' | 'avyākṛtam' | 'ca' | 'yat' | 'śubha-ādayaḥ'
+'śubha-ādayaḥ' -> 'catvāri' | 'dve' | 'tathā' | 'trīṇi' | 'kuśalasya'
+```
 
 ## 5. Translation
 
@@ -256,6 +290,46 @@ Vipāka
 
 The taxonomy differentiates modes of dependence rather than merely kinds of
 later events.
+
+Wholesome action has only the activity-produced and dominant relations to
+unwholesome dharmas. For indeterminate dharmas add maturation. Compare the two
+different sets of three in this verse.
+
+```nltk-sem
+remainder : Count(other_pure,all_results,three) & Count(neutral,all_results,three)
+quality : Count(good,good,four) & Count(good,bad,two) & Count(good,neutral,three)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(other_pure,all_results,three) & Count(neutral,all_results,three)) & (Count(good,good,four) & Count(good,bad,two) & Count(good,neutral,three))
+
+# THEORY added_relation
+# EXPECT added_relation T
+Activity(good,bad) & Dominant(good,bad) & -Maturation(good,bad) & Maturation(good,neutral)
+
+# THEORY same_three
+# EXPECT same_three F
+Corresponding(other_pure,all_results) & Corresponding(good,neutral)
+```
+
+```nltk-valuation
+other_pure => other_pure_d
+all_results => all_results_d
+three => three_d
+neutral => neutral_d
+good => good_d
+four => four_d
+bad => bad_d
+two => two_d
+Count => {(other_pure_d,all_results_d,three_d), (neutral_d,all_results_d,three_d), (good_d,good_d,four_d), (good_d,bad_d,two_d), (good_d,neutral_d,three_d)}
+Corresponding => {(other_pure_d,all_results_d), (neutral_d,all_results_d), (good_d,good_d)}
+Activity => {(other_pure_d,all_results_d), (neutral_d,all_results_d), (good_d,good_d), (good_d,bad_d), (good_d,neutral_d)}
+Dominant => {(other_pure_d,all_results_d), (neutral_d,all_results_d), (good_d,good_d), (good_d,bad_d), (good_d,neutral_d)}
+Disconnection => {(good_d,good_d)}
+Maturation => {(good_d,neutral_d)}
+```
 
 ## 9. Interpretive Note
 

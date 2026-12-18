@@ -80,6 +80,10 @@ As in VAK 4.21, the present is the middle of past and future. Thus
 restates it with `anāgata`, future, and categorically denies possession of
 future vijñapti.
 
+```text
+# tokens: vijñaptyā tu punaḥ sarve kurvantaḥ madhyayā anvitāḥ atītayā kṣaṇāt ūrdhvam ā tyāgāt na asti ajātayā
+```
+
 ## 4. Grammar
 
 **Present production and possession**
@@ -124,6 +128,38 @@ na asti ajātayā [vijñaptyā samanvāgataḥ]
 This is a rule about `samanvāgama`, technical possession. It does not deny
 that future actions may later be performed; it denies that their not-yet-
 arisen disclosure is presently possessed as vijñapti.
+
+The object changes at *vijñaptyā*. Read *madhyayā* temporally. The limit on the past clause carries forward to 4.24, which narrows the general rule for past possession.
+
+```nltk-fcfg
+% start S
+# tokens: vijñaptyā tu punaḥ sarve kurvantaḥ madhyayā anvitāḥ atītayā kṣaṇāt ūrdhvam ā tyāgāt na asti ajātayā
+S[SEM=<(?present & ?past & ?limit)>] -> PRESENT[SEM=?present] PAST[SEM=?past] LIMIT[SEM=?limit]
+PRESENT[SEM=<(Has(?acting,?disclosure,?present))>] -> DISCLOSURE[CASE=ins, NUM=sg, SEM=?disclosure] TURN[FORM=particle] AGAIN[FORM=adverb] ALL[CASE=nom, NUM=pl] ACTING[CASE=nom, NUM=pl, SEM=?acting] MIDDLE[CASE=ins, NUM=sg, SEM=?present] ENDOWED[CASE=nom, NUM=pl]
+DISCLOSURE[CASE=ins, NUM=sg, SEM=<disclosure>] -> 'vijñaptyā'
+TURN[FORM=particle] -> 'tu'
+AGAIN[FORM=adverb] -> 'punaḥ'
+ALL[CASE=nom, NUM=pl] -> 'sarve'
+ACTING[CASE=nom, NUM=pl, SEM=<acting>] -> 'kurvantaḥ'
+MIDDLE[CASE=ins, NUM=sg, SEM=<present>] -> 'madhyayā'
+ENDOWED[CASE=nom, NUM=pl] -> 'anvitāḥ'
+PAST[SEM=<(Has(?later,disclosure,?past))>] -> BEFORE[CASE=ins, NUM=sg, SEM=?past] MOMENT[CASE=abl, NUM=sg] LATER[FORM=adverb, SEM=?later] UNTIL[FORM=particle] LOSS[CASE=abl, NUM=sg]
+BEFORE[CASE=ins, NUM=sg, SEM=<past>] -> 'atītayā'
+MOMENT[CASE=abl, NUM=sg] -> 'kṣaṇāt'
+LATER[FORM=adverb, SEM=<later>] -> 'ūrdhvam'
+UNTIL[FORM=particle] -> 'ā'
+LOSS[CASE=abl, NUM=sg] -> 'tyāgāt'
+LIMIT[SEM=<(-exists x.Has(x,disclosure,?future))>] -> NEG[FORM=particle] IS[FORM=finite] UNBORN[CASE=ins, NUM=sg, SEM=?future]
+NEG[FORM=particle] -> 'na'
+IS[FORM=finite] -> 'asti'
+UNBORN[CASE=ins, NUM=sg, SEM=<future>] -> 'ajātayā'
+```
+
+```nltk-dep
+'anvitāḥ' -> 'vijñaptyā' | 'tu' | 'punaḥ' | 'sarve' | 'kurvantaḥ' | 'madhyayā' | 'atītayā' | 'asti'
+'atītayā' -> 'kṣaṇāt' | 'ūrdhvam' | 'ā' | 'tyāgāt'
+'asti' -> 'na' | 'ajātayā'
+```
 
 ## 5. Translation
 
@@ -252,6 +288,41 @@ future vijñapti presently possessed
 ```
 
 The predicate `vijñapti` becomes valid only with the act’s manifest arising.
+
+The sample acting and later cases concern one retained wholesome disclosure. The middle person is included among possible actors. Future possession of another mode in 4.20 cannot be transferred here.
+
+```nltk-sem
+present : Has(acting,disclosure,present)
+past : Has(later,disclosure,past)
+limit : -exists x.Has(x,disclosure,future)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Has(acting,disclosure,present)) & (Has(later,disclosure,past)) & (-exists x.Has(x,disclosure,future))
+
+# THEORY middle_acts
+# EXPECT middle_acts T
+Middle(acting) & Has(acting,disclosure,present)
+
+# THEORY same_future
+# EXPECT same_future F
+all x.(Has(x,continuity,future) -> Has(x,disclosure,future))
+```
+
+```nltk-valuation
+acting => acting_d
+disclosure => disclosure_d
+present => present_d
+later => later_d
+past => past_d
+meditator => meditator_d
+continuity => continuity_d
+future => future_d
+Has => {(acting_d,disclosure_d,present_d), (later_d,disclosure_d,past_d), (meditator_d,continuity_d,future_d)}
+Middle => {acting_d}
+```
 
 ## 9. Interpretive Note
 

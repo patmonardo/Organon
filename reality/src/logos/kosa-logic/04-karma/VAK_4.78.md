@@ -42,6 +42,10 @@ The verse defines the latter two and then explains why all ten are called
 `karmapatha` despite an asymmetry between the mental three and the bodily and
 verbal seven.
 
+```text
+# tokens: vyāpādaḥ sattva-vidveṣaḥ na-asti-dṛṣṭiḥ śubha-aśubhe mithyā-dṛṣṭiḥ trayaḥ hi atra panthānaḥ sapta karma ca
+```
+
 ## 4. Grammar
 
 **Definition of ill will**
@@ -82,6 +86,40 @@ atra [daśasu karmapatheṣu]
 
 The omitted complements are restored by the Bhāṣya's explicit explanation.
 `Hi` marks this as the reasoned clarification of the compound `karmapatha`.
+
+The locative dual identifies the two terms of denial. Then supply *karmaṇaḥ* with
+*panthānaḥ*. Carry “routes” forward under *ca* so the seven retain both
+predicates. The three resume the series begun in IV.77.
+
+```nltk-fcfg
+% start S
+# tokens: vyāpādaḥ sattva-vidveṣaḥ na-asti-dṛṣṭiḥ śubha-aśubhe mithyā-dṛṣṭiḥ trayaḥ hi atra panthānaḥ sapta karma ca
+S[SEM=<(?hostility & ?denial & ?three & ?seven)>] -> HOSTILITY[SEM=?hostility, HOSTILITY=?ref_hostility] DENIAL[SEM=?denial, FALSE_VIEW=?ref_false_view] THREE[SEM=?three, HOSTILITY=?ref_hostility, FALSE_VIEW=?ref_false_view, VOLITION=?ref_volition] SEVEN[SEM=?seven, VOLITION=?ref_volition]
+HOSTILITY[SEM=<(HatredOf(?hostility,?beings))>, HOSTILITY=?hostility] -> COURSE[CASE=nom, NUM=sg, SEM=?hostility] HATRED[CASE=nom, NUM=sg, SEM=?beings]
+COURSE[CASE=nom, NUM=sg, SEM=<hostility>] -> 'vyāpādaḥ'
+HATRED[CASE=nom, NUM=sg, SEM=<beings>] -> 'sattva-vidveṣaḥ'
+DENIAL[SEM=<(Denies(?false_view,?good) & Denies(?false_view,?bad))>, FALSE_VIEW=?false_view] -> NEGATION[CASE=nom, NUM=sg] FIELD[CASE=loc, NUM=dual, SEM=?good, SECOND=?bad] VIEWPOINT[CASE=nom, NUM=sg, SEM=?false_view]
+NEGATION[CASE=nom, NUM=sg] -> 'na-asti-dṛṣṭiḥ'
+FIELD[CASE=loc, NUM=dual, SEM=<good>, SECOND=<bad>] -> 'śubha-aśubhe'
+VIEWPOINT[CASE=nom, NUM=sg, SEM=<false_view>] -> 'mithyā-dṛṣṭiḥ'
+THREE[SEM=<(RouteFor(?coveting,?volition) & RouteFor(?hostility,?volition) & RouteFor(?false_view,?volition))>, HOSTILITY=?hostility, FALSE_VIEW=?false_view, VOLITION=?volition] -> MENTAL[CASE=nom, NUM=pl, SEM=?coveting, SECOND=?hostility, THIRD=?false_view] REASON[FORM=particle] HERE[FORM=adverb] ROUTES[CASE=nom, NUM=pl, GENITIVE=?volition]
+MENTAL[CASE=nom, NUM=pl, SEM=<coveting>, SECOND=<hostility>, THIRD=<false_view>] -> 'trayaḥ'
+REASON[FORM=particle] -> 'hi'
+HERE[FORM=adverb] -> 'atra'
+ROUTES[CASE=nom, NUM=pl, GENITIVE=<volition>] -> 'panthānaḥ'
+SEVEN[SEM=<(all x.(Member(x,?seven) -> (Action(x) & RouteFor(x,?volition))))>, VOLITION=?volition] -> BODYSPEECH[CASE=nom, NUM=pl, SEM=?seven] ACT[CASE=nom, NUM=sg] ALSO[FORM=particle]
+BODYSPEECH[CASE=nom, NUM=pl, SEM=<seven>] -> 'sapta'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+ALSO[FORM=particle] -> 'ca'
+```
+
+```nltk-dep
+'sattva-vidveṣaḥ' -> 'vyāpādaḥ' | 'mithyā-dṛṣṭiḥ' | 'panthānaḥ' | 'karma'
+'mithyā-dṛṣṭiḥ' -> 'na-asti-dṛṣṭiḥ'
+'na-asti-dṛṣṭiḥ' -> 'śubha-aśubhe'
+'panthānaḥ' -> 'trayaḥ' | 'hi' | 'atra'
+'karma' -> 'sapta' | 'ca'
+```
 
 ## 5. Translation
 
@@ -251,6 +289,70 @@ mithyādṛṣṭi
 False view is therefore meta-level in scope, although the verse defines it
 through concrete doctrinal denials rather than an abstract theory of
 second-order judgment.
+
+Return to [IV.1](VAK_4.01.md#8-logical-determination) by way of the
+omission in [IV.66](VAK_4.66_bhasya.md#3-continuous-translation).
+Volition is mental action. Coveting gives associated volition a direction.
+False speech is itself verbal action and a route for its originating volition.
+Test the two predicates separately.
+
+```nltk-sem
+hostility : HatredOf(hostility,beings)
+denial : Denies(false_view,good) & Denies(false_view,bad)
+three : RouteFor(coveting,volition) & RouteFor(hostility,volition) & RouteFor(false_view,volition)
+seven : all x.(Member(x,seven) -> (Action(x) & RouteFor(x,volition)))
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(HatredOf(hostility,beings)) & (Denies(false_view,good) & Denies(false_view,bad)) & (RouteFor(coveting,volition) & RouteFor(hostility,volition) & RouteFor(false_view,volition)) & (all x.(Member(x,seven) -> (Action(x) & RouteFor(x,volition))))
+
+# THEORY association
+# EXPECT association T
+all x.(Associated(volition,x) -> (RouteFor(x,volition) & -Action(x)))
+
+# THEORY product
+# EXPECT product T
+all x.(Member(x,seven) <-> Produces(volition,x))
+
+# THEORY mental_three
+# EXPECT mental_three T
+Action(volition) & -Action(coveting) & -Action(hostility) & -Action(false_view)
+
+# THEORY verbal_course
+# EXPECT verbal_course T
+Action(false_speech) & RouteFor(false_speech,volition)
+
+# THEORY all_routes_are_actions
+# EXPECT all_routes_are_actions F
+all x.(RouteFor(x,volition) -> Action(x))
+```
+
+```nltk-valuation
+hostility => hostility_d
+beings => beings_d
+false_view => false_view_d
+good => good_d
+bad => bad_d
+coveting => coveting_d
+volition => volition_d
+killing => killing_d
+seven => seven_d
+theft => theft_d
+misconduct => misconduct_d
+false_speech => false_speech_d
+divisive => divisive_d
+harsh => harsh_d
+disordered => disordered_d
+HatredOf => {(hostility_d,beings_d)}
+Denies => {(false_view_d,good_d), (false_view_d,bad_d)}
+RouteFor => {(coveting_d,volition_d), (hostility_d,volition_d), (false_view_d,volition_d), (killing_d,volition_d), (theft_d,volition_d), (misconduct_d,volition_d), (false_speech_d,volition_d), (divisive_d,volition_d), (harsh_d,volition_d), (disordered_d,volition_d)}
+Member => {(killing_d,seven_d), (theft_d,seven_d), (misconduct_d,seven_d), (false_speech_d,seven_d), (divisive_d,seven_d), (harsh_d,seven_d), (disordered_d,seven_d)}
+Action => {volition_d, killing_d, theft_d, misconduct_d, false_speech_d, divisive_d, harsh_d, disordered_d}
+Associated => {(volition_d,coveting_d), (volition_d,hostility_d), (volition_d,false_view_d)}
+Produces => {(volition_d,killing_d), (volition_d,theft_d), (volition_d,misconduct_d), (volition_d,false_speech_d), (volition_d,divisive_d), (volition_d,harsh_d), (volition_d,disordered_d)}
+```
 
 ## 9. Interpretive Note
 

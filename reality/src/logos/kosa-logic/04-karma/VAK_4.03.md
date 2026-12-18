@@ -67,9 +67,47 @@ vināśaka
 
 The verse contests the need for the second in order to explain the first.
 
+```text
+# tokens: na kasyacit ahetoḥ syāt hetuḥ syāt ca vināśakaḥ dvi-grāhyam syāt na ca aṇau tat vāk-vijñaptiḥ tu vāk-dhvaniḥ
+```
+
 ## 4. Grammar
 
 The first two clauses use the optative `syāt` with `ahetoḥ` and `hetuḥ ... vināśakaḥ`. The second line gives the nominal predicate `dvigrāhyam` and its qualification `na ca aṇau tad`. The final clause is a nominal identification: `vāk-vijñaptiḥ` is `vāk-dhvaniḥ`.
+
+Keep the three optatives in the objections apart from the closing nominal clause. The two faculties are supplied from the discussion of configuration. The final *tu* shifts to speech.
+
+```nltk-fcfg
+% start S
+# tokens: na kasyacit ahetoḥ syāt hetuḥ syāt ca vināśakaḥ dvi-grāhyam syāt na ca aṇau tat vāk-vijñaptiḥ tu vāk-dhvaniḥ
+S[SEM=<(?loss & ?cause & ?shape & ?speech)>] -> LOSS[SEM=?loss] CAUSE[SEM=?cause] SHAPE[SEM=?shape] SPEECH[SEM=?speech]
+LOSS[SEM=<(Consequence(caused_loss,no_causeless_loss))>] -> NEG[FORM=particle] ANY[CASE=gen, NUM=sg] CAUSELESS[CASE=abl, NUM=sg] CONDITIONAL[FORM=optative]
+NEG[FORM=particle] -> 'na'
+ANY[CASE=gen, NUM=sg] -> 'kasyacit'
+CAUSELESS[CASE=abl, NUM=sg] -> 'ahetoḥ'
+CONDITIONAL[FORM=optative] -> 'syāt'
+CAUSE[SEM=<(Consequence(caused_loss,producer_as_destroyer) & WouldBecome(?producer,?destroyer))>] -> CAUSE[CASE=nom, NUM=sg, SEM=?producer] WOULD[FORM=optative] AND[FORM=particle] DESTROYER[CASE=nom, NUM=sg, SEM=?destroyer]
+CAUSE[CASE=nom, NUM=sg, SEM=<producer>] -> 'hetuḥ'
+WOULD[FORM=optative] -> 'syāt'
+AND[FORM=particle] -> 'ca'
+DESTROYER[CASE=nom, NUM=sg, SEM=<destroyer>] -> 'vināśakaḥ'
+SHAPE[SEM=<(Consequence(real_shape,?two_faculties) & -PresentIn(?shape,?atom))>] -> TWOFOLD[CASE=nom, NUM=sg, SEM=?two_faculties] MIGHT[FORM=optative] NEG[FORM=particle] AND[FORM=particle] ATOM[CASE=loc, NUM=sg, SEM=?atom] THAT[CASE=nom, NUM=sg, SEM=?shape]
+TWOFOLD[CASE=nom, NUM=sg, SEM=<two_faculties>] -> 'dvi-grāhyam'
+MIGHT[FORM=optative] -> 'syāt'
+NEG[FORM=particle] -> 'na'
+AND[FORM=particle] -> 'ca'
+ATOM[CASE=loc, NUM=sg, SEM=<atom>] -> 'aṇau'
+THAT[CASE=nom, NUM=sg, SEM=<shape>] -> 'tat'
+SPEECH[SEM=<(IdentifiedWith(?verbal,?vocal_sound))>] -> SUBJECT[CASE=nom, NUM=sg, SEM=?verbal] TURN[FORM=particle] SOUND[CASE=nom, NUM=sg, SEM=?vocal_sound]
+SUBJECT[CASE=nom, NUM=sg, SEM=<verbal>] -> 'vāk-vijñaptiḥ'
+TURN[FORM=particle] -> 'tu'
+SOUND[CASE=nom, NUM=sg, SEM=<vocal_sound>] -> 'vāk-dhvaniḥ'
+```
+
+```nltk-dep
+'syāt' -> 'na' | 'kasyacit' | 'ahetoḥ' | 'hetuḥ' | 'ca' | 'vināśakaḥ' | 'dvi-grāhyam' | 'aṇau' | 'tat' | 'vāk-dhvaniḥ'
+'vāk-dhvaniḥ' -> 'vāk-vijñaptiḥ' | 'tu'
+```
 
 ## 5. Translation
 
@@ -136,6 +174,60 @@ and above the arranged plurality.
 ## 8. Logical Determination
 
 The verse moves from its two clauses about cause and destruction, to a predication about configuration, and closes by identifying verbal manifestation with vocal sound.
+
+Both schools can speak of configuration. The disagreement concerns its separate reality. The Sautrāntika account distinguishes a planning volition from the volition that moves the body.
+
+```nltk-sem
+loss : Consequence(caused_loss,no_causeless_loss)
+cause : Consequence(caused_loss,producer_as_destroyer) & WouldBecome(producer,destroyer)
+shape : Consequence(real_shape,two_faculties) & -PresentIn(shape,atom)
+speech : IdentifiedWith(verbal,vocal_sound)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Consequence(caused_loss,no_causeless_loss)) & (Consequence(caused_loss,producer_as_destroyer) & WouldBecome(producer,destroyer)) & (Consequence(real_shape,two_faculties) & -PresentIn(shape,atom)) & (IdentifiedWith(verbal,vocal_sound))
+
+# THEORY operative_volition
+# EXPECT operative_volition T
+Precedes(planning,operative) & Impels(operative,body)
+
+# THEORY designation_entails_substance
+# EXPECT designation_entails_substance F
+all x.(Designates(x,shape) -> RealFor(x,shape))
+
+# THEORY opposed_readings
+# EXPECT opposed_readings T
+RealFor(vaibhasika,shape) & -RealFor(sautrantika,shape)
+```
+
+```nltk-valuation
+caused_loss => caused_loss_d
+no_causeless_loss => no_causeless_loss_d
+producer_as_destroyer => producer_as_destroyer_d
+producer => producer_d
+destroyer => destroyer_d
+real_shape => real_shape_d
+two_faculties => two_faculties_d
+verbal => verbal_d
+vocal_sound => vocal_sound_d
+sautrantika => sautrantika_d
+shape => shape_d
+vaibhasika => vaibhasika_d
+planning => planning_d
+operative => operative_d
+body => body_d
+atom => atom_d
+Consequence => {(caused_loss_d,no_causeless_loss_d), (caused_loss_d,producer_as_destroyer_d), (real_shape_d,two_faculties_d)}
+WouldBecome => {(producer_d,destroyer_d)}
+PresentIn => {}
+IdentifiedWith => {(verbal_d,vocal_sound_d)}
+Designates => {(sautrantika_d,shape_d)}
+RealFor => {(vaibhasika_d,shape_d)}
+Precedes => {(planning_d,operative_d)}
+Impels => {(operative_d,body_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -57,6 +57,10 @@ The phrase means that the result belongs to the presently constituted karmic
 existence. “Present” is indexed to the same projected continuum, not merely to
 one visible bodily phase.
 
+```text
+# tokens: dvāviṃśati-vidham kāmeṣu ākṣipati antarābhavaḥ dṛṣṭa-dharma-phalam tat ca nikāyaḥ hi ekaḥ eva saḥ
+```
+
 ## 4. Grammar
 
 **Twenty-twofold karmic production**
@@ -97,6 +101,37 @@ ekaḥ eva [asti]
 
 The explanatory `hi` gives continuity of `nikāya` as the reason for the
 temporal classification.
+
+*Antarābhavaḥ* is the subject of the active verb. *Tat* resumes the projected
+karma, with the restriction to determinate cases supplied by the commentary. *Hi*
+gives the ground for counting these as present results.
+
+```nltk-fcfg
+% start S
+# tokens: dvāviṃśati-vidham kāmeṣu ākṣipati antarābhavaḥ dṛṣṭa-dharma-phalam tat ca nikāyaḥ hi ekaḥ eva saḥ
+S[SEM=<(?projection & ?timing & ?ground)>] -> PROJECTION[SEM=?projection] TIMING[SEM=?timing] GROUND[SEM=?ground]
+PROJECTION[SEM=<(Kinds(?intermediate,?desire,?twenty_two))>] -> KINDS[CASE=acc, NUM=sg, SEM=?twenty_two] REALM[CASE=loc, NUM=pl, SEM=?desire] PROJECTS[FORM=finite] SUBJECT[CASE=nom, NUM=sg, SEM=?intermediate]
+KINDS[CASE=acc, NUM=sg, SEM=<twenty_two>] -> 'dvāviṃśati-vidham'
+REALM[CASE=loc, NUM=pl, SEM=<desire>] -> 'kāmeṣu'
+PROJECTS[FORM=finite] -> 'ākṣipati'
+SUBJECT[CASE=nom, NUM=sg, SEM=<intermediate>] -> 'antarābhavaḥ'
+TIMING[SEM=<(Time(?determinate,?present))>] -> RESULT[CASE=nom, NUM=sg, SEM=?present] RESUME[CASE=nom, NUM=sg, SEM=?determinate] AND[FORM=particle]
+RESULT[CASE=nom, NUM=sg, SEM=<present>] -> 'dṛṣṭa-dharma-phalam'
+RESUME[CASE=nom, NUM=sg, SEM=<determinate>] -> 'tat'
+AND[FORM=particle] -> 'ca'
+GROUND[SEM=<(Count(?continuum,?one))>] -> CONTINUUM[CASE=nom, NUM=sg, SEM=?continuum] BECAUSE[FORM=particle] NUMBER[CASE=nom, NUM=sg, SEM=?one] ONLY[FORM=particle] THAT[CASE=nom, NUM=sg]
+CONTINUUM[CASE=nom, NUM=sg, SEM=<continuum>] -> 'nikāyaḥ'
+BECAUSE[FORM=particle] -> 'hi'
+NUMBER[CASE=nom, NUM=sg, SEM=<one>] -> 'ekaḥ'
+ONLY[FORM=particle] -> 'eva'
+THAT[CASE=nom, NUM=sg] -> 'saḥ'
+```
+
+```nltk-dep
+'ākṣipati' -> 'dvāviṃśati-vidham' | 'kāmeṣu' | 'antarābhavaḥ' | 'dṛṣṭa-dharma-phalam' | 'ekaḥ'
+'dṛṣṭa-dharma-phalam' -> 'tat' | 'ca'
+'ekaḥ' -> 'nikāyaḥ' | 'hi' | 'eva' | 'saḥ'
+```
 
 ## 5. Translation
 
@@ -217,6 +252,50 @@ The cause establishing the field and the causes maturing within that field
 must not be collapsed. The repeated root `ākṣip` marks distinct relations:
 intermediate existence projects target-specific karma, while one karma
 projects the rebirth-class continuum.
+
+The intermediate stage itself joins five stages in the womb and five after birth.
+Each of the eleven admits two determinations. Even old age here belongs to the
+same continuum.
+
+```nltk-sem
+projection : Kinds(intermediate,desire,twenty_two)
+timing : Time(determinate,present)
+ground : Count(continuum,one)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Kinds(intermediate,desire,twenty_two)) & (Time(determinate,present)) & (Count(continuum,one))
+
+# THEORY last_stage
+# EXPECT last_stage T
+StageOf(old_age,continuum) & Admits(old_age,determinate) & Admits(old_age,indeterminate)
+
+# THEORY new_birth
+# EXPECT new_birth F
+StageOf(intermediate,continuum) & -StageOf(old_age,continuum)
+```
+
+```nltk-valuation
+intermediate => intermediate_d
+desire => desire_d
+twenty_two => twenty_two_d
+determinate => determinate_d
+present => present_d
+continuum => continuum_d
+one => one_d
+womb => womb_d
+five => five_d
+after_birth => after_birth_d
+old_age => old_age_d
+indeterminate => indeterminate_d
+Kinds => {(intermediate_d,desire_d,twenty_two_d)}
+Time => {(determinate_d,present_d)}
+Count => {(continuum_d,one_d), (womb_d,five_d), (after_birth_d,five_d)}
+StageOf => {(intermediate_d,continuum_d), (old_age_d,continuum_d)}
+Admits => {(old_age_d,determinate_d), (old_age_d,indeterminate_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -48,6 +48,10 @@ for salient forms selected as the principal courses in this classification.
 A course or path of karma is a selected practical route through which karmic
 determination proceeds. It is narrower than the whole conduct-field.
 
+```text
+# tokens: viparyayāt sucaritam tad-audārika-saṃgrahāt daśa karma-pathāḥ uktāḥ yathā-yogam śubha-aśubhāḥ
+```
+
 ## 4. Grammar
 
 **Good conduct through reversal**
@@ -78,6 +82,31 @@ uktāḥ
 The singular compound refers collectively to the wider fields of good and bad
 conduct. `Yathāyogam` distributes wholesome courses from good conduct and
 unwholesome courses from bad conduct.
+
+The first ablative gives the converse. The second gives the principle of
+selection. *Yathāyogam* distributes the ten according to the quality of the
+conduct from which they are drawn.
+
+```nltk-fcfg
+% start S
+# tokens: viparyayāt sucaritam tad-audārika-saṃgrahāt daśa karma-pathāḥ uktāḥ yathā-yogam śubha-aśubhāḥ
+S[SEM=<(?converse & ?selection)>] -> CONVERSE[SEM=?converse] SELECTION[SEM=?selection]
+CONVERSE[SEM=<(Converse(?good_conduct,?bad_conduct))>] -> REVERSAL[CASE=abl, NUM=sg, SEM=?bad_conduct] GOOD[CASE=nom, NUM=sg, SEM=?good_conduct]
+REVERSAL[CASE=abl, NUM=sg, SEM=<bad_conduct>] -> 'viparyayāt'
+GOOD[CASE=nom, NUM=sg, SEM=<good_conduct>] -> 'sucaritam'
+SELECTION[SEM=<(SelectedBy(?courses,?salient) & CountFor(?good,?ten) & CountFor(?bad,?ten))>] -> CRITERION[CASE=abl, NUM=sg, SEM=?salient] NUMBER[CASE=nom, NUM=pl, SEM=?ten] COURSES[CASE=nom, NUM=pl, SEM=?courses] TAUGHT[CASE=nom, NUM=pl] DISTRIBUTE[FORM=adverb] PAIR[CASE=nom, NUM=pl, SEM=?good, SECOND=?bad]
+CRITERION[CASE=abl, NUM=sg, SEM=<salient>] -> 'tad-audārika-saṃgrahāt'
+NUMBER[CASE=nom, NUM=pl, SEM=<ten>] -> 'daśa'
+COURSES[CASE=nom, NUM=pl, SEM=<courses>] -> 'karma-pathāḥ'
+TAUGHT[CASE=nom, NUM=pl] -> 'uktāḥ'
+DISTRIBUTE[FORM=adverb] -> 'yathā-yogam'
+PAIR[CASE=nom, NUM=pl, SEM=<good>, SECOND=<bad>] -> 'śubha-aśubhāḥ'
+```
+
+```nltk-dep
+'sucaritam' -> 'viparyayāt' | 'uktāḥ'
+'uktāḥ' -> 'tad-audārika-saṃgrahāt' | 'daśa' | 'karma-pathāḥ' | 'yathā-yogam' | 'śubha-aśubhāḥ'
+```
 
 ## 5. Translation
 
@@ -221,6 +250,62 @@ subsequent phase
 
 Only the principal decisive forms are selected here. Later verses differentiate
 these phases more exactly.
+
+Binding someone and killing someone both enter the discussion of bodily bad
+conduct. Only the second figures in the list of ten. Repeat the test with giving
+and abstention from killing. The most surprising omission is volition itself.
+Read [IV.78](VAK_4.78.md#8-logical-determination) for the relation it bears
+to the ten.
+
+```nltk-sem
+converse : Converse(good_conduct,bad_conduct)
+selection : SelectedBy(courses,salient) & CountFor(good,ten) & CountFor(bad,ten)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Converse(good_conduct,bad_conduct)) & (SelectedBy(courses,salient) & CountFor(good,ten) & CountFor(bad,ten))
+
+# THEORY selection
+# EXPECT selection T
+all x.(BodilyBad(x) -> (Course(x) <-> Salient(x)))
+
+# THEORY good_conduct_too
+# EXPECT good_conduct_too T
+BodilyGood(giving) & BodilyGood(abstention) & -Course(giving) & Course(abstention)
+
+# THEORY volition
+# EXPECT volition T
+MentalAction(volition) & -Course(volition)
+
+# THEORY exhaustive
+# EXPECT exhaustive F
+all x.(BodilyBad(x) -> Course(x))
+```
+
+```nltk-valuation
+good_conduct => good_conduct_d
+bad_conduct => bad_conduct_d
+courses => courses_d
+salient => salient_d
+good => good_d
+ten => ten_d
+bad => bad_d
+binding => binding_d
+killing => killing_d
+giving => giving_d
+abstention => abstention_d
+volition => volition_d
+Converse => {(good_conduct_d,bad_conduct_d)}
+SelectedBy => {(courses_d,salient_d)}
+CountFor => {(good_d,ten_d), (bad_d,ten_d)}
+BodilyBad => {binding_d, killing_d}
+BodilyGood => {giving_d, abstention_d}
+MentalAction => {volition_d}
+Salient => {killing_d, abstention_d}
+Course => {killing_d, abstention_d}
+```
 
 ## 9. Interpretive Note
 

@@ -72,6 +72,10 @@ The verb signifies deliberate undertaking. The verse’s denial concerns the
 recognized mode in which non-restraint is normally acquired, not the mere
 possibility of harmful action during a day.
 
+```text
+# tokens: yāvat-jīvam samādānam aho-rātram ca saṃvṛteḥ na asaṃvaraḥ asti aho-rātram na kila evam pragṛhyate
+```
+
 ## 4. Grammar
 
 **Two durations of restraint**
@@ -116,6 +120,36 @@ na kila evam pragṛhyate
 
 `Kila` marks the received or reported character of the explanation. The
 Bhāṣya does not treat this first answer as the end of inquiry.
+
+The first two accusatives express duration. The repeated day and night falls under negation for non-restraint. *Kila* puts the proposed explanation at a distance.
+
+```nltk-fcfg
+% start S
+# tokens: yāvat-jīvam samādānam aho-rātram ca saṃvṛteḥ na asaṃvaraḥ asti aho-rātram na kila evam pragṛhyate
+S[SEM=<(?limits & ?denial & ?report)>] -> LIMITS[SEM=?limits] DENIAL[SEM=?denial] REPORT[SEM=?report]
+LIMITS[SEM=<(Term(?restraint,?life) & Term(?restraint,?day_night))>] -> LIFE[FORM=duration, SEM=?life] PLEDGE[CASE=nom, NUM=sg] DAY[CASE=acc, NUM=sg, SEM=?day_night] AND[FORM=particle] RESTRAINT[CASE=gen, NUM=sg, SEM=?restraint]
+LIFE[FORM=duration, SEM=<life>] -> 'yāvat-jīvam'
+PLEDGE[CASE=nom, NUM=sg] -> 'samādānam'
+DAY[CASE=acc, NUM=sg, SEM=<day_night>] -> 'aho-rātram'
+AND[FORM=particle] -> 'ca'
+RESTRAINT[CASE=gen, NUM=sg, SEM=<restraint>] -> 'saṃvṛteḥ'
+DENIAL[SEM=<(-Term(?nonrestraint,?day_night))>] -> NEG[FORM=particle] OPPOSITE[CASE=nom, NUM=sg, SEM=?nonrestraint] IS[FORM=finite] SPAN[CASE=acc, NUM=sg, SEM=?day_night]
+NEG[FORM=particle] -> 'na'
+OPPOSITE[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvaraḥ'
+IS[FORM=finite] -> 'asti'
+SPAN[CASE=acc, NUM=sg, SEM=<day_night>] -> 'aho-rātram'
+REPORT[SEM=<(ReportedAbsent(day_formula))>] -> NEG[FORM=particle] REPORT[FORM=particle] THUS[FORM=adverb] UNDERTAKEN[FORM=passive]
+NEG[FORM=particle] -> 'na'
+REPORT[FORM=particle] -> 'kila'
+THUS[FORM=adverb] -> 'evam'
+UNDERTAKEN[FORM=passive] -> 'pragṛhyate'
+```
+
+```nltk-dep
+'samādānam' -> 'yāvat-jīvam' | 'aho-rātram' | 'ca' | 'saṃvṛteḥ' | 'asti' | 'pragṛhyate'
+'asti' -> 'na' | 'asaṃvaraḥ' | 'aho-rātram'
+'pragṛhyate' -> 'na' | 'kila' | 'evam'
+```
 
 ## 5. Translation
 
@@ -291,6 +325,40 @@ conditional concession:
 
 The asymmetry of restraint and non-restraint concerns their genesis.
 The conditional concession tests what an actual undertaking could effect.
+
+The time rule is represented as taught. The commentary asks whether a longer observance is impossible or whether the shorter limit serves beginners. A possibility raised in debate remains distinct from a prescribed duration.
+
+```nltk-sem
+limits : Term(restraint,life) & Term(restraint,day_night)
+denial : -Term(nonrestraint,day_night)
+report : ReportedAbsent(day_formula)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Term(restraint,life) & Term(restraint,day_night)) & (-Term(nonrestraint,day_night)) & (ReportedAbsent(day_formula))
+
+# THEORY longer_question
+# EXPECT longer_question T
+Considered(longer_observance) & -Term(restraint,longer_observance)
+
+# THEORY symmetry
+# EXPECT symmetry F
+all x.(Term(restraint,x) -> Term(nonrestraint,x))
+```
+
+```nltk-valuation
+restraint => restraint_d
+life => life_d
+day_night => day_night_d
+nonrestraint => nonrestraint_d
+day_formula => day_formula_d
+longer_observance => longer_observance_d
+Term => {(restraint_d,life_d), (restraint_d,day_night_d), (nonrestraint_d,life_d)}
+ReportedAbsent => {day_formula_d}
+Considered => {longer_observance_d}
+```
 
 ## 9. Interpretive Note
 

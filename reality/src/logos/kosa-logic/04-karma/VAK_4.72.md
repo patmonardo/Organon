@@ -43,6 +43,10 @@ one lethal project distributed across many participants
 The first half contracts attribution across time; the second extends it across
 participants united in one undertaking.
 
+```text
+# tokens: samam prāk ca mṛtasya asti na maulaḥ anya-āśraya-udayāt senā-ādiṣu eka-kāryatvāt sarve kartṛ-vat anvitāḥ
+```
+
 ## 4. Grammar
 
 **Death before or simultaneously with the victim**
@@ -87,6 +91,36 @@ senā-ādiṣu
 
 The locative establishes the collective case; the ablative states the ground
 of shared attribution.
+
+*Samam* and *prāk* qualify the instigator’s death. The first ablative explains a
+break in the Basis. The second explains a shared undertaking. Limit *sarve* to
+participants in that undertaking.
+
+```nltk-fcfg
+% start S
+# tokens: samam prāk ca mṛtasya asti na maulaḥ anya-āśraya-udayāt senā-ādiṣu eka-kāryatvāt sarve kartṛ-vat anvitāḥ
+S[SEM=<(?timing & ?sharing)>] -> TIMING[SEM=?timing] SHARING[SEM=?sharing]
+TIMING[SEM=<(-Principal(?instigator,?together) & -Principal(?instigator,?earlier) & Ground(exclusion,?new_basis))>] -> SAME[FORM=adverb, SEM=?together] BEFORE[FORM=adverb, SEM=?earlier] AND[FORM=particle] DECEASED[CASE=gen, NUM=sg, SEM=?instigator] IS[FORM=finite] NEG[FORM=particle] PRINCIPAL[CASE=nom, NUM=sg] CAUSE[CASE=abl, NUM=sg, SEM=?new_basis]
+SAME[FORM=adverb, SEM=<together>] -> 'samam'
+BEFORE[FORM=adverb, SEM=<earlier>] -> 'prāk'
+AND[FORM=particle] -> 'ca'
+DECEASED[CASE=gen, NUM=sg, SEM=<instigator>] -> 'mṛtasya'
+IS[FORM=finite] -> 'asti'
+NEG[FORM=particle] -> 'na'
+PRINCIPAL[CASE=nom, NUM=sg] -> 'maulaḥ'
+CAUSE[CASE=abl, NUM=sg, SEM=<new_basis>] -> 'anya-āśraya-udayāt'
+SHARING[SEM=<(Ground(?army,?shared_work) & Like(participants,?doer))>] -> SETTING[CASE=loc, NUM=pl, SEM=?army] REASON[CASE=abl, NUM=sg, SEM=?shared_work] ALL[CASE=nom, NUM=pl] COMPARISON[FORM=adverb, SEM=?doer] CONNECTED[CASE=nom, NUM=pl]
+SETTING[CASE=loc, NUM=pl, SEM=<army>] -> 'senā-ādiṣu'
+REASON[CASE=abl, NUM=sg, SEM=<shared_work>] -> 'eka-kāryatvāt'
+ALL[CASE=nom, NUM=pl] -> 'sarve'
+COMPARISON[FORM=adverb, SEM=<doer>] -> 'kartṛ-vat'
+CONNECTED[CASE=nom, NUM=pl] -> 'anvitāḥ'
+```
+
+```nltk-dep
+'asti' -> 'samam' | 'prāk' | 'ca' | 'mṛtasya' | 'na' | 'maulaḥ' | 'anya-āśraya-udayāt' | 'anvitāḥ'
+'anvitāḥ' -> 'senā-ādiṣu' | 'eka-kāryatvāt' | 'sarve' | 'kartṛ-vat'
+```
 
 ## 5. Translation
 
@@ -227,6 +261,55 @@ physical presence under force
 
 settled refusal of the killing-project
     breaks unity with that undertaking
+```
+
+The Bhāṣya treats participants as mutual instigators. Compare the person taken
+along by force who maintains a settled refusal to kill even at the cost of life.
+Mere presence cannot decide the case.
+
+```nltk-sem
+timing : -Principal(instigator,together) & -Principal(instigator,earlier) & Ground(exclusion,new_basis)
+sharing : Ground(army,shared_work) & Like(participants,doer)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-Principal(instigator,together) & -Principal(instigator,earlier) & Ground(exclusion,new_basis)) & (Ground(army,shared_work) & Like(participants,doer))
+
+# THEORY common_work
+# EXPECT common_work T
+all x.(Participates(x) -> Connected(x))
+
+# THEORY presence_alone
+# EXPECT presence_alone F
+all x.(Present(x) -> Connected(x))
+
+# THEORY settled_refusal
+# EXPECT settled_refusal T
+Present(refuser) & Refuses(refuser) & -Connected(refuser)
+```
+
+```nltk-valuation
+doer => doer_d
+completion => completion_d
+exclusion => exclusion_d
+new_basis => new_basis_d
+army => army_d
+shared_work => shared_work_d
+participants => participants_d
+partner => partner_d
+refuser => refuser_d
+instigator => instigator_d
+together => together_d
+earlier => earlier_d
+Principal => {(doer_d,completion_d)}
+Ground => {(exclusion_d,new_basis_d), (army_d,shared_work_d)}
+Like => {(participants_d,doer_d)}
+Present => {doer_d, partner_d, refuser_d}
+Participates => {doer_d, partner_d}
+Connected => {doer_d, partner_d}
+Refuses => {refuser_d}
 ```
 
 ## 9. Interpretive Note

@@ -128,4 +128,4 @@ container.
 | 3.43 | [What is the final mind of an arhat?](VAK_3.43-DISTILLATION.md) | [Claims](VAK_3.43-WORKBOOK.md) |
 | 3.44 | [When is a course fixed?](VAK_3.44-DISTILLATION.md) | [Claims](VAK_3.44-WORKBOOK.md) |
 
-**End of selection** · The [closing passage](../../03-loka/VAK_3.44_bhasya.md#L88-L89) announces the container-world. The [Karma Theory inquiry](../README.md#karma-theory) next takes up how action differentiates both worlds.
+**End of selection** · The [closing passage](../../03-loka/VAK_3.44_bhasya.md#L88-L89) announces the container-world. The [Karma opening](../04-karma/OPENING-DISTILLATION.md) next takes up how action differentiates both worlds.

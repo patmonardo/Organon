@@ -65,6 +65,16 @@ The gerundive `vedya` means “to be experienced.” It classifies karma by the
 kind of result to be experienced; it does not itself name the feeling present
 during the originating action.
 
+Two readings in this line come from different witnesses. The chart
+uses *aniñjam* with the separate kārikā file and *sukha-vedya-ādi*
+with the running text at [227|11]. The latter has `aviñjaṃ` and
+`sukhavedyādi` where the former has `aniñjaṃ` and `sukhevedyādi`.
+See the [Bhāṣya study](VAK_4.45_bhasya.md#L44-L52) on the first variant.
+
+```text
+# tokens: kṣema-akṣema-itarat karma kuśala-akuśala-itarat puṇya-apuṇyam aniñjam ca sukha-vedya-ādi ca trayam
+```
+
 ## 4. Grammar
 
 **The first definition**
@@ -112,6 +122,30 @@ sukha-vedya-ādi ca trayam
 
 The Bhāṣya supplies the remaining members: painfully experienced and
 experienced as neither pain nor pleasure.
+
+The opening triads correspond in order. In the second half supply the shared subject and distribute the count across two further classifications. The prose completes the series beginning with pleasure.
+
+```nltk-fcfg
+% start S
+# tokens: kṣema-akṣema-itarat karma kuśala-akuśala-itarat puṇya-apuṇyam aniñjam ca sukha-vedya-ādi ca trayam
+S[SEM=<(?security & ?triads)>] -> SECURITY[SEM=?security] TRIADS[SEM=?triads]
+SECURITY[SEM=<(Matches(?secure,?wholesome) & Matches(?insecure,?unwholesome) & Matches(?other,?neutral))>] -> CRITERIA[CASE=nom, NUM=sg, SEM=?secure, SECOND=?insecure, THIRD=?other] ACT[CASE=nom, NUM=sg] VALUES[CASE=nom, NUM=sg, SEM=?wholesome, SECOND=?unwholesome, THIRD=?neutral]
+CRITERIA[CASE=nom, NUM=sg, SEM=<secure>, SECOND=<insecure>, THIRD=<other>] -> 'kṣema-akṣema-itarat'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+VALUES[CASE=nom, NUM=sg, SEM=<wholesome>, SECOND=<unwholesome>, THIRD=<neutral>] -> 'kuśala-akuśala-itarat'
+TRIADS[SEM=<(MeritClass(?merit) & MeritClass(?demerit) & MeritClass(?immovable) & FeltAs(?pleasure) & FeltAs(pain) & FeltAs(neither))>] -> MERITS[CASE=nom, NUM=sg, SEM=?merit, SECOND=?demerit] STILL[CASE=nom, NUM=sg, SEM=?immovable] AND[FORM=particle] FEELINGS[CASE=nom, NUM=sg, SEM=?pleasure] ALSO[FORM=particle] COUNT[CASE=nom, NUM=sg]
+MERITS[CASE=nom, NUM=sg, SEM=<merit>, SECOND=<demerit>] -> 'puṇya-apuṇyam'
+STILL[CASE=nom, NUM=sg, SEM=<immovable>] -> 'aniñjam'
+AND[FORM=particle] -> 'ca'
+FEELINGS[CASE=nom, NUM=sg, SEM=<pleasure>] -> 'sukha-vedya-ādi'
+ALSO[FORM=particle] -> 'ca'
+COUNT[CASE=nom, NUM=sg] -> 'trayam'
+```
+
+```nltk-dep
+'karma' -> 'kṣema-akṣema-itarat' | 'kuśala-akuśala-itarat' | 'trayam'
+'trayam' -> 'puṇya-apuṇyam' | 'aniñjam' | 'ca' | 'sukha-vedya-ādi'
+```
 
 ## 5. Translation
 
@@ -244,6 +278,48 @@ enumerate nine unrelated substances.
 
 The verse itself does not name Dhātu or specify the realm ranges of these
 classes. The following exposition supplies those determinations.
+
+The prose defines security through desirable maturation and orientation to nirvāṇa. The last two triads are enumerated here. Their explanation continues beyond this verse.
+
+```nltk-sem
+security : Matches(secure,wholesome) & Matches(insecure,unwholesome) & Matches(other,neutral)
+triads : MeritClass(merit) & MeritClass(demerit) & MeritClass(immovable) & FeltAs(pleasure) & FeltAs(pain) & FeltAs(neither)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Matches(secure,wholesome) & Matches(insecure,unwholesome) & Matches(other,neutral)) & (MeritClass(merit) & MeritClass(demerit) & MeritClass(immovable) & FeltAs(pleasure) & FeltAs(pain) & FeltAs(neither))
+
+# THEORY security
+# EXPECT security T
+DesirableMaturation(wholesome) & ConduciveTo(wholesome,nirvana)
+
+# THEORY merge_triads
+# EXPECT merge_triads F
+exists x.(MeritClass(x) & FeltAs(x))
+```
+
+```nltk-valuation
+secure => secure_d
+wholesome => wholesome_d
+insecure => insecure_d
+unwholesome => unwholesome_d
+other => other_d
+neutral => neutral_d
+merit => merit_d
+demerit => demerit_d
+immovable => immovable_d
+pleasure => pleasure_d
+pain => pain_d
+neither => neither_d
+nirvana => nirvana_d
+Matches => {(secure_d,wholesome_d), (insecure_d,unwholesome_d), (other_d,neutral_d)}
+MeritClass => {merit_d, demerit_d, immovable_d}
+FeltAs => {pleasure_d, pain_d, neither_d}
+DesirableMaturation => {wholesome_d}
+ConduciveTo => {(wholesome_d,nirvana_d)}
+```
 
 ## 9. Interpretive Note
 

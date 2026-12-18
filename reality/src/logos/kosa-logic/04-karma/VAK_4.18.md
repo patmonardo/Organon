@@ -86,6 +86,10 @@ mindfulness: the non-loss of the practical or contemplative orientation.
 
 They operate jointly in each of the two cognitive restraints.
 
+```text
+# tokens: anāgamye prahāṇa-ākhyau tau ānantarya-mārga-jau saṃprajñāna-smṛtī dve tu manaḥ-indriya-saṃvarau
+```
+
 ## 4. Grammar
 
 **First predication**
@@ -148,6 +152,29 @@ of `manaindriyasaṃvarau`.
 are called restraints, but the Bhāṣya says that they are not by nature
 avijñapti-discipline. Their nature is cognitive: recollection together with
 clear comprehension.
+
+The first dual resumes the last pair of 4.17 under a condition. In the second half the Bhāṣya explicitly distributes both factors to each restraint. Compare the two duals at 4.02.
+
+```nltk-fcfg
+% start S
+# tokens: anāgamye prahāṇa-ākhyau tau ānantarya-mārga-jau saṃprajñāna-smṛtī dve tu manaḥ-indriya-saṃvarau
+S[SEM=<(?abandonment & ?factors)>] -> ABANDONMENT[SEM=?abandonment] FACTORS[SEM=?factors]
+ABANDONMENT[SEM=<(AbandonmentAt(?meditative,?access,?uninterrupted) & AbandonmentAt(?pure,?access,?uninterrupted))>] -> ACCESS[CASE=loc, NUM=sg, SEM=?access] NAME[CASE=nom, NUM=dual] PAIR[CASE=nom, NUM=dual, SEM=?meditative, SECOND=?pure] PATHBORN[CASE=nom, NUM=dual, SEM=?uninterrupted]
+ACCESS[CASE=loc, NUM=sg, SEM=<access>] -> 'anāgamye'
+NAME[CASE=nom, NUM=dual] -> 'prahāṇa-ākhyau'
+PAIR[CASE=nom, NUM=dual, SEM=<meditative>, SECOND=<pure>] -> 'tau'
+PATHBORN[CASE=nom, NUM=dual, SEM=<uninterrupted>] -> 'ānantarya-mārga-jau'
+FACTORS[SEM=<(Factor(?mind,?comprehension) & Factor(?mind,?recollection) & Factor(?faculty,?comprehension) & Factor(?faculty,?recollection))>] -> QUALITIES[CASE=nom, NUM=dual, SEM=?comprehension, SECOND=?recollection] TWO[CASE=nom, NUM=dual] TURN[FORM=particle] RESTRAINTS[CASE=nom, NUM=dual, SEM=?mind, SECOND=?faculty]
+QUALITIES[CASE=nom, NUM=dual, SEM=<comprehension>, SECOND=<recollection>] -> 'saṃprajñāna-smṛtī'
+TWO[CASE=nom, NUM=dual] -> 'dve'
+TURN[FORM=particle] -> 'tu'
+RESTRAINTS[CASE=nom, NUM=dual, SEM=<mind>, SECOND=<faculty>] -> 'manaḥ-indriya-saṃvarau'
+```
+
+```nltk-dep
+'prahāṇa-ākhyau' -> 'anāgamye' | 'tau' | 'ānantarya-mārga-jau' | 'manaḥ-indriya-saṃvarau'
+'manaḥ-indriya-saṃvarau' -> 'saṃprajñāna-smṛtī' | 'dve' | 'tu'
+```
 
 ## 5. Translation
 
@@ -306,6 +333,51 @@ but:
 Mindfulness preserves the governing determination; clear comprehension
 discriminates the present activity and situation. Either without the other
 would leave the restraint incomplete.
+
+Meditation restraint outside the specified paths supplies one corner of the commentary’s analysis. Mind and Faculty restraint each have two factors.
+
+```nltk-sem
+abandonment : AbandonmentAt(meditative,access,uninterrupted) & AbandonmentAt(pure,access,uninterrupted)
+factors : Factor(mind,comprehension) & Factor(mind,recollection) & Factor(faculty,comprehension) & Factor(faculty,recollection)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AbandonmentAt(meditative,access,uninterrupted) & AbandonmentAt(pure,access,uninterrupted)) & (Factor(mind,comprehension) & Factor(mind,recollection) & Factor(faculty,comprehension) & Factor(faculty,recollection))
+
+# THEORY outside_path
+# EXPECT outside_path T
+MeditationRestraint(outside) & -Abandonment(outside)
+
+# THEORY remaining_corners
+# EXPECT remaining_corners T
+PureRestraint(pure_inside) & -MeditationRestraint(pure_inside) & Abandonment(pure_inside) & MeditationRestraint(inside) & Abandonment(inside) & PureRestraint(pure_outside) & -MeditationRestraint(pure_outside) & -Abandonment(pure_outside)
+
+# THEORY one_each
+# EXPECT one_each F
+Factor(mind,comprehension) & -Factor(mind,recollection)
+```
+
+```nltk-valuation
+meditative => meditative_d
+access => access_d
+uninterrupted => uninterrupted_d
+pure => pure_d
+mind => mind_d
+comprehension => comprehension_d
+recollection => recollection_d
+faculty => faculty_d
+outside => outside_d
+inside => inside_d
+AbandonmentAt => {(meditative_d,access_d,uninterrupted_d), (pure_d,access_d,uninterrupted_d)}
+Factor => {(mind_d,comprehension_d), (mind_d,recollection_d), (faculty_d,comprehension_d), (faculty_d,recollection_d)}
+MeditationRestraint => {outside_d, inside_d}
+pure_inside => pure_inside_d
+pure_outside => pure_outside_d
+PureRestraint => {pure_inside_d, pure_outside_d}
+Abandonment => {inside_d, pure_inside_d}
+```
 
 ## 9. Interpretive Note
 

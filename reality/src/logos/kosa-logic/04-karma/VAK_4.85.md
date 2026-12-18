@@ -59,6 +59,10 @@ ten wholesome Courses of Action
 The second half uses killing as the explanatory model; the same differentiated
 result-structure is then extended to the other Courses of Action.
 
+```text
+# tokens: sarve adhipati-niṣyanda-vipāka-phaladāḥ matāḥ duḥkhanāt māraṇāt ojas-nāśanāt trividham phalam
+```
+
 ## 4. Grammar
 
 **General predication**
@@ -101,6 +105,31 @@ destroying vitality     → dominant result
 This mapping is commentary-dependent. The kārikā gives the coordinated
 grounds; the Bhāṣya identifies their exact result-relations through the
 example of killing.
+
+The first compound names the three relations. The three ablatives then explain
+them through killing. The commentary pairs the first cause with the last result
+and the last cause with the first.
+
+```nltk-fcfg
+% start S
+# tokens: sarve adhipati-niṣyanda-vipāka-phaladāḥ matāḥ duḥkhanāt māraṇāt ojas-nāśanāt trividham phalam
+S[SEM=<(?results & ?reasons)>] -> RESULTS[SEM=?results] REASONS[SEM=?reasons]
+RESULTS[SEM=<(Gives(?courses,?dominant) & Gives(?courses,?corresponding) & Gives(?courses,?maturation))>] -> ALL[CASE=nom, NUM=pl, SEM=?courses] FRUITS[CASE=nom, NUM=pl, SEM=?dominant, SECOND=?corresponding, THIRD=?maturation] HELD[CASE=nom, NUM=pl]
+ALL[CASE=nom, NUM=pl, SEM=<courses>] -> 'sarve'
+FRUITS[CASE=nom, NUM=pl, SEM=<dominant>, SECOND=<corresponding>, THIRD=<maturation>] -> 'adhipati-niṣyanda-vipāka-phaladāḥ'
+HELD[CASE=nom, NUM=pl] -> 'matāḥ'
+REASONS[SEM=<(Count(?fruit,?three) & Ground(maturation,?causing_pain) & Ground(corresponding,?killing) & Ground(dominant,?loss_of_vitality))>] -> SUFFERING[CASE=abl, NUM=sg, SEM=?causing_pain] DEATH[CASE=abl, NUM=sg, SEM=?killing] LOSS[CASE=abl, NUM=sg, SEM=?loss_of_vitality] COUNT[CASE=nom, NUM=sg, SEM=?three] RESULT[CASE=nom, NUM=sg, SEM=?fruit]
+SUFFERING[CASE=abl, NUM=sg, SEM=<causing_pain>] -> 'duḥkhanāt'
+DEATH[CASE=abl, NUM=sg, SEM=<killing>] -> 'māraṇāt'
+LOSS[CASE=abl, NUM=sg, SEM=<loss_of_vitality>] -> 'ojas-nāśanāt'
+COUNT[CASE=nom, NUM=sg, SEM=<three>] -> 'trividham'
+RESULT[CASE=nom, NUM=sg, SEM=<fruit>] -> 'phalam'
+```
+
+```nltk-dep
+'matāḥ' -> 'sarve' | 'adhipati-niṣyanda-vipāka-phaladāḥ' | 'trividham'
+'trividham' -> 'duḥkhanāt' | 'māraṇāt' | 'ojas-nāśanāt' | 'phalam'
+```
 
 ## 5. Translation
 
@@ -258,6 +287,47 @@ killing
 The deed is universal in consequence because its determinate negativity is
 not confined to the victim at the instant of action. The same form returns
 through the agent, its subsequent relations, and its world.
+
+Follow the examples from the action to the result. Short life is singled out for
+its resemblance. The potency of medicines concerns the surrounding world.
+
+```nltk-sem
+results : Gives(courses,dominant) & Gives(courses,corresponding) & Gives(courses,maturation)
+reasons : Count(fruit,three) & Ground(maturation,causing_pain) & Ground(corresponding,killing) & Ground(dominant,loss_of_vitality)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Gives(courses,dominant) & Gives(courses,corresponding) & Gives(courses,maturation)) & (Count(fruit,three) & Ground(maturation,causing_pain) & Ground(corresponding,killing) & Ground(dominant,loss_of_vitality))
+
+# THEORY vitality
+# EXPECT vitality T
+exists x.(Ground(x,loss_of_vitality) & Example(x,weak_medicines))
+
+# THEORY pair_by_position
+# EXPECT pair_by_position F
+Ground(dominant,causing_pain) & Ground(maturation,loss_of_vitality)
+```
+
+```nltk-valuation
+courses => courses_d
+dominant => dominant_d
+corresponding => corresponding_d
+maturation => maturation_d
+fruit => fruit_d
+three => three_d
+causing_pain => causing_pain_d
+killing => killing_d
+loss_of_vitality => loss_of_vitality_d
+hell_suffering => hell_suffering_d
+short_life => short_life_d
+weak_medicines => weak_medicines_d
+Gives => {(courses_d,dominant_d), (courses_d,corresponding_d), (courses_d,maturation_d)}
+Count => {(fruit_d,three_d)}
+Ground => {(maturation_d,causing_pain_d), (corresponding_d,killing_d), (dominant_d,loss_of_vitality_d)}
+Example => {(maturation_d,hell_suffering_d), (corresponding_d,short_life_d), (dominant_d,weak_medicines_d)}
+```
 
 ## 9. Interpretive Note
 

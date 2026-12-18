@@ -36,9 +36,40 @@ classification from classification relative to karmic maturation.
 The Bhāṣya identifies the two permanent Dharmas as space and
 non-analytical cessation.
 
+```text
+# tokens: saṃprayogeṇa tad-yuktāḥ samutthānāt kriyā-ādayaḥ viparyayeṇa akuśalam parama-avyākṛte dhruve
+```
+
 ## 4. Grammar
 
 The first pāda uses `saṃprayogeṇa` and `samutthānāt` as the grounds for two nominal predications. In the second, `viparyayeṇa` marks the converse; `paramāvyākṛte dhruve` completes the final nominal clause.
+
+The instrumental names association and the ablative names origination. Both continue the question about the wholesome in 4.08. The final dual receives its two referents from the prose.
+
+```nltk-fcfg
+% start S
+# tokens: saṃprayogeṇa tad-yuktāḥ samutthānāt kriyā-ādayaḥ viparyayeṇa akuśalam parama-avyākṛte dhruve
+S[SEM=<(?association & ?origin & ?reverse & ?neutral)>] -> ASSOCIATION[SEM=?association] ORIGIN[SEM=?origin] REVERSE[SEM=?reverse] NEUTRAL[SEM=?neutral]
+ASSOCIATION[SEM=<(WholesomeBy(?associated_factors,?association))>] -> CONNECTION[CASE=ins, NUM=sg, SEM=?association] CONNECTED[CASE=nom, NUM=pl, SEM=?associated_factors]
+CONNECTION[CASE=ins, NUM=sg, SEM=<association>] -> 'saṃprayogeṇa'
+CONNECTED[CASE=nom, NUM=pl, SEM=<associated_factors>] -> 'tad-yuktāḥ'
+ORIGIN[SEM=<(WholesomeBy(?actions,?origination))>] -> SOURCE[CASE=abl, NUM=sg, SEM=?origination] ACTS[CASE=nom, NUM=pl, SEM=?actions]
+SOURCE[CASE=abl, NUM=sg, SEM=<origination>] -> 'samutthānāt'
+ACTS[CASE=nom, NUM=pl, SEM=<actions>] -> 'kriyā-ādayaḥ'
+REVERSE[SEM=<(ByConverse(?unwholesome))>] -> CONVERSE[CASE=ins, NUM=sg] BAD[CASE=nom, NUM=sg, SEM=?unwholesome]
+CONVERSE[CASE=ins, NUM=sg] -> 'viparyayeṇa'
+BAD[CASE=nom, NUM=sg, SEM=<unwholesome>] -> 'akuśalam'
+NEUTRAL[SEM=<(UltimatelyNeutral(?space) & UltimatelyNeutral(?nonanalytic_cessation))>] -> ULTIMATE[CASE=nom, NUM=dual] PERMANENT[CASE=nom, NUM=dual, SEM=?space, SECOND=?nonanalytic_cessation]
+ULTIMATE[CASE=nom, NUM=dual] -> 'parama-avyākṛte'
+PERMANENT[CASE=nom, NUM=dual, SEM=<space>, SECOND=<nonanalytic_cessation>] -> 'dhruve'
+```
+
+```nltk-dep
+'saṃprayogeṇa' -> 'tad-yuktāḥ' | 'samutthānāt' | 'viparyayeṇa' | 'parama-avyākṛte'
+'samutthānāt' -> 'kriyā-ādayaḥ'
+'viparyayeṇa' -> 'akuśalam'
+'parama-avyākṛte' -> 'dhruve'
+```
 
 ## 5. Translation
 
@@ -84,6 +115,47 @@ converse applies to the unwholesome. Calling saṃsāra ultimately
 unwholesome does not cancel the wholesome or indeterminate status assigned
 to Impure Dharmas relative to maturation. Space and non-analytical
 cessation alone are named ultimately indeterminate in this unit.
+
+The Bhāṣya allows an Impure dharma with desirable maturation to count as wholesome on that criterion. The last test changes the scope from an ultimate assessment of saṃsāra to every member of it.
+
+```nltk-sem
+association : WholesomeBy(associated_factors,association)
+origin : WholesomeBy(actions,origination)
+reverse : ByConverse(unwholesome)
+neutral : UltimatelyNeutral(space) & UltimatelyNeutral(nonanalytic_cessation)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(WholesomeBy(associated_factors,association)) & (WholesomeBy(actions,origination)) & (ByConverse(unwholesome)) & (UltimatelyNeutral(space) & UltimatelyNeutral(nonanalytic_cessation))
+
+# THEORY two_criteria
+# EXPECT two_criteria T
+UltimatelyBad(samsara) & GoodByMaturation(desirable_case)
+
+# THEORY exclude_desirable
+# EXPECT exclude_desirable F
+all x.(Impure(x) -> -GoodByMaturation(x))
+```
+
+```nltk-valuation
+associated_factors => associated_factors_d
+association => association_d
+actions => actions_d
+origination => origination_d
+unwholesome => unwholesome_d
+space => space_d
+nonanalytic_cessation => nonanalytic_cessation_d
+samsara => samsara_d
+desirable_case => desirable_case_d
+WholesomeBy => {(associated_factors_d,association_d), (actions_d,origination_d)}
+ByConverse => {unwholesome_d}
+UltimatelyNeutral => {space_d, nonanalytic_cessation_d}
+UltimatelyBad => {samsara_d}
+Impure => {desirable_case_d}
+GoodByMaturation => {desirable_case_d}
+```
 
 ## 9. Interpretive Note
 

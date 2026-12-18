@@ -64,6 +64,10 @@ construed as `anāsrava`. Both terms mean karma without influxes here.
 `Tat` refers to the preceding three productive karmic classes. The fourth
 karma is oriented toward their exhaustion.
 
+```text
+# tokens: aśubham rūpa-āptam kāma-āptam śubham ca eva yathā-kramam kṛṣṇa-śukla-ubhayam karma tat-kṣayāya nir-āsravam
+```
+
 ## 4. Grammar
 
 **Respectively black, white, and both**
@@ -95,6 +99,33 @@ tat-kṣayāya [bhavati]
 
 The dative expresses purpose or direction. The fourth karma acts upon the
 preceding productive karmic system.
+
+Apply *śubham* to both realm qualifications. *Yathākramam* pairs three classes in
+order. The dative *tat-kṣayāya* gives the purpose of the fourth.
+
+```nltk-fcfg
+% start S
+# tokens: aśubham rūpa-āptam kāma-āptam śubham ca eva yathā-kramam kṛṣṇa-śukla-ubhayam karma tat-kṣayāya nir-āsravam
+S[SEM=<(?order & ?purpose)>] -> ORDER[SEM=?order] PURPOSE[SEM=?purpose]
+ORDER[SEM=<(Color(?unwholesome,?black) & Color(?form_good,?white) & Color(?desire_good,?mixed))>] -> BAD[CASE=nom, NUM=sg, SEM=?unwholesome] FORMREALM[CASE=nom, NUM=sg, SEM=?form_good] DESIRE[CASE=nom, NUM=sg, SEM=?desire_good] GOOD[CASE=nom, NUM=sg] AND[FORM=particle] EMPH[FORM=particle] PAIRING[FORM=adverb] COLORS[CASE=nom, NUM=sg, SEM=?black, SECOND=?white, THIRD=?mixed] ACT[CASE=nom, NUM=sg]
+BAD[CASE=nom, NUM=sg, SEM=<unwholesome>] -> 'aśubham'
+FORMREALM[CASE=nom, NUM=sg, SEM=<form_good>] -> 'rūpa-āptam'
+DESIRE[CASE=nom, NUM=sg, SEM=<desire_good>] -> 'kāma-āptam'
+GOOD[CASE=nom, NUM=sg] -> 'śubham'
+AND[FORM=particle] -> 'ca'
+EMPH[FORM=particle] -> 'eva'
+PAIRING[FORM=adverb] -> 'yathā-kramam'
+COLORS[CASE=nom, NUM=sg, SEM=<black>, SECOND=<white>, THIRD=<mixed>] -> 'kṛṣṇa-śukla-ubhayam'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+PURPOSE[SEM=<(ForExhaustion(?influx_free,?three))>] -> AIM[CASE=dat, NUM=sg, SEM=?three] PURE[CASE=nom, NUM=sg, SEM=?influx_free]
+AIM[CASE=dat, NUM=sg, SEM=<three>] -> 'tat-kṣayāya'
+PURE[CASE=nom, NUM=sg, SEM=<influx_free>] -> 'nir-āsravam'
+```
+
+```nltk-dep
+'kṛṣṇa-śukla-ubhayam' -> 'aśubham' | 'rūpa-āptam' | 'kāma-āptam' | 'śubham' | 'ca' | 'eva' | 'yathā-kramam' | 'karma' | 'nir-āsravam'
+'nir-āsravam' -> 'tat-kṣayāya'
+```
 
 ## 5. Translation
 
@@ -241,6 +272,47 @@ karmic activity without influxes
 ```
 
 The category “karma” therefore contains both production and exhaustion.
+
+The mixed designation applies across a continuum. It would be a mistake to
+distribute both qualities to the very same act.
+
+```nltk-sem
+order : Color(unwholesome,black) & Color(form_good,white) & Color(desire_good,mixed)
+purpose : ForExhaustion(influx_free,three)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Color(unwholesome,black) & Color(form_good,white) & Color(desire_good,mixed)) & (ForExhaustion(influx_free,three))
+
+# THEORY mixed_series
+# EXPECT mixed_series T
+exists x y.(InSeries(x,series) & InSeries(y,series) & Good(x) & Bad(y))
+
+# THEORY mixed_act
+# EXPECT mixed_act F
+exists x.(Good(x) & Bad(x))
+```
+
+```nltk-valuation
+unwholesome => unwholesome_d
+black => black_d
+form_good => form_good_d
+white => white_d
+desire_good => desire_good_d
+mixed => mixed_d
+influx_free => influx_free_d
+three => three_d
+gift => gift_d
+series => series_d
+theft => theft_d
+Color => {(unwholesome_d,black_d), (form_good_d,white_d), (desire_good_d,mixed_d)}
+ForExhaustion => {(influx_free_d,three_d)}
+InSeries => {(gift_d,series_d), (theft_d,series_d)}
+Good => {gift_d}
+Bad => {theft_d}
+```
 
 ## 9. Interpretive Note
 

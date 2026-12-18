@@ -72,6 +72,10 @@ external classification by an observer.
 `Ukti` is the subsequent statement of the training rules. The Bhāṣya assigns
 it the function of `vyutpādana`, instruction or clarification.
 
+```text
+# tokens: anyasya api upavāsaḥ asti śaraṇam tu agatasya na upāsakatva-upagamāt saṃvṛt uktiḥ tu bhikṣu-vat
+```
+
 ## 4. Grammar
 
 **Eligibility for upavāsa**
@@ -124,6 +128,36 @@ uktiḥ tu bhikṣu-vat
 The analogy concerns instruction after acquisition. Monks and novices who
 already possess restraint are subsequently taught its training rules so they
 understand its determinate content.
+
+The initial genitives describe who can receive the temporary observance. The following ablative gives the Kāśmīra explanation of lay restraint. The comparison with a monk concerns the later verbal instruction.
+
+```nltk-fcfg
+% start S
+# tokens: anyasya api upavāsaḥ asti śaraṇam tu agatasya na upāsakatva-upagamāt saṃvṛt uktiḥ tu bhikṣu-vat
+S[SEM=<(?eligibility & ?lay & ?teaching)>] -> ELIGIBILITY[SEM=?eligibility] LAY[SEM=?lay] TEACHING[SEM=?teaching]
+ELIGIBILITY[SEM=<(Eligible(?newcomer,?observance) & -Eligible(?without_refuge,?observance))>] -> OTHER[CASE=gen, NUM=sg, SEM=?newcomer] ALSO[FORM=particle] OBSERVANCE[CASE=nom, NUM=sg, SEM=?observance] IS[FORM=finite] REFUGE[CASE=acc, NUM=sg] BUT[FORM=particle] WITHOUT[CASE=gen, NUM=sg, SEM=?without_refuge] NEG[FORM=particle]
+OTHER[CASE=gen, NUM=sg, SEM=<newcomer>] -> 'anyasya'
+ALSO[FORM=particle] -> 'api'
+OBSERVANCE[CASE=nom, NUM=sg, SEM=<observance>] -> 'upavāsaḥ'
+IS[FORM=finite] -> 'asti'
+REFUGE[CASE=acc, NUM=sg] -> 'śaraṇam'
+BUT[FORM=particle] -> 'tu'
+WITHOUT[CASE=gen, NUM=sg, SEM=<without_refuge>] -> 'agatasya'
+NEG[FORM=particle] -> 'na'
+LAY[SEM=<(KashmirGround(?lay_restraint,?acceptance))>] -> ACCEPTANCE[CASE=abl, NUM=sg, SEM=?acceptance] RESTRAINT[CASE=nom, NUM=sg, SEM=?lay_restraint]
+ACCEPTANCE[CASE=abl, NUM=sg, SEM=<acceptance>] -> 'upāsakatva-upagamāt'
+RESTRAINT[CASE=nom, NUM=sg, SEM=<lay_restraint>] -> 'saṃvṛt'
+TEACHING[SEM=<(LaterLike(?instruction,?monk))>] -> STATEMENT[CASE=nom, NUM=sg, SEM=?instruction] TURN[FORM=particle] LIKE[FORM=adverb, SEM=?monk]
+STATEMENT[CASE=nom, NUM=sg, SEM=<instruction>] -> 'uktiḥ'
+TURN[FORM=particle] -> 'tu'
+LIKE[FORM=adverb, SEM=<monk>] -> 'bhikṣu-vat'
+```
+
+```nltk-dep
+'asti' -> 'anyasya' | 'api' | 'upavāsaḥ' | 'śaraṇam' | 'tu' | 'agatasya' | 'na' | 'saṃvṛt' | 'uktiḥ'
+'saṃvṛt' -> 'upāsakatva-upagamāt'
+'uktiḥ' -> 'tu' | 'bhikṣu-vat'
+```
 
 ## 5. Translation
 
@@ -257,6 +291,50 @@ upāsaka status
 
 For the Kāśmīras, each determines the other. A merely nominal upāsaka without
 restraint is rejected.
+
+The first example is a newcomer who has taken refuge. The ignorance qualification remains outside the ordinary case. The regional teachers allow lay status without restraint, a point contested by the Kāśmīras.
+
+```nltk-sem
+eligibility : Eligible(newcomer,observance) & -Eligible(without_refuge,observance)
+lay : KashmirGround(lay_restraint,acceptance)
+teaching : LaterLike(instruction,monk)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Eligible(newcomer,observance) & -Eligible(without_refuge,observance)) & (KashmirGround(lay_restraint,acceptance)) & (LaterLike(instruction,monk))
+
+# THEORY newcomer_with_refuge
+# EXPECT newcomer_with_refuge T
+TookRefuge(newcomer) & Eligible(newcomer,observance)
+
+# THEORY two_voices
+# EXPECT two_voices T
+Allows(regional,status_alone) & -Allows(kashmir,status_alone)
+
+# THEORY instruction_confers
+# EXPECT instruction_confers F
+KashmirGround(lay_restraint,instruction) & LaterLike(instruction,monk)
+```
+
+```nltk-valuation
+newcomer => newcomer_d
+observance => observance_d
+lay_restraint => lay_restraint_d
+acceptance => acceptance_d
+instruction => instruction_d
+monk => monk_d
+regional => regional_d
+status_alone => status_alone_d
+without_refuge => without_refuge_d
+kashmir => kashmir_d
+Eligible => {(newcomer_d,observance_d)}
+KashmirGround => {(lay_restraint_d,acceptance_d)}
+LaterLike => {(instruction_d,monk_d)}
+TookRefuge => {newcomer_d}
+Allows => {(regional_d,status_alone_d)}
+```
 
 ## 9. Interpretive Note
 

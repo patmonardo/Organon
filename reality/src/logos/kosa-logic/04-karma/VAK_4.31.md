@@ -100,6 +100,10 @@ adhimātra  strong
 These are degrees of the restraint itself. They must not be identified with
 the four designations concerning how much is practiced or preserved.
 
+```text
+# tokens: sarve cet saṃvṛtāḥ eka-deśa-kāri-ādayaḥ katham tat-pālanāt kila proktāḥ mṛdu-ādi-tvam yathā manaḥ
+```
+
 ## 4. Grammar
 
 **The conditional objection**
@@ -152,6 +156,34 @@ The expression is compressed. The Bhāṣya supplies the intended subject from
 the discussion: all restraints have weakness, medium strength, or great
 strength, just as mind does. The comparison concerns gradation by intensity,
 not numerical division into parts.
+
+The protasis and *katham* open an objection. *Kila* marks a reported answer about classification by observance. The final comparison introduces a separate scale of strength.
+
+```nltk-fcfg
+% start S
+# tokens: sarve cet saṃvṛtāḥ eka-deśa-kāri-ādayaḥ katham tat-pālanāt kila proktāḥ mṛdu-ādi-tvam yathā manaḥ
+S[SEM=<(?question & ?report & ?degree)>] -> QUESTION[SEM=?question] REPORT[SEM=?report] DEGREE[SEM=?degree]
+QUESTION[SEM=<(QuestionAbout(?all_lay,?partial))>] -> ALL[CASE=nom, NUM=pl, SEM=?all_lay] IF[FORM=particle] RESTRAINED[CASE=nom, NUM=pl] PARTIAL[CASE=nom, NUM=pl, SEM=?partial] HOW[FORM=adverb]
+ALL[CASE=nom, NUM=pl, SEM=<all_lay>] -> 'sarve'
+IF[FORM=particle] -> 'cet'
+RESTRAINED[CASE=nom, NUM=pl] -> 'saṃvṛtāḥ'
+PARTIAL[CASE=nom, NUM=pl, SEM=<partial>] -> 'eka-deśa-kāri-ādayaḥ'
+HOW[FORM=adverb] -> 'katham'
+REPORT[SEM=<(ReportedCriterion(partial,?observance))>] -> KEEPING[CASE=abl, NUM=sg, SEM=?observance] REPORT[FORM=particle] NAMED[CASE=nom, NUM=pl]
+KEEPING[CASE=abl, NUM=sg, SEM=<observance>] -> 'tat-pālanāt'
+REPORT[FORM=particle] -> 'kila'
+NAMED[CASE=nom, NUM=pl] -> 'proktāḥ'
+DEGREE[SEM=<(VariesWith(?strength,?mind))>] -> STRENGTH[CASE=nom, NUM=sg, SEM=?strength] AS[FORM=particle] MIND[CASE=nom, NUM=sg, SEM=?mind]
+STRENGTH[CASE=nom, NUM=sg, SEM=<strength>] -> 'mṛdu-ādi-tvam'
+AS[FORM=particle] -> 'yathā'
+MIND[CASE=nom, NUM=sg, SEM=<mind>] -> 'manaḥ'
+```
+
+```nltk-dep
+'katham' -> 'sarve' | 'cet' | 'saṃvṛtāḥ' | 'eka-deśa-kāri-ādayaḥ' | 'proktāḥ' | 'mṛdu-ādi-tvam'
+'proktāḥ' -> 'tat-pālanāt' | 'kila'
+'mṛdu-ādi-tvam' -> 'yathā' | 'manaḥ'
+```
 
 ## 5. Translation
 
@@ -315,6 +347,44 @@ weak | medium | strong
 
 The verse places the scales together, but the Bhāṣya keeps their functions
 distinct.
+
+The Bhāṣya permits a weak prātimokṣa restraint in an arhat and a strong one in an ordinary person. The comparison concerns this restraint alone.
+
+```nltk-sem
+question : QuestionAbout(all_lay,partial)
+report : ReportedCriterion(partial,observance)
+degree : VariesWith(strength,mind)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(QuestionAbout(all_lay,partial)) & (ReportedCriterion(partial,observance)) & (VariesWith(strength,mind))
+
+# THEORY crossed_cases
+# EXPECT crossed_cases T
+PossibleDegree(arhat,weak) & PossibleDegree(ordinary,strong)
+
+# THEORY rank_forces_strength
+# EXPECT rank_forces_strength F
+-PossibleDegree(arhat,weak) & PossibleDegree(ordinary,strong)
+```
+
+```nltk-valuation
+all_lay => all_lay_d
+partial => partial_d
+observance => observance_d
+strength => strength_d
+mind => mind_d
+arhat => arhat_d
+weak => weak_d
+ordinary => ordinary_d
+strong => strong_d
+QuestionAbout => {(all_lay_d,partial_d)}
+ReportedCriterion => {(partial_d,observance_d)}
+VariesWith => {(strength_d,mind_d)}
+PossibleDegree => {(arhat_d,weak_d), (ordinary_d,strong_d)}
+```
 
 ## 9. Interpretive Note
 

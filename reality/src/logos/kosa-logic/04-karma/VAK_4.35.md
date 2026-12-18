@@ -119,6 +119,10 @@ future
 Meditation-born and uncontaminated restraints are acquired from bases
 belonging to all three times.
 
+```text
+# tokens: sarva-ubhayebhyaḥ kāma-āptaḥ vartamānebhyaḥ āpyate maulebhyaḥ sarva-kālebhyaḥ dhyāna-anāsrava-saṃvarau
+```
+
 ## 4. Grammar
 
 **Desire Realm restraint**
@@ -165,6 +169,28 @@ vartamāna-adhiṣṭhāna
 
 Strictly, only future action can be restrained. A past act is complete, and a
 present act is already occurring.
+
+Separate what restraint is acquired from and when an act can be restrained. The second clause distributes the restriction to principal courses across both higher restraints. The time words qualify their bases.
+
+```nltk-fcfg
+% start S
+# tokens: sarva-ubhayebhyaḥ kāma-āptaḥ vartamānebhyaḥ āpyate maulebhyaḥ sarva-kālebhyaḥ dhyāna-anāsrava-saṃvarau
+S[SEM=<(?desire & ?higher)>] -> DESIRE[SEM=?desire] HIGHER[SEM=?higher]
+DESIRE[SEM=<(BasisTime(?desire,?present) & Scope(?desire,?all_stages) & Scope(?desire,?both_faults))>] -> RANGE[CASE=abl, NUM=pl, SEM=?all_stages, SECOND=?both_faults] LOWER[CASE=nom, NUM=sg, SEM=?desire] CURRENT[CASE=abl, NUM=pl, SEM=?present] GAIN[FORM=passive]
+RANGE[CASE=abl, NUM=pl, SEM=<all_stages>, SECOND=<both_faults>] -> 'sarva-ubhayebhyaḥ'
+LOWER[CASE=nom, NUM=sg, SEM=<desire>] -> 'kāma-āptaḥ'
+CURRENT[CASE=abl, NUM=pl, SEM=<present>] -> 'vartamānebhyaḥ'
+GAIN[FORM=passive] -> 'āpyate'
+HIGHER[SEM=<(Scope(?meditative,?principal) & Scope(?pure,?principal) & BasisTime(?meditative,?all_times) & BasisTime(?pure,?all_times))>] -> ROOTS[CASE=abl, NUM=pl, SEM=?principal] TIMES[CASE=abl, NUM=pl, SEM=?all_times] PAIR[CASE=nom, NUM=dual, SEM=?meditative, SECOND=?pure]
+ROOTS[CASE=abl, NUM=pl, SEM=<principal>] -> 'maulebhyaḥ'
+TIMES[CASE=abl, NUM=pl, SEM=<all_times>] -> 'sarva-kālebhyaḥ'
+PAIR[CASE=nom, NUM=dual, SEM=<meditative>, SECOND=<pure>] -> 'dhyāna-anāsrava-saṃvarau'
+```
+
+```nltk-dep
+'āpyate' -> 'sarva-ubhayebhyaḥ' | 'kāma-āptaḥ' | 'vartamānebhyaḥ' | 'dhyāna-anāsrava-saṃvarau'
+'dhyāna-anāsrava-saṃvarau' -> 'maulebhyaḥ' | 'sarva-kālebhyaḥ'
+```
 
 ## 5. Translation
 
@@ -316,6 +342,49 @@ restraint strictly governs
 
 The distinction prevents acquisition, objective basis, and temporal efficacy
 from being collapsed.
+
+The four cases compare the lower and higher restraints on the same basis. Preparation represents the nonprincipal phases. The closing correction restricts prevention to future conduct.
+
+```nltk-sem
+desire : BasisTime(desire,present) & Scope(desire,all_stages) & Scope(desire,both_faults)
+higher : Scope(meditative,principal) & Scope(pure,principal) & BasisTime(meditative,all_times) & BasisTime(pure,all_times)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(BasisTime(desire,present) & Scope(desire,all_stages) & Scope(desire,both_faults)) & (Scope(meditative,principal) & Scope(pure,principal) & BasisTime(meditative,all_times) & BasisTime(pure,all_times))
+
+# THEORY four_corners
+# EXPECT four_corners T
+Lower(present_preparation) & -Higher(present_preparation) & Higher(past_main) & -Lower(past_main) & Lower(present_main) & Higher(present_main) & Case(past_preparation) & -Lower(past_preparation) & -Higher(past_preparation)
+
+# THEORY confuse_times
+# EXPECT confuse_times F
+BasisTime(desire,present) & Preventable(present)
+```
+
+```nltk-valuation
+desire => desire_d
+present => present_d
+all_stages => all_stages_d
+both_faults => both_faults_d
+meditative => meditative_d
+principal => principal_d
+pure => pure_d
+all_times => all_times_d
+present_preparation => present_preparation_d
+present_main => present_main_d
+past_main => past_main_d
+past_preparation => past_preparation_d
+future => future_d
+BasisTime => {(desire_d,present_d), (meditative_d,all_times_d), (pure_d,all_times_d)}
+Scope => {(desire_d,all_stages_d), (desire_d,both_faults_d), (meditative_d,principal_d), (pure_d,principal_d)}
+Lower => {present_preparation_d, present_main_d}
+Higher => {past_main_d, present_main_d}
+Case => {past_preparation_d}
+Preventable => {future_d}
+```
 
 ## 9. Interpretive Note
 

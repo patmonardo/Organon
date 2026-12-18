@@ -69,6 +69,10 @@ maturation, not absolutely motionless or unconditioned.
 “Born above” is explained by the Bhāṣya as wholesome karma pertaining to the
 Form and Formless Realms.
 
+```text
+# tokens: kāma-dhātau śubham karma puṇyam āneñjam ūrdhva-jam tad-bhūmiṣu yataḥ karma-vipākam prati na iñjati
+```
+
 ## 4. Grammar
 
 **Meritorious karma**
@@ -110,6 +114,36 @@ na iñjati
 
 `Vipākam prati` specifies the respect under which non-movement is predicated.
 `Tadbhūmiṣu` gives the corresponding levels to which the maturation is fixed.
+
+Carry *śubham* into the second predication. The accusative with *prati* limits the
+scope of *na iñjati*. What stays fixed is the level at which the karma ripens.
+
+```nltk-fcfg
+% start S
+# tokens: kāma-dhātau śubham karma puṇyam āneñjam ūrdhva-jam tad-bhūmiṣu yataḥ karma-vipākam prati na iñjati
+S[SEM=<(?merit & ?fixity & ?ground)>] -> MERIT[SEM=?merit, WHOLESOME=?ref_wholesome] FIXITY[SEM=?fixity, WHOLESOME=?ref_wholesome, ABOVE=?ref_above] GROUND[SEM=?ground, ABOVE=?ref_above]
+MERIT[SEM=<(Class(?wholesome,?desire,?merit))>, WHOLESOME=?wholesome] -> REALM[CASE=loc, NUM=sg, SEM=?desire] QUALITY[CASE=nom, NUM=sg, SEM=?wholesome] ACT[CASE=nom, NUM=sg] CLASS[CASE=nom, NUM=sg, SEM=?merit]
+REALM[CASE=loc, NUM=sg, SEM=<desire>] -> 'kāma-dhātau'
+QUALITY[CASE=nom, NUM=sg, SEM=<wholesome>] -> 'śubham'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+CLASS[CASE=nom, NUM=sg, SEM=<merit>] -> 'puṇyam'
+FIXITY[SEM=<(Class(?wholesome,?above,?immovable))>, WHOLESOME=?wholesome, ABOVE=?above] -> STABLE[CASE=nom, NUM=sg, SEM=?immovable] ORIGIN[CASE=nom, NUM=sg, SEM=?above]
+STABLE[CASE=nom, NUM=sg, SEM=<immovable>] -> 'āneñjam'
+ORIGIN[CASE=nom, NUM=sg, SEM=<above>] -> 'ūrdhva-jam'
+GROUND[SEM=<(-Shifts(?above,?maturation))>, ABOVE=?above] -> LEVELS[CASE=loc, NUM=pl, SEM=?above] CAUSE[FORM=adverb] RESPECT[CASE=acc, NUM=sg, SEM=?maturation] WRT[FORM=postposition] NEG[FORM=particle] SHIFT[FORM=finite]
+LEVELS[CASE=loc, NUM=pl, SEM=<above>] -> 'tad-bhūmiṣu'
+CAUSE[FORM=adverb] -> 'yataḥ'
+RESPECT[CASE=acc, NUM=sg, SEM=<maturation>] -> 'karma-vipākam'
+WRT[FORM=postposition] -> 'prati'
+NEG[FORM=particle] -> 'na'
+SHIFT[FORM=finite] -> 'iñjati'
+```
+
+```nltk-dep
+'puṇyam' -> 'kāma-dhātau' | 'śubham' | 'karma' | 'āneñjam' | 'iñjati'
+'āneñjam' -> 'ūrdhva-jam'
+'iñjati' -> 'tad-bhūmiṣu' | 'yataḥ' | 'karma-vipākam' | 'prati' | 'na'
+```
 
 ## 5. Translation
 
@@ -259,6 +293,44 @@ level-indexed maturation
 The complete account therefore requires both realm and internal
 differentiation. Dhātu gives the systematic field; bhūmi gives the indexed
 position required by this karmic law.
+
+The same absorption can be disturbed in concentration while its karma has a fixed
+place of maturation. Compare the Bhāṣya on karma that can ripen among gods or
+among humans.
+
+```nltk-sem
+merit : Class(wholesome,desire,merit)
+fixity : Class(wholesome,above,immovable)
+ground : -Shifts(above,maturation)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Class(wholesome,desire,merit)) & (Class(wholesome,above,immovable)) & (-Shifts(above,maturation))
+
+# THEORY two_respects
+# EXPECT two_respects T
+Disturbable(first) & FixedLevel(first)
+
+# THEORY conflation
+# EXPECT conflation F
+all x.(FixedLevel(x) -> -Disturbable(x))
+```
+
+```nltk-valuation
+wholesome => wholesome_d
+desire => desire_d
+merit => merit_d
+above => above_d
+immovable => immovable_d
+maturation => maturation_d
+first => first_d
+Class => {(wholesome_d,desire_d,merit_d), (wholesome_d,above_d,immovable_d)}
+Shifts => {(desire_d,maturation_d)}
+Disturbable => {first_d}
+FixedLevel => {first_d}
+```
 
 ## 9. Interpretive Note
 

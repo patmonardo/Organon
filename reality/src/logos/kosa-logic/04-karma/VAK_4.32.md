@@ -102,6 +102,10 @@ trāṇārthaḥ śaraṇārthaḥ
 The protection is not limited to immediate security; reliance upon the Three
 Refuges culminates in complete release from suffering.
 
+```text
+# tokens: buddha-saṃgha-karān dharmān aśaikṣān ubhayān ca saḥ nirvāṇam ca iti śaraṇam yaḥ yāti śaraṇa-trayam
+```
+
 ## 4. Grammar
 
 **Relative-correlative frame**
@@ -148,6 +152,34 @@ saḥ nirvāṇam ca iti śaraṇam yāti
 
 The Bhāṣya specifies `pratisaṃkhyānirodha`, cessation through discriminative
 comprehension.
+
+Resolve *saḥ* with *yaḥ*. The two accusative plurals specify the Buddha-making and Saṅgha-making dharmas respectively. Nirvāṇa supplies the third object.
+
+```nltk-fcfg
+% start S
+# tokens: buddha-saṃgha-karān dharmān aśaikṣān ubhayān ca saḥ nirvāṇam ca iti śaraṇam yaḥ yāti śaraṇa-trayam
+S[SEM=<(?qualities & ?refuge)>] -> QUALITIES[SEM=?qualities] REFUGE[SEM=?refuge]
+QUALITIES[SEM=<(RefugeIn(?buddha,?beyond) & RefugeIn(?sangha,?training) & RefugeIn(?sangha,?beyond))>] -> MAKERS[CASE=acc, NUM=pl, SEM=?buddha, SECOND=?sangha] QUALITIES[CASE=acc, NUM=pl] BEYOND[CASE=acc, NUM=pl, SEM=?beyond] BOTH[CASE=acc, NUM=pl, SEM=?training, SECOND=?beyond] AND[FORM=particle] CORRELATE[CASE=nom, NUM=sg]
+MAKERS[CASE=acc, NUM=pl, SEM=<buddha>, SECOND=<sangha>] -> 'buddha-saṃgha-karān'
+QUALITIES[CASE=acc, NUM=pl] -> 'dharmān'
+BEYOND[CASE=acc, NUM=pl, SEM=<beyond>] -> 'aśaikṣān'
+BOTH[CASE=acc, NUM=pl, SEM=<training>, SECOND=<beyond>] -> 'ubhayān'
+AND[FORM=particle] -> 'ca'
+CORRELATE[CASE=nom, NUM=sg] -> 'saḥ'
+REFUGE[SEM=<(RefugeIn(dharma,?nirvana))>] -> CESSATION[CASE=acc, NUM=sg, SEM=?nirvana] AND[FORM=particle] END[FORM=particle] OBJECT[CASE=acc, NUM=sg] RELATIVE[CASE=nom, NUM=sg] GOES[FORM=finite] TRIPLE[CASE=acc, NUM=sg]
+CESSATION[CASE=acc, NUM=sg, SEM=<nirvana>] -> 'nirvāṇam'
+AND[FORM=particle] -> 'ca'
+END[FORM=particle] -> 'iti'
+OBJECT[CASE=acc, NUM=sg] -> 'śaraṇam'
+RELATIVE[CASE=nom, NUM=sg] -> 'yaḥ'
+GOES[FORM=finite] -> 'yāti'
+TRIPLE[CASE=acc, NUM=sg] -> 'śaraṇa-trayam'
+```
+
+```nltk-dep
+'dharmān' -> 'buddha-saṃgha-karān' | 'aśaikṣān' | 'ubhayān' | 'ca' | 'saḥ' | 'yāti'
+'yāti' -> 'nirvāṇam' | 'ca' | 'iti' | 'śaraṇam' | 'yaḥ' | 'śaraṇa-trayam'
+```
 
 ## 5. Translation
 
@@ -316,6 +348,48 @@ verbal taking of refuge
 The refuge analysis therefore belongs internally to Karma-nirdeśa. It
 determines the manifest act through which entry into the restraint-system is
 made possible.
+
+The Bhāṣya distinguishes the act of going for refuge, its protective sense and the qualities that make one a Buddha. The supported person remains in view even when a particular quality is not operating.
+
+```nltk-sem
+qualities : RefugeIn(buddha,beyond) & RefugeIn(sangha,training) & RefugeIn(sangha,beyond)
+refuge : RefugeIn(dharma,nirvana)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(RefugeIn(buddha,beyond) & RefugeIn(sangha,training) & RefugeIn(sangha,beyond)) & (RefugeIn(dharma,nirvana))
+
+# THEORY act_and_sense
+# EXPECT act_and_sense T
+NatureOf(going,verbal_disclosure) & MeaningOf(refuge,protection)
+
+# THEORY maker_is_made
+# EXPECT maker_is_made F
+Makes(beyond,buddha) & (beyond = buddha)
+
+# THEORY exchange
+# EXPECT exchange F
+RefugeIn(buddha,training) & RefugeIn(dharma,beyond)
+```
+
+```nltk-valuation
+buddha => buddha_d
+beyond => beyond_d
+sangha => sangha_d
+training => training_d
+dharma => dharma_d
+nirvana => nirvana_d
+going => going_d
+verbal_disclosure => verbal_disclosure_d
+refuge => refuge_d
+protection => protection_d
+RefugeIn => {(buddha_d,beyond_d), (sangha_d,training_d), (sangha_d,beyond_d), (dharma_d,nirvana_d)}
+NatureOf => {(going_d,verbal_disclosure_d)}
+MeaningOf => {(refuge_d,protection_d)}
+Makes => {(beyond_d,buddha_d)}
+```
 
 ## 9. Interpretive Note
 

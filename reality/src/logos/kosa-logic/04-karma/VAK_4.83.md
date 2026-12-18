@@ -52,6 +52,10 @@ avyāpāda         non-hostility
 samyagdṛṣṭi      right view
 ```
 
+```text
+# tokens: saptamaḥ svayam api atra kāme anyatra daśa aśubhāḥ śubhāḥ trayaḥ tu sarvatra saṃmukhībhāva-lābhataḥ
+```
+
 ## 4. Grammar
 
 **Present manifestation in Uttarakuru**
@@ -98,6 +102,37 @@ kāme
 The compound coordinates event-level occurrence and continuum-level
 endowment. The Bhāṣya expands `sarvatra` to all five destinies throughout all
 three realms.
+
+Resolve *atra* from the end of IV.82 and *saptamaḥ* from the ordered list of ten.
+The last compound gives both modes for the three wholesome mental courses.
+
+```nltk-fcfg
+% start S
+# tokens: saptamaḥ svayam api atra kāme anyatra daśa aśubhāḥ śubhāḥ trayaḥ tu sarvatra saṃmukhībhāva-lābhataḥ
+S[SEM=<(?seventh & ?elsewhere & ?three)>] -> SEVENTH[SEM=?seventh] ELSEWHERE[SEM=?elsewhere] THREE[SEM=?three]
+SEVENTH[SEM=<(Manifest(?kuru,?disordered))>] -> ORDINAL[CASE=nom, NUM=sg, SEM=?disordered] ACTUAL[FORM=adverb] ALSO[FORM=particle] HERE[FORM=adverb, SEM=?kuru]
+ORDINAL[CASE=nom, NUM=sg, SEM=<disordered>] -> 'saptamaḥ'
+ACTUAL[FORM=adverb] -> 'svayam'
+ALSO[FORM=particle] -> 'api'
+HERE[FORM=adverb, SEM=<kuru>] -> 'atra'
+ELSEWHERE[SEM=<(ManifestCount(?elsewhere,?bad,?ten))>] -> REALM[CASE=loc, NUM=sg] ELSE[FORM=adverb, SEM=?elsewhere] NUMBER[CASE=nom, NUM=pl, SEM=?ten] BAD[CASE=nom, NUM=pl, SEM=?bad]
+REALM[CASE=loc, NUM=sg] -> 'kāme'
+ELSE[FORM=adverb, SEM=<elsewhere>] -> 'anyatra'
+NUMBER[CASE=nom, NUM=pl, SEM=<ten>] -> 'daśa'
+BAD[CASE=nom, NUM=pl, SEM=<bad>] -> 'aśubhāḥ'
+THREE[SEM=<(Count(?good_mental,?three) & Mode(?everywhere,?good_mental,?manifest) & Mode(?everywhere,?good_mental,?endowed))>] -> GOOD[CASE=nom, NUM=pl, SEM=?good_mental] NUMBER[CASE=nom, NUM=pl, SEM=?three] TURN[FORM=particle] EVERYWHERE[FORM=adverb, SEM=?everywhere] MODES[FORM=adverb, SEM=?manifest, SECOND=?endowed]
+GOOD[CASE=nom, NUM=pl, SEM=<good_mental>] -> 'śubhāḥ'
+NUMBER[CASE=nom, NUM=pl, SEM=<three>] -> 'trayaḥ'
+TURN[FORM=particle] -> 'tu'
+EVERYWHERE[FORM=adverb, SEM=<everywhere>] -> 'sarvatra'
+MODES[FORM=adverb, SEM=<manifest>, SECOND=<endowed>] -> 'saṃmukhībhāva-lābhataḥ'
+```
+
+```nltk-dep
+'svayam' -> 'saptamaḥ' | 'api' | 'atra' | 'daśa' | 'saṃmukhībhāva-lābhataḥ'
+'daśa' -> 'kāme' | 'anyatra' | 'aśubhāḥ'
+'saṃmukhībhāva-lābhataḥ' -> 'śubhāḥ' | 'trayaḥ' | 'tu' | 'sarvatra'
+```
 
 ## 5. Translation
 
@@ -274,6 +309,50 @@ completion condition
 
 A world-setting profile is therefore an explanatory configuration, not a bare list
 of permissions.
+
+The example of singing with afflicted Consciousness identifies the seventh as
+disordered speech. Compare it with the mental group carried over from IV.82.
+
+```nltk-sem
+seventh : Manifest(kuru,disordered)
+elsewhere : ManifestCount(elsewhere,bad,ten)
+three : Count(good_mental,three) & Mode(everywhere,good_mental,manifest) & Mode(everywhere,good_mental,endowed)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Manifest(kuru,disordered)) & (ManifestCount(elsewhere,bad,ten)) & (Count(good_mental,three) & Mode(everywhere,good_mental,manifest) & Mode(everywhere,good_mental,endowed))
+
+# THEORY song
+# EXPECT song T
+Example(afflicted_song,disordered) & Manifest(kuru,disordered)
+
+# THEORY all_four
+# EXPECT all_four F
+Endowed(kuru,hostility) & Manifest(kuru,hostility)
+```
+
+```nltk-valuation
+kuru => kuru_d
+disordered => disordered_d
+elsewhere => elsewhere_d
+bad => bad_d
+ten => ten_d
+good_mental => good_mental_d
+three => three_d
+everywhere => everywhere_d
+manifest => manifest_d
+endowed => endowed_d
+afflicted_song => afflicted_song_d
+hostility => hostility_d
+Manifest => {(kuru_d,disordered_d)}
+ManifestCount => {(elsewhere_d,bad_d,ten_d)}
+Count => {(good_mental_d,three_d)}
+Mode => {(everywhere_d,good_mental_d,manifest_d), (everywhere_d,good_mental_d,endowed_d)}
+Example => {(afflicted_song_d,disordered_d)}
+Endowed => {(kuru_d,hostility_d)}
+```
 
 ## 9. Interpretive Note
 

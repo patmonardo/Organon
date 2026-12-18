@@ -23,7 +23,9 @@ Samāpatti.
 
 The [Agency study map](workbooks/README.md) distinguishes the full corpus
 from the Workbook selection. It includes all of Dhātu and Indriya,
-Loka 3.01–3.44 for World Theory and selected arguments for Karma Theory.
+Loka 3.01–3.44 for World Theory and two Karmanirdeśa reviews covering
+[continuity and restraint](workbooks/04-karma/REVIEW.md) and
+[the Courses of Action](workbooks/04-karma/COURSES.md) through 4.95. The Karma claim graph covers the opening 4.01–4.02a.
 Begin with the [opening Distillation](workbooks/01-dhatu/OPENING-DISTILLATION.md)
 and [Workbook](workbooks/01-dhatu/OPENING-WORKBOOK.md) on instruction and
 the Treasury in Dhātu 1.01–1.03. The [Grammar and Logic inventory](tests/README.md#nltk-block-audit)
@@ -113,7 +115,7 @@ Māyā inquiry explicitly separate from the Kośa's stated classifications.
 - The NLTK studies pair a feature grammar (`nltk-fcfg`) and dependency
   grammar (`nltk-dep`) with first-order theories (`nltk-fol` by `# THEORY`)
   and a finite valuation (`nltk-valuation`). A separate `nltk-sem` block
-  occurs in all of 1.01–3.44 and in 24 Samāpatti studies. Check them with
+  occurs in all of 1.01–3.44, in 4.01–4.95 and in 24 Samāpatti studies. Check them with
   `tests/audit_nltk_blocks.py`; claim only what was run. A `SEM` feature in
   the grammar may derive the §8 formula by the parse (see 8.13). `Pred => {}`
   means an empty extension; NLTK itself reads it as a phantom `''` element,

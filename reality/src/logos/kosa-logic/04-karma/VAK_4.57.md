@@ -61,6 +61,10 @@ does not mean an undifferentiated consciousness-substance.
 Bodily feeling: feeling associated with bodily sensory support. Here it is the
 exclusive painful maturation-feeling directly produced by unwholesome karma.
 
+```text
+# tokens: kuśalasya avitarkasya karmaṇaḥ vedanā matā vipākaḥ caitasikī eva kāyikī eva aśubhasya tu
+```
+
 ## 4. Grammar
 
 **Wholesome karma without `vitarka`**
@@ -89,6 +93,35 @@ kāyikī eva [matā]
 
 The genitive, subject, and predicate are carried forward into the contrasting
 clause.
+
+Both occurrences of *eva* restrict the kind of feeling that ripens. Restore the
+omitted *karmaṇaḥ* with *aśubhasya* and keep *avitarkasya* with the first genitive
+alone.
+
+```nltk-fcfg
+% start S
+# tokens: kuśalasya avitarkasya karmaṇaḥ vedanā matā vipākaḥ caitasikī eva kāyikī eva aśubhasya tu
+S[SEM=<(?mental & ?bodily)>] -> MENTAL[SEM=?mental] BODILY[SEM=?bodily]
+MENTAL[SEM=<(FeelingResult(?good_without_thought,?mental) & -FeelingResult(?good_without_thought,bodily))>] -> GOOD[CASE=gen, NUM=sg] QUALIFIER[CASE=gen, NUM=sg, SEM=?good_without_thought] ACT[CASE=gen, NUM=sg] FEELING[CASE=nom, NUM=sg] HELD[CASE=nom, NUM=sg] RESULT[CASE=nom, NUM=sg] KIND[CASE=nom, NUM=sg, SEM=?mental] ONLY[FORM=particle]
+GOOD[CASE=gen, NUM=sg] -> 'kuśalasya'
+QUALIFIER[CASE=gen, NUM=sg, SEM=<good_without_thought>] -> 'avitarkasya'
+ACT[CASE=gen, NUM=sg] -> 'karmaṇaḥ'
+FEELING[CASE=nom, NUM=sg] -> 'vedanā'
+HELD[CASE=nom, NUM=sg] -> 'matā'
+RESULT[CASE=nom, NUM=sg] -> 'vipākaḥ'
+KIND[CASE=nom, NUM=sg, SEM=<mental>] -> 'caitasikī'
+ONLY[FORM=particle] -> 'eva'
+BODILY[SEM=<(FeelingResult(?unwholesome,?bodily) & -FeelingResult(?unwholesome,mental))>] -> KIND[CASE=nom, NUM=sg, SEM=?bodily] LIMIT[FORM=particle] BAD[CASE=gen, NUM=sg, SEM=?unwholesome] TURN[FORM=particle]
+KIND[CASE=nom, NUM=sg, SEM=<bodily>] -> 'kāyikī'
+LIMIT[FORM=particle] -> 'eva'
+BAD[CASE=gen, NUM=sg, SEM=<unwholesome>] -> 'aśubhasya'
+TURN[FORM=particle] -> 'tu'
+```
+
+```nltk-dep
+'caitasikī' -> 'kuśalasya' | 'avitarkasya' | 'karmaṇaḥ' | 'vedanā' | 'matā' | 'vipākaḥ' | 'eva' | 'kāyikī'
+'kāyikī' -> 'eva' | 'aśubhasya' | 'tu'
+```
 
 ## 5. Translation
 
@@ -212,6 +245,40 @@ only bodily pain
 The verse applies the citta-caitta architecture to the locus of karmic result;
 it does not reduce that architecture to a generic Subject called
 “consciousness.”
+
+The first case starts at the intermediate absorption. The exclusion concerns the
+feeling counted as maturation. IV.58 opens a separate question about disturbances
+of mind.
+
+```nltk-sem
+mental : FeelingResult(good_without_thought,mental) & -FeelingResult(good_without_thought,bodily)
+bodily : FeelingResult(unwholesome,bodily) & -FeelingResult(unwholesome,mental)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(FeelingResult(good_without_thought,mental) & -FeelingResult(good_without_thought,bodily)) & (FeelingResult(unwholesome,bodily) & -FeelingResult(unwholesome,mental))
+
+# THEORY bodily_conditions
+# EXPECT bodily_conditions T
+Requires(bodily,vitarka) & Requires(bodily,vicara)
+
+# THEORY shared_result
+# EXPECT shared_result F
+exists x.(FeelingResult(unwholesome,x) & FeelingResult(good_without_thought,x))
+```
+
+```nltk-valuation
+good_without_thought => good_without_thought_d
+mental => mental_d
+unwholesome => unwholesome_d
+bodily => bodily_d
+vitarka => vitarka_d
+vicara => vicara_d
+FeelingResult => {(good_without_thought_d,mental_d), (unwholesome_d,bodily_d)}
+Requires => {(bodily_d,vitarka_d), (bodily_d,vicara_d)}
+```
 
 ## 9. Interpretive Note
 

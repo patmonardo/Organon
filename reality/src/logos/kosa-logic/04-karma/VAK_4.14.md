@@ -38,9 +38,41 @@ The Bhāṣya identifies *liṅga* here with the sex-characteristic that governs
 the disciplinary names in its classification. Its referent for *te* is the
 successively undertaken lay, novice, and monastic restraints.
 
+```text
+# tokens: aṣṭadhā prātimokṣa-ākhyaḥ dravyataḥ tu caturvidhaḥ liṅgataḥ nāma-saṃcārāt pṛthak te ca avirodhinaḥ
+```
+
 ## 4. Grammar
 
 The first pāda predicates `aṣṭadhā` and `caturvidhaḥ` of the understood restraint, contrasting `nāmatas` with `dravyataḥ`. In the second, `liṅgataḥ nāmasaṃcārāt` gives the causal relation; `pṛthak` and `avirodhinaḥ` predicate of `te`.
+
+The first count concerns names. *Dravyataḥ* changes the criterion for counting. The plural *te* introduces the compatibility of successively acquired restraints.
+
+```nltk-fcfg
+% start S
+# tokens: aṣṭadhā prātimokṣa-ākhyaḥ dravyataḥ tu caturvidhaḥ liṅgataḥ nāma-saṃcārāt pṛthak te ca avirodhinaḥ
+S[SEM=<(?counts & ?reason & ?status)>] -> COUNTS[SEM=?counts] REASON[SEM=?reason] STATUS[SEM=?status]
+COUNTS[SEM=<(NameCount(?discipline,?eight) & KindCount(?discipline,?four))>] -> EIGHT[FORM=adverb, SEM=?eight] DISCIPLINE[CASE=nom, NUM=sg, SEM=?discipline] ASREAL[FORM=adverb] BUT[FORM=particle] FOUR[CASE=nom, NUM=sg, SEM=?four]
+EIGHT[FORM=adverb, SEM=<eight>] -> 'aṣṭadhā'
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<discipline>] -> 'prātimokṣa-ākhyaḥ'
+ASREAL[FORM=adverb] -> 'dravyataḥ'
+BUT[FORM=particle] -> 'tu'
+FOUR[CASE=nom, NUM=sg, SEM=<four>] -> 'caturvidhaḥ'
+REASON[SEM=<(TransfersWith(?name,?mark))>] -> MARK[FORM=adverb, SEM=?mark] TRANSFER[CASE=abl, NUM=sg, SEM=?name]
+MARK[FORM=adverb, SEM=<mark>] -> 'liṅgataḥ'
+TRANSFER[CASE=abl, NUM=sg, SEM=<name>] -> 'nāma-saṃcārāt'
+STATUS[SEM=<(Separate(?successive) & Compatible(?successive))>] -> APART[FORM=adverb] PLURAL[CASE=nom, NUM=pl, SEM=?successive] AND[FORM=particle] COMPATIBLE[CASE=nom, NUM=pl]
+APART[FORM=adverb] -> 'pṛthak'
+PLURAL[CASE=nom, NUM=pl, SEM=<successive>] -> 'te'
+AND[FORM=particle] -> 'ca'
+COMPATIBLE[CASE=nom, NUM=pl] -> 'avirodhinaḥ'
+```
+
+```nltk-dep
+'prātimokṣa-ākhyaḥ' -> 'aṣṭadhā' | 'dravyataḥ' | 'tu' | 'caturvidhaḥ' | 'nāma-saṃcārāt' | 'avirodhinaḥ'
+'nāma-saṃcārāt' -> 'liṅgataḥ'
+'avirodhinaḥ' -> 'pṛthak' | 'te' | 'ca'
+```
 
 ## 5. Translation
 
@@ -78,6 +110,47 @@ share the natures of three of those types, while fasting-observance restraint
 is the fourth. Transfer of a disciplinary name does not by itself alter the
 restraint. Successively undertaken lay, novice, and monastic restraints
 arise separately through different causal grounds and can coexist.
+
+Leaving the monastic undertaking tests whether the earlier lay restraint was absorbed. The model represents the same person before and after that relinquishment.
+
+```nltk-sem
+counts : NameCount(discipline,eight) & KindCount(discipline,four)
+reason : TransfersWith(name,mark)
+status : Separate(successive) & Compatible(successive)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(NameCount(discipline,eight) & KindCount(discipline,four)) & (TransfersWith(name,mark)) & (Separate(successive) & Compatible(successive))
+
+# THEORY lay_remains
+# EXPECT lay_remains T
+Holds(after,lay) & -Holds(after,monastic)
+
+# THEORY same_counts
+# EXPECT same_counts F
+all x.(NameCount(discipline,x) -> KindCount(discipline,x))
+```
+
+```nltk-valuation
+discipline => discipline_d
+eight => eight_d
+four => four_d
+name => name_d
+mark => mark_d
+successive => successive_d
+before => before_d
+lay => lay_d
+monastic => monastic_d
+after => after_d
+NameCount => {(discipline_d,eight_d)}
+KindCount => {(discipline_d,four_d)}
+TransfersWith => {(name_d,mark_d)}
+Separate => {successive_d}
+Compatible => {successive_d}
+Holds => {(before_d,lay_d), (before_d,monastic_d), (after_d,lay_d)}
+```
 
 ## 9. Interpretive Note
 

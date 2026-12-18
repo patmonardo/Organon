@@ -86,6 +86,10 @@ A `pratipakṣa` is a determinate counteragent. The Bhāṣya identifies it with
 the corresponding Path of abandonment (`prahāṇamārga`) appropriate to a
 specific kind of defilement.
 
+```text
+# tokens: kāma-āptam kuśala-arūpam mūla-cchedāt ūrdhva-janmataḥ pratipakṣa-udayāt kliṣṭam arūpam tu vihīyate
+```
+
 ## 4. Grammar
 
 **Wholesome non-Form dharma**
@@ -115,6 +119,30 @@ vihīyate
 
 `Tu` contrasts the causal structure of defiled dharmas with the two losses of
 Desire Realm wholesome dharmas.
+
+The final passive governs both halves. The Desire Realm qualification belongs to the wholesome non-Form case. The second half specifies the appropriate counteragent for a defiled dharma.
+
+```nltk-fcfg
+% start S
+# tokens: kāma-āptam kuśala-arūpam mūla-cchedāt ūrdhva-janmataḥ pratipakṣa-udayāt kliṣṭam arūpam tu vihīyate
+S[SEM=<(?wholesome & ?defiled)>] -> WHOLESOME[SEM=?wholesome] DEFILED[SEM=?defiled]
+WHOLESOME[SEM=<(LostBy(?desire_good,?severance) & LostBy(?desire_good,?higher_birth))>] -> REALM[CASE=nom, NUM=sg] GOOD[CASE=nom, NUM=sg, SEM=?desire_good] CUT[CASE=abl, NUM=sg, SEM=?severance] REBIRTH[FORM=adverb, SEM=?higher_birth]
+REALM[CASE=nom, NUM=sg] -> 'kāma-āptam'
+GOOD[CASE=nom, NUM=sg, SEM=<desire_good>] -> 'kuśala-arūpam'
+CUT[CASE=abl, NUM=sg, SEM=<severance>] -> 'mūla-cchedāt'
+REBIRTH[FORM=adverb, SEM=<higher_birth>] -> 'ūrdhva-janmataḥ'
+DEFILED[SEM=<(LostBy(?defiled,?counteragent))>] -> REMEDY[CASE=abl, NUM=sg, SEM=?counteragent] AFFLICTED[CASE=nom, NUM=sg, SEM=?defiled] NONFORM[CASE=nom, NUM=sg] BUT[FORM=particle] ABANDONED[FORM=passive]
+REMEDY[CASE=abl, NUM=sg, SEM=<counteragent>] -> 'pratipakṣa-udayāt'
+AFFLICTED[CASE=nom, NUM=sg, SEM=<defiled>] -> 'kliṣṭam'
+NONFORM[CASE=nom, NUM=sg] -> 'arūpam'
+BUT[FORM=particle] -> 'tu'
+ABANDONED[FORM=passive] -> 'vihīyate'
+```
+
+```nltk-dep
+'kuśala-arūpam' -> 'kāma-āptam' | 'mūla-cchedāt' | 'ūrdhva-janmataḥ' | 'vihīyate'
+'vihīyate' -> 'pratipakṣa-udayāt' | 'kliṣṭam' | 'arūpam' | 'tu'
+```
 
 ## 5. Translation
 
@@ -255,6 +283,42 @@ formless realm
 
 Correct conceptual analysis therefore depends on maintaining the lexical
 difference between `arūpa`, `rūpa`, and `ārūpya`.
+
+A schematic pair of distinct afflictions and Paths tests the qualification that each Path abandons the corresponding type together with its associated factors.
+
+```nltk-sem
+wholesome : LostBy(desire_good,severance) & LostBy(desire_good,higher_birth)
+defiled : LostBy(defiled,counteragent)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LostBy(desire_good,severance) & LostBy(desire_good,higher_birth)) & (LostBy(defiled,counteragent))
+
+# THEORY appropriate_path
+# EXPECT appropriate_path T
+all x.all y.(Abandons(x,y) -> Counters(x,y))
+
+# THEORY any_path
+# EXPECT any_path F
+Abandons(path_one,fault_two) & Abandons(path_two,fault_one)
+```
+
+```nltk-valuation
+desire_good => desire_good_d
+severance => severance_d
+higher_birth => higher_birth_d
+defiled => defiled_d
+counteragent => counteragent_d
+path_one => path_one_d
+fault_one => fault_one_d
+path_two => path_two_d
+fault_two => fault_two_d
+LostBy => {(desire_good_d,severance_d), (desire_good_d,higher_birth_d), (defiled_d,counteragent_d)}
+Counters => {(path_one_d,fault_one_d), (path_two_d,fault_two_d)}
+Abandons => {(path_one_d,fault_one_d), (path_two_d,fault_two_d)}
+```
 
 ## 9. Interpretive Note
 

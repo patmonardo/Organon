@@ -81,6 +81,10 @@ anutpanna-vijñapti
 
 The Bhāṣya locates the latter case after transition into another birth.
 
+```text
+# tokens: vijñaptyā eva anvitaḥ kurvan madhyasthaḥ mṛdu-cetanaḥ tyakta-anutpanna-vijñaptiḥ avijñaptyā ārya-pudgalaḥ
+```
+
 ## 4. Grammar
 
 **First crossed case**
@@ -126,6 +130,30 @@ the relevant vijñapti
 ```
 
 In either circumstance the noble person remains endowed with avijñapti.
+
+The instrumental and *eva* delimit the first possession. The second instrumental supplies its converse. The prose opens a four-cornered question and explicitly describes the two asymmetric cases.
+
+```nltk-fcfg
+% start S
+# tokens: vijñaptyā eva anvitaḥ kurvan madhyasthaḥ mṛdu-cetanaḥ tyakta-anutpanna-vijñaptiḥ avijñaptyā ārya-pudgalaḥ
+S[SEM=<(?disclosure & ?continuity)>] -> DISCLOSURE[SEM=?disclosure] CONTINUITY[SEM=?continuity]
+DISCLOSURE[SEM=<(Has(?weak_case,?disclosure) & -Has(?weak_case,continuity))>] -> MANIFEST[CASE=ins, NUM=sg, SEM=?disclosure] ONLY[FORM=particle] HOLDS[CASE=nom, NUM=sg] ACTING[CASE=nom, NUM=sg] NEITHER[CASE=nom, NUM=sg] WEAK[CASE=nom, NUM=sg, SEM=?weak_case]
+MANIFEST[CASE=ins, NUM=sg, SEM=<disclosure>] -> 'vijñaptyā'
+ONLY[FORM=particle] -> 'eva'
+HOLDS[CASE=nom, NUM=sg] -> 'anvitaḥ'
+ACTING[CASE=nom, NUM=sg] -> 'kurvan'
+NEITHER[CASE=nom, NUM=sg] -> 'madhyasthaḥ'
+WEAK[CASE=nom, NUM=sg, SEM=<weak_case>] -> 'mṛdu-cetanaḥ'
+CONTINUITY[SEM=<(Has(?noble_case,?continuity) & -Has(?noble_case,disclosure))>] -> ABSENT[CASE=nom, NUM=sg] UNMANIFEST[CASE=ins, NUM=sg, SEM=?continuity] NOBLE[CASE=nom, NUM=sg, SEM=?noble_case]
+ABSENT[CASE=nom, NUM=sg] -> 'tyakta-anutpanna-vijñaptiḥ'
+UNMANIFEST[CASE=ins, NUM=sg, SEM=<continuity>] -> 'avijñaptyā'
+NOBLE[CASE=nom, NUM=sg, SEM=<noble_case>] -> 'ārya-pudgalaḥ'
+```
+
+```nltk-dep
+'anvitaḥ' -> 'vijñaptyā' | 'eva' | 'kurvan' | 'madhyasthaḥ' | 'mṛdu-cetanaḥ' | 'ārya-pudgalaḥ'
+'ārya-pudgalaḥ' -> 'tyakta-anutpanna-vijñaptiḥ' | 'avijñaptyā'
+```
 
 ## 5. Translation
 
@@ -254,6 +282,43 @@ avijñapti
 
 Weak cetanā explains one separation-case. It does not make vijñapti and
 avijñapti mere names for volitional strength.
+
+The first example excludes material bases of merit and action-courses. In the second, disclosure was relinquished or has yet to arise. Neither converse follows. The two remaining corners are outside this sample.
+
+```nltk-sem
+disclosure : Has(weak_case,disclosure) & -Has(weak_case,continuity)
+continuity : Has(noble_case,continuity) & -Has(noble_case,disclosure)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Has(weak_case,disclosure) & -Has(weak_case,continuity)) & (Has(noble_case,continuity) & -Has(noble_case,disclosure))
+
+# THEORY qualifications
+# EXPECT qualifications T
+Middle(weak_case) & Weak(weak_case) & Noble(noble_case) & Relinquished(noble_case)
+
+# THEORY disclosure_suffices
+# EXPECT disclosure_suffices F
+all x.(Has(x,disclosure) -> Has(x,continuity))
+
+# THEORY disclosure_required
+# EXPECT disclosure_required F
+all x.(Has(x,continuity) -> Has(x,disclosure))
+```
+
+```nltk-valuation
+weak_case => weak_case_d
+disclosure => disclosure_d
+noble_case => noble_case_d
+continuity => continuity_d
+Has => {(weak_case_d,disclosure_d), (noble_case_d,continuity_d)}
+Middle => {weak_case_d}
+Weak => {weak_case_d}
+Noble => {noble_case_d}
+Relinquished => {noble_case_d}
+```
 
 ## 9. Interpretive Note
 

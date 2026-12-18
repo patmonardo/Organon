@@ -60,6 +60,10 @@ The compound means “neither prior nor posterior.” The Bhāṣya's cited sūt
 fixes its force: the three maturations occur together, so none is temporally
 first or last.
 
+```text
+# tokens: adhaḥ api madhyamaḥ asti eke dhyāna-antara-vipākataḥ apūrva-acaramaḥ pākaḥ trayāṇām ca iṣyate yataḥ
+```
+
 ## 4. Grammar
 
 **The position of some authorities**
@@ -100,6 +104,35 @@ ca iṣyate
 
 The Bhāṣya explains this as simultaneous maturation, not as an ordering of the
 three within the meditative hierarchy.
+
+*Eke* marks the speakers. Both the causal ablative and the clause ending in
+*yataḥ* supply reasons for their extension of the middle class.
+
+```nltk-fcfg
+% start S
+# tokens: adhaḥ api madhyamaḥ asti eke dhyāna-antara-vipākataḥ apūrva-acaramaḥ pākaḥ trayāṇām ca iṣyate yataḥ
+S[SEM=<(?claim & ?intermediate & ?together)>] -> CLAIM[SEM=?claim, PROPONENTS=?ref_proponents] INTERMEDIATE[SEM=?intermediate, PROPONENTS=?ref_proponents] TOGETHER[SEM=?together]
+CLAIM[SEM=<(Admit(?proponents,?neutral,?below_fourth))>, PROPONENTS=?proponents] -> BELOW[FORM=adverb, SEM=?below_fourth] ALSO[FORM=particle] MIDDLE[CASE=nom, NUM=sg, SEM=?neutral] EXISTS[FORM=finite] TEACHERS[CASE=nom, NUM=pl, SEM=?proponents]
+BELOW[FORM=adverb, SEM=<below_fourth>] -> 'adhaḥ'
+ALSO[FORM=particle] -> 'api'
+MIDDLE[CASE=nom, NUM=sg, SEM=<neutral>] -> 'madhyamaḥ'
+EXISTS[FORM=finite] -> 'asti'
+TEACHERS[CASE=nom, NUM=pl, SEM=<proponents>] -> 'eke'
+INTERMEDIATE[SEM=<(Reason(?proponents,?intermediate))>, PROPONENTS=?proponents] -> GROUND[FORM=adverb, SEM=?intermediate]
+GROUND[FORM=adverb, SEM=<intermediate>] -> 'dhyāna-antara-vipākataḥ'
+TOGETHER[SEM=<(Timing(?three,?simultaneous))>] -> TIMING[CASE=nom, NUM=sg, SEM=?simultaneous] RIPENING[CASE=nom, NUM=sg] THREE[CASE=gen, NUM=pl, SEM=?three] AND[FORM=particle] ADMITTED[FORM=passive] BECAUSE[FORM=adverb]
+TIMING[CASE=nom, NUM=sg, SEM=<simultaneous>] -> 'apūrva-acaramaḥ'
+RIPENING[CASE=nom, NUM=sg] -> 'pākaḥ'
+THREE[CASE=gen, NUM=pl, SEM=<three>] -> 'trayāṇām'
+AND[FORM=particle] -> 'ca'
+ADMITTED[FORM=passive] -> 'iṣyate'
+BECAUSE[FORM=adverb] -> 'yataḥ'
+```
+
+```nltk-dep
+'asti' -> 'adhaḥ' | 'api' | 'madhyamaḥ' | 'eke' | 'dhyāna-antara-vipākataḥ' | 'iṣyate'
+'iṣyate' -> 'apūrva-acaramaḥ' | 'pākaḥ' | 'trayāṇām' | 'ca' | 'yataḥ'
+```
 
 ## 5. Translation
 
@@ -228,6 +261,47 @@ concrete structure can support the conjunction of all three:
 one dhātu
     → multiple karmic determinations
     → simultaneous differentiated maturation
+```
+
+In the cited case three karmas ripen together. They yield different things. The
+coincidence of maturations does not require three feelings to occur together.
+
+```nltk-sem
+claim : Admit(proponents,neutral,below_fourth)
+intermediate : Reason(proponents,intermediate)
+together : Timing(three,simultaneous)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Admit(proponents,neutral,below_fourth)) & (Reason(proponents,intermediate)) & (Timing(three,simultaneous))
+
+# THEORY three_products
+# EXPECT three_products T
+Yields(pleasant,form) & Yields(painful,mind) & Yields(neutral,dissociated)
+
+# THEORY one_product
+# EXPECT one_product F
+exists x.(Yields(pleasant,x) & Yields(painful,x) & Yields(neutral,x))
+```
+
+```nltk-valuation
+proponents => proponents_d
+neutral => neutral_d
+below_fourth => below_fourth_d
+intermediate => intermediate_d
+three => three_d
+simultaneous => simultaneous_d
+pleasant => pleasant_d
+form => form_d
+painful => painful_d
+mind => mind_d
+dissociated => dissociated_d
+Admit => {(proponents_d,neutral_d,below_fourth_d)}
+Reason => {(proponents_d,intermediate_d)}
+Timing => {(three_d,simultaneous_d)}
+Yields => {(pleasant_d,form_d), (painful_d,mind_d), (neutral_d,dissociated_d)}
 ```
 
 ## 9. Interpretive Note

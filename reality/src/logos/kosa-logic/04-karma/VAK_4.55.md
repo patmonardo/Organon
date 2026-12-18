@@ -58,6 +58,10 @@ belongs. Treating this as closure of a future field is an interpretive model;
 the Bhāṣya's stated consequence depends on the karma's maturation and temporal
 fixity.
 
+```text
+# tokens: dṛṣṭa-dharma-phalam karma kṣetra-āśaya-viśeṣataḥ tad-bhūmi-atyanta-vairāgyāt vipāke niyatam hi yat
+```
+
 ## 4. Grammar
 
 **Exceptional field or intention**
@@ -90,6 +94,31 @@ dṛṣṭa-dharma-phalam [bhavati]
 `Vipāke` specifies the respect in which karma is fixed. The prose excludes
 karma already fixed to another temporal stage and karma whose maturation is
 indeterminate.
+
+Distinguish the two ablatives of cause. The final relative specifies the kind of
+karma affected by complete detachment. *Vipāke* fixes the respect in which it is
+determinate.
+
+```nltk-fcfg
+% start S
+# tokens: dṛṣṭa-dharma-phalam karma kṣetra-āśaya-viśeṣataḥ tad-bhūmi-atyanta-vairāgyāt vipāke niyatam hi yat
+S[SEM=<(?special & ?detachment)>] -> SPECIAL[SEM=?special] DETACHMENT[SEM=?detachment]
+SPECIAL[SEM=<(MayYield(?field,?present) & MayYield(?intention,?present))>] -> RESULT[CASE=nom, NUM=sg, SEM=?present] ACT[CASE=nom, NUM=sg] EXCEPTION[FORM=adverb, SEM=?field, SECOND=?intention]
+RESULT[CASE=nom, NUM=sg, SEM=<present>] -> 'dṛṣṭa-dharma-phalam'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+EXCEPTION[FORM=adverb, SEM=<field>, SECOND=<intention>] -> 'kṣetra-āśaya-viśeṣataḥ'
+DETACHMENT[SEM=<(Requires(?detachment,?maturation))>] -> CAUSE[CASE=abl, NUM=sg, SEM=?detachment] RESPECT[CASE=loc, NUM=sg, SEM=?maturation] ASSURED[CASE=nom, NUM=sg] FOR[FORM=particle] REL[CASE=nom, NUM=sg]
+CAUSE[CASE=abl, NUM=sg, SEM=<detachment>] -> 'tad-bhūmi-atyanta-vairāgyāt'
+RESPECT[CASE=loc, NUM=sg, SEM=<maturation>] -> 'vipāke'
+ASSURED[CASE=nom, NUM=sg] -> 'niyatam'
+FOR[FORM=particle] -> 'hi'
+REL[CASE=nom, NUM=sg] -> 'yat'
+```
+
+```nltk-dep
+'dṛṣṭa-dharma-phalam' -> 'karma' | 'kṣetra-āśaya-viśeṣataḥ' | 'niyatam'
+'niyatam' -> 'tad-bhūmi-atyanta-vairāgyāt' | 'vipāke' | 'hi' | 'yat'
+```
 
 ## 5. Translation
 
@@ -210,6 +239,44 @@ complete detachment
 This passage does not state that detachment prevents the production of future
 karma; it specifies the result of detachment for karma already classified by
 its modal status.
+
+Hold the level and complete detachment fixed. Compare two actions with open
+timing. Only one is assured of maturation. The commentary says the other fails to
+ripen.
+
+```nltk-sem
+special : MayYield(field,present) & MayYield(intention,present)
+detachment : Requires(detachment,maturation)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MayYield(field,present) & MayYield(intention,present)) & (Requires(detachment,maturation))
+
+# THEORY different_outcomes
+# EXPECT different_outcomes T
+OpenTime(assured) & Assured(assured) & RipensNow(assured) & OpenTime(uncertain) & -RipensNow(uncertain)
+
+# THEORY timing_alone
+# EXPECT timing_alone F
+all x.(OpenTime(x) -> RipensNow(x))
+```
+
+```nltk-valuation
+field => field_d
+present => present_d
+intention => intention_d
+detachment => detachment_d
+maturation => maturation_d
+assured => assured_d
+uncertain => uncertain_d
+MayYield => {(field_d,present_d), (intention_d,present_d)}
+Requires => {(detachment_d,maturation_d)}
+OpenTime => {assured_d, uncertain_d}
+Assured => {assured_d}
+RipensNow => {assured_d}
+```
 
 ## 9. Interpretive Note
 

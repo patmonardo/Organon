@@ -82,6 +82,10 @@ VAK 4.19’s condition `atyāgāt`, “because of non-abandonment,” remains in
 throughout. `Sadā` therefore means continual possession while the restraint
 has not been abandoned, not unconditional eternity.
 
+```text
+# tokens: tathā eva asaṃvara-sthaḥ api dhyāna-saṃvara-vān sadā atīta-ajātayā āryaḥ tu prathame na abhi-atītayā
+```
+
 ## 4. Grammar
 
 **Non-restraint by anaphora**
@@ -128,6 +132,35 @@ The Bhāṣya supplies “likewise” for Pure restraint, then states the
 exception. At the first noble Path moment, future Pure *avijñapti* is
 included by that comparison, but no past instance exists. Present
 possession is specified in 4.21.
+
+*Tathā eva* imports the timing of 4.19 into non-restraint. The next compound unites past and future. The final negative has the narrow scope of past Pure restraint at first attainment.
+
+```nltk-fcfg
+% start S
+# tokens: tathā eva asaṃvara-sthaḥ api dhyāna-saṃvara-vān sadā atīta-ajātayā āryaḥ tu prathame na abhi-atītayā
+S[SEM=<(?analogy & ?meditation & ?noble)>] -> ANALOGY[SEM=?analogy] MEDITATION[SEM=?meditation] NOBLE[SEM=?noble]
+ANALOGY[SEM=<(Holds(?nonrestraint,first,present) & Holds(?nonrestraint,later,present) & Holds(?nonrestraint,later,past))>] -> THUS[FORM=adverb] JUST[FORM=particle] BEARER[CASE=nom, NUM=sg, SEM=?nonrestraint] ALSO[FORM=particle]
+THUS[FORM=adverb] -> 'tathā'
+JUST[FORM=particle] -> 'eva'
+BEARER[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvara-sthaḥ'
+ALSO[FORM=particle] -> 'api'
+MEDITATION[SEM=<(Holds(?meditative,first,?past) & Holds(?meditative,first,?future) & Holds(?meditative,later,?past) & Holds(?meditative,later,?future))>] -> HOLDER[CASE=nom, NUM=sg, SEM=?meditative] ALWAYS[FORM=adverb] TIMES[CASE=ins, NUM=sg, SEM=?past, SECOND=?future]
+HOLDER[CASE=nom, NUM=sg, SEM=<meditative>] -> 'dhyāna-saṃvara-vān'
+ALWAYS[FORM=adverb] -> 'sadā'
+TIMES[CASE=ins, NUM=sg, SEM=<past>, SECOND=<future>] -> 'atīta-ajātayā'
+NOBLE[SEM=<(-Holds(?pure,?first,?past) & Holds(?pure,?first,future) & Holds(?pure,later,?past))>] -> NOBLE[CASE=nom, NUM=sg, SEM=?pure] TURN[FORM=particle] INITIAL[CASE=loc, NUM=sg, SEM=?first] NEG[FORM=particle] BEFORE[CASE=ins, NUM=sg, SEM=?past]
+NOBLE[CASE=nom, NUM=sg, SEM=<pure>] -> 'āryaḥ'
+TURN[FORM=particle] -> 'tu'
+INITIAL[CASE=loc, NUM=sg, SEM=<first>] -> 'prathame'
+NEG[FORM=particle] -> 'na'
+BEFORE[CASE=ins, NUM=sg, SEM=<past>] -> 'abhi-atītayā'
+```
+
+```nltk-dep
+'asaṃvara-sthaḥ' -> 'tathā' | 'eva' | 'api' | 'dhyāna-saṃvara-vān' | 'āryaḥ'
+'dhyāna-saṃvara-vān' -> 'sadā' | 'atīta-ajātayā'
+'āryaḥ' -> 'tu' | 'prathame' | 'na' | 'abhi-atītayā'
+```
 
 ## 5. Translation
 
@@ -264,6 +297,41 @@ the determination has not been abandoned
 
 This inherited condition applies to non-restraint, meditation restraint, and
 Pure restraint throughout the Bhāṣya’s discussion.
+
+The commentary invokes meditation restraint abandoned in another birth. The Path, by contrast, has no prior arising at first entry.
+
+```nltk-sem
+analogy : Holds(nonrestraint,first,present) & Holds(nonrestraint,later,present) & Holds(nonrestraint,later,past)
+meditation : Holds(meditative,first,past) & Holds(meditative,first,future) & Holds(meditative,later,past) & Holds(meditative,later,future)
+noble : -Holds(pure,first,past) & Holds(pure,first,future) & Holds(pure,later,past)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Holds(nonrestraint,first,present) & Holds(nonrestraint,later,present) & Holds(nonrestraint,later,past)) & (Holds(meditative,first,past) & Holds(meditative,first,future) & Holds(meditative,later,past) & Holds(meditative,later,future)) & (-Holds(pure,first,past) & Holds(pure,first,future) & Holds(pure,later,past))
+
+# THEORY different_histories
+# EXPECT different_histories T
+PriorArising(meditative) & -PriorArising(pure)
+
+# THEORY same_first_past
+# EXPECT same_first_past F
+Holds(meditative,first,past) & Holds(pure,first,past)
+```
+
+```nltk-valuation
+nonrestraint => nonrestraint_d
+first => first_d
+present => present_d
+later => later_d
+past => past_d
+meditative => meditative_d
+future => future_d
+pure => pure_d
+Holds => {(nonrestraint_d,first_d,present_d), (nonrestraint_d,later_d,present_d), (nonrestraint_d,later_d,past_d), (meditative_d,first_d,past_d), (meditative_d,first_d,future_d), (meditative_d,later_d,past_d), (meditative_d,later_d,future_d), (pure_d,first_d,future_d), (pure_d,later_d,past_d), (pure_d,later_d,future_d)}
+PriorArising => {meditative_d}
+```
 
 ## 9. Interpretive Note
 

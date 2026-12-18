@@ -41,6 +41,10 @@ completion.
 Literally associated with what is behind or follows. Here it names the
 posterior continuation after the principal karmic course has been completed.
 
+```text
+# tokens: sāmantakāḥ tu vijñaptiḥ avijñaptiḥ bhavet na vā viparyayeṇa pṛṣṭhāni prayogaḥ tu tri-mūla-jaḥ
+```
+
 ## 4. Grammar
 
 **The proximate or preparatory phase**
@@ -92,6 +96,38 @@ prayogaḥ tu
 
 `Trimūlajaḥ` means that preparation may arise from any of the three
 unwholesome roots, not that all three must occur together.
+
+*Bhavet na vā* marks an option. Reverse the distribution of necessity and
+possibility at *viparyayeṇa*. The last clause concerns the roots of preparation.
+
+```nltk-fcfg
+% start S
+# tokens: sāmantakāḥ tu vijñaptiḥ avijñaptiḥ bhavet na vā viparyayeṇa pṛṣṭhāni prayogaḥ tu tri-mūla-jaḥ
+S[SEM=<(?approach & ?option & ?after & ?origin)>] -> APPROACH[SEM=?approach, PREPARATION=?ref_preparation, DISCLOSURE=?ref_disclosure] OPTION[SEM=?option, PREPARATION=?ref_preparation, CONTINUITY=?ref_continuity] AFTER[SEM=?after, DISCLOSURE=?ref_disclosure, CONTINUITY=?ref_continuity] ORIGIN[SEM=?origin, PREPARATION=?ref_preparation]
+APPROACH[SEM=<(Required(?preparation,?disclosure))>, PREPARATION=?preparation, DISCLOSURE=?disclosure] -> NEAR[CASE=nom, NUM=pl, SEM=?preparation] TURN[FORM=particle] MODE[CASE=nom, NUM=sg, SEM=?disclosure]
+NEAR[CASE=nom, NUM=pl, SEM=<preparation>] -> 'sāmantakāḥ'
+TURN[FORM=particle] -> 'tu'
+MODE[CASE=nom, NUM=sg, SEM=<disclosure>] -> 'vijñaptiḥ'
+OPTION[SEM=<(Optional(?preparation,?continuity))>, PREPARATION=?preparation, CONTINUITY=?continuity] -> OTHER[CASE=nom, NUM=sg, SEM=?continuity] MAY[FORM=optative] NEG[FORM=particle] OR[FORM=particle]
+OTHER[CASE=nom, NUM=sg, SEM=<continuity>] -> 'avijñaptiḥ'
+MAY[FORM=optative] -> 'bhavet'
+NEG[FORM=particle] -> 'na'
+OR[FORM=particle] -> 'vā'
+AFTER[SEM=<(Required(?aftermath,?continuity) & Optional(?aftermath,?disclosure))>, DISCLOSURE=?disclosure, CONTINUITY=?continuity] -> CONVERSE[CASE=ins, NUM=sg] SUBSEQUENT[CASE=nom, NUM=pl, SEM=?aftermath]
+CONVERSE[CASE=ins, NUM=sg] -> 'viparyayeṇa'
+SUBSEQUENT[CASE=nom, NUM=pl, SEM=<aftermath>] -> 'pṛṣṭhāni'
+ORIGIN[SEM=<(MayStart(?preparation,?greed) & MayStart(?preparation,?hatred) & MayStart(?preparation,?delusion))>, PREPARATION=?preparation] -> ATTEMPT[CASE=nom, NUM=sg, SEM=?preparation] CHANGE[FORM=particle] ROOTS[CASE=nom, NUM=sg, SEM=?greed, SECOND=?hatred, THIRD=?delusion]
+ATTEMPT[CASE=nom, NUM=sg, SEM=<preparation>] -> 'prayogaḥ'
+CHANGE[FORM=particle] -> 'tu'
+ROOTS[CASE=nom, NUM=sg, SEM=<greed>, SECOND=<hatred>, THIRD=<delusion>] -> 'tri-mūla-jaḥ'
+```
+
+```nltk-dep
+'vijñaptiḥ' -> 'sāmantakāḥ' | 'tu' | 'bhavet' | 'viparyayeṇa' | 'tri-mūla-jaḥ'
+'bhavet' -> 'avijñaptiḥ' | 'na' | 'vā'
+'viparyayeṇa' -> 'pṛṣṭhāni'
+'tri-mūla-jaḥ' -> 'prayogaḥ' | 'tu'
+```
 
 ## 5. Translation
 
@@ -242,6 +278,51 @@ covetousness / hostility / false view
 
 The process form is therefore differentiated according to the kind of course;
 it is not imposed uniformly upon all ten.
+
+The Bhāṣya puts purchase before the principal course and recounting the deed after
+it. Keep this sequence local to the example. The three mental courses have no such
+flanking phases.
+
+```nltk-sem
+approach : Required(preparation,disclosure)
+option : Optional(preparation,continuity)
+after : Required(aftermath,continuity) & Optional(aftermath,disclosure)
+origin : MayStart(preparation,greed) & MayStart(preparation,hatred) & MayStart(preparation,delusion)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Required(preparation,disclosure)) & (Optional(preparation,continuity)) & (Required(aftermath,continuity) & Optional(aftermath,disclosure)) & (MayStart(preparation,greed) & MayStart(preparation,hatred) & MayStart(preparation,delusion))
+
+# THEORY reverse
+# EXPECT reverse T
+Phase(purchase,preparation) & Phase(recounting,aftermath) & Required(preparation,disclosure) & Optional(aftermath,disclosure)
+
+# THEORY universal_sequence
+# EXPECT universal_sequence F
+all x.(Course(x) -> HasPreparation(x))
+```
+
+```nltk-valuation
+preparation => preparation_d
+disclosure => disclosure_d
+continuity => continuity_d
+aftermath => aftermath_d
+greed => greed_d
+hatred => hatred_d
+delusion => delusion_d
+purchase => purchase_d
+recounting => recounting_d
+killing => killing_d
+coveting => coveting_d
+Required => {(preparation_d,disclosure_d), (aftermath_d,continuity_d)}
+Optional => {(preparation_d,continuity_d), (aftermath_d,disclosure_d)}
+MayStart => {(preparation_d,greed_d), (preparation_d,hatred_d), (preparation_d,delusion_d)}
+Phase => {(purchase_d,preparation_d), (recounting_d,aftermath_d)}
+Course => {killing_d, coveting_d}
+HasPreparation => {killing_d}
+```
 
 ## 9. Interpretive Note
 

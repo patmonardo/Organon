@@ -70,6 +70,10 @@ vega
 The duration of the contrary avijñapti follows the duration of its generating
 force.
 
+```text
+# tokens: asaṃvara-sthaḥ śubhayā aśubhayā saṃvare sthitaḥ avijñaptyā anvitaḥ yāvat prasāda-kleśa-vega-vān
+```
+
 ## 4. Grammar
 
 **First distributed construction**
@@ -129,6 +133,30 @@ later moments
 ```
 
 This is commentary, not wording contained in the kārikā itself.
+
+The reversed ethical terms share the instrumental *avijñaptyā*. The prose pairs confidence with the first case and affliction with the second. The opening question reads *vijñaptyā*, a discrepancy preserved in the paired study.
+
+```nltk-fcfg
+% start S
+# tokens: asaṃvara-sthaḥ śubhayā aśubhayā saṃvare sthitaḥ avijñaptyā anvitaḥ yāvat prasāda-kleśa-vega-vān
+S[SEM=<(?episodes & ?duration)>] -> EPISODES[SEM=?episodes] DURATION[SEM=?duration]
+EPISODES[SEM=<(Episode(?unrestrained,?good) & Episode(?restrained,?bad))>] -> UNRESTRAINED[CASE=nom, NUM=sg, SEM=?unrestrained] GOOD[CASE=ins, NUM=sg, SEM=?good] BAD[CASE=ins, NUM=sg, SEM=?bad] STANDING[CASE=loc, NUM=sg, SEM=?restrained] ESTABLISHED[CASE=nom, NUM=sg] CONTINUITY[CASE=ins, NUM=sg] HOLDS[CASE=nom, NUM=sg]
+UNRESTRAINED[CASE=nom, NUM=sg, SEM=<unrestrained>] -> 'asaṃvara-sthaḥ'
+GOOD[CASE=ins, NUM=sg, SEM=<good>] -> 'śubhayā'
+BAD[CASE=ins, NUM=sg, SEM=<bad>] -> 'aśubhayā'
+STANDING[CASE=loc, NUM=sg, SEM=<restrained>] -> 'saṃvare'
+ESTABLISHED[CASE=nom, NUM=sg] -> 'sthitaḥ'
+CONTINUITY[CASE=ins, NUM=sg] -> 'avijñaptyā'
+HOLDS[CASE=nom, NUM=sg] -> 'anvitaḥ'
+DURATION[SEM=<(LastsWith(good,?confidence) & LastsWith(bad,?affliction))>] -> WHILE[FORM=particle] FORCES[CASE=nom, NUM=sg, SEM=?confidence, SECOND=?affliction]
+WHILE[FORM=particle] -> 'yāvat'
+FORCES[CASE=nom, NUM=sg, SEM=<confidence>, SECOND=<affliction>] -> 'prasāda-kleśa-vega-vān'
+```
+
+```nltk-dep
+'anvitaḥ' -> 'asaṃvara-sthaḥ' | 'śubhayā' | 'aśubhayā' | 'saṃvare' | 'sthitaḥ' | 'avijñaptyā' | 'prasāda-kleśa-vega-vān'
+'prasāda-kleśa-vega-vān' -> 'yāvat'
+```
 
 ## 5. Translation
 
@@ -267,6 +295,41 @@ later moments while force continues
 
 Thus intensity determines duration, while temporal position determines the
 mode in which the trace is possessed.
+
+In the Bhāṣya praise and striking illustrate contrary episodes. A person’s standing alone cannot determine the ethical value of every episode.
+
+```nltk-sem
+episodes : Episode(unrestrained,good) & Episode(restrained,bad)
+duration : LastsWith(good,confidence) & LastsWith(bad,affliction)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Episode(unrestrained,good) & Episode(restrained,bad)) & (LastsWith(good,confidence) & LastsWith(bad,affliction))
+
+# THEORY examples
+# EXPECT examples T
+Example(good,praise) & Example(bad,striking)
+
+# THEORY standing_excludes_contrary
+# EXPECT standing_excludes_contrary F
+all x.(Episode(restrained,x) -> -(x = bad))
+```
+
+```nltk-valuation
+unrestrained => unrestrained_d
+good => good_d
+restrained => restrained_d
+bad => bad_d
+confidence => confidence_d
+affliction => affliction_d
+praise => praise_d
+striking => striking_d
+Episode => {(unrestrained_d,good_d), (restrained_d,bad_d)}
+LastsWith => {(good_d,confidence_d), (bad_d,affliction_d)}
+Example => {(good_d,praise_d), (bad_d,striking_d)}
+```
 
 ## 9. Interpretive Note
 

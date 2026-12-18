@@ -76,6 +76,10 @@ indriya-uttāpana
 Through this development, a Path belonging to weaker faculties is
 relinquished.
 
+```text
+# tokens: bhūmi-saṃcāra-hānibhyām dhyāna-āptam tyajyate śubham tathā ārūpya-āptam āryam tu phala-āpti-uttapti-hānibhiḥ
+```
+
 ## 4. Grammar
 
 **Dhyāna-acquired wholesome dharmas**
@@ -116,6 +120,32 @@ phala-āpti-uttapti-hānibhiḥ
 The instrumental plural gives three causes. `Tu` marks the difference between
 the lifecycle of noble Path-dharmas and ground-bound meditative wholesome
 dharmas.
+
+The opening instrumental dual names two grounds. *Tathā* extends them to formless attainments. The final plural supplies three grounds for relinquishing noble determinations.
+
+```nltk-fcfg
+% start S
+# tokens: bhūmi-saṃcāra-hānibhyām dhyāna-āptam tyajyate śubham tathā ārūpya-āptam āryam tu phala-āpti-uttapti-hānibhiḥ
+S[SEM=<(?meditation & ?formless & ?noble)>] -> MEDITATION[SEM=?meditation] FORMLESS[SEM=?formless] NOBLE[SEM=?noble]
+MEDITATION[SEM=<(LostBy(?meditative,?change) & LostBy(?meditative,?fall))>] -> CAUSES[CASE=ins, NUM=dual, SEM=?change, SECOND=?fall] ACQUIRED[CASE=nom, NUM=sg, SEM=?meditative] LOST[FORM=passive] GOOD[CASE=nom, NUM=sg]
+CAUSES[CASE=ins, NUM=dual, SEM=<change>, SECOND=<fall>] -> 'bhūmi-saṃcāra-hānibhyām'
+ACQUIRED[CASE=nom, NUM=sg, SEM=<meditative>] -> 'dhyāna-āptam'
+LOST[FORM=passive] -> 'tyajyate'
+GOOD[CASE=nom, NUM=sg] -> 'śubham'
+FORMLESS[SEM=<(LostBy(?formless,change) & LostBy(?formless,fall))>] -> LIKEWISE[FORM=adverb] HIGHER[CASE=nom, NUM=sg, SEM=?formless]
+LIKEWISE[FORM=adverb] -> 'tathā'
+HIGHER[CASE=nom, NUM=sg, SEM=<formless>] -> 'ārūpya-āptam'
+NOBLE[SEM=<(LostBy(?noble,?fruit) & LostBy(?noble,?strengthening) & LostBy(?noble,?fall))>] -> PURE[CASE=nom, NUM=sg, SEM=?noble] TURN[FORM=particle] THREE[CASE=ins, NUM=pl, SEM=?fruit, SECOND=?strengthening, THIRD=?fall]
+PURE[CASE=nom, NUM=sg, SEM=<noble>] -> 'āryam'
+TURN[FORM=particle] -> 'tu'
+THREE[CASE=ins, NUM=pl, SEM=<fruit>, SECOND=<strengthening>, THIRD=<fall>] -> 'phala-āpti-uttapti-hānibhiḥ'
+```
+
+```nltk-dep
+'tyajyate' -> 'bhūmi-saṃcāra-hānibhyām' | 'dhyāna-āptam' | 'śubham' | 'ārūpya-āptam' | 'āryam'
+'ārūpya-āptam' -> 'tathā'
+'āryam' -> 'tu' | 'phala-āpti-uttapti-hānibhiḥ'
+```
 
 ## 5. Translation
 
@@ -274,6 +304,43 @@ The Path’s temporal limit is internal to its function.
 Both witnesses read `uttapti`, and the prose `indriyottāpana` specifies a
 transition from weaker-faculty to stronger-faculty Path. The philosophical
 structure follows the witnessed reading and its Bhāṣya explanation.
+
+Reaching a fruit relinquishes the preceding Path. Stronger Faculties displace the Path belonging to weaker Faculties. This gives two examples of loss through advance.
+
+```nltk-sem
+meditation : LostBy(meditative,change) & LostBy(meditative,fall)
+formless : LostBy(formless,change) & LostBy(formless,fall)
+noble : LostBy(noble,fruit) & LostBy(noble,strengthening) & LostBy(noble,fall)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LostBy(meditative,change) & LostBy(meditative,fall)) & (LostBy(formless,change) & LostBy(formless,fall)) & (LostBy(noble,fruit) & LostBy(noble,strengthening) & LostBy(noble,fall))
+
+# THEORY two_advances
+# EXPECT two_advances T
+Replaces(fruit,preceding_path) & Replaces(strengthening,weaker_path)
+
+# THEORY every_loss_is_decline
+# EXPECT every_loss_is_decline F
+all x.(LostBy(noble,x) -> -Advance(x))
+```
+
+```nltk-valuation
+meditative => meditative_d
+change => change_d
+fall => fall_d
+formless => formless_d
+noble => noble_d
+fruit => fruit_d
+strengthening => strengthening_d
+preceding_path => preceding_path_d
+weaker_path => weaker_path_d
+LostBy => {(meditative_d,change_d), (meditative_d,fall_d), (formless_d,change_d), (formless_d,fall_d), (noble_d,fruit_d), (noble_d,strengthening_d), (noble_d,fall_d)}
+Replaces => {(fruit_d,preceding_path_d), (strengthening_d,weaker_path_d)}
+Advance => {fruit_d, strengthening_d}
+```
 
 ## 9. Interpretive Note
 

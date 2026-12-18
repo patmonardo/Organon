@@ -67,6 +67,10 @@ genetic relation.
 The Bhāṣya explains stain through the coloring produced by attachment.
 `Kaṣāya` names the action's acquired coloration by its afflictive ground.
 
+```text
+# tokens: vaṅka-doṣa-kaṣāya-uktiḥ śāṭhya-dveṣa-ja-rāga-je kṛṣṇa-śukla-ādi-bhedena punaḥ karma catur-vidham
+```
+
 ## 4. Grammar
 
 **Three predicates from three grounds**
@@ -101,6 +105,28 @@ kṛṣṇa-śukla-ādi-bhedena [bhavati]
 
 The instrumental `bhedena` gives the principle of division. The remaining
 members are supplied by the cited sūtra and developed in VAK 4.60.
+
+Pair each designation with its corresponding source in the order given by the
+Bhāṣya. *Punaḥ* begins a fresh division. Its count belongs to karma as a whole.
+
+```nltk-fcfg
+% start S
+# tokens: vaṅka-doṣa-kaṣāya-uktiḥ śāṭhya-dveṣa-ja-rāga-je kṛṣṇa-śukla-ādi-bhedena punaḥ karma catur-vidham
+S[SEM=<(?names & ?colors)>] -> NAMES[SEM=?names] COLORS[SEM=?colors]
+NAMES[SEM=<(Called(?deceit,?crooked) & Called(?hatred,?faulty) & Called(?attachment,?stained))>] -> LABELS[CASE=nom, NUM=sg, SEM=?crooked, SECOND=?faulty, THIRD=?stained] SOURCES[FORM=compound, SEM=?deceit, SECOND=?hatred, THIRD=?attachment]
+LABELS[CASE=nom, NUM=sg, SEM=<crooked>, SECOND=<faulty>, THIRD=<stained>] -> 'vaṅka-doṣa-kaṣāya-uktiḥ'
+SOURCES[FORM=compound, SEM=<deceit>, SECOND=<hatred>, THIRD=<attachment>] -> 'śāṭhya-dveṣa-ja-rāga-je'
+COLORS[SEM=<(Division(?karma,?color,?four))>] -> DIVISION[CASE=ins, NUM=sg, SEM=?color] AGAIN[FORM=adverb] TOPIC[CASE=nom, NUM=sg, SEM=?karma] COUNT[CASE=nom, NUM=sg, SEM=?four]
+DIVISION[CASE=ins, NUM=sg, SEM=<color>] -> 'kṛṣṇa-śukla-ādi-bhedena'
+AGAIN[FORM=adverb] -> 'punaḥ'
+TOPIC[CASE=nom, NUM=sg, SEM=<karma>] -> 'karma'
+COUNT[CASE=nom, NUM=sg, SEM=<four>] -> 'catur-vidham'
+```
+
+```nltk-dep
+'vaṅka-doṣa-kaṣāya-uktiḥ' -> 'śāṭhya-dveṣa-ja-rāga-je' | 'catur-vidham'
+'catur-vidham' -> 'kṛṣṇa-śukla-ādi-bhedena' | 'punaḥ' | 'karma'
+```
 
 ## 5. Translation
 
@@ -235,6 +261,44 @@ fourth announced class
 ```
 
 This is still the cited sūtra schema; the mechanism follows.
+
+Hold speech fixed and vary the source. Speech can bear any of the three
+designations. The correspondence runs from the source to the name.
+
+```nltk-sem
+names : Called(deceit,crooked) & Called(hatred,faulty) & Called(attachment,stained)
+colors : Division(karma,color,four)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Called(deceit,crooked) & Called(hatred,faulty) & Called(attachment,stained)) & (Division(karma,color,four))
+
+# THEORY two_sources
+# EXPECT two_sources T
+CanArise(speech,deceit) & CanArise(speech,attachment)
+
+# THEORY one_name
+# EXPECT one_name F
+all x.(CanArise(speech,x) -> Called(x,crooked))
+```
+
+```nltk-valuation
+deceit => deceit_d
+crooked => crooked_d
+hatred => hatred_d
+faulty => faulty_d
+attachment => attachment_d
+stained => stained_d
+karma => karma_d
+color => color_d
+four => four_d
+speech => speech_d
+Called => {(deceit_d,crooked_d), (hatred_d,faulty_d), (attachment_d,stained_d)}
+Division => {(karma_d,color_d,four_d)}
+CanArise => {(speech_d,deceit_d), (speech_d,hatred_d), (speech_d,attachment_d)}
+```
 
 ## 9. Interpretive Note
 

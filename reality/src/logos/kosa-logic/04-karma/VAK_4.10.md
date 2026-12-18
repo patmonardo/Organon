@@ -36,9 +36,38 @@ The Bhāṣya resolves the compound as `hetusamutthāna` and
 `tatkṣaṇasamutthāna`. It explains the first as projecting or initiating
 action, and the second as present during the action's performance.
 
+```text
+# tokens: samutthānam dvidhā hetu-tat-kṣaṇa-utthāna-saṃjñitam pravartakam tayoḥ ādyam dvitīyam anuvartakam
+```
+
 ## 4. Grammar
 
 The first pāda predicates `dvidhā` of `samutthānam` and names its two forms in the compound `hetu-tat-kṣaṇotthāna-saṃjñitam`. In the second, `tayoḥ` introduces the pair; `ādyam` and `dvitīyam` correspond respectively to `pravartakam` and `anuvartakam`.
+
+The first compound enumerates two origins. *Tayoḥ* recalls both, while *ādyam* and *dvitīyam* assign their respective functions.
+
+```nltk-fcfg
+% start S
+# tokens: samutthānam dvidhā hetu-tat-kṣaṇa-utthāna-saṃjñitam pravartakam tayoḥ ādyam dvitīyam anuvartakam
+S[SEM=<(?kinds & ?first & ?second)>] -> KINDS[SEM=?kinds] FIRST[SEM=?first] SECOND[SEM=?second]
+KINDS[SEM=<(KindOf(?causal,?origin) & KindOf(?simultaneous,?origin))>] -> ORIGIN[CASE=nom, NUM=sg, SEM=?origin] COUNT[FORM=adverb] NAMES[CASE=nom, NUM=sg, SEM=?causal, SECOND=?simultaneous]
+ORIGIN[CASE=nom, NUM=sg, SEM=<origin>] -> 'samutthānam'
+COUNT[FORM=adverb] -> 'dvidhā'
+NAMES[CASE=nom, NUM=sg, SEM=<causal>, SECOND=<simultaneous>] -> 'hetu-tat-kṣaṇa-utthāna-saṃjñitam'
+FIRST[SEM=<(Initiates(?causal))>] -> STARTER[CASE=nom, NUM=sg] PARTITIVE[CASE=gen, NUM=dual] EARLIER[CASE=nom, NUM=sg, SEM=?causal]
+STARTER[CASE=nom, NUM=sg] -> 'pravartakam'
+PARTITIVE[CASE=gen, NUM=dual] -> 'tayoḥ'
+EARLIER[CASE=nom, NUM=sg, SEM=<causal>] -> 'ādyam'
+SECOND[SEM=<(Accompanies(?simultaneous))>] -> LATER[CASE=nom, NUM=sg, SEM=?simultaneous] FOLLOWER[CASE=nom, NUM=sg]
+LATER[CASE=nom, NUM=sg, SEM=<simultaneous>] -> 'dvitīyam'
+FOLLOWER[CASE=nom, NUM=sg] -> 'anuvartakam'
+```
+
+```nltk-dep
+'samutthānam' -> 'dvidhā' | 'hetu-tat-kṣaṇa-utthāna-saṃjñitam' | 'pravartakam' | 'anuvartakam'
+'pravartakam' -> 'tayoḥ' | 'ādyam'
+'anuvartakam' -> 'dvitīyam'
+```
 
 ## 5. Translation
 
@@ -82,6 +111,41 @@ the need for accompaniment with the corpse comparison, then qualifies it
 with restraint arising without Consciousness. Its opening questions about
 the ethical status of Great Elements and concentration-born *avijñapti*
 remain open.
+
+The commentary asks whether a projected act can be performed without the concomitant condition. Its corpse example supplies the countercase.
+
+```nltk-sem
+kinds : KindOf(causal,origin) & KindOf(simultaneous,origin)
+first : Initiates(causal)
+second : Accompanies(simultaneous)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(KindOf(causal,origin) & KindOf(simultaneous,origin)) & (Initiates(causal)) & (Accompanies(simultaneous))
+
+# THEORY two_roles
+# EXPECT two_roles T
+Initiates(causal) & Accompanies(simultaneous)
+
+# THEORY projection_suffices
+# EXPECT projection_suffices F
+all x.(Projected(x) -> Executed(x))
+```
+
+```nltk-valuation
+causal => causal_d
+origin => origin_d
+simultaneous => simultaneous_d
+interrupted => interrupted_d
+performed => performed_d
+KindOf => {(causal_d,origin_d), (simultaneous_d,origin_d)}
+Initiates => {causal_d}
+Accompanies => {simultaneous_d}
+Projected => {interrupted_d, performed_d}
+Executed => {performed_d}
+```
 
 ## 9. Interpretive Note
 

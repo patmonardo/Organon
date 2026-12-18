@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two, three, two · Karma 4.01–4.02a</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f6f0;color:#192f35;font:16px/1.55 system-ui,sans-serif;margin:auto;max-width:1130px;padding:4vw}
+h1,h2,blockquote{font-family:Georgia,serif;font-weight:400;line-height:1.22}
+h1{font-size:clamp(36px,6vw,62px);letter-spacing:-.035em;margin:8px 0}
+h2{font-size:clamp(24px,4vw,34px);margin:28px 0 4px}
+small,footer{font:600 12px/1.6 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#27635f}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:25px}
+button{font:inherit;font-size:14px;text-align:left;cursor:pointer;border:1px solid #bdcac7;border-radius:6px;padding:9px 12px;background:transparent;color:inherit}
+button:hover{border-color:#246561}
+button[aria-pressed=true]{background:#145957;color:white;border-color:#145957}
+section{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin:20px 0;align-items:center}
+article,aside{background:#fffefa;border:1px solid #dbdad1;border-radius:12px;padding:20px;min-width:0}
+aside{border-left:4px solid #a44827}
+#claims{display:flex;flex-direction:column;gap:6px}
+#claims button[aria-pressed=true]{background:#f7eadf;color:#83391f;border-color:#bd6947}
+#note{max-width:78ch;margin:6px 0}
+blockquote{font-size:20px;line-height:1.5;margin:12px 0}
+mark{background:#f8dfad;color:inherit}
+code{overflow-wrap:anywhere;font-size:13px}
+footer{border-top:1px solid #c6ceca;padding-top:12px}
+svg{width:100%;font:16px system-ui;display:block}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:12px}article,aside{padding:12px}}
+</style>
+<main>
+<small>Organon · Kośa / Karmanirdeśa &nbsp; 4.01–4.02a</small>
+<h1>Two, three, two</h1>
+When two actions become three, which two return?
+<nav aria-label="Passages"></nav>
+<h2 id="question"></h2><p id="note"></p>
+<section>
+<article><svg viewBox="0 0 550 260" role="img" aria-label="Directed links. Each appears as a selectable statement below."></svg>
+<small>Choose a claim to inspect its ground</small><div id="claims"></div></article>
+<aside aria-live="polite">
+<small id="voice"></small>
+<blockquote id="quote"></blockquote>
+<code id="citation"></code>
+<p id="reading"></p>
+<p id="comparison" hidden><small>Organon reading</small><br>
+<strong>Cetanā as Willing itself.</strong> An editor wills to warn a colleague about a doubtful quotation. The call drops before the editor speaks. What has the editor already done?<br>
+Kant asks how a cause acts through concepts in the <a href="https://upload.wikimedia.org/wikipedia/commons/c/c1/Immanuel_Kant%27s_gesammelte_Schriften._Band_5..pdf#page=181">Introduction to the <em>Critique of Judgment</em>, AA 5:172</a>. What would show that the editor’s willing is Practical Reason in act?</p>
+<code id="claim"></code>
+</aside>
+</section>
+<footer>Draft · review pending &nbsp; / &nbsp; <span id="size"></span></footer>
+</main>
+<script type="application/json" id="data"><!-- graph --></script>
+<script>
+const graph = JSON.parse(document.querySelector('#data').textContent);
+const get = id => document.getElementById(id);
+const names = new Map(graph.nodes.map(n => [n.id,n.label]));
+get('size').textContent = graph.nodes.length+' concepts · '+graph.edges.length+' claims';
+const steps = [
+  ['World','is_born_from concerns','Whose action accounts for the difference?',
+   'The verse names the differentiation of the world. The commentary specifies the two worlds and the beings whose karma is in question.',
+   'The question concerns the diversity of a world. The answer excludes a single deliberating maker.'],
+  ['Two actions','includes','Where does action begin?',
+   'The Bhāṣya cites a sūtra. Volition itself counts as action. The second term names action after willing.',
+   'Suppose I form the volition to warn a colleague and am interrupted. Which of the two terms can I establish?'],
+  ['Three actions','is produces','What is Cetanā, and what does it produce?',
+   'Follow the verb on each link. Only two of the three actions are named here as products of volition.',
+   'Read cetanā mānasaṃ karma alongside tajjaṃ. Moving mental action onto a third produces link would change the claim.'],
+  ['Respectively','classified_by','What gives each action its name?',
+   'Yathākramam pairs three actions with three grounds in the order given by the commentary. The closing words of the verse name speech before body.',
+   'Origin in mind alone would leave only mental action. The distributed answer is attributed to the Vaibhāṣikas.'],
+  ['Those two','takes_form','Which two does te resume?',
+   'The last dual of 4.01 supplies the antecedent for the first word of 4.02. Both members fall under action after willing.',
+   'Try going back to the original pair instead. Making volition one member would lose one of the two actions identified here.'],
+  ['Each','has_mode','How many links does pratyekam warrant?',
+   'The commentary assigns both modes to each action. Pairing the lists in order would drop two of the four links.',
+   'The four links concern classification. They leave open which acts occurred and the disputed status of avijñapti.'],
+];
+function button(label,action) {
+  const b=document.createElement('button'); b.textContent=label; b.onclick=action; return b;
+}
+const svg=document.querySelector('svg');
+function draw(tag,props,text) {
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(props)) el.setAttribute(k,v);
+  if(text) el.textContent=text;
+  svg.append(el);
+}
+function show(step) {
+  const [,predicates,question,note,reading]=steps[step];
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===step));
+  get('question').textContent=question; get('note').textContent=note;
+  const links=graph.edges.filter(e=>predicates.split(' ').includes(e.relation));
+  const left=[...new Set(links.map(e=>e.source))], right=[...new Set(links.map(e=>e.target))];
+  const y=(side,id)=>260*(side.indexOf(id)+.5)/side.length;
+  function select(edge) {
+    svg.replaceChildren();
+    for(const e of [...links.filter(e=>e!==edge),edge]) {
+      const start=y(left,e.source),end=y(right,e.target),color=e===edge?'#a44827':'#9badab';
+      draw('path',{d:'M 200 '+start+' C 261 '+start+' 289 '+end+' 342 '+end,fill:'none',stroke:color,'stroke-width':e===edge?4:2});
+      draw('path',{d:'M 340 '+(end-6)+' l 10 6 -10 6 Z',fill:color});
+    }
+    for(const side of [left,right]) for(const id of side) {
+      const x=side===left?100:450,cy=y(side,id),on=edge.source===id||edge.target===id;
+      draw('rect',{x:x-99,y:cy-31,width:198,height:62,rx:7,fill:on?'#145957':'#e5edeb'});
+      const words=names.get(id).split(' '), lines=[''];
+      for(const word of words) {
+        if((lines.at(-1)+' '+word).length>21) lines.push('');
+        lines[lines.length-1]=(lines.at(-1)+' '+word).trim();
+      }
+      lines.forEach((t,i)=>draw('text',{x,y:cy+5+19*(i-(lines.length-1)/2),'text-anchor':'middle',fill:on?'white':'#233f40'},t));
+    }
+    for(const [i,b] of [...get('claims').children].entries()) b.setAttribute('aria-pressed',links[i]===edge);
+    const {voice,evidence,excerpt,warrant}=edge.metadata;
+    get('voice').textContent=voice; get('claim').textContent=edge.id;
+    get('citation').textContent=evidence.split('/').at(-1); get('reading').textContent=reading;
+    get('comparison').hidden = edge.relation!=='is';
+    const pos=excerpt.indexOf(warrant), m=document.createElement('mark');m.textContent=warrant;
+    const tail=excerpt.slice(pos+warrant.length);
+    get('quote').replaceChildren(excerpt.slice(0,pos),m,edge.relation==='has_mode' ? tail.replace(/\..*$/,'.') : tail);
+  }
+  get('claims').replaceChildren(...links.map(e=>button(names.get(e.source)+'  →  '+e.relation.replaceAll('_',' ')+'  →  '+names.get(e.target),()=>select(e))));
+  select(links[0]);
+}
+const slugs=steps.map(([name])=>name.toLowerCase().replaceAll(' ','-'));
+function showPassage(){
+  const i=Math.max(0,slugs.indexOf(location.hash.slice(1)));
+  if(document.querySelector('nav').children[i].getAttribute('aria-pressed')!=='true') show(i);
+}
+steps.forEach(([name],i)=>document.querySelector('nav').append(button((i+1)+'  '+name,()=>{
+  show(i);
+  location.hash=slugs[i];
+})));
+window.addEventListener('hashchange',showPassage);
+showPassage();
+</script></html>

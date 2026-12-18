@@ -62,6 +62,10 @@ Here it is the casting forth or projection of a future rebirth-continuum. The
 later projecting/completing distinction should not be imported before the
 text introduces it more fully.
 
+```text
+# tokens: catuḥ-koṭikam iti anye nikāya-ākṣepaṇam tribhiḥ sarvatra catuḥ-ākṣepaḥ śubhasya narake tridhā
+```
+
 ## 4. Grammar
 
 **The four-corner position**
@@ -102,6 +106,37 @@ narake tridhā [ākṣepaḥ]
 > karma is threefold.
 
 The Bhāṣya marks the first as the general rule and the second as its exception.
+
+Separate *nikāyākṣepaṇa*, projection of a rebirth continuum, from *ākṣepa* in the
+question about undertaking actions. The hell restriction has *śubhasya* in its
+scope.
+
+```nltk-fcfg
+% start S
+# tokens: catuḥ-koṭikam iti anye nikāya-ākṣepaṇam tribhiḥ sarvatra catuḥ-ākṣepaḥ śubhasya narake tridhā
+S[SEM=<(?corners & ?birth & ?general & ?exception)>] -> CORNERS[SEM=?corners] BIRTH[SEM=?birth] GENERAL[SEM=?general] EXCEPTION[SEM=?exception]
+CORNERS[SEM=<(Propose(?darstantikas,?four_corners))>] -> SCHEME[CASE=nom, NUM=sg, SEM=?four_corners] QUOTE[FORM=particle] OTHERS[CASE=nom, NUM=pl, SEM=?darstantikas]
+SCHEME[CASE=nom, NUM=sg, SEM=<four_corners>] -> 'catuḥ-koṭikam'
+QUOTE[FORM=particle] -> 'iti'
+OTHERS[CASE=nom, NUM=pl, SEM=<darstantikas>] -> 'anye'
+BIRTH[SEM=<(Count(?rebirth,?three))>] -> PROJECTION[CASE=nom, NUM=sg, SEM=?rebirth] AGENTS[CASE=ins, NUM=pl, SEM=?three]
+PROJECTION[CASE=nom, NUM=sg, SEM=<rebirth>] -> 'nikāya-ākṣepaṇam'
+AGENTS[CASE=ins, NUM=pl, SEM=<three>] -> 'tribhiḥ'
+GENERAL[SEM=<(Undertaken(?general,?four))>] -> WHERE[FORM=adverb, SEM=?general] UNDERTAKING[CASE=nom, NUM=sg, SEM=?four]
+WHERE[FORM=adverb, SEM=<general>] -> 'sarvatra'
+UNDERTAKING[CASE=nom, NUM=sg, SEM=<four>] -> 'catuḥ-ākṣepaḥ'
+EXCEPTION[SEM=<(Restricted(?wholesome,?hell,?three))>] -> GOOD[CASE=gen, NUM=sg, SEM=?wholesome] HELL[CASE=loc, NUM=sg, SEM=?hell] LIMIT[FORM=adverb, SEM=?three]
+GOOD[CASE=gen, NUM=sg, SEM=<wholesome>] -> 'śubhasya'
+HELL[CASE=loc, NUM=sg, SEM=<hell>] -> 'narake'
+LIMIT[FORM=adverb, SEM=<three>] -> 'tridhā'
+```
+
+```nltk-dep
+'catuḥ-koṭikam' -> 'iti' | 'anye' | 'nikāya-ākṣepaṇam' | 'catuḥ-ākṣepaḥ' | 'tridhā'
+'nikāya-ākṣepaṇam' -> 'tribhiḥ'
+'catuḥ-ākṣepaḥ' -> 'sarvatra'
+'tridhā' -> 'śubhasya' | 'narake'
+```
 
 ## 5. Translation
 
@@ -219,6 +254,59 @@ hell lacks desirable present-life maturation
 ```
 
 The concrete structure of the destination restricts the applicable class.
+
+Cross a fixed time with an assured maturation in the first account. Then return to
+the ordinary four classes. The present-life class drops out when the question
+concerns projection.
+
+```nltk-sem
+corners : Propose(darstantikas,four_corners)
+birth : Count(rebirth,three)
+general : Undertaken(general,four)
+exception : Restricted(wholesome,hell,three)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Propose(darstantikas,four_corners)) & (Count(rebirth,three)) & (Undertaken(general,four)) & (Restricted(wholesome,hell,three))
+
+# THEORY independent_axes
+# EXPECT independent_axes T
+exists x y z w.(Corner(x) & Timed(x) & -Assured(x) & Corner(y) & -Timed(y) & Assured(y) & Corner(z) & Timed(z) & Assured(z) & Corner(w) & -Timed(w) & -Assured(w))
+
+# THEORY projects_birth
+# EXPECT projects_birth F
+all x.(Undertakable(x) -> Projects(x))
+```
+
+```nltk-valuation
+darstantikas => darstantikas_d
+four_corners => four_corners_d
+rebirth => rebirth_d
+three => three_d
+general => general_d
+four => four_d
+wholesome => wholesome_d
+hell => hell_d
+time_only => time_only_d
+ripening_only => ripening_only_d
+both => both_d
+neither => neither_d
+next => next_d
+later => later_d
+indefinite => indefinite_d
+present => present_d
+Propose => {(darstantikas_d,four_corners_d)}
+Count => {(rebirth_d,three_d)}
+Undertaken => {(general_d,four_d)}
+Restricted => {(wholesome_d,hell_d,three_d)}
+Corner => {time_only_d, ripening_only_d, both_d, neither_d}
+Timed => {time_only_d, both_d}
+Assured => {ripening_only_d, both_d}
+Projects => {next_d, later_d, indefinite_d}
+Undertakable => {present_d, next_d, later_d, indefinite_d}
+```
 
 ## 9. Interpretive Note
 

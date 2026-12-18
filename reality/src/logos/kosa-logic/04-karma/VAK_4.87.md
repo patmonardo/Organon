@@ -44,6 +44,10 @@ adhipati-phala     dominant result
 The verse classifies action by membership in this complete result-system. The
 Bhāṣya determines which result is absent from each four-member profile.
 
+```text
+# tokens: prahāṇa-mārge samale sa-phalam karma pañcabhiḥ caturbhiḥ amale anyat ca sāsravam yat śubha-aśubham
+```
+
 ## 4. Grammar
 
 **Path of Abandonment with stain**
@@ -88,6 +92,37 @@ anyat ca
 
 Here the missing member is not maturation but disconnection-result. Equal
 instrumental numerals therefore do not imply identical result-sets.
+
+The locatives distinguish the two Paths of Abandonment. Supply the instrumental
+*caturbhiḥ* a second time with *anyat*. Reuse the number and ask separately which
+result is missing.
+
+```nltk-fcfg
+% start S
+# tokens: prahāṇa-mārge samale sa-phalam karma pañcabhiḥ caturbhiḥ amale anyat ca sāsravam yat śubha-aśubham
+S[SEM=<(?stained & ?pure & ?other)>] -> STAINED[SEM=?stained] PURE[SEM=?pure, FOUR=?ref_four] OTHER[SEM=?other, FOUR=?ref_four]
+STAINED[SEM=<(Count(?stained_path,all_results,?five))>] -> PATH[CASE=loc, NUM=sg] STAIN[CASE=loc, NUM=sg, SEM=?stained_path] POSSESSING[CASE=nom, NUM=sg] ACT[CASE=nom, NUM=sg] NUMBER[CASE=ins, NUM=pl, SEM=?five]
+PATH[CASE=loc, NUM=sg] -> 'prahāṇa-mārge'
+STAIN[CASE=loc, NUM=sg, SEM=<stained_path>] -> 'samale'
+POSSESSING[CASE=nom, NUM=sg] -> 'sa-phalam'
+ACT[CASE=nom, NUM=sg] -> 'karma'
+NUMBER[CASE=ins, NUM=pl, SEM=<five>] -> 'pañcabhiḥ'
+PURE[SEM=<(Count(?pure_path,all_results,?four))>, FOUR=?four] -> FOUR[CASE=ins, NUM=pl, SEM=?four] PUREPATH[CASE=loc, NUM=sg, SEM=?pure_path]
+FOUR[CASE=ins, NUM=pl, SEM=<four>] -> 'caturbhiḥ'
+PUREPATH[CASE=loc, NUM=sg, SEM=<pure_path>] -> 'amale'
+OTHER[SEM=<(Count(?other_influx,all_results,?four))>, FOUR=?four] -> REMAINDER[CASE=nom, NUM=sg] AND[FORM=particle] INFLUX[CASE=nom, NUM=sg, SEM=?other_influx] REL[CASE=nom, NUM=sg] QUALITY[CASE=nom, NUM=sg]
+REMAINDER[CASE=nom, NUM=sg] -> 'anyat'
+AND[FORM=particle] -> 'ca'
+INFLUX[CASE=nom, NUM=sg, SEM=<other_influx>] -> 'sāsravam'
+REL[CASE=nom, NUM=sg] -> 'yat'
+QUALITY[CASE=nom, NUM=sg] -> 'śubha-aśubham'
+```
+
+```nltk-dep
+'sa-phalam' -> 'prahāṇa-mārge' | 'samale' | 'karma' | 'pañcabhiḥ' | 'caturbhiḥ' | 'sāsravam'
+'caturbhiḥ' -> 'amale'
+'sāsravam' -> 'anyat' | 'ca' | 'yat' | 'śubha-aśubham'
+```
 
 ## 5. Translation
 
@@ -257,6 +292,45 @@ can condition the wider field?         → adhipati
 
 Result-membership follows operative capacity rather than arbitrary doctrinal
 assignment.
+
+Read Count as source, range of results, number of relations. Here the range is
+unrestricted. The pure path loses maturation. Other wholesome or unwholesome
+action with Influx loses disconnection.
+
+```nltk-sem
+stained : Count(stained_path,all_results,five)
+pure : Count(pure_path,all_results,four)
+other : Count(other_influx,all_results,four)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(stained_path,all_results,five)) & (Count(pure_path,all_results,four)) & (Count(other_influx,all_results,four))
+
+# THEORY different_omissions
+# EXPECT different_omissions T
+Disconnection(pure_path,all_results) & -Maturation(pure_path,all_results) & Maturation(other_influx,all_results) & -Disconnection(other_influx,all_results)
+
+# THEORY same_four
+# EXPECT same_four F
+all x.(Count(x,all_results,four) -> Maturation(x,all_results))
+```
+
+```nltk-valuation
+stained_path => stained_path_d
+all_results => all_results_d
+five => five_d
+pure_path => pure_path_d
+four => four_d
+other_influx => other_influx_d
+Count => {(stained_path_d,all_results_d,five_d), (pure_path_d,all_results_d,four_d), (other_influx_d,all_results_d,four_d)}
+Maturation => {(stained_path_d,all_results_d), (other_influx_d,all_results_d)}
+Corresponding => {(stained_path_d,all_results_d), (pure_path_d,all_results_d), (other_influx_d,all_results_d)}
+Disconnection => {(stained_path_d,all_results_d), (pure_path_d,all_results_d)}
+Activity => {(stained_path_d,all_results_d), (pure_path_d,all_results_d), (other_influx_d,all_results_d)}
+Dominant => {(stained_path_d,all_results_d), (pure_path_d,all_results_d), (other_influx_d,all_results_d)}
+```
 
 ## 9. Interpretive Note
 

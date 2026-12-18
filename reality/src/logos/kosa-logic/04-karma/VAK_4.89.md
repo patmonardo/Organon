@@ -49,6 +49,10 @@ indeterminate action → 2, 3, 3
 The numbers count admissible technical result-relations, not distinct events
 and not quantities of merit or demerit.
 
+```text
+# tokens: aśubhasya śubha-ādyāḥ dve trīṇi catvāri anukramam avyākṛtasya dve trīṇi trīṇi ca ete śubha-ādayaḥ
+```
+
 ## 4. Grammar
 
 **Unwholesome causal action**
@@ -79,6 +83,35 @@ avyākṛtasya [karmaṇaḥ]
 
 The demonstrative `ete` carries forward both the three result-quality classes
 and their order. The distributive force of `anukramam` continues by ellipsis.
+
+Keep the targets in the order fixed by IV.88. Change the genitive twice. In the
+second row each of the last two targets takes its own *trīṇi*.
+
+```nltk-fcfg
+% start S
+# tokens: aśubhasya śubha-ādyāḥ dve trīṇi catvāri anukramam avyākṛtasya dve trīṇi trīṇi ca ete śubha-ādayaḥ
+S[SEM=<(?bad & ?neutral)>] -> BAD[SEM=?bad, GOOD=?ref_good, BAD=?ref_bad, NEUTRAL=?ref_neutral] NEUTRAL[SEM=?neutral, GOOD=?ref_good, BAD=?ref_bad, NEUTRAL=?ref_neutral]
+BAD[SEM=<(Count(?bad,?good,?two) & Count(?bad,?bad,?three) & Count(?bad,?neutral,?four))>, GOOD=?good, BAD=?bad, NEUTRAL=?neutral] -> SOURCE[CASE=gen, NUM=sg, SEM=?bad] TARGETS[CASE=nom, NUM=pl, SEM=?good, SECOND=?bad, THIRD=?neutral] FIRST[CASE=nom, NUM=dual, SEM=?two] SECOND[CASE=nom, NUM=pl, SEM=?three] THIRD[CASE=nom, NUM=pl, SEM=?four] ORDER[FORM=adverb]
+SOURCE[CASE=gen, NUM=sg, SEM=<bad>] -> 'aśubhasya'
+TARGETS[CASE=nom, NUM=pl, SEM=<good>, SECOND=<bad>, THIRD=<neutral>] -> 'śubha-ādyāḥ'
+FIRST[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+SECOND[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+THIRD[CASE=nom, NUM=pl, SEM=<four>] -> 'catvāri'
+ORDER[FORM=adverb] -> 'anukramam'
+NEUTRAL[SEM=<(Count(?neutral,?good,?two) & Count(?neutral,?bad,?three) & Count(?neutral,?neutral,?three))>, GOOD=?good, BAD=?bad, NEUTRAL=?neutral] -> ORIGIN[CASE=gen, NUM=sg, SEM=?neutral] FIRST[CASE=nom, NUM=dual, SEM=?two] SECOND[CASE=nom, NUM=pl, SEM=?three] THIRD[CASE=nom, NUM=pl, SEM=?three] AND[FORM=particle] RESUME[CASE=nom, NUM=pl] TARGETS[CASE=nom, NUM=pl, SEM=?good, SECOND=?bad, THIRD=?neutral]
+ORIGIN[CASE=gen, NUM=sg, SEM=<neutral>] -> 'avyākṛtasya'
+FIRST[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+SECOND[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+THIRD[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+AND[FORM=particle] -> 'ca'
+RESUME[CASE=nom, NUM=pl] -> 'ete'
+TARGETS[CASE=nom, NUM=pl, SEM=<good>, SECOND=<bad>, THIRD=<neutral>] -> 'śubha-ādayaḥ'
+```
+
+```nltk-dep
+'anukramam' -> 'aśubhasya' | 'śubha-ādyāḥ' | 'dve' | 'trīṇi' | 'catvāri' | 'śubha-ādayaḥ'
+'śubha-ādayaḥ' -> 'avyākṛtasya' | 'dve' | 'trīṇi' | 'ca' | 'ete'
+```
 
 ## 5. Translation
 
@@ -264,6 +297,43 @@ Path
 
 The Path is higher-order not because it ceases to be operative action, but
 because its operation has the causal system itself as its practical content.
+
+The commentary cites the two indeterminate views to explain correspondence in both
+directions. Reverse the pair and test maturation separately.
+
+```nltk-sem
+bad : Count(bad,good,two) & Count(bad,bad,three) & Count(bad,neutral,four)
+neutral : Count(neutral,good,two) & Count(neutral,bad,three) & Count(neutral,neutral,three)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(bad,good,two) & Count(bad,bad,three) & Count(bad,neutral,four)) & (Count(neutral,good,two) & Count(neutral,bad,three) & Count(neutral,neutral,three))
+
+# THEORY two_directions
+# EXPECT two_directions T
+Corresponding(bad,neutral) & Corresponding(neutral,bad)
+
+# THEORY symmetric
+# EXPECT symmetric F
+Maturation(bad,neutral) & Maturation(neutral,bad)
+```
+
+```nltk-valuation
+bad => bad_d
+good => good_d
+two => two_d
+three => three_d
+neutral => neutral_d
+four => four_d
+Count => {(bad_d,good_d,two_d), (bad_d,bad_d,three_d), (bad_d,neutral_d,four_d), (neutral_d,good_d,two_d), (neutral_d,bad_d,three_d), (neutral_d,neutral_d,three_d)}
+Activity => {(bad_d,good_d), (bad_d,bad_d), (bad_d,neutral_d), (neutral_d,good_d), (neutral_d,bad_d), (neutral_d,neutral_d)}
+Dominant => {(bad_d,good_d), (bad_d,bad_d), (bad_d,neutral_d), (neutral_d,good_d), (neutral_d,bad_d), (neutral_d,neutral_d)}
+Corresponding => {(bad_d,bad_d), (bad_d,neutral_d), (neutral_d,bad_d), (neutral_d,neutral_d)}
+Maturation => {(bad_d,neutral_d)}
+Disconnection => {}
+```
 
 ## 9. Interpretive Note
 

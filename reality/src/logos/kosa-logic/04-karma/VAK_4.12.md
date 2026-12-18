@@ -42,9 +42,45 @@ The Bhāṣya expands `śubha-ādi` into the three ethical classes:
 `kuśala`, `akuśala`, and `avyākṛta`. It explains the compressed Buddha-clause
 as an asymmetric correspondence, not an exceptionless identity.
 
+```text
+# tokens: pravartake śubha-ādau hi syāt tridhā api anuvartakam tulyam muneḥ śubham yāvat na ubhayam tu vipāka-jam
+```
+
 ## 4. Grammar
 
 The first clause places the initiating condition in the locative `pravartake śubhādau` and predicates `tridhāpy anuvartakam` of what accompanies it. The second clause gives a parallel nominal phrase for the Sage; the final `na ubhayam ... vipākajam` is a negated nominal predication.
+
+The locative construction sets the initiator as condition. The optative permits variation. Restrict the qualified correspondence to the Sage and the final double exclusion to maturation-born Consciousness.
+
+```nltk-fcfg
+% start S
+# tokens: pravartake śubha-ādau hi syāt tridhā api anuvartakam tulyam muneḥ śubham yāvat na ubhayam tu vipāka-jam
+S[SEM=<(?range & ?sage & ?exclusion)>] -> RANGE[SEM=?range] SAGE[SEM=?sage] EXCLUSION[SEM=?exclusion]
+RANGE[SEM=<(ThreeValuesPossible(?accompanier))>] -> STARTER[CASE=loc, NUM=sg] CLASSES[CASE=loc, NUM=sg] FOR[FORM=particle] POSSIBLE[FORM=optative] THREE[FORM=adverb] EVEN[FORM=particle] FOLLOWER[CASE=nom, NUM=sg, SEM=?accompanier]
+STARTER[CASE=loc, NUM=sg] -> 'pravartake'
+CLASSES[CASE=loc, NUM=sg] -> 'śubha-ādau'
+FOR[FORM=particle] -> 'hi'
+POSSIBLE[FORM=optative] -> 'syāt'
+THREE[FORM=adverb] -> 'tridhā'
+EVEN[FORM=particle] -> 'api'
+FOLLOWER[CASE=nom, NUM=sg, SEM=<accompanier>] -> 'anuvartakam'
+SAGE[SEM=<(CorrespondsUpTo(?sage,?wholesome))>] -> MATCH[CASE=nom, NUM=sg] SAGEGEN[CASE=gen, NUM=sg, SEM=?sage] LIMIT[CASE=nom, NUM=sg, SEM=?wholesome] UNTIL[FORM=particle]
+MATCH[CASE=nom, NUM=sg] -> 'tulyam'
+SAGEGEN[CASE=gen, NUM=sg, SEM=<sage>] -> 'muneḥ'
+LIMIT[CASE=nom, NUM=sg, SEM=<wholesome>] -> 'śubham'
+UNTIL[FORM=particle] -> 'yāvat'
+EXCLUSION[SEM=<(-Initiates(?ripened) & -Accompanies(?ripened))>] -> NEG[FORM=particle] ROLES[CASE=nom, NUM=sg] BUT[FORM=particle] RIPENED[CASE=nom, NUM=sg, SEM=?ripened]
+NEG[FORM=particle] -> 'na'
+ROLES[CASE=nom, NUM=sg] -> 'ubhayam'
+BUT[FORM=particle] -> 'tu'
+RIPENED[CASE=nom, NUM=sg, SEM=<ripened>] -> 'vipāka-jam'
+```
+
+```nltk-dep
+'syāt' -> 'pravartake' | 'śubha-ādau' | 'hi' | 'tridhā' | 'api' | 'anuvartakam' | 'tulyam' | 'ubhayam'
+'tulyam' -> 'muneḥ' | 'śubham' | 'yāvat'
+'ubhayam' -> 'na' | 'tu' | 'vipāka-jam'
+```
 
 ## 5. Translation
 
@@ -92,6 +128,45 @@ accompaniment. Maturation-born Consciousness performs neither function.
 The subsequent objection tests which function determines the ethical
 quality of manifestation; the reply favors initiation while qualifying
 which causal initiator is relevant when another Consciousness intervenes.
+
+For the Sage the Bhāṣya allows wholesome accompaniment of an indeterminate initiative in recitation. It expressly excludes the reverse. The ordinary example tests a possibility.
+
+```nltk-sem
+range : ThreeValuesPossible(accompanier)
+sage : CorrespondsUpTo(sage,wholesome)
+exclusion : -Initiates(ripened) & -Accompanies(ripened)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ThreeValuesPossible(accompanier)) & (CorrespondsUpTo(sage,wholesome)) & (-Initiates(ripened) & -Accompanies(ripened))
+
+# THEORY recitation
+# EXPECT recitation T
+SagePair(neutral,good) & -SagePair(good,neutral)
+
+# THEORY ordinary_must_match
+# EXPECT ordinary_must_match F
+all x.all y.(OrdinaryPair(x,y) -> (x = y))
+```
+
+```nltk-valuation
+accompanier => accompanier_d
+sage => sage_d
+wholesome => wholesome_d
+ordinary => ordinary_d
+neutral => neutral_d
+good => good_d
+bad => bad_d
+ripened => ripened_d
+ThreeValuesPossible => {accompanier_d}
+CorrespondsUpTo => {(sage_d,wholesome_d)}
+Initiates => {ordinary_d}
+Accompanies => {ordinary_d}
+SagePair => {(neutral_d,good_d), (good_d,good_d), (neutral_d,neutral_d)}
+OrdinaryPair => {(good_d,bad_d)}
+```
 
 ## 9. Interpretive Note
 

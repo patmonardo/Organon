@@ -81,6 +81,10 @@ The kārikā’s `anvita` is explained by `samanvāgata` in the Bhāṣya. “En
 with” names a technical possession-relation between the person’s continuum
 and avijñapti in a specified temporal mode.
 
+```text
+# tokens: prātimokṣa-sthitaḥ nityam atyāgāt vartamānayā avijñaptyā anvitaḥ pūrvāt kṣaṇāt ūrdhvam atītayā
+```
+
 ## 4. Grammar
 
 The governing subject is `prātimokṣasthitaḥ`, “one established in
@@ -122,6 +126,31 @@ atyāgāt
     governs present possession
     and past possession
     throughout the analysis
+```
+
+Read the temporal limit *atyāgāt* across both instrumental phrases. The latter adds past possession after the first moment. The modeled stages belong to one uninterrupted undertaking.
+
+```nltk-fcfg
+% start S
+# tokens: prātimokṣa-sthitaḥ nityam atyāgāt vartamānayā avijñaptyā anvitaḥ pūrvāt kṣaṇāt ūrdhvam atītayā
+S[SEM=<(?present & ?past)>] -> PRESENT[SEM=?present] PAST[SEM=?past]
+PRESENT[SEM=<(Holds(?vow,first,?present) & Holds(?vow,later,?present))>] -> BEARER[CASE=nom, NUM=sg, SEM=?vow] ALWAYS[FORM=adverb] LIMIT[CASE=abl, NUM=sg] CURRENT[CASE=ins, NUM=sg, SEM=?present] OBJECT[CASE=ins, NUM=sg] HOLDS[CASE=nom, NUM=sg]
+BEARER[CASE=nom, NUM=sg, SEM=<vow>] -> 'prātimokṣa-sthitaḥ'
+ALWAYS[FORM=adverb] -> 'nityam'
+LIMIT[CASE=abl, NUM=sg] -> 'atyāgāt'
+CURRENT[CASE=ins, NUM=sg, SEM=<present>] -> 'vartamānayā'
+OBJECT[CASE=ins, NUM=sg] -> 'avijñaptyā'
+HOLDS[CASE=nom, NUM=sg] -> 'anvitaḥ'
+PAST[SEM=<(Holds(vow,?later,?past) & -Holds(vow,first,?past))>] -> EARLY[CASE=abl, NUM=sg] MOMENT[CASE=abl, NUM=sg] AFTER[FORM=adverb, SEM=?later] EARLIER[CASE=ins, NUM=sg, SEM=?past]
+EARLY[CASE=abl, NUM=sg] -> 'pūrvāt'
+MOMENT[CASE=abl, NUM=sg] -> 'kṣaṇāt'
+AFTER[FORM=adverb, SEM=<later>] -> 'ūrdhvam'
+EARLIER[CASE=ins, NUM=sg, SEM=<past>] -> 'atītayā'
+```
+
+```nltk-dep
+'anvitaḥ' -> 'prātimokṣa-sthitaḥ' | 'nityam' | 'atyāgāt' | 'vartamānayā' | 'avijñaptyā' | 'atītayā'
+'atītayā' -> 'pūrvāt' | 'kṣaṇāt' | 'ūrdhvam'
 ```
 
 ## 5. Translation
@@ -240,6 +269,37 @@ numerical identity of one present moment across time
 The bearer has a presently determined avijñapti and, after the first moment,
 the earlier determination as past. The Kośa thus constructs persistence
 through ordered temporal predication.
+
+The past and present are modes of possession. Relinquishment terminates both for this undertaking.
+
+```nltk-sem
+present : Holds(vow,first,present) & Holds(vow,later,present)
+past : Holds(vow,later,past) & -Holds(vow,first,past)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Holds(vow,first,present) & Holds(vow,later,present)) & (Holds(vow,later,past) & -Holds(vow,first,past))
+
+# THEORY after_relinquishment
+# EXPECT after_relinquishment T
+-Holds(vow,released,present) & -Holds(vow,released,past)
+
+# THEORY replacement
+# EXPECT replacement F
+Holds(vow,later,past) & -Holds(vow,later,present)
+```
+
+```nltk-valuation
+vow => vow_d
+first => first_d
+present => present_d
+later => later_d
+past => past_d
+released => released_d
+Holds => {(vow_d,first_d,present_d), (vow_d,later_d,present_d), (vow_d,later_d,past_d)}
+```
 
 ## 9. Interpretive Note
 

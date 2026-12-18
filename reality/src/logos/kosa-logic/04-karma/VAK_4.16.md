@@ -36,9 +36,38 @@ from its continuation.
 The Bhāṣya glosses *ādye* as the first moment of undertaking restraint,
 not as the first two names in the preceding list.
 
+```text
+# tokens: śīlam sucaritam karma saṃvaraḥ ca ucyate punaḥ ādye vijñapti-avijñaptī prātimokṣa-kriyāpathaḥ
+```
+
 ## 4. Grammar
 
 The first pāda coordinates four names—`śīlam`, `sucaritam`, `karma`, and `saṃvaraḥ`—with the passive `ucyate`; `punaḥ` modifies that predication. In the second, `ādye` is locative singular, `vijñaptyavijñaptī` is dual, and `prātimokṣakriyāpathaḥ` completes the nominal construction.
+
+Four predicates share *ucyate*. Restrict the locative *ādye* to the latter predication. The Bhāṣya reads two initial designations in the singular compound. The subject of the opening clause comes from the Bhāṣya.
+
+```nltk-fcfg
+% start S
+# tokens: śīlam sucaritam karma saṃvaraḥ ca ucyate punaḥ ādye vijñapti-avijñaptī prātimokṣa-kriyāpathaḥ
+S[SEM=<(?titles & ?moment)>] -> TITLES[SEM=?titles] MOMENT[SEM=?moment]
+TITLES[SEM=<(Called(vow,?discipline) & Called(vow,?good_conduct) & Called(vow,?karma) & Called(vow,?restraint))>] -> DISCIPLINE[CASE=nom, NUM=sg, SEM=?discipline] CONDUCT[CASE=nom, NUM=sg, SEM=?good_conduct] ACTION[CASE=nom, NUM=sg, SEM=?karma] RESTRAINT[CASE=nom, NUM=sg, SEM=?restraint] AND[FORM=particle] NAMED[FORM=passive] AGAIN[FORM=adverb]
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<discipline>] -> 'śīlam'
+CONDUCT[CASE=nom, NUM=sg, SEM=<good_conduct>] -> 'sucaritam'
+ACTION[CASE=nom, NUM=sg, SEM=<karma>] -> 'karma'
+RESTRAINT[CASE=nom, NUM=sg, SEM=<restraint>] -> 'saṃvaraḥ'
+AND[FORM=particle] -> 'ca'
+NAMED[FORM=passive] -> 'ucyate'
+AGAIN[FORM=adverb] -> 'punaḥ'
+MOMENT[SEM=<(Present(?first,?disclosure) & Present(?first,?continuity) & NamedAt(?first,?release) & NamedAt(?first,?course))>] -> INITIAL[CASE=loc, NUM=sg, SEM=?first] PAIR[CASE=nom, NUM=dual, SEM=?disclosure, SECOND=?continuity] NAMES[CASE=nom, NUM=sg, SEM=?release, SECOND=?course]
+INITIAL[CASE=loc, NUM=sg, SEM=<first>] -> 'ādye'
+PAIR[CASE=nom, NUM=dual, SEM=<disclosure>, SECOND=<continuity>] -> 'vijñapti-avijñaptī'
+NAMES[CASE=nom, NUM=sg, SEM=<release>, SECOND=<course>] -> 'prātimokṣa-kriyāpathaḥ'
+```
+
+```nltk-dep
+'ucyate' -> 'śīlam' | 'sucaritam' | 'karma' | 'saṃvaraḥ' | 'ca' | 'punaḥ' | 'vijñapti-avijñaptī'
+'vijñapti-avijñaptī' -> 'ādye' | 'prātimokṣa-kriyāpathaḥ'
+```
 
 ## 5. Translation
 
@@ -76,6 +105,59 @@ moment of undertaking, manifestation and non-disclosing continuity are
 called *prātimokṣa* and an action-course; in later moments the restraint
 continues without those first-moment designations. The following phase
 is distinct from the fundamental action-course.
+
+Read *kriyāsvabhāvatvāt karma* with the objection about *akriyā*. The evil deed is withheld. The restraint is produced. Others explain activity by the double relation to its cause and fruit. Here release names prātimokṣa in its strict initial sense.
+
+```nltk-sem
+titles : Called(vow,discipline) & Called(vow,good_conduct) & Called(vow,karma) & Called(vow,restraint)
+moment : Present(first,disclosure) & Present(first,continuity) & NamedAt(first,release) & NamedAt(first,course)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Called(vow,discipline) & Called(vow,good_conduct) & Called(vow,karma) & Called(vow,restraint)) & (Present(first,disclosure) & Present(first,continuity) & NamedAt(first,release) & NamedAt(first,course))
+
+# THEORY produced_restraint
+# EXPECT produced_restraint T
+Withheld(misconduct) & ProducedBy(continuity,disclosure) & ProducedBy(continuity,consciousness)
+
+# THEORY other_explanation
+# EXPECT other_explanation T
+OthersCall(continuity,cause_of_activity) & OthersCall(continuity,fruit_of_activity)
+
+# THEORY first_name_persists
+# EXPECT first_name_persists F
+all x.(NamedAt(x,restraint) -> NamedAt(x,release))
+
+# THEORY withholding_is_inactivity
+# EXPECT withholding_is_inactivity F
+Withheld(misconduct) & -ProducedBy(continuity,consciousness)
+```
+
+```nltk-valuation
+vow => vow_d
+discipline => discipline_d
+good_conduct => good_conduct_d
+karma => karma_d
+restraint => restraint_d
+first => first_d
+disclosure => disclosure_d
+continuity => continuity_d
+release => release_d
+course => course_d
+later => later_d
+misconduct => misconduct_d
+consciousness => consciousness_d
+cause_of_activity => cause_of_activity_d
+fruit_of_activity => fruit_of_activity_d
+Called => {(vow_d,discipline_d), (vow_d,good_conduct_d), (vow_d,karma_d), (vow_d,restraint_d)}
+Present => {(first_d,disclosure_d), (first_d,continuity_d)}
+NamedAt => {(first_d,release_d), (first_d,course_d), (first_d,restraint_d), (later_d,restraint_d)}
+Withheld => {misconduct_d}
+ProducedBy => {(continuity_d,disclosure_d), (continuity_d,consciousness_d)}
+OthersCall => {(continuity_d,cause_of_activity_d), (continuity_d,fruit_of_activity_d)}
+```
 
 ## 9. Interpretive Note
 

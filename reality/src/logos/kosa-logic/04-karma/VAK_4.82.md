@@ -44,6 +44,10 @@ samanvāgamataḥ
 `Dvidhā` means that the first three Courses of Action occur in hell under both
 modes.
 
+```text
+# tokens: bhinna-pralāpa-pāruṣya-vyāpādāḥ narake dvidhā samanvāgamataḥ abhidhyā-mithyā-dṛṣṭī kurau trayaḥ
+```
+
 ## 4. Grammar
 
 **The three twofold Courses of Action in hell**
@@ -87,6 +91,32 @@ kurau
 
 `Samanvāgamataḥ` carries forward syntactically. The Bhāṣya again denies their
 present manifestation there.
+
+Read *dvidhā* as both modes of presence. Carry *samanvāgamataḥ* across the change
+of location to Kuru. The final three are the mental courses, a different set from
+the opening three.
+
+```nltk-fcfg
+% start S
+# tokens: bhinna-pralāpa-pāruṣya-vyāpādāḥ narake dvidhā samanvāgamataḥ abhidhyā-mithyā-dṛṣṭī kurau trayaḥ
+S[SEM=<(?both & ?pair & ?north)>] -> BOTH[SEM=?both] PAIR[SEM=?pair] NORTH[SEM=?north]
+BOTH[SEM=<(Both(?hell,?disordered) & Both(?hell,?harsh) & Both(?hell,?hostility))>] -> TRIAD[CASE=nom, NUM=pl, SEM=?disordered, SECOND=?harsh, THIRD=?hostility] LOCUS[CASE=loc, NUM=sg, SEM=?hell] MODES[FORM=adverb]
+TRIAD[CASE=nom, NUM=pl, SEM=<disordered>, SECOND=<harsh>, THIRD=<hostility>] -> 'bhinna-pralāpa-pāruṣya-vyāpādāḥ'
+LOCUS[CASE=loc, NUM=sg, SEM=<hell>] -> 'narake'
+MODES[FORM=adverb] -> 'dvidhā'
+PAIR[SEM=<(Endowed(hell,?coveting) & Endowed(hell,?false_view) & -Manifest(hell,?coveting) & -Manifest(hell,?false_view))>] -> ENDOWMENT[FORM=adverb] TWO[CASE=nom, NUM=dual, SEM=?coveting, SECOND=?false_view]
+ENDOWMENT[FORM=adverb] -> 'samanvāgamataḥ'
+TWO[CASE=nom, NUM=dual, SEM=<coveting>, SECOND=<false_view>] -> 'abhidhyā-mithyā-dṛṣṭī'
+NORTH[SEM=<(Endowed(?kuru,?coveting) & Endowed(?kuru,?hostility) & Endowed(?kuru,?false_view))>] -> WHERE[CASE=loc, NUM=sg, SEM=?kuru] THREE[CASE=nom, NUM=pl, SEM=?coveting, SECOND=?hostility, THIRD=?false_view]
+WHERE[CASE=loc, NUM=sg, SEM=<kuru>] -> 'kurau'
+THREE[CASE=nom, NUM=pl, SEM=<coveting>, SECOND=<hostility>, THIRD=<false_view>] -> 'trayaḥ'
+```
+
+```nltk-dep
+'dvidhā' -> 'bhinna-pralāpa-pāruṣya-vyāpādāḥ' | 'narake' | 'samanvāgamataḥ' | 'trayaḥ'
+'samanvāgamataḥ' -> 'abhidhyā-mithyā-dṛṣṭī'
+'trayaḥ' -> 'kurau'
+```
 
 ## 5. Translation
 
@@ -276,6 +306,42 @@ not presently manifest
 
 endowed
     → presently manifest
+```
+
+Hold hostility fixed and change the location. The account allows endowment in both
+places. Only one of the two admits present hostility.
+
+```nltk-sem
+both : Both(hell,disordered) & Both(hell,harsh) & Both(hell,hostility)
+pair : Endowed(hell,coveting) & Endowed(hell,false_view) & -Manifest(hell,coveting) & -Manifest(hell,false_view)
+north : Endowed(kuru,coveting) & Endowed(kuru,hostility) & Endowed(kuru,false_view)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Both(hell,disordered) & Both(hell,harsh) & Both(hell,hostility)) & (Endowed(hell,coveting) & Endowed(hell,false_view) & -Manifest(hell,coveting) & -Manifest(hell,false_view)) & (Endowed(kuru,coveting) & Endowed(kuru,hostility) & Endowed(kuru,false_view))
+
+# THEORY two_modes
+# EXPECT two_modes T
+all x.(Both(hell,x) <-> (Endowed(hell,x) & Manifest(hell,x)))
+
+# THEORY endowment_suffices
+# EXPECT endowment_suffices F
+all x.(Endowed(x,hostility) -> Manifest(x,hostility))
+```
+
+```nltk-valuation
+hell => hell_d
+disordered => disordered_d
+harsh => harsh_d
+hostility => hostility_d
+coveting => coveting_d
+false_view => false_view_d
+kuru => kuru_d
+Both => {(hell_d,disordered_d), (hell_d,harsh_d), (hell_d,hostility_d)}
+Endowed => {(hell_d,disordered_d), (hell_d,harsh_d), (hell_d,hostility_d), (hell_d,coveting_d), (hell_d,false_view_d), (kuru_d,coveting_d), (kuru_d,hostility_d), (kuru_d,false_view_d)}
+Manifest => {(hell_d,disordered_d), (hell_d,harsh_d), (hell_d,hostility_d)}
 ```
 
 ## 9. Interpretive Note

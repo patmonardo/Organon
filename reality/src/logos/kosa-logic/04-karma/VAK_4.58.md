@@ -65,6 +65,10 @@ translation, T1558, chapter 15](https://deerpark.app/cbeta/T1558/15).
 The earlier reading “without compassion” mistook this geographical
 exclusion for a moral qualification.
 
+```text
+# tokens: citta-kṣepaḥ manaḥ-citte saḥ ca karma-vipāka-jaḥ bhaya-upaghāta-vaiṣamya-śokaiḥ ca a-kuru-kāminām
+```
+
 ## 4. Grammar
 
 **Locus of derangement**
@@ -103,6 +107,32 @@ a-kuru-kāminām
 
 The instrumental compound supplies proximate causes; the genitive gives the
 range of beings in the text's cosmology.
+
+First ask where the disturbance occurs. *Saḥ* then takes up that disturbance as
+the subject of a causal account. The final genitive restricts the population.
+
+```nltk-fcfg
+% start S
+# tokens: citta-kṣepaḥ manaḥ-citte saḥ ca karma-vipāka-jaḥ bhaya-upaghāta-vaiṣamya-śokaiḥ ca a-kuru-kāminām
+S[SEM=<(?locus & ?ripening & ?others)>] -> LOCUS[SEM=?locus, DISTURBANCE=?ref_disturbance] RIPENING[SEM=?ripening, DISTURBANCE=?ref_disturbance] OTHERS[SEM=?others, DISTURBANCE=?ref_disturbance]
+LOCUS[SEM=<(OccursIn(?disturbance,?mind))>, DISTURBANCE=?disturbance] -> TOPIC[CASE=nom, NUM=sg, SEM=?disturbance] WHERE[CASE=loc, NUM=sg, SEM=?mind]
+TOPIC[CASE=nom, NUM=sg, SEM=<disturbance>] -> 'citta-kṣepaḥ'
+WHERE[CASE=loc, NUM=sg, SEM=<mind>] -> 'manaḥ-citte'
+RIPENING[SEM=<(Cause(?disturbance,?maturation))>, DISTURBANCE=?disturbance] -> RESUME[CASE=nom, NUM=sg, SEM=?disturbance] AND[FORM=particle] BORN[CASE=nom, NUM=sg, SEM=?maturation]
+RESUME[CASE=nom, NUM=sg, SEM=<disturbance>] -> 'saḥ'
+AND[FORM=particle] -> 'ca'
+BORN[CASE=nom, NUM=sg, SEM=<maturation>] -> 'karma-vipāka-jaḥ'
+OTHERS[SEM=<(Cause(?disturbance,?fear) & Cause(?disturbance,?injury) & Cause(?disturbance,?imbalance) & Cause(?disturbance,?grief) & Range(?disturbance,?non_kuru_desire))>, DISTURBANCE=?disturbance] -> CAUSES[CASE=ins, NUM=pl, SEM=?fear, SECOND=?injury, THIRD=?imbalance, FOURTH=?grief] ALSO[FORM=particle] POPULATION[CASE=gen, NUM=pl, SEM=?non_kuru_desire]
+CAUSES[CASE=ins, NUM=pl, SEM=<fear>, SECOND=<injury>, THIRD=<imbalance>, FOURTH=<grief>] -> 'bhaya-upaghāta-vaiṣamya-śokaiḥ'
+ALSO[FORM=particle] -> 'ca'
+POPULATION[CASE=gen, NUM=pl, SEM=<non_kuru_desire>] -> 'a-kuru-kāminām'
+```
+
+```nltk-dep
+'manaḥ-citte' -> 'citta-kṣepaḥ' | 'karma-vipāka-jaḥ' | 'bhaya-upaghāta-vaiṣamya-śokaiḥ'
+'karma-vipāka-jaḥ' -> 'saḥ' | 'ca'
+'bhaya-upaghāta-vaiṣamya-śokaiḥ' -> 'ca' | 'a-kuru-kāminām'
+```
 
 ## 5. Translation
 
@@ -243,6 +273,44 @@ as moral or afflictive fault.
 
 The disturbed but unafflicted quadrant is supported by the Chinese parallel;
 the running Sanskrit witness's first member is corrupt.
+
+A single locus permits several explanations. Knowing that the disturbance occurs
+in Mind Cognition leaves its cause undecided.
+
+```nltk-sem
+locus : OccursIn(disturbance,mind)
+ripening : Cause(disturbance,maturation)
+others : Cause(disturbance,fear) & Cause(disturbance,injury) & Cause(disturbance,imbalance) & Cause(disturbance,grief) & Range(disturbance,non_kuru_desire)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(OccursIn(disturbance,mind)) & (Cause(disturbance,maturation)) & (Cause(disturbance,fear) & Cause(disturbance,injury) & Cause(disturbance,imbalance) & Cause(disturbance,grief) & Range(disturbance,non_kuru_desire))
+
+# THEORY one_locus
+# EXPECT one_locus T
+OccursIn(disturbance,mind) & -OccursIn(disturbance,sensory)
+
+# THEORY sole_cause
+# EXPECT sole_cause F
+all x.(Cause(disturbance,x) -> (x = maturation))
+```
+
+```nltk-valuation
+disturbance => disturbance_d
+mind => mind_d
+maturation => maturation_d
+fear => fear_d
+injury => injury_d
+imbalance => imbalance_d
+grief => grief_d
+non_kuru_desire => non_kuru_desire_d
+sensory => sensory_d
+OccursIn => {(disturbance_d,mind_d)}
+Cause => {(disturbance_d,maturation_d), (disturbance_d,fear_d), (disturbance_d,injury_d), (disturbance_d,imbalance_d), (disturbance_d,grief_d)}
+Range => {(disturbance_d,non_kuru_desire_d)}
+```
 
 ## 9. Interpretive Note
 

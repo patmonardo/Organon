@@ -63,6 +63,10 @@ fixed time from the certainty of maturation.
 “The visible dharma” means the presently existing life in contrast to the
 immediately following and more remote lives.
 
+```text
+# tokens: niyata-aniyatam tat ca niyatam trividham punaḥ dṛṣṭa-dharma-ādi-vedyatvāt pañcadhā karma kecana
+```
+
 ## 4. Grammar
 
 **The modal division**
@@ -102,6 +106,34 @@ karma pañcadhā [icchanti]
 
 The verb “hold” is understood. The Bhāṣya explains that these authorities
 divide indeterminate karma into two.
+
+The first *niyata* belongs to a pair. Its repetition selects one member for
+subdivision. *Kecana* introduces a second count of the whole.
+
+```nltk-fcfg
+% start S
+# tokens: niyata-aniyatam tat ca niyatam trividham punaḥ dṛṣṭa-dharma-ādi-vedyatvāt pañcadhā karma kecana
+S[SEM=<(?division & ?times & ?alternative)>] -> DIVISION[SEM=?division, FIXED=?ref_fixed, KARMA=?ref_karma] TIMES[SEM=?times, FIXED=?ref_fixed] ALTERNATIVE[SEM=?alternative, KARMA=?ref_karma]
+DIVISION[SEM=<(Branch(?karma,?fixed) & Branch(?karma,?unfixed))>, FIXED=?fixed, KARMA=?karma] -> PAIR[CASE=nom, NUM=sg, SEM=?fixed, SECOND=?unfixed] RESUME[CASE=nom, NUM=sg, SEM=?karma] AND[FORM=particle]
+PAIR[CASE=nom, NUM=sg, SEM=<fixed>, SECOND=<unfixed>] -> 'niyata-aniyatam'
+RESUME[CASE=nom, NUM=sg, SEM=<karma>] -> 'tat'
+AND[FORM=particle] -> 'ca'
+TIMES[SEM=<(Count(?fixed,?three) & BeginsWith(?fixed,?present))>, FIXED=?fixed] -> SELECTED[CASE=nom, NUM=sg, SEM=?fixed] KINDS[CASE=nom, NUM=sg, SEM=?three] AGAIN[FORM=adverb] GROUND[CASE=abl, NUM=sg, SEM=?present]
+SELECTED[CASE=nom, NUM=sg, SEM=<fixed>] -> 'niyatam'
+KINDS[CASE=nom, NUM=sg, SEM=<three>] -> 'trividham'
+AGAIN[FORM=adverb] -> 'punaḥ'
+GROUND[CASE=abl, NUM=sg, SEM=<present>] -> 'dṛṣṭa-dharma-ādi-vedyatvāt'
+ALTERNATIVE[SEM=<(Counts(?others,?karma,?five))>, KARMA=?karma] -> OTHERCOUNT[FORM=adverb, SEM=?five] TOPIC[CASE=nom, NUM=sg, SEM=?karma] SPEAKERS[CASE=nom, NUM=pl, SEM=?others]
+OTHERCOUNT[FORM=adverb, SEM=<five>] -> 'pañcadhā'
+TOPIC[CASE=nom, NUM=sg, SEM=<karma>] -> 'karma'
+SPEAKERS[CASE=nom, NUM=pl, SEM=<others>] -> 'kecana'
+```
+
+```nltk-dep
+'niyata-aniyatam' -> 'tat' | 'ca' | 'trividham' | 'pañcadhā'
+'trividham' -> 'niyatam' | 'punaḥ' | 'dṛṣṭa-dharma-ādi-vedyatvāt'
+'pañcadhā' -> 'karma' | 'kecana'
+```
 
 ## 5. Translation
 
@@ -242,6 +274,49 @@ remote-fruiting cause
 
 The Vaibhāṣika analogy treats temporal range as belonging to the kind of
 causal formation, not as a merely accidental postponement.
+
+The extra division concerns karma with no fixed time. The alternative permits
+assured maturation even when the time remains open.
+
+```nltk-sem
+division : Branch(karma,fixed) & Branch(karma,unfixed)
+times : Count(fixed,three) & BeginsWith(fixed,present)
+alternative : Counts(others,karma,five)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Branch(karma,fixed) & Branch(karma,unfixed)) & (Count(fixed,three) & BeginsWith(fixed,present)) & (Counts(others,karma,five))
+
+# THEORY extra_case
+# EXPECT extra_case T
+exists x.(OpenTime(x) & MustRipen(x))
+
+# THEORY nothing_assured
+# EXPECT nothing_assured F
+all x.(OpenTime(x) -> -MustRipen(x))
+```
+
+```nltk-valuation
+karma => karma_d
+fixed => fixed_d
+unfixed => unfixed_d
+three => three_d
+present => present_d
+others => others_d
+five => five_d
+first => first_d
+four => four_d
+assured => assured_d
+uncertain => uncertain_d
+Branch => {(karma_d,fixed_d), (karma_d,unfixed_d)}
+Count => {(fixed_d,three_d)}
+BeginsWith => {(fixed_d,present_d)}
+Counts => {(others_d,karma_d,five_d), (first_d,karma_d,four_d)}
+OpenTime => {assured_d, uncertain_d}
+MustRipen => {assured_d}
+```
 
 ## 9. Interpretive Note
 

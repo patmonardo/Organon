@@ -103,6 +103,10 @@ mayā brahmacaryaṃ kartavyam
     complete celibacy is to be practiced by me
 ```
 
+```text
+# tokens: mithyā-ācāra-ati-garhya-tvāt saukaryāt akriyā-āptitaḥ yathā-abhyupagamam lābhaḥ saṃvarasya na saṃtateḥ
+```
+
 ## 4. Grammar
 
 **Three ablative grounds**
@@ -154,6 +158,29 @@ mayā brahmacaryaṃ kartavyam
 Accordingly, the denial blocks derivation of a continuum-wide celibacy vow
 from the narrower undertaking. It should not be generalized without
 qualification into a doctrine about every possible implication of every vow.
+
+The first three grounds concern the selection of a lay rule. The acquisition clause limits its scope by the undertaking. Read the witness’s *saṃtate* with the commentary’s genitive *saṃtateḥ* here.
+
+```nltk-fcfg
+% start S
+# tokens: mithyā-ācāra-ati-garhya-tvāt saukaryāt akriyā-āptitaḥ yathā-abhyupagamam lābhaḥ saṃvarasya na saṃtateḥ
+S[SEM=<(?reasons & ?scope)>] -> REASONS[SEM=?reasons] SCOPE[SEM=?scope]
+REASONS[SEM=<(Ground(lay_rule,?blame) & Ground(lay_rule,?practicability) & Ground(lay_rule,?nonperformance))>] -> BLAME[CASE=abl, NUM=sg, SEM=?blame] EASE[CASE=abl, NUM=sg, SEM=?practicability] FIXED[FORM=adverb, SEM=?nonperformance]
+BLAME[CASE=abl, NUM=sg, SEM=<blame>] -> 'mithyā-ācāra-ati-garhya-tvāt'
+EASE[CASE=abl, NUM=sg, SEM=<practicability>] -> 'saukaryāt'
+FIXED[FORM=adverb, SEM=<nonperformance>] -> 'akriyā-āptitaḥ'
+SCOPE[SEM=<(MeasuredBy(?restraint,?undertaking) & -MeasuredBy(?restraint,?continuum))>] -> ACCORDING[FORM=adverb, SEM=?undertaking] GAIN[CASE=nom, NUM=sg] RESTRAINT[CASE=gen, NUM=sg, SEM=?restraint] NEG[FORM=particle] STREAM[CASE=gen, NUM=sg, SEM=?continuum]
+ACCORDING[FORM=adverb, SEM=<undertaking>] -> 'yathā-abhyupagamam'
+GAIN[CASE=nom, NUM=sg] -> 'lābhaḥ'
+RESTRAINT[CASE=gen, NUM=sg, SEM=<restraint>] -> 'saṃvarasya'
+NEG[FORM=particle] -> 'na'
+STREAM[CASE=gen, NUM=sg, SEM=<continuum>] -> 'saṃtateḥ'
+```
+
+```nltk-dep
+'mithyā-ācāra-ati-garhya-tvāt' -> 'saukaryāt' | 'akriyā-āptitaḥ' | 'lābhaḥ'
+'lābhaḥ' -> 'yathā-abhyupagamam' | 'saṃvarasya' | 'na' | 'saṃtateḥ'
+```
 
 ## 5. Translation
 
@@ -307,6 +334,43 @@ VAK 4.31 disputed whether different practitioner classes concerned
 preservation, knowledge of the measure, or possession of restraint. VAK 4.33
 does not resolve that entire dispute by announcing a universal partial-vow
 theory. It determines the scope of this particular lay precept.
+
+In the marriage example the undertaking excludes misconduct. A general obligation of celibacy would require a broader undertaking.
+
+```nltk-sem
+reasons : Ground(lay_rule,blame) & Ground(lay_rule,practicability) & Ground(lay_rule,nonperformance)
+scope : MeasuredBy(restraint,undertaking) & -MeasuredBy(restraint,continuum)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Ground(lay_rule,blame) & Ground(lay_rule,practicability) & Ground(lay_rule,nonperformance)) & (MeasuredBy(restraint,undertaking) & -MeasuredBy(restraint,continuum))
+
+# THEORY marriage_case
+# EXPECT marriage_case T
+Forbids(lay_rule,misconduct) & CompatibleWith(lay_rule,marriage)
+
+# THEORY enlarge_rule
+# EXPECT enlarge_rule F
+Forbids(lay_rule,misconduct) & Forbids(lay_rule,marriage)
+```
+
+```nltk-valuation
+lay_rule => lay_rule_d
+blame => blame_d
+practicability => practicability_d
+nonperformance => nonperformance_d
+restraint => restraint_d
+undertaking => undertaking_d
+misconduct => misconduct_d
+marriage => marriage_d
+continuum => continuum_d
+Ground => {(lay_rule_d,blame_d), (lay_rule_d,practicability_d), (lay_rule_d,nonperformance_d)}
+MeasuredBy => {(restraint_d,undertaking_d)}
+Forbids => {(lay_rule_d,misconduct_d)}
+CompatibleWith => {(lay_rule_d,marriage_d)}
+```
 
 ## 9. Interpretive Note
 

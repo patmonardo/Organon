@@ -85,6 +85,10 @@ The Bhāṣya explains “its path” as `karmapatha`, path of action, because t
 determination is included in the fundamental or principal phase (`maula`) of
 the action-course.
 
+```text
+# tokens: nivṛta-anivṛtābhyām ca na atītābhyām samanvitaḥ asaṃvaraḥ duścaritam dauḥśīlyam karma tat-pathaḥ
+```
+
 ## 4. Grammar
 
 **Completion of the vijñapti rule**
@@ -135,6 +139,31 @@ karma
 
 karmapatha
     because it belongs to the fundamental action-course
+```
+
+The first dual takes both indeterminate kinds together under the same negation. A new nominative introduces the names of non-restraint. Keep its scope distinct from the preceding disclosure.
+
+```nltk-fcfg
+% start S
+# tokens: nivṛta-anivṛtābhyām ca na atītābhyām samanvitaḥ asaṃvaraḥ duścaritam dauḥśīlyam karma tat-pathaḥ
+S[SEM=<(?exception & ?names)>] -> EXCEPTION[SEM=?exception] NAMES[SEM=?names]
+EXCEPTION[SEM=<(-PossessedAs(?obscured,?past) & -PossessedAs(?unobscured,?past))>] -> KINDS[CASE=ins, NUM=dual, SEM=?obscured, SECOND=?unobscured] AND[FORM=particle] NEG[FORM=particle] EARLIER[CASE=ins, NUM=dual, SEM=?past] ENDOWED[CASE=nom, NUM=sg]
+KINDS[CASE=ins, NUM=dual, SEM=<obscured>, SECOND=<unobscured>] -> 'nivṛta-anivṛtābhyām'
+AND[FORM=particle] -> 'ca'
+NEG[FORM=particle] -> 'na'
+EARLIER[CASE=ins, NUM=dual, SEM=<past>] -> 'atītābhyām'
+ENDOWED[CASE=nom, NUM=sg] -> 'samanvitaḥ'
+NAMES[SEM=<(Called(?nonrestraint,?misconduct) & Called(?nonrestraint,?bad_discipline) & Called(?nonrestraint,?karma) & Called(?nonrestraint,?course))>] -> STATUS[CASE=nom, NUM=sg, SEM=?nonrestraint] FAULT[CASE=nom, NUM=sg, SEM=?misconduct] DISCIPLINE[CASE=nom, NUM=sg, SEM=?bad_discipline] ACT[CASE=nom, NUM=sg, SEM=?karma] COURSE[CASE=nom, NUM=sg, SEM=?course]
+STATUS[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvaraḥ'
+FAULT[CASE=nom, NUM=sg, SEM=<misconduct>] -> 'duścaritam'
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<bad_discipline>] -> 'dauḥśīlyam'
+ACT[CASE=nom, NUM=sg, SEM=<karma>] -> 'karma'
+COURSE[CASE=nom, NUM=sg, SEM=<course>] -> 'tat-pathaḥ'
+```
+
+```nltk-dep
+'samanvitaḥ' -> 'nivṛta-anivṛtābhyām' | 'ca' | 'na' | 'atītābhyām' | 'asaṃvaraḥ'
+'asaṃvaraḥ' -> 'duścaritam' | 'dauḥśīlyam' | 'karma' | 'tat-pathaḥ'
 ```
 
 ## 5. Translation
@@ -261,6 +290,42 @@ one asaṃvara complex
 
 The identity of the referent and the difference of the grounds must be held
 together.
+
+Weak acquisition fails to persist in the indeterminate cases. Compare a retained wholesome act under 4.23. Only the time of possession changes within the first two examples.
+
+```nltk-sem
+exception : -PossessedAs(obscured,past) & -PossessedAs(unobscured,past)
+names : Called(nonrestraint,misconduct) & Called(nonrestraint,bad_discipline) & Called(nonrestraint,karma) & Called(nonrestraint,course)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-PossessedAs(obscured,past) & -PossessedAs(unobscured,past)) & (Called(nonrestraint,misconduct) & Called(nonrestraint,bad_discipline) & Called(nonrestraint,karma) & Called(nonrestraint,course))
+
+# THEORY present_possible
+# EXPECT present_possible T
+PossessedAs(obscured,present) & PossessedAs(unobscured,present)
+
+# THEORY exclude_every_past
+# EXPECT exclude_every_past F
+-exists x.PossessedAs(x,past)
+```
+
+```nltk-valuation
+obscured => obscured_d
+present => present_d
+unobscured => unobscured_d
+wholesome => wholesome_d
+past => past_d
+nonrestraint => nonrestraint_d
+misconduct => misconduct_d
+bad_discipline => bad_discipline_d
+karma => karma_d
+course => course_d
+PossessedAs => {(obscured_d,present_d), (unobscured_d,present_d), (wholesome_d,past_d)}
+Called => {(nonrestraint_d,misconduct_d), (nonrestraint_d,bad_discipline_d), (nonrestraint_d,karma_d), (nonrestraint_d,course_d)}
+```
 
 ## 9. Interpretive Note
 

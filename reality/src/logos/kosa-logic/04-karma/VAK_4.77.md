@@ -39,6 +39,10 @@ The first half gives an attributed residual definition of
 `saṃbhinnapralāpa`. The second begins the exact definition of the three mental
 unwholesome courses with `abhidhyā`.
 
+```text
+# tokens: ataḥ anyat kliṣṭam iti anye lapanā-gīta-nāṭya-vat ku-śāstra-vat ca abhidhyā tu para-sva-viṣama-spṛhā
+```
+
 ## 4. Grammar
 
 **Residual afflicted speech**
@@ -71,6 +75,36 @@ para-sve
 The compound is relational: `para-sva` supplies the possession belonging to
 another; `viṣamā` qualifies the longing as improper or unjust rather than
 desire as such.
+
+*Ataḥ anyat* subtracts the preceding kinds of speech. *Iti anye* assigns this
+restriction to other teachers. End their speech examples before *abhidhyā tu*,
+where the object of desire becomes decisive.
+
+```nltk-fcfg
+% start S
+# tokens: ataḥ anyat kliṣṭam iti anye lapanā-gīta-nāṭya-vat ku-śāstra-vat ca abhidhyā tu para-sva-viṣama-spṛhā
+S[SEM=<(?restriction & ?examples & ?coveting)>] -> RESTRICTION[SEM=?restriction] EXAMPLES[SEM=?examples] COVETING[SEM=?coveting]
+RESTRICTION[SEM=<(RestrictTo(?others,?remainder))>] -> FROM[FORM=adverb] OTHER[CASE=nom, NUM=sg, SEM=?remainder] AFFLICTED[CASE=nom, NUM=sg] QUOTE[FORM=particle] OTHERS[CASE=nom, NUM=pl, SEM=?others]
+FROM[FORM=adverb] -> 'ataḥ'
+OTHER[CASE=nom, NUM=sg, SEM=<remainder>] -> 'anyat'
+AFFLICTED[CASE=nom, NUM=sg] -> 'kliṣṭam'
+QUOTE[FORM=particle] -> 'iti'
+OTHERS[CASE=nom, NUM=pl, SEM=<others>] -> 'anye'
+EXAMPLES[SEM=<(Example(?flattery) & Example(?song) & Example(?drama) & Example(?bad_treatise))>] -> KINDS[FORM=adverb, SEM=?flattery, SECOND=?song, THIRD=?drama] TEXT[FORM=adverb, SEM=?bad_treatise] AND[FORM=particle]
+KINDS[FORM=adverb, SEM=<flattery>, SECOND=<song>, THIRD=<drama>] -> 'lapanā-gīta-nāṭya-vat'
+TEXT[FORM=adverb, SEM=<bad_treatise>] -> 'ku-śāstra-vat'
+AND[FORM=particle] -> 'ca'
+COVETING[SEM=<(WrongfulLonging(?coveting,?another_property))>] -> COURSE[CASE=nom, NUM=sg, SEM=?coveting] TURN[FORM=particle] LONGING[CASE=nom, NUM=sg, SEM=?another_property]
+COURSE[CASE=nom, NUM=sg, SEM=<coveting>] -> 'abhidhyā'
+TURN[FORM=particle] -> 'tu'
+LONGING[CASE=nom, NUM=sg, SEM=<another_property>] -> 'para-sva-viṣama-spṛhā'
+```
+
+```nltk-dep
+'anye' -> 'ataḥ' | 'anyat' | 'kliṣṭam' | 'iti' | 'lapanā-gīta-nāṭya-vat' | 'para-sva-viṣama-spṛhā'
+'lapanā-gīta-nāṭya-vat' -> 'ku-śāstra-vat' | 'ca'
+'para-sva-viṣama-spṛhā' -> 'abhidhyā' | 'tu'
+```
 
 ## 5. Translation
 
@@ -225,6 +259,55 @@ abhidhyā as karmapatha
 
 This applies the `audārika-saṃgraha` principle of VAK 4.66: karmapathas select
 principal forms from a wider conduct-field.
+
+Apply the narrower account to the insult from IV.76. Then vary the example of
+song. The commentary distinguishes singing under passion from a song connected
+with renunciation.
+
+```nltk-sem
+restriction : RestrictTo(others,remainder)
+examples : Example(flattery) & Example(song) & Example(drama) & Example(bad_treatise)
+coveting : WrongfulLonging(coveting,another_property)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(RestrictTo(others,remainder)) & (Example(flattery) & Example(song) & Example(drama) & Example(bad_treatise)) & (WrongfulLonging(coveting,another_property))
+
+# THEORY residue
+# EXPECT residue T
+all x.(Narrow(x) <-> (AfflictedSpeech(x) & -Specified(x)))
+
+# THEORY genre_alone
+# EXPECT genre_alone F
+all x.(Song(x) -> Narrow(x))
+
+# THEORY insult
+# EXPECT insult F
+Specified(insult) & Narrow(insult)
+```
+
+```nltk-valuation
+others => others_d
+remainder => remainder_d
+flattery => flattery_d
+song => song_d
+drama => drama_d
+bad_treatise => bad_treatise_d
+coveting => coveting_d
+another_property => another_property_d
+insult => insult_d
+passionate_song => passionate_song_d
+renunciation_song => renunciation_song_d
+RestrictTo => {(others_d,remainder_d)}
+Example => {flattery_d, song_d, drama_d, bad_treatise_d}
+WrongfulLonging => {(coveting_d,another_property_d)}
+AfflictedSpeech => {insult_d, passionate_song_d}
+Specified => {insult_d}
+Narrow => {passionate_song_d}
+Song => {passionate_song_d, renunciation_song_d}
+```
 
 ## 9. Interpretive Note
 

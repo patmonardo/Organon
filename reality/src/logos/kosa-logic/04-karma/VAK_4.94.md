@@ -35,6 +35,10 @@ The verse has two movements: it completes the abandonment-status result
 matrix, then turns to reported classifications of action as improperly
 constituted.
 
+```text
+# tokens: apraheyasya te tu ekam dve catvāri yathākramam ayogavihitam kliṣṭam vidhibhraṣṭam ca kecana
+```
+
 ## 4. Grammar
 
 **Action not to be abandoned**
@@ -65,6 +69,37 @@ ayogavihitam [karma]
 
 The Bhāṣya distinguishes the explanations offered by different teachers;
 they should not be collapsed into one unqualified definition.
+
+*Te* resumes the targets in IV.93 and *yathākramam* fixes their order. End the
+count there. The second half begins a dispute about the extension of improper
+conduct.
+
+```nltk-fcfg
+% start S
+# tokens: apraheyasya te tu ekam dve catvāri yathākramam ayogavihitam kliṣṭam vidhibhraṣṭam ca kecana
+S[SEM=<(?lastrow & ?improper & ?extension)>] -> LASTROW[SEM=?lastrow] IMPROPER[SEM=?improper, IMPROPER=?ref_improper] EXTENSION[SEM=?extension, IMPROPER=?ref_improper]
+LASTROW[SEM=<(Count(?retained,?seeing,?one) & Count(?retained,?cultivation,?two) & Count(?retained,?retained,?four))>] -> SOURCE[CASE=gen, NUM=sg, SEM=?retained] RESUME[CASE=nom, NUM=pl, SEM=?seeing, SECOND=?cultivation, THIRD=?retained] TURN[FORM=particle] FIRST[CASE=nom, NUM=sg, SEM=?one] SECOND[CASE=nom, NUM=dual, SEM=?two] THIRD[CASE=nom, NUM=pl, SEM=?four] ORDER[FORM=adverb]
+SOURCE[CASE=gen, NUM=sg, SEM=<retained>] -> 'apraheyasya'
+RESUME[CASE=nom, NUM=pl, SEM=<seeing>, SECOND=<cultivation>, THIRD=<retained>] -> 'te'
+TURN[FORM=particle] -> 'tu'
+FIRST[CASE=nom, NUM=sg, SEM=<one>] -> 'ekam'
+SECOND[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+THIRD[CASE=nom, NUM=pl, SEM=<four>] -> 'catvāri'
+ORDER[FORM=adverb] -> 'yathākramam'
+IMPROPER[SEM=<(Criterion(first,?improper,?affliction))>, IMPROPER=?improper] -> STATUS[CASE=nom, NUM=sg, SEM=?improper] AFFLICTED[CASE=nom, NUM=sg, SEM=?affliction]
+STATUS[CASE=nom, NUM=sg, SEM=<improper>] -> 'ayogavihitam'
+AFFLICTED[CASE=nom, NUM=sg, SEM=<affliction>] -> 'kliṣṭam'
+EXTENSION[SEM=<(Criterion(?others,?improper,affliction) & Criterion(?others,?improper,?deviation))>, IMPROPER=?improper] -> DEVIATION[CASE=nom, NUM=sg, SEM=?deviation] ADDITION[FORM=particle] TEACHERS[CASE=nom, NUM=pl, SEM=?others]
+DEVIATION[CASE=nom, NUM=sg, SEM=<deviation>] -> 'vidhibhraṣṭam'
+ADDITION[FORM=particle] -> 'ca'
+TEACHERS[CASE=nom, NUM=pl, SEM=<others>] -> 'kecana'
+```
+
+```nltk-dep
+'yathākramam' -> 'apraheyasya' | 'te' | 'tu' | 'ekam' | 'dve' | 'catvāri' | 'ayogavihitam' | 'kecana'
+'ayogavihitam' -> 'kliṣṭam'
+'kecana' -> 'vidhibhraṣṭam' | 'ca'
+```
 
 ## 5. Translation
 
@@ -128,6 +163,51 @@ restrictions on an individual action from 4.87–4.89 still apply.
 The counts are `3, 4, 1`; `2, 4, 3`; and `1, 2, 4`. The second half of the
 verse opens a different classification and does not add another row to this
 matrix.
+
+The final four include disconnection and exclude maturation. Then test the force
+of *ca*. The second position adds deviation from prescribed procedure to the first
+criterion.
+
+```nltk-sem
+lastrow : Count(retained,seeing,one) & Count(retained,cultivation,two) & Count(retained,retained,four)
+improper : Criterion(first,improper,affliction)
+extension : Criterion(others,improper,affliction) & Criterion(others,improper,deviation)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(retained,seeing,one) & Count(retained,cultivation,two) & Count(retained,retained,four)) & (Criterion(first,improper,affliction)) & (Criterion(others,improper,affliction) & Criterion(others,improper,deviation))
+
+# THEORY final_cell
+# EXPECT final_cell T
+Disconnection(retained,retained) & -Maturation(retained,retained)
+
+# THEORY agreement
+# EXPECT agreement F
+all x.(Criterion(others,improper,x) -> Criterion(first,improper,x))
+```
+
+```nltk-valuation
+first => first_d
+improper => improper_d
+affliction => affliction_d
+others => others_d
+deviation => deviation_d
+retained => retained_d
+seeing => seeing_d
+one => one_d
+cultivation => cultivation_d
+two => two_d
+four => four_d
+Criterion => {(first_d,improper_d,affliction_d), (others_d,improper_d,affliction_d), (others_d,improper_d,deviation_d)}
+Count => {(retained_d,seeing_d,one_d), (retained_d,cultivation_d,two_d), (retained_d,retained_d,four_d)}
+Dominant => {(retained_d,seeing_d), (retained_d,cultivation_d), (retained_d,retained_d)}
+Activity => {(retained_d,cultivation_d), (retained_d,retained_d)}
+Corresponding => {(retained_d,retained_d)}
+Disconnection => {(retained_d,retained_d)}
+Maturation => {}
+```
 
 ## 9. Interpretive Note
 

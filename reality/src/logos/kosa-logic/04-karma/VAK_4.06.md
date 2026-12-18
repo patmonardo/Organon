@@ -47,9 +47,36 @@ separate bases of prātimokṣa restraint.
 | anupāttā | feminine singular adjective | non-appropriated |
 | abhinnabhūtajā | feminine singular compound | born from an undivided, common Great-Element basis |
 
+```text
+# tokens: naiḥṣyandikī ca sattva-ākhyā niṣyanda-upātta-bhūta-jā samādhi-jā aupacayikā anupāttā abhinna-bhūta-jā
+```
+
 ## 4. Grammar
 
 Both hemistichs share the understood subject `avijñaptiḥ`. The first coordinates `naiḥṣyandikī`, `sattvākhyā`, and `niṣyandopāttabhūtajā` as predicates. The second coordinates `samādhijā`, `aupacayikā`, `anupāttā`, and `abhinnabhūtajā`.
+
+The head supplied in the first clause is ordinary avijñapti. The feminine *samādhi-jā* narrows the subject to the concentration-born case. Keep the appropriation of Elements separate from the status of their product in 4.05.
+
+```nltk-fcfg
+% start S
+# tokens: naiḥṣyandikī ca sattva-ākhyā niṣyanda-upātta-bhūta-jā samādhi-jā aupacayikā anupāttā abhinna-bhūta-jā
+S[SEM=<(?ordinary & ?absorption)>] -> ORDINARY[SEM=?ordinary] ABSORPTION[SEM=?absorption]
+ORDINARY[SEM=<(DerivedFromOutflow(?ordinary) & BelongsToBeing(?ordinary) & DependsOn(?ordinary,?outflow_elements) & Appropriated(?outflow_elements))>] -> OUTFLOW[CASE=nom, NUM=sg, SEM=?ordinary] AND[FORM=particle] BEING[CASE=nom, NUM=sg] BASIS[CASE=nom, NUM=sg, SEM=?outflow_elements]
+OUTFLOW[CASE=nom, NUM=sg, SEM=<ordinary>] -> 'naiḥṣyandikī'
+AND[FORM=particle] -> 'ca'
+BEING[CASE=nom, NUM=sg] -> 'sattva-ākhyā'
+BASIS[CASE=nom, NUM=sg, SEM=<outflow_elements>] -> 'niṣyanda-upātta-bhūta-jā'
+ABSORPTION[SEM=<(Cultivated(?absorbed) & -Appropriated(?absorbed) & DependsOn(?absorbed,?cultivated_elements) & -Appropriated(?cultivated_elements) & Shared(?cultivated_elements))>] -> CONCENTRATED[CASE=nom, NUM=sg, SEM=?absorbed] CULTIVATED[CASE=nom, NUM=sg] UNCLAIMED[CASE=nom, NUM=sg] SHARED[CASE=nom, NUM=sg, SEM=?cultivated_elements]
+CONCENTRATED[CASE=nom, NUM=sg, SEM=<absorbed>] -> 'samādhi-jā'
+CULTIVATED[CASE=nom, NUM=sg] -> 'aupacayikā'
+UNCLAIMED[CASE=nom, NUM=sg] -> 'anupāttā'
+SHARED[CASE=nom, NUM=sg, SEM=<cultivated_elements>] -> 'abhinna-bhūta-jā'
+```
+
+```nltk-dep
+'niṣyanda-upātta-bhūta-jā' -> 'naiḥṣyandikī' | 'ca' | 'sattva-ākhyā' | 'abhinna-bhūta-jā'
+'abhinna-bhūta-jā' -> 'samādhi-jā' | 'aupacayikā' | 'anupāttā'
+```
 
 ## 5. Translation
 
@@ -110,6 +137,48 @@ non-disclosing
 
 
 Ordinary non-disclosing continuity → the first set of predicates; meditation-born continuity → the second set, including cultivation-produced, non-appropriated, and common-Element origin.
+
+The commentary contrasts the shared material support of the seven concentration-born continuities with distinct supports in prātimokṣa. Two representative members suffice to test identity of support.
+
+```nltk-sem
+ordinary : DerivedFromOutflow(ordinary) & BelongsToBeing(ordinary) & DependsOn(ordinary,outflow_elements) & Appropriated(outflow_elements)
+absorption : Cultivated(absorbed) & -Appropriated(absorbed) & DependsOn(absorbed,cultivated_elements) & -Appropriated(cultivated_elements) & Shared(cultivated_elements)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(DerivedFromOutflow(ordinary) & BelongsToBeing(ordinary) & DependsOn(ordinary,outflow_elements) & Appropriated(outflow_elements)) & (Cultivated(absorbed) & -Appropriated(absorbed) & DependsOn(absorbed,cultivated_elements) & -Appropriated(cultivated_elements) & Shared(cultivated_elements))
+
+# THEORY common_basis
+# EXPECT common_basis T
+exists x.(Basis(first_absorption,x) & Basis(second_absorption,x))
+
+# THEORY one_basis_for_vows
+# EXPECT one_basis_for_vows F
+exists x.(Basis(first_vow,x) & Basis(second_vow,x))
+```
+
+```nltk-valuation
+ordinary => ordinary_d
+outflow_elements => outflow_elements_d
+absorbed => absorbed_d
+cultivated_elements => cultivated_elements_d
+first_vow => first_vow_d
+first_group => first_group_d
+second_vow => second_vow_d
+second_group => second_group_d
+first_absorption => first_absorption_d
+common_group => common_group_d
+second_absorption => second_absorption_d
+DerivedFromOutflow => {ordinary_d}
+BelongsToBeing => {ordinary_d}
+DependsOn => {(ordinary_d,outflow_elements_d), (absorbed_d,cultivated_elements_d)}
+Appropriated => {outflow_elements_d}
+Cultivated => {absorbed_d}
+Shared => {cultivated_elements_d}
+Basis => {(first_vow_d,first_group_d), (second_vow_d,second_group_d), (first_absorption_d,common_group_d), (second_absorption_d,common_group_d)}
+```
 
 ## 9. Interpretive Note
 

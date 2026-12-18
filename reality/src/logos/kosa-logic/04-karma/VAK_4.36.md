@@ -99,6 +99,10 @@ Non-restraint is not a single harmful occurrence. It is the standing form of
 a harmful practical life. The Vaibhāṣika position assigns it universal
 being-scope and all karmapatha-limbs, but only one causal strength at a time.
 
+```text
+# tokens: saṃvaraḥ sarva-sattvebhyaḥ vibhāṣā tu aṅga-kāraṇaiḥ asaṃvaraḥ tu sarvebhyaḥ sarva-aṅgebhyaḥ na kāraṇaiḥ
+```
+
 ## 4. Grammar
 
 **Fixed and variable dimensions of restraint**
@@ -141,6 +145,32 @@ each limb it contains.
 fewer predicates undertaken
     does not entail
 fewer beings within those predicates
+```
+
+Keep beings, limbs and causes as separate dimensions. The negation restricts simultaneous strengths in the final instrumental. The verse model records the Vaibhāṣika position under dispute.
+
+```nltk-fcfg
+% start S
+# tokens: saṃvaraḥ sarva-sattvebhyaḥ vibhāṣā tu aṅga-kāraṇaiḥ asaṃvaraḥ tu sarvebhyaḥ sarva-aṅgebhyaḥ na kāraṇaiḥ
+S[SEM=<(?restraint & ?opposite)>] -> RESTRAINT[SEM=?restraint] OPPOSITE[SEM=?opposite]
+RESTRAINT[SEM=<(AllOf(?restraint,?beings) & VariesBy(?restraint,?limbs) & VariesBy(?restraint,?strengths))>] -> VOW[CASE=nom, NUM=sg, SEM=?restraint] BEINGS[CASE=abl, NUM=pl, SEM=?beings] VARIATION[CASE=nom, NUM=sg] BUT[FORM=particle] DIMENSIONS[CASE=ins, NUM=pl, SEM=?limbs, SECOND=?strengths]
+VOW[CASE=nom, NUM=sg, SEM=<restraint>] -> 'saṃvaraḥ'
+BEINGS[CASE=abl, NUM=pl, SEM=<beings>] -> 'sarva-sattvebhyaḥ'
+VARIATION[CASE=nom, NUM=sg] -> 'vibhāṣā'
+BUT[FORM=particle] -> 'tu'
+DIMENSIONS[CASE=ins, NUM=pl, SEM=<limbs>, SECOND=<strengths>] -> 'aṅga-kāraṇaiḥ'
+OPPOSITE[SEM=<(AllOf(?nonrestraint,?beings) & AllOf(?nonrestraint,?limbs) & -AllOf(?nonrestraint,?strengths))>] -> OPPOSITEKIND[CASE=nom, NUM=sg, SEM=?nonrestraint] BUT[FORM=particle] ALL[CASE=abl, NUM=pl, SEM=?beings] PARTS[CASE=abl, NUM=pl, SEM=?limbs] NEG[FORM=particle] CAUSES[CASE=ins, NUM=pl, SEM=?strengths]
+OPPOSITEKIND[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvaraḥ'
+BUT[FORM=particle] -> 'tu'
+ALL[CASE=abl, NUM=pl, SEM=<beings>] -> 'sarvebhyaḥ'
+PARTS[CASE=abl, NUM=pl, SEM=<limbs>] -> 'sarva-aṅgebhyaḥ'
+NEG[FORM=particle] -> 'na'
+CAUSES[CASE=ins, NUM=pl, SEM=<strengths>] -> 'kāraṇaiḥ'
+```
+
+```nltk-dep
+'saṃvaraḥ' -> 'sarva-sattvebhyaḥ' | 'vibhāṣā' | 'tu' | 'aṅga-kāraṇaiḥ' | 'asaṃvaraḥ'
+'asaṃvaraḥ' -> 'tu' | 'sarvebhyaḥ' | 'sarva-aṅgebhyaḥ' | 'na' | 'kāraṇaiḥ'
 ```
 
 ## 5. Translation
@@ -342,6 +372,45 @@ strength of later mind
 ```
 
 Later intensity does not retrospectively rewrite the acquired form.
+
+A slaughterer who would spare family tests the universal claim. The two schools differ over partial non-restraint. The Sautrāntika qualification about the eight fixed restraints remains in force.
+
+```nltk-sem
+restraint : AllOf(restraint,beings) & VariesBy(restraint,limbs) & VariesBy(restraint,strengths)
+opposite : AllOf(nonrestraint,beings) & AllOf(nonrestraint,limbs) & -AllOf(nonrestraint,strengths)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AllOf(restraint,beings) & VariesBy(restraint,limbs) & VariesBy(restraint,strengths)) & (AllOf(nonrestraint,beings) & AllOf(nonrestraint,limbs) & -AllOf(nonrestraint,strengths))
+
+# THEORY countercase
+# EXPECT countercase T
+IntendsHarm(example,sheep) & Spares(example,family)
+
+# THEORY one_school
+# EXPECT one_school F
+AllowsPartial(sautrantika,nonrestraint) & AllowsPartial(vaibhasika,nonrestraint)
+```
+
+```nltk-valuation
+restraint => restraint_d
+beings => beings_d
+limbs => limbs_d
+strengths => strengths_d
+nonrestraint => nonrestraint_d
+sautrantika => sautrantika_d
+example => example_d
+sheep => sheep_d
+family => family_d
+vaibhasika => vaibhasika_d
+AllOf => {(restraint_d,beings_d), (nonrestraint_d,beings_d), (nonrestraint_d,limbs_d)}
+VariesBy => {(restraint_d,limbs_d), (restraint_d,strengths_d)}
+AllowsPartial => {(sautrantika_d,nonrestraint_d)}
+IntendsHarm => {(example_d,sheep_d)}
+Spares => {(example_d,family_d)}
+```
 
 ## 9. Interpretive Note
 

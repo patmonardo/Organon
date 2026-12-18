@@ -38,6 +38,10 @@ The Bhāṣya asks for the intrinsic character of root-severance and answers
 state of severance, rather than merely describing the person as absent from
 the roots.
 
+```text
+# tokens: chinatti strī pumān dṛṣṭi-caritaḥ saḥ a-samanvayaḥ saṃdhiḥ kāṅkṣā-asti-dṛṣṭibhyām na iha ānantarya-kāriṇaḥ
+```
+
 ## 4. Grammar
 
 **Who severs the roots**
@@ -94,6 +98,37 @@ result.
 > not occur here in the present life.
 
 `Na iha` restricts time; it does not deny every future reconnection.
+
+Take *dṛṣṭi-caritaḥ* with both persons. *Saḥ* resumes severance. The instrumental
+dual gives two ways to reconnect. Keep *iha* inside the final negation.
+
+```nltk-fcfg
+% start S
+# tokens: chinatti strī pumān dṛṣṭi-caritaḥ saḥ a-samanvayaḥ saṃdhiḥ kāṅkṣā-asti-dṛṣṭibhyām na iha ānantarya-kāriṇaḥ
+S[SEM=<(?agent & ?loss & ?return & ?limit)>] -> AGENT[SEM=?agent] LOSS[SEM=?loss] RETURN[SEM=?return] LIMIT[SEM=?limit]
+AGENT[SEM=<(CanSever(?woman,?view_led) & CanSever(?man,?view_led))>] -> CUTS[FORM=finite] WOMAN[CASE=nom, NUM=sg, SEM=?woman] MAN[CASE=nom, NUM=sg, SEM=?man] DISPOSITION[CASE=nom, NUM=sg, SEM=?view_led]
+CUTS[FORM=finite] -> 'chinatti'
+WOMAN[CASE=nom, NUM=sg, SEM=<woman>] -> 'strī'
+MAN[CASE=nom, NUM=sg, SEM=<man>] -> 'pumān'
+DISPOSITION[CASE=nom, NUM=sg, SEM=<view_led>] -> 'dṛṣṭi-caritaḥ'
+LOSS[SEM=<(DefinedAs(?severance,?nonendowment))>] -> RESUME[CASE=nom, NUM=sg, SEM=?severance] STATUS[CASE=nom, NUM=sg, SEM=?nonendowment]
+RESUME[CASE=nom, NUM=sg, SEM=<severance>] -> 'saḥ'
+STATUS[CASE=nom, NUM=sg, SEM=<nonendowment>] -> 'a-samanvayaḥ'
+RETURN[SEM=<(Means(?reconnection,?doubt) & Means(?reconnection,?affirmation))>] -> RECONNECTION[CASE=nom, NUM=sg, SEM=?reconnection] MEANS[CASE=ins, NUM=dual, SEM=?doubt, SECOND=?affirmation]
+RECONNECTION[CASE=nom, NUM=sg, SEM=<reconnection>] -> 'saṃdhiḥ'
+MEANS[CASE=ins, NUM=dual, SEM=<doubt>, SECOND=<affirmation>] -> 'kāṅkṣā-asti-dṛṣṭibhyām'
+LIMIT[SEM=<(-Reconnects(?immediate_agent,?this_life))>] -> NEG[FORM=particle] HERE[FORM=adverb, SEM=?this_life] PERSON[CASE=gen, NUM=sg, SEM=?immediate_agent]
+NEG[FORM=particle] -> 'na'
+HERE[FORM=adverb, SEM=<this_life>] -> 'iha'
+PERSON[CASE=gen, NUM=sg, SEM=<immediate_agent>] -> 'ānantarya-kāriṇaḥ'
+```
+
+```nltk-dep
+'chinatti' -> 'strī' | 'pumān' | 'dṛṣṭi-caritaḥ' | 'a-samanvayaḥ' | 'saṃdhiḥ' | 'iha'
+'a-samanvayaḥ' -> 'saḥ'
+'saṃdhiḥ' -> 'kāṅkṣā-asti-dṛṣṭibhyām'
+'iha' -> 'na' | 'ānantarya-kāriṇaḥ'
+```
 
 ## 5. Translation
 
@@ -263,6 +298,48 @@ ordinary root-severer
 
 Corrected orientation does not automatically reverse all consequences already
 determined by completed action.
+
+Doubt can already reopen the question of karma. Separately, an exclusion in this
+life leaves room for the later reconnection described by the Bhāṣya.
+
+```nltk-sem
+agent : CanSever(woman,view_led) & CanSever(man,view_led)
+loss : DefinedAs(severance,nonendowment)
+return : Means(reconnection,doubt) & Means(reconnection,affirmation)
+limit : -Reconnects(immediate_agent,this_life)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CanSever(woman,view_led) & CanSever(man,view_led)) & (DefinedAs(severance,nonendowment)) & (Means(reconnection,doubt) & Means(reconnection,affirmation)) & (-Reconnects(immediate_agent,this_life))
+
+# THEORY later_return
+# EXPECT later_return T
+-Reconnects(immediate_agent,this_life) & Reconnects(immediate_agent,later)
+
+# THEORY permanent_loss
+# EXPECT permanent_loss F
+-exists x.Reconnects(immediate_agent,x)
+```
+
+```nltk-valuation
+woman => woman_d
+view_led => view_led_d
+man => man_d
+severance => severance_d
+nonendowment => nonendowment_d
+reconnection => reconnection_d
+doubt => doubt_d
+affirmation => affirmation_d
+immediate_agent => immediate_agent_d
+later => later_d
+this_life => this_life_d
+CanSever => {(woman_d,view_led_d), (man_d,view_led_d)}
+DefinedAs => {(severance_d,nonendowment_d)}
+Means => {(reconnection_d,doubt_d), (reconnection_d,affirmation_d)}
+Reconnects => {(immediate_agent_d,later_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -44,6 +44,10 @@ The Bhāṣya further divides different-level results into without-Influx and
 with-Influx cases. The final phrase begins the beyond-training row but carries
 its numerical predicate into VAK 4.92.
 
+```text
+# tokens: sva-bhūmi-dharmāḥ catvāri trīṇi dve vā anya-bhūmikāḥ śaikṣasya trīṇi śaikṣa-ādyāḥ aśaikṣasya tu karmaṇaḥ
+```
+
 ## 4. Grammar
 
 **Same-level result-dharmas**
@@ -102,6 +106,39 @@ aśaikṣasya tu karmaṇaḥ ...
 
 The syntactic unit is deliberately incomplete at the verse boundary. Its
 predicate and numerical distribution occur in VAK 4.92.
+
+*Vā* marks alternatives for another level. The Bhāṣya supplies the condition that
+decides between them. A new genitive opens the training table. Leave its last
+genitive waiting for IV.92.
+
+```nltk-fcfg
+% start S
+# tokens: sva-bhūmi-dharmāḥ catvāri trīṇi dve vā anya-bhūmikāḥ śaikṣasya trīṇi śaikṣa-ādyāḥ aśaikṣasya tu karmaṇaḥ
+S[SEM=<(?same & ?other & ?training & ?opening)>] -> SAME[SEM=?same] OTHER[SEM=?other] TRAINING[SEM=?training, BEYOND=?ref_beyond] OPENING[SEM=?opening, BEYOND=?ref_beyond]
+SAME[SEM=<(Count(level,?same,?four))>] -> OWN[CASE=nom, NUM=pl, SEM=?same] FOUR[CASE=nom, NUM=pl, SEM=?four]
+OWN[CASE=nom, NUM=pl, SEM=<same>] -> 'sva-bhūmi-dharmāḥ'
+FOUR[CASE=nom, NUM=pl, SEM=<four>] -> 'catvāri'
+OTHER[SEM=<(Count(level,?other_pure,?three) & Count(level,?other_influx,?two))>] -> THREE[CASE=nom, NUM=pl, SEM=?three] TWO[CASE=nom, NUM=dual, SEM=?two] OR[FORM=particle] DIFFERENT[CASE=nom, NUM=pl, SEM=?other_pure, SECOND=?other_influx]
+THREE[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+TWO[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+OR[FORM=particle] -> 'vā'
+DIFFERENT[CASE=nom, NUM=pl, SEM=<other_pure>, SECOND=<other_influx>] -> 'anya-bhūmikāḥ'
+TRAINING[SEM=<(Count(?trainee,?trainee,?three) & Count(?trainee,?beyond,?three) & Count(?trainee,?neither,?three))>, BEYOND=?beyond] -> SOURCE[CASE=gen, NUM=sg, SEM=?trainee] NUMBER[CASE=nom, NUM=pl, SEM=?three] TARGETS[CASE=nom, NUM=pl, SEM=?trainee, SECOND=?beyond, THIRD=?neither]
+SOURCE[CASE=gen, NUM=sg, SEM=<trainee>] -> 'śaikṣasya'
+NUMBER[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+TARGETS[CASE=nom, NUM=pl, SEM=<trainee>, SECOND=<beyond>, THIRD=<neither>] -> 'śaikṣa-ādyāḥ'
+OPENING[SEM=<(NextSource(?beyond))>, BEYOND=?beyond] -> NEXT[CASE=gen, NUM=sg, SEM=?beyond] TURN[FORM=particle] ACT[CASE=gen, NUM=sg]
+NEXT[CASE=gen, NUM=sg, SEM=<beyond>] -> 'aśaikṣasya'
+TURN[FORM=particle] -> 'tu'
+ACT[CASE=gen, NUM=sg] -> 'karmaṇaḥ'
+```
+
+```nltk-dep
+'catvāri' -> 'sva-bhūmi-dharmāḥ' | 'anya-bhūmikāḥ' | 'trīṇi' | 'karmaṇaḥ'
+'anya-bhūmikāḥ' -> 'trīṇi' | 'dve' | 'vā'
+'trīṇi' -> 'śaikṣasya' | 'śaikṣa-ādyāḥ'
+'karmaṇaḥ' -> 'aśaikṣasya' | 'tu'
+```
 
 ## 5. Translation
 
@@ -260,6 +297,50 @@ ResultRelations(BeyondTrainingAction, ...)
 
 Its completion belongs to VAK 4.92. Preserving this open edge is part of the
 canonical logical sequence.
+
+Three, three, three. Why keep three columns? The last substitutes disconnection
+for correspondence. Read the final genitive as a promise of another row.
+
+```nltk-sem
+same : Count(level,same,four)
+other : Count(level,other_pure,three) & Count(level,other_influx,two)
+training : Count(trainee,trainee,three) & Count(trainee,beyond,three) & Count(trainee,neither,three)
+opening : NextSource(beyond)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(level,same,four)) & (Count(level,other_pure,three) & Count(level,other_influx,two)) & (Count(trainee,trainee,three) & Count(trainee,beyond,three) & Count(trainee,neither,three)) & (NextSource(beyond))
+
+# THEORY last_column
+# EXPECT last_column T
+Corresponding(trainee,beyond) & -Corresponding(trainee,neither) & Disconnection(trainee,neither)
+
+# THEORY uniform_row
+# EXPECT uniform_row F
+all x.(Count(trainee,x,three) -> Corresponding(trainee,x))
+```
+
+```nltk-valuation
+beyond => beyond_d
+level => level_d
+same => same_d
+four => four_d
+other_pure => other_pure_d
+three => three_d
+other_influx => other_influx_d
+two => two_d
+trainee => trainee_d
+neither => neither_d
+NextSource => {beyond_d}
+Count => {(level_d,same_d,four_d), (level_d,other_pure_d,three_d), (level_d,other_influx_d,two_d), (trainee_d,trainee_d,three_d), (trainee_d,beyond_d,three_d), (trainee_d,neither_d,three_d)}
+Maturation => {(level_d,same_d)}
+Corresponding => {(level_d,same_d), (level_d,other_pure_d), (trainee_d,trainee_d), (trainee_d,beyond_d)}
+Activity => {(level_d,same_d), (level_d,other_pure_d), (level_d,other_influx_d), (trainee_d,trainee_d), (trainee_d,beyond_d), (trainee_d,neither_d)}
+Dominant => {(level_d,same_d), (level_d,other_pure_d), (level_d,other_influx_d), (trainee_d,trainee_d), (trainee_d,beyond_d), (trainee_d,neither_d)}
+Disconnection => {(trainee_d,neither_d)}
+```
 
 ## 9. Interpretive Note
 

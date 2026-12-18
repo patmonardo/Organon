@@ -38,9 +38,37 @@ The Bhāṣya resolves `saṃvarāsaṃvaretarā` as three classes: restraint,
 non-restraint, and that which is neither. It identifies the third class
 explicitly as neither `saṃvara` nor `asaṃvara`.
 
+```text
+# tokens: avijñaptiḥ tridhā jñeyā saṃvara-asaṃvara-itarā saṃvaraḥ prātimokṣa-ākhyaḥ dhyāna-jaḥ anāsravaḥ tathā
+```
+
 ## 4. Grammar
 
 The first pāda predicates `tridhā jñeyā` of `avijñaptiḥ`; the compound `saṃvarāsaṃvaretarā` completes that predicate. The second predicates three coordinated descriptions—`prātimokṣākhyaḥ`, `dhyānajaḥ`, and `anāsravaḥ`—of `saṃvaraḥ`.
+
+The subject of the second classification is one member of the first. Each compound opens one level of the division. Only *saṃvara* is carried down to the second level.
+
+```nltk-fcfg
+% start S
+# tokens: avijñaptiḥ tridhā jñeyā saṃvara-asaṃvara-itarā saṃvaraḥ prātimokṣa-ākhyaḥ dhyāna-jaḥ anāsravaḥ tathā
+S[SEM=<(?division & ?subdivision)>] -> DIVISION[SEM=?division] SUBDIVISION[SEM=?subdivision]
+DIVISION[SEM=<(Branch(?continuity,?restraint) & Branch(?continuity,?nonrestraint) & Branch(?continuity,?neither))>] -> WHOLE[CASE=nom, NUM=sg, SEM=?continuity] THREE[FORM=adverb] KNOWN[CASE=nom, NUM=sg] GROUP[CASE=nom, NUM=sg, SEM=?restraint, SECOND=?nonrestraint, THIRD=?neither]
+WHOLE[CASE=nom, NUM=sg, SEM=<continuity>] -> 'avijñaptiḥ'
+THREE[FORM=adverb] -> 'tridhā'
+KNOWN[CASE=nom, NUM=sg] -> 'jñeyā'
+GROUP[CASE=nom, NUM=sg, SEM=<restraint>, SECOND=<nonrestraint>, THIRD=<neither>] -> 'saṃvara-asaṃvara-itarā'
+SUBDIVISION[SEM=<(Branch(?restraint,?discipline) & Branch(?restraint,?meditative) & Branch(?restraint,?pure))>] -> PARENT[CASE=nom, NUM=sg, SEM=?restraint] DISCIPLINE[CASE=nom, NUM=sg, SEM=?discipline] MEDITATIVE[CASE=nom, NUM=sg, SEM=?meditative] PURE[CASE=nom, NUM=sg, SEM=?pure] ALSO[FORM=particle]
+PARENT[CASE=nom, NUM=sg, SEM=<restraint>] -> 'saṃvaraḥ'
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<discipline>] -> 'prātimokṣa-ākhyaḥ'
+MEDITATIVE[CASE=nom, NUM=sg, SEM=<meditative>] -> 'dhyāna-jaḥ'
+PURE[CASE=nom, NUM=sg, SEM=<pure>] -> 'anāsravaḥ'
+ALSO[FORM=particle] -> 'tathā'
+```
+
+```nltk-dep
+'jñeyā' -> 'avijñaptiḥ' | 'tridhā' | 'saṃvara-asaṃvara-itarā' | 'saṃvaraḥ'
+'saṃvaraḥ' -> 'prātimokṣa-ākhyaḥ' | 'dhyāna-jaḥ' | 'anāsravaḥ' | 'tathā'
+```
 
 ## 5. Translation
 
@@ -79,6 +107,38 @@ neither. Only the first of these is then divided again: prātimokṣa,
 meditation-born, and Pure restraint. The Bhāṣya defines restraint by its
 operative check on the spread of misconduct and assigns the three forms
 to Desire Realm, Form Realm, and Pure discipline, respectively.
+
+Branch records immediate membership. The two classifications can be joined through restraint. The middle class in the first division has no place among the three restraints.
+
+```nltk-sem
+division : Branch(continuity,restraint) & Branch(continuity,nonrestraint) & Branch(continuity,neither)
+subdivision : Branch(restraint,discipline) & Branch(restraint,meditative) & Branch(restraint,pure)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Branch(continuity,restraint) & Branch(continuity,nonrestraint) & Branch(continuity,neither)) & (Branch(restraint,discipline) & Branch(restraint,meditative) & Branch(restraint,pure))
+
+# THEORY through_restraint
+# EXPECT through_restraint T
+exists x.(Branch(continuity,x) & Branch(x,pure))
+
+# THEORY flatten
+# EXPECT flatten F
+Branch(continuity,restraint) & Branch(continuity,pure)
+```
+
+```nltk-valuation
+continuity => continuity_d
+restraint => restraint_d
+nonrestraint => nonrestraint_d
+neither => neither_d
+discipline => discipline_d
+meditative => meditative_d
+pure => pure_d
+Branch => {(continuity_d,restraint_d), (continuity_d,nonrestraint_d), (continuity_d,neither_d), (restraint_d,discipline_d), (restraint_d,meditative_d), (restraint_d,pure_d)}
+```
 
 ## 9. Interpretive Note
 

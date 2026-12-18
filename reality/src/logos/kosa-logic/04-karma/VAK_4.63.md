@@ -55,6 +55,10 @@ by seeing.
 The Bhāṣya identifies the remainder as Desire Realm karma to be abandoned by
 cultivation, `bhāvanāprahātavya`.
 
+```text
+# tokens: anye naraka-vedyam anya-kāma-vedyam dvayam viduḥ dṛk-dheyam kṛṣṇam anye anyat kṛṣṇa-śuklam tu kāma-jam
+```
+
 ## 4. Grammar
 
 **First alternative**
@@ -90,6 +94,37 @@ kṛṣṇa-śuklam [viduḥ]
 
 The repeated verb is understood. `Anyat` contrasts the cultivation-abandoned
 remainder with the seeing-abandoned class.
+
+The two occurrences of *anye* introduce distinct classifications. Resolve *dvayam*
+as black and mixed. Carry the Desire Realm restriction through the second
+classification.
+
+```nltk-fcfg
+% start S
+# tokens: anye naraka-vedyam anya-kāma-vedyam dvayam viduḥ dṛk-dheyam kṛṣṇam anye anyat kṛṣṇa-śuklam tu kāma-jam
+S[SEM=<(?destination & ?seeing & ?remainder)>] -> DESTINATION[SEM=?destination, BLACK=?ref_black, MIXED=?ref_mixed] SEEING[SEM=?seeing, BLACK=?ref_black, ABANDONMENT=?ref_abandonment] REMAINDER[SEM=?remainder, MIXED=?ref_mixed, ABANDONMENT=?ref_abandonment]
+DESTINATION[SEM=<(Class(?destination,?hell,?black) & Class(?destination,?elsewhere,?mixed))>, BLACK=?black, MIXED=?mixed] -> FIRST[CASE=nom, NUM=pl, SEM=?destination] HELL[CASE=acc, NUM=sg, SEM=?hell] ELSEWHERE[CASE=acc, NUM=sg, SEM=?elsewhere] PAIR[CASE=acc, NUM=sg, SEM=?black, SECOND=?mixed] HOLD[FORM=finite]
+FIRST[CASE=nom, NUM=pl, SEM=<destination>] -> 'anye'
+HELL[CASE=acc, NUM=sg, SEM=<hell>] -> 'naraka-vedyam'
+ELSEWHERE[CASE=acc, NUM=sg, SEM=<elsewhere>] -> 'anya-kāma-vedyam'
+PAIR[CASE=acc, NUM=sg, SEM=<black>, SECOND=<mixed>] -> 'dvayam'
+HOLD[FORM=finite] -> 'viduḥ'
+SEEING[SEM=<(Class(?abandonment,?by_seeing,?black))>, BLACK=?black, ABANDONMENT=?abandonment] -> ABANDONED[CASE=nom, NUM=sg, SEM=?by_seeing] DARK[CASE=nom, NUM=sg, SEM=?black] SECOND[CASE=nom, NUM=pl, SEM=?abandonment]
+ABANDONED[CASE=nom, NUM=sg, SEM=<by_seeing>] -> 'dṛk-dheyam'
+DARK[CASE=nom, NUM=sg, SEM=<black>] -> 'kṛṣṇam'
+SECOND[CASE=nom, NUM=pl, SEM=<abandonment>] -> 'anye'
+REMAINDER[SEM=<(Class(?abandonment,?remaining,?mixed))>, MIXED=?mixed, ABANDONMENT=?abandonment] -> OTHER[CASE=nom, NUM=sg, SEM=?remaining] BOTH[CASE=nom, NUM=sg, SEM=?mixed] TURN[FORM=particle] REALM[CASE=nom, NUM=sg]
+OTHER[CASE=nom, NUM=sg, SEM=<remaining>] -> 'anyat'
+BOTH[CASE=nom, NUM=sg, SEM=<mixed>] -> 'kṛṣṇa-śuklam'
+TURN[FORM=particle] -> 'tu'
+REALM[CASE=nom, NUM=sg] -> 'kāma-jam'
+```
+
+```nltk-dep
+'viduḥ' -> 'anye' | 'naraka-vedyam' | 'anya-kāma-vedyam' | 'dvayam' | 'kṛṣṇam' | 'kṛṣṇa-śuklam'
+'kṛṣṇam' -> 'dṛk-dheyam' | 'anye'
+'kṛṣṇa-śuklam' -> 'anyat' | 'tu' | 'kāma-jam'
+```
 
 ## 5. Translation
 
@@ -207,6 +242,41 @@ Path-based classification
 ```
 
 The same karma-field can be discriminated through either relation.
+
+Ask which teachers use the destination of maturation and which use the manner of
+abandonment. The same color names occur under both criteria.
+
+```nltk-sem
+destination : Class(destination,hell,black) & Class(destination,elsewhere,mixed)
+seeing : Class(abandonment,by_seeing,black)
+remainder : Class(abandonment,remaining,mixed)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Class(destination,hell,black) & Class(destination,elsewhere,mixed)) & (Class(abandonment,by_seeing,black)) & (Class(abandonment,remaining,mixed))
+
+# THEORY same_label
+# EXPECT same_label T
+exists x.(Class(destination,hell,x) & Class(abandonment,by_seeing,x))
+
+# THEORY one_criterion
+# EXPECT one_criterion F
+exists x.(Class(x,hell,black) & Class(x,by_seeing,black))
+```
+
+```nltk-valuation
+destination => destination_d
+hell => hell_d
+black => black_d
+elsewhere => elsewhere_d
+mixed => mixed_d
+abandonment => abandonment_d
+by_seeing => by_seeing_d
+remaining => remaining_d
+Class => {(destination_d,hell_d,black_d), (destination_d,elsewhere_d,mixed_d), (abandonment_d,by_seeing_d,black_d), (abandonment_d,remaining_d,mixed_d)}
+```
 
 ## 9. Interpretive Note
 

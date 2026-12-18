@@ -74,6 +74,10 @@ The restriction concerns adornment productive of vanity or intoxication.
 Habitual adornment is expressly excepted by the Bhāṣya because it does not
 strongly generate `mada`.
 
+```text
+# tokens: kālyam grāhyaḥ anyataḥ nīcaiḥ sthitena ukta-anuvāditā upavāsaḥ samagra-aṅgaḥ nirbhūṣeṇa ā-niśā-kṣayāt
+```
+
 ## 4. Grammar
 
 **Main obligation**
@@ -134,6 +138,31 @@ samagra-aṅgaḥ
 ā-niśā-kṣayāt
     through the end of the night
     until the following sunrise
+```
+
+The gerundive governs reception. The source of reception is expressed by *anyataḥ*, while the instrumentals specify the recipient. The final limit extends through the night.
+
+```nltk-fcfg
+% start S
+# tokens: kālyam grāhyaḥ anyataḥ nīcaiḥ sthitena ukta-anuvāditā upavāsaḥ samagra-aṅgaḥ nirbhūṣeṇa ā-niśā-kṣayāt
+S[SEM=<(?reception & ?observance)>] -> RECEPTION[SEM=?reception] OBSERVANCE[SEM=?observance]
+RECEPTION[SEM=<(OrdinaryTime(observance,?sunrise) & ReceivedFrom(observance,?another) & Lower(recipient) & RepeatsAfter(recipient,giver))>] -> TIME[FORM=adverb, SEM=?sunrise] RECEIVED[CASE=nom, NUM=sg] FROM[FORM=adverb, SEM=?another] LOWER[FORM=adverb] POSITION[CASE=ins, NUM=sg] REPEAT[CASE=nom, NUM=sg]
+TIME[FORM=adverb, SEM=<sunrise>] -> 'kālyam'
+RECEIVED[CASE=nom, NUM=sg] -> 'grāhyaḥ'
+FROM[FORM=adverb, SEM=<another>] -> 'anyataḥ'
+LOWER[FORM=adverb] -> 'nīcaiḥ'
+POSITION[CASE=ins, NUM=sg] -> 'sthitena'
+REPEAT[CASE=nom, NUM=sg] -> 'ukta-anuvāditā'
+OBSERVANCE[SEM=<(Complete(?observance) & Unadorned(?recipient) & Until(?observance,?night_end))>] -> SUBJECT[CASE=nom, NUM=sg, SEM=?observance] COMPLETE[CASE=nom, NUM=sg] UNADORNED[CASE=ins, NUM=sg, SEM=?recipient] END[CASE=abl, NUM=sg, SEM=?night_end]
+SUBJECT[CASE=nom, NUM=sg, SEM=<observance>] -> 'upavāsaḥ'
+COMPLETE[CASE=nom, NUM=sg] -> 'samagra-aṅgaḥ'
+UNADORNED[CASE=ins, NUM=sg, SEM=<recipient>] -> 'nirbhūṣeṇa'
+END[CASE=abl, NUM=sg, SEM=<night_end>] -> 'ā-niśā-kṣayāt'
+```
+
+```nltk-dep
+'grāhyaḥ' -> 'kālyam' | 'anyataḥ' | 'nīcaiḥ' | 'sthitena' | 'ukta-anuvāditā' | 'upavāsaḥ'
+'upavāsaḥ' -> 'samagra-aṅgaḥ' | 'nirbhūṣeṇa' | 'ā-niśā-kṣayāt'
 ```
 
 ## 5. Translation
@@ -301,6 +330,48 @@ eight limbs
 
 Removing a limb changes the acquired form rather than merely reducing its
 quantity.
+
+The prose supplies sunrise as the regular time and allows a prior undertaking to qualify it. Repetition after the giver establishes the order of reception.
+
+```nltk-sem
+reception : OrdinaryTime(observance,sunrise) & ReceivedFrom(observance,another) & Lower(recipient) & RepeatsAfter(recipient,giver)
+observance : Complete(observance) & Unadorned(recipient) & Until(observance,night_end)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(OrdinaryTime(observance,sunrise) & ReceivedFrom(observance,another) & Lower(recipient) & RepeatsAfter(recipient,giver)) & (Complete(observance) & Unadorned(recipient) & Until(observance,night_end))
+
+# THEORY prior_undertaking
+# EXPECT prior_undertaking T
+AllowsAfterMeal(prior_undertaking) & AcceptedOrder(after)
+
+# THEORY simultaneous
+# EXPECT simultaneous F
+AcceptedOrder(after) & AcceptedOrder(simultaneous)
+```
+
+```nltk-valuation
+observance => observance_d
+sunrise => sunrise_d
+another => another_d
+recipient => recipient_d
+giver => giver_d
+night_end => night_end_d
+prior_undertaking => prior_undertaking_d
+after => after_d
+simultaneous => simultaneous_d
+OrdinaryTime => {(observance_d,sunrise_d)}
+ReceivedFrom => {(observance_d,another_d)}
+Lower => {recipient_d}
+RepeatsAfter => {(recipient_d,giver_d)}
+Complete => {observance_d}
+Unadorned => {recipient_d}
+Until => {(observance_d,night_end_d)}
+AllowsAfterMeal => {prior_undertaking_d}
+AcceptedOrder => {after_d}
+```
 
 ## 9. Interpretive Note
 

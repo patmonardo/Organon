@@ -90,6 +90,10 @@ established as a training rule.
 protection. A person who becomes intoxicated may leave the remaining limbs
 unguarded.
 
+```text
+# tokens: mṛṣā-vāda-prasaṅgāt ca sarva-śikṣā-vyatikrame pratikṣepaṇa-sāvadyāt madyāt eva anya-guptaye
+```
+
 ## 4. Grammar
 
 **Additional reason for selecting false speech**
@@ -132,6 +136,28 @@ dative `anyaguptaye` states the purpose of selecting the intoxicant precept.
 The argument must not be joined to the first half as though false speech were
 the thing classified as blameworthy by prohibition. The Bhāṣya explicitly
 changes questions before introducing intoxicants.
+
+Read the locative as the occasion for a possible further fault. The second ablative singles out drink among prohibited things. The dative gives the end served by abstention.
+
+```nltk-fcfg
+% start S
+# tokens: mṛṣā-vāda-prasaṅgāt ca sarva-śikṣā-vyatikrame pratikṣepaṇa-sāvadyāt madyāt eva anya-guptaye
+S[SEM=<(?speech & ?protection)>] -> SPEECH[SEM=?speech] PROTECTION[SEM=?protection]
+SPEECH[SEM=<(MayPrompt(?transgression,?false_speech))>] -> OCCASION[CASE=abl, NUM=sg, SEM=?false_speech] AND[FORM=particle] BREACH[CASE=loc, NUM=sg, SEM=?transgression]
+OCCASION[CASE=abl, NUM=sg, SEM=<false_speech>] -> 'mṛṣā-vāda-prasaṅgāt'
+AND[FORM=particle] -> 'ca'
+BREACH[CASE=loc, NUM=sg, SEM=<transgression>] -> 'sarva-śikṣā-vyatikrame'
+PROTECTION[SEM=<(SelectedFromProhibitions(?drink) & AbstentionGuards(?drink,?other_rules))>] -> PROHIBITED[CASE=abl, NUM=sg] DRINK[CASE=abl, NUM=sg, SEM=?drink] ONLY[FORM=particle] PURPOSE[CASE=dat, NUM=sg, SEM=?other_rules]
+PROHIBITED[CASE=abl, NUM=sg] -> 'pratikṣepaṇa-sāvadyāt'
+DRINK[CASE=abl, NUM=sg, SEM=<drink>] -> 'madyāt'
+ONLY[FORM=particle] -> 'eva'
+PURPOSE[CASE=dat, NUM=sg, SEM=<other_rules>] -> 'anya-guptaye'
+```
+
+```nltk-dep
+'mṛṣā-vāda-prasaṅgāt' -> 'ca' | 'sarva-śikṣā-vyatikrame' | 'madyāt'
+'madyāt' -> 'pratikṣepaṇa-sāvadyāt' | 'eva' | 'anya-guptaye'
+```
 
 ## 5. Translation
 
@@ -310,6 +336,41 @@ The medicinal counterexample does not make quantity alone the entire moral
 principle. Its logical function is narrower: it shows a conceivable instance
 of drinking that lacks both intoxication and a defiled intention, thereby
 challenging an unrestricted natural-fault classification.
+
+The Bhāṣya asks about concealing a transgression. The argument for including a rule against false speech needs the possibility of lying. An admitted fault gives a contrasting model case.
+
+```nltk-sem
+speech : MayPrompt(transgression,false_speech)
+protection : SelectedFromProhibitions(drink) & AbstentionGuards(drink,other_rules)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MayPrompt(transgression,false_speech)) & (SelectedFromProhibitions(drink) & AbstentionGuards(drink,other_rules))
+
+# THEORY possible_concealment
+# EXPECT possible_concealment T
+exists x.(Breach(x) & Lies(x))
+
+# THEORY inevitable_concealment
+# EXPECT inevitable_concealment F
+all x.(Breach(x) -> Lies(x))
+```
+
+```nltk-valuation
+transgression => transgression_d
+false_speech => false_speech_d
+drink => drink_d
+other_rules => other_rules_d
+admitted => admitted_d
+concealed => concealed_d
+MayPrompt => {(transgression_d,false_speech_d)}
+SelectedFromProhibitions => {drink_d}
+AbstentionGuards => {(drink_d,other_rules_d)}
+Breach => {admitted_d, concealed_d}
+Lies => {concealed_d}
+```
 
 ## 9. Interpretive Note
 

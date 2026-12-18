@@ -46,6 +46,10 @@ The Bhāṣya explicitly states that the non-mistake condition also governs the
 definition of taking what is not given. The compact verse voices it in the
 first half; the commentary extends its syntactic force into the second.
 
+```text
+# tokens: prāṇa-atipātaḥ saṃcintya parasya a-bhrānti-māraṇam adatta-ādānam anya-sva-svīkriyā bala-cauryataḥ
+```
+
 ## 4. Grammar
 
 **Definition of destruction of life**
@@ -79,6 +83,31 @@ anya-svasya
 `Bala-cauryataḥ` gives alternative modes of taking. `Svīkriyā`, rather than
 mere movement of an item, supplies the defining act of making another's
 possession one's own.
+
+The absolutive supplies deliberation. The genitive identifies another being.
+Carry the absence of error from killing into taking by sharing the same
+`RECOGNITION` feature. In the first case the intended being matters. In the
+second it is the intended possession.
+
+```nltk-fcfg
+% start S
+# tokens: prāṇa-atipātaḥ saṃcintya parasya a-bhrānti-māraṇam adatta-ādānam anya-sva-svīkriyā bala-cauryataḥ
+S[SEM=<(?killing & ?taking)>] -> KILLING[SEM=?killing, RECOGNITION=?condition] TAKING[SEM=?taking, RECOGNITION=?condition]
+KILLING[SEM=<(Requires(?killing,?intention) & Requires(?killing,?another) & Requires(?killing,?unmistaken))>, RECOGNITION=?unmistaken] -> COURSE[CASE=nom, NUM=sg, SEM=?killing] DELIBERATE[FORM=absolutive, SEM=?intention] OTHER[CASE=gen, NUM=sg, SEM=?another] DEATH[CASE=nom, NUM=sg, SEM=?unmistaken]
+COURSE[CASE=nom, NUM=sg, SEM=<killing>] -> 'prāṇa-atipātaḥ'
+DELIBERATE[FORM=absolutive, SEM=<intention>] -> 'saṃcintya'
+OTHER[CASE=gen, NUM=sg, SEM=<another>] -> 'parasya'
+DEATH[CASE=nom, NUM=sg, SEM=<unmistaken>] -> 'a-bhrānti-māraṇam'
+TAKING[SEM=<(Appropriates(?theft,?another_property) & Means(?theft,?force) & Means(?theft,?stealth) & Requires(?theft,?unmistaken))>, RECOGNITION=?unmistaken] -> THEFT[CASE=nom, NUM=sg, SEM=?theft] APPROPRIATION[CASE=nom, NUM=sg, SEM=?another_property] MEANS[FORM=adverb, SEM=?force, SECOND=?stealth]
+THEFT[CASE=nom, NUM=sg, SEM=<theft>] -> 'adatta-ādānam'
+APPROPRIATION[CASE=nom, NUM=sg, SEM=<another_property>] -> 'anya-sva-svīkriyā'
+MEANS[FORM=adverb, SEM=<force>, SECOND=<stealth>] -> 'bala-cauryataḥ'
+```
+
+```nltk-dep
+'a-bhrānti-māraṇam' -> 'prāṇa-atipātaḥ' | 'saṃcintya' | 'parasya' | 'anya-sva-svīkriyā'
+'anya-sva-svīkriyā' -> 'adatta-ādānam' | 'bala-cauryataḥ'
+```
 
 ## 5. Translation
 
@@ -229,6 +258,49 @@ moving an item
 
 making another's ungiven possession one's own
     = defining relational transformation
+```
+
+For the definite target in the opening example, let one name recur in both
+relations. The case of a resolve directed at whoever it may be needs separate
+treatment.
+
+```nltk-sem
+killing : Requires(killing,intention) & Requires(killing,another) & Requires(killing,unmistaken)
+taking : Appropriates(theft,another_property) & Means(theft,force) & Means(theft,stealth) & Requires(theft,unmistaken)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Requires(killing,intention) & Requires(killing,another) & Requires(killing,unmistaken)) & (Appropriates(theft,another_property) & Means(theft,force) & Means(theft,stealth) & Requires(theft,unmistaken))
+
+# THEORY same_target
+# EXPECT same_target T
+exists x.(Intends(first_case,x) & Kills(first_case,x))
+
+# THEORY wrong_target
+# EXPECT wrong_target F
+exists x.(Intends(error,x) & Kills(error,x))
+```
+
+```nltk-valuation
+killing => killing_d
+intention => intention_d
+another => another_d
+unmistaken => unmistaken_d
+theft => theft_d
+another_property => another_property_d
+force => force_d
+stealth => stealth_d
+first_case => first_case_d
+target => target_d
+error => error_d
+other => other_d
+Requires => {(killing_d,intention_d), (killing_d,another_d), (killing_d,unmistaken_d), (theft_d,unmistaken_d)}
+Appropriates => {(theft_d,another_property_d)}
+Means => {(theft_d,force_d), (theft_d,stealth_d)}
+Intends => {(first_case_d,target_d), (error_d,target_d)}
+Kills => {(first_case_d,target_d), (error_d,other_d)}
 ```
 
 ## 9. Interpretive Note

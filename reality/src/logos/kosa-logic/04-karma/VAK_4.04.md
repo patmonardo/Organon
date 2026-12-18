@@ -17,8 +17,9 @@ kṣaṇād ūrdhvam avijñaptiḥ kāmāptātītabhūtajā // 4.4 //
 The first pāda is a compressed Vaibhāṣika proof-dossier for the real existence
 of `avijñapti`. It invokes scriptural classifications of Form, the continuing
 increase of merit, the completion of an action-path by one not personally
-performing the final deed, and further related grounds. The Bhāṣya then answers
-this dossier at length from Sautrāntika and Yogācāra positions.
+performing the final deed, and further related grounds. The Bhāṣya gives the Sautrāntika
+reply, which cites meditation practitioners (*yogācārāḥ*) on Form born
+from concentration. The term alone leaves their school affiliation open.
 
 The second pāda turns from proof to material genealogy. It specifies how
 desire realm `avijñapti` is generated after its first moment.
@@ -65,6 +66,15 @@ atīta-mahābhūta-jā
     generated from past Great Elements
 ```
 
+The grammar follows the running Bhāṣya at [196|08], which has
+`vṛddhyakurvat` where the separate kārikā file has `vṛddhayakurvat`.
+The [prose on increase](VAK_4.04_bhasya.md#L52-L58) supplies *vṛddhi*.
+The chart expands this juncture to *vṛddhi-akurvat* inside the compound.
+
+```text
+# tokens: trividha-amala-rūpa-ukti-vṛddhi-akurvat-patha-ādibhiḥ kṣaṇāt ūrdhvam avijñaptiḥ kāma-āpta-atīta-bhūta-jā
+```
+
 ## 4. Grammar
 
 The first pāda is a compressed compound governed by the instrumental plural
@@ -73,6 +83,26 @@ the completed action-path, and further reasons. It does not print separate
 `-uktyā` or `-vṛddhyā` endings. The second is a nominal predication:
 `avijñaptiḥ` is qualified by `kāmāptā` and `atītabhūtajā`, with
 `kṣaṇād ūrdhvam` marking the temporal frame.
+
+The instrumental plural ends a single proof list. Its grounds support a reported thesis. The second half restricts its material account to the Desire Realm after the initial moment.
+
+```nltk-fcfg
+% start S
+# tokens: trividha-amala-rūpa-ukti-vṛddhi-akurvat-patha-ādibhiḥ kṣaṇāt ūrdhvam avijñaptiḥ kāma-āpta-atīta-bhūta-jā
+S[SEM=<(?proofs & ?basis)>] -> PROOFS[SEM=?proofs] BASIS[SEM=?basis]
+PROOFS[SEM=<(Cites(vaibhasika,?three_forms) & Cites(vaibhasika,?pure_form) & Cites(vaibhasika,?increase) & Cites(vaibhasika,?commission) & Posits(vaibhasika,distinct_form))>] -> GROUNDS[CASE=ins, NUM=pl, SEM=?three_forms, SECOND=?pure_form, THIRD=?increase, FOURTH=?commission]
+GROUNDS[CASE=ins, NUM=pl, SEM=<three_forms>, SECOND=<pure_form>, THIRD=<increase>, FOURTH=<commission>] -> 'trividha-amala-rūpa-ukti-vṛddhi-akurvat-patha-ādibhiḥ'
+BASIS[SEM=<(InitiatedBy(?desire_continuity,?after_first,?past_elements))>] -> MOMENT[CASE=abl, NUM=sg] AFTER[FORM=adverb, SEM=?after_first] CONTINUITY[CASE=nom, NUM=sg, SEM=?desire_continuity] ORIGIN[CASE=nom, NUM=sg, SEM=?past_elements]
+MOMENT[CASE=abl, NUM=sg] -> 'kṣaṇāt'
+AFTER[FORM=adverb, SEM=<after_first>] -> 'ūrdhvam'
+CONTINUITY[CASE=nom, NUM=sg, SEM=<desire_continuity>] -> 'avijñaptiḥ'
+ORIGIN[CASE=nom, NUM=sg, SEM=<past_elements>] -> 'kāma-āpta-atīta-bhūta-jā'
+```
+
+```nltk-dep
+'kāma-āpta-atīta-bhūta-jā' -> 'kṣaṇāt' | 'ūrdhvam' | 'avijñaptiḥ'
+'trividha-amala-rūpa-ukti-vṛddhi-akurvat-patha-ādibhiḥ' -> 'kāma-āpta-atīta-bhūta-jā'
+```
 
 ## 5. Translation
 
@@ -138,6 +168,60 @@ producing basis and present sustaining support perform different functions.
 ## 8. Logical Determination
 
 An instrumental series names the stated grounds; the second pāda predicates Desire Realm and past-Great-Element origin of non-disclosing continuity beyond the moment.
+
+The donor and the instigator raise a common question about delayed efficacy. The schools disagree about a distinct Form dharma. The final Vaibhāṣika account also distinguishes an initiating Basis from a sustaining one.
+
+```nltk-sem
+proofs : Cites(vaibhasika,three_forms) & Cites(vaibhasika,pure_form) & Cites(vaibhasika,increase) & Cites(vaibhasika,commission) & Posits(vaibhasika,distinct_form)
+basis : InitiatedBy(desire_continuity,after_first,past_elements)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Cites(vaibhasika,three_forms) & Cites(vaibhasika,pure_form) & Cites(vaibhasika,increase) & Cites(vaibhasika,commission) & Posits(vaibhasika,distinct_form)) & (InitiatedBy(desire_continuity,after_first,past_elements))
+
+# THEORY two_accounts
+# EXPECT two_accounts T
+Posits(vaibhasika,distinct_form) & Posits(sautrantika,changed_continuum)
+
+# THEORY efficacy_requires_separate_form
+# EXPECT efficacy_requires_separate_form F
+all x.(Accepts(x,efficacy) -> Posits(x,distinct_form))
+
+# THEORY belief_completes_deed
+# EXPECT belief_completes_deed F
+all x.(Believed(x) -> Completed(x))
+
+# THEORY sustaining_basis
+# EXPECT sustaining_basis T
+SustainedBy(desire_continuity,present_elements) & -SustainedBy(desire_continuity,past_elements)
+```
+
+```nltk-valuation
+vaibhasika => vaibhasika_d
+three_forms => three_forms_d
+pure_form => pure_form_d
+increase => increase_d
+commission => commission_d
+desire_continuity => desire_continuity_d
+after_first => after_first_d
+past_elements => past_elements_d
+present_elements => present_elements_d
+efficacy => efficacy_d
+sautrantika => sautrantika_d
+distinct_form => distinct_form_d
+changed_continuum => changed_continuum_d
+commissioned_deed => commissioned_deed_d
+mistaken_case => mistaken_case_d
+Cites => {(vaibhasika_d,three_forms_d), (vaibhasika_d,pure_form_d), (vaibhasika_d,increase_d), (vaibhasika_d,commission_d)}
+InitiatedBy => {(desire_continuity_d,after_first_d,past_elements_d)}
+SustainedBy => {(desire_continuity_d,present_elements_d)}
+Accepts => {(vaibhasika_d,efficacy_d), (sautrantika_d,efficacy_d)}
+Posits => {(vaibhasika_d,distinct_form_d), (sautrantika_d,changed_continuum_d)}
+Completed => {commissioned_deed_d}
+Believed => {mistaken_case_d,commissioned_deed_d}
+```
 
 ## 9. Interpretive Note
 

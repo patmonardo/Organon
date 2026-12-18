@@ -75,6 +75,10 @@ Here `citta` is rendered “Consciousness.” The predicate is technical: the
 restraint occurs and ceases in dependence upon the corresponding
 Consciousness.
 
+```text
+# tokens: prātimokṣa-anvitāḥ aṣṭau dhyāna-jena tad-anvitaḥ anāsraveṇa ārya-sattvāḥ antyau citta-anuvartinau
+```
+
 ## 4. Grammar
 
 The verse consists of three bearer–restraint constructions followed by a
@@ -135,6 +139,33 @@ Both words are nominative dual. `Antyau`, “the latter two,” refers to:
 2. Pure restraint.
 
 They—not prātimokṣa restraint—are predicated as following Consciousness.
+
+Three possession clauses precede *antyau*. This dual selects the last two restraints, distinct from the eight classes named in the first clause.
+
+```nltk-fcfg
+% start S
+# tokens: prātimokṣa-anvitāḥ aṣṭau dhyāna-jena tad-anvitaḥ anāsraveṇa ārya-sattvāḥ antyau citta-anuvartinau
+S[SEM=<(?classes & ?meditation & ?noble & ?follow)>] -> CLASSES[SEM=?classes] MEDITATION[SEM=?meditation] NOBLE[SEM=?noble] FOLLOW[SEM=?follow]
+CLASSES[SEM=<(Possess(?eight_classes,?discipline))>] -> ENDOWED[CASE=nom, NUM=pl, SEM=?discipline] EIGHT[CASE=nom, NUM=pl, SEM=?eight_classes]
+ENDOWED[CASE=nom, NUM=pl, SEM=<discipline>] -> 'prātimokṣa-anvitāḥ'
+EIGHT[CASE=nom, NUM=pl, SEM=<eight_classes>] -> 'aṣṭau'
+MEDITATION[SEM=<(Possess(?meditator,?meditative))>] -> BORN[CASE=ins, NUM=sg, SEM=?meditative] HOLDER[CASE=nom, NUM=sg, SEM=?meditator]
+BORN[CASE=ins, NUM=sg, SEM=<meditative>] -> 'dhyāna-jena'
+HOLDER[CASE=nom, NUM=sg, SEM=<meditator>] -> 'tad-anvitaḥ'
+NOBLE[SEM=<(Possess(?nobles,?pure))>] -> PURE[CASE=ins, NUM=sg, SEM=?pure] NOBLES[CASE=nom, NUM=pl, SEM=?nobles]
+PURE[CASE=ins, NUM=sg, SEM=<pure>] -> 'anāsraveṇa'
+NOBLES[CASE=nom, NUM=pl, SEM=<nobles>] -> 'ārya-sattvāḥ'
+FOLLOW[SEM=<(FollowsMind(?meditative) & FollowsMind(?pure))>] -> LAST[CASE=nom, NUM=dual, SEM=?meditative, SECOND=?pure] FOLLOWING[CASE=nom, NUM=dual]
+LAST[CASE=nom, NUM=dual, SEM=<meditative>, SECOND=<pure>] -> 'antyau'
+FOLLOWING[CASE=nom, NUM=dual] -> 'citta-anuvartinau'
+```
+
+```nltk-dep
+'prātimokṣa-anvitāḥ' -> 'aṣṭau' | 'tad-anvitaḥ' | 'ārya-sattvāḥ' | 'citta-anuvartinau'
+'tad-anvitaḥ' -> 'dhyāna-jena'
+'ārya-sattvāḥ' -> 'anāsraveṇa'
+'citta-anuvartinau' -> 'antyau'
+```
 
 ## 5. Translation
 
@@ -294,6 +325,41 @@ restraint tending toward complete release from evil
 
 The practical determination is therefore not exhausted by the visible deed.
 Its end belongs to what kind of restraint it is.
+
+Prātimokṣa restraint may continue when Consciousness changes or is absent. The counterexample fixes the scope of the last dual.
+
+```nltk-sem
+classes : Possess(eight_classes,discipline)
+meditation : Possess(meditator,meditative)
+noble : Possess(nobles,pure)
+follow : FollowsMind(meditative) & FollowsMind(pure)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Possess(eight_classes,discipline)) & (Possess(meditator,meditative)) & (Possess(nobles,pure)) & (FollowsMind(meditative) & FollowsMind(pure))
+
+# THEORY exception
+# EXPECT exception T
+ContinuesWithoutMind(discipline) & -FollowsMind(discipline)
+
+# THEORY all_follow
+# EXPECT all_follow F
+all x.all y.(Possess(x,y) -> FollowsMind(y))
+```
+
+```nltk-valuation
+eight_classes => eight_classes_d
+discipline => discipline_d
+meditator => meditator_d
+meditative => meditative_d
+nobles => nobles_d
+pure => pure_d
+Possess => {(eight_classes_d,discipline_d), (meditator_d,meditative_d), (nobles_d,pure_d)}
+FollowsMind => {meditative_d, pure_d}
+ContinuesWithoutMind => {discipline_d}
+```
 
 ## 9. Interpretive Note
 

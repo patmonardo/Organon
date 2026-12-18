@@ -92,6 +92,10 @@ commission of one unwholesome act.
 The passing of the night applies specifically to upavāsa restraint. It is the
 completion of the duration established by the one-day-and-night undertaking.
 
+```text
+# tokens: prātimokṣa-damaḥ tyāgaḥ śikṣā-nikṣepaṇāt cyuteḥ ubhaya-vyañjana-utpatteḥ mūla-cchedāt niśā-atyayāt
+```
+
 ## 4. Grammar
 
 **Main predication**
@@ -148,6 +152,27 @@ niśātyaya
 
 The surface event and the ground through which it terminates restraint must
 remain distinct.
+
+Four ablatives give general grounds of relinquishment. The fifth applies to the day-and-night observance alone. The commentary specifies the scope of the exception.
+
+```nltk-fcfg
+% start S
+# tokens: prātimokṣa-damaḥ tyāgaḥ śikṣā-nikṣepaṇāt cyuteḥ ubhaya-vyañjana-utpatteḥ mūla-cchedāt niśā-atyayāt
+S[SEM=<(?general & ?extra)>] -> GENERAL[SEM=?general] EXTRA[SEM=?extra]
+GENERAL[SEM=<(LossGround(?discipline,?repudiation) & LossGround(?discipline,?death) & LossGround(?discipline,?dual_marks) & LossGround(?discipline,?severance))>] -> DISCIPLINE[CASE=nom, NUM=sg, SEM=?discipline] LOSS[CASE=nom, NUM=sg] RENUNCIATION[CASE=abl, NUM=sg, SEM=?repudiation] DEATH[CASE=abl, NUM=sg, SEM=?death] CHANGE[CASE=abl, NUM=sg, SEM=?dual_marks] SEVERANCE[CASE=abl, NUM=sg, SEM=?severance]
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<discipline>] -> 'prātimokṣa-damaḥ'
+LOSS[CASE=nom, NUM=sg] -> 'tyāgaḥ'
+RENUNCIATION[CASE=abl, NUM=sg, SEM=<repudiation>] -> 'śikṣā-nikṣepaṇāt'
+DEATH[CASE=abl, NUM=sg, SEM=<death>] -> 'cyuteḥ'
+CHANGE[CASE=abl, NUM=sg, SEM=<dual_marks>] -> 'ubhaya-vyañjana-utpatteḥ'
+SEVERANCE[CASE=abl, NUM=sg, SEM=<severance>] -> 'mūla-cchedāt'
+EXTRA[SEM=<(AdditionalGround(observance,?night_end))>] -> END[CASE=abl, NUM=sg, SEM=?night_end]
+END[CASE=abl, NUM=sg, SEM=<night_end>] -> 'niśā-atyayāt'
+```
+
+```nltk-dep
+'tyāgaḥ' -> 'prātimokṣa-damaḥ' | 'śikṣā-nikṣepaṇāt' | 'cyuteḥ' | 'ubhaya-vyañjana-utpatteḥ' | 'mūla-cchedāt' | 'niśā-atyayāt'
+```
 
 ## 5. Translation
 
@@ -327,6 +352,43 @@ any transgression
 
 Whether a grave offense has that effect is a contested determination reserved
 for VAK 4.39.
+
+In the received disciplinary account repudiation requires intention and an understanding hearer. The expiry of a temporary undertaking tests the limit of the additional ground.
+
+```nltk-sem
+general : LossGround(discipline,repudiation) & LossGround(discipline,death) & LossGround(discipline,dual_marks) & LossGround(discipline,severance)
+extra : AdditionalGround(observance,night_end)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LossGround(discipline,repudiation) & LossGround(discipline,death) & LossGround(discipline,dual_marks) & LossGround(discipline,severance)) & (AdditionalGround(observance,night_end))
+
+# THEORY repudiation
+# EXPECT repudiation T
+Requires(repudiation,intention) & Requires(repudiation,understanding_hearer)
+
+# THEORY night_ends_every_vow
+# EXPECT night_ends_every_vow F
+AdditionalGround(observance,night_end) & AdditionalGround(lifetime,night_end)
+```
+
+```nltk-valuation
+discipline => discipline_d
+repudiation => repudiation_d
+death => death_d
+dual_marks => dual_marks_d
+severance => severance_d
+observance => observance_d
+night_end => night_end_d
+intention => intention_d
+understanding_hearer => understanding_hearer_d
+lifetime => lifetime_d
+LossGround => {(discipline_d,repudiation_d), (discipline_d,death_d), (discipline_d,dual_marks_d), (discipline_d,severance_d)}
+AdditionalGround => {(observance_d,night_end_d)}
+Requires => {(repudiation_d,intention_d), (repudiation_d,understanding_hearer_d)}
+```
 
 ## 9. Interpretive Note
 

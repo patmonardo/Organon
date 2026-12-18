@@ -46,6 +46,10 @@ The standard course-name for killing is `prāṇātipāta`; `vadha` gives its
 destructive act. `Para-strī-gamana` reflects the transmitted social phrasing;
 the doctrinal category is the broader `kāma-mithyācāra`, sexual misconduct.
 
+```text
+# tokens: vadha-vyāpāda-pāruṣya-niṣṭhā dveṣeṇa lobhataḥ para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam
+```
+
 ## 4. Grammar
 
 **Completion through hatred**
@@ -75,6 +79,26 @@ lobhataḥ
 `Samāpanam` is again distributive across the three members. In this context
 `niṣṭhā`, `samāpti`, and `samāpana` belong to the same technical field of
 bringing a karmapatha to completed status.
+
+The instrumental *dveṣeṇa* closes one group. *Lobhataḥ* opens the next before the
+line break. The nouns *niṣṭhā* and *samāpanam* both mark completion.
+
+```nltk-fcfg
+% start S
+# tokens: vadha-vyāpāda-pāruṣya-niṣṭhā dveṣeṇa lobhataḥ para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam
+S[SEM=<(?hatred & ?greed)>] -> HATRED[SEM=?hatred] GREED[SEM=?greed]
+HATRED[SEM=<(CompletesWith(?killing,?hatred) & CompletesWith(?hostility,?hatred) & CompletesWith(?harsh,?hatred))>] -> END[CASE=nom, NUM=sg, SEM=?killing, SECOND=?hostility, THIRD=?harsh] ROOT[CASE=ins, NUM=sg, SEM=?hatred]
+END[CASE=nom, NUM=sg, SEM=<killing>, SECOND=<hostility>, THIRD=<harsh>] -> 'vadha-vyāpāda-pāruṣya-niṣṭhā'
+ROOT[CASE=ins, NUM=sg, SEM=<hatred>] -> 'dveṣeṇa'
+GREED[SEM=<(CompletesWith(?misconduct,?greed) & CompletesWith(?coveting,?greed) & CompletesWith(?theft,?greed))>] -> SOURCE[FORM=adverb, SEM=?greed] FINISH[CASE=nom, NUM=sg, SEM=?misconduct, SECOND=?coveting, THIRD=?theft]
+SOURCE[FORM=adverb, SEM=<greed>] -> 'lobhataḥ'
+FINISH[CASE=nom, NUM=sg, SEM=<misconduct>, SECOND=<coveting>, THIRD=<theft>] -> 'para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam'
+```
+
+```nltk-dep
+'vadha-vyāpāda-pāruṣya-niṣṭhā' -> 'dveṣeṇa' | 'para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam'
+'para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam' -> 'lobhataḥ'
+```
 
 ## 5. Translation
 
@@ -229,6 +253,42 @@ moha
 
 False view is not simply interchangeable with delusion. It is the determinate
 principial course brought to completion through intensified delusion.
+
+Read this with IV.68. Greed can initiate preparation for killing. The ordinary
+rule assigns hatred to its completion. See IV.81 for the qualification when the
+state of Consciousness changes at completion.
+
+```nltk-sem
+hatred : CompletesWith(killing,hatred) & CompletesWith(hostility,hatred) & CompletesWith(harsh,hatred)
+greed : CompletesWith(misconduct,greed) & CompletesWith(coveting,greed) & CompletesWith(theft,greed)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CompletesWith(killing,hatred) & CompletesWith(hostility,hatred) & CompletesWith(harsh,hatred)) & (CompletesWith(misconduct,greed) & CompletesWith(coveting,greed) & CompletesWith(theft,greed))
+
+# THEORY changed_root
+# EXPECT changed_root T
+MayStart(killing,greed) & CompletesWith(killing,hatred)
+
+# THEORY unchanged_root
+# EXPECT unchanged_root F
+all x.(MayStart(killing,x) -> CompletesWith(killing,x))
+```
+
+```nltk-valuation
+killing => killing_d
+hatred => hatred_d
+hostility => hostility_d
+harsh => harsh_d
+misconduct => misconduct_d
+greed => greed_d
+coveting => coveting_d
+theft => theft_d
+CompletesWith => {(killing_d,hatred_d), (hostility_d,hatred_d), (harsh_d,hatred_d), (misconduct_d,greed_d), (coveting_d,greed_d), (theft_d,greed_d)}
+MayStart => {(killing_d,greed_d)}
+```
 
 ## 9. Interpretive Note
 

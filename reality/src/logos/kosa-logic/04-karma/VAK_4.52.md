@@ -57,6 +57,10 @@ to next-birth-result karma.
 The “summit” is the highest conditioned level, the upper boundary of
 saṃsāric existence.
 
+```text
+# tokens: yat-viraktaḥ sthiraḥ bālaḥ tatra na utpadya-vedya-kṛt na anya-vedya-kṛt api āryaḥ kāme agre vā asthiraḥ api na
+```
+
 ## 4. Grammar
 
 **Stable ordinary person**
@@ -98,6 +102,41 @@ na [tad-karma-kṛt]
 > respect to the Desire Realm or the summit of existence.
 
 The sandhi `vāsthiraḥ` must be resolved as `vā asthiraḥ` for this syntax.
+
+Carry detachment and stability through the second prohibition. *Asthiraḥ api*
+relaxes stability only in the last clause. Its two locatives delimit that
+exception.
+
+```nltk-fcfg
+% start S
+# tokens: yat-viraktaḥ sthiraḥ bālaḥ tatra na utpadya-vedya-kṛt na anya-vedya-kṛt api āryaḥ kāme agre vā asthiraḥ api na
+S[SEM=<(?ordinary & ?noble & ?limits)>] -> ORDINARY[SEM=?ordinary, GIVEN=?ref_given, NEXT=?ref_next] NOBLE[SEM=?noble, GIVEN=?ref_given, NEXT=?ref_next, LATER=?ref_later] LIMITS[SEM=?limits, NEXT=?ref_next, LATER=?ref_later]
+ORDINARY[SEM=<(Excluded(?ordinary,?given,?next))>, GIVEN=?given, NEXT=?next] -> DETACHED[CASE=nom, NUM=sg] STABLE[CASE=nom, NUM=sg] PERSON[CASE=nom, NUM=sg, SEM=?ordinary] LEVEL[FORM=adverb, SEM=?given] NEG[FORM=particle] NEXT[CASE=nom, NUM=sg, SEM=?next]
+DETACHED[CASE=nom, NUM=sg] -> 'yat-viraktaḥ'
+STABLE[CASE=nom, NUM=sg] -> 'sthiraḥ'
+PERSON[CASE=nom, NUM=sg, SEM=<ordinary>] -> 'bālaḥ'
+LEVEL[FORM=adverb, SEM=<given>] -> 'tatra'
+NEG[FORM=particle] -> 'na'
+NEXT[CASE=nom, NUM=sg, SEM=<next>] -> 'utpadya-vedya-kṛt'
+NOBLE[SEM=<(Excluded(?noble,?given,?next) & Excluded(?noble,?given,?later))>, GIVEN=?given, NEXT=?next, LATER=?later] -> AGAIN[FORM=particle] LATER[CASE=nom, NUM=sg, SEM=?later] ALSO[FORM=particle] PERSON[CASE=nom, NUM=sg, SEM=?noble]
+AGAIN[FORM=particle] -> 'na'
+LATER[CASE=nom, NUM=sg, SEM=<later>] -> 'anya-vedya-kṛt'
+ALSO[FORM=particle] -> 'api'
+PERSON[CASE=nom, NUM=sg, SEM=<noble>] -> 'āryaḥ'
+LIMITS[SEM=<(Excluded(?liable,?desire,?next) & Excluded(?liable,?desire,?later) & Excluded(?liable,?summit,?next) & Excluded(?liable,?summit,?later))>, NEXT=?next, LATER=?later] -> DESIRE[CASE=loc, NUM=sg, SEM=?desire] SUMMIT[CASE=loc, NUM=sg, SEM=?summit] OR[FORM=particle] LIABLE[CASE=nom, NUM=sg, SEM=?liable] EVEN[FORM=particle] STILL[FORM=particle]
+DESIRE[CASE=loc, NUM=sg, SEM=<desire>] -> 'kāme'
+SUMMIT[CASE=loc, NUM=sg, SEM=<summit>] -> 'agre'
+OR[FORM=particle] -> 'vā'
+LIABLE[CASE=nom, NUM=sg, SEM=<liable>] -> 'asthiraḥ'
+EVEN[FORM=particle] -> 'api'
+STILL[FORM=particle] -> 'na'
+```
+
+```nltk-dep
+'utpadya-vedya-kṛt' -> 'yat-viraktaḥ' | 'sthiraḥ' | 'bālaḥ' | 'tatra' | 'na' | 'anya-vedya-kṛt' | 'asthiraḥ'
+'anya-vedya-kṛt' -> 'na' | 'api' | 'āryaḥ'
+'asthiraḥ' -> 'kāme' | 'agre' | 'vā' | 'api' | 'na'
+```
 
 ## 5. Translation
 
@@ -217,6 +256,44 @@ every previously accumulated K is absent
 ```
 
 Genesis and continued possession remain different questions.
+
+The cases all assume detachment. The stable noble person born on the level may
+still produce karma experienced there in this life.
+
+```nltk-sem
+ordinary : Excluded(ordinary,given,next)
+noble : Excluded(noble,given,next) & Excluded(noble,given,later)
+limits : Excluded(liable,desire,next) & Excluded(liable,desire,later) & Excluded(liable,summit,next) & Excluded(liable,summit,later)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Excluded(ordinary,given,next)) & (Excluded(noble,given,next) & Excluded(noble,given,later)) & (Excluded(liable,desire,next) & Excluded(liable,desire,later) & Excluded(liable,summit,next) & Excluded(liable,summit,later))
+
+# THEORY open_cases
+# EXPECT open_cases T
+Possible(noble,given,present) & Possible(noble,given,indefinite)
+
+# THEORY all_times
+# EXPECT all_times F
+all x.(Possible(noble,given,x) -> Excluded(noble,given,x))
+```
+
+```nltk-valuation
+ordinary => ordinary_d
+given => given_d
+next => next_d
+noble => noble_d
+later => later_d
+liable => liable_d
+desire => desire_d
+summit => summit_d
+present => present_d
+indefinite => indefinite_d
+Excluded => {(ordinary_d,given_d,next_d), (noble_d,given_d,next_d), (noble_d,given_d,later_d), (liable_d,desire_d,next_d), (liable_d,desire_d,later_d), (liable_d,summit_d,next_d), (liable_d,summit_d,later_d)}
+Possible => {(noble_d,given_d,present_d), (noble_d,given_d,indefinite_d)}
+```
 
 ## 9. Interpretive Note
 

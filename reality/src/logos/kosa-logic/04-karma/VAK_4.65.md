@@ -55,6 +55,10 @@ the Bhāṣya says their own nature is not karma and that they are distinct from
 Bad conduct is a wider practical classification than karma. It includes both
 strict unwholesome karma and certain kleśic mental determinations.
 
+```text
+# tokens: aśubham kāya-karma-ādi matam duścarita-trayam akarma api tu abhidhyā-ādi manaḥ-duścaritam tridhā
+```
+
 ## 4. Grammar
 
 **Threefold unwholesome conduct**
@@ -87,6 +91,33 @@ tridhā [bhavati]
 
 The concessive `api` and contrastive `tu` emphasize that classification as bad
 conduct does not entail classification as karma.
+
+The opening *ādi* extends bodily karma to speech and mind. The second *ādi* begins
+a different triad. *Akarma api* concedes membership in bad conduct even where the
+definition of karma is unsatisfied.
+
+```nltk-fcfg
+% start S
+# tokens: aśubham kāya-karma-ādi matam duścarita-trayam akarma api tu abhidhyā-ādi manaḥ-duścaritam tridhā
+S[SEM=<(?conduct & ?addition)>] -> CONDUCT[SEM=?conduct] ADDITION[SEM=?addition]
+CONDUCT[SEM=<(BadConduct(?body) & BadConduct(?speech) & BadConduct(?mental))>] -> QUALITY[CASE=nom, NUM=sg] ACTS[CASE=nom, NUM=sg, SEM=?body, SECOND=?speech, THIRD=?mental] HELD[CASE=nom, NUM=sg] BAD[CASE=nom, NUM=sg]
+QUALITY[CASE=nom, NUM=sg] -> 'aśubham'
+ACTS[CASE=nom, NUM=sg, SEM=<body>, SECOND=<speech>, THIRD=<mental>] -> 'kāya-karma-ādi'
+HELD[CASE=nom, NUM=sg] -> 'matam'
+BAD[CASE=nom, NUM=sg] -> 'duścarita-trayam'
+ADDITION[SEM=<(Count(?mental_bad,?three) & BadConduct(?coveting) & BadConduct(?hostility) & BadConduct(?false_view) & -Action(?coveting) & -Action(?hostility) & -Action(?false_view))>] -> EXCLUSION[CASE=nom, NUM=sg] EVEN[FORM=particle] TURN[FORM=particle] MEMBERS[CASE=nom, NUM=sg, SEM=?coveting, SECOND=?hostility, THIRD=?false_view] MENTAL[CASE=nom, NUM=sg, SEM=?mental_bad] COUNT[FORM=adverb, SEM=?three]
+EXCLUSION[CASE=nom, NUM=sg] -> 'akarma'
+EVEN[FORM=particle] -> 'api'
+TURN[FORM=particle] -> 'tu'
+MEMBERS[CASE=nom, NUM=sg, SEM=<coveting>, SECOND=<hostility>, THIRD=<false_view>] -> 'abhidhyā-ādi'
+MENTAL[CASE=nom, NUM=sg, SEM=<mental_bad>] -> 'manaḥ-duścaritam'
+COUNT[FORM=adverb, SEM=<three>] -> 'tridhā'
+```
+
+```nltk-dep
+'matam' -> 'aśubham' | 'kāya-karma-ādi' | 'duścarita-trayam' | 'manaḥ-duścaritam'
+'manaḥ-duścaritam' -> 'akarma' | 'api' | 'tu' | 'abhidhyā-ādi' | 'tridhā'
+```
 
 ## 5. Translation
 
@@ -239,6 +270,47 @@ mental orientation
 ```
 
 The practical field is broader than the field of executed karmic acts.
+
+The verse model follows the distinction from volition. The Bhāṣya also preserves a
+dispute. A Dārṣṭāntika can call coveting mental karma where a Vaibhāṣika
+understands the associated volition.
+
+```nltk-sem
+conduct : BadConduct(body) & BadConduct(speech) & BadConduct(mental)
+addition : Count(mental_bad,three) & BadConduct(coveting) & BadConduct(hostility) & BadConduct(false_view) & -Action(coveting) & -Action(hostility) & -Action(false_view)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(BadConduct(body) & BadConduct(speech) & BadConduct(mental)) & (Count(mental_bad,three) & BadConduct(coveting) & BadConduct(hostility) & BadConduct(false_view) & -Action(coveting) & -Action(hostility) & -Action(false_view))
+
+# THEORY voices
+# EXPECT voices T
+AttributesAction(darstantika,coveting) & AttributesAction(vaibhasika,volition)
+
+# THEORY conduct_implies_action
+# EXPECT conduct_implies_action F
+all x.(BadConduct(x) -> Action(x))
+```
+
+```nltk-valuation
+body => body_d
+speech => speech_d
+mental => mental_d
+mental_bad => mental_bad_d
+three => three_d
+coveting => coveting_d
+hostility => hostility_d
+false_view => false_view_d
+darstantika => darstantika_d
+vaibhasika => vaibhasika_d
+volition => volition_d
+BadConduct => {body_d, speech_d, mental_d, coveting_d, hostility_d, false_view_d}
+Count => {(mental_bad_d,three_d)}
+Action => {body_d, speech_d, mental_d}
+AttributesAction => {(darstantika_d,coveting_d), (vaibhasika_d,volition_d)}
+```
 
 ## 9. Interpretive Note
 

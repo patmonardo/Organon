@@ -41,6 +41,10 @@ simultaneously?
 This is not a count of Courses of Action with which a continuum remains endowed over
 time. It concerns actual co-presence in one volitional event.
 
+```text
+# tokens: yugapat yāvat aṣṭābhiḥ aśubhaiḥ saha vartate cetanā daśabhiḥ yāvat śubhaiḥ na eka-aṣṭa-pañcabhiḥ
+```
+
 ## 4. Grammar
 
 **Unwholesome co-presence**
@@ -80,6 +84,37 @@ The Bhāṣya treats the tenfold statement as a general rule (`utsarga`) and the
 three excluded totals as its exception (`apavāda`) within the principal scheme
 under discussion. Its final qualification prevents the exception from being
 universalized beyond that context.
+
+One *cetanā* governs both instrumental groups. *Yāvat* supplies upper bounds. The
+final negation applies to the wholesome count, with the scope clarified at the end
+of the commentary.
+
+```nltk-fcfg
+% start S
+# tokens: yugapat yāvat aṣṭābhiḥ aśubhaiḥ saha vartate cetanā daśabhiḥ yāvat śubhaiḥ na eka-aṣṭa-pañcabhiḥ
+S[SEM=<(?bad & ?good & ?exclusions)>] -> BAD[SEM=?bad, VOLITION=?ref_volition, EIGHT=?ref_eight] GOOD[SEM=?good, VOLITION=?ref_volition] EXCLUSIONS[SEM=?exclusions, EIGHT=?ref_eight]
+BAD[SEM=<(Maximum(?volition,?bad,?eight))>, VOLITION=?volition, EIGHT=?eight] -> TOGETHER[FORM=adverb] LIMIT[FORM=particle] MAXIMUM[CASE=ins, NUM=pl, SEM=?eight] QUALITY[CASE=ins, NUM=pl, SEM=?bad] WITH[FORM=particle] OCCURS[FORM=finite] SUBJECT[CASE=nom, NUM=sg, SEM=?volition]
+TOGETHER[FORM=adverb] -> 'yugapat'
+LIMIT[FORM=particle] -> 'yāvat'
+MAXIMUM[CASE=ins, NUM=pl, SEM=<eight>] -> 'aṣṭābhiḥ'
+QUALITY[CASE=ins, NUM=pl, SEM=<bad>] -> 'aśubhaiḥ'
+WITH[FORM=particle] -> 'saha'
+OCCURS[FORM=finite] -> 'vartate'
+SUBJECT[CASE=nom, NUM=sg, SEM=<volition>] -> 'cetanā'
+GOOD[SEM=<(Maximum(?volition,?good,?ten))>, VOLITION=?volition] -> TEN[CASE=ins, NUM=pl, SEM=?ten] BOUND[FORM=particle] WHOLESOME[CASE=ins, NUM=pl, SEM=?good]
+TEN[CASE=ins, NUM=pl, SEM=<ten>] -> 'daśabhiḥ'
+BOUND[FORM=particle] -> 'yāvat'
+WHOLESOME[CASE=ins, NUM=pl, SEM=<good>] -> 'śubhaiḥ'
+EXCLUSIONS[SEM=<(-Allowed(standard,?one) & -Allowed(standard,?eight) & -Allowed(standard,?five))>, EIGHT=?eight] -> NEG[FORM=particle] EXCLUDED[CASE=ins, NUM=pl, SEM=?one, SECOND=?eight, THIRD=?five]
+NEG[FORM=particle] -> 'na'
+EXCLUDED[CASE=ins, NUM=pl, SEM=<one>, SECOND=<eight>, THIRD=<five>] -> 'eka-aṣṭa-pañcabhiḥ'
+```
+
+```nltk-dep
+'vartate' -> 'yugapat' | 'yāvat' | 'aṣṭābhiḥ' | 'aśubhaiḥ' | 'saha' | 'cetanā' | 'śubhaiḥ' | 'eka-aṣṭa-pañcabhiḥ'
+'śubhaiḥ' -> 'daśabhiḥ' | 'yāvat'
+'eka-aṣṭa-pañcabhiḥ' -> 'na'
+```
 
 ## 5. Translation
 
@@ -248,6 +283,62 @@ JointlyPossible(a, b, context)
 
 Root, phase, objective basis, restraint, knowledge-mode, and completion
 conditions govern joint possibility.
+
+The example of four unwholesome courses takes a lie intended to divide others
+under the broad reading of IV.76. The final cases outside complete restraint
+recover the three excluded wholesome counts. Compare abstention from a single limb
+with the simultaneous undertaking of two or five limbs in wholesome
+Mind-Cognition.
+
+```nltk-sem
+bad : Maximum(volition,bad,eight)
+good : Maximum(volition,good,ten)
+exclusions : -Allowed(standard,one) & -Allowed(standard,eight) & -Allowed(standard,five)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Maximum(volition,bad,eight)) & (Maximum(volition,good,ten)) & (-Allowed(standard,one) & -Allowed(standard,eight) & -Allowed(standard,five))
+
+# THEORY one_utterance
+# EXPECT one_utterance T
+Together(dividing_lie,mental) & Together(dividing_lie,false_speech) & Together(dividing_lie,divisive) & Together(dividing_lie,disordered)
+
+# THEORY partial_cases
+# EXPECT partial_cases T
+Allowed(partial,one) & Allowed(partial,five) & Allowed(partial,eight)
+
+# THEORY unqualified_exclusion
+# EXPECT unqualified_exclusion F
+all x.(-Allowed(x,one) & -Allowed(x,five) & -Allowed(x,eight))
+```
+
+```nltk-valuation
+volition => volition_d
+bad => bad_d
+eight => eight_d
+good => good_d
+ten => ten_d
+standard => standard_d
+two => two_d
+three => three_d
+four => four_d
+six => six_d
+seven => seven_d
+nine => nine_d
+partial => partial_d
+one => one_d
+five => five_d
+dividing_lie => dividing_lie_d
+mental => mental_d
+false_speech => false_speech_d
+divisive => divisive_d
+disordered => disordered_d
+Maximum => {(volition_d,bad_d,eight_d), (volition_d,good_d,ten_d)}
+Allowed => {(standard_d,two_d), (standard_d,three_d), (standard_d,four_d), (standard_d,six_d), (standard_d,seven_d), (standard_d,nine_d), (standard_d,ten_d), (partial_d,one_d), (partial_d,five_d), (partial_d,eight_d)}
+Together => {(dividing_lie_d,mental_d), (dividing_lie_d,false_speech_d), (dividing_lie_d,divisive_d), (dividing_lie_d,disordered_d)}
+```
 
 ## 9. Interpretive Note
 

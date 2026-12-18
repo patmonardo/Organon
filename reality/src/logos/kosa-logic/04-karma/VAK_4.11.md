@@ -34,9 +34,40 @@ fourfold classification by adding Pure Cognition as neither.
 | tu | contrastive particle | however |
 | anuvartakam | nominative neuter singular | accompanying during performance |
 
+```text
+# tokens: pravartakam dṛṣṭi-heyam vijñānam ubhayam punaḥ mānasam bhāvanā-heyam pañcakam tu anuvartakam
+```
+
 ## 4. Grammar
 
 The first clause identifies `dṛṣṭiheyaṃ vijñānam` as `pravartakam`. The next clause predicates `ubhayam` of `mānasaṃ bhāvanāheyam`. The final contrastive `pañcakam tu` is predicated as `anuvartakam`.
+
+*Ubhayam* resumes both roles in 4.10. Read the first and second abandonment predicates with different Cognitions, then supply sensory Cognitions with the collective singular *pañcakam*.
+
+```nltk-fcfg
+% start S
+# tokens: pravartakam dṛṣṭi-heyam vijñānam ubhayam punaḥ mānasam bhāvanā-heyam pañcakam tu anuvartakam
+S[SEM=<(?seeing & ?cultivation & ?sensory)>] -> SEEING[SEM=?seeing] CULTIVATION[SEM=?cultivation] SENSORY[SEM=?sensory]
+SEEING[SEM=<(Initiates(?seeing_case))>] -> INITIATOR[CASE=nom, NUM=sg] BYSEEING[CASE=nom, NUM=sg, SEM=?seeing_case] COGNITION[CASE=nom, NUM=sg]
+INITIATOR[CASE=nom, NUM=sg] -> 'pravartakam'
+BYSEEING[CASE=nom, NUM=sg, SEM=<seeing_case>] -> 'dṛṣṭi-heyam'
+COGNITION[CASE=nom, NUM=sg] -> 'vijñānam'
+CULTIVATION[SEM=<(Initiates(?cultivation_mind) & Accompanies(?cultivation_mind))>] -> BOTH[CASE=nom, NUM=sg] TURN[FORM=adverb] MIND[CASE=nom, NUM=sg] BYTRAINING[CASE=nom, NUM=sg, SEM=?cultivation_mind]
+BOTH[CASE=nom, NUM=sg] -> 'ubhayam'
+TURN[FORM=adverb] -> 'punaḥ'
+MIND[CASE=nom, NUM=sg] -> 'mānasam'
+BYTRAINING[CASE=nom, NUM=sg, SEM=<cultivation_mind>] -> 'bhāvanā-heyam'
+SENSORY[SEM=<(Accompanies(?sensory) & -Initiates(?sensory))>] -> FIVE[CASE=nom, NUM=sg, SEM=?sensory] BUT[FORM=particle] FOLLOWER[CASE=nom, NUM=sg]
+FIVE[CASE=nom, NUM=sg, SEM=<sensory>] -> 'pañcakam'
+BUT[FORM=particle] -> 'tu'
+FOLLOWER[CASE=nom, NUM=sg] -> 'anuvartakam'
+```
+
+```nltk-dep
+'pravartakam' -> 'dṛṣṭi-heyam' | 'vijñānam' | 'ubhayam' | 'anuvartakam'
+'ubhayam' -> 'punaḥ' | 'mānasam' | 'bhāvanā-heyam'
+'anuvartakam' -> 'pañcakam' | 'tu'
+```
 
 ## 5. Translation
 
@@ -80,6 +111,36 @@ does neither. The Bhāṣya's objection tests whether a cause's Path
 classification passes to produced Form and Great Elements. Its closing
 answer keeps causal initiation distinct from the classification of the
 produced Form.
+
+These are examples of role eligibility. A seeing-abandoned Cognition can initiate through intervening factors. The prose excludes it from performance itself.
+
+```nltk-sem
+seeing : Initiates(seeing_case)
+cultivation : Initiates(cultivation_mind) & Accompanies(cultivation_mind)
+sensory : Accompanies(sensory) & -Initiates(sensory)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Initiates(seeing_case)) & (Initiates(cultivation_mind) & Accompanies(cultivation_mind)) & (Accompanies(sensory) & -Initiates(sensory))
+
+# THEORY initiation_alone
+# EXPECT initiation_alone T
+Initiates(seeing_case) & -Accompanies(seeing_case)
+
+# THEORY converse
+# EXPECT converse F
+all x.(Accompanies(x) -> Initiates(x))
+```
+
+```nltk-valuation
+seeing_case => seeing_case_d
+cultivation_mind => cultivation_mind_d
+sensory => sensory_d
+Initiates => {seeing_case_d, cultivation_mind_d}
+Accompanies => {cultivation_mind_d, sensory_d}
+```
 
 ## 9. Interpretive Note
 

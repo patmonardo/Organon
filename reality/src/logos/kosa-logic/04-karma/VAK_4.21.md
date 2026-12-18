@@ -86,6 +86,10 @@ past — present — future
 The two times are past and present. Future possession is not predicated of the
 occasional avijñapti belonging to the middle person here.
 
+```text
+# tokens: samāhita-ārya-mārga-sthau tau yuktau vartamānayā madhyasthasya asti cet ādau madhyayā ūrdhvam dvi-kālayā
+```
+
 ## 4. Grammar
 
 **The dual subject**
@@ -134,6 +138,32 @@ system does not necessarily possess avijñapti at all.
 
 The Bhāṣya identifies the latter as past and present. `Atyāga`,
 non-abandonment, continues to govern this possession.
+
+Distinguish *madhyastha*, a person of neither standing, from *madhyayā*, the present time. The conditional *cet* restricts both times of possession to a person who has acquired the relevant continuity.
+
+```nltk-fcfg
+% start S
+# tokens: samāhita-ārya-mārga-sthau tau yuktau vartamānayā madhyasthasya asti cet ādau madhyayā ūrdhvam dvi-kālayā
+S[SEM=<(?pair & ?condition)>] -> PAIR[SEM=?pair] CONDITION[SEM=?condition]
+PAIR[SEM=<(HasMode(?absorbed,?present) & HasMode(?on_path,?present))>] -> STATES[CASE=nom, NUM=dual, SEM=?absorbed, SECOND=?on_path] TWO[CASE=nom, NUM=dual] ENDOWED[CASE=nom, NUM=dual] CURRENT[CASE=ins, NUM=sg, SEM=?present]
+STATES[CASE=nom, NUM=dual, SEM=<absorbed>, SECOND=<on_path>] -> 'samāhita-ārya-mārga-sthau'
+TWO[CASE=nom, NUM=dual] -> 'tau'
+ENDOWED[CASE=nom, NUM=dual] -> 'yuktau'
+CURRENT[CASE=ins, NUM=sg, SEM=<present>] -> 'vartamānayā'
+CONDITION[SEM=<(Holds(?middle_holder,?first,?present) & Holds(?middle_holder,?later,?present) & Holds(?middle_holder,?later,past))>] -> PERSON[CASE=gen, NUM=sg, SEM=?middle_holder] HAS[FORM=finite] IF[FORM=particle] FIRST[CASE=loc, NUM=sg, SEM=?first] MIDDLE[CASE=ins, NUM=sg, SEM=?present] AFTER[FORM=adverb, SEM=?later] TWOTIMES[CASE=ins, NUM=sg]
+PERSON[CASE=gen, NUM=sg, SEM=<middle_holder>] -> 'madhyasthasya'
+HAS[FORM=finite] -> 'asti'
+IF[FORM=particle] -> 'cet'
+FIRST[CASE=loc, NUM=sg, SEM=<first>] -> 'ādau'
+MIDDLE[CASE=ins, NUM=sg, SEM=<present>] -> 'madhyayā'
+AFTER[FORM=adverb, SEM=<later>] -> 'ūrdhvam'
+TWOTIMES[CASE=ins, NUM=sg] -> 'dvi-kālayā'
+```
+
+```nltk-dep
+'yuktau' -> 'samāhita-ārya-mārga-sthau' | 'tau' | 'vartamānayā' | 'asti'
+'asti' -> 'madhyasthasya' | 'cet' | 'ādau' | 'madhyayā' | 'ūrdhvam' | 'dvi-kālayā'
+```
 
 ## 5. Translation
 
@@ -261,6 +291,42 @@ established in restraint
 
 The `madhyastha` blocks conversion of contrary practical systems into a simple
 exhaustive binary.
+
+Keep two middle cases. The second instantiates the possibility left open by the condition. Emergence also removes present possession of the corresponding higher restraint.
+
+```nltk-sem
+pair : HasMode(absorbed,present) & HasMode(on_path,present)
+condition : Holds(middle_holder,first,present) & Holds(middle_holder,later,present) & Holds(middle_holder,later,past)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(HasMode(absorbed,present) & HasMode(on_path,present)) & (Holds(middle_holder,first,present) & Holds(middle_holder,later,present) & Holds(middle_holder,later,past))
+
+# THEORY after_emergence
+# EXPECT after_emergence T
+HasMode(absorbed,present) & -HasMode(emerged,present)
+
+# THEORY middle_guarantees
+# EXPECT middle_guarantees F
+all x.(Middle(x) -> Holds(x,first,present))
+```
+
+```nltk-valuation
+absorbed => absorbed_d
+present => present_d
+on_path => on_path_d
+middle_holder => middle_holder_d
+first => first_d
+later => later_d
+past => past_d
+other_case => other_case_d
+emerged => emerged_d
+HasMode => {(absorbed_d,present_d), (on_path_d,present_d)}
+Holds => {(middle_holder_d,first_d,present_d), (middle_holder_d,later_d,present_d), (middle_holder_d,later_d,past_d)}
+Middle => {middle_holder_d, other_case_d}
+```
 
 ## 9. Interpretive Note
 

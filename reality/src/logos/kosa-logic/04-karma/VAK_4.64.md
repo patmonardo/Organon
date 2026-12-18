@@ -54,6 +54,10 @@ explicit and doctrinally decisive.
 True silence is perfected restraint, not acoustic muteness or mere absence of
 outward activity.
 
+```text
+# tokens: a-śaikṣam kāya-vāk-karma manaḥ ca eva yathākramam mauna-trayam tridhā śaucam sarvam sucarita-trayam
+```
+
 ## 4. Grammar
 
 **The three silences**
@@ -84,6 +88,33 @@ sarvam sucarita-trayam [bhavati]
 
 The three members are bodily, verbal, and mental good conduct. `Sarvam`
 indicates the whole extension of each.
+
+The qualification *aśaikṣam* governs both the action compound and *manaḥ*. The
+third silence is Mind itself. Start a new equation at *tridhā*.
+
+```nltk-fcfg
+% start S
+# tokens: a-śaikṣam kāya-vāk-karma manaḥ ca eva yathākramam mauna-trayam tridhā śaucam sarvam sucarita-trayam
+S[SEM=<(?silences & ?purity)>] -> SILENCES[SEM=?silences] PURITY[SEM=?purity]
+SILENCES[SEM=<(Silence(?beyond,?bodily) & Silence(?beyond,?verbal) & Silence(?beyond,?mind))>] -> STATUS[CASE=nom, NUM=sg, SEM=?beyond] ACTIONS[CASE=nom, NUM=sg, SEM=?bodily, SECOND=?verbal] MIND[CASE=nom, NUM=sg, SEM=?mind] AND[FORM=particle] EMPH[FORM=particle] ORDERED[FORM=adverb] TRIAD[CASE=nom, NUM=sg]
+STATUS[CASE=nom, NUM=sg, SEM=<beyond>] -> 'a-śaikṣam'
+ACTIONS[CASE=nom, NUM=sg, SEM=<bodily>, SECOND=<verbal>] -> 'kāya-vāk-karma'
+MIND[CASE=nom, NUM=sg, SEM=<mind>] -> 'manaḥ'
+AND[FORM=particle] -> 'ca'
+EMPH[FORM=particle] -> 'eva'
+ORDERED[FORM=adverb] -> 'yathākramam'
+TRIAD[CASE=nom, NUM=sg] -> 'mauna-trayam'
+PURITY[SEM=<(Count(?purity,?three) & Covers(?purity,?good_conduct))>] -> NUMBER[FORM=adverb, SEM=?three] PURE[CASE=nom, NUM=sg, SEM=?purity] WHOLE[CASE=nom, NUM=sg] CONDUCT[CASE=nom, NUM=sg, SEM=?good_conduct]
+NUMBER[FORM=adverb, SEM=<three>] -> 'tridhā'
+PURE[CASE=nom, NUM=sg, SEM=<purity>] -> 'śaucam'
+WHOLE[CASE=nom, NUM=sg] -> 'sarvam'
+CONDUCT[CASE=nom, NUM=sg, SEM=<good_conduct>] -> 'sucarita-trayam'
+```
+
+```nltk-dep
+'mauna-trayam' -> 'a-śaikṣam' | 'kāya-vāk-karma' | 'manaḥ' | 'ca' | 'eva' | 'yathākramam' | 'śaucam'
+'śaucam' -> 'tridhā' | 'sarvam' | 'sucarita-trayam'
+```
 
 ## 5. Translation
 
@@ -216,6 +247,44 @@ bad-conduct stain
 ```
 
 Purity is determined through its genetic relation to the contrary it removes.
+
+Try completing the series bodily action, verbal action, mental action. The
+commentary explicitly blocks that completion. Mind and mental karma occupy
+different places in the model.
+
+```nltk-sem
+silences : Silence(beyond,bodily) & Silence(beyond,verbal) & Silence(beyond,mind)
+purity : Count(purity,three) & Covers(purity,good_conduct)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Silence(beyond,bodily) & Silence(beyond,verbal) & Silence(beyond,mind)) & (Count(purity,three) & Covers(purity,good_conduct))
+
+# THEORY third_silence
+# EXPECT third_silence T
+Silence(beyond,mind) & -Silence(beyond,mental)
+
+# THEORY uniform_series
+# EXPECT uniform_series F
+all x.(Silence(beyond,x) -> Action(x))
+```
+
+```nltk-valuation
+beyond => beyond_d
+bodily => bodily_d
+verbal => verbal_d
+mind => mind_d
+purity => purity_d
+three => three_d
+good_conduct => good_conduct_d
+mental => mental_d
+Silence => {(beyond_d,bodily_d), (beyond_d,verbal_d), (beyond_d,mind_d)}
+Count => {(purity_d,three_d)}
+Covers => {(purity_d,good_conduct_d)}
+Action => {bodily_d, verbal_d, mental_d}
+```
 
 ## 9. Interpretive Note
 

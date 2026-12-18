@@ -55,6 +55,10 @@ nāma          name
 The Bhāṣya specifies the last as `nāmakāya`, a name-complex rather than an
 isolated word.
 
+```text
+# tokens: mithyā-dṛṣṭeḥ tu mohena śeṣāṇām tribhiḥ iṣyate sattva-bhogau adhiṣṭhānam nāma-rūpam ca nāma ca
+```
+
 ## 4. Grammar
 
 **Completion through delusion**
@@ -99,6 +103,36 @@ The dual `sattva-bhogau` is coordinated with the two neuter singulars and
 predicated collectively as `adhiṣṭhānam`. The exact correspondence is not
 expressed syntactically in the verse alone; the Bhāṣya distributes the four
 bases successively across the four groups of courses.
+
+Restore completion from IV.70. *Śeṣāṇām* leaves three verbal courses. Distribute
+the four bases over the groups in the order established across the two verses.
+
+```nltk-fcfg
+% start S
+# tokens: mithyā-dṛṣṭeḥ tu mohena śeṣāṇām tribhiḥ iṣyate sattva-bhogau adhiṣṭhānam nāma-rūpam ca nāma ca
+S[SEM=<(?view & ?remainder & ?bases)>] -> VIEW[SEM=?view, FALSE_VIEW=?ref_false_view, DELUSION=?ref_delusion] REMAINDER[SEM=?remainder, DELUSION=?ref_delusion, OTHER_SPEECH=?ref_other_speech] BASES[SEM=?bases, FALSE_VIEW=?ref_false_view, OTHER_SPEECH=?ref_other_speech]
+VIEW[SEM=<(CompletesWith(?false_view,?delusion))>, FALSE_VIEW=?false_view, DELUSION=?delusion] -> VIEWPOINT[CASE=gen, NUM=sg, SEM=?false_view] TURN[FORM=particle] ROOT[CASE=ins, NUM=sg, SEM=?delusion]
+VIEWPOINT[CASE=gen, NUM=sg, SEM=<false_view>] -> 'mithyā-dṛṣṭeḥ'
+TURN[FORM=particle] -> 'tu'
+ROOT[CASE=ins, NUM=sg, SEM=<delusion>] -> 'mohena'
+REMAINDER[SEM=<(CompletesWith(?other_speech,?greed) & CompletesWith(?other_speech,?hatred) & CompletesWith(?other_speech,?delusion))>, DELUSION=?delusion, OTHER_SPEECH=?other_speech] -> REST[CASE=gen, NUM=pl, SEM=?other_speech] ROOTS[CASE=ins, NUM=pl, SEM=?greed, SECOND=?hatred, THIRD=?delusion] HELD[FORM=passive]
+REST[CASE=gen, NUM=pl, SEM=<other_speech>] -> 'śeṣāṇām'
+ROOTS[CASE=ins, NUM=pl, SEM=<greed>, SECOND=<hatred>, THIRD=<delusion>] -> 'tribhiḥ'
+HELD[FORM=passive] -> 'iṣyate'
+BASES[SEM=<(Basis(hatred_group,?being) & Basis(greed_group,?possession) & Basis(?false_view,?name_form) & Basis(?other_speech,?name))>, FALSE_VIEW=?false_view, OTHER_SPEECH=?other_speech] -> PAIR[CASE=nom, NUM=dual, SEM=?being, SECOND=?possession] BASE[CASE=nom, NUM=sg] COMPOUND[CASE=nom, NUM=sg, SEM=?name_form] AND[FORM=particle] LAST[CASE=nom, NUM=sg, SEM=?name] PLUS[FORM=particle]
+PAIR[CASE=nom, NUM=dual, SEM=<being>, SECOND=<possession>] -> 'sattva-bhogau'
+BASE[CASE=nom, NUM=sg] -> 'adhiṣṭhānam'
+COMPOUND[CASE=nom, NUM=sg, SEM=<name_form>] -> 'nāma-rūpam'
+AND[FORM=particle] -> 'ca'
+LAST[CASE=nom, NUM=sg, SEM=<name>] -> 'nāma'
+PLUS[FORM=particle] -> 'ca'
+```
+
+```nltk-dep
+'mohena' -> 'mithyā-dṛṣṭeḥ' | 'tu' | 'iṣyate' | 'adhiṣṭhānam'
+'iṣyate' -> 'śeṣāṇām' | 'tribhiḥ'
+'adhiṣṭhānam' -> 'sattva-bhogau' | 'nāma-rūpam' | 'ca' | 'nāma'
+```
 
 ## 5. Translation
 
@@ -252,6 +286,51 @@ one genetic relation articulated through all three.
 The three speech-courses have one kind of basis, `nāmakāya`, while allowing
 three different completion-roots. Their linguistic medium remains constant as
 their afflictive function varies.
+
+Harsh speech was already assigned in IV.70. Test whether it can return as one of
+the three remaining verbal courses. These three allow alternative completing
+roots.
+
+```nltk-sem
+view : CompletesWith(false_view,delusion)
+remainder : CompletesWith(other_speech,greed) & CompletesWith(other_speech,hatred) & CompletesWith(other_speech,delusion)
+bases : Basis(hatred_group,being) & Basis(greed_group,possession) & Basis(false_view,name_form) & Basis(other_speech,name)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CompletesWith(false_view,delusion)) & (CompletesWith(other_speech,greed) & CompletesWith(other_speech,hatred) & CompletesWith(other_speech,delusion)) & (Basis(hatred_group,being) & Basis(greed_group,possession) & Basis(false_view,name_form) & Basis(other_speech,name))
+
+# THEORY different_bases
+# EXPECT different_bases T
+exists x y.(InGroup(harsh,x) & Basis(x,being) & InGroup(false_speech,y) & Basis(y,name))
+
+# THEORY fourth_member
+# EXPECT fourth_member F
+InGroup(harsh,other_speech) & InGroup(divisive,other_speech)
+```
+
+```nltk-valuation
+false_view => false_view_d
+delusion => delusion_d
+other_speech => other_speech_d
+greed => greed_d
+hatred => hatred_d
+hatred_group => hatred_group_d
+being => being_d
+greed_group => greed_group_d
+possession => possession_d
+name_form => name_form_d
+name => name_d
+false_speech => false_speech_d
+divisive => divisive_d
+disordered => disordered_d
+harsh => harsh_d
+CompletesWith => {(false_view_d,delusion_d), (other_speech_d,greed_d), (other_speech_d,hatred_d), (other_speech_d,delusion_d)}
+Basis => {(hatred_group_d,being_d), (greed_group_d,possession_d), (false_view_d,name_form_d), (other_speech_d,name_d)}
+InGroup => {(false_speech_d,other_speech_d), (divisive_d,other_speech_d), (disordered_d,other_speech_d), (harsh_d,hatred_group_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -87,6 +87,10 @@ kuśalamūla-ccheda
 The expressions are not six interchangeable synonyms. Each terminates a
 different sustaining relation.
 
+```text
+# tokens: asaṃvaraḥ saṃvara-āpti-mṛtyu-dvi-vyañjana-udayaiḥ vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ tu madhyamā
+```
+
 ## 4. Grammar
 
 **Loss of non-restraint**
@@ -117,6 +121,26 @@ vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ
 `Cheda` distributes across the compound, although `ādāna` is expressed in the
 prose as relinquishment of the undertaking. The understood feminine
 `avijñaptiḥ` explains `madhyamā`.
+
+The two instrumental plurals distribute causes of relinquishment to two subjects. The feminine *madhyamā* resumes the remaining avijñapti of 4.37. Read severance across all six terms.
+
+```nltk-fcfg
+% start S
+# tokens: asaṃvaraḥ saṃvara-āpti-mṛtyu-dvi-vyañjana-udayaiḥ vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ tu madhyamā
+S[SEM=<(?nonrestraint & ?middle)>] -> NONRESTRAINT[SEM=?nonrestraint] MIDDLE[SEM=?middle]
+NONRESTRAINT[SEM=<(LostBy(?nonrestraint,?restraint) & LostBy(?nonrestraint,?death) & LostBy(?nonrestraint,?dual_marks))>] -> STATUS[CASE=nom, NUM=sg, SEM=?nonrestraint] THREE[CASE=ins, NUM=pl, SEM=?restraint, SECOND=?death, THIRD=?dual_marks]
+STATUS[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvaraḥ'
+THREE[CASE=ins, NUM=pl, SEM=<restraint>, SECOND=<death>, THIRD=<dual_marks>] -> 'saṃvara-āpti-mṛtyu-dvi-vyañjana-udayaiḥ'
+MIDDLE[SEM=<(EndsWith(?middle,impulse) & EndsWith(?middle,pledge) & EndsWith(?middle,activity) & EndsWith(?middle,supporting_work) & EndsWith(?middle,life) & EndsWith(?middle,roots))>] -> SIX[CASE=ins, NUM=pl] TURN[FORM=particle] REMAINING[CASE=nom, NUM=sg, SEM=?middle]
+SIX[CASE=ins, NUM=pl] -> 'vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ'
+TURN[FORM=particle] -> 'tu'
+REMAINING[CASE=nom, NUM=sg, SEM=<middle>] -> 'madhyamā'
+```
+
+```nltk-dep
+'asaṃvaraḥ' -> 'saṃvara-āpti-mṛtyu-dvi-vyañjana-udayaiḥ' | 'madhyamā'
+'madhyamā' -> 'vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ' | 'tu'
+```
 
 ## 5. Translation
 
@@ -329,6 +353,46 @@ vijñapti
 
 The heated-iron analogy appears to press the other way. The witness leaves
 their speaker alignment uncertain.
+
+The Bhāṣya distinguishes laying down a pledge, stopping the practice, and loss of a sustaining thing such as a park. Each second argument of EndsWith names what ceases.
+
+```nltk-sem
+nonrestraint : LostBy(nonrestraint,restraint) & LostBy(nonrestraint,death) & LostBy(nonrestraint,dual_marks)
+middle : EndsWith(middle,impulse) & EndsWith(middle,pledge) & EndsWith(middle,activity) & EndsWith(middle,supporting_work) & EndsWith(middle,life) & EndsWith(middle,roots)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LostBy(nonrestraint,restraint) & LostBy(nonrestraint,death) & LostBy(nonrestraint,dual_marks)) & (EndsWith(middle,impulse) & EndsWith(middle,pledge) & EndsWith(middle,activity) & EndsWith(middle,supporting_work) & EndsWith(middle,life) & EndsWith(middle,roots))
+
+# THEORY sustaining_thing
+# EXPECT sustaining_thing T
+Example(supporting_work,park) & Example(supporting_work,net)
+
+# THEORY loss_of_work_is_renunciation
+# EXPECT loss_of_work_is_renunciation F
+EndsWith(middle,pledge) & (pledge = supporting_work)
+```
+
+```nltk-valuation
+nonrestraint => nonrestraint_d
+restraint => restraint_d
+death => death_d
+dual_marks => dual_marks_d
+middle => middle_d
+impulse => impulse_d
+pledge => pledge_d
+activity => activity_d
+supporting_work => supporting_work_d
+life => life_d
+roots => roots_d
+park => park_d
+net => net_d
+LostBy => {(nonrestraint_d,restraint_d), (nonrestraint_d,death_d), (nonrestraint_d,dual_marks_d)}
+EndsWith => {(middle_d,impulse_d), (middle_d,pledge_d), (middle_d,activity_d), (middle_d,supporting_work_d), (middle_d,life_d), (middle_d,roots_d)}
+Example => {(supporting_work_d,park_d), (supporting_work_d,net_d)}
+```
 
 ## 9. Interpretive Note
 

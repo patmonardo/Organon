@@ -105,6 +105,10 @@ kriyām īhate
 
 They should not be forced into two wholly independent acquisition routes.
 
+```text
+# tokens: asaṃvarasya kriyayā lābhaḥ abhyupagamena vā śeṣa-avijñapti-lābhaḥ tu kṣetra-ādāna-ādara-īhanāt
+```
+
 ## 4. Grammar
 
 **Two acquisitions of non-restraint**
@@ -137,6 +141,29 @@ it.
 The Bhāṣya’s alternatives—`kṣetraṃ vā`, `athavā samādānam`, and then earnest
 performance—are syntactically decisive. A mechanically segmented four-item
 list would obscure the relation between earnestness and striving.
+
+The first genitive supplies the object acquired. *Vā* marks alternative means. The final compound gives three means for the remaining kind of avijñapti. Its last member expresses earnest pursuit as one means.
+
+```nltk-fcfg
+% start S
+# tokens: asaṃvarasya kriyayā lābhaḥ abhyupagamena vā śeṣa-avijñapti-lābhaḥ tu kṣetra-ādāna-ādara-īhanāt
+S[SEM=<(?acquisition & ?remainder)>] -> ACQUISITION[SEM=?acquisition] REMAINDER[SEM=?remainder]
+ACQUISITION[SEM=<(Route(?nonrestraint,?action) & Route(?nonrestraint,?adoption))>] -> OBJECT[CASE=gen, NUM=sg, SEM=?nonrestraint] ACT[CASE=ins, NUM=sg, SEM=?action] GAIN[CASE=nom, NUM=sg] CHOICE[CASE=ins, NUM=sg, SEM=?adoption] OR[FORM=particle]
+OBJECT[CASE=gen, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvarasya'
+ACT[CASE=ins, NUM=sg, SEM=<action>] -> 'kriyayā'
+GAIN[CASE=nom, NUM=sg] -> 'lābhaḥ'
+CHOICE[CASE=ins, NUM=sg, SEM=<adoption>] -> 'abhyupagamena'
+OR[FORM=particle] -> 'vā'
+REMAINDER[SEM=<(Route(?middle,?field) & Route(?middle,?pledge) & Route(?middle,?earnest_pursuit))>] -> OTHER[CASE=nom, NUM=sg, SEM=?middle] BUT[FORM=particle] MEANS[CASE=abl, NUM=sg, SEM=?field, SECOND=?pledge, THIRD=?earnest_pursuit]
+OTHER[CASE=nom, NUM=sg, SEM=<middle>] -> 'śeṣa-avijñapti-lābhaḥ'
+BUT[FORM=particle] -> 'tu'
+MEANS[CASE=abl, NUM=sg, SEM=<field>, SECOND=<pledge>, THIRD=<earnest_pursuit>] -> 'kṣetra-ādāna-ādara-īhanāt'
+```
+
+```nltk-dep
+'lābhaḥ' -> 'asaṃvarasya' | 'kriyayā' | 'abhyupagamena' | 'vā' | 'śeṣa-avijñapti-lābhaḥ'
+'śeṣa-avijñapti-lābhaḥ' -> 'tu' | 'kṣetra-ādāna-ādara-īhanāt'
+```
 
 ## 5. Translation
 
@@ -322,6 +349,43 @@ kind and scope of persistent form
 The causes are not interchangeable labels. Occupational action, livelihood
 adoption, field, undertaken recurrence, and earnest action each specify a
 different genetic relation.
+
+The first distinction concerns practicing a family occupation and adopting it from outside. In the second list a gift and a recurring promise illustrate different grounds.
+
+```nltk-sem
+acquisition : Route(nonrestraint,action) & Route(nonrestraint,adoption)
+remainder : Route(middle,field) & Route(middle,pledge) & Route(middle,earnest_pursuit)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Route(nonrestraint,action) & Route(nonrestraint,adoption)) & (Route(middle,field) & Route(middle,pledge) & Route(middle,earnest_pursuit))
+
+# THEORY distinct_examples
+# EXPECT distinct_examples T
+Example(field,monastery) & Example(pledge,regular_meals)
+
+# THEORY reverse_occupation
+# EXPECT reverse_occupation F
+Example(action,new_trade) & Example(adoption,family_trade)
+```
+
+```nltk-valuation
+nonrestraint => nonrestraint_d
+action => action_d
+adoption => adoption_d
+middle => middle_d
+field => field_d
+pledge => pledge_d
+earnest_pursuit => earnest_pursuit_d
+family_trade => family_trade_d
+new_trade => new_trade_d
+monastery => monastery_d
+regular_meals => regular_meals_d
+Route => {(nonrestraint_d,action_d), (nonrestraint_d,adoption_d), (middle_d,field_d), (middle_d,pledge_d), (middle_d,earnest_pursuit_d)}
+Example => {(action_d,family_trade_d), (adoption_d,new_trade_d), (field_d,monastery_d), (pledge_d,regular_meals_d)}
+```
 
 ## 9. Interpretive Note
 

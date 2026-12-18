@@ -43,9 +43,40 @@ who, born in a given level, produces uncontaminated bodily or verbal karma.
 | avijñaptiḥ | nominative feminine singular | non-disclosing continuity |
 | anupāttikā | nominative feminine singular adjective | non-appropriated |
 
+```text
+# tokens: svāni bhūtāni upādāya kāya-vāk-karma sāsravam anāsravam yatra jātaḥ avijñaptiḥ anupāttikā
+```
+
 ## 4. Grammar
 
 The first pāda predicates `sāsravam` of `kāya-vāk-karma`; `svāni bhūtāni upādāya` is its dependent absolutive phrase. The second pāda gives `anāsravam` as an elliptical further predication of bodily and verbal action, followed by the relative phrase `yatra jātaḥ`. It closes with the nominal predication `avijñaptiḥ anupāttikā`. Bracketed words in the close translation supply the understood action, producer, and Great Elements from the Bhāṣya.
+
+Carry *upādāya* into the second clause. Its second object is supplied from the birthplace relative. The feminine predicate of the last clause describes avijñapti itself.
+
+```nltk-fcfg
+% start S
+# tokens: svāni bhūtāni upādāya kāya-vāk-karma sāsravam anāsravam yatra jātaḥ avijñaptiḥ anupāttikā
+S[SEM=<(?impure & ?pure & ?status)>] -> IMPURE[SEM=?impure] PURE[SEM=?pure] STATUS[SEM=?status]
+IMPURE[SEM=<(ElementLevel(?impure,?own_level))>] -> OWN[CASE=acc, NUM=pl, SEM=?own_level] ELEMENTS[CASE=acc, NUM=pl] DEPENDS[FORM=absolutive] ACT[CASE=nom, NUM=sg] IMPUREACT[CASE=nom, NUM=sg, SEM=?impure]
+OWN[CASE=acc, NUM=pl, SEM=<own_level>] -> 'svāni'
+ELEMENTS[CASE=acc, NUM=pl] -> 'bhūtāni'
+DEPENDS[FORM=absolutive] -> 'upādāya'
+ACT[CASE=nom, NUM=sg] -> 'kāya-vāk-karma'
+IMPUREACT[CASE=nom, NUM=sg, SEM=<impure>] -> 'sāsravam'
+PURE[SEM=<(ElementLevel(?pure,?birth_level))>] -> PUREACT[CASE=nom, NUM=sg, SEM=?pure] WHERE[FORM=relative] BORN[CASE=nom, NUM=sg, SEM=?birth_level]
+PUREACT[CASE=nom, NUM=sg, SEM=<pure>] -> 'anāsravam'
+WHERE[FORM=relative] -> 'yatra'
+BORN[CASE=nom, NUM=sg, SEM=<birth_level>] -> 'jātaḥ'
+STATUS[SEM=<(-Appropriated(?continuity))>] -> CONTINUITY[CASE=nom, NUM=sg, SEM=?continuity] UNCLAIMED[CASE=nom, NUM=sg]
+CONTINUITY[CASE=nom, NUM=sg, SEM=<continuity>] -> 'avijñaptiḥ'
+UNCLAIMED[CASE=nom, NUM=sg] -> 'anupāttikā'
+```
+
+```nltk-dep
+'upādāya' -> 'svāni' | 'bhūtāni' | 'kāya-vāk-karma' | 'sāsravam' | 'anāsravam' | 'anupāttikā'
+'anāsravam' -> 'yatra' | 'jātaḥ'
+'anupāttikā' -> 'avijñaptiḥ'
+```
 
 ## 5. Translation
 
@@ -101,6 +132,42 @@ Form-classified
 ## 8. Logical Determination
 
 Contaminated bodily and verbal action → its own Elements; the second pāda qualifies uncontaminated action by its level of arising and names non-disclosing continuity as non-appropriated.
+
+The model indexes the two rules by the source of the Elements. The Bhāṣya excludes Pure Great Elements and 4.06 supplies bodily manifestation as a positive contrast for appropriation.
+
+```nltk-sem
+impure : ElementLevel(impure,own_level)
+pure : ElementLevel(pure,birth_level)
+status : -Appropriated(continuity)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ElementLevel(impure,own_level)) & (ElementLevel(pure,birth_level)) & (-Appropriated(continuity))
+
+# THEORY no_pure_elements
+# EXPECT no_pure_elements T
+all x.(GreatElement(x) -> -Pure(x))
+
+# THEORY purity_transfers
+# EXPECT purity_transfers F
+Pure(pure) & Pure(earth)
+```
+
+```nltk-valuation
+impure => impure_d
+own_level => own_level_d
+pure => pure_d
+birth_level => birth_level_d
+bodily_disclosure => bodily_disclosure_d
+earth => earth_d
+continuity => continuity_d
+ElementLevel => {(impure_d,own_level_d), (pure_d,birth_level_d)}
+Appropriated => {bodily_disclosure_d}
+GreatElement => {earth_d}
+Pure => {pure_d}
+```
 
 ## 9. Interpretive Note
 

@@ -54,6 +54,10 @@ the final uninterrupted path for each detachment from a dhyāna.
 The Bhāṣya again interprets exhaustion through abandonment, then asks exactly
 what kind of abandonment applies to wholesome karma.
 
+```text
+# tokens: navame cetanā yā sā kṛṣṇa-śukla-kṣayāya ca śuklasya dhyāna-vairāgyeṣu antya-ānantarya-mārga-jā
+```
+
 ## 4. Grammar
 
 **The ninth Desire Realm path**
@@ -84,6 +88,32 @@ antya-ānantarya-mārga-jā [cetanā]
 
 There are four such volitions, one for the final path of detachment from each
 of the four dhyānas.
+
+Read *ca* back into the previous account of black karma. In the second half
+restore volition and the purpose of exhaustion. *Śuklasya* names what is exhausted
+there.
+
+```nltk-fcfg
+% start S
+# tokens: navame cetanā yā sā kṛṣṇa-śukla-kṣayāya ca śuklasya dhyāna-vairāgyeṣu antya-ānantarya-mārga-jā
+S[SEM=<(?ninth & ?finals)>] -> NINTH[SEM=?ninth] FINALS[SEM=?finals]
+NINTH[SEM=<(Exhausts(?desire_ninth,?mixed) & Exhausts(?desire_ninth,last_black))>] -> STAGE[CASE=loc, NUM=sg, SEM=?desire_ninth] VOLITION[CASE=nom, NUM=sg] REL[CASE=nom, NUM=sg] RESUME[CASE=nom, NUM=sg] GOAL[CASE=dat, NUM=sg, SEM=?mixed] ALSO[FORM=particle]
+STAGE[CASE=loc, NUM=sg, SEM=<desire_ninth>] -> 'navame'
+VOLITION[CASE=nom, NUM=sg] -> 'cetanā'
+REL[CASE=nom, NUM=sg] -> 'yā'
+RESUME[CASE=nom, NUM=sg] -> 'sā'
+GOAL[CASE=dat, NUM=sg, SEM=<mixed>] -> 'kṛṣṇa-śukla-kṣayāya'
+ALSO[FORM=particle] -> 'ca'
+FINALS[SEM=<(Exhausts(?absorption_finals,?white))>] -> WHITE[CASE=gen, NUM=sg, SEM=?white] LEVELS[CASE=loc, NUM=pl] FINAL[CASE=nom, NUM=sg, SEM=?absorption_finals]
+WHITE[CASE=gen, NUM=sg, SEM=<white>] -> 'śuklasya'
+LEVELS[CASE=loc, NUM=pl] -> 'dhyāna-vairāgyeṣu'
+FINAL[CASE=nom, NUM=sg, SEM=<absorption_finals>] -> 'antya-ānantarya-mārga-jā'
+```
+
+```nltk-dep
+'kṛṣṇa-śukla-kṣayāya' -> 'navame' | 'cetanā' | 'yā' | 'sā' | 'ca' | 'antya-ānantarya-mārga-jā'
+'antya-ānantarya-mārga-jā' -> 'śuklasya' | 'dhyāna-vairāgyeṣu'
+```
 
 ## 5. Translation
 
@@ -206,6 +236,42 @@ last kleśa taking it as Support removed
 ```
 
 Finality belongs to the exhaustion of the system of relations.
+
+The commentary asks what abandonment of wholesome karma means if it can still
+arise. The afflictions taking it as Support are removed. Its own nature survives.
+
+```nltk-sem
+ninth : Exhausts(desire_ninth,mixed) & Exhausts(desire_ninth,last_black)
+finals : Exhausts(absorption_finals,white)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Exhausts(desire_ninth,mixed) & Exhausts(desire_ninth,last_black)) & (Exhausts(absorption_finals,white))
+
+# THEORY support
+# EXPECT support T
+SupportOf(white,affliction) & Removed(affliction) & CanArise(white)
+
+# THEORY destruction
+# EXPECT destruction F
+all x.(Abandoned(x) -> -CanArise(x))
+```
+
+```nltk-valuation
+desire_ninth => desire_ninth_d
+mixed => mixed_d
+last_black => last_black_d
+absorption_finals => absorption_finals_d
+white => white_d
+affliction => affliction_d
+Exhausts => {(desire_ninth_d,mixed_d), (desire_ninth_d,last_black_d), (absorption_finals_d,white_d)}
+Abandoned => {white_d}
+CanArise => {white_d}
+Removed => {affliction_d}
+SupportOf => {(white_d,affliction_d)}
+```
 
 ## 9. Interpretive Note
 

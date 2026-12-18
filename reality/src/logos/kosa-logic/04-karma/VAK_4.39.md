@@ -88,6 +88,10 @@ dauḥśīlya
 Disclosure of the offense is compared to repayment of debt, after which the
 person is again characterized by discipline rather than outstanding fault.
 
+```text
+# tokens: patanīyena ca iti eke sat-dharma-antardhitaḥ apare dhana-ṛṇa-vat tu kāśmīraiḥ āpannasya iṣyate dvayam
+```
+
 ## 4. Grammar
 
 **First reported theory**
@@ -129,6 +133,35 @@ dvayam iṣyate
 The instrumental `kāśmīraiḥ` marks the authorities by whom the doctrine is
 maintained. The genitive `āpannasya` identifies the bearer of the two
 determinations.
+
+Keep the speakers of *eke* and *apare* apart. The instrumental plural *kāśmīraiḥ* identifies the source of the third judgment. The dual content of *dvayam* comes from the comparison with wealth and debt.
+
+```nltk-fcfg
+% start S
+# tokens: patanīyena ca iti eke sat-dharma-antardhitaḥ apare dhana-ṛṇa-vat tu kāśmīraiḥ āpannasya iṣyate dvayam
+S[SEM=<(?offense & ?disappearance & ?kashmir)>] -> OFFENSE[SEM=?offense] DISAPPEARANCE[SEM=?disappearance] KASHMIR[SEM=?kashmir]
+OFFENSE[SEM=<(ReportLoss(?first_group,?downfall))>] -> DOWNFALL[CASE=ins, NUM=sg, SEM=?downfall] AND[FORM=particle] QUOTE[FORM=particle] SOME[CASE=nom, NUM=pl, SEM=?first_group]
+DOWNFALL[CASE=ins, NUM=sg, SEM=<downfall>] -> 'patanīyena'
+AND[FORM=particle] -> 'ca'
+QUOTE[FORM=particle] -> 'iti'
+SOME[CASE=nom, NUM=pl, SEM=<first_group>] -> 'eke'
+DISAPPEARANCE[SEM=<(ReportLoss(?others,?disappearance))>] -> VANISHING[FORM=adverb, SEM=?disappearance] OTHERS[CASE=nom, NUM=pl, SEM=?others]
+VANISHING[FORM=adverb, SEM=<disappearance>] -> 'sat-dharma-antardhitaḥ'
+OTHERS[CASE=nom, NUM=pl, SEM=<others>] -> 'apare'
+KASHMIR[SEM=<(Attributes(?kashmir,?offender,?discipline) & Attributes(?kashmir,?offender,?misconduct))>] -> ANALOGY[FORM=adverb] BUT[FORM=particle] SOURCE[CASE=ins, NUM=pl, SEM=?kashmir] OFFENDER[CASE=gen, NUM=sg, SEM=?offender] HELD[FORM=passive] PAIR[CASE=nom, NUM=sg, SEM=?discipline, SECOND=?misconduct]
+ANALOGY[FORM=adverb] -> 'dhana-ṛṇa-vat'
+BUT[FORM=particle] -> 'tu'
+SOURCE[CASE=ins, NUM=pl, SEM=<kashmir>] -> 'kāśmīraiḥ'
+OFFENDER[CASE=gen, NUM=sg, SEM=<offender>] -> 'āpannasya'
+HELD[FORM=passive] -> 'iṣyate'
+PAIR[CASE=nom, NUM=sg, SEM=<discipline>, SECOND=<misconduct>] -> 'dvayam'
+```
+
+```nltk-dep
+'eke' -> 'patanīyena' | 'ca' | 'iti' | 'apare' | 'iṣyate'
+'apare' -> 'sat-dharma-antardhitaḥ'
+'iṣyate' -> 'dhana-ṛṇa-vat' | 'tu' | 'kāśmīraiḥ' | 'āpannasya' | 'dvayam'
+```
 
 ## 5. Translation
 
@@ -341,6 +374,44 @@ The passage does not merely place three equally weighted opinions side by
 side. It rejects disappearance of the Dharma as loss of already acquired
 restraint and gives powerful scriptural and genetic reasons against the
 Kāśmīra claim that even a root downfall leaves the whole restraint intact.
+
+The closing reply about disappearance separates inability to acquire a new restraint from losing one already held. The wealth and debt analogy belongs to the Kāśmīras.
+
+```nltk-sem
+offense : ReportLoss(first_group,downfall)
+disappearance : ReportLoss(others,disappearance)
+kashmir : Attributes(kashmir,offender,discipline) & Attributes(kashmir,offender,misconduct)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ReportLoss(first_group,downfall)) & (ReportLoss(others,disappearance)) & (Attributes(kashmir,offender,discipline) & Attributes(kashmir,offender,misconduct))
+
+# THEORY older_restraint
+# EXPECT older_restraint T
+Blocks(disappearance,new_acquisition) & -Blocks(disappearance,retention)
+
+# THEORY collapse_speakers
+# EXPECT collapse_speakers F
+ReportLoss(kashmir,downfall) & ReportLoss(kashmir,disappearance)
+```
+
+```nltk-valuation
+first_group => first_group_d
+downfall => downfall_d
+others => others_d
+disappearance => disappearance_d
+kashmir => kashmir_d
+offender => offender_d
+discipline => discipline_d
+misconduct => misconduct_d
+new_acquisition => new_acquisition_d
+retention => retention_d
+ReportLoss => {(first_group_d,downfall_d), (others_d,disappearance_d)}
+Attributes => {(kashmir_d,offender_d,discipline_d), (kashmir_d,offender_d,misconduct_d)}
+Blocks => {(disappearance_d,new_acquisition_d)}
+```
 
 ## 9. Interpretive Note
 

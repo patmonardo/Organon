@@ -45,6 +45,10 @@ Wrong livelihood remains bodily or verbal karma, distinguished here by its
 greed-root. The later objection tests whether its scope can be restricted to
 greed for life's requisites.
 
+```text
+# tokens: lobha-jam kāya-vāk-karma mithyā-ājīvaḥ pṛthak kṛtaḥ duḥ-śodhatvāt pariṣkāra-lobha-uttham cet na sūtrataḥ
+```
+
 ## 4. Grammar
 
 **Definition and separate treatment**
@@ -83,6 +87,35 @@ The restrictive `eva` is supplied by the Bhāṣya's formulation of the
 objection. `Na sūtrataḥ` rejects the proposed equivalence because the
 scriptural extension includes cases beyond acquisitive pursuit of material
 necessities.
+
+Separate the definition from the reason for separate treatment. *Cet* introduces a
+proposed restriction to requisites. Read *na* as rejecting that restriction on the
+authority of the sūtra.
+
+```nltk-fcfg
+% start S
+# tokens: lobha-jam kāya-vāk-karma mithyā-ājīvaḥ pṛthak kṛtaḥ duḥ-śodhatvāt pariṣkāra-lobha-uttham cet na sūtrataḥ
+S[SEM=<(?definition & ?separation & ?objection)>] -> DEFINITION[SEM=?definition, WRONG_LIVELIHOOD=?ref_wrong_livelihood] SEPARATION[SEM=?separation, WRONG_LIVELIHOOD=?ref_wrong_livelihood] OBJECTION[SEM=?objection]
+DEFINITION[SEM=<(Medium(?wrong_livelihood,?body) & Medium(?wrong_livelihood,?speech) & Root(?wrong_livelihood,?greed))>, WRONG_LIVELIHOOD=?wrong_livelihood] -> ORIGIN[CASE=nom, NUM=sg, SEM=?greed] MEDIA[CASE=nom, NUM=sg, SEM=?body, SECOND=?speech] LIVELIHOOD[CASE=nom, NUM=sg, SEM=?wrong_livelihood]
+ORIGIN[CASE=nom, NUM=sg, SEM=<greed>] -> 'lobha-jam'
+MEDIA[CASE=nom, NUM=sg, SEM=<body>, SECOND=<speech>] -> 'kāya-vāk-karma'
+LIVELIHOOD[CASE=nom, NUM=sg, SEM=<wrong_livelihood>] -> 'mithyā-ājīvaḥ'
+SEPARATION[SEM=<(SeparatedFor(?wrong_livelihood,?difficulty))>, WRONG_LIVELIHOOD=?wrong_livelihood] -> SEPARATE[FORM=adverb] TREATED[CASE=nom, NUM=sg] GROUND[CASE=abl, NUM=sg, SEM=?difficulty]
+SEPARATE[FORM=adverb] -> 'pṛthak'
+TREATED[CASE=nom, NUM=sg] -> 'kṛtaḥ'
+GROUND[CASE=abl, NUM=sg, SEM=<difficulty>] -> 'duḥ-śodhatvāt'
+OBJECTION[SEM=<(Rejects(?sutra,?requisites_only))>] -> RESTRICTION[CASE=nom, NUM=sg, SEM=?requisites_only] IF[FORM=particle] REJECT[FORM=particle] SOURCE[FORM=adverb, SEM=?sutra]
+RESTRICTION[CASE=nom, NUM=sg, SEM=<requisites_only>] -> 'pariṣkāra-lobha-uttham'
+IF[FORM=particle] -> 'cet'
+REJECT[FORM=particle] -> 'na'
+SOURCE[FORM=adverb, SEM=<sutra>] -> 'sūtrataḥ'
+```
+
+```nltk-dep
+'mithyā-ājīvaḥ' -> 'lobha-jam' | 'kāya-vāk-karma' | 'kṛtaḥ' | 'na'
+'kṛtaḥ' -> 'pṛthak' | 'duḥ-śodhatvāt'
+'na' -> 'pariṣkāra-lobha-uttham' | 'cet' | 'sūtrataḥ'
+```
 
 ## 5. Translation
 
@@ -228,6 +261,46 @@ greed has dragging efficacy
 
 The classification is consequently teleological: its conceptual difference
 is justified by the practical work it enables.
+
+The commentary uses watching a spectacle for enjoyment to test the restriction. A
+separate heading for livelihood does not add a fourth medium of action.
+
+```nltk-sem
+definition : Medium(wrong_livelihood,body) & Medium(wrong_livelihood,speech) & Root(wrong_livelihood,greed)
+separation : SeparatedFor(wrong_livelihood,difficulty)
+objection : Rejects(sutra,requisites_only)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Medium(wrong_livelihood,body) & Medium(wrong_livelihood,speech) & Root(wrong_livelihood,greed)) & (SeparatedFor(wrong_livelihood,difficulty)) & (Rejects(sutra,requisites_only))
+
+# THEORY counterexample
+# EXPECT counterexample T
+WrongLivelihood(spectacle) & -ForRequisites(spectacle)
+
+# THEORY requisites_required
+# EXPECT requisites_required F
+all x.(WrongLivelihood(x) -> ForRequisites(x))
+```
+
+```nltk-valuation
+wrong_livelihood => wrong_livelihood_d
+body => body_d
+speech => speech_d
+greed => greed_d
+difficulty => difficulty_d
+sutra => sutra_d
+requisites_only => requisites_only_d
+spectacle => spectacle_d
+Medium => {(wrong_livelihood_d,body_d), (wrong_livelihood_d,speech_d)}
+Root => {(wrong_livelihood_d,greed_d)}
+SeparatedFor => {(wrong_livelihood_d,difficulty_d)}
+Rejects => {(sutra_d,requisites_only_d)}
+WrongLivelihood => {spectacle_d}
+ForRequisites => {}
+```
 
 ## 9. Interpretive Note
 

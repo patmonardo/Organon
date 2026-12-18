@@ -40,9 +40,51 @@ The verse leaves `vijñaptiḥ` understood in its first clause. The Bhāṣya
 supplies it explicitly. Its final compound is likewise compressed; the
 commentary resolves it as the three wholesome roots, `hrī`, and `apatrāpya`.
 
+The final token is an editorial expansion. The separate kārikā file
+reads `mūlahyrapatrapāḥ` and the running text at [202|10] has
+`mūlahyar patrapāḥ`. The [following gloss](VAK_4.08_bhasya.md#L52-L56)
+at [202|11–12] supplies the roots and the two additional factors.
+The chart tests their classification and leaves the transmitted
+spelling open.
+
+```text
+# tokens: kāme api nivṛtā na asti samutthānam asat yataḥ paramārtha-śubhaḥ mokṣaḥ svataḥ mūla-hrī-apatrapāḥ
+```
+
 ## 4. Grammar
 
 The first pāda places the understood subject in the locative `kāme`; `yataḥ` introduces the causal clause `samutthānam asat`. The second pāda contains two nominal predications: `mokṣaḥ paramārthaśubhaḥ`, and the factors `mūla`, `hrī`, and `apatrapā` qualified by `svataḥ`.
+
+Supply manifestation with the feminine *nivṛtā*. The causal clause explains the denial in the Desire Realm. A new subject, liberation, begins the account of the wholesome.
+
+```nltk-fcfg
+% start S
+# tokens: kāme api nivṛtā na asti samutthānam asat yataḥ paramārtha-śubhaḥ mokṣaḥ svataḥ mūla-hrī-apatrapāḥ
+S[SEM=<(?limit & ?explanation & ?ultimate & ?intrinsic)>] -> LIMIT[SEM=?limit] EXPLANATION[SEM=?explanation] ULTIMATE[SEM=?ultimate] INTRINSIC[SEM=?intrinsic]
+LIMIT[SEM=<(-OccursAt(?obscured_disclosure,?desire))>] -> REALM[CASE=loc, NUM=sg, SEM=?desire] EVEN[FORM=particle] OBSCURED[CASE=nom, NUM=sg, SEM=?obscured_disclosure] NEG[FORM=particle] IS[FORM=finite]
+REALM[CASE=loc, NUM=sg, SEM=<desire>] -> 'kāme'
+EVEN[FORM=particle] -> 'api'
+OBSCURED[CASE=nom, NUM=sg, SEM=<obscured_disclosure>] -> 'nivṛtā'
+NEG[FORM=particle] -> 'na'
+IS[FORM=finite] -> 'asti'
+EXPLANATION[SEM=<(AbsentAt(?origin,desire))>] -> ORIGIN[CASE=nom, NUM=sg, SEM=?origin] ABSENT[CASE=nom, NUM=sg] BECAUSE[FORM=particle]
+ORIGIN[CASE=nom, NUM=sg, SEM=<origin>] -> 'samutthānam'
+ABSENT[CASE=nom, NUM=sg] -> 'asat'
+BECAUSE[FORM=particle] -> 'yataḥ'
+ULTIMATE[SEM=<(WholesomeBy(?liberation,?ultimate))>] -> GOOD[CASE=nom, NUM=sg, SEM=?ultimate] RELEASE[CASE=nom, NUM=sg, SEM=?liberation]
+GOOD[CASE=nom, NUM=sg, SEM=<ultimate>] -> 'paramārtha-śubhaḥ'
+RELEASE[CASE=nom, NUM=sg, SEM=<liberation>] -> 'mokṣaḥ'
+INTRINSIC[SEM=<(WholesomeBy(?roots,?intrinsic) & WholesomeBy(?shame,?intrinsic) & WholesomeBy(?concern,?intrinsic))>] -> OWN[FORM=adverb, SEM=?intrinsic] GROUP[CASE=nom, NUM=pl, SEM=?roots, SECOND=?shame, THIRD=?concern]
+OWN[FORM=adverb, SEM=<intrinsic>] -> 'svataḥ'
+GROUP[CASE=nom, NUM=pl, SEM=<roots>, SECOND=<shame>, THIRD=<concern>] -> 'mūla-hrī-apatrapāḥ'
+```
+
+```nltk-dep
+'asti' -> 'kāme' | 'api' | 'nivṛtā' | 'na' | 'asat' | 'paramārtha-śubhaḥ' | 'svataḥ'
+'asat' -> 'samutthānam' | 'yataḥ'
+'paramārtha-śubhaḥ' -> 'mokṣaḥ'
+'svataḥ' -> 'mūla-hrī-apatrapāḥ'
+```
 
 ## 5. Translation
 
@@ -91,6 +133,45 @@ explained; the second excludes the obscured-indeterminate case in the desire
 realm. Ethical wholesomeness, however, has four distinct grounds;
 this verse determines liberation as wholesome ultimately and the three roots,
 *hrī*, and *apatrāpya* as wholesome by their own nature.
+
+The Bhāṣya allows obscured manifestation in Brahmaloka on the stated account. The precise gesture attributed to Mahābrahmā remains uncertain.
+
+```nltk-sem
+limit : -OccursAt(obscured_disclosure,desire)
+explanation : AbsentAt(origin,desire)
+ultimate : WholesomeBy(liberation,ultimate)
+intrinsic : WholesomeBy(roots,intrinsic) & WholesomeBy(shame,intrinsic) & WholesomeBy(concern,intrinsic)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-OccursAt(obscured_disclosure,desire)) & (AbsentAt(origin,desire)) & (WholesomeBy(liberation,ultimate)) & (WholesomeBy(roots,intrinsic) & WholesomeBy(shame,intrinsic) & WholesomeBy(concern,intrinsic))
+
+# THEORY restricted_denial
+# EXPECT restricted_denial T
+OccursAt(obscured_disclosure,brahmaloka) & -OccursAt(obscured_disclosure,desire)
+
+# THEORY all_intrinsic
+# EXPECT all_intrinsic F
+all x.(WholesomeBy(x,ultimate) -> WholesomeBy(x,intrinsic))
+```
+
+```nltk-valuation
+obscured_disclosure => obscured_disclosure_d
+brahmaloka => brahmaloka_d
+origin => origin_d
+desire => desire_d
+liberation => liberation_d
+ultimate => ultimate_d
+roots => roots_d
+intrinsic => intrinsic_d
+shame => shame_d
+concern => concern_d
+OccursAt => {(obscured_disclosure_d,brahmaloka_d)}
+AbsentAt => {(origin_d,desire_d)}
+WholesomeBy => {(liberation_d,ultimate_d), (roots_d,intrinsic_d), (shame_d,intrinsic_d), (concern_d,intrinsic_d)}
+```
 
 ## 9. Interpretive Note
 

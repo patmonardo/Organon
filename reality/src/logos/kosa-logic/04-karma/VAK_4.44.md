@@ -80,6 +80,10 @@ present distribution of uncontaminated restraint.
 This is the established cosmological class of non-percipient beings. Their
 exclusion concerns the absence of the cognitive actuality required here.
 
+```text
+# tokens: kāma-rūpa-ja-devānām dhyāna-jaḥ anāsravaḥ punaḥ dhyāna-antara-asaṃjñi-sattva-varjyānām api arūpiṇām
+```
+
 ## 4. Grammar
 
 **Meditation-born restraint**
@@ -112,6 +116,28 @@ The kārikā is elliptical. The Bhāṣya restores the Desire-and-Form Realm ran
 for `anāsrava` and explains how the exclusions attach. It then qualifies the
 final `arūpiṇām`: among formless beings the restraint exists by possession,
 not by present manifestation.
+
+The first genitive limits meditation restraint. The next genitive excludes two classes for Pure restraint. The force of *api* with formless beings is resolved by the last sentence of the commentary.
+
+```nltk-fcfg
+% start S
+# tokens: kāma-rūpa-ja-devānām dhyāna-jaḥ anāsravaḥ punaḥ dhyāna-antara-asaṃjñi-sattva-varjyānām api arūpiṇām
+S[SEM=<(?meditation & ?pure)>] -> MEDITATION[SEM=?meditation] PURE[SEM=?pure]
+MEDITATION[SEM=<(OccursAmong(?meditative,?desire_gods) & OccursAmong(?meditative,?form_gods))>] -> GODS[CASE=gen, NUM=pl, SEM=?desire_gods, SECOND=?form_gods] MEDITATIVE[CASE=nom, NUM=sg, SEM=?meditative]
+GODS[CASE=gen, NUM=pl, SEM=<desire_gods>, SECOND=<form_gods>] -> 'kāma-rūpa-ja-devānām'
+MEDITATIVE[CASE=nom, NUM=sg, SEM=<meditative>] -> 'dhyāna-jaḥ'
+PURE[SEM=<(OccursAmong(?pure,desire_born) & OccursAmong(?pure,form_born) & Excludes(?pure,?intermediate) & Excludes(?pure,?nonpercipient) & Possesses(?formless,?pure))>] -> UNCONTAMINATED[CASE=nom, NUM=sg, SEM=?pure] TURN[FORM=adverb] EXCLUSIONS[CASE=gen, NUM=pl, SEM=?intermediate, SECOND=?nonpercipient] EVEN[FORM=particle] FORMLESS[CASE=gen, NUM=pl, SEM=?formless]
+UNCONTAMINATED[CASE=nom, NUM=sg, SEM=<pure>] -> 'anāsravaḥ'
+TURN[FORM=adverb] -> 'punaḥ'
+EXCLUSIONS[CASE=gen, NUM=pl, SEM=<intermediate>, SECOND=<nonpercipient>] -> 'dhyāna-antara-asaṃjñi-sattva-varjyānām'
+EVEN[FORM=particle] -> 'api'
+FORMLESS[CASE=gen, NUM=pl, SEM=<formless>] -> 'arūpiṇām'
+```
+
+```nltk-dep
+'dhyāna-jaḥ' -> 'kāma-rūpa-ja-devānām' | 'anāsravaḥ'
+'anāsravaḥ' -> 'punaḥ' | 'dhyāna-antara-asaṃjñi-sattva-varjyānām' | 'api' | 'arūpiṇām'
+```
 
 ## 5. Translation
 
@@ -243,6 +269,44 @@ formless being
     → no meditation-born restraint
     → uncontaminated restraint possible by possession
     → not presently manifest
+```
+
+In the formless case distinguish possession from present operation. The latter is saṃmukhībhāva here. Translating both it and vijñapti by manifestation can obscure the difference.
+
+```nltk-sem
+meditation : OccursAmong(meditative,desire_gods) & OccursAmong(meditative,form_gods)
+pure : OccursAmong(pure,desire_born) & OccursAmong(pure,form_born) & Excludes(pure,intermediate) & Excludes(pure,nonpercipient) & Possesses(formless,pure)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(OccursAmong(meditative,desire_gods) & OccursAmong(meditative,form_gods)) & (OccursAmong(pure,desire_born) & OccursAmong(pure,form_born) & Excludes(pure,intermediate) & Excludes(pure,nonpercipient) & Possesses(formless,pure))
+
+# THEORY formless_case
+# EXPECT formless_case T
+Possesses(formless,pure) & -Operative(formless,pure)
+
+# THEORY holding_implies_exercise
+# EXPECT holding_implies_exercise F
+all x.(Possesses(x,pure) -> Operative(x,pure))
+```
+
+```nltk-valuation
+meditative => meditative_d
+desire_gods => desire_gods_d
+form_gods => form_gods_d
+pure => pure_d
+desire_born => desire_born_d
+form_born => form_born_d
+intermediate => intermediate_d
+nonpercipient => nonpercipient_d
+formless => formless_d
+on_path => on_path_d
+OccursAmong => {(meditative_d,desire_gods_d), (meditative_d,form_gods_d), (pure_d,desire_born_d), (pure_d,form_born_d)}
+Excludes => {(pure_d,intermediate_d), (pure_d,nonpercipient_d)}
+Possesses => {(formless_d,pure_d), (on_path_d,pure_d)}
+Operative => {(on_path_d,pure_d)}
 ```
 
 ## 9. Interpretive Note

@@ -55,6 +55,10 @@ there and is classified as painfully experienced.
 This Bhāṣya term means “together with its associated assemblage.” Feeling
 characterizes the maturation, but feeling alone is not its entire fruit.
 
+```text
+# tokens: sukha-vedyam śubham dhyānāt ā tṛtīyāt ataḥ param aduḥkha-asukha-vedyam tu duḥkha-vedyam iha aśubham
+```
+
 ## 4. Grammar
 
 **Pleasantly experienced karma**
@@ -97,6 +101,36 @@ duḥkha-vedyam [bhavati]
 > Here in the Desire Realm, unwholesome karma is to be experienced as pain.
 
 `Iha` restricts the occurrence of unwholesome karma to the Desire Realm.
+
+Read the ablatives together across *ā*. Include the third absorption in the first
+range. Resolve *iha* locally for the painful result.
+
+```nltk-fcfg
+% start S
+# tokens: sukha-vedyam śubham dhyānāt ā tṛtīyāt ataḥ param aduḥkha-asukha-vedyam tu duḥkha-vedyam iha aśubham
+S[SEM=<(?pleasant & ?neutral & ?painful)>] -> PLEASANT[SEM=?pleasant, WHOLESOME=?ref_wholesome] NEUTRAL[SEM=?neutral, WHOLESOME=?ref_wholesome] PAINFUL[SEM=?painful]
+PLEASANT[SEM=<(Experienced(?wholesome,?third,?pleasant))>, WHOLESOME=?wholesome] -> RESULT[CASE=nom, NUM=sg, SEM=?pleasant] GOOD[CASE=nom, NUM=sg, SEM=?wholesome] ABSORPTION[CASE=abl, NUM=sg] LIMIT[FORM=particle] BOUND[CASE=abl, NUM=sg, SEM=?third]
+RESULT[CASE=nom, NUM=sg, SEM=<pleasant>] -> 'sukha-vedyam'
+GOOD[CASE=nom, NUM=sg, SEM=<wholesome>] -> 'śubham'
+ABSORPTION[CASE=abl, NUM=sg] -> 'dhyānāt'
+LIMIT[FORM=particle] -> 'ā'
+BOUND[CASE=abl, NUM=sg, SEM=<third>] -> 'tṛtīyāt'
+NEUTRAL[SEM=<(Experienced(?wholesome,?higher,?neutral))>, WHOLESOME=?wholesome] -> FROM[FORM=adverb] HIGHER[FORM=adverb, SEM=?higher] MIDDLE[CASE=nom, NUM=sg, SEM=?neutral] TURN[FORM=particle]
+FROM[FORM=adverb] -> 'ataḥ'
+HIGHER[FORM=adverb, SEM=<higher>] -> 'param'
+MIDDLE[CASE=nom, NUM=sg, SEM=<neutral>] -> 'aduḥkha-asukha-vedyam'
+TURN[FORM=particle] -> 'tu'
+PAINFUL[SEM=<(Experienced(?unwholesome,?desire,?painful))>] -> PAIN[CASE=nom, NUM=sg, SEM=?painful] HERE[FORM=adverb, SEM=?desire] BAD[CASE=nom, NUM=sg, SEM=?unwholesome]
+PAIN[CASE=nom, NUM=sg, SEM=<painful>] -> 'duḥkha-vedyam'
+HERE[FORM=adverb, SEM=<desire>] -> 'iha'
+BAD[CASE=nom, NUM=sg, SEM=<unwholesome>] -> 'aśubham'
+```
+
+```nltk-dep
+'sukha-vedyam' -> 'śubham' | 'dhyānāt' | 'ā' | 'tṛtīyāt' | 'aduḥkha-asukha-vedyam' | 'duḥkha-vedyam'
+'aduḥkha-asukha-vedyam' -> 'ataḥ' | 'param' | 'tu'
+'duḥkha-vedyam' -> 'iha' | 'aśubham'
+```
 
 ## 5. Translation
 
@@ -225,6 +259,41 @@ pleasure/pain opposition
 
 The hierarchy changes the form of feeling rather than increasing one member
 of the lower opposition indefinitely.
+
+Keep this distribution local to the first account. IV.48 will ask whether the
+neutral class can occur below the fourth absorption too.
+
+```nltk-sem
+pleasant : Experienced(wholesome,third,pleasant)
+neutral : Experienced(wholesome,higher,neutral)
+painful : Experienced(unwholesome,desire,painful)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Experienced(wholesome,third,pleasant)) & (Experienced(wholesome,higher,neutral)) & (Experienced(unwholesome,desire,painful))
+
+# THEORY same_realm
+# EXPECT same_realm T
+Experienced(wholesome,desire,pleasant) & Experienced(unwholesome,desire,painful)
+
+# THEORY early_boundary
+# EXPECT early_boundary F
+Experienced(wholesome,higher,neutral) & Experienced(wholesome,third,neutral)
+```
+
+```nltk-valuation
+wholesome => wholesome_d
+third => third_d
+pleasant => pleasant_d
+higher => higher_d
+neutral => neutral_d
+unwholesome => unwholesome_d
+desire => desire_d
+painful => painful_d
+Experienced => {(wholesome_d,third_d,pleasant_d), (wholesome_d,higher_d,neutral_d), (unwholesome_d,desire_d,painful_d), (wholesome_d,desire_d,pleasant_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -54,6 +54,10 @@ adveṣa    non-hatred
 amoha     non-delusion
 ```
 
+```text
+# tokens: tad-anantara-saṃbhūteḥ abhidhyā-ādyāḥ tri-mūla-jāḥ kuśalāḥ sa-prayoga-antāḥ alobha-adveṣa-amoha-jāḥ
+```
+
 ## 4. Grammar
 
 **Immediate antecedence**
@@ -97,6 +101,28 @@ kuśalāḥ
 
 The Bhāṣya glosses `sa-prayogāntāḥ` as `sa-prayoga-pṛṣṭhāḥ`, fixing `anta`
 here as the aftermath rather than merely an abstract ending.
+
+Read the first ablative as explaining what “born of” means for the mental three.
+*Sa-prayoga-antāḥ* then extends the wholesome account to the phases on both sides.
+
+```nltk-fcfg
+% start S
+# tokens: tad-anantara-saṃbhūteḥ abhidhyā-ādyāḥ tri-mūla-jāḥ kuśalāḥ sa-prayoga-antāḥ alobha-adveṣa-amoha-jāḥ
+S[SEM=<(?succession & ?good)>] -> SUCCESSION[SEM=?succession] GOOD[SEM=?good]
+SUCCESSION[SEM=<(BornFrom(?mental_three,?three_roots,?succession))>] -> GROUND[CASE=abl, NUM=sg, SEM=?succession] MENTAL[CASE=nom, NUM=pl, SEM=?mental_three] ORIGIN[CASE=nom, NUM=pl, SEM=?three_roots]
+GROUND[CASE=abl, NUM=sg, SEM=<succession>] -> 'tad-anantara-saṃbhūteḥ'
+MENTAL[CASE=nom, NUM=pl, SEM=<mental_three>] -> 'abhidhyā-ādyāḥ'
+ORIGIN[CASE=nom, NUM=pl, SEM=<three_roots>] -> 'tri-mūla-jāḥ'
+GOOD[SEM=<(Includes(?wholesome,?preparation) & Includes(?wholesome,?aftermath) & Root(?wholesome,?nongreed) & Root(?wholesome,?nonhatred) & Root(?wholesome,?nondelusion))>] -> COURSES[CASE=nom, NUM=pl, SEM=?wholesome] PHASES[CASE=nom, NUM=pl, SEM=?preparation, SECOND=?aftermath] ROOTS[CASE=nom, NUM=pl, SEM=?nongreed, SECOND=?nonhatred, THIRD=?nondelusion]
+COURSES[CASE=nom, NUM=pl, SEM=<wholesome>] -> 'kuśalāḥ'
+PHASES[CASE=nom, NUM=pl, SEM=<preparation>, SECOND=<aftermath>] -> 'sa-prayoga-antāḥ'
+ROOTS[CASE=nom, NUM=pl, SEM=<nongreed>, SECOND=<nonhatred>, THIRD=<nondelusion>] -> 'alobha-adveṣa-amoha-jāḥ'
+```
+
+```nltk-dep
+'tri-mūla-jāḥ' -> 'tad-anantara-saṃbhūteḥ' | 'abhidhyā-ādyāḥ' | 'alobha-adveṣa-amoha-jāḥ'
+'alobha-adveṣa-amoha-jāḥ' -> 'kuśalāḥ' | 'sa-prayoga-antāḥ'
+```
 
 ## 5. Translation
 
@@ -260,6 +286,49 @@ continuing avijñapti
 
 This confirms that the three-phase form belongs to wholesome karmic
 determination as well as wrongdoing.
+
+The explanation of origin by immediate succession allows a root to precede a
+mental course. IV.70 asks a different question about what brings that course to
+completion.
+
+```nltk-sem
+succession : BornFrom(mental_three,three_roots,succession)
+good : Includes(wholesome,preparation) & Includes(wholesome,aftermath) & Root(wholesome,nongreed) & Root(wholesome,nonhatred) & Root(wholesome,nondelusion)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(BornFrom(mental_three,three_roots,succession)) & (Includes(wholesome,preparation) & Includes(wholesome,aftermath) & Root(wholesome,nongreed) & Root(wholesome,nonhatred) & Root(wholesome,nondelusion))
+
+# THEORY two_questions
+# EXPECT two_questions T
+MayPrecede(hatred,coveting) & CompletesWith(coveting,greed)
+
+# THEORY identity
+# EXPECT identity F
+all x.(MayPrecede(x,coveting) -> CompletesWith(coveting,x))
+```
+
+```nltk-valuation
+mental_three => mental_three_d
+three_roots => three_roots_d
+succession => succession_d
+wholesome => wholesome_d
+preparation => preparation_d
+aftermath => aftermath_d
+nongreed => nongreed_d
+nonhatred => nonhatred_d
+nondelusion => nondelusion_d
+hatred => hatred_d
+coveting => coveting_d
+greed => greed_d
+BornFrom => {(mental_three_d,three_roots_d,succession_d)}
+Includes => {(wholesome_d,preparation_d), (wholesome_d,aftermath_d)}
+Root => {(wholesome_d,nongreed_d), (wholesome_d,nonhatred_d), (wholesome_d,nondelusion_d)}
+MayPrecede => {(hatred_d,coveting_d)}
+CompletesWith => {(coveting_d,greed_d)}
+```
 
 ## 9. Interpretive Note
 

@@ -45,6 +45,10 @@ future action  → future dharmas:                  three results
 `Sarve` does not mean all five result-types. The Bhāṣya glosses it as
 `traiyadhvikāḥ`, dharmas belonging to all three times.
 
+```text
+# tokens: sarve atītasya catvāri madhyamasya api anāgatāḥ madhyamāḥ dve ajātasya phalāni trīṇi anāgatāḥ
+```
+
 ## 4. Grammar
 
 **Past action and dharmas of all three times**
@@ -99,6 +103,38 @@ ajātasya [anāgatasya karmaṇaḥ]
 
 Here `ajāta`, not yet arisen, is explained as future action; `anāgata` marks
 the temporal status of the candidate result-dharmas.
+
+The genitive names the time of the action. Nominatives name the times of the
+resulting dharmas. Read *api* as carrying four into the present-to-future case.
+
+```nltk-fcfg
+% start S
+# tokens: sarve atītasya catvāri madhyamasya api anāgatāḥ madhyamāḥ dve ajātasya phalāni trīṇi anāgatāḥ
+S[SEM=<(?past & ?forward & ?now & ?future)>] -> PAST[SEM=?past, PRESENT=?ref_present, FUTURE=?ref_future, FOUR=?ref_four] FORWARD[SEM=?forward, PRESENT=?ref_present, FUTURE=?ref_future, FOUR=?ref_four] NOW[SEM=?now, PRESENT=?ref_present] FUTURE[SEM=?future, FUTURE=?ref_future]
+PAST[SEM=<(Count(?past,?past,?four) & Count(?past,?present,?four) & Count(?past,?future,?four))>, PRESENT=?present, FUTURE=?future, FOUR=?four] -> ALL[CASE=nom, NUM=pl, SEM=?present, SECOND=?future] SOURCE[CASE=gen, NUM=sg, SEM=?past] FOUR[CASE=nom, NUM=pl, SEM=?four]
+ALL[CASE=nom, NUM=pl, SEM=<present>, SECOND=<future>] -> 'sarve'
+SOURCE[CASE=gen, NUM=sg, SEM=<past>] -> 'atītasya'
+FOUR[CASE=nom, NUM=pl, SEM=<four>] -> 'catvāri'
+FORWARD[SEM=<(Count(?present,?future,?four))>, PRESENT=?present, FUTURE=?future, FOUR=?four] -> MIDDLE[CASE=gen, NUM=sg, SEM=?present] ALSO[FORM=particle] LATER[CASE=nom, NUM=pl, SEM=?future]
+MIDDLE[CASE=gen, NUM=sg, SEM=<present>] -> 'madhyamasya'
+ALSO[FORM=particle] -> 'api'
+LATER[CASE=nom, NUM=pl, SEM=<future>] -> 'anāgatāḥ'
+NOW[SEM=<(Count(?present,?present,?two))>, PRESENT=?present] -> SAME[CASE=nom, NUM=pl, SEM=?present] TWO[CASE=nom, NUM=dual, SEM=?two]
+SAME[CASE=nom, NUM=pl, SEM=<present>] -> 'madhyamāḥ'
+TWO[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+FUTURE[SEM=<(Count(?future,?future,?three))>, FUTURE=?future] -> UNBORN[CASE=gen, NUM=sg, SEM=?future] FRUITS[CASE=nom, NUM=pl] THREE[CASE=nom, NUM=pl, SEM=?three] TARGET[CASE=nom, NUM=pl, SEM=?future]
+UNBORN[CASE=gen, NUM=sg, SEM=<future>] -> 'ajātasya'
+FRUITS[CASE=nom, NUM=pl] -> 'phalāni'
+THREE[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+TARGET[CASE=nom, NUM=pl, SEM=<future>] -> 'anāgatāḥ'
+```
+
+```nltk-dep
+'catvāri' -> 'sarve' | 'atītasya' | 'anāgatāḥ' | 'dve' | 'trīṇi'
+'anāgatāḥ' -> 'madhyamasya' | 'api'
+'dve' -> 'madhyamāḥ'
+'trīṇi' -> 'ajātasya' | 'phalāni' | 'anāgatāḥ'
+```
 
 ## 5. Translation
 
@@ -242,6 +278,46 @@ but present-present relation here
 
 The present is the station of operative production; maturation and
 corresponding results require a differently mediated temporal relation.
+
+Compare the present and future diagonal entries. The future pair adds maturation.
+Correspondence is available from present to future and drops out for future to
+future.
+
+```nltk-sem
+past : Count(past,past,four) & Count(past,present,four) & Count(past,future,four)
+forward : Count(present,future,four)
+now : Count(present,present,two)
+future : Count(future,future,three)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(past,past,four) & Count(past,present,four) & Count(past,future,four)) & (Count(present,future,four)) & (Count(present,present,two)) & (Count(future,future,three))
+
+# THEORY diagonal
+# EXPECT diagonal T
+Activity(present,present) & Dominant(present,present) & -Maturation(present,present) & Maturation(future,future)
+
+# THEORY future_target_alone
+# EXPECT future_target_alone F
+Corresponding(present,future) & Corresponding(future,future)
+```
+
+```nltk-valuation
+past => past_d
+four => four_d
+present => present_d
+future => future_d
+two => two_d
+three => three_d
+Count => {(past_d,past_d,four_d), (past_d,present_d,four_d), (past_d,future_d,four_d), (present_d,future_d,four_d), (present_d,present_d,two_d), (future_d,future_d,three_d)}
+Maturation => {(past_d,past_d), (past_d,present_d), (past_d,future_d), (present_d,future_d), (future_d,future_d)}
+Corresponding => {(past_d,past_d), (past_d,present_d), (past_d,future_d), (present_d,future_d)}
+Activity => {(past_d,past_d), (past_d,present_d), (past_d,future_d), (present_d,future_d), (present_d,present_d), (future_d,future_d)}
+Dominant => {(past_d,past_d), (past_d,present_d), (past_d,future_d), (present_d,future_d), (present_d,present_d), (future_d,future_d)}
+Disconnection => {}
+```
 
 ## 9. Interpretive Note
 

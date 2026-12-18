@@ -78,6 +78,10 @@ The Kurus are the inhabitants of Uttarakuru. Their exclusion is based on the
 Kośa’s account of that world: the required undertaking, meditative discipline,
 and harmful practical intention are absent there.
 
+```text
+# tokens: nṛṇām asaṃvaraḥ hitvā śaṇḍha-paṇḍa-dvidhākṛtīn kurūn ca saṃvaraḥ api evam devānām ca nṛṇām trayaḥ
+```
+
 ## 4. Grammar
 
 **Distribution of non-restraint**
@@ -116,6 +120,36 @@ nṛṇām trayaḥ [saṃvarāḥ santi]
 The Bhāṣya makes this distribution explicit. The phrase should not be joined
 with `devānām` so as to attribute all three indiscriminately to both modes of
 existence.
+
+Read *hitvā* with the accusative exclusions. *Evam* carries that restriction into the next genitive. The added gods belong to the restraint clause. The last numeral counts kinds among humans.
+
+```nltk-fcfg
+% start S
+# tokens: nṛṇām asaṃvaraḥ hitvā śaṇḍha-paṇḍa-dvidhākṛtīn kurūn ca saṃvaraḥ api evam devānām ca nṛṇām trayaḥ
+S[SEM=<(?limit & ?extension & ?count)>] -> LIMIT[SEM=?limit] EXTENSION[SEM=?extension] COUNT[SEM=?count]
+LIMIT[SEM=<(Range(?nonrestraint,?humans) & Excludes(?nonrestraint,?listed_groups) & Excludes(?nonrestraint,?kurus))>] -> HUMANS[CASE=gen, NUM=pl, SEM=?humans] OPPOSITE[CASE=nom, NUM=sg, SEM=?nonrestraint] EXCEPT[FORM=absolutive] LIST[CASE=acc, NUM=pl, SEM=?listed_groups] REGION[CASE=acc, NUM=pl, SEM=?kurus] AND[FORM=particle]
+HUMANS[CASE=gen, NUM=pl, SEM=<humans>] -> 'nṛṇām'
+OPPOSITE[CASE=nom, NUM=sg, SEM=<nonrestraint>] -> 'asaṃvaraḥ'
+EXCEPT[FORM=absolutive] -> 'hitvā'
+LIST[CASE=acc, NUM=pl, SEM=<listed_groups>] -> 'śaṇḍha-paṇḍa-dvidhākṛtīn'
+REGION[CASE=acc, NUM=pl, SEM=<kurus>] -> 'kurūn'
+AND[FORM=particle] -> 'ca'
+EXTENSION[SEM=<(Range(?restraint,humans) & Excludes(?restraint,listed_groups) & Excludes(?restraint,kurus) & Range(?restraint,?gods))>] -> VOW[CASE=nom, NUM=sg, SEM=?restraint] ALSO[FORM=particle] THUS[FORM=adverb] GODS[CASE=gen, NUM=pl, SEM=?gods] AND[FORM=particle]
+VOW[CASE=nom, NUM=sg, SEM=<restraint>] -> 'saṃvaraḥ'
+ALSO[FORM=particle] -> 'api'
+THUS[FORM=adverb] -> 'evam'
+GODS[CASE=gen, NUM=pl, SEM=<gods>] -> 'devānām'
+AND[FORM=particle] -> 'ca'
+COUNT[SEM=<(ThreeKindsAmong(?humans))>] -> PEOPLE[CASE=gen, NUM=pl, SEM=?humans] THREE[CASE=nom, NUM=pl]
+PEOPLE[CASE=gen, NUM=pl, SEM=<humans>] -> 'nṛṇām'
+THREE[CASE=nom, NUM=pl] -> 'trayaḥ'
+```
+
+```nltk-dep
+'asaṃvaraḥ' -> 'nṛṇām' | 'hitvā' | 'śaṇḍha-paṇḍa-dvidhākṛtīn' | 'kurūn' | 'ca' | 'saṃvaraḥ' | 'trayaḥ'
+'saṃvaraḥ' -> 'api' | 'evam' | 'devānām' | 'ca'
+'trayaḥ' -> 'nṛṇām'
+```
 
 ## 5. Translation
 
@@ -270,6 +304,40 @@ which restraint occurs where
 ```
 
 The syntactic compression must not anticipate the missing distribution.
+
+These are historical eligibility claims in a particular disciplinary account. Range indicates occurrence within a class. It does not ascribe a moral capacity or incapacity to a present-day person.
+
+```nltk-sem
+limit : Range(nonrestraint,humans) & Excludes(nonrestraint,listed_groups) & Excludes(nonrestraint,kurus)
+extension : Range(restraint,humans) & Excludes(restraint,listed_groups) & Excludes(restraint,kurus) & Range(restraint,gods)
+count : ThreeKindsAmong(humans)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Range(nonrestraint,humans) & Excludes(nonrestraint,listed_groups) & Excludes(nonrestraint,kurus)) & (Range(restraint,humans) & Excludes(restraint,listed_groups) & Excludes(restraint,kurus) & Range(restraint,gods)) & (ThreeKindsAmong(humans))
+
+# THEORY shared_exclusions
+# EXPECT shared_exclusions T
+Excludes(restraint,kurus) & Excludes(nonrestraint,kurus)
+
+# THEORY extend_both
+# EXPECT extend_both F
+Range(restraint,gods) & Range(nonrestraint,gods)
+```
+
+```nltk-valuation
+nonrestraint => nonrestraint_d
+humans => humans_d
+listed_groups => listed_groups_d
+kurus => kurus_d
+restraint => restraint_d
+gods => gods_d
+Range => {(nonrestraint_d,humans_d), (restraint_d,humans_d), (restraint_d,gods_d)}
+Excludes => {(nonrestraint_d,listed_groups_d), (nonrestraint_d,kurus_d), (restraint_d,listed_groups_d), (restraint_d,kurus_d)}
+ThreeKindsAmong => {humans_d}
+```
 
 ## 9. Interpretive Note
 

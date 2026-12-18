@@ -53,6 +53,10 @@ The Bhāṣya identifies the six as killing, taking what is not given, false
 speech, divisive speech, harsh speech, and disordered speech. Sexual misconduct
 is the one (`ekaḥ`) distinguished from them.
 
+```text
+# tokens: aśubhāḥ ṣaṭ avijñaptiḥ dvidhā ekaḥ te api kurvataḥ dvividhāḥ sapta kuśalāḥ avijñaptiḥ samādhi-jāḥ
+```
+
 ## 4. Grammar
 
 **The unwholesome distribution**
@@ -100,6 +104,41 @@ samādhijāḥ
 
 The Bhāṣya restricts the first statement to undertaken discipline and the
 second to restraint born from meditative concentration.
+
+Link *te* back to the six. *Kurvataḥ* changes whose act we are considering. Supply
+“twofold” for personal performance at completion and distinguish the final class
+born of concentration.
+
+```nltk-fcfg
+% start S
+# tokens: aśubhāḥ ṣaṭ avijñaptiḥ dvidhā ekaḥ te api kurvataḥ dvividhāḥ sapta kuśalāḥ avijñaptiḥ samādhi-jāḥ
+S[SEM=<(?six & ?one & ?personal & ?seven & ?absorption)>] -> SIX[SEM=?six, SIX=?ref_six, CONTINUITY=?ref_continuity] ONE[SEM=?one, CONTINUITY=?ref_continuity, DISCLOSURE=?ref_disclosure] PERSONAL[SEM=?personal, SIX=?ref_six] SEVEN[SEM=?seven, CONTINUITY=?ref_continuity, DISCLOSURE=?ref_disclosure] ABSORPTION[SEM=?absorption, CONTINUITY=?ref_continuity, DISCLOSURE=?ref_disclosure]
+SIX[SEM=<(Requires(?six,?continuity))>, SIX=?six, CONTINUITY=?continuity] -> BAD[CASE=nom, NUM=pl] GROUP[CASE=nom, NUM=pl, SEM=?six] MODE[CASE=nom, NUM=sg, SEM=?continuity]
+BAD[CASE=nom, NUM=pl] -> 'aśubhāḥ'
+GROUP[CASE=nom, NUM=pl, SEM=<six>] -> 'ṣaṭ'
+MODE[CASE=nom, NUM=sg, SEM=<continuity>] -> 'avijñaptiḥ'
+ONE[SEM=<(Requires(?misconduct,?continuity) & Requires(?misconduct,?disclosure))>, CONTINUITY=?continuity, DISCLOSURE=?disclosure] -> BOTH[FORM=adverb, SEM=?disclosure, SECOND=?continuity] SINGLE[CASE=nom, NUM=sg, SEM=?misconduct]
+BOTH[FORM=adverb, SEM=<disclosure>, SECOND=<continuity>] -> 'dvidhā'
+SINGLE[CASE=nom, NUM=sg, SEM=<misconduct>] -> 'ekaḥ'
+PERSONAL[SEM=<(BothFor(?six,?personal))>, SIX=?six] -> RESUME[CASE=nom, NUM=pl, GROUP=?six] ALSO[FORM=particle] DOER[CASE=gen, NUM=sg, SEM=?personal]
+RESUME[CASE=nom, NUM=pl, GROUP=<six>] -> 'te'
+ALSO[FORM=particle] -> 'api'
+DOER[CASE=gen, NUM=sg, SEM=<personal>] -> 'kurvataḥ'
+SEVEN[SEM=<(Requires(?seven,?continuity) & Requires(?seven,?disclosure))>, CONTINUITY=?continuity, DISCLOSURE=?disclosure] -> TWOFOLD[CASE=nom, NUM=pl, SEM=?disclosure, SECOND=?continuity] NUMBER[CASE=nom, NUM=pl, SEM=?seven] GOOD[CASE=nom, NUM=pl]
+TWOFOLD[CASE=nom, NUM=pl, SEM=<disclosure>, SECOND=<continuity>] -> 'dvividhāḥ'
+NUMBER[CASE=nom, NUM=pl, SEM=<seven>] -> 'sapta'
+GOOD[CASE=nom, NUM=pl] -> 'kuśalāḥ'
+ABSORPTION[SEM=<(Requires(?concentration,?continuity) & -Requires(?concentration,?disclosure))>, CONTINUITY=?continuity, DISCLOSURE=?disclosure] -> ONLY[CASE=nom, NUM=sg, SEM=?continuity] ORIGIN[CASE=nom, NUM=pl, SEM=?concentration]
+ONLY[CASE=nom, NUM=sg, SEM=<continuity>] -> 'avijñaptiḥ'
+ORIGIN[CASE=nom, NUM=pl, SEM=<concentration>] -> 'samādhi-jāḥ'
+```
+
+```nltk-dep
+'avijñaptiḥ' -> 'aśubhāḥ' | 'ṣaṭ' | 'dvidhā' | 'kurvataḥ' | 'dvividhāḥ' | 'samādhi-jāḥ'
+'dvidhā' -> 'ekaḥ'
+'kurvataḥ' -> 'te' | 'api'
+'dvividhāḥ' -> 'sapta' | 'kuśalāḥ'
+```
 
 ## 5. Translation
 
@@ -228,6 +267,48 @@ concentration dependent on Consciousness alone
 
 The contrast is genetic. The common wholesome content does not erase the
 difference between the ways restraint is acquired.
+
+Compare a principal course completed through another, a personal act completed
+immediately, and one whose result occurs later. Ask what is present at completion
+for the instigator.
+
+```nltk-sem
+six : Requires(six,continuity)
+one : Requires(misconduct,continuity) & Requires(misconduct,disclosure)
+personal : BothFor(six,personal)
+seven : Requires(seven,continuity) & Requires(seven,disclosure)
+absorption : Requires(concentration,continuity) & -Requires(concentration,disclosure)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Requires(six,continuity)) & (Requires(misconduct,continuity) & Requires(misconduct,disclosure)) & (BothFor(six,personal)) & (Requires(seven,continuity) & Requires(seven,disclosure)) & (Requires(concentration,continuity) & -Requires(concentration,disclosure))
+
+# THEORY delay
+# EXPECT delay T
+Has(immediate,disclosure) & Has(delayed,continuity) & -Has(delayed,disclosure)
+
+# THEORY always_disclosed
+# EXPECT always_disclosed F
+all x.(Has(x,continuity) -> Has(x,disclosure))
+```
+
+```nltk-valuation
+six => six_d
+continuity => continuity_d
+misconduct => misconduct_d
+disclosure => disclosure_d
+personal => personal_d
+seven => seven_d
+concentration => concentration_d
+commission => commission_d
+immediate => immediate_d
+delayed => delayed_d
+Requires => {(six_d,continuity_d), (misconduct_d,continuity_d), (misconduct_d,disclosure_d), (seven_d,continuity_d), (seven_d,disclosure_d), (concentration_d,continuity_d)}
+BothFor => {(six_d,personal_d)}
+Has => {(commission_d,continuity_d), (immediate_d,continuity_d), (immediate_d,disclosure_d), (delayed_d,continuity_d)}
+```
 
 ## 9. Interpretive Note
 

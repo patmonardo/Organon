@@ -46,6 +46,10 @@ The verse therefore concerns the distribution of wholesome bodily and verbal
 Courses of Action. The three wholesome mental Courses of Action discussed in
 VAK 4.83 are not included in this numeral.
 
+```text
+# tokens: ārūpya-asaṃjñi-sattveṣu lābhataḥ sapta śeṣite saṃmukhībhāvataḥ ca api hitvā sa-narakān kurūn
+```
+
 ## 4. Grammar
 
 **Acquisition without manifestation**
@@ -90,6 +94,34 @@ hitvā
 
 The absolutive restricts present manifestation, not acquisition as such. The
 Bhāṣya identifies the Kurus as the inhabitants of Uttarakuru.
+
+The seven resume wholesome bodily and verbal courses. *Ca api* adds manifestation
+to endowment. Apply *hitvā* to the remainder before distributing the added mode.
+
+```nltk-fcfg
+% start S
+# tokens: ārūpya-asaṃjñi-sattveṣu lābhataḥ sapta śeṣite saṃmukhībhāvataḥ ca api hitvā sa-narakān kurūn
+S[SEM=<(?endowment & ?addition & ?limit)>] -> ENDOWMENT[SEM=?endowment] ADDITION[SEM=?addition] LIMIT[SEM=?limit]
+ENDOWMENT[SEM=<(Endowed(?formless,?seven) & Endowed(?nonpercipient,?seven) & -Manifest(?formless,?seven) & -Manifest(?nonpercipient,?seven))>] -> LOCATIONS[CASE=loc, NUM=pl, SEM=?formless, SECOND=?nonpercipient] POSSESSION[FORM=adverb] GROUP[CASE=nom, NUM=pl, SEM=?seven]
+LOCATIONS[CASE=loc, NUM=pl, SEM=<formless>, SECOND=<nonpercipient>] -> 'ārūpya-asaṃjñi-sattveṣu'
+POSSESSION[FORM=adverb] -> 'lābhataḥ'
+GROUP[CASE=nom, NUM=pl, SEM=<seven>] -> 'sapta'
+ADDITION[SEM=<(Endowed(?remainder,seven) & Manifest(?remainder,seven))>] -> REST[CASE=loc, NUM=sg, SEM=?remainder] ACTUAL[FORM=adverb] AND[FORM=particle] ALSO[FORM=particle]
+REST[CASE=loc, NUM=sg, SEM=<remainder>] -> 'śeṣite'
+ACTUAL[FORM=adverb] -> 'saṃmukhībhāvataḥ'
+AND[FORM=particle] -> 'ca'
+ALSO[FORM=particle] -> 'api'
+LIMIT[SEM=<(Excluded(?hell,remainder) & Excluded(?kuru,remainder))>] -> EXCLUDING[FORM=absolutive] WITHHELL[CASE=acc, NUM=pl, SEM=?hell] KURUS[CASE=acc, NUM=pl, SEM=?kuru]
+EXCLUDING[FORM=absolutive] -> 'hitvā'
+WITHHELL[CASE=acc, NUM=pl, SEM=<hell>] -> 'sa-narakān'
+KURUS[CASE=acc, NUM=pl, SEM=<kuru>] -> 'kurūn'
+```
+
+```nltk-dep
+'lābhataḥ' -> 'ārūpya-asaṃjñi-sattveṣu' | 'sapta' | 'saṃmukhībhāvataḥ' | 'hitvā'
+'saṃmukhībhāvataḥ' -> 'śeṣite' | 'ca' | 'api'
+'hitvā' -> 'sa-narakān' | 'kurūn'
+```
 
 ## 5. Translation
 
@@ -238,6 +270,44 @@ seven wholesome bodily-verbal Courses of Action
     ├── animals and pretas: outside formal restraint
     ├── Form Realm: within formal restraint
     └── other remaining cases: either relation to restraint
+```
+
+The Bhāṣya grounds endowment differently in the two opening cases. In the formless
+case it speaks specifically of noble beings and past and future restraint.
+
+```nltk-sem
+endowment : Endowed(formless,seven) & Endowed(nonpercipient,seven) & -Manifest(formless,seven) & -Manifest(nonpercipient,seven)
+addition : Endowed(remainder,seven) & Manifest(remainder,seven)
+limit : Excluded(hell,remainder) & Excluded(kuru,remainder)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Endowed(formless,seven) & Endowed(nonpercipient,seven) & -Manifest(formless,seven) & -Manifest(nonpercipient,seven)) & (Endowed(remainder,seven) & Manifest(remainder,seven)) & (Excluded(hell,remainder) & Excluded(kuru,remainder))
+
+# THEORY two_grounds
+# EXPECT two_grounds T
+Restraint(formless,influx_free) & Restraint(nonpercipient,absorption)
+
+# THEORY present_everywhere
+# EXPECT present_everywhere F
+all x.(Endowed(x,seven) -> Manifest(x,seven))
+```
+
+```nltk-valuation
+formless => formless_d
+seven => seven_d
+nonpercipient => nonpercipient_d
+remainder => remainder_d
+hell => hell_d
+kuru => kuru_d
+influx_free => influx_free_d
+absorption => absorption_d
+Endowed => {(formless_d,seven_d), (nonpercipient_d,seven_d), (remainder_d,seven_d)}
+Manifest => {(remainder_d,seven_d)}
+Excluded => {(hell_d,remainder_d), (kuru_d,remainder_d)}
+Restraint => {(formless_d,influx_free_d), (nonpercipient_d,absorption_d)}
 ```
 
 ## 9. Interpretive Note

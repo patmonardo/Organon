@@ -83,6 +83,10 @@ vijñāpana
 The ordinary procedure involves formal notification between persons or by the
 Saṃgha. It is an efficacious disciplinary act, not mere information transfer.
 
+```text
+# tokens: dhyāna-jaḥ dhyāna-bhūmyā eva labhyate anāsravaḥ tayā āryayā prātimokṣa-ākhyaḥ para-vijñāpana-ādibhiḥ
+```
+
 ## 4. Grammar
 
 **Meditation-born restraint**
@@ -124,6 +128,32 @@ para-vijñāpana-ādibhiḥ
 > and the other recognized means.
 
 The instrumental plural prevents reduction to a single universal ceremony.
+
+The passive is understood in all three clauses. The instrumental *tayā* resumes the ground, now qualified by *āryayā*. The last plural leaves room for means beyond communication.
+
+```nltk-fcfg
+% start S
+# tokens: dhyāna-jaḥ dhyāna-bhūmyā eva labhyate anāsravaḥ tayā āryayā prātimokṣa-ākhyaḥ para-vijñāpana-ādibhiḥ
+S[SEM=<(?meditation & ?pure & ?discipline)>] -> MEDITATION[SEM=?meditation] PURE[SEM=?pure] DISCIPLINE[SEM=?discipline]
+MEDITATION[SEM=<(AcquiredThrough(?meditative,?dhyana_ground))>] -> BORN[CASE=nom, NUM=sg, SEM=?meditative] LEVEL[CASE=ins, NUM=sg, SEM=?dhyana_ground] ONLY[FORM=particle] ACQUIRED[FORM=passive]
+BORN[CASE=nom, NUM=sg, SEM=<meditative>] -> 'dhyāna-jaḥ'
+LEVEL[CASE=ins, NUM=sg, SEM=<dhyana_ground>] -> 'dhyāna-bhūmyā'
+ONLY[FORM=particle] -> 'eva'
+ACQUIRED[FORM=passive] -> 'labhyate'
+PURE[SEM=<(AcquiredThrough(?pure,?noble_ground))>] -> WITHOUT[CASE=nom, NUM=sg, SEM=?pure] THAT[CASE=ins, NUM=sg] NOBLE[CASE=ins, NUM=sg, SEM=?noble_ground]
+WITHOUT[CASE=nom, NUM=sg, SEM=<pure>] -> 'anāsravaḥ'
+THAT[CASE=ins, NUM=sg] -> 'tayā'
+NOBLE[CASE=ins, NUM=sg, SEM=<noble_ground>] -> 'āryayā'
+DISCIPLINE[SEM=<(AcquiredThrough(?discipline,?communication))>] -> NAMED[CASE=nom, NUM=sg, SEM=?discipline] MEANS[CASE=ins, NUM=pl, SEM=?communication]
+NAMED[CASE=nom, NUM=sg, SEM=<discipline>] -> 'prātimokṣa-ākhyaḥ'
+MEANS[CASE=ins, NUM=pl, SEM=<communication>] -> 'para-vijñāpana-ādibhiḥ'
+```
+
+```nltk-dep
+'labhyate' -> 'dhyāna-jaḥ' | 'dhyāna-bhūmyā' | 'eva' | 'anāsravaḥ' | 'prātimokṣa-ākhyaḥ'
+'anāsravaḥ' -> 'tayā' | 'āryayā'
+'prātimokṣa-ākhyaḥ' -> 'para-vijñāpana-ādibhiḥ'
+```
 
 ## 5. Translation
 
@@ -267,6 +297,42 @@ all prātimokṣa acquisition
 ```
 
 The exceptional cases belong to the definition of the acquisition field.
+
+The Vinayavibhāṣika list includes self-arising. Another’s notification describes one route. A universal requirement of manifestation would exclude a case the prose includes.
+
+```nltk-sem
+meditation : AcquiredThrough(meditative,dhyana_ground)
+pure : AcquiredThrough(pure,noble_ground)
+discipline : AcquiredThrough(discipline,communication)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AcquiredThrough(meditative,dhyana_ground)) & (AcquiredThrough(pure,noble_ground)) & (AcquiredThrough(discipline,communication))
+
+# THEORY additional_mode
+# EXPECT additional_mode T
+Ordination(self_arising) & -RequiresDisclosure(self_arising)
+
+# THEORY all_require_disclosure
+# EXPECT all_require_disclosure F
+all x.(Ordination(x) -> RequiresDisclosure(x))
+```
+
+```nltk-valuation
+meditative => meditative_d
+dhyana_ground => dhyana_ground_d
+pure => pure_d
+noble_ground => noble_ground_d
+discipline => discipline_d
+communication => communication_d
+ordinary => ordinary_d
+self_arising => self_arising_d
+AcquiredThrough => {(meditative_d,dhyana_ground_d), (pure_d,noble_ground_d), (discipline_d,communication_d)}
+Ordination => {ordinary_d, self_arising_d}
+RequiresDisclosure => {ordinary_d}
+```
 
 ## 9. Interpretive Note
 

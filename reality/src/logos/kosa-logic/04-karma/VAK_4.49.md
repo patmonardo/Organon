@@ -59,6 +59,10 @@ This is present manifestation or being made presently actual. It must remain
 distinct from continued possession of a determination, as established in VAK
 4.44.
 
+```text
+# tokens: svabhāva-saṃprayogābhyām ālambana-vipākataḥ saṃmukhī-bhāvataḥ ca iti pañcadhā vedanīyatā
+```
+
 ## 4. Grammar
 
 **Five instrumental or ablative grounds**
@@ -87,6 +91,32 @@ pañcadhā [bhavati]
 
 The five terms do not enumerate five feelings. They enumerate five relations
 that license the designation `vedanīya`.
+
+The instrumental dual carries the first pair. The next compound gives another two
+modes, and *ca* adds the fifth. Keep each mode available to interpret *vedanīya*.
+
+```nltk-fcfg
+% start S
+# tokens: svabhāva-saṃprayogābhyām ālambana-vipākataḥ saṃmukhī-bhāvataḥ ca iti pañcadhā vedanīyatā
+S[SEM=<(?firstpair & ?secondpair & ?presence & ?number)>] -> FIRSTPAIR[SEM=?firstpair] SECONDPAIR[SEM=?secondpair] PRESENCE[SEM=?presence] NUMBER[SEM=?number]
+FIRSTPAIR[SEM=<(Mode(?nature) & Mode(?association))>] -> MEANS[CASE=ins, NUM=dual, SEM=?nature, SECOND=?association]
+MEANS[CASE=ins, NUM=dual, SEM=<nature>, SECOND=<association>] -> 'svabhāva-saṃprayogābhyām'
+SECONDPAIR[SEM=<(Mode(?support) & Mode(?maturation))>] -> GROUNDS[FORM=adverb, SEM=?support, SECOND=?maturation]
+GROUNDS[FORM=adverb, SEM=<support>, SECOND=<maturation>] -> 'ālambana-vipākataḥ'
+PRESENCE[SEM=<(Mode(?manifestation))>] -> OCCURRENCE[FORM=adverb, SEM=?manifestation] AND[FORM=particle] CLOSE[FORM=particle]
+OCCURRENCE[FORM=adverb, SEM=<manifestation>] -> 'saṃmukhī-bhāvataḥ'
+AND[FORM=particle] -> 'ca'
+CLOSE[FORM=particle] -> 'iti'
+NUMBER[SEM=<(Count(?experience,?five))>] -> COUNT[FORM=adverb, SEM=?five] TOPIC[CASE=nom, NUM=sg, SEM=?experience]
+COUNT[FORM=adverb, SEM=<five>] -> 'pañcadhā'
+TOPIC[CASE=nom, NUM=sg, SEM=<experience>] -> 'vedanīyatā'
+```
+
+```nltk-dep
+'svabhāva-saṃprayogābhyām' -> 'ālambana-vipākataḥ' | 'saṃmukhī-bhāvataḥ' | 'pañcadhā'
+'saṃmukhī-bhāvataḥ' -> 'ca' | 'iti'
+'pañcadhā' -> 'vedanīyatā'
+```
 
 ## 5. Translation
 
@@ -203,6 +233,48 @@ The predicate is transferred through maturation, not through identity.
 The polysemy is controlled by a systematic relation in each case. The word is
 not vaguely ambiguous; its determinate Meaning changes with the ground of
 predication.
+
+Try replacing contact with karma in the Bhāṣya’s examples. The word “experienced”
+survives the substitution. The relation that licenses it changes.
+
+```nltk-sem
+firstpair : Mode(nature) & Mode(association)
+secondpair : Mode(support) & Mode(maturation)
+presence : Mode(manifestation)
+number : Count(experience,five)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Mode(nature) & Mode(association)) & (Mode(support) & Mode(maturation)) & (Mode(manifestation)) & (Count(experience,five))
+
+# THEORY five_uses
+# EXPECT five_uses T
+By(feeling,nature) & By(contact,association) & By(condition,support) & By(karma,maturation) & By(present_feeling,manifestation)
+
+# THEORY same_sense
+# EXPECT same_sense F
+exists x.(By(contact,x) & By(karma,x))
+```
+
+```nltk-valuation
+nature => nature_d
+association => association_d
+support => support_d
+maturation => maturation_d
+manifestation => manifestation_d
+experience => experience_d
+five => five_d
+feeling => feeling_d
+contact => contact_d
+condition => condition_d
+karma => karma_d
+present_feeling => present_feeling_d
+Mode => {nature_d, association_d, support_d, maturation_d, manifestation_d}
+Count => {(experience_d,five_d)}
+By => {(feeling_d,nature_d), (contact_d,association_d), (condition_d,support_d), (karma_d,maturation_d), (present_feeling_d,manifestation_d)}
+```
 
 ## 9. Interpretive Note
 

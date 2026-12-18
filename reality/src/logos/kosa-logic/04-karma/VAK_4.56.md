@@ -60,6 +60,10 @@ The verse says “at once”; the Bhāṣya's concluding prose specifies that th
 result is certainly obtained in the present life, without establishing an
 exact interval after the act.
 
+```text
+# tokens: ye nirodha-araṇā-maitrī-darśana-arhat-phala-utthitāḥ teṣu kāra-apakārasya phalam sadyaḥ anubhūyate
+```
+
 ## 4. Grammar
 
 **The five relative members**
@@ -93,6 +97,30 @@ sadyaḥ anubhūyate
 
 The locative `teṣu` expresses the exceptional recipient-field in relation to
 which the action is performed.
+
+*Ye* names the five classes of persons just emerged. *Teṣu* resumes them in the
+locative. They constitute the field toward which benefit or harm is directed. The
+passive leaves the experiencer unexpressed.
+
+```nltk-fcfg
+% start S
+# tokens: ye nirodha-araṇā-maitrī-darśana-arhat-phala-utthitāḥ teṣu kāra-apakārasya phalam sadyaḥ anubhūyate
+S[SEM=<(?emergence & ?result)>] -> EMERGENCE[SEM=?emergence] RESULT[SEM=?result]
+EMERGENCE[SEM=<(FieldAfter(?cessation) & FieldAfter(?noncontention) & FieldAfter(?kindness) & FieldAfter(?seeing) & FieldAfter(?arhatship))>] -> REL[CASE=nom, NUM=pl] RISEN[CASE=nom, NUM=pl, SEM=?cessation, SECOND=?noncontention, THIRD=?kindness, FOURTH=?seeing, FIFTH=?arhatship]
+REL[CASE=nom, NUM=pl] -> 'ye'
+RISEN[CASE=nom, NUM=pl, SEM=<cessation>, SECOND=<noncontention>, THIRD=<kindness>, FOURTH=<seeing>, FIFTH=<arhatship>] -> 'nirodha-araṇā-maitrī-darśana-arhat-phala-utthitāḥ'
+RESULT[SEM=<(Result(?benefit,?emergent,?immediate) & Result(?harm,?emergent,?immediate))>] -> FIELD[CASE=loc, NUM=pl, SEM=?emergent] DEED[CASE=gen, NUM=sg, SEM=?benefit, SECOND=?harm] FRUIT[CASE=nom, NUM=sg] WHEN[FORM=adverb, SEM=?immediate] EXPERIENCED[FORM=passive]
+FIELD[CASE=loc, NUM=pl, SEM=<emergent>] -> 'teṣu'
+DEED[CASE=gen, NUM=sg, SEM=<benefit>, SECOND=<harm>] -> 'kāra-apakārasya'
+FRUIT[CASE=nom, NUM=sg] -> 'phalam'
+WHEN[FORM=adverb, SEM=<immediate>] -> 'sadyaḥ'
+EXPERIENCED[FORM=passive] -> 'anubhūyate'
+```
+
+```nltk-dep
+'nirodha-araṇā-maitrī-darśana-arhat-phala-utthitāḥ' -> 'ye' | 'anubhūyate'
+'anubhūyate' -> 'teṣu' | 'kāra-apakārasya' | 'phalam' | 'sadyaḥ'
+```
 
 ## 5. Translation
 
@@ -207,6 +235,48 @@ recipient's specified emergent condition
 ```
 
 This specifies one of the field-based grounds introduced in VAK 4.54–4.55.
+
+Read *teṣu* against IV.55 on the field. In this example the giver experiences the
+fruit of an act directed toward someone just emerged from cessation.
+
+```nltk-sem
+emergence : FieldAfter(cessation) & FieldAfter(noncontention) & FieldAfter(kindness) & FieldAfter(seeing) & FieldAfter(arhatship)
+result : Result(benefit,emergent,immediate) & Result(harm,emergent,immediate)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(FieldAfter(cessation) & FieldAfter(noncontention) & FieldAfter(kindness) & FieldAfter(seeing) & FieldAfter(arhatship)) & (Result(benefit,emergent,immediate) & Result(harm,emergent,immediate))
+
+# THEORY roles
+# EXPECT roles T
+Emerged(recipient,cessation) & Benefits(giver,recipient) & Experiences(giver,fruit)
+
+# THEORY reversed
+# EXPECT reversed F
+Benefits(giver,recipient) & Experiences(recipient,fruit)
+```
+
+```nltk-valuation
+cessation => cessation_d
+noncontention => noncontention_d
+kindness => kindness_d
+seeing => seeing_d
+arhatship => arhatship_d
+benefit => benefit_d
+emergent => emergent_d
+immediate => immediate_d
+harm => harm_d
+recipient => recipient_d
+giver => giver_d
+fruit => fruit_d
+FieldAfter => {cessation_d, noncontention_d, kindness_d, seeing_d, arhatship_d}
+Result => {(benefit_d,emergent_d,immediate_d), (harm_d,emergent_d,immediate_d)}
+Emerged => {(recipient_d,cessation_d)}
+Benefits => {(giver_d,recipient_d)}
+Experiences => {(giver_d,fruit_d)}
+```
 
 ## 9. Interpretive Note
 

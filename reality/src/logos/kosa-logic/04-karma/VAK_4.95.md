@@ -37,6 +37,10 @@ acquisitions are separately excluded as projectors. The Bhāṣya defines the
 projected “birth” as membership in a `nikāyasabhāga`, a common class of
 beings.
 
+```text
+# tokens: ekam janma ākṣipati ekam anekam paripūrakam na ākṣepike samāpattī acitte prāptayaḥ na ca
+```
+
 ## 4. Grammar
 
 **Projection and completion**
@@ -70,6 +74,42 @@ prāptayaḥ
 
 The prose confirms that `acitte` qualifies the two attainments. Acquisitions
 are excluded separately, not described as “non-mental acquisitions.”
+
+The two occurrences of *ekam* have different jobs. The first supplies a single
+projecting action and the second agrees with the birth projected. Restore birth as
+the object of completion. Keep both duals within the first exclusion.
+
+```nltk-fcfg
+% start S
+# tokens: ekam janma ākṣipati ekam anekam paripūrakam na ākṣepike samāpattī acitte prāptayaḥ na ca
+S[SEM=<(?projection & ?completion & ?exclusion & ?acquisitions)>] -> PROJECTION[SEM=?projection, BIRTH=?ref_birth] COMPLETION[SEM=?completion, BIRTH=?ref_birth] EXCLUSION[SEM=?exclusion, BIRTH=?ref_birth] ACQUISITIONS[SEM=?acquisitions, BIRTH=?ref_birth]
+PROJECTION[SEM=<(Projects(?projector,?birth) & BirthCount(?projector,?one))>, BIRTH=?birth] -> AGENT[CASE=nom, NUM=sg, SEM=?projector] OBJECT[CASE=acc, NUM=sg, SEM=?birth] PROJECTS[FORM=finite] BOUND[CASE=acc, NUM=sg, SEM=?one]
+AGENT[CASE=nom, NUM=sg, SEM=<projector>] -> 'ekam'
+OBJECT[CASE=acc, NUM=sg, SEM=<birth>] -> 'janma'
+PROJECTS[FORM=finite] -> 'ākṣipati'
+BOUND[CASE=acc, NUM=sg, SEM=<one>] -> 'ekam'
+COMPLETION[SEM=<(CompleterCount(?birth,?many))>, BIRTH=?birth] -> MULTIPLE[CASE=nom, NUM=sg, SEM=?many] COMPLETING[CASE=nom, NUM=sg]
+MULTIPLE[CASE=nom, NUM=sg, SEM=<many>] -> 'anekam'
+COMPLETING[CASE=nom, NUM=sg] -> 'paripūrakam'
+EXCLUSION[SEM=<(-Projects(?nonperception,?birth) & -Projects(?cessation,?birth))>, BIRTH=?birth] -> NEG[FORM=particle] PROJECTORS[CASE=nom, NUM=dual] ATTAINMENTS[CASE=nom, NUM=dual, SEM=?nonperception, SECOND=?cessation] QUALIFIER[CASE=nom, NUM=dual]
+NEG[FORM=particle] -> 'na'
+PROJECTORS[CASE=nom, NUM=dual] -> 'ākṣepike'
+ATTAINMENTS[CASE=nom, NUM=dual, SEM=<nonperception>, SECOND=<cessation>] -> 'samāpattī'
+QUALIFIER[CASE=nom, NUM=dual] -> 'acitte'
+ACQUISITIONS[SEM=<(-Projects(?acquisitions,?birth))>, BIRTH=?birth] -> POSSESSIONS[CASE=nom, NUM=pl, SEM=?acquisitions] AGAIN[FORM=particle] AND[FORM=particle]
+POSSESSIONS[CASE=nom, NUM=pl, SEM=<acquisitions>] -> 'prāptayaḥ'
+AGAIN[FORM=particle] -> 'na'
+AND[FORM=particle] -> 'ca'
+```
+
+```nltk-dep
+'ākṣipati' -> 'ekam' | 'janma' | 'paripūrakam' | 'ākṣepike' | 'prāptayaḥ'
+'janma' -> 'ekam'
+'paripūrakam' -> 'anekam'
+'ākṣepike' -> 'na' | 'samāpattī'
+'samāpattī' -> 'acitte'
+'prāptayaḥ' -> 'na' | 'ca'
+```
 
 ## 5. Translation
 
@@ -128,6 +168,56 @@ are not coexistent with action. The Bhāṣya separately excludes acquisitions,
 with the compressed rationale
 `karmaṇo 'nekaphalatvāt`; that explanation is retained without expanding it
 beyond what the passage states.
+
+Use the painter’s outline and subsequent strokes. Hold one birth fixed while two
+actions complete it. Then test the reverse inference from maturation. The two
+non-mental attainments are counterexamples.
+
+```nltk-sem
+projection : Projects(projector,birth) & BirthCount(projector,one)
+completion : CompleterCount(birth,many)
+exclusion : -Projects(nonperception,birth) & -Projects(cessation,birth)
+acquisitions : -Projects(acquisitions,birth)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Projects(projector,birth) & BirthCount(projector,one)) & (CompleterCount(birth,many)) & (-Projects(nonperception,birth) & -Projects(cessation,birth)) & (-Projects(acquisitions,birth))
+
+# THEORY one_birth
+# EXPECT one_birth T
+all x y.((Projects(projector,x) & Projects(projector,y)) -> (x = y))
+
+# THEORY one_outline
+# EXPECT one_outline T
+all x y.((Projects(x,birth) & Projects(y,birth)) -> (x = y))
+
+# THEORY many_strokes
+# EXPECT many_strokes T
+exists x y.(Completes(x,birth) & Completes(y,birth) & -(x = y))
+
+# THEORY maturation_suffices
+# EXPECT maturation_suffices F
+all x.(HasMaturation(x) -> Projects(x,birth))
+```
+
+```nltk-valuation
+projector => projector_d
+birth => birth_d
+one => one_d
+many => many_d
+first => first_d
+second => second_d
+nonperception => nonperception_d
+cessation => cessation_d
+acquisitions => acquisitions_d
+Projects => {(projector_d,birth_d)}
+BirthCount => {(projector_d,one_d)}
+CompleterCount => {(birth_d,many_d)}
+Completes => {(first_d,birth_d), (second_d,birth_d)}
+HasMaturation => {nonperception_d, cessation_d, projector_d}
+```
 
 ## 9. Interpretive Note
 

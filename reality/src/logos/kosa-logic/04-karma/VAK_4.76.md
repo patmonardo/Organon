@@ -43,6 +43,10 @@ saṃbhinnapralāpa      disordered or frivolous afflicted speech
 The Kārikā's `bhinna-pralāpitā` names the condition corresponding to the more
 usual course-name `saṃbhinnapralāpa`.
 
+```text
+# tokens: paiśunyam kliṣṭa-cittasya vacanam para-bhedane pāruṣyam apriyam sarvam kliṣṭam bhinna-pralāpitā
+```
+
 ## 4. Grammar
 
 **Divisive speech**
@@ -84,6 +88,34 @@ sarvam kliṣṭam [vacanam]
 
 The Bhāṣya defines the course broadly here as all afflicted utterance. An
 alternative residual definition begins in VAK 4.77.
+
+Carry the afflicted speaker into the definition of harsh speech. The Bhāṣya also
+restores understanding and correct address in the first two clauses. The
+quantifier *sarvam* gives the last clause its breadth.
+
+```nltk-fcfg
+% start S
+# tokens: paiśunyam kliṣṭa-cittasya vacanam para-bhedane pāruṣyam apriyam sarvam kliṣṭam bhinna-pralāpitā
+S[SEM=<(?division & ?harsh & ?broad)>] -> DIVISION[SEM=?division, AFFLICTION=?ref_affliction] HARSH[SEM=?harsh, AFFLICTION=?ref_affliction] BROAD[SEM=?broad]
+DIVISION[SEM=<(Requires(?divisive,?affliction) & AimsAt(?divisive,?estrangement))>, AFFLICTION=?affliction] -> DIVISIVE[CASE=nom, NUM=sg, SEM=?divisive] SPEAKER[CASE=gen, NUM=sg, SEM=?affliction] UTTERANCE[CASE=nom, NUM=sg] END[CASE=loc, NUM=sg, SEM=?estrangement]
+DIVISIVE[CASE=nom, NUM=sg, SEM=<divisive>] -> 'paiśunyam'
+SPEAKER[CASE=gen, NUM=sg, SEM=<affliction>] -> 'kliṣṭa-cittasya'
+UTTERANCE[CASE=nom, NUM=sg] -> 'vacanam'
+END[CASE=loc, NUM=sg, SEM=<estrangement>] -> 'para-bhedane'
+HARSH[SEM=<(Requires(?harsh,?affliction) & Requires(?harsh,?disagreeable))>, AFFLICTION=?affliction] -> HARSHNESS[CASE=nom, NUM=sg, SEM=?harsh] QUALITY[CASE=nom, NUM=sg, SEM=?disagreeable]
+HARSHNESS[CASE=nom, NUM=sg, SEM=<harsh>] -> 'pāruṣyam'
+QUALITY[CASE=nom, NUM=sg, SEM=<disagreeable>] -> 'apriyam'
+BROAD[SEM=<(all x.(AfflictedSpeech(x) -> Disordered(x)))>] -> ALL[CASE=nom, NUM=sg] AFFLICTED[CASE=nom, NUM=sg] DISORDER[CASE=nom, NUM=sg]
+ALL[CASE=nom, NUM=sg] -> 'sarvam'
+AFFLICTED[CASE=nom, NUM=sg] -> 'kliṣṭam'
+DISORDER[CASE=nom, NUM=sg] -> 'bhinna-pralāpitā'
+```
+
+```nltk-dep
+'paiśunyam' -> 'kliṣṭa-cittasya' | 'vacanam' | 'para-bhedane' | 'pāruṣyam' | 'bhinna-pralāpitā'
+'pāruṣyam' -> 'apriyam'
+'bhinna-pralāpitā' -> 'sarvam' | 'kliṣṭam'
+```
 
 ## 5. Translation
 
@@ -185,6 +217,52 @@ all afflicted utterance
 
 The alternative residual definition is introduced in VAK 4.77, outside the
 present source unit.
+
+Use an afflicted insult addressed to its intended hearer and understood. The broad
+reading allows both predicates of this one utterance. IV.77 reports a narrower
+reading.
+
+```nltk-sem
+division : Requires(divisive,affliction) & AimsAt(divisive,estrangement)
+harsh : Requires(harsh,affliction) & Requires(harsh,disagreeable)
+broad : all x.(AfflictedSpeech(x) -> Disordered(x))
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Requires(divisive,affliction) & AimsAt(divisive,estrangement)) & (Requires(harsh,affliction) & Requires(harsh,disagreeable)) & (all x.(AfflictedSpeech(x) -> Disordered(x)))
+
+# THEORY inherited_conditions
+# EXPECT inherited_conditions T
+all x.((Harsh(x) | Divisive(x)) -> (AfflictedSpeech(x) & Understood(x) & Intended(x)))
+
+# THEORY overlap
+# EXPECT overlap T
+Understood(insult) & Intended(insult) & Harsh(insult) & Disordered(insult)
+
+# THEORY exclusive
+# EXPECT exclusive F
+all x.(Harsh(x) -> -Disordered(x))
+```
+
+```nltk-valuation
+divisive => divisive_d
+affliction => affliction_d
+estrangement => estrangement_d
+harsh => harsh_d
+disagreeable => disagreeable_d
+insult => insult_d
+Requires => {(divisive_d,affliction_d), (harsh_d,affliction_d), (harsh_d,disagreeable_d)}
+AimsAt => {(divisive_d,estrangement_d)}
+rumor => rumor_d
+AfflictedSpeech => {insult_d, rumor_d}
+Understood => {insult_d, rumor_d}
+Intended => {insult_d, rumor_d}
+Harsh => {insult_d}
+Divisive => {rumor_d}
+Disordered => {insult_d, rumor_d}
+```
 
 ## 9. Interpretive Note
 

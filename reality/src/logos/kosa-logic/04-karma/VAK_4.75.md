@@ -51,6 +51,10 @@ The verse distributes these through four conventional expressions. The
 distinction between the kārikā's `citta` and the Bhāṣya's `vijñāna` is
 preserved: Consciousness is not silently rendered as Cognition.
 
+```text
+# tokens: cakṣuḥ-śrotra-manaś-cittaiḥ anubhūtam tribhiḥ ca yat tat dṛṣṭa-śruta-vijñātam matam ca uktam yathā-kramam
+```
+
 ## 4. Grammar
 
 **The correlative construction**
@@ -84,6 +88,34 @@ olfactory, gustatory, tactile Cognition  → thought
 
 The last collective allocation is explicitly identified as the Vaibhāṣika
 account in the prose.
+
+*Yat* gathers the experiences and *tat* resumes them. Read the three named
+Cognitions individually and the instrumental *tribhiḥ* collectively. The order
+here places known before thought.
+
+```nltk-fcfg
+% start S
+# tokens: cakṣuḥ-śrotra-manaś-cittaiḥ anubhūtam tribhiḥ ca yat tat dṛṣṭa-śruta-vijñātam matam ca uktam yathā-kramam
+S[SEM=<(?channels & ?report)>] -> CHANNELS[SEM=?channels, VISUAL=?ref_visual, AUDITORY=?ref_auditory, MENTAL=?ref_mental, OTHER_THREE=?ref_other_three] REPORT[SEM=?report, VISUAL=?ref_visual, AUDITORY=?ref_auditory, MENTAL=?ref_mental, OTHER_THREE=?ref_other_three]
+CHANNELS[SEM=<(Channel(?visual) & Channel(?auditory) & Channel(?mental) & Channel(?other_three))>, VISUAL=?visual, AUDITORY=?auditory, MENTAL=?mental, OTHER_THREE=?other_three] -> SERIES[CASE=ins, NUM=pl, SEM=?visual, SECOND=?auditory, THIRD=?mental] EXPERIENCE[CASE=nom, NUM=sg] REMAINDER[CASE=ins, NUM=pl, SEM=?other_three] AND[FORM=particle] REL[CASE=nom, NUM=sg]
+SERIES[CASE=ins, NUM=pl, SEM=<visual>, SECOND=<auditory>, THIRD=<mental>] -> 'cakṣuḥ-śrotra-manaś-cittaiḥ'
+EXPERIENCE[CASE=nom, NUM=sg] -> 'anubhūtam'
+REMAINDER[CASE=ins, NUM=pl, SEM=<other_three>] -> 'tribhiḥ'
+AND[FORM=particle] -> 'ca'
+REL[CASE=nom, NUM=sg] -> 'yat'
+REPORT[SEM=<(Called(?visual,?seen) & Called(?auditory,?heard) & Called(?mental,?known) & Called(?other_three,?thought))>, VISUAL=?visual, AUDITORY=?auditory, MENTAL=?mental, OTHER_THREE=?other_three] -> RESUME[CASE=nom, NUM=sg] FIRSTTHREE[CASE=nom, NUM=sg, SEM=?seen, SECOND=?heard, THIRD=?known] LAST[CASE=nom, NUM=sg, SEM=?thought] ALSO[FORM=particle] CALLED[CASE=nom, NUM=sg] ORDER[FORM=adverb]
+RESUME[CASE=nom, NUM=sg] -> 'tat'
+FIRSTTHREE[CASE=nom, NUM=sg, SEM=<seen>, SECOND=<heard>, THIRD=<known>] -> 'dṛṣṭa-śruta-vijñātam'
+LAST[CASE=nom, NUM=sg, SEM=<thought>] -> 'matam'
+ALSO[FORM=particle] -> 'ca'
+CALLED[CASE=nom, NUM=sg] -> 'uktam'
+ORDER[FORM=adverb] -> 'yathā-kramam'
+```
+
+```nltk-dep
+'anubhūtam' -> 'cakṣuḥ-śrotra-manaś-cittaiḥ' | 'tribhiḥ' | 'ca' | 'yat' | 'uktam'
+'uktam' -> 'tat' | 'dṛṣṭa-śruta-vijñātam' | 'matam' | 'ca' | 'yathā-kramam'
+```
 
 ## 5. Translation
 
@@ -236,6 +268,50 @@ asserted status
 ```
 
 But which account governs that status is precisely what the Bhāṣya keeps open.
+
+In this distribution smell, taste and touch form one group. For the sixteen
+assertions, try saying “seen” of something unseen and then denying that same
+experience. The object stays fixed.
+
+```nltk-sem
+channels : Channel(visual) & Channel(auditory) & Channel(mental) & Channel(other_three)
+report : Called(visual,seen) & Called(auditory,heard) & Called(mental,known) & Called(other_three,thought)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Channel(visual) & Channel(auditory) & Channel(mental) & Channel(other_three)) & (Called(visual,seen) & Called(auditory,heard) & Called(mental,known) & Called(other_three,thought))
+
+# THEORY report
+# EXPECT report T
+Noble(unseen,denied) & -Noble(unseen,affirmed)
+
+# THEORY modern_guess
+# EXPECT modern_guess F
+Called(mental,thought) & Called(other_three,known)
+```
+
+```nltk-valuation
+visual => visual_d
+auditory => auditory_d
+mental => mental_d
+other_three => other_three_d
+seen => seen_d
+heard => heard_d
+known => known_d
+thought => thought_d
+smell => smell_d
+taste => taste_d
+touch => touch_d
+unseen => unseen_d
+denied => denied_d
+affirmed => affirmed_d
+Channel => {visual_d, auditory_d, mental_d, other_three_d}
+Called => {(visual_d,seen_d), (auditory_d,heard_d), (mental_d,known_d), (other_three_d,thought_d)}
+Member => {(smell_d,other_three_d), (taste_d,other_three_d), (touch_d,other_three_d)}
+Noble => {(unseen_d,denied_d), (seen_d,affirmed_d)}
+```
 
 ## 9. Interpretive Note
 

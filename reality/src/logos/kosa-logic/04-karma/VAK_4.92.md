@@ -35,6 +35,10 @@ begun in 4.91. The Bhāṣya identifies the three classes and the exact result
 memberships. The second half specifies action belonging to neither trainee
 nor one beyond training.
 
+```text
+# tokens: dharmāḥ śaikṣa-ādikāḥ ekam phalam trīṇi api ca dvayam tābhyām anyasya śaikṣa-ādyāḥ dve dve pañca phalāni ca
+```
+
 ## 4. Grammar
 
 **Beyond-training action**
@@ -64,6 +68,39 @@ Bhāṣya specifies which result-relations constitute each count.
 
 `Tābhyām anyasya` refers to action other than action of the two named
 training-status classes; the Bhāṣya identifies this as neither-status action.
+
+Supply the genitive *aśaikṣasya karmaṇaḥ* from IV.91. The ablative dual *tābhyām*
+then excludes both training statuses from the next source. The two occurrences of
+*dve* occupy separate positions.
+
+```nltk-fcfg
+% start S
+# tokens: dharmāḥ śaikṣa-ādikāḥ ekam phalam trīṇi api ca dvayam tābhyām anyasya śaikṣa-ādyāḥ dve dve pañca phalāni ca
+S[SEM=<(?beyond & ?neither)>] -> BEYOND[SEM=?beyond, TRAINEE=?ref_trainee, BEYOND=?ref_beyond, NEITHER=?ref_neither] NEITHER[SEM=?neither, TRAINEE=?ref_trainee, BEYOND=?ref_beyond, NEITHER=?ref_neither]
+BEYOND[SEM=<(Count(?beyond,?trainee,?one) & Count(?beyond,?beyond,?three) & Count(?beyond,?neither,?two))>, TRAINEE=?trainee, BEYOND=?beyond, NEITHER=?neither] -> RESULTS[CASE=nom, NUM=pl] TARGETS[CASE=nom, NUM=pl, SEM=?trainee, SECOND=?beyond, THIRD=?neither] FIRST[CASE=nom, NUM=sg, SEM=?one] FRUIT[CASE=nom, NUM=sg] SECOND[CASE=nom, NUM=pl, SEM=?three] ALSO[FORM=particle] AND[FORM=particle] THIRD[CASE=nom, NUM=sg, SEM=?two]
+RESULTS[CASE=nom, NUM=pl] -> 'dharmāḥ'
+TARGETS[CASE=nom, NUM=pl, SEM=<trainee>, SECOND=<beyond>, THIRD=<neither>] -> 'śaikṣa-ādikāḥ'
+FIRST[CASE=nom, NUM=sg, SEM=<one>] -> 'ekam'
+FRUIT[CASE=nom, NUM=sg] -> 'phalam'
+SECOND[CASE=nom, NUM=pl, SEM=<three>] -> 'trīṇi'
+ALSO[FORM=particle] -> 'api'
+AND[FORM=particle] -> 'ca'
+THIRD[CASE=nom, NUM=sg, SEM=<two>] -> 'dvayam'
+NEITHER[SEM=<(Count(?neither,?trainee,?two) & Count(?neither,?beyond,?two) & Count(?neither,?neither,?five))>, TRAINEE=?trainee, BEYOND=?beyond, NEITHER=?neither] -> EXCLUDED[CASE=abl, NUM=dual] OTHER[CASE=gen, NUM=sg, SEM=?neither] CLASSES[CASE=nom, NUM=pl, SEM=?trainee, SECOND=?beyond] INITIAL[CASE=nom, NUM=dual, SEM=?two] MIDDLE[CASE=nom, NUM=dual, SEM=?two] LAST[CASE=nom, NUM=pl, SEM=?five] FRUITS[CASE=nom, NUM=pl] PLUS[FORM=particle]
+EXCLUDED[CASE=abl, NUM=dual] -> 'tābhyām'
+OTHER[CASE=gen, NUM=sg, SEM=<neither>] -> 'anyasya'
+CLASSES[CASE=nom, NUM=pl, SEM=<trainee>, SECOND=<beyond>] -> 'śaikṣa-ādyāḥ'
+INITIAL[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+MIDDLE[CASE=nom, NUM=dual, SEM=<two>] -> 'dve'
+LAST[CASE=nom, NUM=pl, SEM=<five>] -> 'pañca'
+FRUITS[CASE=nom, NUM=pl] -> 'phalāni'
+PLUS[FORM=particle] -> 'ca'
+```
+
+```nltk-dep
+'ekam' -> 'dharmāḥ' | 'śaikṣa-ādikāḥ' | 'phalam' | 'trīṇi' | 'api' | 'ca' | 'dvayam' | 'pañca'
+'pañca' -> 'tābhyām' | 'anyasya' | 'śaikṣa-ādyāḥ' | 'dve' | 'phalāni' | 'ca'
+```
 
 ## 5. Translation
 
@@ -127,6 +164,44 @@ The numerical projection is `3, 3, 3` for trainee action, `1, 3, 2` for
 beyond-training action, and `2, 2, 5` for neither-status action. Result
 membership is directed: reversing action and result status does not preserve
 the set.
+
+The first cell retains only the dominant relation. The last admits all five. Being
+outside the two training statuses can therefore give the largest count.
+
+```nltk-sem
+beyond : Count(beyond,trainee,one) & Count(beyond,beyond,three) & Count(beyond,neither,two)
+neither : Count(neither,trainee,two) & Count(neither,beyond,two) & Count(neither,neither,five)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(beyond,trainee,one) & Count(beyond,beyond,three) & Count(beyond,neither,two)) & (Count(neither,trainee,two) & Count(neither,beyond,two) & Count(neither,neither,five))
+
+# THEORY extremes
+# EXPECT extremes T
+Dominant(beyond,trainee) & -Activity(beyond,trainee) & Maturation(neither,neither) & Disconnection(neither,neither)
+
+# THEORY activity_everywhere
+# EXPECT activity_everywhere F
+all x y.(Dominant(x,y) -> Activity(x,y))
+```
+
+```nltk-valuation
+beyond => beyond_d
+trainee => trainee_d
+one => one_d
+three => three_d
+neither => neither_d
+two => two_d
+five => five_d
+Count => {(beyond_d,trainee_d,one_d), (beyond_d,beyond_d,three_d), (beyond_d,neither_d,two_d), (neither_d,trainee_d,two_d), (neither_d,beyond_d,two_d), (neither_d,neither_d,five_d)}
+Dominant => {(beyond_d,trainee_d), (beyond_d,beyond_d), (beyond_d,neither_d), (neither_d,trainee_d), (neither_d,beyond_d), (neither_d,neither_d)}
+Corresponding => {(beyond_d,beyond_d), (neither_d,neither_d)}
+Activity => {(beyond_d,beyond_d), (beyond_d,neither_d), (neither_d,trainee_d), (neither_d,beyond_d), (neither_d,neither_d)}
+Maturation => {(neither_d,neither_d)}
+Disconnection => {(neither_d,neither_d)}
+```
 
 ## 9. Interpretive Note
 

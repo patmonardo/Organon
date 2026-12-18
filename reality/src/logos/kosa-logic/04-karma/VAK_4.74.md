@@ -44,6 +44,10 @@ hearer's arthābhijñā
 
 Sound production alone does not satisfy this syntax of completion.
 
+```text
+# tokens: a-gamya-gamanam kāma-mithyā-ācāraḥ catur-vidhaḥ anyathā-saṃjñinaḥ vākyam artha-abhijñe mṛṣā-vacaḥ
+```
+
 ## 4. Grammar
 
 **Sexual misconduct**
@@ -76,6 +80,31 @@ anyathā-saṃjñinaḥ
 The genitive qualifies the speaker through the divergence between inward
 recognition and statement. The locative gives the recipient-side condition:
 the hearer understands the Meaning asserted.
+
+In the second definition ask whose recognition and to whom the statement is made.
+The genitive attaches to the speaker. The locative supplies the hearer. *Anyathā*
+marks a difference between recognition and statement.
+
+```nltk-fcfg
+% start S
+# tokens: a-gamya-gamanam kāma-mithyā-ācāraḥ catur-vidhaḥ anyathā-saṃjñinaḥ vākyam artha-abhijñe mṛṣā-vacaḥ
+S[SEM=<(?four & ?speech)>] -> FOUR[SEM=?four] SPEECH[SEM=?speech]
+FOUR[SEM=<(Approach(?misconduct,?forbidden) & Count(?misconduct,?four))>] -> APPROACH[CASE=nom, NUM=sg, SEM=?forbidden] COURSE[CASE=nom, NUM=sg, SEM=?misconduct] KINDS[CASE=nom, NUM=sg, SEM=?four]
+APPROACH[CASE=nom, NUM=sg, SEM=<forbidden>] -> 'a-gamya-gamanam'
+COURSE[CASE=nom, NUM=sg, SEM=<misconduct>] -> 'kāma-mithyā-ācāraḥ'
+KINDS[CASE=nom, NUM=sg, SEM=<four>] -> 'catur-vidhaḥ'
+SPEECH[SEM=<(FormOf(?false_speech,?statement) & SpeakerCondition(?false_speech,?divergent_recognition) & HearerCondition(?false_speech,?comprehension))>] -> SPEAKER[CASE=gen, NUM=sg, RECOGNITION=?divergent_recognition] STATEMENT[CASE=nom, NUM=sg, SEM=?statement] HEARER[CASE=loc, NUM=sg, CONDITION=?comprehension] FALSEHOOD[CASE=nom, NUM=sg, SEM=?false_speech]
+SPEAKER[CASE=gen, NUM=sg, RECOGNITION=<divergent_recognition>] -> 'anyathā-saṃjñinaḥ'
+STATEMENT[CASE=nom, NUM=sg, SEM=<statement>] -> 'vākyam'
+HEARER[CASE=loc, NUM=sg, CONDITION=<comprehension>] -> 'artha-abhijñe'
+FALSEHOOD[CASE=nom, NUM=sg, SEM=<false_speech>] -> 'mṛṣā-vacaḥ'
+```
+
+```nltk-dep
+'catur-vidhaḥ' -> 'a-gamya-gamanam' | 'kāma-mithyā-ācāraḥ' | 'mṛṣā-vacaḥ'
+'mṛṣā-vacaḥ' -> 'vākyam'
+'vākyam' -> 'anyathā-saṃjñinaḥ' | 'artha-abhijñe'
+```
 
 ## 5. Translation
 
@@ -237,6 +266,79 @@ final Meaning-completing unit
 ```
 
 Semantic production and semantic completion are distinct moments.
+
+Carry the no-error condition of IV.73 into the case of a person who
+mistakes another’s spouse for their own. The reverse dispute remains open.
+
+For each utterance compare what the speaker recognizes with what the speaker says.
+Then ask whether the hearer understood that very content. The model follows the
+actual-understanding case. The Bhāṣya calls the missed utterance disordered
+speech. It leaves open the timing of capacity versus actual understanding.
+
+```nltk-sem
+four : Approach(misconduct,forbidden) & Count(misconduct,four)
+speech : FormOf(false_speech,statement) & SpeakerCondition(false_speech,divergent_recognition) & HearerCondition(false_speech,comprehension)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Approach(misconduct,forbidden) & Count(misconduct,four)) & (FormOf(false_speech,statement) & SpeakerCondition(false_speech,divergent_recognition) & HearerCondition(false_speech,comprehension))
+
+# THEORY inherited_recognition
+# EXPECT inherited_recognition T
+Requires(misconduct,unmistaken) & -Completes(mistaken_identity,misconduct)
+
+# THEORY divergence
+# EXPECT divergence T
+all x.(Diverges(x) <-> exists y z.(Recognizes(x,y) & Says(x,z) & -(y = z)))
+
+# THEORY completion
+# EXPECT completion T
+all x.(Completes(x,false_speech) <-> (Diverges(x) & exists y.(Says(x,y) & Understands(x,y))))
+
+# THEORY missed_meaning
+# EXPECT missed_meaning T
+Diverges(missed) & -Understands(missed,seen) & Classified(missed,disordered)
+
+# THEORY sincere_error
+# EXPECT sincere_error F
+Understands(error,seen) & Completes(error,false_speech)
+
+# THEORY speaker_alone
+# EXPECT speaker_alone F
+all x.(Diverges(x) -> Completes(x,false_speech))
+```
+
+```nltk-valuation
+misconduct => misconduct_d
+unmistaken => unmistaken_d
+mistaken_identity => mistaken_identity_d
+Requires => {(misconduct_d,unmistaken_d)}
+forbidden => forbidden_d
+four => four_d
+false_speech => false_speech_d
+statement => statement_d
+divergent_recognition => divergent_recognition_d
+comprehension => comprehension_d
+received => received_d
+unseen => unseen_d
+missed => missed_d
+error => error_d
+seen => seen_d
+disordered => disordered_d
+Approach => {(misconduct_d,forbidden_d)}
+Count => {(misconduct_d,four_d)}
+FormOf => {(false_speech_d,statement_d)}
+SpeakerCondition => {(false_speech_d,divergent_recognition_d)}
+HearerCondition => {(false_speech_d,comprehension_d)}
+Recognizes => {(received_d,unseen_d), (missed_d,unseen_d), (error_d,seen_d)}
+Says => {(received_d,seen_d), (missed_d,seen_d), (error_d,seen_d)}
+Understands => {(received_d,seen_d), (error_d,seen_d)}
+Diverges => {received_d, missed_d}
+Completes => {(received_d,false_speech_d)}
+Classified => {(missed_d,disordered_d)}
+```
 
 ## 9. Interpretive Note
 

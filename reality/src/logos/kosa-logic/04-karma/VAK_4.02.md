@@ -53,6 +53,10 @@ technical rendering is **non-disclosing continuity**. The verse names it as a
 mode of bodily and verbal karma, but its positive constitution must be
 established by the following units.
 
+```text
+# tokens: te tu vijñapti-avijñaptī kāya-vijñaptiḥ iṣyate saṃsthānam na gatiḥ yasmāt saṃskṛtam kṣaṇikam vyayāt
+```
+
 ## 4. Grammar
 
 `Te tu` resumes the neuter dual `vākkāyakarmaṇī` of 4.01. The feminine
@@ -60,6 +64,35 @@ dual `vijñaptyavijñaptī` names the two modes in a compressed predicate;
 the Bhāṣya spells out that each action has both. The next clause predicates
 `saṃsthānam`, and denies `gati`, of bodily manifestation. `Yasmāt`
 introduces the reason: the conditioned is momentary because it perishes.
+
+Resolve *te* from 4.01. The Bhāṣya supplies *pratyekam*, so the two duals give four mode assignments. The second clause reports a position with *iṣyate*. The final ablative supplies the reason for momentariness.
+
+```nltk-fcfg
+% start S
+# tokens: te tu vijñapti-avijñaptī kāya-vijñaptiḥ iṣyate saṃsthānam na gatiḥ yasmāt saṃskṛtam kṣaṇikam vyayāt
+S[SEM=<(?modes & ?form & ?reason)>] -> MODES[SEM=?modes] FORM[SEM=?form] REASON[SEM=?reason]
+MODES[SEM=<(HasMode(?body,?disclosure) & HasMode(?body,?continuity) & HasMode(?speech,?disclosure) & HasMode(?speech,?continuity))>] -> ANTECEDENT[CASE=nom, NUM=dual, SEM=?body, SECOND=?speech] TURN[FORM=particle] MODESPAIR[CASE=nom, NUM=dual, SEM=?disclosure, SECOND=?continuity]
+ANTECEDENT[CASE=nom, NUM=dual, SEM=<body>, SECOND=<speech>] -> 'te'
+TURN[FORM=particle] -> 'tu'
+MODESPAIR[CASE=nom, NUM=dual, SEM=<disclosure>, SECOND=<continuity>] -> 'vijñapti-avijñaptī'
+FORM[SEM=<(HeldAs(?bodily_disclosure,?configuration) & -HeldAs(?bodily_disclosure,?motion))>] -> SUBJECT[CASE=nom, NUM=sg, SEM=?bodily_disclosure] HELD[FORM=passive] SHAPE[CASE=nom, NUM=sg, SEM=?configuration] NEG[FORM=particle] MOTION[CASE=nom, NUM=sg, SEM=?motion]
+SUBJECT[CASE=nom, NUM=sg, SEM=<bodily_disclosure>] -> 'kāya-vijñaptiḥ'
+HELD[FORM=passive] -> 'iṣyate'
+SHAPE[CASE=nom, NUM=sg, SEM=<configuration>] -> 'saṃsthānam'
+NEG[FORM=particle] -> 'na'
+MOTION[CASE=nom, NUM=sg, SEM=<motion>] -> 'gatiḥ'
+REASON[SEM=<(Momentary(?conditioned) & GroundOf(momentariness,?perishing))>] -> BECAUSE[FORM=particle] CONDITIONED[CASE=nom, NUM=sg, SEM=?conditioned] BRIEF[CASE=nom, NUM=sg] GROUND[CASE=abl, NUM=sg, SEM=?perishing]
+BECAUSE[FORM=particle] -> 'yasmāt'
+CONDITIONED[CASE=nom, NUM=sg, SEM=<conditioned>] -> 'saṃskṛtam'
+BRIEF[CASE=nom, NUM=sg] -> 'kṣaṇikam'
+GROUND[CASE=abl, NUM=sg, SEM=<perishing>] -> 'vyayāt'
+```
+
+```nltk-dep
+'te' -> 'tu' | 'vijñapti-avijñaptī' | 'iṣyate' | 'kṣaṇikam'
+'iṣyate' -> 'kāya-vijñaptiḥ' | 'saṃsthānam' | 'na' | 'gatiḥ'
+'kṣaṇikam' -> 'yasmāt' | 'saṃskṛtam' | 'vyayāt'
+```
 
 ## 5. Translation
 
@@ -117,6 +150,53 @@ The first is maintained here; the second is rejected.
 ## 8. Logical Determination
 
 Bodily and verbal action → the two forms named in the verse; bodily manifestation → configuration, not movement; the final clause relates conditioned existence to momentariness and perishing.
+
+The model records the argument against transfer of the same entity. The four mode assignments classify actions. Actual possession by a person is a separate question in 4.25.
+
+```nltk-sem
+modes : HasMode(body,disclosure) & HasMode(body,continuity) & HasMode(speech,disclosure) & HasMode(speech,continuity)
+form : HeldAs(bodily_disclosure,configuration) & -HeldAs(bodily_disclosure,motion)
+reason : Momentary(conditioned) & GroundOf(momentariness,perishing)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(HasMode(body,disclosure) & HasMode(body,continuity) & HasMode(speech,disclosure) & HasMode(speech,continuity)) & (HeldAs(bodily_disclosure,configuration) & -HeldAs(bodily_disclosure,motion)) & (Momentary(conditioned) & GroundOf(momentariness,perishing))
+
+# THEORY perishing_in_place
+# EXPECT perishing_in_place T
+CeasesAt(conditioned,origin) & -Transfers(conditioned)
+
+# THEORY pair_by_order_only
+# EXPECT pair_by_order_only F
+HasMode(body,disclosure) & -HasMode(body,continuity)
+
+# THEORY extend_dual
+# EXPECT extend_dual F
+HasMode(body,disclosure) & HasMode(mental,disclosure)
+```
+
+```nltk-valuation
+body => body_d
+continuity => continuity_d
+disclosure => disclosure_d
+speech => speech_d
+bodily_disclosure => bodily_disclosure_d
+configuration => configuration_d
+conditioned => conditioned_d
+momentariness => momentariness_d
+perishing => perishing_d
+origin => origin_d
+motion => motion_d
+mental => mental_d
+HasMode => {(body_d,continuity_d), (body_d,disclosure_d), (speech_d,disclosure_d), (speech_d,continuity_d)}
+HeldAs => {(bodily_disclosure_d,configuration_d)}
+Momentary => {conditioned_d}
+GroundOf => {(momentariness_d,perishing_d)}
+CeasesAt => {(conditioned_d,origin_d)}
+Transfers => {}
+```
 
 ## 9. Interpretive Note
 

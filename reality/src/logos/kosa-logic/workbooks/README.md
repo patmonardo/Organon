@@ -38,7 +38,7 @@ difference in that world.
 | [Dhātu](../01-dhatu/) | 48 | All 48 | [1.01–1.48](01-dhatu/README.md) |
 | [Indriya](../02-indriya/) | 73 | All 73 | [2.01–2.73](02-indriya/README.md) |
 | [Loka](../03-loka/) | 102 | World Theory, 3.01–3.44 inclusive | [3.01–3.44](03-loka/README.md) |
-| [Karma](../04-karma/) | 127 | [Karma Theory, selected by argument](#karma-theory) | — |
+| [Karma](../04-karma/) | 127 | [Karma Theory](#karma-theory), full chapter in view | [Review 4.01–4.45](04-karma/REVIEW.md) · [Courses 4.45–4.95](04-karma/COURSES.md) · [Graph 4.01–4.02a](04-karma/README.md) |
 | [Anuśaya](../05-anusaya/) | 70 | Open | — |
 | [Mārga](../06-marga/) | 79 | Open | — |
 | [Jñāna](../07-jnana/) | 56 | Open | — |
@@ -99,13 +99,20 @@ the question of the differentiation of **both** worlds through karma.
 
 ## Karma Theory
 
-Keep a passage when it gives a definition, inference, objection or
-counterexample needed to explain action. Leave the catalogues of vows,
-disciplinary statuses and procedures in the source studies. Where a vow
-supplies the decisive case, preserve enough of the case to test the rule.
+Read [Karmanirdeśa 4.01–4.45](04-karma/REVIEW.md) and continue with
+[the Courses of Action, 4.45–4.95](04-karma/COURSES.md). Both reviews
+pair the executable Grammar and Logical Determination of each kārikā
+with its Bhāṣya. The next section begins with the three obstructions
+in [4.96](../04-karma/VAK_4.96.md#5-translation).
 
-These are proposed starting points. The selection remains open as we
-read the paired studies in order.
+The first graph exercise begins with [When two actions become three, which two return?](04-karma/OPENING-DISTILLATION.md)
+Follow the [claim graph](04-karma/README.md) from Cetanā to what it produces.
+The [opening Workbook](04-karma/OPENING-WORKBOOK.md) distinguishes the
+grounds assigned respectively from the two modes assigned to each action.
+
+Use these questions to follow an argument across the chapter. The
+disciplinary cases test the difference between undertaking, possessing,
+exercising and relinquishing a restraint.
 
 | Question | Passages to examine |
 | --- | --- |

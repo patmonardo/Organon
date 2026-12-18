@@ -41,6 +41,10 @@ Desire Realm wholesome roots
 It does not mean merely “persons who have acquired a Desire Realm birth.”
 `Kuśala-mūlānām` is understood as the object of `cheda`.
 
+```text
+# tokens: mūla-cchedaḥ tu asat-dṛṣṭyā kāma-āpta-utpatti-lābhinām phala-hetu-apavādinyā sarvathā kramaśaḥ nṛṣu
+```
+
 ## 4. Grammar
 
 **Instrument of severance**
@@ -88,6 +92,31 @@ nṛṣu
 
 The result is total, but the preferred explanation makes its realization
 graded rather than instantaneous.
+
+Read the separated instrumentals together. The second specifies what the false
+view denies. The genitive limits the roots, the locative the persons. Completeness
+and succession answer different questions.
+
+```nltk-fcfg
+% start S
+# tokens: mūla-cchedaḥ tu asat-dṛṣṭyā kāma-āpta-utpatti-lābhinām phala-hetu-apavādinyā sarvathā kramaśaḥ nṛṣu
+S[SEM=<(?severance & ?specification)>] -> SEVERANCE[SEM=?severance, SEVERANCE=?ref_severance, FALSE_VIEW=?ref_false_view] SPECIFICATION[SEM=?specification, SEVERANCE=?ref_severance, FALSE_VIEW=?ref_false_view]
+SEVERANCE[SEM=<(Instrument(?severance,?false_view) & Target(?severance,?birth_roots))>, SEVERANCE=?severance, FALSE_VIEW=?false_view] -> CUT[CASE=nom, NUM=sg, SEM=?severance] TURN[FORM=particle] MEANS[CASE=ins, NUM=sg, SEM=?false_view] ROOTS[CASE=gen, NUM=pl, SEM=?birth_roots]
+CUT[CASE=nom, NUM=sg, SEM=<severance>] -> 'mūla-cchedaḥ'
+TURN[FORM=particle] -> 'tu'
+MEANS[CASE=ins, NUM=sg, SEM=<false_view>] -> 'asat-dṛṣṭyā'
+ROOTS[CASE=gen, NUM=pl, SEM=<birth_roots>] -> 'kāma-āpta-utpatti-lābhinām'
+SPECIFICATION[SEM=<(Denies(?false_view,?result) & Denies(?false_view,?cause) & Extent(?severance,?complete) & Order(?severance,?successive) & Among(?severance,?humans))>, SEVERANCE=?severance, FALSE_VIEW=?false_view] -> DENYING[CASE=ins, NUM=sg, SEM=?result, SECOND=?cause] EXTENT[FORM=adverb, SEM=?complete] ORDER[FORM=adverb, SEM=?successive] PERSONS[CASE=loc, NUM=pl, SEM=?humans]
+DENYING[CASE=ins, NUM=sg, SEM=<result>, SECOND=<cause>] -> 'phala-hetu-apavādinyā'
+EXTENT[FORM=adverb, SEM=<complete>] -> 'sarvathā'
+ORDER[FORM=adverb, SEM=<successive>] -> 'kramaśaḥ'
+PERSONS[CASE=loc, NUM=pl, SEM=<humans>] -> 'nṛṣu'
+```
+
+```nltk-dep
+'mūla-cchedaḥ' -> 'tu' | 'asat-dṛṣṭyā' | 'kāma-āpta-utpatti-lābhinām' | 'phala-hetu-apavādinyā'
+'phala-hetu-apavādinyā' -> 'sarvathā' | 'kramaśaḥ' | 'nṛṣu'
+```
 
 ## 5. Translation
 
@@ -278,6 +307,53 @@ humans
 
 It also records disagreement about geographical restriction among human
 continents and rejects an overly narrow Jambūdvīpa-only account.
+
+The fire burns the village and the thieves supplied the fire. This analogy
+explains why one may attribute severance to the unwholesome roots that produced
+the view.
+
+```nltk-sem
+severance : Instrument(severance,false_view) & Target(severance,birth_roots)
+specification : Denies(false_view,result) & Denies(false_view,cause) & Extent(severance,complete) & Order(severance,successive) & Among(severance,humans)
+```
+
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Instrument(severance,false_view) & Target(severance,birth_roots)) & (Denies(false_view,result) & Denies(false_view,cause) & Extent(severance,complete) & Order(severance,successive) & Among(severance,humans))
+
+# THEORY attribution
+# EXPECT attribution T
+Supplies(thieves,fire) & Burns(fire,village) & Produces(bad_roots,false_view)
+
+# THEORY direct_instrument
+# EXPECT direct_instrument F
+Produces(bad_roots,false_view) & Instrument(severance,bad_roots)
+```
+
+```nltk-valuation
+severance => severance_d
+false_view => false_view_d
+birth_roots => birth_roots_d
+result => result_d
+cause => cause_d
+complete => complete_d
+successive => successive_d
+humans => humans_d
+thieves => thieves_d
+fire => fire_d
+village => village_d
+bad_roots => bad_roots_d
+Instrument => {(severance_d,false_view_d)}
+Target => {(severance_d,birth_roots_d)}
+Denies => {(false_view_d,result_d), (false_view_d,cause_d)}
+Extent => {(severance_d,complete_d)}
+Order => {(severance_d,successive_d)}
+Among => {(severance_d,humans_d)}
+Supplies => {(thieves_d,fire_d)}
+Burns => {(fire_d,village_d)}
+Produces => {(bad_roots_d,false_view_d)}
+```
 
 ## 9. Interpretive Note
 
