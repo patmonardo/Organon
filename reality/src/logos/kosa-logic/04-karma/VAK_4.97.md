@@ -35,49 +35,42 @@ identifies the three continents. In the second pāda, `śeṣe` refers to the
 two remaining obstructions from 4.96, affliction-obstruction and
 maturation-obstruction; it does not refer to other actions.
 
+```text
+# tokens: triṣu dvīpeṣu ānantaryam śaṇḍha-ādīnām tu na iṣyate alpa-upakārāt alajjitvāt śeṣe gatiṣu pañcasu
+```
+
 ## 4. Grammar
 
-**Locus of the *ānantarya* action-class**
+Supply *iṣyate* positively in the first clause. The two ablatives give the
+source’s reasons for its restriction. Read *śeṣe* as a dual looking back to IV.96.
+Which two obstructions remain?
 
-```text
-triṣu dvīpeṣu
-    ānantaryam [iṣyate]
-
-śaṇḍha-ādīnām tu
-    [ānantaryam] na iṣyate
+```nltk-fcfg
+% start S
+# tokens: triṣu dvīpeṣu ānantaryam śaṇḍha-ādīnām tu na iṣyate alpa-upakārāt alajjitvāt śeṣe gatiṣu pañcasu
+S[SEM=<(?range & ?exclusion & ?remainder)>] -> RANGE[SEM=?range, IMMEDIATE=?ref_immediate] EXCLUSION[SEM=?exclusion, IMMEDIATE=?ref_immediate] REMAINDER[SEM=?remainder]
+RANGE[SEM=<(Continents(?immediate,?three))>, IMMEDIATE=?immediate] -> NUMBER[CASE=loc, NUM=pl, SEM=?three] CONTINENTS[CASE=loc, NUM=pl] ACT[CASE=nom, NUM=sg, SEM=?immediate]
+NUMBER[CASE=loc, NUM=pl, SEM=<three>] -> 'triṣu'
+CONTINENTS[CASE=loc, NUM=pl] -> 'dvīpeṣu'
+ACT[CASE=nom, NUM=sg, SEM=<immediate>] -> 'ānantaryam'
+EXCLUSION[SEM=<(-Admits(received,?immediate,?source_group) & Cites(received,?lesser_benefit) & Cites(received,?lack_of_shame))>, IMMEDIATE=?immediate] -> GROUP[CASE=gen, NUM=pl, SEM=?source_group] TURN[FORM=particle] NEG[FORM=particle] ADMITTED[FORM=passive] REASON[CASE=abl, NUM=sg, SEM=?lesser_benefit] SECOND[CASE=abl, NUM=sg, SEM=?lack_of_shame]
+GROUP[CASE=gen, NUM=pl, SEM=<source_group>] -> 'śaṇḍha-ādīnām'
+TURN[FORM=particle] -> 'tu'
+NEG[FORM=particle] -> 'na'
+ADMITTED[FORM=passive] -> 'iṣyate'
+REASON[CASE=abl, NUM=sg, SEM=<lesser_benefit>] -> 'alpa-upakārāt'
+SECOND[CASE=abl, NUM=sg, SEM=<lack_of_shame>] -> 'alajjitvāt'
+REMAINDER[SEM=<(Destinies(?affliction,?five) & Destinies(?maturation,?five))>] -> PAIR[CASE=nom, NUM=dual, SEM=?affliction, SECOND=?maturation] DESTINIES[CASE=loc, NUM=pl] NUMBER[CASE=loc, NUM=pl, SEM=?five]
+PAIR[CASE=nom, NUM=dual, SEM=<affliction>, SECOND=<maturation>] -> 'śeṣe'
+DESTINIES[CASE=loc, NUM=pl] -> 'gatiṣu'
+NUMBER[CASE=loc, NUM=pl, SEM=<five>] -> 'pañcasu'
 ```
 
-> The *ānantarya* action-class is accepted in the three continents, but not
-> for persons classified as *śaṇḍha* and related cases.
-
-The affirmative predicate is supplied from the Bhāṣya's explanation; the
-verse states its contrastive exclusion explicitly.
-
-**Reasons for the specified exclusion**
-
-```text
-alpa-upakārāt
-alajjitvāt
+```nltk-dep
+'ānantaryam' -> 'triṣu' | 'dvīpeṣu' | 'iṣyate' | 'śeṣe'
+'iṣyate' -> 'śaṇḍha-ādīnām' | 'tu' | 'na' | 'alpa-upakārāt' | 'alajjitvāt'
+'śeṣe' -> 'gatiṣu' | 'pañcasu'
 ```
-
-> Because of lesser beneficence and absence of the relevant inhibition.
-
-The Bhāṣya distributes the reasons respectively: lesser parental
-beneficence, and the persons' lack of the specified inhibition toward their
-parents. This is its historically situated rationale.
-
-**The remaining obstruction-types**
-
-```text
-śeṣe [āvaraṇe]
-    gatiṣu pañcasu [iṣyete]
-```
-
-> The remaining two obstructions are present in the five destinies.
-
-The commentary identifies these as affliction-obstruction and
-maturation-obstruction. It names the Kuru condition among humans and
-non-percipient beings among gods as instances of the latter.
 
 ## 5. Translation
 
@@ -123,35 +116,48 @@ non-percipient beings among gods as instances of the latter.
 
 ## 8. Logical Determination
 
-Let `A` be the action-obstruction of 4.96, `K` affliction-obstruction, and
-`V` maturation-obstruction.
+The exclusion and its reasons belong to the historical account. The Bhāṣya also
+records a disagreement about animals. Bhadanta allows the possibility for a keenly
+intelligent horse.
 
-| Obstruction | Distribution stated in 4.97 |
-|---|---|
-| `A` | *ānantarya* is admitted in three continents, with the Bhāṣya's further restrictions and reported qualification |
-| `K` | one of the remaining two; included across the five destinies |
-| `V` | one of the remaining two; included across the five destinies, with Kuru and non-percipient instances specified |
-
-The text's primary restriction is:
-
-```text
-ānantarya
-    → three continents
-    → not Uttarakuru, other destinies, or another realm
-    → within those continents, further agent conditions are specified
+```nltk-sem
+range : Continents(immediate,three)
+exclusion : -Admits(received,immediate,source_group) & Cites(received,lesser_benefit) & Cites(received,lack_of_shame)
+remainder : Destinies(affliction,five) & Destinies(maturation,five)
 ```
 
-The final phrase resolves as:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Continents(immediate,three)) & (-Admits(received,immediate,source_group) & Cites(received,lesser_benefit) & Cites(received,lack_of_shame)) & (Destinies(affliction,five) & Destinies(maturation,five))
 
-```text
-śeṣe
-    = kleśāvaraṇa + vipākāvaraṇa
-    ≠ other ānantarya actions
+# THEORY dissent
+# EXPECT dissent T
+Admits(bhadanta,immediate,horse) & -Admits(received,immediate,horse)
+
+# THEORY all_three
+# EXPECT all_three F
+Destinies(affliction,five) & Destinies(immediate,five)
 ```
 
-The Bhāṣya records a disputed exception for exceptionally intelligent
-animals and separately excludes a human killing nonhuman parents. These
-qualifications remain attributed positions, not universalized rules.
+```nltk-valuation
+immediate => immediate_d
+three => three_d
+received => received_d
+ordinary_human => ordinary_human_d
+bhadanta => bhadanta_d
+horse => horse_d
+lesser_benefit => lesser_benefit_d
+lack_of_shame => lack_of_shame_d
+affliction => affliction_d
+five => five_d
+maturation => maturation_d
+source_group => source_group_d
+Continents => {(immediate_d,three_d)}
+Admits => {(received_d,immediate_d,ordinary_human_d), (bhadanta_d,immediate_d,horse_d)}
+Cites => {(received_d,lesser_benefit_d), (received_d,lack_of_shame_d)}
+Destinies => {(affliction_d,five_d), (maturation_d,five_d)}
+```
 
 ## 9. Interpretive Note
 

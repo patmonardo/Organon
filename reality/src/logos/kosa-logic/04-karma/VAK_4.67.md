@@ -59,52 +59,6 @@ is the one (`ekaḥ`) distinguished from them.
 
 ## 4. Grammar
 
-**The unwholesome distribution**
-
-```text
-aśubhāḥ ṣaṭ
-    avijñaptiḥ [bhavanti]
-
-ekaḥ
-    dvidhā [bhavati]
-```
-
-> Six unwholesome courses are non-manifest; one is twofold.
-
-The feminine singular `avijñaptiḥ` names the mode predicated collectively of
-the six masculine courses. `Dvidhā` contrasts the two modes `vijñapti` and
-`avijñapti`.
-
-**Personal performance**
-
-```text
-te api
-    kurvataḥ
-    [dvidhā bhavanti]
-```
-
-> Those too are twofold for one who performs them personally.
-
-The omitted predicate is recovered from `dvidhā`. The genitive participle
-specifies the case of the personal performer, in contrast to one who causes
-another to carry out the act.
-
-**The wholesome distribution**
-
-```text
-sapta kuśalāḥ
-    dvividhāḥ [bhavanti]
-
-samādhijāḥ
-    avijñaptiḥ [bhavanti]
-```
-
-> The seven wholesome courses are twofold; those born from concentration are
-> non-manifest.
-
-The Bhāṣya restricts the first statement to undertaken discipline and the
-second to restraint born from meditative concentration.
-
 Link *te* back to the six. *Kurvataḥ* changes whose act we are considering. Supply
 “twofold” for personal performance at completion and distinguish the final class
 born of concentration.
@@ -213,60 +167,6 @@ restraint. Because this discipline depends upon Consciousness alone
 (`cittamātrādhīna`), it is `avijñapti` alone.
 
 ## 8. Logical Determination
-
-**Content and mode**
-
-```text
-ethical content
-    wholesome / unwholesome course
-
-mode of karmic existence
-    vijñapti / avijñapti
-```
-
-These are independent dimensions of classification. Identifying which course
-occurred does not yet determine the mode in which it became karmically
-effective.
-
-**Three terms that must not be collapsed**
-
-```text
-visible executor
-karmically responsible continuum
-moment of principal completion
-```
-
-Delegation separates executor from responsible continuum:
-
-```text
-instigator commands
-    → another performs the manifest act
-    → course completes for the instigator as avijñapti
-```
-
-Delayed effect separates visible action from completion:
-
-```text
-manifest blow now
-    → death later
-    → principal completion after that manifestation has ceased
-```
-
-The killing example and its timing are Bhāṣya determinations. The following
-verse will articulate preparation, principal completion, and aftermath.
-
-**Generation determines modality**
-
-```text
-explicit undertaking
-    → vijñapti + avijñapti
-
-concentration dependent on Consciousness alone
-    → avijñapti
-```
-
-The contrast is genetic. The common wholesome content does not erase the
-difference between the ways restraint is acquired.
 
 Compare a principal course completed through another, a personal act completed
 immediately, and one whose result occurs later. Ask what is present at completion

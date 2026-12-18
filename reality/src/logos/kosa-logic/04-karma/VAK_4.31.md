@@ -106,57 +106,6 @@ the four designations concerning how much is practiced or preserved.
 
 ## 4. Grammar
 
-**The conditional objection**
-
-```text
-sarve cet saṃvṛtāḥ
-eka-deśa-kāri-ādayaḥ katham
-```
-
-The protasis is explicit: “if all are restrained.” The apodosis is an
-elliptical question: “how [are there] one-part practitioners and the rest?”
-The Bhāṣya supplies `upāsakāḥ` as the group quantified by `sarve` and
-`upāsakasaṃvarasthāḥ` as the doctrinal force of `saṃvṛtāḥ`.
-
-The question presses an apparent incompatibility:
-
-```text
-all upāsakas possess lay restraint
-    versus
-the Buddha distinguishes degrees of practice
-```
-
-**The reported answer**
-
-```text
-tat-pālanāt kila proktāḥ
-```
-
-`Proktāḥ` agrees with `ekadeśakāryādayaḥ`. The ablative `tatpālanāt` gives
-the ground for the designation. `Kila` qualifies the assertion as reported or
-received.
-
-The Bhāṣya states the answer more explicitly:
-
-```text
-yaḥ hi yat śikṣāpadam pālayati
-saḥ tat-kārī iti uktaḥ
-```
-
-> A person is called the practitioner of whichever training rule that person
-> preserves.
-
-**The independent comparison**
-
-```text
-mṛdu-ādi-tvam yathā manaḥ
-```
-
-The expression is compressed. The Bhāṣya supplies the intended subject from
-the discussion: all restraints have weakness, medium strength, or great
-strength, just as mind does. The comparison concerns gradation by intensity,
-not numerical division into parts.
-
 The protasis and *katham* open an objection. *Kila* marks a reported answer about classification by observance. The final comparison introduces a separate scale of strength.
 
 ```nltk-fcfg
@@ -273,80 +222,6 @@ person has strong prātimokṣa restraint. Spiritual rank and the intensity of
 this restraint are different scales.
 
 ## 8. Logical Determination
-
-**Four determinations**
-
-```text
-religious status
-    who is designated an upāsaka
-
-possession of restraint
-    whether lay restraint has been acquired
-
-extent of preservation
-    which training rules are actually guarded
-
-intensity of restraint
-    whether the restraint is weak, medium, or strong
-```
-
-None of these relations may silently replace another.
-
-**The initial solution**
-
-```text
-all upāsakas
-    equally possess lay restraint
-
-different rules preserved
-    → different practitioner designations
-```
-
-This solution preserves the universality of restraint while locating
-difference in practice.
-
-**The Bhāṣya’s internal criticism**
-
-```text
-if the classes merely name broken and unbroken rules
-    the scriptural question is trivial
-
-if the question concerns ignorance of the full measure
-    relation to the restraint itself remains disputed
-```
-
-The Bhāṣya therefore does not permit the simple opposition between complete
-formal acquisition and incomplete empirical performance to close the issue.
-
-**Institutional designation**
-
-```text
-Teacher’s prescription
-    → fixes the limbs of disciplinary forms
-
-disputed extension:
-Teacher’s prescription
-    → may fix upāsaka status without restraint
-
-Kāśmīra response:
-    no upāsaka status without upāsaka restraint
-```
-
-This is a dispute about the sufficient ground of practical status, not merely
-about terminology.
-
-**Two independent scales**
-
-```text
-one-part | partial | greater-part | complete
-    scale of practice or preservation
-
-weak | medium | strong
-    scale of intensity
-```
-
-The verse places the scales together, but the Bhāṣya keeps their functions
-distinct.
 
 The Bhāṣya permits a weak prātimokṣa restraint in an arhat and a strong one in an ordinary person. The comparison concerns this restraint alone.
 

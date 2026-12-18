@@ -55,35 +55,6 @@ and not quantities of merit or demerit.
 
 ## 4. Grammar
 
-**Unwholesome causal action**
-
-```text
-aśubhasya [karmaṇaḥ]
-    śubhādyāḥ [dharmāḥ phalāni]
-    dve trīṇi catvāri
-    anukramam
-```
-
-> For unwholesome action, dharmas beginning with the wholesome are results
-> under two, three, and four relations, respectively.
-
-`Anukramam` fixes the distribution and prevents the numerals from being read
-as an unstructured collection.
-
-**Indeterminate causal action**
-
-```text
-avyākṛtasya [karmaṇaḥ]
-    ete śubhādayaḥ [dharmāḥ phalāni]
-    dve trīṇi trīṇi [anukramam]
-```
-
-> For indeterminate action, these same classes beginning with the wholesome
-> are results under two, three, and three relations.
-
-The demonstrative `ete` carries forward both the three result-quality classes
-and their order. The distributive force of `anukramam` continues by ellipsis.
-
 Keep the targets in the order fixed by IV.88. Change the genitive twice. In the
 second row each of the last two targets takes its own *trīṇi*.
 
@@ -201,102 +172,6 @@ appears only where wholesome action relates to wholesome liberative dharmas.
 This restriction anticipates the higher functional station of Path.
 
 ## 8. Logical Determination
-
-**Rows completed by this verse**
-
-Let:
-
-```text
-V = vipāka
-N = niṣyanda
-D = visaṃyoga
-P = puruṣakāra
-A = adhipati
-```
-
-Then:
-
-```text
-ResultRelations(UnwholesomeAction, WholesomeDharmas)
-    = {P, A}
-
-ResultRelations(UnwholesomeAction, UnwholesomeDharmas)
-    = {N, P, A}
-
-ResultRelations(UnwholesomeAction, IndeterminateDharmas)
-    = {V, N, P, A}
-
-ResultRelations(IndeterminateAction, WholesomeDharmas)
-    = {P, A}
-
-ResultRelations(IndeterminateAction, UnwholesomeDharmas)
-    = {N, P, A}
-
-ResultRelations(IndeterminateAction, IndeterminateDharmas)
-    = {N, P, A}
-```
-
-**Completed VAK 4.88–4.89 matrix**
-
-| Causal action | Wholesome resulting dharmas | Unwholesome resulting dharmas | Indeterminate resulting dharmas |
-|---|---|---|---|
-| wholesome | `N, D, P, A` | `P, A` | `V, P, A` |
-| unwholesome | `P, A` | `N, P, A` | `V, N, P, A` |
-| indeterminate | `P, A` | `N, P, A` | `N, P, A` |
-
-The visible numerical table is only a projection:
-
-| Causal action | Wholesome | Unwholesome | Indeterminate |
-|---|---:|---:|---:|
-| wholesome | 4 | 2 | 3 |
-| unwholesome | 2 | 3 | 4 |
-| indeterminate | 2 | 3 | 3 |
-
-**General laws of the matrix**
-
-```text
-P and A
-    occur in every cell
-
-N
-    occurs where causal continuity or special similarity is admitted
-
-V
-    occurs only with indeterminate resultant dharmas here
-
-D
-    occurs only in the wholesome-to-wholesome liberative cell
-```
-
-Therefore:
-
-```text
-qualitative identity            ≠ universal principle of causation
-ethical difference              ≠ absence of causal relation
-same numerical count            ≠ same relation-set
-action-quality plus resulting-dharma quality
-                                ≠ adequate without result-type
-```
-
-**Path as reflexive Course of Action**
-
-The preceding analysis of the uninterrupted Path in VAK 4.87 can now be situated
-within the completed matrix:
-
-```text
-ordinary course
-    → produces determinate results within conditioned causality
-
-wholesome liberative course
-    → includes visaṃyoga as its result
-
-Path
-    → organizes courses so that action acts upon
-      the conjunction between affliction and continuum
-```
-
-The Path is higher-order not because it ceases to be operative action, but
-because its operation has the causal system itself as its practical content.
 
 The commentary cites the two indeterminate views to explain correspondence in both
 directions. Reverse the pair and test maturation separately.

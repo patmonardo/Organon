@@ -68,45 +68,6 @@ text introduces it more fully.
 
 ## 4. Grammar
 
-**The four-corner position**
-
-```text
-anye
-[karma] catuṣkoṭikam [kurvanti]
-iti
-```
-
-> Others analyze karma through four alternatives.
-
-The Bhāṣya identifies these others as the Dārṣṭāntikas and supplies the
-omitted analytic content.
-
-**Projection by three temporal kinds**
-
-```text
-nikāya-ākṣepaṇam
-tribhiḥ [karmabhiḥ bhavati]
-```
-
-> A rebirth-continuum is projected by three [of the four temporal kinds].
-
-Present-life-result karma is excluded because its fruit occurs within the
-already established life.
-
-**General rule and exception**
-
-```text
-sarvatra catur-ākṣepaḥ
-
-śubhasya tu
-narake tridhā [ākṣepaḥ]
-```
-
-> In general all four kinds may be undertaken throughout; but in hell wholesome
-> karma is threefold.
-
-The Bhāṣya marks the first as the general rule and the second as its exception.
-
 Separate *nikāyākṣepaṇa*, projection of a rebirth continuum, from *ākṣepa* in the
 question about undertaking actions. The hell restriction has *śubhasya* in its
 scope.
@@ -207,53 +168,6 @@ hell
 ```
 
 ## 8. Logical Determination
-
-**Orthogonal modal axes**
-
-```text
-WHEN_FIXED(K)
-    does not entail
-WHETHER_FIXED(K)
-
-WHETHER_FIXED(K)
-    does not entail
-WHEN_FIXED(K)
-```
-
-The four-corner analysis is the cross-product of these independent
-determinations.
-
-**Courtroom form of the distinction**
-
-```text
-whether the case must reach judgment
-    = maturation fixity
-
-when the case is scheduled
-    = temporal-stage fixity
-```
-
-A fixed schedule does not logically guarantee adjudication under the
-Dārṣṭāntika analysis, nor does necessary adjudication by itself fix the date.
-
-**Present fruition versus future projection**
-
-```text
-RESULT_WITHIN(current continuum)
-    ≠
-PROJECTS(future continuum)
-```
-
-This is a functional distinction, not merely another temporal label.
-
-**Destination constrains available karma**
-
-```text
-hell lacks desirable present-life maturation
-    → wholesome present-life-result karma unavailable there
-```
-
-The concrete structure of the destination restricts the applicable class.
 
 Cross a fixed time with an assured maturation in the first account. Then return to
 the ordinary four classes. The present-life class drops out when the question

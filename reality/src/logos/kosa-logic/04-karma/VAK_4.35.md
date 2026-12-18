@@ -125,51 +125,6 @@ belonging to all three times.
 
 ## 4. Grammar
 
-**Desire Realm restraint**
-
-```text
-kāma-āptaḥ [saṃvaraḥ]
-sarva-ubhayebhyaḥ
-vartamānebhyaḥ
-āpyate
-```
-
-> Desire Realm restraint is acquired, from present bases, with respect to all
-> [three stages] and both [classes].
-
-The singular passive `āpyate` agrees with the understood singular `saṃvaraḥ`.
-The two ablative expressions distinguish the range included and the temporal
-status of its acquisition-bases.
-
-**The two higher restraints**
-
-```text
-dhyāna-anāsrava-saṃvarau
-maulebhyaḥ
-sarva-kālebhyaḥ
-[āpyete]
-```
-
-> Meditation-born and uncontaminated restraint are acquired with respect to
-> root karmapathas, from bases belonging to all times.
-
-The subject is dual. A corresponding dual verb is understood from the first
-half.
-
-**Acquisition-basis is not the action restrained**
-
-The Bhāṣya corrects a possible misunderstanding. “From present [bases]” does
-not mean that presently occurring karmapathas are prevented at the exact
-moment of acquisition. It means:
-
-```text
-vartamāna-adhiṣṭhāna
-    a presently existing support or objective basis
-```
-
-Strictly, only future action can be restrained. A past act is complete, and a
-present act is already occurring.
-
 Separate what restraint is acquired from and when an act can be restrained. The second clause distributes the restriction to principal courses across both higher restraints. The time words qualify their bases.
 
 ```nltk-fcfg
@@ -280,68 +235,6 @@ The vow arises with respect to present supports while determining future
 non-performance.
 
 ## 8. Logical Determination
-
-**Scope matrix**
-
-| Restraint | Temporal bases | Act stages | Fault classes |
-|---|---|---|---|
-| Prātimokṣa | present | root, preparation, aftermath | natural and prohibition-based |
-| Meditation-born | past, present, future | root karmapatha | root fault, not merely prescribed fault |
-| Uncontaminated | past, present, future | root karmapatha | root fault, not merely prescribed fault |
-
-This table shows why “higher” cannot mean “strict superset.”
-
-**The four-cornered analysis**
-
-The Bhāṣya makes the crossing scopes exact:
-
-```text
-1. prātimokṣa only
-    present preparation or aftermath
-    and prohibition-based faults
-
-2. higher restraints only
-    past or future root karmapathas
-
-3. both
-    present root karmapathas
-
-4. neither
-    past or future preparation and aftermath
-```
-
-The fourth corner concerns the acquisition relation under analysis. It does
-not claim that past and future preparatory acts are unreal or doctrinally
-meaningless.
-
-**Crossing universals**
-
-```text
-prātimokṣa
-    narrower in temporal basis
-    broader in stage and fault-type
-
-higher restraints
-    broader in temporal basis
-    narrower in stage and fault-type
-```
-
-There is no single quantity called “scope” along which the restraints can be
-ranked without remainder.
-
-**Basis and prohibitive direction**
-
-```text
-acquired from present supports
-    does not mean
-past or present action is prevented
-
-restraint strictly governs
-    future non-performance
-```
-
-The distinction prevents acquisition, objective basis, and temporal efficacy
-from being collapsed.
 
 The four cases compare the lower and higher restraints on the same basis. Preparation represents the nonprincipal phases. The closing correction restricts prevention to future conduct.
 

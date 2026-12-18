@@ -43,38 +43,6 @@ beings.
 
 ## 4. Grammar
 
-**Projection and completion**
-
-```text
-ekam [karma]
-    ekam janma
-    ākṣipati
-
-paripūrakam [karma]
-    anekam
-```
-
-> One action projects one birth; the completing action is multiple.
-
-The Bhāṣya clarifies both limits of this numerical claim: one action does
-not project many births, and many actions do not jointly project one birth,
-which would divide the projection of `nikāyasabhāga` into parts.
-
-**What is not a projector**
-
-```text
-acitte samāpattī
-    na ākṣepike
-
-prāptayaḥ
-    na [ākṣepikāḥ] ca
-```
-
-> The two non-mental attainments are not projectors, nor are acquisitions.
-
-The prose confirms that `acitte` qualifies the two attainments. Acquisitions
-are excluded separately, not described as “non-mental acquisitions.”
-
 The two occurrences of *ekam* have different jobs. The first supplies a single
 projecting action and the second agrees with the birth projected. Restore birth as
 the object of completion. Keep both duals within the first exclusion.
@@ -143,31 +111,6 @@ AND[FORM=particle] -> 'ca'
   giving-intentions; it is not inserted as a synonym for every action.
 
 ## 8. Logical Determination
-
-Let `J` be one `nikāyasabhāga`, `Kp` a projecting action, and `Kcᵢ` the
-multiple completing actions.
-
-```text
-Kp → J
-Kp ↛ many distinct J
-{Kp₁, Kp₂, ...} ↛ one J by joint projection
-{Kc₁, Kc₂, ...} → particular features of J are completed
-```
-
-Thus the Bhāṣya rejects both one-to-many and many-to-one projection by
-actions. This does not make action the sole cause of birth: the commentary
-also admits other factors with maturation as projectors.
-
-```text
-Projects(non-mental attainment, J) = false
-Projects(prāpti, J) = false
-```
-
-On the emended `savipākābhyām` reading, the attainments have maturation but
-are not coexistent with action. The Bhāṣya separately excludes acquisitions,
-with the compressed rationale
-`karmaṇo 'nekaphalatvāt`; that explanation is retained without expanding it
-beyond what the passage states.
 
 Use the painter’s outline and subsequent strokes. Hold one birth fixed while two
 actions complete it. Then test the reverse inference from maturation. The two

@@ -57,38 +57,6 @@ preserved: Consciousness is not silently rendered as Cognition.
 
 ## 4. Grammar
 
-**The correlative construction**
-
-```text
-yat
-    through Consciousness associated with the eye, ear, and Mind
-    through the three remaining Consciousnesses
-
-tat
-    dṛṣṭam
-    śrutam
-    vijñātam
-    matam ca
-    yathākramam uktam
-```
-
-> What is experienced through Consciousness associated with the eye, ear,
-> and Mind, and through the three other Consciousnesses, is called seen,
-> heard, known, and thought, respectively.
-
-`Yathākramam` requires an ordered correspondence. The Bhāṣya states the
-Vaibhāṣika allocation in terms of six Cognitions:
-
-```text
-visual Cognition                         → seen
-auditory Cognition                       → heard
-Mind-Cognition                           → known
-olfactory, gustatory, tactile Cognition  → thought
-```
-
-The last collective allocation is explicitly identified as the Vaibhāṣika
-account in the prose.
-
 *Yat* gathers the experiences and *tat* resumes them. Read the three named
 Cognitions individually and the instrumental *tribhiḥ* collectively. The order
 here places known before thought.
@@ -199,75 +167,6 @@ eye-directness as seen, reception through ear or another as heard,
 self-consideration as thought, and inward experience as known.
 
 ## 8. Logical Determination
-
-**The immediate Kārikā model**
-
-```text
-MODEL A — FACULTY / OBJECT INDEXED
-
-visual field       → seen
-auditory field     → heard
-mental field       → known
-remaining sensory fields
-                   → thought
-```
-
-This is the mapping the verse states and the Bhāṣya attributes to the
-Vaibhāṣikas.
-
-**The alternative model**
-
-```text
-MODEL B — MODE OF ACCESS INDEXED
-
-direct apprehension       → seen
-received from another     → heard
-reasoned consideration    → thought
-inward direct realization → known
-```
-
-Under this account, one sensory object can receive different predicates
-according to how the speaker stands in relation to it. The sixth Condition
-is excluded only from direct visual “seen,” not from all four expressions.
-
-**The earlier-teacher variant**
-
-```text
-eye-directness       → seen
-ear / report         → heard
-self-consideration   → thought
-inward experience    → known
-```
-
-This resembles Model B but should not be silently identified with it.
-
-**Context governs proof from scripture**
-
-The Vaibhāṣikas cite a sūtra that speaks of merely the seen in the seen,
-merely the heard in the heard, and so forth. The Bhāṣya's criticism is that
-the passage has another purpose: preventing the superimposition of agreeable
-and disagreeable signs upon the sixfold Condition field, not defining a technical
-four-term table.
-
-```text
-same vocabulary
-    ≠ same doctrinal function
-
-scriptural citation
-    requires determination of contextual purpose
-```
-
-**Ethical-semantic consequence**
-
-The practical problem remains stable across the disputed definitions:
-
-```text
-actual standing under the governing account
-    must correspond to
-asserted status
-```
-
-But which account governs that status is precisely what the Bhāṣya keeps open.
 
 In this distribution smell, taste and touch form one group. For the sixteen
 assertions, try saying “seen” of something unseen and then denying that same

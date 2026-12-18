@@ -94,46 +94,6 @@ person is again characterized by discipline rather than outstanding fault.
 
 ## 4. Grammar
 
-**First reported theory**
-
-```text
-patanīyena ca [tyāgaḥ]
-iti eke
-```
-
-> Some say that abandonment also occurs through a downfall offense.
-
-The noun `tyāgaḥ` is carried forward from VAK 4.38. `Iti` marks the position
-as a report.
-
-**Second reported theory**
-
-```text
-sat-dharma-antardhitaḥ [tyāgaḥ]
-apare
-```
-
-> Others [say abandonment occurs] through disappearance of the true Dharma.
-
-The parallel construction carries forward both the topic and the omitted
-verb of doctrinal assertion.
-
-**Kāśmīra position**
-
-```text
-kāśmīraiḥ tu
-āpannasya
-dhana-ṛṇa-vat
-dvayam iṣyate
-```
-
-> The Kāśmīras, however, maintain that the offender possesses both, as [one
-> may possess] wealth and debt.
-
-The instrumental `kāśmīraiḥ` marks the authorities by whom the doctrine is
-maintained. The genitive `āpannasya` identifies the bearer of the two
-determinations.
-
 Keep the speakers of *eke* and *apare* apart. The instrumental plural *kāśmīraiḥ* identifies the source of the third judgment. The dual content of *dvayam* comes from the comparison with wealth and debt.
 
 ```nltk-fcfg
@@ -298,82 +258,6 @@ restraint already acquired
 Institutional generation and continued possession have different conditions.
 
 ## 8. Logical Determination
-
-**Three initial models**
-
-```text
-Model A
-    root offense → restraint lost
-
-Model B
-    true Dharma disappears → restraint lost
-
-Kāśmīra model
-    root offense → restraint remains + misconduct acquired
-```
-
-The verse reports these models; the Bhāṣya tests their grounds.
-
-**Opposition and cancellation**
-
-```text
-contrary conduct
-    may negate conformity
-    without negating possession
-```
-
-This is the truth captured by the wealth-and-debt analogy. It prevents every
-failure from being treated as though the practitioner had never acquired a
-vow.
-
-**Local breach and root destruction**
-
-```text
-one quantitative part
-    may be merely local
-
-one qualitative part
-    may constitute the root of the whole
-```
-
-Therefore “only one part was disturbed” does not settle whether the whole
-persists. The logical question is the part’s genetic function.
-
-**Capacity of the remainder**
-
-The palm-tree image shifts the test:
-
-```text
-does some remainder exist?
-    insufficient question
-
-can the remainder still grow and function as this whole?
-    decisive question
-```
-
-Residual rules, appearance, or institutional name do not alone demonstrate
-continued possession of effective monastic restraint.
-
-**Acquisition condition and persistence condition**
-
-```text
-operative true Dharma and Vinaya acts
-    condition new acquisition
-
-their later disappearance
-    does not automatically negate
-an already established restraint
-```
-
-The condition that generated a form need not remain a continuously present
-condition of its possession.
-
-**Bhāṣya outcome**
-
-The passage does not merely place three equally weighted opinions side by
-side. It rejects disappearance of the Dharma as loss of already acquired
-restraint and gives powerful scriptural and genetic reasons against the
-Kāśmīra claim that even a root downfall leaves the whole restraint intact.
 
 The closing reply about disappearance separates inability to acquire a new restraint from losing one already held. The wealth and debt analogy belongs to the Kāśmīras.
 

@@ -78,57 +78,6 @@ it the function of `vyutpādana`, instruction or clarification.
 
 ## 4. Grammar
 
-**Eligibility for upavāsa**
-
-```text
-anyasya api upavāsaḥ asti
-```
-
-> Upavāsa restraint also arises for another [not previously an upavāsaka].
-
-The Bhāṣya completes the condition: that person goes for refuge and then
-undertakes the day-and-night observance.
-
-**Refuge qualification**
-
-```text
-śaraṇam tu agatasya na [asti]
-```
-
-> But it does not [arise] for one who has not gone for refuge.
-
-The verb `asti` carries forward. The denial concerns acquisition of the
-restraint, not the physical possibility of imitating its outward conduct.
-
-**Acquisition of lay restraint**
-
-```text
-upāsakatva-upagamāt saṃvṛt
-```
-
-The Bhāṣya resolves the compressed syntax:
-
-```text
-upāsakatva-abhyupagamāt eva
-upāsaka-saṃvaraḥ jāyate
-```
-
-> From undertaking upāsaka status itself, lay restraint arises.
-
-This is the Kāśmīra interpretation presented in the commentary.
-
-**Function of the later statement**
-
-```text
-uktiḥ tu bhikṣu-vat
-```
-
-> The statement [of the training rules], however, is as in the case of a monk.
-
-The analogy concerns instruction after acquisition. Monks and novices who
-already possess restraint are subsequently taught its training rules so they
-understand its determinate content.
-
 The initial genitives describe who can receive the temporary observance. The following ablative gives the Kāśmīra explanation of lay restraint. The comparison with a monk concerns the later verbal instruction.
 
 ```nltk-fcfg
@@ -240,57 +189,6 @@ This is commentary on the content implicit in undertaking lay status, not a
 separate clause of the kārikā.
 
 ## 8. Logical Determination
-
-**Three moments**
-
-```text
-orientation
-    going for refuge
-
-acquisition
-    undertaking upāsaka status
-    → lay restraint
-
-explication
-    statement of training rules
-    → knowledge of determinate obligations
-```
-
-The moments are ordered but not interchangeable.
-
-**Acquisition is not instruction**
-
-```text
-restraint acquired
-    before
-training rules fully stated
-```
-
-Therefore explicit propositional knowledge of every limb is not, on the
-Kāśmīra account, the event that first generates the restraint.
-
-**Orientation and status are disputed**
-
-```text
-Bahirdeśaka:
-    refuge entails status
-
-Kāśmīra:
-    refuge is necessary but not sufficient
-    undertaking restraint completes status
-```
-
-The Bhāṣya preserves a genuine alternative in the analysis of genesis.
-
-**Status is not a free-standing label**
-
-```text
-upāsaka status
-    ↔ possession of upāsaka restraint
-```
-
-For the Kāśmīras, each determines the other. A merely nominal upāsaka without
-restraint is rejected.
 
 The first example is a newcomer who has taken refuge. The ignorance qualification remains outside the ordinary case. The regional teachers allow lay status without restraint, a point contested by the Kāśmīras.
 

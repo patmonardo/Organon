@@ -49,46 +49,6 @@ usual course-name `saṃbhinnapralāpa`.
 
 ## 4. Grammar
 
-**Divisive speech**
-
-```text
-kliṣṭa-cittasya
-    para-bhedane
-    vacanam
-        paiśunyam [bhavati]
-```
-
-> Divisive speech is the utterance of one whose Consciousness is afflicted, directed
-> toward dividing others.
-
-The genitive supplies the speaker's afflictive condition; the locative gives
-the practical end toward which the utterance is directed.
-
-**Harsh speech**
-
-```text
-[kliṣṭa-cittasya vacanam]
-    apriyam
-        pāruṣyam [bhavati]
-```
-
-> Harsh speech is disagreeable speech arising from afflicted Consciousness.
-
-The Bhāṣya carries `kliṣṭacittasya`, `vacanam`, and the previously established
-conditions `arthābhijña` and `abhrānti` into this compressed definition.
-
-**Disordered or frivolous afflicted speech**
-
-```text
-sarvam kliṣṭam [vacanam]
-    bhinna-pralāpitā [bhavati]
-```
-
-> All afflicted speech is the condition of disordered or frivolous speech.
-
-The Bhāṣya defines the course broadly here as all afflicted utterance. An
-alternative residual definition begins in VAK 4.77.
-
 Carry the afflicted speaker into the definition of harsh speech. The Bhāṣya also
 restores understanding and correct address in the first two clauses. The
 quantifier *sarvam* gives the last clause its breadth.
@@ -175,48 +135,6 @@ afflicted speech broadly; examples and the alternative residual account begin
 in the succeeding discussion.
 
 ## 8. Logical Determination
-
-**Completion-conditions carried through verbal action**
-
-```text
-afflicted generation
-    + Meaning-bearing utterance
-    + recipient comprehension
-    + non-mistaken recipient relation
-    + determinate practical function
-        = completed verbal course
-```
-
-The exact practical function differentiates the courses.
-
-**Four verbal course types**
-
-```text
-FALSE SPEECH
-    speaker-recognition ↔ asserted Meaning
-    corrupted through deliberate divergence
-
-DIVISIVE SPEECH
-    person ↔ person relation
-    targeted for rupture
-
-HARSH SPEECH
-    speaker ↔ intended recipient relation
-    realized as afflicted painful address
-
-DISORDERED / FRIVOLOUS AFFLICTED SPEECH
-    all afflicted utterance under the broad definition
-```
-
-**Broad definition of `saṃbhinnapralāpa`**
-
-```text
-all afflicted utterance
-    → saṃbhinnapralāpa
-```
-
-The alternative residual definition is introduced in VAK 4.77, outside the
-present source unit.
 
 Use an afflicted insult addressed to its intended hearer and understood. The broad
 reading allows both predicates of this one utterance. IV.77 reports a narrower

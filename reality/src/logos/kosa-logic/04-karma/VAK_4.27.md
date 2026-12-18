@@ -78,49 +78,6 @@ possibility of harmful action during a day.
 
 ## 4. Grammar
 
-**Two durations of restraint**
-
-```text
-saṃvṛteḥ samādānam
-    yāvat-jīvam
-    aho-rātram ca
-```
-
-> The undertaking of restraint is for life and [in another case] for one day
-> and night.
-
-The Bhāṣya distributes the durations:
-
-```text
-seven prātimokṣa classes
-    → lifelong
-
-upavāsa restraint
-    → one day and night
-```
-
-**The received denial**
-
-```text
-na asaṃvaraḥ asti aho-rātram
-```
-
-> There is no [recognized] non-restraint for one day and night.
-
-The bare kārikā is categorical. The Bhāṣya qualifies its force by examining
-how non-restraint is actually acquired.
-
-**Reason given by the verse**
-
-```text
-na kila evam pragṛhyate
-```
-
-> For, it is said, it is not undertaken in this manner.
-
-`Kila` marks the received or reported character of the explanation. The
-Bhāṣya does not treat this first answer as the end of inquiry.
-
 The first two accusatives express duration. The repeated day and night falls under negation for non-restraint. *Kila* puts the proposed explanation at a distance.
 
 ```nltk-fcfg
@@ -274,57 +231,6 @@ So long as this intention has not been repudiated, the person may be called a
 non-restraint bearer even while a wholesome consciousness presently occurs.
 
 ## 8. Logical Determination
-
-**Duration belongs to the undertaking**
-
-```text
-lifelong undertaking
-    → lifelong restraint
-
-day-and-night undertaking
-    → day-and-night restraint
-```
-
-The temporal boundary is an internal determination of the vow acquired, not a
-quantity added afterward to an otherwise complete form.
-
-**Prescription does not prove impossibility**
-
-```text
-scripture prescribes one-day upavāsa
-    does not by itself entail
-longer finite restraint is intrinsically impossible
-```
-
-Vasubandhu’s `yuktyavirodha` keeps the logical possibility open even while the
-Vaibhāṣika rule remains the received classification.
-
-**Occurrence and standing form**
-
-```text
-temporary harmful act
-    ≠ standing non-restraint
-
-utterly corrupted practical intention
-    → standing non-restraint
-```
-
-Duration of misconduct alone does not determine whether `asaṃvara` has been
-acquired; the depth and persistence of intention matter.
-
-**The asymmetry is defeasible**
-
-```text
-ordinary observation:
-    no formally undertaken one-day non-restraint
-
-conditional concession:
-    genuine limited undertaking of non-restraint
-    → non-restraint would be acquired
-```
-
-The asymmetry of restraint and non-restraint concerns their genesis.
-The conditional concession tests what an actual undertaking could effect.
 
 The time rule is represented as taught. The commentary asks whether a longer observance is impossible or whether the shorter limit serves beginners. A possibility raised in debate remains distinct from a prescribed duration.
 

@@ -51,59 +51,6 @@ future action  → future dharmas:                  three results
 
 ## 4. Grammar
 
-**Past action and dharmas of all three times**
-
-```text
-atītasya [karmaṇaḥ]
-    sarve [traiyadhvikā dharmāḥ]
-    catvāri [phalāni]
-```
-
-> For past action, dharmas of all three times stand under four result-relations.
-
-The syntactic proximity of `sarve` to `atītasya` permits an initially tempting
-“all results of past action” reading. The Bhāṣya decisively assigns `sarve` to the
-temporal range of result-dharmas and `catvāri` to the result-relations.
-
-**Present action and future dharmas**
-
-```text
-madhyamasya [karmaṇaḥ] api
-    anāgatāḥ [dharmāḥ]
-    [catvāri phalāni]
-```
-
-> Future dharmas likewise stand under four result-relations of present action.
-
-The four are carried forward from the preceding clause.
-
-**Present action and present dharmas**
-
-```text
-madhyamāḥ [pratyutpannā dharmāḥ]
-    dve [phalāni]
-    [madhyamasya karmaṇaḥ]
-```
-
-> Present dharmas stand under two results of present action.
-
-`Madhyamāḥ` denotes the present result-dharmas, not the middle two members of
-the five-result list. The Bhāṣya identifies the two as activity-produced and
-dominant result.
-
-**Future action and future dharmas**
-
-```text
-ajātasya [anāgatasya karmaṇaḥ]
-    anāgatāḥ [dharmāḥ]
-    trīṇi phalāni
-```
-
-> For future action, future dharmas stand under three result-relations.
-
-Here `ajāta`, not yet arisen, is explained as future action; `anāgata` marks
-the temporal status of the candidate result-dharmas.
-
 The genitive names the time of the action. Nominatives name the times of the
 resulting dharmas. Read *api* as carrying four into the present-to-future case.
 
@@ -208,76 +155,6 @@ its reality in the Path of Abandonment; it shows that the present verse classifi
 a range in which disconnection is not one of the admitted result-relations.
 
 ## 8. Logical Determination
-
-**Exact temporal profiles**
-
-Let:
-
-```text
-V = vipāka
-N = niṣyanda
-D = visaṃyoga
-P = puruṣakāra
-A = adhipati
-```
-
-Then:
-
-```text
-ResultRelations(PastAction, PastDharma)    = {V, N, P, A}
-ResultRelations(PastAction, PresentDharma) = {V, N, P, A}
-ResultRelations(PastAction, FutureDharma)  = {V, N, P, A}
-
-ResultRelations(PresentAction, PresentDharma) = {P, A}
-ResultRelations(PresentAction, FutureDharma)  = {V, N, P, A}
-
-ResultRelations(FutureAction, FutureDharma) = {V, P, A}
-```
-
-The verse does not state every logically imaginable source-time/result-time
-pair. Unlisted pairs should not be assigned empty sets solely from this verse.
-
-**Temporal matrix stated by the Bhāṣya**
-
-| Source action | Result-dharma time | `vipāka` | `niṣyanda` | `visaṃyoga` | `puruṣakāra` | `adhipati` |
-|---|---|---:|---:|---:|---:|---:|
-| past | past, present, or future | yes | yes | no | yes | yes |
-| present | future | yes | yes | no | yes | yes |
-| present | present | no | no | no | yes | yes |
-| future | future | yes | no | no | yes | yes |
-
-**Same source, different temporal relation**
-
-```text
-PresentAction × PresentDharma = {P, A}
-
-PresentAction × FutureDharma  = {V, N, P, A}
-```
-
-Therefore:
-
-```text
-source-time alone             ≠ complete causal profile
-result-time alone             ≠ complete causal profile
-same action                   ≠ one timeless relation-set
-temporal difference           = determinant of causal form
-```
-
-**Why simultaneity is restricted**
-
-```text
-present operation
-    → can actively bring forth present dharmas
-    → can dominantly condition present dharmas
-
-but present-present relation here
-    → is not maturation
-    → is not temporal correspondence
-    → is not disconnection
-```
-
-The present is the station of operative production; maturation and
-corresponding results require a differently mediated temporal relation.
 
 Compare the present and future diagonal entries. The future pair adds maturation.
 Correspondence is available from present to future and drops out for future to

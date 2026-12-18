@@ -49,49 +49,6 @@ participants united in one undertaking.
 
 ## 4. Grammar
 
-**Death before or simultaneously with the victim**
-
-```text
-samam [mṛtasya]
-prāk ca mṛtasya
-    asti na maulaḥ
-```
-
-> For one who has died simultaneously or beforehand, there is no principal
-> karmic course.
-
-The Bhāṣya controls the placement of the negation: `asti na maulaḥ` must be
-read “there is no principal course,” not “the principal course exists.” The
-comparison is with the victim's death: the instigator dies at the same time as
-the victim or before the victim.
-
-**Reason from a change of Basis**
-
-```text
-anya-āśraya-udayāt
-    [maulaḥ na asti]
-```
-
-> There is no principal course because another Basis arises.
-
-The ablative gives the reason. The Basis that undertook preparation has
-ceased; a later Basis was not the preparatory instigator.
-
-**Collective implication**
-
-```text
-senā-ādiṣu
-    eka-kāryatvāt
-    sarve
-    kartṛ-vat anvitāḥ [bhavanti]
-```
-
-> In armies and similar collectives, because there is one common undertaking,
-> all are connected with the act like the immediate doer.
-
-The locative establishes the collective case; the ablative states the ground
-of shared attribution.
-
 *Samam* and *prāk* qualify the instigator’s death. The first ablative explains a
 break in the Basis. The second explains a shared undertaking. Limit *sarve* to
 participants in that undertaking.
@@ -191,77 +148,6 @@ who bears the principal course without requiring that each person execute the
 same bodily movement.
 
 ## 8. Logical Determination
-
-**Completion condition for killing**
-
-```text
-intention / arrangement / assault
-    = preparation
-
-victim remains alive
-    = no principal killing-course yet
-
-victim dies
-    = defining completion-event
-```
-
-The result-event is necessary, but it does not alone settle attribution.
-
-**Diachronic restriction**
-
-```text
-Basis A
-    undertakes preparation
-        ↓
-Basis A ceases before or with victim's death
-        ↓
-Basis B arises
-        ↓
-Basis B did not undertake the preparation
-        ↓
-principal killing-course is not transferred to Basis B
-```
-
-Thus:
-
-```text
-continuation of causal result
-    ≠
-continuation of the bearer of principal completion
-```
-
-The Bhāṣya explicitly allows the result to be fulfilled even though the former
-instigator is not touched by the completed fault of killing.
-
-**Synchronic extension**
-
-```text
-many participants
-    + shared intention toward killing
-    + one common undertaking
-    + one immediate executor
-        ↓
-all connected like the executor
-```
-
-The collective is not posited as a separate super-agent. Attribution is
-distributed through reciprocal practical instigation.
-
-**The coercion qualification**
-
-The Bhāṣya says that someone forcibly taken along is ordinarily connected with
-the undertaking. It recognizes an exception for one who goes with the firm
-resolution not to kill a living being even to save their own life. This is a
-commentarial determination of practical non-participation, not wording in the
-Kārikā.
-
-```text
-physical presence under force
-    does not by itself prove practical refusal
-
-settled refusal of the killing-project
-    breaks unity with that undertaking
-```
 
 The Bhāṣya treats participants as mutual instigators. Compare the person taken
 along by force who maintains a settled refusal to kill even at the cost of life.

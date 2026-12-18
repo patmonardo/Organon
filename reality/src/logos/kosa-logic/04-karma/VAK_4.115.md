@@ -39,39 +39,38 @@ receiving honor, developing a taste for excellent enjoyments, acquiring
 resources at the proper time, and acquiring resources not liable to seizure
 or destruction.
 
+```text
+# tokens: dātā viśiṣṭaḥ śraddhā-ādyaiḥ sat-kṛtya-ādi dadāti ataḥ satkāra-udāra-rucitā kāla-anācchedya-lābhitā
+```
+
 ## 4. Grammar
 
-The first line relates the giver's qualities to the manner of giving:
+The first *ādi* expands the giver’s qualities. The next expands the manner of
+giving. Follow *ataḥ* from those four manners to four results, pairing them in the
+order given by the commentary.
 
-```text
-dātā
-    śraddhā-ādyaiḥ
-    viśiṣṭaḥ [bhavati]
-
-saḥ
-    satkṛtya-ādi
-    dadāti
+```nltk-fcfg
+% start S
+# tokens: dātā viśiṣṭaḥ śraddhā-ādyaiḥ sat-kṛtya-ādi dadāti ataḥ satkāra-udāra-rucitā kāla-anācchedya-lābhitā
+S[SEM=<(?donor & ?ways & ?results)>] -> DONOR[SEM=?donor, GIVER=?ref_giver] WAYS[SEM=?ways, GIVER=?ref_giver, RESPECT=?ref_respect, OWN_HAND=?ref_own_hand, TIMELY=?ref_timely, HARMLESS=?ref_harmless] RESULTS[SEM=?results, RESPECT=?ref_respect, OWN_HAND=?ref_own_hand, TIMELY=?ref_timely, HARMLESS=?ref_harmless]
+DONOR[SEM=<(Quality(?giver,?faith) & Quality(?giver,?discipline) & Quality(?giver,?learning))>, GIVER=?giver] -> PERSON[CASE=nom, NUM=sg, SEM=?giver] DISTINGUISHED[CASE=nom, NUM=sg] QUALITIES[CASE=ins, NUM=pl, SEM=?faith, SECOND=?discipline, THIRD=?learning]
+PERSON[CASE=nom, NUM=sg, SEM=<giver>] -> 'dātā'
+DISTINGUISHED[CASE=nom, NUM=sg] -> 'viśiṣṭaḥ'
+QUALITIES[CASE=ins, NUM=pl, SEM=<faith>, SECOND=<discipline>, THIRD=<learning>] -> 'śraddhā-ādyaiḥ'
+WAYS[SEM=<(Manner(?giver,?respect) & Manner(?giver,?own_hand) & Manner(?giver,?timely) & Manner(?giver,?harmless))>, GIVER=?giver, RESPECT=?respect, OWN_HAND=?own_hand, TIMELY=?timely, HARMLESS=?harmless] -> MANNERS[FORM=compound, SEM=?respect, SECOND=?own_hand, THIRD=?timely, FOURTH=?harmless] GIVES[FORM=finite]
+MANNERS[FORM=compound, SEM=<respect>, SECOND=<own_hand>, THIRD=<timely>, FOURTH=<harmless>] -> 'sat-kṛtya-ādi'
+GIVES[FORM=finite] -> 'dadāti'
+RESULTS[SEM=<(Yields(?respect,?honor) & Yields(?own_hand,?fine_taste) & Yields(?timely,?on_time) & Yields(?harmless,?secure))>, RESPECT=?respect, OWN_HAND=?own_hand, TIMELY=?timely, HARMLESS=?harmless] -> THENCE[FORM=adverb] PAIR[FORM=compound, SEM=?honor, SECOND=?fine_taste] LASTPAIR[CASE=nom, NUM=sg, SEM=?on_time, SECOND=?secure]
+THENCE[FORM=adverb] -> 'ataḥ'
+PAIR[FORM=compound, SEM=<honor>, SECOND=<fine_taste>] -> 'satkāra-udāra-rucitā'
+LASTPAIR[CASE=nom, NUM=sg, SEM=<on_time>, SECOND=<secure>] -> 'kāla-anācchedya-lābhitā'
 ```
 
-> The giver is distinguished by faith and related qualities and therefore
-> gives respectfully and in other specified ways.
-
-The second line names consequences; the Bhāṣya's `yathākramam` fixes the
-order:
-
-```text
-respectfully
-    → receipt of honor
-personally
-    → taste for excellent enjoyments
-at the proper time
-    → timely acquisition
-without harming others
-    → acquisition not liable to seizure or destruction
+```nltk-dep
+'viśiṣṭaḥ' -> 'dātā' | 'śraddhā-ādyaiḥ' | 'dadāti' | 'satkāra-udāra-rucitā'
+'dadāti' -> 'sat-kṛtya-ādi'
+'satkāra-udāra-rucitā' -> 'ataḥ' | 'kāla-anācchedya-lābhitā'
 ```
-
-The verse compresses the last three manners into `ādi`; the prose supplies
-them. It likewise expands the result-complex into four distinct outcomes.
 
 ## 5. Translation
 
@@ -113,29 +112,47 @@ them. It likewise expands the result-complex into four distinct outcomes.
 
 ## 8. Logical Determination
 
-```text
-Distinguished giver
-    = endowed with faith, discipline, learning, and related qualities
+Timeliness occurs on both sides. In one place it qualifies the act. In the other
+it qualifies the acquisition of resources. Compare that with protection from
+subsequent loss.
 
-Manner of giving                     Result
------------------                     ------
-respectfully                          receives honor
-with one's own hand                   develops taste for excellent enjoyments
-at the proper time                    acquires resources at the proper time
-without harming others                acquires resources not taken or destroyed
+```nltk-sem
+donor : Quality(giver,faith) & Quality(giver,discipline) & Quality(giver,learning)
+ways : Manner(giver,respect) & Manner(giver,own_hand) & Manner(giver,timely) & Manner(giver,harmless)
+results : Yields(respect,honor) & Yields(own_hand,fine_taste) & Yields(timely,on_time) & Yields(harmless,secure)
 ```
 
-The correspondence is explicitly ordered in the Bhāṣya:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Quality(giver,faith) & Quality(giver,discipline) & Quality(giver,learning)) & (Manner(giver,respect) & Manner(giver,own_hand) & Manner(giver,timely) & Manner(giver,harmless)) & (Yields(respect,honor) & Yields(own_hand,fine_taste) & Yields(timely,on_time) & Yields(harmless,secure))
 
-```text
-mode 1 → result 1
-mode 2 → result 2
-mode 3 → result 3
-mode 4 → result 4
+# THEORY last_two
+# EXPECT last_two T
+Yields(timely,on_time) & Yields(harmless,secure)
+
+# THEORY transposed
+# EXPECT transposed F
+Yields(timely,secure) & Yields(harmless,on_time)
 ```
 
-The last result is the Bhāṣya's karmic claim, not a general guarantee of
-property security.
+```nltk-valuation
+giver => giver_d
+faith => faith_d
+discipline => discipline_d
+learning => learning_d
+respect => respect_d
+own_hand => own_hand_d
+timely => timely_d
+harmless => harmless_d
+honor => honor_d
+fine_taste => fine_taste_d
+on_time => on_time_d
+secure => secure_d
+Quality => {(giver_d,faith_d), (giver_d,discipline_d), (giver_d,learning_d)}
+Manner => {(giver_d,respect_d), (giver_d,own_hand_d), (giver_d,timely_d), (giver_d,harmless_d)}
+Yields => {(respect_d,honor_d), (own_hand_d,fine_taste_d), (timely_d,on_time_d), (harmless_d,secure_d)}
+```
 
 ## 9. Interpretive Note
 

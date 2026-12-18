@@ -49,8 +49,6 @@ who, born in a given level, produces uncontaminated bodily or verbal karma.
 
 ## 4. Grammar
 
-The first pāda predicates `sāsravam` of `kāya-vāk-karma`; `svāni bhūtāni upādāya` is its dependent absolutive phrase. The second pāda gives `anāsravam` as an elliptical further predication of bodily and verbal action, followed by the relative phrase `yatra jātaḥ`. It closes with the nominal predication `avijñaptiḥ anupāttikā`. Bracketed words in the close translation supply the understood action, producer, and Great Elements from the Bhāṣya.
-
 Carry *upādāya* into the second clause. Its second object is supplied from the birthplace relative. The feminine predicate of the last clause describes avijñapti itself.
 
 ```nltk-fcfg
@@ -130,8 +128,6 @@ Form-classified
 ```
 
 ## 8. Logical Determination
-
-Contaminated bodily and verbal action → its own Elements; the second pāda qualifies uncontaminated action by its level of arising and names non-disclosing continuity as non-appropriated.
 
 The model indexes the two rules by the source of the Elements. The Bhāṣya excludes Pure Great Elements and 4.06 supplies bodily manifestation as a positive contrast for appropriation.
 

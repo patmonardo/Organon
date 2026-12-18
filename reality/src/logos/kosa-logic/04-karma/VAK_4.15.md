@@ -44,8 +44,6 @@ explain the kārikā's *virati-graha*.
 
 ## 4. Grammar
 
-The coordinated numerals `pañca`, `aṣṭa`, `daśa`, and `sarvebhyaḥ` qualify `varjyebhyaḥ`; `virati-grahāt` gives the undertaking. The compound in the second pāda places the four status designations in corresponding order.
-
 Open the two lists in their transmitted order. The ablative of undertaking governs all four designations. *Sarvebhyaḥ* supplies the ending shared by the coordinated numbers.
 
 ```nltk-fcfg
@@ -92,11 +90,6 @@ STATUSES[CASE=nom, NUM=sg, SEM=<lay>, SECOND=<observance>, THIRD=<novice>, FOURT
 | `bhikṣu` | monk | undertaking abstention from all prohibited bodily and verbal actions |
 
 ## 8. Logical Determination
-
-Five / eight / ten / all things to be avoided → the four restraint statuses
-in the listed order. The eightfold observance groups adornment with
-entertainment; the novice count separates them and adds the refusal of
-gold and silver.
 
 The commentary counts adornment and entertainment together in the observance and separately for the novice. It also adds refusal of precious metals.
 

@@ -37,12 +37,12 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Dhātu | 48 | 48 | 27 | 25 |
 | Indriya | 73 | 73 | 72 | 71 |
 | Loka | 102 | 44 | 44 | 44 |
-| Karma | 127 | 95 | 95 | 95 |
+| Karma | 127 | 127 | 127 | 127 |
 | Anuśaya | 70 | 0 | — | — |
 | Mārga | 79 | 0 | — | — |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **303** | **281** | **235** |
+| **Total** | **598** | **335** | **313** | **267** |
 
 The 2026-12-18 inventory uses Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
@@ -70,15 +70,18 @@ symbol declarations and an expectation for each theory.
   their own audit and are excluded from the kārikā totals.
 - **Loka.** The executable range is exactly 3.01–3.44, the World Theory
   selection. All 44 pass both modes.
-- **Karma.** [4.01–4.45](../workbooks/04-karma/REVIEW.md) and
-  [4.45–4.95](../workbooks/04-karma/COURSES.md) pass both
+- **Karma.** [4.01–4.45](../workbooks/04-karma/REVIEW.md),
+  [4.45–4.95](../workbooks/04-karma/COURSES.md) and
+  [4.96–4.127](../workbooks/04-karma/COMPLETION.md) pass both
   modes. Each chart derives a closed verse formula. Additional theories
   test Bhāṣya readings and proposed alternatives. The regression tests
   change lexical features and swap model assignments while preserving
   the number of pairs. They also check all ten routes in 4.78 and the
   five possible result relations for each of the 41 entries in 4.87–4.94.
-  The Bhāṣyas remain prose studies.
-- **Karma 4.96–4.127 through Jñāna.** The written analyses still need conversion
+  The closing studies test the roles of merit, activity and basis in
+  4.112, the four cases of benefit in 4.114 and the distinction between
+  doing and accumulating in 4.120. The Bhāṣyas remain prose studies.
+- **Anuśaya through Jñāna.** The written analyses still need conversion
   for selected passages. See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
 - **Samāpatti.** All 43 run under the standard audit. They lack the
@@ -97,7 +100,7 @@ python tests/audit_nltk_blocks.py --chapter 1 --start 1 --end 3 --strict
 python tests/audit_nltk_blocks.py --chapter 1
 python tests/audit_nltk_blocks.py --chapter 2
 python tests/audit_nltk_blocks.py --chapter 3 --end 44
-python tests/audit_nltk_blocks.py --chapter 4 --end 95 --strict
+python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md

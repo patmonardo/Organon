@@ -70,36 +70,6 @@ karma is oriented toward their exhaustion.
 
 ## 4. Grammar
 
-**Respectively black, white, and both**
-
-```text
-aśubham [karma]
-rūpa-āptam śubham [karma]
-kāma-āptam śubham [karma]
-
-yathā-kramam
-kṛṣṇam śuklam ubhayam [bhavati]
-```
-
-> Unwholesome karma, wholesome karma of the Form Realm, and wholesome karma
-> of the Desire Realm are respectively black, white, and both.
-
-`Yathākramam` controls the ordered distribution. “Both” is clarified by the
-Bhāṣya at the level of the continuum, not as one karma with two intrinsic
-natures.
-
-**Karma without influxes**
-
-```text
-nir-āsravam karma
-tat-kṣayāya [bhavati]
-```
-
-> Karma without influxes is for the exhaustion of those.
-
-The dative expresses purpose or direction. The fourth karma acts upon the
-preceding productive karmic system.
-
 Apply *śubham* to both realm qualifications. *Yathākramam* pairs three classes in
 order. The dative *tat-kṣayāya* gives the purpose of the fourth.
 
@@ -216,62 +186,6 @@ may be called white; here “not white” denies membership in the white-vipāka
 class.
 
 ## 8. Logical Determination
-
-**Member-property and continuum-property**
-
-```text
-SVABHAVA LEVEL
-    BLACK(K) xor WHITE(K)
-
-SAMTANA LEVEL
-    contains black karmas
-    and contains white karmas
-    → MIXED(continuum)
-```
-
-Therefore:
-
-```text
-MIXED(continuum)
-    does not entail
-MIXED(each member intrinsically)
-```
-
-**Productive and exhaustive activity**
-
-```text
-black / white / mixed karma
-    → generates conditioned vipāka
-
-anāsrava karma
-    → no ordinary vipāka
-    → opposes ongoing conditioned becoming (pravṛtti)
-    → conduces to exhaustion of karma
-```
-
-**Negative determination has positive function**
-
-```text
-not black
-not white
-    does not mean
-indeterminate inactivity
-
-it means
-determinate activity whose function is karmic exhaustion
-```
-
-**System-level self-operation**
-
-```text
-karmic activity
-    can reproduce the karmic circuit
-
-karmic activity without influxes
-    can terminate that circuit
-```
-
-The category “karma” therefore contains both production and exhaustion.
 
 The mixed designation applies across a continuum. It would be a mistake to
 distribute both qualities to the very same act.

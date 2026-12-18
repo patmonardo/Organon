@@ -35,34 +35,38 @@ recipient who accepts or uses the gift.
 The Bhāṣya distinguishes merit connected with relinquishment from merit
 connected with the recipient's use of what is given.
 
+```text
+# tokens: caitye tyāga-anvayam puṇyam maitrī-ādi-vat agṛhṇati ku-kṣetre api iṣṭa-phalatā phala-bīja-aviparyayāt
+```
+
 ## 4. Grammar
 
-The first half states the shrine case and compares it with loving-kindness:
+*Caitye* sets the first scene. *Tyāgānvayam* qualifies the merit at issue. Read
+the difficult *agṛhṇati* through the Bhāṣya’s question about an absent recipient.
+The second locative introduces another case and the final ablative gives its
+reason.
 
-```text
-caitye
-    tyāgānvayaṃ puṇyam
-    maitryādivat
-    [agṛhṇati]
+```nltk-fcfg
+% start S
+# tokens: caitye tyāga-anvayam puṇyam maitrī-ādi-vat agṛhṇati ku-kṣetre api iṣṭa-phalatā phala-bīja-aviparyayāt
+S[SEM=<(?shrine & ?field)>] -> SHRINE[SEM=?shrine] FIELD[SEM=?field]
+SHRINE[SEM=<(MeritFrom(?shrine,?relinquishment) & ComparedWith(?shrine,?kindness) & -Recipient(?shrine))>] -> PLACE[CASE=loc, NUM=sg, SEM=?shrine] GROUND[CASE=nom, NUM=sg, SEM=?relinquishment] MERIT[CASE=nom, NUM=sg] ANALOGY[FORM=comparison, SEM=?kindness] RECEIPT[FORM=transmitted]
+PLACE[CASE=loc, NUM=sg, SEM=<shrine>] -> 'caitye'
+GROUND[CASE=nom, NUM=sg, SEM=<relinquishment>] -> 'tyāga-anvayam'
+MERIT[CASE=nom, NUM=sg] -> 'puṇyam'
+ANALOGY[FORM=comparison, SEM=<kindness>] -> 'maitrī-ādi-vat'
+RECEIPT[FORM=transmitted] -> 'agṛhṇati'
+FIELD[SEM=<(PossibleFruit(?poor_field,?desirable) & PreservesKind(?poor_field,?seed))>] -> DEFICIENT[CASE=loc, NUM=sg, SEM=?poor_field] EVEN[FORM=particle] RESULT[CASE=nom, NUM=sg, SEM=?desirable] REASON[CASE=abl, NUM=sg, SEM=?seed]
+DEFICIENT[CASE=loc, NUM=sg, SEM=<poor_field>] -> 'ku-kṣetre'
+EVEN[FORM=particle] -> 'api'
+RESULT[CASE=nom, NUM=sg, SEM=<desirable>] -> 'iṣṭa-phalatā'
+REASON[CASE=abl, NUM=sg, SEM=<seed>] -> 'phala-bīja-aviparyayāt'
 ```
 
-> At a shrine, there is merit connected with relinquishment, as with
-> loving-kindness, even when no recipient receives the offering.
-
-This reading of `agṛhṇati` follows the Bhāṣya's explanation. The second
-half states a relation between seed and fruit:
-
-```text
-kukṣetre api
-    iṣṭa-phalatā [bhavati]
-phala-bīja-aviparyayāt
+```nltk-dep
+'puṇyam' -> 'caitye' | 'tyāga-anvayam' | 'maitrī-ādi-vat' | 'agṛhṇati' | 'iṣṭa-phalatā'
+'iṣṭa-phalatā' -> 'ku-kṣetre' | 'api' | 'phala-bīja-aviparyayāt'
 ```
-
-> Even in a deficient field, the result is desirable because fruit does
-> not reverse the nature of its seed.
-
-The Bhāṣya immediately limits this claim: a defective field may reduce
-the fruit or make it absent, but does not make the fruit undesirable.
 
 ## 5. Translation
 
@@ -105,35 +109,53 @@ the fruit or make it absent, but does not make the fruit undesirable.
 
 ## 8. Logical Determination
 
-The Bhāṣya distinguishes two channels:
+Compare merit from relinquishing a gift with merit from its use. Then separate the
+kind of fruit from its quantity. The Bhāṣya allows the seed to yield little or
+nothing in a deficient field.
 
-```text
-relinquishment itself
-    → relinquishment-connected merit
-
-recipient's use of what is given
-    → use-connected merit
+```nltk-sem
+shrine : MeritFrom(shrine,relinquishment) & ComparedWith(shrine,kindness) & -Recipient(shrine)
+field : PossibleFruit(poor_field,desirable) & PreservesKind(poor_field,seed)
 ```
 
-At a shrine, the first is present and the second absent. Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MeritFrom(shrine,relinquishment) & ComparedWith(shrine,kindness) & -Recipient(shrine)) & (PossibleFruit(poor_field,desirable) & PreservesKind(poor_field,seed))
 
-```text
-no recipient-use
-    does not entail
-no merit
+# THEORY no_user
+# EXPECT no_user T
+MeritFrom(shrine,relinquishment) & -MeritFrom(shrine,use)
+
+# THEORY kind
+# EXPECT kind T
+all x.((Deficient(x) & BearsFruit(x)) -> Desirable(x))
+
+# THEORY guaranteed_yield
+# EXPECT guaranteed_yield F
+all x.(Deficient(x) -> BearsFruit(x))
 ```
 
-The seed and field have different functions:
-
-```text
-wholesome giving-seed oriented to another's welfare
-    + deficient field
-    → desirable fruit, reduced fruit, or no fruit
-    → not undesirable fruit merely through inversion
+```nltk-valuation
+shrine => shrine_d
+relinquishment => relinquishment_d
+kindness => kindness_d
+used_gift => used_gift_d
+use => use_d
+poor_field => poor_field_d
+desirable => desirable_d
+seed => seed_d
+scant => scant_d
+barren => barren_d
+MeritFrom => {(shrine_d,relinquishment_d), (used_gift_d,use_d)}
+ComparedWith => {(shrine_d,kindness_d)}
+Recipient => {used_gift_d}
+PossibleFruit => {(poor_field_d,desirable_d)}
+PreservesKind => {(poor_field_d,seed_d)}
+Deficient => {scant_d, barren_d}
+BearsFruit => {scant_d}
+Desirable => {scant_d}
 ```
-
-The fruit analogy preserves the seed's qualitative direction while allowing
-the field to condition whether, and to what degree, fruit occurs.
 
 ## 9. Interpretive Note
 

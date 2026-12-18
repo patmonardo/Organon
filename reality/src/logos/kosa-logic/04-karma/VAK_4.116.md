@@ -37,30 +37,36 @@ The Bhāṣya specifies `varṇādi` as color, smell, taste, and touch, and says
 excellence in any one of these can distinguish the thing given. Its
 `yathākramam` governs the correspondence with the stated results.
 
+```text
+# tokens: varṇa-ādi-sampadā vastu surūpatvam yaśasvi vā priyatā sukumāra-ṛtu-sukha-sparśa-aṅgatā tataḥ
+```
+
 ## 4. Grammar
 
-The prose carries forward `viśiṣṭam`:
+Supply the predicate of distinction from IV.115. Expand the instrumental
+*varṇādisampadā* into four respects. Keep the transmitted *yaśasvi vā*. The
+commentary associates both descriptions of the limbs with touch.
 
-```text
-vastu
-    varṇādi-sampadā
-    viśiṣṭam [bhavati]
+```nltk-fcfg
+% start S
+# tokens: varṇa-ādi-sampadā vastu surūpatvam yaśasvi vā priyatā sukumāra-ṛtu-sukha-sparśa-aṅgatā tataḥ
+S[SEM=<(?object & ?results)>] -> OBJECT[SEM=?object, COLOR=?ref_color, SMELL=?ref_smell, TASTE=?ref_taste, TOUCH=?ref_touch] RESULTS[SEM=?results, COLOR=?ref_color, SMELL=?ref_smell, TASTE=?ref_taste, TOUCH=?ref_touch]
+OBJECT[SEM=<(Quality(?object,?color) & Quality(?object,?smell) & Quality(?object,?taste) & Quality(?object,?touch))>, COLOR=?color, SMELL=?smell, TASTE=?taste, TOUCH=?touch] -> EXCELLENCE[CASE=ins, NUM=sg, SEM=?color, SECOND=?smell, THIRD=?taste, FOURTH=?touch] THING[CASE=nom, NUM=sg, SEM=?object]
+EXCELLENCE[CASE=ins, NUM=sg, SEM=<color>, SECOND=<smell>, THIRD=<taste>, FOURTH=<touch>] -> 'varṇa-ādi-sampadā'
+THING[CASE=nom, NUM=sg, SEM=<object>] -> 'vastu'
+RESULTS[SEM=<(Yields(?color,?beauty) & Yields(?smell,?renown) & Yields(?taste,?beloved) & Yields(?touch,?delicacy) & Yields(?touch,?seasonal_comfort))>, COLOR=?color, SMELL=?smell, TASTE=?taste, TOUCH=?touch] -> FORMRESULT[CASE=nom, NUM=sg, SEM=?beauty] REPUTATION[FORM=transmitted, SEM=?renown] OR[FORM=particle] BELOVED[CASE=nom, NUM=sg, SEM=?beloved] LIMBS[CASE=nom, NUM=sg, SEM=?delicacy, SECOND=?seasonal_comfort] THENCE[FORM=adverb]
+FORMRESULT[CASE=nom, NUM=sg, SEM=<beauty>] -> 'surūpatvam'
+REPUTATION[FORM=transmitted, SEM=<renown>] -> 'yaśasvi'
+OR[FORM=particle] -> 'vā'
+BELOVED[CASE=nom, NUM=sg, SEM=<beloved>] -> 'priyatā'
+LIMBS[CASE=nom, NUM=sg, SEM=<delicacy>, SECOND=<seasonal_comfort>] -> 'sukumāra-ṛtu-sukha-sparśa-aṅgatā'
+THENCE[FORM=adverb] -> 'tataḥ'
 ```
 
-> The thing given is distinguished through excellence of color and the
-> other qualities.
-
-The results follow in the Bhāṣya's explicit order:
-
-```text
-color      → beauty
-smell      → renown
-taste      → belovedness
-touch      → delicacy of limbs and seasonally pleasant touch
+```nltk-dep
+'vastu' -> 'varṇa-ādi-sampadā' | 'sukumāra-ṛtu-sukha-sparśa-aṅgatā'
+'sukumāra-ṛtu-sukha-sparśa-aṅgatā' -> 'surūpatvam' | 'yaśasvi' | 'vā' | 'priyatā' | 'tataḥ'
 ```
-
-The last compound gathers two related bodily results under touch; it does
-not add a fifth quality of the thing given.
 
 ## 5. Translation
 
@@ -99,21 +105,43 @@ not add a fifth quality of the thing given.
 
 ## 8. Logical Determination
 
-```text
-Quality of the thing given              Result stated by the Bhāṣya
----------------------------              ---------------------------
-excellence of color                     beauty
-excellence of smell                     renown
-excellence of taste                     belovedness
-excellence of touch                     delicate limbs
-                                        seasonally pleasant touch
+The commentary compares the spread of fragrance to the spread of renown. At the
+end of the list one quality supplies two descriptions of a result. Try imposing a
+one-to-one pairing.
+
+```nltk-sem
+object : Quality(object,color) & Quality(object,smell) & Quality(object,taste) & Quality(object,touch)
+results : Yields(color,beauty) & Yields(smell,renown) & Yields(taste,beloved) & Yields(touch,delicacy) & Yields(touch,seasonal_comfort)
 ```
 
-Excellence in any one of the four qualities can distinguish the thing given. Touch has
-two stated results, so the correspondence is four qualities to five
-outcomes—not five independent qualities or one undifferentiated reward.
-The analogies between fragrance and spreading fame, and between taste and
-agreeableness, belong to the Bhāṣya's explanation.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Quality(object,color) & Quality(object,smell) & Quality(object,taste) & Quality(object,touch)) & (Yields(color,beauty) & Yields(smell,renown) & Yields(taste,beloved) & Yields(touch,delicacy) & Yields(touch,seasonal_comfort))
+
+# THEORY fragrance
+# EXPECT fragrance T
+Yields(smell,renown) & -Yields(taste,renown)
+
+# THEORY single_result
+# EXPECT single_result F
+all x y z.((Yields(x,y) & Yields(x,z)) -> (y = z))
+```
+
+```nltk-valuation
+object => object_d
+color => color_d
+smell => smell_d
+taste => taste_d
+touch => touch_d
+beauty => beauty_d
+renown => renown_d
+beloved => beloved_d
+delicacy => delicacy_d
+seasonal_comfort => seasonal_comfort_d
+Quality => {(object_d,color_d), (object_d,smell_d), (object_d,taste_d), (object_d,touch_d)}
+Yields => {(color_d,beauty_d), (smell_d,renown_d), (taste_d,beloved_d), (touch_d,delicacy_d), (touch_d,seasonal_comfort_d)}
+```
 
 ## 9. Interpretive Note
 

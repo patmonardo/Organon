@@ -37,37 +37,40 @@ The Bhāṣya supplies the predominant-result comparison for giving as well
 as discipline and cultivation. It does not identify the four persons in
 this unit.
 
+```text
+# tokens: svargāya śīlam prādhānyāt visaṃyogāya bhāvanā caturṇām brāhma-puṇyatvam kalpam svargeṣu modanāt
+```
+
 ## 4. Grammar
 
-The first half gives predominant orientations:
+Carry *prādhānyāt* across both datives. Each names a principal end. In the second
+half *caturṇām* leaves the four persons unnamed, *kalpam* supplies duration and
+*modanāt* explains the designation.
 
-```text
-śīlam
-    prādhānyāt
-    svargāya [saṃvartate]
-
-bhāvanā
-    prādhānyāt
-    visaṃyogāya [saṃvartate]
+```nltk-fcfg
+% start S
+# tokens: svargāya śīlam prādhānyāt visaṃyogāya bhāvanā caturṇām brāhma-puṇyatvam kalpam svargeṣu modanāt
+S[SEM=<(?discipline & ?cultivation & ?measure)>] -> DISCIPLINE[SEM=?discipline] CULTIVATION[SEM=?cultivation] MEASURE[SEM=?measure]
+DISCIPLINE[SEM=<(PrincipalEnd(?discipline,?heaven))>] -> END[CASE=dat, NUM=sg, SEM=?heaven] CONDUCT[CASE=nom, NUM=sg, SEM=?discipline] PRIMACY[CASE=abl, NUM=sg]
+END[CASE=dat, NUM=sg, SEM=<heaven>] -> 'svargāya'
+CONDUCT[CASE=nom, NUM=sg, SEM=<discipline>] -> 'śīlam'
+PRIMACY[CASE=abl, NUM=sg] -> 'prādhānyāt'
+CULTIVATION[SEM=<(PrincipalEnd(?cultivation,?disjunction))>] -> END[CASE=dat, NUM=sg, SEM=?disjunction] PRACTICE[CASE=nom, NUM=sg, SEM=?cultivation]
+END[CASE=dat, NUM=sg, SEM=<disjunction>] -> 'visaṃyogāya'
+PRACTICE[CASE=nom, NUM=sg, SEM=<cultivation>] -> 'bhāvanā'
+MEASURE[SEM=<(AttributedTo(?brahma_merit,?four) & Measure(?brahma_merit,?delight,?heavens,?kalpa))>] -> PERSONS[CASE=gen, NUM=pl, SEM=?four] NAME[CASE=nom, NUM=sg, SEM=?brahma_merit] SPAN[CASE=acc, NUM=sg, SEM=?kalpa] PLACE[CASE=loc, NUM=pl, SEM=?heavens] REASON[CASE=abl, NUM=sg, SEM=?delight]
+PERSONS[CASE=gen, NUM=pl, SEM=<four>] -> 'caturṇām'
+NAME[CASE=nom, NUM=sg, SEM=<brahma_merit>] -> 'brāhma-puṇyatvam'
+SPAN[CASE=acc, NUM=sg, SEM=<kalpa>] -> 'kalpam'
+PLACE[CASE=loc, NUM=pl, SEM=<heavens>] -> 'svargeṣu'
+REASON[CASE=abl, NUM=sg, SEM=<delight>] -> 'modanāt'
 ```
 
-> Discipline principally conduces to heaven; cultivation principally
-> conduces to disjunction.
-
-Although `prādhānyāt` occurs with discipline in the verse, the Bhāṣya
-explicitly applies the same qualification to cultivation and states that
-each practice may also support the other's result.
-
-The second half associates the four with Brahmā-merit:
-
-```text
-caturṇām
-    brāhmapuṇyatvam [bhavati]
-kalpaṃ svargeṣu modanāt
+```nltk-dep
+'śīlam' -> 'svargāya' | 'prādhānyāt' | 'bhāvanā' | 'brāhma-puṇyatvam'
+'bhāvanā' -> 'visaṃyogāya'
+'brāhma-puṇyatvam' -> 'caturṇām' | 'kalpam' | 'svargeṣu' | 'modanāt'
 ```
-
-The Bhāṣya reports competing explanations of what quantity or result
-constitutes this Brahmā-merit.
 
 ## 5. Translation
 
@@ -105,36 +108,55 @@ constitutes this Brahmā-merit.
 
 ## 8. Logical Determination
 
-The Bhāṣya states the predominant results and their overlap:
+Giving also conduces to heaven and discipline also to disjunction. What would be
+lost by translating “principally” as “exclusively”? The duration account of
+Brahmā-merit belongs to the former teachers.
 
-```text
-giving      → can conduce to heaven
-discipline  → principally conduces to heaven;
-              can also conduce to disjunction
-cultivation → principally conduces to disjunction
+```nltk-sem
+discipline : PrincipalEnd(discipline,heaven)
+cultivation : PrincipalEnd(cultivation,disjunction)
+measure : AttributedTo(brahma_merit,four) & Measure(brahma_merit,delight,heavens,kalpa)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(PrincipalEnd(discipline,heaven)) & (PrincipalEnd(cultivation,disjunction)) & (AttributedTo(brahma_merit,four) & Measure(brahma_merit,delight,heavens,kalpa))
 
-```text
-predominant result ≠ exclusive result
+# THEORY overlap
+# EXPECT overlap T
+Conduces(giving,heaven) & Conduces(discipline,disjunction)
+
+# THEORY exclusive
+# EXPECT exclusive F
+all x y.(Conduces(x,y) -> PrincipalEnd(x,y))
+
+# THEORY voices
+# EXPECT voices T
+Explains(former_teachers,duration) & Explains(vaibhasikas,mark_action)
 ```
 
-The Bhāṣya preserves two measures of Brahmā-merit:
-
-```text
-Vaibhāṣika account
-    → measure associated with action producing the Buddha's marks
-
-former-teacher account
-    → enough merit for enjoyment in the heavens for a kalpa
+```nltk-valuation
+discipline => discipline_d
+heaven => heaven_d
+cultivation => cultivation_d
+disjunction => disjunction_d
+brahma_merit => brahma_merit_d
+four => four_d
+delight => delight_d
+heavens => heavens_d
+kalpa => kalpa_d
+giving => giving_d
+former_teachers => former_teachers_d
+duration => duration_d
+vaibhasikas => vaibhasikas_d
+mark_action => mark_action_d
+PrincipalEnd => {(discipline_d,heaven_d), (cultivation_d,disjunction_d)}
+AttributedTo => {(brahma_merit_d,four_d)}
+Measure => {(brahma_merit_d,delight_d,heavens_d,kalpa_d)}
+Conduces => {(giving_d,heaven_d), (discipline_d,heaven_d), (discipline_d,disjunction_d), (cultivation_d,disjunction_d)}
+Explains => {(former_teachers_d,duration_d), (vaibhasikas_d,mark_action_d)}
 ```
-
-The local passage does not enumerate the four persons or collapse the
-two explanations into one.
-The related
-[Sanskrit sūtra](https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/4_rellit/buddh/vinv172u.htm)
-does enumerate them; that list is external to this Bhāṣya unit.
 
 ## 9. Interpretive Note
 

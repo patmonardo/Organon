@@ -36,33 +36,38 @@ The verse names the period-ending Buddhas in reverse order. The Bhāṣya
 assigns Ratnaśikhin to the first period's end, Dīpaṃkara to the second,
 and Vipaśyin to the third.
 
+```text
+# tokens: eka-ekam puṇya-śata-jam asaṃkhyeya-traya-antya-jāḥ vipaśyī dīpa-kṛt ratna-śikhī śākya-muniḥ purā
+```
+
 ## 4. Grammar
 
-The first half distributes the causal statement over each mark:
+Distribute *eka-ekam* over individual marks. The plural *antya-jāḥ* governs three
+names. Read them in reverse chronological order, then take *purā* with the earlier
+Śākyamuni.
 
-```text
-eka-ekam [lakṣaṇam]
-    puṇya-śata-jam [bhavati]
+```nltk-fcfg
+% start S
+# tokens: eka-ekam puṇya-śata-jam asaṃkhyeya-traya-antya-jāḥ vipaśyī dīpa-kṛt ratna-śikhī śākya-muniḥ purā
+S[SEM=<(?merit & ?periods & ?before)>] -> MERIT[SEM=?merit] PERIODS[SEM=?periods] BEFORE[SEM=?before]
+MERIT[SEM=<(Merits(?each_mark,?hundred))>] -> EACH[CASE=nom, NUM=sg, SEM=?each_mark] BORN[CASE=nom, NUM=sg, SEM=?hundred]
+EACH[CASE=nom, NUM=sg, SEM=<each_mark>] -> 'eka-ekam'
+BORN[CASE=nom, NUM=sg, SEM=<hundred>] -> 'puṇya-śata-jam'
+PERIODS[SEM=<(Closes(?vipasyin,?third) & Closes(?dipamkara,?second) & Closes(?ratnasikhin,?first))>] -> ENDS[CASE=nom, NUM=pl, SEM=?third, SECOND=?second, THIRD=?first] LAST[CASE=nom, NUM=sg, SEM=?vipasyin] MIDDLE[CASE=nom, NUM=sg, SEM=?dipamkara] EARLIEST[CASE=nom, NUM=sg, SEM=?ratnasikhin]
+ENDS[CASE=nom, NUM=pl, SEM=<third>, SECOND=<second>, THIRD=<first>] -> 'asaṃkhyeya-traya-antya-jāḥ'
+LAST[CASE=nom, NUM=sg, SEM=<vipasyin>] -> 'vipaśyī'
+MIDDLE[CASE=nom, NUM=sg, SEM=<dipamkara>] -> 'dīpa-kṛt'
+EARLIEST[CASE=nom, NUM=sg, SEM=<ratnasikhin>] -> 'ratna-śikhī'
+BEFORE[SEM=<(Before(?earlier_sage,first))>] -> NAMESAKE[CASE=nom, NUM=sg, SEM=?earlier_sage] FORMERLY[FORM=adverb]
+NAMESAKE[CASE=nom, NUM=sg, SEM=<earlier_sage>] -> 'śākya-muniḥ'
+FORMERLY[FORM=adverb] -> 'purā'
 ```
 
-> Each individual mark is born from a hundred merits.
-
-The second half gives the three period-ending Buddhas, followed by an
-earlier Śākyamuni:
-
-```text
-asaṃkhyeya-traya-antya-jāḥ:
-    vipaśyī
-    dīpa-kṛt
-    ratna-śikhī
-
-śākya-muniḥ purā
+```nltk-dep
+'puṇya-śata-jam' -> 'eka-ekam' | 'asaṃkhyeya-traya-antya-jāḥ' | 'purā'
+'asaṃkhyeya-traya-antya-jāḥ' -> 'vipaśyī' | 'dīpa-kṛt' | 'ratna-śikhī'
+'purā' -> 'śākya-muniḥ'
 ```
-
-The order in the verse is retrograde relative to the career's first,
-second, and third incalculable periods. The prose supplies the chronology
-and states that the earlier Śākyamuni is where the Bodhisattva first made
-the vow to become a Buddha of that kind.
 
 ## 5. Translation
 
@@ -100,26 +105,48 @@ the vow to become a Buddha of that kind.
 
 ## 8. Logical Determination
 
-```text
-For each individual mark:
-    merit-ground = one hundred merits
+The number of merits per mark is fixed in the verse. The Bhāṣya reports different
+estimates of the unit. An agreed count leaves the measure of one merit open.
 
-Measure of one merit, as reported:
-    1. up to the enjoyment-result of all beings,
-       with the near bodhisattva excepted
-    2. the karmic efficacy through which the entire great world-system arises
-    3. known only by Buddhas
-
-Career chronology:
-    first incalculable period  → 75,000 Buddhas; ends with Ratnaśikhin
-    second incalculable period → 76,000 Buddhas; ends with Dīpaṃkara
-    third incalculable period  → 77,000 Buddhas; ends with Vipaśyin
-    earlier still              → first vow before an earlier Śākyamuni
+```nltk-sem
+merit : Merits(each_mark,hundred)
+periods : Closes(vipasyin,third) & Closes(dipamkara,second) & Closes(ratnasikhin,first)
+before : Before(earlier_sage,first)
 ```
 
-The first two measures are positions attributed to unnamed speakers; the
-third is attributed to others. Do not merge them into a single definition
-or present the numbers as one speaker's account.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Merits(each_mark,hundred)) & (Closes(vipasyin,third) & Closes(dipamkara,second) & Closes(ratnasikhin,first)) & (Before(earlier_sage,first))
+
+# THEORY different_scales
+# EXPECT different_scales T
+exists x y.(Measure(teachers_a,x) & Measure(teachers_b,y) & -(x = y))
+
+# THEORY recital_order
+# EXPECT recital_order F
+Closes(vipasyin,first) & Closes(ratnasikhin,third)
+```
+
+```nltk-valuation
+each_mark => each_mark_d
+hundred => hundred_d
+vipasyin => vipasyin_d
+third => third_d
+dipamkara => dipamkara_d
+second => second_d
+ratnasikhin => ratnasikhin_d
+first => first_d
+earlier_sage => earlier_sage_d
+teachers_a => teachers_a_d
+enjoyment => enjoyment_d
+teachers_b => teachers_b_d
+world_production => world_production_d
+Merits => {(each_mark_d,hundred_d)}
+Closes => {(vipasyin_d,third_d), (dipamkara_d,second_d), (ratnasikhin_d,first_d)}
+Before => {(earlier_sage_d,first_d)}
+Measure => {(teachers_a_d,enjoyment_d), (teachers_b_d,world_production_d)}
+```
 
 ## 9. Interpretive Note
 

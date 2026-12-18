@@ -86,37 +86,6 @@ exclusion concerns the absence of the cognitive actuality required here.
 
 ## 4. Grammar
 
-**Meditation-born restraint**
-
-```text
-kāma-rūpa-ja-devānām
-dhyāna-jaḥ [saṃvaraḥ asti]
-```
-
-> Meditation-born restraint occurs among gods born in the Desire and Form
-> Realms.
-
-The genitive expresses the range of bearers. `Saṃvaraḥ` and the existential
-verb are understood from the preceding verse and the surrounding discussion.
-
-**Uncontaminated restraint**
-
-```text
-anāsravaḥ [saṃvaraḥ] punaḥ
-[kāma-rūpa-ja-devānām]
-dhyāna-antara-asaṃjñi-sattva-varjyānām
-api arūpiṇām [asti]
-```
-
-> Uncontaminated restraint, in turn, occurs among those born in the Desire and
-> Form Realms, excluding those born in the intermediate dhyāna and
-> non-percipient beings, and also among formless beings.
-
-The kārikā is elliptical. The Bhāṣya restores the Desire-and-Form Realm range
-for `anāsrava` and explains how the exclusions attach. It then qualifies the
-final `arūpiṇām`: among formless beings the restraint exists by possession,
-not by present manifestation.
-
 The first genitive limits meditation restraint. The next genitive excludes two classes for Pure restraint. The force of *api* with formless beings is resolved by the last sentence of the commentary.
 
 ```nltk-fcfg
@@ -214,62 +183,6 @@ relevant Desire-and-Form Realm distribution. The Bhāṣya states this
 exclusion without separately explaining its cause in this unit.
 
 ## 8. Logical Determination
-
-**Generation and distribution**
-
-```text
-restraint type
-    → has a determinate generating condition
-
-generating condition
-    → determines its possible range
-```
-
-Thus the three restraints are differentiated by genesis:
-
-| Restraint | Generating condition | Distribution emphasized here |
-|---|---|---|
-| Prātimokṣa | formal undertaking | eligible humans |
-| Meditation-born | meditation | eligible humans and desire/form gods |
-| Uncontaminated | noble path | eligible path-bearers, including possession in formless existence |
-
-**Possession does not entail manifestation**
-
-```text
-POSSESSES(C, D)
-    does not entail
-MANIFESTS(C, D, now)
-```
-
-The distinction allows a continuum to be determined by what it has acquired
-without reducing that determination to its presently appearing state.
-
-**Realm of birth and present cognition**
-
-```text
-realm in which a being is born
-    ≠ necessarily
-level or kind of cognition presently actualized
-```
-
-The realm classifies the support; the generating cognition determines the
-restraint.
-
-**The complete distribution**
-
-```text
-eligible human
-    → all three restraints possible
-
-eligible desire/form god
-    → meditation-born restraint possible
-    → uncontaminated restraint possible under stated exclusions
-
-formless being
-    → no meditation-born restraint
-    → uncontaminated restraint possible by possession
-    → not presently manifest
-```
 
 In the formless case distinguish possession from present operation. The latter is saṃmukhībhāva here. Translating both it and vijñapti by manifestation can obscure the difference.
 

@@ -71,43 +71,6 @@ exclusion for a moral qualification.
 
 ## 4. Grammar
 
-**Locus of derangement**
-
-```text
-citta-kṣepaḥ
-manaḥ-citte [bhavati]
-```
-
-> Disturbance of Consciousness occurs in Mind Cognition.
-
-The locative identifies the cognitive series in which the disturbance occurs.
-
-**Karmic causal ancestry**
-
-```text
-saḥ ca
-karma-vipāka-jaḥ [bhavati]
-```
-
-> It may also be born from karmic maturation.
-
-The suffix `-ja` marks origin from maturation rather than identity with it.
-
-**Proximate causes and range**
-
-```text
-bhaya-upaghāta-vaiṣamya-śokaiḥ ca
-[citta-kṣepaḥ bhavati]
-
-a-kuru-kāminām
-```
-
-> It also occurs through fear, injury, bodily imbalance, and grief among the
-> beings of the Desire Realm other than the Kurus.
-
-The instrumental compound supplies proximate causes; the genitive gives the
-range of beings in the text's cosmology.
-
 First ask where the disturbance occurs. *Saḥ* then takes up that disturbance as
 the subject of a causal account. The final genitive restricts the population.
 
@@ -219,60 +182,6 @@ be present. The first quadrant is damaged in the running Sanskrit witness;
 Xuanzang's parallel Bhāṣya gives a disturbed but unafflicted Consciousness.
 
 ## 8. Logical Determination
-
-**Typed causal pipeline**
-
-```text
-PAST_KARMA
-    → VIPAKA(BODILY_CONSTITUTION)
-    → IMBALANCE
-    → MENTAL_DERANGEMENT
-```
-
-not:
-
-```text
-PAST_KARMA
-    → MENTAL_DERANGEMENT_AS_DIRECT_VIPAKA
-```
-
-**Born from maturation is not identical with maturation**
-
-```text
-CAUSED_VIA_VIPAKA(X, Y)
-    does not entail
-IS_VIPAKA(Y)
-```
-
-This preserves the distinction established in VAK 4.57.
-
-**Remote and proximate causation**
-
-```text
-remote ground
-    karmic maturation
-
-proximate conditions
-    fear, injury, imbalance, grief
-
-manifest effect
-    cittakṣepa
-```
-
-More than one causal level can be true of the same occurrence.
-
-**Pathology and affliction are independent predicates**
-
-| | Afflictively distracted | Not afflictively distracted |
-|---|---|---|
-| Mentally deranged | both | deranged only |
-| Not mentally deranged | distracted only | neither |
-
-The distinction prevents mental disturbance from being treated automatically
-as moral or afflictive fault.
-
-The disturbed but unafflicted quadrant is supported by the Chinese parallel;
-the running Sanskrit witness's first member is corrupt.
 
 A single locus permits several explanations. Knowing that the disturbance occurs
 in Mind Cognition leaves its cause undecided.

@@ -73,49 +73,6 @@ a particular fruit or meditative attainment.
 
 ## 4. Grammar
 
-**Intensity and continuity**
-
-```text
-yat [karma]
-tīvreṇa kleśena vā
-tīvreṇa prasādena vā
-sātatyena ca
-kṛtam
-tat niyatam
-```
-
-> Karma performed through intense affliction, intense confidence, or sustained
-> continuity is determinate.
-
-The prose makes the alternatives explicit. The instrumental phrases state
-distinct causal grounds.
-
-**Field of qualities**
-
-```text
-yat [karma]
-guṇa-kṣetre [kṛtam]
-tat ca niyatam
-```
-
-> Karma performed in a field of qualities is also determinate.
-
-The understood participle is carried forward. The Bhāṣya treats the field as
-an independently sufficient ground.
-
-**Killing either parent**
-
-```text
-yat [karma]
-pitroḥ ghātakam
-tat ca niyatam
-```
-
-> Karma that kills either parent is also determinate.
-
-The dual `pitroḥ` is unpacked by the Bhāṣya as mother and father. Killing either
-is sufficient; both need not be killed.
-
 Resolve both relatives against *niyatam*. The instrumentals name independent
 grounds. The locative introduces a field and the genitive dual identifies the
 parents.
@@ -229,60 +186,6 @@ The verse does not state that every action involving one's parents is
 determinate; it specifies killing.
 
 ## 8. Logical Determination
-
-**Alternative sufficient grounds**
-
-```text
-INTENSE_AFFLICTION(K)  → DETERMINATE(K)
-INTENSE_CONFIDENCE(K)  → DETERMINATE(K)
-CONTINUOUS_ACTION(K)   → DETERMINATE(K)
-QUALIFIED_FIELD(K)     → DETERMINATE(K)
-KILLS_PARENT(K)        → DETERMINATE(K)
-```
-
-These are not presented as jointly necessary conditions.
-
-**Dimensions of causal intensification**
-
-| Dimension | Ground of determinacy |
-|---|---|
-| Agent-side | intensity of affliction or confidence |
-| Activity-side | sustained continuity |
-| Field-side | exceptional recipient-field |
-| Relation-side | killing a parent |
-
-**Conditions of determinacy**
-
-VAK 4.50 stated the modal difference:
-
-```text
-determinate / indeterminate karma
-```
-
-VAK 4.54 now gives conditions:
-
-```text
-specified causal conditions
-    → karma becomes determinate
-```
-
-Here `niyata` fixes whether maturation is assured, not when it occurs; compare
-the distinction between maturation-certainty and maturation-time in VAK 4.50.
-
-**Kleśa and karma remain distinct**
-
-```text
-kleśa
-    motivational affliction
-
-karma
-    causal determination generated through action
-
-intense kleśa
-    can strengthen karma into determinate fruition
-```
-
-The affliction conditions the karma; it is not identical with the karma.
 
 Affliction and confidence here mean their intense forms. The distinguished field
 supplies a test case where neither intensity nor repetition is present.

@@ -1,6 +1,6 @@
 # Karma · A first knowledge graph
 
-[Kośa Workbooks](../README.md) · [Review IV.1–45](REVIEW.md) · [Courses IV.45–95](COURSES.md) · [Distillation](OPENING-DISTILLATION.md) · [Workbook](OPENING-WORKBOOK.md) · [Volume II terminology](../../essays/technical-expressions-vol-ii.md#volume-ii-technical-expressions-for-loka-and-karma)
+[Kośa Workbooks](../README.md) · [Review IV.1–45](REVIEW.md) · [Courses IV.45–95](COURSES.md) · [Completion IV.96–127](COMPLETION.md) · [Distillation](OPENING-DISTILLATION.md) · [Workbook](OPENING-WORKBOOK.md) · [Volume II terminology](../../essays/technical-expressions-vol-ii.md#volume-ii-technical-expressions-for-loka-and-karma)
 
 Begin with the [interrupted warning](OPENING-DISTILLATION.md). Can an
 editor have acted when the editor has yet to say a word? Pick one link

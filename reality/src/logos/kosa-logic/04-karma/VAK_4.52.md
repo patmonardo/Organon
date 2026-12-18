@@ -63,46 +63,6 @@ saṃsāric existence.
 
 ## 4. Grammar
 
-**Stable ordinary person**
-
-```text
-yat [bhūmeḥ] viraktaḥ
-sthiraḥ bālaḥ
-tatra
-na utpadya-vedya-kṛt [bhavati]
-```
-
-> A stable ordinary person detached from a given level does not produce karma
-> to be experienced there in the next rebirth.
-
-The relative `yat` is completed contextually by the correlative `tatra`.
-
-**Stable noble person**
-
-```text
-sthiraḥ [iti vartate]
-āryaḥ api
-na anya-vedya-kṛt [bhavati]
-```
-
-> A stable noble person does not produce the other later-life karma either.
-
-The Bhāṣya explicitly states that `sthiraḥ` continues into this clause. It then
-includes both next-birth and later-life karma in the prohibition.
-
-**Unstable noble person at the boundaries**
-
-```text
-kāme agre vā
-asthiraḥ api [āryaḥ]
-na [tad-karma-kṛt]
-```
-
-> Even an unstable noble person does not produce those future karmas with
-> respect to the Desire Realm or the summit of existence.
-
-The sandhi `vāsthiraḥ` must be resolved as `vā asthiraḥ` for this syntax.
-
 Carry detachment and stability through the second prohibition. *Asthiraḥ api*
 relaxes stability only in the last clause. Its two locatives delimit that
 exception.
@@ -208,54 +168,6 @@ that fallen condition. The temporal opening required for the prohibited
 future maturation therefore does not arise.
 
 ## 8. Logical Determination
-
-**Possible karma depends on possible future**
-
-```text
-RETURN(agent, level X) = impossible
-    → PRODUCE(next-birth-karma-for-X) = impossible
-    → PRODUCE(later-life-karma-for-X) = impossible
-```
-
-This is a modal restriction on production, not merely an empirical absence of
-the relevant action.
-
-**Agent-relative karmic capacity**
-
-```text
-PRODUCIBLE_KARMA
-    = function(
-        path status,
-        level of detachment,
-        stability of attainment
-      )
-```
-
-The same karmic class may remain possible for one continuum and become
-impossible for another.
-
-**Ordinary and noble restrictions differ**
-
-```text
-stable ordinary
-    excludes next-birth-result karma
-
-stable noble
-    excludes next-birth-result
-    and later-life karma
-```
-
-The stronger restriction follows the stronger impossibility of future return.
-
-**Past accumulation and present capacity**
-
-```text
-cannot newly produce karma K
-    does not entail
-every previously accumulated K is absent
-```
-
-Genesis and continued possession remain different questions.
 
 The cases all assume detachment. The stable noble person born on the level may
 still produce karma experienced there in this life.

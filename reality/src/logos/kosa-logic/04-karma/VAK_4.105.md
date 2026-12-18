@@ -32,36 +32,36 @@ specifies the first as a comparison among immediate-result actions and
 the second as a comparison of maturation-result among wholesome actions
 within the world.
 
+```text
+# tokens: saṃgha-bhede mṛṣā-vādaḥ mahā-avadya-tamaḥ mataḥ bhava-agra-cetanā loke mahā-phala-tamā śubhe
+```
+
 ## 4. Grammar
 
-The first half states a maximum of culpability:
+The two superlatives agree with different subjects. The masculine one ranks false
+speech on the occasion of division. The feminine one ranks volition. Read *loke*
+and *śubhe* before deciding what “greatest” means.
 
-```text
-saṃgha-bhede
-    mṛṣā-vādaḥ
-    mahā-avadya-tamaḥ
-    mataḥ [asti]
+```nltk-fcfg
+% start S
+# tokens: saṃgha-bhede mṛṣā-vādaḥ mahā-avadya-tamaḥ mataḥ bhava-agra-cetanā loke mahā-phala-tamā śubhe
+S[SEM=<(?fault & ?fruit)>] -> FAULT[SEM=?fault] FRUIT[SEM=?fruit]
+FAULT[SEM=<(MostCulpable(immediate,?false_speech,?division))>] -> OCCASION[CASE=loc, NUM=sg, SEM=?division] ACT[CASE=nom, NUM=sg, SEM=?false_speech] HIGHEST[CASE=nom, NUM=sg] HELD[CASE=nom, NUM=sg]
+OCCASION[CASE=loc, NUM=sg, SEM=<division>] -> 'saṃgha-bhede'
+ACT[CASE=nom, NUM=sg, SEM=<false_speech>] -> 'mṛṣā-vādaḥ'
+HIGHEST[CASE=nom, NUM=sg] -> 'mahā-avadya-tamaḥ'
+HELD[CASE=nom, NUM=sg] -> 'mataḥ'
+FRUIT[SEM=<(Greatest(?summit,?worldly,?wholesome))>] -> VOLITION[CASE=nom, NUM=sg, SEM=?summit] WORLD[CASE=loc, NUM=sg, SEM=?worldly] GREATEST[CASE=nom, NUM=sg] GOOD[CASE=loc, NUM=sg, SEM=?wholesome]
+VOLITION[CASE=nom, NUM=sg, SEM=<summit>] -> 'bhava-agra-cetanā'
+WORLD[CASE=loc, NUM=sg, SEM=<worldly>] -> 'loke'
+GREATEST[CASE=nom, NUM=sg] -> 'mahā-phala-tamā'
+GOOD[CASE=loc, NUM=sg, SEM=<wholesome>] -> 'śubhe'
 ```
 
-> In Saṅgha division, false speech is regarded as the most culpable.
-
-The locative gives the context of the false speech; the superlative
-receives its comparison class from the Bhāṣya's question about the
-immediate-result actions.
-
-The second half states a maximum of fruit:
-
-```text
-śubhe loke
-    bhava-agra-cetanā
-    mahā-phala-tamā [asti]
+```nltk-dep
+'mahā-avadya-tamaḥ' -> 'saṃgha-bhede' | 'mṛṣā-vādaḥ' | 'mataḥ' | 'mahā-phala-tamā'
+'mahā-phala-tamā' -> 'bhava-agra-cetanā' | 'loke' | 'śubhe'
 ```
-
-> Among wholesome actions in the world, volition at the summit of becoming
-> is greatest in fruit.
-
-The Bhāṣya limits this second judgment to maturation-result. It then
-names a different maximum for the fruit of disconnection.
 
 ## 5. Translation
 
@@ -105,32 +105,43 @@ names a different maximum for the fruit of disconnection.
 
 ## 8. Logical Determination
 
-```text
-Among immediate-result actions:
-    maximum culpability
-        = false speech occasioning Saṅgha division
+Hold the question “Which volition has the greatest result?” fixed. The answer
+changes when the Bhāṣya turns from maturation to disconnection, the exhaustion of
+fetters.
 
-Among wholesome actions within the world:
-    maximum maturation-result
-        = bhavāgra-cetanā
-
-With respect to disconnection-result:
-    greatest fruit
-        = vajropama-samādhi-cetanā
-        = exhaustion of all fetters
+```nltk-sem
+fault : MostCulpable(immediate,false_speech,division)
+fruit : Greatest(summit,worldly,wholesome)
 ```
 
-Saṅgha-dividing false speech is especially culpable because its speaker
-knowingly reverses Dharma and non-Dharma, and the division obstructs entry into
-certainty, fruit-attainment, dispassion, Influx-exhaustion, meditation,
-study, recitation, reflection, and action for many beings. The Bhāṣya
-also states that its maturation occurs in Avīci for one kalpa.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MostCulpable(immediate,false_speech,division)) & (Greatest(summit,worldly,wholesome))
 
-The Bhāṣya's other maximum-fault statements are likewise class-relative:
-Saṅgha division among *ānantarya* actions, the mental rod among the
-three actions, and wrong view among views. Its alternative explanations
-refer to maturation's extent, harm to many, and severing wholesome roots;
-the mapping is kept as the text presents it.
+# THEORY distinct_results
+# EXPECT distinct_results T
+Highest(maturation,summit) & Highest(disconnection,diamond)
+
+# THEORY one_ranking
+# EXPECT one_ranking F
+exists x.(Highest(maturation,x) & Highest(disconnection,x))
+```
+
+```nltk-valuation
+immediate => immediate_d
+false_speech => false_speech_d
+division => division_d
+summit => summit_d
+worldly => worldly_d
+wholesome => wholesome_d
+maturation => maturation_d
+disconnection => disconnection_d
+diamond => diamond_d
+MostCulpable => {(immediate_d,false_speech_d,division_d)}
+Greatest => {(summit_d,worldly_d,wholesome_d)}
+Highest => {(maturation_d,summit_d), (disconnection_d,diamond_d)}
+```
 
 ## 9. Interpretive Note
 

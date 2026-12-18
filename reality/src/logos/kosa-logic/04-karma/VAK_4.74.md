@@ -50,37 +50,6 @@ Sound production alone does not satisfy this syntax of completion.
 
 ## 4. Grammar
 
-**Sexual misconduct**
-
-```text
-agamya-gamanam
-    kāma-mithyā-ācāraḥ [bhavati]
-
-saḥ
-    catur-vidhaḥ [bhavati]
-```
-
-> Going where one should not approach is sexual misconduct; it is fourfold.
-
-The neuter definition is predicated of the masculine course-name. The Bhāṣya
-expands `caturvidhaḥ` into four dimensions of impermissibility.
-
-**False speech**
-
-```text
-anyathā-saṃjñinaḥ
-    vākyam
-    artha-abhijñe
-        mṛṣā-vacaḥ [bhavati]
-```
-
-> The statement of one whose recognition is otherwise, when addressed to one
-> who understands its Meaning, is false speech.
-
-The genitive qualifies the speaker through the divergence between inward
-recognition and statement. The locative gives the recipient-side condition:
-the hearer understands the Meaning asserted.
-
 In the second definition ask whose recognition and to whom the statement is made.
 The genitive attaches to the speaker. The locative supplies the hearer. *Anyathā*
 marks a difference between recognition and statement.
@@ -195,77 +164,6 @@ course. Earlier units are preparation; the final unit at which the hearer
 understands, together with `avijñapti`, constitutes completion.
 
 ## 8. Logical Determination
-
-**Four-dimensional sexual classification**
-
-```text
-sexual activity
-    × person or governing relation
-    × bodily locus
-    × place
-    × time
-    × object-recognition
-        → determinate practical status
-```
-
-The same generic bodily activity is not self-classifying. Its karmic identity
-depends upon the complete relational context specified by the received
-discipline.
-
-**The object-recognition dispute remains open**
-
-```text
-actual prohibited basis
-    + recognized as permitted
-        → no completed course
-
-actual different basis
-    + recognized as prohibited
-        → view one: completed course
-        → view two: preparation only
-```
-
-The Bhāṣya reports rather than resolves the second disagreement; the official
-study therefore preserves both positions.
-
-**Constitutive conditions of false speech**
-
-```text
-speaker recognizes P
-    + speaker asserts Q
-    + P and Q diverge
-    + hearer understands Q
-        = completed mṛṣāvāda
-```
-
-This distinguishes three cases:
-
-```text
-speaker mistakenly believes Q and states Q
-    = error, not false speech by this definition
-
-speaker recognizes P and states contrary Q
-but hearer does not understand Q
-    = not completed false speech;
-      classified as disordered speech by the Bhāṣya
-
-speaker recognizes P and states contrary Q
-and hearer understands Q
-    = completed false speech
-```
-
-**The temporal structure of a statement**
-
-```text
-earlier phonetic units
-    = prayoga
-
-final Meaning-completing unit
-    + avijñapti
-    = maula karmapatha
-```
-
-Semantic production and semantic completion are distinct moments.
 
 Carry the no-error condition of IV.73 into the case of a person who
 mistakes another’s spouse for their own. The reverse dispute remains open.

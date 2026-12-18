@@ -92,34 +92,6 @@ specific kind of defilement.
 
 ## 4. Grammar
 
-**Wholesome non-Form dharma**
-
-```text
-kāma-āptam kuśalam arūpam
-mūla-cchedāt ūrdhva-janmataḥ [ca]
-vihīyate
-```
-
-> Wholesome non-Form dharma belonging to the desire realm is abandoned
-> through severance of the wholesome roots or through birth above.
-
-The two ablatives state alternative causes. The verb appears only in the
-second half but governs both clauses.
-
-**Defiled non-Form dharma**
-
-```text
-kliṣṭam arūpam tu
-pratipakṣa-udayāt
-vihīyate
-```
-
-> Defiled non-Form dharma, however, is abandoned through arising of its
-> counteragent.
-
-`Tu` contrasts the causal structure of defiled dharmas with the two losses of
-Desire Realm wholesome dharmas.
-
 The final passive governs both halves. The Desire Realm qualification belongs to the wholesome non-Form case. The second half specifies the appropriate counteragent for a defiled dharma.
 
 ```nltk-fcfg
@@ -226,63 +198,6 @@ The defilement is abandoned together with its associated complex or
 an isolated name abstracted from its connected factors.
 
 ## 8. Logical Determination
-
-**Three modes of cessation**
-
-```text
-root-loss
-    wholesome causal capacity severed
-
-realm-transition
-    former realm-bound possession ends
-
-counteragent-arising
-    specific defiled determination actively abandoned
-```
-
-The shared result “no longer possessed” does not make these processes
-identical.
-
-**Specific mediated opposition**
-
-```text
-not appearing now
-    ≠ abandoned
-
-being externally prevented
-    ≠ abandoned
-
-corresponding Path arises
-    → abandonment in the strict sense
-```
-
-The Bhāṣya states `nānyathā`: not otherwise.
-
-**Type-specific counteragent**
-
-The relation is typed:
-
-```text
-for a given upakleśa-prakāra
-    its applicable prahāṇamārga abandons it
-```
-
-A generic positive state is not automatically the counteragent to every
-defilement. The passage does not establish a numerical one-to-one mapping
-between defilement types and distinct Path instances.
-
-**Taxonomic boundary**
-
-```text
-non-Form by nature
-    excludes avijñapti here
-
-formless realm
-    is only one possible higher rebirth
-```
-
-Correct conceptual analysis therefore depends on maintaining the lexical
-difference between `arūpa`, `rūpa`, and `ārūpya`.
 
 A schematic pair of distinct afflictions and Paths tests the qualification that each Path abandons the corresponding type together with its associated factors.
 

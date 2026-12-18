@@ -37,41 +37,37 @@ The four qualities in the first half are explained in the preceding
 Bhāṣya unit. The second half defines cultivation through the effect of
 concentrated wholesomeness on `citta`, translated here as Consciousness.
 
+```text
+# tokens: dauḥśīlya-tad-hetu-ahatam tad-vipakṣa-śama-āśritam samāhitam tu kuśalam bhāvanā citta-vāsanāt
+```
+
 ## 4. Grammar
 
-The first compound has a shared predicate:
+Restore purified discipline as the subject from IV.122. Pair two things that leave
+it unharmed with two things it rests upon. *Tu* opens the definition of
+cultivation. The last ablative explains that name.
 
-```text
-dauḥśīlyaṃ ca tad-hetuṃ ca
-    ahatam [śīlam]
+```nltk-fcfg
+% start S
+# tokens: dauḥśīlya-tad-hetu-ahatam tad-vipakṣa-śama-āśritam samāhitam tu kuśalam bhāvanā citta-vāsanāt
+S[SEM=<(?unharmed & ?supports & ?definition & ?ground)>] -> UNHARMED[SEM=?unharmed] SUPPORTS[SEM=?supports] DEFINITION[SEM=?definition, CULTIVATION=?ref_cultivation] GROUND[SEM=?ground, CULTIVATION=?ref_cultivation]
+UNHARMED[SEM=<(UnharmedBy(purified,?misconduct) & UnharmedBy(purified,?causes))>] -> NEGATIVE[CASE=nom, NUM=sg, SEM=?misconduct, SECOND=?causes]
+NEGATIVE[CASE=nom, NUM=sg, SEM=<misconduct>, SECOND=<causes>] -> 'dauḥśīlya-tad-hetu-ahatam'
+SUPPORTS[SEM=<(RestsOn(purified,?counteragent) & RestsOn(purified,?peace))>] -> POSITIVE[CASE=nom, NUM=sg, SEM=?counteragent, SECOND=?peace]
+POSITIVE[CASE=nom, NUM=sg, SEM=<counteragent>, SECOND=<peace>] -> 'tad-vipakṣa-śama-āśritam'
+DEFINITION[SEM=<(DefinedBy(?cultivation,?concentrated,?wholesome))>, CULTIVATION=?cultivation] -> CONCENTRATED[CASE=nom, NUM=sg, SEM=?concentrated] TURN[FORM=particle] GOOD[CASE=nom, NUM=sg, SEM=?wholesome] CULTIVATION[CASE=nom, NUM=sg, SEM=?cultivation]
+CONCENTRATED[CASE=nom, NUM=sg, SEM=<concentrated>] -> 'samāhitam'
+TURN[FORM=particle] -> 'tu'
+GOOD[CASE=nom, NUM=sg, SEM=<wholesome>] -> 'kuśalam'
+CULTIVATION[CASE=nom, NUM=sg, SEM=<cultivation>] -> 'bhāvanā'
+GROUND[SEM=<(Conditions(?cultivation,?consciousness))>, CULTIVATION=?cultivation] -> REASON[CASE=abl, NUM=sg, SEM=?consciousness]
+REASON[CASE=abl, NUM=sg, SEM=<consciousness>] -> 'citta-vāsanāt'
 ```
 
-> [Discipline is] unharmed by misconduct and by its cause.
-
-The next compound coordinates two supports:
-
-```text
-tad-vipakṣam āśritam
-śamam āśritam [śīlam]
+```nltk-dep
+'dauḥśīlya-tad-hetu-ahatam' -> 'tad-vipakṣa-śama-āśritam' | 'bhāvanā' | 'citta-vāsanāt'
+'bhāvanā' -> 'samāhitam' | 'tu' | 'kuśalam'
 ```
-
-The Bhāṣya identifies the counteragent with grounding in the establishments
-of mindfulness, and peace with direction toward nirvāṇa rather than a
-particular rebirth.
-
-The second half defines cultivation:
-
-```text
-samāhitaṃ kuśalaṃ
-    citta-vāsanāt
-    bhāvanā [ucyate]
-```
-
-> Concentrated wholesomeness is cultivation because it conditions
-> Consciousness.
-
-The Bhāṣya includes concentration itself and what co-arises with it under
-`samāhita`.
 
 ## 5. Translation
 
@@ -113,25 +109,49 @@ The Bhāṣya includes concentration itself and what co-arises with it under
 
 ## 8. Logical Determination
 
-The first half presents four qualities of purified discipline:
+Read the first half with the preceding Bhāṣya. For the second half, follow the
+fragrance from flowers to sesame seeds. Which member of the analogy receives a
+quality from the other?
 
-```text
-unharmed by misconduct
-unharmed by its causes
-grounded in the counteragent
-resting on peace and directed toward nirvāṇa
+```nltk-sem
+unharmed : UnharmedBy(purified,misconduct) & UnharmedBy(purified,causes)
+supports : RestsOn(purified,counteragent) & RestsOn(purified,peace)
+definition : DefinedBy(cultivation,concentrated,wholesome)
+ground : Conditions(cultivation,consciousness)
 ```
 
-The second half defines cultivation by its operation:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(UnharmedBy(purified,misconduct) & UnharmedBy(purified,causes)) & (RestsOn(purified,counteragent) & RestsOn(purified,peace)) & (DefinedBy(cultivation,concentrated,wholesome)) & (Conditions(cultivation,consciousness))
 
-```text
-wholesome concentration and what co-arises with it
-    → conditions Consciousness
-    → the continuum partakes of its qualities
+# THEORY direction
+# EXPECT direction T
+Conditions(flowers,sesame) & ComparedWith(flowers,cultivation) & ComparedWith(sesame,consciousness)
+
+# THEORY reversal
+# EXPECT reversal F
+Conditions(flowers,sesame) & Conditions(consciousness,cultivation)
 ```
 
-The sesame analogy represents a change in the continuum's qualities,
-not the replacement of that continuum by a different substance.
+```nltk-valuation
+purified => purified_d
+misconduct => misconduct_d
+causes => causes_d
+counteragent => counteragent_d
+peace => peace_d
+cultivation => cultivation_d
+concentrated => concentrated_d
+wholesome => wholesome_d
+consciousness => consciousness_d
+flowers => flowers_d
+sesame => sesame_d
+UnharmedBy => {(purified_d,misconduct_d), (purified_d,causes_d)}
+RestsOn => {(purified_d,counteragent_d), (purified_d,peace_d)}
+DefinedBy => {(cultivation_d,concentrated_d,wholesome_d)}
+Conditions => {(cultivation_d,consciousness_d), (flowers_d,sesame_d)}
+ComparedWith => {(flowers_d,cultivation_d), (sesame_d,consciousness_d)}
+```
 
 ## 9. Interpretive Note
 

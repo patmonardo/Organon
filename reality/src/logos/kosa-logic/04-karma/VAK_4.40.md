@@ -82,45 +82,6 @@ relinquished.
 
 ## 4. Grammar
 
-**Dhyāna-acquired wholesome dharmas**
-
-```text
-dhyāna-āptam śubham
-bhūmi-saṃcāra-hānibhyām
-tyajyate
-```
-
-> Wholesome determination acquired through dhyāna is relinquished through
-> transition of ground or falling away.
-
-The ablative dual gives exactly two causes. `Dhyānāptam` and `śubham` agree as
-neuter singular expressions naming the class collectively.
-
-**Formless-acquired wholesome dharmas**
-
-```text
-tathā ārūpya-āptam [śubham tyajyate]
-```
-
-> Wholesome determination acquired through the formless attainments is
-> relinquished in the same manner.
-
-`Tathā` carries forward the two preceding causes and the verbal construction.
-
-**Noble wholesome dharmas**
-
-```text
-āryam tu [śubham tyajyate]
-phala-āpti-uttapti-hānibhiḥ
-```
-
-> Noble wholesome determination, however, is relinquished through attainment
-> of a fruit, strengthening [of the faculties], or falling away.
-
-The instrumental plural gives three causes. `Tu` marks the difference between
-the lifecycle of noble Path-dharmas and ground-bound meditative wholesome
-dharmas.
-
 The opening instrumental dual names two grounds. *Tathā* extends them to formless attainments. The final plural supplies three grounds for relinquishing noble determinations.
 
 ```nltk-fcfg
@@ -248,62 +209,6 @@ The shared predicate “relinquished” does not make their internal logic
 identical.
 
 ## 8. Logical Determination
-
-**Lifecycle matrix**
-
-| Dharma class | Cause | Logical form |
-|---|---|---|
-| Dhyāna-acquired wholesome | ground-transition | change of supporting level |
-| Dhyāna-acquired wholesome | falling-away | regression from attainment |
-| Formless-acquired wholesome | same two causes | change or regression |
-| Noble wholesome | fruit-attainment | fulfillment |
-| Noble wholesome | faculty-strengthening | qualitative supersession |
-| Noble wholesome | falling-away | regression |
-
-**Destructive loss and determinate supersession**
-
-```text
-parihāṇi
-    prior determination lost by regression
-
-phalaprāpti
-    prior Path relinquished through fulfilled function
-
-indriyottāpana
-    weaker Path relinquished through stronger capacity
-```
-
-The result “no longer possessed in the former mode” is common; the process
-producing it differs.
-
-**Ground indexed determination**
-
-```text
-dharma D belongs to ground G
-
-if G is left or lost
-    D is relinquished
-```
-
-The dharma is not restraint in abstraction but a wholesome determination
-acquired through this ground.
-
-**Path indexed determination**
-
-```text
-Path P leads to fruit F
-
-when F is attained
-    P ceases as preceding operative Path
-```
-
-The Path’s temporal limit is internal to its function.
-
-**The witnessed reading controls the conceptual result**
-
-Both witnesses read `uttapti`, and the prose `indriyottāpana` specifies a
-transition from weaker-faculty to stronger-faculty Path. The philosophical
-structure follows the witnessed reading and its Bhāṣya explanation.
 
 Reaching a fruit relinquishes the preceding Path. Stronger Faculties displace the Path belonging to weaker Faculties. This gives two examples of loss through advance.
 

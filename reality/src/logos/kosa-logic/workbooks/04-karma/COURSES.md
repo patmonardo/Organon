@@ -200,4 +200,4 @@ continuous translation so the interpretation can be challenged.
 | [IV.94](../../04-karma/VAK_4.94.md#4-grammar) | Where does the table end and a new disagreement begin? | [Model](../../04-karma/VAK_4.94.md#8-logical-determination) | [Bhāṣya](../../04-karma/VAK_4.94_bhasya.md#3-continuous-translation) |
 | [IV.95](../../04-karma/VAK_4.95.md#4-grammar) | How many actions project a birth and how many complete it? | [Model](../../04-karma/VAK_4.95.md#8-logical-determination) | [Bhāṣya](../../04-karma/VAK_4.95_bhasya.md#3-continuous-translation) |
 
-[IV.96](../../04-karma/VAK_4.96.md#5-translation) opens the inquiry into the three obstructions.
+Continue with [IV.96–127 · When is an action complete?](COMPLETION.md)

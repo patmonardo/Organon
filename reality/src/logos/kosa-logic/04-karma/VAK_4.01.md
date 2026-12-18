@@ -143,8 +143,6 @@ problem opens with `vijñapti` and `avijñapti` in the following unit.
 
 ## 8. Logical Determination
 
-Differentiated world is generated from karma. Karma itself is the conjunction of volition and what volition produces. Volition is identified as mental action; the action it generates is identified as bodily and verbal action. The determinations are successive: first the existential product, then the internal constitution of the producing activity, then the outer modes that activity generates.
-
 The finite model distinguishes the two relations using the same volition. The Bhāṣya supplies the scope of the world and distributes the three grounds in the order bodily, verbal, mental.
 
 ```nltk-sem

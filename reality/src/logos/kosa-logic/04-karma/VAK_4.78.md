@@ -48,45 +48,6 @@ verbal seven.
 
 ## 4. Grammar
 
-**Definition of ill will**
-
-```text
-sattveṣu vidveṣaḥ
-    vyāpādaḥ [bhavati]
-```
-
-> Ill will is hostility toward living beings.
-
-The Bhāṣya adds the decisive specification `parapīḍākāra-pravṛtta`: the
-hostility proceeds in the form of harming another.
-
-**Definition of false view**
-
-```text
-śubhe ca aśubhe ca karmaṇi
-    na asti iti dṛṣṭiḥ
-        mithyā-dṛṣṭiḥ [bhavati]
-```
-
-> False view is the view that wholesome and unwholesome karma do not exist.
-
-The locative dual states the field concerning which denial is made. The
-Bhāṣya explains that this is only the opening example of a wider repudiation.
-
-**Three routes and seven actions**
-
-```text
-atra [daśasu karmapatheṣu]
-    trayaḥ panthānaḥ [karmaṇaḥ]
-    sapta karma ca [panthānaḥ ca]
-```
-
-> Here the three are routes of karma, while the seven are both karma and
-> routes of karma.
-
-The omitted complements are restored by the Bhāṣya's explicit explanation.
-`Hi` marks this as the reasoned clarification of the compound `karmapatha`.
-
 The locative dual identifies the two terms of denial. Then supply *karmaṇaḥ* with
 *panthānaḥ*. Carry “routes” forward under *ca* so the seven retain both
 predicates. The three resume the series begun in IV.77.
@@ -222,73 +183,6 @@ that wider process remains a question; these acts do not add types to the
 canonical list of ten.
 
 ## 8. Logical Determination
-
-**Root, mental course, and volition**
-
-```text
-lobha
-    → abhidhyā
-    → associated cetanā moves as appropriation
-
-dveṣa
-    → vyāpāda
-    → associated cetanā moves as harm
-
-moha
-    → mithyādṛṣṭi
-    → associated cetanā moves under denial
-```
-
-The arrows do not state identity. They distinguish general afflictive ground,
-determinate mental Course of Action, and volition formed along its direction.
-
-**Why the mental three are Courses of Action**
-
-```text
-mental Course of Action
-    supplies determinate orientation
-        ↓
-cetanā associated with it
-    is carried along that orientation
-        ↓
-karma is formed accordingly
-```
-
-This is a genuine mediating function: the Course of Action determines how volition
-proceeds.
-
-**Why the external seven are both**
-
-```text
-cetanā
-    → produces bodily or verbal course
-
-bodily or verbal course
-    = karma as realized activity
-    + route along which the producing cetanā proceeds
-```
-
-The realized course is both product and pathway.
-
-**Three mental corruptions**
-
-```text
-abhidhyā
-    negates another's possessive relation
-    through projected appropriation
-
-vyāpāda
-    negates another's well-being
-    through projected harm
-
-mithyādṛṣṭi
-    negates the practical order itself
-    through principial denial
-```
-
-False view is therefore meta-level in scope, although the verse defines it
-through concrete doctrinal denials rather than an abstract theory of
-second-order judgment.
 
 Return to [IV.1](VAK_4.01.md#8-logical-determination) by way of the
 omission in [IV.66](VAK_4.66_bhasya.md#3-continuous-translation).

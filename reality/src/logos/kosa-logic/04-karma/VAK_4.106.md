@@ -36,28 +36,37 @@ The genitives specify the persons involved in the first three acts. The final
 expression is difficult to parse in isolation; the Bhāṣya's paraphrase guides
 the translation without resolving every detail of the compound.
 
+```text
+# tokens: dūṣaṇam mātuḥ arhantyāḥ niyati-sthasya māraṇam bodhisattvasya śaikṣasya saṃghāyadvārahārikā
+```
+
 ## 4. Grammar
 
-The first two action nouns are specified by genitives:
+The two feminine genitives qualify one person. Attach *niyati-sthasya* to
+*bodhisattvasya* across *māraṇam*, then supply killing again with *śaikṣasya*.
+Keep the difficult final compound whole. IV.107 supplies the class name.
 
-```text
-mātuḥ arhantyāḥ
-    dūṣaṇam
-
-niyati-sthasya bodhisattvasya
-    māraṇam
+```nltk-fcfg
+% start S
+# tokens: dūṣaṇam mātuḥ arhantyāḥ niyati-sthasya māraṇam bodhisattvasya śaikṣasya saṃghāyadvārahārikā
+S[SEM=<(?first & ?pair & ?fourth)>] -> FIRST[SEM=?first] PAIR[SEM=?pair] FOURTH[SEM=?fourth]
+FIRST[SEM=<(Act(?violation,?mother) & Status(?mother,?arhat))>] -> ACT[CASE=nom, NUM=sg, SEM=?violation] RELATION[CASE=gen, NUM=sg, SEM=?mother] QUALIFICATION[CASE=gen, NUM=sg, SEM=?arhat]
+ACT[CASE=nom, NUM=sg, SEM=<violation>] -> 'dūṣaṇam'
+RELATION[CASE=gen, NUM=sg, SEM=<mother>] -> 'mātuḥ'
+QUALIFICATION[CASE=gen, NUM=sg, SEM=<arhat>] -> 'arhantyāḥ'
+PAIR[SEM=<(Status(?bodhisattva,?certainty) & Act(?killing,?bodhisattva) & Act(?killing,?trainee))>] -> CERTAINTY[CASE=gen, NUM=sg, SEM=?certainty] KILLING[CASE=nom, NUM=sg, SEM=?killing] PERSON[CASE=gen, NUM=sg, SEM=?bodhisattva] TRAINEE[CASE=gen, NUM=sg, SEM=?trainee]
+CERTAINTY[CASE=gen, NUM=sg, SEM=<certainty>] -> 'niyati-sthasya'
+KILLING[CASE=nom, NUM=sg, SEM=<killing>] -> 'māraṇam'
+PERSON[CASE=gen, NUM=sg, SEM=<bodhisattva>] -> 'bodhisattvasya'
+TRAINEE[CASE=gen, NUM=sg, SEM=<trainee>] -> 'śaikṣasya'
+FOURTH[SEM=<(Act(?deprivation,?community))>] -> LOSS[CASE=nom, NUM=sg, SEM=?deprivation, SECOND=?community]
+LOSS[CASE=nom, NUM=sg, SEM=<deprivation>, SECOND=<community>] -> 'saṃghāyadvārahārikā'
 ```
 
-The Bhāṣya supplies the sexual sense of `dūṣaṇam` and carries `māraṇam`
-forward elliptically for the trainee:
-
-```text
-śaikṣasya [māraṇam]
+```nltk-dep
+'dūṣaṇam' -> 'mātuḥ' | 'arhantyāḥ' | 'māraṇam' | 'saṃghāyadvārahārikā'
+'māraṇam' -> 'niyati-sthasya' | 'bodhisattvasya' | 'śaikṣasya'
 ```
-
-The final compound is not expanded into a confident word-for-word
-construction. Its *āya-dvāra* wording points to a source of livelihood;
-the prose witness has the difficult `saṃghasya sukhāyadvārikaṃ harati`.
 
 ## 5. Translation
 
@@ -97,25 +106,50 @@ the prose witness has the difficult `saṃghasya sukhāyadvārikaṃ harati`.
 
 ## 8. Logical Determination
 
-```text
-Strict immediate-result actions
-    = five-member karmic class
+The livelihood reading of the fourth expression is provisional. The disagreement
+in the commentary concerns when the analogues bear fruit. Distinguish certainty of
+the result from certainty of immediate succession.
 
-Immediate-result analogues
-    = five distinct actions
-    = corresponding in order to that class
-
-Necessary hell rebirth
-    = asserted for the analogues
-
-Immediate succession of that rebirth
-    = disputed by the reported alternative
+```nltk-sem
+first : Act(violation,mother) & Status(mother,arhat)
+pair : Status(bodhisattva,certainty) & Act(killing,bodhisattva) & Act(killing,trainee)
+fourth : Act(deprivation,community)
 ```
 
-The correspondence is explicit, but the Bhāṣya does not explain the exact
-rationale for each pairing in this unit. Do not infer that the analogues
-become strict immediate-result actions or that their rebirth timing is
-undisputed.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Act(violation,mother) & Status(mother,arhat)) & (Status(bodhisattva,certainty) & Act(killing,bodhisattva) & Act(killing,trainee)) & (Act(deprivation,community))
+
+# THEORY reported_limit
+# EXPECT reported_limit T
+Certain(main,hell_rebirth) & Admits(others,analogy) & -RequiresImmediate(others)
+
+# THEORY analogy_fixes_time
+# EXPECT analogy_fixes_time F
+all x.(Admits(x,analogy) -> RequiresImmediate(x))
+```
+
+```nltk-valuation
+violation => violation_d
+mother => mother_d
+arhat => arhat_d
+bodhisattva => bodhisattva_d
+certainty => certainty_d
+killing => killing_d
+trainee => trainee_d
+deprivation => deprivation_d
+community => community_d
+main => main_d
+hell_rebirth => hell_rebirth_d
+others => others_d
+analogy => analogy_d
+Act => {(violation_d,mother_d), (killing_d,bodhisattva_d), (killing_d,trainee_d), (deprivation_d,community_d)}
+Status => {(mother_d,arhat_d), (bodhisattva_d,certainty_d)}
+Certain => {(main_d,hell_rebirth_d)}
+Admits => {(others_d,analogy_d)}
+RequiresImmediate => {}
+```
 
 ## 9. Interpretive Note
 

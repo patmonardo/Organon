@@ -88,51 +88,6 @@ has not been abandoned, not unconditional eternity.
 
 ## 4. Grammar
 
-**Non-restraint by anaphora**
-
-```text
-tathā eva asaṃvara-sthaḥ api
-```
-
-The predicate is supplied from VAK 4.19:
-
-> One established in non-restraint is also precisely so.
-
-The Bhāṣya spells out the anaphora. While non-restraint is not abandoned, its
-bearer possesses present avijñapti; after the first moment, the bearer also
-possesses past avijñapti.
-
-**The bearer of meditation restraint**
-
-```text
-dhyāna-saṃvara-vān sadā atīta-ajātayā [avijñaptyā anvitaḥ]
-```
-
-The instrumental object and possession-predicate are completed from the
-preceding discussion:
-
-> One possessing meditation restraint is continually endowed with past and
-> future avijñapti.
-
-This verse specifies past and future possession. The conditions for present
-possession are stated in 4.21.
-
-**The noble exception**
-
-```text
-āryaḥ tu [evam]
-prathame [kṣaṇe]
-na atītayā [avijñaptyā samanvāgataḥ]
-```
-
-> The noble person is likewise; however, in the first moment he is not endowed
-> with past avijñapti.
-
-The Bhāṣya supplies “likewise” for Pure restraint, then states the
-exception. At the first noble Path moment, future Pure *avijñapti* is
-included by that comparison, but no past instance exists. Present
-possession is specified in 4.21.
-
 *Tathā eva* imports the timing of 4.19 into non-restraint. The next compound unites past and future. The final negative has the narrow scope of past Pure restraint at first attainment.
 
 ```nltk-fcfg
@@ -248,55 +203,6 @@ This verse states past and future possession. The following verse specifies
 present possession during the corresponding meditative or noble Path state.
 
 ## 8. Logical Determination
-
-**Similar present status, different past**
-
-```text
-first present moment of recovered meditation restraint
-    → past restraint possessed
-
-first present moment of the noble Path
-    → no past Pure restraint possessed
-```
-
-The difference cannot be inferred from “first present moment” alone.
-
-**Prior history is the discriminator**
-
-```text
-if determination D previously arose in continuum C
-    D may be possessed as past
-
-if determination D never previously arose in continuum C
-    D cannot be possessed as past at its first occurrence
-```
-
-Temporal possession therefore requires both a present classification and the
-history of the continuum.
-
-**Ethical polarity does not alter the basic temporal form**
-
-```text
-prātimokṣa restraint
-    present, then present + past
-
-non-restraint
-    present, then present + past
-```
-
-The same formal pattern can carry opposed practical contents. The form of
-continuity and the value of what continues are distinct determinations.
-
-**The governing non-abandonment condition**
-
-```text
-possession through the temporal modes
-    remains valid while
-the determination has not been abandoned
-```
-
-This inherited condition applies to non-restraint, meditation restraint, and
-Pure restraint throughout the Bhāṣya’s discussion.
 
 The commentary invokes meditation restraint abandoned in another birth. The Path, by contrast, has no prior arising at first entry.
 

@@ -31,33 +31,37 @@ vyañjanāntarito 'pi syān mātā yacchoṇitodbhavaḥ // 4.103 //
 The first compound compresses two relations that the Bhāṣya distinguishes:
 repudiation of a benefactor and destruction of a field of qualities.
 
+```text
+# tokens: upakāri-guṇa-kṣetra-nirākṛti-vipādanāt vyañjana-antaritaḥ api syāt mātā yat-śoṇita-udbhavaḥ
+```
+
 ## 4. Grammar
 
-The first line gives two grounds for the immediate-result classification:
+The long ablative answers “on what ground?” Pair the benefactor with repudiation
+and the field of qualities with destruction. The optative *syāt* allows the
+parental relation to persist through a change. The last compound gives the text’s
+criterion for identifying the mother.
 
-```text
-upakāri-nirākṛti
-    → repudiation of a benefactor
-
-guṇa-kṣetra-vipādana
-    → destruction of a field of qualities
+```nltk-fcfg
+% start S
+# tokens: upakāri-guṇa-kṣetra-nirākṛti-vipādanāt vyañjana-antaritaḥ api syāt mātā yat-śoṇita-udbhavaḥ
+S[SEM=<(?grounds & ?change & ?origin)>] -> GROUNDS[SEM=?grounds] CHANGE[SEM=?change] ORIGIN[SEM=?origin]
+GROUNDS[SEM=<(Ground(?benefactor,?repudiation) & Ground(?field,?destruction))>] -> REASONS[CASE=abl, NUM=sg, SEM=?benefactor, SECOND=?field, THIRD=?repudiation, FOURTH=?destruction]
+REASONS[CASE=abl, NUM=sg, SEM=<benefactor>, SECOND=<field>, THIRD=<repudiation>, FOURTH=<destruction>] -> 'upakāri-guṇa-kṣetra-nirākṛti-vipādanāt'
+CHANGE[SEM=<(MayRemainParent(?changed))>] -> CHANGED[CASE=nom, NUM=sg, SEM=?changed] EVEN[FORM=particle] POSSIBLE[FORM=optative]
+CHANGED[CASE=nom, NUM=sg, SEM=<changed>] -> 'vyañjana-antaritaḥ'
+EVEN[FORM=particle] -> 'api'
+POSSIBLE[FORM=optative] -> 'syāt'
+ORIGIN[SEM=<(Criterion(?mother,?maternal_blood))>] -> MOTHER[CASE=nom, NUM=sg, SEM=?mother] FROM[CASE=nom, NUM=sg, SEM=?maternal_blood]
+MOTHER[CASE=nom, NUM=sg, SEM=<mother>] -> 'mātā'
+FROM[CASE=nom, NUM=sg, SEM=<maternal_blood>] -> 'yat-śoṇita-udbhavaḥ'
 ```
 
-The Bhāṣya identifies parents with the first relation and an arhat with
-the second.
-
-The final clauses concern parentage:
-
-```text
-vyañjana-antaritaḥ api syāt
-    → parentage remains despite a change in sexual characteristic
-
-mātā yat-śoṇita-udbhavaḥ
-    → technical maternity is assigned by the source's maternal-blood criterion
+```nltk-dep
+'syāt' -> 'vyañjana-antaritaḥ' | 'api'
+'upakāri-guṇa-kṣetra-nirākṛti-vipādanāt' -> 'syāt' | 'yat-śoṇita-udbhavaḥ'
+'yat-śoṇita-udbhavaḥ' -> 'mātā'
 ```
-
-The verse's compactness leaves the specific cases and the relation between
-technical maternity and practical caregiving to the Bhāṣya.
 
 ## 5. Translation
 
@@ -102,37 +106,49 @@ technical maternity and practical caregiving to the Bhāṣya.
 
 ## 8. Logical Determination
 
-```text
-Parent:
-    relation = benefactor through embodied origin
-Arhat:
-    relation = field of qualities
+The Bhāṣya considers a father who is also an arhat. Two grounds apply to the same
+person. Does counting the grounds tell us how many immediate-result actions to
+count?
 
-Exceptional classification:
-    intended target
-    + actual victim
-    + relevant relation/status at the time of action
-    → immediate-result classification
+```nltk-sem
+grounds : Ground(benefactor,repudiation) & Ground(field,destruction)
+change : MayRemainParent(changed)
+origin : Criterion(mother,maternal_blood)
 ```
 
-The Bhāṣya further distinguishes:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Ground(benefactor,repudiation) & Ground(field,destruction)) & (MayRemainParent(changed)) & (Criterion(mother,maternal_blood))
 
-```text
-changed sexual characteristic
-    does not by itself cancel parentage
+# THEORY shared_basis
+# EXPECT shared_basis T
+exists x.(Role(x,benefactor) & Role(x,field))
 
-maternal origin
-    → technical maternity in this classification
-
-bearing + nourishing + rearing
-    → a distinct practical maternal relation, preserved by the Bhāṣya
+# THEORY count_by_ground
+# EXPECT count_by_ground F
+exists x.(Count(grounds,x) & Count(actions,x))
 ```
 
-Where one action affects two victims, the Bhāṣya counts two
-non-disclosing continuities; its account of disclosure is disputed by
-Bhadanta Ghoṣaka. A father who is also an arhat is one Basis and receives
-one immediate-result classification in the Bhāṣya's analysis, though a
-cited account speaks of two grounds.
+```nltk-valuation
+benefactor => benefactor_d
+repudiation => repudiation_d
+field => field_d
+destruction => destruction_d
+changed => changed_d
+mother => mother_d
+maternal_blood => maternal_blood_d
+person => person_d
+grounds => grounds_d
+two => two_d
+actions => actions_d
+one => one_d
+Ground => {(benefactor_d,repudiation_d), (field_d,destruction_d)}
+MayRemainParent => {changed_d}
+Criterion => {(mother_d,maternal_blood_d)}
+Role => {(person_d,benefactor_d), (person_d,field_d)}
+Count => {(grounds_d,two_d), (actions_d,one_d)}
+```
 
 ## 9. Interpretive Note
 

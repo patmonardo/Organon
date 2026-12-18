@@ -77,13 +77,6 @@ The chart expands this juncture to *vṛddhi-akurvat* inside the compound.
 
 ## 4. Grammar
 
-The first pāda is a compressed compound governed by the instrumental plural
-ending `-ādibhiḥ`; the Bhāṣya separates its grounds as teachings, increase,
-the completed action-path, and further reasons. It does not print separate
-`-uktyā` or `-vṛddhyā` endings. The second is a nominal predication:
-`avijñaptiḥ` is qualified by `kāmāptā` and `atītabhūtajā`, with
-`kṣaṇād ūrdhvam` marking the temporal frame.
-
 The instrumental plural ends a single proof list. Its grounds support a reported thesis. The second half restricts its material account to the Desire Realm after the initial moment.
 
 ```nltk-fcfg
@@ -166,8 +159,6 @@ The Vaibhāṣika model is also causally articulated rather than inert: the past
 producing basis and present sustaining support perform different functions.
 
 ## 8. Logical Determination
-
-An instrumental series names the stated grounds; the second pāda predicates Desire Realm and past-Great-Element origin of non-disclosing continuity beyond the moment.
 
 The donor and the instigator raise a common question about delayed efficacy. The schools disagree about a distinct Form dharma. The final Vaibhāṣika account also distinguishes an initiating Basis from a sustaining one.
 

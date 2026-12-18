@@ -33,30 +33,49 @@ sīmāyāṃ cāpy abaddhāyāṃ cakrabhedo na jāyate // 4.102 //
 | `na` | negative particle | negates the arising |
 | `jāyate` | third-person singular present middle | arises, occurs |
 
-## 4. Grammar
-
-The verse applies one negative predicate to a sequence of six conditions:
-
 ```text
-ādau
-ante
-arbudāt pūrvam
-yugāt pūrvam
-uparate munau
-sīmāyām abaddhāyām
-
-in each:
-    cakra-bhedaḥ na jāyate
+# tokens: ādau ante arbudāt pūrvam yugāt ca uparate munau sīmāyām ca api abaddhāyām cakra-bhedaḥ na jāyate
 ```
 
-The Bhāṣya interprets the first two as phases of the Dharma Chakra's
-operation, resolves the two ablative phrases through discipline/view and
-the foremost pair of disciples, and explains the final locative absolute
-as the absence of a formally established common boundary.
+## 4. Grammar
 
-The Bhāṣya adds a final qualification not stated in the verse: even a
-formally bound boundary does not by itself entail division; the occurrence
-depends on action.
+The negation at the end governs six settings. Carry *pūrvam* from *arbudāt* to
+*yugāt*. Read *uparate munau* together and match the feminine locative
+*abaddhāyām* with *sīmāyām*.
+
+```nltk-fcfg
+% start S
+# tokens: ādau ante arbudāt pūrvam yugāt ca uparate munau sīmāyām ca api abaddhāyām cakra-bhedaḥ na jāyate
+S[SEM=<(?ends & ?before & ?absolute & ?boundary & ?negation)>] -> ENDS[SEM=?ends, WHEEL=?ref_wheel] BEFORE[SEM=?before, WHEEL=?ref_wheel] ABSOLUTE[SEM=?absolute, WHEEL=?ref_wheel] BOUNDARY[SEM=?boundary, WHEEL=?ref_wheel] NEGATION[SEM=?negation, WHEEL=?ref_wheel]
+ENDS[SEM=<(Excluded(?wheel,?beginning) & Excluded(?wheel,?ending))>, WHEEL=?wheel] -> START[CASE=loc, NUM=sg, SEM=?beginning] END[CASE=loc, NUM=sg, SEM=?ending]
+START[CASE=loc, NUM=sg, SEM=<beginning>] -> 'ādau'
+END[CASE=loc, NUM=sg, SEM=<ending>] -> 'ante'
+BEFORE[SEM=<(ExcludedBefore(?wheel,?defects) & ExcludedBefore(?wheel,?pair))>, WHEEL=?wheel] -> DEFECTS[CASE=abl, NUM=sg, SEM=?defects] EARLIER[FORM=adverb] PAIR[CASE=abl, NUM=sg, SEM=?pair] AND[FORM=particle]
+DEFECTS[CASE=abl, NUM=sg, SEM=<defects>] -> 'arbudāt'
+EARLIER[FORM=adverb] -> 'pūrvam'
+PAIR[CASE=abl, NUM=sg, SEM=<pair>] -> 'yugāt'
+AND[FORM=particle] -> 'ca'
+ABSOLUTE[SEM=<(Excluded(?wheel,?after_passing))>, WHEEL=?wheel] -> DEPARTED[CASE=loc, NUM=sg, SEM=?after_passing] SAGE[CASE=loc, NUM=sg]
+DEPARTED[CASE=loc, NUM=sg, SEM=<after_passing>] -> 'uparate'
+SAGE[CASE=loc, NUM=sg] -> 'munau'
+BOUNDARY[SEM=<(Excluded(?wheel,?unbound))>, WHEEL=?wheel] -> LIMIT[CASE=loc, NUM=sg] ALSO[FORM=particle] EVEN[FORM=particle] UNBOUND[CASE=loc, NUM=sg, SEM=?unbound]
+LIMIT[CASE=loc, NUM=sg] -> 'sīmāyām'
+ALSO[FORM=particle] -> 'ca'
+EVEN[FORM=particle] -> 'api'
+UNBOUND[CASE=loc, NUM=sg, SEM=<unbound>] -> 'abaddhāyām'
+NEGATION[SEM=<(-Arises(?wheel,unbound))>, WHEEL=?wheel] -> SUBJECT[CASE=nom, NUM=sg, SEM=?wheel] NEG[FORM=particle] ARISES[FORM=finite]
+SUBJECT[CASE=nom, NUM=sg, SEM=<wheel>] -> 'cakra-bhedaḥ'
+NEG[FORM=particle] -> 'na'
+ARISES[FORM=finite] -> 'jāyate'
+```
+
+```nltk-dep
+'ādau' -> 'ante' | 'pūrvam' | 'uparate' | 'abaddhāyām' | 'jāyate'
+'pūrvam' -> 'arbudāt' | 'yugāt' | 'ca'
+'uparate' -> 'munau'
+'abaddhāyām' -> 'sīmāyām' | 'ca' | 'api'
+'jāyate' -> 'cakra-bhedaḥ' | 'na'
+```
 
 ## 5. Translation
 
@@ -97,23 +116,47 @@ depends on action.
 
 ## 8. Logical Determination
 
-```text
-Exclusions from cakrabheda:
-    beginning of the Dharma Chakra's operation
-    at the Blessed One's parinirvāṇa
-    before discipline and view defects arise
-    before the foremost pair of disciples appears
-    after the Sage has passed away
-    before a common sīmā is established
+The closing question in the commentary reverses one condition. Does establishing a
+common boundary bring about division? Compare two communities with a boundary,
+only one of which divides.
 
-Even when those exclusions do not apply:
-    established conditions do not entail actual division
-    actual occurrence remains dependent on action
+```nltk-sem
+ends : Excluded(wheel,beginning) & Excluded(wheel,ending)
+before : ExcludedBefore(wheel,defects) & ExcludedBefore(wheel,pair)
+absolute : Excluded(wheel,after_passing)
+boundary : Excluded(wheel,unbound)
+negation : -Arises(wheel,unbound)
 ```
 
-The six conditions delimit when this form of division cannot arise. The
-Bhāṣya's final sentence blocks the converse inference from an established
-boundary to an actual `cakrabheda`.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Excluded(wheel,beginning) & Excluded(wheel,ending)) & (ExcludedBefore(wheel,defects) & ExcludedBefore(wheel,pair)) & (Excluded(wheel,after_passing)) & (Excluded(wheel,unbound)) & (-Arises(wheel,unbound))
+
+# THEORY necessary
+# EXPECT necessary T
+all x.(Arises(wheel,x) -> Bound(x))
+
+# THEORY sufficient
+# EXPECT sufficient F
+all x.(Bound(x) -> Arises(wheel,x))
+```
+
+```nltk-valuation
+wheel => wheel_d
+beginning => beginning_d
+ending => ending_d
+defects => defects_d
+pair => pair_d
+after_passing => after_passing_d
+unbound => unbound_d
+split => split_d
+united => united_d
+Excluded => {(wheel_d,beginning_d), (wheel_d,ending_d), (wheel_d,after_passing_d), (wheel_d,unbound_d)}
+ExcludedBefore => {(wheel_d,defects_d), (wheel_d,pair_d)}
+Arises => {(wheel_d,split_d)}
+Bound => {split_d, united_d}
+```
 
 ## 9. Interpretive Note
 

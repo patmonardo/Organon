@@ -76,64 +76,6 @@ force.
 
 ## 4. Grammar
 
-**First distributed construction**
-
-```text
-asaṃvara-sthaḥ
-śubhayā avijñaptyā anvitaḥ
-```
-
-> One established in non-restraint is endowed with wholesome avijñapti.
-
-The Bhāṣya gives praise and reverence as examples of acts produced by a strong
-movement of `prasāda`.
-
-**Second distributed construction**
-
-```text
-saṃvare sthitaḥ
-aśubhayā avijñaptyā anvitaḥ
-```
-
-> One established in restraint is endowed with unwholesome avijñapti.
-
-The Bhāṣya gives killing, binding, and striking as examples of actions
-produced by a powerful defilement.
-
-**Duration clause**
-
-```text
-yāvat prasāda-kleśa-vega-vān
-```
-
-The compound is distributed correspondingly:
-
-```text
-wholesome contrary avijñapti
-    lasts while the force of prasāda continues
-
-unwholesome contrary avijñapti
-    lasts while the force of kleśa continues
-```
-
-The standing restraint or non-restraint has its own acquisition and
-abandonment conditions. This duration clause governs the occasional contrary
-avijñapti, not the entire established system.
-
-**Temporal possession**
-
-The Bhāṣya adds the temporal rule:
-
-```text
-first moment
-    present avijñapti only
-
-later moments
-    present and past avijñapti
-```
-
-This is commentary, not wording contained in the kārikā itself.
-
 The reversed ethical terms share the instrumental *avijñaptyā*. The prose pairs confidence with the first case and affliction with the second. The opening question reads *vijñaptyā*, a discrepancy preserved in the paired study.
 
 ```nltk-fcfg
@@ -243,58 +185,6 @@ VAK 4.23 therefore begins a new analysis centered upon possession of
 `vijñapti`.
 
 ## 8. Logical Determination
-
-**Standing determination and occurrent determination**
-
-```text
-standing ethical status
-    ≠
-ethical quality of every occurring action
-```
-
-The same continuum can simultaneously bear an established orientation and a
-contrary local determination.
-
-**Neither status is mechanically total**
-
-```text
-established in restraint
-    does not imply
-every possible action is wholesome
-
-established in non-restraint
-    does not imply
-every possible action is unwholesome
-```
-
-This does not make the established statuses meaningless. It prevents their
-conversion into exceptionless descriptions of occurrent conduct.
-
-**Distinct conditions of persistence**
-
-```text
-established system
-    persists by its own non-abandonment conditions
-
-contrary episode
-    persists through prasāda-vega or kleśa-vega
-```
-
-Coexistence does not imply identity because the two determinations have
-different causal grounds and duration rules.
-
-**Temporal articulation of the episode**
-
-```text
-moment 1
-    contrary avijñapti present
-
-later moments while force continues
-    contrary avijñapti present and past
-```
-
-Thus intensity determines duration, while temporal position determines the
-mode in which the trace is possessed.
 
 In the Bhāṣya praise and striking illustrate contrary episodes. A person’s standing alone cannot determine the ethical value of every episode.
 

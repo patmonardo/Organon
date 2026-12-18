@@ -87,50 +87,6 @@ The Bhāṣya locates the latter case after transition into another birth.
 
 ## 4. Grammar
 
-**First crossed case**
-
-```text
-madhyasthaḥ mṛdu-cetanaḥ
-kurvan
-vijñaptyā eva anvitaḥ
-```
-
-> A weakly intending middle-position person, while acting, is endowed with
-> vijñapti alone.
-
-The Bhāṣya supplies the excluded predicate: not endowed with avijñapti. The
-action may be wholesome or unwholesome.
-
-**Second crossed case**
-
-```text
-tyakta-anutpanna-vijñaptiḥ
-ārya-pudgalaḥ
-avijñaptyā [eva anvitaḥ]
-```
-
-> A noble person whose vijñapti has been abandoned or has not arisen is
-> endowed with avijñapti [alone].
-
-The possession-predicate is carried forward elliptically. The Bhāṣya makes the
-exclusion explicit: avijñapti but not vijñapti.
-
-**Scope of the noble-person alternatives**
-
-The Bhāṣya specifies:
-
-```text
-after transition into another birth
-    the relevant vijñapti has not yet arisen
-
-or
-
-the relevant vijñapti
-    has subsequently been abandoned
-```
-
-In either circumstance the noble person remains endowed with avijñapti.
-
 The instrumental and *eva* delimit the first possession. The second instrumental supplies its converse. The prose opens a four-cornered question and explicitly describes the two asymmetric cases.
 
 ```nltk-fcfg
@@ -230,58 +186,6 @@ vijñapti and avijñapti for restraint bearers, non-restraint bearers, and the
 middle position complete. The next topic is how the restraints are acquired.
 
 ## 8. Logical Determination
-
-**First independence relation**
-
-```text
-vijñapti
-    does not entail
-avijñapti
-```
-
-The weakly intending middle-position person is the witness.
-
-**Reverse independence relation**
-
-```text
-avijñapti
-    does not entail
-presently possessed vijñapti
-```
-
-The noble person with abandoned or unarisen vijñapti is the witness.
-
-**The catuṣkoṭika frame**
-
-The four formal possibilities are:
-
-```text
-1. vijñapti without avijñapti
-2. avijñapti without vijñapti
-3. both vijñapti and avijñapti
-4. neither vijñapti nor avijñapti
-```
-
-VAK 4.25 states the first two crossed cases because the preceding analysis has
-already supplied the wider possession arrangement. This formal completion is
-a reconstruction of the announced four-cornered question, not four clauses
-contained in the kārikā.
-
-**Cetanā mediates without replacing the dyad**
-
-```text
-cetanā
-    determines the force and direction of action
-
-vijñapti
-    determines actual disclosure
-
-avijñapti
-    determines continuing non-manifest possession
-```
-
-Weak cetanā explains one separation-case. It does not make vijñapti and
-avijñapti mere names for volitional strength.
 
 The first example excludes material bases of merit and action-courses. In the second, disclosure was relinquished or has yet to arise. Neither converse follows. The two remaining corners are outside this sample.
 

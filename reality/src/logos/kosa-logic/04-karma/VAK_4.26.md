@@ -89,46 +89,6 @@ Saṃgha. It is an efficacious disciplinary act, not mere information transfer.
 
 ## 4. Grammar
 
-**Meditation-born restraint**
-
-```text
-dhyāna-jaḥ [saṃvaraḥ]
-dhyāna-bhūmyā eva
-labhyate
-```
-
-> Meditation-born restraint is acquired only through a dhyāna ground.
-
-The Bhāṣya sharpens “through”: when dhyāna-level consciousness is acquired,
-the restraint is acquired simultaneously because it is `sahabhū`, co-arising.
-
-**Uncontaminated restraint**
-
-```text
-anāsravaḥ [saṃvaraḥ]
-tayā [dhyāna-bhūmyā]
-āryayā
-[labhyate]
-```
-
-> Uncontaminated restraint is acquired through that same ground when noble.
-
-The prior noun `dhyānabhūmi` and verb `labhyate` are carried forward
-elliptically.
-
-**Prātimokṣa restraint**
-
-```text
-prātimokṣa-ākhyaḥ [saṃvaraḥ]
-para-vijñāpana-ādibhiḥ
-[labhyate]
-```
-
-> The restraint called prātimokṣa is acquired through notification by another
-> and the other recognized means.
-
-The instrumental plural prevents reduction to a single universal ceremony.
-
 The passive is understood in all three clauses. The instrumental *tayā* resumes the ground, now qualified by *āryayā*. The last plural leaves room for means beyond communication.
 
 ```nltk-fcfg
@@ -248,55 +208,6 @@ Ordinary declaration remains important, but the validity of the restraint is
 not universally reducible to that one manifest event.
 
 ## 8. Logical Determination
-
-**One genus, three adequate grounds**
-
-```text
-saṃvara
-    ├── dhyānaja
-    │     acquired with dhyāna-level consciousness
-    ├── anāsrava
-    │     acquired with noble uncontaminated ground
-    └── prātimokṣa
-          acquired through valid disciplinary procedure
-```
-
-Shared classification as restraint does not entail identical genesis.
-
-**State and restraint co-arise**
-
-```text
-meditative consciousness acquired
-    → meditation restraint acquired simultaneously
-
-noble uncontaminated ground acquired
-    → uncontaminated restraint acquired simultaneously
-```
-
-The state does not first exist as a complete acquisition and then manufacture
-restraint in an externally subsequent moment.
-
-**Procedure is causally efficacious**
-
-```text
-valid notification or recognized alternative procedure
-    → acquisition of prātimokṣa restraint
-```
-
-Convention here is practical form with causal consequences. It neither merely
-describes an already acquired vow nor creates it through arbitrary words.
-
-**The `ādi` prevents a false universal**
-
-```text
-ordinary prātimokṣa acquisition
-    often depends on interpersonal notification
-
-all prātimokṣa acquisition
-    does not universally depend on vijñapti
-```
-
-The exceptional cases belong to the definition of the acquisition field.
 
 The Vinayavibhāṣika list includes self-arising. Another’s notification describes one route. A universal requirement of manifestation would exclude a case the prose includes.
 

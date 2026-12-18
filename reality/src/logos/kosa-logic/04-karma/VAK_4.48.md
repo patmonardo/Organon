@@ -66,45 +66,6 @@ first or last.
 
 ## 4. Grammar
 
-**The position of some authorities**
-
-```text
-eke [āhuḥ]
-adhaḥ api
-madhyamaḥ asti
-```
-
-> Some authorities maintain that the middle class exists even below.
-
-The verb of saying is understood with `eke`. “Below” means below the fourth
-dhyāna, where VAK 4.47 placed the principal range of neutral maturation.
-
-**The intermediate-dhyāna argument**
-
-```text
-dhyāna-antara-vipākataḥ
-```
-
-> Because it is the maturation of the intermediate dhyāna.
-
-The ablative in `-taḥ` supplies the causal ground for extending the middle
-class downward.
-
-**The simultaneous-maturation argument**
-
-```text
-yataḥ
-trayāṇām pākaḥ
-apūrva-acaramaḥ
-ca iṣyate
-```
-
-> And because a maturation of the three is accepted in which none is prior or
-> posterior.
-
-The Bhāṣya explains this as simultaneous maturation, not as an ordering of the
-three within the meditative hierarchy.
-
 *Eke* marks the speakers. Both the causal ablative and the clause ending in
 *yataḥ* supply reasons for their extension of the middle class.
 
@@ -205,63 +166,6 @@ passage is too compressed to reconstruct the missing doctrinal determination
 securely; the uncertainty remains open.
 
 ## 8. Logical Determination
-
-**General rule and boundary case**
-
-```text
-GENERAL RULE
-    wholesome karma through third dhyāna
-        → pleasant maturation
-
-BOUNDARY CASE
-    intermediate dhyāna has neither pleasure nor pain
-        → neutral maturation
-```
-
-The boundary case does not destroy the classification. It corrects the range
-assigned to one member.
-
-**Scriptural counterexample**
-
-```text
-Desire Realm
-    → simultaneous maturation of all three result-classes
-    → neutral-result karma exists below the fourth dhyāna
-```
-
-This directly prevents the earlier distribution from being read as universal.
-
-**Revised quantification**
-
-```text
-initial appearance
-    ALL lower wholesome karma → pleasant result
-
-Bhāṣya determination
-    PREDOMINANTLY lower wholesome karma → pleasant result
-    SOME lower karma → neutral result
-```
-
-**Simultaneity without identity**
-
-```text
-three karmic causes
-    → three differently constituted maturations
-    → one temporal conjunction
-```
-
-Simultaneous actuality does not collapse the differences among the results.
-
-**Dhātu as concrete range**
-
-The Desire Realm is not defined here by one exclusive feeling-result. Its
-concrete structure can support the conjunction of all three:
-
-```text
-one dhātu
-    → multiple karmic determinations
-    → simultaneous differentiated maturation
-```
 
 In the cited case three karmas ripen together. They yield different things. The
 coincidence of maturations does not require three feelings to occur together.

@@ -63,34 +63,6 @@ analysis.
 
 ## 4. Grammar
 
-**The twelvefold volition**
-
-```text
-dharma-kṣāntiṣu
-kāma-vairāgye ca
-ānantarya-patha-aṣṭake
-yā cetanā
-sā dvādaśadhā [bhavati]
-```
-
-> The volition present in the dharma-knowledge kṣāntis and in the eight
-> uninterrupted paths of detachment from the Desire Realm is twelvefold.
-
-The locatives state the path-moments in which the volition occurs. The number
-is the sum of four and eight.
-
-**Its karmic function**
-
-```text
-tat [cetanā-rūpam]
-karma
-kṛṣṇa-kṣayāya [bhavati]
-```
-
-> That karma is for the exhaustion of black karma.
-
-The dative expresses the target and direction of the path-volition's activity.
-
 The two locatives delimit the occurrences of volition. Resolve *yā ... tat* across
 the shift from feminine *cetanā* to neuter *karma*. The dative supplies the aim.
 
@@ -191,55 +163,6 @@ path karma
 ```
 
 ## 8. Logical Determination
-
-**Typed negative efficacy**
-
-```text
-PATH_STAGE(P)
-    → VOLITION(C)
-    → TARGET_OF_ABANDONMENT(C, K)
-```
-
-For this verse:
-
-```text
-4 SEEING_PATH_VOLITIONS
-    + 8 DESIRE_REALM_DETACHMENT_VOLITIONS
-    → ABANDON(BLACK_KARMA)
-```
-
-**No indiscriminate universal rule**
-
-```text
-ANASRAVA(K)
-    does not entail
-EXHAUSTS(K, every productive karma)
-```
-
-The specific path-location determines the target.
-
-**Positive operation of negation**
-
-```text
-absence of reproductive kleśa-ground
-    → does not yield inactivity
-
-instead
-    → determinate cetanā
-    → active abandonment of black karma
-```
-
-**Ground and counter-ground**
-
-```text
-black karma
-    grounded in afflictive practical production
-
-anāsrava path-volition
-    counter-ground whose actuality removes that production
-```
-
-The counter-ground is specified by its target-relation.
 
 The Bhāṣya supplies four acceptances on the Path of Seeing and eight uninterrupted
 paths of detachment from desire. Save the ninth path for IV.62.

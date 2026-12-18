@@ -48,8 +48,6 @@ as an asymmetric correspondence, not an exceptionless identity.
 
 ## 4. Grammar
 
-The first clause places the initiating condition in the locative `pravartake śubhādau` and predicates `tridhāpy anuvartakam` of what accompanies it. The second clause gives a parallel nominal phrase for the Sage; the final `na ubhayam ... vipākajam` is a negated nominal predication.
-
 The locative construction sets the initiator as condition. The optative permits variation. Restrict the qualified correspondence to the Sage and the final double exclusion to maturation-born Consciousness.
 
 ```nltk-fcfg
@@ -119,15 +117,6 @@ RIPENED[CASE=nom, NUM=sg, SEM=<ripened>] -> 'vipāka-jam'
 | `anāsrava` | Pure | fourth member of the 4.11 classification, not a synonym for indeterminate |
 
 ## 8. Logical Determination
-
-For ordinary agents, the accompanier can take any of the three ethical
-qualities whatever the initiator's quality. The Buddha case restricts this
-range asymmetrically: wholesome initiation has wholesome accompaniment,
-while indeterminate initiation can have either indeterminate or wholesome
-accompaniment. Maturation-born Consciousness performs neither function.
-The subsequent objection tests which function determines the ethical
-quality of manifestation; the reply favors initiation while qualifying
-which causal initiator is relevant when another Consciousness intervenes.
 
 For the Sage the Bhāṣya allows wholesome accompaniment of an indeterminate initiative in recitation. It expressly excludes the reverse. The ordinary example tests a possibility.
 

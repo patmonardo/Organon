@@ -51,43 +51,6 @@ greed for life's requisites.
 
 ## 4. Grammar
 
-**Definition and separate treatment**
-
-```text
-lobhajaṃ kāya-vāk-karma
-    mithyājīvaḥ [asti]
-
-[saḥ]
-    pṛthak kṛtaḥ
-    duḥśodhatvāt
-```
-
-> Bodily or verbal action born from greed is wrong livelihood. It is treated
-> separately because it is difficult to purify.
-
-`Mithyājīvaḥ` predicates a practical classification of `karma`; the shift in
-grammatical gender follows the masculine predicate noun. `Pṛthak kṛtaḥ` does
-not assert a separate substance or expressive faculty.
-
-**Objection and rejection**
-
-```text
-[mithyājīvaḥ]
-    pariṣkāra-lobhottham [eva]
-    cet
-
-na
-    sūtrataḥ
-```
-
-> If it is claimed that wrong livelihood is only what arises from greed for
-> requisites—no, not according to the sūtra.
-
-The restrictive `eva` is supplied by the Bhāṣya's formulation of the
-objection. `Na sūtrataḥ` rejects the proposed equivalence because the
-scriptural extension includes cases beyond acquisitive pursuit of material
-necessities.
-
 Separate the definition from the reason for separate treatment. *Cet* introduces a
 proposed restriction to requisites. Read *na* as rejecting that restriction on the
 authority of the sūtra.
@@ -195,72 +158,6 @@ when it fails to include cases explicitly assigned to the category in the
 scriptural teaching.
 
 ## 8. Logical Determination
-
-**Cross-classification**
-
-Wrong livelihood cuts across the bodily/verbal division:
-
-```text
-Action A
-├── expressive medium
-│   ├── bodily
-│   └── verbal
-├── causal root
-│   └── greed
-└── correction profile
-    └── difficult to purify
-```
-
-Thus:
-
-```text
-separate doctrinal treatment    ≠ separate expressive medium
-separate practical category     ≠ separate ontological substrate
-surface form of action          ≠ complete ethical determination
-wrong livelihood                ≠ merely a socially disapproved job
-```
-
-**Root distinction**
-
-```text
-body/speech arising from greed
-    → wrong livelihood
-
-body/speech arising from hatred or delusion
-    → wrong bodily or verbal conduct under those roots
-```
-
-The Bhāṣya's contrast concerns bodily or verbal action. It does not classify
-greed merely felt without such action as wrong livelihood.
-
-**Rejected restrictive definition**
-
-```text
-proposed:
-WrongLivelihood
-    ↔ greed-driven acquisition of life-requisites
-
-scriptural counter-instance:
-enjoyment of an improper Condition, such as viewing an elephant fight,
-    is assigned to WrongLivelihood in the cited discourse
-
-therefore:
-greed for requisites
-    ⊂ wider extension of wrong livelihood
-```
-
-**Why separate naming is rational**
-
-```text
-greed has dragging efficacy
-    → Consciousness becomes difficult to guard
-    → livelihood becomes difficult to purify
-    → explicit classification generates vigilance
-    → disciplined correction becomes possible
-```
-
-The classification is consequently teleological: its conceptual difference
-is justified by the practical work it enables.
 
 The commentary uses watching a spectacle for enjoyment to test the restriction. A
 separate heading for livelihood does not add a fourth medium of action.

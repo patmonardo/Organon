@@ -37,30 +37,37 @@ then separates three foremost-gift claims: one concerning gifts between
 those free from passion, one concerning a gift to a Bodhisattva, and one
 within another eightfold classification.
 
+```text
+# tokens: gati-duḥkha-upakāritva-guṇaiḥ kṣetram viśiṣyate agram muktasya muktāya bodhisattvasya ca aṣṭamam
+```
+
 ## 4. Grammar
 
-The first line assigns four instrumental grounds to the recipient field:
+The instrumental plural names four grounds for distinguishing the field. In
+*muktasya muktāya* the genitive identifies the giver and the dative the recipient.
+Supply “gift” with the ordinal at the end.
 
-```text
-kṣetram
-    gati-duḥkha-upakāritva-guṇaiḥ
-    viśiṣyate
+```nltk-fcfg
+% start S
+# tokens: gati-duḥkha-upakāritva-guṇaiḥ kṣetram viśiṣyate agram muktasya muktāya bodhisattvasya ca aṣṭamam
+S[SEM=<(?field & ?rank)>] -> FIELD[SEM=?field] RANK[SEM=?rank]
+FIELD[SEM=<(By(?field,?destiny) & By(?field,?suffering) & By(?field,?beneficence) & By(?field,?qualities))>] -> GROUNDS[CASE=ins, NUM=pl, SEM=?destiny, SECOND=?suffering, THIRD=?beneficence, FOURTH=?qualities] FIELDTERM[CASE=nom, NUM=sg, SEM=?field] DISTINGUISHED[FORM=passive]
+GROUNDS[CASE=ins, NUM=pl, SEM=<destiny>, SECOND=<suffering>, THIRD=<beneficence>, FOURTH=<qualities>] -> 'gati-duḥkha-upakāritva-guṇaiḥ'
+FIELDTERM[CASE=nom, NUM=sg, SEM=<field>] -> 'kṣetram'
+DISTINGUISHED[FORM=passive] -> 'viśiṣyate'
+RANK[SEM=<(ForemostPair(?free_giver,?free_recipient) & ForemostRecipient(?bodhisattva) & ForemostAmongEight(?eighth))>] -> FOREMOST[CASE=nom, NUM=sg] DONOR[CASE=gen, NUM=sg, SEM=?free_giver] RECIPIENT[CASE=dat, NUM=sg, SEM=?free_recipient] OTHER[CASE=gen, NUM=sg, SEM=?bodhisattva] ALSO[FORM=particle] ORDINAL[CASE=nom, NUM=sg, SEM=?eighth]
+FOREMOST[CASE=nom, NUM=sg] -> 'agram'
+DONOR[CASE=gen, NUM=sg, SEM=<free_giver>] -> 'muktasya'
+RECIPIENT[CASE=dat, NUM=sg, SEM=<free_recipient>] -> 'muktāya'
+OTHER[CASE=gen, NUM=sg, SEM=<bodhisattva>] -> 'bodhisattvasya'
+ALSO[FORM=particle] -> 'ca'
+ORDINAL[CASE=nom, NUM=sg, SEM=<eighth>] -> 'aṣṭamam'
 ```
 
-> The recipient field is distinguished by destiny, suffering, beneficence,
-> and qualities.
-
-The second line has elliptical gifts supplied by the Bhāṣya:
-
-```text
-muktasya muktāya [dānam] agram
-bodhisattvasya ca [dānam agram]
-[anyeṣu aṣṭasu dāneṣu] aṣṭamam [dānam] agram
+```nltk-dep
+'viśiṣyate' -> 'gati-duḥkha-upakāritva-guṇaiḥ' | 'kṣetram' | 'agram'
+'agram' -> 'muktasya' | 'muktāya' | 'bodhisattvasya' | 'ca' | 'aṣṭamam'
 ```
-
-The first two judgments concern distinct foremost gifts. The third refers
-to the eighth gift within a separate eightfold list; it does not identify
-the Bodhisattva as “the eighth.”
 
 ## 5. Translation
 
@@ -105,35 +112,48 @@ the Bodhisattva as “the eighth.”
 
 ## 8. Logical Determination
 
-The Bhāṣya grounds recipient-field distinction in four different relations:
+Keep the comparisons separate. The gift for all beings to a bodhisattva can rank
+foremost while both parties still have passion. The damaged list leaves the
+numbering of the intervening gifts uncertain.
 
-```text
-destination       → gift to an animal or an undisciplined human
-suffering         → gift to the sick or those attending the sick
-prior beneficence → gift to parents and other benefactors
-qualities         → gift to one who is disciplined
+```nltk-sem
+field : By(field,destiny) & By(field,suffering) & By(field,beneficence) & By(field,qualities)
+rank : ForemostPair(free_giver,free_recipient) & ForemostRecipient(bodhisattva) & ForemostAmongEight(eighth)
 ```
 
-These are not four mutually exclusive kinds of recipient. The cited
-maturation measures belong to the Bhāṣya's examples and are not generalized
-here into a universal empirical rule.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(By(field,destiny) & By(field,suffering) & By(field,beneficence) & By(field,qualities)) & (ForemostPair(free_giver,free_recipient) & ForemostRecipient(bodhisattva) & ForemostAmongEight(eighth))
 
-The second half makes three separate claims:
+# THEORY two_settings
+# EXPECT two_settings T
+Foremost(for_all) & -FreePair(for_all)
 
-```text
-one free from passion → one free from passion
-    = foremost among gifts of material things
-
-gift to a Bodhisattva for the benefit of all beings
-    = foremost on the rationale stated by the Bhāṣya
-
-eighth gift in a separate eightfold classification
-    = foremost in that classification
+# THEORY one_standard
+# EXPECT one_standard F
+all x.(Foremost(x) -> FreePair(x))
 ```
 
-The witness's list is compressed and damaged in places; its readable
-sequence is translated in the Bhāṣya study without a conjectural numbered
-reconstruction.
+```nltk-valuation
+field => field_d
+destiny => destiny_d
+suffering => suffering_d
+beneficence => beneficence_d
+qualities => qualities_d
+free_giver => free_giver_d
+free_recipient => free_recipient_d
+bodhisattva => bodhisattva_d
+eighth => eighth_d
+material => material_d
+for_all => for_all_d
+By => {(field_d,destiny_d), (field_d,suffering_d), (field_d,beneficence_d), (field_d,qualities_d)}
+ForemostPair => {(free_giver_d,free_recipient_d)}
+ForemostRecipient => {bodhisattva_d}
+ForemostAmongEight => {eighth_d}
+Foremost => {material_d, for_all_d}
+FreePair => {material_d}
+```
 
 ## 9. Interpretive Note
 

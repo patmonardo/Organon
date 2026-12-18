@@ -108,51 +108,6 @@ Refuges culminates in complete release from suffering.
 
 ## 4. Grammar
 
-**Relative-correlative frame**
-
-```text
-yaḥ śaraṇa-trayam yāti
-saḥ ... śaraṇam [yāti]
-```
-
-`Yaḥ` introduces the person who goes to the Three Refuges; `saḥ` resumes that
-person in the main clause. The finite verb `yāti` serves both the general act
-and the distributed refuge-objects.
-
-**Buddha-refuge**
-
-```text
-saḥ aśaikṣān buddha-karān dharmān śaraṇam yāti
-```
-
-> That person goes for refuge to the aśaikṣa dharmas that make one a Buddha.
-
-The accusative plural expressions agree. The Bhāṣya identifies these as
-`kṣayajñāna` and its associated dharmas: determinations through whose
-predominance the support is called Buddha and through whose acquisition there
-is capacity for complete awakening.
-
-**Saṅgha-refuge**
-
-```text
-saḥ ubhayān saṃgha-karān dharmān śaraṇam yāti
-```
-
-> That person goes for refuge to both kinds of dharmas that make the Saṅgha.
-
-`Ubhayān` supplies the pair omitted by compression: `śaikṣa` and `aśaikṣa`.
-
-**Dharma-refuge**
-
-```text
-saḥ nirvāṇam ca iti śaraṇam yāti
-```
-
-> And that person goes to nirvāṇa as the Dharma-refuge.
-
-The Bhāṣya specifies `pratisaṃkhyānirodha`, cessation through discriminative
-comprehension.
-
 Resolve *saḥ* with *yaḥ*. The two accusative plurals specify the Buddha-making and Saṅgha-making dharmas respectively. Nirvāṇa supplies the third object.
 
 ```nltk-fcfg
@@ -271,83 +226,6 @@ restraints because they orient the practical agent toward the liberating
 ground and end of discipline.
 
 ## 8. Logical Determination
-
-**Constitutive relation without identity collapse**
-
-```text
-support
-    bears the determinations
-
-constituting dharmas
-    make the support Buddha or Saṅgha
-
-therefore
-    bearer is not external to the determinations
-    bearer is not numerically identical with them alone
-```
-
-Vasubandhu tests the false identity explicitly. If the Buddha were simply
-the aśaikṣa dharmas, the Buddha would cease to be Buddha whenever an ordinary
-mind was present. Likewise, a noble person would cease to belong to the
-Saṅgha whenever the Path-state was not manifest. The analogous claim that
-morality itself is the monk is equally unacceptable.
-
-**Three refuge-objects**
-
-```text
-Buddha
-    completed Buddha-making dharmas
-
-Saṅgha
-    trainee and beyond-training Saṅgha-making dharmas
-
-Dharma
-    nirvāṇa
-```
-
-The first two relations are constitutive; the third identifies the strict
-Dharma-refuge with cessation.
-
-**One defining characteristic across many bearers**
-
-```text
-many Buddhas
-    one defining Path-character
-
-many Saṅghas
-    one defining Path-character
-```
-
-Refuge reaches all by characteristic. Universal determination does not erase
-the plurality of the continuities in which it is realized.
-
-**Intrinsic nature and Meaning**
-
-```text
-svabhāva of going for refuge
-    vāgvijñapti
-
-artha of refuge
-    trāṇa
-
-final efficacy
-    complete release from suffering
-```
-
-The manifested act, its Meaning, and its liberating result occupy different
-logical levels.
-
-**Gateway relation**
-
-```text
-verbal taking of refuge
-    → instituted orientation
-    → gateway to undertaking restraint
-```
-
-The refuge analysis therefore belongs internally to Karma-nirdeśa. It
-determines the manifest act through which entry into the restraint-system is
-made possible.
 
 The Bhāṣya distinguishes the act of going for refuge, its protective sense and the qualities that make one a Buddha. The supported person remains in view even when a particular quality is not operating.
 

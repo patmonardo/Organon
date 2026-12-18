@@ -42,8 +42,6 @@ action, and the second as present during the action's performance.
 
 ## 4. Grammar
 
-The first pāda predicates `dvidhā` of `samutthānam` and names its two forms in the compound `hetu-tat-kṣaṇotthāna-saṃjñitam`. In the second, `tayoḥ` introduces the pair; `ādyam` and `dvitīyam` correspond respectively to `pravartakam` and `anuvartakam`.
-
 The first compound enumerates two origins. *Tayoḥ* recalls both, while *ādyam* and *dvitīyam* assign their respective functions.
 
 ```nltk-fcfg
@@ -102,15 +100,6 @@ FOLLOWER[CASE=nom, NUM=sg] -> 'anuvartakam'
 | `saṃvara` | restraint | its arising without Consciousness is raised as a question |
 
 ## 8. Logical Determination
-
-An initiating condition projects action; a contemporaneous condition
-accompanies its performance. Their distinct roles explain how an earlier
-wrong view can initiate the action named in a scriptural sequence without
-being the Consciousness present when the action occurs. The Bhāṣya tests
-the need for accompaniment with the corpse comparison, then qualifies it
-with restraint arising without Consciousness. Its opening questions about
-the ethical status of Great Elements and concentration-born *avijñapti*
-remain open.
 
 The commentary asks whether a projected act can be performed without the concomitant condition. Its corpse example supplies the countercase.
 

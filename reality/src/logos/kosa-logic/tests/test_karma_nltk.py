@@ -1,4 +1,4 @@
-"""Exercise the verse grammars and their contested readings in Karma 4.01–95."""
+"""Exercise the verse grammars and their contested readings in Karma 4.01–127."""
 
 from pathlib import Path
 import re
@@ -7,7 +7,10 @@ import unittest
 from nltk.grammar import FeatureGrammar
 from nltk.parse import FeatureChartParser
 
-from audit_nltk_blocks import BLOCK, check_grammar, check_logic, load_valuation, section
+from audit_nltk_blocks import (
+    BLOCK, check_grammar, check_logic, load_valuation, section,
+)
+from audit_karika_sections import CHAPTER_ENDS
 
 
 def study(verse):
@@ -22,12 +25,19 @@ def valuation(verse):
 
 class KarmaTests(unittest.TestCase):
     def test_grammar_and_model(self):
-        for verse in range(1, 96):
+        for verse in range(1, CHAPTER_ENDS[4] + 1):
             with self.subTest(verse=verse):
                 text = study(verse)
                 self.assertEqual(check_grammar(text, strict=True)[1], [])
                 self.assertEqual(check_logic(text, strict=True)[1], [])
                 self.assertRegex(section(text, 8), r"# EXPECT \w+ F\n")
+                for number, kinds in [
+                    (4, ["nltk-fcfg", "nltk-dep"]),
+                    (8, ["nltk-sem", "nltk-fol", "nltk-valuation"]),
+                ]:
+                    body = section(text, number).split("\n", 1)[1]
+                    self.assertTrue(body.split("```", 1)[0].strip())
+                    self.assertEqual(re.findall(r"^```(.+)$", body, re.M), kinds)
 
     def test_mismatched_lexical_feature_blocks_parse(self):
         for verse, word, original, changed in [
@@ -49,6 +59,16 @@ class KarmaTests(unittest.TestCase):
             (78, "trayaḥ", "SECOND=<hostility>", "SECOND=<false_view>"),
             (93, "te", "THIRD=<retained>", "THIRD=<seeing>"),
             (95, "acitte", "NUM=dual", "NUM=pl"),
+            (97, "śeṣe", "NUM=dual", "NUM=sg"),
+            (98, "tena", "SEM=<division>", "SEM=<false_speech>"),
+            (99, "tena", "SEM=<false_speech>", "SEM=<division>"),
+            (102, "abaddhāyām", "CASE=loc", "CASE=abl"),
+            (112, "dhī-samādhyoḥ", "NUM=dual", "NUM=pl"),
+            (117, "muktāya", "CASE=dat", "CASE=gen"),
+            (120, "saṃcetana-samāptibhyām", "NUM=dual", "NUM=sg"),
+            (122, "buddhena", "CASE=ins", "CASE=abl"),
+            (126, "lipi-mudre", "NUM=dual", "NUM=sg"),
+            (127, "mokṣaḥ", "NUM=sg", "NUM=pl"),
         ]:
             with self.subTest(verse=verse, token=word):
                 grammar = dict(BLOCK.findall(section(study(verse), 4)))["nltk-fcfg"]
@@ -75,12 +95,49 @@ class KarmaTests(unittest.TestCase):
             (85, "(dominant_d,loss_of_vitality_d)", "(dominant_d,causing_pain_d)"),
             (91, "(trainee_d,neither_d,three_d)", "(trainee_d,neither_d,two_d)"),
             (95, "(projector_d,birth_d)", "(cessation_d,birth_d)"),
+            (98, "(community_d,division_d)", "(divider_d,division_d)"),
+            (99, "(divider_d,false_speech_d)", "(divider_d,division_d)"),
+            (101, "Minimum => {(wheel_d,nine_d)", "Minimum => {(wheel_d,eight_d)"),
+            (110, "(vipasyin_d,third_d)", "(vipasyin_d,first_d)"),
+            (115, "(timely_d,on_time_d)", "(timely_d,secure_d)"),
+            (116, "(smell_d,renown_d)", "(smell_d,beauty_d)"),
+            (126, "(reckoning_d,mental_d)", "(reckoning_d,verbal_d)"),
+            (127, "(conditioned_good_d,to_practice_d)", "(stainless_d,to_practice_d)"),
         ]:
             with self.subTest(verse=verse):
                 text = study(verse)
                 self.assertEqual(text.count(old), 1)
                 errors = check_logic(text.replace(old, new), strict=True)[1]
                 self.assertTrue(any("expected" in error for error in errors), errors)
+
+    def test_merit_activity_and_basis(self):
+        model = valuation(112)
+        for role, bearers in [
+            ("Merit", ["giving_act", "volition", "kindness", "other_factors"]),
+            ("Activity", ["giving_act", "volition"]),
+            ("Basis", ["giving_act", "kindness"]),
+        ]:
+            self.assertEqual(model[role], {(model[x],) for x in bearers}, role)
+
+    def test_four_benefit_cases(self):
+        model = valuation(114)
+        cases = {
+            gift: (gift in model["DonorFruit"], gift in model["Helps"])
+            for gift in model["Gift"]
+        }
+        self.assertEqual(cases, {
+            (model["shrine"],): (True, False),
+            (model["aid"],): (False, True),
+            (model["shared"],): (True, True),
+            (model["gratitude"],): (False, False),
+        })
+
+    def test_done_and_accumulated(self):
+        model = valuation(120)
+        self.assertEqual(len(model["Condition"]), 5)
+        self.assertEqual(model["Done"] - model["Accumulated"],
+                         {(model[x],) for x in ("early", "regretted", "opposed")})
+        self.assertEqual(model["Accumulated"], {(model["full"],)})
 
     def test_routes_of_volition(self):
         model = valuation(78)

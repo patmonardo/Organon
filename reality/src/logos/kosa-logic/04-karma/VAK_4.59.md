@@ -73,39 +73,6 @@ The Bhāṣya explains stain through the coloring produced by attachment.
 
 ## 4. Grammar
 
-**Three predicates from three grounds**
-
-```text
-śāṭhya-je [karmaṇi]
-vaṅka-uktiḥ
-
-dveṣa-je [karmaṇi]
-doṣa-uktiḥ
-
-rāga-je [karmaṇi]
-kaṣāya-uktiḥ
-```
-
-> “Crookedness,” “fault,” and “stain” are the respective designations for
-> karma born from deceit, hatred, and attachment.
-
-The locative compounds state the generated karma in relation to which each
-designation applies. The understood `karmaṇi` is supplied by context.
-
-**Fourfold karma**
-
-```text
-punaḥ
-karma catur-vidham
-kṛṣṇa-śukla-ādi-bhedena [bhavati]
-```
-
-> Again, karma is fourfold according to the division beginning with black and
-> white.
-
-The instrumental `bhedena` gives the principle of division. The remaining
-members are supplied by the cited sūtra and developed in VAK 4.60.
-
 Pair each designation with its corresponding source in the order given by the
 Bhāṣya. *Punaḥ* begins a fresh division. Its count belongs to karma as a whole.
 
@@ -212,55 +179,6 @@ The fourth is structurally different, but its exact determination must wait
 for VAK 4.60–4.62.
 
 ## 8. Logical Determination
-
-**Predicate from afflictive ground**
-
-```text
-AFFLICTIVE_GROUND
-    → GENERATED_ACTION
-    → LICENSED_PREDICATE
-```
-
-Specifically:
-
-```text
-DECEIT(K)      → CROOKED(K)
-HATRED(K)      → CORRUPTING(K)
-ATTACHMENT(K)  → STAINED(K)
-```
-
-**Channel does not alter genetic identity**
-
-```text
-same afflictive ground
-    → bodily, verbal, or mental realization
-    → same ground-derived predicate
-```
-
-**Two classification levels**
-
-```text
-first half
-    action classified by afflictive genesis
-
-second half
-    action classified by relation to maturation
-```
-
-The two grounds of division must remain distinct.
-
-**The fourth class changes practical direction**
-
-```text
-ordinary karma
-    → produces maturation
-
-fourth announced class
-    → no maturation of its own
-    → conduces to exhaustion of karma
-```
-
-This is still the cited sūtra schema; the mechanism follows.
 
 Hold speech fixed and vary the source. Speech can bear any of the three
 designations. The correspondence runs from the source to the name.

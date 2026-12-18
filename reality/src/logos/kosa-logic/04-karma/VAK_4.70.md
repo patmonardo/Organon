@@ -52,34 +52,6 @@ the doctrinal category is the broader `kāma-mithyācāra`, sexual misconduct.
 
 ## 4. Grammar
 
-**Completion through hatred**
-
-```text
-vadha-vyāpāda-pāruṣya-niṣṭhā
-    dveṣeṇa [bhavati]
-```
-
-> The completion of killing, hostility, and harsh speech is through hatred.
-
-The compound is distributive: `niṣṭhā` belongs to each of the three courses.
-The instrumental `dveṣeṇa` expresses the root through which each reaches
-culmination.
-
-**Completion through greed**
-
-```text
-lobhataḥ
-    para-strī-gamana-abhidhyā-adatta-ādāna-samāpanam
-    [bhavati]
-```
-
-> From greed comes the completion of sexual misconduct, covetousness, and
-> taking what is not given.
-
-`Samāpanam` is again distributive across the three members. In this context
-`niṣṭhā`, `samāpti`, and `samāpana` belong to the same technical field of
-bringing a karmapatha to completed status.
-
 The instrumental *dveṣeṇa* closes one group. *Lobhataḥ* opens the next before the
 line break. The nouns *niṣṭhā* and *samāpanam* both mark completion.
 
@@ -173,86 +145,6 @@ According to the Bhāṣya on VAK 4.71, any of these can reach completion
 through greed, hatred, or delusion.
 
 ## 8. Logical Determination
-
-**The completion-root map across VAK 4.70–4.71**
-
-```text
-DVEṢA
-    killing
-    hostility
-    harsh speech
-
-LOBHA
-    sexual misconduct
-    covetousness
-    taking what is not given
-
-MOHA
-    false view
-
-LOBHA / DVEṢA / MOHA
-    false speech
-    divisive speech
-    disordered speech
-```
-
-VAK 4.70 supplies the first six mappings; the following verse and its Bhāṣya
-add the remaining four.
-
-**Genesis and completion**
-
-VAK 4.68 established:
-
-```text
-preparation for an unwholesome course
-    may arise from any of the three roots
-```
-
-VAK 4.69 also classifies mental courses by the root immediately preceding
-their arising. Neither relation alone specifies the root at completion.
-
-VAK 4.70 now determines:
-
-```text
-completed course
-    reaches niṣṭhā under a characteristic root
-    or, in three speech-courses, any of the three roots
-```
-
-Therefore:
-
-```text
-root somewhere in causal history
-    ≠
-root operative at completion
-```
-
-**Course-form and completion-ground**
-
-The speech-courses show that one formal course can have different subjective
-completion-grounds:
-
-```text
-same karmapatha-form
-    × greed
-    × hatred
-    × delusion
-```
-
-Conversely, a single root can complete several objectively different courses.
-The classification is many-to-many in the speech field, not a universal
-one-root/one-course correspondence.
-
-**False view as completed principle**
-
-```text
-moha
-    → intensification
-    → mithyādṛṣṭi reaches completion
-```
-
-False view is not simply interchangeable with delusion. It is the determinate
-principial course brought to completion through intensified delusion.
 
 Read this with IV.68. Greed can initiate preparation for killing. The ordinary
 rule assigns hatred to its completion. See IV.81 for the qualification when the

@@ -61,40 +61,6 @@ cultivation, `bhāvanāprahātavya`.
 
 ## 4. Grammar
 
-**First alternative**
-
-```text
-anye
-dvayam
-naraka-vedyam
-anya-kāma-vedyam [ca]
-yathā-kramam [kṛṣṇaṃ kṛṣṇaśuklaṃ ca]
-viduḥ
-```
-
-> Other teachers understand the pair as karma to be experienced in hell and
-> karma to be experienced elsewhere in the Desire Realm, respectively.
-
-The labels black and black-and-white are supplied from the established topic
-and correlated in order by the Bhāṣya.
-
-**Second alternative**
-
-```text
-anye
-dṛk-dheyam [karma]
-kṛṣṇam [viduḥ]
-
-anyat tu kāma-jam [karma]
-kṛṣṇa-śuklam [viduḥ]
-```
-
-> Still others call karma abandoned by seeing black; the remaining
-> Desire Realm karma is black-and-white.
-
-The repeated verb is understood. `Anyat` contrasts the cultivation-abandoned
-remainder with the seeing-abandoned class.
-
 The two occurrences of *anye* introduce distinct classifications. Resolve *dvayam*
 as black and mixed. Carry the Desire Realm restriction through the second
 classification.
@@ -197,51 +163,6 @@ black by abandonment-mode
 The extension and Meaning of the term change with the classificatory ground.
 
 ## 8. Logical Determination
-
-**Classification requires a typed ground**
-
-```text
-TERM + GROUND_OF_DIVISION
-    → DETERMINATE_MEANING
-```
-
-The term alone underdetermines the taxonomy.
-
-**Principal and alternative classifications**
-
-```text
-PRINCIPAL_4_60(K)
-    grounds color in ethical character and continuum-relative intermixture
-
-ALTERNATIVE_A(K)
-    grounds color in maturation-field
-
-ALTERNATIVE_B(K)
-    grounds color in mode of abandonment
-```
-
-These are different functions over overlapping karmic material.
-
-**No inference from shared label to identity**
-
-```text
-BLACK_A(K)
-    and BLACK_B(K)
-    does not entail
-the two classifications have identical intension
-```
-
-**Dhātu and Path as distinct classificatory grounds**
-
-```text
-field-based classification
-    → where and with what other results karma matures
-
-Path-based classification
-    → how the karmic determination is abandoned
-```
-
-The same karma-field can be discriminated through either relation.
 
 Ask which teachers use the destination of maturation and which use the manner of
 abandonment. The same color names occur under both criteria.

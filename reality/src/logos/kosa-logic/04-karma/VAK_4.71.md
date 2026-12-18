@@ -61,49 +61,6 @@ isolated word.
 
 ## 4. Grammar
 
-**Completion through delusion**
-
-```text
-mithyā-dṛṣṭeḥ tu
-    [niṣṭhā]
-    mohena [bhavati]
-```
-
-> False view, however, reaches completion through delusion.
-
-`Niṣṭhā` or `samāpanam` is understood from VAK 4.70. The genitive identifies
-the course whose completion is being classified; the instrumental identifies
-its completion-root.
-
-**The variable-root remainder**
-
-```text
-śeṣāṇām
-    [niṣṭhā]
-    tribhiḥ iṣyate
-```
-
-> The completion of the remaining courses is held to be through the three.
-
-The Bhāṣya expands `tribhiḥ` as greed, hatred, or delusion. It does not require
-all three roots to be simultaneously present.
-
-**The fourfold distribution of bases**
-
-```text
-sattva-bhogau
-nāmarūpam ca
-nāma ca
-    adhiṣṭhānam [bhavanti]
-```
-
-> Living being and possession, name-and-form, and name are the bases.
-
-The dual `sattva-bhogau` is coordinated with the two neuter singulars and
-predicated collectively as `adhiṣṭhānam`. The exact correspondence is not
-expressed syntactically in the verse alone; the Bhāṣya distributes the four
-bases successively across the four groups of courses.
-
 Restore completion from IV.70. *Śeṣāṇām* leaves three verbal courses. Distribute
 the four bases over the groups in the order established across the two verses.
 
@@ -210,82 +167,6 @@ complex serving as the basis of false, divisive, and disordered speech. It is
 more determinate than an isolated lexical item.
 
 ## 8. Logical Determination
-
-**Completion-root map concluded**
-
-```text
-DVEṢA
-    killing
-    hostility
-    harsh speech
-
-LOBHA
-    sexual misconduct
-    covetousness
-    taking what is not given
-
-MOHA
-    false view
-
-LOBHA / DVEṢA / MOHA
-    false speech
-    divisive speech
-    disordered speech
-```
-
-The first two groups belong to VAK 4.70. VAK 4.71 states the latter two, with
-the Bhāṣya identifying the remainder.
-
-**Objective-basis map**
-
-```text
-3 courses                       ADHIṢṬHĀNA
-killing                         living being
-hostility                       (sattva)
-harsh speech
-
-3 courses                       ADHIṢṬHĀNA
-sexual misconduct              possession / object of enjoyment
-covetousness                    (bhoga)
-taking what is not given
-
-1 course                        ADHIṢṬHĀNA
-false view                      name-and-form
-                                (nāmarūpa)
-
-3 courses                       ADHIṢṬHĀNA
-false speech                    name-complex
-divisive speech                 (nāmakāya)
-disordered speech
-```
-
-**Three non-interchangeable dimensions**
-
-```text
-root
-    afflictive ground of completion
-
-course
-    determinate practical form
-
-basis
-    that upon which the course operates
-```
-
-Therefore:
-
-```text
-root ≠ course ≠ basis
-```
-
-Yet they are not detached classifications. A completed karmapatha is the
-one genetic relation articulated through all three.
-
-**Speech as flexible mediation**
-
-The three speech-courses have one kind of basis, `nāmakāya`, while allowing
-three different completion-roots. Their linguistic medium remains constant as
-their afflictive function varies.
 
 Harsh speech was already assigned in IV.70. Test whether it can return as one of
 the three remaining verbal courses. These three allow alternative completing

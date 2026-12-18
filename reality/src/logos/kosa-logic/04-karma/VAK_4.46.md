@@ -75,46 +75,6 @@ Form and Formless Realms.
 
 ## 4. Grammar
 
-**Meritorious karma**
-
-```text
-kāma-dhātau
-śubham karma
-puṇyam [bhavati]
-```
-
-> Wholesome karma in the Desire Realm is meritorious.
-
-The locative supplies the realm in which the wholesome karma is classified
-as `puṇya`.
-
-**Immovable karma**
-
-```text
-[śubham karma]
-ūrdhva-jam
-āneñjam [bhavati]
-```
-
-> Wholesome karma produced above is immovable.
-
-The Bhāṣya explicitly repeats the force of `śubham`. Thus `ūrdhvajam` should
-not be generalized to every event occurring in a higher realm.
-
-**The causal definition**
-
-```text
-yataḥ karma
-tad-bhūmiṣu
-vipākam prati
-na iñjati
-```
-
-> Because karma does not shift from those levels with respect to maturation.
-
-`Vipākam prati` specifies the respect under which non-movement is predicated.
-`Tadbhūmiṣu` gives the corresponding levels to which the maturation is fixed.
-
 Carry *śubham* into the second predication. The accusative with *prati* limits the
 scope of *na iñjati*. What stays fixed is the level at which the karma ripens.
 
@@ -224,75 +184,6 @@ higher karma generated for level X
 ```
 
 ## 8. Logical Determination
-
-**Dhātu supplies the field; bhūmi fixes the station**
-
-```text
-kāmadhātu
-    contains multiple gatis and divine classes
-    → maturation may shift among admissible loci
-
-rūpa / ārūpya fields
-    differentiated into bhūmis
-    → higher karma is fixed to its corresponding bhūmi
-```
-
-This prevents `dhātu` from being flattened into a place-name. It is an ordered
-field of possible karmic operation; `bhūmi` expresses a more determinate
-station within that order.
-
-**Relational invariance**
-
-```text
-ORIGIN_LEVEL(K) = X
-    → MATURATION_LEVEL(K) = X
-```
-
-For higher karma, the mapping is invariant. `Āneñja` names this law of the
-relation, not an absence of activity.
-
-**Conditional mobility in the Desire Realm**
-
-```text
-ORIGIN_SPECIFICATION(K) = X
-    + OTHER_CONDITIONS
-    → MATURATION_LOCUS(K) may be Y
-```
-
-The Bhāṣya's examples remain within the Desire Realm field: gods, humans,
-animals, and pretas. The movement does not imply maturation in any realm
-whatsoever.
-
-**No contradiction across different respects**
-
-```text
-MOVED(x, samādhi-constitution)
-    and
-IMMOVABLE(x, maturation-relation)
-```
-
-Contrary predicates generate no contradiction when their relational respects
-are different and explicitly controlled.
-
-**Dhātu theory in application**
-
-The verse confirms three layers:
-
-```text
-ethical determination
-    wholesome / unwholesome
-
-realm determination
-    desire / form / formless
-
-level-indexed maturation
-    mobile within an admissible field
-    or fixed to a corresponding bhūmi
-```
-
-The complete account therefore requires both realm and internal
-differentiation. Dhātu gives the systematic field; bhūmi gives the indexed
-position required by this karmic law.
 
 The same absorption can be disturbed in concentration while its karma has a fixed
 place of maturation. Compare the Bhāṣya on karma that can ripen among gods or

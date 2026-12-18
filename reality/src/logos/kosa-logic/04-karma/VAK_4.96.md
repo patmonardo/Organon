@@ -34,33 +34,39 @@ asaṃjñisattvāḥ ca`: people of Uttarakuru and non-percipient beings. The
 Bhāṣya supplies the three formal obstruction-types and their precise
 instances.
 
-## 4. Grammar
-
-**The enumerated conditions**
-
 ```text
-ānantaryāṇi karmāṇi
-tīvra-kleśaḥ
-atha durgatiḥ, kauravāḥ, asaṃjñi-sattvāḥ ca
-    āvaraṇa-trayam matam
+# tokens: ānantaryāṇi karmāṇi tīvra-kleśaḥ atha durgatiḥ kauravāḥ asaṃjñi-sattvāḥ ca matam āvaraṇa-trayam
 ```
 
-> Actions of *ānantarya*, recurrent affliction, and then bad destinies,
-> Uttarakuru people, and non-percipient beings are held to be the three
-> obstructions.
+## 4. Grammar
 
-The verse compresses the grouping. The Bhāṣya distributes its members as
-action-obstruction, affliction-obstruction, and maturation-obstruction:
+Count kinds of obstruction first. The three subjects after *atha* all belong to
+the last kind, maturation. The Bhāṣya reads *tīvra* here as recurrence and
+reserves *tīkṣṇa* for sharpness.
 
-```text
-five ānantarya actions
-    → action-obstruction
+```nltk-fcfg
+% start S
+# tokens: ānantaryāṇi karmāṇi tīvra-kleśaḥ atha durgatiḥ kauravāḥ asaṃjñi-sattvāḥ ca matam āvaraṇa-trayam
+S[SEM=<(?action & ?affliction & ?maturation & ?count)>] -> ACTION[SEM=?action] AFFLICTION[SEM=?affliction] MATURATION[SEM=?maturation] COUNT[SEM=?count]
+ACTION[SEM=<(Obstruction(?immediate,?action))>] -> QUALIFIER[CASE=nom, NUM=pl, SEM=?immediate] ACTS[CASE=nom, NUM=pl, SEM=?action]
+QUALIFIER[CASE=nom, NUM=pl, SEM=<immediate>] -> 'ānantaryāṇi'
+ACTS[CASE=nom, NUM=pl, SEM=<action>] -> 'karmāṇi'
+AFFLICTION[SEM=<(Obstruction(?recurrence,?affliction))>] -> RECURRENT[CASE=nom, NUM=sg, SEM=?recurrence, SECOND=?affliction]
+RECURRENT[CASE=nom, NUM=sg, SEM=<recurrence>, SECOND=<affliction>] -> 'tīvra-kleśaḥ'
+MATURATION[SEM=<(Obstruction(?bad_destinies,maturation) & Obstruction(?kuru,maturation) & Obstruction(?nonpercipient,maturation))>] -> NEXT[FORM=particle] DESTINY[CASE=nom, NUM=sg, SEM=?bad_destinies] PEOPLE[CASE=nom, NUM=pl, SEM=?kuru] BEINGS[CASE=nom, NUM=pl, SEM=?nonpercipient] AND[FORM=particle] HELD[CASE=nom, NUM=sg]
+NEXT[FORM=particle] -> 'atha'
+DESTINY[CASE=nom, NUM=sg, SEM=<bad_destinies>] -> 'durgatiḥ'
+PEOPLE[CASE=nom, NUM=pl, SEM=<kuru>] -> 'kauravāḥ'
+BEINGS[CASE=nom, NUM=pl, SEM=<nonpercipient>] -> 'asaṃjñi-sattvāḥ'
+AND[FORM=particle] -> 'ca'
+HELD[CASE=nom, NUM=sg] -> 'matam'
+COUNT[SEM=<(Count(?obstructions,?three))>] -> TRIAD[CASE=nom, NUM=sg, SEM=?obstructions, SECOND=?three]
+TRIAD[CASE=nom, NUM=sg, SEM=<obstructions>, SECOND=<three>] -> 'āvaraṇa-trayam'
+```
 
-recurrent affliction
-    → affliction-obstruction
-
-three bad destinies + Uttarakuru + non-percipient existence
-    → maturation-obstruction
+```nltk-dep
+'karmāṇi' -> 'ānantaryāṇi' | 'tīvra-kleśaḥ' | 'matam' | 'āvaraṇa-trayam'
+'matam' -> 'atha' | 'durgatiḥ' | 'kauravāḥ' | 'asaṃjñi-sattvāḥ' | 'ca'
 ```
 
 ## 5. Translation
@@ -102,35 +108,49 @@ three bad destinies + Uttarakuru + non-percipient existence
 
 ## 8. Logical Determination
 
-Let `P` be the noble Path and `R` the wholesome roots preparatory to it.
+Compare a sharp but occasional affliction with one that keeps returning. The
+commentary asks whether an interval remains in which to work at removing it.
 
-| Obstruction class | Specified condition | What it obstructs |
-|---|---|---|
-| action-obstruction | five actions of *ānantarya* | `P` and `R` |
-| affliction-obstruction | recurrent affliction | `P` and `R` |
-| maturation-obstruction | three bad destinies, Uttarakuru, non-percipient existence | `P` and `R` |
-
-The mechanisms are not interchangeable:
-
-```text
-action-obstruction
-    → maturation cannot be displaced under the first explanation
-
-affliction-obstruction
-    → recurrence removes the interval for counter-effort
-
-maturation-obstruction
-    → resultant conditions do not support Path-preparation
+```nltk-sem
+action : Obstruction(immediate,action)
+affliction : Obstruction(recurrence,affliction)
+maturation : Obstruction(bad_destinies,maturation) & Obstruction(kuru,maturation) & Obstruction(nonpercipient,maturation)
+count : Count(obstructions,three)
 ```
 
-`Tīvra` and `tīkṣṇa` are not equivalent here:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Obstruction(immediate,action)) & (Obstruction(recurrence,affliction)) & (Obstruction(bad_destinies,maturation) & Obstruction(kuru,maturation) & Obstruction(nonpercipient,maturation)) & (Count(obstructions,three))
 
-```text
-occasional, very intense affliction
-    → may still leave time for counter-effort
+# THEORY no_interval
+# EXPECT no_interval T
+Recurrent(continual) & -Interval(continual) & Blocks(continual)
 
-recurrent affliction
-    → no interval for effective effort
+# THEORY force_alone
+# EXPECT force_alone F
+all x.(Sharp(x) -> Blocks(x))
+```
+
+```nltk-valuation
+immediate => immediate_d
+action => action_d
+recurrence => recurrence_d
+affliction => affliction_d
+bad_destinies => bad_destinies_d
+maturation => maturation_d
+kuru => kuru_d
+nonpercipient => nonpercipient_d
+obstructions => obstructions_d
+three => three_d
+occasional => occasional_d
+continual => continual_d
+Obstruction => {(immediate_d,action_d), (recurrence_d,affliction_d), (bad_destinies_d,maturation_d), (kuru_d,maturation_d), (nonpercipient_d,maturation_d)}
+Count => {(obstructions_d,three_d)}
+Sharp => {occasional_d}
+Interval => {occasional_d}
+Recurrent => {continual_d}
+Blocks => {continual_d}
 ```
 
 ## 9. Interpretive Note

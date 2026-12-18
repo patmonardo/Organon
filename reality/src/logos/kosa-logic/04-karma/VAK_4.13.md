@@ -44,8 +44,6 @@ explicitly as neither `saṃvara` nor `asaṃvara`.
 
 ## 4. Grammar
 
-The first pāda predicates `tridhā jñeyā` of `avijñaptiḥ`; the compound `saṃvarāsaṃvaretarā` completes that predicate. The second predicates three coordinated descriptions—`prātimokṣākhyaḥ`, `dhyānajaḥ`, and `anāsravaḥ`—of `saṃvaraḥ`.
-
 The subject of the second classification is one member of the first. Each compound opens one level of the division. Only *saṃvara* is carried down to the second level.
 
 ```nltk-fcfg
@@ -101,12 +99,6 @@ ALSO[FORM=particle] -> 'tathā'
 | `śīla` | discipline | the Bhāṣya's term for the three corresponding forms |
 
 ## 8. Logical Determination
-
-Non-disclosing continuity is divided into restraint, non-restraint, and
-neither. Only the first of these is then divided again: prātimokṣa,
-meditation-born, and Pure restraint. The Bhāṣya defines restraint by its
-operative check on the spread of misconduct and assigns the three forms
-to Desire Realm, Form Realm, and Pure discipline, respectively.
 
 Branch records immediate membership. The two classifications can be joined through restraint. The middle class in the first division has no place among the three restraints.
 

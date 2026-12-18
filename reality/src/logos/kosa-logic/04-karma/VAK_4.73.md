@@ -52,38 +52,6 @@ first half; the commentary extends its syntactic force into the second.
 
 ## 4. Grammar
 
-**Definition of destruction of life**
-
-```text
-parasya
-    saṃcintya
-    abhrānti-māraṇam
-        prāṇa-atipātaḥ [bhavati]
-```
-
-> Destruction of life is the deliberate, non-mistaken killing of another.
-
-`Saṃcintya` makes prior intentional determination constitutive. `Abhrānti`
-requires continuity between the being lethally intended and the being
-actually killed.
-
-**Definition of taking what is not given**
-
-```text
-anya-svasya
-    [abhrānti]
-    bala-cauryataḥ
-    svīkriyā
-        adatta-ādānam [bhavati]
-```
-
-> Taking what is not given is the non-mistaken appropriation of another's
-> possession by force or stealth.
-
-`Bala-cauryataḥ` gives alternative modes of taking. `Svīkriyā`, rather than
-mere movement of an item, supplies the defining act of making another's
-possession one's own.
-
 The absolutive supplies deliberation. The genitive identifies another being.
 Carry the absence of error from killing into taking by sharing the same
 `RECOGNITION` feature. In the first case the intended being matters. In the
@@ -184,81 +152,6 @@ Open coercive seizure and concealed taking are alternative modes realizing
 the same appropriative course.
 
 ## 8. Logical Determination
-
-**Constitutive conditions of killing**
-
-```text
-living other
-    + deliberate lethal determination
-    + non-mistaken target relation
-    + causal interruption of life
-    + death as completion
-        = prāṇātipāta
-```
-
-Accordingly:
-
-```text
-intention without death
-    ≠ completed killing-course
-
-death without deliberate lethal determination
-    ≠ completed killing-course
-
-mere causal contribution
-    ≠ karmic authorship
-```
-
-**Life under momentariness**
-
-The Bhāṣya asks how killing is possible if the Bases are momentary. Its
-answer does not posit a permanent living substance:
-
-```text
-conditioned life-moment would arise
-    ↓ deliberate obstruction
-that moment does not arise
-    ↓
-fault of prāṇātipāta
-```
-
-The ordinary genitive question “whose life?” is explicitly postponed to the
-later discussion of the person. It should not be used here to smuggle a
-permanent subject into the definition.
-
-**The Nirgrantha dispute**
-
-The Bhāṣya reports a Nirgrantha position according to which unintended killing
-produces demerit through mere causation, as contact with fire produces burning.
-Vasubandhu rejects the analogy: if physical causation alone sufficed, even
-insentient objects could become bearers of moral fault.
-
-```text
-physical causation
-    necessary in the completed event
-    but not sufficient for karmic authorship
-```
-
-**Constitutive conditions of theft**
-
-```text
-possession belonging to another
-    + absence of giving
-    + non-mistaken object relation
-    + appropriative determination
-    + taking by force or stealth
-        = adattādāna
-```
-
-Movement and appropriation remain distinct:
-
-```text
-moving an item
-    ≠ necessarily theft
-
-making another's ungiven possession one's own
-    = defining relational transformation
-```
 
 For the definite target in the opening example, let one name recur in both
 relations. The case of a resolve directed at whoever it may be needs separate

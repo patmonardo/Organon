@@ -69,44 +69,6 @@ immediately following and more remote lives.
 
 ## 4. Grammar
 
-**The modal division**
-
-```text
-tat [karma]
-niyatam aniyatam ca [bhavati]
-```
-
-> That karma is both determinate and indeterminate.
-
-The paired compound distributes the previously discussed `vedanīya` karmas
-according to whether fruition is necessary.
-
-**The temporal division of determinate karma**
-
-```text
-niyatam [karma]
-punaḥ trividham
-dṛṣṭa-dharma-ādi-vedyatvāt
-```
-
-> Determinate karma is in turn threefold because it is to be experienced
-> beginning in the present life.
-
-The Bhāṣya expands `ādi` into the present life, the immediately following
-rebirth, and a later life.
-
-**The alternative count**
-
-```text
-kecana
-karma pañcadhā [icchanti]
-```
-
-> Some authorities hold karma to be fivefold.
-
-The verb “hold” is understood. The Bhāṣya explains that these authorities
-divide indeterminate karma into two.
-
 The first *niyata* belongs to a pair. Its repetition selects one member for
 subdivision. *Kecana* introduces a second count of the whole.
 
@@ -210,70 +172,6 @@ remote fruit. Their analogy is botanical: different seeds characteristically
 fruit after different intervals.
 
 ## 8. Logical Determination
-
-**The opening fourfold account**
-
-```text
-KARMA(K)
-    → FRUITION_MODALITY(K)
-        necessary
-        or not necessary
-```
-
-For necessary fruition:
-
-```text
-NECESSARY_FRUITION(K)
-    → TEMPORAL_INDEX(K)
-        present life
-        next life
-        later life
-```
-
-**The attributed fivefold account**
-
-Here timing and fruition are separately tested: absence of a fixed
-life of maturation does not by itself decide whether maturation
-will occur. The fourfold opening gloss `nāvaśyavedanīyam` does not
-exhaust the attributed fifth class.
-
-**Do not collapse the two indeterminacies**
-
-```text
-avyākṛta
-    ethical indeterminacy
-
-aniyata
-    non-necessity of karmic fruition
-```
-
-The same English word “indeterminate” marks different axes and must remain
-typed by its context.
-
-**Causal efficacy without necessary fruition**
-
-```text
-karma is causally formed
-    does not entail
-its fruit must become actual
-```
-
-This is the modal contribution of `aniyata` in the opening
-fourfold account; the fivefold alternative introduces an
-untimed but maturation-determinate case.
-
-**Temporal range belongs to causal differentiation**
-
-```text
-near-fruiting cause
-    → temporally near result
-
-remote-fruiting cause
-    → temporally remote result
-```
-
-The Vaibhāṣika analogy treats temporal range as belonging to the kind of
-causal formation, not as a merely accidental postponement.
 
 The extra division concerns karma with no fixed time. The alternative permits
 assured maturation even when the time remains open.

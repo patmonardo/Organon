@@ -77,52 +77,6 @@ See the [Bhāṣya study](VAK_4.45_bhasya.md#L44-L52) on the first variant.
 
 ## 4. Grammar
 
-**The first definition**
-
-```text
-kṣema-akṣema-itarat karma
-kuśala-akuśala-itarat [bhavati]
-```
-
-> Karma that is secure, insecure, or other is respectively wholesome,
-> unwholesome, or other.
-
-The paired compounds are distributive and correlated in order:
-
-```text
-kṣema      → kuśala
-akṣema     → akuśala
-itarat     → itarat, namely avyākṛta
-```
-
-The Bhāṣya confirms that the first triad gives the `lakṣaṇa`, the defining
-characteristic, of the second. They are not two independent classifications.
-
-**Meritorious, demeritorious, and immovable**
-
-```text
-[karma]
-puṇyam apuṇyam aniñjam ca [trayam]
-```
-
-> Karma is also threefold as meritorious, demeritorious, and immovable.
-
-The repeated `karma` and `trayam` are understood across the compressed
-enumeration.
-
-**Three forms beginning with pleasantly experienced**
-
-```text
-[karma]
-sukha-vedya-ādi ca trayam
-```
-
-> Karma is also a triad beginning with that which is to be experienced as
-> pleasure.
-
-The Bhāṣya supplies the remaining members: painfully experienced and
-experienced as neither pain nor pleasure.
-
 The opening triads correspond in order. In the second half supply the shared subject and distribute the count across two further classifications. The prose completes the series beginning with pleasure.
 
 ```nltk-fcfg
@@ -238,46 +192,6 @@ feeling-Faculty, nor does it identify the experienced result with the volition
 (`cetanā`) of the originating act.
 
 ## 8. Logical Determination
-
-**One definition, not two parallel triads**
-
-```text
-KṢEMA(K)       ↔ KUŚALA(K)
-AKṢEMA(K)      ↔ AKUŚALA(K)
-NEITHER(K)     ↔ AVYĀKṚTA(K)
-```
-
-Within this local definition, the first series gives the character of the
-second. This correction from the Bhāṣya is necessary for the syntax to become
-doctrinally determinate.
-
-**Wholesomeness through consequence and direction**
-
-```text
-KUŚALA(K)
-    → DESIRABLE_MATURATION(K)
-    → PROTECTS_FROM_SUFFERING(K)
-    → CONDUCES_TO_NIRVĀṆA(K)
-```
-
-The arrows distinguish related determinations; they should not be read as a
-claim that every wholesome act immediately produces nirvāṇa.
-
-**Multiple grounds of division**
-
-| Ground | Threefold determination |
-|---|---|
-| Ethical-soteriological character | secure / insecure / neither = wholesome / unwholesome / indeterminate |
-| Karmic-cosmological mode | meritorious / demeritorious / immovable |
-| Kind of result to be experienced | pleasure / pain / neither |
-
-The same karma may receive determinations along each axis. The verse does not
-enumerate nine unrelated substances.
-
-**Realm distribution remains to be specified**
-
-The verse itself does not name Dhātu or specify the realm ranges of these
-classes. The following exposition supplies those determinations.
 
 The prose defines security through desirable maturation and orientation to nirvāṇa. The last two triads are enumerated here. Their explanation continues beyond this verse.
 

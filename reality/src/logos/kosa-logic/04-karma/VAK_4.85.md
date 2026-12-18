@@ -65,47 +65,6 @@ result-structure is then extended to the other Courses of Action.
 
 ## 4. Grammar
 
-**General predication**
-
-```text
-sarve [karmapathāḥ]
-    adhipati-phala-dāḥ
-    niṣyanda-phala-dāḥ
-    vipāka-phala-dāḥ
-    matāḥ
-```
-
-> All Courses of Action are held to give dominant, corresponding, and
-> maturation results.
-
-The long compound coordinates three result types governed by `-dāḥ`. It does not name one
-undifferentiated composite fruit. `Matāḥ` marks the received doctrinal
-determination.
-
-**Three causal ablatives**
-
-```text
-duḥkhanāt
-māraṇāt
-ojas-nāśanāt
-    trividhaṃ phalam [bhavati]
-```
-
-> From causing suffering, killing, and destroying vitality, the result
-> is threefold.
-
-The Bhāṣya fixes the one-to-one construal:
-
-```text
-causing suffering       → maturation result
-killing                 → corresponding result
-destroying vitality     → dominant result
-```
-
-This mapping is commentary-dependent. The kārikā gives the coordinated
-grounds; the Bhāṣya identifies their exact result-relations through the
-example of killing.
-
 The first compound names the three relations. The three ablatives then explain
 them through killing. The commentary pairs the first cause with the last result
 and the last cause with the first.
@@ -220,73 +179,6 @@ Reversal is systematic determination, not the arbitrary attachment of an
 opposite reward.
 
 ## 8. Logical Determination
-
-**Three registers of efficacy**
-
-| Result | Primary register | Killing example | Logical relation |
-|---|---|---|---|
-| `vipāka-phala` | mode of existence | suffering in hell | maturation of the agent |
-| `niṣyanda-phala` | corresponding later life | short life | special causal correspondence |
-| `adhipati-phala` | broader objective field | supports with little vitality | dominant conditioning |
-
-The three are not merely consecutive times. They discriminate what the same
-completed determination does in different relations.
-
-**The full unwholesome correspondence supplied by the Bhāṣya**
-
-| Course of Action | Corresponding result | Dominant field-result |
-|---|---|---|
-| killing | being short-lived | external things have little vitality |
-| taking what is not given | loss of possessions | destructive environmental disturbances |
-| sexual misconduct | unsatisfactory partner relations | polluted or dusty surroundings |
-| false speech | frequent false accusation | foul-smelling conditions |
-| divisive speech | broken friendships | uneven and broken terrain |
-| harsh speech | disagreeable sounds | barren and hostile ground |
-| disordered speech | words without authority | irregular seasons |
-| covetousness | intense greed | dried-up fruits |
-| ill will | intense hatred | bitter fruits |
-| false view | intense delusion | meager or fruitless yields |
-
-These correspondences express the deed's qualitative form across subjective,
-relational, and environmental registers. The historically described field is
-retained as the Bhāṣya's causal exposition rather than reduced to modern
-physical causation.
-
-**Obstruction is not sole production**
-
-```text
-karma producing a human lifespan
-    → productive ground of that lifespan
-
-past killing
-    → obstruction-ground relative to that lifespan
-    → shortness of the lifespan
-```
-
-Therefore:
-
-```text
-causal contribution             ≠ sole productive ground
-corresponding result             ≠ numerically identical prior result
-qualitative similarity           ≠ unmediated repetition
-one deed                         ≠ one undifferentiated consequence
-```
-
-**Internal rationale of threefold result**
-
-```text
-killing
-├── negates sentient well-being
-│   └── vipāka: suffering of the agent
-├── negates the victim's life
-│   └── niṣyanda: obstruction and short life
-└── negates operative vitality
-    └── adhipati: weakened vitality of the field
-```
-
-The deed is universal in consequence because its determinate negativity is
-not confined to the victim at the instant of action. The same form returns
-through the agent, its subsequent relations, and its world.
 
 Follow the examples from the action to the result. Short life is singled out for
 its resemblance. The potency of medicines concerns the surrounding world.

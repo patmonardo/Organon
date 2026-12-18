@@ -80,66 +80,6 @@ strongly generate `mada`.
 
 ## 4. Grammar
 
-**Main obligation**
-
-```text
-upavāsaḥ grāhyaḥ
-```
-
-> The upavāsa restraint is to be received.
-
-The remaining expressions specify how, from whom, in what condition, and for
-what duration.
-
-**Temporal and interpersonal conditions**
-
-```text
-kālyam
-    at sunrise
-
-anyataḥ
-    from another
-```
-
-The Bhāṣya adds an exception to the morning rule: one who has previously
-formed the standing undertaking, “I shall always observe the eight,” may
-receive it even after eating.
-
-**Recipient’s embodied condition**
-
-```text
-nīcaiḥ sthitena
-    by one positioned lower
-
-nirbhūṣeṇa
-    by one without exceptional adornment
-```
-
-Both instrumentals qualify the recipient. Bodily posture and presentation are
-parts of the practical act of reception.
-
-**Speech sequence**
-
-```text
-ukta-anuvāditā
-    the giver speaks
-    then the recipient repeats
-```
-
-The Bhāṣya denies both prior and simultaneous recitation. Otherwise the
-relation of giving and receiving would not be established.
-
-**Completeness and terminus**
-
-```text
-samagra-aṅgaḥ
-    complete in all eight limbs
-
-ā-niśā-kṣayāt
-    through the end of the night
-    until the following sunrise
-```
-
 The gerundive governs reception. The source of reception is expressed by *anyataḥ*, while the instrumentals specify the recipient. The final limit extends through the night.
 
 ```nltk-fcfg
@@ -277,59 +217,6 @@ poṣadha
 The etymologies express the observance’s exemplary and cultivational functions.
 
 ## 8. Logical Determination
-
-**Necessary procedural structure**
-
-```text
-proper time
-+ giver–receiver relation
-+ respectful disposition
-+ embodied deference
-+ sequential verbal repetition
-+ all eight limbs
-+ regulated adornment
-+ complete duration
-    → formally acquired upavāsa restraint
-```
-
-The components are coordinated conditions of one acquisition, not independent
-ritual decorations.
-
-**Good conduct does not entail vow-status**
-
-```text
-sucarita
-    does not by itself entail
-upavāsa-saṃvara
-```
-
-The same outward acts can have different practical status according to their
-genesis and formal determination.
-
-**Repetition is not duplication**
-
-```text
-the giver’s statement
-    is addressed to the recipient
-
-the recipient’s repetition
-    makes the stated norm a first-person undertaking
-```
-
-Identity of words is compatible with difference of practical function.
-
-**Completeness is internal articulation**
-
-```text
-whole observance
-    differentiates into eight limbs
-
-eight limbs
-    jointly constitute the whole observance
-```
-
-Removing a limb changes the acquired form rather than merely reducing its
-quantity.
 
 The prose supplies sunrise as the regular time and allows a prior undertaking to qualify it. Repetition after the giver establishes the order of reception.
 

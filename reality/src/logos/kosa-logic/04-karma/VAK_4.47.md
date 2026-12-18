@@ -61,47 +61,6 @@ characterizes the maturation, but feeling alone is not its entire fruit.
 
 ## 4. Grammar
 
-**Pleasantly experienced karma**
-
-```text
-śubham [karma]
-[kāmadhātau]
-dhyānāt ā tṛtīyāt
-sukha-vedyam [bhavati]
-```
-
-> Wholesome karma in the Desire Realm and through the third dhyāna is to be
-> experienced as pleasure.
-
-The kārikā compresses the lower limit. The Bhāṣya states that the relevant
-`bhūmi` includes the Desire Realm together with the first three dhyānas.
-
-**Neutral-feeling maturation**
-
-```text
-ataḥ param
-[śubham karma]
-aduḥkha-asukha-vedyam tu [bhavati]
-```
-
-> Beyond the third dhyāna, however, wholesome karma is to be experienced as
-> neither pain nor pleasure.
-
-`Śubham` continues into this clause. The contrast follows the affective
-constitution of the levels beyond the third dhyāna.
-
-**Painfully experienced karma**
-
-```text
-iha
-aśubham [karma]
-duḥkha-vedyam [bhavati]
-```
-
-> Here in the Desire Realm, unwholesome karma is to be experienced as pain.
-
-`Iha` restricts the occurrence of unwholesome karma to the Desire Realm.
-
 Read the ablatives together across *ā*. Include the third absorption in the first
 range. Resolve *iha* locally for the painful result.
 
@@ -205,60 +164,6 @@ fruit
 The precise members of that complex are not enumerated in this verse.
 
 ## 8. Logical Determination
-
-**From level to experiential form**
-
-VAK 4.46 established a relation between production-level and maturation-level.
-VAK 4.47 adds:
-
-```text
-maturation-level
-    → available feeling-form
-```
-
-Together:
-
-```text
-karma-quality
-    + production field
-    + maturation-level
-    → characteristic feeling of result
-```
-
-**`Vedanā` and the associated result-complex**
-
-The Bhāṣya names felt experience (`vedanā`) and says it is not the whole
-result. It does not identify this feeling with a feeling-Faculty
-(`vedanendriya`): the experience and the capacity to experience it are
-distinct determinations.
-
-**Determination of the whole by a characteristic moment**
-
-```text
-EXPERIENTIAL_CHARACTER(result) = feeling class
-
-but
-
-RESULT ≠ feeling alone
-```
-
-The name selects a decisive aspect without dissolving the concrete whole into
-that aspect.
-
-**No simple ascent of pleasure**
-
-```text
-higher than third dhyāna
-    does not mean more pleasure
-
-instead
-
-pleasure/pain opposition
-    → neither-painful-nor-pleasant feeling
-```
-
-The hierarchy changes the form of feeling rather than increasing one member
-of the lower opposition indefinitely.
 
 Keep this distribution local to the first account. IV.48 will ask whether the
 neutral class can occur below the fourth absorption too.

@@ -42,8 +42,6 @@ non-analytical cessation.
 
 ## 4. Grammar
 
-The first pāda uses `saṃprayogeṇa` and `samutthānāt` as the grounds for two nominal predications. In the second, `viparyayeṇa` marks the converse; `paramāvyākṛte dhruve` completes the final nominal clause.
-
 The instrumental names association and the ablative names origination. Both continue the question about the wholesome in 4.08. The final dual receives its two referents from the prose.
 
 ```nltk-fcfg
@@ -106,15 +104,6 @@ PERMANENT[CASE=nom, NUM=dual, SEM=<space>, SECOND=<nonanalytic_cessation>] -> 'd
 | `apratisaṃkhyānirodha` | non-analytical cessation | the other unconditioned Dharma named |
 
 ## 8. Logical Determination
-
-The same ethical predicate can be grounded in four different ways:
-ultimately, by own nature, by association, or by originating condition.
-The first two were given in 4.08; here associated Dharmas and produced
-actions receive their classifications by the latter two relations. The
-converse applies to the unwholesome. Calling saṃsāra ultimately
-unwholesome does not cancel the wholesome or indeterminate status assigned
-to Impure Dharmas relative to maturation. Space and non-analytical
-cessation alone are named ultimately indeterminate in this unit.
 
 The Bhāṣya allows an Impure dharma with desirable maturation to count as wholesome on that criterion. The last test changes the scope from an ultimate assessment of saṃsāra to every member of it.
 

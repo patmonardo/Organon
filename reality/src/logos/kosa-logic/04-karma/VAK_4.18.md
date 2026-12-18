@@ -92,67 +92,6 @@ They operate jointly in each of the two cognitive restraints.
 
 ## 4. Grammar
 
-**First predication**
-
-```text
-anāgamye prahāṇa-ākhyau
-```
-
-The locative `anāgamye` supplies the domain in which the two restraints receive
-the predicate `prahāṇākhyau`:
-
-> In the preliminary concentration, the two are called abandonment
-> restraints.
-
-The identity of “the two” is carried forward from VAK 4.17: meditation-born
-restraint and Pure restraint.
-
-**Qualification of the two**
-
-```text
-tau ānantarya-mārga-jau
-```
-
-The pronoun and compound are nominative dual:
-
-> those two being born in the uninterrupted paths.
-
-The Bhāṣya specifies the nine uninterrupted paths of the `anāgamya`. The
-participial force may be conveyed more naturally in English by “when born in.”
-
-**The apparent distributive reading**
-
-The surface sequence may tempt the reader to distribute the terms in order:
-
-```text
-saṃprajñāna → manaḥsaṃvara
-smṛti       → indriyasaṃvara
-```
-
-The Bhāṣya expressly blocks this `yathāsaṃkhya` construction. The repeated
-indication of duality is meant to show that each restraint is twofold in
-nature.
-
-**Bhāṣya-governed construction**
-
-```text
-manaḥsaṃvara
-    = smṛti + saṃprajñāna
-
-indriyasaṃvara
-    = smṛti + saṃprajñāna
-```
-
-Thus `saṃprajñānasmṛtī dve` predicates a twofold constitution of both members
-of `manaindriyasaṃvarau`.
-
-**Force of `tu`**
-
-`Tu`, “however,” marks a categorical turn. Mind-restraint and faculty-restraint
-are called restraints, but the Bhāṣya says that they are not by nature
-avijñapti-discipline. Their nature is cognitive: recollection together with
-clear comprehension.
-
 The first dual resumes the last pair of 4.17 under a condition. In the second half the Bhāṣya explicitly distributes both factors to each restraint. Compare the two duals at 4.02.
 
 ```nltk-fcfg
@@ -273,66 +212,6 @@ not establish one identical ontological nature in everything called
 “restraint.”
 
 ## 8. Logical Determination
-
-**A functional predicate is not a new substance**
-
-```text
-meditation-born restraint or Pure restraint
-    +
-occurrence in the relevant uninterrupted path
-    +
-function of abandoning misconduct and its generating defilements
-    =
-valid designation as prahāṇasaṃvara
-```
-
-The restraint receives a new predicate because of its function in a
-determinate relation. The new predicate neither erases its prior determination
-nor produces a numerically separate restraint.
-
-**The classes cross-cut**
-
-```text
-dhyānasaṃvara ≠ prahāṇasaṃvara
-anāsravasaṃvara ≠ prahāṇasaṃvara
-```
-
-But instances can overlap. The `catuṣkoṭika` represents the extension of the
-predicates rather than reducing one definition to the other.
-
-**One term, different natures**
-
-```text
-saṃvara as avijñapti restraint
-    prātimokṣa restraint
-    meditation-born restraint
-    Pure restraint
-
-saṃvara as cognitive restraint
-    mind-restraint
-    faculty-restraint
-    = smṛti + saṃprajñāna
-```
-
-Identity of designation does not entail identity of dharma-nature. Conversely,
-one restraint can acquire multiple valid designations under different
-relations.
-
-**Both factors belong to both restraints**
-
-```text
-not:
-    clear comprehension → mind-restraint only
-    mindfulness         → faculty-restraint only
-
-but:
-    mind-restraint       → mindfulness + clear comprehension
-    faculty-restraint    → mindfulness + clear comprehension
-```
-
-Mindfulness preserves the governing determination; clear comprehension
-discriminates the present activity and situation. Either without the other
-would leave the restraint incomplete.
 
 Meditation restraint outside the specified paths supplies one corner of the commentary’s analysis. Mind and Faculty restraint each have two factors.
 

@@ -41,35 +41,6 @@ constituted.
 
 ## 4. Grammar
 
-**Action not to be abandoned**
-
-```text
-apraheyasya [karmaṇaḥ]
-    te [darśana-heyādayo dharmāḥ]
-    ekam dve catvāri [phalāni]
-    yathākramam
-```
-
-> For action not to be abandoned, those same result classes have respectively
-> one, two, and four results.
-
-The order remains: dharmas to be abandoned through seeing, dharmas to be
-abandoned through cultivation, and dharmas not to be abandoned.
-
-**Reported action-classification**
-
-```text
-ayogavihitam [karma]
-    kliṣṭam [iti eke]
-    vidhibhraṣṭam ca kecana [manyante]
-```
-
-> One view calls afflicted action improperly constituted; some also include
-> action that deviates from prescribed procedure.
-
-The Bhāṣya distinguishes the explanations offered by different teachers;
-they should not be collapsed into one unqualified definition.
-
 *Te* resumes the targets in IV.93 and *yathākramam* fixes their order. End the
 count there. The second half begins a dispute about the extension of improper
 conduct.
@@ -139,30 +110,6 @@ TEACHERS[CASE=nom, NUM=pl, SEM=<others>] -> 'kecana'
   the manner of conduct specified in the Bhāṣya's examples.
 
 ## 8. Logical Determination
-
-Let `M`, `C`, `D`, `P`, and `A` name maturation, corresponding,
-disconnection, activity-produced, and dominant results respectively.
-
-The cells list result types available across each status class. The
-restrictions on an individual action from 4.87–4.89 still apply.
-
-**Final abandonment-status row**
-
-| Action status ↓ / Result status → | Seeing-abandonable | Cultivation-abandonable | Not to be abandoned |
-|---|---|---|---|
-| not to be abandoned | `A` | `P, A` | `C, D, P, A` |
-
-**Completed 4.93–4.94 matrix**
-
-| Action status ↓ / Result status → | Seeing-abandonable | Cultivation-abandonable | Not to be abandoned |
-|---|---|---|---|
-| seeing-abandonable | `C, P, A` | `M, C, P, A` | `A` |
-| cultivation-abandonable | `P, A` | `M, C, P, A` | `D, P, A` |
-| not to be abandoned | `A` | `P, A` | `C, D, P, A` |
-
-The counts are `3, 4, 1`; `2, 4, 3`; and `1, 2, 4`. The second half of the
-verse opens a different classification and does not add another row to this
-matrix.
 
 The final four include disconnection and exclude maturation. Then test the force
 of *ca*. The second position adds deviation from prescribed procedure to the first

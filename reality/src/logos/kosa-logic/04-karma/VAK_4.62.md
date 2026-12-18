@@ -60,35 +60,6 @@ what kind of abandonment applies to wholesome karma.
 
 ## 4. Grammar
 
-**The ninth Desire Realm path**
-
-```text
-navame [kāma-vairāgya-ānantarya-mārge]
-yā cetanā
-sā
-kṛṣṇa-śukla-kṣayāya ca [bhavati]
-```
-
-> The volition in the ninth uninterrupted path is for the exhaustion of
-> black-and-white karma as well.
-
-The Bhāṣya adds that this path also abandons the ninth and final type of black
-unwholesome karma.
-
-**The final paths of dhyāna-detachment**
-
-```text
-dhyāna-vairāgyeṣu
-antya-ānantarya-mārga-jā [cetanā]
-śuklasya [kṣayāya bhavati]
-```
-
-> The volition arising in the final uninterrupted path of each detachment from
-> a dhyāna is for the exhaustion of white karma.
-
-There are four such volitions, one for the final path of detachment from each
-of the four dhyānas.
-
 Read *ca* back into the previous account of black karma. In the second half
 restore volition and the purpose of exhaustion. *Śuklasya* names what is exhausted
 there.
@@ -185,57 +156,6 @@ it as Support been eliminated. Earlier paths weaken the relation-system without
 yet exhausting it.
 
 ## 8. Logical Determination
-
-**Target-sensitive path operation**
-
-```text
-PATH_STAGE
-    → TARGET_KARMA
-    → MODE_OF_ABANDONMENT
-```
-
-The ninth Desire Realm path has two targets; each final dhyāna path targets
-white karma belonging to that level.
-
-**Intrinsic and relational negation**
-
-```text
-INTRINSIC_NEGATION(X)
-    → destroy X itself
-
-RELATIONAL_NEGATION(X)
-    → eliminate every affliction taking X as Support
-```
-
-Vasubandhu chooses the second for wholesome karma.
-
-**Abandonment does not entail nonmanifestability**
-
-```text
-ABANDONED(X)
-    does not entail
-X cannot become manifest
-```
-
-Instead:
-
-```text
-ABANDONED(X)
-    iff
-no remaining kleśa takes X as Support (ālambana)
-```
-
-**Completion is exhaustion of the relation-system**
-
-```text
-one kleśa taking it as Support remains
-    → abandonment incomplete
-
-last kleśa taking it as Support removed
-    → abandonment complete
-```
-
-Finality belongs to the exhaustion of the system of relations.
 
 The commentary asks what abandonment of wholesome karma means if it can still
 arise. The afflictions taking it as Support are removed. Its own nature survives.

@@ -35,28 +35,39 @@ The Bhāṣya's fivefold analysis separates the instrumental dual into
 `saṃcetanā` and `samāpti`, and treats lack of remorse together with lack
 of an opposing factor as one condition.
 
+```text
+# tokens: saṃcetana-samāptibhyām niṣkaukṛtya-vipakṣataḥ parivārāt vipākāt ca karma upacitam ucyate
+```
+
 ## 4. Grammar
 
-The five conditions are:
+The instrumental dual gives two conditions. The form in *-taḥ* contributes one
+compound condition, the absence of both remorse and counteraction. Two ablatives
+bring the count to five. *Upacitam* is the predicate under examination.
 
-```text
-1. saṃcetanā
-2. samāpti
-3. niṣkaukṛtya + niṣpratipakṣa
-4. parivāra
-5. vipākadāna-niyama
+```nltk-fcfg
+% start S
+# tokens: saṃcetana-samāptibhyām niṣkaukṛtya-vipakṣataḥ parivārāt vipākāt ca karma upacitam ucyate
+S[SEM=<(?pair & ?absence & ?lastpair & ?judgment)>] -> PAIR[SEM=?pair, ACCUMULATED=?ref_accumulated] ABSENCE[SEM=?absence, ACCUMULATED=?ref_accumulated] LASTPAIR[SEM=?lastpair, ACCUMULATED=?ref_accumulated] JUDGMENT[SEM=?judgment, ACCUMULATED=?ref_accumulated]
+PAIR[SEM=<(Condition(?accumulated,?deliberation) & Condition(?accumulated,?completion))>, ACCUMULATED=?accumulated] -> MEANS[CASE=ins, NUM=dual, SEM=?deliberation, SECOND=?completion]
+MEANS[CASE=ins, NUM=dual, SEM=<deliberation>, SECOND=<completion>] -> 'saṃcetana-samāptibhyām'
+ABSENCE[SEM=<(Condition(?accumulated,?no_remorse_or_counteraction))>, ACCUMULATED=?accumulated] -> COMBINED[FORM=adverb, SEM=?no_remorse_or_counteraction]
+COMBINED[FORM=adverb, SEM=<no_remorse_or_counteraction>] -> 'niṣkaukṛtya-vipakṣataḥ'
+LASTPAIR[SEM=<(Condition(?accumulated,?accompaniment) & Condition(?accumulated,?determination))>, ACCUMULATED=?accumulated] -> ATTENDANTS[CASE=abl, NUM=sg, SEM=?accompaniment] RIPENING[CASE=abl, NUM=sg, SEM=?determination] AND[FORM=particle]
+ATTENDANTS[CASE=abl, NUM=sg, SEM=<accompaniment>] -> 'parivārāt'
+RIPENING[CASE=abl, NUM=sg, SEM=<determination>] -> 'vipākāt'
+AND[FORM=particle] -> 'ca'
+JUDGMENT[SEM=<(Designation(?action,?accumulated))>, ACCUMULATED=?accumulated] -> ACTION[CASE=nom, NUM=sg, SEM=?action] PREDICATE[CASE=nom, NUM=sg, SEM=?accumulated] CALLED[FORM=passive]
+ACTION[CASE=nom, NUM=sg, SEM=<action>] -> 'karma'
+PREDICATE[CASE=nom, NUM=sg, SEM=<accumulated>] -> 'upacitam'
+CALLED[FORM=passive] -> 'ucyate'
 ```
 
-The main predication contrasts a status of action:
-
-```text
-karma upacitam ucyate
-    action is called accumulated
+```nltk-dep
+'saṃcetana-samāptibhyām' -> 'niṣkaukṛtya-vipakṣataḥ' | 'parivārāt' | 'ucyate'
+'parivārāt' -> 'vipākāt' | 'ca'
+'ucyate' -> 'karma' | 'upacitam'
 ```
-
-The Bhāṣya frames the distinction by opening with `kṛtaṃ copacitaṃ ca
-karmocyate` and concludes that action can be done without being
-accumulated. Thus occurrence alone does not entail `upacita`.
 
 ## 5. Translation
 
@@ -96,30 +107,62 @@ accumulated. Thus occurrence alone does not entail `upacita`.
 
 ## 8. Logical Determination
 
-```text
-Kṛta(action) does not entail Upacita(action)
+Hold the other conditions fixed and vary completion. The first act can be done
+while the relevant series is still incomplete. Then vary remorse and counteraction
+separately. Either one defeats the combined condition.
+
+```nltk-sem
+pair : Condition(accumulated,deliberation) & Condition(accumulated,completion)
+absence : Condition(accumulated,no_remorse_or_counteraction)
+lastpair : Condition(accumulated,accompaniment) & Condition(accumulated,determination)
+judgment : Designation(action,accumulated)
 ```
 
-The Bhāṣya specifies five conditions for accumulated status:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Condition(accumulated,deliberation) & Condition(accumulated,completion)) & (Condition(accumulated,no_remorse_or_counteraction)) & (Condition(accumulated,accompaniment) & Condition(accumulated,determination)) & (Designation(action,accumulated))
 
-```text
-deliberate action
-completion of the relevant course
-absence of remorse and opposing factor
-congruent accompaniment
-determination toward maturation
+# THEORY five_conditions
+# EXPECT five_conditions T
+all x.(Accumulated(x) <-> (Done(x) & Deliberate(x) & Complete(x) & (-Remorse(x) & -Countered(x)) & Accompanied(x) & Determinate(x)))
+
+# THEORY incomplete_series
+# EXPECT incomplete_series T
+Done(early) & -Complete(early) & -Accumulated(early)
+
+# THEORY separate_defeaters
+# EXPECT separate_defeaters T
+Remorse(regretted) & -Accumulated(regretted) & Countered(opposed) & -Accumulated(opposed)
+
+# THEORY done_suffices
+# EXPECT done_suffices F
+all x.(Done(x) -> Accumulated(x))
 ```
 
-Completion is threshold-sensitive:
-
-```text
-required course incomplete → done, not accumulated
-required course complete   → accumulated
+```nltk-valuation
+accumulated => accumulated_d
+deliberation => deliberation_d
+completion => completion_d
+no_remorse_or_counteraction => no_remorse_or_counteraction_d
+accompaniment => accompaniment_d
+determination => determination_d
+action => action_d
+early => early_d
+full => full_d
+regretted => regretted_d
+opposed => opposed_d
+Condition => {(accumulated_d,deliberation_d), (accumulated_d,completion_d), (accumulated_d,no_remorse_or_counteraction_d), (accumulated_d,accompaniment_d), (accumulated_d,determination_d)}
+Designation => {(action_d,accumulated_d)}
+Done => {early_d, full_d, regretted_d, opposed_d}
+Deliberate => {early_d, full_d, regretted_d, opposed_d}
+Complete => {full_d, regretted_d, opposed_d}
+Remorse => {regretted_d}
+Countered => {opposed_d}
+Accompanied => {early_d, full_d, regretted_d, opposed_d}
+Determinate => {early_d, full_d, regretted_d, opposed_d}
+Accumulated => {full_d}
 ```
-
-The examples allow that a single misconduct or action-course may suffice
-for one person, while more may be required in another case. This is not a
-fixed numerical rule for all actions.
 
 ## 9. Interpretive Note
 

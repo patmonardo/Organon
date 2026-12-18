@@ -37,31 +37,40 @@ The Bhāṣya resolves the compressed sequence by assigning the first two
 activities to bodily action, calculation and poetry to verbal action, and
 `saṃkhyā` to mental action.
 
+```text
+# tokens: yoga-pravartitam karma sa-samutthāpakam tridhā lipi-mudre sa-gaṇanam kāvyam saṃkhyā yathā-kramam
+```
+
 ## 4. Grammar
 
-The first clause describes method-generated action together with its
-initiating or producing factor:
+The Bhāṣya glosses *yoga* here as a particular method. *Tridhā* counts modes of
+action. Use *yathākramam* to distribute five activities across them. The opening
+dual supplies the first pair.
 
-```text
-yogapravartitaṃ karma
-    sa-samutthāpakam
-    tridhā [bhavati]
+```nltk-fcfg
+% start S
+# tokens: yoga-pravartitam karma sa-samutthāpakam tridhā lipi-mudre sa-gaṇanam kāvyam saṃkhyā yathā-kramam
+S[SEM=<(?division & ?body & ?speech & ?mind)>] -> DIVISION[SEM=?division] BODY[SEM=?body] SPEECH[SEM=?speech] MIND[SEM=?mind]
+DIVISION[SEM=<(SetInMotionBy(?action,?method) & Includes(?action,?initiator) & Count(?action,?three))>] -> METHOD[CASE=nom, NUM=sg, SEM=?method] ACTION[CASE=nom, NUM=sg, SEM=?action] INITIATOR[CASE=nom, NUM=sg, SEM=?initiator] COUNT[FORM=adverb, SEM=?three]
+METHOD[CASE=nom, NUM=sg, SEM=<method>] -> 'yoga-pravartitam'
+ACTION[CASE=nom, NUM=sg, SEM=<action>] -> 'karma'
+INITIATOR[CASE=nom, NUM=sg, SEM=<initiator>] -> 'sa-samutthāpakam'
+COUNT[FORM=adverb, SEM=<three>] -> 'tridhā'
+BODY[SEM=<(Mode(?writing,bodily) & Mode(?sealing,bodily))>] -> PAIR[CASE=nom, NUM=dual, SEM=?writing, SECOND=?sealing]
+PAIR[CASE=nom, NUM=dual, SEM=<writing>, SECOND=<sealing>] -> 'lipi-mudre'
+SPEECH[SEM=<(Mode(?calculation,verbal) & Mode(?poetry,verbal))>] -> CALCULATION[CASE=nom, NUM=sg, SEM=?calculation] POETRY[CASE=nom, NUM=sg, SEM=?poetry]
+CALCULATION[CASE=nom, NUM=sg, SEM=<calculation>] -> 'sa-gaṇanam'
+POETRY[CASE=nom, NUM=sg, SEM=<poetry>] -> 'kāvyam'
+MIND[SEM=<(Mode(?reckoning,mental))>] -> RECKONING[CASE=nom, NUM=sg, SEM=?reckoning] ORDER[FORM=adverb]
+RECKONING[CASE=nom, NUM=sg, SEM=<reckoning>] -> 'saṃkhyā'
+ORDER[FORM=adverb] -> 'yathā-kramam'
 ```
 
-> Action set in motion by a specific method, together with what gives rise
-> to it, is threefold.
-
-The Bhāṣya identifies the three modes as bodily, verbal, and mental
-action. Its ordered assignment of examples is:
-
-```text
-lipi + mudrā      → kāyakarma
-gaṇanā + kāvya    → vākkarma
-saṃkhyā           → manaskarma
+```nltk-dep
+'tridhā' -> 'yoga-pravartitam' | 'karma' | 'sa-samutthāpakam' | 'lipi-mudre' | 'kāvyam' | 'saṃkhyā'
+'kāvyam' -> 'sa-gaṇanam'
+'saṃkhyā' -> 'yathā-kramam'
 ```
-
-It further explains `saṃkhyā` as `manasā saṃkalanaṃ dharmāṇām`: the
-mental collecting or reckoning of Dharmas.
 
 ## 5. Translation
 
@@ -102,26 +111,50 @@ mental collecting or reckoning of Dharmas.
 
 ## 8. Logical Determination
 
-The verse and Bhāṣya form a two-part determination:
+The tempting merger is calculation with reckoning. In the commentary calculation
+goes with poetry. Reckoning is the collection of Dharmas by Mind. Compare the
+three actions at IV.1.
 
-```text
-method + initiating factor
-    → action brought into operation
-    → differentiated as bodily, verbal, or mental
+```nltk-sem
+division : SetInMotionBy(action,method) & Includes(action,initiator) & Count(action,three)
+body : Mode(writing,bodily) & Mode(sealing,bodily)
+speech : Mode(calculation,verbal) & Mode(poetry,verbal)
+mind : Mode(reckoning,mental)
 ```
 
-The five worldly activities are ordered by operative mode:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(SetInMotionBy(action,method) & Includes(action,initiator) & Count(action,three)) & (Mode(writing,bodily) & Mode(sealing,bodily)) & (Mode(calculation,verbal) & Mode(poetry,verbal)) & (Mode(reckoning,mental))
 
-```text
-writing, sealing       → bodily action
-calculation, poetry    → verbal action
-mental reckoning       → mental action
+# THEORY mental_collection
+# EXPECT mental_collection T
+Collects(reckoning,dharmas) & Mode(reckoning,mental)
+
+# THEORY one_mode
+# EXPECT one_mode F
+exists x.(Mode(calculation,x) & Mode(reckoning,x))
 ```
 
-Therefore the subject matter alone does not determine the kind of action:
-
-```text
-calculation expressed through speech ≠ mental reckoning of Dharmas
+```nltk-valuation
+action => action_d
+method => method_d
+initiator => initiator_d
+three => three_d
+writing => writing_d
+bodily => bodily_d
+sealing => sealing_d
+calculation => calculation_d
+verbal => verbal_d
+poetry => poetry_d
+reckoning => reckoning_d
+mental => mental_d
+dharmas => dharmas_d
+SetInMotionBy => {(action_d,method_d)}
+Includes => {(action_d,initiator_d)}
+Count => {(action_d,three_d)}
+Mode => {(writing_d,bodily_d), (sealing_d,bodily_d), (calculation_d,verbal_d), (poetry_d,verbal_d), (reckoning_d,mental_d)}
+Collects => {(reckoning_d,dharmas_d)}
 ```
 
 ## 9. Interpretive Note

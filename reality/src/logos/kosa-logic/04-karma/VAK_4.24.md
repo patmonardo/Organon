@@ -91,56 +91,6 @@ the action-course.
 
 ## 4. Grammar
 
-**Completion of the vijñapti rule**
-
-```text
-na [kaścit]
-atītābhyām
-nivṛta-anivṛta-[avyākṛtābhyām vijñaptibhyām]
-samanvitaḥ
-```
-
-> No one is endowed with past obscured-indeterminate or
-> unobscured-indeterminate vijñapti.
-
-The subject “no one” and the nouns `avyākṛta` and `vijñapti` are supplied by
-the Bhāṣya. The dual morphology covers both kinds.
-
-**Five co-referential predicates**
-
-```text
-asaṃvaraḥ
-duścaritam
-dauḥśīlyam
-karma
-tat-pathaḥ
-```
-
-The change of grammatical gender does not multiply the referents. Vasubandhu
-calls the expressions `paryāyaśabdāḥ`, alternative designations of the same
-non-restraint complex.
-
-**Grounds of predication**
-
-The prose assigns a distinct ground to each name:
-
-```text
-asaṃvara
-    because body and speech are not restrained
-
-duścarita
-    because it is censured and yields undesirable fruit
-
-dauḥśīlya
-    because it is opposed to śīla
-
-karma
-    because it is bodily and verbal action
-
-karmapatha
-    because it belongs to the fundamental action-course
-```
-
 The first dual takes both indeterminate kinds together under the same negation. A new nominative introduces the names of non-restraint. Keep its scope distinct from the preceding disclosure.
 
 ```nltk-fcfg
@@ -239,57 +189,6 @@ completion of an action-course rather than merely its preparation or aftermath.
 This is why the non-restraint complex can be called a `karmapatha`.
 
 ## 8. Logical Determination
-
-**Occurrence does not guarantee past possession**
-
-VAK 4.23 gave the general rule that, after the first moment, vijñapti may be
-possessed as past. VAK 4.24 restricts it:
-
-```text
-past wholesome or unwholesome vijñapti
-    may be possessed subject to non-abandonment
-
-past neutral vijñapti
-    obscured or unobscured
-    is not possessed
-```
-
-The ethical-causal strength of the determination affects its temporal
-attachment.
-
-**Dependency does not mean unreality**
-
-The Bhāṣya calls vijñapti dependent and inert. This explains the weakness of a
-neutral disclosure produced by weak consciousness; it does not deny that
-the disclosure occurred.
-
-**Determinate negation**
-
-```text
-absence of restraint
-    may leave a person in the middle position
-
-asaṃvara
-    is restraint’s contrary made into
-    a standing bodily-verbal karmic determination
-```
-
-The prefix `a-` therefore marks a positive contrary here, not bare logical
-non-being.
-
-**One determination, several Aspect-predicates**
-
-```text
-one asaṃvara complex
-    → non-restraint
-    → misconduct
-    → bad discipline
-    → karma
-    → karmapatha
-```
-
-The identity of the referent and the difference of the grounds must be held
-together.
 
 Weak acquisition fails to persist in the indeterminate cases. Compare a retained wholesome act under 4.23. Only the time of possession changes within the first two examples.
 

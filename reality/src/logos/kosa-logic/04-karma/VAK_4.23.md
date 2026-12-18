@@ -86,49 +86,6 @@ future vijñapti.
 
 ## 4. Grammar
 
-**Present production and possession**
-
-```text
-sarve kurvantaḥ
-vijñaptyā madhyayā anvitāḥ
-```
-
-> All, while producing [disclosure], are endowed with present vijñapti.
-
-The Bhāṣya supplies an exact coextension:
-
-```text
-yāvat vijñaptiṃ kurvanti tāvat
-    for as long as they produce the vijñapti,
-    for that long they possess it as present
-```
-
-**Possession after the first moment**
-
-```text
-atītayā [vijñaptyā anvitāḥ]
-kṣaṇāt ūrdhvam
-ā tyāgāt
-```
-
-> After the first moment, until abandonment, they are also endowed with past
-> vijñapti.
-
-The Bhāṣya resolves the implicit moment as `prathamāt kṣaṇāt`, the first
-moment.
-
-**Categorical denial of future possession**
-
-```text
-na asti ajātayā [vijñaptyā samanvāgataḥ]
-```
-
-> There is no one endowed with future vijñapti.
-
-This is a rule about `samanvāgama`, technical possession. It does not deny
-that future actions may later be performed; it denies that their not-yet-
-arisen disclosure is presently possessed as vijñapti.
-
 The object changes at *vijñaptyā*. Read *madhyayā* temporally. The limit on the past clause carries forward to 4.24, which narrows the general rule for past possession.
 
 ```nltk-fcfg
@@ -233,61 +190,6 @@ This is the textual basis for recognizing the return, though the Wheel and its
 reciprocation belong to the Organon interpretation.
 
 ## 8. Logical Determination
-
-**Temporal grammar of disclosure**
-
-```text
-actual production
-    → present vijñapti
-
-completed preceding moment
-    → past vijñapti
-
-not-yet-arisen action
-    → no future vijñapti possession
-```
-
-Manifestation is therefore indexed to actual expression.
-
-**Universal across practical status**
-
-```text
-restraint bearer
-non-restraint bearer
-middle-position person
-    ↓
-same temporal rule while producing vijñapti
-```
-
-Standing ethical classification affects the quality and wider karmic context
-of action, but not this basic temporal form of disclosure.
-
-**Reciprocation is not temporal symmetry**
-
-The return from avijñapti to vijñapti does not make their temporal ranges
-identical:
-
-```text
-some avijñapti
-    can be possessed across past, present, and future
-
-vijñapti
-    present during production
-    past after production
-    never possessed as future
-```
-
-Semantic reciprocity preserves rather than erases this difference.
-
-**Manifestation requires actuality**
-
-```text
-future possibility of action
-    ≠
-future vijñapti presently possessed
-```
-
-The predicate `vijñapti` becomes valid only with the act’s manifest arising.
 
 The sample acting and later cases concern one retained wholesome disclosure. The middle person is included among possible actors. Future possession of another mode in 4.20 cannot be transferred here.
 

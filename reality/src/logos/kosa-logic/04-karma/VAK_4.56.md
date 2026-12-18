@@ -66,38 +66,6 @@ exact interval after the act.
 
 ## 4. Grammar
 
-**The five relative members**
-
-```text
-ye
-nirodhāt utthitāḥ
-araṇāyāḥ utthitāḥ
-maitryāḥ utthitāḥ
-darśanāt utthitāḥ
-arhat-phalāt utthitāḥ
-```
-
-> Those who have emerged from cessation, non-contention, loving-kindness, the
-> Path of Seeing, or the fruit of arhatship.
-
-The compressed compound distributes the participle across five ablative
-relations.
-
-**Benefit and injury toward them**
-
-```text
-teṣu
-kāra-apakārasya
-phalam
-sadyaḥ anubhūyate
-```
-
-> The fruit of benefit or injury directed toward them is experienced
-> immediately.
-
-The locative `teṣu` expresses the exceptional recipient-field in relation to
-which the action is performed.
-
 *Ye* names the five classes of persons just emerged. *Teṣu* resumes them in the
 locative. They constitute the field toward which benefit or harm is directed. The
 passive leaves the experiencer unexpressed.
@@ -179,62 +147,6 @@ Cultivation are not assigned the same field-power because their fruit-nature
 and fresh purification are not complete in the required way.
 
 ## 8. Logical Determination
-
-**The recipient's emergent condition determines the exceptional field**
-
-```text
-ATTAINMENT_OR_PATH_EVENT(recipient)
-    → CONDITION_OF_CONTINUUM_AFTER_EMERGENCE(recipient)
-    → EXCEPTIONAL_FIELD(recipient)
-```
-
-The Bhāṣya specifies peace of Consciousness after cessation, intentions and
-merit after `araṇā` and loving-kindness, and fresh Basis transformation after
-the Path of Seeing and arhat fruit. It does not assign Basis transformation
-to all five cases.
-
-Then:
-
-```text
-ACTION(agent, recipient)
-    + EXCEPTIONAL_FIELD(recipient)
-    → RESULT_CERTAIN_IN_PRESENT_LIFE(action)
-```
-
-**Status alone is insufficient to explain the rule**
-
-```text
-abstract rank
-    ≠ complete field-determination
-
-freshly actualized continuum-state
-    → exceptional field-power
-```
-
-The timing relative to the attainment is doctrinally significant.
-
-**Benefit and injury retain their distinction**
-
-```text
-benefit toward exceptional field
-    → result certain in present life
-
-injury toward exceptional field
-    → result certain in present life
-```
-
-The source establishes present-life certainty for both; it does not specify an
-exact interval or collapse their ethical difference.
-
-**Continuation of sufficient-ground analysis**
-
-```text
-recipient's specified emergent condition
-    is sufficient ground
-    for a result certain in the present life
-```
-
-This specifies one of the field-based grounds introduced in VAK 4.54–4.55.
 
 Read *teṣu* against IV.55 on the field. In this example the giver experiences the
 fruit of an act directed toward someone just emerged from cessation.

@@ -109,56 +109,6 @@ mayā brahmacaryaṃ kartavyam
 
 ## 4. Grammar
 
-**Three ablative grounds**
-
-The first half gives three reasons for establishing the lay rule as
-abstention from sexual misconduct:
-
-```text
-mithyācāra-atigarhyatvāt
-    because misconduct is especially blameworthy
-
-saukaryāt
-    because this abstention is practicable
-
-akriyā-āptitaḥ
-    because fixed non-performance is acquired in this form
-```
-
-The finite predication is supplied by the Bhāṣya’s question: why has this
-training rule been established (`śikṣāpadaṃ vyavasthāpitam`) for the upāsaka?
-
-**Measure of acquisition**
-
-```text
-yathā abhyupagamam
-saṃvarasya lābhaḥ
-```
-
-> Restraint is acquired according to the undertaking.
-
-`Yathā` establishes conformity between the content undertaken and the
-content acquired. The phrase answers the marriage objection: the lay follower
-undertook abstention from misconduct, not abstention from every sexual
-relation.
-
-**The final expression**
-
-The transmitted `na saṃtate` is grammatically compressed or uncertain. The
-Bhāṣya anchor reads `na saṃtateḥ`, and the prose explanation says:
-
-```text
-na tu atra saṃtāne
-mayā brahmacaryaṃ kartavyam
-```
-
-> But [the person does] not [undertake] with respect to this continuum: “I
-> must practice complete celibacy.”
-
-Accordingly, the denial blocks derivation of a continuum-wide celibacy vow
-from the narrower undertaking. It should not be generalized without
-qualification into a doctrine about every possible implication of every vow.
-
 The first three grounds concern the selection of a lay rule. The acquisition clause limits its scope by the undertaking. Read the witness’s *saṃtate* with the commentary’s genitive *saṃtateḥ* here.
 
 ```nltk-fcfg
@@ -271,69 +221,6 @@ institutionally determined content beyond the words a recipient happens to
 recite.
 
 ## 8. Logical Determination
-
-**The concrete question**
-
-```text
-monastic and temporary restraints
-    prohibit sexual activity as such
-
-ordinary lay restraint
-    prohibits sexual misconduct
-
-question
-    why is the lay determination narrower?
-```
-
-The three answers are ethical gravity, practicability, and the form in which
-fixed non-performance is acquired.
-
-**Determinate undertaking**
-
-```text
-I abstain from X
-    entails restraint concerning X
-
-it does not automatically entail
-    I abstain from every broader class containing X
-```
-
-Thus:
-
-```text
-abstention from sexual misconduct
-    ≠ complete celibacy
-```
-
-**Universality is not unrestricted extension**
-
-The vow applies universally to every act falling under sexual misconduct. Its
-universality does not erase the distinction between misconduct and lawful
-sexual relation.
-
-```text
-universal within a determinate predicate
-    not
-indeterminate expansion beyond that predicate
-```
-
-**Marriage objection resolved**
-
-```text
-upāsaka marries
-    + lawful relation does not instantiate sexual misconduct
-    → no disturbance of the restraint
-```
-
-This does not require positing a personal gap in the restraint concerning the
-future spouse. The restraint remains complete relative to its own content.
-
-**Limit of the conclusion**
-
-VAK 4.31 disputed whether different practitioner classes concerned
-preservation, knowledge of the measure, or possession of restraint. VAK 4.33
-does not resolve that entire dispute by announcing a universal partial-vow
-theory. It determines the scope of this particular lay precept.
 
 In the marriage example the undertaking excludes misconduct. A general obligation of celibacy would require a broader undertaking.
 

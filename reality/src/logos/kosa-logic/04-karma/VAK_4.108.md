@@ -36,25 +36,40 @@ beginning of action whose maturation produces the marks.
 The Bhāṣya supplies `prabhṛti` and `nityam` in its explanation: the six
 predicates apply continually from the threshold it identifies.
 
-## 4. Grammar
-
-The question and answer are compressed:
-
 ```text
-bodhisattvaḥ kutaḥ yāvat [vaktavyaḥ]?
-yataḥ [prabhṛti] lakṣaṇa-karma-kṛt [bhavati]
+# tokens: bodhisattvaḥ kutaḥ yāvat yataḥ lakṣaṇa-karma-kṛt su-gatiḥ kula-jaḥ a-vyakṣaḥ pumān jāti-smaraḥ a-nivṛt
 ```
 
-> From what point onward is one called a bodhisattva? From the time one
-> undertakes action directed to the marks.
+## 4. Grammar
 
-The Bhāṣya explains the compound more specifically as beginning to undertake
-actions whose maturation is the marks. At that time the person has entered
-certainty. The remaining six nominative predicates describe that career from
-then onward:
+Match the question *kutaḥ* with the answer *yataḥ*. The threshold is undertaking
+the action that will mature as the marks. The Bhāṣya carries “from then onward”
+through all six predicates in its account.
 
-```text
-sugatiḥ | kulajaḥ | avyakṣaḥ | pumān | jātismaraḥ | anivṛt
+```nltk-fcfg
+% start S
+# tokens: bodhisattvaḥ kutaḥ yāvat yataḥ lakṣaṇa-karma-kṛt su-gatiḥ kula-jaḥ a-vyakṣaḥ pumān jāti-smaraḥ a-nivṛt
+S[SEM=<(?question & ?answer & ?predicates)>] -> QUESTION[SEM=?question, BODHISATTVA=?ref_bodhisattva] ANSWER[SEM=?answer, BODHISATTVA=?ref_bodhisattva] PREDICATES[SEM=?predicates, BODHISATTVA=?ref_bodhisattva]
+QUESTION[SEM=<(AsksFromWhen(?bodhisattva))>, BODHISATTVA=?bodhisattva] -> TITLE[CASE=nom, NUM=sg, SEM=?bodhisattva] FROM[FORM=adverb] LIMIT[FORM=particle]
+TITLE[CASE=nom, NUM=sg, SEM=<bodhisattva>] -> 'bodhisattvaḥ'
+FROM[FORM=adverb] -> 'kutaḥ'
+LIMIT[FORM=particle] -> 'yāvat'
+ANSWER[SEM=<(BeginsWith(?bodhisattva,?mark_action))>, BODHISATTVA=?bodhisattva] -> SINCE[FORM=adverb] UNDERTAKING[CASE=nom, NUM=sg, SEM=?mark_action]
+SINCE[FORM=adverb] -> 'yataḥ'
+UNDERTAKING[CASE=nom, NUM=sg, SEM=<mark_action>] -> 'lakṣaṇa-karma-kṛt'
+PREDICATES[SEM=<(Attributes(?bodhisattva,?favorable) & Attributes(?bodhisattva,?eminent) & Attributes(?bodhisattva,?unimpaired) & Attributes(?bodhisattva,?male) & Attributes(?bodhisattva,?recall) & Attributes(?bodhisattva,?persistence))>, BODHISATTVA=?bodhisattva] -> DESTINY[CASE=nom, NUM=sg, SEM=?favorable] BIRTH[CASE=nom, NUM=sg, SEM=?eminent] FACULTIES[CASE=nom, NUM=sg, SEM=?unimpaired] PERSON[CASE=nom, NUM=sg, SEM=?male] MEMORY[CASE=nom, NUM=sg, SEM=?recall] RESOLVE[CASE=nom, NUM=sg, SEM=?persistence]
+DESTINY[CASE=nom, NUM=sg, SEM=<favorable>] -> 'su-gatiḥ'
+BIRTH[CASE=nom, NUM=sg, SEM=<eminent>] -> 'kula-jaḥ'
+FACULTIES[CASE=nom, NUM=sg, SEM=<unimpaired>] -> 'a-vyakṣaḥ'
+PERSON[CASE=nom, NUM=sg, SEM=<male>] -> 'pumān'
+MEMORY[CASE=nom, NUM=sg, SEM=<recall>] -> 'jāti-smaraḥ'
+RESOLVE[CASE=nom, NUM=sg, SEM=<persistence>] -> 'a-nivṛt'
+```
+
+```nltk-dep
+'kutaḥ' -> 'bodhisattvaḥ' | 'yāvat' | 'lakṣaṇa-karma-kṛt' | 'a-nivṛt'
+'lakṣaṇa-karma-kṛt' -> 'yataḥ'
+'a-nivṛt' -> 'su-gatiḥ' | 'kula-jaḥ' | 'a-vyakṣaḥ' | 'pumān' | 'jāti-smaraḥ'
 ```
 
 ## 5. Translation
@@ -99,21 +114,45 @@ sugatiḥ | kulajaḥ | avyakṣaḥ | pumān | jātismaraḥ | anivṛt
 
 ## 8. Logical Determination
 
-```text
-Beginning of action whose maturation produces the marks
-    → entry into certainty
-    → continual career predicates:
-        favorable rebirth destination
-        eminent family, as defined by the source
-        unimpaired Faculties
-        male embodiment, as stated by the source
-        memory of former births
-        non-retrogression in the welfare of beings
+The predicates record this text’s account of the bodhisattva in certainty. Use the
+temporal distinction between undertaking the action and displaying its marks to
+test when this designation begins.
+
+```nltk-sem
+question : AsksFromWhen(bodhisattva)
+answer : BeginsWith(bodhisattva,mark_action)
+predicates : Attributes(bodhisattva,favorable) & Attributes(bodhisattva,eminent) & Attributes(bodhisattva,unimpaired) & Attributes(bodhisattva,male) & Attributes(bodhisattva,recall) & Attributes(bodhisattva,persistence)
 ```
 
-The threshold and its resulting predicates belong to this Bhāṣya's technical
-account. The family and bodily restrictions remain attributed source claims;
-they are not generalized into universal Organon axioms.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AsksFromWhen(bodhisattva)) & (BeginsWith(bodhisattva,mark_action)) & (Attributes(bodhisattva,favorable) & Attributes(bodhisattva,eminent) & Attributes(bodhisattva,unimpaired) & Attributes(bodhisattva,male) & Attributes(bodhisattva,recall) & Attributes(bodhisattva,persistence))
+
+# THEORY prospective
+# EXPECT prospective T
+BeginsWith(bodhisattva,mark_action) & MaturesAs(mark_action,marks)
+
+# THEORY await_maturation
+# EXPECT await_maturation F
+MaturesAs(mark_action,marks) & BeginsWith(bodhisattva,marks)
+```
+
+```nltk-valuation
+bodhisattva => bodhisattva_d
+mark_action => mark_action_d
+favorable => favorable_d
+eminent => eminent_d
+unimpaired => unimpaired_d
+male => male_d
+recall => recall_d
+persistence => persistence_d
+marks => marks_d
+AsksFromWhen => {bodhisattva_d}
+BeginsWith => {(bodhisattva_d,mark_action_d)}
+Attributes => {(bodhisattva_d,favorable_d), (bodhisattva_d,eminent_d), (bodhisattva_d,unimpaired_d), (bodhisattva_d,male_d), (bodhisattva_d,recall_d), (bodhisattva_d,persistence_d)}
+MaturesAs => {(mark_action_d,marks_d)}
+```
 
 ## 9. Interpretive Note
 

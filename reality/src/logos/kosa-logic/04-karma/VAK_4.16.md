@@ -42,8 +42,6 @@ not as the first two names in the preceding list.
 
 ## 4. Grammar
 
-The first pāda coordinates four names—`śīlam`, `sucaritam`, `karma`, and `saṃvaraḥ`—with the passive `ucyate`; `punaḥ` modifies that predication. In the second, `ādye` is locative singular, `vijñaptyavijñaptī` is dual, and `prātimokṣakriyāpathaḥ` completes the nominal construction.
-
 Four predicates share *ucyate*. Restrict the locative *ādye* to the latter predication. The Bhāṣya reads two initial designations in the singular compound. The subject of the opening clause comes from the Bhāṣya.
 
 ```nltk-fcfg
@@ -99,12 +97,6 @@ NAMES[CASE=nom, NUM=sg, SEM=<release>, SECOND=<course>] -> 'prātimokṣa-kriyā
 | `karmapatha / maula / pṛṣṭha` | action-course / fundamental phase / following phase | explains why the initial and later moments receive different names |
 
 ## 8. Logical Determination
-
-Restraint receives four names, each with a stated ground. At the first
-moment of undertaking, manifestation and non-disclosing continuity are
-called *prātimokṣa* and an action-course; in later moments the restraint
-continues without those first-moment designations. The following phase
-is distinct from the fundamental action-course.
 
 Read *kriyāsvabhāvatvāt karma* with the objection about *akriyā*. The evil deed is withheld. The restraint is produced. Others explain activity by the double relation to its cause and fruit. Here release names prātimokṣa in its strict initial sense.
 

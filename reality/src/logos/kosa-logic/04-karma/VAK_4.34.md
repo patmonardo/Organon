@@ -96,47 +96,6 @@ unguarded.
 
 ## 4. Grammar
 
-**Additional reason for selecting false speech**
-
-```text
-sarva-śikṣā-vyatikrame
-mṛṣā-vāda-prasaṅgāt ca
-```
-
-> And because an occasion for false speech arises upon transgression of any
-> training rule.
-
-The conjunction `ca` adds this reason to the three already used in the
-discussion of VAK 4.33:
-
-```text
-exceptional blameworthiness
-practicability
-acquisition through fixed non-performance
-```
-
-The Bhāṣya supplies the omitted question: why is abstention from false speech,
-rather than from divisive speech and the other verbal faults, included among
-the five lay rules?
-
-**Selection of intoxicants**
-
-```text
-pratikṣepaṇa-sāvadyāt
-madyāt eva
-anya-guptaye
-```
-
-> Among what is blameworthy by prohibition, [abstention] specifically from
-> intoxicants [is established], for guarding the others.
-
-The ablatives are compressed around an understood abstention or rule. The
-dative `anyaguptaye` states the purpose of selecting the intoxicant precept.
-
-The argument must not be joined to the first half as though false speech were
-the thing classified as blameworthy by prohibition. The Bhāṣya explicitly
-changes questions before introducing intoxicants.
-
 Read the locative as the occasion for a possible further fault. The second ablative singles out drink among prohibited things. The dative gives the end served by abstention.
 
 ```nltk-fcfg
@@ -270,72 +229,6 @@ intoxicant restraint
 ```
 
 ## 8. Logical Determination
-
-**Two questions, two answers**
-
-```text
-Question 1:
-why false speech rather than other verbal faults?
-
-Answer:
-every precept violation can occasion false denial
-
-Question 2:
-why include intoxicants among the five rules?
-
-Answer:
-the intoxicant rule protects all the other limbs
-```
-
-Collapsing these questions destroys the grammar and the doctrinal argument.
-
-**Two protective relations**
-
-```text
-false-speech restraint
-    protects truthful accountability after breach
-
-intoxicant restraint
-    protects the capacity to avoid further breach
-```
-
-The first operates when another rule has already failed. The second preserves
-the conditions under which the other rules remain operative.
-
-**Flat enumeration corrected**
-
-```text
-direct restraint
-    prohibits a harmful act
-
-protective restraint
-    preserves the integrity or operability
-    of the restraint-system
-```
-
-The five rules are one practical whole with differentiated functions, not
-five externally accumulated prohibitions.
-
-**School disagreement preserved**
-
-```text
-Vinayadhara:
-    intoxicants are naturally blameworthy
-
-Ābhidharmika:
-    intoxicants are blameworthy through prohibition
-    because intoxication grounds heedlessness
-```
-
-Both oppose intoxication in practice. Their disagreement concerns the ground
-and technical classification of the fault.
-
-**Non-intoxication is the discriminating condition**
-
-The medicinal counterexample does not make quantity alone the entire moral
-principle. Its logical function is narrower: it shows a conceivable instance
-of drinking that lacks both intoxication and a defiled intention, thereby
-challenging an unrestricted natural-fault classification.
 
 The Bhāṣya asks about concealing a transgression. The argument for including a rule against false speech needs the possibility of lying. An admitted fault gives a contrasting model case.
 

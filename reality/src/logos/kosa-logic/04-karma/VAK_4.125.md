@@ -35,32 +35,33 @@ the teachings are presented as they are, and the exposition is
 unafflicted. The second half classifies wholesome activity by three
 different orientations.
 
+```text
+# tokens: dharma-dānam yathābhūta-sūtra-ādi-akliṣṭa-deśanā puṇya-nirvāṇa-nirvedha-bhāgīyam kuśalam tridhā
+```
+
 ## 4. Grammar
 
-The first half gives a nominal definition:
+Keep both qualifications of *deśanā*. Ask how faithfully the teaching is presented
+and with what state of Consciousness. In the second compound distribute *bhāgīya*
+over three ends of wholesome activity.
 
-```text
-yathābhūta-sūtrādi-akliṣṭa-deśanā
-    dharmadānam [asti]
+```nltk-fcfg
+% start S
+# tokens: dharma-dānam yathābhūta-sūtra-ādi-akliṣṭa-deśanā puṇya-nirvāṇa-nirvedha-bhāgīyam kuśalam tridhā
+S[SEM=<(?gift & ?ends)>] -> GIFT[SEM=?gift] ENDS[SEM=?ends]
+GIFT[SEM=<(Form(?dharma_gift,?exposition) & Requires(?dharma_gift,?faithful) & Requires(?dharma_gift,?unafflicted))>] -> GIVING[CASE=nom, NUM=sg, SEM=?dharma_gift] TEACHING[CASE=nom, NUM=sg, SEM=?faithful, SECOND=?unafflicted, THIRD=?exposition]
+GIVING[CASE=nom, NUM=sg, SEM=<dharma_gift>] -> 'dharma-dānam'
+TEACHING[CASE=nom, NUM=sg, SEM=<faithful>, SECOND=<unafflicted>, THIRD=<exposition>] -> 'yathābhūta-sūtra-ādi-akliṣṭa-deśanā'
+ENDS[SEM=<(OrientedTo(?good,?merit) & OrientedTo(?good,?nirvana) & OrientedTo(?good,?penetration) & Count(?good,?three))>] -> DIRECTIONS[CASE=nom, NUM=sg, SEM=?merit, SECOND=?nirvana, THIRD=?penetration] WHOLESOME[CASE=nom, NUM=sg, SEM=?good] THREE[FORM=adverb, SEM=?three]
+DIRECTIONS[CASE=nom, NUM=sg, SEM=<merit>, SECOND=<nirvana>, THIRD=<penetration>] -> 'puṇya-nirvāṇa-nirvedha-bhāgīyam'
+WHOLESOME[CASE=nom, NUM=sg, SEM=<good>] -> 'kuśalam'
+THREE[FORM=adverb, SEM=<three>] -> 'tridhā'
 ```
 
-> The unafflicted exposition of sūtra and related teachings as they are
-> is Dharma-giving.
-
-The second half predicates a threefold division of wholesome activity:
-
-```text
-kuśalam
-    puṇya-bhāgīyam
-    nirvāṇa-bhāgīyam
-    nirvedha-bhāgīyam
-    tridhā [bhavati]
+```nltk-dep
+'yathābhūta-sūtra-ādi-akliṣṭa-deśanā' -> 'dharma-dānam' | 'tridhā'
+'tridhā' -> 'puṇya-nirvāṇa-nirvedha-bhāgīyam' | 'kuśalam'
 ```
-
-The Bhāṣya explains the three orientations as merit with desirable
-maturation, liberation-oriented wholesomeness that establishes certainty
-of final nirvāṇa, and penetration-oriented wholesomeness in a fourfold
-sequence beginning with `uṣman`.
 
 ## 5. Translation
 
@@ -102,37 +103,58 @@ sequence beginning with `uṣman`.
 
 ## 8. Logical Determination
 
-The Bhāṣya makes Dharma-giving depend on both what is taught and how it is
-expounded:
+A speaker may get the words right while seeking fame. Test the motive separately
+from fidelity to the teaching. For the second comparison, hold the motive fixed
+and vary fidelity.
 
-```text
-exposition as things are
-    + unafflicted exposition
-    → Dharma-giving
-
-inverted Dharma
-    or exposition with afflicted, reward-seeking Consciousness
-    → great loss of merit
+```nltk-sem
+gift : Form(dharma_gift,exposition) & Requires(dharma_gift,faithful) & Requires(dharma_gift,unafflicted)
+ends : OrientedTo(good,merit) & OrientedTo(good,nirvana) & OrientedTo(good,penetration) & Count(good,three)
 ```
 
-It distinguishes two threefold classifications:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Form(dharma_gift,exposition) & Requires(dharma_gift,faithful) & Requires(dharma_gift,unafflicted)) & (OrientedTo(good,merit) & OrientedTo(good,nirvana) & OrientedTo(good,penetration) & Count(good,three))
 
-```text
-according to bases of meritorious activity:
-    giving | discipline | cultivation
+# THEORY two_conditions
+# EXPECT two_conditions T
+all x.(Gift(x) <-> (Faithful(x) & Unafflicted(x)))
 
-according to wholesome activity's orientation:
-    merit | nirvāṇa | penetration
+# THEORY motive_suffices
+# EXPECT motive_suffices F
+all x.(Unafflicted(x) -> Gift(x))
+
+# THEORY accuracy_suffices
+# EXPECT accuracy_suffices F
+all x.(Faithful(x) -> Gift(x))
+
+# THEORY mixed_case
+# EXPECT mixed_case T
+SeeksFame(publicity) & Faithful(publicity) & -Gift(publicity)
 ```
 
-The second classification adds another axis; it does not cancel or replace
-the first. The three orientations are distinguished by their stated
-developmental character:
-
-```text
-merit       → desirable maturation
-nirvāṇa     → certainty of a course toward final nirvāṇa
-penetration → fourfold sequence beginning with uṣman
+```nltk-valuation
+dharma_gift => dharma_gift_d
+exposition => exposition_d
+faithful => faithful_d
+unafflicted => unafflicted_d
+good => good_d
+merit => merit_d
+nirvana => nirvana_d
+penetration => penetration_d
+three => three_d
+instruction => instruction_d
+publicity => publicity_d
+mistake => mistake_d
+Form => {(dharma_gift_d,exposition_d)}
+Requires => {(dharma_gift_d,faithful_d), (dharma_gift_d,unafflicted_d)}
+OrientedTo => {(good_d,merit_d), (good_d,nirvana_d), (good_d,penetration_d)}
+Count => {(good_d,three_d)}
+Faithful => {instruction_d, publicity_d}
+Unafflicted => {instruction_d, mistake_d}
+Gift => {instruction_d}
+SeeksFame => {publicity_d}
 ```
 
 ## 9. Interpretive Note

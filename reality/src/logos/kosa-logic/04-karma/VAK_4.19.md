@@ -87,47 +87,6 @@ and avijñapti in a specified temporal mode.
 
 ## 4. Grammar
 
-The governing subject is `prātimokṣasthitaḥ`, “one established in
-prātimokṣa.” Its predicate is `anvitaḥ`, “endowed.” Two instrumental phrases
-specify what the person possesses.
-
-**Present possession**
-
-```text
-vartamānayā avijñaptyā anvitaḥ
-```
-
-> endowed with present avijñapti
-
-`Nityam` gives the continuity of this possession, while `atyāgāt` gives its
-condition.
-
-**Past possession**
-
-```text
-pūrvāt kṣaṇāt ūrdhvam atītayā [avijñaptyā] [anvitaḥ]
-```
-
-The noun `avijñapti` and predicate `anvitaḥ` are carried forward elliptically:
-
-> after the first moment, [he is also endowed] with past [avijñapti].
-
-The Bhāṣya resolves `pūrvāt kṣaṇāt` as `prathamāt kṣaṇāt`, “from the first
-moment.” The past mode becomes available only after an earlier moment of the
-restraint has occurred.
-
-**Scope of `atyāgāt`**
-
-The syntax might initially suggest that `atyāgāt` qualifies only present
-possession. Vasubandhu explicitly prevents this restriction:
-
-```text
-atyāgāt
-    governs present possession
-    and past possession
-    throughout the analysis
-```
-
 Read the temporal limit *atyāgāt* across both instrumental phrases. The latter adds past possession after the first moment. The modeled stages belong to one uninterrupted undertaking.
 
 ```nltk-fcfg
@@ -214,61 +173,6 @@ marks that the acquired restraint has not been relinquished by any condition
 that terminates it.
 
 ## 8. Logical Determination
-
-**The first moment**
-
-```text
-moment 1
-    present avijñapti
-    no past avijñapti of this restraint yet
-```
-
-This is the temporal side of the acquisition moment distinguished in VAK
-4.16.
-
-**Every subsequent moment**
-
-```text
-moment 2
-    present avijñapti at moment 2
-    moment-1 avijñapti possessed as past
-
-moment 3
-    present avijñapti at moment 3
-    preceding avijñapti possessed as past
-```
-
-The temporal determinations accumulate without making the current moment
-numerically identical with the first.
-
-**The governing condition**
-
-```text
-acquisition
-    establishes prātimokṣa restraint
-
-non-abandonment
-    maintains the possession relation
-
-abandonment
-    terminates the relevant possession
-```
-
-Continuity is therefore conditional but not intermittent.
-
-**Persistence and temporal identity**
-
-The explicit source analysis distinguishes:
-
-```text
-continuity of restraint
-    from
-numerical identity of one present moment across time
-```
-
-The bearer has a presently determined avijñapti and, after the first moment,
-the earlier determination as past. The Kośa thus constructs persistence
-through ordered temporal predication.
 
 The past and present are modes of possession. Relinquishment terminates both for this undertaking.
 

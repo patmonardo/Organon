@@ -47,56 +47,6 @@ posterior continuation after the principal karmic course has been completed.
 
 ## 4. Grammar
 
-**The proximate or preparatory phase**
-
-```text
-sāmantakāḥ tu
-    vijñaptiḥ [bhavanti]
-
-avijñaptiḥ
-    bhavet vā
-    na vā
-```
-
-> The proximate actions, however, are manifest action; non-manifest
-> determination may or may not occur.
-
-The singular predicates classify the plural actions by mode. `Bhavet na vā`
-expresses a real conditional alternative, not uncertainty about the doctrine.
-
-**The posterior phase**
-
-```text
-pṛṣṭhāni
-    viparyayeṇa [veditavyāni]
-```
-
-> The subsequent actions are to be understood conversely.
-
-The Bhāṣya supplies the exact reversal:
-
-```text
-preparation
-    vijñapti necessary
-    avijñapti contingent
-
-aftermath
-    avijñapti necessary
-    vijñapti contingent
-```
-
-**The genesis of preparation**
-
-```text
-prayogaḥ tu
-    tri-mūla-jaḥ [bhavati]
-```
-
-> Preparation, however, is born from the three roots.
-
-`Trimūlajaḥ` means that preparation may arise from any of the three
-unwholesome roots, not that all three must occur together.
-
 *Bhavet na vā* marks an option. Reverse the distribution of necessity and
 possibility at *viparyayeṇa*. The last clause concerns the roots of preparation.
 
@@ -203,81 +153,6 @@ The claim concerns genetic arising. It does not say that the principal
 completion of every unwholesome course is equally determined by each root.
 
 ## 8. Logical Determination
-
-**The three-phase form**
-
-```text
-prayoga
-    action ordered toward fulfillment
-        ↓
-maula
-    fulfillment of the defining result
-        ↓
-pṛṣṭha
-    persistence and possible conforming manifestation
-```
-
-This is more exact than a simple before/during/after chronology. The phases
-are determined by their relation to fulfillment.
-
-**Converse modal distributions**
-
-```text
-PREPARATION
-    vijñapti       necessary
-    avijñapti      conditional
-
-AFTERMATH
-    avijñapti      necessary
-    vijñapti       conditional
-```
-
-Thus visible activity predominates in approach to completion, while
-non-manifest continuity is structurally secured after completion.
-
-**Three irreducible dimensions**
-
-```text
-phase
-    prayoga / maula / pṛṣṭha
-
-mode
-    vijñapti / avijñapti
-
-root
-    lobha / dveṣa / moha
-```
-
-No dimension substitutes for another. An action's position in the process,
-mode of existence, and afflictive genesis must each be determined.
-
-**One course can function within another**
-
-The Bhāṣya says that even another karmapatha can serve as preparation or
-aftermath for a given course; in a constructed example, all ten can prepare a
-killing. Therefore:
-
-```text
-identity of course A
-    ≠
-functional role of A within the process of course B
-```
-
-The ten courses form a relational field rather than ten isolated containers.
-
-**The mental-course exception**
-
-```text
-bodily and verbal course
-    prayoga → maula → pṛṣṭha
-
-covetousness / hostility / false view
-    immediate presence = karmapatha
-    no distinct prayoga or pṛṣṭha
-```
-
-The process form is therefore differentiated according to the kind of course;
-it is not imposed uniformly upon all ten.
 
 The Bhāṣya puts purchase before the principal course and recounting the deed after
 it. Keep this sequence local to the example. The three mental courses have no such

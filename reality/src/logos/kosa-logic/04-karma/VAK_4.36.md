@@ -105,48 +105,6 @@ being-scope and all karmapatha-limbs, but only one causal strength at a time.
 
 ## 4. Grammar
 
-**Fixed and variable dimensions of restraint**
-
-```text
-saṃvaraḥ sarva-sattvebhyaḥ [labhyate]
-aṅgaiḥ kāraṇaiḥ tu vibhāṣā
-```
-
-> Restraint is acquired with respect to all beings, while there are
-> differentiated alternatives with respect to limbs and causes.
-
-The verb `labhyate`, “is acquired,” is supplied by the Bhāṣya and the ongoing
-discussion. `Vibhāṣā` governs both members of the compound
-`aṅgakāraṇaiḥ`.
-
-**Non-restraint**
-
-```text
-asaṃvaraḥ tu
-sarvebhyaḥ [sattvebhyaḥ]
-sarva-aṅgebhyaḥ [labhyate]
-na [sarva-]kāraṇaiḥ
-```
-
-> Non-restraint, however, is acquired with respect to all beings and all
-> limbs, though not through all causes.
-
-`Sarvebhyaḥ` carries forward `sattvebhyaḥ`. In the final expression, the
-Bhāṣya understands the negated universal: not all three degrees of mental
-strength simultaneously.
-
-**Universality within a limb**
-
-Variation in the number of authorized limbs does not qualify the universal
-`sarvasattvebhyaḥ`. A four-limbed restraint can still extend to all beings in
-each limb it contains.
-
-```text
-fewer predicates undertaken
-    does not entail
-fewer beings within those predicates
-```
-
 Keep beings, limbs and causes as separate dimensions. The negation restricts simultaneous strengths in the final instrumental. The verse model records the Vaibhāṣika position under dispute.
 
 ```nltk-fcfg
@@ -309,69 +267,6 @@ The verse states the Vaibhāṣika structure; the Bhāṣya records the
 Sautrāntika qualification.
 
 ## 8. Logical Determination
-
-**Scope matrix**
-
-| Form | Being-scope | Limb-scope | Causal strength |
-|---|---|---|---|
-| Prātimokṣa restraint | necessarily all beings | variable by recognized type | weak, medium, or strong |
-| Non-restraint, Vaibhāṣika | all beings | all karmapathas | one strength at acquisition |
-| Partial forms, Sautrāntika | according to undertaking | according to undertaking | determinate strength |
-
-**Universal extension and variable content**
-
-```text
-for every being x
-    the undertaken non-killing restraint applies to x
-
-but
-    non-killing does not thereby become
-    every other restraint-limb
-```
-
-Universality over objects and completeness over predicates are different
-logical relations.
-
-**The universal is not an enumeration**
-
-```text
-universal restraint
-    does not arise by adding individual beings
-    one after another
-
-universal intention
-    institutes the relation to all beings
-```
-
-Empirical reachability tests possible action; it does not determine the
-extension of the vow.
-
-**Authorized differentiation and arbitrary exception**
-
-```text
-recognized four-limbed restraint
-    determinate practical form
-
-“I will not kill except in this place or circumstance”
-    private restriction of the universal relation
-```
-
-The former may be genuine restraint. The latter is merely good conduct on the
-Vaibhāṣika analysis given here.
-
-**Standing form and occurrent strength**
-
-The non-restraint example preserves two temporal levels:
-
-```text
-strength at acquisition
-    determines standing non-restraint
-
-strength of later mind
-    determines current disclosure
-```
-
-Later intensity does not retrospectively rewrite the acquired form.
 
 A slaughterer who would spare family tests the universal claim. The two schools differ over partial non-restraint. The Sautrāntika qualification about the eight fixed restraints remains in force.
 

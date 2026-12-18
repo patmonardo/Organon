@@ -34,44 +34,43 @@ The verse answers the 4.98 question of what the divider is endowed with:
 the culpable false speech. It then states the maturation locus and duration,
 before noting that additional actions of *ānantarya* increase the pains.
 
+```text
+# tokens: tat-avadyam mṛṣā-vādaḥ tena bhettā samanvitaḥ avīcau pacyate kalpam adhikaiḥ adhikāḥ rujaḥ
+```
+
 ## 4. Grammar
 
-**The divider's culpable action**
+Here *tena* resumes *mṛṣāvādaḥ*. The nominative is now *bhettā*, the divider. The
+accusative *kalpam* gives duration. The final instrumental plural introduces
+additional actions.
 
-```text
-tat-avadyaṃ
-    mṛṣā-vādaḥ [asti]
-
-bhettā
-    tena [mṛṣā-vādena]
-    samanvitaḥ
+```nltk-fcfg
+% start S
+# tokens: tat-avadyam mṛṣā-vādaḥ tena bhettā samanvitaḥ avīcau pacyate kalpam adhikaiḥ adhikāḥ rujaḥ
+S[SEM=<(?offense & ?bearer & ?duration & ?increase)>] -> OFFENSE[SEM=?offense, FALSE_SPEECH=?ref_false_speech] BEARER[SEM=?bearer, FALSE_SPEECH=?ref_false_speech, DIVIDER=?ref_divider] DURATION[SEM=?duration, DIVIDER=?ref_divider] INCREASE[SEM=?increase]
+OFFENSE[SEM=<(FaultIn(?division,?false_speech))>, FALSE_SPEECH=?false_speech] -> FAULT[CASE=nom, NUM=sg, SEM=?division] SPEECH[CASE=nom, NUM=sg, SEM=?false_speech]
+FAULT[CASE=nom, NUM=sg, SEM=<division>] -> 'tat-avadyam'
+SPEECH[CASE=nom, NUM=sg, SEM=<false_speech>] -> 'mṛṣā-vādaḥ'
+BEARER[SEM=<(Endowed(?divider,?false_speech))>, FALSE_SPEECH=?false_speech, DIVIDER=?divider] -> RESUME[CASE=ins, NUM=sg, SEM=?false_speech] AGENT[CASE=nom, NUM=sg, SEM=?divider] ENDOWED[CASE=nom, NUM=sg]
+RESUME[CASE=ins, NUM=sg, SEM=<false_speech>] -> 'tena'
+AGENT[CASE=nom, NUM=sg, SEM=<divider>] -> 'bhettā'
+ENDOWED[CASE=nom, NUM=sg] -> 'samanvitaḥ'
+DURATION[SEM=<(Matures(?divider,?avici,?kalpa))>, DIVIDER=?divider] -> PLACE[CASE=loc, NUM=sg, SEM=?avici] RIPENS[FORM=passive] SPAN[CASE=acc, NUM=sg, SEM=?kalpa]
+PLACE[CASE=loc, NUM=sg, SEM=<avici>] -> 'avīcau'
+RIPENS[FORM=passive] -> 'pacyate'
+SPAN[CASE=acc, NUM=sg, SEM=<kalpa>] -> 'kalpam'
+INCREASE[SEM=<(Increases(?more_actions,?pain))>] -> ADDITIONAL[CASE=ins, NUM=pl, SEM=?more_actions] GREATER[CASE=nom, NUM=pl] PAINS[CASE=nom, NUM=pl, SEM=?pain]
+ADDITIONAL[CASE=ins, NUM=pl, SEM=<more_actions>] -> 'adhikaiḥ'
+GREATER[CASE=nom, NUM=pl] -> 'adhikāḥ'
+PAINS[CASE=nom, NUM=pl, SEM=<pain>] -> 'rujaḥ'
 ```
 
-> The culpable action associated with that is false speech, and the divider
-> is endowed with it.
-
-The Bhāṣya specifies that this false speech co-arises with the Saṅgha
-division as verbal disclosure and non-disclosing continuity. It is the
-divider's action, not the Saṅgha's resulting state of non-concord.
-
-**Maturation and increased pains**
-
-```text
-[bhettā]
-    avīcau
-    kalpam
-    pacyate
-
-adhikaiḥ [ānantarya-karmabhiḥ]
-    adhikāḥ rujaḥ [bhavanti]
+```nltk-dep
+'mṛṣā-vādaḥ' -> 'tat-avadyam' | 'samanvitaḥ' | 'pacyate' | 'adhikāḥ'
+'samanvitaḥ' -> 'tena' | 'bhettā'
+'pacyate' -> 'avīcau' | 'kalpam'
+'adhikāḥ' -> 'adhikaiḥ' | 'rujaḥ'
 ```
-
-> The divider undergoes maturation in Avīci for a kalpa; with additional
-> actions of *ānantarya*, the pains are greater.
-
-The Bhāṣya glosses the duration as one intermediate kalpa and explains the
-increase through a more susceptible Basis and more numerous, more intense
-causes of pain.
 
 ## 5. Translation
 
@@ -113,33 +112,49 @@ causes of pain.
 
 ## 8. Logical Determination
 
-Let `D` be the divider, `K` the culpable false-speech action, `S` the
-Saṅgha, `N` its resulting non-concord, and `M` the divider's later
-maturation.
+Try carrying the antecedent of *tena* over unchanged from IV.98. Next ask what
+increases when there are several such actions. The Bhāṣya describes more intense
+suffering within the same maturation.
 
-```text
-Bears(D, K)
-Causes(K, N)
-Bears(S, N)
-Bears(D's later continuum, M)
+```nltk-sem
+offense : FaultIn(division,false_speech)
+bearer : Endowed(divider,false_speech)
+duration : Matures(divider,avici,kalpa)
+increase : Increases(more_actions,pain)
 ```
 
-Thus:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(FaultIn(division,false_speech)) & (Endowed(divider,false_speech)) & (Matures(divider,avici,kalpa)) & (Increases(more_actions,pain))
 
-```text
-K ≠ N
-N ≠ M
+# THEORY two_subjects
+# EXPECT two_subjects T
+Endowed(community,division) & Endowed(divider,false_speech)
+
+# THEORY old_antecedent
+# EXPECT old_antecedent F
+Endowed(community,division) & Endowed(divider,division)
+
+# THEORY extra_time
+# EXPECT extra_time F
+Increases(more_actions,pain) & Increases(more_actions,duration)
 ```
 
-For multiple actions of *ānantarya*, the Bhāṣya describes increased painful
-intensity within the Avīci maturation, not a separate sequence of
-immediately successive births:
-
-```text
-more ānantarya actions
-    → denser, more sensitive Basis
-    → more numerous and intense causes
-    → twofold through fivefold feeling
+```nltk-valuation
+division => division_d
+false_speech => false_speech_d
+divider => divider_d
+community => community_d
+avici => avici_d
+kalpa => kalpa_d
+more_actions => more_actions_d
+pain => pain_d
+duration => duration_d
+FaultIn => {(division_d,false_speech_d)}
+Endowed => {(divider_d,false_speech_d), (community_d,division_d)}
+Matures => {(divider_d,avici_d,kalpa_d)}
+Increases => {(more_actions_d,pain_d)}
 ```
 
 ## 9. Interpretive Note

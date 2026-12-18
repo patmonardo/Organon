@@ -61,37 +61,6 @@ strict unwholesome karma and certain kleśic mental determinations.
 
 ## 4. Grammar
 
-**Threefold unwholesome conduct**
-
-```text
-aśubham kāya-karma
-aśubham vāk-karma
-aśubham manaḥ-karma
-
-yathā-kramam
-duścarita-trayam matam
-```
-
-> Unwholesome bodily, verbal, and mental karma are held to be the threefold bad
-> conduct.
-
-`Ādi` extends bodily karma through the verbal and mental members.
-
-**Three non-karmic mental bad conducts**
-
-```text
-abhidhyā-ādi
-akarma api tu
-manaḥ-duścaritam
-tridhā [bhavati]
-```
-
-> Covetousness and the other two, although not karma, nevertheless constitute
-> threefold mental bad conduct.
-
-The concessive `api` and contrastive `tu` emphasize that classification as bad
-conduct does not entail classification as karma.
-
 The opening *ādi* extends bodily karma to speech and mind. The second *ādi* begins
 a different triad. *Akarma api* concedes membership in bad conduct even where the
 definition of karma is unsatisfied.
@@ -213,63 +182,6 @@ an undesirable result. `Duścarita` is determined through its resultant
 direction, not merely its outward form.
 
 ## 8. Logical Determination
-
-**Overlapping but non-identical extensions**
-
-```text
-some BAD_CONDUCT is KARMA
-some BAD_CONDUCT is KLEŚA
-
-but
-
-KARMA ≠ KLEŚA
-```
-
-Therefore:
-
-```text
-MENTAL_KARMA
-    is properly contained within
-MENTAL_BAD_CONDUCT
-```
-
-**Genetic mediation**
-
-```text
-KLEŚA(K)
-    → provides avenue A
-
-CETANĀ(C)
-    → proceeds through A
-
-KARMA
-    → volitional activity generated through that mediation
-```
-
-Difference is preserved through relation.
-
-**Two false reductions**
-
-```text
-wrong reduction 1
-    kleśa = karma
-
-wrong reduction 2
-    kleśa and karma are externally unrelated
-
-textual determination
-    kleśa mediates the course of cetanā without becoming cetanā
-```
-
-**Conduct begins before completed action**
-
-```text
-mental orientation
-    can already be duścarita
-    before or apart from completed strict karma
-```
-
-The practical field is broader than the field of executed karmic acts.
 
 The verse model follows the distinction from volition. The Bhāṣya also preserves a
 dispute. A Dārṣṭāntika can call coveting mental karma where a Vaibhāṣika

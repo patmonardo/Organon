@@ -38,32 +38,39 @@ passion remains.
 The Bhāṣya expands `sarvam` as giving everything to everyone, from eye to
 marrow, and clarifies that the giver seeks no exceptional advancement.
 
+```text
+# tokens: sarvatra sarvam dadataḥ kāruṇyāt dāna-pūraṇam aṅga-cchede api akopāt tu rāgiṇaḥ kṣānti-śīlayoḥ
+```
+
 ## 4. Grammar
 
-The first half names the condition for completion of giving:
+The two ablatives answer why each perfection is complete. *Dadataḥ* names the
+giver, *rāgiṇaḥ* the person still subject to passion. Carry *pūraṇam* over to the
+final genitive dual.
 
-```text
-sarvatra sarvaṃ dadataḥ kāruṇyāt
-    dāna-pūraṇam [bhavati]
+```nltk-fcfg
+% start S
+# tokens: sarvatra sarvam dadataḥ kāruṇyāt dāna-pūraṇam aṅga-cchede api akopāt tu rāgiṇaḥ kṣānti-śīlayoḥ
+S[SEM=<(?giving & ?pair)>] -> GIVING[SEM=?giving] PAIR[SEM=?pair]
+GIVING[SEM=<(Scope(?giving,?everywhere,?everything) & CompletedThrough(?giving,?compassion))>] -> RANGE[FORM=adverb, SEM=?everywhere] OBJECT[CASE=acc, NUM=sg, SEM=?everything] GIVER[CASE=gen, NUM=sg] GROUND[CASE=abl, NUM=sg, SEM=?compassion] COMPLETION[CASE=nom, NUM=sg, SEM=?giving]
+RANGE[FORM=adverb, SEM=<everywhere>] -> 'sarvatra'
+OBJECT[CASE=acc, NUM=sg, SEM=<everything>] -> 'sarvam'
+GIVER[CASE=gen, NUM=sg] -> 'dadataḥ'
+GROUND[CASE=abl, NUM=sg, SEM=<compassion>] -> 'kāruṇyāt'
+COMPLETION[CASE=nom, NUM=sg, SEM=<giving>] -> 'dāna-pūraṇam'
+PAIR[SEM=<(TestedAt(?passion_present,?injury) & CompletedThrough(?patience,?nonanger) & CompletedThrough(?discipline,?nonanger))>] -> OCCASION[CASE=loc, NUM=sg, SEM=?injury] EVEN[FORM=particle] REASON[CASE=abl, NUM=sg, SEM=?nonanger] TURN[FORM=particle] PERSON[CASE=gen, NUM=sg, SEM=?passion_present] PERFECTIONS[CASE=gen, NUM=dual, SEM=?patience, SECOND=?discipline]
+OCCASION[CASE=loc, NUM=sg, SEM=<injury>] -> 'aṅga-cchede'
+EVEN[FORM=particle] -> 'api'
+REASON[CASE=abl, NUM=sg, SEM=<nonanger>] -> 'akopāt'
+TURN[FORM=particle] -> 'tu'
+PERSON[CASE=gen, NUM=sg, SEM=<passion_present>] -> 'rāgiṇaḥ'
+PERFECTIONS[CASE=gen, NUM=dual, SEM=<patience>, SECOND=<discipline>] -> 'kṣānti-śīlayoḥ'
 ```
 
-> Giving is complete for one who gives everything everywhere from compassion.
-
-The second half sets a concessive test:
-
-```text
-aṅga-cchede api
-    akopāt
-    rāgiṇaḥ
-    kṣānti-śīlayoḥ [pūraṇam bhavati]
+```nltk-dep
+'dāna-pūraṇam' -> 'sarvatra' | 'sarvam' | 'dadataḥ' | 'kāruṇyāt' | 'akopāt'
+'akopāt' -> 'aṅga-cchede' | 'api' | 'tu' | 'rāgiṇaḥ' | 'kṣānti-śīlayoḥ'
 ```
-
-> For one still possessing passion, patience and discipline are complete
-> through the absence of anger even when bodily parts are being cut.
-
-The Bhāṣya confirms the dual: both the perfection of patience and the
-perfection of discipline are complete under this condition. It does not
-separately elaborate their respective functions here.
 
 ## 5. Translation
 
@@ -103,22 +110,47 @@ separately elaborate their respective functions here.
 
 ## 8. Logical Determination
 
-```text
-Giving:
-    gives everything to everyone
-    + compassion as ground
-    + no pursuit of exceptional personal advancement
-    → completion of giving
+Read *rāgiṇaḥ* with the second case. The test for patience is precisely a case
+where anger fails to arise in someone still subject to passion. Requiring prior
+freedom from passion would lose the example.
 
-Patience and discipline:
-    passion not yet abandoned
-    + bodily injury
-    + no anger, even in the slightest
-    → completion of both perfections
+```nltk-sem
+giving : Scope(giving,everywhere,everything) & CompletedThrough(giving,compassion)
+pair : TestedAt(passion_present,injury) & CompletedThrough(patience,nonanger) & CompletedThrough(discipline,nonanger)
 ```
 
-This is the Bhāṣya's stated test. The passage does not give a separate
-criterion for discipline or further describe conduct in response to injury.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Scope(giving,everywhere,everything) & CompletedThrough(giving,compassion)) & (TestedAt(passion_present,injury) & CompletedThrough(patience,nonanger) & CompletedThrough(discipline,nonanger))
+
+# THEORY hard_case
+# EXPECT hard_case T
+HasPassion(practitioner) & Patient(practitioner) & -Angry(practitioner)
+
+# THEORY prior_freedom
+# EXPECT prior_freedom F
+all x.(Patient(x) -> -HasPassion(x))
+```
+
+```nltk-valuation
+giving => giving_d
+everywhere => everywhere_d
+everything => everything_d
+compassion => compassion_d
+passion_present => passion_present_d
+injury => injury_d
+patience => patience_d
+nonanger => nonanger_d
+discipline => discipline_d
+practitioner => practitioner_d
+Scope => {(giving_d,everywhere_d,everything_d)}
+CompletedThrough => {(giving_d,compassion_d), (patience_d,nonanger_d), (discipline_d,nonanger_d)}
+TestedAt => {(passion_present_d,injury_d)}
+HasPassion => {practitioner_d}
+Patient => {practitioner_d}
+Angry => {}
+```
 
 ## 9. Interpretive Note
 

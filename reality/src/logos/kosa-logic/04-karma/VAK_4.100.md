@@ -35,32 +35,42 @@ The witness's preceding `du kvacarito` is damaged; the Bhāṣya's explicit
 `vṛttī` clearly, while its precise force is informed by the prose contrast
 with broken conduct.
 
+```text
+# tokens: bhikṣuḥ dṛk-caritaḥ vṛttī bhinatti anyatra bāliśān śāstṛ-mārga-antara-kṣāntau bhinnaḥ na vivasati asau
+```
+
 ## 4. Grammar
 
-The first clause identifies the agent and recipients:
+*Bhinatti* takes the monk as subject and ordinary persons as object. With
+*bhinnaḥ* the subject changes to the community. The locative names the moment of
+acceptance. The last pronoun refers to the community whose division must end
+before morning.
 
-```text
-bhikṣuḥ dṛk-caritaḥ vṛttī
-    anyatra bāliśān bhinatti
+```nltk-fcfg
+% start S
+# tokens: bhikṣuḥ dṛk-caritaḥ vṛttī bhinatti anyatra bāliśān śāstṛ-mārga-antara-kṣāntau bhinnaḥ na vivasati asau
+S[SEM=<(?divider & ?threshold & ?limit)>] -> DIVIDER[SEM=?divider] THRESHOLD[SEM=?threshold, COMMUNITY=?ref_community] LIMIT[SEM=?limit, COMMUNITY=?ref_community]
+DIVIDER[SEM=<(Requires(?monk,?view_led) & Requires(?monk,?upright) & Divides(?monk,?ordinary,?away))>] -> MONK[CASE=nom, NUM=sg, SEM=?monk] DISPOSITION[CASE=nom, NUM=sg, SEM=?view_led] CONDUCT[CASE=nom, NUM=sg, SEM=?upright] DIVIDES[FORM=finite] ELSEWHERE[FORM=adverb, SEM=?away] PERSONS[CASE=acc, NUM=pl, SEM=?ordinary]
+MONK[CASE=nom, NUM=sg, SEM=<monk>] -> 'bhikṣuḥ'
+DISPOSITION[CASE=nom, NUM=sg, SEM=<view_led>] -> 'dṛk-caritaḥ'
+CONDUCT[CASE=nom, NUM=sg, SEM=<upright>] -> 'vṛttī'
+DIVIDES[FORM=finite] -> 'bhinatti'
+ELSEWHERE[FORM=adverb, SEM=<away>] -> 'anyatra'
+PERSONS[CASE=acc, NUM=pl, SEM=<ordinary>] -> 'bāliśān'
+THRESHOLD[SEM=<(RequiresAcceptance(?community,?new_teacher) & RequiresAcceptance(?community,?new_path))>, COMMUNITY=?community] -> ACCEPTANCE[CASE=loc, NUM=sg, SEM=?new_teacher, SECOND=?new_path] DIVIDED[CASE=nom, NUM=sg, SEM=?community]
+ACCEPTANCE[CASE=loc, NUM=sg, SEM=<new_teacher>, SECOND=<new_path>] -> 'śāstṛ-mārga-antara-kṣāntau'
+DIVIDED[CASE=nom, NUM=sg, SEM=<community>] -> 'bhinnaḥ'
+LIMIT[SEM=<(-StaysDividedOvernight(?community))>, COMMUNITY=?community] -> NEG[FORM=particle] OVERNIGHT[FORM=finite] RESUME[CASE=nom, NUM=sg, SEM=?community]
+NEG[FORM=particle] -> 'na'
+OVERNIGHT[FORM=finite] -> 'vivasati'
+RESUME[CASE=nom, NUM=sg, SEM=<community>] -> 'asau'
 ```
 
-The Bhāṣya specifies that the agent is a monk governed by view rather than
-craving, whose conduct is not broken. It explains `anyatra` as away from
-the Blessed One's presence and `bāliśān` as ordinary persons, while
-excluding noble persons; a reported opinion also excludes ordinary persons
-who have attained `kṣānti`.
-
-The second clause gives the condition for completed division:
-
-```text
-śāstṛ-antara-mārga-antara-kṣāntau
-    [saṃghaḥ] bhinnaḥ
+```nltk-dep
+'bhinatti' -> 'bhikṣuḥ' | 'dṛk-caritaḥ' | 'vṛttī' | 'anyatra' | 'bāliśān' | 'bhinnaḥ' | 'vivasati'
+'bhinnaḥ' -> 'śāstṛ-mārga-antara-kṣāntau'
+'vivasati' -> 'na' | 'asau'
 ```
-
-The Bhāṣya explains the compound through acceptance of both a teacher other
-than the Tathāgata and a path other than the one he taught. The final clause
-states that the divided Saṅgha does not spend the night in that state: it is
-reunited before the night has elapsed.
 
 ## 5. Translation
 
@@ -98,18 +108,48 @@ reunited before the night has elapsed.
 
 ## 8. Logical Determination
 
-```text
-qualified monk
-    + action away from the Blessed One's presence
-    + susceptible recipients
-    + acceptance of another teacher
-    + acceptance of another path
-    → Saṅgha divided
-    → Saṅgha reunited before that night passes
+A proposal and its acceptance are different events. Compare hearers who have only
+heard the proposal with those who have accepted both parts. The last clause limits
+the duration of the division.
+
+```nltk-sem
+divider : Requires(monk,view_led) & Requires(monk,upright) & Divides(monk,ordinary,away)
+threshold : RequiresAcceptance(community,new_teacher) & RequiresAcceptance(community,new_path)
+limit : -StaysDividedOvernight(community)
 ```
 
-The acceptance of both alternatives is the stated completion condition.
-This unit does not itself name *cetanā* or restate the action taxonomy.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Requires(monk,view_led) & Requires(monk,upright) & Divides(monk,ordinary,away)) & (RequiresAcceptance(community,new_teacher) & RequiresAcceptance(community,new_path)) & (-StaysDividedOvernight(community))
+
+# THEORY both_accepted
+# EXPECT both_accepted T
+Accepts(adherents,new_teacher) & Accepts(adherents,new_path)
+
+# THEORY hearing_suffices
+# EXPECT hearing_suffices F
+all x.(Hears(x) -> Accepts(x,new_path))
+```
+
+```nltk-valuation
+monk => monk_d
+view_led => view_led_d
+upright => upright_d
+ordinary => ordinary_d
+away => away_d
+community => community_d
+new_teacher => new_teacher_d
+new_path => new_path_d
+listeners => listeners_d
+adherents => adherents_d
+Requires => {(monk_d,view_led_d), (monk_d,upright_d)}
+Divides => {(monk_d,ordinary_d,away_d)}
+RequiresAcceptance => {(community_d,new_teacher_d), (community_d,new_path_d)}
+StaysDividedOvernight => {}
+Hears => {listeners_d, adherents_d}
+Accepts => {(adherents_d,new_teacher_d), (adherents_d,new_path_d)}
+```
 
 ## 9. Interpretive Note
 

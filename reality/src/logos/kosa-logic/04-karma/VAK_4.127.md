@@ -41,37 +41,44 @@ The Bhāṣya glosses `praṇīta` for two classes, wholesome Dharmas and
 Dharmas without influx. It separately identifies conditioned wholesome
 Dharmas as those to be practiced.
 
+```text
+# tokens: sāvadyāḥ nivṛtāḥ hīnāḥ kliṣṭāḥ dharmāḥ śubhāḥ amalāḥ praṇītāḥ saṃskṛta-śubhāḥ sevyāḥ mokṣaḥ tu anuttaraḥ
+```
+
 ## 4. Grammar
 
-The first clause predicates three alternative descriptions of afflicted
-Dharmas:
+Carry *dharmāḥ* through the plural predicates. The Bhāṣya applies “excellent” to
+two classes. Restrict the gerundive *sevyāḥ* to the conditioned wholesome. At
+*mokṣaḥ* both subject and predicate turn singular.
 
-```text
-kliṣṭā dharmāḥ
-    sāvadyāḥ
-    nivṛtāḥ
-    hīnāḥ [ucyante]
+```nltk-fcfg
+% start S
+# tokens: sāvadyāḥ nivṛtāḥ hīnāḥ kliṣṭāḥ dharmāḥ śubhāḥ amalāḥ praṇītāḥ saṃskṛta-śubhāḥ sevyāḥ mokṣaḥ tu anuttaraḥ
+S[SEM=<(?afflicted & ?excellence & ?practice & ?liberation)>] -> AFFLICTED[SEM=?afflicted] EXCELLENCE[SEM=?excellence] PRACTICE[SEM=?practice] LIBERATION[SEM=?liberation]
+AFFLICTED[SEM=<(Called(?afflicted,?faulty) & Called(?afflicted,?obscured) & Called(?afflicted,?inferior))>] -> FAULTY[CASE=nom, NUM=pl, SEM=?faulty] COVERED[CASE=nom, NUM=pl, SEM=?obscured] LOW[CASE=nom, NUM=pl, SEM=?inferior] SUBJECT[CASE=nom, NUM=pl, SEM=?afflicted] DHARMAS[CASE=nom, NUM=pl]
+FAULTY[CASE=nom, NUM=pl, SEM=<faulty>] -> 'sāvadyāḥ'
+COVERED[CASE=nom, NUM=pl, SEM=<obscured>] -> 'nivṛtāḥ'
+LOW[CASE=nom, NUM=pl, SEM=<inferior>] -> 'hīnāḥ'
+SUBJECT[CASE=nom, NUM=pl, SEM=<afflicted>] -> 'kliṣṭāḥ'
+DHARMAS[CASE=nom, NUM=pl] -> 'dharmāḥ'
+EXCELLENCE[SEM=<(Called(?wholesome,?excellent) & Called(?stainless,?excellent))>] -> GOOD[CASE=nom, NUM=pl, SEM=?wholesome] PURE[CASE=nom, NUM=pl, SEM=?stainless] HIGH[CASE=nom, NUM=pl, SEM=?excellent]
+GOOD[CASE=nom, NUM=pl, SEM=<wholesome>] -> 'śubhāḥ'
+PURE[CASE=nom, NUM=pl, SEM=<stainless>] -> 'amalāḥ'
+HIGH[CASE=nom, NUM=pl, SEM=<excellent>] -> 'praṇītāḥ'
+PRACTICE[SEM=<(Called(?conditioned_good,?to_practice))>] -> RESTRICTED[CASE=nom, NUM=pl, SEM=?conditioned_good] GERUNDIVE[CASE=nom, NUM=pl, SEM=?to_practice]
+RESTRICTED[CASE=nom, NUM=pl, SEM=<conditioned_good>] -> 'saṃskṛta-śubhāḥ'
+GERUNDIVE[CASE=nom, NUM=pl, SEM=<to_practice>] -> 'sevyāḥ'
+LIBERATION[SEM=<(Unsurpassed(?liberation))>] -> SUBJECT[CASE=nom, NUM=sg, SEM=?liberation] TURN[FORM=particle] UNSURPASSED[CASE=nom, NUM=sg]
+SUBJECT[CASE=nom, NUM=sg, SEM=<liberation>] -> 'mokṣaḥ'
+TURN[FORM=particle] -> 'tu'
+UNSURPASSED[CASE=nom, NUM=sg] -> 'anuttaraḥ'
 ```
 
-The verse then predicates `praṇīta` of `śubha` and `amala`. The Bhāṣya
-supplies the corresponding classes for that predication:
-
-```text
-kuśalānāsravāṇāṃ praṇītā iti paryāyaḥ
-```
-
-The practical prescription is:
-
-```text
-saṃskṛta-śubhāḥ
-    sevyāḥ [bhavanti]
-```
-
-The final contrast sets liberation apart from the classes ranked below it:
-
-```text
-mokṣaḥ tu
-    anuttaraḥ [asti]
+```nltk-dep
+'dharmāḥ' -> 'sāvadyāḥ' | 'nivṛtāḥ' | 'hīnāḥ' | 'kliṣṭāḥ' | 'praṇītāḥ' | 'sevyāḥ' | 'anuttaraḥ'
+'praṇītāḥ' -> 'śubhāḥ' | 'amalāḥ'
+'sevyāḥ' -> 'saṃskṛta-śubhāḥ'
+'anuttaraḥ' -> 'mokṣaḥ' | 'tu'
 ```
 
 ## 5. Translation
@@ -119,28 +126,53 @@ mokṣaḥ tu
 
 ## 8. Logical Determination
 
-The passage makes several distinct determinations; they should not be
-collapsed into one ranking:
+Can the unsurpassed be practiced? The Bhāṣya asks what can be cultivated
+repeatedly and yield a fruit. In this model liberation is excellent and
+unconditioned. Try extending the gerundive to everything excellent.
 
-```text
-evaluative designations:
-    afflicted Dharma → faulty, obscured, inferior
-    wholesome or without-influx Dharma → excellent
-    intermediate      → inferred between inferior and excellent
-
-practical relation:
-    conditioned wholesome Dharma → to be practiced
-    unconditioned                 → not a habituated cause for further fruit
-
-limit of the hierarchy:
-    other Dharmas → have something higher
-    liberation    → unsurpassed
+```nltk-sem
+afflicted : Called(afflicted,faulty) & Called(afflicted,obscured) & Called(afflicted,inferior)
+excellence : Called(wholesome,excellent) & Called(stainless,excellent)
+practice : Called(conditioned_good,to_practice)
+liberation : Unsurpassed(liberation)
 ```
 
-Thus:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Called(afflicted,faulty) & Called(afflicted,obscured) & Called(afflicted,inferior)) & (Called(wholesome,excellent) & Called(stainless,excellent)) & (Called(conditioned_good,to_practice)) & (Unsurpassed(liberation))
 
-```text
-cultivable means ≠ unsurpassed end
+# THEORY scope
+# EXPECT scope T
+all x.(Practiced(x) <-> (Conditioned(x) & Wholesome(x)))
+
+# THEORY limit
+# EXPECT limit T
+Unsurpassed(liberation) & Excellent(liberation) & -Conditioned(liberation) & -Practiced(liberation)
+
+# THEORY excellence_suffices
+# EXPECT excellence_suffices F
+all x.(Excellent(x) -> Practiced(x))
+```
+
+```nltk-valuation
+afflicted => afflicted_d
+faulty => faulty_d
+obscured => obscured_d
+inferior => inferior_d
+wholesome => wholesome_d
+excellent => excellent_d
+stainless => stainless_d
+conditioned_good => conditioned_good_d
+to_practice => to_practice_d
+liberation => liberation_d
+cultivation => cultivation_d
+Called => {(afflicted_d,faulty_d), (afflicted_d,obscured_d), (afflicted_d,inferior_d), (wholesome_d,excellent_d), (stainless_d,excellent_d), (conditioned_good_d,to_practice_d)}
+Unsurpassed => {liberation_d}
+Excellent => {liberation_d, cultivation_d}
+Wholesome => {liberation_d, cultivation_d}
+Conditioned => {cultivation_d}
+Practiced => {cultivation_d}
 ```
 
 ## 9. Interpretive Note

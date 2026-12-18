@@ -67,33 +67,6 @@ exclusive painful maturation-feeling directly produced by unwholesome karma.
 
 ## 4. Grammar
 
-**Wholesome karma without `vitarka`**
-
-```text
-kuśalasya avitarkasya karmaṇaḥ
-vedanā vipākaḥ
-caitasikī eva matā
-```
-
-> For wholesome karma without `vitarka`, the feeling that
-> constitutes maturation is held to be exclusively mental.
-
-`Caitasikī` agrees with `vedanā`; `vipākaḥ` states the relation in which that
-feeling is being considered.
-
-**Unwholesome karma**
-
-```text
-aśubhasya [karmaṇaḥ] tu
-[vedanā vipākaḥ]
-kāyikī eva [matā]
-```
-
-> For unwholesome karma, however, the maturation-feeling is exclusively bodily.
-
-The genitive, subject, and predicate are carried forward into the contrasting
-clause.
-
 Both occurrences of *eva* restrict the kind of feeling that ripens. Restore the
 omitted *karmaṇaḥ* with *aśubhasya* and keep *avitarkasya* with the first genitive
 alone.
@@ -195,56 +168,6 @@ principally through feeling. As VAK 4.47 already established, this does not
 make feeling the whole maturation-complex.
 
 ## 8. Logical Determination
-
-**New karmic axis: result-locus**
-
-```text
-VAK 4.46
-    maturation-domain
-
-VAK 4.47
-    feeling-quality
-
-VAK 4.50
-    maturation necessity and time
-
-VAK 4.57
-    locus of maturation-feeling
-```
-
-**Typed causal restrictions**
-
-```text
-WHOLESOME(K)
-    + AVITARKA(K)
-    → MENTAL_FEELING_LOCUS(VIPAKA(K))
-    → not BODILY_FEELING_LOCUS(VIPAKA(K))
-```
-
-```text
-UNWHOLESOME(K)
-    → BODILY_PAIN_LOCUS(VIPAKA(K))
-```
-
-**Shared quality does not erase causal difference**
-
-```text
-bodily pain
-mental distress
-    may both be painful
-
-but
-
-only bodily pain
-    functions here as direct vipāka of unwholesome karma
-```
-
-**Citta-caitta application**
-
-`Caitasikī` marks a feeling belonging to the differentiated mental complex.
-The verse applies the citta-caitta architecture to the locus of karmic result;
-it does not reduce that architecture to a generic Subject called
-“consciousness.”
 
 The first case starts at the intermediate absorption. The exclusion concerns the
 feeling counted as maturation. IV.58 opens a separate question about disturbances

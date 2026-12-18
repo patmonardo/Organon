@@ -34,28 +34,37 @@ the Bhāṣya explicitly counts six causes.
 The Bhāṣya supplies the technical senses. In particular, it distinguishes
 the completion-volition `cetanā` from the intention or resolve `āśaya`.
 
+```text
+# tokens: pṛṣṭham kṣetram adhiṣṭhānam prayogaḥ cetanā āśayaḥ eṣām mṛdu-adhimātratvāt karma-mṛdu-adhimātratā
+```
+
 ## 4. Grammar
 
-The six nominatives are:
+Read *cetanā āśayaḥ* as two items. *Eṣām* collects six factors. Compare the
+ablative ending *-tvāt*, which gives the ground, with the nominative ending *-tā*,
+which names the resulting degree of weight.
 
-```text
-pṛṣṭham | kṣetram | adhiṣṭhānam | prayogaḥ | cetanā | āśayaḥ
+```nltk-fcfg
+% start S
+# tokens: pṛṣṭham kṣetram adhiṣṭhānam prayogaḥ cetanā āśayaḥ eṣām mṛdu-adhimātratvāt karma-mṛdu-adhimātratā
+S[SEM=<(?factors & ?weight)>] -> FACTORS[SEM=?factors] WEIGHT[SEM=?weight]
+FACTORS[SEM=<(Factor(?repetition) & Factor(?field) & Factor(?course) & Factor(?undertaking) & Factor(?volition) & Factor(?resolve))>] -> RENEWAL[CASE=nom, NUM=sg, SEM=?repetition] FIELD[CASE=nom, NUM=sg, SEM=?field] COURSE[CASE=nom, NUM=sg, SEM=?course] EFFORT[CASE=nom, NUM=sg, SEM=?undertaking] COMPLETION[CASE=nom, NUM=sg, SEM=?volition] INTENT[CASE=nom, NUM=sg, SEM=?resolve]
+RENEWAL[CASE=nom, NUM=sg, SEM=<repetition>] -> 'pṛṣṭham'
+FIELD[CASE=nom, NUM=sg, SEM=<field>] -> 'kṣetram'
+COURSE[CASE=nom, NUM=sg, SEM=<course>] -> 'adhiṣṭhānam'
+EFFORT[CASE=nom, NUM=sg, SEM=<undertaking>] -> 'prayogaḥ'
+COMPLETION[CASE=nom, NUM=sg, SEM=<volition>] -> 'cetanā'
+INTENT[CASE=nom, NUM=sg, SEM=<resolve>] -> 'āśayaḥ'
+WEIGHT[SEM=<(DependsOn(?weight,?intensity,?six))>] -> RESUME[CASE=gen, NUM=pl, SEM=?six] GROUND[CASE=abl, NUM=sg, SEM=?intensity] DEGREE[CASE=nom, NUM=sg, SEM=?weight]
+RESUME[CASE=gen, NUM=pl, SEM=<six>] -> 'eṣām'
+GROUND[CASE=abl, NUM=sg, SEM=<intensity>] -> 'mṛdu-adhimātratvāt'
+DEGREE[CASE=nom, NUM=sg, SEM=<weight>] -> 'karma-mṛdu-adhimātratā'
 ```
 
-The compound `cetanāśayaḥ` is resolved as the final two members of that
-sixfold list, not as a single compound factor. The Bhāṣya introduces the
-enumeration as six causes for understanding whether action is heavy or
-light.
-
-The second half expresses correspondence of degree:
-
-```text
-eṣām mṛdu-adhimātratvāt
-    karma mṛdu-adhimātratā
+```nltk-dep
+'cetanā' -> 'pṛṣṭham' | 'kṣetram' | 'adhiṣṭhānam' | 'prayogaḥ' | 'āśayaḥ' | 'karma-mṛdu-adhimātratā'
+'karma-mṛdu-adhimātratā' -> 'eṣām' | 'mṛdu-adhimātratvāt'
 ```
-
-> According to whether these factors are mild or intense, the action is
-> mild or intense.
 
 ## 5. Translation
 
@@ -95,28 +104,53 @@ eṣām mṛdu-adhimātratvāt
 
 ## 8. Logical Determination
 
-```text
-Pṛṣṭha       = follow-up repetition
-Kṣetra       = field
-Adhiṣṭhāna   = action-course
-Prayoga      = bodily/verbal undertaking
-Cetanā       = completion-volition
-Āśaya        = underlying intention or resolve
+The commentary distinguishes the resolve about how to act from the volition that
+completes the course. It allows repetition alone or the field alone to make an act
+heavy. Try making every factor necessary.
+
+```nltk-sem
+factors : Factor(repetition) & Factor(field) & Factor(course) & Factor(undertaking) & Factor(volition) & Factor(resolve)
+weight : DependsOn(weight,intensity,six)
 ```
 
-The Bhāṣya does not describe a simple additive score. It states that:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Factor(repetition) & Factor(field) & Factor(course) & Factor(undertaking) & Factor(volition) & Factor(resolve)) & (DependsOn(weight,intensity,six))
 
-```text
-repetition alone may make an action heavy
-field alone may make an action heavy
-action-course may make it heavy within the same field
-all six intense → extremely heavy action
-all six mild    → extremely mild action
+# THEORY functions
+# EXPECT functions T
+Function(resolve,deciding) & Function(volition,completing)
+
+# THEORY different_grounds
+# EXPECT different_grounds T
+Heavy(repeated) & Intense(repeated,repetition) & Heavy(exceptional) & -Intense(exceptional,repetition)
+
+# THEORY all_required
+# EXPECT all_required F
+all x y.((Heavy(x) & Factor(y)) -> Intense(x,y))
 ```
 
-The example of the same parental field distinguishes killing from taking
-what is not given: field does not erase the action-course, and the action-
-course is not evaluated apart from the field.
+```nltk-valuation
+repetition => repetition_d
+field => field_d
+course => course_d
+undertaking => undertaking_d
+volition => volition_d
+resolve => resolve_d
+weight => weight_d
+intensity => intensity_d
+six => six_d
+completing => completing_d
+deciding => deciding_d
+repeated => repeated_d
+exceptional => exceptional_d
+Factor => {repetition_d, field_d, course_d, undertaking_d, volition_d, resolve_d}
+DependsOn => {(weight_d,intensity_d,six_d)}
+Function => {(volition_d,completing_d), (resolve_d,deciding_d)}
+Heavy => {repeated_d, exceptional_d}
+Intense => {(repeated_d,repetition_d), (exceptional_d,field_d)}
+```
 
 ## 9. Interpretive Note
 

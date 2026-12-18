@@ -54,35 +54,6 @@ determination proceeds. It is narrower than the whole conduct-field.
 
 ## 4. Grammar
 
-**Good conduct through reversal**
-
-```text
-duścaritasya viparyayāt
-sucaritam [bhavati]
-```
-
-> By reversal of bad conduct, there is good conduct.
-
-The ablative gives the relation through which the positive counterpart is
-determined.
-
-**Selection of the ten**
-
-```text
-tat-audārika-saṃgrahāt
-daśa karma-pathāḥ
-yathā-yogam
-śubhāḥ aśubhāḥ ca
-uktāḥ
-```
-
-> Because the principal forms of that conduct are selected, ten wholesome and
-> unwholesome courses of karma are taught as applicable.
-
-The singular compound refers collectively to the wider fields of good and bad
-conduct. `Yathāyogam` distributes wholesome courses from good conduct and
-unwholesome courses from bad conduct.
-
 The first ablative gives the converse. The second gives the principle of
 selection. *Yathāyogam* distributes the ten according to the quality of the
 conduct from which they are drawn.
@@ -198,58 +169,6 @@ mental volition as such
 Exclusion from the ten does not mean ethical irrelevance.
 
 ## 8. Logical Determination
-
-**Nested practical extensions**
-
-```text
-CONDUCT
-    contains
-GOOD_CONDUCT and BAD_CONDUCT
-
-GOOD/BAD_CONDUCT
-    contains more than
-TEN_KARMIC_COURSES
-```
-
-Therefore:
-
-```text
-karmapatha
-    ⊂ conduct
-```
-
-**Selective comprehension**
-
-```text
-complete conduct-field
-    → discriminative selection by audārika criterion
-    → ten principal courses
-```
-
-The abstraction preserves the field from which the selected forms derive
-their Meaning.
-
-**Root and action remain distinct**
-
-```text
-right or false view
-    → root-condition
-    → orientation of volition (*cetanā*)
-    → qualified karma
-```
-
-The ethical qualification of view follows its genetic function.
-
-**Principal form is not the whole causal episode**
-
-```text
-preparation
-principal completed course
-subsequent phase
-```
-
-Only the principal decisive forms are selected here. Later verses differentiate
-these phases more exactly.
 
 Binding someone and killing someone both enter the discussion of bodily bad
 conduct. Only the second figures in the list of ten. Repeat the test with giving

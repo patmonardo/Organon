@@ -41,34 +41,6 @@ nor one beyond training.
 
 ## 4. Grammar
 
-**Beyond-training action**
-
-```text
-aśaikṣasya karmaṇaḥ
-    dharmāḥ śaikṣādikāḥ
-    ekam phalam, trīṇi, dvayam
-```
-
-> For action belonging to one beyond training, result-dharmas beginning with
-> the trainee class are respectively one, three, and two results.
-
-The ordered result classes are trainee, beyond training, and neither. The
-Bhāṣya specifies which result-relations constitute each count.
-
-**Action other than those two statuses**
-
-```text
-śaikṣāśaikṣābhyām anyasya [karmaṇaḥ]
-    śaikṣādyāḥ [dharmāḥ]
-    dve dve pañca phalāni
-```
-
-> For action belonging to neither trainee nor one beyond training, the same
-> ordered result classes have respectively two, two, and five results.
-
-`Tābhyām anyasya` refers to action other than action of the two named
-training-status classes; the Bhāṣya identifies this as neither-status action.
-
 Supply the genitive *aśaikṣasya karmaṇaḥ* from IV.91. The ablative dual *tābhyām*
 then excludes both training statuses from the next source. The two occurrences of
 *dve* occupy separate positions.
@@ -136,34 +108,6 @@ PLUS[FORM=particle] -> 'ca'
   (*adhipati-phala*) — the five result-relations specified by the Bhāṣya.
 
 ## 8. Logical Determination
-
-Let `M`, `C`, `D`, `P`, and `A` name maturation, corresponding,
-disconnection, activity-produced, and dominant results respectively.
-
-**Rows specified in this verse**
-
-The cells list result types available across each action/result-status class.
-An individual action must also satisfy the restrictions established in
-4.87–4.89; the five-type neither/neither cell is not a claim that every such
-action has all five types.
-
-| Action status ↓ / Result status → | Trainee | Beyond training | Neither |
-|---|---|---|---|
-| beyond training | `A` | `C, P, A` | `P, A` |
-| neither | `P, A` | `P, A` | `M, C, D, P, A` |
-
-**Completed 4.91–4.92 matrix**
-
-| Action status ↓ / Result status → | Trainee | Beyond training | Neither |
-|---|---|---|---|
-| trainee | `C, P, A` | `C, P, A` | `D, P, A` |
-| beyond training | `A` | `C, P, A` | `P, A` |
-| neither | `P, A` | `P, A` | `M, C, D, P, A` |
-
-The numerical projection is `3, 3, 3` for trainee action, `1, 3, 2` for
-beyond-training action, and `2, 2, 5` for neither-status action. Result
-membership is directed: reversing action and result status does not preserve
-the set.
 
 The first cell retains only the dominant relation. The last admits all five. Being
 outside the two training statuses can therefore give the largest count.

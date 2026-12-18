@@ -34,22 +34,38 @@ The feminine `ameyā` agrees with `dakṣiṇā`. The Bhāṣya explains the
 immeasurability as pertaining to the offering's result, not to the
 quantity of the thing given.
 
-## 4. Grammar
-
-The dative recipients share one predicate:
-
 ```text
-[mātṛ-pitṛ-glāna-dhārma-kathikebhyaḥ]
-    antyajanmane bodhisattvāya ca
-    dakṣiṇā ameyā [bhavati]
+# tokens: mātṛ-pitṛ-glāna-dhārma-kathikebhyaḥ antya-janmane bodhisattvāya ca ameyā anāryebhyaḥ api dakṣiṇā
 ```
 
-> An offering to mother, father, a sick person, a Dharma speaker, and a
-> Bodhisattva in the final birth is immeasurable.
+## 4. Grammar
 
-The concessive phrase `anāryebhyo 'pi` adds that this result holds even
-when these five recipients are ordinary persons, as the Bhāṣya specifies.
-It does not make the five recipients into one spiritual-status class.
+The plural dative gives four recipients. The two singular datives give one more,
+since *antya-janmane* qualifies *bodhisattvāya*. *Api* extends the judgment to
+ordinary persons in these roles.
+
+```nltk-fcfg
+% start S
+# tokens: mātṛ-pitṛ-glāna-dhārma-kathikebhyaḥ antya-janmane bodhisattvāya ca ameyā anāryebhyaḥ api dakṣiṇā
+S[SEM=<(?list & ?fifth & ?extension)>] -> LIST[SEM=?list] FIFTH[SEM=?fifth] EXTENSION[SEM=?extension]
+LIST[SEM=<(ImmeasurableFor(?mother) & ImmeasurableFor(?father) & ImmeasurableFor(?sick) & ImmeasurableFor(?teacher))>] -> RECIPIENTS[CASE=dat, NUM=pl, SEM=?mother, SECOND=?father, THIRD=?sick, FOURTH=?teacher]
+RECIPIENTS[CASE=dat, NUM=pl, SEM=<mother>, SECOND=<father>, THIRD=<sick>, FOURTH=<teacher>] -> 'mātṛ-pitṛ-glāna-dhārma-kathikebhyaḥ'
+FIFTH[SEM=<(BirthOf(?bodhisattva,?final_birth) & ImmeasurableFor(?bodhisattva))>] -> QUALIFIER[CASE=dat, NUM=sg, SEM=?final_birth] PERSON[CASE=dat, NUM=sg, SEM=?bodhisattva] AND[FORM=particle]
+QUALIFIER[CASE=dat, NUM=sg, SEM=<final_birth>] -> 'antya-janmane'
+PERSON[CASE=dat, NUM=sg, SEM=<bodhisattva>] -> 'bodhisattvāya'
+AND[FORM=particle] -> 'ca'
+EXTENSION[SEM=<(IncludesCase(?offering,?ordinary))>] -> LIMITLESS[CASE=nom, NUM=sg] ORDINARY[CASE=dat, NUM=pl, SEM=?ordinary] EVEN[FORM=particle] OFFERING[CASE=nom, NUM=sg, SEM=?offering]
+LIMITLESS[CASE=nom, NUM=sg] -> 'ameyā'
+ORDINARY[CASE=dat, NUM=pl, SEM=<ordinary>] -> 'anāryebhyaḥ'
+EVEN[FORM=particle] -> 'api'
+OFFERING[CASE=nom, NUM=sg, SEM=<offering>] -> 'dakṣiṇā'
+```
+
+```nltk-dep
+'bodhisattvāya' -> 'antya-janmane' | 'ca'
+'mātṛ-pitṛ-glāna-dhārma-kathikebhyaḥ' -> 'bodhisattvāya' | 'ameyā'
+'ameyā' -> 'anāryebhyaḥ' | 'api' | 'dakṣiṇā'
+```
 
 ## 5. Translation
 
@@ -97,31 +113,48 @@ It does not make the five recipients into one spiritual-status class.
 
 ## 8. Logical Determination
 
-The Bhāṣya's five fields are:
+Where does the Dharma speaker belong among the four distinctions of IV.117? The
+Bhāṣya answers by asking what the speaker gives the hearer. Its answer is the eye
+of discriminative comprehension.
 
-```text
-mother                       → prior relation / beneficence
-father                       → prior relation / beneficence
-sick person                  → suffering and need
-Dharma speaker               → beneficence through instruction
-final-birth Bodhisattva      → final existence before Buddhahood
+```nltk-sem
+list : ImmeasurableFor(mother) & ImmeasurableFor(father) & ImmeasurableFor(sick) & ImmeasurableFor(teacher)
+fifth : BirthOf(bodhisattva,final_birth) & ImmeasurableFor(bodhisattva)
+extension : IncludesCase(offering,ordinary)
 ```
 
-The result claim and the opening comparison are distinct:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ImmeasurableFor(mother) & ImmeasurableFor(father) & ImmeasurableFor(sick) & ImmeasurableFor(teacher)) & (BirthOf(bodhisattva,final_birth) & ImmeasurableFor(bodhisattva)) & (IncludesCase(offering,ordinary))
 
-```text
-gift to one practicing for stream-entry
-    → immeasurable vipāka, in the cited sūtra
+# THEORY teacher_as_benefactor
+# EXPECT teacher_as_benefactor T
+Gives(teacher,discernment) & ClassifiedBy(teacher,beneficence)
 
-gift to a stream-enterer
-    → still greater vipāka, in that comparison
-
-offering to the five listed fields
-    → immeasurable phala, even when the recipients are ordinary persons
+# THEORY quality_alone
+# EXPECT quality_alone F
+ClassifiedBy(teacher,qualities) & -ClassifiedBy(teacher,beneficence)
 ```
 
-The source does not equate `phala` with `vipāka` here; the translation
-preserves each term's local role.
+```nltk-valuation
+mother => mother_d
+father => father_d
+sick => sick_d
+teacher => teacher_d
+bodhisattva => bodhisattva_d
+final_birth => final_birth_d
+offering => offering_d
+ordinary => ordinary_d
+beneficence => beneficence_d
+discernment => discernment_d
+qualities => qualities_d
+ImmeasurableFor => {mother_d, father_d, sick_d, teacher_d, bodhisattva_d}
+BirthOf => {(bodhisattva_d,final_birth_d)}
+IncludesCase => {(offering_d,ordinary_d)}
+ClassifiedBy => {(teacher_d,beneficence_d)}
+Gives => {(teacher_d,discernment_d)}
+```
 
 ## 9. Interpretive Note
 

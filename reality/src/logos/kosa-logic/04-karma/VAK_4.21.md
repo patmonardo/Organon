@@ -92,53 +92,6 @@ occasional avijñapti belonging to the middle person here.
 
 ## 4. Grammar
 
-**The dual subject**
-
-```text
-samāhita [and] āryamārgastha
-tau yuktau vartamānayā [avijñaptyā]
-```
-
-`Tau` and `yuktau` are dual. The Bhāṣya distributes the predication in order:
-
-```text
-one entered into concentration
-    → present meditation-born avijñapti
-
-one entered into the noble Path
-    → present Pure avijñapti
-```
-
-**Actual entry, not mere qualification**
-
-The prose adds `na tu vyutthitau`, “but not when emerged.” Present possession
-requires actual occurrence of the corresponding Consciousness. This completes
-the meaning of `cittānuvartin` from VAK 4.17.
-
-**The conditional middle case**
-
-```text
-madhyasthasya asti cet
-```
-
-> if one in the middle position possesses [avijñapti]
-
-The conditional is doctrinally important. A person established in neither
-system does not necessarily possess avijñapti at all.
-
-**First and later moments**
-
-```text
-ādau madhyayā
-    at first, with the present mode
-
-ūrdhvaṃ dvikālayā
-    afterward, with the two temporal modes
-```
-
-The Bhāṣya identifies the latter as past and present. `Atyāga`,
-non-abandonment, continues to govern this possession.
-
 Distinguish *madhyastha*, a person of neither standing, from *madhyayā*, the present time. The conditional *cet* restricts both times of possession to a person who has acquired the relevant continuity.
 
 ```nltk-fcfg
@@ -237,60 +190,6 @@ avijñapti has arisen, its past-and-present possession continues only so long as
 it has not been abandoned.
 
 ## 8. Logical Determination
-
-**State-dependent present determination**
-
-```text
-meditative Consciousness
-    ↔ present meditation restraint
-
-noble-Path Consciousness
-    ↔ present Pure restraint
-```
-
-The double arrow marks co-presence in the present analysis, not identity of
-Consciousness and restraint.
-
-**System and episode**
-
-```text
-established restraint or non-restraint
-    → continuing practical system
-
-madhyastha
-    → no necessary avijñapti-system
-    → possible occasional avijñapti
-```
-
-One action-trace does not automatically constitute the bearer as established
-in a comprehensive vow or counter-vow.
-
-**Temporal development of the episode**
-
-```text
-first moment
-    occasional avijñapti as present
-
-subsequent moments
-    occasional avijñapti as present and past
-```
-
-Even an episodic determination acquires temporal depth once produced.
-
-**The opposition is not exhaustive**
-
-```text
-not established in restraint
-    does not imply
-established in non-restraint
-
-not established in non-restraint
-    does not imply
-established in restraint
-```
-
-The `madhyastha` blocks conversion of contrary practical systems into a simple
-exhaustive binary.
 
 Keep two middle cases. The second instantiates the possibility left open by the condition. Emergence also removes present possession of the corresponding higher restraint.
 

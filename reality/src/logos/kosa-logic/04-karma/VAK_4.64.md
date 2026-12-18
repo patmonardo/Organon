@@ -60,35 +60,6 @@ outward activity.
 
 ## 4. Grammar
 
-**The three silences**
-
-```text
-aśaikṣam kāya-karma
-aśaikṣam vāk-karma
-aśaikṣam manaḥ
-
-yathā-kramam
-mauna-trayam [bhavati]
-```
-
-> The bodily karma, verbal karma, and Mind of the one beyond training are,
-> respectively, the three silences.
-
-The Bhāṣya restricts `karma` to the bodily and verbal members. Mental silence
-is the restrained Mind itself.
-
-**Threefold purity**
-
-```text
-tridhā śaucam
-sarvam sucarita-trayam [bhavati]
-```
-
-> Threefold purity is the complete threefold good conduct.
-
-The three members are bodily, verbal, and mental good conduct. `Sarvam`
-indicates the whole extension of each.
-
 The qualification *aśaikṣam* governs both the action compound and *manaḥ*. The
 third silence is Mind itself. Start a new equation at *tridhā*.
 
@@ -203,50 +174,6 @@ false constructions of them—especially merely external muteness or ritual
 cleanliness.
 
 ## 8. Logical Determination
-
-**Enumeration and inference**
-
-```text
-Bhāṣya's epistemic direction
-    bodily and verbal action
-        → inference
-        → Consciousness (citta)
-```
-
-The passage identifies Mind itself as the third silence but says Consciousness
-is inferred from bodily and verbal action. It does not state a direct causal
-sequence from restrained Mind to those actions.
-
-**No artificial symmetry**
-
-```text
-body     → karma / avijñapti / abstention
-speech   → karma / avijñapti / abstention
-Mind     → Mind itself restrained
-```
-
-The triplicity does not license repetition of one mechanism at every level.
-
-**Silence as determinate negation**
-
-```text
-abstract silence
-    = lack of outward occurrence
-
-true mauna
-    = perfected activity
-      after cessation of kleśa-jalpa
-```
-
-**Purity generated through removal**
-
-```text
-bad-conduct stain
-    → removed by good conduct
-    → purity
-```
-
-Purity is determined through its genetic relation to the contrary it removes.
 
 Try completing the series bodily action, verbal action, mental action. The
 commentary explicitly blocks that completion. Mind and mental karma occupy

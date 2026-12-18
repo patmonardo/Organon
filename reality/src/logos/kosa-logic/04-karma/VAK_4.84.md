@@ -52,49 +52,6 @@ VAK 4.83 are not included in this numeral.
 
 ## 4. Grammar
 
-**Acquisition without manifestation**
-
-```text
-ārūpye asaṃjñi-sattveṣu
-    sapta
-    lābhataḥ [vidyante]
-```
-
-> In the Formless Realm and among non-percipient beings, the seven exist by
-> acquisition.
-
-The locatives delimit two cases in which the seven belong to a continuum but
-do not become presently manifest. The ellipsed verb is supplied from the
-ongoing distribution inquiry.
-
-**The residual field**
-
-```text
-śeṣite [dhātau gatau vā]
-    sapta
-    saṃmukhībhāvataḥ ca api [vidyante]
-```
-
-> In the remaining realm or destiny, the seven also exist by present
-> manifestation.
-
-`Śeṣite` is not a name for one further place. It is a residual-scope operator:
-after the two acquisition-only cases have been removed, it ranges over the
-remaining realms and destinies.
-
-**The exception within the residual field**
-
-```text
-hitvā
-    sa-narakān
-    kurūn
-```
-
-> Excepting hell beings and the Kurus.
-
-The absolutive restricts present manifestation, not acquisition as such. The
-Bhāṣya identifies the Kurus as the inhabitants of Uttarakuru.
-
 The seven resume wholesome bodily and verbal courses. *Ca api* adds manifestation
 to endowment. Apply *hitvā* to the remainder before distributing the added mode.
 
@@ -214,63 +171,6 @@ the claim that mere absence of a corresponding violation is itself a presently
 manifest wholesome Course of Action.
 
 ## 8. Logical Determination
-
-**Four questions must remain distinct**
-
-```text
-1. Which Course-of-Action type is under discussion?
-   the seven wholesome bodily and verbal Courses of Action
-
-2. Does the Course of Action belong to the continuum?
-   acquisition / endowment
-
-3. Is the Course of Action presently operative?
-   present manifestation
-
-4. Is its operation included in formal restraint?
-   restraint-included / restraint-independent
-```
-
-Collapsing any two of these produces a false distribution.
-
-**Distribution table**
-
-| Location or class | Endowment | Present manifestation | Relation to restraint |
-|---|---:|---:|---|
-| qualified noble beings in the Formless Realm | yes | no | without-Influx restraint |
-| non-percipient beings | yes | no | Dhyāna restraint |
-| hell beings | not denied by this line | no | not classified here |
-| inhabitants of Uttarakuru | not denied by this line | no | not classified here |
-| animals and pretas where manifested | yes | yes | restraint-independent |
-| Form Realm where manifested | yes | yes | restraint-included |
-| other remaining cases | yes | yes | either mode is possible |
-
-The cautious wording in the exception rows matters: `hitvā` restricts the
-claim of present manifestation. It does not by itself settle every possible
-endowment relation.
-
-**Non-equivalences**
-
-```text
-endowed                         ≠ presently manifest
-wholesome abstention            ≠ formal restraint in every case
-absence of present violation    ≠ present wholesome Course of Action
-realm membership                ≠ one uniform mode of ethical presence
-```
-
-**Modal partition**
-
-```text
-seven wholesome bodily-verbal Courses of Action
-├── endowment without manifestation
-│   ├── noble continuum in the Formless Realm: without-Influx restraint
-│   └── non-percipient continuum: Dhyāna restraint
-├── hell and Uttarakuru: manifestation excluded here
-└── endowment plus possible manifestation
-    ├── animals and pretas: outside formal restraint
-    ├── Form Realm: within formal restraint
-    └── other remaining cases: either relation to restraint
-```
 
 The Bhāṣya grounds endowment differently in the two opening cases. In the formless
 case it speaks specifically of noble beings and past and future restraint.

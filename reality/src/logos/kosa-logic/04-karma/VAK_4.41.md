@@ -93,35 +93,6 @@ different sustaining relation.
 
 ## 4. Grammar
 
-**Loss of non-restraint**
-
-```text
-asaṃvaraḥ
-saṃvara-āpti-mṛtyu-dvi-vyañjana-udayaiḥ
-[tyajyate]
-```
-
-> Non-restraint is relinquished through acquisition of restraint, death, or
-> the arising of both sexual characteristics.
-
-The verb “is relinquished” is carried forward from the abandonment discussion.
-The instrumental plural compound contains three causes.
-
-**Loss of intermediate avijñapti**
-
-```text
-madhyamā [avijñaptiḥ] tu
-vega-ādāna-kriyā-artha-āyus-mūla-cchedaiḥ
-[tyajyate]
-```
-
-> Intermediate avijñapti, however, is relinquished through severance of its
-> force, undertaking, activity, sustaining work, lifespan, or root.
-
-`Cheda` distributes across the compound, although `ādāna` is expressed in the
-prose as relinquishment of the undertaking. The understood feminine
-`avijñaptiḥ` explains `madhyamā`.
-
 The two instrumental plurals distribute causes of relinquishment to two subjects. The feminine *madhyamā* resumes the remaining avijñapti of 4.37. Read severance across all six terms.
 
 ```nltk-fcfg
@@ -285,74 +256,6 @@ roots terminates wholesome intermediate avijñapti by destroying its causal
 basis.
 
 ## 8. Logical Determination
-
-**Two cessation logics**
-
-```text
-comprehensive non-restraint
-    → terminated by stronger comprehensive contrary
-    or loss/disruption of support
-
-intermediate avijñapti
-    → terminated by severance
-    of its project-specific dependency
-```
-
-The distinction follows the different modes of persistence established in
-VAK 4.37.
-
-**Action stopped versus form removed**
-
-```text
-no current harmful action
-    does not entail
-no standing non-restraint
-```
-
-This prevents visible inactivity from being mistaken for ethical conversion.
-
-**Six dependencies**
-
-| Dependency | Loss condition |
-|---|---|
-| Projected force | exhaustion of momentum |
-| Undertaking | explicit relinquishment |
-| Activity | discontinuation of performance |
-| Realized Idea | destruction of its enduring `vastu` |
-| Life | death of bearer |
-| Wholesome root | severance of causal support |
-
-**The Idea's objective continuation**
-
-The `artha` cases add a distinctive structure:
-
-```text
-initiating act ceases
-    but its Idea continues objectively in the constructed `vastu`
-    → associated avijñapti continues
-
-realizing `vastu` destroyed
-    → associated continuation ceases
-```
-
-Persistence may therefore be mediated through an Idea that has achieved an
-enduring practical actuality, not only through an internal intention or
-repeated bodily motion.
-
-**The reacquisition question remains open**
-
-The final `vijñapti` sentence presses a condition on reacquisition:
-
-```text
-temporary contrary ends
-    does not by itself regenerate prior non-restraint
-
-vijñapti
-    is named as a condition of acquisition
-```
-
-The heated-iron analogy appears to press the other way. The witness leaves
-their speaker alignment uncertain.
 
 The Bhāṣya distinguishes laying down a pledge, stopping the practice, and loss of a sustaining thing such as a park. Each second argument of EndsWith names what ceases.
 

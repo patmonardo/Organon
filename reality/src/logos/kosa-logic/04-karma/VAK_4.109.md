@@ -41,30 +41,39 @@ that the Teacher is actually present face-to-face. The working witness has
 `śeṣa ākṣipate` in the verse; the translation reads `śeṣam` as the object
 of `ākṣipate`. The prose likewise prints `śeṣa ākṣipati`.
 
+```text
+# tokens: jambū-dvīpe pumān eva saṃmukham buddha-cetanaḥ cintā-mayam kalpa-śate śeṣam ākṣipate hi tat
+```
+
 ## 4. Grammar
 
-The locative and emphatic particle state the restricted place and embodiment:
+Read *saṃmukham* as the Teacher’s presence. *Buddha-cetanaḥ* gives the Support of
+volition. The accusative *cintā-mayam* qualifies the action resumed by *tat*. The
+span applies to the remainder.
 
-```text
-jambū-dvīpe
-    pumān eva
-    [bodhisattvaḥ tat karma ākṣipate]
+```nltk-fcfg
+% start S
+# tokens: jambū-dvīpe pumān eva saṃmukham buddha-cetanaḥ cintā-mayam kalpa-śate śeṣam ākṣipate hi tat
+S[SEM=<(?setting & ?projection)>] -> SETTING[SEM=?setting, MARK_ACTION=?ref_mark_action] PROJECTION[SEM=?projection, MARK_ACTION=?ref_mark_action]
+SETTING[SEM=<(Place(?mark_action,?jambudvipa) & Agent(?mark_action,?male) & Presence(?mark_action,?face_to_face) & Support(volition,?buddha))>, MARK_ACTION=?mark_action] -> PLACE[CASE=loc, NUM=sg, SEM=?jambudvipa] PERSON[CASE=nom, NUM=sg, SEM=?male] ONLY[FORM=particle] PRESENCE[CASE=acc, NUM=sg, SEM=?face_to_face] SUPPORT[CASE=nom, NUM=sg, SEM=?buddha]
+PLACE[CASE=loc, NUM=sg, SEM=<jambudvipa>] -> 'jambū-dvīpe'
+PERSON[CASE=nom, NUM=sg, SEM=<male>] -> 'pumān'
+ONLY[FORM=particle] -> 'eva'
+PRESENCE[CASE=acc, NUM=sg, SEM=<face_to_face>] -> 'saṃmukham'
+SUPPORT[CASE=nom, NUM=sg, SEM=<buddha>] -> 'buddha-cetanaḥ'
+PROJECTION[SEM=<(FormedBy(?mark_action,?reflection) & Kalpas(?remainder,?hundred))>, MARK_ACTION=?mark_action] -> FORMATION[CASE=acc, NUM=sg, SEM=?reflection] SPAN[CASE=loc, NUM=sg, SEM=?hundred] REMAINDER[CASE=acc, NUM=sg, SEM=?remainder] PROJECTS[FORM=finite] FOR[FORM=particle] RESUME[CASE=acc, NUM=sg, SEM=?mark_action]
+FORMATION[CASE=acc, NUM=sg, SEM=<reflection>] -> 'cintā-mayam'
+SPAN[CASE=loc, NUM=sg, SEM=<hundred>] -> 'kalpa-śate'
+REMAINDER[CASE=acc, NUM=sg, SEM=<remainder>] -> 'śeṣam'
+PROJECTS[FORM=finite] -> 'ākṣipate'
+FOR[FORM=particle] -> 'hi'
+RESUME[CASE=acc, NUM=sg, SEM=<mark_action>] -> 'tat'
 ```
 
-> Only in Jambūdvīpa, as a man, [does the bodhisattva project that karma].
-
-The phrase `saṃmukhaṃ buddhacetanaḥ` is compressed. The Bhāṣya expands it
-as the Teacher being present and volition having a Buddha as its Support:
-
-```text
-saṃmukhībhūte śāstari
-    buddhālambanayaiva cetanayā
+```nltk-dep
+'buddha-cetanaḥ' -> 'jambū-dvīpe' | 'pumān' | 'eva' | 'saṃmukham' | 'ākṣipate'
+'ākṣipate' -> 'cintā-mayam' | 'kalpa-śate' | 'śeṣam' | 'hi' | 'tat'
 ```
-
-`Cintāmayaṃ` qualifies the karma being projected; `śeṣam` names its remainder,
-and `kalpaśate` gives the period over which that remainder is projected.
-The Bhāṣya distinguishes this karma from both hearing-formed and
-meditation-formed action.
 
 ## 5. Translation
 
@@ -105,23 +114,50 @@ meditation-formed action.
 
 ## 8. Logical Determination
 
-```text
-Mark-maturing karma:
-    locus = Jambūdvīpa
-    embodiment = male, as stated by the source
-    condition = Teacher present face-to-face
-    volition's Support = Buddha
-    mode = formed through reflection
-    standard projection = remainder over one hundred kalpas
+The commentary assigns the action to reflection among the three sources of wisdom.
+It also qualifies the general duration with Śākyamuni’s exceptional vigor. Keep
+that exception visible.
 
-Śākyamuni's case:
-    exceptionally ardent vigor
-    → nine kalpas removed
-    → projection completed in ninety-one kalpas
+```nltk-sem
+setting : Place(mark_action,jambudvipa) & Agent(mark_action,male) & Presence(mark_action,face_to_face) & Support(volition,buddha)
+projection : FormedBy(mark_action,reflection) & Kalpas(remainder,hundred)
 ```
 
-The source's later mention of four faults and two qualities is attributed to
-earlier teachers; their identities are not supplied in this passage.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Place(mark_action,jambudvipa) & Agent(mark_action,male) & Presence(mark_action,face_to_face) & Support(volition,buddha)) & (FormedBy(mark_action,reflection) & Kalpas(remainder,hundred))
+
+# THEORY source
+# EXPECT source T
+FormedBy(mark_action,reflection) & -FormedBy(mark_action,hearing) & -FormedBy(mark_action,cultivation)
+
+# THEORY unvarying_span
+# EXPECT unvarying_span F
+all x y.(Kalpas(x,y) -> (y = hundred))
+```
+
+```nltk-valuation
+mark_action => mark_action_d
+jambudvipa => jambudvipa_d
+male => male_d
+face_to_face => face_to_face_d
+volition => volition_d
+buddha => buddha_d
+reflection => reflection_d
+remainder => remainder_d
+hundred => hundred_d
+sakyamuni => sakyamuni_d
+ninety_one => ninety_one_d
+hearing => hearing_d
+cultivation => cultivation_d
+Place => {(mark_action_d,jambudvipa_d)}
+Agent => {(mark_action_d,male_d)}
+Presence => {(mark_action_d,face_to_face_d)}
+Support => {(volition_d,buddha_d)}
+FormedBy => {(mark_action_d,reflection_d)}
+Kalpas => {(remainder_d,hundred_d), (sakyamuni_d,ninety_one_d)}
+```
 
 ## 9. Interpretive Note
 

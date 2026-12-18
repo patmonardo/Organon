@@ -39,31 +39,44 @@ The Bhāṣya specifies the two modes as `vijñapti` and `avijñapti`.
 It extends the object of abstention beyond misconduct by nature to
 conduct prohibited for one who has undertaken the training.
 
+```text
+# tokens: dauḥśīlyam aśubham rūpam śīlam tad-viratiḥ dvidhā pratikṣiptāt ca buddhena viśuddham tu caturguṇam
+```
+
 ## 4. Grammar
 
-The first line defines misconduct and discipline:
+Resolve *tad* from the first equation. *Dvidhā* counts the modes of abstention.
+The ablative *pratikṣiptāt* adds an object of abstention and *buddhena* names who
+prohibited it. Save the final four qualities for IV.123.
 
-```text
-dauḥśīlyam = aśubhaṃ rūpam
-śīlam = tad-viratiḥ
+```nltk-fcfg
+% start S
+# tokens: dauḥśīlyam aśubham rūpam śīlam tad-viratiḥ dvidhā pratikṣiptāt ca buddhena viśuddham tu caturguṇam
+S[SEM=<(?misconduct & ?modes & ?prohibition & ?purity)>] -> MISCONDUCT[SEM=?misconduct, MISCONDUCT=?ref_misconduct] MODES[SEM=?modes, MISCONDUCT=?ref_misconduct, DISCIPLINE=?ref_discipline] PROHIBITION[SEM=?prohibition, DISCIPLINE=?ref_discipline] PURITY[SEM=?purity]
+MISCONDUCT[SEM=<(Class(?misconduct,?unwholesome,?form))>, MISCONDUCT=?misconduct] -> SUBJECT[CASE=nom, NUM=sg, SEM=?misconduct] QUALITY[CASE=nom, NUM=sg, SEM=?unwholesome] FORMTERM[CASE=nom, NUM=sg, SEM=?form]
+SUBJECT[CASE=nom, NUM=sg, SEM=<misconduct>] -> 'dauḥśīlyam'
+QUALITY[CASE=nom, NUM=sg, SEM=<unwholesome>] -> 'aśubham'
+FORMTERM[CASE=nom, NUM=sg, SEM=<form>] -> 'rūpam'
+MODES[SEM=<(RefrainsFrom(?discipline,?misconduct) & Mode(?discipline,?disclosure) & Mode(?discipline,?continuity))>, MISCONDUCT=?misconduct, DISCIPLINE=?discipline] -> DISCIPLINE[CASE=nom, NUM=sg, SEM=?discipline] ABSTENTION[CASE=nom, NUM=sg, SEM=?misconduct] TWO[FORM=adverb, SEM=?disclosure, SECOND=?continuity]
+DISCIPLINE[CASE=nom, NUM=sg, SEM=<discipline>] -> 'śīlam'
+ABSTENTION[CASE=nom, NUM=sg, SEM=<misconduct>] -> 'tad-viratiḥ'
+TWO[FORM=adverb, SEM=<disclosure>, SECOND=<continuity>] -> 'dvidhā'
+PROHIBITION[SEM=<(RefrainsFrom(?discipline,?prohibited) & ProhibitedBy(?prohibited,?buddha))>, DISCIPLINE=?discipline] -> PROHIBITED[CASE=abl, NUM=sg, SEM=?prohibited] ALSO[FORM=particle] AGENT[CASE=ins, NUM=sg, SEM=?buddha]
+PROHIBITED[CASE=abl, NUM=sg, SEM=<prohibited>] -> 'pratikṣiptāt'
+ALSO[FORM=particle] -> 'ca'
+AGENT[CASE=ins, NUM=sg, SEM=<buddha>] -> 'buddhena'
+PURITY[SEM=<(Qualities(?purified,?four))>] -> PURE[CASE=nom, NUM=sg, SEM=?purified] TURN[FORM=particle] FOUR[CASE=nom, NUM=sg, SEM=?four]
+PURE[CASE=nom, NUM=sg, SEM=<purified>] -> 'viśuddham'
+TURN[FORM=particle] -> 'tu'
+FOUR[CASE=nom, NUM=sg, SEM=<four>] -> 'caturguṇam'
 ```
 
-> Misconduct is unwholesome Form; discipline is abstention from it.
-
-The abstention is twofold:
-
-```text
-viratiḥ
-    dvidhā = vijñapti + avijñapti
+```nltk-dep
+'rūpam' -> 'dauḥśīlyam' | 'aśubham' | 'tad-viratiḥ' | 'pratikṣiptāt' | 'caturguṇam'
+'tad-viratiḥ' -> 'śīlam' | 'dvidhā'
+'pratikṣiptāt' -> 'ca' | 'buddhena'
+'caturguṇam' -> 'viśuddham' | 'tu'
 ```
-
-The second line extends discipline to abstention from what the Buddha
-prohibited. This is a different distinction from the two modes: the
-twofold division concerns how abstention is classified, while the
-prohibition determines another object of abstention.
-
-`Viśuddhaṃ tu caturguṇam` introduces purified discipline, whose four
-qualities the Bhāṣya supplies by quoting the first half of 4.123.
 
 ## 5. Translation
 
@@ -107,29 +120,53 @@ qualities the Bhāṣya supplies by quoting the first half of 4.123.
 
 ## 8. Logical Determination
 
-The Bhāṣya distinguishes object from mode:
+Eating at an improper time supplies the example. The undertaking of training
+matters for the classification. The disclosure is how one refrains. The
+non-disclosing continuity is the abstention itself.
 
-```text
-Objects of abstention:
-    misconduct by nature
-    conduct prohibited within an undertaken training
-
-Modes of abstention:
-    vijñapti
-    avijñapti
+```nltk-sem
+misconduct : Class(misconduct,unwholesome,form)
+modes : RefrainsFrom(discipline,misconduct) & Mode(discipline,disclosure) & Mode(discipline,continuity)
+prohibition : RefrainsFrom(discipline,prohibited) & ProhibitedBy(prohibited,buddha)
+purity : Qualities(purified,four)
 ```
 
-The four qualities of purified discipline, supplied through 4.123a, are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Class(misconduct,unwholesome,form)) & (RefrainsFrom(discipline,misconduct) & Mode(discipline,disclosure) & Mode(discipline,continuity)) & (RefrainsFrom(discipline,prohibited) & ProhibitedBy(prohibited,buddha)) & (Qualities(purified,four))
 
-```text
-not harmed by misconduct
-not harmed by its causes, such as greed and other afflictions
-resting on the counteragent, through establishments of mindfulness
-resting on peace and directed toward nirvāṇa, not a particular rebirth
+# THEORY training
+# EXPECT training T
+Prohibited(untimely_meal) & Breach(trainee,untimely_meal)
+
+# THEORY intrinsic
+# EXPECT intrinsic F
+all x.(Prohibited(x) -> IntrinsicallyWrong(x))
 ```
 
-These four qualities are not the same classification as the four kinds
-of discipline listed by other teachers later in the Bhāṣya.
+```nltk-valuation
+misconduct => misconduct_d
+unwholesome => unwholesome_d
+form => form_d
+discipline => discipline_d
+disclosure => disclosure_d
+continuity => continuity_d
+prohibited => prohibited_d
+buddha => buddha_d
+purified => purified_d
+four => four_d
+untimely_meal => untimely_meal_d
+trainee => trainee_d
+Class => {(misconduct_d,unwholesome_d,form_d)}
+RefrainsFrom => {(discipline_d,misconduct_d), (discipline_d,prohibited_d)}
+Mode => {(discipline_d,disclosure_d), (discipline_d,continuity_d)}
+ProhibitedBy => {(prohibited_d,buddha_d)}
+Qualities => {(purified_d,four_d)}
+Prohibited => {untimely_meal_d}
+Breach => {(trainee_d,untimely_meal_d)}
+IntrinsicallyWrong => {}
+```
 
 ## 9. Interpretive Note
 

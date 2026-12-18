@@ -73,8 +73,6 @@ The verse contests the need for the second in order to explain the first.
 
 ## 4. Grammar
 
-The first two clauses use the optative `syāt` with `ahetoḥ` and `hetuḥ ... vināśakaḥ`. The second line gives the nominal predicate `dvigrāhyam` and its qualification `na ca aṇau tad`. The final clause is a nominal identification: `vāk-vijñaptiḥ` is `vāk-dhvaniḥ`.
-
 Keep the three optatives in the objections apart from the closing nominal clause. The two faculties are supplied from the discussion of configuration. The final *tu* shifts to speech.
 
 ```nltk-fcfg
@@ -172,8 +170,6 @@ in a real arrangement; what is denied is an additional independent entity over
 and above the arranged plurality.
 
 ## 8. Logical Determination
-
-The verse moves from its two clauses about cause and destruction, to a predication about configuration, and closes by identifying verbal manifestation with vocal sound.
 
 Both schools can speak of configuration. The disagreement concerns its separate reality. The Sautrāntika account distinguishes a planning volition from the volition that moves the body.
 

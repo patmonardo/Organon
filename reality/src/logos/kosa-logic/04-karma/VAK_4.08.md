@@ -53,8 +53,6 @@ spelling open.
 
 ## 4. Grammar
 
-The first pāda places the understood subject in the locative `kāme`; `yataḥ` introduces the causal clause `samutthānam asat`. The second pāda contains two nominal predications: `mokṣaḥ paramārthaśubhaḥ`, and the factors `mūla`, `hrī`, and `apatrapā` qualified by `svataḥ`.
-
 Supply manifestation with the feminine *nivṛtā*. The causal clause explains the denial in the Desire Realm. A new subject, liberation, begins the account of the wholesome.
 
 ```nltk-fcfg
@@ -125,14 +123,6 @@ GROUP[CASE=nom, NUM=pl, SEM=<roots>, SECOND=<shame>, THIRD=<concern>] -> 'mūla-
 | `apatrāpya` | moral circumspection | wholesome intrinsically |
 
 ## 8. Logical Determination
-
-Manifestation requires an originating Consciousness with *vitarka* and
-*vicāra* that belongs to the class abandoned through cultivation. The first
-requirement excludes manifestation above Brahmaloka in the account being
-explained; the second excludes the obscured-indeterminate case in the desire
-realm. Ethical wholesomeness, however, has four distinct grounds;
-this verse determines liberation as wholesome ultimately and the three roots,
-*hrī*, and *apatrāpya* as wholesome by their own nature.
 
 The Bhāṣya allows obscured manifestation in Brahmaloka on the stated account. The precise gesture attributed to Mahābrahmā remains uncertain.
 

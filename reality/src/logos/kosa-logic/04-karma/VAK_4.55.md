@@ -64,37 +64,6 @@ fixity.
 
 ## 4. Grammar
 
-**Exceptional field or intention**
-
-```text
-karma
-kṣetra-viśeṣataḥ vā
-āśaya-viśeṣataḥ vā
-dṛṣṭa-dharma-phalam [bhavati]
-```
-
-> Karma may bear fruit in the present life because of an exceptional field or
-> exceptional intention.
-
-The compact compound is distributed into two alternative ablative grounds by
-the Bhāṣya.
-
-**Complete detachment**
-
-```text
-yat [karma]
-vipāke niyatam
-tat-bhūmi-atyanta-vairāgyāt
-dṛṣṭa-dharma-phalam [bhavati]
-```
-
-> Karma fixed with respect to maturation may bear fruit in the present life
-> through complete detachment from its corresponding level.
-
-`Vipāke` specifies the respect in which karma is fixed. The prose excludes
-karma already fixed to another temporal stage and karma whose maturation is
-indeterminate.
-
 Distinguish the two ablatives of cause. The final relative specifies the kind of
 karma affected by complete detachment. *Vipāke* fixes the respect in which it is
 determinate.
@@ -193,52 +162,6 @@ aniyata karma
 Closure does not force actuality where actuality was never necessary.
 
 ## 8. Logical Determination
-
-**Three routes to a present-life result**
-
-```text
-EXCEPTIONAL_FIELD(K)       → PRESENT_LIFE_RESULT(K)
-EXCEPTIONAL_INTENTION(K)   → PRESENT_LIFE_RESULT(K)
-```
-
-For field closure:
-
-```text
-VIPAKA_FIXED(K)
-    + TEMPORAL_STAGE_UNFIXED(K)
-    + COMPLETELY_DETACHED(agent, FIELD(K))
-    → PRESENT_LIFE_RESULT(K)
-```
-
-**Indeterminate karma follows another rule**
-
-```text
-VIPAKA_UNFIXED(K)
-    + FIELD_PERMANENTLY_CLOSED(K)
-    → MATURATION_MAY_NOT_OCCUR(K)
-```
-
-**Three independent variables**
-
-| Variable | Values |
-|---|---|
-| Maturation necessity | fixed / unfixed |
-| Temporal stage | fixed / unfixed |
-| Future field | open / permanently closed |
-
-The outcome depends on their combination, not on “detachment” alone.
-
-**Scope of the detachment rule**
-
-```text
-complete detachment
-    changes the outcome of the karma under discussion
-    according to its maturation and temporal fixity
-```
-
-This passage does not state that detachment prevents the production of future
-karma; it specifies the result of detachment for karma already classified by
-its modal status.
 
 Hold the level and complete detachment fixed. Compare two actions with open
 timing. Only one is assured of maturation. The commentary says the other fails to

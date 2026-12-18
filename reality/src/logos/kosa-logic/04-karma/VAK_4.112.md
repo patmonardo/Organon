@@ -39,36 +39,42 @@ The Bhāṣya glosses `dhī` as `prajñā` and pairs it with `dhyāna`.
 The study translation renders `prajñā` as **discriminative comprehension**;
 the Organon's **Science of Principles** is a further project determination.
 
+```text
+# tokens: tiṣya-stotreṇa vīryasya dhī-samādhyoḥ anantaram puṇyam kriyā atha tad-vastu trayam karma-pathāḥ yathā
+```
+
 ## 4. Grammar
 
-The opening line names the completion of vigor through praise and the
-completion of concentration and the discriminative comprehension before awakening:
+Supply “completion” twice from IV.111. The instrumental answers how vigor was
+completed. The genitive dual names two more perfections and *anantaram* gives
+their time. At *puṇyam* begin a new question. The comparison *yathā* takes us back
+to IV.78.
 
-```text
-tiṣya-stotreṇa vīryasya [paripūriḥ]
-dhī-samādhyoḥ anantaram [paripūriḥ]
+```nltk-fcfg
+% start S
+# tokens: tiṣya-stotreṇa vīryasya dhī-samādhyoḥ anantaram puṇyam kriyā atha tad-vastu trayam karma-pathāḥ yathā
+S[SEM=<(?vigor & ?pair & ?triad)>] -> VIGOR[SEM=?vigor] PAIR[SEM=?pair] TRIAD[SEM=?triad]
+VIGOR[SEM=<(CompletedThrough(?vigor,?praise))>] -> MEANS[CASE=ins, NUM=sg, SEM=?praise] PERFECTION[CASE=gen, NUM=sg, SEM=?vigor]
+MEANS[CASE=ins, NUM=sg, SEM=<praise>] -> 'tiṣya-stotreṇa'
+PERFECTION[CASE=gen, NUM=sg, SEM=<vigor>] -> 'vīryasya'
+PAIR[SEM=<(CompletedAt(?comprehension,?before_awakening) & CompletedAt(?concentration,?before_awakening))>] -> PERFECTIONS[CASE=gen, NUM=dual, SEM=?comprehension, SECOND=?concentration] WHEN[FORM=adverb, SEM=?before_awakening]
+PERFECTIONS[CASE=gen, NUM=dual, SEM=<comprehension>, SECOND=<concentration>] -> 'dhī-samādhyoḥ'
+WHEN[FORM=adverb, SEM=<before_awakening>] -> 'anantaram'
+TRIAD[SEM=<(Role(?triad,?merit) & Role(?triad,?activity) & Role(?triad,?basis) & ComparedWith(?triad,?courses))>] -> MERIT[CASE=nom, NUM=sg, SEM=?merit] ACTIVITY[CASE=nom, NUM=sg, SEM=?activity] TURN[FORM=particle] BASIS[CASE=nom, NUM=sg, SEM=?basis] THREE[CASE=nom, NUM=sg, SEM=?triad] COURSES[CASE=nom, NUM=pl, SEM=?courses] AS[FORM=adverb]
+MERIT[CASE=nom, NUM=sg, SEM=<merit>] -> 'puṇyam'
+ACTIVITY[CASE=nom, NUM=sg, SEM=<activity>] -> 'kriyā'
+TURN[FORM=particle] -> 'atha'
+BASIS[CASE=nom, NUM=sg, SEM=<basis>] -> 'tad-vastu'
+THREE[CASE=nom, NUM=sg, SEM=<triad>] -> 'trayam'
+COURSES[CASE=nom, NUM=pl, SEM=<courses>] -> 'karma-pathāḥ'
+AS[FORM=adverb] -> 'yathā'
 ```
 
-The prose prevents `anantaram` from being read as immediately after the
-Tiṣya episode: it says the two perfections are completed immediately before
-awakening, in diamond-like concentration.
-
-The second line turns to a functional analysis:
-
-```text
-tat-trayam
-    puṇyam api
-    kriyā api
-    vastu api
-    yathāyogam
+```nltk-dep
+'tiṣya-stotreṇa' -> 'vīryasya' | 'anantaram' | 'trayam'
+'anantaram' -> 'dhī-samādhyoḥ'
+'trayam' -> 'puṇyam' | 'kriyā' | 'atha' | 'tad-vastu' | 'karma-pathāḥ' | 'yathā'
 ```
-
-> According to function, the triad is merit, activity, and basis.
-
-The Bhāṣya supplies the triad as giving, discipline, and cultivation. It
-does not assign merit, activity, and basis one-to-one to those three
-structures; instead it classifies factors within each structure according
-to their function.
 
 ## 5. Translation
 
@@ -116,33 +122,61 @@ to their function.
 
 ## 8. Logical Determination
 
-```text
-Perfection completion:
-    praise of Tiṣya
-        → completion of vigor
-    immediately before awakening, in diamond-like concentration
-        → completion of concentration and discriminative comprehension
+Read the Bhāṣya’s first account. The bodily or verbal act of giving has all three
+predicates. Compare its initiating volition with loving-kindness in cultivation.
+Each has two predicates. Which one changes?
 
-Merit-activity analysis:
-    three structures = giving, discipline, cultivation
-    factor predicates = merit, activity, basis, as appropriate
+```nltk-sem
+vigor : CompletedThrough(vigor,praise)
+pair : CompletedAt(comprehension,before_awakening) & CompletedAt(concentration,before_awakening)
+triad : Role(triad,merit) & Role(triad,activity) & Role(triad,basis) & ComparedWith(triad,courses)
 ```
 
-The Bhāṣya's factor assignments are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CompletedThrough(vigor,praise)) & (CompletedAt(comprehension,before_awakening) & CompletedAt(concentration,before_awakening)) & (Role(triad,merit) & Role(triad,activity) & Role(triad,basis) & ComparedWith(triad,courses))
 
-| Structure | Factor | Predicates assigned in the Bhāṣya |
-|---|---|---|
-| Giving-formed | bodily/verbal action | merit, activity, and basis |
-| Giving-formed | initiating volition | merit and activity |
-| Giving-formed | other co-arising factors | merit |
-| Discipline-formed | bodily/verbal action | merit, activity, and basis |
-| Cultivation-formed | loving-kindness | merit and basis |
-| Cultivation-formed | associated volition and discipline | merit and activity |
-| Cultivation-formed | other co-arising factors | merit |
+# THEORY all_three
+# EXPECT all_three T
+Merit(giving_act) & Activity(giving_act) & Basis(giving_act)
 
-The prose is compressed, especially in its account of co-arising factors.
-The listed predicates report its functional distinctions without making
-them a rigid taxonomy for every context.
+# THEORY different_pairs
+# EXPECT different_pairs T
+Activity(volition) & -Basis(volition) & Basis(kindness) & -Activity(kindness)
+
+# THEORY merit_alone
+# EXPECT merit_alone T
+Merit(other_factors) & -Activity(other_factors) & -Basis(other_factors)
+
+# THEORY same_extension
+# EXPECT same_extension F
+all x.(Basis(x) <-> Activity(x))
+```
+
+```nltk-valuation
+vigor => vigor_d
+praise => praise_d
+comprehension => comprehension_d
+before_awakening => before_awakening_d
+concentration => concentration_d
+triad => triad_d
+merit => merit_d
+activity => activity_d
+basis => basis_d
+courses => courses_d
+giving_act => giving_act_d
+volition => volition_d
+kindness => kindness_d
+other_factors => other_factors_d
+CompletedThrough => {(vigor_d,praise_d)}
+CompletedAt => {(comprehension_d,before_awakening_d), (concentration_d,before_awakening_d)}
+Role => {(triad_d,merit_d), (triad_d,activity_d), (triad_d,basis_d)}
+ComparedWith => {(triad_d,courses_d)}
+Merit => {giving_act_d, volition_d, kindness_d, other_factors_d}
+Activity => {giving_act_d, volition_d}
+Basis => {giving_act_d, kindness_d}
+```
 
 ## 9. Interpretive Note
 

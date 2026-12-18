@@ -56,8 +56,6 @@ determination.
 
 ## 4. Grammar
 
-The opening clause negates the existence of `avyākṛtā avijñaptiḥ`; `tridhā anyat` gives the next nominal predication. The remaining clauses use `kāme` and `rūpe` as locatives and `savicārayoḥ` as a dual locative phrase. `Punaḥ` and `api` qualify those clauses. The plural “remaining actions” in the close translation supplies the Bhāṣya's `vijñapti` and `cetanā`. The running kārikā e-text has the damaged `tridhānvyat`; `tridhānyat` follows the Bhāṣya's explicit `tridhā 'nyat`.
-
 Resolve *anyat* to the two remaining kinds. The first negation excludes one ethical value. The locatives then change the question to where each kind occurs.
 
 ```nltk-fcfg
@@ -158,9 +156,6 @@ non-disclosing continuity
 ```
 
 ## 8. Logical Determination
-
-
-The verse excludes ethically indeterminate non-disclosing continuity; classifies other karma in three ways; then distinguishes the realm-range of unwholesome karma, non-disclosing continuity, and manifestation.
 
 The model separates the alternative in 4.08 from the received account. In this model the two levels delimit the received rule for manifestation.
 

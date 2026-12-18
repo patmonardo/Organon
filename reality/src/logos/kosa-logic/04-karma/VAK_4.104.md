@@ -37,31 +37,40 @@ The first-half syntax is not expanded beyond the Bhāṣya's two cases. The
 question preceding the final line adds the condition that the preparation
 has not been reversed (`avyāvartite`).
 
+```text
+# tokens: buddhe na tāḍana-icchasya prahārān na ūrdhvam arhati na ānantarya-prayuktasya vairāgya-phala-saṃbhavaḥ
+```
+
 ## 4. Grammar
 
-The Bhāṣya resolves the first half as two exclusions:
+Distribute the three negatives over three questions. The Bhāṣya reads the
+compressed *prahārān ... ūrdhvam* as “after the blow”. Its final question
+specifies preparation still in force.
 
-```text
-intention only to strike in the Buddha case
-    → no immediate-result classification
-
-action directed at a non-arhat
-    + arhat status attained only afterward
-    → no retroactive arhat-killing classification
+```nltk-fcfg
+% start S
+# tokens: buddhe na tāḍana-icchasya prahārān na ūrdhvam arhati na ānantarya-prayuktasya vairāgya-phala-saṃbhavaḥ
+S[SEM=<(?intention & ?timing & ?preparation)>] -> INTENTION[SEM=?intention] TIMING[SEM=?timing] PREPARATION[SEM=?preparation]
+INTENTION[SEM=<(-Immediate(?buddha,?strike_only))>] -> CASEFIELD[CASE=loc, NUM=sg, SEM=?buddha] NEG[FORM=particle] AIM[CASE=gen, NUM=sg, SEM=?strike_only]
+CASEFIELD[CASE=loc, NUM=sg, SEM=<buddha>] -> 'buddhe'
+NEG[FORM=particle] -> 'na'
+AIM[CASE=gen, NUM=sg, SEM=<strike_only>] -> 'tāḍana-icchasya'
+TIMING[SEM=<(-Immediate(?later_arhat,?blow))>] -> BLOW[FORM=sandhi, SEM=?blow] AGAIN[FORM=particle] AFTER[FORM=adverb] STATUS[FORM=compressed, SEM=?later_arhat]
+BLOW[FORM=sandhi, SEM=<blow>] -> 'prahārān'
+AGAIN[FORM=particle] -> 'na'
+AFTER[FORM=adverb] -> 'ūrdhvam'
+STATUS[FORM=compressed, SEM=<later_arhat>] -> 'arhati'
+PREPARATION[SEM=<(-Possible(?unreversed,?dispassion) & -Possible(?unreversed,?fruit))>] -> THIRD[FORM=particle] ENGAGED[CASE=gen, NUM=sg, SEM=?unreversed] POSSIBILITY[CASE=nom, NUM=sg, SEM=?dispassion, SECOND=?fruit]
+THIRD[FORM=particle] -> 'na'
+ENGAGED[CASE=gen, NUM=sg, SEM=<unreversed>] -> 'ānantarya-prayuktasya'
+POSSIBILITY[CASE=nom, NUM=sg, SEM=<dispassion>, SECOND=<fruit>] -> 'vairāgya-phala-saṃbhavaḥ'
 ```
 
-The second half states:
-
-```text
-ānantarya-prayuktasya
-    vairāgya-phala-saṃbhavaḥ na [asti]
+```nltk-dep
+'tāḍana-icchasya' -> 'buddhe' | 'na' | 'ūrdhvam' | 'vairāgya-phala-saṃbhavaḥ'
+'ūrdhvam' -> 'prahārān' | 'na' | 'arhati'
+'vairāgya-phala-saṃbhavaḥ' -> 'na' | 'ānantarya-prayuktasya'
 ```
-
-The genitive identifies the person engaged in the preparation; the
-Bhāṣya's preceding question specifies that this preparation remains
-unreversed. Its prose then contrasts this with another action-course
-that does not arise again after the noble Path arises, because the Basis
-has become wholly opposed to it.
 
 ## 5. Translation
 
@@ -102,29 +111,46 @@ has become wholly opposed to it.
 
 ## 8. Logical Determination
 
-```text
-Immediate-result classification:
-    intended field is qualified at the time of preparation
-    + the relevant action-course is undertaken
+Compare IV.103. Someone can already be an arhat without the agent knowing it.
+Becoming an arhat later changes the time of the fact itself. The two cases receive
+different judgments.
 
-No retroactive qualification:
-    non-arhat at time of action
-    + arhat status only afterward
-    → earlier action is not reclassified as arhat-directed
-
-Attainment:
-    unreversed ānantarya preparation
-    → no arising of dispassion or Path fruit
-
-Contrasting course:
-    another action-course prepared
-    + noble Path arises
-    → no later arising of that action-course
-       because the Basis is opposed to it
+```nltk-sem
+intention : -Immediate(buddha,strike_only)
+timing : -Immediate(later_arhat,blow)
+preparation : -Possible(unreversed,dispassion) & -Possible(unreversed,fruit)
 ```
 
-The last relation is the Bhāṣya's explanatory contrast. Its final
-Sanskrit compound is uncertain in the witness.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-Immediate(buddha,strike_only)) & (-Immediate(later_arhat,blow)) & (-Possible(unreversed,dispassion) & -Possible(unreversed,fruit))
+
+# THEORY unrecognized_status
+# EXPECT unrecognized_status T
+ArhatAtBlow(unrecognized_arhat) & Immediate(unrecognized_arhat,blow)
+
+# THEORY retroactive
+# EXPECT retroactive F
+all x.(ArhatAfter(x) -> Immediate(x,blow))
+```
+
+```nltk-valuation
+buddha => buddha_d
+intent_to_kill => intent_to_kill_d
+unrecognized_arhat => unrecognized_arhat_d
+blow => blow_d
+later_arhat => later_arhat_d
+strike_only => strike_only_d
+unreversed => unreversed_d
+dispassion => dispassion_d
+fruit => fruit_d
+Immediate => {(buddha_d,intent_to_kill_d), (unrecognized_arhat_d,blow_d)}
+Possible => {}
+OrdinaryAtBlow => {later_arhat_d}
+ArhatAfter => {later_arhat_d, unrecognized_arhat_d}
+ArhatAtBlow => {unrecognized_arhat_d}
+```
 
 ## 9. Interpretive Note
 

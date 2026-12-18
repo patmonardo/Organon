@@ -111,37 +111,6 @@ They should not be forced into two wholly independent acquisition routes.
 
 ## 4. Grammar
 
-**Two acquisitions of non-restraint**
-
-```text
-asaṃvarasya lābhaḥ
-    kriyayā
-    abhyupagamena vā
-```
-
-> Non-restraint is acquired through action or through deliberate adoption.
-
-The instrumental phrases give alternative means of acquisition. The Bhāṣya
-correlates them with different practical situations: enacted occupational
-activity within a lineage and adoption of that livelihood by someone outside
-it.
-
-**Acquisition of remaining avijñapti**
-
-```text
-śeṣa-avijñapti-lābhaḥ tu
-    kṣetrāt
-    samādānāt
-    ādareṇa īhanāt
-```
-
-> The remaining avijñapti, however, is acquired through an efficacious field,
-> through undertaking, or through sufficiently earnest performance.
-
-The Bhāṣya’s alternatives—`kṣetraṃ vā`, `athavā samādānam`, and then earnest
-performance—are syntactically decisive. A mechanically segmented four-item
-list would obscure the relation between earnestness and striving.
-
 The first genitive supplies the object acquired. *Vā* marks alternative means. The final compound gives three means for the remaining kind of avijñapti. Its last member expresses earnest pursuit as one means.
 
 ```nltk-fcfg
@@ -277,78 +246,6 @@ VAK 4.37 is therefore the end of the acquisition block, not merely another
 example within it.
 
 ## 8. Logical Determination
-
-**Two directions of genesis**
-
-```text
-actual performance
-    → standing harmful form
-
-adopted standing livelihood
-    → future corresponding performance
-```
-
-The directions are reciprocal but not identical. One begins with enacted
-activity; the other begins with a determination of the kind of life to be
-lived.
-
-**Three routes for other avijñapti**
-
-```text
-qualified relation
-    efficacious field
-
-temporal institution
-    deliberate undertaking
-
-qualitative actualization
-    earnest performance
-```
-
-The visible event alone does not exhaust the conditions under which a
-persistent karmic determination arises.
-
-**Event and generated form**
-
-```text
-same visible class of action
-    + different field
-    + different undertaking
-    + different earnestness
-    → different persistence-result
-```
-
-The verse discriminates genesis rather than inferring persistence from motion
-alone.
-
-**The middle category**
-
-```text
-restraint
-    standing abstentional form
-
-non-restraint
-    standing harmful form
-
-remaining avijñapti
-    persistent determination from particular action
-    without either complete standing system
-```
-
-This prevents the dyad of restraint and non-restraint from becoming an
-exhaustive opposition.
-
-**Acquisition is typed by its cause**
-
-```text
-mode of acquisition
-    determines
-kind and scope of persistent form
-```
-
-The causes are not interchangeable labels. Occupational action, livelihood
-adoption, field, undertaken recurrence, and earnest action each specify a
-different genetic relation.
 
 The first distinction concerns practicing a family occupation and adopting it from outside. In the second list a gift and a recurring promise illustrate different grounds.
 

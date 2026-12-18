@@ -30,31 +30,34 @@ second claim concerns other karma as well, not only the five analogues.
 | `karma` | nominative neuter singular | action; the Bhāṣya extends the claim beyond the preceding five analogues |
 | `ati-vighna-kṛt` | nominative neuter singular compound predicate | making a powerful obstruction; strongly obstructive |
 
+```text
+# tokens: ānantarya-sabhāgāni pañcamam stūpa-bhedanam kṣānti-anāgāmitā-arhattva-prāptau karma ati-vighna-kṛt
+```
+
 ## 4. Grammar
 
-The first half completes the preceding list:
+The plural *sabhāgāni* gathers the preceding examples. The ordinal closes their
+list. A new locative then groups three attainments under one predicate of
+obstruction.
 
-```text
-ānantarya-sabhāgāni
-    pañcamam stūpa-bhedanam [asti]
+```nltk-fcfg
+% start S
+# tokens: ānantarya-sabhāgāni pañcamam stūpa-bhedanam kṣānti-anāgāmitā-arhattva-prāptau karma ati-vighna-kṛt
+S[SEM=<(?analogues & ?thresholds)>] -> ANALOGUES[SEM=?analogues] THRESHOLDS[SEM=?thresholds]
+ANALOGUES[SEM=<(Position(?analogues,?stupa_damage,?fifth))>] -> CLASS[CASE=nom, NUM=pl, SEM=?analogues] ORDINAL[CASE=nom, NUM=sg, SEM=?fifth] ACT[CASE=nom, NUM=sg, SEM=?stupa_damage]
+CLASS[CASE=nom, NUM=pl, SEM=<analogues>] -> 'ānantarya-sabhāgāni'
+ORDINAL[CASE=nom, NUM=sg, SEM=<fifth>] -> 'pañcamam'
+ACT[CASE=nom, NUM=sg, SEM=<stupa_damage>] -> 'stūpa-bhedanam'
+THRESHOLDS[SEM=<(Obstructs(?karma,?acceptance) & Obstructs(?karma,?nonreturn) & Obstructs(?karma,?arhatship))>] -> ATTAINMENTS[CASE=loc, NUM=sg, SEM=?acceptance, SECOND=?nonreturn, THIRD=?arhatship] ACTION[CASE=nom, NUM=sg, SEM=?karma] OBSTACLE[CASE=nom, NUM=sg]
+ATTAINMENTS[CASE=loc, NUM=sg, SEM=<acceptance>, SECOND=<nonreturn>, THIRD=<arhatship>] -> 'kṣānti-anāgāmitā-arhattva-prāptau'
+ACTION[CASE=nom, NUM=sg, SEM=<karma>] -> 'karma'
+OBSTACLE[CASE=nom, NUM=sg] -> 'ati-vighna-kṛt'
 ```
 
-> They are analogous to the immediate-result actions; destruction of a stūpa
-> is the fifth.
-
-The second half predicates obstructive force of karma at the named
-attainments:
-
-```text
-kṣānti-anāgāmitā-arhattva-prāptau
-    karma
-    ati-vighna-kṛt [bhavati]
+```nltk-dep
+'ānantarya-sabhāgāni' -> 'pañcamam' | 'stūpa-bhedanam' | 'ati-vighna-kṛt'
+'ati-vighna-kṛt' -> 'kṣānti-anāgāmitā-arhattva-prāptau' | 'karma'
 ```
-
-The Bhāṣya glosses the three terms as the attainment of `kṣānti`, the fruit
-of non-returnership, and arhatship. It also broadens `karma` beyond the five
-analogues with `anyad api tu karma savipākam`—“other karma, too, that has
-maturation.”
 
 ## 5. Translation
 
@@ -94,24 +97,47 @@ maturation.”
 
 ## 8. Logical Determination
 
-```text
-Approaching kṣānti from the summit stage:
-    karma leading to bad destinies obstructs
-    because its maturation level is being passed beyond
+The Bhāṣya compares creditors who appear as a debtor is leaving the country. Which
+level of maturation is about to be left behind? At non-return, test the exception
+for a result due in this life.
 
-Approaching the fruit of non-returnership:
-    Desire Realm karma obstructs
-    except action to be experienced in the present life
-
-Approaching arhatship:
-    Form Realm and Formless Realm karma obstruct
+```nltk-sem
+analogues : Position(analogues,stupa_damage,fifth)
+thresholds : Obstructs(karma,acceptance) & Obstructs(karma,nonreturn) & Obstructs(karma,arhatship)
 ```
 
-The Bhāṣya's repeated `tathaiva` carries the maturation-level rationale
-from the first case to the latter two. These are three specified
-attainment-and-maturation relations, not a universal assertion that all
-accumulated actions necessarily obstruct progress or that any obstruction
-must succeed.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Position(analogues,stupa_damage,fifth)) & (Obstructs(karma,acceptance) & Obstructs(karma,nonreturn) & Obstructs(karma,arhatship))
+
+# THEORY departing_levels
+# EXPECT departing_levels T
+Blocks(bad_destiny,acceptance) & Blocks(later_desire,nonreturn) & Blocks(form,arhatship) & Blocks(formless,arhatship)
+
+# THEORY all_desire
+# EXPECT all_desire F
+all x.(Desire(x) -> Blocks(x,nonreturn))
+```
+
+```nltk-valuation
+analogues => analogues_d
+stupa_damage => stupa_damage_d
+fifth => fifth_d
+karma => karma_d
+acceptance => acceptance_d
+nonreturn => nonreturn_d
+arhatship => arhatship_d
+bad_destiny => bad_destiny_d
+later_desire => later_desire_d
+form => form_d
+formless => formless_d
+present_desire => present_desire_d
+Position => {(analogues_d,stupa_damage_d,fifth_d)}
+Obstructs => {(karma_d,acceptance_d), (karma_d,nonreturn_d), (karma_d,arhatship_d)}
+Blocks => {(bad_destiny_d,acceptance_d), (later_desire_d,nonreturn_d), (form_d,arhatship_d), (formless_d,arhatship_d)}
+Desire => {later_desire_d, present_desire_d}
+```
 
 ## 9. Interpretive Note
 

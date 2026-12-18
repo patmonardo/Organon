@@ -53,8 +53,6 @@ separate bases of prātimokṣa restraint.
 
 ## 4. Grammar
 
-Both hemistichs share the understood subject `avijñaptiḥ`. The first coordinates `naiḥṣyandikī`, `sattvākhyā`, and `niṣyandopāttabhūtajā` as predicates. The second coordinates `samādhijā`, `aupacayikā`, `anupāttā`, and `abhinnabhūtajā`.
-
 The head supplied in the first clause is ordinary avijñapti. The feminine *samādhi-jā* narrows the subject to the concentration-born case. Keep the appropriation of Elements separate from the status of their product in 4.05.
 
 ```nltk-fcfg
@@ -134,9 +132,6 @@ non-disclosing
 ```
 
 ## 8. Logical Determination
-
-
-Ordinary non-disclosing continuity → the first set of predicates; meditation-born continuity → the second set, including cultivation-produced, non-appropriated, and common-Element origin.
 
 The commentary contrasts the shared material support of the seven concentration-born continuities with distinct supports in prātimokṣa. Two representative members suffice to test identity of support.
 

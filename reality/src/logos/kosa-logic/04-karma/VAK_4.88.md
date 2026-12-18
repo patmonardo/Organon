@@ -59,41 +59,6 @@ to be read respectively.
 
 ## 4. Grammar
 
-**Remaining action without Influx and indeterminate action**
-
-```text
-śeṣam anāsravaṃ [karma]
-    tribhiḥ [phalaiḥ sa-phalam]
-
-yat ca avyākṛtaṃ [karma]
-    [tat api tribhiḥ phalaiḥ sa-phalam]
-```
-
-> The remaining action without Influx has three results, and whatever action
-> is indeterminate likewise has three.
-
-`Śeṣam` is determined retrospectively: it excludes the action without Influx
-in the Path of Abandonment already classified in 4.87. For both classes, the
-Bhāṣya excludes maturation and disconnection.
-
-**The ordered result-quality series**
-
-```text
-kuśalasya [karmaṇaḥ]
-    śubhādayaḥ [dharmāḥ phalāni bhavanti]
-    catvāri
-    dve
-    tathā trīṇi
-    [anukramam]
-```
-
-> For wholesome action, the result counts for dharmas beginning with
-> wholesome are four, two, and three, respectively.
-
-`Śubhādayaḥ` initiates the conventional ordered series wholesome,
-unwholesome, and indeterminate. The Bhāṣya makes the distributive force of the
-three numerals explicit through `anukramam`, “respectively.”
-
 The instrumental *tribhiḥ* finishes the classification of IV.87. The nominative
 numerals open a new table. Use *kuśalasya* for the source and expand *śubhādayaḥ*
 in the order good, bad, indeterminate.
@@ -199,97 +164,6 @@ The equally broad relation of governing or conditioning efficacy. Like
 action.
 
 ## 8. Logical Determination
-
-**Completion of the general profiles**
-
-Let:
-
-```text
-V = vipāka
-N = niṣyanda
-D = visaṃyoga
-P = puruṣakāra
-A = adhipati
-```
-
-Then:
-
-```text
-RemainingActionWithoutInflux = {N, P, A}
-IndeterminateAction          = {N, P, A}
-```
-
-The two profiles have both equal cardinality and equal membership, but remain
-different action classes: one is other action without Influx; the other is
-ethically indeterminate action. Identical result sets do not erase those
-distinct source classifications.
-
-**Wholesome-action result matrix**
-
-| Resulting dharma-quality | `vipāka` | `niṣyanda` | `visaṃyoga` | `puruṣakāra` | `adhipati` | Count |
-|---|---:|---:|---:|---:|---:|---:|
-| wholesome | no | yes | yes | yes | yes | 4 |
-| unwholesome | no | no | no | yes | yes | 2 |
-| indeterminate | yes | no | no | yes | yes | 3 |
-
-Formally:
-
-```text
-ResultRelations(WholesomeAction, WholesomeDharmas)
-    = {N, D, P, A}
-
-ResultRelations(WholesomeAction, UnwholesomeDharmas)
-    = {P, A}
-
-ResultRelations(WholesomeAction, IndeterminateDharmas)
-    = {V, P, A}
-```
-
-**Three independent coordinates**
-
-```text
-action-quality
-    wholesome / unwholesome / indeterminate
-
-resulting-dharma quality
-    wholesome / unwholesome / indeterminate
-
-result-relation
-    maturation / correspondence / disconnection
-    / activity-production / dominant conditioning
-```
-
-A scalar expression such as `ResultCount(WholesomeAction) = 4` destroys the
-meaning because it suppresses both resulting-dharma quality and
-result-relation type.
-
-**Non-equivalences**
-
-```text
-ethical quality of cause       ≠ ethical quality of every result
-same result-count              ≠ same causal class
-effect following a cause       ≠ maturation-result in every case
-causal relation                ≠ external link between fixed terms
-```
-
-**Breadth of result-relations**
-
-```text
-Puruṣakāra and Adhipati
-    cross all three result qualities
-
-Niṣyanda
-    preserves qualitative correspondence here
-
-Visaṃyoga
-    belongs to wholesome liberative determination
-
-Vipāka
-    yields indeterminate resultant dharmas
-```
-
-The taxonomy differentiates modes of dependence rather than merely kinds of
-later events.
 
 Wholesome action has only the activity-produced and dominant relations to
 unwholesome dharmas. For indeterminate dharmas add maturation. Compare the two

@@ -65,33 +65,6 @@ distinct from continued possession of a determination, as established in VAK
 
 ## 4. Grammar
 
-**Five instrumental or ablative grounds**
-
-```text
-svabhāva-saṃprayogābhyām
-ālambana-vipākataḥ
-saṃmukhībhāvataḥ ca
-```
-
-> By intrinsic nature and association, by Support and maturation, and
-> by present manifestation.
-
-The instrumental dual expresses the first pair. The adverbial forms in
-`-taḥ` express the remaining grounds.
-
-**The governing assertion**
-
-```text
-iti
-vedanīyatā
-pañcadhā [bhavati]
-```
-
-> Thus the condition of being “to be experienced” is fivefold.
-
-The five terms do not enumerate five feelings. They enumerate five relations
-that license the designation `vedanīya`.
-
 The instrumental dual carries the first pair. The next compound gives another two
 modes, and *ca* adds the fifth. Keep each mode available to interpret *vedanīya*.
 
@@ -187,52 +160,6 @@ The bathing comparison occurs at the end of 4.48. It prepares the
 relational usage explained here but is not part of the 4.49 unit.
 
 ## 8. Logical Determination
-
-**Typed predication**
-
-The apparent proposition:
-
-```text
-X IS VEDANIYA
-```
-
-remains semantically incomplete until its relation is specified:
-
-```text
-VEDANIYA(X, by intrinsic nature)
-VEDANIYA(X, by association)
-VEDANIYA(X, by Support)
-VEDANIYA(X, by maturation)
-VEDANIYA(X, by present manifestation)
-```
-
-**The karmic mediation**
-
-```text
-KARMA(K)
-    → PRODUCES(K, MATURATION(R))
-    → CHARACTERIZED_BY(R, FEELING(F))
-    → VEDANIYA_BY_MATURATION(K, F)
-```
-
-Karma, maturation, and feeling remain distinct terms within one causal
-relation.
-
-**No illicit conversion**
-
-```text
-karma is pleasant-to-be-experienced
-    does not entail
-karma is pleasant feeling
-```
-
-The predicate is transferred through maturation, not through identity.
-
-**Five relations, not five lexical accidents**
-
-The polysemy is controlled by a systematic relation in each case. The word is
-not vaguely ambiguous; its determinate Meaning changes with the ground of
-predication.
 
 Try replacing contact with karma in the Bhāṣya’s examples. The word “experienced”
 survives the substitution. The relation that licenses it changes.

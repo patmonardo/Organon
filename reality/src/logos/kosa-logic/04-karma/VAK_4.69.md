@@ -60,48 +60,6 @@ amoha     non-delusion
 
 ## 4. Grammar
 
-**Immediate antecedence**
-
-```text
-tat-anantara-saṃbhūteḥ
-    abhidhyā-ādyāḥ
-    tri-mūla-jāḥ [bhavanti]
-```
-
-> Because they arise immediately after those roots, covetousness and the
-> other mental courses are born from the three roots.
-
-The ablative compound gives the reason for the causal designation. The
-Bhāṣya distributes the rule:
-
-```text
-lobhāt anantaram utpannāḥ
-    lobha-jāḥ
-
-dveṣāt anantaram utpannāḥ
-    dveṣa-jāḥ
-
-mohāt anantaram utpannāḥ
-    moha-jāḥ
-```
-
-What arises immediately after greed is called greed-born; what arises after
-hatred, hatred-born; what arises after delusion, delusion-born.
-
-**The wholesome process**
-
-```text
-kuśalāḥ
-    sa-prayoga-antāḥ
-    alobha-adveṣa-amoha-jāḥ [bhavanti]
-```
-
-> The wholesome courses, together with preparation and concluding phase, are
-> born from non-greed, non-hatred, and non-delusion.
-
-The Bhāṣya glosses `sa-prayogāntāḥ` as `sa-prayoga-pṛṣṭhāḥ`, fixing `anta`
-here as the aftermath rather than merely an abstract ending.
-
 Read the first ablative as explaining what “born of” means for the mental three.
 *Sa-prayoga-antāḥ* then extends the wholesome account to the phases on both sides.
 
@@ -214,78 +172,6 @@ abstention from unwholesome aftermath
 ```
 
 ## 8. Logical Determination
-
-**Root and course**
-
-The following identities are rejected:
-
-```text
-lobha = abhidhyā
-dveṣa = vyāpāda
-moha = mithyādṛṣṭi
-```
-
-The relation is genetic:
-
-```text
-general root
-    → immediate causal antecedence
-    → determinate mental course
-    → root-born classification
-```
-
-This allows a mental course to be classified by the root immediately preceding
-it without reducing its specific content to that root.
-
-**Two causal relations**
-
-```text
-UNWHOLESOME MENTAL COURSE
-    immediately antecedent root
-        → determines root-born designation
-
-WHOLESOME KARMIC PROCESS
-    wholesome Consciousness necessarily associated
-    with alobha + adveṣa + amoha
-        → generates preparation, principal course, and aftermath
-```
-
-Proximate antecedence and necessary association are different explanatory
-relations and must remain separately represented.
-
-**Wholesome reversal through all three phases**
-
-```text
-unwholesome process          wholesome process
-
-prayoga             →       abstention in preparation
-maula               →       principal restraint
-pṛṣṭha              →       continued restraint
-```
-
-The reversal is not applied only to the principal act. It transforms the
-whole temporally articulated process.
-
-**Bhāṣya example: novice ordination**
-
-```text
-entering the residence
-venerating the community
-requesting a preceptor
-first and second formal acts
-    = wholesome preparation
-
-third formal act
-vijñapti + momentary avijñapti
-    = principal wholesome course
-
-subsequent declarations
-continuing avijñapti
-    = wholesome aftermath
-```
-
-This confirms that the three-phase form belongs to wholesome karmic
-determination as well as wrongdoing.
 
 The explanation of origin by immediate succession allows a root to precede a
 mental course. IV.70 asks a different question about what brings that course to

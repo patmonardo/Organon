@@ -33,35 +33,39 @@ division as a resulting condition. The Bhāṣya explains why the same term
 can be used for both cause and result, then identifies the Saṅgha as bearer
 of the resulting non-concord.
 
+```text
+# tokens: saṃgha-bhedaḥ tu asāmagrī-svabhāvaḥ viprayuktakaḥ akliṣṭa-avyākṛtaḥ dharmaḥ saṃghaḥ tena samanvitaḥ
+```
+
 ## 4. Grammar
 
-**Nature of Saṅgha division**
+Follow the nominatives. First *saṃgha-bhedaḥ* receives a definition, then
+*saṃghaḥ* becomes the bearer. The instrumental *tena* takes up the division. Keep
+its antecedent in mind for IV.99.
 
-```text
-saṃgha-bhedaḥ tu
-    asāmagrī-svabhāvaḥ
-    viprayuktakaḥ
-    akliṣṭa-avyākṛtaḥ dharmaḥ
+```nltk-fcfg
+% start S
+# tokens: saṃgha-bhedaḥ tu asāmagrī-svabhāvaḥ viprayuktakaḥ akliṣṭa-avyākṛtaḥ dharmaḥ saṃghaḥ tena samanvitaḥ
+S[SEM=<(?nature & ?status & ?bearer)>] -> NATURE[SEM=?nature, DIVISION=?ref_division] STATUS[SEM=?status, DIVISION=?ref_division] BEARER[SEM=?bearer, DIVISION=?ref_division]
+NATURE[SEM=<(Nature(?division,?discord))>, DIVISION=?division] -> SUBJECT[CASE=nom, NUM=sg, SEM=?division] TURN[FORM=particle] DEFINITION[CASE=nom, NUM=sg, SEM=?discord]
+SUBJECT[CASE=nom, NUM=sg, SEM=<division>] -> 'saṃgha-bhedaḥ'
+TURN[FORM=particle] -> 'tu'
+DEFINITION[CASE=nom, NUM=sg, SEM=<discord>] -> 'asāmagrī-svabhāvaḥ'
+STATUS[SEM=<(Dissociated(?division) & -Afflicted(?division) & Indeterminate(?division))>, DIVISION=?division] -> DISSOCIATED[CASE=nom, NUM=sg] QUALITIES[CASE=nom, NUM=sg] DHARMA[CASE=nom, NUM=sg]
+DISSOCIATED[CASE=nom, NUM=sg] -> 'viprayuktakaḥ'
+QUALITIES[CASE=nom, NUM=sg] -> 'akliṣṭa-avyākṛtaḥ'
+DHARMA[CASE=nom, NUM=sg] -> 'dharmaḥ'
+BEARER[SEM=<(Endowed(?community,?division))>, DIVISION=?division] -> COMMUNITY[CASE=nom, NUM=sg, SEM=?community] RESUME[CASE=ins, NUM=sg, SEM=?division] ENDOWED[CASE=nom, NUM=sg]
+COMMUNITY[CASE=nom, NUM=sg, SEM=<community>] -> 'saṃghaḥ'
+RESUME[CASE=ins, NUM=sg, SEM=<division>] -> 'tena'
+ENDOWED[CASE=nom, NUM=sg] -> 'samanvitaḥ'
 ```
 
-> But Saṅgha division has non-concord as its nature; it is a dissociated,
-> non-afflicted, indeterminate Dharma.
-
-The Bhāṣya specifies `asāmagrī` as a conditioned formation dissociated from
-consciousness and classified as non-afflicted and indeterminate.
-
-**Bearer of the division**
-
-```text
-saṃghaḥ
-    tena
-    samanvitaḥ
+```nltk-dep
+'asāmagrī-svabhāvaḥ' -> 'saṃgha-bhedaḥ' | 'tu' | 'dharmaḥ' | 'samanvitaḥ'
+'dharmaḥ' -> 'viprayuktakaḥ' | 'akliṣṭa-avyākṛtaḥ'
+'samanvitaḥ' -> 'saṃghaḥ' | 'tena'
 ```
-
-> The Saṅgha is endowed with it.
-
-The instrumental `tena` refers to the division. The subject of this clause
-is the Saṅgha, not the agent who caused the division.
 
 ## 5. Translation
 
@@ -100,31 +104,43 @@ is the Saṅgha, not the agent who caused the division.
 
 ## 8. Logical Determination
 
-Let `D` be the divider, `K` the causal action, `S` the Saṅgha, and `B` the
-resulting condition of non-concord.
+The act takes its name from its result. Test the inference that the agent who
+produces the result must also be its bearer. Here the divided community bears the
+discord.
 
-```text
-Performs(D, K)
-Causes(K, B)
-Bears(S, B)
+```nltk-sem
+nature : Nature(division,discord)
+status : Dissociated(division) & -Afflicted(division) & Indeterminate(division)
+bearer : Endowed(community,division)
 ```
 
-The Bhāṣya rejects these identifications:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Nature(division,discord)) & (Dissociated(division) & -Afflicted(division) & Indeterminate(division)) & (Endowed(community,division))
 
-```text
-K = B
-Bears(D, B)
+# THEORY different_bearers
+# EXPECT different_bearers T
+Produces(divider,division) & Endowed(community,division)
+
+# THEORY agent_bears_result
+# EXPECT agent_bears_result F
+all x.(Produces(x,division) -> Endowed(x,division))
 ```
 
-The use of the result-name for the cause is a transfer of designation:
-
-```text
-Causes(K, B)
-    → the name “Saṅgha division” may be applied to K
+```nltk-valuation
+division => division_d
+discord => discord_d
+community => community_d
+divider => divider_d
+false_speech => false_speech_d
+Nature => {(division_d,discord_d)}
+Dissociated => {division_d}
+Afflicted => {}
+Indeterminate => {division_d}
+Endowed => {(community_d,division_d), (divider_d,false_speech_d)}
+Produces => {(divider_d,division_d)}
 ```
-
-The transfer preserves the causal relation only if the action and resulting
-condition remain distinct.
 
 ## 9. Interpretive Note
 

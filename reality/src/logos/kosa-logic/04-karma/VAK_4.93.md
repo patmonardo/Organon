@@ -40,30 +40,6 @@ specifies each result-set.
 
 ## 4. Grammar
 
-**Action to be abandoned through seeing**
-
-```text
-dṛg-gheyasya [karmaṇaḥ]
-    tad-ādayaḥ [dharmāḥ]
-    trīṇi catvāri ekam [phalāni]
-```
-
-> For action to be abandoned through seeing, the result-dharmas beginning
-> with that class are respectively three, four, and one results.
-
-**Action to be abandoned through cultivation**
-
-```text
-bhāvanā-heya-karmaṇaḥ
-    te [tad-ādayā dharmāḥ]
-    dve catvāri atha trīṇi [phalāni]
-```
-
-> For action to be abandoned through cultivation, those same result-classes
-> are respectively two, four, and three results.
-
-`Tad-ādayaḥ` and `te` preserve the same target sequence across both clauses.
-
 The genitives come after their numerals. *Te* takes up the same ordered targets
 for the second row. Here “retained” abbreviates the class of dharmas that are not
 to be abandoned.
@@ -128,22 +104,6 @@ ORIGIN[CASE=gen, NUM=sg, SEM=<cultivation>] -> 'bhāvanā-heya-karmaṇaḥ'
   (*adhipati-phala*) — the five result-relations named in the Bhāṣya.
 
 ## 8. Logical Determination
-
-Let `M`, `C`, `D`, `P`, and `A` name maturation, corresponding,
-disconnection, activity-produced, and dominant results respectively.
-
-The cells give the result types available across each abandonment-status
-class-pair. They do not claim that every individual action instantiates each
-type; the action-specific restrictions from 4.87–4.89 still apply.
-
-| Action status ↓ / Result status → | Seeing-abandonable | Cultivation-abandonable | Not to be abandoned |
-|---|---|---|---|
-| seeing-abandonable | `C, P, A` | `M, C, P, A` | `A` |
-| cultivation-abandonable | `P, A` | `M, C, P, A` | `D, P, A` |
-
-Numerically, the two rows are `3, 4, 1` and `2, 4, 3`. The first and last
-result classes are explicit in the order; the Bhāṣya supplies the memberships
-of each cell.
 
 Reverse seeing and cultivation. The activity-produced and dominant relations
 survive. Maturation and correspondence drop out.

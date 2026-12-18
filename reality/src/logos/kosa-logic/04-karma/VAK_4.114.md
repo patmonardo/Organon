@@ -37,35 +37,35 @@ The Bhāṣya explains the four benefit-relations through actual help to
 recipients and the giver's capacity for future maturation, not simply
 through the giver's declared intention.
 
+```text
+# tokens: sva-para-artha-ubhaya-arthāya na ubhaya-arthāya dīyate tat-viśeṣaḥ punaḥ dātṛ-vastu-kṣetra-viśeṣataḥ
+```
+
 ## 4. Grammar
 
-The first half coordinates four purpose datives:
+Expand the datives of benefit into four alternatives. Then change the question.
+The ending *-taḥ* gives the grounds on which gifts differ. The next three verses
+take those grounds in order.
 
-```text
-[dravyaṃ] dīyate
-    svārthāya vā
-    parārthāya vā
-    ubhayārthāya vā
-    nobhayārthāya vā
+```nltk-fcfg
+% start S
+# tokens: sva-para-artha-ubhaya-arthāya na ubhaya-arthāya dīyate tat-viśeṣaḥ punaḥ dātṛ-vastu-kṣetra-viśeṣataḥ
+S[SEM=<(?benefit & ?grounds)>] -> BENEFIT[SEM=?benefit, GIVING=?ref_giving] GROUNDS[SEM=?grounds, GIVING=?ref_giving]
+BENEFIT[SEM=<(CaseOf(?giving,?donor) & CaseOf(?giving,?other) & CaseOf(?giving,?both) & CaseOf(?giving,?neither))>, GIVING=?giving] -> FOR[CASE=dat, NUM=sg, SEM=?donor, SECOND=?other, THIRD=?both] NEG[FORM=particle] LAST[CASE=dat, NUM=sg, SEM=?neither] PASSIVE[FORM=passive, SEM=?giving]
+FOR[CASE=dat, NUM=sg, SEM=<donor>, SECOND=<other>, THIRD=<both>] -> 'sva-para-artha-ubhaya-arthāya'
+NEG[FORM=particle] -> 'na'
+LAST[CASE=dat, NUM=sg, SEM=<neither>] -> 'ubhaya-arthāya'
+PASSIVE[FORM=passive, SEM=<giving>] -> 'dīyate'
+GROUNDS[SEM=<(VariesWith(?giving,?giver) & VariesWith(?giving,?object) & VariesWith(?giving,?field))>, GIVING=?giving] -> DISTINCTION[CASE=nom, NUM=sg, SEM=?giving] AGAIN[FORM=adverb] CRITERIA[FORM=adverb, SEM=?giver, SECOND=?object, THIRD=?field]
+DISTINCTION[CASE=nom, NUM=sg, SEM=<giving>] -> 'tat-viśeṣaḥ'
+AGAIN[FORM=adverb] -> 'punaḥ'
+CRITERIA[FORM=adverb, SEM=<giver>, SECOND=<object>, THIRD=<field>] -> 'dātṛ-vastu-kṣetra-viśeṣataḥ'
 ```
 
-> Something is given for one's own benefit, another's benefit, both, or
-> neither.
-
-The second half gives the grounds of further distinction:
-
-```text
-tasya [dānasya] viśeṣaḥ
-    dātṛ-viśeṣataḥ
-    vastu-viśeṣataḥ
-    kṣetra-viśeṣataḥ
+```nltk-dep
+'dīyate' -> 'sva-para-artha-ubhaya-arthāya' | 'na' | 'ubhaya-arthāya' | 'tat-viśeṣaḥ'
+'tat-viśeṣaḥ' -> 'punaḥ' | 'dātṛ-vastu-kṣetra-viśeṣataḥ'
 ```
-
-> The distinction of that giving depends on the distinction of the giver,
-> the thing given, and the recipient field.
-
-These are two analyses of one giving-event: its benefit-relations and its
-further distinction.
 
 ## 5. Translation
 
@@ -109,29 +109,55 @@ further distinction.
 
 ## 8. Logical Determination
 
-```text
-Benefit to recipients | Future maturation for donor | Classification
-----------------------|-----------------------------|---------------
-no                    | yes                         | giver alone
-yes                   | no                          | others alone
-yes                   | yes                         | both
-no                    | no                          | neither, in these senses
+Ask separately whether the donor has a future maturation and whether anyone
+receives assistance. Set aside results in this life as the Bhāṣya does for the
+noble giver free of passion. The fourth case is still an act of gratitude.
+
+```nltk-sem
+benefit : CaseOf(giving,donor) & CaseOf(giving,other) & CaseOf(giving,both) & CaseOf(giving,neither)
+grounds : VariesWith(giving,giver) & VariesWith(giving,object) & VariesWith(giving,field)
 ```
 
-The last row does not entail absence of wholesome value:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(CaseOf(giving,donor) & CaseOf(giving,other) & CaseOf(giving,both) & CaseOf(giving,neither)) & (VariesWith(giving,giver) & VariesWith(giving,object) & VariesWith(giving,field))
 
-```text
-no recipient assistance
-+ no future donor maturation
-+ reverence and gratitude
-→ a positively grounded giving
+# THEORY one_side
+# EXPECT one_side T
+DonorFruit(shrine) & -Helps(shrine) & Helps(aid) & -DonorFruit(aid)
+
+# THEORY both_sides
+# EXPECT both_sides T
+DonorFruit(shared) & Helps(shared)
+
+# THEORY neither_side
+# EXPECT neither_side T
+Gift(gratitude) & -Helps(gratitude) & -DonorFruit(gratitude)
+
+# THEORY exhausted_by_benefit
+# EXPECT exhausted_by_benefit F
+all x.(Gift(x) -> (DonorFruit(x) | Helps(x)))
 ```
 
-Further distinction is a separate analysis:
-
-```text
-giver + thing given + recipient field
-    → distinction of the giving
+```nltk-valuation
+giving => giving_d
+donor => donor_d
+other => other_d
+both => both_d
+neither => neither_d
+giver => giver_d
+object => object_d
+field => field_d
+shrine => shrine_d
+aid => aid_d
+shared => shared_d
+gratitude => gratitude_d
+CaseOf => {(giving_d,donor_d), (giving_d,other_d), (giving_d,both_d), (giving_d,neither_d)}
+VariesWith => {(giving_d,giver_d), (giving_d,object_d), (giving_d,field_d)}
+Gift => {shrine_d, aid_d, shared_d, gratitude_d}
+DonorFruit => {shrine_d, shared_d}
+Helps => {aid_d, shared_d}
 ```
 
 ## 9. Interpretive Note

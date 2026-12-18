@@ -59,12 +59,6 @@ established by the following units.
 
 ## 4. Grammar
 
-`Te tu` resumes the neuter dual `vākkāyakarmaṇī` of 4.01. The feminine
-dual `vijñaptyavijñaptī` names the two modes in a compressed predicate;
-the Bhāṣya spells out that each action has both. The next clause predicates
-`saṃsthānam`, and denies `gati`, of bodily manifestation. `Yasmāt`
-introduces the reason: the conditioned is momentary because it perishes.
-
 Resolve *te* from 4.01. The Bhāṣya supplies *pratyekam*, so the two duals give four mode assignments. The second clause reports a position with *iṣyate*. The final ablative supplies the reason for momentariness.
 
 ```nltk-fcfg
@@ -148,8 +142,6 @@ gati
 The first is maintained here; the second is rejected.
 
 ## 8. Logical Determination
-
-Bodily and verbal action → the two forms named in the verse; bodily manifestation → configuration, not movement; the final clause relates conditioned existence to momentariness and perishing.
 
 The model records the argument against transfer of the same entity. The four mode assignments classify actions. Actual possession by a person is a separate question in 4.25.
 

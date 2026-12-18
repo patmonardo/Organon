@@ -45,37 +45,6 @@ unwholesome courses with `abhidhyā`.
 
 ## 4. Grammar
 
-**Residual afflicted speech**
-
-```text
-ataḥ anyat kliṣṭam [vacanam]
-    [saṃbhinnapralāpaḥ]
-    iti anye [āhuḥ]
-
-lapanā-gīta-nāṭya-vat
-kuśāstra-vat ca
-```
-
-> Others say that afflicted speech other than these is disordered or
-> frivolous speech, as with flattery, song, drama, and corrupt treatises.
-
-The understood comparison is with false, divisive, and harsh speech. `Anye`
-explicitly marks this residual taxonomy as an attributed position.
-
-**Definition of covetousness**
-
-```text
-para-sve
-    viṣamā spṛhā
-        abhidhyā [bhavati]
-```
-
-> Covetousness, however, is wrongful longing for another's possession.
-
-The compound is relational: `para-sva` supplies the possession belonging to
-another; `viṣamā` qualifies the longing as improper or unjust rather than
-desire as such.
-
 *Ataḥ anyat* subtracts the preceding kinds of speech. *Iti anye* assigns this
 restriction to other teachers. End their speech examples before *abhidhyā tu*,
 where the object of desire becomes decisive.
@@ -178,87 +147,6 @@ Another allows the broad usage but restricts `abhidhyā` as a karmapatha to the
 gross, ethically decisive form selected among bad conduct.
 
 ## 8. Logical Determination
-
-**Three levels in the verbal field**
-
-The Bhāṣya's cakravartin discussion distinguishes:
-
-```text
-verbal activity
-    ≠ necessarily afflicted verbal activity
-
-afflicted verbal activity
-    ≠ necessarily a completed karmapatha
-```
-
-For example:
-
-```text
-song + sensual-afflictive orientation
-    → afflicted speech
-
-song + renunciation orientation
-    → not afflicted in that way
-
-ordinary afflicted chatter
-    → may exist without reaching karmapatha status
-      according to one transmitted view
-```
-
-**Residual taxonomic rule**
-
-```text
-AfflictedSpeech(x)
-and not FalseSpeech(x)
-and not DivisiveSpeech(x)
-and not HarshSpeech(x)
-    → Saṃbhinnapralāpa(x)
-```
-
-This belongs to the position explicitly introduced as that of “others.”
-
-**Constitutive form of covetousness**
-
-```text
-actual relation
-    belongsTo(object, other)
-
-projected wrongful relation
-    belongsTo(object, self)
-
-appropriative wish
-    projects the second by negating the first
-        = abhidhyā-karmapatha
-```
-
-**Root, mental course, bodily course**
-
-```text
-lobha
-    general unwholesome root
-        ↓
-abhidhyā
-    determinate projected appropriation
-        ↓
-adattādāna
-    completed bodily appropriation
-```
-
-The sequence is genetic, not an identity. Covetousness need not culminate in
-theft, and theft remains a distinct bodily karmapatha.
-
-**Broad term and selected course**
-
-```text
-abhidhyā in broad scriptural usage
-    may include Desire Realm craving
-
-abhidhyā as karmapatha
-    selected gross and decisive wrongful appropriation-project
-```
-
-This applies the `audārika-saṃgraha` principle of VAK 4.66: karmapathas select
-principal forms from a wider conduct-field.
 
 Apply the narrower account to the insult from IV.76. Then vary the example of
 song. The commentary distinguishes singing under passion from a song connected

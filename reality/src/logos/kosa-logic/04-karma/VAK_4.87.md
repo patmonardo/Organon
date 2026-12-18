@@ -50,49 +50,6 @@ Bhāṣya determines which result is absent from each four-member profile.
 
 ## 4. Grammar
 
-**Path of Abandonment with stain**
-
-```text
-samale prahāṇa-mārge
-    action
-    pañcabhiḥ [phalaiḥ]
-    sa-phalam [asti]
-```
-
-> In the Path of Abandonment with stain, action possesses all five results.
-
-The Bhāṣya identifies `prahāṇa-mārga` precisely as `ānantarya-mārga`, the
-uninterrupted Path that directly performs the abandonment of affliction.
-
-**Path of Abandonment without stain**
-
-```text
-amale [prahāṇa-mārge]
-    [action]
-    caturbhiḥ [phalaiḥ]
-    [sa-phalam asti]
-```
-
-> In the Path of Abandonment without stain, action possesses four results.
-
-The head noun and predicate are carried forward by ellipsis. According to the
-Bhāṣya, the missing member is maturation-result.
-
-**Other action with Influx**
-
-```text
-anyat ca
-    yat sāsravaṃ
-    śubham aśubham [vā]
-    [tat caturbhiḥ phalaiḥ sa-phalam]
-```
-
-> Other action with Influx, whether wholesome or unwholesome, also possesses
-> four results.
-
-Here the missing member is not maturation but disconnection-result. Equal
-instrumental numerals therefore do not imply identical result-sets.
-
 The locatives distinguish the two Paths of Abandonment. Supply the instrumental
 *caturbhiḥ* a second time with *anyat*. Reuse the number and ask separately which
 result is missing.
@@ -213,85 +170,6 @@ belongs to all three profiles.
 The verse explicitly allows action to be wholesome and with Influx.
 
 ## 8. Logical Determination
-
-**Exact result-sets**
-
-Let:
-
-```text
-V = vipāka
-N = niṣyanda
-D = visaṃyoga
-P = puruṣakāra
-A = adhipati
-```
-
-Then:
-
-```text
-ActionInStainedAbandoningPath
-    = {V, N, D, P, A}
-
-ActionInWithoutStainAbandoningPath
-    = {N, D, P, A}
-
-OtherWithInfluxAction
-    = {V, N, P, A}
-```
-
-**Membership table**
-
-| Action class | `vipāka` | `niṣyanda` | `visaṃyoga` | `puruṣakāra` | `adhipati` |
-|---|---:|---:|---:|---:|---:|
-| action in the Path with stain | yes | yes | yes | yes | yes |
-| action in the Path without stain (without Influx) | no | yes | yes | yes | yes |
-| other wholesome or unwholesome action with Influx | yes | yes | no | yes | yes |
-
-The table displays four distinct coordinates:
-
-```text
-path-function          uninterrupted Path of Abandonment / other activity
-stain                   with stain / without stain
-Influx                  with Influx / without Influx
-ethical quality         wholesome / unwholesome
-```
-
-No one axis can substitute for the others.
-
-**Cardinality is secondary**
-
-```text
-|ActionInWithoutStainAbandoningPathResults| = 4
-|OtherWithInfluxActionResults|       = 4
-
-but
-
-ActionInWithoutStainAbandoningPathResults
-    ≠ OtherWithInfluxActionResults
-```
-
-The essential difference is:
-
-```text
-Path of Abandonment without stain (action without Influx):
-    disconnection without maturation
-
-other action with Influx:
-    maturation without disconnection
-```
-
-**Functional necessity of the fivefold profile**
-
-```text
-can reproduce conditioned existence?  → vipāka
-can generate corresponding dharmas?    → niṣyanda
-can directly sever affliction?         → visaṃyoga
-can actively draw forth path-dharmas?  → puruṣakāra
-can condition the wider field?         → adhipati
-```
-
-Result-membership follows operative capacity rather than arbitrary doctrinal
-assignment.
 
 Read Count as source, range of results, number of relations. Here the range is
 unrestricted. The pure path loses maturation. Other wholesome or unwholesome

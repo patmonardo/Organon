@@ -84,43 +84,6 @@ and harmful practical intention are absent there.
 
 ## 4. Grammar
 
-**Distribution of non-restraint**
-
-```text
-nṛṇām asaṃvaraḥ [asti]
-śaṇḍha-paṇḍa-dvidhākṛtīn kurūn ca hitvā
-```
-
-> Non-restraint occurs among humans, excluding the listed bodily categories
-> and the inhabitants of Uttarakuru.
-
-The existential verb is understood. `Hitvā` governs both the compound
-enumeration and `kurūn`.
-
-**Distribution of restraint**
-
-```text
-saṃvaraḥ api evam [nṛṇām asti]
-devānām ca [asti]
-```
-
-> Restraint occurs likewise among eligible humans and also among gods.
-
-`Evam` carries the human restriction from the preceding clause. The precise
-forms available among gods are stated in VAK 4.44.
-
-**The three among humans**
-
-```text
-nṛṇām trayaḥ [saṃvarāḥ santi]
-```
-
-> Among humans are the three restraints.
-
-The Bhāṣya makes this distribution explicit. The phrase should not be joined
-with `devānām` so as to attribute all three indiscriminately to both modes of
-existence.
-
 Read *hitvā* with the accusative exclusions. *Evam* carries that restriction into the next genitive. The added gods belong to the restraint clause. The last numeral counts kinds among humans.
 
 ```nltk-fcfg
@@ -254,56 +217,6 @@ technical saṃvara is not acquired
 ```
 
 ## 8. Logical Determination
-
-**Eligibility structure**
-
-```text
-act-token
-    requires occasion and intention
-
-standing karmic form
-    requires eligible support
-    + stable causal disposition
-    + appropriate acquisition condition
-```
-
-The second cannot be inferred merely from the first.
-
-**Contrary standing forms share a field**
-
-The Bhāṣya reasons that restraint and non-restraint are direct contraries
-(`pratidvandva`) and arise in the same general field of eligible supports.
-
-```text
-support capable of stable practical determination
-    → may bear restraint or non-restraint
-
-support judged incapable of such stability
-    → bears neither technical form
-```
-
-**Three restraints among humans**
-
-```text
-eligible human support
-    → possible prātimokṣa restraint
-    → possible dhyāna-born restraint
-    → possible uncontaminated restraint
-```
-
-This is a possibility-distribution, not the claim that every eligible human
-possesses all three.
-
-**Gods require the next verse**
-
-```text
-restraint occurs among gods
-    but
-which restraint occurs where
-    → VAK 4.44
-```
-
-The syntactic compression must not anticipate the missing distribution.
 
 These are historical eligibility claims in a particular disciplinary account. Range indicates occurrence within a class. It does not ascribe a moral capacity or incapacity to a present-day person.
 

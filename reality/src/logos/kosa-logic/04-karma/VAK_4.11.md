@@ -40,8 +40,6 @@ fourfold classification by adding Pure Cognition as neither.
 
 ## 4. Grammar
 
-The first clause identifies `dṛṣṭiheyaṃ vijñānam` as `pravartakam`. The next clause predicates `ubhayam` of `mānasaṃ bhāvanāheyam`. The final contrastive `pañcakam tu` is predicated as `anuvartakam`.
-
 *Ubhayam* resumes both roles in 4.10. Read the first and second abandonment predicates with different Cognitions, then supply sensory Cognitions with the collective singular *pañcakam*.
 
 ```nltk-fcfg
@@ -103,14 +101,6 @@ FOLLOWER[CASE=nom, NUM=sg] -> 'anuvartakam'
 | `rūpa` | Form | the product whose classification is debated |
 
 ## 8. Logical Determination
-
-The four cases cross two functions without merging them: seeing-abandoned
-Consciousness initiates only; the five sensory Cognitions accompany only;
-Mind-Cognition abandoned through cultivation does both; Pure Cognition
-does neither. The Bhāṣya's objection tests whether a cause's Path
-classification passes to produced Form and Great Elements. Its closing
-answer keeps causal initiation distinct from the classification of the
-produced Form.
 
 These are examples of role eligibility. A seeing-abandoned Cognition can initiate through intervening factors. The prose excludes it from performance itself.
 

@@ -44,8 +44,6 @@ successively undertaken lay, novice, and monastic restraints.
 
 ## 4. Grammar
 
-The first pāda predicates `aṣṭadhā` and `caturvidhaḥ` of the understood restraint, contrasting `nāmatas` with `dravyataḥ`. In the second, `liṅgataḥ nāmasaṃcārāt` gives the causal relation; `pṛthak` and `avirodhinaḥ` predicate of `te`.
-
 The first count concerns names. *Dravyataḥ* changes the criterion for counting. The plural *te* introduces the compatibility of successively acquired restraints.
 
 ```nltk-fcfg
@@ -104,12 +102,6 @@ COMPATIBLE[CASE=nom, NUM=pl] -> 'avirodhinaḥ'
 | `pṛthak / avirodhin` | separate / compatible | distinct restraints can coexist |
 
 ## 8. Logical Determination
-
-Eight designations → four restraint-types: the four parallel designations
-share the natures of three of those types, while fasting-observance restraint
-is the fourth. Transfer of a disciplinary name does not by itself alter the
-restraint. Successively undertaken lay, novice, and monastic restraints
-arise separately through different causal grounds and can coexist.
 
 Leaving the monastic undertaking tests whether the earlier lay restraint was absorbed. The model represents the same person before and after that relinquishment.
 
