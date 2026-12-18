@@ -1,0 +1,25 @@
+module organon.mvc;
+use GDSL;
+concept MVC;
+
+// Vocabulary for a business record
+subfeature type: string;
+subfeature kind: text email address;
+procedure list;
+procedure search;
+procedure create;
+procedure edit;
+procedure delete;
+
+// Each derivation names a component and its providers, in dependency order.
+derive Kernel.Program = MVC;
+derive Kernel.Form = Kernel.Program;
+derive Agent.Zod = Kernel.Form;
+derive Agent.Record = Agent.Zod;
+derive Agent.Prisma = Agent.Zod;
+derive Agent.Form = Agent.Zod;
+derive Agent.Table = Agent.Record;
+derive Agent.View = Agent.Form Agent.Table;
+derive Agent.Controller = Agent.View Agent.Prisma Agent.Record;
+derive Agent.Next = Agent.Controller;
+derive Agent.Context = Agent.Record;

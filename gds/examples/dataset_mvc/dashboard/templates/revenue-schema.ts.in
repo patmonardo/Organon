@@ -1,0 +1,8 @@
+import { z } from 'zod';
+
+// Monthly observations are read in integer cents. The chart displays dollars.
+export const TimeIntervalSchema = z.literal('month');
+export const RevenueSchema = z.object({
+  month: z.date(), revenue: z.int32(), expenses: z.int32(),
+});
+export type RevenueMetrics = z.infer<typeof RevenueSchema> & { profit: number };

@@ -24,7 +24,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <p className="my-4">{result.data.name}</p>
       <form action={deleteCustomer.bind(null, id)} className="flex items-center gap-4">
         <Link href="/customers">Cancel</Link>
-        <button type="submit" className="rounded-md bg-red-600 px-4 py-2 text-white">
+        <button type="submit" className="rounded-md bg-danger hover:bg-danger-hover px-4 py-2 text-white">
           Delete customer
         </button>
       </form>

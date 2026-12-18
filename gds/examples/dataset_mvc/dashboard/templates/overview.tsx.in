@@ -1,0 +1,61 @@
+import Link from 'next/link';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { business } from '@data/business-program';
+import design from '@data/design.json';
+import { study } from '@controller/business';
+import { factLink } from '@graphics/design/model';
+
+const reports = {
+  Totals: ['customer.count', 'invoice.totals'],
+  Latest: ['invoice.latest'],
+  Revenue: ['revenue.monthly'],
+};
+
+export default function BusinessDesign() {
+  return (
+    <main className="mx-auto max-w-6xl">
+      <p className="text-sm font-medium text-blue-700">Business Dashboard</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Business models</h1>
+        <div className="flex gap-4 text-sm font-medium text-blue-700">
+          <a href="/dashboard/schema" className="hover:underline">Specification · JSON</a>
+          <a href="/context" className="hover:underline">Agent context · JSON</a>
+        </div>
+      </div>
+      <p className="my-4 text-sm text-slate-600">Select a Model to inspect its Features and Plans, or follow a Plan to its Agent trace.</p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {business.models.map(({ id, label, route }) => {
+          const { features, plans } = study(id);
+          return (
+            <section key={id} className="rounded-xl border border-slate-200 p-5">
+              <Link href={'/' + route + '/design'} className="flex items-center justify-between text-lg font-semibold hover:text-blue-700">
+                {label}<ArrowRightIcon className="size-5 text-blue-700" />
+              </Link>
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm text-slate-600">
+                {features.map(f => <Link key={f.id} className="hover:underline" href={factLink('Feature', id + '.' + f.id)}>{f.id}</Link>)}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                {plans.map(p => <Link key={p.id} href={factLink('Plan', id + '.' + p.id)}
+                  className="rounded-md bg-blue-50 px-2.5 py-1 text-sm font-medium text-blue-800 hover:bg-blue-100">{p.label}</Link>)}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <h2 className="mb-3 mt-7 text-lg font-semibold">Overview composition</h2>
+      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
+        {business.panels.map(panel => <div key={panel} className="flex flex-wrap gap-3 px-5 py-4">
+          <b className="w-24">{panel}</b>
+          {reports[panel].map(id => <Link key={id} href={factLink('Plan', id)} className="font-mono text-blue-700 hover:underline">{id}</Link>)}
+        </div>)}
+      </div>
+      <h2 className="mb-3 mt-7 text-lg font-semibold">Installed GDSL</h2>
+      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
+        {Object.entries(design).map(([file, source]) => <details key={file} className="px-5 py-3">
+          <summary className="cursor-pointer font-mono text-blue-700">{file}</summary>
+          <pre className="mt-3 overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-5 text-slate-100">{source}</pre>
+        </details>)}
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,73 @@
+import Link from 'next/link';
+import { control, type trace } from '@controller/business';
+import { ShapeToJSXAdapter } from '@graphics/adapter/jsx';
+import { factLink, summary, type Study } from './model';
+
+export function AgentTrace({ model, features, plans, result }: Study & {
+  result: NonNullable<ReturnType<typeof trace>>;
+}) {
+  const { event, fact, dependencies, query, context } = result;
+  const prefix = model.id + '.';
+  const feature = features.find(f => fact.id === 'sdsl.FeatureSpec:' + prefix + f.id);
+  const plan = plans.find(p => fact.id === 'sdsl.PlanSpec:' + prefix + p.id);
+  const field = feature && control(feature);
+  return (
+    <main className="space-y-5 [overflow-wrap:anywhere]">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{model.label} · Agent trace</h1>
+        <a href={'/' + model.route + '/trace/context?fact=' + encodeURIComponent(fact.id)}
+          className="text-sm font-medium text-blue-700 hover:underline">Trace JSON</a>
+      </header>
+      <nav aria-label="Declarations" className="space-y-3 rounded-xl border border-slate-200 p-4 text-sm">
+        {(['Feature', 'Plan'] as const).map(kind => (
+          <div key={kind} className="flex flex-wrap items-baseline gap-2">
+            <span className="w-20 font-medium text-slate-600">{kind}s</span>
+            {(kind === 'Feature' ? features : plans).map(item => {
+              const href = factLink(kind, prefix + item.id);
+              return <Link key={item.id} href={href} scroll={false} aria-current={fact.id === href.query.fact ? 'page' : undefined}
+                className="rounded-md bg-slate-100 px-3 py-1.5 font-medium hover:bg-slate-200 aria-[current=page]:bg-blue-700 aria-[current=page]:text-white">{item.label}</Link>;
+            })}
+          </div>
+        ))}
+      </nav>
+      <section className="overflow-hidden rounded-xl border border-slate-200">
+        <h2 className="bg-blue-50 px-5 py-4 font-mono font-semibold text-blue-900">{fact.id}</h2>
+        <div className="grid divide-y divide-slate-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          <div className="min-w-0 space-y-4 p-5">
+            <h3 className="font-semibold">Human view</h3>
+            {field && <fieldset disabled>{ShapeToJSXAdapter.renderField(field, {})}</fieldset>}
+            {feature && <p className="text-sm text-slate-600">{feature.datatype} · {feature.kind}
+              {feature.references && ' · Customer options are loaded only in the editor'}
+              {!field && ' · Read-only series'}</p>}
+            {plan && <><h4>{plan.label}</h4><p className="text-sm">{summary(plan)}</p></>}
+            <p className="text-xs text-slate-500">This trace inspects declarations without loading business records.</p>
+          </div>
+          <div className="min-w-0 space-y-3 p-5">
+            <h3 className="font-semibold">Agent view</h3>
+            <pre className="overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-5 text-slate-100">{JSON.stringify(fact.value, null, 2)}</pre>
+          </div>
+        </div>
+        <div className="space-y-2 border-t border-slate-200 px-5 py-4 text-sm">
+          {(['reads', 'writes'] as const).map(type => {
+            const links = dependencies.filter(d => d.type === type);
+            if (!links.length) return null;
+            return <div className="flex flex-wrap items-center gap-2" key={type}>
+              <span className="w-24 text-slate-600">{feature ? (type === 'reads' ? 'Read by' : 'Written by') : (type === 'reads' ? 'Reads' : 'Writes')}</span>
+              {links.map(edge => {
+                const id = (feature ? edge.from : edge.to).split(':')[1];
+                return <Link key={id} className="rounded-md bg-blue-50 px-2 py-1 text-blue-800 hover:underline"
+                  href={factLink(feature ? 'Plan' : 'Feature', id)}>{id}</Link>;
+              })}
+            </div>;
+          })}
+          {!dependencies.length && <p>{plan?.id === 'delete' ? 'Uses the bound record ID only.' : 'No field access.'}</p>}
+        </div>
+      </section>
+      <details className="text-sm"><summary className="cursor-pointer text-blue-700">Middleware trace</summary>
+        <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-100">
+          {JSON.stringify({ event, query, fact, dependencies, context }, null, 2)}
+        </pre>
+      </details>
+    </main>
+  );
+}

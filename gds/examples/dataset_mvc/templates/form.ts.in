@@ -1,0 +1,35 @@
+import type { {{model}} } from "@data/schema/{{id}}";
+import { {{model}}FormShapeSchema, type {{model}}FormShape } from "@graphics/schema/{{id}}";
+import { Form } from "@graphics/form/form";
+
+export class {{model}}Form extends Form<{{model}}FormShape> {
+  constructor(private readonly {{id}}?: {{model}}) {
+    super({{id}});
+  }
+
+  private getFormShape(mode: "create" | "edit"): {{model}}FormShape {
+    const isCreate = mode === "create";
+    return {{model}}FormShapeSchema.parse({
+      layout: {
+        title: isCreate ? "New {{model}}" : "Edit {{model}}",
+        columns: "single",
+        sections: [{ title: "{{model}} Information", fieldIds: [{{ids}}] }],
+        actions: [
+          { id: "submit", type: "submit", label: isCreate ? "Create {{model}}" : "Save Changes", variant: "primary" },
+          { id: "cancel", type: "button", label: "Cancel", variant: "secondary" },
+        ],
+      },
+      fields: [
+{{editors}}      ],
+      state: { status: "idle" },
+    });
+  }
+
+  async createForm() {
+    return this.getFormShape("create");
+  }
+
+  async editForm() {
+    return this.getFormShape("edit");
+  }
+}

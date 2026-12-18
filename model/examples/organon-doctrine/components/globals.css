@@ -1,0 +1,40 @@
+@import "tailwindcss" source(none);
+@import "./graphics/style/theme.css";
+@source "./**/*.{ts,tsx}";
+@plugin "@tailwindcss/forms";
+
+body { background: #f4f6fa; color: var(--color-ink); font-family: system-ui, sans-serif; }
+.wrap { max-width: 73rem; padding: 0 1.25rem; margin: auto; }
+header { background: #112d50; color: white; padding: 1.1rem 0; margin-bottom: 2.5rem; }
+.mark { width: 1.55rem; height: 1.55rem; border-radius: 50%; border: 5px solid #87c5ff; border-right-color: white; }
+main { padding-bottom: 4rem !important; }
+.title { font-size: clamp(1.85rem, 5vw, 2.5rem); font-weight: 650; letter-spacing: -.04em; }
+p { color: #52647b; }
+.label { font-size: .7rem; font-weight: 700; color: #295eb7; text-transform: uppercase; letter-spacing: .13em; }
+.intro { margin: .35rem 0 1.6rem; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+section, fieldset form { background: var(--color-surface); padding: 1.4rem; border: 1px solid #dce3ed; border-radius: .65rem; box-shadow: 0 2px 4px #13274306; }
+section button[type="submit"] { background: var(--color-action); color: white; border-radius: .4rem; padding: .55rem 1rem; font-size: .875rem; font-weight: 550; }
+section button[type="submit"]:hover { background: var(--color-action-hover); }
+button:disabled { opacity: .65; }
+.links { margin: 1.2rem 0; }
+.links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; padding: .9rem 0; border-top: 1px solid #e1e7ef; }
+.links li:last-child { border-bottom: 1px solid #e1e7ef; }
+.arrow { color: #426694; padding: 0 .35rem; }
+.status { font-size: .78rem; font-weight: 600; padding: .25rem .65rem; border-radius: 1rem; background: #eef2f7; }
+.status[data-typing=well-typed] { color: #14604e; background: #e0f5ee; }
+.status[data-typing=ill-typed], .refusal { color: #944409; background: #fff2df; }
+.refusal { padding: .75rem; font-size: .875rem; margin-top: .5rem; border-radius: .4rem; }
+.formula { display: flex; flex-wrap: wrap; gap: .5rem; font: .8rem/2 monospace; }
+.formula dt { width: 5rem; font-weight: bold; }
+a, summary { cursor: pointer; font-size: .85rem; color: #2157ab; font-weight: 550; }
+pre { margin-top: .8rem; padding: .8rem; background: #f4f6fa; font-size: .78rem; overflow: auto; max-height: 20rem; }
+table { width: 100%; margin: 1rem 0; font: .88rem/2 monospace; }
+caption, th { text-align: left; }
+td, th { border-bottom: 1px solid #e1e7ef; }
+[role=alert] { color: var(--color-danger); }
+@media (max-width: 600px) {
+  header .ml-auto { display: none; }
+  section { padding: 1rem; }
+  header { margin-bottom: 1.25rem; }
+}

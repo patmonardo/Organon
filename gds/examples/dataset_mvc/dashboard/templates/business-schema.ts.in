@@ -1,0 +1,54 @@
+import { z } from 'zod';
+import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic';
+import { RecordPlanSchema } from '@organon/model/sdsl/record-plan';
+
+const Model = SdslModelSpecSchema.extend({ route: z.string().regex(/^[a-z]+$/) });
+const Feature = SdslFeatureSpecSchema.extend({
+  modelId: z.string(), datatype: z.enum(['string', 'cents', 'date', 'enum', 'Customer']),
+  kind: z.enum(['text', 'email', 'address', 'localImage', 'dollars', 'select', 'calendar', 'month']),
+  required: z.boolean(), unique: z.boolean(), maxLength: z.int().positive().optional(),
+  references: z.string().optional(), choices: z.array(z.string()).default([]),
+});
+const read = { modelId: z.string(), label: z.string().min(1) };
+const Plan = z.union([
+  RecordPlanSchema,
+  z.strictObject({ ...read, id: z.literal('monthly'), limit: z.int().positive() }),
+  z.strictObject({ ...read, id: z.literal('latest'), limit: z.int().positive() }),
+  z.strictObject({ ...read, id: z.enum(['count', 'totals']) }),
+]);
+export type BusinessPlan = z.infer<typeof Plan>;
+export type BusinessFeature = z.infer<typeof Feature>;
+export type BusinessModel = z.infer<typeof Model>;
+
+export const BusinessSchema = SdslSpecificationSchema.extend({
+  models: z.array(Model), features: z.array(Feature), plans: z.array(Plan),
+  panels: z.array(z.enum(['Totals', 'Latest', 'Revenue'])),
+}).superRefine(({ models, features, plans }, ctx) => {
+  const reject = (message: string) => ctx.addIssue({ code: 'custom', message });
+  const ids = new Set(models.map(m => m.id));
+  if (ids.size !== models.length) reject('Duplicate Model');
+  const fields = new Set<string>();
+  const operations = new Set<string>();
+  for (const f of features) {
+    const key = f.modelId + '.' + f.id;
+    if (!ids.has(f.modelId) || fields.has(key)) reject('Invalid Feature ' + key);
+    if (f.references && !ids.has(f.references)) reject('Unknown relation ' + key);
+    fields.add(key);
+  }
+  for (const p of plans) {
+    const key = p.modelId + '.' + p.id;
+    if (!ids.has(p.modelId) || operations.has(key)) reject('Invalid Plan ' + key);
+    operations.add(key);
+    if (p.id === 'list' && !fields.has(p.modelId + '.' + p.orderBy.featureId)) reject('Invalid order for ' + key);
+    if (p.id === 'search') {
+      if (!plans.some(q => q.modelId === p.modelId && q.id === 'list')) reject('Search requires list');
+      for (const id of p.featureIds) {
+        const foreign = id.includes('.');
+        if (!fields.has(foreign ? id : p.modelId + '.' + id) ||
+            (foreign && !features.some(f => f.modelId === p.modelId && f.references === id.split('.')[0]))) {
+          reject('Invalid search path ' + id);
+        }
+      }
+    }
+  }
+});

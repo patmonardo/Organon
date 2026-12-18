@@ -43,7 +43,7 @@ export function Card({ title, value, type = 'default', icon, className = '' }: C
   const iconColor = colorMap[type as CardType];
 
   return (
-    <div className={`rounded-xl bg-white p-6 shadow-sm ${className}`}>
+    <div className={`rounded-xl bg-surface p-6 shadow-panel ${className}`}>
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-gray-500">{title}</h3>
         <span className={iconColor}>
@@ -63,7 +63,7 @@ export interface ContainerCardProps {
 
 export function ContainerCard({ children, className = '' }: ContainerCardProps) {
   return (
-    <div className={`rounded-xl bg-white p-6 shadow-sm ${className}`}>
+    <div className={`rounded-xl bg-surface p-6 shadow-panel ${className}`}>
       {children}
     </div>
   );

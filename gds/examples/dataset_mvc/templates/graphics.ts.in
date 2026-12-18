@@ -1,0 +1,21 @@
+import { z } from "zod";
+import { Create{{model}}Schema } from "@data/schema/{{id}}";
+import { FormFieldSchema, FormShapeSchema } from "./form";
+
+export const {{model}}FieldShapeSchema = FormFieldSchema.extend({
+  id: Create{{model}}Schema.keyof(),
+  type: z.enum([{{controls}}]),
+});
+
+export const {{model}}FormShapeSchema = FormShapeSchema.extend({
+  fields: z.array({{model}}FieldShapeSchema),
+  layout: FormShapeSchema.shape.layout.extend({
+    columns: z.literal("single"),
+    sections: z.array(z.object({
+      title: z.string(),
+      fieldIds: z.array(Create{{model}}Schema.keyof()),
+    })),
+  }),
+});
+
+export type {{model}}FormShape = z.infer<typeof {{model}}FormShapeSchema>;

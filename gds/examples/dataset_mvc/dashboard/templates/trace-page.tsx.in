@@ -1,0 +1,13 @@
+import { notFound } from 'next/navigation';
+import { study, trace } from '@controller/business';
+import { AgentTrace } from '@graphics/design/trace';
+
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ fact?: string | string[] }>;
+}) {
+  const { fact } = await searchParams;
+  if (Array.isArray(fact)) notFound();
+  const result = trace('{{model}}', fact);
+  if (!result) notFound();
+  return <AgentTrace {...study('{{model}}')} result={result} />;
+}

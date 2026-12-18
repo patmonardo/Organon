@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import "./globals.css";
+import './styles.css';
+
+export const metadata = { title: '{{heading}} · Business Forms' };
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <header>
+          <div className="wrap">
+            <Link className="brand" href="/">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="currentColor" />
+                <path d="M10 9h13v15H10z" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M7.5 13h4m-4 7h4M15 14h4m-4 4h4" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              Organon
+            </Link>
+            <span>Business Forms</span>
+          </div>
+        </header>
+        {/* The Dashboard routes provide their own main element. */}
+        <div className="wrap py-8">{children}</div>
+      </body>
+    </html>
+  );
+}

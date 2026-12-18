@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { ContactInputSchema, type CreateContact } from '@data/schema/contact';
+import { saveRecord } from '@controller/record';
+import { RecordForm, type RecordActions } from '@graphics/form/record';
+import type { ContactFormShape } from '@graphics/schema/contact';
+import { ContactTable } from '@graphics/table/contact';
+import { TableRenderer } from '@graphics/table/renderer';
+import { Toggle } from './controls';
+import { Specimen, type Preview } from './inspector';
+
+export const samples = [
+  { name: 'Ada Bell', email: 'ada@example.org', address: 'Portland, OR' },
+  { name: 'Mira Sen', email: 'mira@example.org', address: 'Seattle, WA' },
+];
+
+export function Editor({ shape, rows, add, ...props }: Preview & {
+  shape: ContactFormShape; rows: CreateContact[]; add: (row: CreateContact) => void;
+}) {
+  const [version, reset] = useState(0);
+  const [message, setMessage] = useState('Try a sample contact.');
+  const initial = { name: 'River Lin', email: 'river@example.org', address: 'Bend, OR' };
+  const save: RecordActions['saveAction'] = async (_, form) => {
+    const draft = await saveRecord(form, ContactInputSchema, async contact => {
+      if (rows.some(row => row.email === contact.email)) {
+        return { status: 'error', data: null, message: 'Duplicate', errors: { email: ['This sample email is already in use.'] } };
+      }
+      add(contact);
+      setMessage('Added ' + contact.name + ' to the sample rows.');
+      return { status: 'success', data: contact, message: 'Preview only' };
+    });
+    if (draft) setMessage('Check the highlighted field.');
+    return draft ?? { values: {} };
+  };
+  return <Specimen {...props} inputs={shape} tools={<span role="status" className="text-xs">{message}</span>}>
+    <RecordForm key={version} shape={shape} values={version ? {} : initial} saveAction={save}
+      cancelAction={async () => { reset(v => v + 1); setMessage('Draft cleared.'); }} />
+  </Specimen>;
+}
+
+export function Contacts({ rows, ...props }: Preview & { rows: CreateContact[] }) {
+  const [empty, setEmpty] = useState(false);
+  const data = empty ? [] : rows;
+  // Suppress the real mutation links and URL controls on this in-memory sample.
+  const table = new ContactTable(data).withTransformations(shape => {
+    shape.layout.searchable = shape.layout.paginated = false;
+    delete shape.layout.addButton;
+    shape.actions = [];
+  });
+  const shape = table.getTableShape();
+  return <Specimen {...props} inputs={shape} tools={<>
+    <Toggle label="Empty state" checked={empty} change={setEmpty} />
+    <span className="ml-auto text-xs">{data.length} sample rows</span>
+  </>}>
+    <div className="min-w-0 rounded-xl bg-surface p-4 shadow-panel">
+      <TableRenderer table={table} shape={shape} data={data} />
+    </div>
+  </Specimen>;
+}

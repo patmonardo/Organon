@@ -1,0 +1,12 @@
+import { RecordSpecSchema } from "@organon/model/sdsl/record-model";
+
+export const specification = RecordSpecSchema.parse({
+  id: '{{module}}',
+  title: '{{heading}}',
+  classification: { genus: 'record', species: '{{id}}' },
+  models: [{ id: '{{id}}', label: '{{model}}' }],
+  features: [
+{{fields}}  ],
+  plans: [
+{{plans}}  ],
+});

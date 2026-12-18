@@ -1,0 +1,37 @@
+import { requirePlan } from '@data/business-program';
+import { InvoiceStatusSchema, parseAmountInCents } from '@data/schema/invoice';
+import type { Prisma } from '../../generated/prisma/client';
+
+export function customerFilter(query: string): Prisma.CustomerWhereInput {
+  if (!query) return {};
+  const contains = { contains: query, mode: 'insensitive' as const };
+  return { OR: requirePlan('customer', 'search').featureIds.map(key => {
+    if (key === 'name') return { name: contains };
+    if (key === 'email') return { email: contains };
+    throw Error('Unsupported Customer search Feature ' + key);
+  }) };
+}
+
+export function invoiceFilter(query: string): Prisma.InvoiceWhereInput {
+  if (!query) return {};
+  const contains = { contains: query, mode: 'insensitive' as const };
+  const OR: Prisma.InvoiceWhereInput[] = [];
+  for (const key of requirePlan('invoice', 'search').featureIds) {
+    switch (key) {
+      case 'customer.name': OR.push({ customer: { name: contains } }); break;
+      case 'customer.email': OR.push({ customer: { email: contains } }); break;
+      case 'status': {
+        const status = InvoiceStatusSchema.safeParse(query.toUpperCase());
+        if (status.success) OR.push({ status: status.data });
+        break;
+      }
+      case 'amount': {
+        const amount = parseAmountInCents(query);
+        if (amount !== undefined) OR.push({ amount });
+        break;
+      }
+      default: throw Error('Unsupported Invoice search Feature ' + key);
+    }
+  }
+  return { OR };
+}

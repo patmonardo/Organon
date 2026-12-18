@@ -1,0 +1,8 @@
+import { trace } from '@controller/business';
+
+export function GET(request: Request) {
+  const ids = new URL(request.url).searchParams.getAll('fact');
+  const result = ids.length > 1 ? null : trace('{{model}}', ids[0]);
+  if (!result) return Response.json({ error: 'Unknown {{model}} fact' }, { status: 404 });
+  return Response.json(result);
+}

@@ -1,0 +1,6 @@
+/.frame/
+/.mvc-*/
+/generated/
+/app/
+/prisma/schema.prisma
+/public/

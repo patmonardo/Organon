@@ -12,6 +12,9 @@
       "DOM.Iterable"
     ],
     "paths": {
+      "@organon/logic/dist/*": [
+        "../logic/dist/*"
+      ],
       "@organon/logic": [
         "../logic/dist/index"
       ],

@@ -1,0 +1,24 @@
+import { z } from 'zod';
+
+const Component = z.enum(['Button', 'Card', 'ContactForm', 'RevenueChart', 'ContactTable']);
+const Source = z.strictObject({ path: z.string().startsWith('app/graphics/'), text: z.string().min(1) });
+const Entry = z.strictObject({
+  id: Component, provider: z.string().startsWith('Agent.'), sources: z.array(Source).min(1),
+});
+
+export const GallerySchema = z.strictObject({
+  entries: z.array(Entry).min(1), providers: z.array(z.string()).min(1),
+}).refine(({ entries, providers }) =>
+  new Set(entries.map(e => e.id)).size === entries.length &&
+  entries.every(e => providers.includes(e.provider)), 'Check gallery selection and providers');
+
+export type ComponentId = z.infer<typeof Component>;
+export type GalleryEntry = z.infer<typeof Entry>;
+
+// A review is a designer's note. It never changes generation or admission.
+export const ReviewSchema = z.strictObject({
+  decision: z.enum(['Unreviewed', 'Approved', 'Needs work']),
+  note: z.string().max(1200),
+  accent: z.string(),
+});
+export type Review = z.infer<typeof ReviewSchema>;

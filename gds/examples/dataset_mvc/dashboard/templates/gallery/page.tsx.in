@@ -1,0 +1,8 @@
+import { galleryModel } from '@model/gallery';
+import { Gallery } from '@graphics/gallery/gallery';
+
+export const metadata = { title: 'Component gallery · Business Dashboard' };
+
+export default async function ComponentGallery() {
+  return <Gallery model={await galleryModel()} />;
+}

@@ -69,7 +69,7 @@ export class CustomerTable extends Table<TableShape> {
       },
       actions: [
         { id: "edit", type: "edit", label: "Edit", icon: "pencil" },
-        { id: "delete", type: "delete", label: "Delete", icon: "trash" },
+        { id: "delete", type: "delete", label: "Delete", icon: "trash", variant: "danger" },
       ],
     });
   }

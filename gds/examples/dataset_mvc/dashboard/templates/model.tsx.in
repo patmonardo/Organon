@@ -1,0 +1,93 @@
+import Link from 'next/link';
+import { business, planAccess } from '@data/business-program';
+import type { BusinessPlan } from '@data/schema/business';
+import { control, type study } from '@controller/business';
+
+export type Study = ReturnType<typeof study>;
+
+export function factLink(kind: 'Feature' | 'Plan', id: string) {
+  const model = business.models.find(m => m.id === id.split('.')[0]);
+  if (!model) throw Error('Unknown declaration ' + id);
+  return { pathname: '/' + model.route + '/trace', query: { fact: 'sdsl.' + kind + 'Spec:' + id } };
+}
+
+export function summary(p: BusinessPlan) {
+  switch (p.id) {
+    case 'list': return p.pageSize + ' per page · ' + p.orderBy.featureId + ' ' + p.orderBy.direction;
+    case 'search': return 'Match ' + p.featureIds.join(', ');
+    case 'create': return 'Validate and insert a new record';
+    case 'edit': return 'Validate changes to the selected record';
+    case 'delete': return 'Delete by the bound record ID after confirmation';
+    case 'monthly': return 'Latest ' + p.limit + ' observations in chronological order';
+    case 'latest': return 'Latest ' + p.limit + ' invoices by date, with customer details';
+    case 'count': return 'Count customers in the overview snapshot';
+    case 'totals': return 'Count invoices and sum paid and pending amounts by status';
+  }
+}
+
+export function ModelDesign({ model, features, plans }: Study) {
+  const prefix = model.id + '.';
+  return (
+    <main>
+      <Link href="/dashboard/design" className="text-sm font-medium text-blue-700 hover:underline">Business models</Link>
+      <div className="mt-1 flex flex-wrap items-baseline gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">{model.label}</h1>
+        <code className="text-sm text-slate-500">business.{model.route}</code>
+      </div>
+      <h2 className="mb-3 mt-6 text-lg font-semibold">Features <span className="text-slate-500">{features.length}</span></h2>
+      <div className="overflow-hidden rounded-xl border border-slate-200">
+        <table className="responsive-table w-full text-left text-sm">
+          <thead className="bg-slate-50 text-slate-600">
+            <tr>{['Feature', 'Type', 'Constraints', 'Presentation'].map(label =>
+              <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {features.map(f => {
+              const presentation = control(f)?.type ?? 'Report';
+              const relation = business.models.find(m => m.id === f.references);
+              return <tr key={f.id}>
+                <th scope="row" className="px-5 py-3 font-medium">
+                  <Link className="text-blue-700 hover:underline" href={factLink('Feature', prefix + f.id)}>{f.label}</Link>
+                  <code className="mt-1 block text-xs font-normal text-slate-500">{prefix + f.id}</code>
+                </th>
+                <td data-label="Type" className="px-5 py-3">
+                  {relation ? <Link className="text-blue-700 hover:underline" href={'/' + relation.route + '/design'}>{relation.label} →</Link> : <code>{f.datatype}</code>}
+                </td>
+                <td data-label="Constraints" className="px-5 py-3">
+                  <span>{f.required ? 'Required' : 'Optional'}{f.unique && ' · Unique'}{f.maxLength && ' · Max ' + f.maxLength}
+                    {!!f.choices.length && <span className="block text-xs text-slate-500">{f.choices.join(' · ')}</span>}
+                  </span>
+                </td>
+                <td data-label="Presentation" className="px-5 py-3">
+                  <span>{presentation}{presentation !== f.kind && <code className="text-xs text-slate-500"> · {f.kind}</code>}</span>
+                </td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <h2 className="mb-3 mt-6 text-lg font-semibold">Plans <span className="text-slate-500">{plans.length}</span></h2>
+      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
+        {plans.map(p => {
+          const { effect, featureIds } = planAccess(p);
+          return <details key={p.id}>
+            <summary className="cursor-pointer rounded-xl px-5 py-3 hover:bg-slate-50">
+              <span className="inline-flex w-[94%] flex-wrap items-baseline gap-x-4 gap-y-1 align-middle">
+                <strong className="w-36 font-medium">{p.label}<code className="block text-xs font-normal text-slate-500">{prefix + p.id}</code></strong>
+                <span className="min-w-40 flex-1 text-slate-600">{summary(p)}</span>
+                <span className={effect === 'reads' ? 'text-teal-700' : 'text-amber-800'}>{effect === 'reads' ? 'Read' : 'Write'}</span>
+              </span>
+            </summary>
+            <div className="space-y-3 px-5 pb-4">
+              <Link className="font-medium text-blue-700 hover:underline" href={factLink('Plan', prefix + p.id)}>Trace {prefix + p.id} →</Link>
+              <p className="text-slate-600">{featureIds.join(', ')}</p>
+              <pre className="overflow-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-100">{JSON.stringify(p, null, 2)}</pre>
+            </div>
+          </details>;
+        })}
+      </div>
+      {plans.some(p => p.id === 'create') && <Link href={'/' + model.route + '/create'}
+        className="mt-6 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm text-white">New {model.id}</Link>}
+    </main>
+  );
+}

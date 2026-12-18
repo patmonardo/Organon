@@ -37,6 +37,12 @@ which notes pass the review rule. LogicFrame carries the selected note with its
 Corpus evidence. The example replays the combined Path to reproduce the result.
 [Example source](../../../examples/dataset_bf_path_query.rs)
 
+## MVC language study
+
+[Define the MVC vocabulary](../../../examples/dataset_mvc/README.md) in a
+Dataset, then reopen it to judge two GDSL programs. Compare a read-only
+directory with a Contact editor and inspect the recorded TypeScript.
+
 ## Experimental Design
 
 The [citation study](../../../Doctrine/WORKBENCH.md#does-the-counting-rule-change-every-citation-count)

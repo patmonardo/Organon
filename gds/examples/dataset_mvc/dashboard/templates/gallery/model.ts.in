@@ -1,0 +1,32 @@
+import recorded from '@data/gallery.json';
+import { GallerySchema, type ComponentId } from '@data/schema/gallery';
+import { requirePlan } from '@data/business-program';
+import { ContactForm } from '@graphics/form/contact';
+import { DashboardView } from '@view/dashboard';
+
+function usage(id: ComponentId) {
+  switch (id) {
+    case 'Button': return { href: '/contacts', plans: [requirePlan('contact', 'edit'), requirePlan('contact', 'delete')] };
+    case 'ContactForm': return { href: '/contacts/create', plans: [requirePlan('contact', 'create')] };
+    case 'ContactTable': return { href: '/contacts', plans: [requirePlan('contact', 'list')] };
+    case 'RevenueChart': return { href: '/revenue', plans: [requirePlan('revenue', 'monthly')] };
+    case 'Card': return { href: '/dashboard', plans: [requirePlan('customer', 'count'), requirePlan('invoice', 'totals')] };
+  }
+}
+
+// Prepare sample inputs through the same Form and View as the business routes.
+export async function galleryModel() {
+  const { entries, providers } = GallerySchema.parse(recorded);
+  const selected = (id: ComponentId) => entries.some(e => e.id === id);
+  return {
+    entries: entries.map(entry => ({ ...entry, ...usage(entry.id) })),
+    providers,
+    form: selected('ContactForm') ? await new ContactForm().createForm() : null,
+    cards: selected('Card') ? DashboardView.formatCardData({
+      customers: 128, invoices: 346, paidCents: 4825000, pendingCents: 764000,
+    }) : [],
+  };
+}
+
+export type GalleryModel = Awaited<ReturnType<typeof galleryModel>>;
+export type Example = GalleryModel['entries'][number];

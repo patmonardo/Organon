@@ -1,0 +1,10 @@
+module warehouse.directory;
+use MVC;
+concept Depot;
+
+subfeature code: string as text max 12 unique;
+subfeature location: string as address max 300;
+subfeature manager?: string as email max 254;
+
+procedure list;
+procedure search;

@@ -1,0 +1,67 @@
+import { notFound, redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireRecordPlan, resolveRecordList } from "@organon/model/sdsl/record-plan";
+import { saveRecord } from "./record";
+import { {{model}}InputSchema } from "@data/schema/{{id}}";
+import { specification } from "@data/{{id}}-program";
+import { {{model}}Model } from "@model/{{id}}";
+import { {{model}}View } from "@view/{{id}}";
+import create{{model}} from "@/(controller)/{{route}}/actions/create";
+import update{{model}} from "@/(controller)/{{route}}/actions/update";
+import cancel{{model}} from "@/(controller)/{{route}}/actions/cancel";
+
+export class {{model}}Controller {
+  static async list{{heading}}(query = "", page = 1) {
+    const request = resolveRecordList(specification, query, String(page));
+    const { rows, totalPages } = await {{model}}Model.findAll(request);
+    const result = await new {{model}}View().displayTable(rows, totalPages);
+    if (result.status === "error") throw new Error(result.message);
+    return result.data;
+  }
+
+  static async load(id: string) {
+    const row = await {{model}}Model.findById(id);
+    if (!row) notFound();
+    return row;
+  }
+
+  static async createForm() {
+    requireRecordPlan(specification, "create");
+    const result = await new {{model}}View().display("create", "jsx", {
+      saveAction: create{{model}}, cancelAction: cancel{{model}},
+    });
+    if (result.status === "error") throw new Error(result.message);
+    return result.data;
+  }
+
+  static async editForm(id: string) {
+    requireRecordPlan(specification, "edit");
+    const view = new {{model}}View(await this.load(id));
+    const result = await view.display("edit", "jsx", {
+      saveAction: update{{model}}.bind(null, id), cancelAction: cancel{{model}},
+    });
+    if (result.status === "error") throw new Error(result.message);
+    return result.data;
+  }
+
+  static async save(id: string | null, form: FormData) {
+    requireRecordPlan(specification, id === null ? "create" : "edit");
+    const draft = await saveRecord(form, {{model}}InputSchema, data =>
+      id === null ? {{model}}Model.create(data) : {{model}}Model.update(id, data)
+    );
+    if (draft) return draft;
+    revalidatePath("/{{route}}");
+    redirect("/{{route}}");
+  }
+
+  static async delete{{model}}(id: string) {
+    requireRecordPlan(specification, "delete");
+    if (!(await {{model}}Model.delete(id)).count) notFound();
+    revalidatePath("/{{route}}");
+    redirect("/{{route}}");
+  }
+
+  static async cancel{{model}}() {
+    redirect("/{{route}}");
+  }
+}

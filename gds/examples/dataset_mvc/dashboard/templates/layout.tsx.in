@@ -1,0 +1,6 @@
+import type { ReactNode } from 'react';
+import { Navigation } from '@graphics/design/navigation';
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <div className="mx-auto max-w-6xl"><Navigation id="{{model}}" />{children}</div>;
+}

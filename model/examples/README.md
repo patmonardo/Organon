@@ -1,0 +1,49 @@
+# Model examples
+
+Each example is a Next.js package and a local Oculus Dataset. Start with
+the design. The three `app/` directories here are generated and ignored by Git.
+
+| Example | Edit the design | Edit the implementation |
+| --- | --- | --- |
+| [Business Forms](business-forms/README.md) | [Contact](business-forms/contact.gdsl) | [MVC templates](../../gds/examples/dataset_mvc/templates) |
+| [Business Dashboard](business-dashboard/README.md) | [Dashboard](business-dashboard/dashboard.gdsl) and the same Contact | [Dashboard templates](../../gds/examples/dataset_mvc/dashboard/templates) |
+| [Organon Doctrine](organon-doctrine/README.md) | [Doctrine](organon-doctrine/doctrine.gdsl) | [Doctrine components](organon-doctrine/components) |
+
+The original [Dashboard app](../dashboard/app) **is authored source**.
+The [shared component list](../../gds/examples/dataset_mvc/form_target.rs)
+shows which of its files feed all three examples. Changes there can affect
+all three. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
+governs the two business examples.
+
+## Review a change
+
+Run these commands inside the example package with workspace dependencies installed.
+
+1. `corepack pnpm scaffold` creates a missing installation or checks the
+   installed files against the design and local `.frame/` records. In the
+   business examples it also generates the Prisma client.
+2. Edit the design or component source. Run `corepack pnpm preview` and
+   compare the printed candidate directory with the installed version.
+3. Stop the demo and run `corepack pnpm regenerate` to install the change.
+   The [shared script](scaffold.sh) checks for local edits before moving
+   the old files to `$XDG_STATE_HOME/organon/scaffolds/<package>/`
+   (default `~/.local/state/organon/scaffolds/<package>/`).
+   Run `corepack pnpm demo` to restart.
+
+The business packages generate `prisma/schema.prisma` and `.mvc-language/`.
+Keep migrations in source control. A Prisma schema change stops automatic
+replacement so the migration can be reviewed separately.
+
+## Standalone TypeScript experiments
+
+These run independently of the three apps. From the repository root run
+
+```sh
+corepack pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/app-frame-preview.ts
+corepack pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/contact-referrals.ts
+```
+
+[AppFrame preview](app-frame-preview.ts) checks the Kernel's plan without
+starting a job. [Contact referrals](contact-referrals.ts) runs PageRank
+on synthetic links. Its optional `--record` flag refreshes the original
+Dashboard's [saved result](../dashboard/app/data/contact-referrals.json).

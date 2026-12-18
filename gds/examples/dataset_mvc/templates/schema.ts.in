@@ -1,0 +1,32 @@
+import { z } from "zod";
+import { BaseSchema, BaseStateSchema } from "./base";
+
+export const {{model}}Schema = BaseSchema.extend({
+{{values}}});
+
+export const {{model}}StateSchema = BaseStateSchema.extend({
+  errors: z.object({
+{{errors}}  }).optional(),
+});
+
+export const {{model}}ShapeSchema = z.object({
+  base: {{model}}Schema,
+  state: {{model}}StateSchema,
+});
+
+export const Create{{model}}Schema = {{model}}Schema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export const Update{{model}}Schema = Create{{model}}Schema.partial();
+
+export const {{model}}InputSchema = Create{{model}}Schema.extend({
+{{input}}});
+
+export type {{model}} = z.infer<typeof {{model}}Schema>;
+export type {{model}}State = z.infer<typeof {{model}}StateSchema>;
+export type {{model}}Shape = z.infer<typeof {{model}}ShapeSchema>;
+export type Create{{model}} = z.infer<typeof Create{{model}}Schema>;
+export type Update{{model}} = z.infer<typeof Update{{model}}Schema>;
+export type {{model}}Input = z.input<typeof {{model}}InputSchema>;

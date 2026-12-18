@@ -17,13 +17,13 @@ export class ShapeToJSXAdapter {
     return (
       <form
         action={handler.submit}
-        className="bg-white rounded-md shadow-sm p-4 md:p-6"
+        className="bg-surface rounded-md shadow-panel p-4 md:p-6"
       >
         {/* Form header */}
         <div className="mb-6">
           <h1 className="text-xl font-semibold">{shape.layout.title}</h1>
           {shape.state.errors?._form?.map(message => (
-            <p key={message} role="alert" className="text-sm text-red-700">{message}</p>
+            <p key={message} role="alert" className="text-sm text-danger">{message}</p>
           ))}
         </div>
         <div className="space-y-4">
@@ -36,7 +36,7 @@ export class ShapeToJSXAdapter {
               <React.Fragment key={field.id}>
                 {fieldElement}
                 {errorId && (
-                  <p id={errorId} role="alert" className="text-sm text-red-700">{messages?.join(" ")}</p>
+                  <p id={errorId} role="alert" className="text-sm text-danger">{messages?.join(" ")}</p>
                 )}
               </React.Fragment>
             );
@@ -328,7 +328,7 @@ export class ShapeToJSXAdapter {
     const buttonClasses =
       action.id === "cancel"
         ? `${baseButtonClasses} bg-white text-gray-600 border border-gray-300 hover:bg-gray-50`
-        : `${baseButtonClasses} bg-blue-500 text-white hover:bg-blue-600`;
+        : `${baseButtonClasses} bg-action text-white hover:bg-action-hover`;
 
     // For cancel buttons, add formNoValidate to bypass validation
     if (action.id === "cancel" && handler.cancel) {

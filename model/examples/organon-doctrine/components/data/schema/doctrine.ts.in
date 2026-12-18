@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+export const provider = {{feature}};
+export const SortSchema = z.enum({{sorts}});
+export const ProposalSchema = z.object({ provides: SortSchema });
+export type Proposal = z.infer<typeof ProposalSchema>;
+
+const FeatureSchema = z.object({
+  name: z.string(), left: z.string(), right: z.union([z.string(), z.number()]),
+  provides: z.string(), requires: z.string().optional(), unit: z.string(),
+});
+const LinkSchema = z.object({
+  provider: z.string(), feature: z.string(), column: z.string(),
+  typing: z.object({
+    status: z.enum(['well-typed', 'ill-typed', 'untyped']),
+    provides: z.string().optional(), requires: z.string().optional(),
+  }),
+});
+export const ReviewSchema = z.object({
+  design: z.string(),
+  model: z.object({
+    kind: z.literal('features'), values: z.array(z.number()),
+    schema: z.object({ sorts: z.array(z.string()), units: z.array(z.string()) }),
+    features: z.array(FeatureSchema),
+  }),
+  review: z.looseObject({
+    model: z.string(), order: z.array(z.string()), links: z.array(LinkSchema),
+    features: z.array(z.object({
+      name: z.string(), modality: z.string(), ground: z.string(), downstream: z.array(z.string()),
+    })),
+  }),
+});
+export type Review = z.infer<typeof ReviewSchema>;
+
+export const ReceiptSchema = z.looseObject({
+  admitted: z.array(z.string()),
+  refusals: z.array(z.object({ feature: z.string(), reason: z.string(), ground: z.string() })),
+  columns: z.array(z.object({ name: z.string(), values: z.array(z.number().nullable()) })),
+  truncated: z.boolean(),
+});
+export type FitReceipt = z.infer<typeof ReceiptSchema>;

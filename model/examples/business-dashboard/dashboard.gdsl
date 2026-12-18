@@ -1,0 +1,52 @@
+module business.dashboard;
+use MVC;
+use business.contacts;
+
+// Each concept owns its Features and Plans. List order is independent
+// of control order. Search may follow the declared Customer relation.
+concept Customer;
+subfeature name: string as text max 120;
+subfeature email: string as email max 254 unique;
+subfeature imageUrl?: string as localImage;
+procedure list 10 by name asc;
+procedure search name email;
+procedure create;
+procedure edit;
+procedure delete;
+
+concept Invoice;
+subfeature customerId: Customer as select;
+subfeature amount: cents as dollars;
+subfeature status: enum as select PENDING PAID OVERDUE DRAFT;
+subfeature date: date as calendar;
+procedure list 10 by date desc;
+procedure search customer.name customer.email status amount;
+procedure create;
+procedure edit;
+procedure delete;
+
+// Revenue is an independent, read-only monthly series.
+concept Revenue;
+subfeature month: date as month;
+subfeature revenue: cents as dollars;
+subfeature expenses: cents as dollars;
+procedure monthly 12;
+
+// Reports compose the Customer count, Invoice totals and latest invoices.
+derive Totals = Customer Invoice;
+derive Latest = Invoice limit 5;
+derive Overview = Totals Revenue Latest;
+derive Navigation = Overview Contact Customer Invoice Revenue;
+
+derive Business = Contact Customer Invoice Revenue Totals Latest Overview;
+derive Agent.Business = Business Agent.Record Agent.Context;
+derive Agent.Customers = Customer Agent.Business Agent.Prisma Agent.Form Agent.Table;
+derive Agent.Invoices = Invoice Agent.Business Agent.Customers;
+derive Agent.Revenue = Revenue Agent.Business;
+derive Agent.Overview = Overview Agent.Business Agent.Invoices Agent.Revenue;
+derive Agent.Navigation = Navigation Agent.Overview Agent.Next;
+derive Agent.Study = Agent.Business Agent.Context Agent.Navigation;
+
+// Gallery controls the selection and reading order of the live examples.
+derive Gallery = Button Card ContactForm RevenueChart ContactTable;
+derive Agent.Gallery = Gallery Agent.Navigation Agent.Form Agent.Table Agent.Overview Agent.Revenue;

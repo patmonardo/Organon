@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import { ButtonShapeSchema } from '@graphics/schema/button';
+import { ButtonRenderer } from '@graphics/button/renderer';
+import { Card } from '@graphics/card/card';
+import { RevenueChart } from '@graphics/chart/revenue';
+import { RevenueChartDisplaySchema } from '@graphics/schema/revenue';
+import type { GalleryModel } from '@model/gallery';
+import { Specimen, type Preview } from './inspector';
+
+export function Toggle({ label, checked, change }: { label: string; checked: boolean; change: (value: boolean) => void }) {
+  return <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+    <input type="checkbox" className="rounded border-slate-300 text-action" checked={checked}
+      onChange={e => change(e.target.checked)} />{label}
+  </label>;
+}
+
+const actions = [
+  { variant: 'primary', label: 'Add', icon: 'plus' },
+  { variant: 'secondary', label: 'Edit', icon: 'pencil' },
+  { variant: 'ghost', label: 'View', icon: 'eye' },
+  { variant: 'danger', label: 'Delete', icon: 'trash' },
+];
+
+export function Buttons(props: Preview) {
+  const [icons, setIcons] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [message, setMessage] = useState('Try a button');
+  const inputs = actions.map(action => ButtonShapeSchema.parse({ ...action, srOnly: icons, disabled }));
+  return <Specimen {...props} inputs={inputs} tools={<>
+    <Toggle label="Icons only" checked={icons} change={setIcons} />
+    <Toggle label="Disabled" checked={disabled} change={setDisabled} />
+    <span role="status" className="ml-auto text-xs">{message}</span>
+  </>}>
+    <div className="flex flex-wrap items-center justify-center gap-2 py-5 text-sm font-medium">
+      {inputs.map(shape => <ButtonRenderer key={shape.variant} shape={{
+        ...shape, onClick: () => setMessage(shape.label + ' · ' + shape.variant),
+      }} />)}
+    </div>
+  </Specimen>;
+}
+
+export function Cards({ cards, ...props }: Preview & { cards: GalleryModel['cards'] }) {
+  const [amounts, setAmounts] = useState(true);
+  const inputs = cards.filter(card => ['pending', 'collected'].includes(card.type) === amounts);
+  return <Specimen {...props} inputs={inputs}
+    tools={<Toggle label="Show invoice amounts" checked={amounts} change={setAmounts} />}>
+    <div className="grid gap-3 sm:grid-cols-2">{inputs.map(card => <Card key={card.type} {...card} />)}</div>
+  </Specimen>;
+}
+
+export function Chart({ visible, ...props }: Preview & { visible: boolean }) {
+  const [year, setYear] = useState(false);
+  const amounts = [12, 16, 11, 19, 22, 17, 16, 23, 20, 27, 24, 31];
+  const data = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+    .map((date, i) => ({ date, amount: amounts[i] * 1000 })).slice(year ? 0 : 6);
+  const inputs = RevenueChartDisplaySchema.parse({
+    interval: 'month', data, totalRevenue: data.reduce((sum, item) => sum + item.amount, 0),
+  });
+  return <Specimen {...props} inputs={inputs}
+    tools={<Toggle label="Full year" checked={year} change={setYear} />}>
+    {visible && <RevenueChart data={inputs} />}
+  </Specimen>;
+}

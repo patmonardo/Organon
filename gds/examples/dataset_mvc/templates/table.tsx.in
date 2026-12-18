@@ -1,0 +1,37 @@
+import type { {{model}} } from "@data/schema/{{id}}";
+import { specification } from "@data/{{id}}-program";
+import { defineTable, type TableShape, type TableColumn, type TableAction } from "@graphics/schema/table";
+import { defineButton } from "@graphics/schema/button";
+import { ButtonRenderer } from "@graphics/button/renderer";
+import { Table } from "./table";
+
+export class {{model}}Table extends Table<TableShape> {
+  protected defineShape() {
+    const search = specification.plans.find(plan => plan.id === "search");
+    return defineTable({
+      columns: specification.features.map(({ id, label }) => ({
+        key: id, label, sortable: false, filterable: search?.featureIds.includes(id) ?? false,
+      })),
+      layout: {
+        title: specification.title, responsive: true, searchable: !!search,
+        paginated: true, striped: false, hoverable: false,
+        addButton: { label: "Add {{model}}", href: "/{{route}}/create", icon: "plus" },
+      },
+      actions: specification.plans
+        .filter(plan => plan.id === "edit" || plan.id === "delete")
+        .map(({ id, label }) => ({ id, type: id, label, icon: id === "edit" ? "pencil" : "trash" })),
+    });
+  }
+
+  renderCell(column: TableColumn, row: {{model}}) {
+    return <span className="block max-w-xs whitespace-pre-line break-words">{super.renderCell(column, row) || "—"}</span>;
+  }
+
+  renderActions(row: {{model}}, actions: TableAction[]) {
+    return actions.map(({ id, label, icon }) => (
+      <ButtonRenderer key={id} shape={defineButton({
+        href: `/{{route}}/${row.id}/${id}`, label, icon, variant: id === "delete" ? "danger" : "secondary", srOnly: true,
+      })} />
+    ));
+  }
+}

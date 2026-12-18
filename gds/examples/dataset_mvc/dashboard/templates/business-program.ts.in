@@ -1,0 +1,37 @@
+import { BusinessSchema, type BusinessPlan } from './schema/business';
+import { specification as contact } from './contact-program';
+import admitted from './business.json';
+
+export const business = BusinessSchema.parse({
+  id: 'business.dashboard', title: 'Business Dashboard',
+  classification: { genus: 'mvc', species: 'dashboard' },
+  models: [{ ...contact.models[0], route: 'contacts' }, ...admitted.models],
+  features: [...contact.features.map(f => ({ ...f, datatype: 'string' })), ...admitted.features],
+  plans: [...contact.plans, ...admitted.plans],
+  panels: admitted.panels,
+});
+
+export function requirePlan<K extends BusinessPlan['id']>(model: string, id: K) {
+  const plan = business.plans.find(p => p.modelId === model && p.id === id);
+  if (!plan) throw Error('Undeclared Plan ' + model + '.' + id);
+  return plan as BusinessPlan & { id: K };
+}
+
+export function planAccess(p: BusinessPlan) {
+  const own = business.features.filter(f => f.modelId === p.modelId).map(f => f.id);
+  const join = ['customer.name', 'customer.email', 'customer.imageUrl'];
+  const effect = p.id === 'create' || p.id === 'edit' || p.id === 'delete' ? 'writes' : 'reads';
+  let fields = own;
+  switch (p.id) {
+    case 'count': case 'delete': fields = []; break;
+    case 'totals': fields = ['amount', 'status']; break;
+    case 'list': case 'latest':
+      if (p.modelId === 'invoice') fields = [...own, ...join];
+      break;
+    case 'search':
+      fields = [...p.featureIds];
+      if (fields.some(id => id.startsWith('customer.'))) fields.unshift('customerId');
+      break;
+  }
+  return { effect, featureIds: fields.map(id => id.includes('.') ? id : p.modelId + '.' + id) } as const;
+}

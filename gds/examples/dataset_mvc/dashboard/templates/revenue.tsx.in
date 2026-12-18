@@ -1,0 +1,14 @@
+import { RevenueController } from '@controller/revenue';
+import { requirePlan } from '@data/business-program';
+
+export const dynamic = 'force-dynamic';
+
+export default function Page() {
+  return (
+    <main>
+      <h1 className="text-2xl font-semibold">Revenue</h1>
+      <p className="mb-6 mt-2 text-sm text-slate-600">Up to {requirePlan('revenue', 'monthly').limit} monthly observations from the independent revenue series.</p>
+      <RevenueController.displayChart />
+    </main>
+  );
+}

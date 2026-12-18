@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ButtonShape } from "@graphics/schema/button";
@@ -20,7 +21,6 @@ export function ButtonRenderer({ shape }: { shape: ButtonShape }) {
   const router = useRouter();
   const {
     variant,
-    size,
     icon,
     label,
     href,
@@ -52,40 +52,45 @@ export function ButtonRenderer({ shape }: { shape: ButtonShape }) {
     }
   };
 
-  // Determine CSS classes
-  const classes =
-    customClass ||
-    [
-      "rounded-md border p-2 hover:bg-gray-100",
-      variant === "primary" && "bg-blue-600 text-white hover:bg-blue-500",
-      variant === "danger" && "text-red-600 hover:bg-red-50",
-      disabled && "opacity-50 cursor-not-allowed",
-    ]
-      .filter(Boolean)
-      .join(" ");
+  const variants = {
+    primary: "bg-action text-white hover:bg-action-hover",
+    secondary: "text-ink hover:bg-gray-100",
+    ghost: "border-transparent text-ink hover:bg-gray-100",
+    danger: "text-danger hover:bg-red-50 hover:text-danger-hover",
+  };
+  const classes = customClass || [
+    "inline-flex items-center justify-center gap-2 rounded-md border p-2",
+    variants[variant],
+    disabled && "opacity-50 cursor-not-allowed",
+  ].filter(Boolean).join(" ");
 
-  // Return Link for href buttons, regular button otherwise
-  if (href && !disabled) {
-    return (
-      <Link href={href} className={classes}>
-        {srOnly && <span className="sr-only">{label}</span>}
-        {!srOnly && label}
-        {iconElement}
-      </Link>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      className={classes}
-      onClick={handleClick}
-      disabled={disabled}
-    >
-      {srOnly && <span className="sr-only">{label}</span>}
-      {!srOnly && label}
+  const content = (
+    <>
+      {srOnly ? <span className="sr-only">{label}</span> : label}
       {iconElement}
+    </>
+  );
+  const control = href && !disabled ? (
+    <Link href={href} className={classes}>{content}</Link>
+  ) : (
+    <button type="button" className={classes} onClick={handleClick} disabled={disabled}>
+      {content}
     </button>
+  );
+
+  if (!srOnly || disabled) return control;
+  return (
+    <Tooltip.Provider delayDuration={350}>
+      <Tooltip.Root>
+        <Tooltip.Trigger asChild>{control}</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content sideOffset={6} className="z-50 rounded-md bg-ink px-2 py-1 text-xs text-white shadow-md">
+            {label}
+            <Tooltip.Arrow className="fill-ink" />
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
   );
 }
 

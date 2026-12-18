@@ -1,0 +1,6 @@
+import { recordContext } from "@organon/model/sdsl/record-context";
+import { specification } from "@data/{{id}}-program";
+
+export function GET() {
+  return Response.json(recordContext(specification));
+}

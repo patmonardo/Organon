@@ -1,0 +1,71 @@
+import type { RecordListRequest } from "@organon/model/sdsl/record-plan";
+import { Prisma } from "../../generated/prisma/client";
+import { getPrisma } from "@data/client";
+import type { OperationResult } from "@data/schema/base";
+import {
+  {{model}}ShapeSchema, Create{{model}}Schema, Update{{model}}Schema,
+  type {{model}}, type {{model}}Shape, type Create{{model}}, type Update{{model}},
+} from "@data/schema/{{id}}";
+import { BaseModel } from "./base";
+
+function saveFailure(error: unknown): OperationResult<{{model}}> {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    const unique: string[] = [{{unique}}];
+    const field = unique.find(key => Array.isArray(error.meta?.target) && error.meta.target.includes(key))
+      ?? (unique.length === 1 ? unique[0] : undefined);
+    if (field) {
+      const message = `A {{id}} already uses this ${field}.`;
+      return { status: "error", data: null, message, errors: { [field]: [message] } };
+    }
+  }
+  return { status: "error", data: null, message: "Could not save this {{id}}. Please try again." };
+}
+
+export class {{model}}Model extends BaseModel<{{model}}Shape> {
+  constructor(row: {{model}}) {
+    super({{model}}ShapeSchema, { base: row, state: { status: "active" } });
+  }
+
+  static async findAll({ search, orderBy, offset, pageSize }: RecordListRequest) {
+    const where: Prisma.{{model}}WhereInput = search ? {
+      OR: search.featureIds.map(id => ({ [id]: { contains: search.term, mode: "insensitive" } })),
+    } : {};
+    const prisma = getPrisma();
+    const [rows, total] = await prisma.$transaction([
+      prisma.{{id}}.findMany({
+        where, orderBy: [{ [orderBy.featureId]: orderBy.direction }, { id: "asc" }],
+        skip: offset, take: pageSize,
+      }),
+      prisma.{{id}}.count({ where }),
+    ], { isolationLevel: "RepeatableRead" });
+    return { rows, totalPages: Math.ceil(total / pageSize) };
+  }
+
+  static findById(id: string) {
+    return getPrisma().{{id}}.findUnique({ where: { id } });
+  }
+
+  static async create(input: Create{{model}}): Promise<OperationResult<{{model}}>> {
+    try {
+      const data = Create{{model}}Schema.parse(input);
+      const row = await getPrisma().{{id}}.create({ data });
+      return { status: "success", data: row, message: "{{model}} created." };
+    } catch (error) {
+      return saveFailure(error);
+    }
+  }
+
+  static async update(id: string, input: Update{{model}}): Promise<OperationResult<{{model}}>> {
+    try {
+      const data = Update{{model}}Schema.parse(input);
+      const row = await getPrisma().{{id}}.update({ where: { id }, data });
+      return { status: "success", data: row, message: "{{model}} updated." };
+    } catch (error) {
+      return saveFailure(error);
+    }
+  }
+
+  static delete(id: string) {
+    return getPrisma().{{id}}.deleteMany({ where: { id } });
+  }
+}

@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Run from an example package. Keep one installed app and its Dataset together.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+name=${PWD##*/}
+mode=${1:-check}
+case "$name" in
+  business-forms|business-dashboard) driver=dataset_mvc ;;
+  organon-doctrine) driver=dataset_doctrine ;;
+  *) echo "Run from a Dashboard example directory." >&2; exit 2 ;;
+esac
+[[ "$PWD" == "$root/model/examples/$name" ]] || exit 2
+case "$mode" in
+  check|--regenerate|--preview) ;;
+  --architecture) [[ $name == business-forms ]] || exit 2 ;;
+  *) echo "Unknown scaffold mode $mode" >&2; exit 2 ;;
+esac
+
+export CARGO_PROFILE_DEV_DEBUG=0
+(cd "$root" && cargo build --locked -j 4 -p gds --example "$driver")
+target=${CARGO_TARGET_DIR:-target}
+[[ $target == /* ]] || target="$root/$target"
+kernel="$target/debug/examples/$driver"
+contact=../business-forms/contact.gdsl
+if [[ $mode == --architecture ]]; then
+  if [[ -d .mvc-language ]]; then exec "$kernel" --inspect .mvc-language; fi
+  scratch=$(mktemp -d /tmp/organon-language-XXXXXXXX)
+  trap 'rm -rf -- "$scratch"' EXIT
+  "$kernel" --init "$scratch/language"
+  exit
+fi
+
+# A new design may differ from the installation. Check edits against the
+# installed records first, before generating or moving any application files.
+if [[ $mode == --regenerate && -e .frame ]]; then
+  case "$name" in
+    business-forms) "$kernel" --verify-standalone . ;;
+    business-dashboard) "$kernel" --verify-installed . ;;
+    organon-doctrine) "$kernel" --verify-installed ;;
+  esac
+fi
+
+if [[ $mode != check || ! -e .frame ]]; then
+  paths=(app .frame)
+  if [[ $driver == dataset_mvc ]]; then paths+=(prisma/schema.prisma .mvc-language); fi
+  if [[ $mode != --preview && ! -e .frame ]]; then
+    for path in "${paths[@]}"; do
+      if [[ -e $path || -L $path ]]; then
+        echo "Unrecorded $path. Keeping it intact. Run pnpm preview to compare." >&2
+        exit 1
+      fi
+    done
+  fi
+  if [[ $mode == --preview ]]; then
+    scratch=$(mktemp -d "/tmp/organon-$name-XXXXXXXX")
+  else
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/organon/scaffolds/$name"
+    mkdir -p -m 700 "$state"
+    scratch=$(mktemp -d "$state/run-XXXXXXXX")
+  fi
+  candidate="$scratch/candidate"
+  if [[ $driver == dataset_mvc ]]; then "$kernel" --init "$scratch/language"; fi
+  case "$name" in
+    business-forms) "$kernel" --generate "$scratch/language" "$contact" "$candidate" ;;
+    business-dashboard) "$kernel" --dashboard "$scratch/language" "$contact" dashboard.gdsl "$candidate" ;;
+    organon-doctrine) "$kernel" --generate "$candidate" ;;
+  esac
+  if [[ $driver == dataset_mvc ]]; then mv "$scratch/language" "$candidate/.mvc-language"; fi
+  if [[ $mode == --preview ]]; then echo "Review $candidate"; exit; fi
+
+  if [[ -e .frame ]]; then
+    for path in "${paths[@]}"; do
+      if [[ ! -e $path || -L $path ]]; then
+        echo "Missing or linked $path. Keeping the installation intact." >&2
+        exit 1
+      fi
+    done
+    if [[ $driver == dataset_mvc ]]; then
+      diff -u prisma/schema.prisma "$candidate/prisma/schema.prisma" || {
+        echo "Storage changed. Review the migration in $candidate before installing." >&2
+        exit 1
+      }
+      mkdir "$scratch/prisma"
+    fi
+    echo "Previous generation saved in $scratch"
+    for path in "${paths[@]}"; do mv -T "$path" "$scratch/$path"; done
+  fi
+  for path in "${paths[@]}"; do mv -T "$candidate/$path" "$path"; done
+  if [[ $driver == dataset_mvc ]]; then rmdir "$candidate/prisma"; fi
+  rmdir "$candidate"
+  if [[ ! -e "$scratch/.frame" ]]; then rmdir "$scratch"; fi
+fi
+
+case "$name" in
+  business-forms) "$kernel" --inspect . "$contact" ;;
+  business-dashboard)
+    mkdir -p public/customers public/icons
+    cp -n ../../dashboard/public/customers/*.png public/customers/
+    cp -n ../../dashboard/public/icons/favicon.ico public/icons/
+    "$kernel" --check-dashboard . "$contact" dashboard.gdsl ;;
+  organon-doctrine) "$kernel" --check ;;
+esac

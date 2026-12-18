@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ButtonVariantSchema } from "./button";
 
 // Define TableMode type
 export const TableModeSchema = z.enum(["list", "detail"]).default("list");
@@ -22,8 +23,7 @@ export const TableActionSchema = z.object({
   type: z.enum(["edit", "delete", "view", "custom"]),
   label: z.string().optional(),
   icon: z.string().optional(),
-  variant: z
-    .enum(["primary", "secondary", "ghost"])
+  variant: ButtonVariantSchema
     .default("secondary")
     .optional(),
 });

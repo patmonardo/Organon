@@ -1,0 +1,45 @@
+import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { ReviewSchema, type ComponentId, type Review } from '@data/schema/gallery';
+import type { GalleryModel } from '@model/gallery';
+
+export type Feedback = { review?: Review; change: (review?: Review) => void; accent: string };
+export type Reviews = Partial<Record<ComponentId, Review>>;
+
+export function ReviewForm({ review, change, accent }: Feedback) {
+  const current = review ?? { decision: 'Unreviewed', note: '', accent };
+  function update(patch: Partial<Review>) {
+    const next = ReviewSchema.parse({ ...current, ...patch, accent });
+    change(next.note || next.decision !== 'Unreviewed' ? next : undefined);
+  }
+  return <div className="space-y-4 text-sm">
+    <fieldset>
+      <legend className="mb-2 font-medium">Your assessment</legend>
+      <div className="flex flex-wrap gap-2">
+        {ReviewSchema.shape.decision.options.map(decision =>
+          <button type="button" key={decision} aria-pressed={current.decision === decision}
+            onClick={() => update({ decision })}
+            className="rounded-lg border px-3 py-2 text-slate-600 aria-pressed:border-action aria-pressed:text-action">
+            {decision}
+          </button>)}
+      </div>
+    </fieldset>
+    <label className="block font-medium">Design notes
+      <textarea className="mt-1 w-full rounded-lg border-slate-300 text-sm font-normal" rows={4} maxLength={1200}
+        value={current.note} placeholder="What would you keep or change?" onChange={event => update({ note: event.target.value })} />
+    </label>
+    <p className="text-xs text-slate-600">Accent · {current.accent}. Export reviews before leaving this page. Reloading clears them.</p>
+  </div>;
+}
+
+export function ExportReviews({ entries, reviews }: { entries: GalleryModel['entries']; reviews: Reviews }) {
+  const items = entries.flatMap(({ id, provider, sources }) => {
+    const review = reviews[id];
+    return review ? [{ id, provider, source: sources[0].path, ...review }] : [];
+  });
+  if (!items.length) return null;
+  const json = JSON.stringify({ component: 'Agent.Gallery', reviews: items }, null, 2);
+  return <a href={'data:application/json;charset=utf-8,' + encodeURIComponent(json)} download="gallery-reviews.json"
+    className="flex items-center gap-1.5 text-xs font-medium text-action">
+    <ArrowDownTrayIcon className="size-4" />Export reviews ({items.length})
+  </a>;
+}

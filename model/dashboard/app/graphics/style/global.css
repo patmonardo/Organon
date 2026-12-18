@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@reference "../../globals.css";
 
 input[type='number'] {
   -moz-appearance: textfield;

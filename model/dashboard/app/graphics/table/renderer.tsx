@@ -34,7 +34,7 @@ export function TableRenderer<T extends TableShape>({
         {layout.addButton && (
           <Link
             href={layout.addButton.href || "#"}
-            className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-white hover:bg-action-hover"
           >
             <span>{layout.addButton.label || "Add New"}</span>
             <PlusIcon className="h-5 w-5" />

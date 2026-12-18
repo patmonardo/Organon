@@ -1,0 +1,34 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CodeBracketIcon, RectangleStackIcon, ShareIcon, TableCellsIcon } from '@heroicons/react/24/outline';
+
+const routes = {
+  contact: ['contacts', 'Contacts'], customer: ['customers', 'Customers'],
+  invoice: ['invoices', 'Invoices'], revenue: ['revenue', 'Revenue'],
+} as const;
+
+export function Navigation({ id }: { id: keyof typeof routes }) {
+  const [route, title] = routes[id];
+  const path = usePathname();
+  const items = [
+    { slug: '', label: title, icon: TableCellsIcon },
+    { slug: '/design', label: 'Model, Features & Plans', icon: RectangleStackIcon },
+    { slug: '/trace', label: 'Agent trace', icon: ShareIcon },
+  ];
+  return (
+    <nav aria-label={title + ' views'} className="mb-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-slate-200 text-sm font-medium">
+      {items.map(({ label, slug, icon: Icon }) => {
+        const href = '/' + route + slug;
+        return <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}
+          className="flex items-center gap-2 border-b-2 border-transparent py-3 text-slate-600 hover:text-blue-700 aria-[current=page]:border-blue-600 aria-[current=page]:text-blue-700">
+          <Icon className="size-4" />{label}
+        </Link>;
+      })}
+      <a href={'/' + route + '/schema'} className="ml-auto flex items-center gap-2 py-3 text-blue-700 hover:underline">
+        <CodeBracketIcon className="size-4" />JSON
+      </a>
+    </nav>
+  );
+}

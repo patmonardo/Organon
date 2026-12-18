@@ -49,7 +49,15 @@ class RecordAgentController extends AgentController<RecordAgentShape> {
 }
 
 // One bus per projection. Only declarations cross it, never record values or handlers.
-export function recordAgent(spec: RecordSpec) {
+type Declaration = { modelId: string; id: string; label: string };
+
+// A Plan can read Features of another Model. Use qualified ids throughout
+// the bus projection so Customer.email and Contact.email remain distinct.
+export function declarationAgent<P extends Declaration>(spec: {
+  id: string; title: string;
+  features: Array<Declaration & { required: boolean }>;
+  plans: P[];
+}, accessFor: (plan: P) => { effect: 'reads' | 'writes'; featureIds: string[] }) {
   const { id, title, features, plans } = spec;
   const count = features.length + plans.length;
   const runtime = new EssenceAgentRuntime({ maxEvents: count });
@@ -75,15 +83,15 @@ export function recordAgent(spec: RecordSpec) {
     maxFacts: count,
   });
 
-  const featureId = (name: string) => `sdsl.FeatureSpec:${spec.models[0].id}.${name}`;
+  const featureId = (f: Declaration) => `sdsl.FeatureSpec:${f.modelId}.${f.id}`;
   schema.fieldCount = features.length;
-  schema.requiredFields = features.filter(f => f.required).map(f => featureId(f.id));
-  schema.optionalFields = features.filter(f => !f.required).map(f => featureId(f.id));
+  schema.requiredFields = features.filter(f => f.required).map(featureId);
+  schema.optionalFields = features.filter(f => !f.required).map(featureId);
   const access = plans.flatMap(plan => {
-    const { effect, featureIds } = recordPlanAccess(spec, plan);
+    const { effect, featureIds } = accessFor(plan);
     return featureIds.map(name => ({
       from: `sdsl.PlanSpec:${plan.modelId}.${plan.id}`,
-      to: featureId(name),
+      to: `sdsl.FeatureSpec:${name}`,
       type: effect,
     }));
   });
@@ -97,6 +105,13 @@ export function recordAgent(spec: RecordSpec) {
     if (fact.provenance) model.setProvenance(fact.id, { type: fact.provenance });
   }
   return new RecordAgentController(model, runtime.snapshot());
+}
+
+export function recordAgent(spec: RecordSpec) {
+  return declarationAgent(spec, plan => {
+    const { effect, featureIds } = recordPlanAccess(spec, plan);
+    return { effect, featureIds: featureIds.map(id => `${plan.modelId}.${id}`) };
+  });
 }
 
 export function recordContext(spec: RecordSpec) {

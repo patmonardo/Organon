@@ -1,0 +1,44 @@
+{
+  "name": "@organon/business-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scaffold": "bash ../scaffold.sh && prisma generate --no-hints",
+    "dataset": "bash ../scaffold.sh",
+    "preview": "bash ../scaffold.sh --preview",
+    "regenerate": "bash ../scaffold.sh --regenerate && prisma generate --no-hints",
+    "demo": "bash ../scaffold.sh && bash scripts/postgres.sh demo",
+    "test:db": "bash ../scaffold.sh && bash scripts/postgres.sh test",
+    "typecheck": "corepack pnpm scaffold && next typegen && tsc --noEmit",
+    "build": "corepack pnpm scaffold && next build --webpack",
+    "start": "next start --hostname 127.0.0.1 --port 3011"
+  },
+  "dependencies": {
+    "@organon/model": "workspace:*",
+    "@organon/logic": "workspace:*",
+    "@organon/task": "workspace:*",
+    "@prisma/adapter-pg": "catalog:dashboard",
+    "@prisma/client": "catalog:dashboard",
+    "next": "catalog:dashboard",
+    "react": "catalog:dashboard",
+    "react-dom": "catalog:dashboard",
+    "zod": "catalog:dashboard",
+    "@heroicons/react": "catalog:dashboard",
+    "clsx": "^2.1.1",
+    "react-is": "catalog:dashboard",
+    "recharts": "catalog:dashboard",
+    "@radix-ui/react-tooltip": "catalog:dashboard"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "catalog:dashboard",
+    "@types/react-dom": "catalog:dashboard",
+    "prisma": "catalog:dashboard",
+    "typescript": "catalog:dashboard",
+    "vitest": "catalog:dashboard",
+    "postcss": "catalog:dashboard",
+    "tailwindcss": "catalog:dashboard",
+    "@tailwindcss/postcss": "catalog:dashboard",
+    "@tailwindcss/forms": "catalog:dashboard"
+  }
+}

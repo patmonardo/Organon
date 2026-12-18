@@ -1,0 +1,19 @@
+module organon.doctrine;
+use GDSL;
+concept Doctrine;
+
+// One editable declaration in the Doctrine count model.
+subfeature citations.provides: CitationCount Count Quantity;
+procedure review;
+procedure fit;
+
+derive Kernel.Form = Doctrine;
+derive Kernel.AppFrame = Kernel.Form;
+derive Agent.Zod = Kernel.Form;
+derive Agent.Model = Agent.Zod Kernel.AppFrame;
+derive Agent.Form = Agent.Zod;
+derive Agent.View = Agent.Form;
+derive Agent.Review = Agent.Zod;
+derive Agent.Receipt = Agent.Model;
+derive Agent.Controller = Agent.Model Agent.View;
+derive Agent.Next = Agent.Controller Agent.Review Agent.Receipt;

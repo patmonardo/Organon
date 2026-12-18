@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic';
+// This schema also validates browser previews. The Logic barrel loads Node adapters.
+import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic/dist/schema/sdsl.js';
 import { RecordPlanSchema } from './record-plan';
 
 // A small SDSL for a single model whose Features hold string values.

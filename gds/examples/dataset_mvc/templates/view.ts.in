@@ -1,0 +1,19 @@
+import type { ReactNode } from "react";
+import type { OperationResult } from "@data/schema/base";
+import type { {{model}} } from "@data/schema/{{id}}";
+import type { {{model}}FormShape } from "@graphics/schema/{{id}}";
+import { {{model}}Form } from "@graphics/form/{{id}}";
+import { {{model}}Table } from "@graphics/table/{{id}}";
+import { FormView } from "./form";
+
+export class {{model}}View extends FormView<{{model}}FormShape> {
+  constructor(row?: {{model}}) {
+    super(new {{model}}Form(row));
+  }
+
+  async displayTable(rows: {{model}}[], totalPages: number): Promise<OperationResult<ReactNode>> {
+    const table = new {{model}}Table(rows);
+    table.withTransformations(shape => { shape.state.totalPages = totalPages; });
+    return { status: "success", data: await table.render(), message: "Table rendered." };
+  }
+}

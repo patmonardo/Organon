@@ -1,8 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { ButtonRenderer } from "./renderer";
-import { ButtonShape } from "../schema/button"; // Import the type
-import { defineButton } from "../schema/button"; // Import the helper
+import { defineButton } from "../schema/button";
+import { TableActionSchema } from "../schema/table";
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -13,6 +16,23 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("ButtonRenderer", () => {
+  it("uses the table action label for an icon link and its keyboard tooltip", async () => {
+    // jsdom has no layout engine. Exercise focus and dismissal without geometry.
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    const action = TableActionSchema.parse({
+      id: "delete", type: "delete", label: "Delete contact", icon: "trash", variant: "danger",
+    });
+    const shape = defineButton({ ...action, href: "/contacts/1/delete", srOnly: true });
+    render(<ButtonRenderer shape={shape} />);
+    const link = screen.getByRole("link", { name: "Delete contact" });
+    expect(link.classList.contains("text-danger")).toBe(true);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.focus(link);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(action.label);
+    fireEvent.keyDown(link, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("renders a link when href is provided", () => {
     // Use the helper function to ensure proper shape
     const shape = defineButton({
@@ -25,8 +45,7 @@ describe("ButtonRenderer", () => {
     render(<ButtonRenderer shape={shape} />);
 
     const link = screen.getByRole("link", { name: /Edit Item/i });
-    expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute("href", "/edit/123");
+    expect(link.getAttribute("href")).toBe("/edit/123");
   });
 
   it("renders a button when onClick is provided", () => {
@@ -43,7 +62,6 @@ describe("ButtonRenderer", () => {
     render(<ButtonRenderer shape={shape} />);
 
     const button = screen.getByRole("button", { name: /Delete/i });
-    expect(button).toBeInTheDocument();
 
     fireEvent.click(button);
     expect(handleClick).toHaveBeenCalledTimes(1);
@@ -113,6 +131,6 @@ describe("ButtonRenderer", () => {
     render(<ButtonRenderer shape={shape} />);
     const button = screen.getByRole("button", { name: /Submit/i });
 
-    expect(button).toBeDisabled();
+    expect(button.hasAttribute("disabled")).toBe(true);
   });
 });

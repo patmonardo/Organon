@@ -1,0 +1,46 @@
+import { declarationAgent, recordContext } from '@organon/model/sdsl/record-context';
+import { recordShape } from '@organon/model/sdsl/record';
+import { specification as contact } from '@data/contact-program';
+import { business, planAccess } from '@data/business-program';
+import type { BusinessFeature } from '@data/schema/business';
+import { FormFieldSchema } from '@graphics/schema/form';
+
+export const agent = () => declarationAgent(business, planAccess);
+
+export function study(id: string) {
+  const model = business.models.find(m => m.id === id);
+  if (!model) throw Error('Unknown business Model ' + id);
+  const features = business.features.filter(f => f.modelId === id);
+  const plans = business.plans.filter(p => p.modelId === id);
+  return { model, features, plans };
+}
+
+export function control(f: BusinessFeature) {
+  if (f.modelId === 'revenue') return undefined;
+  const types = { address: 'textarea', dollars: 'number', calendar: 'date', localImage: 'text' };
+  return FormFieldSchema.parse({
+    ...f, type: Object.hasOwn(types, f.kind) ? types[f.kind as keyof typeof types] : f.kind,
+    options: f.choices.map(value => ({ value, label: value })),
+    ...(f.kind === 'dollars' && { min: 0.01, step: 0.01 }),
+  });
+}
+
+export function schema(id: string) {
+  if (id === 'contact') return { specification: contact, shape: recordShape(contact), context: recordContext(contact) };
+  const { model, features, plans } = study(id);
+  const specification = { ...business, id: 'business.' + model.route, title: model.label,
+    models: [model], features, plans };
+  const shape = { id, name: model.label, fields: features.flatMap(f => control(f) ?? []) };
+  // Include foreign facts referenced by a local Plan so every access edge resolves.
+  const reads = new Set(plans.flatMap(p => planAccess(p).featureIds));
+  const providers = business.features.filter(f => f.modelId !== id && reads.has(f.modelId + '.' + f.id));
+  const context = declarationAgent({ ...specification, features: [...features, ...providers] }, planAccess).toContext();
+  return { specification, shape, context };
+}
+
+export function trace(id: string, requested?: string) {
+  const { features } = study(id);
+  const fact = requested ?? 'sdsl.FeatureSpec:' + id + '.' + (id === 'contact' ? 'email' : features[0].id);
+  const result = agent().trace(fact);
+  return result?.event.meta?.factStore?.ids?.[0]?.startsWith(id + '.') ? result : null;
+}

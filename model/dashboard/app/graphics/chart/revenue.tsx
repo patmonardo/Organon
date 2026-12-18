@@ -49,7 +49,7 @@ export function RevenueChart({ data }: { data: RevenueChartDisplay }) {
             <Bar
               isAnimationActive={false}
               dataKey="amount"
-              fill="#0EA5E9"
+              fill="var(--color-measure)"
               radius={[4, 4, 0, 0]}
               name="Revenue"
             />
