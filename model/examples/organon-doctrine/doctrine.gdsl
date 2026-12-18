@@ -7,12 +7,18 @@ subfeature citations.provides: CitationCount Count Quantity;
 procedure review;
 procedure fit;
 
+// Token membership over one document per nonblank line.
+subfeature tokenizer: WordPunct Whitespace;
+procedure analyze;
+
 derive Kernel.Form = Doctrine;
 derive Kernel.AppFrame = Kernel.Form;
-derive Agent.Zod = Kernel.Form;
-derive Agent.Model = Agent.Zod Kernel.AppFrame;
+derive Kernel.LogicFrame = Doctrine;
+derive Agent.Zod = Kernel.Form Kernel.LogicFrame;
+derive Agent.Model = Agent.Zod Kernel.AppFrame Kernel.LogicFrame;
 derive Agent.Form = Agent.Zod;
-derive Agent.View = Agent.Form;
+derive Agent.Evidence = Agent.Model;
+derive Agent.View = Agent.Form Agent.Evidence;
 derive Agent.Review = Agent.Zod;
 derive Agent.Receipt = Agent.Model;
 derive Agent.Controller = Agent.Model Agent.View;

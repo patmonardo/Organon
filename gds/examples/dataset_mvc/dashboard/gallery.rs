@@ -5,6 +5,18 @@ use super::*;
 pub fn binding(id: &str) -> Result<(&'static str, &'static [&'static str])> {
     Ok(match id {
         "Button" => ("Agent.Table", &["button/renderer.tsx", "schema/button.ts"]),
+        "Link" => ("Agent.Navigation", &["list/link.tsx", "schema/link.ts"]),
+        "List" => (
+            "Agent.Navigation",
+            &[
+                "list/render.tsx",
+                "list/items.tsx",
+                "list/list.tsx",
+                "schema/list.ts",
+                "list/link.tsx",
+                "schema/link.ts",
+            ],
+        ),
         "Card" => ("Agent.Overview", &["card/card.tsx"]),
         "ContactForm" => (
             "Agent.Form",
@@ -65,6 +77,7 @@ pub fn pages(
     template!("graphics/gallery/review.tsx", "review.tsx");
     template!("graphics/gallery/controls.tsx", "controls.tsx");
     template!("graphics/gallery/contacts.tsx", "contacts.tsx");
+    template!("graphics/gallery/navigation.tsx", "navigation.tsx");
     template!("graphics/gallery/gallery.tsx", "gallery.tsx");
     template!("(controller)/dashboard/components/page.tsx", "page.tsx");
     Ok(files)

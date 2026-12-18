@@ -81,6 +81,22 @@ to add a row to the preview table. The gallery uses the generated Contact
 input schema and checks duplicate sample emails in memory. It never calls
 Prisma. The table hides navigation and all live record actions.
 
+**Lists** uses the four installed Models. Search their displayed Features
+or link labels, change pages, or switch between rows, a grid and a hierarchy
+of Models and links. Revenue has no Create Plan, so it has no creation link.
+**Links** shows navigation, action and reference links. Try the current-page
+and icon controls. A normal click in either preview shows the destination
+and keeps your reviews open.
+
+For live navigation, follow a Plan in **Overview composition** on
+[Business models](http://127.0.0.1:3011/dashboard/design). The same
+[List](../../dashboard/app/graphics/list/render.tsx) and
+[Link](../../dashboard/app/graphics/list/link.tsx) components come from
+`Agent.Navigation`. The [List shape](../../dashboard/app/graphics/schema/list.ts)
+selects a static list for this page. Search and pagination enable client
+state for a collection already supplied to the browser. The transactional
+tables continue to query PostgreSQL on the server.
+
 **Inspect** shows the inputs, related business Plans and generated UI source.
 **Review** lets you mark a component Approved or Needs work and write a note.
 **Export reviews** downloads those decisions, notes, accents and component
@@ -90,7 +106,7 @@ them. Reviews are personal notes and do not change the installed Dataset.
 The two [dashboard.gdsl](dashboard.gdsl) declarations serve different purposes.
 
 ```gdsl
-derive Gallery = Button Card ContactForm RevenueChart ContactTable;
+derive Gallery = Button Card List Link ContactForm RevenueChart ContactTable;
 derive Agent.Gallery = Gallery Agent.Navigation Agent.Form Agent.Table Agent.Overview Agent.Revenue;
 ```
 
@@ -103,7 +119,22 @@ each source from its provider's emitted files before writing the app.
 `Agent.Gallery`, including `app/data/gallery.json`. The [Zod schema](../../../gds/examples/dataset_mvc/dashboard/templates/gallery/schema.ts.in)
 checks that manifest before the Next page prepares the previews.
 
-## How a table action gets its appearance
+## Shared table components
+
+`Agent.Table` supplies the [table renderer](../../dashboard/app/graphics/table/renderer.tsx),
+[Search](../../dashboard/app/graphics/search/search.tsx) and
+[Pagination](../../dashboard/app/graphics/list/pagination.tsx). Search waits
+250 ms after typing, or submits immediately on Enter or clear. It updates
+`query` and resets `page` in the URL. The Next controller and server model
+apply the business Plan. The delay is a UI choice in the shared component.
+
+`Agent.Customers` supplies the [Customer image](../../dashboard/app/graphics/image/customer.ts)
+to both Customer and Invoice tables. The form and thumbnail share the
+[local path rule](../../dashboard/app/data/schema/customer.ts). The server
+prepares the image Shape. The [React avatar](../../dashboard/app/graphics/image/renderer.tsx)
+shows initials when a picture is absent or fails to load.
+
+### How a table action gets its appearance
 
 Open [Contacts](http://127.0.0.1:3011/contacts) and tab to the trash icon.
 The Contact Delete Plan supplies its label. The [table template](../../../gds/examples/dataset_mvc/templates/table.tsx.in)

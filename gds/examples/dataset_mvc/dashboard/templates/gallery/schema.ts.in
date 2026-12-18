@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const Component = z.enum(['Button', 'Card', 'ContactForm', 'RevenueChart', 'ContactTable']);
+const Component = z.enum(['Button', 'Card', 'List', 'Link', 'ContactForm', 'RevenueChart', 'ContactTable']);
 const Source = z.strictObject({ path: z.string().startsWith('app/graphics/'), text: z.string().min(1) });
 const Entry = z.strictObject({
   id: Component, provider: z.string().startsWith('Agent.'), sources: z.array(Source).min(1),

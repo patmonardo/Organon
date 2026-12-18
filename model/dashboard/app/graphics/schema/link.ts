@@ -1,30 +1,20 @@
-//@graphics/schema/link.ts
 import { z } from 'zod';
 
-/**
- * Link schema - the fundamental navigation element
- * Used for all navigational elements across the system
- */
 export const LinkSchema = z.object({
-  label: z.string(),
-  href: z.string(),
+  label: z.string().trim().min(1),
+  href: z.string().trim().min(1).refine(value => {
+    if (/[\u0000-\u001f\\]/.test(value) || value.startsWith('//')) return false;
+    const url = URL.parse(value, 'https://dashboard.local/');
+    return url !== null && ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
+  }, 'Expected a page, web address, email or telephone link'),
   active: z.boolean().optional(),
   relation: z.enum(['navigate', 'action', 'reference']).optional(),
-  icon: z.string().optional(),
+  icon: z.enum(['pencil', 'trash', 'plus', 'arrow', 'code', 'table', 'trace']).optional(),
 });
 
 export type Link = z.infer<typeof LinkSchema>;
-
-/**
- * BreadcrumbItem - specialized link for breadcrumb navigation
- * Reuses LinkSchema to maintain schema coherence
- */
 export type BreadcrumbItem = Link;
 
-/**
- * Breadcrumb schema - defines a complete breadcrumb navigation path
- * Composed of multiple BreadcrumbItems representing a navigation hierarchy
- */
 export const BreadcrumbSchema = z.object({
   path: z.array(LinkSchema),
   separator: z.string().optional().default('/'),

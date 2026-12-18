@@ -1,122 +1,55 @@
-//@graphics/list/list.tsx
-"use client"
+'use client';
 
-import { useState } from 'react';
-import { ListShape } from '@graphics/schema/list';
-import { renderLink } from '@graphics/list/link';
+import { useRef, useState } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import type { ListShape } from '@graphics/schema/list';
+import { fields, ListItems } from './items';
 
-// This is the component with hooks
 export default function ListRenderer({ list }: { list: ListShape }) {
-  // State for search functionality
-  const [searchQuery, setSearchQuery] = useState('');
-  // State for pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const { navigation, items, label = 'items' } = list;
+  const search = navigation?.search ? query.trim().toLowerCase() : '';
+  const matches = search ? items.filter(item => [
+    ...fields(item).map(([, value]) => String(value)),
+    ...(item.relations ?? []).map(link => link.label),
+  ].some(text => text.toLowerCase().includes(search))) : items;
 
-  // Filter items based on search
-  const filteredItems = list.items.filter(item => {
-    // Simple search implementation
-    const searchable = Object.values(item.content).join(' ').toLowerCase();
-    return searchable.includes(searchQuery.toLowerCase());
-  });
+  // Only paginate when requested. A replacement data set may have fewer pages.
+  const size = navigation?.pagination ? navigation.pageSize ?? 10 : matches.length || 1;
+  const pages = Math.max(1, Math.ceil(matches.length / size));
+  const current = Math.min(page, pages);
+  const start = (current - 1) * size;
+  const visible = matches.slice(start, start + size);
+  function filter(value: string) {
+    setQuery(value);
+    setPage(1);
+  }
 
-  // Get current page items
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredItems.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
-
-  // Determine list layout classes
-  const getLayoutClasses = () => {
-    const baseClass = 'divide-y divide-gray-200';
-
-    switch (list.layout.type) {
-      case 'grid':
-        return `${baseClass} grid grid-cols-2 md:grid-cols-3 gap-4`;
-      case 'hierarchical':
-        return `${baseClass} ml-4 border-l border-gray-200`;
-      case 'linear':
-      default:
-        return baseClass;
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      {/* Header with global actions */}
-      {list.relations && (
-        <div className="flex justify-end space-x-2">
-          {list.relations.map((link, index) => (
-            <span key={index}>{renderLink(link)}</span>
-          ))}
-        </div>
-      )}
-
-      {/* Search functionality */}
-      {list.navigation?.search && (
-        <div className="relative">
-          <input
-            type="text"
-            className="w-full px-4 py-2 border border-gray-300 rounded-md"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-      )}
-
-      {/* List items */}
-      {currentItems.length > 0 ? (
-        <ul className={getLayoutClasses()}>
-          {currentItems.map(item => (
-            <li key={item.id} className="py-4 flex justify-between items-center">
-              <div>
-                {/* Render item content */}
-                {Object.entries(item.content).map(([key, value]) => {
-                  if (key === 'id' || typeof value === 'object') return null;
-                  return (
-                    <div key={key} className={key === 'name' ? 'font-medium' : 'text-sm text-gray-500'}>
-                      {String(value)}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Item relations/actions */}
-              {item.relations && (
-                <div className="flex space-x-2">
-                  {item.relations.map((link, index) => (
-                    <span key={index}>{renderLink(link)}</span>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="text-center py-4 text-gray-500">No items found</div>
-      )}
-
-      {/* Pagination */}
-      {list.navigation?.pagination && totalPages > 1 && (
-        <div className="flex justify-center">
-          <nav className="inline-flex space-x-1">
-            {Array.from({length: totalPages}).map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentPage(index + 1)}
-                className={`px-3 py-1 ${
-                  currentPage === index + 1
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200'
-                } rounded`}
-              >
-                {index + 1}
-              </button>
-            ))}
-          </nav>
-        </div>
-      )}
+  return <div className="space-y-3">
+    {navigation?.search && <div className="relative">
+      <MagnifyingGlassIcon aria-hidden="true" className="absolute left-3 top-3 size-4 text-slate-500" />
+      <input ref={input} type="search" aria-label={'Search ' + label} placeholder={'Search ' + label}
+        value={query} onChange={event => filter(event.target.value)}
+        className="h-10 w-full rounded-lg border-slate-300 pl-9 pr-16 text-sm placeholder-shown:pr-2 focus:border-action focus:ring-action [&::-webkit-search-cancel-button]:hidden" />
+      {query && <button type="button" onClick={() => { filter(''); input.current?.focus(); }}
+        className="absolute right-2 top-1 rounded-md p-2 text-xs font-medium text-action hover:underline">Clear</button>}
+    </div>}
+    <ListItems list={{ ...list, items: visible }} />
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <span role="status">{matches.length ? (start + 1) + '–' + (start + visible.length) + ' of ' + matches.length : '0 results'}</span>
+      {pages > 1 && <nav aria-label={label + ' pages'} className="flex items-center gap-2">
+        <button type="button" aria-label="Previous page" disabled={current === 1} onClick={() => setPage(current - 1)}
+          className="rounded-lg border bg-surface p-2 text-action disabled:text-slate-400">
+          <ChevronLeftIcon className="size-4" />
+        </button>
+        Page {current} of {pages}
+        <button type="button" aria-label="Next page" disabled={current === pages} onClick={() => setPage(current + 1)}
+          className="rounded-lg border bg-surface p-2 text-action disabled:text-slate-400">
+          <ChevronRightIcon className="size-4" />
+        </button>
+      </nav>}
     </div>
-  );
+  </div>;
 }

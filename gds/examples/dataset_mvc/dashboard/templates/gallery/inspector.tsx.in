@@ -50,7 +50,11 @@ function Details({ entry, inputs, feedback }: { entry: Example; inputs: unknown;
       aria-label="Generated source" value={file} onChange={e => choose(Number(e.target.value))}>
       {entry.sources.map(({ path }, i) => <option key={path} value={i}>{path}</option>)}
     </select>}
-    {tab === 'Plans' && <p className="text-sm text-slate-600">The business page uses these Plans. The gallery only uses samples.</p>}
+    {tab === 'Plans' && <p className="text-sm text-slate-600">
+      {entry.id === 'List' || entry.id === 'Link'
+        ? 'These Plans supply the linked business pages. Previewing a destination leaves the Plan unexecuted.'
+        : 'The business page uses these Plans. The gallery only uses samples.'}
+    </p>}
     {tab === 'Review' ? <ReviewForm {...feedback} /> :
       <Code text={tab === 'Source' ? source.text : JSON.stringify(tab === 'Plans' ? entry.plans : inputs, null, 2)} />}
   </>;

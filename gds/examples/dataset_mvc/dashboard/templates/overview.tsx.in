@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { renderList } from '@graphics/list/render';
+import { LinkRenderer } from '@graphics/list/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import { business } from '@data/business-program';
 import design from '@data/design.json';
@@ -17,9 +19,9 @@ export default function BusinessDesign() {
       <p className="text-sm font-medium text-blue-700">Business Dashboard</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Business models</h1>
-        <div className="flex gap-4 text-sm font-medium text-blue-700">
-          <a href="/dashboard/schema" className="hover:underline">Specification · JSON</a>
-          <a href="/context" className="hover:underline">Agent context · JSON</a>
+        <div className="flex flex-wrap gap-4">
+          <LinkRenderer link={{ label: 'Specification · JSON', href: '/dashboard/schema', relation: 'reference', icon: 'code' }} />
+          <LinkRenderer link={{ label: 'Agent context · JSON', href: '/context', relation: 'reference', icon: 'code' }} />
         </div>
       </div>
       <p className="my-4 text-sm text-slate-600">Select a Model to inspect its Features and Plans, or follow a Plan to its Agent trace.</p>
@@ -43,12 +45,16 @@ export default function BusinessDesign() {
         })}
       </div>
       <h2 className="mb-3 mt-7 text-lg font-semibold">Overview composition</h2>
-      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
-        {business.panels.map(panel => <div key={panel} className="flex flex-wrap gap-3 px-5 py-4">
-          <b className="w-24">{panel}</b>
-          {reports[panel].map(id => <Link key={id} href={factLink('Plan', id)} className="font-mono text-blue-700 hover:underline">{id}</Link>)}
-        </div>)}
-      </div>
+      {renderList({
+        label: 'Overview composition', layout: { type: 'linear' },
+        items: business.panels.map(panel => ({
+          id: panel, content: { name: panel },
+          relations: reports[panel].map(id => {
+            const { pathname, query } = factLink('Plan', id);
+            return { label: id, icon: 'trace', href: pathname + '?' + new URLSearchParams(query) };
+          }),
+        })),
+      })}
       <h2 className="mb-3 mt-7 text-lg font-semibold">Installed GDSL</h2>
       <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
         {Object.entries(design).map(([file, source]) => <details key={file} className="px-5 py-3">

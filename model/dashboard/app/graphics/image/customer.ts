@@ -1,48 +1,22 @@
-//@graphics/cards/revenue.tsx
-import type { OperationResult } from '@/data/schema/base';
-import { ImageShapeSchema, type ImageShape } from '@graphics/schema/image';
-import { Image } from './image';
+import { CustomerImagePathSchema } from '@data/schema/customer';
+import type { OperationResult } from '@data/schema/base';
+import type { ImageShape } from '@graphics/schema/image';
+import { AvatarImage } from './avatar';
 
-export class CustomerImage extends Image<ImageShape> {
-  constructor(private readonly config: Partial<ImageShape>) {
-    super(config);
+export class CustomerImage extends AvatarImage {
+  constructor(config: Partial<ImageShape>) {
+    super({ alt: 'Customer image', size: { width: 100, height: 100 }, ...config });
   }
 
   protected create(): OperationResult<ImageShape> {
-    const result = ImageShapeSchema.safeParse({
-      src: this.config.src || '/placeholder-customer.png',
-      alt: this.config.alt || 'Customer image',
-      size: {
-        width: 100,
-        height: 100,
-        aspectRatio: '1/1'
-      },
-      fit: 'cover',
-      position: 'center',
-      loading: 'lazy',
-      quality: 80
-    });
-
-    if (!result.success) {
-      return {
-        data: null,
-        status: "error",
-        message: "Invalid image configuration",
-      };
+    if (!CustomerImagePathSchema.safeParse(this.config.src).success) {
+      return { status: 'error', data: null, message: 'Expected a local customer image' };
     }
-
-    return {
-      data: result.data,
-      status: "success",
-      message: "Image configuration created successfully"
-    };
+    return super.create();
   }
 
-  protected edit(): OperationResult<ImageShape> {
-    return this.edit();
-  }
-
-  render(): OperationResult<ImageShape> {
-    return this.render();
+  // The table already presents the customer's name alongside the avatar.
+  static thumbnail(src?: string | null) {
+    return new CustomerImage({ src: src ?? '', alt: '', size: { width: 28, height: 28 } }).render().data;
   }
 }

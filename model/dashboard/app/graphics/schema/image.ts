@@ -1,22 +1,22 @@
-import { z } from 'zod'
-import { FormShapeSchema, type FormShape } from './form'
+import { z } from 'zod';
 
 export const ImageSizeSchema = z.object({
-  width: z.number().or(z.enum(['auto', 'full'])),
-  height: z.number().or(z.enum(['auto', 'full'])),
-  aspectRatio: z.string().optional()
-})
+  width: z.int().positive(),
+  height: z.int().positive(),
+  aspectRatio: z.string().optional(),
+});
 
-export const ImageShapeSchema = FormShapeSchema.extend({
-  src: z.string().url(),
+// Images have their own Shape. An image does not require form fields or actions.
+export const ImageShapeSchema = z.object({
+  src: z.union([z.string().regex(/^\/(?![\/\\])[^\\]+$/), z.url({ protocol: /^https?$/ })]),
   alt: z.string(),
   size: ImageSizeSchema,
   format: z.enum(['png', 'jpg', 'webp', 'svg', 'gif']).optional(),
   fit: z.enum(['cover', 'contain', 'fill', 'none']).default('cover'),
   position: z.enum(['center', 'top', 'bottom', 'left', 'right']).default('center'),
   loading: z.enum(['eager', 'lazy']).default('lazy'),
-  quality: z.number().min(1).max(100).default(75)
-})
+  quality: z.int().min(1).max(100).default(75),
+});
 
-export type ImageSize = z.infer<typeof ImageSizeSchema>
-export type ImageShape = z.infer<typeof ImageShapeSchema>
+export type ImageSize = z.infer<typeof ImageSizeSchema>;
+export type ImageShape = z.infer<typeof ImageShapeSchema>;

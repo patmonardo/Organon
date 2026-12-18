@@ -1,98 +1,36 @@
-import { describe, it, expect, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { LinkSchema } from '@graphics/schema/link';
 import { renderLink } from './link';
-import { Link } from '@graphics/schema/link';
-import { render, screen } from '@testing-library/react';
 
-// Mock Next/Link to avoid router context issues in tests
-vi.mock('next/link', () => ({
-  default: ({ href, className, children }: any) => (
-    <a href={href} className={className} data-testid="next-link">
-      {children}
-    </a>
-  ),
-}));
+afterEach(cleanup);
 
-// Mock HeroIcons
-vi.mock('@heroicons/react/24/outline', () => ({
-  PencilIcon: () => <svg data-testid="pencil-icon" />,
-  TrashIcon: () => <svg data-testid="trash-icon" />,
-  PlusIcon: () => <svg data-testid="plus-icon" />,
-}));
-
-describe('renderLink', () => {
-  it('should render a link with proper styling based on relation type', () => {
-    // Test different relation types
-    const relations = ['action', 'navigate', 'reference', undefined];
-
-    for (const relation of relations) {
-      const link: Link = {
-        label: `${relation || 'default'} Link`,
-        href: '/test-link',
-        relation: relation as any,
-      };
-
-      // Render the link to DOM
-      const { container, unmount } = render(<>{renderLink(link)}</>);
-
-      // Get the anchor element
-      const anchor = screen.getByTestId('next-link');
-
-      // Check that the link has the correct href
-      expect(anchor).toHaveAttribute('href', '/test-link');
-
-      // Check that it has the correct label
-      expect(anchor).toHaveTextContent(`${relation || 'default'} Link`);
-
-      // Check styling based on relation
-      switch (relation) {
-        case 'action':
-          expect(anchor.className).toContain('bg-blue-600');
-          expect(anchor.className).toContain('text-white');
-          break;
-        case 'navigate':
-          expect(anchor.className).toContain('text-blue-600');
-          expect(anchor.className).toContain('hover:underline');
-          break;
-        case 'reference':
-          expect(anchor.className).toContain('text-gray-600');
-          break;
-        default:
-          expect(anchor.className).toContain('text-blue-600');
-          break;
-      }
-
-      unmount();
-    }
+describe('Link', () => {
+  it('keeps the Next destination and marks only the active page', () => {
+    render(<>
+      {renderLink({ label: 'List', href: '/contacts', active: true, icon: 'table' })}
+      {renderLink({ label: 'Create', href: '/contacts/create', relation: 'action', icon: 'plus' })}
+      {renderLink({ label: 'Context', href: '/contacts/context', relation: 'reference' })}
+    </>);
+    const [list, create, context] = screen.getAllByRole('link');
+    expect(list.getAttribute('aria-current')).toBe('page');
+    expect(list.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(create.getAttribute('aria-current')).toBeNull();
+    expect(create.getAttribute('href')).toBe('/contacts/create');
+    expect(create.classList.contains('bg-action')).toBe(true);
+    expect(context.getAttribute('href')).toBe('/contacts/context');
+    expect(context.querySelector('svg')).toBeNull();
   });
 
-  it('should include the icon when specified', () => {
-    const iconTypes = ['pencil', 'trash', 'plus'];
-
-    for (const iconType of iconTypes) {
-      const link: Link = {
-        label: 'Icon Link',
-        href: '/icon-link',
-        icon: iconType,
-      };
-
-      const { unmount } = render(<>{renderLink(link)}</>);
-
-      // Check that the icon is present
-      expect(screen.getByTestId(`${iconType}-icon`)).toBeInTheDocument();
-
-      unmount();
+  it('preserves encoded facts and validates link inputs before rendering', () => {
+    const href = '/invoices/trace?fact=sdsl.PlanSpec%3Ainvoice.latest';
+    render(renderLink({ href, label: 'Latest', icon: 'trace' }));
+    expect(screen.getByRole('link', { name: 'Latest' }).getAttribute('href')).toBe(href);
+    for (const bad of ['', 'javascript:alert(1)', 'data:text/html,unsafe', '//other.test/']) {
+      expect(LinkSchema.safeParse({ href: bad, label: 'Example' }).success).toBe(false);
     }
-  });
-
-  it('should not include icon when not specified', () => {
-    const link: Link = {
-      label: 'No Icon Link',
-      href: '/no-icon',
-    };
-
-    render(<>{renderLink(link)}</>);
-
-    // Should not have any icons
-    expect(screen.queryByTestId(/icon$/)).not.toBeInTheDocument();
+    expect(LinkSchema.safeParse({ href, label: ' ' }).success).toBe(false);
+    expect(LinkSchema.safeParse({ href, label: 'Unknown', icon: 'missing' }).success).toBe(false);
   });
 });

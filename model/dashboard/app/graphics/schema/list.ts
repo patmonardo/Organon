@@ -1,10 +1,9 @@
-//@graphics/schema/list.ts
 import { z } from 'zod';
 import { LinkSchema } from './link';
 
 export const ListItemSchema = z.object({
-  id: z.string(),
-  content: z.record(z.string(), z.any()),
+  id: z.string().min(1),
+  content: z.record(z.string(), z.unknown()),
   relations: z.array(LinkSchema).optional(),
 });
 
@@ -15,14 +14,18 @@ export const ListLayoutSchema = z.object({
 });
 
 export const ListShapeSchema = z.object({
-  items: z.array(ListItemSchema),
+  label: z.string().trim().min(1).optional(),
+  items: z.array(ListItemSchema).refine(items =>
+    new Set(items.map(item => item.id)).size === items.length, 'Duplicate list item id'),
   layout: ListLayoutSchema,
   navigation: z.object({
     search: z.boolean().optional(),
     pagination: z.boolean().optional(),
+    pageSize: z.int().positive().optional(),
     creation: z.boolean().optional(),
   }).optional(),
   relations: z.array(LinkSchema).optional(),
 });
 
+export type ListItem = z.infer<typeof ListItemSchema>;
 export type ListShape = z.infer<typeof ListShapeSchema>;

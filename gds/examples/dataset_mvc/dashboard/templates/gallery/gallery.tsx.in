@@ -7,11 +7,12 @@ import type { CreateContact } from '@data/schema/contact';
 import type { GalleryModel } from '@model/gallery';
 import { Buttons, Cards, Chart } from './controls';
 import { Contacts, Editor, samples } from './contacts';
+import { Links, Lists } from './navigation';
 import { ExportReviews, type Reviews, type Feedback } from './review';
 import { Inspector, Code } from './inspector';
 
 const titles: Record<ComponentId, string> = {
-  Button: 'Buttons', Card: 'Metric cards', ContactForm: 'Contact form',
+  Button: 'Buttons', Card: 'Metric cards', List: 'Lists', Link: 'Links', ContactForm: 'Contact form',
   RevenueChart: 'Revenue chart', ContactTable: 'Contact table',
 };
 const accents = [
@@ -85,6 +86,8 @@ export function Gallery({ model }: { model: GalleryModel }) {
           className={'min-w-0 [&>article]:h-full ' + (wide ? 'col-span-full' : '')}>
           {entry.id === 'Button' && <Buttons {...props} />}
           {entry.id === 'Card' && <Cards {...props} cards={model.cards} />}
+          {entry.id === 'List' && <Lists {...props} items={model.items} />}
+          {entry.id === 'Link' && <Links {...props} />}
           {entry.id === 'ContactForm' && model.form && <Editor {...props} shape={model.form} rows={rows} add={row => setRows(r => [row, ...r])} />}
           {entry.id === 'RevenueChart' && <Chart {...props} visible={visible} />}
           {entry.id === 'ContactTable' && <Contacts {...props} rows={rows} />}

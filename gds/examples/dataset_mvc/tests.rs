@@ -279,6 +279,33 @@ fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<
     assert_eq!(installed, expected);
     let gallery: serde_json::Value =
         serde_json::from_slice(&fs::read(dir.join("app/data/gallery.json"))?)?;
+    for (id, path, original) in [
+        (
+            "List",
+            "list/list.tsx",
+            include_str!("../../../model/dashboard/app/graphics/list/list.tsx"),
+        ),
+        (
+            "Link",
+            "list/link.tsx",
+            include_str!("../../../model/dashboard/app/graphics/list/link.tsx"),
+        ),
+    ] {
+        let entry = gallery["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["id"] == id)
+            .unwrap();
+        assert_eq!(entry["provider"], "Agent.Navigation");
+        let path = format!("app/graphics/{path}");
+        assert!(entry["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["path"] == path));
+        assert_eq!(fs::read_to_string(dir.join(path))?, original);
+    }
     for entry in gallery["entries"].as_array().unwrap() {
         for source in entry["sources"].as_array().unwrap() {
             let path = source["path"].as_str().unwrap();
@@ -434,10 +461,14 @@ fn business_plans_reject_undeclared_access_before_emission() -> Result<()> {
 
 #[test]
 fn gallery_selection_is_ordered_and_checks_component_names() -> Result<()> {
-    let select =
-        |items: &str| DASHBOARD.replace("Button Card ContactForm RevenueChart ContactTable", items);
+    let select = |items: &str| {
+        DASHBOARD.replace(
+            "Button Card List Link ContactForm RevenueChart ContactTable",
+            items,
+        )
+    };
     let dir = output_dir();
-    compose_dashboard(&select("ContactForm Button"), &dir)?;
+    compose_dashboard(&select("Link ContactForm List Button"), &dir)?;
     let gallery: serde_json::Value =
         serde_json::from_slice(&fs::read(dir.join("app/data/gallery.json"))?)?;
     let ids: Vec<_> = gallery["entries"]
@@ -446,7 +477,7 @@ fn gallery_selection_is_ordered_and_checks_component_names() -> Result<()> {
         .iter()
         .map(|entry| entry["id"].as_str().unwrap())
         .collect();
-    assert_eq!(ids, ["ContactForm", "Button"]);
+    assert_eq!(ids, ["Link", "ContactForm", "List", "Button"]);
     fs::remove_dir_all(dir)?;
     for invalid in ["Card Card", "Card Unknown", ""] {
         let dir = output_dir();

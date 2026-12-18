@@ -1,6 +1,7 @@
 //@view/invoice.ts
 import { ReactNode } from "react";
-import Image from "next/image";
+import { CustomerImage } from "@graphics/image/customer";
+import { CustomerAvatar } from "@graphics/image/renderer";
 import { InvoiceWithCustomer } from "@/data/schema/invoice";
 import {
   TableColumn,
@@ -12,7 +13,6 @@ import { ButtonRenderer } from "@/graphics/button/renderer";
 import { Table } from "./table";
 import InvoiceStatus from "@/(controller)/invoices/status";
 
-const DEFAULT_IMAGE = "/icons/favicon.ico";
 
 export class InvoiceTable extends Table<TableShape> {
   constructor(
@@ -54,7 +54,7 @@ export class InvoiceTable extends Table<TableShape> {
         {
           key: "date",
           label: "Date",
-          className: "text-center",
+          className: "text-right",
           width: "auto",
           sortable: true,
           filterable: true,
@@ -114,13 +114,7 @@ export class InvoiceTable extends Table<TableShape> {
       case "customer":
         return (
           <div className="flex items-center gap-3">
-            <Image
-              src={invoice.customer.imageUrl || DEFAULT_IMAGE}
-              className="rounded-full"
-              width={28}
-              height={28}
-              alt={`${invoice.customer.name}'s profile picture`}
-            />
+            <CustomerAvatar shape={CustomerImage.thumbnail(invoice.customer.imageUrl)} name={invoice.customer.name} />
             <p>{invoice.customer.name}</p>
           </div>
         );
@@ -184,14 +178,8 @@ export class InvoiceTable extends Table<TableShape> {
       <>
         <div className="flex items-center justify-between border-b pb-4">
           <div>
-            <div className="mb-2 flex items-center">
-              <Image
-                src={invoice.customer.imageUrl || DEFAULT_IMAGE}
-                className="mr-2 rounded-full"
-                width={28}
-                height={28}
-                alt={`${invoice.customer.name}'s profile picture`}
-              />
+            <div className="mb-2 flex items-center gap-2">
+              <CustomerAvatar shape={CustomerImage.thumbnail(invoice.customer.imageUrl)} name={invoice.customer.name} />
               <p>{invoice.customer.name}</p>
             </div>
             <p className="text-sm text-gray-500">{invoice.customer.email}</p>
@@ -226,7 +214,7 @@ export class InvoiceTable extends Table<TableShape> {
 
     // Return a structured format for better alignment
     return (
-      <div className="tabular-nums text-right">
+      <div className="tabular-nums text-left sm:text-right">
         <span className="dollars">{dollars}</span>
         <span className="cents text-gray-500">.{cents}</span>
       </div>
@@ -241,7 +229,7 @@ export class InvoiceTable extends Table<TableShape> {
     const day = String(date.getUTCDate()).padStart(2, "0");
 
     return (
-      <div className="tabular-nums text-right">
+      <div className="tabular-nums text-left sm:text-right">
         <span className="month-day">
           {month}/{day}
         </span>

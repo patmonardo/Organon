@@ -14,17 +14,23 @@ pub struct Design<'a> {
     feature: &'a str,
     sorts: Vec<&'a str>,
     fit: bool,
+    tokenizers: Vec<&'a str>,
     components: Vec<(&'a str, Vec<&'a str>)>,
 }
 
 // Required inputs of the implementations below. The receipt is optional.
-fn inputs(name: &str, fit: bool) -> Result<&'static [&'static str]> {
+fn inputs(name: &str, fit: bool, nlp: bool) -> Result<&'static [&'static str]> {
     Ok(match name {
         "Kernel.Form" => &["Doctrine"],
         "Kernel.AppFrame" => &["Kernel.Form"],
+        "Kernel.LogicFrame" if nlp => &["Doctrine"],
+        "Agent.Zod" if nlp => &["Kernel.Form", "Kernel.LogicFrame"],
+        "Agent.Model" if nlp => &["Agent.Zod", "Kernel.AppFrame", "Kernel.LogicFrame"],
+        "Agent.Evidence" if nlp => &["Agent.Model"],
         "Agent.Zod" => &["Kernel.Form"],
         "Agent.Model" => &["Agent.Zod", "Kernel.AppFrame"],
         "Agent.Form" | "Agent.Review" => &["Agent.Zod"],
+        "Agent.View" if nlp => &["Agent.Form", "Agent.Evidence"],
         "Agent.View" => &["Agent.Form"],
         "Agent.Receipt" if fit => &["Agent.Model"],
         "Agent.Controller" => &["Agent.Model", "Agent.View"],
@@ -78,6 +84,24 @@ impl<'a> Design<'a> {
         }
         let fit = rest.first() == Some(&"procedure fit");
         let rest = if fit { &rest[1..] } else { rest };
+        let (tokenizers, rest) = match rest {
+            [field, "procedure analyze", rest @ ..] => {
+                let choices = field
+                    .strip_prefix("subfeature tokenizer: ")
+                    .ok_or("Expected tokenizer")?;
+                let options: Vec<_> = choices.split_whitespace().collect();
+                if options.is_empty()
+                    || options.iter().collect::<BTreeSet<_>>().len() != options.len()
+                    || options
+                        .iter()
+                        .any(|name| !matches!(*name, "WordPunct" | "Whitespace"))
+                {
+                    return Err("Expected distinct, supported tokenizers".into());
+                }
+                (options, rest)
+            }
+            _ => (vec![], rest),
+        };
         let mut components = Vec::new();
         let mut available = BTreeSet::from(["Doctrine"]);
         for line in rest {
@@ -86,7 +110,7 @@ impl<'a> Design<'a> {
                 .and_then(|s| s.split_once(" = "))
                 .ok_or_else(|| format!("Expected a component derivation, got {line}"))?;
             let providers: Vec<_> = rhs.split_whitespace().collect();
-            let required = inputs(name, fit)?;
+            let required = inputs(name, fit, !tokenizers.is_empty())?;
             if providers.len() != required.len()
                 || !required.iter().all(|p| providers.contains(p))
                 || providers.iter().any(|p| !available.contains(p))
@@ -104,6 +128,7 @@ impl<'a> Design<'a> {
             feature,
             sorts,
             fit,
+            tokenizers,
             components,
         })
     }
@@ -127,7 +152,28 @@ impl<'a> Design<'a> {
     }
 
     fn artifact(&self, name: &str) -> Result<String> {
+        let nlp = !self.tokenizers.is_empty();
         let paths: &[&str] = match name {
+            "Kernel.LogicFrame" => return Ok(nlp::specification(&self.tokenizers).to_string()),
+            "Agent.Evidence" => &["graphics/evidence.tsx", "graphics/token-line.tsx"],
+            "Agent.Zod" if nlp => &["data/schema/doctrine.ts", "data/schema/nlp.ts"],
+            "Agent.Model" if nlp => &["model/doctrine.ts", "model/nlp.ts"],
+            "Agent.Form" if nlp => &["graphics/form/doctrine.ts", "graphics/form/nlp.ts"],
+            "Agent.View" if nlp => &[
+                "view/doctrine.ts",
+                "view/nlp.tsx",
+                "graphics/study-figure.tsx",
+                "graphics/style/study.css",
+            ],
+            "Agent.Controller" if nlp => &["controller/doctrine.ts", "controller/nlp.ts"],
+            "Agent.Next" if nlp => &[
+                "layout.tsx",
+                "globals.css",
+                "(controller)/page.tsx",
+                "(controller)/actions.ts",
+                "(controller)/layout.tsx",
+                "(controller)/nlp/page.tsx",
+            ],
             "Kernel.Form" => return Ok(self.propose(self.sorts[0])?.to_string()),
             "Kernel.AppFrame" => {
                 return Ok(run(self.propose(self.sorts[0])?, false)?["review"].to_string())
@@ -142,18 +188,30 @@ impl<'a> Design<'a> {
             "Agent.Next" => &[
                 "layout.tsx",
                 "globals.css",
+                "(controller)/layout.tsx",
                 "(controller)/page.tsx",
                 "(controller)/actions.ts",
             ],
             _ => return Err(format!("Missing implementation of {name}").into()),
         };
         let mut files = form_target::shared(name);
+        let mut studies = vec![("/", "Citation counts")];
+        if nlp {
+            studies.push(("/nlp", "NLP designer"));
+        }
         for path in paths {
             let template = match *path {
-                "data/schema/doctrine.ts" | "(controller)/page.tsx" => format!("{path}.in"),
+                "data/schema/doctrine.ts"
+                | "data/schema/nlp.ts"
+                | "(controller)/page.tsx"
+                | "(controller)/layout.tsx" => {
+                    format!("{path}.in")
+                }
                 _ => path.to_string(),
             };
             let text = fs::read_to_string(Path::new("components").join(template))?
+                .replace("{{studies}}", &serde_json::to_string(&studies)?)
+                .replace("{{tokenizers}}", &serde_json::to_string(&self.tokenizers)?)
                 .replace("{{sorts}}", &serde_json::to_string(&self.sorts)?)
                 .replace("{{feature}}", &json!(self.feature).to_string())
                 .replace(
@@ -245,6 +303,29 @@ impl<'a> Design<'a> {
 
 // Runtime operations follow the installed Dataset. Editing a candidate GDSL
 // file must never silently change the meaning of a running Form.
+pub fn analyze(input: nlp::Input) -> Result<Value> {
+    if !Path::new(".frame/frame.parquet").is_file() {
+        return Err("Missing Doctrine Dataset".into());
+    }
+    let folder = FrameFolder::open(".")?;
+    folder.verify()?;
+    let saved = folder.resume()?;
+    let rows = Rows::of("Doctrine", "app", saved.appearance.table());
+    let source = &rows.text("Doctrine")?[0];
+    let design = Design::parse(source)?;
+    if !design.tokenizers.contains(&input.tokenizer.as_str()) {
+        return Err("Undeclared tokenizer or analysis".into());
+    }
+    let spec: Value = serde_json::from_str(&rows.text("Kernel.LogicFrame")?[0])?;
+    if spec != nlp::specification(&design.tokenizers) {
+        return Err("Installed LogicFrame design differs from the declared study".into());
+    }
+    let mut response = nlp::run(input)?;
+    response["design"] = json!(source);
+    response["specification"] = spec;
+    Ok(response)
+}
+
 pub fn evaluate(sort: &str, fit: bool) -> Result<Value> {
     if !Path::new(".frame/frame.parquet").is_file() {
         return Err("Missing Doctrine Dataset".into());

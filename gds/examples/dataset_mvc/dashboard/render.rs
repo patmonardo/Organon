@@ -117,6 +117,15 @@ fn editor(design: &Design, name: &str) -> Result<Files> {
         }};
     }
     let (mut model, mut controller, mut table) = if name == "Customer" {
+        // Agent.Invoices reuses the Customer avatar through Agent.Customers.
+        shared!(
+            files,
+            "graphics/schema/image.ts",
+            "graphics/image/image.ts",
+            "graphics/image/avatar.ts",
+            "graphics/image/customer.ts",
+            "graphics/image/renderer.tsx",
+        );
         let mut schema = original!("data/schema/customer.ts").to_owned();
         let mut graphics = original!("graphics/schema/customer.ts").to_owned();
         for field in &entity.fields {
@@ -289,6 +298,12 @@ fn navigation(design: &Design) -> Result<Files> {
         files,
         "(controller)/layout.tsx",
         "graphics/list/sidenav.tsx",
+        "graphics/schema/link.ts",
+        "graphics/schema/list.ts",
+        "graphics/list/link.tsx",
+        "graphics/list/items.tsx",
+        "graphics/list/list.tsx",
+        "graphics/list/render.tsx",
         "graphics/style/logo.tsx"
     );
     let mut layout = original!("layout.tsx").to_owned();

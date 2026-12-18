@@ -1,58 +1,72 @@
-"use client";
+'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
-export default function Search({ placeholder }: { placeholder: string }) {
-  const searchParams = useSearchParams();
+export default function Search({ placeholder, label = 'Search' }: { placeholder: string; label?: string }) {
+  const params = useSearchParams();
   const router = useRouter();
-  const initialQuery = searchParams.get('query') || '';
-  const inputRef = useRef<HTMLInputElement>(null);
+  const query = params.get('query') ?? '';
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const composing = useRef(false);
+  const [pending, startTransition] = useTransition();
 
-  const [query, setQuery] = useState(initialQuery);
+  function cancel() {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }
 
-  // Restore focus when the component re-renders
+  useEffect(() => () => cancel(), []);
+  // Restore URL state on history navigation without replacing a newer draft.
   useEffect(() => {
-    const isActive = document.activeElement === inputRef.current;
-    if (inputRef.current && !isActive) {
-      // Only restore focus if it was previously focused
-      if (document.activeElement?.tagName === 'BODY') {
-        inputRef.current.focus();
-      }
+    if (input.current && !timer.current && !composing.current && !pending) {
+      input.current.value = query;
     }
-  }, [searchParams]);
+  }, [query, pending]);
 
-  const handleSearch = (term: string) => {
-    setQuery(term);
-    const params = new URLSearchParams(searchParams);
+  function submit(value: string) {
+    cancel();
+    const next = new URLSearchParams(params);
+    if (value) next.set('query', value);
+    else next.delete('query');
+    next.set('page', '1');
+    startTransition(() => router.replace('?' + next.toString(), { scroll: false }));
+  }
 
-    if (term) {
-      params.set('query', term);
-    } else {
-      params.delete('query');
-    }
-
-    // Reset to first page when searching
-    params.set('page', '1');
-
-    router.replace(`?${params.toString()}`, { scroll: false });
-  };
+  function schedule(value: string) {
+    cancel();
+    if (composing.current) return;
+    if (!value) submit('');
+    else timer.current = setTimeout(() => submit(value), 250);
+  }
 
   return (
-    <div className="relative flex flex-1 shrink-0">
-      <label htmlFor="search" className="sr-only">
-        Search
-      </label>
-      <input
-        ref={inputRef}
-        className="block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm focus-visible:outline-2 placeholder:text-gray-500"
-        placeholder={placeholder}
-        value={query}
-        onChange={(e) => handleSearch(e.target.value)}
-        id="search"
-      />
-      <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
-    </div>
+    <form role="search" aria-label={label} aria-busy={pending} className="relative"
+      onSubmit={event => {
+        event.preventDefault();
+        if (input.current && !composing.current) submit(input.current.value);
+      }}>
+      <input type="search" name="query" aria-label={label} ref={input}
+        placeholder={placeholder} defaultValue={query}
+        onCompositionStart={() => { composing.current = true; cancel(); }}
+        onCompositionEnd={event => { composing.current = false; schedule(event.currentTarget.value); }}
+        onChange={event => schedule(event.currentTarget.value)}
+        className="peer block h-11 w-full rounded-lg border-slate-300 bg-surface pl-10 pr-11 text-sm text-ink placeholder:text-slate-500 focus:border-action focus:ring-action [&::-webkit-search-cancel-button]:hidden" />
+      <MagnifyingGlassIcon aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-3 size-5 text-slate-500" />
+      <button type="button" aria-label="Clear search"
+        className="absolute right-1 top-1 rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-ink peer-placeholder-shown:hidden"
+        onClick={() => {
+          if (input.current) {
+            input.current.value = '';
+            input.current.focus();
+          }
+          submit('');
+        }}>
+        <XMarkIcon aria-hidden="true" className="size-5" />
+      </button>
+    </form>
   );
 }

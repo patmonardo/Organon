@@ -42,10 +42,14 @@ export type CustomerShape = z.infer<typeof CustomerShapeSchema>
 export type CreateCustomer = z.infer<typeof CreateCustomerSchema>
 export type UpdateCustomer = z.infer<typeof UpdateCustomerSchema>
 
+export const CustomerImagePathSchema = z.string().regex(
+  /^\/customers\/[\w.-]+\.(?:png|webp|jpe?g)$/i,
+  "Use a local image such as /customers/amy-burns.png or leave this blank.",
+)
+
 export const CustomerInputSchema = CreateCustomerSchema.extend({
   name: z.string().trim().min(1, "Enter a name."),
   email: z.string().trim().pipe(z.email("Enter a valid email address.")),
-  imageUrl: z.string().trim()
-    .regex(/^(?:\/customers\/[\w.-]+\.(?:png|webp|jpe?g))?$/i, "Use a local image such as /customers/amy-burns.png or leave this blank.")
+  imageUrl: z.string().trim().pipe(z.union([z.literal(''), CustomerImagePathSchema]))
     .transform(path => path || null),
 })

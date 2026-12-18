@@ -1,0 +1,73 @@
+import { useState, type ReactNode } from 'react';
+import { LinkSchema } from '@graphics/schema/link';
+import { ListShapeSchema, type ListShape } from '@graphics/schema/list';
+import { LinkRenderer } from '@graphics/list/link';
+import { renderList } from '@graphics/list/render';
+import type { GalleryModel } from '@model/gallery';
+import { Toggle } from './controls';
+import { Specimen, type Preview } from './inspector';
+
+// Leave the real href available for inspection. Following a sample in this
+// tab would discard the reviewer's work, so show its destination in place.
+function Destinations({ children }: { children: ReactNode }) {
+  const [href, show] = useState('');
+  return <div className="rounded-xl border border-slate-200 bg-surface p-3 shadow-panel"
+    onClickCapture={event => {
+      const link = event.target instanceof Element && event.target.closest('a');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      show(link.getAttribute('href') ?? '');
+    }}>
+    {children}
+    <p role="status" className="mt-3 border-t pt-3 text-xs text-slate-600 [overflow-wrap:anywhere]">
+      {href ? <>Destination <code className="font-semibold text-action">{href}</code></> : 'Select a link to preview its destination.'}
+    </p>
+  </div>;
+}
+
+export function Links(props: Preview) {
+  const [icons, setIcons] = useState(true);
+  const [current, setCurrent] = useState(true);
+  const inputs = LinkSchema.array().parse([
+    { relation: 'navigate', label: 'Contacts', href: '/contacts', active: current, icon: icons ? 'table' : undefined },
+    { relation: 'action', label: 'New Contact', href: '/contacts/create', icon: icons ? 'plus' : undefined },
+    { relation: 'reference', label: 'Agent context', href: '/contacts/context', icon: icons ? 'code' : undefined },
+  ]);
+  return <Specimen {...props} inputs={inputs} tools={<>
+    <Toggle label="Show icons" checked={icons} change={setIcons} />
+    <Toggle label="Mark Contacts current" checked={current} change={setCurrent} />
+  </>}>
+    <Destinations>
+      <div className="divide-y divide-slate-100">{inputs.map(link =>
+        <div key={link.href} className="flex flex-wrap items-center justify-between gap-3 px-1 py-4">
+          <div>
+            <p className="text-sm font-semibold capitalize text-ink">{link.relation}</p>
+            <code className="text-xs text-slate-600">{link.href}</code>
+          </div>
+          <LinkRenderer link={link} />
+        </div>)}
+      </div>
+    </Destinations>
+  </Specimen>;
+}
+
+export function Lists({ items, ...props }: Preview & { items: GalleryModel['items'] }) {
+  const [layout, setLayout] = useState<ListShape['layout']['type']>('linear');
+  const [paginate, setPaginate] = useState(true);
+  const inputs = ListShapeSchema.parse({
+    label: 'business models', items, layout: { type: layout, spacing: 'compact' },
+    navigation: { search: true, pagination: paginate, pageSize: 2 },
+  });
+  return <Specimen {...props} inputs={inputs} tools={<>
+    <div role="group" aria-label="List layout" className="flex flex-wrap gap-1">
+      {(['linear', 'grid', 'hierarchical'] as const).map(type =>
+        <button type="button" key={type} aria-pressed={layout === type} onClick={() => setLayout(type)}
+          className="rounded-md px-2 py-1.5 text-xs font-medium capitalize hover:bg-slate-50 aria-pressed:bg-action aria-pressed:text-white">
+          {type}
+        </button>)}
+    </div>
+    <Toggle label="Paginate" checked={paginate} change={setPaginate} />
+  </>}>
+    <Destinations>{renderList(inputs)}</Destinations>
+  </Specimen>;
+}

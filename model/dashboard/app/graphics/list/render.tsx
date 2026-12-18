@@ -1,9 +1,11 @@
-//@graphics/list/render.tsx
+import { ListShapeSchema, type ListShape } from '@graphics/schema/list';
+import { ListItems } from './items';
 import ListRenderer from './list';
-import { ListShape } from '@graphics/schema/list';
-import { ReactNode } from 'react';
 
-// This is the render function that returns the component
-export function renderList(list: ListShape): ReactNode {
-  return <ListRenderer list={list} />;
+// Static lists can stay on the server. Only interactive lists need client state.
+export function renderList(input: ListShape) {
+  const list = ListShapeSchema.parse(input);
+  return list.navigation?.search || list.navigation?.pagination
+    ? <ListRenderer list={list} />
+    : <ListItems list={list} />;
 }

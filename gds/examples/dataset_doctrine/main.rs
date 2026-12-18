@@ -71,6 +71,7 @@ fn run(model: Value, fit: bool) -> Result<Value> {
 mod design;
 #[path = "../dataset_mvc/form_target.rs"]
 mod form_target;
+mod nlp;
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
@@ -84,10 +85,15 @@ fn main() -> Result<()> {
         [flag] if flag == "--check" => {
             design::Design::parse(&std::fs::read_to_string("doctrine.gdsl")?)?.build(".", false)
         }
+        [op] if op == "analyze" => {
+            let input = serde_json::from_reader(std::io::stdin().lock())?;
+            println!("{}", design::analyze(input)?);
+            Ok(())
+        }
         [op, sort] if matches!(op.as_str(), "review" | "fit") => {
             println!("{}", design::evaluate(sort, op == "fit")?);
             Ok(())
         }
-        _ => Err("Expected --generate NEW_DIRECTORY, --check, --verify-installed, review SORT or fit SORT".into()),
+        _ => Err("Expected --generate NEW_DIRECTORY, --check, --verify-installed, review SORT, fit SORT or analyze".into()),
     }
 }

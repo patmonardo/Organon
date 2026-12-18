@@ -48,5 +48,5 @@ derive Agent.Navigation = Navigation Agent.Overview Agent.Next;
 derive Agent.Study = Agent.Business Agent.Context Agent.Navigation;
 
 // Gallery controls the selection and reading order of the live examples.
-derive Gallery = Button Card ContactForm RevenueChart ContactTable;
+derive Gallery = Button Card List Link ContactForm RevenueChart ContactTable;
 derive Agent.Gallery = Gallery Agent.Navigation Agent.Form Agent.Table Agent.Overview Agent.Revenue;

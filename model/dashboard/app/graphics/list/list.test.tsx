@@ -1,202 +1,75 @@
-import { describe, it, expect, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { ListShapeSchema, type ListShape } from '@graphics/schema/list';
 import { renderList } from './render';
-import { List } from '@graphics/schema/list';
-import { render, screen, fireEvent } from '@testing-library/react';
 
-// Mock renderLink function
-vi.mock('@graphics/links/link', () => ({
-  renderLink: ({ label, href }: any) => (
-    <a href={href} data-testid={`link-${label.replace(/\s+/g, '-').toLowerCase()}`}>
-      {label}
-    </a>
-  )
-}));
+afterEach(cleanup);
 
-describe('renderList', () => {
-  // Test fixture: complete List with all features
-  const testItems = [
-    {
-      id: '1',
-      content: { name: 'Item 1', description: 'First item', id: '1' },
-      relations: [
-        { label: 'Edit', href: '/edit/1', relation: 'action' },
-        { label: 'Delete', href: '/delete/1', relation: 'action' }
-      ]
-    },
-    {
-      id: '2',
-      content: { name: 'Item 2', description: 'Second item', id: '2' },
-      relations: [
-        { label: 'Edit', href: '/edit/2', relation: 'action' },
-        { label: 'Delete', href: '/delete/2', relation: 'action' }
-      ]
-    },
-    {
-      id: '3',
-      content: { name: 'Item 3', description: 'Third item', id: '3' },
-      relations: [
-        { label: 'Edit', href: '/edit/3', relation: 'action' },
-        { label: 'Delete', href: '/delete/3', relation: 'action' }
-      ]
-    },
-    {
-      id: '4',
-      content: { name: 'Item 4', description: 'Fourth item', id: '4' },
-      relations: [
-        { label: 'Edit', href: '/edit/4', relation: 'action' },
-        { label: 'Delete', href: '/delete/4', relation: 'action' }
-      ]
-    },
-    {
-      id: '5',
-      content: { name: 'Item 5', description: 'Fifth item', id: '5' },
-      relations: [
-        { label: 'Edit', href: '/edit/5', relation: 'action' },
-        { label: 'Delete', href: '/delete/5', relation: 'action' }
-      ]
-    },
-    {
-      id: '6',
-      content: { name: 'Item 6', description: 'Sixth item', id: '6' },
-      relations: [
-        { label: 'Edit', href: '/edit/6', relation: 'action' },
-        { label: 'Delete', href: '/delete/6', relation: 'action' }
-      ]
-    },
-    {
-      id: '7',
-      content: { name: 'Item 7', description: 'Seventh item', id: '7' },
-      relations: [
-        { label: 'Edit', href: '/edit/7', relation: 'action' },
-        { label: 'Delete', href: '/delete/7', relation: 'action' }
-      ]
-    },
-    {
-      id: '8',
-      content: { name: 'Item 8', description: 'Eigth item', id: '8' },
-      relations: [
-        { label: 'Edit', href: '/edit/8', relation: 'action' },
-        { label: 'Delete', href: '/delete/8', relation: 'action' }
-      ]
-    },
-    {
-      id: '9',
-      content: { name: 'Item 9', description: 'Nineth item', id: '9' },
-      relations: [
-        { label: 'Edit', href: '/edit/9', relation: 'action' },
-        { label: 'Delete', href: '/delete/9', relation: 'action' }
-      ]
-    },
-    {
-      id: '10',
-      content: { name: 'Item 10', description: 'Tenth item', id: '10' },
-      relations: [
-        { label: 'Edit', href: '/edit/10', relation: 'action' },
-        { label: 'Delete', href: '/delete/10', relation: 'action' }
-      ]
-    },
-    {
-      id: '11',
-      content: { name: 'Item 11', description: 'Eleventh Item', id: '11' },
-      relations: [
-        { label: 'Edit', href: '/edit/11', relation: 'action' },
-        { label: 'Delete', href: '/delete/11', relation: 'action' }
-      ]
-    },
-    {
-      id: '12',
-      content: { name: 'Item 12', description: 'Twelth item', id: '12' },
-      relations: [
-        { label: 'Edit', href: '/edit/12', relation: 'action' },
-        { label: 'Delete', href: '/delete/12', relation: 'action' }
-      ]
-    }
-  ];
+const list: ListShape = {
+  label: 'customers',
+  items: Array.from({ length: 12 }, (_, index) => ({
+    id: 'private-' + index,
+    content: { name: 'Customer ' + (index + 1), id: 'hidden', nested: { value: 'hidden' } },
+    relations: [{ label: 'Edit', href: '/customers/' + index + '/edit', relation: 'action' }],
+  })),
+  layout: { type: 'linear' },
+  relations: [{ label: 'Add Customer', href: '/customers/create', relation: 'action' }],
+};
+const paged = { ...list, navigation: { search: true, pagination: true } };
 
-  const fullList: List = {
-    items: testItems as any,
-    layout: { type: 'linear' },
-    navigation: { search: true, pagination: true },
-    relations: [{ label: 'Add Item', href: '/add', relation: 'action' }]
-  };
-
-  it('should render the complete list structure', () => {
-    render(<>{renderList(fullList)}</>);
-
-    // Test global actions
-    expect(screen.getByTestId('link-add-item')).toBeInTheDocument();
-
-    // Test search functionality
-    expect(screen.getByPlaceholderText('Search...')).toBeInTheDocument();
-
-    // Test items rendering (first page only)
-    expect(screen.getByText('Item 1')).toBeInTheDocument();
-    expect(screen.getByText('Item 10')).toBeInTheDocument();
-
-    // Test pagination
-    expect(screen.getByText('1')).toBeInTheDocument(); // First page
-    expect(screen.getByText('2')).toBeInTheDocument(); // Second page
+describe('List', () => {
+  it('renders the complete static list and both levels of links without pagination', () => {
+    render(renderList(list));
+    expect(screen.getAllByRole('link', { name: 'Edit' })).toHaveLength(12);
+    expect(screen.getByRole('link', { name: 'Add Customer' }).getAttribute('href')).toBe('/customers/create');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByText(/hidden|object Object/)).toBeNull();
   });
 
-  it('should filter items based on search query', async () => {
-    render(<>{renderList(fullList)}</>);
-
-    // Get search input
-    const searchInput = screen.getByPlaceholderText('Search...');
-
-    // Search for specific item
-    fireEvent.change(searchInput, { target: { value: 'Item 2' } });
-
-    // Check filtered results
-    expect(screen.getByText('Item 2')).toBeInTheDocument();
-    expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
+  it('resets pagination on search, limits matching to visible data and clears empty results', () => {
+    render(renderList(paged));
+    const search = screen.getByRole('searchbox', { name: 'Search customers' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByRole('status').textContent).toBe('11–12 of 12');
+    fireEvent.change(search, { target: { value: '  CUSTOMER 2 ' } });
+    expect(screen.getByText('Customer 2')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    fireEvent.change(search, { target: { value: 'hidden' } });
+    expect(screen.getByText('No items found')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(document.activeElement).toBe(search);
+    expect(screen.getByRole('status').textContent).toBe('1–10 of 12');
   });
 
-  it('should paginate correctly', () => {
-    render(<>{renderList(fullList)}</>);
-
-    // Check initial page
-    expect(screen.getByText('Item 1')).toBeInTheDocument();
-    expect(screen.queryByText('Item 11')).not.toBeInTheDocument();
-
-    // Click second page
-    fireEvent.click(screen.getByText('2'));
-
-    // Check items on second page
-    expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
-    expect(screen.getByText('Item 11')).toBeInTheDocument();
+  it('respects page size and clamps the page when data shrinks', () => {
+    const small = { ...paged, navigation: { pagination: true, pageSize: 2 } };
+    const { rerender } = render(renderList(small));
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByRole('status').textContent).toBe('3–4 of 12');
+    rerender(renderList({ ...small, items: small.items.slice(0, 1) }));
+    expect(screen.getByText('Customer 1')).toBeTruthy();
   });
 
-  it('should render empty state when no items match filter', () => {
-    render(<>{renderList(fullList)}</>);
-
-    // Search for non-existent item
-    fireEvent.change(screen.getByPlaceholderText('Search...'), {
-      target: { value: 'nonexistent item' }
-    });
-
-    // Check empty state
-    expect(screen.getByText('No items found')).toBeInTheDocument();
+  it('can search relation labels without limiting results to one page', () => {
+    render(renderList({ ...list, navigation: { search: true } }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'edit' } });
+    expect(screen.getAllByRole('link', { name: 'Edit' })).toHaveLength(12);
   });
 
-  it('should respect different layout types', () => {
-    // Test grid layout
-    const gridList: List = {
-      ...fullList,
-      layout: { type: 'grid' }
-    };
+  it('groups relations under their parent and supports a grid', () => {
+    const { rerender } = render(renderList({ ...list, layout: { type: 'hierarchical' } }));
+    const first = screen.getByText('Customer 1').closest('li')!;
+    expect(within(first).getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/customers/0/edit');
+    expect(within(first).getByRole('list').classList.contains('border-l-2')).toBe(true);
+    rerender(renderList({ ...list, layout: { type: 'grid' } }));
+    expect(screen.getByRole('list', { name: 'customers' }).classList.contains('grid')).toBe(true);
+  });
 
-    const { unmount } = render(<>{renderList(gridList)}</>);
-    expect(document.querySelector('.grid')).toBeInTheDocument();
-    unmount();
-
-    // Test hierarchical layout
-    const hierarchicalList: List = {
-      ...fullList,
-      layout: { type: 'hierarchical' }
-    };
-
-    render(<>{renderList(hierarchicalList)}</>);
-    expect(document.querySelector('.border-l')).toBeInTheDocument();
+  it('rejects ambiguous keys, invalid page sizes and malformed relations', () => {
+    expect(ListShapeSchema.safeParse({ ...list, items: [list.items[0], list.items[0]] }).success).toBe(false);
+    expect(ListShapeSchema.safeParse({ ...list, navigation: { pageSize: 0 } }).success).toBe(false);
+    expect(ListShapeSchema.safeParse({ ...list, relations: [{ label: 'Missing' }] }).success).toBe(false);
   });
 });

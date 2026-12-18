@@ -1,138 +1,61 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { CustomerInputSchema } from '@data/schema/customer';
+import { AvatarImage } from '@graphics/image/avatar';
+import { CustomerImage } from '@graphics/image/customer';
+import { CustomerTable } from './customer';
 import { TableRenderer } from './renderer';
-import { Table } from './table';
-import { TableShape } from '../schema/table';
-import { ButtonShape } from '../schema/button';
 
-// Type the mocks properly
-vi.mock('next/link', () => ({
-  default: ({ children, href }: { children: React.ReactNode, href: string }) =>
-    <a href={href}>{children}</a>
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => '/customers',
+  useSearchParams: () => new URLSearchParams('query=amy&page=5'),
 }));
 
-// Add this mock
-vi.mock('@graphics/buttons/renderer', () => ({
-  ButtonRenderer: ({ shape }: { shape: ButtonShape }) =>
-    <button data-testid="mock-button">{shape.label}</button>
-}));
+afterEach(cleanup);
 
-vi.mock('@graphics/search/search', () => ({
-  default: ({ placeholder }: { placeholder: string }) =>
-    <div data-testid="search">{placeholder}</div>
-}));
+const row = {
+  id: '1', name: 'Amy Burns', email: 'amy@example.org', imageUrl: '/customers/amy-burns.png',
+  createdAt: new Date(), updatedAt: new Date(),
+};
 
-vi.mock('@graphics/links/pagination', () => ({
-  default: ({ totalPages }: { totalPages: number }) =>
-    <div data-testid="pagination">Pages: {totalPages}</div>
-}));
+it('renders named columns, row actions and page links that retain the query', () => {
+  const table = new CustomerTable([row]);
+  table.setState({ totalPages: 12 });
+  render(<TableRenderer table={table} shape={table.getTableShape()} data={[row]} />);
+  expect(screen.getByRole('heading', { name: 'Customers' })).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'Customers' })).toBeTruthy();
+  expect(screen.getByRole('columnheader', { name: 'Name' }).getAttribute('scope')).toBe('col');
+  expect(screen.getByText(row.email)).toBeTruthy();
+  expect(screen.getByRole('searchbox', { name: 'Search customers' })).toBeTruthy();
+  for (const [label, href] of [
+    ['Add Customer', '/customers/create'], ['Edit', '/customers/1/edit'], ['Delete', '/customers/1/delete'],
+    ['Previous page', '/customers?query=amy&page=4'], ['Next page', '/customers?query=amy&page=6'],
+  ]) expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
+  expect(screen.getByText('5').getAttribute('aria-current')).toBe('page');
+});
 
-// Sample data for testing
-const mockData = [
-  { id: '1', name: 'Test Item', value: 100 }
-];
+it('honors disabled search and omits single-page navigation', () => {
+  const table = new CustomerTable([], { overrideLayout: { searchable: false } });
+  render(<TableRenderer table={table} shape={table.getTableShape()} data={[]} />);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  expect(screen.queryByRole('navigation')).toBeNull();
+  expect(screen.getByRole('status').textContent).toBe('No customers to display.');
+});
 
-// Create a test table class
-class TestTable extends Table<TableShape> {
-  constructor(data: any[]) {
-    super(data);
-  }
-
-  getTableShape(): TableShape {
-    return {
-      columns: [
-        { key: 'name', label: 'Name', sortable: true, filterable: true },
-        { key: 'value', label: 'Value', sortable: true, filterable: true },
-      ],
-      layout: {
-        title: 'Test Table',
-        responsive: true,
-        searchable: true,
-        paginated: true,
-        striped: false,
-        hoverable: true,
-        addButton: {
-          label: 'Add New',
-          href: '/create'
-        }
-      },
-      state: {
-        status: 'idle',
-        page: 1,
-        totalPages: 3
-      },
-      actions: [
-        {
-          id: 'edit-1',
-          type: 'edit',
-          variant: 'primary',
-          label: 'Edit',
-          icon: 'pencil'
-        },
-        {
-          id: 'delete-1',
-          type: 'delete',
-          variant: 'secondary',
-          label: 'Delete',
-          icon: 'trash'
-        }
-      ]
-    };
-  }
-}
-
-describe('TableRenderer', () => {
-  let table: TestTable;
-  let shape: TableShape;
-
-  beforeEach(() => {
-    table = new TestTable(mockData);
-    shape = table.getTableShape();
-  });
-
-  it('renders table title', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByText('Test Table')).toBeInTheDocument();
-  });
-
-  it('renders add button when configured', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    const addButton = screen.getByText('Add New');
-    expect(addButton).toBeInTheDocument();
-    expect(addButton.closest('a')).toHaveAttribute('href', '/create');
-  });
-
-  it('renders search when searchable is true', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByTestId('search')).toBeInTheDocument();
-  });
-
-  it('renders column headers', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByText('Name')).toBeInTheDocument();
-    expect(screen.getByText('Value')).toBeInTheDocument();
-  });
-
-  it('renders data rows', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByText('Test Item')).toBeInTheDocument();
-    expect(screen.getByText('100')).toBeInTheDocument();
-  });
-
-  it('renders action buttons', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByText('Edit')).toBeInTheDocument();
-    expect(screen.getByText('Delete')).toBeInTheDocument();
-  });
-
-  it('renders pagination when paginated is true and totalPages > 1', () => {
-    render(<TableRenderer table={table} shape={shape} data={mockData} />);
-    expect(screen.getByTestId('pagination')).toBeInTheDocument();
-    expect(screen.getByText('Pages: 3')).toBeInTheDocument();
-  });
-
-  it('renders empty state when no data is provided', () => {
-    render(<TableRenderer table={table} shape={shape} data={[]} />);
-    expect(screen.getByText('No data available')).toBeInTheDocument();
-  });
+it('uses the input schema’s local image policy and substitutes initials on a failed load', () => {
+  expect(new AvatarImage({ src: row.imageUrl }).render().data?.size.width).toBe(40);
+  expect(new CustomerImage({ src: row.imageUrl }).render().data?.size.width).toBe(100);
+  expect(CustomerImage.thumbnail(null)).toBeNull();
+  const imageUrl = 'https://example.org/other.png';
+  expect(CustomerInputSchema.safeParse({ ...row, imageUrl }).success).toBe(false);
+  expect(CustomerImage.thumbnail(imageUrl)).toBeNull();
+  const table = new CustomerTable([row]);
+  const { container } = render(<TableRenderer table={table} shape={table.getTableShape()} data={[row]} />);
+  const image = container.querySelector('img')!;
+  expect(image.alt).toBe('');
+  fireEvent.error(image);
+  expect(screen.getByText('AB').getAttribute('aria-hidden')).toBe('true');
+  expect(screen.getByText(row.name)).toBeTruthy();
 });

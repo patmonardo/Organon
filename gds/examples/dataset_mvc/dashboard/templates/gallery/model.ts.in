@@ -1,11 +1,14 @@
 import recorded from '@data/gallery.json';
 import { GallerySchema, type ComponentId } from '@data/schema/gallery';
-import { requirePlan } from '@data/business-program';
+import { business, requirePlan } from '@data/business-program';
 import { ContactForm } from '@graphics/form/contact';
 import { DashboardView } from '@view/dashboard';
 
 function usage(id: ComponentId) {
   switch (id) {
+    case 'List': return { href: '/dashboard', plans: business.plans.filter(p =>
+      p.id === 'list' || p.id === 'monthly' || p.id === 'create') };
+    case 'Link': return { href: '/contacts', plans: [requirePlan('contact', 'list'), requirePlan('contact', 'create')] };
     case 'Button': return { href: '/contacts', plans: [requirePlan('contact', 'edit'), requirePlan('contact', 'delete')] };
     case 'ContactForm': return { href: '/contacts/create', plans: [requirePlan('contact', 'create')] };
     case 'ContactTable': return { href: '/contacts', plans: [requirePlan('contact', 'list')] };
@@ -21,6 +24,18 @@ export async function galleryModel() {
   return {
     entries: entries.map(entry => ({ ...entry, ...usage(entry.id) })),
     providers,
+    items: selected('List') ? business.models.map(({ id, label, route }) => {
+      const plans = business.plans.filter(p => p.modelId === id);
+      const features = business.features.filter(f => f.modelId === id);
+      return {
+        id, content: { name: label, description: features.map(f => f.label).join(' · ') },
+        relations: [
+          { label: 'Open ' + label, href: '/' + route, relation: 'navigate', icon: 'arrow' },
+          ...plans.filter(p => p.id === 'create').map(() =>
+            ({ label: 'New ' + label, href: '/' + route + '/create', relation: 'action', icon: 'plus' })),
+        ],
+      };
+    }) : [],
     form: selected('ContactForm') ? await new ContactForm().createForm() : null,
     cards: selected('Card') ? DashboardView.formatCardData({
       customers: 128, invoices: 346, paidCents: 4825000, pendingCents: 764000,

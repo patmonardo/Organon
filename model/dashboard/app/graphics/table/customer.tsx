@@ -1,12 +1,12 @@
 import { ReactNode } from "react";
-import Image from "next/image";
+import { CustomerImage } from "@graphics/image/customer";
+import { CustomerAvatar } from "@graphics/image/renderer";
 import { Customer } from "@/data/schema/customer";
 import { TableShape, TableColumn, TableLayout } from "@graphics/schema/table";
 import { defineTable } from "@graphics/schema/table";
 import { ButtonRenderer } from "@/graphics/button/renderer";
 import { Table } from "./table";
 
-const DEFAULT_IMAGE = "/icons/favicon.ico";
 export class CustomerTable extends Table<TableShape> {
   constructor(
     customers: Customer[],
@@ -80,13 +80,7 @@ export class CustomerTable extends Table<TableShape> {
       case "name":
         return (
           <div className="flex items-center gap-3">
-            <Image
-              src={customer.imageUrl || DEFAULT_IMAGE}
-              className="rounded-full"
-              width={28}
-              height={28}
-              alt={`${customer.name}'s profile picture`}
-            />
+            <CustomerAvatar shape={CustomerImage.thumbnail(customer.imageUrl)} name={customer.name} />
             <p>{customer.name}</p>
           </div>
         );
@@ -144,14 +138,8 @@ export class CustomerTable extends Table<TableShape> {
     return (
       <>
         <div className="flex items-center justify-between border-b pb-4">
-          <div className="flex items-center">
-            <Image
-              src={customer.imageUrl || DEFAULT_IMAGE}
-              alt={`${customer.name}'s profile picture`}
-              className="mr-2 rounded-full"
-              width={28}
-              height={28}
-            />
+          <div className="flex items-center gap-2">
+            <CustomerAvatar shape={CustomerImage.thumbnail(customer.imageUrl)} name={customer.name} />
             <div>
               <p className="font-medium">{customer.name}</p>
               <p className="text-sm text-gray-500">{customer.email}</p>
