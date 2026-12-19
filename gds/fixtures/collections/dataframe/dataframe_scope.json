@@ -1,0 +1,136 @@
+{
+  "scope": "eligible",
+  "readings": [
+    {
+      "run": "split",
+      "event": 1,
+      "eligible": true,
+      "a": true,
+      "b": false
+    },
+    {
+      "run": "split",
+      "event": 2,
+      "eligible": true,
+      "a": false,
+      "b": true
+    },
+    {
+      "run": "steady",
+      "event": 3,
+      "eligible": true,
+      "a": true,
+      "b": false
+    },
+    {
+      "run": "steady",
+      "event": 4,
+      "eligible": true,
+      "a": true,
+      "b": null
+    },
+    {
+      "run": "steady",
+      "event": 5,
+      "eligible": false,
+      "a": false,
+      "b": false
+    },
+    {
+      "run": "gap",
+      "event": 6,
+      "eligible": true,
+      "a": true,
+      "b": false
+    },
+    {
+      "run": "gap",
+      "event": 7,
+      "eligible": true,
+      "a": null,
+      "b": false
+    },
+    {
+      "run": "miss",
+      "event": 8,
+      "eligible": true,
+      "a": false,
+      "b": false
+    },
+    {
+      "run": "idle",
+      "event": 9,
+      "eligible": false,
+      "a": false,
+      "b": false
+    }
+  ],
+  "runs": [
+    {
+      "run": "split",
+      "recorded": 2,
+      "events": 2,
+      "every_event": true,
+      "same_detector": false,
+      "nonempty_coverage": true,
+      "a_always": false,
+      "b_always": false,
+      "some_event": true,
+      "ignoring_nulls": true
+    },
+    {
+      "run": "steady",
+      "recorded": 3,
+      "events": 2,
+      "every_event": true,
+      "same_detector": true,
+      "nonempty_coverage": true,
+      "a_always": true,
+      "b_always": false,
+      "some_event": true,
+      "ignoring_nulls": true
+    },
+    {
+      "run": "gap",
+      "recorded": 2,
+      "events": 2,
+      "every_event": null,
+      "same_detector": null,
+      "nonempty_coverage": null,
+      "a_always": null,
+      "b_always": false,
+      "some_event": true,
+      "ignoring_nulls": true
+    },
+    {
+      "run": "miss",
+      "recorded": 1,
+      "events": 1,
+      "every_event": false,
+      "same_detector": false,
+      "nonempty_coverage": false,
+      "a_always": false,
+      "b_always": false,
+      "some_event": false,
+      "ignoring_nulls": false
+    },
+    {
+      "run": "idle",
+      "recorded": 1,
+      "events": 0,
+      "every_event": true,
+      "same_detector": true,
+      "nonempty_coverage": false,
+      "a_always": true,
+      "b_always": true,
+      "some_event": false,
+      "ignoring_nulls": true
+    }
+  ],
+  "runs_after_frame_filter": [
+    "split",
+    "steady",
+    "gap",
+    "miss"
+  ]
+}

@@ -6,8 +6,8 @@ pub use super::expressions::{
     array::ExprArray, list::ExprList, string::ExprString, structure::ExprStruct,
 };
 pub use super::functions::{
-    aggregation::*, col_exact, concat_arr, concat_str, field, format as format_str, len, record,
-    structure,
+    aggregation::*, col_exact, concat_arr, concat_str, dtype_of, field, format as format_str, len,
+    record, structure,
 };
 pub use super::pl::{AnyValue, DataType, PolarsResult, QuantileMethod, Series};
 pub use super::selectors as cs;
@@ -17,9 +17,11 @@ pub use super::utils::parse::{
 pub use super::{
     col, element, lit, when, DataFrame, DataFramePlanError, GDSDataFrame, GDSExpr, GDSFrameError,
     GDSIrPlan, GDSLazyFrame, GDSPlan, GDSSeries, PolarsSortMultipleOptions, PreparedDataFramePlan,
-    QueryOptFlags, Selector, TableBuilder,
+    QueryOptFlags, Schema, SchemaDType, SchemaError, Selector, TableBuilder,
 };
 pub use crate::{agg, expr, filter, group_by, join, mutate, select, tbl, tbl_def};
-pub use polars::prelude::{StrptimeOptions, TimeUnit, UnicodeForm, NULL};
+pub use polars::prelude::{
+    SortOptions, StrptimeOptions, TimeUnit, UnicodeForm, WindowMapping, NULL,
+};
 pub use polars::series::ops::NullBehavior;
 pub use polars_ops::prelude::SetOperation;

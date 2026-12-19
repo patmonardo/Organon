@@ -1,0 +1,49 @@
+{
+  "origin": "9007199254740992",
+  "attempts": 5,
+  "observed": 3,
+  "observed_mean_ns": 0.6666666666666666,
+  "scale_first_mean_ns": 0.6666666666666666,
+  "zero_filled_mean_ns": 0.4,
+  "positive_events": {
+    "scale_first": 1,
+    "subtract_first": 2
+  },
+  "rows": [
+    {
+      "raw": "9007199254740992",
+      "missing": false,
+      "rejected": false,
+      "scale_first_ns": 0.0,
+      "subtract_first_ns": 0.0
+    },
+    {
+      "raw": "9007199254740993",
+      "missing": false,
+      "rejected": false,
+      "scale_first_ns": 0.0,
+      "subtract_first_ns": 0.5
+    },
+    {
+      "raw": "9007199254740995",
+      "missing": false,
+      "rejected": false,
+      "scale_first_ns": 2.0,
+      "subtract_first_ns": 1.5
+    },
+    {
+      "raw": null,
+      "missing": true,
+      "rejected": false,
+      "scale_first_ns": null,
+      "subtract_first_ns": null
+    },
+    {
+      "raw": "lost",
+      "missing": false,
+      "rejected": true,
+      "scale_first_ns": null,
+      "subtract_first_ns": null
+    }
+  ]
+}

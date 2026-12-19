@@ -10,7 +10,7 @@ set -euo pipefail
 #
 # Usage:
 #   bash gds/Doctrine/workbench.sh man [component]
-#   bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql
+#   bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql|types|clock|predicates|scope|windows
 #   bash gds/Doctrine/workbench.sh quick
 #   bash gds/Doctrine/workbench.sh mediation
 #   bash gds/Doctrine/workbench.sh shell
@@ -123,6 +123,11 @@ print_artifacts() {
 list_examples() {
   cat <<'EOF'
 Doctrine Workbench Modes
+- run windows [before|after] (DataFrame window expressions)
+- run scope [eligible|all] (DataFrame quantification)
+- run predicates [both|either] (DataFrame detector rules)
+- run clock [small] (DataFrame timing experiment)
+- run types [plain seeded] (DataFrame type judgments)
 - quick
 - mediation
 - shell
@@ -167,6 +172,21 @@ case "$mode" in
     exit 2
     ;;
   run)
+    if [[ "$target_example" == "windows" && ( $# == 2 || ( $# == 3 && "${3:-}" =~ ^(before|after)$ ) ) ]]; then
+      run_manual_example dataframe_windows "${@:3}"
+    fi
+    if [[ "$target_example" == "scope" && ( $# == 2 || ( $# == 3 && "${3:-}" =~ ^(eligible|all)$ ) ) ]]; then
+      run_manual_example dataframe_scope "${@:3}"
+    fi
+    if [[ "$target_example" == "predicates" && ( $# == 2 || ( $# == 3 && "${3:-}" =~ ^(both|either)$ ) ) ]]; then
+      run_manual_example dataframe_predicates "${@:3}"
+    fi
+    if [[ "$target_example" == "clock" && ( $# == 2 || ( $# == 3 && "${3:-}" == "small" ) ) ]]; then
+      run_manual_example dataframe_clock "${@:3}"
+    fi
+    if [[ "$target_example" == "types" && ( $# == 2 || $# == 4 ) ]]; then
+      run_manual_example dataframe_type_judgment "${@:3}"
+    fi
     if (( $# == 2 )); then
       case "$target_example" in
         gql) run_manual_example shell_oculus_gql ;;
@@ -175,7 +195,7 @@ case "$mode" in
         documents|oculus) run_manual_example dataset_dsl_oculus --taskframe ;;
       esac
     fi
-    echo "usage: bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql" >&2
+    echo "usage: bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql|types|clock|predicates|scope|windows" >&2
     exit 2
     ;;
   quick)

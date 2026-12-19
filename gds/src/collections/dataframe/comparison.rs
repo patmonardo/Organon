@@ -79,6 +79,14 @@ impl GDSSeries {
         ))
     }
 
+    /// Exclusive or is unknown whenever either Boolean is missing.
+    pub fn xor(&self, rhs: &Self) -> PolarsResult<Self> {
+        check_lengths(self.len(), rhs.len(), true)?;
+        Ok(Self::new(
+            (self.series().bool()? ^ rhs.series().bool()?).into_series(),
+        ))
+    }
+
     pub fn not(&self) -> PolarsResult<Self> {
         Ok(Self::new((!self.series().bool()?).into_series()))
     }

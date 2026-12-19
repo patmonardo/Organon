@@ -82,8 +82,18 @@ impl ExprArray {
         self.agg(Expr::Element.any(true))
     }
 
+    /// A true decides the result. Otherwise a missing element leaves it unknown.
+    pub fn any_kleene(self) -> Expr {
+        self.agg(Expr::Element.any(false))
+    }
+
     pub fn all(self) -> Expr {
         self.agg(Expr::Element.all(true))
+    }
+
+    /// A false decides the result. Otherwise a missing element leaves it unknown.
+    pub fn all_kleene(self) -> Expr {
+        self.agg(Expr::Element.all(false))
     }
 
     pub fn sort(self, descending: bool, nulls_last: bool) -> Expr {

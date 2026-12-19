@@ -1,0 +1,58 @@
+{
+  "fields": [
+    {
+      "name": "counts",
+      "source": "array[i64, 2]",
+      "catalog": "UNKNOWN",
+      "reconstructed": null,
+      "preserved": false
+    },
+    {
+      "name": "items",
+      "source": "list[i64]",
+      "catalog": "LONG_ARRAY",
+      "reconstructed": "list[i64]",
+      "preserved": true
+    },
+    {
+      "name": "receipt",
+      "source": "struct[2]",
+      "catalog": "UNTYPED_MAP",
+      "reconstructed": null,
+      "preserved": false
+    },
+    {
+      "name": "total",
+      "source": "i64",
+      "catalog": "LONG",
+      "reconstructed": "i64",
+      "preserved": true
+    }
+  ],
+  "receipt_fields": [
+    [
+      "plain",
+      "i64"
+    ],
+    [
+      "seeded",
+      "i64"
+    ]
+  ],
+  "orders": [
+    {
+      "plain": 2,
+      "seeded": 1,
+      "named": 7,
+      "prices_2_3": 7,
+      "prices_3_2": 8
+    },
+    {
+      "plain": 1,
+      "seeded": 1,
+      "named": 5,
+      "prices_2_3": 5,
+      "prices_3_2": 5
+    }
+  ]
+}

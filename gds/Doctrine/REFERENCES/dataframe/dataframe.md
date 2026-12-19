@@ -22,6 +22,34 @@ The earlier [Intuition reading](dataframe-intuition.md) follows the table,
 a column and a judgment into Dataset. The table above describes the Component
 design of the root DSL itself.
 
+## What does a type determine?
+
+Read [What does a DataFrame know about its types?](type-determination.md)
+with [Exemplar 042](../../EXEMPLARS/dataframe/042-type-judgment.md).
+A pair of integers can stand for two varieties of bread in either order.
+The expression establishes the order. A carefully chosen observation
+tests whether that order agrees with the pricing rule.
+
+```sh
+bash gds/Doctrine/workbench.sh run types
+```
+
+[Exemplar 043](../../EXEMPLARS/dataframe/043-clock.md) goes one step
+further. Two calculations agree on the schema and the mean. Can they
+still disagree about which events happened after the trigger?
+
+[Exemplar 044](../../EXEMPLARS/dataframe/044-predicates.md) follows two
+detectors into three-valued logic. Ask which events contradict a rule
+and which events still lack a decision.
+
+[Exemplar 045](../../EXEMPLARS/dataframe/045-scope.md) groups events
+into runs. Can the detector that witnesses an event change with each
+row, or must a single detector cover an entire run?
+
+[Exemplar 046](../../EXEMPLARS/dataframe/046-windows.md) returns a
+run mean to each observation with `over()`. Compare two Plans that
+show the same events but disagree about which events supply the mean.
+
 ## Start with one column
 
 A bakery made 14 plain rolls on Monday. A bag holds four. That gives

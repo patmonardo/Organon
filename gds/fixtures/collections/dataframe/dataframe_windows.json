@@ -1,0 +1,82 @@
+{
+  "filter": "after",
+  "groups": {
+    "red": {
+      "events": 3,
+      "run_mean": 12.0
+    },
+    "blue": {
+      "events": 3,
+      "run_mean": 6.0
+    }
+  },
+  "window_rows": [
+    {
+      "event": 102,
+      "run": "red",
+      "tick": 2,
+      "signal": 12,
+      "run_mean": 12.0,
+      "deviation": 0.0,
+      "above": false,
+      "previous_event": 101
+    },
+    {
+      "event": 203,
+      "run": "blue",
+      "tick": 3,
+      "signal": 4,
+      "run_mean": 6.0,
+      "deviation": -2.0,
+      "above": false,
+      "previous_event": 202
+    },
+    {
+      "event": 101,
+      "run": "red",
+      "tick": 1,
+      "signal": 20,
+      "run_mean": 12.0,
+      "deviation": 8.0,
+      "above": true,
+      "previous_event": null
+    },
+    {
+      "event": 201,
+      "run": "blue",
+      "tick": 1,
+      "signal": 8,
+      "run_mean": 6.0,
+      "deviation": 2.0,
+      "above": true,
+      "previous_event": null
+    },
+    {
+      "event": 103,
+      "run": "red",
+      "tick": 3,
+      "signal": 4,
+      "run_mean": 12.0,
+      "deviation": -8.0,
+      "above": false,
+      "previous_event": 102
+    },
+    {
+      "event": 202,
+      "run": "blue",
+      "tick": 2,
+      "signal": 6,
+      "run_mean": 6.0,
+      "deviation": 0.0,
+      "above": false,
+      "previous_event": 201
+    }
+  ],
+  "visible_events": [
+    102,
+    203,
+    201,
+    103,
+    202
+  ]
+}

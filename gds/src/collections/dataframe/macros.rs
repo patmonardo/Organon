@@ -26,11 +26,16 @@ macro_rules! lit {
 ///
 /// - `expr!(col)` expands to `col("col")`.
 /// - `expr!(1)` expands to `lit(1)`.
+/// - `expr!(true)` and `expr!(false)` are Boolean literals.
+/// - Use `&&`, `||`, `^` and `!` for masks. Group compound operands in parentheses.
 /// - `expr!(a + b)` expands recursively to `(expr!(a) + expr!(b))`.
 /// - Chained arithmetic is left-associative; use parentheses for precedence.
 /// - Parentheses are supported: `expr!((a * 2.0))`.
 #[macro_export]
 macro_rules! expr {
+    // Boolean keywords also match ident, so recognize them first.
+    (true) => { $crate::collections::dataframe::lit(true) };
+    (false) => { $crate::collections::dataframe::lit(false) };
     // Identifier -> column
     ($id:ident) => {
         $crate::collections::dataframe::col(stringify!($id))
@@ -82,6 +87,9 @@ macro_rules! expr {
     ($lhs:tt || $rhs:tt) => {
         $crate::expr!($lhs).or($crate::expr!($rhs))
     };
+    ($lhs:tt ^ $rhs:tt) => {
+        $crate::expr!($lhs).xor($crate::expr!($rhs))
+    };
     (! $inner:tt) => {
         $crate::expr!($inner).not()
     };
@@ -105,6 +113,8 @@ macro_rules! when {
 /// - `name: ["a", "b"]` for string columns (literals converted via `to_string()`)
 /// - `name: i64 => [1, 2, 3]` for integer columns
 /// - `name: f64 => [1.0, 2.0]` for float columns
+/// - `name: bool => [true, false]` for Boolean columns
+/// - `name: Option<bool> => [Some(true), None]` for nullable Boolean columns
 /// `name` can be an identifier or a string literal.
 /// Preferred form uses parenthesized column specs so mixed column shapes are unambiguous.
 /// The macro expands to a `TableBuilder::new()... .build()` expression returning `Result<_, _>`.
@@ -139,6 +149,19 @@ macro_rules! __tbl_col {
     // f64 column, literal
     ($builder:ident; $name:literal : f64 => [ $($v:expr),* ]) => {{
         $builder = $builder.with_f64_column($name, &[$($v),*]);
+    }};
+
+    ($builder:ident; $name:ident : bool => [ $($v:expr),* $(,)? ]) => {{
+        $builder = $builder.with_bool_column(stringify!($name), &[$($v),*]);
+    }};
+    ($builder:ident; $name:literal : bool => [ $($v:expr),* $(,)? ]) => {{
+        $builder = $builder.with_bool_column($name, &[$($v),*]);
+    }};
+    ($builder:ident; $name:ident : Option<bool> => [ $($v:expr),* $(,)? ]) => {{
+        $builder = $builder.with_bool_opt_column(stringify!($name), &[$($v),*]);
+    }};
+    ($builder:ident; $name:literal : Option<bool> => [ $($v:expr),* $(,)? ]) => {{
+        $builder = $builder.with_bool_opt_column($name, &[$($v),*]);
     }};
 
     // Fallback to provide better error message

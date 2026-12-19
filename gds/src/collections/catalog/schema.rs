@@ -28,7 +28,45 @@ pub struct CollectionsSchema {
     pub fields: Vec<CollectionsField>,
 }
 
+/// One field's trip through the catalog vocabulary. A missing reconstruction
+/// means the logical tag alone cannot supply an engine dtype.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CatalogTypeProjection {
+    pub name: String,
+    pub source: DataType,
+    pub value_type: ValueType,
+    pub reconstructed: Option<DataType>,
+}
+
+impl CatalogTypeProjection {
+    pub fn preserves_dtype(&self) -> bool {
+        self.reconstructed.as_ref() == Some(&self.source)
+    }
+}
+
 impl CollectionsSchema {
+    /// Compare output types before committing to a catalog schema. Unlike
+    /// to_polars_schema, this keeps an entry for every original column.
+    pub fn project_types(
+        schema: &crate::collections::dataframe::Schema,
+    ) -> Vec<CatalogTypeProjection> {
+        schema
+            .fields()
+            .map(|(name, dtype)| {
+                let value_type = polars_dtype_to_value_type(dtype);
+                CatalogTypeProjection {
+                    name: name.to_owned(),
+                    source: dtype.clone(),
+                    value_type,
+                    reconstructed: value_type_to_polars_dtype(
+                        value_type,
+                        polars_dtype_to_time_unit(dtype),
+                    ),
+                }
+            })
+            .collect()
+    }
+
     pub fn from_columns(columns: Vec<(&str, ValueType)>) -> Self {
         let fields = columns
             .into_iter()

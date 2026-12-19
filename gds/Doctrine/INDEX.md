@@ -239,6 +239,21 @@ that shows what a stage of the arc teaches.
 41. **[Which document defeats a universal claim?](EXEMPLARS/dataset/041-logic-counterexample.md)**
     Change the quantifier over two documents and find the evidence that decides each sentence.
 
+42. **[Which roll costs more?](EXEMPLARS/dataframe/042-type-judgment.md)**
+    Compare two type-correct Plans and find the order that exposes a pricing error.
+
+43. **[Did the event happen after the trigger?](EXEMPLARS/dataframe/043-clock.md)**
+    Shift the clock origin to test coercion, casting and the treatment of missing observations.
+
+44. **[Which events remain undecided?](EXEMPLARS/dataframe/044-predicates.md)**
+    Compare two detector rules across all nine Boolean input pairs and account for every event.
+
+45. **[Can the witness change?](EXEMPLARS/dataframe/045-scope.md)**
+    Reverse the order of two quantifiers and move a filter across the grouping step.
+
+46. **[How does the run return to the event?](EXEMPLARS/dataframe/046-windows.md)**
+    Use ordered windows to compare individual events with their runs and their predecessors.
+
 ---
 
 ## The References
@@ -263,6 +278,7 @@ References are organized by topic, not by project.
 ### DataFrame
 
 - [dataframe.md](REFERENCES/dataframe/dataframe.md) — The root DSL and its Frame, LazyFrame and Plan Components
+- [What does a DataFrame know about its types?](REFERENCES/dataframe/type-determination.md) — Schema inspection, catalog projection and the limits of type agreement
 - [dataframe-intuition.md](REFERENCES/dataframe/dataframe-intuition.md) — DataFrame as Intuition and first formed body
 - [frame-dsl.md](REFERENCES/dataframe/frame-dsl.md) — Dataset authoring over DataFrame execution
 - [modeling-credos.md](REFERENCES/dataframe/modeling-credos.md) — Best-practice credos for DataFrame/Dataset model creation across tabular, relational, and graph projections

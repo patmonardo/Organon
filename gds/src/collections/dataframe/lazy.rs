@@ -318,23 +318,39 @@ impl GDSLazyFrame {
         }
     }
 
+    /// Map keys are literal column names, including `*`.
     pub fn cast(self, dtypes: HashMap<String, DataType>, strict: bool) -> Self {
-        if dtypes.is_empty() {
+        self.cast_named(
+            dtypes.iter().map(|(name, dtype)| (name.as_str(), dtype)),
+            strict,
+        )
+    }
+
+    /// Resolve named casts during planning and check values during execution.
+    pub fn cast_schema(self, schema: &super::Schema, strict: bool) -> Self {
+        self.cast_named(schema.fields(), strict)
+    }
+
+    fn cast_named<'a>(
+        self,
+        fields: impl ExactSizeIterator<Item = (&'a str, &'a DataType)>,
+        strict: bool,
+    ) -> Self {
+        if fields.len() == 0 {
             return self;
         }
-
-        let exprs = dtypes
-            .into_iter()
-            .map(|(name, dtype)| {
-                if strict {
-                    col(name).strict_cast(dtype)
-                } else {
-                    col(name).cast(dtype)
-                }
-            })
-            .collect::<Vec<_>>();
-
-        self.with_columns_exprs(exprs)
+        self.with_columns_exprs(
+            fields
+                .map(|(name, dtype)| {
+                    let column = super::functions::col_exact(name);
+                    if strict {
+                        column.strict_cast(dtype.clone())
+                    } else {
+                        column.cast(dtype.clone())
+                    }
+                })
+                .collect(),
+        )
     }
 
     pub fn cast_all(self, dtype: DataType, strict: bool) -> Self {

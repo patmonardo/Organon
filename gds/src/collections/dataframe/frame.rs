@@ -247,27 +247,25 @@ impl GDSDataFrame {
         Ok(Self::new(df))
     }
 
-    /// Cast columns using a schema (column name -> dtype).
+    /// Cast named columns. Missing names always fail. Strict casts also
+    /// reject invalid values instead of replacing them with nulls.
     pub fn cast(&self, schema: &Schema, strict: bool) -> Result<Self, PolarsError> {
-        if strict {
-            for (name, _) in schema.iter() {
-                if self.df.get_column_index(name).is_none() {
-                    return Err(PolarsError::ColumnNotFound(ErrString::from(
-                        name.to_string(),
-                    )));
-                }
-            }
-        }
-
-        let mut columns = Vec::with_capacity(self.df.width());
-        for column in self.df.columns() {
-            let next = match schema.get(column.name().as_str()) {
-                Some(dtype) => column.cast(dtype)?,
-                None => column.clone(),
+        let mut result = self.clone();
+        for (name, dtype) in schema.iter() {
+            let column = self.df.column(name.as_str())?;
+            let cast = if strict {
+                column.strict_cast(dtype)?
+            } else {
+                column.cast(dtype)?
             };
-            columns.push(next);
+            result.df.with_column(cast)?;
         }
-        Ok(Self::new(DataFrame::new_infer_height(columns)?))
+        Ok(result)
+    }
+
+    /// Apply a partial RustScript schema, retaining all other columns.
+    pub fn cast_schema(&self, schema: &super::Schema, strict: bool) -> Result<Self, PolarsError> {
+        self.cast(schema.as_polars(), strict)
     }
 
     /// Rechunk columns into a single contiguous chunk.

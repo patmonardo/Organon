@@ -1,0 +1,106 @@
+{
+  "rule": "both",
+  "rows": [
+    {
+      "event": 1,
+      "a": true,
+      "b": true,
+      "both": true,
+      "either": true,
+      "exactly_one": false
+    },
+    {
+      "event": 2,
+      "a": true,
+      "b": false,
+      "both": false,
+      "either": true,
+      "exactly_one": true
+    },
+    {
+      "event": 3,
+      "a": true,
+      "b": null,
+      "both": null,
+      "either": true,
+      "exactly_one": null
+    },
+    {
+      "event": 4,
+      "a": false,
+      "b": true,
+      "both": false,
+      "either": true,
+      "exactly_one": true
+    },
+    {
+      "event": 5,
+      "a": false,
+      "b": false,
+      "both": false,
+      "either": false,
+      "exactly_one": false
+    },
+    {
+      "event": 6,
+      "a": false,
+      "b": null,
+      "both": false,
+      "either": null,
+      "exactly_one": null
+    },
+    {
+      "event": 7,
+      "a": null,
+      "b": true,
+      "both": null,
+      "either": true,
+      "exactly_one": null
+    },
+    {
+      "event": 8,
+      "a": null,
+      "b": false,
+      "both": false,
+      "either": null,
+      "exactly_one": null
+    },
+    {
+      "event": 9,
+      "a": null,
+      "b": null,
+      "both": null,
+      "either": null,
+      "exactly_one": null
+    }
+  ],
+  "filter": [
+    1
+  ],
+  "filter_not": [
+    2,
+    4,
+    5,
+    6,
+    8
+  ],
+  "unknown": [
+    3,
+    7,
+    9
+  ],
+  "remove": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "any_after_remove": {
+    "ignore_nulls": false,
+    "kleene": null
+  }
+}

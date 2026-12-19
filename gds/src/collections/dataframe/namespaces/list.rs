@@ -39,8 +39,18 @@ impl ListNameSpace {
         self.apply_expr(|expr| expr.all())
     }
 
+    /// A false decides the result. Otherwise a missing element leaves it unknown.
+    pub fn all_kleene(&self) -> PolarsResult<GDSSeries> {
+        self.apply_expr(|expr| expr.all_kleene())
+    }
+
     pub fn any(&self) -> PolarsResult<GDSSeries> {
         self.apply_expr(|expr| expr.any())
+    }
+
+    /// A true decides the result. Otherwise a missing element leaves it unknown.
+    pub fn any_kleene(&self) -> PolarsResult<GDSSeries> {
+        self.apply_expr(|expr| expr.any_kleene())
     }
 
     pub fn len(&self) -> PolarsResult<GDSSeries> {

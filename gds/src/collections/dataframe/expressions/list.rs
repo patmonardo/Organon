@@ -28,8 +28,18 @@ impl ExprList {
         self.agg(Expr::Element.all(true))
     }
 
+    /// A false decides the result. Otherwise a missing element leaves it unknown.
+    pub fn all_kleene(self) -> Expr {
+        self.agg(Expr::Element.all(false))
+    }
+
     pub fn any(self) -> Expr {
         self.agg(Expr::Element.any(true))
+    }
+
+    /// A true decides the result. Otherwise a missing element leaves it unknown.
+    pub fn any_kleene(self) -> Expr {
+        self.agg(Expr::Element.any(false))
     }
 
     pub fn len(self) -> Expr {

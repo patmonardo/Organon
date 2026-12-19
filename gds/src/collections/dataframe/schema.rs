@@ -2,9 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use polars::prelude::{
-    DataFrame, DataType, IntoLazy, LazyFrame, PlSmallStr, Schema as PolarsSchema, SchemaExt,
-};
+use super::{GDSDataFrame, GDSIrPlan, GDSLazyFrame};
+use polars::prelude::{DataType, PlSmallStr, PolarsResult, Schema as PolarsSchema, SchemaExt};
 use thiserror::Error;
 
 use crate::collections::dataframe::datatypes::parse::{parse_into_dtype, DTypeParseError};
@@ -44,6 +43,8 @@ impl From<String> for SchemaDType {
 pub enum SchemaError {
     #[error("schema contains duplicate name '{0}'")]
     DuplicateName(String),
+    #[error("unresolved dtype for '{0}'")]
+    UnresolvedDtype(String),
     #[error("invalid dtype for '{name}': {source}")]
     InvalidDtype {
         name: String,
@@ -75,6 +76,37 @@ impl Schema {
     /// Create a schema from an existing Polars schema.
     pub fn from_polars(schema: PolarsSchema) -> Self {
         Self { inner: schema }
+    }
+
+    /// Inspect a materialized Frame without reading its values.
+    pub fn from_frame(frame: &GDSDataFrame) -> Self {
+        frame.schema().into()
+    }
+
+    /// Ask Polars to resolve the output fields without collecting rows.
+    pub fn from_lazy(lazy: &mut GDSLazyFrame) -> PolarsResult<Self> {
+        Ok(lazy.collect_schema()?.as_ref().clone().into())
+    }
+
+    /// Inspect the output of either the resolved or the optimized plan.
+    pub fn from_ir(plan: &GDSIrPlan) -> Self {
+        plan.schema().as_ref().clone().into()
+    }
+
+    /// Resolve a type expression against this ordered set of input fields.
+    pub fn resolve(&self, expression: &super::GDSDataTypeExpr) -> PolarsResult<DataType> {
+        expression.collect_dtype(&self.inner)
+    }
+
+    /// Literal lookup. No selector expansion.
+    pub fn get(&self, name: &str) -> Option<&DataType> {
+        self.inner.get(name)
+    }
+
+    pub fn fields(&self) -> impl ExactSizeIterator<Item = (&str, &DataType)> {
+        self.inner
+            .iter()
+            .map(|(name, dtype)| (name.as_str(), dtype))
     }
 
     /// Create a schema from name/dtype pairs.
@@ -135,13 +167,13 @@ impl Schema {
     }
 
     /// Create an empty DataFrame from this schema.
-    pub fn to_frame(&self) -> DataFrame {
-        DataFrame::empty_with_schema(&self.inner)
+    pub fn to_frame(&self) -> GDSDataFrame {
+        GDSDataFrame::empty_with_schema(&self.inner)
     }
 
     /// Create an empty LazyFrame from this schema.
-    pub fn to_lazyframe(&self) -> LazyFrame {
-        DataFrame::empty_with_schema(&self.inner).lazy()
+    pub fn to_lazyframe(&self) -> GDSLazyFrame {
+        self.to_frame().lazy()
     }
 
     /// Return a mapping of column names to coarse Python type names.
@@ -182,9 +214,9 @@ impl From<Schema> for PolarsSchema {
 fn resolve_schema_dtype(
     name: &str,
     dtype: SchemaDType,
-    _check_dtypes: bool,
+    check_dtypes: bool,
 ) -> Result<DataType, SchemaError> {
-    match dtype {
+    let resolved = match dtype {
         SchemaDType::DataType(dtype) => Ok(dtype),
         SchemaDType::Name(name_or) => {
             parse_into_dtype(name_or.as_str()).map_err(|source| SchemaError::InvalidDtype {
@@ -192,7 +224,11 @@ fn resolve_schema_dtype(
                 source,
             })
         }
+    }?;
+    if check_dtypes && !resolved.is_known() {
+        return Err(SchemaError::UnresolvedDtype(name.to_owned()));
     }
+    Ok(resolved)
 }
 
 fn dtype_to_python_name(dtype: &DataType) -> &'static str {

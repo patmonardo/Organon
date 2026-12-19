@@ -352,6 +352,70 @@ run `cargo test --locked -p gds --example shell_components`. The test compares
 the recording with the Kernel and checks guide modes and algorithm settings.
 Run the examples to check their graph, model and plugin bindings.
 
+## Study DataFrame types
+
+```sh
+bash gds/Doctrine/workbench.sh run types
+# Set the first order to one plain roll and three seeded rolls.
+bash gds/Doctrine/workbench.sh run types 1 3
+```
+
+[Exemplar 042](EXEMPLARS/dataframe/042-type-judgment.md) compares the
+same orders under two price assignments. Read `orders` for the difference
+between the totals and `fields` for the difference between Polars and
+the catalog. The command prints fresh results and leaves the checked-in
+[recording](../fixtures/collections/dataframe/dataframe_type_judgment.json)
+alone. Refresh it from the repository root with
+`cargo run --locked -p gds --example dataframe_type_judgment -- --record`.
+
+In [Exemplar 043](EXEMPLARS/dataframe/043-clock.md), move the clock
+origin without changing the intervals. Compare the positive event
+counts, the means and the reasons for the two null readings.
+
+```sh
+bash gds/Doctrine/workbench.sh run clock small
+bash gds/Doctrine/workbench.sh run clock
+```
+
+Refresh the [clock recording](../fixtures/collections/dataframe/dataframe_clock.json)
+with `cargo run --locked -p gds --example dataframe_clock -- --record`.
+
+In [Exemplar 044](EXEMPLARS/dataframe/044-predicates.md), change the
+rule for accepting an event. Compare `filter_not` with `remove`, then
+locate the extra event IDs in `unknown`.
+
+```sh
+bash gds/Doctrine/workbench.sh run predicates both
+bash gds/Doctrine/workbench.sh run predicates either
+```
+
+Refresh the [two-detector recording](../fixtures/collections/dataframe/dataframe_predicates.json)
+with `cargo run --locked -p gds --example dataframe_predicates -- --record`.
+
+[Exemplar 045](EXEMPLARS/dataframe/045-scope.md) asks whether one
+detector covers an entire run. Compare `every_event` and `same_detector`
+in the split run. Change the scope and inspect the idle run.
+
+```sh
+bash gds/Doctrine/workbench.sh run scope eligible
+bash gds/Doctrine/workbench.sh run scope all
+```
+
+Refresh the [scope recording](../fixtures/collections/dataframe/dataframe_scope.json)
+with `cargo run --locked -p gds --example dataframe_scope -- --record`.
+
+[Exemplar 046](EXEMPLARS/dataframe/046-windows.md) brings a run mean
+back to each event. Compare event 102 in `window_rows` before and after
+moving the filter. Check `visible_events` for the final IDs.
+
+```sh
+bash gds/Doctrine/workbench.sh run windows after
+bash gds/Doctrine/workbench.sh run windows before
+```
+
+Refresh the [window recording](../fixtures/collections/dataframe/dataframe_windows.json)
+with `cargo run --locked -p gds --example dataframe_windows -- --record`.
+
 ## The BaseFrame collection
 
 Open the [recorded library](http://127.0.0.1:3000/doctrine?view=library) in the [Organon Dashboard](../../model/dashboard/README.md).

@@ -34,6 +34,18 @@ reading of the same immediate body.
 
 ---
 
+## Form without observations
+
+In [Exemplar 042](../../EXEMPLARS/dataframe/042-type-judgment.md), remove
+every order by constructing an empty Frame from its schema. The pair
+still has a width, the receipt still has fields, and its total still has
+a type. This is one precise sense in which the beginning is already
+formed. Restore the rows and a new question becomes answerable. Which
+order can distinguish the proposed pricing rules?
+
+The [type reference](type-determination.md) separates this determination
+of form from the evidence needed to judge an application.
+
 ## Passage Into Essence
 
 The first moment passes into the Middle by reflection:
