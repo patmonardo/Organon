@@ -1,4 +1,4 @@
-# VAK_5.04
+# VAK_5.04 — Thirty-Two Abandoned Through Seeing
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -19,7 +19,7 @@ yathākramaṃ prahīyante kāme duḥkhādi-darśanaiḥ || 5.4 ||
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | daśa | numeral | ten anuśayas in the first group |
-| ete | pronoun; masculine; nominative plural (lemma: idam) | these, the ten just established |
+| ete | pronoun; masculine; nominative plural (lemma: etad) | these, the ten just established |
 | sapta | numeral | seven in the second group |
 | sapta | numeral | seven in the third group |
 | aṣṭau | numeral | eight in the fourth group |
@@ -40,58 +40,57 @@ indeed `dhātu`, used at the scale of the three realms of conditioned
 existence rather than for the eighteen cognitive Principles analyzed in Chapter
 1.
 
+```text
+# tokens: daśa ete sapta sapta aṣṭau tri-dvi-dṛṣṭi-vivarjitāḥ yathā-kramam prahīyante kāme duḥkha-ādi-darśanaiḥ
+```
+
 ## 4. Grammar
 
-**Four coordinated groups**
+Separate *daśa ete* and *sapta sapta aṣṭau*. *Ete* resumes the ten anuśayas
+of 5.03, the subject of the plural passive *prahīyante*. The locative *kāme*
+limits the whole sentence to the Desire Realm. The instrumental *darśanaiḥ*
+gives the means of abandonment.
 
-```text
-ete [anuśayāḥ]
-    daśa, sapta, sapta, aṣṭau [ca]
+*Yathākramam* asks us to read two series in order. Match the two occurrences
+of *sapta* to different Truths, origination and cessation. Both sevens lack
+three views. The eight lacks two.
 
-these [anuśayas are]
-    ten, seven, seven, and eight
+```nltk-fcfg
+% start S
+# tokens: daśa ete sapta sapta aṣṭau tri-dvi-dṛṣṭi-vivarjitāḥ yathā-kramam prahīyante kāme duḥkha-ādi-darśanaiḥ
+S[SEM=<(?g & ?a)>] -> GROUPS[NUM=?n,SEM=?g] ORDER ABANDON[NUM=?n,SEM=?a]
+GROUPS[NUM=?n,SEM=<(Size(suffering,?a) & Size(origin,?b) & Size(cessation,?c) & Size(path,?d) & ?o)>] -> TEN[SEM=?a] THESE[CASE=nom,NUM=?n] SEVEN[SEM=?b] SEVEN[SEM=?c] EIGHT[SEM=?d] LACK[CASE=nom,NUM=?n,SEM=?o]
+ABANDON[NUM=?n,SEM=<By(?r,?m)>] -> PASS[NUM=?n,VOICE=pass] REALM[CASE=loc,SEM=?r] MEANS[CASE=ins,NUM=pl,SEM=?m]
+TEN[SEM=<ten>] -> 'daśa'
+THESE[CASE=nom,NUM=pl] -> 'ete'
+SEVEN[SEM=<seven>] -> 'sapta'
+EIGHT[SEM=<eight>] -> 'aṣṭau'
+LACK[CASE=nom,NUM=pl,SEM=<(OmitCount(seven,three) & OmitCount(eight,two))>] -> 'tri-dvi-dṛṣṭi-vivarjitāḥ'
+ORDER -> 'yathā-kramam'
+PASS[NUM=pl,VOICE=pass] -> 'prahīyante'
+REALM[CASE=loc,SEM=<desire>] -> 'kāme'
+MEANS[CASE=ins,NUM=pl,SEM=<seeing>] -> 'duḥkha-ādi-darśanaiḥ'
 ```
 
-**Ordered instrumental relation**
-
-```text
-yathākramam duḥkha-ādi-darśanaiḥ prahīyante
-
-in the corresponding order,
-through seeing suffering and the others,
-they are abandoned
+```nltk-dep
+'ete' -> 'daśa' | 'sapta' | 'aṣṭau' | 'tri-dvi-dṛṣṭi-vivarjitāḥ'
+'prahīyante' -> 'ete' | 'yathā-kramam' | 'kāme' | 'duḥkha-ādi-darśanaiḥ'
 ```
-
-`Yathākramam` maps the four numbers onto the four truth-seeings:
-
-```text
-10 ↔ duḥkha-darśana
- 7 ↔ samudaya-darśana
- 7 ↔ nirodha-darśana
- 8 ↔ mārga-darśana
-```
-
-`Tri-dvi-dṛṣṭi-vivarjitāḥ` gives the subtraction rule. The two groups of seven
-lack three views; the group of eight lacks two. The Bhāṣya names the three
-excluded for cessation as `satkāyadṛṣṭi`, `antagrahadṛṣṭi`, and
-`śīlavrataparāmarśa`, and the two excluded for Path as the first two. In this
-unit it gives only the count for origination, without naming its three
-excluded views.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> In the Desire Realm, these [anuśayas]—ten, seven, seven, and eight, the
-> latter groups respectively lacking three and two views—are abandoned in
-> sequence through seeing suffering and the remaining truths.
+> These ten, seven, seven and eight, lacking respectively [in the reduced
+> groups] three and two views, are abandoned in the Desire Realm in order
+> through Seeing suffering and the rest.
 
 ### Bhāṣya-informed study translation
 
-> In the Desire Realm, these anuśayas—ten through seeing suffering, seven
-> through seeing origination, seven through seeing cessation, and eight
-> through seeing the Path—are abandoned in order. The two groups of seven
-> lack three views each, and the group of eight lacks two.
+> In the Desire Realm, ten of these anuśayas are abandoned through Seeing
+> suffering, seven through Seeing origination, seven through Seeing cessation
+> and eight through Seeing the Path. Each seven excludes three views and the
+> eight excludes two.
 
 ## 6. Philosophical Translation
 
@@ -174,52 +173,67 @@ abandonment remain for later units.
 
 ## 8. Logical Determination
 
-| Truth seen | Basic field | Excluded views | Abandoned |
-|---|---:|---|---:|
-| suffering | 10 | none | 10 |
-| origination | 10 | three views, unnamed in this unit | 7 |
-| cessation | 10 | satkāya, extreme-grasping, discipline-and-observance adherence | 7 |
-| Path | 10 | satkāya, extreme-grasping | 8 |
+Follow overvaluation of discipline and observance through the four Truths.
+It occurs under suffering, drops out under origination and cessation, then
+returns under the Path. Satkāya-view and extreme-grasping view occur only
+under suffering. That gives 10 + 7 + 7 + 8 = 32.
 
-```text
-10 + 7 + 7 + 8 = 32
+For origination the prose gives the count alone.
+[5.05](VAK_5.05_bhasya.md#3-continuous-translation) confirms which views
+drop out. Try exchanging the two kinds of overvaluation. The total stays at
+thirty-two, yet the wrong view returns under the Path.
+
+```nltk-sem
+groups : (Size(suffering,ten) & Size(origin,seven) & Size(cessation,seven) & Size(path,eight) & OmitCount(seven,three) & OmitCount(eight,two))
+abandon : By(desire,seeing)
 ```
 
-The chapter has moved through three levels of determination:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Size(suffering,ten) & Size(origin,seven) & Size(cessation,seven) & Size(path,eight) & OmitCount(seven,three) & OmitCount(eight,two) & By(desire,seeing))
 
-```text
-AnuśayaType
-    what form the affliction has
+# THEORY intact
+# EXPECT intact T
+-exists x.Omit(suffering,x)
 
-realm
-    where it can operate
+# THEORY sevens
+# EXPECT sevens T
+all x.((Omit(origin,x) <-> Omit(cessation,x)) & (Omit(origin,x) <-> ((x = satkaya) | (x = extreme) | (x = observance))))
 
-TruthSpecificRemoval
-    which disclosure removes it
+# THEORY eight
+# EXPECT eight T
+all x.(Omit(path,x) <-> ((x = satkaya) | (x = extreme)))
+
+# THEORY swap
+# EXPECT swap F
+Omit(origin,overviews) & -Omit(origin,observance)
+
+# THEORY same_omissions
+# EXPECT same_omissions F
+all x.(Omit(path,x) <-> Omit(cessation,x))
 ```
 
-The relation is not generic negation:
-
-```text
-not:
-    truth as such eliminates error as such
-
-but:
-    determinate truth-seeing
-        abandons
-    its corresponding determinate affliction
-```
-
-The Bhāṣya introduces a further difference within transformation:
-
-```text
-darśana
-    decisive disclosure
-    → 32 Desire Realm cases
-
-bhāvanā
-    cultivation after disclosure
-    → taken up in the next verse
+```nltk-valuation
+cessation => cessation
+desire => desire
+eight => eight
+extreme => extreme
+observance => observance
+origin => origin
+overviews => overviews
+path => path
+satkaya => satkaya
+seeing => seeing
+seven => seven
+suffering => suffering
+ten => ten
+three => three
+two => two
+Size => {(suffering,ten), (origin,seven), (cessation,seven), (path,eight)}
+OmitCount => {(seven,three), (eight,two)}
+By => {(desire,seeing)}
+Omit => {(origin,satkaya), (origin,extreme), (origin,observance), (cessation,satkaya), (cessation,extreme), (cessation,observance), (path,satkaya), (path,extreme)}
 ```
 
 ## 9. Interpretive Note

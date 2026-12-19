@@ -1,4 +1,4 @@
-# VAK_5.66
+# VAK_5.66 — Meditative Bases of the Nine Parijñās
 
 ## 1. Sanskrit (Devanāgarī)
 

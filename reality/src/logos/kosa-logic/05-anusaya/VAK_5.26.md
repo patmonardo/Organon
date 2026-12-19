@@ -1,4 +1,4 @@
-# VAK_5.26
+# VAK_5.26 — Four Accounts of Temporal Difference
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -36,54 +36,63 @@ operative activity.
 
 The four compressed designations are unpacked by the Bhāṣya and attributed to
 Dharmatrāta, Ghoṣaka, Vasumitra, and Buddhadeva respectively.
+
+```text
+# tokens: te bhāva lakṣaṇa avasthā anyathā-anyathika saṃjñitāḥ tṛtīyaḥ śobhanaḥ adhvānaḥ kāritreṇa vyavasthitāḥ
+```
+
 ## 4. Grammar
 
-**Fourfold naming**
+The number changes twice. *Te* takes up the four men of 5.25. Read the long
+compound with *saṃjñitāḥ*, “they are called.” The Bhāṣya supplies a name for
+each way of accounting for difference.
 
-```text
-te
-bhāvānyathika-
-lakṣaṇānyathika-
-avasthānyathika-
-anyathānyathika-saṃjñitāḥ
+*Tṛtīyaḥ śobhanaḥ* singles out one of them. Count to the third from
+Dharmatrāta and we arrive at Vasumitra. The next plural, *adhvānaḥ*,
+introduces a new subject, the three times. *Kāritreṇa* is instrumental. It
+tells us by what criterion the three are distinguished.
 
-those are designated as proponents of difference
-through mode, characteristic, state, and relative otherness
+```nltk-fcfg
+% start S
+# tokens: te bhāva lakṣaṇa avasthā anyathā-anyathika saṃjñitāḥ tṛtīyaḥ śobhanaḥ adhvānaḥ kāritreṇa vyavasthitāḥ
+S[SEM=<(?a & ?b & ?c)>] -> LIST[SEM=?a] CHOICE[SEM=?b] RULE[SEM=?c]
+LIST[SEM=<(Account(first,?m) & Account(second,?l) & Account(third,?s) & Account(fourth,?r))>] -> THEY[CASE=nom,NUM=?n] MODE[SEM=?m] MARK[SEM=?l] STATE[SEM=?s] RELATIVE[SEM=?r] NAMED[CASE=nom,NUM=?n]
+CHOICE[SEM=<Preferred(?p)>] -> THIRD[CASE=nom,NUM=?n,SEM=?p] GOOD[CASE=nom,NUM=?n]
+RULE[SEM=<DistinguishedBy(?t,?a)>] -> TIMES[CASE=nom,NUM=?n,SEM=?t] BY[CASE=ins,SEM=?a] SET[CASE=nom,NUM=?n]
+THEY[CASE=nom,NUM=pl] -> 'te'
+MODE[SEM=<mode>] -> 'bhāva'
+MARK[SEM=<mark>] -> 'lakṣaṇa'
+STATE[SEM=<state>] -> 'avasthā'
+RELATIVE[SEM=<relation>] -> 'anyathā-anyathika'
+NAMED[CASE=nom,NUM=pl] -> 'saṃjñitāḥ'
+THIRD[CASE=nom,NUM=sg,SEM=<third>] -> 'tṛtīyaḥ'
+GOOD[CASE=nom,NUM=sg] -> 'śobhanaḥ'
+TIMES[CASE=nom,NUM=pl,SEM=<times>] -> 'adhvānaḥ'
+BY[CASE=ins,NUM=sg,SEM=<activity>] -> 'kāritreṇa'
+SET[CASE=nom,NUM=pl] -> 'vyavasthitāḥ'
 ```
 
-The long compound distributes four explanatory principles across the four
-positions. It does not assert that one theory contains all four alterations.
-
-**Provisional evaluation and rationale**
-
-```text
-tṛtīyaḥ śobhanaḥ
-adhvānaḥ kāritreṇa vyavasthitāḥ
-
-the third is preferable:
-the temporal courses are distinguished by operative activity
+```nltk-dep
+'saṃjñitāḥ' -> 'te' | 'anyathā-anyathika' | 'śobhanaḥ'
+'anyathā-anyathika' -> 'bhāva' | 'lakṣaṇa' | 'avasthā'
+'śobhanaḥ' -> 'tṛtīyaḥ' | 'vyavasthitāḥ'
+'vyavasthitāḥ' -> 'adhvānaḥ' | 'kāritreṇa'
 ```
-
-The singular `tṛtīyaḥ` refers to the state-difference theory. `Adhvānaḥ` is
-the plural subject of `vyavasthitāḥ`; `kāritreṇa` names the differentiating
-instrument or principle.
-The Bhāṣya's judgment that the third is preferable is comparative among
-these four; its further challenge to the role of activity begins in 5.27.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> They are designated as those [who explain difference] through mode of being,
-> characteristic, state, and relative otherness. The third is preferable: the
-> temporal courses are distinguished by operative activity.
+> They are named for difference in mode of being, characteristic, state and
+> relative position. The third is preferable. The times are distinguished by
+> activity.
 
 ### Bhāṣya-informed study translation
 
-> Dharmatrāta, Ghoṣaka, Vasumitra, and Buddhadeva are named for difference in
-> mode of being, characteristic, state, and relative position, respectively;
-> Vasumitra's third account is preferable, for the three times are
-> distinguished by operative activity.
+> Dharmatrāta, Ghoṣaka, Vasumitra and Buddhadeva explain the difference by
+> mode of being, characteristic, state and relative position respectively. Of
+> the four, the third is preferable. On his account activity distinguishes the
+> three times.
 
 ## 6. Philosophical Translation
 
@@ -168,34 +177,82 @@ different form against the fourth.
 
 ## 8. Logical Determination
 
-The common problem is:
+Take a sequence of three moments, all past. The middle moment comes after
+one and before the other. If these relations suffice to make it present, we
+have found a present moment inside the past. This is the objection to
+Buddhadeva.
 
-```text
-ExistsAcrossTimes(Dharma)
-AND Past ≠ Present ≠ Future
-    → RequiresTemporalMediator(Dharma)
+Vasumitra asks instead what the dharma has done. Has it yet to exercise its
+activity? Is it exercising it? Has it done so and ceased? In the example the
+middle moment has already ceased. That explains the preference for the third
+account. [5.27](VAK_5.27.md#8-logical-determination) asks how to determine
+the time of the activity itself.
+
+```nltk-sem
+list : (Account(first,mode) & Account(second,mark) & Account(third,state) & Account(fourth,relation))
+choice : Preferred(third)
+rule : DistinguishedBy(times,activity)
 ```
 
-The four proposals select different mediators:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Account(first,mode) & Account(second,mark) & Account(third,state) & Account(fourth,relation) & Preferred(third) & DistinguishedBy(times,activity))
 
-```text
-TemporalDifferenceBy(Mode)
-TemporalDifferenceBy(Characteristic)
-TemporalDifferenceBy(State)
-TemporalDifferenceBy(Relation)
+# THEORY choice
+# EXPECT choice T
+all x.(Preferred(x) <-> Account(x,state))
+
+# THEORY author
+# EXPECT author T
+Author(vasumitra,third) & Preferred(third)
+
+# THEORY between
+# EXPECT between T
+exists x.(Earlier(x,middle) & Past(x)) & exists y.(Earlier(middle,y) & Past(y))
+
+# THEORY relative
+# EXPECT relative F
+all x.all y.all z.((Earlier(x,y) & Earlier(y,z)) -> Present(y))
+
+# THEORY activity
+# EXPECT activity T
+all x.(Present(x) <-> Acting(x))
+
+# THEORY completed
+# EXPECT completed T
+all x.(CeasedAfterActing(x) -> Past(x))
+
+# THEORY inactive
+# EXPECT inactive F
+all x.((Moment(x) & -Acting(x)) -> Future(x))
 ```
 
-Vasumitra's state rule is:
-
-```text
-NotYetPerformsFunction(x) → Future(x)
-PerformsFunction(x)       → Present(x)
-PerformedAndCeased(x)     → Past(x)
+```nltk-valuation
+activity => activity
+first => first
+fourth => fourth
+mark => mark
+middle => middle
+mode => mode
+relation => relation
+second => second
+state => state
+third => third
+times => times
+vasumitra => vasumitra
+Account => {(first,mode), (second,mark), (third,state), (fourth,relation)}
+Author => {(dharmatrata,first), (ghosaka,second), (vasumitra,third), (buddhadeva,fourth)}
+Preferred => {third}
+DistinguishedBy => {(times,activity)}
+Earlier => {(early,middle), (middle,late), (early,late)}
+Moment => {early, middle, late, current, later}
+Past => {early, middle, late}
+Present => {current}
+Future => {later}
+Acting => {current}
+CeasedAfterActing => {early, middle, late}
 ```
-
-These rules state the locally preferred account's criterion. They do not
-establish why activity occurs at one time rather than another; that question
-belongs to 5.27.
 
 ## 9. Interpretive Note
 

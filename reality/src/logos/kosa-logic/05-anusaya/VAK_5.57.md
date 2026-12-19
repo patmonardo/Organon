@@ -1,4 +1,4 @@
-# VAK_5.57
+# VAK_5.57 — Feeling and the Secondary Afflictions
 
 ## 1. Sanskrit (Devanāgarī)
 

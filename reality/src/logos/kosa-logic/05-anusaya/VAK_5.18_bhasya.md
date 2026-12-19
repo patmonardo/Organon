@@ -5,13 +5,13 @@
 > nānāsravordhva-viṣayāḥ asvīkārād vipakṣataḥ |
 > yena yaḥ saṃprayuktas tu sa tasmin saṃprayogataḥ || 5.18 ||
 
-> Anuśayas whose Conditions are uncontaminated or higher do not adhere in
-> them through Support: those Conditions are not appropriated and oppose
-> them. But an unabandoned anuśaya adheres by conjunction in the
-> dharma with which it is associated.
+> Anuśayas that take an uncontaminated or higher Condition as Support do not
+> adhere there through Support. Those Conditions are unappropriated and oppose
+> the afflictions. An anuśaya adheres through conjunction to the dharma with
+> which it is conjoined for as long as it remains unabandoned.
 
 The first half qualifies 5.17's general rule of adherence through
-Support; the second gives adherence through association.
+Support. The second gives adherence through conjunction.
 
 ## 2. Continuous Sanskrit
 
@@ -61,60 +61,56 @@ especially in the final `syur` answer.
 
 ## 3. Continuous Translation
 
-“Those whose Conditions are uncontaminated or higher do not
-adhere.” Anuśayas taking uncontaminated Supports do not adhere
-in them through the Support relation; nor do those taking a higher
-level as Support. Why? Because the Thing taken as Support is not
-appropriated and stands opposed.
+“Those whose Conditions are uncontaminated or higher do not adhere.”
+Anuśayas taking uncontaminated Supports do not adhere through Support, nor
+do those taking a higher level as Support. Why? “Because of
+non-appropriation and opposition” on the part of the Thing taken as Support.
 
-When self-view and thirst have appropriated a Thing, other
-anuśayas can follow and settle there, like dust on damp cloth.
-Uncontaminated dharmas and a higher level are not appropriated
-in that way. So the anuśayas directed toward them do not adhere
-there through Support. If someone at a lower level aspires toward
-a higher one, that aspiration is a wholesome
-desire for a dharma. Nirvāṇa and the path are opposed to the
-afflictions directed toward them, as the higher level is opposed
-to afflictions of lower levels. Those afflictions gain no
-foothold there, just as feet cannot settle on a heated stone.
+When self-view and craving have made a Thing their own, other anuśayas too
+can settle there, like dust on damp cloth. Neither uncontaminated dharmas
+nor a higher level are made one's own in that way. Hence the anuśayas taking
+them as Support do not adhere there. When someone here aspires to that
+higher level, this is wholesome aspiration for a dharma.
 
-Others explain “anuśaya” here through congeniality: these
-Supports are not congenial to those afflictions, as dryness is
-not congenial to a vāta disorder. Thus the text has spoken of
-adhering through Support.
+Moreover, Nirvāṇa and the Path oppose the afflictions that take them as
+Support, and a higher level opposes the afflictions of the lower levels.
+Hence those afflictions gain no footing there, like the soles of one's feet
+on a hot stone.
 
-“But whichever anuśaya is associated with a dharma adheres in
-that dharma through association.” The verb “adheres” continues
-from the preceding verse. An anuśaya associated with a dharma
-adheres in it by association. The particle `tu` qualifies the
-statement: this holds while the anuśaya has not been abandoned.
-Can there be anuśayas that neither take an uncontaminated Support
-nor range universally toward a different domain, yet adhere by
-association and not through Support? There can: universally
-ranging anuśayas directed toward a different level. The contrast
-between domain and level is clear, although the final Sanskrit
-answer remains compressed.
+Others take adherence here to mean congeniality. These Supports are
+uncongenial to those afflictions, as dry food is to a person with a disorder
+of wind. So much for adherence through Support.
+
+“But whichever anuśaya is conjoined with a dharma adheres in that dharma
+through conjunction.” The verb “adheres” carries over. An anuśaya adheres
+through conjunction to the very dharma with which it is conjoined. The word
+“but” supplies the qualification “as long as it remains unabandoned.”
+
+Can there be anuśayas that neither take an uncontaminated Support nor range
+universally across realms and yet adhere through conjunction alone, without
+adhering through Support? Yes. There are universally ranging anuśayas that
+take a different level as Support.
 
 ## 4. Argument and Voices
 
 This passage distinguishes three relations: taking something as
-`ālambana`, appropriating it through self-view and thirst, and
+`ālambana`, appropriating it through self-view and craving, and
 being `saṃprayukta` with another dharma. Mere Support reference
 does not guarantee **adherence through Support**. The Thing must
 offer a footing compatible with afflictive appropriation.
 Uncontaminated Supports and higher levels can be represented
 by an affliction while standing opposed to its establishment.
 
-Association works differently. An unabandoned anuśaya adheres
-in what it is associated with through that association, even
-where the Support relation is barred. The Bhāṣya's `tu` explicitly
+Conjunction works differently. An unabandoned anuśaya adheres
+in what it is conjoined with through that conjunction, even
+where adherence through Support is barred. The Bhāṣya's `tu` explicitly
 limits this to the period before abandonment. This returns to
-the 5.02 debate: the terms for association, manifestation, and
+the 5.02 debate: the terms for conjunction, manifestation, and
 continuing disposition must not be collapsed.
 
 The final question distinguishes different-domain universality
 from different-level universality. A case can be excluded from
-the former while satisfying the latter and adhering by association
+the former while satisfying the latter and adhering by conjunction
 alone. The Chinese parallel supports this reading; the inference
 that the example remains within one domain should be kept distinct
 from the words of the compressed Sanskrit answer.
@@ -131,13 +127,17 @@ a literal physical substrate theory of anuśaya.
 `na anāsrava-`, not as an independent “various.” `Asvīkāra`
 is non-appropriation; it does not mean that the affliction
 cannot cognize the Condition at all. `Dharmacchanda` distinguishes
-wholesome aspiration for a higher level from afflicted thirst.
+wholesome aspiration for a higher level from afflicted craving.
 The closing `visabhāgadhātu / visabhāgabhūmi` contrast is translated
 as different domain / different level; the exact final syntax
 remains marked as compressed.
 
+The final case can occur within a single realm. Compare Sangpo, II,
+p. 1688, for the example of the first meditation taking a higher
+meditation as Support and the gloss of *rukṣa* as dry food.
+
 **Organon reconstruction.** Representing a Condition, being able
-to appropriate it, and arising in association with a factor are
+to appropriate it, and arising in conjunction with a factor are
 different relations. This is a strong constraint for the Science
 of Citta and a more exact way to articulate the danger of
 clinging to view: a view's Condition alone does not explain the

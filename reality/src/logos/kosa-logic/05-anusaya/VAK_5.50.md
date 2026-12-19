@@ -1,4 +1,4 @@
-# VAK_5.50
+# VAK_5.50 — Six Stains, Four Stated Sources
 
 ## 1. Sanskrit (Devanāgarī)
 

@@ -5,12 +5,11 @@
 > nirodhamārgadṛggheyāḥ sarve svādhikagocarāḥ |
 > anāsravās tridhātvantyatrayānāsravagocarāḥ || 5.31 ||
 
-> In each of the three domains, Dharmas to be abandoned by seeing cessation
-> or the Path lie in the previously established cognitive range with their
-> own corresponding Consciousness class added. Dharmas without influx lie
-> in the range of the final three Consciousness classes in each domain—those
-> to be abandoned by seeing cessation, seeing the Path, and cultivation—and
-> of Consciousness without influx.
+> In each realm add one class of Consciousness to the preceding list. For
+> dharmas to be abandoned through Seeing cessation add the cessation class,
+> and for those to be abandoned through Seeing the Path add the Path class.
+> Dharmas without influx serve as Support for ten classes, the last three in
+> each realm and Consciousness without influx.
 
 ## 2. Continuous Sanskrit
 
@@ -51,142 +50,134 @@ anayā vartanyā 'nyadapyanugantavyam /
 
 The complete natural unit runs from [302|24] through the
 return formula at [304|05] in `Vasubandhu/Sources/kosabhasya.txt`.
-The new `sānuśaya` question at [304|05–06] opens 5.32. The
-two halves of 5.31 are separated by prose; the quoted
-three-line summary at [303|13–15] is a further stanza, not
-part of the 5.31 Kārikā. The running Sanskrit above keeps
-its wording and slash punctuation, with only page labels and
-the Kārikā tag removed. At [303|20–21] it reads
-`dvādaśadharmasya vijñānasyālambanaṃ`, a compressed or
-damaged expression beside the explicit `dvādaśavidhaṃ`
-(“twelvefold”) at [303|23]. The translation follows that
-explicit count and the [Chinese Kośa parallel](https://buddhism.lib.ntu.edu.tw/FULLTEXT/sutra/chi_pdf/sutra12/T29n1558.pdf)
-(T29, 106c), without altering the Sanskrit witness.
+The new *sānuśaya* question at [304|05–06] opens our 5.32. The
+Sanskrit block retains the working text apart from page labels and
+the Kārikā tag.
+
+**Where does the verse end?** [Pradhan, p. 303 n. 3](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=161)
+marks the separate treatment of the first two lines of the summary.
+[Gokhale, p. 91](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=11)
+numbers those lines V.32. He reports that his manuscript then repeats
+V.31ab, which he omits in print. The Bhāṣya includes that repetition as
+the third line of its verse and a half. See [his note on pp. 101–102](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=17).
+
+**Why “twelve kinds”?** At [303|20–21] the running text and Pradhan's
+main line read *dvādaśadharmasya*. Pradhan, p. 303 n. 4, records
+*dvādaśavidhasya* under D. The next sentence explicitly calls this
+Cognition *dvādaśavidham*, “twelvefold.” The enumeration gives the same
+result. [Xuanzang, T1558](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=164)
+confirms it. His version first asks about adherence to the Pleasure-Faculty
+itself. Our Sanskrit goes straight to the Cognition that takes it as
+Support. We retain that order.
 
 ## 3. Continuous Translation
 
-“In every domain, those [Dharmas] to be abandoned by seeing
-cessation or the Path have their own [Consciousness class]
-added to their cognitive range.” For Dharmas to be abandoned
-by seeing cessation or the Path, their own Consciousness is
-the class to be abandoned by that same seeing. The Dharmas
-should be understood as Supports of that additional class.
-How so? Desire Realm Dharmas to be abandoned by seeing
-cessation are Supports of six Cognition classes: the five
-previously stated and, in addition, their own class to be
-abandoned by seeing cessation. The Path-seeing class works
-the same way: the five previously stated and its own
-Path-seeing class. The same procedure applies to Form and
-Formless Realm Dharmas; with their own corresponding
-Consciousness added, they are Supports of nine and eleven
-Consciousness classes respectively. Thus the five kinds of
-Dharma in the three domains have been stated.
+“For all those to be abandoned through Seeing cessation or the Path, add
+their own class to the range.”
 
-“Dharmas without influx lie in the cognitive range of the
-last three [Consciousness classes] in the three domains and
-of Consciousness without influx.” These Dharmas are Supports
-of ten Consciousness classes: in each of the three domains,
-the final three classes to be abandoned by seeing cessation,
-seeing the Path, and cultivation, plus the class without
-influx.
+Which Consciousness counts as their own? For dharmas to be abandoned
+through Seeing cessation, it is the Consciousness to be abandoned through
+that very Seeing. So too for Seeing the Path. These dharmas serve as
+Support for that additional Consciousness. How does this work?
 
-The same matter is then gathered in a further three-line
-stanza: “In the three domains, the [Dharmas] to be abandoned
-by seeing suffering, seeing origination, or cultivation, and
-the undefiled [Dharmas], are in the ranges of five, eight,
-ten, and ten Cognition classes; all those to be abandoned by
-seeing cessation or the Path have their own class added to
-the range.” This stanza summarizes the prior matrix; it is
-not another half of 5.31.
+In Desire the dharmas abandoned through Seeing cessation serve as Support
+for six kinds of Cognition. Take the five already given and add the one
+abandoned through Seeing cessation. For those abandoned through Seeing the
+Path, take the same five and add the one abandoned through Seeing the Path.
+In Form and Formless too, the addition in each case is the corresponding
+Consciousness. The dharmas in question thus serve as Support for nine kinds
+of Consciousness in Form and eleven in Formless.
 
-Having learned this ordering of sixteen Dharma classes as
-Supports for sixteen Consciousness classes, how should the
-anuśaya inquiry be applied? The text offers an indication.
-Suppose the question is how many anuśayas lie latent in a
-Cognition that takes the pleasure faculty as Support. One
-must first examine the pleasure faculty. It is sevenfold:
-one Desire Realm kind to be abandoned by cultivation, five
-Form Realm kinds, and one without influx.
+This completes the five classes of dharmas in each of the three realms.
 
-Taken together, these seven kinds serve as Support for twelve
-kinds of Cognition: four Desire Realm kinds, excluding the
-one to be abandoned by seeing cessation; five Form Realm
-kinds; two Formless Realm kinds, to be abandoned by seeing
-the Path and by cultivation; and one without influx. This
-is the twelvefold Cognition taking the pleasure faculty as
-Support. As applicable, one should then know that anuśayas
-lie latent in it from four Desire Realm classes, Form Realm
-anuśayas taking conditioned Dharmas as Supports, two
-Formless Realm classes, and the universally ranging
-anuśayas.
+“Dharmas without influx fall within the range of the last three in each of
+the three realms and of Consciousness without influx.”
 
-How many anuśayas lie latent in a Cognition taking that
-pleasure-faculty-taking Cognition as Support? Of which
-Cognition is the twelvefold Cognition just described a
-Support? It is a Support of those same twelve kinds and of
-two further Formless Realm kinds to be abandoned by seeing
-suffering and seeing origination. This gives fourteen kinds
-of Cognition whose Support is a pleasure-faculty-taking
-Cognition. After adding those two Formless Realm kinds, one
-should understand that, as applicable, anuśayas from four
-Desire Realm classes and four Formless Realm classes lie
-latent there, together with Form Realm anuśayas taking
-conditioned Dharmas as Supports. Other cases are to be
-followed by this same method.
+They serve as Support for ten kinds of Consciousness. In each realm take the
+last three, those abandoned through Seeing cessation, Seeing the Path and
+Cultivation. Add Consciousness without influx.
+
+The same account may be gathered into a verse and a half.
+
+“In the three realms, what is abandoned through Seeing suffering and its
+cause or through Cultivation falls within the range of five, eight and ten
+Cognitions respectively. The undefiled falls within the range of ten. For
+all that is abandoned through Seeing cessation or the Path, add the
+corresponding class.”
+
+We now know how the sixteen classes of dharmas serve as Supports for the
+sixteen classes of Consciousness. How are we to apply this to the question
+about anuśayas? We shall give just an indication.
+
+Suppose someone asks, “How many anuśayas adhere to a Cognition that takes
+the Pleasure-Faculty as Support?”
+
+Examine the Pleasure-Faculty first. It is of seven kinds. One belongs to
+Desire and is abandoned through Cultivation. Five belong to Form. One is
+without influx.
+
+Taken together these serve as Support for twelve kinds of Cognition. Four
+belong to Desire, all except the one abandoned through Seeing cessation.
+Five belong to Form. Two belong to Formless, those abandoned through Seeing
+the Path and through Cultivation. One is without influx. These are the
+twelve kinds of Cognition that take the Pleasure-Faculty as Support.
+
+Which anuśayas adhere there? As each case allows, those of four classes in
+Desire, those in Form that take conditioned dharmas as Support, those of two
+classes in Formless, and the universally ranging anuśayas.
+
+Now take that first Cognition as the Support of a second Cognition.
+How many anuśayas adhere to the second?
+
+Ask again which Cognitions can take those twelve kinds of Cognition as
+Support. The same twelve can do so, and two more in Formless, those
+abandoned through Seeing suffering and Seeing origination. That makes
+fourteen kinds of Cognition at this second step.
+
+Adding those two classes in Formless, we find that the anuśayas that adhere
+here belong to four classes in Desire and four in Formless, together with
+the anuśayas in Form that take conditioned dharmas as Support.
+
+Follow this same procedure in other cases.
 
 ## 4. Argument and Doctrinal Determination
 
-`Svādhika` extends each previously established domain range
-by the Consciousness class of the Dharma's own cessation- or
-Path-seeing abandonment type. The arithmetic is **5 + 1 = 6**,
-**8 + 1 = 9**, and **10 + 1 = 11**. The Dharma class without
-influx has a separate rule: the last three Consciousness
-classes in each domain, plus one without influx, giving
-**3 × 3 + 1 = 10**. The further summary stanza restates
-**5, 8, 10, 10** and the additive rule.
+The two sixes in Desire show what *svādhika* does. Each begins with the
+same five. In one case the sixth is Consciousness to be abandoned through
+Seeing cessation. In the other it is Consciousness to be abandoned through
+Seeing the Path. The same addition gives nine in Form and eleven in
+Formless. The final rule for dharmas without influx gives ten, three
+from each realm and one without influx. The summary now fits into a
+verse and a half.
 
-The worked example applies the finished matrix twice. First,
-the sevenfold pleasure faculty is Support for twelve kinds
-of Cognition: **4 + 5 + 2 + 1 = 12**. The text then lists
-anuśayas that can lie latent in this twelvefold group, with
-`yathāsaṃbhavam` restricting the list to applicable cases.
-Second, the twelvefold pleasure-faculty-taking Cognition is
-itself Support for fourteen kinds: the same twelve and two
-further Formless Realm kinds. The possible anuśaya list
-changes accordingly, including four Formless Realm classes.
+Why go on to pleasure? The reader has been promised a way to answer
+questions about anuśayas. The Pleasure-Faculty spans **seven** classes.
+Taken together these supply the Supports for **twelve** kinds of Cognition.
+Only now does the Bhāṣya enumerate the anuśayas that may adhere to those
+Cognitions, adding *yathāsaṃbhavam*, “as each case allows.”
 
-Support access does not by itself establish anuśaya adherence.
-Nor does the nested Support relation turn the pleasure
-faculty into a Cognition. The passage determines which
-Consciousness or Cognition classes can take which Dharma or
-Cognition classes as Support before the latent-affliction
-question is answered.
+The second question uses the result of the first. Take those twelve
+kinds of Cognition as Supports in their turn. **Fourteen** kinds of
+Cognition can take them. The two additional kinds belong to the Formless
+Realm. The reply about anuśayas changes too. In Formless it now names
+four classes where the earlier reply named two.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Svādhika` is “with its own
-corresponding class added,” as determined by the prose.
-`Antyatraya` is the final three abandonment classes in each
-domain: cessation-seeing, Path-seeing, and cultivation.
-`Diṅmātra` announces an indication of method, not a full
-enumeration. `Sukhendriyālambanālambana` is nested: the
-second Cognition takes as Support a Cognition whose Support
-is the pleasure faculty. `Saṃskṛtālambana` is “taking
-conditioned Dharmas as Supports.” The text shifts between
-`citta` (Consciousness) and `vijñāna` (Cognition) in its
-matrix explanation; their local counting office overlaps,
-but their controlled renderings remain distinct. The
-`dvādaśadharmasya` reading remains uncertain as recorded
-above.
+**Translation decisions.** In *sukhendriyālambanālambane vijñāne* each
+occurrence of *ālambana* requires us to supply a term. What does the
+second Cognition take as Support? A Cognition. What does that Cognition
+take as Support? The Pleasure-Faculty. The translation unfolds the
+compound into two sentences. *Saṃskṛtālambana* qualifies the anuśayas
+of Form in both replies. They take conditioned dharmas as Support.
 
-**Organon reconstruction.** The completed matrix gives a
-finite typed relation and a method for iterating it. A
-Science of Citta can represent the Dharma or Cognition taken
-as Support, the Consciousness class taking it, and the
-anuśaya condition separately. This is a project-level use
-of the Kośa method; the passage does not identify
-Consciousness with Basis (`āśraya`) or itself specify a
-software implementation.
+**Organon reconstruction.** The prose gives the counts and names the
+classes. Our [matrix](VAK_5.31.md#8-logical-determination) reconstructs
+how to obtain them. One must identify which dharma without influx is
+under consideration. Using the entire range of the last row would
+wrongly admit Seeing cessation in Desire and Formless on the first
+pass. The [exercise](../workbooks/05-anusaya/VAK_5.31-DISTILLATION.md)
+then asks what would follow if we omitted the intervening Cognition.
 
 ## 6. Review Status
 

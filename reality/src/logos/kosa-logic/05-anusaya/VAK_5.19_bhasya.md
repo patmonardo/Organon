@@ -5,9 +5,9 @@
 > ūrdhvam avyākṛtāḥ sarve kāme satkāya-darśanam |
 > antagrāhaḥ sahābhyāṃ ca mohaḥ śeṣās tv ihāśubhāḥ || 5.19 ||
 
-> All anuśayas of the form and formless realms are ethically indeterminate;
-> in the Desire Realm, satkāya-view, extreme-grasping view, and the ignorance
-> associated with them are likewise indeterminate, while the rest are
+> All anuśayas of the Form and Formless Realms are ethically indeterminate. In
+> the Desire Realm this holds for satkāya-view, extreme-grasping view and the
+> ignorance conjoined with either. The remaining anuśayas here are
 > unwholesome.
 
 ## 2. Continuous Sanskrit
@@ -56,33 +56,36 @@ the Sanskrit compound's segmentation ([T1558, fascicle 19](https://buddhism.lib.
 
 ## 3. Continuous Translation
 
-Of the ninety-eight anuśayas, how many are unwholesome and how
-many ethically indeterminate? “Above, all are indeterminate.”
-All those belonging to the form and formless domains are
-indeterminate. Why? If afflicted dharmas there were unwholesome,
-they would have painful maturation. But that is absent in those
-two domains because the cause consisting in harm to others is
+Of the ninety-eight anuśayas, how many are unwholesome and how many
+ethically indeterminate?
+
+“Above, all are ethically indeterminate.” All those belonging to the Form
+and Formless Realms are ethically indeterminate. Why? If afflicted dharmas
+there were unwholesome, they would yield painful maturation. There is no
+such maturation in those two realms, since the cause, harm to others, is
 absent.
 
-“In the Desire Realm, self-view, extreme-view, and the delusion
-associated with those two” are indeterminate. In the desire
-domain, self-view and extreme-view, together with the ignorance
-associated with them, are indeterminate. Why? They are not
-incompatible with giving and similar acts. Thinking “After death
-I shall be happy,” someone gives and keeps moral discipline.
-Even annihilationist view may be favorable to liberation. Hence
-the Blessed One said: “The foremost of outsiders' views is this:
-May I not be, may there be nothing of mine; I shall not be, and
-there will be nothing of mine.” Moreover, these two views involve
-confusion about their own entity and do not tend toward harming
-others [reading the compound in context].
+“In the Desire Realm, satkāya-view, grasping an extreme and the delusion
+accompanying the two.” In the Desire Realm satkāya-view, extreme-grasping
+view and the ignorance conjoined with either are ethically indeterminate.
+Why? They are compatible with giving and similar acts. Thinking “After death
+I shall be happy,” one gives a gift and observes discipline.
 
-But then the same consequence would follow for craving for heaven
-and for the conceit “I am.” Innate self-view, which occurs even
-in deer and birds, is indeterminate. Conceptually constructed
-self-view, however, is unwholesome, according to the earlier
-teachers. “The remaining anuśayas here are unwholesome”: the
-remaining Desire Realm anuśayas are unwholesome.
+Even the view of annihilation can favor liberation. Hence the Blessed One
+said, “Foremost among the views of outsiders is this one. May I cease to be.
+May nothing be mine. I shall not be, and nothing will be mine.” Moreover,
+these two views involve confusion about one's own being and do not tend
+toward harming others.
+
+But then the same would follow for craving for heaven and the conceit “I
+am.”
+
+According to the earlier teachers, innate satkāya-view, which occurs even in
+deer and birds, is ethically indeterminate. Conceptually constructed
+satkāya-view is unwholesome.
+
+“But the rest here are unwholesome.” The remaining anuśayas in the Desire
+Realm are unwholesome.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -114,12 +117,12 @@ visible.
 **Translation decisions.** `Avyākṛta` names an ethical
 classification; it does not mean unafflicted. `Sahābhyāṃ` and
 the prose `tatsaṃprayuktā` restrict the relevant ignorance to
-what is associated with the two views. `Aparapīḍāpravṛttatva`
+what is conjoined with either view. `Aparapīḍāpravṛttatva`
 is translated as lack of a tendency to injure others, supported by
 Xuanzang's `非欲逼害他有情故`. Its Sanskrit segmentation remains uncertain;
 the witness is not silently rewritten as `aparapīḍā-apravṛtti`.
-`Svadravya` is retained as “their own entity,” not the technical
-Basis (*āśraya*). `Sahajā` and `vikalpitā`
+`Svadravya` is rendered “one’s own being” here. The technical term
+for Basis is *āśraya*. `Sahajā` and `vikalpitā`
 mark innate and conceptually constructed forms of self-view.
 
 **Organon reconstruction.** The distinction between affliction

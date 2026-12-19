@@ -1,4 +1,4 @@
-# VAK_5.46
+# VAK_5.46 — Upakleśa Beyond the Kleśas
 
 ## 1. Sanskrit (Devanāgarī)
 

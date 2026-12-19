@@ -1,4 +1,4 @@
-# VAK_5.03
+# VAK_5.03 — Five Views and the Tenfold Base
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -21,7 +21,7 @@ dṛṣṭi-śīlavrata-parāmarśāv iti punar daśa || 5.3 ||
 | dṛṣṭayaḥ | noun; feminine; nominative plural (lemma: dṛṣṭi) | views, the class now divided |
 | pañca | numeral | five species of view |
 | satkāya-mithyā-antagraha-dṛṣṭayaḥ | compressed coordination; feminine; nominative plural | satkāya-view, false view, and extreme-grasping view |
-| dṛṣṭi-śīlavrata-parāmarśau | compressed coordination; masculine; nominative dual | adherence to views and adherence to discipline and observance |
+| dṛṣṭi-śīlavrata-parāmarśau | compressed coordination; masculine; nominative dual | overvaluation of views and overvaluation of discipline and observance |
 | iti | indeclinable | closes the fivefold enumeration |
 | punar | indeclinable (form of punaḥ before voiced d) | again, in turn |
 | daśa | numeral | ten anuśayas after the view division |
@@ -34,55 +34,54 @@ view names: *satkāyadṛṣṭi*, *mithyādṛṣṭi*, and *antagrahadṛṣ�
 *antagraha* forms. These spellings do not change the five members of
 the enumeration.
 
+```text
+# tokens: dṛṣṭayaḥ pañca satkāya-mithyā-antagraha-dṛṣṭayaḥ dṛṣṭi-śīlavrata-parāmarśau iti punar daśa
+```
+
 ## 4. Grammar
 
-**Fivefold predication**
+*Dṛṣṭayaḥ pañca* is a complete nominal sentence. In the next compound supply
+the final noun “view” after each of *satkāya*, *mithyā* and *antagraha*.
+Then the ending changes. *Parāmarśau* is dual. One overvaluation concerns
+views, the other discipline and observance together.
 
-```text
-dṛṣṭayaḥ pañca [santi]
-    satkāya-dṛṣṭiḥ
-    mithyā-dṛṣṭiḥ
-    antagraha-dṛṣṭiḥ
-    dṛṣṭi-parāmarśaḥ
-    śīlavrata-parāmarśaḥ
+*Iti* closes the five. What does *daśa* count? The Bhāṣya returns to *ete
+ṣaḍ anuśayāḥ*, “these six anuśayas.”
 
-the views are five: ...
+```nltk-fcfg
+% start S
+# tokens: dṛṣṭayaḥ pañca satkāya-mithyā-antagraha-dṛṣṭayaḥ dṛṣṭi-śīlavrata-parāmarśau iti punar daśa
+S[SEM=<(?v & ?l & ?c)>] -> NUMBER[SEM=?v] LIST[SEM=?l] RETURN[SEM=?c]
+NUMBER[SEM=<Count(?v,?n)>] -> VIEWS[CASE=nom,NUM=pl,SEM=?v] FIVE[SEM=?n]
+LIST[SEM=<(?a & ?b)>] -> TRIPLE[NUM=pl,SEM=?a] PAIR[NUM=du,SEM=?b] END
+RETURN[SEM=<Count(anusaya,?c)>] -> AGAIN TEN[SEM=?c]
+VIEWS[CASE=nom,NUM=pl,SEM=<view>] -> 'dṛṣṭayaḥ'
+FIVE[SEM=<five>] -> 'pañca'
+TRIPLE[NUM=pl,SEM=<(View(satkaya) & View(denial) & View(extreme))>] -> 'satkāya-mithyā-antagraha-dṛṣṭayaḥ'
+PAIR[NUM=du,SEM=<(View(overviews) & View(observance))>] -> 'dṛṣṭi-śīlavrata-parāmarśau'
+END -> 'iti'
+AGAIN -> 'punar'
+TEN[SEM=<ten>] -> 'daśa'
 ```
 
-The first three members share `dṛṣṭi` as their final compound member. The
-last two are compressed into the dual `parāmarśau`, with `dṛṣṭi` and
-`śīlavrata` supplying its two prior members:
-
-```text
-dṛṣṭi-śīlavrata-parāmarśau
-    = dṛṣṭi-parāmarśaḥ
-      and śīlavrata-parāmarśaḥ
+```nltk-dep
+'daśa' -> 'dṛṣṭayaḥ' | 'punar'
+'dṛṣṭayaḥ' -> 'pañca' | 'satkāya-mithyā-antagraha-dṛṣṭayaḥ' | 'dṛṣṭi-śīlavrata-parāmarśau' | 'iti'
 ```
-
-**Recalculation**
-
-```text
-iti punaḥ daśa [anuśayāḥ bhavanti]
-
-thus, in turn, [the anuśayas become] ten
-```
-
-The Bhāṣya makes the suppressed operation explicit: by making the `dṛṣṭi`
-among the six anuśayas fivefold, they become ten.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The views are five: satkāya-view, false view, extreme-grasping view,
-> adherence to views, and adherence to discipline and observance. Thus, in
-> turn, [the anuśayas are] ten.
+> The views are five. Satkāya-view, false view, extreme-grasping view,
+> overvaluation of views and overvaluation of discipline and observance. Thus,
+> in turn, ten.
 
 ### Bhāṣya-informed study translation
 
-> The views are five: satkāya-view, false view, extreme-grasping view,
-> adherence to views, and adherence to discipline and observance. With the
-> single view among the six anuśayas counted as five, they are in turn ten.
+> The five views are satkāya-view, false view, extreme-grasping view,
+> overvaluation of views and overvaluation of discipline and observance.
+> Counting view among the six in this way gives ten anuśayas.
 
 ## 6. Philosophical Translation
 
@@ -114,14 +113,14 @@ basic anuśayas. The other five are anuśayas without being view by nature.
 | `satkāyadṛṣṭi` | satkāya-view | view concerning the existing collection of Bases |
 | `mithyādṛṣṭi` | false view | a path-relevant false determination |
 | `antagrahadṛṣṭi` | extreme-grasping view | fixation upon an extreme determination |
-| `dṛṣṭiparāmarśa` | adherence to views | grasping or overvaluing a view as authoritative |
-| `śīlavrataparāmarśa` | adherence to discipline and observance | grasping practices or observances under a false valuation |
+| `dṛṣṭiparāmarśa` | overvaluation of views | grasping or overvaluing a view as authoritative |
+| `śīlavrataparāmarśa` | overvaluation of discipline and observance | grasping practices or observances under a false valuation |
 
 These renderings remain controlled and provisional. The present Bhāṣya names
 the five but does not yet supply their full definitions; later units must
 determine, rather than merely inherit, their exact doctrinal content.
 
-**`Parāmarśa` — adherence, grasping, or overvaluation**
+**`Parāmarśa` — overvaluation**
 
 More than the occurrence of a view or practice. It marks a reflexive taking
 hold of the determination and assigning it a binding authority or value.
@@ -153,56 +152,59 @@ label added after the type has already been fully determined.
 
 ## 8. Logical Determination
 
-The tenfold base is produced by substitution within the original sixfold
-classification:
+Start with the six of 5.01. Replace the single entry “view” with the five
+just named. Attachment, hostility, conceit, ignorance and doubt retain their
+places. Five retained and five specified give ten.
 
-```text
-six initial anuśayas
-    - one undivided dṛṣṭi
-    + five determinate dṛṣṭis
-    = ten basic anuśayas
+There are two ways to get eleven by mistake. Keep “view” alongside its five
+forms, or start with the seven of 5.02 and carry both forms of attachment
+into this count.
+
+```nltk-sem
+number : Count(view,five)
+list : (View(satkaya) & View(denial) & View(extreme) & View(overviews) & View(observance))
+return : Count(anusaya,ten)
 ```
 
-This gives two primary classes:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(view,five) & View(satkaya) & View(denial) & View(extreme) & View(overviews) & View(observance) & Count(anusaya,ten))
 
-```text
-TenAnusayas
-    ├── FiveViewNatureAnusayas
-    └── FiveNonViewNatureAnusayas
+# THEORY replacement
+# EXPECT replacement T
+all x.(Expanded(x) <-> ((Original(x) & -(x = view)) | View(x)))
+
+# THEORY disjoint
+# EXPECT disjoint T
+all x.(View(x) -> -Original(x))
+
+# THEORY double_count
+# EXPECT double_count F
+Original(view) & Expanded(view)
+
+# THEORY carry_seven
+# EXPECT carry_seven F
+Expanded(sensual) & Expanded(existence_attachment)
 ```
 
-The Bhāṣya then announces a higher determination:
-
-```text
-basic anuśaya type
-    × operative realm
-    × mode of abandonment
-    → determinate operative case
+```nltk-valuation
+anusaya => anusaya
+denial => denial
+existence_attachment => existence_attachment
+extreme => extreme
+five => five
+observance => observance
+overviews => overviews
+satkaya => satkaya
+sensual => sensual
+ten => ten
+view => view
+Count => {(view,five), (anusaya,ten)}
+View => {satkaya, denial, extreme, overviews, observance}
+Original => {attachment, hostility, conceit, ignorance, view, doubt}
+Expanded => {attachment, hostility, conceit, ignorance, doubt, satkaya, denial, extreme, overviews, observance}
 ```
-
-This should not be read as a simple unrestricted multiplication. The unequal
-realm totals—36, 31, and 31—show that not every basic type occupies every
-coordinate in the same way. VAK 5.04 onward must derive the admissible cases.
-
-The sequence from VAK 5.01 is now:
-
-```text
-5.01    functional ground
-        anuśaya roots bhava
-
-5.02    affective differentiation
-        rāga divides by its mode and realm
-
-5.03    cognitive differentiation
-        dṛṣṭi divides by the form of afflicted cognition
-
-next    operative matrix
-        type is distributed by realm and mode of abandonment
-```
-
-Meaning here emerges through successive relations. The number ninety-eight
-does not name ninety-eight isolated entities; it records the determinate
-positions produced by a classificatory system.
 
 ## 9. Interpretive Note
 

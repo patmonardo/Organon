@@ -1,4 +1,4 @@
-# VAK_5.35
+# VAK_5.35 — Desire and Existence Āsravas
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,7 +22,7 @@ reclassifies the afflictive field under the first two `āsravas`.
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | `kāme` | locative singular | in the Desire Realm |
-| `sa-paryavasthānāḥ` | nominative plural compound | together with the paryavasthānas |
+| `sa-paryavasthānāḥ` | nominative plural compound | together with the enveloping afflictions |
 | `kleśāḥ` | nominative plural masculine | afflictions |
 | `kāma-āsravaḥ` | nominative singular masculine | the influx of desire |
 | `vinā mohena` | indeclinable governing instrumental | apart from delusion or ignorance |
@@ -33,48 +33,64 @@ reclassifies the afflictive field under the first two `āsravas`.
 The singular collective predicates `kāmāsravaḥ` and `bhavāsravaḥ` gather
 plural afflictive factors under new functional classifications.
 
+```text
+# tokens: kāme sa-paryavasthānāḥ kleśāḥ kāma-āsravaḥ vinā mohena anuśayāḥ eva rūpa-arūpye bhava-āsravaḥ
+```
+
 ## 4. Grammar
 
-**Desire-influx**
+Do not pause at the end of the first line. *Vinā* needs its complement. Read
+on to the instrumental *mohena*, “apart from delusion.” The Bhāṣya repeats
+both words after the second clause. The exclusion applies twice.
 
-```text
-kāme [vartamānāḥ]
-sa-paryavasthānāḥ kleśāḥ
-vinā mohena
-    kāma-āsravaḥ [veditavyaḥ]
+Compare the locatives. *Kāme* is singular. In Desire, *sa-paryavasthānāḥ*
+brings the enveloping afflictions into the count. *Rūpārūpye* takes
+Form and Formless together. Here *eva* restricts the count to the anuśayas
+alone.
+
+In each clause the things counted are plural. What they constitute,
+*kāmāsravaḥ* or *bhavāsravaḥ*, is singular.
+
+```nltk-fcfg
+% start S
+# tokens: kāme sa-paryavasthānāḥ kleśāḥ kāma-āsravaḥ vinā mohena anuśayāḥ eva rūpa-arūpye bhava-āsravaḥ
+S[SEM=<(?a & ?b & ?c)>] -> LOWER[SEM=?a] OMIT[SEM=?b] UPPER[SEM=?c]
+LOWER[SEM=<(Counts(?i,?r,?f) & Adds(?i,?w))>] -> DESIRE[CASE=loc,NUM=sg,SEM=?r] WITH[CASE=nom,NUM=?n,SEM=?w] FACTORS[CASE=nom,NUM=?n,SEM=?f] FIRST[CASE=nom,NUM=sg,SEM=?i]
+OMIT[SEM=<(Excludes(desire_influx,?x) & Excludes(existence_influx,?x))>] -> EXCEPT IGNORANCE[CASE=ins,SEM=?x]
+UPPER[SEM=<Counts(?i,?r,?f)>] -> LATENT[CASE=nom,NUM=pl,SEM=?f] ONLY HIGHER[CASE=loc,NUM=du,SEM=?r] SECOND[CASE=nom,NUM=sg,SEM=?i]
+DESIRE[CASE=loc,NUM=sg,SEM=<desire>] -> 'kāme'
+WITH[CASE=nom,NUM=pl,SEM=<envelopments>] -> 'sa-paryavasthānāḥ'
+FACTORS[CASE=nom,NUM=pl,SEM=<afflictions>] -> 'kleśāḥ'
+FIRST[CASE=nom,NUM=sg,SEM=<desire_influx>] -> 'kāma-āsravaḥ'
+EXCEPT -> 'vinā'
+IGNORANCE[CASE=ins,NUM=sg,SEM=<ignorance>] -> 'mohena'
+LATENT[CASE=nom,NUM=pl,SEM=<anusayas>] -> 'anuśayāḥ'
+ONLY -> 'eva'
+HIGHER[CASE=loc,NUM=du,SEM=<higher>] -> 'rūpa-arūpye'
+SECOND[CASE=nom,NUM=sg,SEM=<existence_influx>] -> 'bhava-āsravaḥ'
 ```
 
-The locative fixes the realm; `sa-paryavasthānāḥ` includes the
-envelopments; and `vinā mohena` excludes ignorance for
-separate classification. The Bhāṣya supplies “is to be understood as.”
-
-**Existence-influx**
-
-```text
-rūpa-arūpye [vartamānāḥ]
-anuśayāḥ eva
-[vinā mohena]
-    bhava-āsravaḥ [veditavyaḥ]
+```nltk-dep
+'kleśāḥ' -> 'kāme' | 'sa-paryavasthānāḥ'
+'kāma-āsravaḥ' -> 'kleśāḥ' | 'mohena' | 'bhava-āsravaḥ'
+'mohena' -> 'vinā'
+'bhava-āsravaḥ' -> 'anuśayāḥ'
+'anuśayāḥ' -> 'eva' | 'rūpa-arūpye'
 ```
-
-The Bhāṣya explicitly carries `vinā mohena` into the second half. `Eva`
-restricts the present enumeration to anuśayas, but does not assert that no
-paryavasthānas occur in the higher realms.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> In the Desire Realm, the afflictions together with the paryavasthānas,
-> apart from delusion, are the desire-influx. In the Form and Formless Realms,
-> the anuśayas alone, [again apart from delusion], are the existence-influx.
+> In Desire the afflictions together with the envelopments, apart from
+> delusion, are the influx of desire. In Form and Formless the anuśayas alone
+> [apart from delusion] are the influx of existence.
 
 ### Bhāṣya-informed study translation
 
-> In the Desire Realm, afflictions together with paryavasthānas, apart from
-> ignorance, constitute the desire āsrava. In the Form and Formless Realms,
-> only the anuśayas, again apart from ignorance, constitute the existence
-> āsrava.
+> Set ignorance aside in each realm. In Desire the afflictions together with
+> the enveloping afflictions constitute the influx of desire. In Form and
+> Formless the anuśayas alone constitute the influx of existence.
 
 ## 6. Philosophical Translation
 
@@ -132,39 +148,75 @@ appropriations (`upādāna`). Their detailed membership is treated later.
 
 ## 8. Logical Determination
 
-VAK 5.35 applies new membership predicates to already determined factors:
+Return to the 36, 31 and 31 of
+[5.04–05](VAK_5.05.md#8-logical-determination). Each realm has five
+instances of ignorance, one in each abandonment class. Set those five aside
+in each realm. Keep them for [5.36](VAK_5.36.md#8-logical-determination).
 
-```text
-MemberOf(x, KāmaĀsrava)
-    iff Realm(x) = Desire
-    AND [Kleśa(x) OR Paryavasthāna(x)]
-    AND NOT Avidyā(x)
+In Desire we have 31 anuśayas left. The ten enveloping afflictions bring the
+count to 41. Form and Formless each have 26 left. Together they give 52.
 
-MemberOf(x, BhavaĀsrava)
-    iff Realm(x) in {Form, Formless}
-    AND Anuśaya(x)
-    AND NOT Avidyā(x)
+Why stop at 52? The objection is exact. Torpor and restlessness occur in the
+higher realms too. The Kāśmīra teachers answer that neither counts
+independently there. We need two questions even for a single factor. Does it
+occur here? Does this enumeration give it an entry of its own?
+
+```nltk-sem
+lower : (Counts(desire_influx,desire,afflictions) & Adds(desire_influx,envelopments))
+omit : (Excludes(desire_influx,ignorance) & Excludes(existence_influx,ignorance))
+upper : Counts(existence_influx,higher,anusayas)
 ```
 
-The Bhāṣya's objection and answer add a rule of independent counting:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Counts(desire_influx,desire,afflictions) & Adds(desire_influx,envelopments) & Excludes(desire_influx,ignorance) & Excludes(existence_influx,ignorance) & Counts(existence_influx,higher,anusayas))
 
-```text
-OccursIn(x, realm)
-    ⇏ IndependentlyCountedIn(x, Classification)
+# THEORY scope
+# EXPECT scope T
+all x.(Excludes(desire_influx,x) <-> Excludes(existence_influx,x))
 
-HigherRealmParyavasthāna(x)
-AND LacksIndependence(x)
-    → NOT IndependentlyCountedIn(x, BhavaĀsrava)
+# THEORY extra
+# EXPECT extra F
+Adds(existence_influx,envelopments) & Adds(desire_influx,envelopments)
+
+# THEORY objection
+# EXPECT objection T
+Occurs(higher,torpor) & Occurs(higher,restlessness)
+
+# THEORY presence
+# EXPECT presence F
+all x.(Occurs(higher,x) -> Independent(higher,x))
+
+# THEORY reply
+# EXPECT reply T
+all x.(Extra(x) -> (Occurs(higher,x) & -Independent(higher,x)))
+
+# THEORY two
+# EXPECT two T
+Size(desire_influx,count_41) & Size(existence_influx,count_52)
 ```
 
-Thus:
-
-```text
-new valid classification
-    ≠ new entity
-
-one afflictive field
-    → multiple named classifications
+```nltk-valuation
+afflictions => afflictions
+anusayas => anusayas
+desire => desire
+desire_influx => desire_influx
+envelopments => envelopments
+existence_influx => existence_influx
+count_52 => count_52
+count_41 => count_41
+higher => higher
+ignorance => ignorance
+restlessness => restlessness
+torpor => torpor
+Counts => {(desire_influx,desire,afflictions), (existence_influx,higher,anusayas)}
+Adds => {(desire_influx,envelopments)}
+Excludes => {(desire_influx,ignorance), (existence_influx,ignorance)}
+Occurs => {(higher,torpor), (higher,restlessness), (higher,attachment)}
+Extra => {torpor, restlessness}
+Independent => {(higher,attachment)}
+Size => {(desire_influx,count_41), (existence_influx,count_52)}
 ```
 
 ## 9. Interpretive Note

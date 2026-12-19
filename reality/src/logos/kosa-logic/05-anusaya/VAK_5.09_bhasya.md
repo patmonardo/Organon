@@ -5,9 +5,10 @@
 > dṛṣṭi-trayād viparyāsa-catuṣkaṃ viparītataḥ |
 > nitīraṇāt samāropāt saṃjñā-citte tu tad-vaśāt || 5.9 ||
 
-> From three views come four inversions, marked by contrariness, decisive
-> determination, and superimposition; recognition and Consciousness are
-> called inverted through the power of those views.
+> Four inversions derive from three views. Each is wholly contrary to its
+> Support, determines it decisively and superimposes something upon it.
+> Reflection and Consciousness, however, are called inverted under the power
+> of the inverted view.
 
 The Bhāṣya first delimits `viparyāsa`, then disputes how far the
 designation extends to saṃjñā and citta in a noble practitioner.
@@ -107,73 +108,80 @@ that coherent reading; the local witness is retained above.
 
 ## 3. Continuous Translation
 
-The preceding discussion mentioned inversions concerning
-permanence and self. Are there only two? There are four: taking
-the impermanent as permanent, suffering as pleasure, the impure
-as pure, and what is not self as self. What is their nature?
-“Four inversions arise from three views.” The eternalist side of
-extreme-grasping view gives the permanence-inversion; adherence
-to views gives the pleasure- and purity-inversions; and the
-self-view within satkāya-view gives the self-inversion. Others
-say the whole of satkāya-view belongs here. An objection asks how
-its “mine” side could be an inversion. The reply asks in turn how
-it could fail to be one, invoking the sūtra on inversion: seeing
-the self as master in a matter, one regards that matter as its
-possession. Self-view thus has two faces. If “mine” were an
-independent view beside “I,” parallel views would also have to
-be posited for “by me” and “for me.”
+We spoke of “inversion about permanence and self.” Are these the only two?
+There are four inversions. One takes the impermanent as permanent, suffering
+as pleasure, the impure as pure and what is without self as self. What is
+the nature of these four?
 
-Why are other afflictions not inversions? Three conditions delimit
-the class: being wholly contrary, decisively determining the
-cognitive Support, and superimposing a determination on it.
-Annihilationist and false views proceed by negation, so they do
-not superimpose. Adherence to discipline and observance is not
-wholly contrary in the required way, because it takes a measure
-of purification as its Support. The other afflictions do not
-decisively determine their Supports.
+“From three views, the fourfold inversion.” Of extreme-grasping view, the
+eternalist view is the inversion concerning permanence. From overvaluation
+of views come the inversions concerning pleasure and purity. Of
+satkāya-view, the view of self is the inversion concerning self.
 
-But a sūtra says that regarding the impermanent as permanent is
-an inversion of recognition, Consciousness, and view. View is
-primary here; recognition and Consciousness associated with the
-inverted view receive the name through its power. Why not feeling
-and the other associated factors? Ordinary speech calls recognition
-and Consciousness inverted, but does not ordinarily call feeling
+Others say the whole of satkāya-view. How can the view of mine be an
+inversion? And how could it fail to be one? “Because of the sūtra on
+inversions,” comes the objection. In seeing the self as master there, one
+sees something as belonging to it. Thus the very view of self has two faces.
+If “mine” were a view distinct from “I,” then “by me” and “for me” would
+each be a distinct view too.
+
+Why are the other afflictions excluded? Inversions are distinguished on
+three grounds. Which three?
+
+“On grounds of contrariety, decisive determination and superimposition.”
+They are wholly inverted, decisively determine their Support and superimpose
+something upon it. Annihilationist view and false view proceed by way of
+absence, so neither superimposes. Overvaluation of discipline and observance
+takes purification by these alone as its Support. Thus it is not wholly
+contrary. The other afflictions make no decisive determination and so are
+excluded.
+
+But the sūtra says, “To take the impermanent as permanent is an inversion of
+Reflection, an inversion of Consciousness, an inversion of view.” Here the
+inversion properly belongs to view.
+
+“Reflection and Consciousness, however, through its power.” Reflection and
+Consciousness conjoined with that view are called inversions solely through
+the power of the inversion of view. Why omit Feeling and the rest? Because
+in ordinary speech we say that someone's Reflection is inverted or their
+Consciousness is inverted. We do not speak of someone whose Feeling is
 inverted.
 
-On this account all these inversions are abandoned by a
-stream-enterer, because the views and their associated factors
-are abandoned through seeing. A twelvefold reckoning counts
-recognition-, view-, and Consciousness-inversion for each of the
-four contents, from permanence through self.
+On this account a stream-enterer has abandoned all these inversions, since
+views together with the factors conjoined with them are abandoned through
+Seeing. There are twelve inversions. Taking the impermanent as permanent
+gives three, of Reflection, view and Consciousness. So too for each case
+down to taking what is without self as self.
 
-Members of another school disagree. They say eight are abandoned
-through seeing, while four—the recognition- and Consciousness-inversions about
-pleasure and purity—are abandoned through cultivation. Otherwise,
-they ask, how could sensual attachment remain in a noble person
-who is not yet free of desire, without recognition of pleasure and
-purity?
+Members of another school say eight are to be abandoned through Seeing and
+four through Cultivation. The four are the inversions of Reflection and
+Consciousness that take suffering as pleasure and the impure as pure.
+Otherwise how could sensual attachment arise in a noble person still subject
+to it without Reflection presenting pleasure and purity?
 
-The Vaibhāṣikas reject that inference. If the occurrence of
-pleasure- and purity-related recognition and Consciousness proved
-that those inversions remained, the occurrence of recognition and
-Consciousness concerning a living being would likewise prove a
-remaining self-inversion: sensual attachment concerning a woman
-or one's own person presupposes recognition of a living being.
-A cited sūtra says that when a learned noble disciple knows
-suffering as a noble truth as it really is, the inversions of
-recognition, Consciousness, and view are abandoned. The Vaibhāṣikas
-therefore restrict proper recognition- and Consciousness-inversion
-to what arises from inverted view; other momentary mistakes are
-compared to confusion over a firebrand circle or a painted yakṣa.
+The Vaibhāṣikas reject this. If the occurrence in a noble person of
+Reflection and Consciousness of pleasure and purity establishes the
+corresponding inversions, why would Reflection and Consciousness of a living
+being not establish those inversions too? For how could sensual attachment
+arise without apprehending a living being both in the woman and in oneself?
 
-An objection cites words spoken by the elder Ānanda concerning
-Vāgīśa: “When recognitions are inverted, your Consciousness burns;
-therefore avoid the attractive sign bound up with attachment.”
-Some others conclude that all eight recognition- and
-Consciousness-inversions remain in a trainee. The response says these
-too are abandoned through knowing the noble truths as they
-really are; the quoted instruction names a means, so it need
-not contradict the sūtra.
+The sūtra also says, “When a learned noble disciple knows as it really is
+that this is the Noble Truth of suffering … at that moment the inversion of
+Reflection, of Consciousness and of view that takes the impermanent as
+permanent is abandoned,” and so on. Thus only Reflection and Consciousness
+arising from the view count as inversions. Other errors last only for the
+moment, like the illusion of a circle made by a whirling firebrand or the
+illusion produced by a painted yakṣa.
+
+What then of the elder Ānanda's words to Vāgīśa? “When your reflections are
+inverted, your Consciousness burns. Therefore avoid the attractive sign
+bound up with attachment.”
+
+Others conclude that all eight inversions of Reflection and Consciousness
+remain unabandoned in a trainee. These too are abandoned through fully
+knowing the Noble Truths as they really are. Such knowledge is
+indispensable. Since the sūtra names the means of abandonment, there is no
+contradiction.
 
 ## 4. Argument and Voices
 
@@ -193,15 +201,14 @@ answer for every use of the word “inversion.”
 
 `Citta`, `saṃjñā`, and `dṛṣṭi` are not synonyms. The issue is how
 the technical name `viparyāsa` extends from a decisive view to
-associated recognition and citta. The cited common speech is
+the Reflection and Consciousness conjoined with it. The cited common speech is
 evidence for naming, not proof that these three have the same
 function. Nor does the survival of sensual attachment by itself
 settle which technical inversions remain.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Saṃjñā` is rendered “recognition” as an
-approximate technical gloss. `Citta` is rendered Consciousness,
+**Translation decisions.** `Saṃjñā` is Reflection, as in 1.14. `Citta` is rendered Consciousness,
 distinct from Mind. `Tadvaśāt` marks derivative
 designation under the view's power. `Srota āpanna` means a
 stream-enterer in this passage, and `śaikṣa` a trainee; neither

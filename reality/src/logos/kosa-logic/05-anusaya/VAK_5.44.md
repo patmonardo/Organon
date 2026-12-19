@@ -1,4 +1,4 @@
-# VAK_5.44
+# VAK_5.44 — Three Obstacles to Going toward Liberation
 
 ## 1. Sanskrit (Devanāgarī)
 

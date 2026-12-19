@@ -1,4 +1,4 @@
-# VAK_5.39
+# VAK_5.39 — Why They Are Called Anuśayas
 
 ## 1. Sanskrit (Devanāgarī)
 

@@ -1,4 +1,4 @@
-# VAK_5.63
+# VAK_5.63 — One Exhaustion, Repeated Disconnection
 
 ## 1. Sanskrit (Devanāgarī)
 

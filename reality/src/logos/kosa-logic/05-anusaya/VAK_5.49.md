@@ -1,4 +1,4 @@
-# VAK_5.49
+# VAK_5.49 — Completing the Ten, Opening the Six Stains
 
 ## 1. Sanskrit (Devanāgarī)
 

@@ -5,9 +5,9 @@
 > dṛṣṭayaḥ pañca satkāya-mithyā-antagraha-dṛṣṭayaḥ |
 > dṛṣṭi-śīlavrata-parāmarśāv iti punar daśa || 5.03 ||
 
-> The views are five: satkāya-view, false view, extreme-grasping view,
-> adherence to views, and adherence to discipline and observance. With the
-> single view among the six anuśayas counted as five, they are in turn ten.
+> The five views are satkāya-view, false view, extreme-grasping view,
+> overvaluation of views and overvaluation of discipline and observance.
+> Counting view among the six in this way gives ten anuśayas.
 
 ## 2. Continuous Sanskrit
 
@@ -44,23 +44,24 @@ silently inserted. The Sanskrit above retains both rough readings.
 
 ## 3. Continuous Translation
 
-Again, these six anuśayas are made into ten in the Abhidharma. How?
-“The views are five: satkāya-view, false view, extreme-grasping view,
-adherence to views, and adherence to discipline and observance. Thus,
-again, ten.” By making the view among the six anuśayas fivefold, they
-become ten. Five have the nature of view: satkāya-view,
-extreme-grasping view, false view, adherence to views, and adherence
-to discipline and observance. The remaining five are attachment,
-resistance, conceit, ignorance, and doubt [the witness reads `yathā
-dṛṣṭisvabhāvāḥ`, which would wrongly assign them the nature of view].
+Again, the Abhidharma makes these six anuśayas ten. How?
 
-These ten anuśayas, again, are made ninety-eight in the Abhidharma:
-thirty-six belonging to the Desire Realm, thirty-one to the
-Form Realm, and thirty-one to the Formless Realm. How? In summary,
-the anuśayas of the three domains are to be abandoned either through
-seeing or through cultivation. Among those belonging to the
-Desire Realm, thirty-two are to be abandoned through seeing. Which
-are they? The next verse states them.
+“The views are five. Satkāya-view, false view, extreme-grasping view,
+overvaluation of views and overvaluation of discipline and observance. Thus,
+in turn, ten.”
+
+By dividing view among the six anuśayas into five, we obtain ten. Five have
+the nature of view, namely satkāya-view, extreme-grasping view, false view,
+overvaluation of views and overvaluation of discipline and observance. [The
+other five] are attachment, hostility, conceit, ignorance and doubt.
+
+Again, the Abhidharma makes these ten anuśayas ninety-eight. Thirty-six
+belong to the Desire Realm, thirty-one to the Form Realm and thirty-one to
+the Formless Realm. How?
+
+In brief, the anuśayas of the three realms are to be abandoned through
+Seeing or through Cultivation. Of those belonging to the Desire Realm,
+thirty-two are to be abandoned through Seeing. Which thirty-two? He says—
 
 ## 4. Argument and Doctrinal Determination
 
@@ -86,8 +87,8 @@ mere opinions detached from their domain and path relations.
 **Translation decisions.** The five view names remain technical
 compounds because this unit counts them but does not define them.
 The uncertain `yathā` sentence is rendered by its evident
-classificatory contrast; its contrary transmitted wording is flagged
-in the continuous translation. `Abhidharme` locates the tenfold and
+classificatory contrast; brackets mark the supplied words. The
+Sanskrit note records the transmitted wording. `Abhidharme` locates the tenfold and
 ninety-eightfold schemes in the source's doctrinal
 classification, not in a project taxonomy.
 

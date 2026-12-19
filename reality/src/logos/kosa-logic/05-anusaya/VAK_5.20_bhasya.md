@@ -5,9 +5,10 @@
 > kāme 'kuśala-mūlāni rāga-pratigha-mūḍhayaḥ |
 > trīṇy avyākṛta-mūlāni tṛṣṇāvidyā matiś ca sā || 5.20 ||
 
-> In the Desire Realm, attachment, hostility, and delusion are roots of the
-> unwholesome; the three roots of the ethically indeterminate are craving,
-> ignorance, and discriminative comprehension in its indeterminate form.
+> In the Desire Realm, attachment, hostility and delusion are roots of the
+> unwholesome. The three roots of the ethically indeterminate are craving,
+> ignorance and discriminative comprehension, each in its ethically
+> indeterminate form.
 
 The third pāda follows the indeterminate-root formula at [291|11];
 the kārikā-only witness instead repeats the unwholesome-root formula.
@@ -57,25 +58,26 @@ also separates the unwholesome and indeterminate root triads.
 
 ## 3. Continuous Translation
 
-How many are roots of the unwholesome, and how many are not?
-“In the Desire Realm, attachment, hostility, and delusion are
-roots of the unwholesome.” In the Desire Realm, all attachment,
-all hostility, and all delusion are included, except the delusion
-associated with self-view and extreme-view, respectively.
+How many are roots of the unwholesome and how many are not?
 
-“Three are roots of the unwholesome.” Greed is a root of the
-unwholesome; hatred and delusion are roots of the unwholesome.
-Only what is itself unwholesome and is a root of the unwholesome
-is accepted as an unwholesome root. Thus the remaining anuśayas
-are established as not being roots of the unwholesome.
+“In the Desire Realm, attachment, hostility and delusion are roots of the
+unwholesome.” In the Desire Realm this includes all attachment, all
+hostility and all delusion except the delusion conjoined with satkāya-view
+or extreme-grasping view.
 
-How many are roots of the indeterminate, and how many are not?
-There are three roots of the indeterminate. Which three?
-“Craving, ignorance, and that cognition.” The word “that”
-indicates indeterminate status. Any craving, ignorance, or
-discriminative cognition that is indeterminate, even if born
-of maturation, is an indeterminate root, according to the
-Kāśmīra teachers.
+“Three are roots of the unwholesome.” Greed, hatred and delusion are each a
+root of the unwholesome. We recognize as an unwholesome root only what is
+itself unwholesome and serves as a root of the unwholesome. The remaining
+anuśayas are therefore excluded.
+
+How many are roots of the ethically indeterminate and how many are not?
+
+“Three are roots of the indeterminate.” Which three?
+
+“Craving, ignorance and that understanding.” The word “that” indicates
+ethical indeterminacy. According to the Kāśmīra teachers, every instance of
+craving, ignorance or Prajñā that is ethically indeterminate, even one born
+of maturation, is a root of the ethically indeterminate.
 
 ## 4. Argument and Doctrinal Determination
 

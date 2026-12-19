@@ -1,4 +1,4 @@
-# VAK_5.38
+# VAK_5.38 — Four Appropriations and Ignorance
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -38,51 +38,68 @@ and observance.
 appropriating. Here it names a functional classification of afflictions, not a
 new set of underlying dharmas.
 
+```text
+# tokens: yathā-uktāḥ eva sa-avidyāḥ dvidhā dṛṣṭi-vivecanāt upādānāni avidyā tu grāhikā na iti miśritā
+```
+
 ## 4. Grammar
 
-**Formation of the four appropriations**
+Supply *yogāḥ*, the yokes of [5.37](VAK_5.37.md#4-grammar), with the
+masculine plural *yathoktāḥ*. Read *sāvidyāḥ* as *sa-avidyāḥ*, “with
+ignorance.” The prose tells us where to include it. The neuter plural
+*upādānāni* names what the groups become.
 
-```text
-yathoktāḥ eva [yogāḥ]
-    sa-avidyāḥ
-    dvidhā dṛṣṭi-vivecanāt
-        upādānāni [bhavanti]
+What is divided in two? Attach *dvidhā* to *dṛṣṭivivecanāt*. The division is
+within the yoke of views. Read the ablative as the reason why there are
+still four appropriations once ignorance loses its separate place.
+
+Then *avidyā tu* starts a fresh clause. Now ignorance itself is the feminine
+singular subject. Read *na* back with *grāhikā*. The thought enclosed by
+*iti* is “ignorance does not grasp.” *Miśritā* gives the consequence, “it is
+mixed in.”
+
+```nltk-fcfg
+% start S
+# tokens: yathā-uktāḥ eva sa-avidyāḥ dvidhā dṛṣṭi-vivecanāt upādānāni avidyā tu grāhikā na iti miśritā
+S[SEM=<(?a & ?b)>] -> DIVISION[REF=?i,SEM=?a] EXPLANATION[REF=?i,SEM=?b]
+DIVISION[REF=?i,SEM=<(Recast(?y,?r) & Includes(?r,?i) & Split(?v,?t))>] -> STATED[CASE=nom,NUM=?n,GEN=?g,SEM=?y] EXACT WITH[CASE=nom,NUM=?n,GEN=?g,SEM=?i] TWO[SEM=?t] SPLIT[CASE=abl,SEM=?v] RESULT[CASE=nom,NUM=?n,GEN=n,SEM=?r]
+EXPLANATION[REF=?i,SEM=<(-Grasper(?i) & Mixed(?i))>] -> SUBJECT[CASE=nom,NUM=?n,GEN=?g,SEM=?i] BUT GRASPER[CASE=nom,NUM=?n,GEN=?g] NEG REASON MIXED[CASE=nom,NUM=?n,GEN=?g]
+STATED[CASE=nom,NUM=pl,GEN=m,SEM=<yokes>] -> 'yathā-uktāḥ'
+EXACT -> 'eva'
+WITH[CASE=nom,NUM=pl,GEN=m,SEM=<ignorance>] -> 'sa-avidyāḥ'
+TWO[SEM=<two>] -> 'dvidhā'
+SPLIT[CASE=abl,NUM=sg,SEM=<views>] -> 'dṛṣṭi-vivecanāt'
+RESULT[CASE=nom,NUM=pl,GEN=n,SEM=<appropriations>] -> 'upādānāni'
+SUBJECT[CASE=nom,NUM=sg,GEN=f,SEM=<ignorance>] -> 'avidyā'
+BUT -> 'tu'
+GRASPER[CASE=nom,NUM=sg,GEN=f] -> 'grāhikā'
+NEG -> 'na'
+REASON -> 'iti'
+MIXED[CASE=nom,NUM=sg,GEN=f] -> 'miśritā'
 ```
 
-The Bhāṣya identifies the elided referent of `yathoktāḥ` as the previously
-stated yokes. `Sa-avidyāḥ` qualifies them as recombined with ignorance.
-`Dṛṣṭi-vivecanāt` states the ground for a further division: six discipline-
-and-observance views are extracted from the thirty-six-member view-yoke,
-leaving thirty views in appropriation through views.
-
-**Why ignorance is mixed**
-
-```text
-avidyā tu
-    grāhikā na iti
-        miśritā
+```nltk-dep
+'upādānāni' -> 'yathā-uktāḥ' | 'dṛṣṭi-vivecanāt' | 'miśritā'
+'yathā-uktāḥ' -> 'eva' | 'sa-avidyāḥ'
+'dṛṣṭi-vivecanāt' -> 'dvidhā'
+'miśritā' -> 'avidyā'
+'avidyā' -> 'tu' | 'grāhikā'
+'grāhikā' -> 'na' | 'iti'
 ```
-
-The feminine forms agree with `avidyā`. `Iti` marks the stated reason:
-ignorance is mixed among the other appropriations because it is not itself a
-grasping power. The Bhāṣya sharpens the reason with two predicates:
-`asaṃprakhyāna-lakṣaṇa`, characterized by non-discernment, and `apaṭu`, not
-sharp.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Precisely those [yokes] previously stated, together with ignorance, are the
-> appropriations, [the view-group becoming] twofold through separation of the
-> views. Ignorance, however, is mixed [among them] because it is not a
-> grasper.
+> Those very [yokes] just stated, together with ignorance, are the
+> appropriations through the division of views in two. Ignorance, however, is
+> mixed in because it is no grasper.
 
 ### Bhāṣya-informed study translation
 
-> The yokes just described, with ignorance included, become four
-> appropriations when the views are divided into two. Ignorance is mixed into
-> them rather than counted separately, because it does not itself grasp.
+> The yokes become four appropriations when ignorance is included with desire
+> and existence and the views are divided in two. Ignorance is mixed in
+> because it cannot grasp existence on its own.
 
 ## 6. Philosophical Translation
 
@@ -160,55 +177,83 @@ dṛṣṭyupādāna           30
 
 ## 8. Logical Determination
 
-The fourfold reclassification can be stated as:
+Follow ignorance first. Put the five Desire cases back with the 29 of the
+desire yoke. Put the ten higher cases with the 28 of the existence yoke. The
+second group now bears a new name, appropriation of a doctrine of self. What
+made ignorance a separate influx in 5.36? It was the root. What would make
+it a separate appropriation? It would have to grasp existence on its own.
 
-```text
-Kāmayoga + DesireDomainAvidyā
-    → Kāmopādāna
+Now follow the views. Which six are singled out? Look back to
+[5.04](VAK_5.04.md#8-logical-determination). Overvaluation of discipline and
+observance occurs in two classes, Seeing suffering and Seeing the Path, in
+each of three realms. That leaves thirty other views.
 
-Bhavayoga + HigherDomainAvidyā
-    → Ātmavādopādāna
+Why separate these six? Someone fasts in the expectation of heaven. Someone
+else renounces pleasing things in the expectation of purity. What unites the
+cases is the judgment that this particular practice secures the end.
 
-Dṛṣṭiyoga − ŚīlavrataViews
-    → Dṛṣṭyupādāna
+The closing sūtra citation changes the question again. It asks what actually
+takes possession of Consciousness. Keep the account of desire and attachment
+in that passage distinct from the enumeration of factors.
 
-ŚīlavrataViews
-    → Śīlavratopādāna
+```nltk-sem
+division : (Recast(yokes,appropriations) & Includes(appropriations,ignorance) & Split(views,two))
+explanation : (-Grasper(ignorance) & Mixed(ignorance))
 ```
 
-Ignorance changes structural position when the governing relation changes:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Recast(yokes,appropriations) & Includes(appropriations,ignorance) & Split(views,two) & -Grasper(ignorance) & Mixed(ignorance))
 
-```text
-Under Roothood:
-    Avidyā → SeparateInflux, SeparateFlood, SeparateYoke
+# THEORY root
+# EXPECT root T
+Root(ignorance) & -Grasper(ignorance) & Mixed(ignorance)
 
-Under GraspingPower:
-    Avidyā → MixedIntoAppropriations
+# THEORY redistribution
+# EXPECT redistribution T
+Goes(desire_ignorance,desire) & Goes(higher_ignorance,self_doctrine)
+
+# THEORY single
+# EXPECT single F
+exists x.(Goes(desire_ignorance,x) & Goes(higher_ignorance,x))
+
+# THEORY division
+# EXPECT division T
+Goes(remaining_views,views) & Goes(observance,discipline)
+
+# THEORY four
+# EXPECT four T
+all x.(Heading(x) <-> exists y.Goes(y,x))
+
+# THEORY fifth
+# EXPECT fifth F
+Heading(ignorance) & Includes(appropriations,ignorance)
 ```
 
-The locally attested distinction is:
-
-```text
-RootOfAfflictions(Avidyā)
-    ⇏ IndependentGrasper(Avidyā)
-
-NonDiscerning(Avidyā)
-AND NotSharp(Avidyā)
-    → NOT IndependentGrasper(Avidyā)
+```nltk-valuation
+appropriations => appropriations
+desire => desire
+desire_ignorance => desire_ignorance
+discipline => discipline
+higher_ignorance => higher_ignorance
+ignorance => ignorance
+observance => observance
+remaining_views => remaining_views
+self_doctrine => self_doctrine
+two => two
+views => views
+yokes => yokes
+Recast => {(yokes,appropriations)}
+Includes => {(appropriations,ignorance)}
+Split => {(views,two)}
+Grasper => {attachment}
+Mixed => {ignorance}
+Root => {ignorance}
+Goes => {(desire_yoke,desire), (desire_ignorance,desire), (existence_yoke,self_doctrine), (higher_ignorance,self_doctrine), (remaining_views,views), (observance,discipline)}
+Heading => {desire, self_doctrine, views, discipline}
+Size => {(desire,count_34), (self_doctrine,count_38), (views,count_30), (discipline,count_6)}
 ```
-
-The separation of discipline-and-observance adds a practical criterion:
-
-```text
-ŚīlavrataView(x)
-AND MistakesObservanceForPath(x)
-    → OpposesPath(x)
-    → ClassifyAs(Śīlavratopādāna)
-```
-
-The first rules restate the source counts and reasons. The last rule is an
-Organon abstraction from the Bhāṣya's householder and renunciant examples;
-it does not claim that every observance is an afflictive view.
 
 ## 9. Interpretive Note
 

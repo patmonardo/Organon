@@ -5,9 +5,9 @@
 > yathoktā eva sāvidyā dvidhā dṛṣṭivivecanāt |
 > upādānāni avidyā tu grāhikā neti miśritā || 5.38 ||
 
-> The yokes just described, with ignorance included, become four
-> appropriations when the views are divided into two. Ignorance is mixed into
-> them rather than counted separately, because it does not itself grasp.
+> The yokes become four appropriations when ignorance is included with desire
+> and existence and the views are divided in two. Ignorance is mixed in
+> because it cannot grasp existence on its own.
 
 ## 2. Continuous Sanskrit
 
@@ -45,42 +45,50 @@ textual review. The official Kārikā witness prints `sāvidyā`.
 
 ## 3. Continuous Translation
 
-The previously stated yokes, with ignorance included, become
-appropriations when the views are divided in two. The desire
-yoke together with ignorance is desire appropriation, comprising
-thirty-four factors: twenty instances of attachment, hostility,
-conceit, and ignorance; four of doubt; and ten envelopments.
-The existence yoke together with ignorance is self-doctrine
-appropriation, comprising thirty-eight: thirty instances of
-attachment, conceit, and ignorance, and eight of doubt. After
-discipline and observance is extracted from the view yoke,
-view appropriation has thirty factors. Discipline-and-observance
-appropriation has six factors, extracted from the action-views
-(`karmadṛṣṭibhyo`, a reading requiring textual review). It is
-separated because it opposes the Path and deceives both groups:
-householders are misled by fasting and similar acts under the
-notion that they are a path to heaven; renunciants, by expecting
-purification from avoiding desired objects.
+“The very yokes just stated, with ignorance included, become the
+appropriations by dividing views in two.”
 
-Why is ignorance mixed into the appropriations rather than
-named separately? Appropriations grasp existence. Ignorance
-does not grasp, so it is mixed with the others. Characterized
-by non-discernment and lacking sharpness, ignorance, it is
-said, does not function as a grasper.
+The yoke of desire together with ignorance constitutes appropriation of
+desire. It has thirty-four factors. Attachment, hostility, conceit and
+ignorance account for twenty, doubt for four and the enveloping afflictions
+for ten.
 
-But in a sūtra the Blessed One says, “What is the desire yoke?
-At length, as far as: whatever attachment to desires, desire
-for them, affection for them, love for them, wish for them,
-infatuation with them, greed for them, covetous pursuit of
-them, delight in them, `kāmaniyantiḥ` [uncertain], and fixation
-on them occurs in a person, it remains having fully occupied
-that other Consciousness [the referent of `tadanyacittam` is
-uncertain]. This is called the desire yoke”; and likewise, up
-to the existence yoke. Desire-attachment is also called appropriation in other
-sūtras. Thus desire appropriation too is understood as
-desire-attachment toward desires and the like. It has been
-stated that the very anuśayas are called āsravas, floods,
-yokes, and appropriations in the sūtras.
+The yoke of existence together with ignorance constitutes appropriation of a
+doctrine of self. It has thirty-eight factors. Attachment, conceit and
+ignorance account for thirty, doubt for eight.
+
+Take the views concerning discipline and observance out of the yoke of
+views. The remaining thirty factors constitute appropriation of views. The
+six taken out constitute appropriation of discipline and observance.
+
+[Why single these out from the views?] Because they oppose the Path and
+mislead both groups. Householders are misled when they take fasting and
+similar practices to be the way to heaven. Those who have gone forth are
+also misled when they expect to attain purity by avoiding pleasing
+Conditions.
+
+Why include ignorance with the others instead of giving it a separate
+appropriation? Appropriations are so called because they grasp existence.
+
+“Ignorance, however, is mixed in because it does not grasp.”
+
+Ignorance has non-discernment as its characteristic. It lacks sharpness and
+so does not grasp. That, we are told, is why it is mixed in.
+
+But the Blessed One says in a sūtra, “What is the yoke of desire?” The
+account continues at length down to the following. “Whatever attachment one
+has to sensual pleasures, whatever desire, affection, love, longing,
+infatuation, greed, covetousness, delight, [*kāmaniyantiḥ*] or fixation upon
+them, all this takes possession of Consciousness and holds it. This is
+called the yoke of desire.” And so on down to the yoke of existence.
+
+Other sūtras call desire and attachment (*chandarāga*) appropriation. We
+understand from this that appropriation of desire and the other
+appropriations consist in desire and attachment directed toward sensual
+pleasures and so on.
+
+We have now explained how the sūtras call these very anuśayas influxes,
+floods, yokes and appropriations.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -125,12 +133,19 @@ the later textual review.
 local explanation, while `asaṃprakhyāna` is non-discernment;
 the passage does not deny all causal effect to ignorance.
 `Śīlavrata` here names a view about discipline and observance
-as a means to the promised end. The working witness reads
-`karmadṛṣṭibhyo`, rendered provisionally “from the action-views”;
-the preceding extraction from the view yoke is clear. The
-sūtra excerpt's `vistareṇa yāvat` and `evaṃ yāvat` remain
-visible as ellipses; `kāmaniyantiḥ` and `tadanyacittam` need
-textual review before a more determinate English rendering.
+as a means to the promised end.
+
+The working witness reads *karmadṛṣṭibhyo*. The preceding sentence takes the
+six out of the yoke of views. [Xuanzang’s
+parallel](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=165)
+then asks why these six have their own heading. The brackets give that
+question provisionally. The reading does not warrant introducing a further
+class of “action-views.”
+
+In the quotation, *vistareṇa yāvat* and *evaṃ yāvat* mark omissions. The
+parallel supports the sense of overwhelming Consciousness. The division of
+*tadanyacittam* remains uncertain, as does the precise force of
+*kāmaniyantiḥ*. The latter is left in Sanskrit.
 
 **Organon reconstruction.** One afflictive inventory is
 repartitioned by the relation of grasping. The root status of

@@ -1,4 +1,4 @@
-# VAK_5.33
+# VAK_5.33 — From Self-View to Attachment and Hostility
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -25,8 +25,8 @@ arising or manifestation.
 | `tataḥ` | ablatival adverb | from that, thereafter |
 | `anta-grahaṇam` | nominative singular neuter | grasping an extreme |
 | `tasmāt` | ablative singular pronoun | from that |
-| `śīla-āmarśaḥ` | nominative singular masculine, abbreviated expression | attachment to discipline and observance |
-| `dṛśaḥ` | compressed form involving `dṛś` or `dṛṣṭi` | of or with respect to view; resolved by the Bhāṣya as view-attachment |
+| `śīla-āmarśaḥ` | nominative singular masculine, abbreviated expression | overvaluation of discipline and observance |
+| `dṛśaḥ` | genitive singular of `dṛś` with `āmarśa` understood | of view, hence overvaluation of views |
 | `rāgaḥ` | nominative singular masculine | attachment |
 | `sva-dṛṣṭau` | locative singular feminine | with respect to one's own view |
 | `mānaḥ` | nominative singular masculine | conceit or self-elevation |
@@ -35,56 +35,72 @@ arising or manifestation.
 | `iti anukramaḥ` | closing nominal statement | such is the sequence |
 
 The Bhāṣya explicitly carries `āmarśa` forward in the compressed `tato dṛśaḥ`,
-yielding `dṛṣṭiparāmarśa`, attachment to or overvaluation of views.
+yielding `dṛṣṭiparāmarśa`, overvaluation of views.
+
+```text
+# tokens: tataḥ anta-grahaṇam tasmāt śīla-āmarśaḥ tataḥ dṛśaḥ rāgaḥ sva-dṛṣṭau mānaḥ ca dveṣaḥ anyatra iti anukramaḥ
+```
 
 ## 4. Grammar
 
-**Continuation from self-view**
+Read the opening *tataḥ* across the verse boundary. Its antecedent is the
+Satkāya-view that ended [5.32](VAK_5.32.md#4-grammar). *Tasmāt* then takes
+up the neuter *antagrahaṇam*, grasping an extreme.
 
-```text
-tataḥ [satkāyadṛṣṭeḥ] anta-grahaṇam
-tasmāt [anta-grahaṇāt] śīla-āmarśaḥ
-tataḥ [śīla-vrata-parāmarśāt] dṛṣṭi-parāmarśaḥ
+At *tato dṛśaḥ* the Bhāṣya gives a precise instruction, *āmarśa iti
+vartate*. Carry *āmarśa* forward from *śīlāmarśaḥ*. Now *dṛśaḥ* is a
+genitive. What is overvalued this time? The view.
+
+The locative *svadṛṣṭau* belongs to both *rāgaḥ* and *mānaḥ*, joined by
+*ca*. *Anyatra* shifts the reference of hostility elsewhere. *Iti* closes
+the account that began with delusion in the preceding verse.
+
+```nltk-fcfg
+% start S
+# tokens: tataḥ anta-grahaṇam tasmāt śīla-āmarśaḥ tataḥ dṛśaḥ rāgaḥ sva-dṛṣṭau mānaḥ ca dveṣaḥ anyatra iti anukramaḥ
+S[SEM=<(?a & ?b & ?c)>] -> VIEWS[SEM=?a] PAIR[SEM=?b] TURN[SEM=?c] END ORDER[CASE=nom,NUM=sg]
+VIEWS[SEM=<(Next(satkaya,?x) & Next(?x,?o) & Next(?o,?v))>] -> THEN EXTREME[CASE=nom,SEM=?x] FROM[CASE=abl] OBSERVANCE[CASE=nom,SEM=?o] THEN VIEW[CASE=gen,SEM=?v]
+PAIR[SEM=<(Directed(?a,?x) & Directed(?m,?x))>] -> ATTACHMENT[CASE=nom,SEM=?a] OWN[CASE=loc,SEM=?x] CONCEIT[CASE=nom,SEM=?m] AND
+TURN[SEM=<Directed(?h,?y)>] -> HOSTILITY[CASE=nom,SEM=?h] ELSE[SEM=?y]
+THEN -> 'tataḥ'
+EXTREME[CASE=nom,GEN=n,SEM=<extreme>] -> 'anta-grahaṇam'
+FROM[CASE=abl,NUM=sg] -> 'tasmāt'
+OBSERVANCE[CASE=nom,SEM=<observance>] -> 'śīla-āmarśaḥ'
+VIEW[CASE=gen,NUM=sg,SEM=<overviews>] -> 'dṛśaḥ'
+ATTACHMENT[CASE=nom,SEM=<attachment>] -> 'rāgaḥ'
+OWN[CASE=loc,NUM=sg,SEM=<own>] -> 'sva-dṛṣṭau'
+CONCEIT[CASE=nom,SEM=<conceit>] -> 'mānaḥ'
+AND -> 'ca'
+HOSTILITY[CASE=nom,SEM=<hostility>] -> 'dveṣaḥ'
+ELSE[SEM=<elsewhere>] -> 'anyatra'
+END -> 'iti'
+ORDER[CASE=nom,NUM=sg] -> 'anukramaḥ'
 ```
 
-The repeated ablatival expressions mark derivational transitions. Their
-antecedents and the fuller technical terms are supplied by the Bhāṣya.
-
-**Affective determinations of view**
-
-```text
-sva-dṛṣṭau rāgaḥ mānaḥ ca
-anyatra dveṣaḥ
+```nltk-dep
+'anta-grahaṇam' -> 'tataḥ' | 'śīla-āmarśaḥ'
+'anukramaḥ' -> 'anta-grahaṇam' | 'iti'
+'śīla-āmarśaḥ' -> 'tasmāt' | 'dṛśaḥ'
+'dṛśaḥ' -> 'tataḥ' | 'rāgaḥ'
+'rāgaḥ' -> 'sva-dṛṣṭau' | 'mānaḥ' | 'dveṣaḥ'
+'mānaḥ' -> 'ca'
+'dveṣaḥ' -> 'anyatra'
 ```
-
-Attachment and conceit take one's own view as their field. Hostility arises
-“elsewhere,” which the main Bhāṣya explanation construes as an opposed other
-view.
-
-**Closure**
-
-```text
-iti anukramaḥ
-```
-
-This names the preceding relations as an ordered sequence. The Bhāṣya sharpens
-it to the `pravṛttikrama` of the ten kleśas.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> From that comes grasping an extreme; from that, attachment to discipline and
-> observance; from that, attachment to views. Then attachment and conceit arise
-> regarding one's own view, and hostility elsewhere—such is the sequence.
+> From that, grasping an extreme. From that, overvaluation of discipline. Then
+> [overvaluation] of view. Attachment and conceit with regard to one's own
+> view, hostility elsewhere. Such is the sequence.
 
 ### Bhāṣya-informed study translation
 
-> From self-view arises grasping the self as permanent or annihilated; from
-> that, attachment to discipline and observance as a means of purity; from
-> that, attachment to the view held supreme. Attachment and conceit arise
-> toward one's own view, and hostility toward an opposed view: such is the
-> order of arising.
+> From Satkāya-view comes grasping an extreme. From that comes overvaluation
+> of discipline and observance, then overvaluation of views. One clings to
+> one's own view and takes pride in it. Hostility turns elsewhere. Such is the
+> order in which the ten afflictions arise.
 
 ## 6. Philosophical Translation
 
@@ -141,54 +157,77 @@ must mechanically instantiate every stage.
 
 ## 8. Logical Determination
 
-VAK 5.32–5.33 form one mediated series:
+Once I take the Bases as self, what becomes of this self? I can claim it
+lasts forever or that it ends absolutely. The crucial step is to expect
+purification from holding to the extreme I have chosen. What I trust to
+purify me I then judge supreme. These are the two overvaluations.
 
-```text
-avidyā / moha
-    → vicikitsā
-        → mithyāniścaya / mithyādṛṣṭi
-            → satkāyadṛṣṭi
-                → antagrāhadṛṣṭi
-                    → śīlavrataparāmarśa
-                        → dṛṣṭiparāmarśa
-                            → rāga toward own view
-                            → māna through own view
-                            → dveṣa toward the opposed view
+What has changed when I call it **my** view? I cling to it. I elevate myself
+by it. One view now sustains two different afflictions. The conjunction *ca*
+gives them a common reference. It leaves their timing open.
+
+Where is “elsewhere”? On the first reading I resent another person's
+opposing view. On the second I have changed my mind and resent the view I
+myself once held. The second reading keeps the Support in my own continuum.
+Each explains the tenth affliction. Counting both as additional stages would
+give us eleven.
+
+```nltk-sem
+views : (Next(satkaya,extreme) & Next(extreme,observance) & Next(observance,overviews))
+pair : (Directed(attachment,own) & Directed(conceit,own))
+turn : Directed(hostility,elsewhere)
 ```
 
-The Bhāṣya supplies a reason for each transition:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Next(satkaya,extreme) & Next(extreme,observance) & Next(observance,overviews) & Directed(attachment,own) & Directed(conceit,own) & Directed(hostility,elsewhere))
 
-```text
-FalseSelf
-    → requires an extreme temporal determination
+# THEORY two
+# EXPECT two T
+Directed(attachment,own) & Directed(conceit,own)
 
-AdoptedExtreme
-    → is treated as a means of purification
+# THEORY one_response
+# EXPECT one_response F
+all x.(Directed(x,own) -> (x = attachment))
 
-SupposedMeansOfPurity
-    → is elevated as supreme view
+# THEORY first
+# EXPECT first T
+Target(first,opponent) & -Mine(opponent)
 
-OwnSupremeView
-    → becomes object of attachment
-    → becomes ground of self-elevation
-    → determines its contrary as opposed
+# THEORY other
+# EXPECT other T
+Target(others,discarded) & Mine(discarded) & -HeldNow(discarded)
 
-OpposedView
-    → becomes object of hostility
+# THEORY outsider
+# EXPECT outsider F
+all r.all x.(Target(r,x) -> -Mine(x))
+
+# THEORY two_views
+# EXPECT two_views T
+Next(extreme,observance) & Next(observance,overviews)
 ```
 
-This differentiates four predicates often collapsed into belief:
-
-```text
-Holds(agent, view)
-≠ ClingsTo(agent, view)
-≠ ElevatesSelfThrough(agent, view)
-≠ Hates(agent, opposedView)
+```nltk-valuation
+attachment => attachment
+conceit => conceit
+discarded => discarded
+elsewhere => elsewhere
+extreme => extreme
+first => first
+hostility => hostility
+observance => observance
+opponent => opponent
+others => others
+overviews => overviews
+own => own
+satkaya => satkaya
+Next => {(satkaya,extreme), (extreme,observance), (observance,overviews)}
+Directed => {(attachment,own), (conceit,own), (hostility,elsewhere)}
+Target => {(first,opponent), (others,discarded)}
+Mine => {own, discarded}
+HeldNow => {own}
 ```
-
-Each transition has its own stated ground. The sequence is an order of
-arising (`pravṛttikrama`), and the alternative account of hostility preserves
-a second possible Support for the final relation.
 
 ## 9. Interpretive Note
 

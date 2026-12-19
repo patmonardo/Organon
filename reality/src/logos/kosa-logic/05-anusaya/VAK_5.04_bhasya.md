@@ -5,10 +5,10 @@
 > daśaite sapta saptāṣṭau tri-dvi-dṛṣṭi-vivarjitāḥ |
 > yathākramaṃ prahīyante kāme duḥkhādi-darśanaiḥ || 5.04 ||
 
-> In the Desire Realm, these anuśayas—ten through seeing suffering, seven
-> through seeing origination, seven through seeing cessation, and eight
-> through seeing the Path—are abandoned in order. The two groups of seven
-> lack three views each, and the group of eight lacks two.
+> In the Desire Realm, ten of these anuśayas are abandoned through Seeing
+> suffering, seven through Seeing origination, seven through Seeing cessation
+> and eight through Seeing the Path. Each seven excludes three views and the
+> eight excludes two.
 
 The question `katame ta ity āha` at the end of 5.03 introduces this
 verse. Its own commentary ends after the explanation of thirty-two
@@ -39,21 +39,19 @@ next kārikā's material. The 5.03 study preserves the prose lead-in at
 
 ## 3. Continuous Translation
 
-“In the Desire Realm, these ten, then seven, seven, and eight,
-respectively excluding three and two views, are abandoned through
-seeing suffering and the remaining truths in order.”
+“In the Desire Realm these ten, seven, seven and eight are abandoned in
+order through Seeing suffering and the remaining Truths. The sevens lack
+three views and the eight lacks two.”
 
-All ten anuśayas already named are to be abandoned in the
-Desire Realm through seeing suffering. From these same ten, seven
-are to be abandoned through seeing origination. Seven are to be
-abandoned through seeing cessation, excluding satkāya-view,
-extreme-grasping view, and adherence to discipline and observance.
-Eight are to be abandoned through seeing the path, excluding
-satkāya-view and extreme-grasping view.
+All ten anuśayas just mentioned are to be abandoned in the Desire Realm
+through Seeing suffering. Of these same ten, seven are to be abandoned
+through Seeing origination. Seven are to be abandoned through Seeing
+cessation, excluding satkāya-view, extreme-grasping view and overvaluation
+of discipline and observance. Eight are to be abandoned through Seeing the
+Path, excluding satkāya-view and extreme-grasping view.
 
-Thus these thirty-two anuśayas belonging to the Desire Realm are
-to be abandoned through seeing, because they are abandoned through
-the mere seeing of the truths.
+These thirty-two anuśayas of the Desire Realm are to be abandoned through
+Seeing, for Seeing the Truths alone abandons them.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -62,7 +60,7 @@ counts. The tenfold base is present in full for suffering. For
 origination the source gives seven without naming the omitted three
 in this sentence; its `ebhya eva` keeps the same tenfold base in view.
 For cessation it explicitly omits satkāya-view, extreme-grasping
-view, and adherence to discipline and observance. For the path it
+view, and overvaluation of discipline and observance. For the path it
 omits the first two views. The four counts total thirty-two.
 
 The source's decisive explanation is `satyānāṃ darśanamātreṇa
@@ -81,7 +79,7 @@ verbal root does not erase their opposed roles in this passage.
 
 **Translation decisions.** `Nirodha` is rendered “cessation” in the
 continuous translation, while the technical Sanskrit term remains
-visible here. `Darśanamātra` is rendered “mere seeing” to preserve
+visible here. `Darśanamātra` is rendered “Seeing the Truths alone” to preserve
 the Bhāṣya's explicit account of the removal mode. The exact three
 excluded for origination are not silently supplied from a later
 summary; this local prose gives the count and leaves that list

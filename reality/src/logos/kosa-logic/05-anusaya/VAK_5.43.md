@@ -1,4 +1,4 @@
-# VAK_5.43
+# VAK_5.43 — The Five Lower Fetters and the Named Three
 
 ## 1. Sanskrit (Devanāgarī)
 

@@ -1,4 +1,4 @@
-# VAK_5.05
+# VAK_5.05 — From Thirty-Six to Ninety-Eight
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,7 +22,7 @@ rūpadhātau tathārūpye ity aṣṭānavatir matāḥ || 5.5 ||
 | bhāvanā-heyāḥ | compound adjective; masculine; nominative plural | to be abandoned through cultivation |
 | te | pronoun; masculine; nominative plural (lemma: tad) | those same classes in the completed Desire Realm system |
 | eva | indeclinable | precisely those same |
-| apratighāḥ | privative adjective; masculine; nominative plural | without resistance (*pratigha*) |
+| apratighāḥ | privative adjective; masculine; nominative plural | without hostility (*pratigha*) |
 | punaḥ | indeclinable | again, in turn |
 | rūpa-dhātau | compound noun; masculine; locative singular | in the Form realm |
 | tathā | indeclinable | likewise |
@@ -42,59 +42,64 @@ named at the beginning of the verse.
 `A-pratigha` is privative: the higher-realm systems repeat the prior
 classification with the five modes of `pratigha` removed.
 
+```text
+# tokens: catvāraḥ bhāvanā-heyāḥ te eva apratighāḥ punaḥ rūpa-dhātau tathā ārūpye iti aṣṭā-navatiḥ matāḥ
+```
+
 ## 4. Grammar
 
-**Cultivation remainder in the Desire Realm**
+Pause after *catvāraḥ bhāvanā-heyāḥ*. The four complete the Desire Realm
+count. How far back does *te eva*, “those very ones,” reach? By the time the
+Bhāṣya quotes these words it has counted all thirty-six.
 
-```text
-catvāraḥ bhāvanā-heyāḥ [santi]
+*Apratighāḥ* agrees with *te*. The locatives *rūpa-dhātau* and *ārūpye* name
+the two realms where hostility is excluded. *Tathā* carries the exclusion
+from one to the other. After *iti*, the feminine singular numeral gives the
+total. The masculine plural *matāḥ* agrees with the anuśayas reckoned.
 
-four are to be abandoned through cultivation
+```nltk-fcfg
+% start S
+# tokens: catvāraḥ bhāvanā-heyāḥ te eva apratighāḥ punaḥ rūpa-dhātau tathā ārūpye iti aṣṭā-navatiḥ matāḥ
+S[SEM=<(?c & ?r & ?s)>] -> LAST[SEM=?c] TRANSFER[NUM=?n,SEM=?r] SUM[NUM=?n,SEM=?s]
+LAST[SEM=<Size(?k,?c)>] -> FOUR[CASE=nom,NUM=?n,SEM=?c] REMOVED[CASE=nom,NUM=?n,SEM=?k]
+TRANSFER[NUM=?n,SEM=<(Exclude(?a,?x) & Exclude(?b,?x))>] -> SAME[NUM=?n,CASE=nom] ONLY WITHOUT[NUM=?n,CASE=nom,SEM=?x] AGAIN REALM[CASE=loc,SEM=?a] LIKEWISE REALM[CASE=loc,SEM=?b]
+SUM[NUM=?n,SEM=<Total(anusaya,?t)>] -> END TOTAL[NUM=sg,GEN=f,SEM=?t] HELD[NUM=?n,GEN=m]
+FOUR[CASE=nom,NUM=pl,SEM=<four>] -> 'catvāraḥ'
+REMOVED[CASE=nom,NUM=pl,SEM=<cultivation>] -> 'bhāvanā-heyāḥ'
+SAME[CASE=nom,NUM=pl] -> 'te'
+ONLY -> 'eva'
+WITHOUT[CASE=nom,NUM=pl,SEM=<hostility>] -> 'apratighāḥ'
+AGAIN -> 'punaḥ'
+REALM[CASE=loc,SEM=<form>] -> 'rūpa-dhātau'
+LIKEWISE -> 'tathā'
+REALM[CASE=loc,SEM=<formless>] -> 'ārūpye'
+END -> 'iti'
+TOTAL[NUM=sg,GEN=f,SEM=<ninety_eight>] -> 'aṣṭā-navatiḥ'
+HELD[NUM=pl,GEN=m] -> 'matāḥ'
 ```
 
-The Bhāṣya identifies them as `rāga`, `pratigha`, `māna`, and `avidyā`. They
-are abandoned after the truths have been seen, through `mārgābhyāsa`, repeated
-cultivation of the Path.
-
-**Anaphora across the completed classification**
-
-```text
-te eva apratighāḥ punaḥ rūpadhātau
-
-those same [classes], again without resistance,
-[occur] in the Form realm
+```nltk-dep
+'bhāvanā-heyāḥ' -> 'catvāraḥ'
+'matāḥ' -> 'bhāvanā-heyāḥ' | 'te' | 'iti' | 'aṣṭā-navatiḥ'
+'te' -> 'eva' | 'apratighāḥ'
+'apratighāḥ' -> 'punaḥ' | 'rūpa-dhātau'
+'ārūpye' -> 'tathā'
+'rūpa-dhātau' -> 'ārūpye'
 ```
-
-Although proximity could make `te eva` appear to refer only to the four just
-mentioned, the Bhāṣya first completes the thirty-six Desire Realm cases and
-then explicitly removes their five `pratigha` modes. The referent is therefore
-the complete prior system.
-
-**Parallel realm and concluding total**
-
-```text
-tathā ārūpye
-    likewise in the Formless realm
-
-iti aṣṭānavatiḥ matāḥ
-    thus they are held to be ninety-eight
-```
-
-The Form realm and Formless realm each contain thirty-one cases.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Four are to be abandoned through cultivation. Those same [classes], again
-> without resistance, occur in the Form realm and likewise in the Formless
-> realm. Thus they are held to be ninety-eight.
+> Four are to be abandoned through Cultivation. Those very ones, again,
+> without hostility, in the Form Realm and likewise in the Formless. Thus they
+> are held to be ninety-eight.
 
 ### Bhāṣya-informed study translation
 
-> Four are abandoned through cultivation. Those same anuśayas, without
-> resistance, occur again in the Form realm and likewise in the Formless
-> realm. Thus they are reckoned as ninety-eight.
+> Four are to be abandoned through Cultivation. The same classes of anuśayas,
+> with hostility excluded, occur in the Form Realm and likewise in the
+> Formless Realm. Thus the anuśayas are reckoned as ninety-eight.
 
 ## 6. Philosophical Translation
 
@@ -103,7 +108,7 @@ The Form realm and Formless realm each contain thirty-one cases.
 > the Support it takes and whether it is abandoned by
 > truth-seeing or by subsequent cultivation. The resulting thirty-sixfold
 > system is then transposed into the two higher realms under a determinate
-> constraint: the five modes of resistance do not occur there. Thirty-six,
+> constraint: the five modes of hostility do not occur there. Thirty-six,
 > thirty-one, and thirty-one therefore constitute ninety-eight situated forms
 > of affliction—not ninety-eight unrelated psychological entities, but a
 > generated total of possible systematic positions.
@@ -122,7 +127,7 @@ anuśaya falls outside those seeing-specific cases
 
 **`Bhāvanāheya` — to be abandoned through cultivation**
 
-The four in the Desire Realm are attachment, resistance, conceit, and
+The four in the Desire Realm are attachment, hostility, conceit, and
 ignorance. Their cultivation-mode is not a fifth truth but a distinct manner
 of removal after the truths have been seen.
 
@@ -157,7 +162,7 @@ with Basis (*āśraya*) or Condition (*viṣaya*).
 **`Prakāra` — mode or variety**
 
 Satkāya-view has one removal-mode; several views and doubt have four;
-discipline-and-observance adherence has two; attachment, resistance, conceit,
+overvaluation of discipline and observance has two; attachment, hostility, conceit,
 and ignorance have five each.
 
 **`Ākāra`, `prakāra`, and `dhātubheda`**
@@ -166,65 +171,69 @@ The Bhāṣya's closing formula for the differentiation of the basic six:
 aspect, mode, and distinction of realm. These are generative coordinates,
 not three additional anuśayas.
 
-**`Apratigha` — without resistance**
+**`Apratigha` — without hostility**
 
 The form and formless systems omit all five modes of `pratigha`. This passage
 states and calculates that exclusion but does not yet give a separate
-psychological explanation of why resistance is absent there.
+psychological explanation of why hostility is absent there.
 
 ## 8. Logical Determination
 
-The Desire Realm is generated by removal-mode:
+Someone has seen the Truths. What still calls for practice? The Bhāṣya names
+attachment, hostility, conceit and ignorance. Each also occurs under all
+four Truths in 5.04.
 
-```text
-12 views
- 4 doubts
- 5 attachments
- 5 resistances
- 5 conceits
- 5 instances of ignorance
---
-36 Desire Realm cases
+How many times must we remove hostility? Once from each of the five classes.
+The counts 10, 7, 7, 8 and 4 become 9, 6, 6, 7 and 3 in each higher realm.
+Removing hostility only from the last class would leave thirty-five.
+Removing all five occurrences gives 36 + 31 + 31 = 98.
+
+```nltk-sem
+last : Size(cultivation,four)
+transfer : (Exclude(form,hostility) & Exclude(formless,hostility))
+sum : Total(anusaya,ninety_eight)
 ```
 
-The two higher realms are constrained transformations of that system:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Size(cultivation,four) & Exclude(form,hostility) & Exclude(formless,hostility) & Total(anusaya,ninety_eight))
 
-```text
-Form realm:
-    36 - 5 pratigha modes = 31
+# THEORY four
+# EXPECT four T
+all x.(Practice(x) <-> ((x = attachment) | (x = hostility) | (x = conceit) | (x = ignorance)))
 
-Formless realm:
-    36 - 5 pratigha modes = 31
+# THEORY throughout
+# EXPECT throughout T
+all x.(Class(x) <-> Occurs(hostility,x))
 
-total:
-    36 + 31 + 31 = 98
+# THEORY only_last
+# EXPECT only_last F
+all x.(Occurs(hostility,x) -> (x = cultivation))
+
+# THEORY higher
+# EXPECT higher T
+all x.(Exclude(x,hostility) <-> ((x = form) | (x = formless)))
 ```
 
-The complete derivation is therefore:
-
-```text
-six basic anuśayas
-    ↓ aspect and internal species
-ten basic classes
-    ↓ Support and removal-mode
-thirty-six Desire Realm cases
-    ↓ realm constraint excluding pratigha
-thirty-one Form realm cases
-    + thirty-one Formless realm cases
-    ↓
-ninety-eight determinate positions
+```nltk-valuation
+anusaya => anusaya
+attachment => attachment
+conceit => conceit
+cultivation => cultivation
+form => form
+formless => formless
+four => four
+hostility => hostility
+ignorance => ignorance
+ninety_eight => ninety_eight
+Size => {(cultivation,four)}
+Exclude => {(form,hostility), (formless,hostility)}
+Total => {(anusaya,ninety_eight)}
+Practice => {attachment, hostility, conceit, ignorance}
+Class => {suffering, origin, cessation, path, cultivation}
+Occurs => {(hostility,suffering), (hostility,origin), (hostility,cessation), (hostility,path), (hostility,cultivation)}
 ```
-
-The governing rule is relational:
-
-```text
-what an anuśaya rests upon
-    determines
-which seeing abandons it
-```
-
-The classification of bondage thereby contains a map of its possible
-correction.
 
 ## 9. Interpretive Note
 
@@ -239,7 +248,7 @@ VAK 5.05 completes the movement from root to system:
 ```
 
 This confirms why the chapter feels psychological while remaining an
-Organon. The elementary terms name modes of attachment, resistance, conceit,
+Organon. The elementary terms name modes of attachment, hostility, conceit,
 ignorance, view, and doubt; but none is allowed to remain an isolated inner
 state. Each receives its meaning through a system of relations:
 

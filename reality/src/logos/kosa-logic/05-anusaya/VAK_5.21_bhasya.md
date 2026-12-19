@@ -5,10 +5,10 @@
 > dvaidhordhva-vṛtter nāto 'nyau catvāry eveti bāhyakāḥ |
 > tṛṣṇā-dṛṅ-māna-mohās te dhyāyitṛtvād avidyayā || 5.21 ||
 
-> Doubt and conceit are excluded as further roots for their divided and upward
-> movements; outside authorities instead count four indeterminate roots—craving,
-> view, conceit, and ignorance—because meditators dominated by the first
-> three arise under ignorance.
+> Doubt and conceit are excluded as roots because doubt moves in two
+> directions and conceit moves upward. The other teachers count just four
+> ethically indeterminate roots, craving, view, conceit and ignorance. They
+> distinguish three kinds of meditator under the power of ignorance.
 
 The verse continues 5.20's dispute about roots of the ethically
 indeterminate. `Bāhyakāḥ` marks a rival position in this local debate.
@@ -54,22 +54,23 @@ the Sanskrit forms.
 
 ## 3. Continuous Translation
 
-“The other two are not roots, because of divided and upward
-movement.” Doubt, it is said, cannot be a root because its
-movement is divided: it is unstable. Conceit, characterized
-by elevation, cannot be a root because its movement is upward.
-For roots [the text's qualifying expression is uncertain] are
-observed in the world to be stable and to extend downward.
+“The other two are therefore excluded, owing to divided and upward
+movement.” Doubt, we are told, cannot be a root. It moves in two directions
+and so is unstable. Conceit cannot be a root because its characteristic,
+self-elevation, makes it move upward. In the world we see that roots hold
+firm and grow downward.
 
-“The outside authorities say there are just four.” They hold
-that four factors are roots of the indeterminate: “craving,
-view, conceit, and delusion—those.” The prose says that `sa`
-indicates indeterminate status: indeterminate craving,
-view, conceit, and ignorance. Why do they consider these roots
-of the indeterminate? “Because of the meditators, through
-ignorance.” There are three sorts of meditator, dominated
-respectively by craving, view, and conceit; these arise under
-the power of ignorance.
+“Just four,” say the outside teachers. They admit four roots of the
+ethically indeterminate.
+
+“Those four are craving, view, conceit and delusion.” The pronoun indicates
+that these are ethically indeterminate. They are ethically indeterminate
+craving, view, conceit and ignorance. Why do these teachers recognize them
+as roots of the ethically indeterminate?
+
+“On account of the meditators under the power of ignorance.” There are three
+kinds of meditator. In one craving predominates, in another view, in a third
+conceit. All three come to be such under the power of ignorance.
 
 ## 4. Argument and Doctrinal Determination
 

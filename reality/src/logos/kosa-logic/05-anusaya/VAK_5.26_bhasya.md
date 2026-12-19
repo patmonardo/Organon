@@ -5,10 +5,10 @@
 > te bhāva-lakṣaṇāvasthānyathānyathika-saṃjñitāḥ |
 > tṛtīyaḥ śobhano 'dhvānaḥ kāritreṇa vyavasthitāḥ || 5.26 ||
 
-> Dharmatrāta, Ghoṣaka, Vasumitra, and Buddhadeva are named for difference in
-> mode of being, characteristic, state, and relative position, respectively;
-> Vasumitra's third account is preferable, for the three times are
-> distinguished by operative activity.
+> Dharmatrāta, Ghoṣaka, Vasumitra and Buddhadeva explain the difference by
+> mode of being, characteristic, state and relative position respectively. Of
+> the four, the third is preferable. On his account activity distinguishes the
+> three times.
 
 ## 2. Continuous Sanskrit
 
@@ -111,17 +111,17 @@ with Sāṃkhya because it teaches transformation. The second
 confuses the times by joining every dharma to every temporal
 characteristic. Its analogy fails: desire toward one woman
 may be manifest while desire toward another is merely
-possessed. The fourth also makes all three times occur within
-a single time: within a past sequence one moment is earlier,
-another later, and the middle one present relative to them.
-The same holds within a future sequence.
+possessed.
 
-Therefore the third, change of state, is preferable. On this
-reported account (`kila`), the times are distinguished by
-activity (`kāritra`):
-a dharma is future when it does not perform its activity,
-present while performing it, and past when, having performed
-it, it has ceased.
+The fourth too would give us the three times within a single time. Take
+three moments in the past. The earlier would be past, the later future, and
+the middle one present. The same would follow within the future.
+
+Of all four, then, “the third is preferable,” the one who teaches difference
+of state. On his account, we are told, “the times are distinguished by
+activity.” A dharma is future when it has yet to perform its activity,
+present when it performs it, and past when, having performed it, it has
+ceased.
 
 ## 4. Argument and Doctrinal Determination
 

@@ -5,12 +5,12 @@
 > svakādharatrayordhvaikāmalānāṃ rūpadhātujāḥ |
 > ārūpyajāstridhātvāptatrayānāsravagocarāḥ || 5.30 ||
 
-> The three Form Realm Dharma classes lie in the cognitive range of three
-> corresponding Form Realm Consciousness classes, three lower Desire Realm
-> classes, one higher Formless Realm class to be abandoned through cultivation,
-> and undefiled Consciousness. The corresponding three Formless Realm Dharma
-> classes lie in the range of three Consciousness classes in each of the three
-> domains and Consciousness without influx.
+> In Form each of the same three classes of dharmas serves as Support for
+> eight kinds of Consciousness. Three belong to Form and three to Desire. The
+> seventh belongs to the Formless Realm and is to be abandoned through
+> Cultivation. The eighth is without influx. In the Formless Realm each of
+> the three classes serves as Support for ten kinds of Consciousness, three
+> in each realm and one without influx.
 
 ## 2. Continuous Sanskrit
 
@@ -32,78 +32,65 @@ The complete natural unit is [302|16–23] in
 `Vasubandhu/Sources/kosabhasya.txt`; the first half of 5.31
 begins at [302|24]. The running Sanskrit above retains its
 wording and slash punctuation, with only page labels and the
-Kārikā tag removed. Its `svadādhara-` differs from the
-Kārikā study's and an [independent Kārikā e-text's
-`svakādhara-`](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vasubandhu-abhidharmakoza.htm).
-The prose gives the own/lower/higher distribution. The
-independent Kārikā also has `tridhātvātpatraya` against the
-working `tridhātvāptatraya`; the prose establishes the
-three-by-three count without settling that spelling. The
-running verse's `ārupya-` differs from `ārūpya-` in the
-paired Kārikā and the following prose.
+Kārikā tag removed. Its *svadādhara-* and *ārupya-* differ from
+*svakādhara-* and *ārūpya-* in [Pradhan’s printed
+verse](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=161).
+The separate digital Kārikā has *tridhātvātpatraya-*. Both Pradhan
+and [Gokhale](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=11)
+support *tridhātvāptatraya-*. These are differences between copies and
+editions. Their origin in a Sanskrit manuscript has not been established.
 
 ## 3. Continuous Translation
 
-“The Form Realm Dharmas [of the same three classes] lie in
-the cognitive range of their own three, the lower three, one
-higher, and the undefiled.” The same three kinds of Form
-Realm Dharmas are Supports of eight Consciousness classes:
-the corresponding three of their own domain, the corresponding
-three of the lower domain, one of the higher domain to be
-abandoned through cultivation alone, and one without influx.
+“Those born in Form fall within the range of three of their own realm,
+three of the lower realm, one of the higher and the undefiled.”
 
-“The Formless Realm Dharmas lie in the range of the three
-corresponding classes belonging to the three domains and of
-Consciousness without influx.” The same three kinds of
-Formless Realm Dharmas are Supports of ten Consciousness
-classes: the corresponding three kinds across the three
-domains, and one without influx. Thus the Dharmas of all
-three domains to be abandoned by seeing suffering, seeing
-origination, and cultivation have been stated.
+These same three kinds of dharmas in Form serve as Support for eight kinds
+of Consciousness. Three belong to their own realm, the three just named.
+Three belong to the lower realm, again the same three. One belongs to the
+higher realm, specifically the one to be abandoned through Cultivation. One
+is without influx.
+
+“Those born in the Formless are within the range of three in each of the
+three realms and of Consciousness without influx.”
+
+These same three kinds of dharmas in the Formless serve as Support for ten
+kinds of Consciousness. Take those same three kinds in each of the three
+realms and add the one without influx.
+
+This completes the account, in all three realms, of dharmas to be abandoned
+through Seeing suffering, Seeing origination and Cultivation.
 
 ## 4. Argument and Doctrinal Determination
 
-The three abandonment classes established in 5.29 remain
-fixed while the domain of the Dharma changes. For Form Realm
-Dharmas, the Bhāṣya counts **3 + 3 + 1 + 1 = 8** admissible
-Consciousness classes: three corresponding Form Realm
-classes, three Desire Realm classes below, one Formless Realm
-class above to be abandoned through cultivation, and one
-without influx. The higher-domain member is only one; this
-row does not contain three higher-domain classes.
+The prose repeats *teṣām eva*, “of those very same,” for both the
+own and lower realms. Thus a dharma of Form has two groups of three
+available to it. The third group would have to come from above. Here
+the text changes to the singular and specifies Cultivation. Add
+Consciousness without influx and the count is **3 + 3 + 1 + 1 = 8**.
 
-For Formless Realm Dharmas, the count is **3 + 3 + 3 + 1 = 10**:
-the corresponding three Consciousness classes in each of the
-Desire, Form, and Formless Domains, and one without influx.
-The closing sentence says the three classes in all three
-domains have been covered. The remaining two abandonment
-classes begin in 5.31.
-
-These are Support (`ālambana`) relations. The counts do not
-by themselves say that every admissible Consciousness is
-afflicted or that a specified number of anuśayas lie latent
-in each Dharma. The matrix provides the relation needed for
-that further inference.
+Take a dharma of the Formless Realm instead. There is now room for the
+same three in each realm. With Consciousness without influx the count is
+**3 + 3 + 3 + 1 = 10**. The closing sentence names exactly what has been
+completed. Seeing suffering, Seeing origination and Cultivation have
+been treated in all three realms. Seeing cessation and Seeing the Path
+remain for [5.31](VAK_5.31_bhasya.md#3-continuous-translation).
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** The prose's `svadhātuka`,
-`adharadhātuka`, and `ūrdhvadhātuka` determine the own,
-lower, and higher parts of the first verse half despite its
-`svadā-` reading. `Traidhātukānāṃ triprakārāṇām` distributes
-the same three classes across all three domains in the
-second half. The verse distinguishes `amala` (undefiled)
-from `anāsrava` (without influx); the prose calls the last
-Consciousness class `anāsrava` in both counts. `Gocara` marks
-cognitive range in the verse, while `ālambana` names Support
-in the Bhāṣya.
+**Translation decisions.** The prose supplies *svadhātuka*, *adharadhātuka*
+and *ūrdhvadhātuka* for the first line’s own, lower and higher realms.
+In the second line *traidhātukānāṃ triprakārāṇām* distributes the three
+classes across all three realms. The verse varies its expression between
+*amala*, undefiled, and *anāsrava*, without influx. The prose uses
+*anāsrava* for the last member of both lists.
 
-**Organon reconstruction.** The passage keeps a Dharma's
-domain, a Consciousness's domain, and its abandonment class
-as separate coordinates. One can establish the admissible
-Support relation before assessing anuśaya adherence. This
-is a project-level use of the Kośa matrix; Consciousness
-(`citta`) is not thereby identified with Basis (`āśraya`).
+**Organon reconstruction.** Try exchanging the realms of a Support and a
+Consciousness while retaining Seeing suffering on both sides. Form as
+Support admits Desire Consciousness. Desire as Support admits only
+Cultivation from Form. This [test of reversal](../workbooks/05-anusaya/VAK_5.30-DISTILLATION.md)
+explains why the two sets of sixteen must be kept distinct even when
+they bear identical names.
 
 ## 6. Review Status
 

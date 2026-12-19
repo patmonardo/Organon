@@ -1,4 +1,4 @@
-# VAK_5.15
+# VAK_5.15 — Own-Level Cessation and the Path's Range
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -40,62 +40,57 @@ The compact first pāda requires the Bhāṣya to distribute the six- and
 nine-level predicates. They do not qualify cessation: they distinguish two
 sides of the path and their corresponding afflicted range-relations.
 
+```text
+# tokens: sva-bhūmi-uparamaḥ mārgaḥ ṣaḍ-bhūmi-nava-bhūmikaḥ tad-gocarāṇām viṣayaḥ mārgaḥ hi anyaḥ anya-hetukaḥ
+```
+
 ## 4. Grammar
 
-**Own-level cessation**
+Wait for *viṣayaḥ*, “Condition,” before completing the first line. Read
+*tad-gocarāṇām* twice. For those ranging over cessation, the Condition is
+cessation at their own level. For those ranging over the Path, it is the
+Path of six or nine levels.
 
-```text
-[nirodhaḥ] sva-bhūmi-uparamaḥ
+The first *mārgaḥ* receives the compound adjective *ṣaḍbhūmi-navabhūmikaḥ*.
+The second begins the reason marked by *hi*. Separate *anyo ’nyahetukaḥ*
+into *anyaḥ* and *anya-hetukaḥ*. One path has another as cause.
 
-[cessation] is the cessation of its own level
+```nltk-fcfg
+% start S
+# tokens: sva-bhūmi-uparamaḥ mārgaḥ ṣaḍ-bhūmi-nava-bhūmikaḥ tad-gocarāṇām viṣayaḥ mārgaḥ hi anyaḥ anya-hetukaḥ
+S[SEM=<(?a & ?b)>] -> CONDITIONS[SEM=?a] REASON[SEM=?b]
+CONDITIONS[SEM=<(Extent(cessation,?c) & Extent(?p,?r))>] -> STOP[NUM=sg,SEM=?c] PATH[NUM=?n,SEM=?p] EXTENT[NUM=?n,SEM=?r] THEM[CASE=gen] FIELD[CASE=nom]
+REASON[SEM=<Causes(?b,?a)>] -> PATH[NUM=?n] BECAUSE ONE[NUM=?n,SEM=?a] OTHER[NUM=?n,SEM=?b]
+STOP[NUM=sg,SEM=<own_level>] -> 'sva-bhūmi-uparamaḥ'
+PATH[NUM=sg,SEM=<path>] -> 'mārgaḥ'
+EXTENT[NUM=sg,SEM=<six_or_nine>] -> 'ṣaḍ-bhūmi-nava-bhūmikaḥ'
+THEM[CASE=gen,NUM=pl] -> 'tad-gocarāṇām'
+FIELD[CASE=nom,NUM=sg] -> 'viṣayaḥ'
+BECAUSE -> 'hi'
+ONE[NUM=sg,SEM=<one_path>] -> 'anyaḥ'
+OTHER[NUM=sg,SEM=<another_path>] -> 'anya-hetukaḥ'
 ```
 
-`Nirodha`, carried forward from VAK 5.14, is understood. The compound is not a
-bare statement that something stops “on its own”; `sva-bhūmi` specifies the
-level whose process has ceased.
-
-**Distribution of the path predicates**
-
-```text
-mārgaḥ ṣaḍ-bhūmiḥ [vā] nava-bhūmikaḥ
-tad-gocarāṇāṃ viṣayaḥ
-
-the path belonging to six or nine levels
-is the Condition for those whose range is that
+```nltk-dep
+'viṣayaḥ' -> 'sva-bhūmi-uparamaḥ' | 'mārgaḥ' | 'tad-gocarāṇām' | 'anya-hetukaḥ'
+'mārgaḥ' -> 'ṣaḍ-bhūmi-nava-bhūmikaḥ' | 'anyaḥ'
+'anya-hetukaḥ' -> 'mārgaḥ' | 'hi'
 ```
-
-The Bhāṣya resolves the compressed construction: the six-level
-`dharmajñāna` side is the Condition for Desire Realm path-oriented anuśayas; the
-nine-level `anvayajñāna` side is the Condition for those of the form and formless
-realms.
-
-**Causal rationale**
-
-```text
-mārgaḥ hi anyaḥ anya-hetukaḥ
-
-for one path has another as cause
-```
-
-The distributive force of `anyaḥ ... anya-` expresses causal connection among
-distinct path moments. The Bhāṣya also speaks of mutual causality, while still
-restricting the range according to counteragent function.
-The restriction by `pratipakṣa`, counteragent function, belongs to the
-Bhāṣya's subsequent objections and qualifies the path's possible range.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Cessation is the cessation of its own level. The path, belonging to six
-> levels or nine levels, is the Condition for those whose range is that; for one
-> path has another as cause.
+> Cessation at one's own level and the Path of six or nine levels are the
+> respective Conditions of those ranging over them, for one path has another
+> as cause.
 
 ### Bhāṣya-informed study translation
 
-> Cessation is confined to its own level. Those whose range is the Path have
-> the six-level dharmajñāna Path or the nine-level anvayajñāna Path as their
-> Condition, according to domain, since one path is a cause of another.
+> For anuśayas ranging over cessation the Condition is cessation at their own
+> level. For those ranging over the Path it is the six-level Path of
+> Dharma-Knowing or the nine-level Path of Anvaya-Knowing, for one path has
+> another as cause.
 
 ## 6. Philosophical Translation
 
@@ -134,17 +129,16 @@ Here `bhūmi` indexes the differentiated levels on which affliction,
 counteraction, and cessation are situated. It should not be flattened into a
 mere spatial location.
 
-**`Dharmajñāna-pakṣa` — the dharma-knowledge side of the path**
+**`Dharmajñāna-pakṣa` — the Dharma-Knowing side of the Path**
 
 The Bhāṣya assigns this six-level path to the Support range of Desire Realm
 path-oriented anuśayas. Its fuller determination belongs to the later Path
 and Knowledge chapters.
 
-**`Anvayajñāna-pakṣa` — the subsequent or corresponding-knowledge side**
+**`Anvayajñāna-pakṣa` — the Anvaya-Knowing side of the Path**
 
 The Bhāṣya assigns this nine-level path to the Support range of path-oriented
-anuśayas belonging to the Form and Formless realms, including levels not
-directly seen.
+anuśayas belonging to the Form and Formless Realms.
 The provisional English remains subordinate to its later technical analysis.
 
 **`Pratipakṣa` — counteragent**
@@ -169,49 +163,65 @@ lexical synonyms.
 
 ## 8. Logical Determination
 
-The cessation rule is indexical:
+Take an anuśaya belonging to the Desire Realm. A doubt about cessation takes
+cessation of that realm alone as Support. A doubt about the Path can take
+the whole six-level side of Dharma-Knowing, even the portion that
+counteracts higher afflictions. For the two higher realms the corresponding
+range is the nine-level side of Anvaya-Knowing.
 
-```text
-BelongsToLevel(anuśaya, L)
-AND HasSupportType(anuśaya, Cessation)
-    → HasSupport(anuśaya, CessationOf(L))
+If the two sides can cause each other, why stop there? Test the two
+directions. Anvaya-Knowing does not counteract the Desire Realm.
+Dharma-Knowing counteracts only some higher afflictions. Neither mutual
+causation nor partial efficacy suffices to exchange the two ranges.
+
+```nltk-sem
+conditions : (Extent(cessation,own_level) & Extent(path,six_or_nine))
+reason : Causes(another_path,one_path)
 ```
 
-It excludes cross-level substitution:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Extent(cessation,own_level) & Extent(path,six_or_nine) & Causes(another_path,one_path))
 
-```text
-CessationOf(L1) ≠ CessationOf(L2)
-    when L1 ≠ L2
+# THEORY cessation
+# EXPECT cessation T
+all x.all y.(StopsAt(x,y) -> (x = y))
+
+# THEORY allocation
+# EXPECT allocation T
+PathRange(desire,dharma) & Levels(dharma,six) & PathRange(form,anvaya) & PathRange(formless,anvaya) & Levels(anvaya,nine)
+
+# THEORY exchange
+# EXPECT exchange F
+all x.all y.((PathRange(desire,x) & Causes(x,y)) -> PathRange(desire,y))
+
+# THEORY partial
+# EXPECT partial F
+all x.(SomeCounter(x,form) -> PathRange(form,x))
 ```
 
-The path rule is differentiated by realm:
-
-```text
-DesireRealm(x)
-AND PathOriented(x)
-    → HasSupport(x, SixLevelDharmajñanaPath)
-
-FormOrFormlessRealm(x)
-AND PathOriented(x)
-    → HasSupport(x, NineLevelAnvayajnanaPath)
+```nltk-valuation
+another_path => another_path
+anvaya => anvaya
+cessation => cessation
+desire => desire
+dharma => dharma
+form => form
+formless => formless
+nine => nine
+one_path => one_path
+own_level => own_level
+path => path
+six => six
+six_or_nine => six_or_nine
+Extent => {(cessation,own_level), (path,six_or_nine)}
+Causes => {(another_path,one_path), (dharma,anvaya), (anvaya,dharma)}
+StopsAt => {(desire,desire), (summit,summit)}
+PathRange => {(desire,dharma), (form,anvaya), (formless,anvaya)}
+Levels => {(dharma,six), (anvaya,nine)}
+SomeCounter => {(dharma,form), (anvaya,form)}
 ```
-
-Causal relation is necessary but not sufficient for unrestricted range:
-
-```text
-CausallyRelated(PathA, PathB)
-AND Counteracts(PathB, RealmOf(x))
-    → AdmissiblePathSupport(x, PathB)
-```
-
-Therefore:
-
-```text
-MutuallyCausal(Dharmajñana, Anvayajnana)
-    ⇏ DesireRealmAnusayaTakes(Anvayajnana)
-```
-
-The missing condition is appropriate counteragent function.
 
 ## 9. Interpretive Note
 

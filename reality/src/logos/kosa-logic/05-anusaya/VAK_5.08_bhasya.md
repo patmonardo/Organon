@@ -5,9 +5,9 @@
 > īśvarādiṣu nityātma-viparyāsāt pravartate |
 > kāraṇābhiniveśo 'to duḥkha-dṛg-gheya eva saḥ || 5.8 ||
 
-> With regard to Īśvara and the like, fixation on a cause arises from taking
-> that supposed cause as permanent and as self; therefore this fixation is
-> abandoned precisely through seeing suffering.
+> Fixation on Īśvara and the like as causes arises from taking them as
+> permanent and as self. Hence this fixation is to be abandoned through Seeing
+> suffering alone.
 
 The argument begins with a question left by the definition of
 `śīlavrataparāmarśa` in 5.07 and ends with a critical reservation.
@@ -68,45 +68,50 @@ division is editorial; the transmitted letters remain unchanged.
 
 ## 3. Continuous Translation
 
-Regarding a non-cause as a cause is adherence to discipline and
-observance. Why is this view not abandoned
-through seeing origination? Whoever sees Īśvara, Prajāpati, or
-another as a cause has first fixed upon it as permanent, one, a
-self, and an agent. Hence the verse says that causal fixation
-concerning Īśvara and similar cases proceeds from inversion about
-permanence and self, and is therefore abandoned through seeing
-suffering. Seeing suffering abandons those two graspings; the
-causal fixation produced by them is abandoned there too.
+Seeing a cause where there is no cause is overvaluation of discipline and
+observance. Why is this view not to be abandoned through Seeing origination?
+Someone who sees Īśvara, Prajāpati or another as cause has first settled on
+that being as a single, permanent self who acts. Since this is so,
 
-What, then, of someone who regards entering water or fire as a
-cause of heavenly rebirth, or discipline and observances as a
-means of purification? This too is abandoned through seeing
-suffering. The cited scriptural formula reports people holding
-such views and saying that a person undertaking bovine, deer, or
-canine observances is thereby purified and freed, passes beyond
-pleasure and pain, and attains a state beyond both. Such a person
-apprehends a non-cause as a cause; the text
-calls this adherence to discipline and observance to be abandoned
-through seeing suffering, and continues in this way.
+“Fixation on Īśvara and the like as causes arises from inversion about
+permanence and self. Hence this fixation is to be abandoned through Seeing
+suffering alone.”
 
-Why is it so abandoned? Because the person is mistaken about
-suffering; all those whose Supports have outflows are mistaken
-about suffering.
+Seeing suffering alone removes those two graspings at permanence and self in
+them. Hence it also removes the causal fixation to which those graspings
+gave rise.
 
-But what, then, is the other kind of adherence to discipline and
-observance, abandoned through seeing the Path? One answer says:
-that which has as Support something abandoned through seeing the
-Path. Yet that person too is mistaken about suffering. And if
-someone has a false view or doubt taking the Path as its Support,
-how could they expect purification through that very denial or
-doubt? If they instead cling to another Path to liberation while
-denying this one, they expect purification through the other Path, not
-through the false view. The proposed path-related Support thus
-fails to establish the classification. Likewise, if someone
-expects purification through a false view whose Support belongs
-to what is abandoned through seeing origination or cessation,
-why is that view not abandoned through seeing the respective
-truth? **Therefore this matter must be examined.**
+What then of someone who expects rebirth in heaven from entering water or
+fire and the like, or purification from discipline and observance? This too
+is to be abandoned through Seeing suffering alone. For the treatise reads,
+“There are those who hold this view and say that a person who takes up the
+conduct of an ox, a deer or a dog and lives accordingly is thereby purified
+and freed, passes beyond pleasure and pain and attains the state beyond
+pleasure and pain. One takes a non-cause as a cause. This is overvaluation
+of discipline and observance to be abandoned through Seeing suffering,” and
+so on.
+
+Why is it to be abandoned through Seeing suffering? Because one is mistaken
+about suffering. Yet this holds of all views that take what has outflows as
+Support.
+
+What then is the other overvaluation of discipline and observance, the kind
+to be abandoned through Seeing the Path? That which takes as Support
+something to be abandoned through Seeing the Path. Yet here too one is
+mistaken about suffering.
+
+Consider someone whose false view or doubt takes the Path as Support. If one
+thinks “there is no path to liberation,” or doubts that there is one, how
+could one expect purification through that very view or doubt? Suppose
+instead that one seizes on some other path to liberation and says, “This is
+no path to liberation.” Then one expects purification through that other
+path. What would establish that this overvaluation takes the false view as
+its Support and so has a Support to be abandoned through Seeing the Path?
+
+Again, suppose someone expects purification through a false view whose
+Support is to be abandoned through Seeing origination or cessation. Why
+would that overvaluation not be abandoned through Seeing the corresponding
+Truth? Therefore this matter calls for examination.
 
 ## 4. Argument and Voices
 

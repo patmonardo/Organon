@@ -1,4 +1,4 @@
-# VAK_5.61
+# VAK_5.61 — Counteragents and the Criterion of Abandonment
 
 ## 1. Sanskrit (Devanāgarī)
 

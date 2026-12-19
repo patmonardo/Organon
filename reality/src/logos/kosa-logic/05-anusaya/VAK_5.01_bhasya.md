@@ -5,9 +5,8 @@
 > mūlaṃ bhavasyānuśayāḥ ṣaḍ rāgaḥ pratighas tathā |
 > māno 'vidyā ca dṛṣṭiś ca vicikitsā ca te punaḥ || 5.01 ||
 
-> The anuśayas are the root of conditioned existence. They are six:
-> attachment, resistance, conceit, ignorance, view, and doubt. These,
-> in turn—
+> The anuśayas are the root of conditioned existence. The six are
+> attachment, hostility, conceit, ignorance, view and doubt. These, in turn—
 
 The suspended ending continues in 5.02. The present study ends with the
 Bhāṣya's corresponding `te punaḥ`.
@@ -48,29 +47,23 @@ comparison before its segmentation and grammatical force can be fixed.
 
 ## 3. Continuous Translation
 
-It was said that “the diversity of the world is born from karma.” Those
-actions accumulate under the power of the anuśayas; without the anuśayas
-they cannot bring existence into manifestation. Therefore one should
-understand: “The anuśayas are the root of existence.”
+We said that the diversity of the world arises from karma. Those actions
+accumulate under the power of the anuśayas. Without the anuśayas they cannot
+bring conditioned existence into being. Hence we should understand that “the
+anuśayas are the root of conditioned existence.”
 
-For an affliction in operation performs ten functions: it strengthens
-the root, establishes the continuum, prepares the field, produces an
-outflow, brings forth karmic existence, takes up its own accumulation,
-deludes with regard to the Support, bends the stream of
-Cognition, departs from the wholesome side, and extends for the sake
-of binding, in the mode of not passing beyond the realm.
+An affliction in operation does ten things. It strengthens the root,
+sustains the continuum, prepares the field, produces a homogeneous outflow,
+brings forth karmic existence and gathers its own requisites. It deludes one
+about the Support, turns the stream of Cognition, leads one away from the
+wholesome side and strengthens the bond by keeping one from passing beyond
+the realm.
 
-How many anuśayas are there? In summary, six. Which? “Attachment,
-resistance, conceit, ignorance, view, and doubt.” [The transmitted
-`athāgrahaṇaṃ` is uncertain.] The reference to attachment serves to
-indicate that the others also adhere to their Supports. This will be
-explained later. “These, in turn—”
-
-The sixth function, translated provisionally as “takes up its own
-accumulation,” rests on the uncertain `arigṛhṇāti`. The final function
-uses the likely sense of `bandhana` while retaining `pandhanārthaṃ` in
-the Sanskrit above. The bracketed sentence records uncertainty in the
-closing clause rather than silently assigning `athāgrahaṇaṃ` a meaning.
+How many anuśayas are there? In brief, six. Which six? “Attachment and
+likewise hostility, conceit, ignorance, view and doubt.” The word
+[“likewise”] indicates that it is through the power of attachment that the
+others adhere to their Supports. We shall explain this later. “These, in
+turn—”
 
 ## 4. Argument and Doctrinal Determination
 
@@ -106,6 +99,13 @@ until the chapter's own analysis establishes its relation to active
 affliction. “Adhere to” in the final explanatory sentence is a
 provisional rendering of `anuśāyita`, not a claim that the six are
 always manifest.
+
+**Textual note.** Compare Sangpo, *Abhidharmakośa-Bhāṣya*, II, pp. 1656–57,
+on the sixth and tenth functions and on “likewise.” The translation
+provisionally reads *parigṛhṇāti*, *bandhanārtham* and *tathāgrahaṇam* at
+the three uncertain places. The last reading takes *tathā* as the word
+singled out and *rāgavaśena* as the ground of adherence. The running
+Sanskrit above retains the transmitted forms.
 
 **Organon reconstruction.** The transition from Karma to Anuśaya is a
 move from action's production of a world to the afflictive condition of

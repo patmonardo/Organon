@@ -1,4 +1,4 @@
-# VAK_5.24
+# VAK_5.24 — Future Afflictions and the Range of Bondage
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,10 +22,10 @@ locus, temporal object, and future mode of actualization.
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `sarvatra` | indeclinable adverb | everywhere; with respect to every object |
+| `sarvatra` | indeclinable adverb | everywhere; with respect to every Thing |
 | `anāgataiḥ` | instrumental plural | by future afflictions |
-| `ebhiḥ` | instrumental plural pronoun | by these [attachment, aversion, and conceit] |
-| `mānasaiḥ` | instrumental plural adjective | mental; belonging to mind-cognition |
+| `ebhiḥ` | instrumental plural pronoun | by these [attachment, hostility, and conceit] |
+| `mānasaiḥ` | instrumental plural adjective | mental; belonging to Mind-Cognition |
 | `sva-ādhvike` | locative singular adjective used substantivally | in what belongs to their own temporal period |
 | `paraiḥ` | instrumental plural | by the others |
 | `ajaiḥ` | instrumental plural | by the non-arising ones; those not destined to arise |
@@ -35,68 +35,70 @@ locus, temporal object, and future mode of actualization.
 | `saṃyutaḥ` | nominative singular masculine | connected, bound |
 
 The Bhāṣya resolves the compact expressions: `paraiḥ` denotes future sensory
-attachment and aversion; `ajaiḥ` is glossed as `anutpattidharma`, having the
+attachment and hostility; `ajaiḥ` is glossed as `anutpattidharma`, having the
 nature not to arise; `śeṣaiḥ` denotes view, doubt, and ignorance.
+
+```text
+# tokens: sarvatra anāgataiḥ ebhiḥ mānasaiḥ sva-ādhvike paraiḥ ajaiḥ sarvatra śeṣaiḥ tu sarvaiḥ sarvatra saṃyutaḥ
+```
+
 ## 4. Grammar
 
-**Future mental particular afflictions**
+Supply *saṃyutaḥ* from the last words in each preceding clause. *Ebhiḥ*,
+“through these,” reaches back to attachment, hostility and conceit in 5.23.
+*Anāgataiḥ* makes them future. *Mānasaiḥ* places them on the mental level.
 
-```text
-anāgataiḥ ebhiḥ mānasaiḥ
-sarvatra [vastuni] saṃyutaḥ
+The two words for “others” do different work. *Paraiḥ* turns to attachment
+and hostility in the five groups of sensory Cognition. Read *svādhvike* with
+the understood *vastuni*. The Thing belongs to their own time. *Ajaiḥ* keeps
+that sensory pair but changes whether they will arise. Only at *śeṣais tu*
+do we turn to view, doubt and ignorance.
 
-by these future afflictions when mental,
-one is connected with every object
+```nltk-fcfg
+% start S
+# tokens: sarvatra anāgataiḥ ebhiḥ mānasaiḥ sva-ādhvike paraiḥ ajaiḥ sarvatra śeṣaiḥ tu sarvaiḥ sarvatra saṃyutaḥ
+S[SEM=<(?a & ?b & ?c)>] -> MIND[SEM=?a] SENSE[SEM=?b] REST_RULE[SEM=?c] BOUND[CASE=nom,NUM=sg]
+MIND[SEM=<(Group(?m,?g) & Range(?m,?t,?r))>] -> RANGE[SEM=?r] FUTURE[CASE=ins,NUM=?n,SEM=?t] THESE[CASE=ins,NUM=?n,SEM=?g] MENTAL[CASE=ins,NUM=?n,SEM=?m]
+SENSE[SEM=<(Range(?s,arising,?o) & Range(?s,?a,?r))>] -> OWN[CASE=loc,SEM=?o] OTHERS[CASE=ins,NUM=?n,SEM=?s] UNBORN[CASE=ins,NUM=?n,SEM=?a] RANGE[SEM=?r]
+REST_RULE[SEM=<Range(?g,?t,?r)>] -> REST[CASE=ins,NUM=?n,SEM=?g] BUT ALL[CASE=ins,NUM=?n,SEM=?t] RANGE[SEM=?r]
+RANGE[SEM=<three_times>] -> 'sarvatra'
+FUTURE[CASE=ins,NUM=pl,SEM=<future>] -> 'anāgataiḥ'
+THESE[CASE=ins,NUM=pl,SEM=<triad>] -> 'ebhiḥ'
+MENTAL[CASE=ins,NUM=pl,SEM=<mental>] -> 'mānasaiḥ'
+OWN[CASE=loc,NUM=sg,SEM=<own_time>] -> 'sva-ādhvike'
+OTHERS[CASE=ins,NUM=pl,SEM=<sensory>] -> 'paraiḥ'
+UNBORN[CASE=ins,NUM=pl,SEM=<never_arising>] -> 'ajaiḥ'
+REST[CASE=ins,NUM=pl,SEM=<general>] -> 'śeṣaiḥ'
+BUT -> 'tu'
+ALL[CASE=ins,NUM=pl,SEM=<every_time>] -> 'sarvaiḥ'
+BOUND[NUM=sg,CASE=nom] -> 'saṃyutaḥ'
 ```
 
-`Ebhiḥ` carries forward attachment, aversion, and conceit from VAK 5.23. The
-Bhāṣya specifies that their mental form can take objects in all three times.
-
-**Future sensory afflictions destined to arise**
-
-```text
-paraiḥ [anāgataiḥ]
-sva-ādhvike [vastuni saṃyutaḥ]
-
-by the other future [afflictions],
-one is connected with objects of their own time
+```nltk-dep
+'saṃyutaḥ' -> 'sarvatra' | 'ebhiḥ' | 'sva-ādhvike' | 'śeṣaiḥ'
+'ebhiḥ' -> 'anāgataiḥ' | 'mānasaiḥ'
+'sva-ādhvike' -> 'paraiḥ'
+'sarvatra' -> 'ajaiḥ'
+'śeṣaiḥ' -> 'tu' | 'sarvaiḥ'
 ```
-
-The “others” are attachment and aversion belonging to the five sensory
-cognition-groups. Conceit is absent because it belongs to the mental plane.
-
-**Non-arising and remaining cases**
-
-```text
-ajaiḥ sarvatra [saṃyutaḥ]
-śeṣaiḥ tu sarvaiḥ sarvatra saṃyutaḥ
-
-by those not destined to arise, one is bound everywhere;
-but by all the remaining afflictions, one is bound everywhere
-```
-
-The standing qualification from VAK 5.23—so long as the afflictions remain
-unabandoned—continues throughout, according to the Bhāṣya.
-The `śeṣaiḥ` are view, doubt, and ignorance in their past, present,
-and future forms; their general-character status grounds the final
-universal range.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> By these future afflictions, when mental, one is bound everywhere; by the
-> others, to what belongs to their own temporal period. By those not destined
-> to arise, [one is bound] everywhere; but by all the remaining afflictions,
-> one is bound everywhere.
+> Through these future mental afflictions one is bound everywhere. Through the
+> others, to what belongs to their own time. Through those that will never
+> arise, everywhere. But through all the remaining afflictions one is bound
+> everywhere.
 
 ### Bhāṣya-informed study translation
 
-> Future mental attachment, aversion, and conceit bind one across the three
-> times; future sensory attachment and aversion destined to arise bind one only
-> to future objects. Their non-arising counterparts bind one across the three
-> times, while views, doubts, and ignorances of every time bind one everywhere,
-> so long as they remain unabandoned.
+> Future mental attachment, hostility and conceit bind one to Things of all
+> three times. Future sensory attachment and hostility bind one only to future
+> Things if they will arise, and to Things of all three times if they will
+> never arise. View, doubt and ignorance of any time bind one throughout the
+> three times. In every case the bond lasts only while the affliction remains
+> unabandoned.
 
 ## 6. Philosophical Translation
 
@@ -123,7 +125,7 @@ But modal non-actualization does not by itself equal abandonment.
 
 **`Mānasa / manobhūmika` — belonging to the mental plane**
 
-The Bhāṣya applies this to future attachment, aversion, and conceit on the
+The Bhāṣya applies this to future attachment, hostility, and conceit on the
 mental plane. Their three-time Condition range explains why these afflictions
 bind with respect to past, present, and future objects.
 
@@ -136,7 +138,7 @@ carrier's cognitive range determines the affliction's binding range.
 
 **`Pañca-vijñāna-kāyika` — belonging to the five Cognition-groups**
 
-This identifies `paraiḥ` as sensory attachment and aversion. When destined to
+This identifies `paraiḥ` as sensory attachment and hostility. When destined to
 arise, they bind only to future objects because sensory cognition takes an
 object contemporaneous with its own occurrence.
 
@@ -148,8 +150,7 @@ distinct from merely being future.
 **`Anutpattidharma` — having the nature not to arise**
 
 The Bhāṣya's gloss of `ajaiḥ`. Such a future sensory affliction will not become
-an actual occurrence, yet it can still count as binding with respect to every
-object.
+an actual occurrence, yet it can still count as binding with respect to every Thing.
 
 **`Sāmānya-kleśa` — general-character affliction**
 
@@ -164,56 +165,79 @@ abandonment.
 
 ## 8. Logical Determination
 
-The mental-carrier rule is:
+Can a future attachment bind someone to a past Thing? Ask first whether it
+belongs to Mind or to sensory Cognition. The mental case reaches all three
+times. For the sensory case the Bhāṣya asks a further question. Will it
+arise? If so, its Thing is future. If it will never arise, the text still
+assigns it all three times.
 
-```text
-Future(x)
-AND ParticularAffliction(x)
-AND CarriedBy(x, MindCognition)
-AND NotAbandoned(x)
-    → BindingRange(x, PastPresentFutureObjects)
+The model records the times a bond can reach while the affliction remains
+unabandoned. Compare two instances of the same kind, one retained and one
+abandoned. Only the first still binds.
+
+The surprising case is *ajaiḥ*. To rule it out because no episode will occur
+would assume the very point that [5.25](VAK_5.25.md#8-logical-determination)
+takes up.
+
+```nltk-sem
+mind : (Group(mental,triad) & Range(mental,future,three_times))
+sense : (Range(sensory,arising,own_time) & Range(sensory,never_arising,three_times))
+rest_rule : Range(general,every_time,three_times)
 ```
 
-The sensory rule for determinations destined to arise is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Group(mental,triad) & Range(mental,future,three_times) & Range(sensory,arising,own_time) & Range(sensory,never_arising,three_times) & Range(general,every_time,three_times))
 
-```text
-Future(x)
-AND SensoryAttachmentOrAversion(x)
-AND DestinedToArise(x)
-AND NotAbandoned(x)
-    → BindingRange(x, FutureObjects)
+# THEORY mental
+# EXPECT mental T
+all t.(Time(t) <-> Reaches(mental,t))
+
+# THEORY sensory
+# EXPECT sensory T
+all t.(Reaches(arising,t) <-> (t = future))
+
+# THEORY never
+# EXPECT never T
+all t.(Time(t) <-> Reaches(never_arising,t))
+
+# THEORY same_range
+# EXPECT same_range F
+all t.(Reaches(arising,t) <-> Reaches(never_arising,t))
+
+# THEORY general
+# EXPECT general T
+all t.(Time(t) <-> Reaches(general,t))
+
+# THEORY binding
+# EXPECT binding T
+all x.all k.all t.(Kind(x,k) -> (StillBinds(x,t) <-> (Unabandoned(x) & Reaches(k,t))))
+
+# THEORY abandonment
+# EXPECT abandonment F
+all x.all k.all t.((Kind(x,k) & Reaches(k,t)) -> StillBinds(x,t))
 ```
 
-The non-arising case blocks a simple actuality inference:
-
-```text
-Future(x)
-AND SensoryAttachmentOrAversion(x)
-AND NotDestinedToArise(x)
-AND NotAbandoned(x)
-    → BindingRange(x, AllThreeTimes)
+```nltk-valuation
+arising => arising
+every_time => every_time
+future => future
+general => general
+mental => mental
+never_arising => never_arising
+own_time => own_time
+sensory => sensory
+three_times => three_times
+triad => triad
+Group => {(mental,triad)}
+Range => {(mental,future,three_times), (sensory,arising,own_time), (sensory,never_arising,three_times), (general,every_time,three_times)}
+Time => {past, present, future}
+Reaches => {(mental,past), (mental,present), (mental,future), (arising,future), (never_arising,past), (never_arising,present), (never_arising,future), (general,past), (general,present), (general,future)}
+Kind => {(retained,general), (relinquished,general)}
+Unabandoned => {retained}
+StillBinds => {(retained,past), (retained,present), (retained,future)}
 ```
-
-The general-affliction rule is:
-
-```text
-GeneralCharacterAffliction(x)
-AND TemporalStatus(x) ∈ {Past, Present, Future}
-AND NotAbandoned(x)
-    → UniversalBindingRange(x)
-```
-
-Consequently, these predicates remain distinct:
-
-```text
-ExistsAsFutureDetermination
-DestinedToArise
-ActuallyArises
-Binds
-IsAbandoned
-```
-
-No one may be substituted for another.
 
 ## 9. Interpretive Note
 

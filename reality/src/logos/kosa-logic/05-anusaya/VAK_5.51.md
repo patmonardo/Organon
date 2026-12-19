@@ -1,4 +1,4 @@
-# VAK_5.51
+# VAK_5.51 — Sources of Two Stains and Two Modes of Abandonment
 
 ## 1. Sanskrit (Devanāgarī)
 

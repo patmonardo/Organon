@@ -1,4 +1,4 @@
-# VAK_5.68
+# VAK_5.68 — When Abandonment Counts as Parijñā
 
 ## 1. Sanskrit (Devanāgarī)
 

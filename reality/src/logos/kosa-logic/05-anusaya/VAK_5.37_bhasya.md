@@ -5,10 +5,10 @@
 > tathaughayogā dṛṣṭīnāṃ pṛthagbhāvas tu pāṭavāt |
 > nāsraveṣv asahāyānāṃ na kilāsyānukūlatā || 5.37 ||
 
-> Floods and yokes follow the same classification, except that views stand
-> separately because of their sharpness. Among the āsravas, views have no
-> separate place, for unaided views, it is said, are unsuited to the settling
-> function.
+> The floods and yokes follow the division of the influxes with one change.
+> The sharpness of views gives them a separate place among floods and yokes.
+> Among influxes they have no separate place, for views alone, we are told,
+> are ill suited to making beings stay.
 
 ## 2. Continuous Sanskrit
 
@@ -41,29 +41,34 @@ The quotation at [307|13] begins 5.38.
 
 ## 3. Continuous Translation
 
-The floods and yokes should be understood in the way these
-āsravas were stated, except that views have a separate place
-because of their sharpness. The desire āsrava itself is the
-desire flood and desire yoke; likewise the existence āsrava
-is the existence flood and existence yoke, apart from views.
-Views, it is said, are set apart among floods and yokes
-because they are sharp.
+Understand the floods and yokes in the same way as the influxes just
+described.
 
-Among āsravas, however, views are not separately established:
-when unaided they are said to be unsuited to settling. The
-derivation of *āsrava* from “they cause to settle” will be
-explained later. Views alone, it is said, are unsuited to
-settling because of their sharpness. Thus they are not
-separately established among the āsravas, but are established
-in mixture.
+“Likewise the floods and yokes. Views, however, stand apart because of their
+sharpness.”
 
-Thus the desire flood contains twenty-nine factors: fifteen
-instances of attachment, hostility, and conceit; four of
-doubt; and ten envelopments. The existence flood contains
-twenty-eight: twenty of attachment and conceit, and eight of
-doubt. The view flood contains thirty-six factors; the
-ignorance flood, fifteen. The yokes are to be understood in
-the same way as the floods.
+The influx of desire itself gives us the flood of desire and the yoke of
+desire. Likewise the influx of existence gives us the flood and yoke of
+existence. In both cases leave out the views. Views, we are told, are set
+apart among the floods and yokes because they are sharp.
+
+“No separate place among the influxes. Unaided, they are said to be unsuited
+to making beings stay.”
+
+We shall explain later how the name *āsrava* is derived from “they cause to
+stay.” Views alone, we are told, are ill suited to making beings stay
+precisely because they are sharp. So the views are counted together with
+other factors among the influxes. They have no separate heading there.
+
+The flood of desire thus has twenty-nine factors. Attachment, hostility and
+conceit account for fifteen, doubt for four and the enveloping afflictions
+for ten.
+
+The flood of existence has twenty-eight factors. Attachment and conceit
+account for twenty, doubt for eight.
+
+The flood of views has thirty-six factors. The flood of ignorance has
+fifteen. Understand the yokes in the same way as the floods.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -93,7 +98,7 @@ elliptical. Its subject, views, and its contrast with their
 separate place among floods and yokes are recovered from the
 first half and the prose. `Āsya` is interpreted through the
 commentary's `āsayanti`, whose fuller derivation is expressly
-deferred. “Settling” is therefore provisional; a physical
+deferred. “Making beings stay” is therefore provisional; a physical
 picture of slow seepage is not asserted by this unit.
 `Asahāya` specifies views considered without accompanying
 factors; it does not mean they never accompany any.

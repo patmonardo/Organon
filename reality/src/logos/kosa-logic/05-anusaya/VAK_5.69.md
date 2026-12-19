@@ -1,4 +1,4 @@
-# VAK_5.69
+# VAK_5.69 — Present Possession of the Parijñās
 
 ## 1. Sanskrit (Devanāgarī)
 

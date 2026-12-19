@@ -1,4 +1,4 @@
-# VAK_5.22
+# VAK_5.22 — Four Ways to Answer a Question
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -37,54 +37,61 @@ aside.
 The final compound gives the four examples in order. The Bhāṣya clarifies the
 last as the question whether a being is other than or non-other than the
 Bases.
+
+```text
+# tokens: ekāṃśataḥ vyākaraṇam vibhajya paripṛcchya ca sthāpyam ca maraṇa utpatti viśiṣṭa ātma-anyatā ādi-vat
+```
+
 ## 4. Grammar
 
-**Four coordinated answer modes**
+Read *vyākaraṇam* with each of the first three expressions. *Ekāṃśataḥ* says
+how one answers. The two absolutives say what one does first. *Vibhajya*
+divides the cases. *Paripṛcchya* puts a question back to the speaker.
 
-```text
-ekāṃśataḥ vyākaraṇam [kartavyam]
-vibhajya [vyākaraṇam kartavyam]
-paripṛcchya [vyākaraṇam kartavyam]
-sthāpyam ca
+At *sthāpyam* the construction changes. The Bhāṣya expands it as
+*sthāpanīyaḥ praśnaḥ*. The question itself is to be set aside. The ending
+*-vat* introduces examples. Read the long compound in the order given by the
+prose, one example for each response.
+
+```nltk-fcfg
+% start S
+# tokens: ekāṃśataḥ vyākaraṇam vibhajya paripṛcchya ca sthāpyam ca maraṇa utpatti viśiṣṭa ātma-anyatā ādi-vat
+S[SEM=<?m(?a,?b,?c,?d)>] -> METHODS[SEM=?m] CASES[FIRST=?a,SECOND=?b,THIRD=?c,FOURTH=?d]
+METHODS[SEM=<\w x y z.(Reply(w,?a) & Reply(x,?b) & Reply(y,?c) & Reply(z,?d))>] -> DIRECT[SEM=?a] ANSWER[GEN=n,NUM=sg] DIVIDE[FORM=abs,SEM=?b] ASK[FORM=abs,SEM=?c] AND DEFER[FORM=gerundive,SEM=?d] AND
+CASES[FIRST=?a,SECOND=?b,THIRD=?c,FOURTH=?d] -> DEATH[SEM=?a] BIRTH[SEM=?b] RANK[SEM=?c] SELF[SEM=?d] LIKE
+DIRECT[SEM=<categorical>] -> 'ekāṃśataḥ'
+ANSWER[NUM=sg,GEN=n] -> 'vyākaraṇam'
+DIVIDE[FORM=abs,SEM=<divide>] -> 'vibhajya'
+ASK[FORM=abs,SEM=<ask_back>] -> 'paripṛcchya'
+AND -> 'ca'
+DEFER[FORM=gerundive,SEM=<set_aside>] -> 'sthāpyam'
+DEATH[SEM=<death>] -> 'maraṇa'
+BIRTH[SEM=<rebirth>] -> 'utpatti'
+RANK[SEM=<rank>] -> 'viśiṣṭa'
+SELF[SEM=<otherness>] -> 'ātma-anyatā'
+LIKE -> 'ādi-vat'
 ```
 
-The first `vyākaraṇam` governs the three positive modes by ellipsis. `Sthāpyam`
-supplies a separate gerundive predication: the question is to be set aside.
-
-**Ordered illustration**
-
-```text
-maraṇa-vat
-    categorical
-
-utpatti-vat
-    after division
-
-viśiṣṭa-vat
-    after counter-question
-
-ātma-anyatā-vat
-    to be set aside
+```nltk-dep
+'vyākaraṇam' -> 'ekāṃśataḥ' | 'vibhajya' | 'paripṛcchya' | 'sthāpyam' | 'ādi-vat'
+'paripṛcchya' -> 'ca'
+'sthāpyam' -> 'ca'
+'ādi-vat' -> 'maraṇa' | 'utpatti' | 'viśiṣṭa' | 'ātma-anyatā'
 ```
-
-The examples do not define the modes mechanically. The Bhāṣya preserves
-disagreement over how particular questions should be assigned.
-It also distinguishes `avyākṛta` as a question to be set aside from
-`avyākṛta` as the ethical status discussed in 5.19–5.21.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> An answer is [given] categorically, after division, and after questioning in
-> return; and [a question] is to be set aside—as in cases concerning death,
-> arising, superiority, and the otherness of a self, respectively.
+> An answer is given categorically, after dividing the cases or after
+> questioning in return. A question may also be set aside. So with death,
+> arising, superiority, the otherness of self and the like.
 
 ### Bhāṣya-informed study translation
 
-> An answer is given categorically, after division, or after questioning in
-> return; a question is also set aside—as with death, rebirth, relative
-> superiority, and a being's otherness from the Bases, respectively.
+> One answers categorically, distinguishes cases, asks a question in return,
+> or sets the question aside. The respective examples concern death, rebirth,
+> relative superiority and whether a being is distinct from the Bases.
 
 ## 6. Philosophical Translation
 
@@ -170,67 +177,74 @@ in scholastic application.
 
 ## 8. Logical Determination
 
-The first operation is meta-judgment. The Bhāṣya also considers the
-requester's stance: the same open request to speak of dharmas receives
-progressive division in one exchange, while a `śaṭha` requester receives
-counter-questions that do not supply the division. Xuanzang's parallel
-explicitly contrasts direct and evasive intentions; the running Sanskrit
-marks the evasive requester without stating that contrast in a separate
-sentence.
+“Will all beings die?” Both people in the example will die. Only one will be
+reborn. So a second speaker can answer “Will all be reborn?” categorically.
+No. Now ask of those who die which will be reborn. The answer must
+distinguish those who still have afflictions from those free of them.
 
-```text
-Question(q, requester)
-    → DetermineLogicalFormAndIntendedScope(q, requester)
-    → SelectAnswerMode(q, requester)
-    → ProduceAnswer(q, requester)
+“Is a human superior?” leaves out the term of comparison. Ask for it and the
+answer can change. The last example assumes an independently existing being
+whose identity with the Bases could be decided. Setting that question aside
+answers a question about the presupposition. It leaves both proposed
+alternatives unasserted.
+
+```nltk-sem
+methods : \w x y z.(Reply(w,categorical) & Reply(x,divide) & Reply(y,ask_back) & Reply(z,set_aside))
 ```
 
-The selection rules are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Reply(death,categorical) & Reply(rebirth,divide) & Reply(rank,ask_back) & Reply(otherness,set_aside))
 
-```text
-CompleteUnconditionalDetermination(q)
-    → CategoricalAnswer(q)
+# THEORY death
+# EXPECT death T
+all x.(Being(x) -> Dies(x))
 
-ConflatesConditionallyDistinctCases(q)
-    → DividedAnswer(q)
+# THEORY universal
+# EXPECT universal F
+all x.(Being(x) -> Reborn(x))
 
-LacksRequiredCorrelate(q)
-    → CounterQuestion(q)
+# THEORY division
+# EXPECT division T
+all x.((Being(x) & Dies(x)) -> (Reborn(x) <-> Afflicted(x)))
 
-PresupposesUnestablishedSubstantialSubject(q)
-    → SetAside(q)  [initial being/Bases example]
+# THEORY relative
+# EXPECT relative T
+Superior(god,human) & Superior(human,lower)
 
-WorldLimitOrEternityQuestion(q)
-    → SetAside(q)  [cited sūtra; grounds not given here]
+# THEORY absolute
+# EXPECT absolute F
+all x.(Comparator(x) -> Superior(human,x))
 
-OpenRequestToSpeakOfDharmas(q) ∧ EvasiveRequester(p)
-    → CounterQuestionWithoutSuppliedDivision(q, p)
-
-ExplicitlyDeclaresQuestionSetAside(q)
-    → AnswersQuestionOfAnswerability(q)
+# THEORY withheld
+# EXPECT withheld T
+Reply(otherness,set_aside) & -Affirmed(identity) & -Affirmed(difference)
 ```
 
-Several negations are essential:
-
-```text
-SetAside(q)
-    ≠ DoesNotKnow(q)
-    ≠ Doubts(q)
-    ≠ RefusesToReason(q)
-
-ExplicitSetAsideDeclaration(q)
-    ≠ MereSilence(q)
-
-SameWord(x, y)
-    ⇏ SameDetermination(x, y)
+```nltk-valuation
+ask_back => ask_back
+categorical => categorical
+death => death
+difference => difference
+divide => divide
+god => god
+human => human
+identity => identity
+lower => lower
+otherness => otherness
+rank => rank
+rebirth => rebirth
+set_aside => set_aside
+Reply => {(death,categorical), (rebirth,divide), (rank,ask_back), (otherness,set_aside)}
+Being => {first, second}
+Dies => {first, second}
+Reborn => {first}
+Afflicted => {first}
+Comparator => {god, lower}
+Superior => {(god,human), (human,lower)}
+Affirmed => {death}
 ```
-
-`Vibhajya` and `paripṛcchya` may traverse similar differentiations, but their
-pragmatic relations differ in the Ābhidharmika exchange: the first supplies
-the division; the second requires the requester to specify its scope while
-the respondent withholds that division. This is a reconstruction of the
-exchange, not a universal rule that every counter-question withholds an
-answer.
 
 ## 9. Interpretive Note
 

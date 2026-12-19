@@ -5,8 +5,9 @@
 > rāga-pratigha-mānaiḥ syād atīta-pratyupasthitaiḥ |
 > yatrotpannāprahīṇās te tasmin vastuni saṃyutaḥ || 5.23 ||
 
-> By past or present attachment, aversion, and conceit, one is bound to the
-> very object regarding which they arose, provided they remain unabandoned.
+> Past or present attachment, hostility or conceit binds a person to the very
+> Thing in relation to which that affliction arose, so long as it remains
+> unabandoned.
 
 ## 2. Continuous Sanskrit
 
@@ -44,30 +45,29 @@ first triad as `rāga`, `pratigha`, and `māna`.
 
 ## 3. Continuous Translation
 
-Whichever anuśaya of a person adheres to a given support connects
-that person with that support through the anuśaya. What remains
-to be stated is: with which object does a past affliction connect
-one, and with which does a present affliction do so? The division
-of the transmitted words that yields this question is editorial.
+Wherever a person's anuśaya adheres to a Support, that person is bound to
+that Support through the anuśaya. We must now say to what a person is bound
+through a past anuśaya, and so on down to a present one.
 
-In summary, afflictions are of two kinds: particular-character
-afflictions, here attachment, aversion, and conceit, and
-general-character afflictions, view, doubt, and ignorance.
-First, concerning the former: “Through past or presently arisen
-attachment, aversion, and conceit, one is bound to the object
-with respect to which those afflictions arose and remain
-unabandoned.” Past and present instances of these three connect
-one with the very object in respect of which they arose, if
-they have not been abandoned. Because they are particular-character
-afflictions, they do not necessarily arise for everyone with
-respect to every object.
+In brief, there are two kinds of affliction. Attachment, hostility and
+conceit are afflictions of particular characteristic. View, doubt and
+ignorance are afflictions of general characteristic. First, concerning the
+former,
+
+“Through past or present attachment, hostility and conceit, one would be
+bound to that Thing in relation to which they arose and remain unabandoned.”
+
+Where past or present attachment, hostility or conceit has arisen in
+relation to a Thing and has yet to be abandoned, one is bound through it to
+that very Thing. Since these are afflictions of particular characteristic,
+they need not arise in every person with respect to every Thing.
 
 ## 4. Argument and Doctrinal Determination
 
 The transition links `anuśaya`, its `ālambana`, the person, and
 the resulting bond. The rule then asks for a more exact account
 across time and objects. The Bhāṣya first divides afflictions
-by their scope. Attachment, aversion, and conceit are called
+by their scope. Attachment, hostility, and conceit are called
 `svalakṣaṇakleśa`; view, doubt, and ignorance are grouped as
 `sāmānyakleśa`. The latter's wider rule follows in 5.24.
 
@@ -90,9 +90,8 @@ all these relation terms to be synonyms.
 
 **Translation decisions.** `Pratyupasthita` in the verse is
 explained by `pratyutpanna` in the prose, so “present” is
-secure here. `Svalakṣaṇa` is rendered as particular-character
-in this local classification; it concerns the non-universal
-arising of these afflictions across persons and objects.
+secure here. `Svalakṣaṇa` is rendered “particular characteristic” here.
+It concerns the non-universal arising of these afflictions across persons and objects.
 The damaged triad spellings and editorial division of the
 temporal question remain visible rather than silently replaced.
 

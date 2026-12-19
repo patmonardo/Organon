@@ -1,4 +1,4 @@
-# VAK_5.30
+# VAK_5.30 — Form and Formless Supports in the Matrix
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -25,81 +25,87 @@ from the Form Realm to the Formless Realm.
 | `svaka` | compound member | belonging to their own realm |
 | `adhara-traya` | compound member | the corresponding three Consciousness classes of the lower realm |
 | `ūrdhva-eka` | compound member | one Consciousness class of the higher realm |
-| `amalānām` | genitive plural | of the undefiled [Consciousness classes] |
+| `-amalānām` | genitive plural of the entire compound | adds the undefiled class and closes the list of those whose range is in question |
 | `rūpa-dhātu-jāḥ` | nominative plural compound | Dharmas belonging to the Form Realm |
 | `ārūpya-jāḥ` | nominative plural compound | Dharmas belonging to the Formless Realm |
 | `tri-dhātu-āpta-traya` | compound member | the corresponding three Consciousness classes belonging to each of the three realms |
 | `anāsrava-gocarāḥ` | nominative plural compound | within the range of Consciousness without influx |
 
-The Bhāṣya carries forward from VAK 5.29 the three classes abandoned by seeing
-suffering, seeing origination, and cultivation. They are not restated in the
+The Bhāṣya carries forward from VAK 5.29 the three classes abandoned through Seeing
+suffering, Seeing origination, and Cultivation. They are not restated in the
 kārikā's second half.
 
-The running Bhāṣya verse has `svadādhara-` at [302|16],
-against this Kārikā study's `svakādhara-`. An
-[independent Kārikā e-text](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vasubandhu-abhidharmakoza.htm)
-also reads `svakādhara-`; the Bhāṣya prose supports own,
-lower, and higher classes. The independent e-text reads
-`tridhātvātpatraya` in the second half against the local
-working `tridhātvāptatraya`. The prose's three classes in
-three domains resolves the count, not the exact compound
-spelling. The running verse also has `ārupya-` against
-`ārūpya-` in this study and in the following Bhāṣya prose.
+[Gokhale, p. 91](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=11)
+and [Pradhan, p. 302](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=161)
+support the study readings *svakādhara-*, *ārūpya-* and *tridhātvāptatraya-*.
+Compare the [two electronic texts](../workbooks/05-anusaya/README.md#what-the-sanskrit-decides).
+In the last compound read *āpta*, “belonging to.”
+
+```text
+# tokens: svaka adhara traya ūrdhva-eka amalānām rūpa-dhātu-jāḥ ārūpya-jāḥ tri-dhātu-āpta-traya anāsrava gocarāḥ
+```
+
 ## 4. Grammar
 
-**Form Realm dharmas**
+Who owns the “own three” now? Look ahead to *rūpadhātujāḥ*. With the dharmas
+of Form as subject, *svaka* names Form, *adhara* Desire and *ūrdhva*
+Formless.
 
-```text
-rūpa-dhātu-jāḥ
-    [svaka-traya
-     adhara-traya
-     ūrdhva-eka
-     amala]-gocarāḥ
+Open *svakādhara* into *svaka* and *adhara*. The long *ā* joins the
+final and initial *a*. The first compound ends in the genitive plural
+*-ānām*. This ending governs the entire list, including the single
+undefiled class. Ask “within whose range?” Supply *gocarāḥ* from
+[5.29](VAK_5.29.md#4-grammar). Distribute
+*traya* over both one's own realm and the lower realm. Reserve *eka* for the
+higher.
+
+The second line supplies its own *gocarāḥ*. With *ārūpyajāḥ* as subject,
+distribute *traya* over each of the three realms in *tridhātvāpta*. The
+Bhāṣya repeats *te eva*, “those very same,” to keep the three classes fixed
+while the realm changes.
+
+```nltk-fcfg
+% start S
+# tokens: svaka adhara traya ūrdhva-eka amalānām rūpa-dhātu-jāḥ ārūpya-jāḥ tri-dhātu-āpta-traya anāsrava gocarāḥ
+S[SEM=<(?f & ?a)>] -> MIDDLE[SEM=?f] TOP[SEM=?a]
+MIDDLE[SEM=<(Group(?r,?o,?t) & Group(?r,?l,?t) & Includes(?r,?h) & Includes(?r,?p))>] -> OWN[SEM=?o] LOWER[SEM=?l] THREE[SEM=?t] HIGHER[SEM=?h] PURE[CASE=gen,NUM=pl,SEM=?p] FORM[CASE=nom,NUM=pl,SEM=?r]
+TOP[SEM=<(Includes(?r,?t) & Includes(?r,?p))>] -> FORMLESS[CASE=nom,NUM=?n,SEM=?r] EACH[SEM=?t] FREE[SEM=?p] FIELD[CASE=nom,NUM=?n]
+OWN[SEM=<form>] -> 'svaka'
+LOWER[SEM=<desire>] -> 'adhara'
+THREE[SEM=<three>] -> 'traya'
+HIGHER[SEM=<one_higher>] -> 'ūrdhva-eka'
+PURE[CASE=gen,NUM=pl,SEM=<pure>] -> 'amalānām'
+FORM[CASE=nom,NUM=pl,SEM=<form>] -> 'rūpa-dhātu-jāḥ'
+FORMLESS[CASE=nom,NUM=pl,SEM=<formless>] -> 'ārūpya-jāḥ'
+EACH[SEM=<each_three>] -> 'tri-dhātu-āpta-traya'
+FREE[SEM=<pure>] -> 'anāsrava'
+FIELD[CASE=nom,NUM=pl] -> 'gocarāḥ'
 ```
 
-The governing `gocara` relation is compressed across the first half and made
-explicit at the end of the verse. The Bhāṣya expands the count: three
-Consciousness classes of their own Form Realm, three of the lower Desire
-Realm, one Formless Realm Consciousness class to be abandoned through
-cultivation, and one without influx.
-
-**Formless Realm dharmas**
-
-```text
-ārūpya-jāḥ
-    [tri-dhātu-āpta-traya
-     anāsrava]-gocarāḥ
+```nltk-dep
+'traya' -> 'svaka' | 'adhara'
+'amalānām' -> 'traya' | 'ūrdhva-eka'
+'rūpa-dhātu-jāḥ' -> 'amalānām' | 'gocarāḥ'
+'gocarāḥ' -> 'ārūpya-jāḥ' | 'tri-dhātu-āpta-traya' | 'anāsrava'
 ```
-
-The Bhāṣya construes `tridhātvāptatraya` distributively: the corresponding
-three Consciousness classes in each of the three domains. With one class
-without influx, the total cognitive range has ten Consciousness classes.
-
-**Textual caution**
-
-The working Bhāṣya e-text transmits `svadā...` where the independent Kārikā
-witness and this study read `svakā...`. Its prose explanation with
-`svadhātukānām`, `adharadhātukānām`, and `ūrdhvadhātukasya` confirms the
-own/lower/higher structure. The second-half `āpta` / `ātpa` spelling
-difference does not alter the prose's distribution.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Those belonging to the Form Realm are within the range of their own
-> [three], the lower three, one higher, and the undefiled. Those born in the
-> Formless Realm are within the range of three belonging to the three domains
-> and of what is without influx.
+> Those born in Form [are within the range] of three of their own realm,
+> three of the lower, one of the higher and the undefiled. Those born in the
+> Formless are within the range of three in each of the three realms and of
+> [Consciousness] without influx.
 
 ### Bhāṣya-informed study translation
 
-> The three Form Realm Dharma classes lie in the cognitive range of three
-> corresponding Form Realm Consciousness classes, three lower Desire Realm
-> classes, one higher Formless Realm class to be abandoned through cultivation,
-> and undefiled Consciousness. The corresponding three Formless Realm Dharma
-> classes lie in the range of three Consciousness classes in each of the three
-> domains and Consciousness without influx.
+> In Form each of the same three classes of dharmas serves as Support for
+> eight kinds of Consciousness. Three belong to Form and three to Desire. The
+> seventh belongs to the Formless Realm and is to be abandoned through
+> Cultivation. The eighth is without influx. In the Formless Realm each of
+> the three classes serves as Support for ten kinds of Consciousness, three
+> in each realm and one without influx.
 
 ## 6. Philosophical Translation
 
@@ -120,8 +126,8 @@ influx remain separate determinations.
 **`Rūpadhātujā` — belonging to the Form Realm**
 
 Here it qualifies the three Dharma classes treated in 5.29 for the Desire
-Realm: those to be abandoned by seeing suffering, seeing origination, and
-cultivation.
+Realm: those to be abandoned through Seeing suffering, Seeing origination, and
+Cultivation.
 
 **`Ārūpyaja` — belonging to the Formless Realm**
 
@@ -159,29 +165,85 @@ Formless Realm Dharmas:
 
 ## 8. Logical Determination
 
-Let `S(C, D)` mean that Consciousness class `C` can take Dharma class `D`
-as Support. For each of the three abandonment classes carried from 5.29:
+Keep the class of the Support fixed, say what is abandoned through Seeing
+suffering. Move it from Desire to Form. Which possibilities have we gained?
 
-```text
-Domain(D) = Desire     → |{C : S(C,D)}| = 5
-Domain(D) = Form       → |{C : S(C,D)}| = 8
-Domain(D) = Formless   → |{C : S(C,D)}| = 10
+Form already supplied Cultivation in 5.29. Now it also supplies Seeing
+suffering and Seeing origination. Formless supplies Cultivation for the
+first time. That takes us from five to eight.
+
+Move the Support once more, from Form to Formless. Formless already supplied
+Cultivation. Its other two classes now enter and there is no higher realm to
+add. That takes us from eight to ten. The two moves add different numbers
+for a reason.
+
+**Can we turn the relation around?** A Desire Realm Consciousness in the
+suffering class can take a Form Realm dharma of that class as Support.
+Reverse the realms. [5.29](VAK_5.29.md#8-logical-determination) allows
+only Cultivation from Form. The reverse pairing fails even though both
+classes have the same name.
+
+```nltk-sem
+middle : (Group(form,form,three) & Group(form,desire,three) & Includes(form,one_higher) & Includes(form,pure))
+top : (Includes(formless,each_three) & Includes(formless,pure))
 ```
 
-The distribution is typed by domain and abandonment class:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Group(form,form,three) & Group(form,desire,three) & Includes(form,one_higher) & Includes(form,pure) & Includes(formless,each_three) & Includes(formless,pure))
 
-```text
-D = domain × AbandonmentClass
-C = domain × AbandonmentClass, or WithoutInflux
+# THEORY own_and_lower
+# EXPECT own_and_lower T
+all x.(FormRow(desire,x) <-> FormRow(form,x))
 
-S(C, D) ⇏ SameDomain(C, D)
-S(C, D) ⇏ FullyDetermined(AnuśayaCountFor(D))
+# THEORY lower
+# EXPECT lower T
+FormRow(desire,suffering) & -DesireRow(form,suffering)
+
+# THEORY symmetric
+# EXPECT symmetric F
+all x.(FormRow(desire,x) -> DesireRow(form,x))
+
+# THEORY higher
+# EXPECT higher T
+all x.(FormRow(formless,x) <-> (x = cultivation))
+
+# THEORY retained
+# EXPECT retained T
+all r.all x.(FormRow(r,x) -> FormlessRow(r,x))
+
+# THEORY same
+# EXPECT same F
+all r.all x.(FormlessRow(r,x) -> FormRow(r,x))
+
+# THEORY gain
+# EXPECT gain T
+all r.all x.((FormlessRow(r,x) & -FormRow(r,x)) <-> ((r = formless) & ((x = suffering) | (x = origin))))
+
+# THEORY cessation
+# EXPECT cessation F
+exists r.FormlessRow(r,cessation)
 ```
 
-The matrix supplies Consciousness–Support relations. The verse does not
-identify Consciousness with Basis (`āśraya`) or derive an afflictive
-`hetu`–`phala` operation from each admissible relation. Those would require
-further determinations.
+```nltk-valuation
+cessation => cessation
+cultivation => cultivation
+desire => desire
+each_three => each_three
+form => form
+formless => formless
+one_higher => one_higher
+origin => origin
+pure => pure
+suffering => suffering
+three => three
+Group => {(form,form,three), (form,desire,three)}
+Includes => {(form,one_higher), (form,pure), (formless,each_three), (formless,pure)}
+DesireRow => {(desire,suffering), (desire,origin), (desire,cultivation), (form,cultivation), (free,pure)}
+FormRow => {(desire,suffering), (desire,origin), (desire,cultivation), (form,suffering), (form,origin), (form,cultivation), (formless,cultivation), (free,pure)}
+FormlessRow => {(desire,suffering), (desire,origin), (desire,cultivation), (form,suffering), (form,origin), (form,cultivation), (formless,suffering), (formless,origin), (formless,cultivation), (free,pure)}
+```
 
 ## 9. Interpretive Note
 

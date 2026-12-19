@@ -5,9 +5,10 @@
 > svabhūmy-uparamo mārgaḥ ṣaḍbhūmi-navabhūmikaḥ |
 > tad-gocarāṇāṃ viṣayo mārgo hy anyo 'nya-hetukaḥ || 5.15 ||
 
-> Cessation is confined to its own level. Those whose range is the Path have
-> the six-level dharmajñāna Path or the nine-level anvayajñāna Path as their
-> Condition, according to domain, since one path is a cause of another.
+> For anuśayas ranging over cessation the Condition is cessation at their own
+> level. For those ranging over the Path it is the six-level Path of
+> Dharma-Knowing or the nine-level Path of Anvaya-Knowing, for one path has
+> another as cause.
 
 The first clause carries `nirodha` from 5.14. The Bhāṣya
 distributes the six- and nine-level qualifications across the
@@ -57,35 +58,35 @@ exact construal of the compressed Sanskrit close remains open.
 
 ## 3. Continuous Translation
 
-Now, concerning these further: for false view and the other anuśayas
-that take cessation as Support, only the cessation of their own level
-is their Support: for Desire Realm anuśayas, only cessation of the Desire Realm,
-and so on up to those at the summit of existence, for which the
-cessation of that summit alone is the Support.
+Further, concerning these,
 
-For Desire Realm anuśayas taking the Path as Support, the whole
-six-level Path on the side of `dharmajñāna` is their Support,
-including its portion that counteracts the form and formless
-domains. For afflictions belonging to those higher domains,
-including ones at levels not directly seen, the nine-level Path
-on the side of `anvayajñāna` is their Support. One path can be a
-cause for another, so this Support has a wider reach than
-own-level cessation.
+“Cessation at one's own level and the Path of six or nine levels are the
+respective Conditions of those ranging over them, for one path has another
+as cause.”
 
-An objection notes that `dharmajñāna` and `anvayajñāna` are
-also mutual causes. The answer restricts the range: the
-`anvayajñāna` side is not a counteragent to the Desire Realm,
-so Desire Realm path-supporting anuśayas do not take it as
-their Support.
+False view and the other anuśayas that take cessation as Support take only
+the cessation of their own level. Those of the Desire Realm take only
+cessation of the Desire Realm, and so on up to those of the summit of
+existence, which take only cessation of that summit.
 
-But then, since `dharmajñāna` counteracts the form and formless
-domains, should it be a Support for path-supporting afflictions
-of those levels? No: the whole `dharmajñāna` side is not such
-a counteragent. In particular, the `dharmajñāna` of suffering
-and origination does not counteract them. Nor is it the
-counteragent for all seeing-abandonable afflictions across both
-higher domains. Because these and related counteragent conditions
-are absent, it is not their Support.
+For those of the Desire Realm that take the Path as Support, the entire
+six-level Path on the side of Dharma-Knowing is their Support, even the part
+that counteracts the Form and Formless Realms. For those of the Form and
+Formless Realms [on their eight levels], the entire nine-level Path on the
+side of Anvaya-Knowing is their Support, since the paths are causes of one
+another.
+
+Although Dharma-Knowing and Anvaya-Knowing are themselves mutual causes,
+Anvaya-Knowing does not counteract the Desire Realm. Hence anuśayas of the
+Desire Realm that take the Path as Support do not take the side of
+Anvaya-Knowing as Support.
+
+Then, since Dharma-Knowing counteracts the Form and Formless Realms, will it
+serve as Support for the anuśayas of those levels that take the Path as
+Support? Only part of it counteracts them. Dharma-Knowing of suffering and
+of origination does not do so. Nor does it counteract everything in those
+two realms, since it does not counteract what is to be abandoned through
+Seeing there. Owing to these limitations it does not serve as their Support.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -115,13 +116,15 @@ the two kinds of knowledge.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Dharmajñāna` and `anvayajñāna`
-remain transliterated; rendering either as generic “knowledge”
-would lose the allocation of six and nine levels. `Uparama`
-is rendered “cessation” here in light of the prose's explicit
-`nirodha`. The verse's `viṣaya` is Condition, its `gocara` is
-range, and the Bhāṣya's `ālambana` is Support. Their local
-relation does not make them lexical equivalents in every context.
+**Translation decisions.** *Dharmajñāna* is Dharma-Knowing and *anvayajñāna*
+Anvaya-Knowing. *Viṣaya* is Condition, *gocara* range and *ālambana*
+Support. The Bhāṣya glosses *uparama* as cessation (*nirodha*).
+
+The bracketed “on their eight levels” follows the four meditations and four
+formless attainments in Sangpo, II, pp. 1684–85. The local
+*adṛṣṭabhūmikānām* would suggest “of levels not seen.” The numerical reading
+is provisional. Those eight levels concern the afflictions, while nine
+describes the Path.
 
 **Organon reconstruction.** The source requires a relation to
 carry its domain, level, causal reach, and counteragent scope.

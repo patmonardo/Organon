@@ -1,4 +1,4 @@
-# VAK_5.54
+# VAK_5.54 — Afflictions by Cognitive Basis
 
 ## 1. Sanskrit (Devanāgarī)
 

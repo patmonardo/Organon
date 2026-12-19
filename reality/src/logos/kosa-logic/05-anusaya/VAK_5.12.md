@@ -1,4 +1,4 @@
-# VAK_5.12
+# VAK_5.12 — Universal Range Within a Domain
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,70 +22,77 @@ whose range is universal within their own realm and those whose range is not.
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | `sarvatragāḥ` | nominative plural feminine | universally ranging; extending throughout the appropriate realm |
-| `duḥkha-hetu-dṛk-gheyāḥ` | nominative plural feminine compound | to be abandoned by seeing suffering and its cause/origination |
+| `duḥkha-hetu-dṛk-heyāḥ` | nominative plural feminine compound | to be abandoned by seeing suffering and its cause/origination |
 | `dṛṣṭayaḥ` | nominative plural feminine | views |
 | `tathā` | indeclinable | likewise; in the same classification |
 | `vimatiḥ` | nominative singular feminine | doubt, uncertainty |
-| `saha tābhiḥ` | indeclinable plus instrumental plural feminine | together or associated with those [views] |
+| `saha tābhiḥ` | indeclinable plus instrumental plural feminine | together with those views and doubts |
 | `avidyā` | nominative singular feminine | ignorance |
 | `āveṇikī` | nominative singular feminine adjective | independent, unassociated |
 
-Padaccheda: `sarvatragāḥ | duḥkha-hetu-dṛk-gheyāḥ | dṛṣṭayaḥ |
+Padaccheda: `sarvatragāḥ | duḥkha-hetu-dṛk-heyāḥ | dṛṣṭayaḥ |
 tathā | vimatiḥ | saha | tābhiḥ | ca | yā | avidyā | āveṇikī |
 ca | yā`. The Bhāṣya reads `hetu` here as `samudaya`, origination,
 and restricts `sarvatraga` to the corresponding realm.
 
-Here `hetu` does not name cause in an unrestricted sense. In the paired
-expression `duḥkha-hetu`, the Bhāṣya resolves it as `duḥkha-samudaya`: the
-truth of suffering and the truth of its origination.
+```text
+# tokens: sarvatragāḥ duḥkha-hetu-dṛk-heyāḥ dṛṣṭayaḥ tathā vimatiḥ saha tābhiḥ ca yā avidyā āveṇikī ca yā
+```
 
 ## 4. Grammar
 
-**Primary predication**
+Read *sarvatragāḥ* as the predicate. Which views range universally?
+*Duḥkha-hetu-dṛk-heyāḥ* limits the answer to those abandoned through Seeing
+suffering and its cause. The Bhāṣya gives *samudaya*, origination, for
+*hetu*. *Tathā* carries the same restriction to doubt.
 
-```text
-duḥkha-hetu-dṛk-gheyāḥ dṛṣṭayaḥ sarvatragāḥ
+Follow the two occurrences of *yā*. The first introduces the ignorance that
+goes with them (*saha tābhiḥ*). The second takes *avidyā* from the first and
+adds *āveṇikī*, independent. The feminine instrumental plural *tābhiḥ* takes
+up the preceding views and doubt together.
 
-the views abandoned by seeing suffering and origination
-are universally ranging
+```nltk-fcfg
+% start S
+# tokens: sarvatragāḥ duḥkha-hetu-dṛk-heyāḥ dṛṣṭayaḥ tathā vimatiḥ saha tābhiḥ ca yā avidyā āveṇikī ca yā
+S[SEM=<(?a & ?b & Ranges(ignorance,?t,?r))>] -> SCOPE[TRUTHS=?t,REALM=?r,SEM=?a] RELATIVES[SEM=?b]
+SCOPE[TRUTHS=?t,REALM=?r,SEM=<(Ranges(?v,?t,?r) & Ranges(?d,?t,?r))>] -> PRED[NUM=?n,SEM=?r] LIMIT[NUM=?n,SEM=?t] VIEWS[NUM=?n,SEM=?v] LIKEWISE DOUBT[NUM=sg,SEM=?d]
+RELATIVES[SEM=<(With(?i,?a) & Mode(?i,?m))>] -> WITH THOSE[CASE=ins,NUM=pl,SEM=?a] AND REL[GEN=?g,NUM=?n] IGN[GEN=?g,NUM=?n,SEM=?i] INDEP[GEN=?g,NUM=?n,SEM=?m] AND REL[GEN=?g,NUM=?n]
+PRED[NUM=pl,SEM=<own_realm>] -> 'sarvatragāḥ'
+LIMIT[NUM=pl,SEM=<first_two>] -> 'duḥkha-hetu-dṛk-heyāḥ'
+VIEWS[NUM=pl,SEM=<views>] -> 'dṛṣṭayaḥ'
+LIKEWISE -> 'tathā'
+DOUBT[NUM=sg,SEM=<doubt>] -> 'vimatiḥ'
+WITH -> 'saha'
+THOSE[CASE=ins,NUM=pl,SEM=<both>] -> 'tābhiḥ'
+AND -> 'ca'
+REL[GEN=f,NUM=sg] -> 'yā'
+IGN[GEN=f,NUM=sg,SEM=<ignorance>] -> 'avidyā'
+INDEP[GEN=f,NUM=sg,SEM=<independent>] -> 'āveṇikī'
 ```
 
-`Dṛk` is the compact compound form of `dṛś`, “seeing,” and `gheya` carries the
-sense “to be removed or abandoned.” The feminine plurals agree with
-`dṛṣṭayaḥ`.
-
-**Extension through `tathā` and `ca`**
-
-```text
-tathā vimatiḥ
-ca yā avidyā tābhiḥ saha
-ca yā avidyā āveṇikī
-
-likewise doubt,
-the ignorance associated with those [views],
-and the ignorance that is independent
+```nltk-dep
+'dṛṣṭayaḥ' -> 'duḥkha-hetu-dṛk-heyāḥ'
+'sarvatragāḥ' -> 'dṛṣṭayaḥ' | 'vimatiḥ' | 'avidyā'
+'vimatiḥ' -> 'tathā'
+'avidyā' -> 'saha' | 'ca' | 'yā' | 'āveṇikī'
+'saha' -> 'tābhiḥ'
+'āveṇikī' -> 'ca' | 'yā'
 ```
-
-The two relative expressions marked by `yā` distinguish associated ignorance
-from independent ignorance. The Bhāṣya supplies the understood restriction:
-each is among the classes abandoned by seeing suffering and origination.
-Its count of eleven combines seven views, two doubts, and two truth-specific
-ignorance classes; association and independence do not add two more to that
-count. Their range is the whole of their corresponding realm.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The views to be abandoned through seeing suffering and its cause are
-> universally ranging; likewise doubt, the ignorance that is associated with
-> those [views], and the ignorance that is independent.
+> The views to be abandoned through Seeing suffering and its cause range
+> universally. So too do doubt, the ignorance that accompanies them and that
+> which is independent.
 
 ### Bhāṣya-informed study translation
 
-> The views abandoned through seeing suffering and origination range
-> throughout their own realm; likewise the corresponding doubts, ignorance
-> associated with those views, and independent ignorance.
+> The views abandoned through Seeing suffering and origination range
+> throughout their own realm. So do the corresponding doubts, the ignorance
+> conjoined with those views or doubts, and independent ignorance in the same
+> two classes.
 
 ## 6. Philosophical Translation
 
@@ -142,12 +149,10 @@ All belong to the classes abandoned through seeing suffering and origination.
 The kārikā uses `vimati`; the Bhāṣya explains it as `vicikitsā`. Two instances
 are counted, corresponding to suffering and origination.
 
-**Associated and independent ignorance**
+**Conjoined and independent ignorance**
 
-Associated ignorance occurs in conjunction with the relevant views.
-`Āveṇikī avidyā` is ignorance operating independently rather than merely as
-their associate. One of each class is counted under suffering and under
-origination.
+Ignorance can accompany the relevant views or doubt, or it can occur
+independently. Each Truth contributes one place for ignorance to the count.
 
 **`Svalakṣaṇa-kleśa` and `sāmānya-kleśa`**
 
@@ -158,50 +163,72 @@ difference in logical form.
 
 ## 8. Logical Determination
 
-The primary classification can be represented as:
+Why eleven? Under suffering count five views, doubt and ignorance. Under
+origination count two views, doubt and ignorance. Under each Truth ignorance occupies
+one place however it occurs. Seven and four give eleven.
 
-```text
-AbandonedBySeeing(x, SufferingOrOrigination)
-AND GeneralRealmRange(x)
-    → UniversalAnusaya(x)
+What makes their range universal? A view can take all five classes of its
+own realm together. Imagine that one class contains two particulars. Taking
+something from each class leaves open whether the second particular was
+taken. The model uses this example to test the difference between every
+class and every item.
+
+Does craving for a self inherit the range of the view of self? The
+Vaibhāṣikas deny that inference. They say craving and conceit fasten
+on particular characteristics.
+
+```nltk-sem
+scope : (Ranges(views,first_two,own_realm) & Ranges(doubt,first_two,own_realm))
+relatives : (With(ignorance,both) & Mode(ignorance,independent))
 ```
 
-The Bhāṣya sharpens `GeneralRealmRange`:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Ranges(views,first_two,own_realm) & Ranges(doubt,first_two,own_realm) & With(ignorance,both) & Mode(ignorance,independent) & Ranges(ignorance,first_two,own_realm))
 
-```text
-HasSupportRange(x, WholeOfOwnRealm)
-AND RestrictedTo(x, CorrespondingRealm)
-    → GeneralRealmRange(x)
+# THEORY classes
+# EXPECT classes T
+Universal(suffering,ignorance) & Universal(origin,ignorance) & -Universal(path,ignorance)
+
+# THEORY scope
+# EXPECT scope T
+all x.(Class(x) -> exists y.(InClass(y,x) & Taken(y)))
+
+# THEORY all_items
+# EXPECT all_items F
+all x.all y.(InClass(y,x) -> Taken(y))
+
+# THEORY two_modes
+# EXPECT two_modes T
+With(ignorance,both) & Mode(ignorance,independent)
+
+# THEORY extension
+# EXPECT extension F
+Ranges(craving,first_two,own_realm) | Ranges(conceit,first_two,own_realm)
 ```
 
-But the following inferences are invalid:
-
-```text
-UniversalAnusaya(x)
-    ⇏ SimultaneouslyTakesEveryItem(x)
-
-RepeatedlyRangesOverParticulars(x)
-    ⇏ UniversalAnusaya(x)
-
-AssociatedWith(x, UniversalView)
-    ⇏ UniversalAnusaya(x)
+```nltk-valuation
+both => both
+conceit => conceit
+craving => craving
+doubt => doubt
+first_two => first_two
+ignorance => ignorance
+independent => independent
+origin => origin
+own_realm => own_realm
+path => path
+suffering => suffering
+views => views
+Ranges => {(views,first_two,own_realm), (doubt,first_two,own_realm), (ignorance,first_two,own_realm)}
+With => {(ignorance,both)}
+Mode => {(ignorance,independent)}
+Class => {suffering, origin, cessation, path, cultivation}
+InClass => {(first,suffering), (extra,suffering), (second,origin), (third,cessation), (fourth,path), (fifth,cultivation)}
+Taken => {first, second, third, fourth, fifth}
+Universal => {(suffering,satkaya), (suffering,extreme), (suffering,denial), (suffering,overviews), (suffering,observance), (suffering,doubt), (suffering,ignorance), (origin,denial), (origin,overviews), (origin,doubt), (origin,ignorance)}
 ```
-
-The objection concerning attachment and conceit makes the last two exclusions
-necessary. They can accompany or be strengthened by universal views while
-remaining particular-characteristic afflictions.
-
-The technical structure is therefore two-dimensional:
-
-```text
-abandonment axis
-    seeing suffering / origination
-
-range axis
-    general realm-character / particular characteristic
-```
-
-Neither axis can be derived mechanically from the other.
 
 ## 9. Interpretive Note
 

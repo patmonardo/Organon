@@ -1,4 +1,4 @@
-# VAK_5.16
+# VAK_5.16 — Why Five Afflictions Do Not Take the Uncontaminated
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -14,7 +14,7 @@ na rāgas tasya varjyatvān na dveṣo 'napakārataḥ |
 na māno na parāmarśau śānta-śuddhy-agrabhāvataḥ || 5.16 ||
 ```
 
-The verse explains why attachment, resistance, conceit, and the two
+The verse explains why attachment, hostility, conceit, and the two
 overvaluations cannot take the uncontaminated cessation and path as their
 Supports.
 
@@ -26,86 +26,86 @@ Supports.
 | `rāgaḥ` | nominative singular masculine | attachment, passion |
 | `tasya` | genitive singular pronoun | with respect to it; of it |
 | `varjyatvāt` | ablative singular abstract noun | because of being relinquishable |
-| `dveṣaḥ` | nominative singular masculine | resistance, hostility, aversion |
+| `dveṣaḥ` | nominative singular masculine | hostility, here glossed by *pratigha* |
 | `anapakārataḥ` | ablative singular | because there is no injury or harm |
 | `mānaḥ` | nominative singular masculine | conceit, self-elevation |
-| `parāmarśau` | nominative dual masculine | the two overvaluing adherences |
+| `parāmarśau` | nominative dual masculine | the two overvaluations |
 | `śānta-śuddhi-agra-bhāvataḥ` | ablative compound | because of being peaceful, pure, and supreme |
 
 Padaccheda: `na | rāgaḥ | tasya | varjyatvāt | na | dveṣaḥ |
 anapakārataḥ | na | mānaḥ | na | parāmarśau |
 śānta-śuddhi-agra-bhāvataḥ`. The Bhāṣya resolves `tasya` as
 attachment itself and distributes the final three grounds across
-conceit and the two adherences.
+conceit and the two overvaluations.
 
 The dual `parāmarśau` denotes `dṛṣṭiparāmarśa` and
 `śīlavrataparāmarśa`. The repeated ablatives give reasons for the exclusions,
 but the Bhāṣya is required to distribute peace, purity, and supremacy across
 conceit and the two overvaluations.
 
+```text
+# tokens: na rāgaḥ tasya varjyatvāt na dveṣaḥ anapakārataḥ na mānaḥ na parāmarśau śānta-śuddhi-agra-bhāvataḥ
+```
+
 ## 4. Grammar
 
-**Attachment and relinquishability**
+What does each *na* deny? Supply “takes an uncontaminated Support” from the
+question in the Bhāṣya. The genitive *tasya* points back to attachment. It
+is attachment itself that one must relinquish.
 
-```text
-tasya [anāsravasya ālambane] rāgaḥ na
-varjyatvāt [rāgasya]
+Four negatives exclude five afflictions. The last governs a dual,
+*parāmarśau*. Read the three members of *śānta-śuddhy-agrabhāvataḥ*
+distributively with the help of the prose. Peace answers conceit, genuine
+purity answers overvaluation of discipline and observance, and supremacy
+answers overvaluation of views.
 
-attachment does not [arise] with it as Support,
-because attachment is relinquishable
+```nltk-fcfg
+% start S
+# tokens: na rāgaḥ tasya varjyatvāt na dveṣaḥ anapakārataḥ na mānaḥ na parāmarśau śānta-śuddhi-agra-bhāvataḥ
+S[SEM=<(?a & ?h & ?g)>] -> FIRST[SEM=?a] SECOND[SEM=?h] LAST[SEM=?g]
+FIRST[SEM=<(-Takes(?a,pure) & Reason(?a,?b))>] -> NEG ATT[NUM=?n,SEM=?a] ITS[CASE=gen,NUM=?n] WHY[CASE=abl,SEM=?b]
+SECOND[SEM=<(-Takes(?a,pure) & Reason(?a,?b))>] -> NEG HOST[NUM=sg,SEM=?a] GROUND[SEM=?b]
+LAST[SEM=<(-Takes(?a,pure) & -Takes(?b,pure) & ?r)>] -> NEG PRIDE[NUM=sg,SEM=?a] NEG PAIR[NUM=du,SEM=?b] THREE[SEM=?r]
+NEG -> 'na'
+ATT[NUM=sg,SEM=<attachment>] -> 'rāgaḥ'
+ITS[CASE=gen,NUM=sg] -> 'tasya'
+WHY[CASE=abl,SEM=<relinquishment>] -> 'varjyatvāt'
+HOST[NUM=sg,SEM=<hostility>] -> 'dveṣaḥ'
+GROUND[SEM=<harmlessness>] -> 'anapakārataḥ'
+PRIDE[NUM=sg,SEM=<conceit>] -> 'mānaḥ'
+PAIR[NUM=du,SEM=<overvaluations>] -> 'parāmarśau'
+THREE[SEM=<(Reason(conceit,peace) & Reason(observance,purity) & Reason(overviews,supremacy))>] -> 'śānta-śuddhi-agra-bhāvataḥ'
 ```
 
-The compressed pronoun and abstract noun permit ambiguity in isolation. The
-Bhāṣya fixes the intended reasoning: `rāga` itself is `varjanīya`, something to
-be relinquished. A positive orientation toward an uncontaminated dharma would
-instead be wholesome aspiration.
-
-**Resistance and absence of injury**
-
-```text
-dveṣaḥ na, an-apakārataḥ
-
-resistance does not [take them as Support],
-because [cessation and path] do no injury
+```nltk-dep
+'rāgaḥ' -> 'na' | 'varjyatvāt' | 'dveṣaḥ' | 'mānaḥ'
+'varjyatvāt' -> 'tasya'
+'dveṣaḥ' -> 'na' | 'anapakārataḥ'
+'mānaḥ' -> 'na' | 'parāmarśau' | 'śānta-śuddhi-agra-bhāvataḥ'
+'parāmarśau' -> 'na'
 ```
-
-**Three coordinated exclusions**
-
-```text
-mānaḥ na
-parāmarśau na
-śānta-śuddhi-agra-bhāvataḥ
-```
-
-The Bhāṣya distributes the rationale: peace excludes self-elevation; actual
-purity excludes the false purity-grasp of discipline-overvaluation; genuine
-supremacy excludes grasping an inferior view as supreme.
-Its comparison with `kuśaladharmacchanda`, wholesome aspiration toward a
-wholesome dharma, clarifies why a positive orientation to the Path is not
-automatically `rāga`.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Attachment does not [take the uncontaminated as Support], because it is
-> relinquishable; nor resistance, because there is no injury; nor conceit, nor
-> the two overvaluations, because [cessation and path] are peaceful, pure, and
-> supreme.
+> Neither attachment, because it is to be relinquished, nor hostility, because
+> there is no injury, nor conceit nor the two overvaluations, because of
+> peace, purity and supremacy.
 
 ### Bhāṣya-informed study translation
 
-> Attachment does not take cessation or the Path as its Support, since
-> attachment is to be relinquished; nor does aversion, since they cause no
-> injury; nor conceit or the two adherences, since they are peaceful,
-> genuinely pure, and supreme.
+> Attachment cannot take cessation or the Path as Support, since attachment
+> must be relinquished. Neither can hostility, since they do no harm. Conceit
+> and the two overvaluations are excluded because cessation and the Path are
+> peaceful, genuinely pure and supreme.
 
 ## 6. Philosophical Translation
 
 > An affliction is possible only where its characteristic relation can be
 > enacted. Cessation and path may be denied, doubted, or left unknown, but they
 > cannot sustain every defective relation. They provide no injury for
-> resistance, no disturbance for self-elevation, no false purity for the
+> hostility, no disturbance for self-elevation, no false purity for the
 > overvaluation of observances, and no inferior content to be falsely elevated
 > as supreme. A truthful predicate applied to an adequate object is not
 > transformed into error merely because the same word can occur in an
@@ -137,7 +137,7 @@ Attachment is relinquishable. If an alleged attachment toward an
 uncontaminated dharma had the character of wholesome aspiration, it would no
 longer be the `rāga` that the path abandons.
 
-**`Dveṣa / pratigha` — resistance or hostility**
+**`Dveṣa / pratigha` — hostility**
 
 The verse uses `dveṣa`; the Bhāṣya explains through `pratigha`. Its required
 Support character is an `apakāravastu`, something represented as injurious.
@@ -149,7 +149,7 @@ Conceit requires an elevation of the appropriated self. The peaceful character
 of cessation and path does not provide the appropriate Support for this
 operation.
 
-**`Śīlavrataparāmarśa` — overvaluation of disciplines and observances**
+**`Śīlavrataparāmarśa` — overvaluation of discipline and observance**
 
 Its purity-grasp falsely assigns purity or liberative efficacy. Since
 cessation and path are `bhūtārthaśuddha`, genuinely pure in their determination,
@@ -169,45 +169,70 @@ labels.
 
 ## 8. Logical Determination
 
-The verse establishes a compatibility rule:
+Someone judges the Path supreme. Does that alone establish overvaluation of
+views? Recall [5.07](VAK_5.07.md#4-grammar). The error consists in taking
+something inferior as supreme. The Path really is supreme. The model gives
+the same predicate to the Path and to an inferior view. Only the second
+judgment meets the definition of overvaluation.
 
-```text
-RequiresSupportCharacter(AfflictionType, Character)
-AND Lacks(Support, Character)
-    → CannotCharacteristicallyTake(AfflictionType, Support)
+The argument about attachment turns on a different distinction. If it could
+take the uncontaminated as Support, why relinquish it any more than one
+would relinquish aspiration for a wholesome dharma?
+
+```nltk-sem
+first : (-Takes(attachment,pure) & Reason(attachment,relinquishment))
+second : (-Takes(hostility,pure) & Reason(hostility,harmlessness))
+last : (-Takes(conceit,pure) & -Takes(overvaluations,pure) & Reason(conceit,peace) & Reason(observance,purity) & Reason(overviews,supremacy))
 ```
 
-Applied locally:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-Takes(attachment,pure) & Reason(attachment,relinquishment) & -Takes(hostility,pure) & Reason(hostility,harmlessness) & -Takes(conceit,pure) & -Takes(overvaluations,pure) & Reason(conceit,peace) & Reason(observance,purity) & Reason(overviews,supremacy))
 
-```text
-Resistance requires Injury
-CessationAndPath lack Injury
-    → NoResistanceRelation
+# THEORY two
+# EXPECT two T
+all x.(Member(x,overvaluations) <-> ((x = observance) | (x = overviews)))
 
-DisciplineOvervaluation requires FalselyAttributedPurity
-CessationAndPath possess GenuinePurity
-    → NoDisciplineOvervaluationRelation
+# THEORY exclusion
+# EXPECT exclusion T
+all x.(Member(x,overvaluations) -> -Takes(x,pure))
 
-ViewOvervaluation requires InferiorTakenAsSupreme
-CessationAndPath are GenuinelySupreme
-    → NoViewOvervaluationRelation
+# THEORY criterion
+# EXPECT criterion T
+all x.(Overvalued(x) <-> (Inferior(x) & CalledSupreme(x)))
+
+# THEORY word_alone
+# EXPECT word_alone F
+all x.(CalledSupreme(x) -> Overvalued(x))
+
+# THEORY aspiration
+# EXPECT aspiration F
+all x.(Aspires(x) -> ToRelinquish(x))
 ```
 
-Surface predicates do not determine relation-type:
-
-```text
-Desires(x, WholesomeDharma)
-    ⇏ Attachment(x)
-
-Predicates(Pure, GenuinelyPureSupport)
-    ⇏ DisciplineOvervaluation(x)
-
-Predicates(Supreme, GenuinelySupremeSupport)
-    ⇏ ViewOvervaluation(x)
+```nltk-valuation
+attachment => attachment
+conceit => conceit
+harmlessness => harmlessness
+hostility => hostility
+observance => observance
+overvaluations => overvaluations
+overviews => overviews
+peace => peace
+pure => pure
+purity => purity
+relinquishment => relinquishment
+supremacy => supremacy
+Reason => {(attachment,relinquishment), (hostility,harmlessness), (conceit,peace), (observance,purity), (overviews,supremacy)}
+Takes => {(doubt,pure)}
+Member => {(observance,overvaluations), (overviews,overvaluations)}
+Overvalued => {inferior_view}
+Inferior => {inferior_view}
+CalledSupreme => {inferior_view, path}
+Aspires => {wholesome_desire}
+ToRelinquish => {attachment}
 ```
-
-The classification depends upon correspondence between predicate, Support, and
-operative intention.
 
 ## 9. Interpretive Note
 

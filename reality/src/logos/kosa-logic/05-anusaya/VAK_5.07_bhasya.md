@@ -5,11 +5,10 @@
 > ātmātmīya-dhruvoccheda-nāsti-hīnāgra-dṛṣṭayaḥ |
 > ahetvamārge tad-dṛṣṭir etās tāḥ pañca dṛṣṭayaḥ || 5.07 ||
 
-> These are the five views: seeing the five Bases of appropriation as
-> self or belonging to self; seeing that supposed self as permanent or
-> annihilated; saying of an existing truth that it does not exist; taking
-> what is inferior as supreme; and seeing a non-cause as cause or a non-path
-> as Path.
+> One takes the five Bases of appropriation as self or mine, takes what one
+> supposes to be self as permanent or subject to annihilation, denies a Truth
+> that obtains, takes what is inferior as supreme, or takes a non-cause as
+> cause or a non-path as Path. These are the five views.
 
 The Bhāṣya moves from the names given in 5.03 to the determinate
 character of each view.
@@ -64,55 +63,59 @@ a causal question following a short introductory clause.
 
 ## 3. Continuous Translation
 
-The five views have been specified by name, but not by their own
-character. What is that character? The verse gives views concerning
-self and what belongs to self; permanence and annihilation; the
-assertion “it does not exist”; what is inferior being taken as
-supreme; and a non-cause or non-path being taken as cause or path.
+We have given the five views by name. What is the defining character of
+each?
 
-The view of a self or of what belongs to a self is satkāya-view.
-`Sat` is explained by “sinks,” and `kāya` by collection or heap.
-Thus `satkāya` denotes the five Bases of appropriation. This
-expression is meant to dispel notions of permanence and of a
-compact whole, which precede grasping those Bases as self.
-Every view taking what has outflows as its Support concerns satkāya
-in this broad sense, but the name `satkāyadṛṣṭi` is restricted here
-to the view of self or mine. The restriction shows that this view
-concerns the five appropriated Bases, not an actual self or an
-actual possession of self. The cited saying states that whoever
-regards something as self regards these five Bases of
-appropriation.
+“The views of self or mine, of permanence or annihilation, that ‘it does not
+exist,’ and of the inferior as highest, and the view of cause in a non-cause
+or of path in a non-path. These are those five views.”
 
-The view that this very thing conceived as self is permanent or
-annihilated is extreme-grasping view, because it takes the extremes
-of eternalism and annihilationism.
+The view of self or of what belongs to self is satkāya-view. Why *sat*?
+Because it breaks down (*sīdati*). *Kāya* means a collection (*caya*),
+a gathering (*saṃghāta*), a Base (*skandha*). What both breaks down
+and is a collection is *satkāya*, the five Bases of appropriation.
+This expression is used to dispel the
+notions of permanence and of a compact whole. These precede grasping at a
+self in those Bases.
 
-When a truth such as suffering obtains, the view “it does not
-exist” is false view. All inverted views could broadly bear that
-name, but this one receives it because its fault is especially
-pronounced, like an especially foul wound. It denies what is
-there; the other views superimpose what is not there.
+A view concerning *satkāya* is satkāya-view. Every view that takes something
+with outflows as Support concerns *satkāya*. Why reserve the name for the
+view of self or mine? To make clear that this view concerns *satkāya*. Its
+Support is neither a self nor anything belonging to a self. As it is said,
+“Monks, whatever ascetics or brahmins regard something as self, all of them
+regard these very five Bases of appropriation in that way.”
 
-The view that what is inferior is supreme is adherence to views.
-What is inferior? Everything with outflows, because noble ones
-abandon it. Grasping it as highest is this adherence. The name
-compresses `dṛṣṭyādi-parāmarśa`, with “and so forth” omitted.
+To see that very thing one supposes to be self as permanent or as subject to
+annihilation is extreme-grasping view. One grasps either extreme, eternalism
+or annihilation.
 
-Taking what is not a cause as a cause, or what is not a path as a
-path, is adherence to discipline and observance. The examples are
-the views that Maheśvara, Prajāpati, or another is the cause of
-worlds; that entering fire or water causes heavenly birth; or that
-mere discipline and observances, or the knowledges of Sāṃkhya and
-Yoga, constitute a path to liberation. Here too an “and so forth”
-is said to be omitted. These are the five views.
+When a Truth such as suffering obtains, the view “it does not exist” is
+false view. Every view that proceeds by inversion is false. This one alone
+bears the name because its fault is especially pronounced, as with a
+particularly foul-smelling wound. This view denies. The others superimpose.
+
+To see what is inferior as supreme is overvaluation of views. What is
+inferior? Everything with outflows, since the noble ones have abandoned it.
+Taking that as supreme is overvaluation of views. The full expression would
+be “overvaluation of views and the like.” The words “and the like” have been
+omitted.
+
+To see a cause in a non-cause or a path in a non-path is overvaluation of
+discipline and observance. Maheśvara, for example, is no cause of the
+worlds, yet one sees him, Prajāpati or another as their cause. Entering fire
+or water and similar acts do not cause birth in heaven, yet one sees them as
+its cause. Mere discipline and observance, knowledge of Sāṃkhya and Yoga and
+the like are no path to liberation, yet one sees them as the Path. Here too,
+we are told, “and the like” has been omitted. Thus are the five views to be
+understood.
 
 ## 4. Argument and Doctrinal Determination
 
 The five forms are not interchangeable: satkāya-view appropriates
 the Bases as self or mine; extreme-grasping view fixes that
 supposed self as permanent or annihilated; false view denies a truth
-that obtains; adherence to views elevates what is `sāsrava` as
-supreme; and adherence to discipline and observance attributes
+that obtains; overvaluation of views elevates what is `sāsrava` as
+supreme; and overvaluation of discipline and observance attributes
 causal or liberating efficacy where the source denies it.
 
 The commentary's `apavādikā`/`samāropikāḥ` distinction is exact:

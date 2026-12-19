@@ -1,4 +1,4 @@
-# VAK_5.62
+# VAK_5.62 — Four Grounds of Distance
 
 ## 1. Sanskrit (Devanāgarī)
 

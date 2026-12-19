@@ -5,9 +5,10 @@
 > navordhvālambanā eṣāṃ dṛṣṭi-dvaya-vivarjitāḥ |
 > prāpti-varjyāḥ sahabhuvo ye 'py ebhis te 'pi sarvagāḥ || 5.13 ||
 
-> Of these eleven, nine—excluding satkāya-view and extreme-grasping view—take
-> higher domains as Support; dharmas co-arising with these, except
-> acquisitions, are likewise universal.
+> Of the eleven, nine can take a higher realm as Support. The exceptions are
+> satkāya-view and extreme-grasping view. Dharmas arising together with
+> universally ranging anuśayas also range universally, with the exception of
+> acquisitions.
 
 The first half divides the eleven of 5.12 by cross-domain Support range;
 the second asks how universal status extends to co-arisen dharmas.
@@ -59,35 +60,35 @@ instruction to supply the third and fourth corners.
 
 ## 3. Continuous Translation
 
-The eleven anuśayas universally ranging within a corresponding
-domain have been stated. “Of these, nine have higher domains as
-Support, excluding two views.” Apart from
-satkāya-view and extreme-grasping view, the other nine can range
-universally toward a different domain. Sometimes their Support
-is one other domain, sometimes two. The cited formulation gives
-Desire Realm-connected anuśayas having Form Realm items as Support,
-by Formless Realm items, or by items of both higher domains.
+We have spoken of eleven anuśayas that range universally in their own realm.
 
-An objection asks: when someone in the Desire Realm forms a view
-of Brahmā as a being and as permanent, how could satkāya-view
-and extreme-grasping view lack a higher-domain Support? The
-answer says Brahmā is not grasped as self or mine; extreme-grasping
-view arises from precisely that self-appropriation. What, then,
-is this view? The Abhidharmikas call it false Knowledge rather
-than a view. The response challenges that classification: on
-what ground is another cognition with this Support counted as
-`dṛṣṭi`, while this one is not? The doctrine must be demonstrated.
+“Of these, nine have a higher Support, excluding two views.” Apart from
+satkāya-view and extreme-grasping view, the other nine range universally
+with respect to a different realm. Sometimes they take one other realm as
+Support, sometimes two. For we read of anuśayas belonging to the Desire
+Realm that take as Support what belongs to the Form Realm, what belongs to
+the Formless Realm, or what belongs to both.
 
-Are only the anuśayas universally ranging? No. “Those other
-dharmas that co-arise with them are also universal, excluding
-acquisitions.” Acquisitions are excluded because they have
-multiple results. Accordingly the text asks whether there can be
-universally ranging anuśayas that are not causes through the
-universal-cause relation, and opens a four-cornered analysis.
-Future universal anuśayas form the first corner; past and present
-dharmas co-arising with them
-form the second. The third and fourth corners are to be supplied
-accordingly; this passage does not spell them out.
+When someone in the Desire Realm comes to see Brahmā as a being and as
+permanent, how can satkāya-view and extreme-grasping view fail to take
+another realm as Support? Because one does not grasp Brahmā as self or mine,
+and extreme-grasping view arises from that grasping. What view is this,
+then? The Ābhidharmikas say, “This is no view. It is erroneous Knowing.” But
+on what grounds do we count another judgment with that very Support as a
+view and exclude this one? Here the established doctrine is to be taken as
+authoritative.
+
+Are the anuśayas alone universally ranging? No, he says.
+
+“Those that arise together with them also range universally, except
+acquisitions.” The other dharmas that arise together with universally
+ranging anuśayas also range universally. Acquisitions are excepted because
+an acquisition and what is acquired do not share a single result.
+
+Hence the fourfold question. Can there be universally ranging anuśayas that
+do not act as universal causes? The first case is future universally ranging
+anuśayas. The second is the dharmas co-arising with past and present
+universally ranging anuśayas. Supply the third and fourth cases accordingly.
 
 ## 4. Argument and Voices
 
@@ -98,12 +99,10 @@ or two higher domains as Support for Desire Realm anuśayas.
 The Brahmā counterexample then tests whether the two excluded
 views really cannot take such a Support.
 
-`Ity ābhidhārmikāḥ` explicitly assigns the “false Knowledge,
-not view” reply to the Abhidharmikas. The following demand for
-proof prevents their naming of a category from settling the
-matter. The source leaves the exact differentiation contested
-at this point; the study should not pretend that it has been
-demonstrated.
+*Ity ābhidhārmikāḥ* attributes the classification as erroneous Knowing to
+the Ābhidharmikas. The question that follows challenges the distinction. The
+final appeal to established doctrine leaves the requested criterion
+unstated.
 
 The second half distinguishes a universal anuśaya from its
 co-arisen dharmas and from its acquisition (`prāpti`). It then
@@ -128,9 +127,12 @@ the co-arisen event.
 Support, co-arisen participation, acquisition, and causal
 function are separate relations. This is the kind of division
 our Science of Citta needs before any formal representation.
-The strongest methodological point is the source's demand to
-*demonstrate* a distinction when a counterexample challenges
-it; merely adding a type name does not answer the objection.
+The demand for a criterion is our reading of the question.
+
+**Textual note.** The damaged
+*pramāṇayitayaḥ* leaves the wording of the answer uncertain. For the
+provisional appeal to authority and the reading of *aneka phalatvāt* as
+absence of a common result, compare Sangpo, II, p. 1683.
 
 ## 6. Review Status
 

@@ -5,9 +5,9 @@
 > ekāṃśato vyākaraṇaṃ vibhajya paripṛcchya ca |
 > sthāpyaṃ ca maraṇotpatti-viśiṣṭātmānyatādivat || 5.22 ||
 
-> An answer is given categorically, after division, or after questioning in
-> return; a question is also set aside—as with death, rebirth, relative
-> superiority, and a being's otherness from the Bases, respectively.
+> One answers categorically, distinguishes cases, asks a question in return,
+> or sets the question aside. The respective examples concern death, rebirth,
+> relative superiority and whether a being is distinct from the Bases.
 
 ## 2. Continuous Sanskrit
 
@@ -120,75 +120,100 @@ inserted into the continuous Sanskrit or its translation.
 
 ## 3. Continuous Translation
 
-The sūtra speaks of fourteen undetermined matters. Are they
-called `avyākṛta` because they have the ethically indeterminate
-status just discussed? No. Here an “undetermined” question is
-one to be set aside. Questions have four forms: to be answered
-categorically, after dividing the cases, after questioning in
-return, or to be set aside. The verse illustrates these by
-death, rebirth, comparative superiority, and self's otherness.
+Are the fourteen undetermined matters mentioned in the sūtra called
+*avyākṛta* because they are ethically indeterminate? No. Why then? A
+question to be set aside is called undetermined. Questions are of four
+kinds. One should answer categorically, answer after dividing the cases,
+answer after questioning in return, or set the question aside. Understand
+the examples in order.
 
-“Will all beings die?” receives the categorical answer “They
-will die.” “Will all be born again?” requires division: those
-with defilement will, those without it will not. “Is a human
-superior or inferior?” requires asking “Compared with whom?”
-Relative to gods, inferior; relative to bad destinies, superior.
-“Is a being other than the Bases, or not?” is set aside:
-there is no being as an independently existing substance, just
-as one cannot ask whether a barren woman's son is dark or fair.
+“Will all beings die?” Answer categorically. “They will die.”
 
-An objection asks how calling a question undetermined can itself
-be an answer. The reply says that this designation is precisely
-the response. Another speaker disputes the examples: “Not all
-will be reborn” could be answered categorically; division becomes
-necessary if the question concerns those who die. Humans are
-both inferior and superior relative to different comparators,
-as cognition can be both effect and cause. But an unqualified
-question still requires division if an unqualified answer cannot
-be given. The question about a being apart from the Bases
-remains undetermined. Merely declining to answer, this speaker
-adds, cannot itself count as an answer. The rejoinder asks why
-identifying a question as one to be set aside would fail to
-answer it.
+“Will all be born again?” Distinguish the cases. “Those with afflictions
+will be born again. Those free of afflictions will not.”
 
-The Ābhidharmikas then offer a more developed account. Categorical
-answers concern whether the Blessed One is the Tathāgata, Arhat,
-and perfectly awakened one; whether his Dharma is well taught and
-his disciples practice well; whether Form through Cognition is
-impermanent; and whether Suffering through Path is rightly
-designated. These bear directly on the intended matter. An answer
-by division progressively specifies a request to “speak of dharmas”:
-past, future, or present; then Form through Cognition; then wholesome,
-unwholesome, or indeterminate Form; then seven kinds of abstention,
-from abstaining from killing through abstaining from frivolous speech;
-then abstention arising from non-greed, non-hatred, or
-non-delusion; and finally disclosing and non-disclosing forms of
-non-greed-born abstention.
+“Is a human being superior or inferior?” Ask in return, “In comparison with
+whom?” If the questioner says “the gods,” answer “inferior.” If the
+questioner says “beings in the unfortunate destinies,” answer “superior.”
 
-For an evasive requester (`śaṭha`), one should say that dharmas are
-many, but not divide them, continuing until the requester falls
-silent or answers for himself. An objection says
-that the two requesters have merely asked to be told something,
-while the responders have merely asked questions: how can these
-count as questions and answers? The reply says that “Tell me the
-road” does ask about the road, and answering by a counter-question
-can therefore count as an answer. Questions such as whether the
-world is finite or infinite are set aside; the passage directs
-the reader to the sūtra for the characteristics of the answer modes.
+“Is a being distinct from the Bases or identical with them?” Set this
+question aside. There is no substantially existing being of the kind
+assumed, just as there is no son of a barren woman about whom one might ask
+whether he is dark or fair.
 
-The venerable Mahāsāṅghikas are then said to recite a sūtra on
-the four modes. “Are all conditioned things impermanent?” is
-categorical. The question of what one experiences after intentionally
-doing an action calls for division.
-A question about whether a person's perceptions and self are
-identical or different calls first for asking
-what the questioner takes the self to be. If he says that he takes
-the self to be gross [the witness's self-identification is damaged],
-the reply is that perceptions and self are different. Questions
-whether the world is eternal, non-eternal, both, or neither; finite,
-infinite, both, or neither; whether the Tathāgata exists or does not
-exist after death, and so on; and whether life and body are different
-are set aside.
+How can “This is undetermined” be an answer? Because one answers precisely
+in those terms.
+
+Another says that “Not all will be born again” is itself a categorical
+answer. If someone were to ask, “Will those who die be born again?” that
+would call for a division of cases. Again, both inferiority and superiority
+belong to human beings by comparison. One can affirm both categorically,
+just as Cognition is both effect and cause. Yet if someone insists on an
+absolute answer where none can be given, it is fitting to distinguish cases.
+
+“Is a being distinct from the Bases?” remains undetermined. Surely giving no
+answer cannot itself count as answering. But when one answers that a
+question is to be set aside, how has one failed to answer it?
+
+The Ābhidharmikas say that the following are to be answered categorically
+because they bear on the matter at issue. The Blessed One, the Tathāgata, is
+an Arhat, perfectly awakened. His Dharma is well taught. The community of
+disciples practices well. Form is impermanent, and so on through Cognition.
+Likewise for the designation of suffering and so on through the designation
+of the Path.
+
+What is an answer by division? Suppose someone says, “Tell me about
+dharmas.” One should reply, “There are many dharmas, past, future and
+present. Which shall I speak of?” If the person says “past,” reply, “Past
+dharmas too are many, from Form through Cognition.” If the person says
+“Form,” reply, “Form too is of three kinds, wholesome, unwholesome and
+ethically indeterminate.”
+
+If the person says “wholesome,” that too is of seven kinds, from abstaining
+from killing through abstaining from idle talk. If the person chooses
+abstention from killing, that too is of three kinds, born of non-greed,
+non-hatred or non-delusion. If the person chooses that born of non-greed,
+that too is twofold, according to the distinction between manifestation and
+non-disclosing continuity. This is how one speaks by dividing the cases.
+
+With an evasive questioner this same request calls for a question in return.
+Tell the person that dharmas are many. Withhold the division until the
+questioner either falls silent or supplies the answer.
+
+But neither of these two has asked a question. Both have merely made a
+request. And neither has been given an answer. Both have simply been
+questioned in return. How then do we have a question or an answer here? Has
+someone who says “Tell me the way” failed to ask the way? And if one answers
+by the very act of questioning in return, how can this fail to count as an
+answer by counter-question?
+
+Questions such as “Is the world finite or infinite?” are to be set aside.
+For the characteristics of the ways of answering questions, we should
+consult the sūtra itself. The venerable Mahāsāṅghikas recite a sūtra.
+
+“Monks, there are four ways of answering questions. Which four? There is a
+question to be answered categorically, and so on down to a question to be
+set aside.
+
+“Which question is to be answered categorically? ‘Are all Formations
+impermanent?’ This question is to be answered categorically.
+
+“Which question is to be answered by distinguishing cases? ‘Having acted
+intentionally, what does one experience?’ This question calls for a division
+of cases.
+
+“Which question is to be answered by questioning in return? Asked ‘Is
+Reflection a person's self, or is Reflection one thing and self another?’
+one should ask in return, ‘What, friend, do you take the self to be?’ If the
+person says, ‘Friend, I take the self to be gross,’ one should reply, ‘In
+that case Reflection is one thing and self another.’ This question calls for
+a question in return.
+
+“Which question is to be set aside? Is the world eternal, non-eternal, both,
+or neither? Is it finite, infinite, both, or neither? Does the Tathāgata
+exist after death, or does the Tathāgata not exist after death? And so
+on down to whether the life principle is one thing and the body another.
+Such a question, monks, is to be set aside.”
 
 ## 4. Argument and Doctrinal Determination
 

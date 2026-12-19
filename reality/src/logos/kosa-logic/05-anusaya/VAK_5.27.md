@@ -1,16 +1,16 @@
-# VAK_5.27
+# VAK_5.27 — Testing Existence Across the Three Times
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-किं विघ्नं तत्कथं नान्यदध्वयोगस्तथा सतः ।
+किं विघ्नं तत्कथं नान्यदध्वायोगस्तथा सतः ।
 अजातनष्टता केन गम्भीरा खलु धर्मता ॥ ५.२७ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-kiṃ vighnaṃ tat kathaṃ nānyad adhva-yogas tathā sataḥ |
+kiṃ vighnaṃ tat kathaṃ nānyad adhvāyogas tathā sataḥ |
 ajāta-naṣṭatā kena gambhīrā khalu dharmatā || 5.27 ||
 ```
 
@@ -24,79 +24,94 @@ arising, cessation, and transformation of the continuum.
 |---|---|---|
 | `kim` | interrogative pronoun | what? |
 | `vighnam` | nominative or accusative singular neuter | obstacle, impediment |
-| `tat` | nominative or accusative singular neuter | that [function or dharma] |
+| `tat` | nominative or accusative singular neuter | that [activity] |
 | `katham` | interrogative adverb | how? |
 | `na anyat` | negative plus nominative singular neuter | not another; not distinct from the dharma |
-| `adhva-yogaḥ` | nominative singular masculine | assignment or connection to a temporal course |
+| `adhva-ayogaḥ` | nominative singular masculine | failure to establish the distinction of times |
 | `tathā sataḥ` | genitive singular construction | of that which exists in that manner |
-| `ajāta-naṣṭatā` | nominative singular feminine compound | the condition of being unborn and destroyed |
+| `ajāta-naṣṭatā` | nominative singular feminine compound | the status of being as yet unarisen or already perished |
 | `kena` | instrumental singular interrogative | by what? through what ground? |
 | `gambhīrā` | nominative singular feminine | profound, difficult to penetrate |
 | `khalu` | emphatic particle | indeed |
 | `dharmatā` | nominative singular feminine | nature or law of dharmas |
 
-The terse interrogatives summarize a longer exchange: what restricts function,
-whether function differs from the dharma, how temporal assignment is grounded,
-and how an equally existent dharma can be unborn or destroyed.
+Both the Kārikā witness (`vakobhau.txt`, 5.27) and the running Bhāṣya read
+*adhvāyogaḥ*. The long *ā* matters. The prose spells out the objection in
+*adhvanāṃ vyavasthā na sidhyati*, “the distinction of times is not
+established.”
+
+```text
+# tokens: kim vighnam tat katham na anyat adhva-ayogaḥ tathā sataḥ ajāta-naṣṭatā kena gambhīrā khalu dharmatā
+```
+
 ## 4. Grammar
 
-**Questions concerning `kāritra`**
+The verse opens with two questions. *Kiṃ vighnam* asks what
+prevents constant activity. With *tat katham* the critic turns the test upon
+activity itself. How do we know when **it** is past, present or future? The
+neuter *tat* takes up *kāritram*.
 
-```text
-kiṃ vighnam [asti]?
-tat katham na anyat [dharmāt]?
+The Bhāṣya gives *nānyat* to the defender. Supply *dharmāt*, “from the
+dharma.” The critic takes the reply at its word. *Adhvāyogaḥ* resolves as
+*adhva* and *ayogaḥ*. The distinction of times fails again.
 
-what is the obstacle [to its constant operation]?
-how is that [function] not other [than the dharma]?
+Read *tathā sataḥ* on into the next line. The genitive belongs with
+*ajāta-naṣṭatā*. Of a dharma existing in just that way, what warrants the
+description “not yet arisen” or “already perished”? *Kena* asks for the
+ground. In the closing reply *gambhīrā* agrees with *dharmatā*.
+
+```nltk-fcfg
+% start S
+# tokens: kim vighnam tat katham na anyat adhva-ayogaḥ tathā sataḥ ajāta-naṣṭatā kena gambhīrā khalu dharmatā
+S[SEM=<(?a & ?b & ?c & ?d & ?e)>] -> QUESTIONS[SEM=?a] ANSWER[SEM=?b] RETURN[SEM=?c] GROUND[SEM=?d] REPLY[SEM=?e]
+QUESTIONS[SEM=<(Asks(critic,?o) & AsksWhen(critic,?a))>] -> WHAT[GEN=?g] OBSTACLE[GEN=?g,SEM=?o] THIS[GEN=n,NUM=sg,SEM=?a] HOW
+ANSWER[SEM=<DeniesDistinct(defender,activity,dharma)>] -> NEG OTHER[GEN=n,NUM=sg]
+RETURN[SEM=<DisputesCriterion(critic,?t)>] -> FAILURE[CASE=nom,SEM=?t]
+GROUND[SEM=<AsksGround(critic,?s,?u)>] -> THUS EXISTING[CASE=gen,SEM=?u] STATUS[CASE=nom,SEM=?s] WHY[CASE=ins]
+REPLY[SEM=<CallsProfound(defender,?d)>] -> DEEP[GEN=?g,NUM=?n,CASE=nom] INDEED NATURE[GEN=?g,NUM=?n,CASE=nom,SEM=?d]
+WHAT[GEN=n] -> 'kim'
+OBSTACLE[GEN=n,NUM=sg,SEM=<obstacle>] -> 'vighnam'
+THIS[GEN=n,NUM=sg,SEM=<activity>] -> 'tat'
+HOW -> 'katham'
+NEG -> 'na'
+OTHER[GEN=n,NUM=sg] -> 'anyat'
+FAILURE[CASE=nom,NUM=sg,SEM=<times>] -> 'adhva-ayogaḥ'
+THUS -> 'tathā'
+EXISTING[CASE=gen,NUM=sg,SEM=<unchanged>] -> 'sataḥ'
+STATUS[CASE=nom,GEN=f,NUM=sg,SEM=<arising_and_ceasing>] -> 'ajāta-naṣṭatā'
+WHY[CASE=ins,NUM=sg] -> 'kena'
+DEEP[CASE=nom,GEN=f,NUM=sg] -> 'gambhīrā'
+INDEED -> 'khalu'
+NATURE[CASE=nom,GEN=f,NUM=sg,SEM=<dharmata>] -> 'dharmatā'
 ```
 
-The Bhāṣya supplies the omitted argumentative terms. The first question asks
-why a dharma existing in all times does not always function. The second tests
-the reply that `kāritra` is not distinct from the dharma.
-
-**Temporal and modal questions**
-
-```text
-tathā sataḥ adhva-yogaḥ [katham]?
-ajāta-naṣṭatā kena?
-
-how is what exists thus assigned to a temporal course?
-by what is it unborn or destroyed?
+```nltk-dep
+'vighnam' -> 'kim' | 'katham'
+'katham' -> 'tat' | 'anyat'
+'anyat' -> 'na' | 'adhva-ayogaḥ'
+'sataḥ' -> 'tathā'
+'ajāta-naṣṭatā' -> 'sataḥ' | 'kena' | 'dharmatā'
+'adhva-ayogaḥ' -> 'ajāta-naṣṭatā'
+'dharmatā' -> 'gambhīrā'
+'gambhīrā' -> 'khalu'
 ```
-
-The genitive `tathā sataḥ` governs the two predicative problems. If the dharma
-exists substantially like the present in all three times, both temporal
-assignment and genuine arising or destruction require explanation.
-
-**Closing declaration**
-
-```text
-gambhīrā khalu dharmatā
-
-the nature of dharmas is indeed profound
-```
-
-The Bhāṣya places this after an extended dispute. It should not be treated as
-Vasubandhu's simple surrender of the problem to mystery.
-The longer commentary answers the arguments for substantial past and future
-existence through temporally qualified objects and a specially transformed
-continuum; these proposals belong to the Bhāṣya discussion, not the
-verse's question sequence.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> What obstructs [its operation]? How is that not another [than the dharma]?
-> How is what exists in that manner assigned to a temporal course? By what is
-> it unborn and destroyed? The nature of dharmas is indeed profound.
+> What is the obstacle? How [is the time of] that [activity determined]? “It
+> is not distinct.” [Then] the distinction of times fails. For what exists
+> thus, whence the state of being as yet unarisen or already perished?
+> Profound indeed is the nature of dharmas.
 
 ### Bhāṣya-informed study translation
 
-> What obstructs that activity? How is it not distinct from the dharma? How
-> can something that exists in the same way belong to a particular time, and
-> by what is it unborn or destroyed? “The nature of dharmas is indeed
-> profound,” replies the Vaibhāṣika.
+> What keeps a dharma from acting all the time? How is activity itself
+> assigned to a time? “It is no different from the dharma.” Then the
+> distinction of times fails again. If the dharma exists in just the same way
+> throughout, what warrants calling it “not yet arisen” or “already perished”?
+> “The nature of dharmas is profound indeed,” the Vaibhāṣikas reply.
 
 ## 6. Philosophical Translation
 
@@ -136,11 +151,11 @@ If distinct, function requires a further account of its own function and
 temporality. If non-distinct, it cannot explain why the same dharma is sometimes
 future, present, or past. This is the central failure of the proposed mediator.
 
-**`Adhva-yoga` — temporal assignment**
+**`Adhvāyoga` — failure to distinguish the times**
 
-Connection with one of the three temporal courses. Vasubandhu demands that the
-assignment be generated, not merely attached to a dharma already held to exist
-in the same way throughout time.
+If activity is the very dharma whose time we are trying to determine, the
+problem returns. How does that same dharma, existing in just the same way,
+count as past on one occasion and future on another?
 
 **`Ajāta` and `naṣṭa` — unborn and destroyed**
 
@@ -191,53 +206,105 @@ speaker boundary remains open in this witness; see the Bhāṣya source note.
 
 ## 8. Logical Determination
 
-The proposed state mediator fails under both alternatives:
+Consider a present eye that does no seeing. If seeing is the activity that
+makes an eye present, where does this eye belong? Try giving fruit as the
+test instead. A past cause can give fruit. One test misses a present case
+and the other admits a past one. Compare
+[2.59](../02-indriya/VAK_2.59.md#8-logical-determination).
 
-```text
-Kāritra ≠ Dharma
-    → KāritraRequiresTemporalMediator
-    → explanatory regress
+The defender identifies activity with the dharma. The critic asks what was
+absent before the dharma arose and what is absent once it has ceased. If it
+exists in precisely the same way throughout, calling its activity present
+leaves the first question unanswered.
 
-Kāritra = Dharma
-    → no difference capable of generating temporal state
+Now recall a Feeling. The recollection occurs now. What it says of the
+Feeling is “it was.” For the critic, the Feeling can be the Support of this
+Cognition. A future event can likewise be anticipated, even though it cannot
+produce that anticipation now. The question about a deed is different again.
+What produces the later fruit? The Sautrāntika answer is the special
+determination of the continuum occasioned by the deed.
+
+The first five judgments record who says what. The remaining tests follow
+the critic through these examples.
+
+```nltk-sem
+questions : (Asks(critic,obstacle) & AsksWhen(critic,activity))
+answer : DeniesDistinct(defender,activity,dharma)
+return : DisputesCriterion(critic,times)
+ground : AsksGround(critic,arising_and_ceasing,unchanged)
+reply : CallsProfound(defender,dharmata)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Asks(critic,obstacle) & AsksWhen(critic,activity) & DeniesDistinct(defender,activity,dharma) & DisputesCriterion(critic,times) & AsksGround(critic,arising_and_ceasing,unchanged) & CallsProfound(defender,dharmata))
 
-```text
-MediatorNamesDifference(x)
-    ⇏ MediatorGeneratesDifference(x)
+# THEORY eye
+# EXPECT eye F
+all x.((Eye(x) & Present(x)) -> Sees(x))
+
+# THEORY fruit
+# EXPECT fruit F
+all x.(GivesFruit(x) -> Present(x))
+
+# THEORY remembered
+# EXPECT remembered T
+Present(memory) & Support(memory,feeling) & Past(feeling)
+
+# THEORY present_support
+# EXPECT present_support F
+all x.all y.((Present(x) & Support(x,y)) -> Present(y))
+
+# THEORY anticipated
+# EXPECT anticipated T
+Support(anticipation,event) & Future(event) & -Produces(event,anticipation)
+
+# THEORY producer
+# EXPECT producer F
+all x.all y.(Support(x,y) -> Produces(y,x))
+
+# THEORY continuum
+# EXPECT continuum T
+exists x.(Determines(deed,x) & Produces(x,result))
+
+# THEORY direct
+# EXPECT direct F
+all x.all y.((Determines(deed,x) & Produces(x,y)) -> Produces(deed,y))
 ```
 
-Vasubandhu's genetic account is:
-
-```text
-Occurs(PriorEvent, t1)
-AND Transforms(PriorEvent, Continuum, Determination)
-AND ConditionsPresentAt(t2)
-    → Arises(LaterResult, t2)
+```nltk-valuation
+activity => activity
+anticipation => anticipation
+arising_and_ceasing => arising_and_ceasing
+critic => critic
+deed => deed
+defender => defender
+dharma => dharma
+dharmata => dharmata
+event => event
+feeling => feeling
+memory => memory
+obstacle => obstacle
+result => result
+times => times
+unchanged => unchanged
+Asks => {(critic,obstacle)}
+AsksWhen => {(critic,activity)}
+DeniesDistinct => {(defender,activity,dharma)}
+DisputesCriterion => {(critic,times)}
+AsksGround => {(critic,arising_and_ceasing,unchanged)}
+CallsProfound => {(defender,dharmata)}
+Eye => {active_eye, inactive_eye}
+Sees => {active_eye}
+Present => {active_eye, inactive_eye, memory, anticipation, mind}
+Past => {feeling, past_cause, deed}
+Future => {event}
+GivesFruit => {past_cause}
+Support => {(memory,feeling), (anticipation,event)}
+Produces => {(mind,memory), (mind,anticipation), (determination,result)}
+Determines => {(deed,determination)}
 ```
-
-without:
-
-```text
-SubstantiallyExistsAt(PriorEvent, t2)
-```
-
-The temporal object rule is correspondingly modal:
-
-```text
-Remembers(Cognition, x)
-    → PresentsAs(x, FormerlyWas)
-
-Anticipates(Cognition, x)
-    → PresentsAs(x, WillBeGivenCause)
-
-PresentsAsObject(Cognition, x)
-    ⇏ PresentlyExistsSubstantially(x)
-```
-
-Past efficacy is thus distinguished from persistent past entity.
 
 ## 9. Interpretive Note
 

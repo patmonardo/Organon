@@ -5,10 +5,10 @@
 > avyākṛtāntarmukhā hi te samāhitabhūmikāḥ |
 > ata ekīkṛtāḥ mūlam avidyety āsravaḥ pṛthak || 5.36 ||
 
-> The Form and Formless Realm anuśayas are unified as one existence āsrava
-> because they are ethically indeterminate, inward-directed, and situated on
-> concentrated planes. Ignorance, the root of all these afflictions, is
-> classified as a separate āsrava.
+> The anuśayas of Form and Formless constitute a single influx because both
+> groups are ethically indeterminate, operate inwardly and belong to
+> concentrated planes. Ignorance forms a separate influx because it is the
+> root of them all.
 
 ## 2. Continuous Sanskrit
 
@@ -38,21 +38,23 @@ none of these forms is silently emended.
 
 ## 3. Continuous Translation
 
-Why are the anuśayas belonging to the Form and Formless
-Realms, taken together, spoken of as one existence āsrava
-[the question's `bhavāgra` is anomalous]? “For they are
-ethically indeterminate, inward-directed, and situated on
-concentrated planes; therefore they are unified.” Both
-groups are ethically indeterminate, operate inwardly, and
-belong to concentrated planes; through this threefold
-similarity they are made one. For the very reason that
-attachment to existence (`bhavarāga`) was so named, the
-existence āsrava is so named.
+Why gather the anuśayas of Form and Formless together and call them a single
+influx of existence?
 
-Thus ignorance in the three domains is established as the
-ignorance āsrava. These are fifteen counted items. Why is
-it separately classified? Since ignorance is the root of
-all these, “the āsrava is separate.”
+“For they are ethically indeterminate, turned inward and of concentrated
+planes. Hence they are made one.”
+
+Both groups are ethically indeterminate, both operate inwardly and both
+belong to concentrated planes. These three similarities account for their
+union. The same reason that gave attachment to existence its name gives the
+influx of existence its name as well.
+
+It follows that ignorance in all three realms constitutes the influx of
+ignorance. That gives fifteen factors. Why give ignorance a place of its
+own?
+
+Because it is the root of them all. “Since ignorance is the root, it is a
+separate influx.”
 
 ## 4. Argument and Doctrinal Determination
 

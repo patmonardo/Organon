@@ -1,4 +1,4 @@
-# VAK_5.10
+# VAK_5.10 — Seven Conceits and Their Manifestation
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -27,7 +27,7 @@ cultivation-abandonment rule forward into VAK 5.11.
 | `nava-vidhāḥ` | nominative plural masculine compound | of nine kinds |
 | `tribhyaḥ` | ablative plural numeral | from three |
 | `dṛk-bhāvanā-kṣayāḥ` | nominative plural masculine compound | exhausted through seeing and cultivation |
-| `vadha-ādi-paryavasthānam` | nominative singular neuter compound | afflictive occupation beginning with killing |
+| `vadha-ādi-paryavasthānam` | nominative singular neuter compound | manifest affliction beginning with killing |
 | `heyam` | nominative singular neuter gerundive | to be abandoned |
 | `bhāvanayā` | instrumental singular feminine | through cultivation |
 | `tathā` | adverb | likewise; in the same manner |
@@ -42,61 +42,61 @@ bhāvanayā | tathā`. In the Bhāṣya's compact
 definition `cittasya unnati`, elevation of Consciousness. Its sevenfold
 difference arises through `pravṛttibheda`, difference in operation.
 
+```text
+# tokens: sapta mānāḥ nava-vidhāḥ tribhyaḥ dṛk-bhāvanā-kṣayāḥ vadha-ādi-paryavasthānam heyam bhāvanayā tathā
+```
+
 ## 4. Grammar
 
-**Sevenfold and ninefold determinations**
+*Sapta* counts the conceits. *Nava-vidhāḥ* agrees with the same plural
+*mānāḥ*, but *tribhyaḥ* limits the source of the nine modes to three. At
+*dṛg-bhāvanā-kṣayāḥ* the Bhāṣya explicitly resumes all seven.
 
-```text
-sapta mānāḥ [santi]
-    the conceits are seven
+Listen to the change of subject. *Śreyān asmi* says “I am superior.” In
+*asti me śreyān* the superior is now the subject, “there is someone superior
+to me.” *Nāsti me śreyān* negates that relation.
 
-[te] tribhyaḥ navavidhāḥ [bhavanti]
-    [they] become ninefold from three
+At *paryavasthānam* the subject changes to neuter singular. *Heyam* agrees
+with it and *bhāvanayā* gives the means. Carry *tathā*, “likewise,” forward
+into [5.11](VAK_5.11.md).
+
+```nltk-fcfg
+% start S
+# tokens: sapta mānāḥ nava-vidhāḥ tribhyaḥ dṛk-bhāvanā-kṣayāḥ vadha-ādi-paryavasthānam heyam bhāvanayā tathā
+S[SEM=<(?a & ?b)>] -> CONCEIT[SEM=?a] EXAMPLE[SEM=?b] LIKEWISE
+CONCEIT[SEM=<(Count(?x,?s) & ModesFrom(?m,?t) & ?e)>] -> SEVEN[SEM=?s] CONCEITS[CASE=nom,NUM=?n,GEN=?g,SEM=?x] MODES[NUM=?n,GEN=?g,SEM=?m] SOURCE[CASE=abl,SEM=?t] ENDS[NUM=?n,GEN=?g,SEM=?e]
+EXAMPLE[SEM=<AbandonBy(?a,?m)>] -> MANIFEST[CASE=nom,NUM=?n,GEN=?g,SEM=?a] GERUNDIVE[CASE=nom,NUM=?n,GEN=?g] MEANS[CASE=ins,SEM=?m]
+SEVEN[SEM=<seven>] -> 'sapta'
+CONCEITS[CASE=nom,NUM=pl,GEN=m,SEM=<conceit>] -> 'mānāḥ'
+MODES[NUM=pl,GEN=m,SEM=<nine>] -> 'nava-vidhāḥ'
+SOURCE[CASE=abl,NUM=pl,SEM=<three>] -> 'tribhyaḥ'
+ENDS[NUM=pl,GEN=m,SEM=<(EndsBy(conceit,seeing) & EndsBy(conceit,cultivation))>] -> 'dṛk-bhāvanā-kṣayāḥ'
+MANIFEST[CASE=nom,NUM=sg,GEN=n,SEM=<killing_series>] -> 'vadha-ādi-paryavasthānam'
+GERUNDIVE[CASE=nom,NUM=sg,GEN=n] -> 'heyam'
+MEANS[CASE=ins,NUM=sg,SEM=<cultivation>] -> 'bhāvanayā'
+LIKEWISE -> 'tathā'
 ```
 
-The Bhāṣya identifies the three generators of the secondary ninefold scheme
-as `māna`, `atimāna`, and `ūnamāna`. The nine are not a second independent
-list added to the seven.
-
-**Two modes of exhaustion**
-
-```text
-[te] dṛk-bhāvanā-kṣayāḥ
-    they are exhausted through seeing and cultivation
+```nltk-dep
+'mānāḥ' -> 'sapta' | 'nava-vidhāḥ' | 'dṛk-bhāvanā-kṣayāḥ' | 'heyam'
+'nava-vidhāḥ' -> 'tribhyaḥ'
+'heyam' -> 'vadha-ādi-paryavasthānam' | 'bhāvanayā' | 'tathā'
 ```
-
-The compound is distributive across determinate occurrences of conceit. It
-does not say that every occurrence requires both operations jointly.
-
-**Cultivation-abandonable manifestation**
-
-```text
-vadha-ādi-paryavasthānam
-    bhāvanayā heyam
-
-afflictive occupation beginning with killing
-    is to be abandoned through cultivation
-```
-
-`Tathā` completes the present comparison and opens the continuation into VAK
-5.11.
-The seven definitions, the three sources of the nine modes, and the range of
-`vadhādi` are supplied by the Bhāṣya.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The conceits are seven and become ninefold from three; they are exhausted
-> through seeing and cultivation. Afflictive occupation beginning with killing
-> is to be abandoned through cultivation; likewise—
+> Seven are the conceits, ninefold from three, exhausted through Seeing and
+> Cultivation. The manifest affliction beginning with killing is to be
+> abandoned through Cultivation. Likewise—
 
 ### Bhāṣya-informed study translation
 
-> Conceit has seven forms, and three of them yield nine modes; its forms are
-> exhausted through seeing or cultivation. The afflictive occupation through
-> which one commits killing and similar acts is abandoned through cultivation;
-> likewise—
+> The seven conceits are exhausted through Seeing and Cultivation. Three of
+> them give rise to nine modes. The manifest affliction through which one
+> deliberately kills and commits similar acts is to be abandoned through
+> Cultivation. Likewise—
 
 ## 6. Philosophical Translation
 
@@ -152,14 +152,7 @@ while preserving the local source caution in the paired Bhāṣya study.
 
 The nine judgments concern being superior, equal, or inferior, together with
 having or not having someone superior, equal, or inferior. The Bhāṣya derives
-them from `māna`, `atimāna`, and `ūnamāna`. The Bhāṣya assigns the
-three ordered triplets as follows:
-
-| Judgment series | Conceits in order |
-|---|---|
-| “I am superior / equal / inferior” | `atimāna / māna / ūnamāna` |
-| “I have a superior / equal / inferior” | `ūnamāna / māna / atimāna` |
-| “I have no superior / equal / inferior” | `māna / atimāna / ūnamāna` |
+them from `māna`, `atimāna`, and `ūnamāna`. See the [nine judgments](#8-logical-determination) below.
 
 The later Prakaraṇa reading makes “I am superior” express different
 conceits according to whether the comparison concerns an inferior,
@@ -170,7 +163,7 @@ an equal, or a superior.
 The seven are not seven substances. One generic elevation of Consciousness is
 differentiated according to the way it operates.
 
-**`Paryavasthāna` — afflictive occupation**
+**`Paryavasthāna` — manifest affliction**
 
 An active, enveloping manifestation of affliction. Here it conditions
 deliberate misconduct from killing through false speech.
@@ -182,55 +175,88 @@ manifestation. Structural availability does not entail present occurrence.
 
 ## 8. Logical Determination
 
-The qualitative classification is:
+“I am superior.” Superior to whom? In the *Jñānaprasthāna* arrangement these
+words occupy the first of nine places. In the *Prakaraṇa* reading the answer
+depends on whom I compare myself with. Against an inferior, an equal or a
+superior, the same words can express *māna*, *atimāna* or *mānātimāna*.
 
-```text
-Mana
-    -- differentiated by PravrittiBheda --> SevenManaTypes
+Read down the first column of comparisons. “I am superior” places me above
+another. “I have a superior” places someone above me. “I have no superior”
+denies that anyone stands above me.
+
+| Judgment | Superior | Equal | Inferior |
+| --- | --- | --- | --- |
+| I am … | atimāna | māna | ūnamāna |
+| I have … | ūnamāna | māna | atimāna |
+| I have no … | māna | atimāna | ūnamāna |
+
+The closing question concerns occurrence. If a noble practitioner has yet to
+abandon an affliction through Cultivation, must it manifest? *Saṃcintya*
+qualifies what the person would do deliberately. *Heyam* applies to the
+affliction that could move them to act.
+
+```nltk-sem
+conceit : (Count(conceit,seven) & ModesFrom(nine,three) & EndsBy(conceit,seeing) & EndsBy(conceit,cultivation))
+example : AbandonBy(killing_series,cultivation)
 ```
 
-The secondary comparative system is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(conceit,seven) & ModesFrom(nine,three) & EndsBy(conceit,seeing) & EndsBy(conceit,cultivation) & AbandonBy(killing_series,cultivation))
 
-```text
-atimāna
-ūnamāna
-māna
-    → nine conventional self-positionings
+# THEORY three_sources
+# EXPECT three_sources T
+all x.all y.all z.(Mode(x,y,z) -> ((z = mana) | (z = atimana) | (z = unamana)))
+
+# THEORY change_subject
+# EXPECT change_subject T
+Mode(am,superior,atimana) & Mode(have,superior,unamana) & Mode(none,superior,mana)
+
+# THEORY same_position
+# EXPECT same_position F
+all x.all y.(Mode(am,x,y) -> Mode(have,x,y))
+
+# THEORY comparison
+# EXPECT comparison T
+SuperiorTo(inferior,mana) & SuperiorTo(equal,atimana) & SuperiorTo(superior,manatimana)
+
+# THEORY utterance_alone
+# EXPECT utterance_alone F
+all x.all y.(SuperiorTo(x,y) -> (y = atimana))
+
+# THEORY necessity
+# EXPECT necessity F
+all x.((Unabandoned(x) & AbandonBy(x,cultivation)) -> Manifests(x))
 ```
 
-Every determinate comparison includes at least:
-
-```text
-measuring standpoint
-    + comparative other
-    + standard of rank or attainment
-    + posited relation
-    → determinate māna
+```nltk-valuation
+am => am
+atimana => atimana
+conceit => conceit
+cultivation => cultivation
+equal => equal
+have => have
+inferior => inferior
+killing_series => killing_series
+mana => mana
+manatimana => manatimana
+nine => nine
+none => none
+seeing => seeing
+seven => seven
+superior => superior
+three => three
+unamana => unamana
+Count => {(conceit,seven)}
+ModesFrom => {(nine,three)}
+EndsBy => {(conceit,seeing), (conceit,cultivation)}
+AbandonBy => {(killing_series,cultivation)}
+Mode => {(am,superior,atimana), (am,equal,mana), (am,inferior,unamana), (have,superior,unamana), (have,equal,mana), (have,inferior,atimana), (none,superior,mana), (none,equal,atimana), (none,inferior,unamana)}
+SuperiorTo => {(inferior,mana), (equal,atimana), (superior,manatimana)}
+Unabandoned => {killing_series}
+Manifests => {other_affliction}
 ```
-
-The Path-status distinction is:
-
-```text
-NotYetAbandoned(x)
-    ⇏ PresentlyManifest(x)
-
-PresentlyManifest(x)
-    → NotYetAbandoned(x)
-```
-
-Thus the system must not infer actual occurrence merely from the persistence
-of the underlying possibility.
-
-For deliberate harmful occupation:
-
-```text
-Paryavasthana(x)
-AND HasCultivationAbandonableSupport(x)
-    → CultivationAbandonable(x)
-```
-
-This continues the `ālambana` rule: the cognitive Support helps determine the
-valid removal-mode.
 
 ## 9. Interpretive Note
 

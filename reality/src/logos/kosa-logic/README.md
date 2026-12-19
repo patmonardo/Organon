@@ -28,6 +28,10 @@ covering [continuity and restraint](workbooks/04-karma/REVIEW.md),
 [the Courses of Action](workbooks/04-karma/COURSES.md) and
 [obstructions, giving and cultivation](workbooks/04-karma/COMPLETION.md).
 The Karma claim graph covers the opening 4.01–4.02a.
+[Anuśaya 5.29–32](workbooks/05-anusaya/README.md) follows the Pleasure-Faculty
+through the Support Matrix and asks when a Consciousness bears an
+anuśaya that no longer adheres. The second half of 5.32 turns to the
+arising of doubt and views.
 Begin with the [opening Distillation](workbooks/01-dhatu/OPENING-DISTILLATION.md)
 and [Workbook](workbooks/01-dhatu/OPENING-WORKBOOK.md) on instruction and
 the Treasury in Dhātu 1.01–1.03. The [Grammar and Logic inventory](tests/README.md#nltk-block-audit)
@@ -117,7 +121,8 @@ Māyā inquiry explicitly separate from the Kośa's stated classifications.
 - The NLTK studies pair a feature grammar (`nltk-fcfg`) and dependency
   grammar (`nltk-dep`) with first-order theories (`nltk-fol` by `# THEORY`)
   and a finite valuation (`nltk-valuation`). A separate `nltk-sem` block
-  occurs in all of 1.01–3.44, in 4.01–4.127 and in 24 Samāpatti studies. Check them with
+  occurs in 1.01–3.44, 4.01–4.127, 5.01–5.38 and 24 Samāpatti studies.
+  Check them with
   `tests/audit_nltk_blocks.py`; claim only what was run. A `SEM` feature in
   the grammar may derive the §8 formula by the parse (see 8.13). `Pred => {}`
   means an empty extension; NLTK itself reads it as a phantom `''` element,

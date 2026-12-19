@@ -1,4 +1,4 @@
-# VAK_5.14
+# VAK_5.14 — Six With Uncontaminated Supports
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -27,67 +27,73 @@ whether their cognitive field is contaminated or uncontaminated.
 | `avidyā` | nominative singular feminine | ignorance |
 | `atha` | indeclinable connective | and further, and then |
 | `kevalā` | nominative singular feminine | alone, independent |
-| `nirodha-mārga-dṛk-gheyāḥ` | nominative plural masculine | abandoned through seeing cessation and path |
+| `nirodha-mārga-dṛk-heyāḥ` | nominative plural masculine | abandoned through seeing cessation and path |
 | `ṣaṭ` | cardinal numeral | six |
 | `anāsrava-gocarāḥ` | nominative plural masculine | having an uncontaminated range or cognitive field |
 
-Padaccheda: `mithyā-dṛk | vimatiḥ | tābhyām | yuktā | avidyā |
-atha | kevalā | nirodha-mārga-dṛk-gheyāḥ | ṣaṭ |
+Padaccheda: `mithyādṛg-vimatī | tābhyām | yuktā | avidyā |
+atha | kevalā | nirodha-mārga-dṛk-heyāḥ | ṣaṭ |
 anāsrava-gocarāḥ`. The opening pair is expressed by a dual compound;
 `tābhyām` refers back to its two members. The Bhāṣya's ignorance
 sentence has damaged punctuation, so its exact Sanskrit syntax remains
 provisional.
 
-`Dṛk-gheya` compresses “to be abandoned through seeing.” `Gocara` denotes the
+`Dṛk-heya` compresses “to be abandoned through seeing.” `Gocara` denotes the
 field over which cognition ranges and is functionally parallel here to the
 Bhāṣya's `ālambana` vocabulary.
 
+```text
+# tokens: mithyādṛg-vimatī tābhyām yuktā avidyā atha kevalā nirodha-mārga-dṛk-heyāḥ ṣaṭ anāsrava-gocarāḥ
+```
+
 ## 4. Grammar
 
-**Enumeration of the afflicted modes**
+Hear the dual ending of *mithyādṛg-vimatī*. Two terms share it, false view
+and doubt. The instrumental dual *tābhyām* picks them up again with *yuktā*.
+Both *yuktā* and *kevalā* are feminine singular. Supply *avidyā* a second
+time after *atha*.
 
-```text
-mithyā-dṛk
-vimatiḥ
-tābhyāṃ yuktā avidyā
-atha kevalā [avidyā]
+The plural *nirodha-mārga-dṛg-heyāḥ* takes us back to the implied
+*anuśayāḥ*. Distribute the three names first over cessation, then over the
+Path. Now *ṣaṭ* has its count.
+
+```nltk-fcfg
+% start S
+# tokens: mithyādṛg-vimatī tābhyām yuktā avidyā atha kevalā nirodha-mārga-dṛk-heyāḥ ṣaṭ anāsrava-gocarāḥ
+S[SEM=<(?p & ?i & ?s)>] -> PAIR[NUM=?n,SEM=?p] MODES[REF=?n,SEM=?i] SCOPE[SEM=?s]
+MODES[REF=?r,SEM=<(Named(?x) & ConjoinedWith(?x,?p) & CanStandAlone(?x))>] -> BOTH[CASE=ins,NUM=?r,SEM=?p] JOINED[NUM=?n,GEN=?g] IGN[NUM=?n,GEN=?g,SEM=?x] NEXT ALONE[NUM=?n,GEN=?g]
+SCOPE[SEM=<RangeOf(?t,?c,?r)>] -> LIMIT[NUM=?n,SEM=?t] COUNT[SEM=?c] RANGE[NUM=?n,SEM=?r]
+PAIR[NUM=du,SEM=<(Named(denial) & Named(doubt))>] -> 'mithyādṛg-vimatī'
+BOTH[CASE=ins,NUM=du,SEM=<pair>] -> 'tābhyām'
+JOINED[NUM=sg,GEN=f] -> 'yuktā'
+IGN[NUM=sg,GEN=f,SEM=<ignorance>] -> 'avidyā'
+NEXT -> 'atha'
+ALONE[NUM=sg,GEN=f] -> 'kevalā'
+LIMIT[NUM=pl,SEM=<last_two>] -> 'nirodha-mārga-dṛk-heyāḥ'
+COUNT[SEM=<six>] -> 'ṣaṭ'
+RANGE[NUM=pl,SEM=<uncontaminated>] -> 'anāsrava-gocarāḥ'
 ```
 
-`Tābhyām` refers to the dual pair false view and doubt. `Kevalā` agrees with an
-understood repetition of `avidyā`, distinguishing independent ignorance from
-ignorance associated with either member of the pair.
-
-**Truth-field and result**
-
-```text
-nirodha-mārga-dṛk-gheyāḥ
-ṣaṭ anāsrava-gocarāḥ [bhavanti]
-
-those abandoned through seeing cessation and path
-are six whose fields are uncontaminated
+```nltk-dep
+'anāsrava-gocarāḥ' -> 'mithyādṛg-vimatī' | 'avidyā' | 'nirodha-mārga-dṛk-heyāḥ' | 'ṣaṭ'
+'yuktā' -> 'tābhyām'
+'avidyā' -> 'yuktā' | 'kevalā'
+'kevalā' -> 'atha'
 ```
-
-The plural masculine adjectives agree with the understood `anuśayāḥ`.
-Although the verse distinguishes associated and independent modes of
-ignorance, the Bhāṣya counts three anuśaya species in each truth-field:
-false view, doubt, and ignorance. Thus the total is three times two, not four
-times two.
-The Bhāṣya also establishes that the remaining anuśayas have supports with
-outflows; this complement is not enumerated in the verse.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> False view, doubt, ignorance associated with those two, and [ignorance]
-> that is independent—the six abandoned through seeing cessation and the path
-> have uncontaminated fields.
+> False view and doubt, ignorance joined with the two or else independent. The
+> six to be abandoned through Seeing cessation and the Path have an
+> uncontaminated range.
 
 ### Bhāṣya-informed study translation
 
-> False view and doubt, ignorance associated with them and independent
-> ignorance: these six, abandoned through seeing cessation or the Path,
-> range over uncontaminated Supports.
+> False view, doubt and ignorance, whether conjoined with either or
+> independent, are each abandoned through Seeing cessation or through Seeing
+> the Path. These six have uncontaminated Supports.
 
 ## 6. Philosophical Translation
 
@@ -119,8 +125,9 @@ without contamination.
 
 **`Sāsrava-ālambana` — having a Support with outflows**
 
-The complementary class is explicit in the Bhāṣya: the other ninety-two
-anuśayas have Supports with outflows.
+The Bhāṣya says the remainder have Supports with outflows. The six
+count the three kinds under each of two Truths. [5.15](VAK_5.15.md)
+then distributes their Supports by level and realm.
 
 **`Mithyādṛṣṭi` — false view**
 
@@ -152,53 +159,56 @@ effective course is distinct from the cessation realized through it.
 
 ## 8. Logical Determination
 
-The sixfold class is generated by a compact product:
+Suppose someone doubts that cessation is possible. What is uncontaminated
+here? Cessation, the Support of doubt. The doubt remains an affliction. Try
+transferring the quality of the Support to what takes it.
 
-```text
-{FalseView, Doubt, Ignorance}
-    × {Cessation, Path}
-        = SixUncontaminatedSupportAnusayas
+The same three kinds occur under each of the last two Truths. Giving conjoined and independent ignorance separate places under each
+Truth would yield eight where the Bhāṣya counts six.
+
+```nltk-sem
+pair : (Named(denial) & Named(doubt))
+modes : (Named(ignorance) & ConjoinedWith(ignorance,pair) & CanStandAlone(ignorance))
+scope : RangeOf(last_two,six,uncontaminated)
 ```
 
-The ninety-eight are thereby partitioned:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Named(denial) & Named(doubt) & Named(ignorance) & ConjoinedWith(ignorance,pair) & CanStandAlone(ignorance) & RangeOf(last_two,six,uncontaminated))
 
-```text
-98 anuśayas
-    ├── 6 with uncontaminated Supports
-    └── 92 with Supports that have outflows
+# THEORY six
+# EXPECT six T
+all x.all y.(Slot(x,y) <-> (((x = cessation) | (x = path)) & Named(y)))
+
+# THEORY example
+# EXPECT example T
+Takes(doubt,cessation) & Pure(cessation) & Afflicted(doubt)
+
+# THEORY transfer
+# EXPECT transfer F
+all x.all y.((Takes(x,y) & Pure(y)) -> Pure(x))
 ```
 
-The decisive typing constraints are:
-
-```text
-Afflicted(Cognition)
-    ⇏ WithOutflows(Support)
-
-Uncontaminated(Support)
-    ⇏ Unafflicted(Cognition)
+```nltk-valuation
+cessation => cessation
+denial => denial
+doubt => doubt
+ignorance => ignorance
+last_two => last_two
+pair => pair
+path => path
+six => six
+uncontaminated => uncontaminated
+Named => {denial, doubt, ignorance}
+ConjoinedWith => {(ignorance,pair)}
+CanStandAlone => {ignorance}
+RangeOf => {(last_two,six,uncontaminated)}
+Slot => {(cessation,denial), (cessation,doubt), (cessation,ignorance), (path,denial), (path,doubt), (path,ignorance)}
+Takes => {(doubt,cessation)}
+Pure => {cessation, path}
+Afflicted => {denial, doubt, ignorance}
 ```
-
-More positively:
-
-```text
-HasSupport(cognition, support)
-AND Afflicted(cognition)
-AND Uncontaminated(support)
-    is a coherent determination
-```
-
-The mode of abandonment is object-specific:
-
-```text
-Misdetermines(x, Cessation)
-    → AbandonedBySeeing(x, Cessation)
-
-Misdetermines(x, Path)
-    → AbandonedBySeeing(x, Path)
-```
-
-The truth that is misconceived supplies the determinate field through whose
-seeing the corresponding affliction is removed.
 
 ## 9. Interpretive Note
 

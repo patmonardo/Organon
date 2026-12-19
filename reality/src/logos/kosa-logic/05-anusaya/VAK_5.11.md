@@ -1,4 +1,4 @@
-# VAK_5.11
+# VAK_5.11 — View-Nourished Afflictions
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,7 +22,7 @@ classified as cultivation-abandonable nevertheless do not manifest in an
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `vibhava-icchā` | nominative singular feminine compound | wish or thirst for nonexistence |
+| `vibhava-icchā` | nominative singular feminine compound | wish or craving for nonexistence |
 | `āryasya` | genitive singular masculine | for or in the noble practitioner |
 | `saṃbhavanti` | third-person plural present | arise, occur, become manifest |
 | `vidhā-ādayaḥ` | nominative plural masculine | the modes beginning with the conceit-forms |
@@ -37,70 +37,66 @@ kaukṛtyam | na | api | ca | aśubham`. The final `aśubham`
 qualifies `kaukṛtyam`; the Bhāṣya treats them as one subject,
 unwholesome remorse.
 
-The Bhāṣya glosses `vibhavecchā` as `vibhavatṛṣṇā`, thirst for nonexistence,
-and reads the series marked by `ādi` as extending through that thirst.
+The Bhāṣya glosses `vibhavecchā` as `vibhavatṛṣṇā`, craving for nonexistence,
+and reads the series marked by `ādi` as extending through that craving.
+
+```text
+# tokens: vibhava-icchā na ca āryasya saṃbhavanti vidhā-ādayaḥ na asmitā dṛṣṭi-puṣṭatvāt kaukṛtyam na api ca aśubham
+```
 
 ## 4. Grammar
 
-**Governing subject-location**
+Pause after *vibhavecchā*. Read it first with *tathā* at the end of
+[5.10](VAK_5.10.md). Supply *heyā bhāvanayā*, “to be abandoned through
+Cultivation,” in the feminine singular.
 
-```text
-āryasya
-    vibhavecchā na [saṃbhavati]
-    vidhādayaḥ na saṃbhavanti
-    asmitā na [saṃbhavati]
+Now begin a new sentence with *na ca*. The genitive *āryasya* tells us in
+whom these things fail to arise. The plural *saṃbhavanti* goes with
+*vidhādayaḥ*. Supply the singular verb with *asmitā* and again with
+*kaukṛtyam*. Read across *nāpi ca* to join *aśubham* to *kaukṛtyam*. The
+restriction falls on unwholesome remorse.
 
-for the noble practitioner,
-    the wish for nonexistence,
-    the modes beginning with conceit,
-    and I-am conceit do not arise
+```nltk-fcfg
+% start S
+# tokens: vibhava-icchā na ca āryasya saṃbhavanti vidhā-ādayaḥ na asmitā dṛṣṭi-puṣṭatvāt kaukṛtyam na api ca aśubham
+S[SEM=<(?w & ?p & ?r(?x))>] -> CONTINUATION[SEM=?w] ABSENCE[WHO=?x,SEM=?p] FINAL[SEM=?r]
+CONTINUATION[SEM=<By(?w,cultivation)>] -> WISH[NUM=sg,GEN=f,SEM=?w]
+ABSENCE[WHO=?x,SEM=<(-Arises(?a,?x) & -Arises(?b,?x) & FedBy(?a,?v) & FedBy(?b,?v))>] -> NEG AND PERSON[CASE=gen,SEM=?x] ARISE[NUM=?n] SERIES[NUM=?n,SEM=?a] NEG SELF[NUM=sg,SEM=?b] WHY[CASE=abl,SEM=?v]
+FINAL[SEM=<\x.(Kind(?a,?q) & -Arises(?a,x))>] -> REGRET[NUM=?n,GEN=?g,SEM=?a] NEG ALSO AND QUALITY[NUM=?n,GEN=?g,SEM=?q]
+WISH[NUM=sg,GEN=f,SEM=<nonexistence>] -> 'vibhava-icchā'
+NEG -> 'na'
+AND -> 'ca'
+PERSON[CASE=gen,SEM=<noble>] -> 'āryasya'
+ARISE[NUM=pl] -> 'saṃbhavanti'
+SERIES[NUM=pl,SEM=<modes>] -> 'vidhā-ādayaḥ'
+SELF[NUM=sg,SEM=<iam>] -> 'asmitā'
+WHY[CASE=abl,SEM=<view>] -> 'dṛṣṭi-puṣṭatvāt'
+REGRET[NUM=sg,GEN=n,SEM=<remorse>] -> 'kaukṛtyam'
+ALSO -> 'api'
+QUALITY[NUM=sg,GEN=n,SEM=<unwholesome>] -> 'aśubham'
 ```
 
-The plural verb directly agrees with `vidhādayaḥ`; it governs the coordinated
-singular subjects by ellipsis. The Bhāṣya extends `ādigrahaṇa`, the force of
-“beginning with,” across the cultivation-abandonable series through
-`vibhavatṛṣṇā`.
-
-**Causal ablative**
-
-```text
-dṛṣṭi-puṣṭatvāt
-    because they are nourished by views
+```nltk-dep
+'saṃbhavanti' -> 'vibhava-icchā' | 'na' | 'ca' | 'āryasya' | 'vidhā-ādayaḥ' | 'asmitā' | 'dṛṣṭi-puṣṭatvāt' | 'kaukṛtyam'
+'asmitā' -> 'na'
+'kaukṛtyam' -> 'na' | 'ca' | 'aśubham'
+'na' -> 'api'
 ```
-
-The cause explains non-manifestation: once the nourishing view is broken, its
-dependent formation lacks the strength to arise.
-
-**Final coordinated negation**
-
-```text
-kaukṛtyam na api ca aśubham [saṃbhavati]
-
-nor does unwholesome remorse arise
-```
-
-The Bhāṣya shows that `aśubham` qualifies `kaukṛtyam`; it is not the predicate
-“remorse is not unwholesome.” The context `āryasya` and the verb “arise” remain
-understood.
-
-The Bhāṣya supplies the extent of the series marked by `ādi` and the
-particular views that nourish its members. These dependencies explain the
-non-manifestation asserted in the verse; they do not enter its translation
-as a second list.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> In the noble practitioner, the wish for nonexistence and the modes beginning
-> with [conceit] do not arise; nor does I-am conceit, because they are nourished
-> by views. Neither does unwholesome remorse arise.
+> The wish for nonexistence [likewise]. In a noble person the modes and the
+> rest do not arise, nor does the sense “I am,” because views have nourished
+> them. Nor does unwholesome remorse arise.
 
 ### Bhāṣya-informed study translation
 
-> For a noble practitioner, the wish for nonexistence and the series from the
-> conceit-modes onward do not arise, nor does I-am conceit, because these are
-> nourished by views; neither does unwholesome remorse arise.
+> Likewise, the wish for nonexistence is to be abandoned through Cultivation.
+> In a noble practitioner neither the series beginning with the modes of
+> conceit nor the conceit “I am” arises, for views have nourished them. Nor
+> does unwholesome remorse arise.
 
 ## 6. Philosophical Translation
 
@@ -124,16 +120,16 @@ nourishing view destroyed
 
 ## 7. Technical Vocabulary
 
-**`Vibhavatṛṣṇā` — thirst for nonexistence**
+**`Vibhavatṛṣṇā` — craving for nonexistence**
 
 The Bhāṣya defines `vibhava` here as `traidhātukī anityatā`, impermanence
 belonging to the three realms, and `tṛṣṇā` as wishing directed toward that.
 This is not liberation: annihilationist desire remains an afflicted relation
 to the passing away of appropriated existence.
 
-**A portion of `bhavatṛṣṇā` — thirst for existence**
+**A portion of `bhavatṛṣṇā` — craving for existence**
 
-The `tathā` carried from VAK 5.10 also includes a particular form of thirst for
+The `tathā` carried from VAK 5.10 also includes a particular form of craving for
 existence, nourished by eternalist view. Attachment to being and desire for
 non-being oppose one another in content while remaining dependent on extreme
 views.
@@ -141,7 +137,7 @@ views.
 **`Vidhādayaḥ` — the series beginning with conceit-modes**
 
 The Bhāṣya includes the ninefold comparative conceits, `asmimāna`, harmful
-afflictive occupation, the relevant thirst for existence, and thirst for
+manifest affliction, the relevant craving for existence, and craving for
 nonexistence within the view-nourished series.
 
 **`Asmitā` — I-am conceit in this unit**
@@ -170,59 +166,75 @@ abandoned through seeing.
 
 ## 8. Logical Determination
 
-The dependency graph is explicit:
+Can something still await abandonment and yet fail to arise? Take the
+conceit “I am.” The Bhāṣya says that satkāya-view nourished it. Once that
+view has been abandoned, the conceit has lost the strength to rise even if
+its own abandonment still lies ahead.
 
-```text
-satkāyadṛṣṭi
-    → nourishes conceit-modes and asmimāna
+Try extending that explanation to the last phrase. The result is the same,
+but the Bhāṣya traces unwholesome remorse to doubt. The model keeps the two
+dependencies separate.
 
-mithyādṛṣṭi
-    → nourishes harmful afflictive occupation
-
-annihilationist extreme-view
-    → nourishes thirst for nonexistence
-
-eternalist extreme-view
-    → nourishes a portion of thirst for existence
-
-vicikitsā
-    → generates unwholesome remorse
+```nltk-sem
+continuation : By(nonexistence,cultivation)
+absence : (-Arises(modes,noble) & -Arises(iam,noble) & FedBy(modes,view) & FedBy(iam,view))
+final : \x.(Kind(remorse,unwholesome) & -Arises(remorse,x))
 ```
 
-Seeing breaks the upstream view, producing an indirect consequence:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(By(nonexistence,cultivation) & -Arises(modes,noble) & -Arises(iam,noble) & FedBy(modes,view) & FedBy(iam,view) & Kind(remorse,unwholesome) & -Arises(remorse,noble))
 
-```text
-AbandonedBySeeing(View)
-AND DependsForManifestation(SecondaryAffliction, View)
-    → NotManifestableIn(SecondaryAffliction, Arya)
+# THEORY remaining
+# EXPECT remaining T
+Remains(iam,noble) & -Arises(iam,noble)
+
+# THEORY dependence
+# EXPECT dependence T
+all x.all y.all z.((Depends(x,y) & Abandoned(y,z)) -> -Arises(x,z))
+
+# THEORY necessary_occurrence
+# EXPECT necessary_occurrence F
+all x.(Remains(x,noble) -> Arises(x,noble))
+
+# THEORY grounds
+# EXPECT grounds T
+Depends(iam,satkaya) & Depends(modes,satkaya) & Depends(killing,false_view) & Depends(nonexistence,annihilation) & Depends(airavana,eternalism)
+
+# THEORY remorse
+# EXPECT remorse T
+Depends(remorse,doubt) & -FedBy(remorse,view)
+
+# THEORY one_ground
+# EXPECT one_ground F
+all x.(Depends(remorse,x) -> (x = satkaya))
 ```
 
-The remorse case has a different stated ground: it arises from
-`vicikitsā`, doubt. The view-nourishment rule does not subsume it.
-
-But:
-
-```text
-NotManifestable(x)
-    ⇏ FormallyAbandoned(x)
-
-CultivationAbandonable(x)
-AND NotYetAbandoned(x)
-    ⇏ PresentlyManifest(x)
+```nltk-valuation
+airavana => airavana
+annihilation => annihilation
+cultivation => cultivation
+doubt => doubt
+eternalism => eternalism
+false_view => false_view
+iam => iam
+killing => killing
+modes => modes
+noble => noble
+nonexistence => nonexistence
+remorse => remorse
+satkaya => satkaya
+unwholesome => unwholesome
+view => view
+By => {(nonexistence,cultivation)}
+Arises => {(iam,ordinary)}
+FedBy => {(modes,view), (iam,view)}
+Kind => {(remorse,unwholesome)}
+Remains => {(iam,noble)}
+Abandoned => {(satkaya,noble), (false_view,noble), (annihilation,noble), (eternalism,noble), (doubt,noble)}
+Depends => {(iam,satkaya), (modes,satkaya), (killing,false_view), (nonexistence,annihilation), (airavana,eternalism), (remorse,doubt)}
 ```
-
-At least four states must remain distinct:
-
-```text
-classified as cultivation-abandonable
-operatively capable of manifestation
-presently manifest
-formally abandoned
-```
-
-VAK 5.11 therefore refines `hetu–phala`: removing a nourishing view can
-produce the result of non-manifestability before the dependent determination
-itself reaches completed abandonment.
 
 ## 9. Interpretive Note
 

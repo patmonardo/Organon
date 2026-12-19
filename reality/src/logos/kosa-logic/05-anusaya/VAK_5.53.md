@@ -1,4 +1,4 @@
-# VAK_5.53
+# VAK_5.53 — Where the Sixteen Upakleśas Occur
 
 ## 1. Sanskrit (Devanāgarī)
 

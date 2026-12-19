@@ -1,4 +1,4 @@
-# VAK_5.28
+# VAK_5.28 — Abandonment and Disconnection
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -23,7 +23,7 @@ abandonment, but abandonment need not yet entail disconnection.
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | `prahīṇe` | locative singular past passive participle from `pra-√hā` | when it has been abandoned |
-| `duḥkha-dṛk-gheye` | locative singular compound, equivalent to `duḥkha-darśana-heye` | in the class to be abandoned by seeing suffering |
+| `duḥkha-dṛg-heye` | locative singular compound, equivalent to `duḥkha-darśana-heye` | in the class to be abandoned through Seeing suffering |
 | `saṃyuktaḥ` | nominative singular masculine | connected or bound [with it] |
 | `śeṣa-sarva-gaiḥ` | instrumental plural compound | through the remaining universally ranging afflictions |
 | `prāk` | adverb | previously, earlier |
@@ -36,55 +36,64 @@ The kārikā says `tadviṣaya`, “having that as Condition.” The Bhāṣya
 specifies the continuing bond through `tadālambana`, “taking that as
 Support.” The two terms converge in this case without becoming synonyms.
 
+```text
+# tokens: prahīṇe duḥkha-dṛg-heye saṃyuktaḥ śeṣa-sarvagaiḥ prāk prahīṇe prakāre ca śeṣaiḥ tad-viṣayaiḥ malaiḥ
+```
+
 ## 4. Grammar
 
-**The first path sequence**
+Who is bound, and what has been abandoned? *Saṃyuktaḥ* is masculine
+nominative singular. It describes the person. *Prahīṇe* is locative
+singular. In the first line it agrees with *duḥkhadṛggheye*, in the second
+with *prakāre*. The class and the grade are what the person has abandoned.
 
-```text
-prahīṇe duḥkha-dṛk-gheye
-    śeṣa-sarva-gaiḥ saṃyuktaḥ
+Read *saṃyuktaḥ* again in the second line. In each line the instrumental
+plural tells us through what the person remains bound. The first answer is
+*śeṣasarvagaiḥ*. The second is *śeṣais tadviṣayair malaiḥ*. All three words
+agree. *Tad* points back to the very grade abandoned earlier.
 
-when what is abandoned by seeing suffering has been abandoned,
-    one remains connected [with it] through the remaining universal afflictions
+```nltk-fcfg
+% start S
+# tokens: prahīṇe duḥkha-dṛg-heye saṃyuktaḥ śeṣa-sarvagaiḥ prāk prahīṇe prakāre ca śeṣaiḥ tad-viṣayaiḥ malaiḥ
+S[SEM=<(?a & ?b)>] -> SEEING[SEM=?a] CULTIVATION[SEM=?b]
+SEEING[SEM=<(Abandoned(?x) & BoundThrough(?x,?y))>] -> ABANDONED[CASE=loc,NUM=?n] CLASS[CASE=loc,NUM=?n,SEM=?x] BOUND[CASE=nom,NUM=sg,GEN=m] UNIVERSALS[CASE=ins,NUM=pl,SEM=?y]
+CULTIVATION[SEM=<(Abandoned(?x) & BoundThrough(?x,?y) & Condition(?y,?x))>] -> EARLIER ABANDONED[CASE=loc,NUM=?n] GRADE[CASE=loc,NUM=?n,SEM=?x] AND REMAINING[CASE=ins,NUM=?p] CONDITION[CASE=ins,NUM=?p] STAINS[CASE=ins,NUM=?p,SEM=?y]
+ABANDONED[CASE=loc,NUM=sg] -> 'prahīṇe'
+CLASS[CASE=loc,NUM=sg,SEM=<suffering_class>] -> 'duḥkha-dṛg-heye'
+BOUND[CASE=nom,NUM=sg,GEN=m] -> 'saṃyuktaḥ'
+UNIVERSALS[CASE=ins,NUM=pl,SEM=<universal>] -> 'śeṣa-sarvagaiḥ'
+EARLIER -> 'prāk'
+GRADE[CASE=loc,NUM=sg,SEM=<earlier_grade>] -> 'prakāre'
+AND -> 'ca'
+REMAINING[CASE=ins,NUM=pl] -> 'śeṣaiḥ'
+CONDITION[CASE=ins,NUM=pl] -> 'tad-viṣayaiḥ'
+STAINS[CASE=ins,NUM=pl,SEM=<remaining_stain>] -> 'malaiḥ'
 ```
 
-The locative `prahīṇe ... gheye` gives the achieved condition; the instrumental
-`śeṣasarvagaiḥ` names what nevertheless mediates the continuing connection.
-The Bhāṣya specifies the interval: suffering-knowledge has arisen, while
-origination-knowledge has not yet arisen.
-
-**The cultivation sequence**
-
-```text
-prāk prahīṇe prakāre ca
-    śeṣaiḥ tad-viṣayaiḥ malaiḥ [saṃyuktaḥ]
-
-and when a grade has previously been abandoned,
-    [one remains connected] through the remaining defilements that have it as Condition
+```nltk-dep
+'duḥkha-dṛg-heye' -> 'prahīṇe'
+'saṃyuktaḥ' -> 'duḥkha-dṛg-heye' | 'śeṣa-sarvagaiḥ' | 'prakāre' | 'malaiḥ'
+'prahīṇe' -> 'prāk'
+'prakāre' -> 'prahīṇe' | 'ca'
+'malaiḥ' -> 'śeṣaiḥ' | 'tad-viṣayaiḥ'
 ```
-
-`Saṃyuktaḥ` is carried forward from the first half. `Tadviṣayaiḥ` qualifies
-`malaiḥ`; `śeṣaiḥ` marks the defilements that remain after the earlier
-grade has been abandoned.
-The Bhāṣya's opening question distinguishes abandonment of a class or
-grade from disconnection from it: the continuing bond comes through another
-affliction taking what was abandoned as its Support.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> When what is to be abandoned by seeing suffering has been abandoned, one
-> remains connected [with it] through the remaining universally ranging
-> [afflictions]; and when a grade has previously been abandoned, [one remains
-> connected] through the remaining stains that have it as their Condition.
+> Even when what is to be abandoned through Seeing suffering has been
+> abandoned, one remains bound to it through the remaining universal
+> [afflictions]. And to a grade abandoned earlier [one remains bound] through
+> the remaining stains that have it as their Condition.
 
 ### Bhāṣya-informed study translation
 
-> After the class abandoned by seeing suffering has been removed, one remains
-> connected with it through the remaining universal afflictions; likewise,
-> after an earlier cultivation grade is removed, one remains connected with it
-> through defilements that still have that grade as their Condition.
+> Seeing suffering has removed one class of afflictions. One remains bound to
+> that class through universal afflictions still to be abandoned through
+> Seeing origination. In Cultivation, the remaining defilements that have an
+> earlier grade as their Condition still bind one to that grade even after one
+> has abandoned it.
 
 ## 6. Philosophical Translation
 
@@ -118,12 +127,12 @@ prahīṇa ↛ visaṃyukta
 **`Sarvaga` — universally ranging**
 
 An affliction whose objective reach extends across a broad contaminated domain.
-Here the remaining universal afflictions belonging to the seeing of origination
-can still take the class already abandoned by seeing suffering as Support.
+Here the remaining universal afflictions belonging to Seeing origination
+can still take the class already abandoned through Seeing suffering as Support.
 
 **`Prakāra` — grade or mode**
 
-One of the nine grades within the afflictions abandoned through cultivation.
+One of the nine grades within the afflictions abandoned through Cultivation.
 Their ordered removal makes partial abandonment without complete relational
 release possible.
 
@@ -143,56 +152,82 @@ condensed matrix beginning with VAK 5.29.
 
 ## 8. Logical Determination
 
-The Bhāṣya establishes a non-convertible implication:
+Does abandonment imply disconnection? Stop between two moments of Knowing.
+Knowing of suffering has arisen. Knowing of origination has yet to arise.
+The first class is already abandoned. A universal affliction to be abandoned
+through Seeing origination still takes that first class as Support. That is
+enough to keep the person bound to it.
 
-```text
-DisconnectedFrom(person, x)
-    → AbandonedBy(x, person)
+Now take the nine grades of Cultivation. Choose a grade already abandoned.
+Which of the remaining afflictions still take that grade as Support? The
+verse restricts the answer to those that have it as their Condition. Merely
+counting how many grades remain cannot answer the question.
 
-AbandonedBy(x, person)
-    ⇏ DisconnectedFrom(person, x)
+The Bhāṣya grants the converse. Wherever the person is disconnected, the
+Thing has been abandoned. The model holds the person fixed and adds a case
+of completed release to test that direction. In the two verse examples,
+follow the bond from the abandoned Thing to the affliction that still takes
+it as Support.
+
+```nltk-sem
+seeing : (Abandoned(suffering_class) & BoundThrough(suffering_class,universal))
+cultivation : (Abandoned(earlier_grade) & BoundThrough(earlier_grade,remaining_stain) & Condition(remaining_stain,earlier_grade))
 ```
 
-The counterexample has a relational rather than substantial form:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Abandoned(suffering_class) & BoundThrough(suffering_class,universal) & Abandoned(earlier_grade) & BoundThrough(earlier_grade,remaining_stain) & Condition(remaining_stain,earlier_grade))
 
-```text
-Abandoned(x)
-AND Unabandoned(y)
-AND TakesAsSupport(y, x)
-    → ConnectedThrough(person, x, y)
+# THEORY disconnection
+# EXPECT disconnection T
+all x.(Disconnected(x) -> Abandoned(x))
+
+# THEORY converse
+# EXPECT converse F
+all x.(Abandoned(x) -> Disconnected(x))
+
+# THEORY seeing
+# EXPECT seeing T
+Abandoned(suffering_class) & Remains(universal) & RemovedBy(universal,seeing_origin) & Support(universal,suffering_class)
+
+# THEORY cultivation
+# EXPECT cultivation T
+Abandoned(earlier_grade) & Remains(remaining_stain) & Support(remaining_stain,earlier_grade)
+
+# THEORY bond
+# EXPECT bond T
+all x.all y.(BoundThrough(x,y) <-> (Remains(y) & Support(y,x)))
+
+# THEORY any_remaining
+# EXPECT any_remaining F
+all y.(Remains(y) -> BoundThrough(earlier_grade,y))
+
+# THEORY release
+# EXPECT release T
+exists x.(Disconnected(x) & Abandoned(x) & -exists y.BoundThrough(x,y))
 ```
 
-It does **not** require:
-
-```text
-CausallyOperative(x)
-```
-
-In the project's fourfold vocabulary, the present operation can be expressed
-without collapsing its offices:
-
-```text
-hetu      = the remaining affliction
-āśraya    = the presently conditioned continuum
-ālambana  = the already-abandoned class or grade
-phala     = the continuing connection mediated by that affliction
-```
-
-Thus the circulation identified in VAK 5.27 receives an important restriction.
-A prior determination may become the Support of a new operation, but it does
-not thereby return as its own cause. The causal office belongs to the presently
-remaining affliction:
-
-```text
-(remaining hetu–āśraya) + (abandoned determination as ālambana)
-    → continuing saṃyoga as phala
+```nltk-valuation
+earlier_grade => earlier_grade
+remaining_stain => remaining_stain
+seeing_origin => seeing_origin
+suffering_class => suffering_class
+universal => universal
+Abandoned => {suffering_class, earlier_grade, released}
+BoundThrough => {(suffering_class,universal), (earlier_grade,remaining_stain)}
+Condition => {(remaining_stain,earlier_grade)}
+Support => {(universal,suffering_class), (remaining_stain,earlier_grade)}
+Remains => {universal, remaining_stain}
+RemovedBy => {(universal,seeing_origin), (remaining_stain,cultivation)}
+Disconnected => {released}
 ```
 
 ## 9. Interpretive Note
 
 **Source determination.** Vasubandhu distinguishes abandonment of a Thing
 from relation-level disconnection. On the Path of Seeing, the suffering-class
-may be gone while universal afflictions to be removed by seeing origination still
+may be gone while universal afflictions to be removed through Seeing origination still
 take it as Support. On the Path of Cultivation, an earlier grade may be gone
 while remaining afflictions retain a relation to it as Support.
 

@@ -1,4 +1,4 @@
-# VAK_5.60
+# VAK_5.60 — Four Grounds of Affliction's Exhaustion
 
 ## 1. Sanskrit (Devanāgarī)
 

@@ -5,10 +5,9 @@
 > kāme saparyavasthānāḥ kleśāḥ kāmāsravo vinā |
 > mohenānuśayā eva rūpārūpye bhavāsravaḥ || 5.35 ||
 
-> In the Desire Realm, afflictions together with paryavasthānas, apart from
-> ignorance, constitute the desire āsrava. In the Form and Formless Realms,
-> only the anuśayas, again apart from ignorance, constitute the existence
-> āsrava.
+> Set ignorance aside in each realm. In Desire the afflictions together with
+> the enveloping afflictions constitute the influx of desire. In Form and
+> Formless the anuśayas alone constitute the influx of existence.
 
 ## 2. Continuous Sanskrit
 
@@ -48,35 +47,36 @@ respectively, without a silent Sanskrit emendation.
 
 ## 3. Continuous Translation
 
-In the sūtra, the Blessed One taught these very anuśayas as
-three āsravas: desire āsrava, existence āsrava, and ignorance
-āsrava; as four floods: desire, existence, views, and ignorance;
-and as four yokes of those same kinds. There are also four
-appropriations: appropriation of desire, of views, of discipline
-and observance, and of a doctrine of self. First, the verse says:
-“In the Desire Realm, afflictions together with envelopments
-constitute the desire āsrava, apart from ignorance.”
+In the sūtra the Blessed One speaks of these very anuśayas as three
+influxes, those of desire, existence and ignorance. He speaks of four
+floods, those of desire, existence, views and ignorance. The four yokes are
+the same four. There are four appropriations, of desire, of views, of
+discipline and observance, and of a doctrine of self.
 
-Excluding ignorance, the other Desire Realm afflictions together
-with the envelopments are to be understood as the desire āsrava:
-forty-one counted items. These are thirty-one anuśayas after
-excluding the five kinds of ignorance, plus ten envelopments.
+To begin, “In Desire the afflictions together with the enveloping
+afflictions, apart from delusion, are the influx of desire.”
 
-“Only the anuśayas in the Form and Formless Realms constitute
-the existence āsrava.” The phrase “apart from ignorance” carries
-forward. The Form and Formless Realm anuśayas, excluding
-ignorance, make up the existence āsrava: fifty-two counted
-items. There are twenty-six Form Realm anuśayas after
-excluding the five kinds of ignorance, and twenty-six
-Formless Realm anuśayas.
+Leaving out ignorance, take the other afflictions of the Desire Realm
+together with the enveloping afflictions. These constitute the influx of
+desire. There are forty-one factors. Excluding the five kinds of ignorance
+leaves thirty-one anuśayas. To these add the ten enveloping afflictions.
 
-But are there not also two envelopments there, torpor and
-restlessness? And in the *Prakaraṇa* texts it is said:
-“What is the existence āsrava? Apart from ignorance, it is
-those other fetters, bonds, anuśayas, secondary afflictions,
-and envelopments connected with the Form and Formless Realms.”
-Why are those [envelopments] not included here? The Kāśmīra
-teachers say: because they lack independence.
+“In Form and Formless the anuśayas alone are the influx of existence.”
+
+The words “apart from delusion” still govern. The anuśayas of Form and
+Formless, excluding ignorance, constitute the influx of existence. There are
+fifty-two factors. Leaving out the five kinds of ignorance gives twenty-six
+anuśayas in Form and twenty-six in Formless.
+
+But do not two enveloping afflictions occur there too, torpor and
+restlessness? The *Prakaraṇa* texts also say, “What is the influx of
+existence? Leaving ignorance aside, it comprises the other fetters, bonds,
+anuśayas, secondary afflictions and enveloping afflictions associated with
+Form and Formless.”
+
+Why then do we leave those two out here?
+
+“Because they lack independence,” say the Kāśmīra teachers.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -102,9 +102,8 @@ and exclusion from this count does not deny their occurrence.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Āsrava` remains transliterated
-in the preferred verse translation. `Paryavasthāna` is
-“envelopment” in the continuous translation. `Eva`
+**Translation decisions.** *Āsrava* is influx. *Paryavasthāna* names an
+enveloping affliction in this count. *Eva*
 restricts the higher-domain count to anuśayas in this
 enumeration. The verse uses `kleśāḥ` for the Desire Realm
 class, while the prose gives its count as thirty-one

@@ -1,4 +1,4 @@
-# VAK_5.07
+# VAK_5.07 — The Five Views Defined
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -23,8 +23,8 @@ ahetvamārge tad-dṛṣṭir etās tāḥ pañca dṛṣṭayaḥ || 5.7 ||
 | na-asti | negative particle with present verb | the judgment “it does not exist” |
 | hīna-agra | compound members; adjective and neuter noun | the inferior taken as highest |
 | dṛṣṭayaḥ | noun; feminine; nominative plural (lemma: dṛṣṭi) | the views compressed in the first half-verse |
-| ahetu | privative compound; masculine noun | what is not a cause |
-| amārge | privative compound; masculine; locative singular | in what is not a path |
+| ahetu | first member of *ahetvamārge*, expanded as locative *ahetau* | what is not a cause |
+| amārge | final member bearing the locative singular ending | in what is not a path |
 | tad-dṛṣṭiḥ | compound noun; feminine; nominative singular | the view taking those as cause or path |
 | etāḥ | pronoun; feminine; nominative plural (lemma: etad) | these just defined |
 | tāḥ | pronoun; feminine; nominative plural (lemma: tad) | those five named in 5.03 |
@@ -37,56 +37,66 @@ source has spacing and transliteration damage near *hīnāgra-dṛṣṭayaḥ*;
 the separation here follows the Bhāṣya's syntax without silently changing
 the running witness.
 
+```text
+# tokens: ātma-ātmīya dhruva-uccheda na-asti hīna-agra dṛṣṭayaḥ ahetu amārge tad-dṛṣṭiḥ etāḥ tāḥ pañca dṛṣṭayaḥ
+```
+
 ## 4. Grammar
 
-The first hemistich is a nominal chain whose repeated `dṛṣṭi` is largely
-suppressed:
+Read the first *dṛṣṭayaḥ* backward through the compound. The Bhāṣya supplies
+*vā* twice. Self **or** mine gives one view. Permanence **or** annihilation
+gives another. *Nāsti* quotes the judgment “it does not exist.” For
+*hīnāgra* the prose restores *hīne*, “in regard to the inferior,” and
+*agra*, “supreme.”
 
-```text
-ātmani ātmīye vā dṛṣṭiḥ
-    view of self or what belongs to self
+The fifth definition turns singular at *tad-dṛṣṭiḥ*. The commentary expands
+*ahetvamārge* into two constructions, *ahetau hetudṛṣṭiḥ* and *amārge
+mārgadṛṣṭiḥ*. Finally *etāḥ* points to these definitions and *tāḥ* recalls
+the names in 5.03. Match them by meaning. The second and third change
+places.
 
-dhruve ucchede vā dṛṣṭiḥ
-    view of permanence or annihilation
-
-na asti iti dṛṣṭiḥ
-    the view “it does not exist”
-
-hīne agra-dṛṣṭiḥ
-    the view of what is inferior as highest
-
-ahetau hetu-dṛṣṭiḥ, amārge mārga-dṛṣṭiḥ
-    viewing a non-cause as cause or a non-path as path
+```nltk-fcfg
+% start S
+# tokens: ātma-ātmīya dhruva-uccheda na-asti hīna-agra dṛṣṭayaḥ ahetu amārge tad-dṛṣṭiḥ etāḥ tāḥ pañca dṛṣṭayaḥ
+S[SEM=<(?a & ?b & ?c)>] -> DEFINITIONS[SEM=?a] FIFTH[SEM=?b] RESUME[SEM=?c]
+DEFINITIONS[SEM=<(Content(satkaya,?a) & Content(extreme,?b) & Content(denial,?c) & Content(overviews,?d))>] -> FIRST[SEM=?a] SECOND[SEM=?b] NEGATION[SEM=?c] VALUE[SEM=?d] VIEWS[NUM=pl]
+FIFTH[SEM=<(Takes(observance,?a,cause) & Takes(observance,?b,path))>] -> NONCAUSE[SEM=?a] NONPATH[CASE=loc,SEM=?b] VIEW[NUM=sg,CASE=nom]
+RESUME[SEM=<Count(view,?n)>] -> THESE[NUM=?m,GEN=?g] THOSE[NUM=?m,GEN=?g] FIVE[SEM=?n] VIEWS[NUM=?m,GEN=?g]
+FIRST[SEM=<self_or_mine>] -> 'ātma-ātmīya'
+SECOND[SEM=<lasting_or_cut_off>] -> 'dhruva-uccheda'
+NEGATION[SEM=<does_not_exist>] -> 'na-asti'
+VALUE[SEM=<inferior_as_best>] -> 'hīna-agra'
+VIEWS[CASE=nom,NUM=pl,GEN=f] -> 'dṛṣṭayaḥ'
+NONCAUSE[SEM=<noncause>] -> 'ahetu'
+NONPATH[CASE=loc,SEM=<nonpath>] -> 'amārge'
+VIEW[CASE=nom,NUM=sg,GEN=f] -> 'tad-dṛṣṭiḥ'
+THESE[CASE=nom,NUM=pl,GEN=f] -> 'etāḥ'
+THOSE[CASE=nom,NUM=pl,GEN=f] -> 'tāḥ'
+FIVE[SEM=<five>] -> 'pañca'
 ```
 
-The Bhāṣya maps these contents onto the technical names from VAK 5.03:
-
-```text
-self / mine                 → satkāyadṛṣṭi
-permanence / annihilation   → antagrāhadṛṣṭi
-nonexistence                → mithyādṛṣṭi
-inferior as highest         → dṛṣṭiparāmarśa
-non-cause / non-path        → śīlavrataparāmarśa
+```nltk-dep
+'tāḥ' -> 'etāḥ'
+'dṛṣṭayaḥ' -> 'ātma-ātmīya' | 'dhruva-uccheda' | 'na-asti' | 'hīna-agra' | 'tāḥ' | 'pañca'
+'etāḥ' -> 'dṛṣṭayaḥ' | 'tad-dṛṣṭiḥ'
+'amārge' -> 'ahetu'
+'tad-dṛṣṭiḥ' -> 'amārge'
 ```
-
-`Etās tāḥ` is resumptive: these definitions belong to those five views
-previously enumerated.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The views are those of self or what belongs to self; permanence or
-> annihilation; nonexistence; what is inferior as highest; and the view of a
-> non-cause or non-path as cause or path. These are those five views.
+> The views of self or mine, of permanence or annihilation, that “it does not
+> exist,” and of the inferior as highest, and the view of cause in a non-cause
+> or of path in a non-path. These are those five views.
 
 ### Bhāṣya-informed study translation
 
-> These are the five views: seeing the five Bases of appropriation as
-> self or belonging to self; seeing that supposed self as permanent or
-> annihilated; saying of an existing truth that it does not exist; taking
-> what is inferior as supreme; and seeing a non-cause as cause or a non-path
-> as Path.
+> One takes the five Bases of appropriation as self or mine, takes what one
+> supposes to be self as permanent or subject to annihilation, denies a Truth
+> that obtains, takes what is inferior as supreme, or takes a non-cause as
+> cause or a non-path as Path. These are the five views.
 
 ## 6. Philosophical Translation
 
@@ -139,12 +149,12 @@ Paradigmatically, the judgment “it does not exist” concerning truths such as
 suffering that do obtain. Although every inverted view may broadly be called
 false, this one receives the name because its fault is especially marked.
 
-**`Dṛṣṭiparāmarśa` — elevation of the inferior as supreme**
+**`Dṛṣṭiparāmarśa` — overvaluation of views**
 
 The Bhāṣya identifies “inferior” as everything sāsrava, since it is abandoned
 by noble ones. The error is grasping such a determination as highest.
 
-**`Śīlavrataparāmarśa` — false causal or Path mediation**
+**`Śīlavrataparāmarśa` — overvaluation of discipline and observance**
 
 It takes a non-cause as cause or a non-path as Path. The Bhāṣya gives examples
 of a creator treated as cause of worlds, austerities treated as causes of
@@ -164,43 +174,77 @@ absence-by-denial and excess-by-imposition.
 
 ## 8. Logical Determination
 
-The five views form a generated sequence:
+“This is mine.” What does “this” pick out? The Bhāṣya gives the five Bases
+of appropriation as Support. The speaker supplies “mine.” Does that judgment
+establish ownership?
 
-```text
-1. satkāyadṛṣṭi
-    collection of Bases → self or mine
+Now suppose the speaker takes these Bases as self and judges “this self will
+last.” *Tasyaiva* carries forward the very thing already taken as self. The
+Support stays the same. The further judgment of permanence brings us to
+extreme-grasping view.
 
-2. antagrāhadṛṣṭi
-    supposed self → permanent or annihilated
-
-3. mithyādṛṣṭi
-    obtaining truth → canceled as nonexistent
-
-4. dṛṣṭiparāmarśa
-    inferior sāsrava determination → elevated as supreme
-
-5. śīlavrataparāmarśa
-    inadequate cause or practice → authorized as cause or Path
+```nltk-sem
+definitions : (Content(satkaya,self_or_mine) & Content(extreme,lasting_or_cut_off) & Content(denial,does_not_exist) & Content(overviews,inferior_as_best))
+fifth : (Takes(observance,noncause,cause) & Takes(observance,nonpath,path))
+resume : Count(view,five)
 ```
 
-| View | Failed relation |
-|---|---|
-| satkāya | inherence and appropriation |
-| extreme-grasping | modal or temporal determination |
-| false view | existential acknowledgment |
-| view-adherence | hierarchical valuation |
-| discipline-and-observance adherence | means, cause, and telos |
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Content(satkaya,self_or_mine) & Content(extreme,lasting_or_cut_off) & Content(denial,does_not_exist) & Content(overviews,inferior_as_best) & Takes(observance,noncause,cause) & Takes(observance,nonpath,path) & Count(view,five))
 
-The `apavāda`–`samāropa` polarity is:
+# THEORY personal
+# EXPECT personal T
+Ascribes(speaker,bases,mine) & Ascribes(speaker,bases,selfhood)
 
-```text
-Error(x)
-    = CancelRequiredDetermination(x)
-      OR ImposeUnlicensedDetermination(x)
+# THEORY same_support
+# EXPECT same_support T
+exists x.(Ascribes(speaker,x,selfhood) & Ascribes(speaker,x,permanence))
+
+# THEORY ownership
+# EXPECT ownership F
+all x.(Ascribes(speaker,x,mine) -> Owns(speaker,x))
+
+# THEORY denial
+# EXPECT denial T
+Obtains(suffering) & Denies(speaker,suffering)
+
+# THEORY swap
+# EXPECT swap F
+Content(extreme,does_not_exist) & Content(denial,lasting_or_cut_off)
 ```
 
-Correction must restore the adequate relation, not merely negate whatever
-assertion happens to be present.
+```nltk-valuation
+bases => bases
+cause => cause
+denial => denial
+does_not_exist => does_not_exist
+extreme => extreme
+five => five
+inferior_as_best => inferior_as_best
+lasting_or_cut_off => lasting_or_cut_off
+mine => mine
+noncause => noncause
+nonpath => nonpath
+observance => observance
+overviews => overviews
+path => path
+permanence => permanence
+satkaya => satkaya
+self_or_mine => self_or_mine
+selfhood => selfhood
+speaker => speaker
+suffering => suffering
+view => view
+Content => {(satkaya,self_or_mine), (extreme,lasting_or_cut_off), (denial,does_not_exist), (overviews,inferior_as_best)}
+Takes => {(observance,noncause,cause), (observance,nonpath,path)}
+Count => {(view,five)}
+Ascribes => {(speaker,bases,mine), (speaker,bases,selfhood), (speaker,bases,permanence)}
+Owns => {(speaker,bowl)}
+Obtains => {suffering}
+Denies => {(speaker,suffering)}
+```
 
 ## 9. Interpretive Note
 

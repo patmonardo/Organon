@@ -5,10 +5,10 @@
 > sapta mānāḥ navavidhās tribhyo dṛg-bhāvanā-kṣayāḥ |
 > vadhādi-paryavasthānaṃ heyaṃ bhāvanayā tathā || 5.10 ||
 
-> Conceit has seven forms, and three of them yield nine modes; its forms are
-> exhausted through seeing or cultivation. The afflictive occupation through
-> which one commits killing and similar acts is abandoned through cultivation;
-> likewise—
+> The seven conceits are exhausted through Seeing and Cultivation. Three of
+> them give rise to nine modes. The manifest affliction through which one
+> deliberately kills and commits similar acts is to be abandoned through
+> Cultivation. Likewise—
 
 The final `tathā` carries the comparison into 5.11. The present
 unit stops before that verse's `vibhavecchā`.
@@ -89,48 +89,60 @@ ninefold lists remains provisional.
 
 ## 3. Continuous Translation
 
-Is view the only anuśaya that admits an internal division? Conceit
-does too. It has seven forms: māna, atimāna, mānātimāna,
-asmimāna, abhimāna, ūnamāna, and mithyāmāna. In general,
-conceit is an elevation of Consciousness; its operations differentiate
-it sevenfold.
+Is view the only anuśaya that admits of division? Conceit does too. How?
 
-Māna is the elevation in thinking oneself superior to an inferior
-or equal to an equal. Taking oneself as superior to an equal is
-the next form, apparently atimāna, although this line of the
-e-text calls it `abhimāna`. Mānātimāna is taking oneself as
-superior to a superior. Asmimāna takes the five appropriated
-Bases as self or mine. Abhimāna claims a special attainment
-not attained. Ūnamāna takes oneself as only slightly inferior to
-one greatly superior. Mithyāmāna claims qualities one lacks.
+“The conceits are seven.” They are *māna*, *atimāna*, *mānātimāna*,
+*asmimāna*, *abhimāna*, *ūnamāna* and *mithyāmāna*. Taken generally, conceit
+is an elevation of Consciousness. It is sevenfold according to how it
+operates.
 
-But a treatise speaks of nine modes of conceit: “I am superior,”
-“I am equal,” “I am inferior”; “I have a superior,” “I have an
-equal,” “I have an inferior”; and “I have no superior,” “I have
-no equal,” “I have no inferior.” They arise from three of the
-conceits already named: māna, atimāna, and ūnamāna. The first
-triplet, grounded in view, is assigned in order to atimāna,
-māna, and ūnamāna; the second to ūnamāna, māna, and atimāna;
-and the third to māna, atimāna, and ūnamāna.
+*Māna* is the elevation of one who thinks “I am superior” in relation to an
+inferior or “I am equal” in relation to an equal. “I am superior” in
+relation to an equal is [*atimāna*]. “I am superior” in relation to a
+superior is *mānātimāna*.
 
-It is intelligible that someone who thinks “I am only slightly
-inferior” to one far superior finds a ground for elevation. But
-where is that ground in “I have no inferior”? An equal exists:
-even someone low in a favored, superior class of beings may
-esteem himself highly. The text also notes the rule laid down
-in the Jñānaprasthāna. Following the Prakaraṇa description,
-even “I am superior” may express māna, atimāna, or
-mānātimāna, according as the comparison is with an inferior,
-an equal, or a superior.
+Taking the five Bases of appropriation as self or mine is *asmimāna*.
+Thinking “I have attained it” when one has yet to reach a particular
+attainment is *abhimāna*. Thinking “I am only slightly inferior” to someone
+far superior is *ūnamāna*. Thinking “I possess good qualities” when one
+lacks them is *mithyāmāna*.
 
-How are the seven conceits abandoned? Through seeing and
-cultivation. But must everything still classified as
-cultivation-abandonable actually manifest in noble practitioners?
-Not necessarily. For example, the afflictive occupation by which
-one deliberately kills a living being, up to speaking falsely,
-belongs to what is abandoned through cultivation because its
-Support belongs to that class. The verse closes with
-“likewise,” carrying this point forward.
+But the treatise speaks of nine modes of conceit. “I am superior. I am
+equal. I am inferior. I have a superior. I have an equal. I have an
+inferior. I have no superior. I have no equal. I have no inferior.” These
+come from the very conceits just named.
+
+“Ninefold from three.” From which three? From *māna*, *atimāna* and
+*ūnamāna*. The first triad consists of three conceits resting on view, in
+order *atimāna*, *māna* and *ūnamāna*. The second gives *ūnamāna*, *māna*
+and *atimāna*. The third gives *māna*, *atimāna* and *ūnamāna*.
+
+We can understand how thinking “I am only slightly inferior” to someone far
+superior gives one grounds for self-elevation. But where is the ground for
+elevation in “I have no inferior”? There is a comparable case. Someone may
+think highly of themselves even in the lowest place among a group of beings
+they regard as excellent.
+
+Such is the rule laid down in the *Jñānaprasthāna*. Following the
+explanation in the *Prakaraṇa*, however, “I am superior” can itself express
+*māna*, *atimāna* or *mānātimāna*, according as one compares oneself with an
+inferior, an equal or a superior.
+
+How are these seven conceits to be abandoned? “Exhausted through Seeing and
+Cultivation.” They come to an end through Seeing and Cultivation. That is,
+all seven are to be abandoned through Seeing and Cultivation.
+
+Must whatever is to be abandoned through Cultivation and remains unabandoned
+necessarily manifest in noble practitioners? There is no such necessity. For
+example,
+
+“The manifest affliction beginning with killing is to be abandoned through
+Cultivation.” The affliction under whose sway one would deliberately kill a
+living being, and so on through speaking falsely, is to be abandoned through
+Cultivation because it takes as Support dharmas to be abandoned through
+Cultivation.
+
+“Likewise—”
 
 ## 4. Argument and Doctrinal Determination
 
@@ -150,8 +162,8 @@ The close of the unit draws a second distinction: a factor can
 remain classed as to be abandoned through cultivation without
 necessarily manifesting now in an ārya. `Aprahīṇa` and
 `samudācarati` therefore cannot be equated. The killing example
-is about a deliberate afflictive occupation (`saṃcintya`), not
-about the bare occurrence of bodily movement.
+concerns the manifest affliction under whose sway one acts
+deliberately (*saṃcintya*).
 
 ## 5. Translation and Interpretation
 
@@ -160,7 +172,11 @@ about the bare occurrence of bodily movement.
 `Asmimāna` is not assimilated to the view `satkāyadṛṣṭi` merely
 because both concern the Bases and self-relation. The
 irregular `abhimāna` label in the second definition is explicitly
-marked. `Citta` is retained in the generic definition.
+marked. `Citta` is rendered Consciousness in the generic definition.
+
+The reply to “I have no inferior” contains the compressed *asti sadṛśaḥ*.
+“There is a comparable case” is a provisional reading. The example turns
+on the esteem someone derives from membership in a favored group.
 
 **Organon reconstruction.** The text distinguishes classification,
 continued susceptibility, and present manifestation. A science

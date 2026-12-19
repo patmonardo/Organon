@@ -5,10 +5,11 @@
 > duḥkhahetudṛgabhyāsapraheyāḥ kāmadhātujāḥ |
 > svakatrayaikarūpāptāmalavijñānagocarāḥ || 5.29 ||
 
-> Desire Realm Dharmas to be abandoned by seeing suffering, seeing origination,
-> or cultivation lie in the cognitive range of their three corresponding
-> Desire Realm Consciousness classes, one Form Realm Consciousness class to be
-> abandoned through cultivation, and undefiled Cognition.
+> Take the Desire Realm dharmas to be abandoned through Seeing suffering,
+> Seeing origination or Cultivation. Each of these three classes can serve as
+> Support for five kinds of Cognition. Three belong to Desire, the same three
+> just named. One belongs to Form, the class to be abandoned through
+> Cultivation. One is without influx.
 
 ## 2. Continuous Sanskrit
 
@@ -40,74 +41,71 @@ the compound itself. The translation follows the explicit
 compound and its following Form Realm explanation, while the
 running reading remains visible.
 
+[Pradhan, p. 302 n. 3](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=161)
+prints *cittāny api* and records *vijñānāny api* under D. We follow the
+main line here. This is why the opening reckoning says Consciousness
+while the verse itself speaks of Cognition. See the
+[Sanskrit evidence](../workbooks/05-anusaya/README.md#what-the-sanskrit-decides).
+
 ## 3. Continuous Translation
 
-“In which Thing do how many anuśayas lie latent?” To state
-this item by item would require much to be said. Therefore
-they make a condensed exposition: “How could we answer a
-very great flood of questions with very little effort?” In
-summary, there are sixteen Dharma classes: five kinds in each
-of the Desire, Form, and Formless Domains, plus the class
-without influx. Consciousnesses too have these same sixteen
-classes. Having learned which Dharma is the Support
-(`ālambana`) of which Consciousness, one should infer how
-many anuśayas lie latent with respect to that Thing.
+How many anuśayas adhere to any given Thing? To answer for each Thing in
+turn would take a great many words. So the teachers give a condensed
+exposition. “How can we answer great floods of questions with very little
+effort?”
 
-First: “Desire Realm Dharmas to be abandoned by seeing
-suffering, seeing origination, or cultivation lie in the
-cognitive range of their three corresponding Desire Realm
-Consciousness classes, one Form Realm Consciousness class to
-be abandoned through cultivation, and undefiled Cognition.”
-The prose parses “their own three” as both their own and
-three, and “one Form Realm class” as both one and belonging
-to Form. This is the form of the compound analysis. The three
-specified Desire Realm Dharma classes are Supports of five
-Consciousness classes: their corresponding three in their
-own domain, one in the higher domain to be abandoned through
-cultivation alone, and one without influx.
+Briefly, dharmas fall into sixteen classes. There are five in each of the
+three realms, Desire, Form and Formless, and one without influx.
+Consciousness too falls into these same sixteen classes. First find out
+which dharma serves as Support for which Consciousness. From this one must
+infer how many anuśayas adhere to the Thing in question.
+
+Let us begin. “Dharmas born in the Desire Realm, to be abandoned through
+Seeing suffering and its cause or through Cultivation, fall within the
+range of three Cognitions of their own realm, one belonging to Form and
+undefiled Cognition.”
+
+Resolve *svakatraya* as “the three that belong to their own realm,”
+and *ekarūpāpta* as “the one that belongs to Form.” This is the pattern
+for resolving such compounds.
+
+The Desire Realm dharmas to be abandoned through Seeing suffering, Seeing
+origination or Cultivation serve as Support for five kinds of Consciousness.
+Three belong to the same realm and are just the three already named. One
+belongs to the higher realm, specifically the class to be abandoned through
+Cultivation. One is without influx.
 
 ## 4. Argument and Doctrinal Determination
 
-The condensed exposition (`piṇḍavibhāṣā`) orders a large
-question. It classifies the Dharmas and Consciousnesses
-separately, each into sixteen classes. It then determines
-which Dharma class can serve as Support for which
-Consciousness class. Only after that relation is known does
-it direct the reader to infer how many anuśayas can lie
-latent with respect to a given Thing. The five admissible
-Consciousness classes in this verse are therefore a Support
-count, not a count of anuśayas and not a claim that every
-such Consciousness is afflicted.
+Why classify Consciousness at all? The opening question mentions only a
+Thing and the anuśayas that adhere to it. The teachers introduce a middle
+term. Find the Consciousness for which the Thing can serve as Support.
+Then inquire into adherence. This is the economy of *piṇḍavibhāṣā*, the
+condensed exposition. The same answer about Support may serve for many
+different questions about anuśayas.
 
-The first matrix entry concerns three Desire Realm Dharma
-classes: those to be abandoned by seeing suffering, by
-seeing origination, and through cultivation. Their Support
-relation extends to three corresponding Desire Realm
-Consciousness classes, one Form Realm class to be abandoned
-through cultivation, and one without influx. The final
-class shows in this local enumeration that having a Dharma
-as Support does not by itself give the Consciousness that
-Dharma's afflictive status.
+Each side has sixteen classes. Take just one of the first three Desire
+classes on the side of the Thing. On the side of Consciousness we find
+all three in Desire, one in Form and one without influx. If we counted
+five afflictions we would already have to explain how the last member,
+Consciousness without influx, came to be counted as one.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Hetudṛk` is read through the
-prose's `samudayadarśana`, seeing origination. `Abhyāsa-
-praheya` corresponds here to `bhāvanāheya`, to be abandoned
-through cultivation. The verse's `amala-vijñāna` is
-undefiled Cognition; the prose identifies the fifth
-Consciousness class as `anāsrava`, without influx. `Gocara`
-marks cognitive range in the verse; `ālambana` marks Support
-in the prose. `Svaka-traya` and `eka-rūpāpta` follow the
-Bhāṣya's explicit compound analysis, subject to the recorded
-`rūprāptaṃ` witness defect.
+**Translation decisions.** The Bhāṣya lets us translate the same relation
+from either end. In the verse the dharmas lie within the range (*gocara*)
+of certain Cognitions. In the explanation they serve as Support (*ālambana*)
+for certain kinds of Consciousness. The prose gives *samudayadarśana*,
+Seeing origination, for *hetudṛk*, and *bhāvanā*, Cultivation, for
+*abhyāsa*. It also identifies the verse’s undefiled Cognition (*amala*)
+as Consciousness without influx (*anāsrava*).
 
-**Organon reconstruction.** The passage offers an order for
-the Science of Citta: classify the Dharma and Consciousness
-terms independently, establish their Support relation, and
-only then assess possible anuśaya adherence. This is a
-project-level use of the Kośa's matrix. The unit does not
-identify Consciousness (`citta`) with Basis (`āśraya`).
+**Organon reconstruction.** In [5.28](VAK_5.28_bhasya.md#3-continuous-translation)
+the critic asks whether serving as Support accounts for the production of
+a Cognition. Here we can determine which Consciousness takes a Thing as
+Support while leaving the question of its production open. The table
+records *ālambana*. A claim about Basis (*āśraya*) would need its own
+grounds.
 
 ## 6. Review Status
 

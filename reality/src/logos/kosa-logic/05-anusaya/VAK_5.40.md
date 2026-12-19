@@ -1,4 +1,4 @@
-# VAK_5.40
+# VAK_5.40 — The Operations Named by Āsrava, Ogha, Yoga, and Upādāna
 
 ## 1. Sanskrit (Devanāgarī)
 

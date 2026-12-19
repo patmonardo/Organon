@@ -5,10 +5,11 @@
 > prahīṇe duḥkhadṛggheye saṃyuktaḥ śeṣasarvagaiḥ |
 > prāk prahīṇe prakāre ca śeṣais tadviṣayair malaiḥ || 5.28 ||
 
-> After the class abandoned by seeing suffering has been removed, one remains
-> connected with it through the remaining universal afflictions; likewise,
-> after an earlier cultivation grade is removed, one remains connected with it
-> through defilements that still have that grade as their Condition.
+> Seeing suffering has removed one class of afflictions. One remains bound to
+> that class through universal afflictions still to be abandoned through
+> Seeing origination. In Cultivation, the remaining defilements that have an
+> earlier grade as their Condition still bind one to that grade even after one
+> has abandoned it.
 
 ## 2. Continuous Sanskrit
 
@@ -36,27 +37,28 @@ labels and the Kārikā tag are removed.
 
 ## 3. Continuous Translation
 
-Now this is examined: when a Thing (`vastu`) has been abandoned,
-is a person disconnected from that Thing? Conversely, where
-a person is disconnected, has that Thing been abandoned? Where
-there is disconnection, the Thing has indeed been abandoned.
-But a Thing may have been abandoned without the person yet
-being disconnected from it. For example: “When what is to be
-abandoned by seeing suffering has been abandoned, one remains
-bound to it through the remaining universal afflictions; and
-when a grade was abandoned earlier, one remains bound through
-the remaining defilements that have it as their Condition.”
+Now consider this question. When someone has abandoned a Thing, is that
+person disconnected from it? Conversely, when someone is disconnected from a
+Thing, has that person abandoned it?
 
-When knowledge of suffering has arisen and knowledge of
-origination has not yet arisen, the class to be abandoned by
-seeing suffering has been abandoned. Yet one is still bound
-with respect to that class through universal afflictions to be
-abandoned by seeing origination, because they take it as their
-Support. Similarly, among the nine grades in the class to be
-abandoned by cultivation, when a grade has been abandoned
-earlier, one must understand that bondage with respect to it
-continues through the remaining afflictions that take it as
-their Support.
+Wherever one is disconnected, one has indeed abandoned that Thing. Yet one
+may have abandoned a Thing and still be bound to it. Take these examples.
+
+“When the class to be abandoned through Seeing suffering has been abandoned,
+one remains bound to it through the remaining universal afflictions. And to
+a grade abandoned earlier one remains bound through the remaining
+defilements that have it as their Condition.”
+
+When Knowing of suffering has arisen and Knowing of origination has yet to
+arise, the class to be abandoned through Seeing suffering has been
+abandoned. One remains bound to that very class through the universal
+afflictions to be abandoned through Seeing origination that take it as
+Support.
+
+Likewise, the class to be abandoned through Cultivation has nine grades.
+Whichever grade one has abandoned earlier, one must understand that even
+after abandoning it one remains bound to it through those remaining
+afflictions that take it as Support.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -70,11 +72,11 @@ related but distinct offices, not interchangeable words.
 
 The first example fixes the path interval exactly: after
 `duḥkhajñāna` has arisen but before `samudayajñāna` has
-arisen. The class abandoned through seeing suffering has been
+arisen. The class abandoned through Seeing suffering has been
 removed, while universal afflictions to be abandoned through
-seeing origination can still take it as Support. The second
+Seeing origination can still take it as Support. The second
 example applies the same relation within the nine grades to
-be abandoned by cultivation. An earlier abandoned grade can
+be abandoned through Cultivation. An earlier abandoned grade can
 still be the Support of a remaining affliction.
 
 Thus `prahīṇa` names an achieved abandonment, while
@@ -92,8 +94,8 @@ marks that Thing as Condition; `tadālambana` in the prose
 marks it as Support taken by a remaining affliction. These
 converge on the same case without making the terms synonyms.
 `Śeṣasarvaga` is specified by the prose as universal
-afflictions to be abandoned by seeing origination; the two
-path knowledges must not be collapsed into one event.
+afflictions to be abandoned through Seeing origination; the two
+moments of Knowing must not be collapsed into one event.
 
 **Organon reconstruction.** Abandonment of a determinate
 class or grade and disconnection from that Thing are different

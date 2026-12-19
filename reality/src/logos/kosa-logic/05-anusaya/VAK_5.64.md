@@ -1,4 +1,4 @@
-# VAK_5.64
+# VAK_5.64 — The First Six of Nine Parijñās
 
 ## 1. Sanskrit (Devanāgarī)
 

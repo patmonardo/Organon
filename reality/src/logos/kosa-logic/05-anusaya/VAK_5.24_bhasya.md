@@ -5,11 +5,12 @@
 > sarvatrānāgatairebhir mānasaiḥ svādhvike paraiḥ |
 > ajaiḥ sarvatra śeṣais tu sarvaiḥ sarvatra saṃyutaḥ || 5.24 ||
 
-> Future mental attachment, aversion, and conceit bind one across the three
-> times; future sensory attachment and aversion destined to arise bind one only
-> to future objects. Their non-arising counterparts bind one across the three
-> times, while views, doubts, and ignorances of every time bind one everywhere,
-> so long as they remain unabandoned.
+> Future mental attachment, hostility and conceit bind one to Things of all
+> three times. Future sensory attachment and hostility bind one only to future
+> Things if they will arise, and to Things of all three times if they will
+> never arise. View, doubt and ignorance of any time bind one throughout the
+> three times. In every case the bond lasts only while the affliction remains
+> unabandoned.
 
 ## 2. Continuous Sanskrit
 
@@ -50,43 +51,39 @@ four parts have been kept at their source positions.
 
 ## 3. Continuous Translation
 
-“By these future mental afflictions, everywhere.” The earlier
-condition “where they have not been abandoned” continues.
-Through future attachment, aversion, and conceit belonging
-to the mental level, one is connected with every object in
-the three times, because the mental afflictions have Conditions
-in all three times (`tryadhvaviṣayatva`).
+“Through these future mental afflictions, everywhere.” The qualification
+“where they remain unabandoned” carries over. Through these same three,
+future attachment, hostility and conceit belonging to the mental level, one
+is bound to every Thing in all three times, since mental afflictions have
+Conditions in all three times.
 
-“By the others, to what belongs to their own time.” Through
-other future attachment and aversion, one is connected only
-with future objects. Which others? Attachment and aversion
-belonging to the five groups of sense cognition, in the
-case of those destined to arise.
+“Through the others, to what belongs to their own time.” Through the other
+future instances of attachment and hostility one is bound only to a future
+Thing. Which others? Attachment and hostility belonging to the five groups
+of sensory Cognition, and only those that will arise.
 
-“But by those that will not arise, everywhere.” Even through
-those same sensory afflictions whose nature is not to arise,
-one is connected with objects everywhere, including the
-three times.
+“Through those that will never arise, everywhere.” Even through those very
+afflictions belonging to the five groups of sensory Cognition, when they are
+of a nature never to arise, one is bound to every Thing in all three times.
 
-“But by all the remaining afflictions, everywhere.” The
-remaining ones are view, doubt, and ignorance in their
-past, present, and future forms. Through all of these one
-is connected with every object, because they are
-general-character afflictions. The governing condition
-“so long as they have not been abandoned” still applies.
+“But through all the remaining afflictions one is bound everywhere.” Which
+remain? View, doubt and ignorance, past, present and future. Through all of
+them one is bound to every Thing, since these are afflictions of general
+characteristic. The qualification “as long as they remain unabandoned” still
+governs the whole discussion.
 
 ## 4. Argument and Doctrinal Determination
 
 This verse completes the object-range account begun in 5.23.
 Its distinctions depend on **temporal position**, **cognitive
 locus**, and **whether a future affliction will arise**. Future
-attachment, aversion, and conceit in the mental domain can
+attachment, hostility, and conceit in the mental domain can
 range over past, present, and future objects. The Bhāṣya gives
 the reason explicitly: their Condition range (`viṣaya`) spans
 all three times. The connected objects are called `vastu` in
 the prose; the two terms should not be silently collapsed.
 
-The “others” (`paraiḥ`) are future attachment and aversion
+The “others” (`paraiḥ`) are future attachment and hostility
 associated with the five sense cognitions. For those
 that will arise (`utpattidharma`), bondage is limited to a
 future object, their own temporal field. The compact `ajaiḥ`
@@ -106,14 +103,14 @@ that abandoned afflictions continue to bind.
 
 **Translation decisions.** `Mānasaiḥ` is restricted by the
 prose to the three afflictions inherited from 5.23;
-`paraiḥ` identifies the sensory attachment and aversion,
+`paraiḥ` identifies the sensory attachment and hostility,
 not a new unnamed set. `Svādhvike` means an object belonging
 to the same time as those future sensory afflictions, hence
 a future object here. `Ajaiḥ` is glossed by the Bhāṣya as
 factors whose nature is not to arise; it does not simply
 mean factors that have not arisen yet. `Tryadhvaviṣayatva`
 names a three-time range of Conditions, while `vastu` names
-the object with respect to which the person is connected.
+the Thing to which the person is bound.
 `Sarvatra` concerns the range of relevant `vastu`, qualified
 throughout by non-abandonment.
 

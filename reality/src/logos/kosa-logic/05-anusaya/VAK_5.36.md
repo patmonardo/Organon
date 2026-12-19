@@ -1,4 +1,4 @@
-# VAK_5.36
+# VAK_5.36 — One Existence Āsrava, Separate Ignorance
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -39,55 +39,63 @@ The first half predicates three common determinations of `te`; the second draws
 two distinct classificatory consequences: unification by similarity and
 separation by roothood.
 
+```text
+# tokens: avyākṛtāḥ antarmukhāḥ hi te samāhita-bhūmikāḥ ataḥ ekīkṛtāḥ mūlam avidyā iti āsravaḥ pṛthak
+```
+
 ## 4. Grammar
 
-**Ground of unification**
+The pronoun *te* looks back to the two groups of anuśayas counted together
+in 5.35. Three nominative plurals describe them. *Hi* introduces the reason.
+*Ataḥ* picks up all three descriptions and draws the conclusion *ekīkṛtāḥ*,
+“they have been made one.”
 
-```text
-te hi
-    avyākṛtāḥ
-    antarmukhāḥ
-    samāhita-bhūmikāḥ
-ataḥ ekīkṛtāḥ
+Now the number changes. *Avidyā* is feminine singular and *mūlam* is its
+predicate noun, “root.” The Bhāṣya supplies the missing genitive, *sarveṣāṃ
+teṣām*, “of them all.” *Iti* closes the reason. With *āsravaḥ pṛthak* we
+have the result, a separate influx.
+
+```nltk-fcfg
+% start S
+# tokens: avyākṛtāḥ antarmukhāḥ hi te samāhita-bhūmikāḥ ataḥ ekīkṛtāḥ mūlam avidyā iti āsravaḥ pṛthak
+S[SEM=<(?a & ?b)>] -> TOGETHER[SEM=?a] SEPARATE[SEM=?b]
+TOGETHER[SEM=<(Shared(?h,?a) & Shared(?h,?b) & Shared(?h,?c) & Unified(?h))>] -> ETHICAL[CASE=nom,NUM=?n,SEM=?a] INWARD[CASE=nom,NUM=?n,SEM=?b] FOR THEY[CASE=nom,NUM=?n,SEM=?h] LEVEL[CASE=nom,NUM=?n,SEM=?c] HENCE ONE[CASE=nom,NUM=?n]
+SEPARATE[SEM=<(Root(?i) & Separate(influx,?i))>] -> ROOT[CASE=nom,NUM=?n] IGNORANCE[CASE=nom,NUM=?n,SEM=?i] REASON INFLUX[CASE=nom,NUM=sg] APART
+ETHICAL[CASE=nom,NUM=pl,SEM=<indeterminate>] -> 'avyākṛtāḥ'
+INWARD[CASE=nom,NUM=pl,SEM=<inward>] -> 'antarmukhāḥ'
+FOR -> 'hi'
+THEY[CASE=nom,NUM=pl,SEM=<higher>] -> 'te'
+LEVEL[CASE=nom,NUM=pl,SEM=<concentrated>] -> 'samāhita-bhūmikāḥ'
+HENCE -> 'ataḥ'
+ONE[CASE=nom,NUM=pl] -> 'ekīkṛtāḥ'
+ROOT[CASE=nom,NUM=sg,GEN=n] -> 'mūlam'
+IGNORANCE[CASE=nom,NUM=sg,GEN=f,SEM=<ignorance>] -> 'avidyā'
+REASON -> 'iti'
+INFLUX[CASE=nom,NUM=sg] -> 'āsravaḥ'
+APART -> 'pṛthak'
 ```
 
-`Te` refers to the Form and Formless Realm anuśayas of VAK 5.35. The three
-coordinated predicates give the reason introduced by `hi`; `ataḥ` then marks
-the conclusion that they are gathered into one `bhavāsrava`.
-
-**Ground of separation**
-
-```text
-mūlam avidyā iti
-    āsravaḥ pṛthak
+```nltk-dep
+'te' -> 'avyākṛtāḥ' | 'antarmukhāḥ' | 'hi' | 'samāhita-bhūmikāḥ'
+'ekīkṛtāḥ' -> 'te' | 'ataḥ' | 'āsravaḥ'
+'avidyā' -> 'mūlam' | 'iti'
+'āsravaḥ' -> 'avidyā' | 'pṛthak'
 ```
-
-The relation is causal and classificatory: because ignorance is the root of
-the other afflictions, it is established as an influx apart. The Bhāṣya gives
-fifteen items across the three domains; read with the preceding counts, this
-is five kinds of ignorance per domain.
-
-**Textual caution**
-
-The working Bhāṣya e-text transmits `bhavāgra` in the opening question, and
-`ūbhaye` and `sādhamyerṇa` in the prose. Context supports “existence āsrava,”
-“both,” and “through threefold similarity,” respectively; the anomalous
-forms remain visible in the paired Bhāṣya study.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> For those [higher-domain anuśayas] are ethically indeterminate, inward-
-> facing, and situated on concentrated planes; therefore they are unified.
-> Since ignorance is the root, [it constitutes] a separate influx.
+> For they are ethically indeterminate, inward-facing and of concentrated
+> planes. Hence they are made one. Since ignorance is the root, [it is] a
+> separate influx.
 
 ### Bhāṣya-informed study translation
 
-> The Form and Formless Realm anuśayas are unified as one existence āsrava
-> because they are ethically indeterminate, inward-directed, and situated on
-> concentrated planes. Ignorance, the root of all these afflictions, is
-> classified as a separate āsrava.
+> The anuśayas of Form and Formless constitute a single influx because both
+> groups are ethically indeterminate, operate inwardly and belong to
+> concentrated planes. Ignorance forms a separate influx because it is the
+> root of them all.
 
 ## 6. Philosophical Translation
 
@@ -142,46 +150,73 @@ items, classified separately because of their root-function.
 
 ## 8. Logical Determination
 
-The verse performs two complementary operations.
+The two groups of 26 would have the same size even if we put them in
+different influxes. Why combine them? Both are ethically indeterminate, both
+operate inwardly and both belong to concentrated planes. The Bhāṣya appeals
+to the same reason for the name “existence” as in
+[5.02](VAK_5.02_bhasya.md).
 
-Unification by shared mode:
+Now recover the five cases of ignorance set aside in each realm. They give a
+third influx of 15. Why separate them from their companions? Here the
+question is what serves as root for them all. The ground of the first
+classification was resemblance. The ground of the second is a relation of
+dependence.
 
-```text
-For x in FormAnuśayas and y in FormlessAnuśayas:
+Count once more. The 41, 52 and 15 account for the original 98 anuśayas and
+the ten enveloping afflictions. Keep these 108 in view when the names
+change.
 
-EthicalStatus(x) = EthicalStatus(y) = Avyākṛta
-Direction(x)     = Direction(y)     = Inward
-ConcentratedPlane(x) AND ConcentratedPlane(y)
-    → GroupUnder(x, y, BhavaĀsrava)
+```nltk-sem
+together : (Shared(higher,indeterminate) & Shared(higher,inward) & Shared(higher,concentrated) & Unified(higher))
+separate : (Root(ignorance) & Separate(influx,ignorance))
 ```
 
-Separation by generative priority:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Shared(higher,indeterminate) & Shared(higher,inward) & Shared(higher,concentrated) & Unified(higher) & Root(ignorance) & Separate(influx,ignorance))
 
-```text
-Avidyā(x)
-AND RootOf(x, OtherAfflictions)
-    → ClassifySeparately(x, AvidyāĀsrava)
+# THEORY common
+# EXPECT common T
+all x.(Shared(higher,x) <-> (Has(form,x) & Has(formless,x)))
+
+# THEORY root
+# EXPECT root T
+Root(ignorance) & Separate(influx,ignorance)
+
+# THEORY realms
+# EXPECT realms T
+In(desire,ignorance) & In(form,ignorance) & In(formless,ignorance)
+
+# THEORY same
+# EXPECT same F
+all x.(In(form,x) -> Separate(influx,x))
+
+# THEORY third
+# EXPECT third T
+Size(ignorance_influx,count_15) & Separate(influx,ignorance)
 ```
 
-Thus:
-
-```text
-SharedOperationalDeterminations
-    → legitimate identity under a class
-
-AsymmetricGenerativeRelation
-    → necessary difference of class
+```nltk-valuation
+concentrated => concentrated
+desire => desire
+count_15 => count_15
+form => form
+formless => formless
+higher => higher
+ignorance => ignorance
+ignorance_influx => ignorance_influx
+indeterminate => indeterminate
+influx => influx
+inward => inward
+Shared => {(higher,indeterminate), (higher,inward), (higher,concentrated)}
+Has => {(form,indeterminate), (form,inward), (form,concentrated), (formless,indeterminate), (formless,inward), (formless,concentrated)}
+Unified => {higher}
+Root => {ignorance}
+Separate => {(influx,ignorance)}
+In => {(desire,ignorance), (form,ignorance), (formless,ignorance), (form,attachment)}
+Size => {(ignorance_influx,count_15)}
 ```
-
-There is no contradiction because the ground of judgment changes:
-
-```text
-Same(A, B, under OperationalMode)
-Different(A, B, under CausalRank)
-```
-
-The class is therefore not an arbitrary container. It is a Product generated
-from a stated Reason, and its validity depends upon preservation of that Reason.
 
 ## 9. Interpretive Note
 

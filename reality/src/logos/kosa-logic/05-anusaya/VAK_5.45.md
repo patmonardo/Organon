@@ -1,4 +1,4 @@
-# VAK_5.45
+# VAK_5.45 — Five Higher Fetters and Three Bonds
 
 ## 1. Sanskrit (Devanāgarī)
 

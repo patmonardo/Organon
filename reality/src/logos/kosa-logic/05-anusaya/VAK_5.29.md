@@ -1,4 +1,4 @@
-# VAK_5.29
+# VAK_5.29 — The First Entry in the Support Matrix
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -22,62 +22,87 @@ Consciousness classes. Possible anuśaya adherence is then inferred.
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `duḥkha-dṛk-praheyāḥ` | nominative plural compound | dharmas to be abandoned by seeing suffering |
-| `hetu-dṛk-praheyāḥ` | nominative plural compound | dharmas to be abandoned by seeing its cause or origination |
-| `abhyāsa-praheyāḥ` | nominative plural compound | dharmas to be abandoned by cultivation |
+| `duḥkha-dṛk-praheyāḥ` | nominative plural compound | dharmas to be abandoned through Seeing suffering |
+| `hetu-dṛk-praheyāḥ` | nominative plural compound | dharmas to be abandoned through Seeing its cause or origination |
+| `abhyāsa-praheyāḥ` | nominative plural compound | dharmas to be abandoned through Cultivation |
 | `kāma-dhātu-jāḥ` | nominative plural compound | belonging to or arisen in the Desire Realm |
 | `svaka-traya` | compound member | the three [Consciousness classes] belonging to their own realm |
 | `eka-rūpa-āpta` | compound member | one [Consciousness class] belonging to the Form Realm |
 | `amala-vijñāna` | compound member | undefiled Cognition |
 | `gocarāḥ` | nominative plural masculine | within the cognitive range of |
 
-The tightly compressed first compound distributes `praheyāḥ` across three
+The first three entries expand one compound. The verse distributes `praheyāḥ` across three
 path-indexed classes. The Bhāṣya explicitly analyzes `svakatraya` as “their
 own three” and `ekarūpāpta` as “one belonging to the Form Realm.”
+
+```text
+# tokens: duḥkha hetu dṛg abhyāsa praheyāḥ kāma-dhātu-jāḥ svaka-traya eka-rūpa-āpta amala vijñāna gocarāḥ
+```
+
 ## 4. Grammar
 
-**Subject: three Desire Realm dharma-classes**
+Start at the two ends of the verse. *Kāmadhātujāḥ* tells us where the
+dharmas arise. *Gocarāḥ* tells us what they are for Cognition. Both are
+nominative plural. The dharmas stand as subject. Ask of them, “Which
+Cognitions can take these as Support?”
 
-```text
-[duḥkha-dṛk-praheyāḥ
- hetu-dṛk-praheyāḥ
- abhyāsa-praheyāḥ]
-    kāma-dhātu-jāḥ
+Now open the first compound. *Dṛk* does duty twice, for Seeing suffering and
+Seeing its cause. *Abhyāsa* supplies the third way, Cultivation. All three
+share *praheyāḥ*, “to be abandoned.” The Bhāṣya gives *samudaya* for *hetu*
+and *bhāvanā* for *abhyāsa*.
+
+In the prose *katamo dharmaḥ* asks which dharma. The genitive
+*kasya cittasya* asks of which Consciousness it is the Support. This
+gives the direction of the relation even when both sides have identical
+class names.
+
+In the second line keep *eka* with *rūpāpta*. It counts one class belonging
+to Form. *Svaka* qualifies the three. *Amala* gives the last member. Read
+*vijñāna* with all three expressions.
+
+```nltk-fcfg
+% start S
+# tokens: duḥkha hetu dṛg abhyāsa praheyāḥ kāma-dhātu-jāḥ svaka-traya eka-rūpa-āpta amala vijñāna gocarāḥ
+S[SEM=<(?a & ?b(?r))>] -> SUBJECT[NUM=?n,REALM=?r,SEM=?a] RANGE[NUM=?n,SEM=?b]
+SUBJECT[NUM=?n,REALM=?r,SEM=<(Row(?r,?s) & Row(?r,?o) & Row(?r,?c))>] -> SUFFERING[SEM=?s] CAUSE[SEM=?o] SEEING PRACTICE[SEM=?c] ABANDON[CASE=nom,NUM=?n] REALM[CASE=nom,NUM=?n,SEM=?r]
+RANGE[NUM=?n,SEM=<\x.(Includes(x,?a) & Includes(x,?b) & Includes(x,?c))>] -> OWN[SEM=?a] HIGHER[SEM=?b] PURE[SEM=?c] COGNITION FIELD[CASE=nom,NUM=?n]
+SUFFERING[SEM=<suffering>] -> 'duḥkha'
+CAUSE[SEM=<origin>] -> 'hetu'
+SEEING -> 'dṛg'
+PRACTICE[SEM=<cultivation>] -> 'abhyāsa'
+ABANDON[CASE=nom,NUM=pl] -> 'praheyāḥ'
+REALM[CASE=nom,NUM=pl,SEM=<desire>] -> 'kāma-dhātu-jāḥ'
+OWN[SEM=<own_three>] -> 'svaka-traya'
+HIGHER[SEM=<one_form>] -> 'eka-rūpa-āpta'
+PURE[SEM=<pure>] -> 'amala'
+COGNITION -> 'vijñāna'
+FIELD[CASE=nom,NUM=pl] -> 'gocarāḥ'
 ```
 
-These are respectively the Desire Realm dharmas abandoned by seeing
-suffering, seeing origination, and cultivation. `Hetu-dṛk` is construed by the
-Bhāṣya as `samudaya-darśana`, seeing the origination of suffering.
-
-**Predicate: the Consciousness classes whose range they are**
-
-```text
-[svaka-traya
- eka-rūpa-āpta
- amala-vijñāna]-gocarāḥ
+```nltk-dep
+'dṛg' -> 'duḥkha' | 'hetu'
+'praheyāḥ' -> 'dṛg' | 'abhyāsa'
+'kāma-dhātu-jāḥ' -> 'praheyāḥ'
+'gocarāḥ' -> 'kāma-dhātu-jāḥ' | 'vijñāna'
+'vijñāna' -> 'svaka-traya' | 'eka-rūpa-āpta' | 'amala'
 ```
-
-The long predicate compound places those Dharmas in the range of five
-Consciousness classes. The Bhāṣya resolves the elliptical counts: three
-corresponding Desire Realm classes, one Form Realm class to be abandoned
-through cultivation, and one without influx. The verse names the last as
-undefiled Cognition (`amala-vijñāna`).
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The Desire Realm [Dharmas] to be abandoned by seeing suffering, by seeing
-> its cause, and by cultivation are within the range of their own three
-> [Consciousness classes], one belonging to the Form Realm, and undefiled
+> Those born in the Desire Realm, to be abandoned through Seeing suffering
+> and its cause or through Cultivation, are within the range of three
+> Cognitions of their own realm, one belonging to Form and undefiled
 > Cognition.
 
 ### Bhāṣya-informed study translation
 
-> Desire Realm Dharmas to be abandoned by seeing suffering, seeing origination,
-> or cultivation lie in the cognitive range of their three corresponding
-> Desire Realm Consciousness classes, one Form Realm Consciousness class to be
-> abandoned through cultivation, and undefiled Cognition.
+> Take the Desire Realm dharmas to be abandoned through Seeing suffering,
+> Seeing origination or Cultivation. Each of these three classes can serve as
+> Support for five kinds of Cognition. Three belong to Desire, the same three
+> just named. One belongs to Form, the class to be abandoned through
+> Cultivation. One is without influx.
 
 ## 6. Philosophical Translation
 
@@ -114,8 +139,8 @@ the same division
     = 16 Consciousness classes
 ```
 
-The five within each realm are the four classes abandoned by seeing the four
-truths and the class abandoned by cultivation. VAK 5.29 begins with three of
+The five within each realm are the four classes abandoned through Seeing the four
+truths and the class abandoned through Cultivation. VAK 5.29 begins with three of
 the five Desire Realm classes.
 
 **`Praheya` — to be abandoned**
@@ -143,53 +168,88 @@ Thing is to be inferred.
 
 ## 8. Logical Determination
 
-The Bhāṣya establishes a two-stage inquiry:
+Take the Thing left over from [5.28](VAK_5.28.md#8-logical-determination),
+the class abandoned through Seeing suffering. Locate it in Desire. Can a
+Consciousness to be abandoned through Seeing origination still take it as
+Support? Yes. That Consciousness is one of the “own three.”
 
-```text
-1. determine SupportOf(DharmaClass, ConsciousnessClass)
-2. infer possible AnuśayaCountFor(DharmaClass)
+Read the prose in the order of its verbs. *Jñātvā* asks us first to know
+which dharma is the Support of which Consciousness. *Abhyūhitavyam* then
+asks us to infer how many anuśayas adhere. “Support Matrix” is our name
+for the intervening work. The Bhāṣya calls its method *piṇḍavibhāṣā*,
+a condensed exposition.
+
+Here is the first entry in the matrix. Choose **one** of the three classes
+on the left. Read across to find **all five** kinds of Consciousness that
+can take it as Support. Repeat for the other two. That gives fifteen
+possible pairs.
+
+What has the calculation answered? We know where to look for an anuśaya that
+may adhere. We still have to establish adherence. The fifth possibility,
+Consciousness without influx, makes the difference especially clear. It can
+take the Thing as Support without any affliction being conjoined with it.
+
+| Desire Realm Support, classified by abandonment | Desire | Form | Formless | Without influx |
+|---|---|---|---|---|
+| Seeing suffering | S, O, B | B | — | Yes |
+| Seeing origination | S, O, B | B | — | Yes |
+| Cultivation | S, O, B | B | — | Yes |
+
+S and O mean Seeing suffering and Seeing origination. B stands for
+*bhāvanā*, Cultivation. Each entry names a class **to be abandoned**
+in that way. In the model, `Takes` gives the columns common to each row.
+Try the [first Workbook exercise](../workbooks/05-anusaya/VAK_5.29-DISTILLATION.md)
+before moving the Support to Form.
+
+```nltk-sem
+subject : (Row(desire,suffering) & Row(desire,origin) & Row(desire,cultivation))
+range : \x.(Includes(x,own_three) & Includes(x,one_form) & Includes(x,pure))
 ```
 
-For the present matrix entry:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Row(desire,suffering) & Row(desire,origin) & Row(desire,cultivation) & Includes(desire,own_three) & Includes(desire,one_form) & Includes(desire,pure))
 
-```text
-D = {Kāma-Duḥkha-Dṛk-Praheya,
-     Kāma-Hetu-Dṛk-Praheya,
-     Kāma-Abhyāsa-Praheya}
+# THEORY own
+# EXPECT own T
+all x.(Row(desire,x) -> Takes(desire,x))
 
-C = {the corresponding three Kāma Consciousness classes,
-     Rūpa-Abhyāsa-Praheya Consciousness,
-     Anāsrava Consciousness}
+# THEORY crossing
+# EXPECT crossing T
+Row(desire,suffering) & Takes(desire,origin)
 
-for each d in D:
-    SupportOf(d, c) for the five admissible Consciousness classes c in C
+# THEORY higher
+# EXPECT higher T
+all x.(Takes(form,x) <-> (x = cultivation))
+
+# THEORY all_higher
+# EXPECT all_higher F
+all x.(Row(desire,x) -> Takes(form,x))
+
+# THEORY influx
+# EXPECT influx F
+all r.all x.(Takes(r,x) -> WithInflux(r))
+
+# THEORY same_class
+# EXPECT same_class F
+all x.all y.((Row(desire,x) & Takes(desire,y)) -> (x = y))
 ```
 
-The inferential guard is essential:
-
-```text
-SupportOf(d, c)
-    ⇏ FullyDetermined(AnuśayaCountFor(d))
-
-SupportOf(d, c)
-    → candidate relation from which adherence may be inferred
-       together with the remaining doctrinal conditions
+```nltk-valuation
+cultivation => cultivation
+desire => desire
+form => form
+one_form => one_form
+origin => origin
+own_three => own_three
+pure => pure
+suffering => suffering
+Row => {(desire,suffering), (desire,origin), (desire,cultivation)}
+Includes => {(desire,own_three), (desire,one_form), (desire,pure)}
+Takes => {(desire,suffering), (desire,origin), (desire,cultivation), (form,cultivation), (free,pure)}
+WithInflux => {desire, form, formless}
 ```
-
-In the project's architecture, 5.29 establishes the
-Consciousness–Support relation required for diagnosis:
-
-```text
-Consciousness = the realm- and path-typed citta class
-Support       = the realm- and path-typed Dharma class
-
-their admissible relation
-    constrains the later anuśaya inquiry
-```
-
-The passage does not identify Consciousness with Basis (`āśraya`) or
-provide a `hetu`–`phala` rule for each matrix entry. Those would be
-further Organon determinations, not claims established by this verse.
 
 ## 9. Interpretive Note
 

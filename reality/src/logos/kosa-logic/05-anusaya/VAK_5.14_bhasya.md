@@ -5,9 +5,9 @@
 > mithyādṛg-vimatī tābhyāṃ yuktāvidyātha kevalā |
 > nirodha-mārga-dṛg-gheyāḥ ṣaḍ anāsrava-gocarāḥ || 5.14 ||
 
-> False view and doubt, ignorance associated with them and independent
-> ignorance: these six, abandoned through seeing cessation or the Path,
-> range over uncontaminated Supports.
+> False view, doubt and ignorance, whether conjoined with either or
+> independent, are each abandoned through Seeing cessation or through Seeing
+> the Path. These six have uncontaminated Supports.
 
 This is a classification of the anuśaya's **Support**, not a
 statement that the affliction itself is uncontaminated.
@@ -42,20 +42,18 @@ same damaged sequence.
 
 ## 3. Continuous Translation
 
-Of the ninety-eight anuśayas, how many take a Support with outflows
-and how many a Support without outflows? The verse identifies
-false view, doubt, and ignorance, whether associated with those
-two or independent: six cases abandoned through seeing cessation
-and seeing the Path range over uncontaminated Supports.
+Of the ninety-eight anuśayas, how many take a Support with outflows and how
+many a Support without outflows?
 
-Three anuśayas abandoned through seeing cessation are named:
-false view, doubt, and ignorance. The prose appears to include
-ignorance associated with the first two and independent
-ignorance within the ignorance category; its damaged wording
-prevents a more exact syntactic claim here. The same three types
-are abandoned through seeing the Path. Thus six have
-uncontaminated Supports. The remainder are thereby established
-as having Supports with outflows.
+“False view and doubt, ignorance joined with the two or else independent.
+The six to be abandoned through Seeing cessation and the Path have an
+uncontaminated range.”
+
+Three anuśayas are to be abandoned through Seeing cessation. They are false
+view, doubt and ignorance, whether conjoined with either or independent. The
+very same three are to be abandoned through Seeing the Path. These six,
+then, take uncontaminated Supports. It follows that the rest take Supports
+with outflows.
 
 ## 4. Argument and Doctrinal Determination
 

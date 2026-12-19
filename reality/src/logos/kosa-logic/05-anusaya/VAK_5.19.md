@@ -1,4 +1,4 @@
-# VAK_5.19
+# VAK_5.19 — Affliction and Ethical Classification
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -25,8 +25,8 @@ anuśayas are unwholesome and which are ethically indeterminate.
 | `avyākṛtāḥ` | nominative plural masculine | ethically indeterminate |
 | `sarve` | nominative plural masculine | all |
 | `kāme` | locative singular | in the Desire Realm |
-| `satkāya-darśanam` | nominative singular neuter | body-view; viewing the Base-complex as self or mine |
-| `anta-grāhaḥ` | nominative singular masculine | grasping an extreme; extreme-view |
+| `satkāya-darśanam` | nominative singular neuter | satkāya-view; viewing the Base-complex as self or mine |
+| `anta-grāhaḥ` | nominative singular masculine | grasping an extreme; extreme-grasping view |
 | `saha ābhyām` | indeclinable plus instrumental dual | together or conjoined with those two |
 | `mohaḥ` | nominative singular masculine | delusion, ignorance |
 | `śeṣāḥ` | nominative plural masculine | the remaining anuśayas |
@@ -37,60 +37,66 @@ anuśayas are unwholesome and which are ethically indeterminate.
 The instrumental dual in `sahābhyām` restricts `moha`: the indeterminate
 ignorance is the ignorance conjoined with the two named views, not every form
 of ignorance in the Desire Realm.
+
+```text
+# tokens: ūrdhvam avyākṛtāḥ sarve kāme satkāya-darśanam anta-grāhaḥ saha ābhyām ca mohaḥ śeṣāḥ tu iha aśubhāḥ
+```
+
 ## 4. Grammar
 
-**Higher-realm rule**
+How far does *sarve*, “all,” reach? Only as far as *ūrdhvam*, “above,”
+allows. At *kāme* the place changes. Carry *avyākṛtāḥ* into this second
+clause for the two views and the delusion conjoined with them.
 
-```text
-ūrdhvam sarve [anuśayāḥ] avyākṛtāḥ
+The instrumental dual *ābhyām* gathers up *satkāya-darśanam* and
+*antagrāhaḥ*. Read *saha … mohaḥ* together across *ca*. The phrase limits
+which delusion qualifies. Finally *iha*, “here,” keeps *śeṣāḥ*, “the rest,”
+within the Desire Realm.
 
-above, all [anuśayas] are ethically indeterminate
+```nltk-fcfg
+% start S
+# tokens: ūrdhvam avyākṛtāḥ sarve kāme satkāya-darśanam anta-grāhaḥ saha ābhyām ca mohaḥ śeṣāḥ tu iha aśubhāḥ
+S[SEM=<(?a & ?b(?q) & ?c(?r))>] -> ABOVE_RULE[VALUE=?q,SEM=?a] LOCAL[REALM=?r,SEM=?b] REMAINDER[SEM=?c]
+ABOVE_RULE[VALUE=?q,SEM=<all x.(InRealm(x,?r) -> Status(x,?q))>] -> ABOVE[SEM=?r] STATUS[NUM=?n,SEM=?q] ALL[NUM=?n]
+LOCAL[REALM=?r,SEM=<\q.(Status(?a,q) & Status(?b,q) & Status(?c,q))>] -> PLACE[CASE=loc,SEM=?r] FIRST[SEM=?a] SECOND[SEM=?b] WITH BOTH[CASE=ins,NUM=du] AND IGN[SEM=?c]
+REMAINDER[SEM=<\r.all x.((InRealm(x,r) & -Exception(x)) -> Status(x,?v))>] -> REST[NUM=?n] BUT HERE OTHER[NUM=?n,SEM=?v]
+ABOVE[SEM=<higher>] -> 'ūrdhvam'
+STATUS[NUM=pl,SEM=<indeterminate>] -> 'avyākṛtāḥ'
+ALL[NUM=pl] -> 'sarve'
+PLACE[CASE=loc,SEM=<desire>] -> 'kāme'
+FIRST[NUM=sg,SEM=<satkaya>] -> 'satkāya-darśanam'
+SECOND[NUM=sg,SEM=<extreme>] -> 'anta-grāhaḥ'
+WITH -> 'saha'
+BOTH[CASE=ins,NUM=du] -> 'ābhyām'
+AND -> 'ca'
+IGN[NUM=sg,SEM=<joined_ignorance>] -> 'mohaḥ'
+REST[NUM=pl] -> 'śeṣāḥ'
+BUT -> 'tu'
+HERE -> 'iha'
+OTHER[NUM=pl,SEM=<unwholesome>] -> 'aśubhāḥ'
 ```
 
-`Ūrdhvam` is interpreted by the Bhāṣya as the form and formless realms.
-`Sarve` and `avyākṛtāḥ` agree with the understood `anuśayāḥ`.
-
-**Desire Realm exceptions**
-
-```text
-kāme
-satkāya-darśanam [avyākṛtam]
-anta-grāhaḥ [avyākṛtaḥ]
-saha ābhyāṃ mohaḥ ca [avyākṛtaḥ]
+```nltk-dep
+'avyākṛtāḥ' -> 'ūrdhvam' | 'sarve' | 'satkāya-darśanam' | 'aśubhāḥ'
+'satkāya-darśanam' -> 'kāme' | 'anta-grāhaḥ' | 'mohaḥ'
+'mohaḥ' -> 'saha' | 'ca'
+'saha' -> 'ābhyām'
+'aśubhāḥ' -> 'śeṣāḥ' | 'tu' | 'iha'
 ```
-
-The predicate `avyākṛta` is carried forward by ellipsis. The differing genders
-of the three subjects account for the changing forms that would be required
-if the predicate were repeated.
-
-**Residual rule**
-
-```text
-śeṣāḥ tu iha aśubhāḥ
-
-but the remaining ones here are unwholesome
-```
-
-`Iha` returns to `kāme`; the residual classification concerns the remaining
-Desire Realm anuśayas.
-The Bhāṣya argues through karmic maturation and compatibility with giving
-and ethical discipline. It also reports an earlier teachers' distinction
-between innate and conceptually constructed satkāya-view; that disputed
-qualification does not change the verse's stated class list.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Above, all are ethically indeterminate. In the Desire Realm, body-view,
-> grasping an extreme, and the delusion conjoined with those two [are
-> indeterminate]; but the remaining ones here are unwholesome.
+> Above, all are ethically indeterminate. In the Desire Realm, satkāya-view,
+> grasping an extreme and the delusion accompanying the two [are
+> indeterminate]. The rest here are unwholesome.
 
 ### Bhāṣya-informed study translation
 
-> All anuśayas of the form and formless realms are ethically indeterminate;
-> in the Desire Realm, satkāya-view, extreme-grasping view, and the ignorance
-> associated with them are likewise indeterminate, while the rest are
+> All anuśayas of the Form and Formless Realms are ethically indeterminate. In
+> the Desire Realm this holds for satkāya-view, extreme-grasping view and the
+> ignorance conjoined with either. The remaining anuśayas here are
 > unwholesome.
 
 ## 6. Philosophical Translation
@@ -100,7 +106,7 @@ qualification does not change the verse's stated class list.
 > of an unwholesome act. Its ethical status depends upon the realm in which it
 > occurs, the factors with which it is conjoined, the way it was generated,
 > the conduct with which it is compatible, and the maturation it can produce.
-> In the earlier teachers' reported account, body-view receives different
+> In the earlier teachers' reported account, satkāya-view receives different
 > ethical determinations when its mode of genesis differs.
 
 The verse and Bhāṣya separate:
@@ -147,7 +153,7 @@ afflictions.
 
 **Compatibility with `dāna` and `śīla`**
 
-Body-view and extreme-view may coexist with giving and ethical discipline. A
+Body-view and extreme-grasping view may coexist with giving and ethical discipline. A
 person may perform both while expecting personal happiness after death. The
 false view therefore does not automatically determine the entire practical
 complex as unwholesome.
@@ -161,59 +167,74 @@ may support.
 
 **`Sahajā` and `vikalpitā satkāyadṛṣṭi`**
 
-The Bhāṣya reports the earlier teachers' distinction: innate body-view,
+The Bhāṣya reports the earlier teachers' distinction: innate satkāya-view,
 found even in animals, is indeterminate, while its constructed or conceptually
 elaborated form is unwholesome. This qualifies the verse's general class
 statement; the difference by genesis belongs to this attributed account.
 
 ## 8. Logical Determination
 
-At least three status dimensions must remain independent:
+“After death I shall be happy.” A person can think this while giving a gift.
+What follows about the view of self? The Bhāṣya uses the example to show
+that the view can coexist with giving. The objection asks why craving for
+heaven and the conceit “I am” would not then receive the same
+classification.
 
-```text
-ContaminationStatus(x) ∈ {Afflicted, Unafflicted}
-EthicalStatus(x)       ∈ {Wholesome, Unwholesome, Indeterminate}
-MaturationType(x)      ∈ {Pleasant, Painful, Indeterminate}
+Keep two judgments apart. An affliction can be ethically indeterminate. And
+the earlier teachers draw a distinction within satkāya-view itself. They
+classify the innate form as indeterminate and the conceptually constructed
+form as unwholesome. The model records their account separately.
+
+```nltk-sem
+above_rule : all x.(InRealm(x,higher) -> Status(x,indeterminate))
+local : \q.(Status(satkaya,q) & Status(extreme,q) & Status(joined_ignorance,q))
+remainder : \r.all x.((InRealm(x,r) & -Exception(x)) -> Status(x,unwholesome))
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(all x.(InRealm(x,higher) -> Status(x,indeterminate)) & Status(satkaya,indeterminate) & Status(extreme,indeterminate) & Status(joined_ignorance,indeterminate) & all x.((InRealm(x,desire) & -Exception(x)) -> Status(x,unwholesome)))
 
-```text
-Afflicted(x)
-    ⇏ Unwholesome(x)
+# THEORY affliction
+# EXPECT affliction T
+Afflicted(satkaya) & Status(satkaya,indeterminate)
 
-FalseView(x)
-    ⇏ NecessarilyProducesOtherDirectedHarm(x)
+# THEORY all_bad
+# EXPECT all_bad F
+all x.(Afflicted(x) -> Status(x,unwholesome))
 
-CompatibleWithWholesomePractice(x)
-    ⇏ CognitivelyTrue(x)
+# THEORY conjunction
+# EXPECT conjunction T
+Status(joined_ignorance,indeterminate) & Status(other_ignorance,unwholesome)
+
+# THEORY giving
+# EXPECT giving F
+all x.(CompatibleWithGiving(x) -> Status(x,indeterminate))
+
+# THEORY teachers
+# EXPECT teachers T
+Earlier(innate,indeterminate) & Earlier(constructed,unwholesome)
 ```
 
-The higher-realm argument is genetic:
-
-```text
-HigherRealmAnusaya(x) ∧ LacksCause(x, OtherDirectedInjury)
-    → LacksResult(x, PainfulMaturationOfThatKind)
-    → EthicallyIndeterminate(x)
+```nltk-valuation
+constructed => constructed
+desire => desire
+extreme => extreme
+higher => higher
+indeterminate => indeterminate
+innate => innate
+joined_ignorance => joined_ignorance
+other_ignorance => other_ignorance
+satkaya => satkaya
+unwholesome => unwholesome
+InRealm => {(form_case,higher), (formless_case,higher), (satkaya,desire), (extreme,desire), (joined_ignorance,desire), (other_ignorance,desire), (heaven_craving,desire)}
+Status => {(form_case,indeterminate), (formless_case,indeterminate), (satkaya,indeterminate), (extreme,indeterminate), (joined_ignorance,indeterminate), (other_ignorance,unwholesome), (heaven_craving,unwholesome)}
+Exception => {satkaya, extreme, joined_ignorance}
+Afflicted => {satkaya, extreme, joined_ignorance, heaven_craving}
+CompatibleWithGiving => {satkaya, heaven_craving}
+Earlier => {(innate,indeterminate), (constructed,unwholesome)}
 ```
-
-The Desire Realm exception adds conjunction and genesis:
-
-```text
-ConjoinedWith(Ignorance, SatkayaViewOrExtremeView)
-    → EthicallyIndeterminate(Ignorance)
-
-Innate(BodyView)
-    → EthicallyIndeterminate(BodyView)
-        [attributed to earlier teachers]
-
-ConceptuallyConstructed(BodyView)
-    → EthicallyUnwholesome(BodyView)
-        [attributed to earlier teachers]
-```
-
-Ethical status is consequently a determined result of relations, provenance,
-and efficacy rather than an immutable value attached to a lexical class.
 
 ## 9. Interpretive Note
 
@@ -257,8 +278,8 @@ phala
 No single term can decide the classification alone. A cognition taking a
 Support may be false while its `phala` is not painful maturation; a higher
 realm may exclude the specified cause of injury while retaining afflicted
-cognition. On the earlier teachers' account, constructed body-view receives
-a different ethical classification from innate body-view. Ethical status
+cognition. On the earlier teachers' account, constructed satkāya-view receives
+a different ethical classification from innate satkāya-view. Ethical status
 requires the concrete relations stated in the passage, while the fourfold
 circuit here is an Organon reconstruction.
 
@@ -275,7 +296,7 @@ determination truly generates.
 
 This is Organon reconstruction. Its textual ground is the Bhāṣya's karmic
 argument, its compatibility test, its conjunction rule, and the reported
-distinction between innate and constructed body-view.
+distinction between innate and constructed satkāya-view.
 
 ## 10. OWL++ Seed
 

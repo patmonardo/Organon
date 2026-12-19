@@ -1,4 +1,4 @@
-# VAK_5.65
+# VAK_5.65 — Nine Parijñās Completed
 
 ## 1. Sanskrit (Devanāgarī)
 

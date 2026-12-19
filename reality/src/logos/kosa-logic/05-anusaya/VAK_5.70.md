@@ -1,4 +1,4 @@
-# VAK_5.70
+# VAK_5.70 — Consolidation and Change of Parijñā Possession
 
 ## 1. Sanskrit (Devanāgarī)
 

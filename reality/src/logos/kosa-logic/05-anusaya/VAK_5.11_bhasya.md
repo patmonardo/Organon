@@ -5,9 +5,10 @@
 > vibhavecchā na cāryasya saṃbhavanti vidhādayaḥ |
 > nāsmitā dṛṣṭipuṣṭatvāt kaukṛtyaṃ nāpi cāśubham || 5.11 ||
 
-> For a noble practitioner, the wish for nonexistence and the series from the
-> conceit-modes onward do not arise, nor does I-am conceit, because these are
-> nourished by views; neither does unwholesome remorse arise.
+> Likewise, the wish for nonexistence is to be abandoned through Cultivation.
+> In a noble practitioner neither the series beginning with the modes of
+> conceit nor the conceit “I am” arises, for views have nourished them. Nor
+> does unwholesome remorse arise.
 
 The verse continues the `tathā` at the end of 5.10. Its problem is
 why something classed as cultivation-abandonable need not manifest
@@ -58,29 +59,28 @@ particular `bhavatṛṣṇā` included by `tathā`.
 
 ## 3. Continuous Translation
 
-“The wish for nonexistence.” Thirst for nonexistence too is to be
-abandoned through cultivation. What is the dharma here called
-`vibhava`? It is impermanence in the three domains. Longing for
-that is thirst for nonexistence. The earlier word “likewise” also
-includes a particular form of thirst for existence, such as the
-wish, “If only I might become Airāvaṇa, king of elephants.” The
-modes of conceit and I-am conceit were likewise said to be
-abandoned through cultivation.
+“The wish for nonexistence.” Craving for nonexistence too is to be abandoned
+through Cultivation. What dharma is called nonexistence here? Impermanence
+in the three realms. Longing for that is craving for nonexistence. The word
+“likewise” also includes a particular kind of craving for existence, as when
+one wishes, “If only I might become Airāvaṇa, king of elephants!” We have
+said that the modes of conceit and the conceit “I am” also admit of
+abandonment through Cultivation.
 
-Yet “the modes and those beginning with them do not arise in a
-noble practitioner; nor does I-am conceit.” The word “beginning”
-extends the series as far as thirst for nonexistence. Why do
-these not manifest even though they have not yet been abandoned?
-“Because they are nourished by views.” The conceit-modes and
-I-am conceit are nourished by satkāya-view. Once that view is
-broken, they lack the strength to arise again. The afflictive
-occupation beginning with killing is nourished by false view;
-thirst for nonexistence by annihilationist view; and this
-particular thirst for existence by eternalist view.
+“Yet in a noble practitioner the modes and the rest do not arise. Nor does
+the conceit ‘I am.’” The expression “and the rest” extends as far as craving
+for nonexistence. Why do these fail to manifest even while they remain
+unabandoned?
 
-“Nor does unwholesome remorse arise.” Unwholesome remorse is
-also classed as to be abandoned through cultivation, yet it does
-not occur in the noble practitioner because it arises from doubt.
+“Because views have nourished them.” Satkāya-view nourished the modes of
+conceit and the conceit “I am.” With their backs broken, they lack the
+strength to rise again. False view nourished the manifest affliction
+beginning with killing, annihilationist view the craving for nonexistence,
+and eternalist view that particular craving for existence.
+
+“Nor does unwholesome remorse arise.” Unwholesome remorse too is to be
+abandoned through Cultivation. It cannot arise in a noble practitioner
+because it springs from doubt.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -91,9 +91,9 @@ one vague influence:
 | Nourishing view | Dependent formation |
 |---|---|
 | Satkāya-view | Conceit-modes and I-am conceit |
-| False view | Afflictive occupation beginning with killing |
-| Annihilationist view | Thirst for nonexistence |
-| Eternalist view | A particular thirst for existence |
+| False view | Manifest affliction beginning with killing |
+| Annihilationist view | Craving for nonexistence |
+| Eternalist view | A particular craving for existence |
 
 Unwholesome remorse is separately said to arise from doubt. The
 image `bhagnapṛṣṭhatva`, having its back broken, names the loss of
@@ -114,7 +114,7 @@ occurrence of **unwholesome remorse**; it does not deny that
 remorse can be unwholesome. `Vibhava` is given a local definition
 as three-domain impermanence; it should not simply be translated
 as liberation. `Bhavatṛṣṇāyāḥ pradeśaḥ` means a particular
-portion or instance of thirst for existence, not every form of
+portion or instance of craving for existence, not every form of
 desiring existence. The Airāvaṇa example fixes that range.
 
 **Organon reconstruction.** The passage separates a formation's

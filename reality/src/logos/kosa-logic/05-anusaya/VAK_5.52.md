@@ -1,4 +1,4 @@
-# VAK_5.52
+# VAK_5.52 — Abandonment, Independence, and Ethical Value
 
 ## 1. Sanskrit (Devanāgarī)
 

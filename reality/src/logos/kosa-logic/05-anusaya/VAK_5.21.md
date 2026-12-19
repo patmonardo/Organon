@@ -1,4 +1,4 @@
-# VAK_5.21
+# VAK_5.21 — Rival Accounts of Indeterminate Roots
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -38,64 +38,66 @@ then records an alternative four-root doctrine.
 
 The Bhāṣya applies the two members of the initial compound separately:
 `dvaidha-vṛtti` to doubt and `ūrdhva-vṛtti` to conceit.
+
+```text
+# tokens: dvaidhordhva-vṛtteḥ na ataḥ anyau catvāri eva iti bāhyakāḥ tṛṣṇā-dṛk-māna-mohāḥ te dhyāyitṛ-tvāt avidyayā
+```
+
 ## 4. Grammar
 
-**Kāśmīra exclusion**
+Divide *nāto ’nyau* into *na ataḥ anyau*. The dual *anyau* leaves two names
+to supply from the Bhāṣya. Read the first compound twice, *dvaidha-vṛtteḥ*
+for doubt and *ūrdhva-vṛtteḥ* for conceit. Each exclusion has its own
+reason.
 
-```text
-dvaidha-vṛtteḥ [vicikitsā]
-ūrdhva-vṛtteḥ [mānaḥ]
-ataḥ anyau na [mūle]
+*Iti* closes the quotation *catvāry eva*, “just four.” *Bāhyakāḥ* identifies
+the speakers. The neuter *catvāri* counts roots. The masculine *te* resumes
+the four factors just named. The ablative *dhyāyitṛtvāt* introduces the
+appeal to meditators. The instrumental *avidyayā* tells us what conditions all three kinds of meditator.
 
-because [doubt] moves in two directions
-and [conceit] moves upward,
-the other two are therefore not roots
+```nltk-fcfg
+% start S
+# tokens: dvaidhordhva-vṛtteḥ na ataḥ anyau catvāri eva iti bāhyakāḥ tṛṣṇā-dṛk-māna-mohāḥ te dhyāyitṛ-tvāt avidyayā
+S[SEM=<(?a & ?b & ?c)>] -> EXCLUSIONS[SEM=?a] REPORT[SEM=?b] REASON[SEM=?c]
+EXCLUSIONS[SEM=<(?m & ?e)>] -> REASONS[CASE=abl,SEM=?m] NEG HENCE TWO[NUM=du,SEM=?e]
+REPORT[SEM=<(Count(?s,?k) & ?l(?s))>] -> FOUR[GEN=n,SEM=?k] ONLY QUOTE SPEAKERS[NUM=pl,SEM=?s] LIST[NUM=?n,GEN=?g,SEM=?l] THOSE[NUM=?n,GEN=?g]
+REASON[SEM=<Under(?m,?p)>] -> WHY[CASE=abl,SEM=?m] POWER[CASE=ins,SEM=?p]
+REASONS[CASE=abl,SEM=<(Moves(doubt,divided) & Moves(conceit,upward))>] -> 'dvaidhordhva-vṛtteḥ'
+NEG -> 'na'
+HENCE -> 'ataḥ'
+TWO[NUM=du,SEM=<(-Accepts(kashmira,doubt) & -Accepts(kashmira,conceit))>] -> 'anyau'
+FOUR[NUM=pl,GEN=n,SEM=<four>] -> 'catvāri'
+ONLY -> 'eva'
+QUOTE -> 'iti'
+SPEAKERS[NUM=pl,SEM=<others>] -> 'bāhyakāḥ'
+LIST[NUM=pl,GEN=m,SEM=<\s.(Accepts(s,craving) & Accepts(s,view) & Accepts(s,conceit) & Accepts(s,ignorance))>] -> 'tṛṣṇā-dṛk-māna-mohāḥ'
+THOSE[NUM=pl,GEN=m] -> 'te'
+WHY[CASE=abl,SEM=<meditators>] -> 'dhyāyitṛ-tvāt'
+POWER[CASE=ins,SEM=<ignorance>] -> 'avidyayā'
 ```
 
-The ablatives provide distinct reasons for the dual `anyau`. The predicate
-`mūle` or `mūlāni` is understood from the preceding discussion.
-
-**Alternative enumeration**
-
-```text
-catvāri eva [avyākṛta-mūlāni]
-iti bāhyakāḥ:
-tṛṣṇā, dṛk, māna, mohaḥ
-
-the outside authorities say there are exactly four
-[roots of the indeterminate]:
-craving, view, conceit, and delusion
+```nltk-dep
+'anyau' -> 'dvaidhordhva-vṛtteḥ' | 'na' | 'ataḥ' | 'bāhyakāḥ'
+'bāhyakāḥ' -> 'catvāri' | 'tṛṣṇā-dṛk-māna-mohāḥ'
+'catvāri' -> 'eva' | 'iti'
+'tṛṣṇā-dṛk-māna-mohāḥ' -> 'te' | 'dhyāyitṛ-tvāt'
+'dhyāyitṛ-tvāt' -> 'avidyayā'
 ```
-
-**Reason from meditator-types**
-
-```text
-dhyāyitṛ-tvāt avidyayā
-
-because [three kinds] of meditator exist
-under the power of ignorance
-```
-
-The Bhāṣya supplies the threefold distribution: meditators dominated by
-craving, view, or conceit, all governed by ignorance.
-The analogy used to justify stable, downward-rooting ground has difficult
-transmitted wording; its exact Sanskrit construal remains provisional.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Because of divided movement and upward movement, the other two are therefore
-> not [roots]. The outside authorities say there are only four: craving, view,
-> conceit, and delusion—those [indeterminate roots]—because of the existence of
-> meditators under ignorance.
+> The other two are therefore excluded, owing to divided and upward movement.
+> “Just four,” say the outside teachers. Those four are craving, view, conceit
+> and delusion, on account of the meditators under the power of ignorance.
 
 ### Bhāṣya-informed study translation
 
-> Doubt and conceit are excluded as further roots for their divided and upward
-> movements; outside authorities instead count four indeterminate roots—craving,
-> view, conceit, and ignorance—because meditators dominated by the first
-> three arise under ignorance.
+> Doubt and conceit are excluded as roots because doubt moves in two
+> directions and conceit moves upward. The other teachers count just four
+> ethically indeterminate roots, craving, view, conceit and ignorance. They
+> distinguish three kinds of meditator under the power of ignorance.
 
 ## 6. Philosophical Translation
 
@@ -170,53 +172,69 @@ merely serial or additive.
 
 ## 8. Logical Determination
 
-The Kāśmīra criterion can be represented as:
+Can conceit be a root? The first account asks how a root behaves. A root
+holds steady and extends downward. Doubt wavers. Conceit elevates Consciousness,
+even in someone who says “I am inferior” [as in 5.10](VAK_5.10.md#8-logical-determination).
 
-```text
-Root(x)
-    requires Stable(x)
-    AND GroundingDirection(x)
+The other teachers begin with the person meditating. What predominates in
+this meditator, craving, view or conceit? Ignorance conditions all three.
+That gives a fourth root without a fourth kind of meditator.
+
+Try adding conceit to the Kāśmīra three. The total comes out right, but the
+list still contains Prajñā and lacks view. Keep the speaker attached to each
+claim.
+
+```nltk-sem
+exclusions : (Moves(doubt,divided) & Moves(conceit,upward) & -Accepts(kashmira,doubt) & -Accepts(kashmira,conceit))
+report : (Count(others,four) & Accepts(others,craving) & Accepts(others,view) & Accepts(others,conceit) & Accepts(others,ignorance))
+reason : Under(meditators,ignorance)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Moves(doubt,divided) & Moves(conceit,upward) & -Accepts(kashmira,doubt) & -Accepts(kashmira,conceit) & Count(others,four) & Accepts(others,craving) & Accepts(others,view) & Accepts(others,conceit) & Accepts(others,ignorance) & Under(meditators,ignorance))
 
-```text
-DividedMovement(Doubt)
-    → Unstable(Doubt)
-    → NotRoot(Doubt)
+# THEORY first
+# EXPECT first T
+all x.(Accepts(kashmira,x) <-> ((x = craving) | (x = ignorance) | (x = prajna)))
 
-UpwardMovement(Conceit)
-    → NotGroundingDirection(Conceit)
-    → NotRoot(Conceit)
+# THEORY add_one
+# EXPECT add_one F
+all x.(Accepts(others,x) <-> (Accepts(kashmira,x) | (x = conceit)))
+
+# THEORY dispute
+# EXPECT dispute T
+Accepts(others,conceit) & -Accepts(kashmira,conceit)
+
+# THEORY shared
+# EXPECT shared T
+all x.all y.(Dominant(x,y) -> (Under(x,ignorance) & Accepts(others,y)))
+
+# THEORY fourth_kind
+# EXPECT fourth_kind F
+exists x.Dominant(x,ignorance)
 ```
 
-The alternative appeal to meditator types can be represented more cautiously:
-
-```text
-PredominatesIn(CravingOrViewOrConceit, MeditatorType)
-    AND ArisesUnder(MeditatorType, Ignorance)
-    → EvidenceFor(AlternativeFourRootList)
+```nltk-valuation
+conceit => conceit
+craving => craving
+divided => divided
+doubt => doubt
+four => four
+ignorance => ignorance
+kashmira => kashmira
+meditators => meditators
+others => others
+prajna => prajna
+upward => upward
+view => view
+Moves => {(doubt,divided), (conceit,upward)}
+Count => {(others,four)}
+Accepts => {(kashmira,craving), (kashmira,ignorance), (kashmira,prajna), (others,craving), (others,view), (others,conceit), (others,ignorance)}
+Under => {(meditators,ignorance), (first,ignorance), (second,ignorance), (third,ignorance)}
+Dominant => {(first,craving), (second,view), (third,conceit)}
 ```
-
-with a governing condition:
-
-```text
-CravingDominatedMeditator
-ViewDominatedMeditator
-ConceitDominatedMeditator
-    all DependOn(Ignorance)
-```
-
-The two predicates must remain distinct:
-
-```text
-HasGroundingForm(x)
-    ≠ PredominatesIn(x, MeditatorType)
-```
-
-The doctrinal dispute sets an argument from the form of a root beside an
-argument from kinds of meditator; the precise causal relation in the latter
-is not further analyzed here.
 
 ## 9. Interpretive Note
 

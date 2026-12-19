@@ -1,4 +1,4 @@
-# VAK_5.06
+# VAK_5.06 — Who Abandons What, and How
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -19,81 +19,83 @@ dṛgbhāvanābhyām akṣāntivadhyā bhāvanayaiva tu || 5.6 ||
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | bhavāgra-jāḥ | compound adjective; masculine; nominative plural | born at the summit of existence |
-| kṣānti-vadhyāḥ | compound adjective; masculine; nominative plural | counteracted by *kṣānti* |
-| dṛg-heyāḥ | compound adjective; masculine; nominative plural | to be abandoned through seeing |
-| eva | indeclinable | restricts the first and final removal modes to “only” |
+| kṣānti-vadhyāḥ | compound adjective; masculine; nominative plural | counteracted by Acceptance |
+| dṛg-heyāḥ | compound adjective; masculine; nominative plural | to be abandoned through Seeing |
+| eva | indeclinable | through Seeing alone |
 | śeṣa-jāḥ | compound adjective; masculine; nominative plural | born on the remaining levels |
-| dṛg-bhāvanābhyām | coordinative compound; feminine; instrumental dual | through seeing and cultivation, distributed by practitioner |
-| a-kṣānti-vadhyāḥ | privative compound adjective; masculine; nominative plural | not counteracted by *kṣānti* |
-| bhāvanayā | noun; feminine; instrumental singular (lemma: bhāvanā) | through cultivation |
+| dṛg-bhāvanābhyām | coordinative compound; feminine; instrumental dual | through Seeing and Cultivation, distributed by practitioner |
+| a-kṣānti-vadhyāḥ | privative compound adjective; masculine; nominative plural | not counteracted by Acceptance |
+| bhāvanayā | noun; feminine; instrumental singular (lemma: bhāvanā) | through Cultivation |
+| eva | indeclinable | through Cultivation alone |
 | tu | indeclinable | contrasts the final class |
 
 Sandhi and word division: *dṛggheyā* = *dṛg-heyāḥ*;
 *dṛgbhāvanābhyām* = *dṛg-bhāvanābhyām*; *bhāvanayaiva* =
 *bhāvanayā eva*. The first *eva* restricts seeing at the summit; the second
-restricts cultivation for the class not counteracted by *kṣānti*.
+restricts cultivation for the class not counteracted by Acceptance.
 
 The Bhāṣya interprets `akṣāntivadhya` positively as `jñānavadhya`, counteracted
-by knowledge. `Kṣānti` is therefore retained as a technical Path term and not
-translated as ordinary patience.
+by Knowing. Here *kṣānti* is Acceptance in the sequence of the Path.
+
+```text
+# tokens: bhavāgra-jāḥ kṣānti-vadhyāḥ dṛg-heyāḥ eva śeṣa-jāḥ dṛg-bhāvanābhyām a-kṣānti-vadhyāḥ bhāvanayā eva tu
+```
 
 ## 4. Grammar
 
-**Summit-level restriction**
+Read *bhavāgra-jāḥ* and *kṣānti-vadhyāḥ* together. The first says where the
+anuśayas arise, the second what counteracts them. Only with both
+qualifications in place does *eva* restrict the means to Seeing.
 
-```text
-bhavāgra-jāḥ kṣānti-vadhyāḥ
-    dṛk-heyāḥ eva
+At *śeṣa-jāḥ* the level changes. The Bhāṣya says *kṣāntivadhyā iti vartate*,
+“counteracted by Acceptance carries over.” The instrumental dual
+*dṛg-bhāvanābhyām* gives two means. Whose Seeing? Whose Cultivation? The
+prose supplies the genitives *āryāṇām* and *pṛthagjanānām*.
 
-the kṣānti-counteracted anuśayas born at bhavāgra
-    are abandoned only through seeing
+Finally *a-* negates *kṣānti-vadhyāḥ*. Separate *bhāvanayaiva* into
+*bhāvanayā eva*. The instrumental is singular again.
+
+```nltk-fcfg
+% start S
+# tokens: bhavāgra-jāḥ kṣānti-vadhyāḥ dṛg-heyāḥ eva śeṣa-jāḥ dṛg-bhāvanābhyām a-kṣānti-vadhyāḥ bhāvanayā eva tu
+S[SEM=<(?a & ?b & ?c)>] -> TOP[NUM=?n,SEM=?a] REMAINING[NUM=?n,SEM=?b] CONTRAST[NUM=?n,SEM=?c]
+TOP[NUM=?n,SEM=<Only(?l,?c,?m)>] -> LEVEL[NUM=?n,SEM=?l] CLASS[NUM=?n,POL=pos,SEM=?c] METHOD[NUM=?n,SEM=?m] ONLY
+REMAINING[NUM=?n,SEM=<(ClassAt(?l,acceptance) & ?b)>] -> LEVEL[NUM=?n,SEM=?l] BOTH[CASE=ins,NUM=du,SEM=?b]
+CONTRAST[NUM=?n,SEM=<Only(every_level,?c,?m)>] -> CLASS[NUM=?n,POL=neg,SEM=?c] MEANS[CASE=ins,NUM=sg,SEM=?m] ONLY BUT
+LEVEL[NUM=pl,SEM=<summit>] -> 'bhavāgra-jāḥ'
+CLASS[NUM=pl,POL=pos,SEM=<acceptance>] -> 'kṣānti-vadhyāḥ'
+METHOD[NUM=pl,SEM=<seeing>] -> 'dṛg-heyāḥ'
+ONLY -> 'eva'
+LEVEL[NUM=pl,SEM=<lower>] -> 'śeṣa-jāḥ'
+BOTH[CASE=ins,NUM=du,SEM=<(Allows(lower,seeing) & Allows(lower,cultivation))>] -> 'dṛg-bhāvanābhyām'
+CLASS[NUM=pl,POL=neg,SEM=<other>] -> 'a-kṣānti-vadhyāḥ'
+MEANS[CASE=ins,NUM=sg,SEM=<cultivation>] -> 'bhāvanayā'
+BUT -> 'tu'
 ```
 
-The Bhāṣya specifies the counteragent here as `anvayajñānakṣānti`.
-
-**Continuation of the governing predicate**
-
-```text
-śeṣa-jāḥ [kṣānti-vadhyāḥ]
-    dṛk-bhāvanābhyām [heyāḥ]
-
-those born on the remaining levels and counteracted by kṣānti
-    are abandoned through seeing and cultivation
+```nltk-dep
+'dṛg-heyāḥ' -> 'bhavāgra-jāḥ' | 'eva' | 'dṛg-bhāvanābhyām' | 'bhāvanayā'
+'bhavāgra-jāḥ' -> 'kṣānti-vadhyāḥ'
+'dṛg-bhāvanābhyām' -> 'śeṣa-jāḥ'
+'bhāvanayā' -> 'a-kṣānti-vadhyāḥ' | 'eva' | 'tu'
 ```
-
-The commentary explicitly carries `kṣāntivadhya` forward. The instrumental
-dual does not mean that two operations must jointly remove every such
-anuśaya. Its distribution depends upon the practitioner: seeing for an
-`ārya`, cultivation for a `pṛthagjana`.
-
-**Contrasting final class**
-
-```text
-akṣānti-vadhyāḥ tu
-    bhāvanayā eva [heyāḥ]
-
-but those not counteracted by kṣānti
-    are abandoned only through cultivation
-```
-
-The Bhāṣya applies this rule on every level and to both kinds of practitioner.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Those born at the summit of existence and counteracted by kṣānti are to be
-> abandoned only through seeing. Those born on the remaining levels [and
-> counteracted by kṣānti] are abandoned through seeing and cultivation; but
-> those not counteracted by kṣānti are abandoned only through cultivation.
+> Those born at the summit of existence and counteracted by Acceptance are to
+> be abandoned through Seeing alone. Those born on the remaining levels,
+> through Seeing and Cultivation. Those beyond the reach of Acceptance,
+> however, through Cultivation alone.
 
 ### Bhāṣya-informed study translation
 
-> The anuśayas born at the summit of existence and counteracted by *kṣānti*
-> are abandoned only through seeing. Those born on the remaining levels and
-> likewise counteracted by *kṣānti* are abandoned through seeing for noble
-> practitioners or through cultivation for ordinary persons. Those not
-> counteracted by *kṣānti* are abandoned only through cultivation.
+> At the summit of existence, anuśayas counteracted by Acceptance are to be
+> abandoned through Seeing alone. On the remaining levels, noble practitioners
+> abandon such anuśayas through Seeing and ordinary persons through
+> Cultivation. Those beyond the reach of Acceptance are to be abandoned
+> through Cultivation alone.
 
 ## 6. Philosophical Translation
 
@@ -130,7 +132,7 @@ The Bhāṣya expands `bhavāgraja` as born on the `bhavāgra-bhūmi` and contra
 it with the remaining levels. Here level is an operative coordinate in the
 abandonment rule.
 
-**`Kṣānti` — technical Path receptivity**
+**`Kṣānti` — Acceptance**
 
 It occurs here within `dharmajñānakṣānti` and `anvayajñānakṣānti`. Ordinary
 “patience” is inadequate. The term names a determinate Path-capacity related
@@ -141,7 +143,7 @@ analysis.
 
 `Vadhya` classifies an anuśaya by the counteragent capable of striking it
 down. The Bhāṣya contrasts what is counteracted by kṣānti with what is
-counteracted by knowledge.
+counteracted by Knowing.
 
 **`Heya` — to be abandoned**
 
@@ -167,52 +169,69 @@ classification, distinct from the neutral sense of `pṛthagjana`.
 
 ## 8. Logical Determination
 
-The Bhāṣya resolves the verse as a conditional matrix:
+Hold the lower level and the kind of affliction fixed. Change only the
+practitioner. For an anuśaya counteracted by Acceptance, the noble
+practitioner abandons it through Seeing and the ordinary person through
+Cultivation. Giving both means to each person would lose the force of the
+two genitives.
 
-| Level | Counteragent class | Practitioner | Abandonment mode |
-|---|---|---|---|
-| summit of existence | kṣānti | relevant practitioner | seeing only |
-| remaining levels | kṣānti | ārya | seeing |
-| remaining levels | kṣānti | pṛthagjana | cultivation |
-| every level | knowledge, not kṣānti | both | cultivation only |
+At the summit, Acceptance requires Seeing alone. Where Knowing is the
+counteragent, both groups require Cultivation on every level.
 
-Formally:
+The closing dispute turns on time. A view arises in someone formerly free of
+sensual attachment. Had it persisted all along, or did the person fall away
+just then? The occurrence alone cannot decide. The Vaibhāṣikas take the
+second reading.
 
-```text
-AbandonmentMode
-    = f(
-        Anusaya,
-        Level,
-        CounteragentClass,
-        PractitionerStatus
-      )
+```nltk-sem
+top : Only(summit,acceptance,seeing)
+remaining : (ClassAt(lower,acceptance) & Allows(lower,seeing) & Allows(lower,cultivation))
+contrast : Only(every_level,other,cultivation)
 ```
 
-This refines the `ālambana` rule of VAK 5.05. The complete determination now
-requires both sides:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Only(summit,acceptance,seeing) & ClassAt(lower,acceptance) & Allows(lower,seeing) & Allows(lower,cultivation) & Only(every_level,other,cultivation))
 
-```text
-objective determination:
-    Support and level of the affliction
+# THEORY distribution
+# EXPECT distribution T
+Route(noble,lower,acceptance,seeing) & Route(ordinary,lower,acceptance,cultivation)
 
-subjective determination:
-    achieved status and counteractive capacity of the practitioner
+# THEORY both_each
+# EXPECT both_each F
+all x.(Person(x) -> (Route(x,lower,acceptance,seeing) & Route(x,lower,acceptance,cultivation)))
 
-middle:
-    the valid operation of abandonment
+# THEORY summit
+# EXPECT summit T
+all x.all y.(Route(x,summit,acceptance,y) -> (y = seeing))
+
+# THEORY every_level
+# EXPECT every_level T
+all x.all y.((Person(x) & Level(y)) -> Route(x,y,other,cultivation))
+
+# THEORY same_person
+# EXPECT same_person F
+exists x.(Route(x,lower,acceptance,seeing) & Route(x,lower,acceptance,cultivation))
 ```
 
-The same named affliction need not receive the same removal-mode when the
-knowing and acting capacity of the practitioner differs.
-
-**Appended doctrinal dispute**
-
-Other teachers argue that outsiders do not abandon what is properly
-seeing-abandonable. They cite the occurrence of views taking the Desire
-Realm as Support among persons previously free from sensual attachment.
-The Vaibhāṣikas reply that those practitioners fell away from their prior
-detachment when the views arose. The local passage does not fully
-explain the Devadatta comparison, so no stronger reconstruction is imposed.
+```nltk-valuation
+acceptance => acceptance
+cultivation => cultivation
+every_level => every_level
+lower => lower
+noble => noble
+ordinary => ordinary
+other => other
+seeing => seeing
+summit => summit
+Only => {(summit,acceptance,seeing), (every_level,other,cultivation)}
+ClassAt => {(lower,acceptance)}
+Allows => {(lower,seeing), (lower,cultivation)}
+Person => {noble, ordinary}
+Level => {summit, lower}
+Route => {(noble,summit,acceptance,seeing), (noble,lower,acceptance,seeing), (ordinary,lower,acceptance,cultivation), (noble,summit,other,cultivation), (ordinary,summit,other,cultivation), (noble,lower,other,cultivation), (ordinary,lower,other,cultivation)}
+```
 
 ## 9. Interpretive Note
 

@@ -5,9 +5,10 @@
 > sarvatragā duḥkha-hetu-dṛg-gheyā dṛṣṭayas tathā |
 > vimatiḥ saha tābhiś ca yāvidyā 'veṇikī ca yā || 5.12 ||
 
-> The views abandoned through seeing suffering and origination range
-> throughout their own realm; likewise the corresponding doubts, ignorance
-> associated with those views, and independent ignorance.
+> The views abandoned through Seeing suffering and origination range
+> throughout their own realm. So do the corresponding doubts, the ignorance
+> conjoined with those views or doubts, and independent ignorance in the same
+> two classes.
 
 The new question is the range of the ninety-eight anuśayas, rather
 than their count or their mode of abandonment alone.
@@ -57,35 +58,38 @@ apprehension of every individual item in the domain.
 
 ## 3. Continuous Translation
 
-Of these ninety-eight anuśayas, how many range universally and
-how many do not? The verse identifies the views abandoned through
-seeing suffering and origination, together with doubt, ignorance
-associated with them, and independent ignorance. These are eleven
-anuśayas universally ranging within the corresponding domain:
-seven views, two doubts, and two ignorances. Their cognitive
-Support extends over the whole of their own domain.
+Of these ninety-eight anuśayas, how many range universally and how many do
+not?
+
+“The views to be abandoned through Seeing suffering and its cause range
+universally. So too do doubt, the ignorance that accompanies them and that
+which is independent.”
+
+These are the views and doubts to be abandoned through Seeing suffering and
+origination, the ignorance conjoined with them and the independent ignorance
+abandoned through Seeing those same Truths. These eleven anuśayas range
+universally in their own realm. There are seven views, two doubts and two
+instances of ignorance. They take their entire realm as Support.
 
 Do they take that Support all at once or in sequence? If in
 sequence, the same claim would extend to other afflictions. If
-all at once, who takes the whole desire-realm as something
+all at once, who takes the whole Desire Realm as something
 purifying, or the whole domain's non-causes as causes? Calling
 the range “whole” does not say that every item is taken at one
 moment; the reply says they can take all five classes together.
 
-Even so, wherever there is self-view there is thirst for self;
+Even so, wherever there is self-view there is craving for self;
 where there are views of supremacy and purification there is
 aspiration for what they present and conceit concerning it.
-Thirst and conceit would thus also appear to range universally.
-If they take as Supports both seeing-abandonable and
-cultivation-abandonable items, which mode abandons them?
-One answer assigns them to cultivation because their Supports
-are mixed. Another allows seeing-abandonment because they
-operate through the power supplied by view.
+Craving and conceit would thus also appear to range universally.
+If they take as Supports both what is to be abandoned through Seeing
+and what is to be abandoned through Cultivation, which mode abandons them?
+Through Cultivation, since their Supports are mixed. Or else let it
+be through Seeing, since they operate by the force that view imparts.
 
-The Vaibhāṣikas reply: these two are afflictions concerning
-particular characteristics, not afflictions concerning a
-general characteristic. Therefore they are not universally
-ranging.
+The Vaibhāṣikas reply that craving and conceit are afflictions of
+particular characteristic. Since they lack the general characteristic
+required here, they do not range universally.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -103,12 +107,12 @@ five `prakāra` are the five abandonment classes; the reply says
 the affliction can take all five together, while leaving the
 exact extent of an individual cognition unspecified.
 
-The more serious objection concerns accompanying thirst and
+The more serious objection concerns accompanying craving and
 conceit. Co-occurrence with a universal view seems to give them
 the same range. The proposed abandonment assignments then
 conflict because their Supports can be mixed. The final
 Vaibhāṣika distinction answers by **mode of determination**:
-thirst and conceit concern particular characteristics
+craving and conceit concern particular characteristics
 (`svalakṣaṇa`), whereas the universal class concerns a general
 characteristic (`sāmānya`). The reply is explicitly attributed
 to the Vaibhāṣikas; the preceding alternatives are dialectical,

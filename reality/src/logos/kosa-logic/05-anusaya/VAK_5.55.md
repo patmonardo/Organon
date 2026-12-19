@@ -1,4 +1,4 @@
-# VAK_5.55
+# VAK_5.55 — Afflictions and Feeling Faculties
 
 ## 1. Sanskrit (Devanāgarī)
 

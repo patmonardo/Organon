@@ -1,4 +1,4 @@
-# VAK_5.17
+# VAK_5.17 — Adherence Through Support
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -39,52 +39,56 @@ the contrast is between two ranges of adherence through Support.
 The Bhāṣya fixes `nikāya` here as one of the five classes determined by mode of
 abandonment, not an unspecified collection or social group.
 
+```text
+# tokens: sarvatragāḥ anuśayāḥ sakalām anuśerate sva-bhūmim ālambanataḥ sva-nikāyam asarvagāḥ
+```
+
 ## 4. Grammar
 
-**Universal adherence**
+Join *sakalām* across the break to *svabhūmim*. Both are feminine accusative
+singular. What do the universally ranging anuśayas adhere to? Their own
+level in its entirety. How? *Ālambanataḥ*, through Support.
 
-```text
-sarvatragāḥ anuśayāḥ
-sakalāṃ sva-bhūmim
-ālambanataḥ anuśerate
+In the shorter clause the order reverses. *Svanikāyam* is the accusative
+object and *asarvagāḥ* the nominative subject. Supply both *anuśerate* and
+*ālambanataḥ*. The change from level to class changes the extent of
+adherence while the means stays the same.
 
-the universal anuśayas adhere,
-by way of Support,
-to their whole own level
+```nltk-fcfg
+% start S
+# tokens: sarvatragāḥ anuśayāḥ sakalām anuśerate sva-bhūmim ālambanataḥ sva-nikāyam asarvagāḥ
+S[SEM=<(?a & ?b(?m))>] -> FIRST[MEANS=?m,NUM=?n,SEM=?a] SECOND[NUM=?n,SEM=?b]
+FIRST[MEANS=?m,NUM=?n,SEM=<Scope(?x,?m,?l)>] -> ALL[NUM=?n,CASE=nom,SEM=?x] SUBJECT[NUM=?n,CASE=nom] WHOLE[GEN=?g,CASE=acc,NUM=?s] VERB[NUM=?n] LEVEL[GEN=?g,CASE=acc,NUM=?s,SEM=?l] THROUGH[SEM=?m]
+SECOND[NUM=?n,SEM=<\m.Scope(?x,m,?k)>] -> CLASS[CASE=acc,SEM=?k] LIMITED[CASE=nom,NUM=?n,SEM=?x]
+ALL[NUM=pl,CASE=nom,SEM=<universal>] -> 'sarvatragāḥ'
+SUBJECT[NUM=pl,CASE=nom] -> 'anuśayāḥ'
+WHOLE[CASE=acc,GEN=f,NUM=sg] -> 'sakalām'
+VERB[NUM=pl] -> 'anuśerate'
+LEVEL[CASE=acc,GEN=f,NUM=sg,SEM=<own_level>] -> 'sva-bhūmim'
+THROUGH[SEM=<support>] -> 'ālambanataḥ'
+CLASS[CASE=acc,NUM=sg,SEM=<own_class>] -> 'sva-nikāyam'
+LIMITED[CASE=nom,NUM=pl,SEM=<limited>] -> 'asarvagāḥ'
 ```
 
-`Sakalām` and `svabhūmim` agree in the accusative feminine singular and form
-the object of `anuśerate`. `Ālambanataḥ` specifies the mode in which adherence
-is predicated.
-
-**Non-universal restriction**
-
-```text
-asarvagāḥ [anuśayāḥ]
-sva-nikāyam [ālambanataḥ anuśerate]
-
-the non-universal [anuśayas]
-adhere [by way of Support] to their own class
+```nltk-dep
+'anuśayāḥ' -> 'sarvatragāḥ'
+'anuśerate' -> 'anuśayāḥ' | 'sva-bhūmim' | 'ālambanataḥ' | 'asarvagāḥ'
+'sva-bhūmim' -> 'sakalām'
+'asarvagāḥ' -> 'sva-nikāyam'
 ```
-
-The verb and adverbial qualifier are understood by ellipsis from the first
-half. The contrast is therefore within one and the same Support
-relation: whole-level range versus own-class restriction.
-The Bhāṣya specifies five abandonment classes within the whole level and
-calls this statement an `utsarga`, a general rule before the exception in
-5.18.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The universal anuśayas adhere, by way of Support, to their entire
-> own level; the non-universal ones [adhere] to their own class.
+> Universally ranging anuśayas adhere through Support to their whole level,
+> non-universal ones to their own class.
 
 ### Bhāṣya-informed study translation
 
-> Universal anuśayas adhere through Support to their entire own
-> level; non-universal anuśayas adhere to their own class.
+> Through Support, universally ranging anuśayas adhere throughout all five
+> classes of their own level. Non-universal anuśayas adhere through Support
+> only within their own class at that level.
 
 ## 6. Philosophical Translation
 
@@ -156,46 +160,57 @@ treated as exceptionless final definitions.
 
 ## 8. Logical Determination
 
-The scope architecture has two levels:
+Keep the level fixed. Consider a universally ranging view and a
+non-universal attachment, both abandoned through Seeing suffering. Could
+either adhere through Support to something in the class abandoned through
+Cultivation?
 
-```text
-Bhumi
-    contains five AbandonmentClasses
+The first can reach all five classes. The second stays within the class of
+suffering. The model tests this difference in range. Now let the view take
+something at a higher level as Support. Does it adhere there? The last
+sentence of the Bhāṣya sends us to
+[5.18](VAK_5.18.md#8-logical-determination).
 
-Nikaya
-    is one determinate AbandonmentClass within Bhumi
+```nltk-sem
+first : Scope(universal,support,own_level)
+second : \m.Scope(limited,m,own_class)
 ```
 
-The general rules are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Scope(universal,support,own_level) & Scope(limited,support,own_class))
 
-```text
-UniversalAnusaya(x)
-AND OwnLevel(x, L)
-    → SupportRange(x, EveryAbandonmentClassWithin(L))
+# THEORY all_five
+# EXPECT all_five T
+all x.(Class(x) <-> CanAdhere(view,x))
 
-NonUniversalAnusaya(x)
-AND OwnClass(x, C)
-    → SupportRange(x, C)
+# THEORY own_only
+# EXPECT own_only T
+all x.(CanAdhere(attachment,x) <-> (x = suffering))
+
+# THEORY same_class
+# EXPECT same_class T
+Belongs(view,suffering) & Belongs(attachment,suffering)
+
+# THEORY same_range
+# EXPECT same_range F
+all x.(CanAdhere(view,x) <-> CanAdhere(attachment,x))
 ```
 
-Consequently:
-
-```text
-Universal(x)
-    ⇏ UnrestrictedAcrossAllLevels(x)
-
-NonUniversal(x)
-    ⇏ WithoutSupportRange(x)
-```
-
-Both have a positive range; they differ in quantification across the internal
-classes of a level.
-
-The rule is expressly provisional:
-
-```text
-GeneralScopeRule(x)
-    subjectTo ExceptionRulesIn(VAK_5_18)
+```nltk-valuation
+attachment => attachment
+limited => limited
+own_class => own_class
+own_level => own_level
+suffering => suffering
+support => support
+universal => universal
+view => view
+Scope => {(universal,support,own_level), (limited,support,own_class)}
+Class => {suffering, origin, cessation, path, cultivation}
+Belongs => {(view,suffering), (attachment,suffering)}
+CanAdhere => {(view,suffering), (view,origin), (view,cessation), (view,path), (view,cultivation), (attachment,suffering)}
 ```
 
 ## 9. Interpretive Note

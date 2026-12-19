@@ -1,4 +1,4 @@
-# VAK_5.59
+# VAK_5.59 — Five Hindrances and Their Grounds
 
 ## 1. Sanskrit (Devanāgarī)
 

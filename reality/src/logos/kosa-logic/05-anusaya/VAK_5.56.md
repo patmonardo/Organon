@@ -1,4 +1,4 @@
-# VAK_5.56
+# VAK_5.56 — Doubt, Equanimity, and Higher Levels
 
 ## 1. Sanskrit (Devanāgarī)
 

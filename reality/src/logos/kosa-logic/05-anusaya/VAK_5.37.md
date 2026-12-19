@@ -1,4 +1,4 @@
-# VAK_5.37
+# VAK_5.37 — Views among Influxes, Floods, and Yokes
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -33,58 +33,68 @@ distinctive sharpness.
 | `na kila` | negation with reportative particle | it is said that there is not |
 | `āsya-anukūlatā` | nominative singular feminine | suitability for the operation of making settle or remain |
 
-
 The transmitted continuous form `kilāsyānukūlatā` is interpreted through the
 Bhāṣya's `āsyānukūlāḥ` and its promised derivation `āsayantītyāsravāṇāṃ`.
 The second half therefore depends upon the Bhāṣya for both segmentation and
 the exact force of the elliptical construction.
 
+```text
+# tokens: tathā ogha-yogāḥ dṛṣṭīnām pṛthak-bhāvaḥ tu pāṭavāt na āsraveṣu asahāyānām na kila āsya-anukūlatā
+```
+
 ## 4. Grammar
 
-**Extension and differentiation**
+Begin with *tathā*, “in the same way.” The Bhāṣya supplies the comparison
+with the influxes. Then *tu* marks the one change. *Dṛṣṭīnām* is genitive.
+It tells us whose separate standing is at issue. *Pāṭavāt*, an ablative,
+tells us why the views receive it.
 
-```text
-tathā [catvāraḥ] ogha-yogāḥ
-dṛṣṭīnām tu pṛthak-bhāvaḥ
-    pāṭavāt
+There are two negatives in the second line. After *na āsraveṣu* supply
+*pṛthagbhāvaḥ*. Views have no separate place among influxes. *Asahāyānām*
+reaches back to *dṛṣṭīnām*, “of views acting alone.” The second *na* denies
+their suitability for making beings stay. *Kila* marks this as an
+explanation the speaker has received.
+
+```nltk-fcfg
+% start S
+# tokens: tathā ogha-yogāḥ dṛṣṭīnām pṛthak-bhāvaḥ tu pāṭavāt na āsraveṣu asahāyānām na kila āsya-anukūlatā
+S[SEM=<(?a & ?b)>] -> CHANGE[NUM=?n,SEM=?a] LIMIT[NUM=?n,SEM=?b]
+CHANGE[NUM=?n,SEM=<(?p & Reason(?v,?r))>] -> LIKE PAIR[CASE=nom,SEM=?p] VIEWS[CASE=gen,NUM=?n,SEM=?v] STATUS[CASE=nom] BUT SHARP[CASE=abl,SEM=?r]
+LIMIT[NUM=?n,SEM=<(-Separate(?i,views) & ReportedUnsuitable(?a,?s))>] -> NEG INFLUX[CASE=loc,SEM=?i] ALONE[CASE=gen,NUM=?n,SEM=?a] NEG REPORT SETTLE[CASE=nom,SEM=?s]
+LIKE -> 'tathā'
+PAIR[CASE=nom,NUM=pl,SEM=<(Separate(flood,views) & Separate(yoke,views))>] -> 'ogha-yogāḥ'
+VIEWS[CASE=gen,NUM=pl,SEM=<views>] -> 'dṛṣṭīnām'
+STATUS[CASE=nom,NUM=sg] -> 'pṛthak-bhāvaḥ'
+BUT -> 'tu'
+SHARP[CASE=abl,NUM=sg,SEM=<sharpness>] -> 'pāṭavāt'
+NEG -> 'na'
+INFLUX[CASE=loc,NUM=pl,SEM=<influx>] -> 'āsraveṣu'
+ALONE[CASE=gen,NUM=pl,SEM=<unaided>] -> 'asahāyānām'
+REPORT -> 'kila'
+SETTLE[CASE=nom,NUM=sg,SEM=<remaining>] -> 'āsya-anukūlatā'
 ```
 
-`Tathā` carries forward the preceding fourfold pattern. The compound
-`ogha-yogāḥ` covers both floods and yokes. The genitive `dṛṣṭīnām` depends on
-`pṛthagbhāvaḥ`, while the ablative `pāṭavāt` states the reason why views
-receive separate status in these two classifications.
-
-**Restriction concerning influxes**
-
-```text
-āsraveṣu [dṛṣṭīnāṃ pṛthagbhāvaḥ] na
-asahāyānām [dṛṣṭīnām]
-    āsya-anukūlatā na kila [asti]
+```nltk-dep
+'ogha-yogāḥ' -> 'tathā'
+'pṛthak-bhāvaḥ' -> 'ogha-yogāḥ' | 'dṛṣṭīnām' | 'tu' | 'pāṭavāt' | 'āsraveṣu'
+'āsraveṣu' -> 'na' | 'āsya-anukūlatā'
+'āsya-anukūlatā' -> 'asahāyānām' | 'na' | 'kila'
 ```
-
-The predicate and the reference to views are supplied from the first half.
-The Bhāṣya glosses `asahāyānām` with `kevalā dṛṣṭya`: views considered alone
-or without accompanying afflictions. It explains that, precisely because of
-their sharpness, views alone are not suited to the `āsya`-operation associated
-with an influx. They remain members of the influxes, but are included there in
-mixture with the other afflictions rather than established as a separate
-influx.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Likewise [there are four] floods and yokes; but views have separate status
-> because of their sharpness. Among the influxes, however, [they have] no
-> [separate status], for views without assistance are said not to be suited to
-> the operation of making settle or remain.
+> Likewise the floods and yokes. Views stand apart because of their sharpness.
+> [They do] not [stand apart] among influxes. Unaided, they are said to be
+> unsuited to making [beings] stay.
 
 ### Bhāṣya-informed study translation
 
-> Floods and yokes follow the same classification, except that views stand
-> separately because of their sharpness. Among the āsravas, views have no
-> separate place, for unaided views, it is said, are unsuited to the settling
-> function.
+> The floods and yokes follow the division of the influxes with one change.
+> The sharpness of views gives them a separate place among floods and yokes.
+> Among influxes they have no separate place, for views alone, we are told,
+> are ill suited to making beings stay.
 
 ## 6. Philosophical Translation
 
@@ -154,38 +164,77 @@ twenty instances of attachment and conceit and eight doubts.
 
 ## 8. Logical Determination
 
-The Bhāṣya gives different counting rules for the same views:
+Where were the views before they had a heading of their own? Twelve were
+among the 41 factors of the influx of desire. The other 24 were among the 52
+of the influx of existence. Take them out of both groups. The remainders are
+29 and 28. The 36 views are now a third flood. Ignorance keeps its 15.
+Repeat the same division for the yokes.
 
-```text
-Sharp(View)
-    → IndependentlyClassify(View, ViewFlood)
-    → IndependentlyClassify(View, ViewYoke)
+Why does sharpness count twice? A view can carry one away or bind one by its
+own force. The reported explanation of influx asks something different. Can
+a view by itself make one stay? The answer given is no. It still belongs
+among the influxes in combination with other factors.
 
-Sharp(View) AND Unaccompanied(View)
-    → NOT IndependentlyClassify(View, ViewĀsrava)
+The derivation is provisional. [5.40](VAK_5.40_bhasya.md#4-argument-and-doctrinal-determination)
+will ask whether the flow of the continuum toward Conditions explains
+the name better.
+
+This is why the first negative has such a narrow scope. Denying the views a
+heading of their own leaves all 36 in the count.
+
+```nltk-sem
+change : (Separate(flood,views) & Separate(yoke,views) & Reason(views,sharpness))
+limit : (-Separate(influx,views) & ReportedUnsuitable(unaided,remaining))
 ```
 
-The last rule does not entail exclusion:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Separate(flood,views) & Separate(yoke,views) & Reason(views,sharpness) & -Separate(influx,views) & ReportedUnsuitable(unaided,remaining))
 
-```text
-NOT IndependentInfluxClass(View)
-    ≠ NOT MemberOfInflux(View)
+# THEORY parallel
+# EXPECT parallel T
+all x.(Separate(flood,x) <-> Separate(yoke,x))
 
-View(x) AND MemberOfĀsrava(x)
-    → ClassifiedInMixture(x, DomainĀsrava)
+# THEORY absent
+# EXPECT absent F
+all x.(-Separate(influx,x) -> -Member(influx,x))
+
+# THEORY included
+# EXPECT included T
+Member(influx,views) & -Separate(influx,views)
+
+# THEORY two_sources
+# EXPECT two_sources T
+FromGroup(views,desire) & FromGroup(views,existence)
+
+# THEORY ignorance
+# EXPECT ignorance T
+Separate(influx,ignorance) & Separate(flood,ignorance)
+
+# THEORY same
+# EXPECT same F
+all x.(Separate(influx,x) <-> Separate(flood,x))
 ```
 
-The stated reasons and the resulting classes must be recorded together:
-
-```text
-Separate(View, FloodOrYoke)  because Sharp(View)
-Mixed(View, Āsrava)           because Unaided(View) is said to be
-                            unsuitable to settling
+```nltk-valuation
+desire => desire
+existence => existence
+flood => flood
+ignorance => ignorance
+influx => influx
+remaining => remaining
+sharpness => sharpness
+unaided => unaided
+views => views
+yoke => yoke
+Separate => {(influx,desire), (influx,existence), (influx,ignorance), (flood,desire), (flood,existence), (flood,views), (flood,ignorance), (yoke,desire), (yoke,existence), (yoke,views), (yoke,ignorance)}
+Reason => {(views,sharpness)}
+ReportedUnsuitable => {(unaided,remaining)}
+Member => {(influx,views), (influx,desire), (influx,existence), (influx,ignorance)}
+FromGroup => {(views,desire), (views,existence)}
+Size => {(desire,count_29), (existence,count_28), (views,count_36), (ignorance,count_15)}
 ```
-
-The second reason is reportative (`kila`), and the Bhāṣya defers the complete
-derivation of āsrava. This model records the argument given here without
-supplying a theory of how floods or yokes operate.
 
 ## 9. Interpretive Note
 

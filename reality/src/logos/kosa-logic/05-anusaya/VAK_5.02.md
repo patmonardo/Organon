@@ -1,4 +1,4 @@
-# VAK_5.02
+# VAK_5.02 — Seven Anuśayas and Attachment to Existence
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -45,54 +45,44 @@ It also identifies the two realms of `dvidhātuja` as `rūpadhātu` and
 the compounds considered in isolation. The opening completes the suspended
 `te punaḥ` of 5.01.
 
+```text
+# tokens: ṣaṭ rāga-bhedāt sapta uktāḥ bhava-rāgaḥ dvi-dhātu-jaḥ antar-mukhatvāt tat-mokṣa-saṃjñā-vyāvṛttaye kṛtaḥ
+```
+
 ## 4. Grammar
 
-**Completion of the preceding enumeration**
+Supply *te* from 5.01. The same six (*ṣaṭ*) are spoken of (*uktāḥ*) as seven
+(*sapta*). The ablative *rāga-bhedāt* explains the change in count.
 
-```text
-ṣaṭ [anuśayāḥ]
-    rāga-bhedāt
-sapta uktāḥ
+Now the subject is singular. Both *dvi-dhātu-jaḥ* and *kṛtaḥ* agree with
+*bhava-rāgaḥ*. The first says where the attachment arises. With *kṛtaḥ*
+distinguish the reason for naming it (*antar-mukhatvāt*, because it turns
+inward) from the purpose (*vyāvṛttaye*, to dispel a misconception). In the
+explanation attributed to some, *tat* refers to the two realms.
 
-the six [anuśayas],
-    because of the division of attachment,
-are stated as seven
+```nltk-fcfg
+% start S
+# tokens: ṣaṭ rāga-bhedāt sapta uktāḥ bhava-rāgaḥ dvi-dhātu-jaḥ antar-mukhatvāt tat-mokṣa-saṃjñā-vyāvṛttaye kṛtaḥ
+S[SEM=<(?c & ?d & ?p)>] -> COUNT[SEM=?c] DEFINITION[NUM=?n,GEN=?g,TOP=?t,SEM=?d] PURPOSE[NUM=?n,GEN=?g,TOP=?t,SEM=?p]
+COUNT[SEM=<Divides(?x,?y,?z)>] -> SIX[SEM=?x] SPLIT[CASE=abl,SEM=?y] SEVEN[SEM=?z] SAID[CASE=nom,NUM=pl]
+DEFINITION[NUM=?n,GEN=?g,TOP=?t,SEM=<BornIn(?t,?r)>] -> TOPIC[NUM=?n,GEN=?g,SEM=?t] BORN[NUM=?n,GEN=?g,SEM=?r]
+PURPOSE[NUM=?n,GEN=?g,TOP=?t,SEM=<(Reason(?t,?a) & GuardsAgainst(?t,?b))>] -> REASON[CASE=abl,SEM=?a] AIM[CASE=dat,SEM=?b] NAMED[NUM=?n,GEN=?g]
+SIX[SEM=<six>] -> 'ṣaṭ'
+SPLIT[CASE=abl,SEM=<attachment>] -> 'rāga-bhedāt'
+SEVEN[SEM=<seven>] -> 'sapta'
+SAID[NUM=pl,CASE=nom] -> 'uktāḥ'
+TOPIC[NUM=sg,GEN=m,SEM=<existence_attachment>] -> 'bhava-rāgaḥ'
+BORN[NUM=sg,GEN=m,SEM=<two_realms>] -> 'dvi-dhātu-jaḥ'
+REASON[CASE=abl,SEM=<inward>] -> 'antar-mukhatvāt'
+AIM[CASE=dat,SEM=<mistaken_release>] -> 'tat-mokṣa-saṃjñā-vyāvṛttaye'
+NAMED[NUM=sg,GEN=m] -> 'kṛtaḥ'
 ```
 
-The ablative `rāga-bhedāt` gives the reason for the change in number. No new
-anuśaya is simply added from outside; one member of the sixfold list is
-divided.
-
-**Definition by realm**
-
-```text
-bhava-rāgaḥ
-    dvi-dhātu-jaḥ [asti]
-
-attachment to existence
-    arises in two realms
+```nltk-dep
+'uktāḥ' -> 'ṣaṭ' | 'rāga-bhedāt' | 'sapta' | 'dvi-dhātu-jaḥ'
+'dvi-dhātu-jaḥ' -> 'bhava-rāgaḥ' | 'kṛtaḥ'
+'kṛtaḥ' -> 'antar-mukhatvāt' | 'tat-mokṣa-saṃjñā-vyāvṛttaye'
 ```
-
-The compound `dvidhātuja` agrees with `bhavarāgaḥ`. The Bhāṣya resolves its
-range as attachment arising in the Form and Formless realms.
-
-**Cause and purpose**
-
-```text
-antar-mukhatvāt
-    because of its inward-directedness
-
-tat-mokṣa-saṃjñā-vyāvṛttaye
-    for excluding the conception of that as liberation
-
-kṛtaḥ
-    [the designation bhavarāga] is established
-```
-
-`Kṛtaḥ` is masculine singular and most directly resumes `bhavarāgaḥ`: this
-attachment is established as a distinct designation. The reference of `tat`
-is compressed. The Bhāṣya reports an explanation according to which the term
-excludes the conception that the two higher realms are liberation.
 
 ## 5. Translation
 
@@ -104,10 +94,10 @@ excludes the conception that the two higher realms are liberation.
 
 ### Bhāṣya-informed study translation
 
-> Because attachment is divided, the six anuśayas are spoken of as seven.
-> Attachment to existence arises in the Form and Formless realms; because
-> it turns inward, it is separately designated to prevent those realms
-> from being conceived as liberation.
+> The six anuśayas are spoken of as seven because attachment is divided.
+> Attachment to existence arises in the Form and Formless Realms. It receives
+> its own name because it turns inward and to prevent anyone from mistaking
+> those realms for liberation.
 
 ## 6. Philosophical Translation
 
@@ -167,7 +157,7 @@ rūpadhātu
 because attachment within them is classified as bhavarāga rather than
 kāmarāga.
 
-**`Samāpattirāga` — attachment to samāpatti**
+**`Samāpattirāga` — attachment to meditative attainment**
 
 A Bhāṣya determination naming the predominant form of attachment among beings
 of the two higher realms. It is the appropriative relation to samāpatti, not
@@ -199,60 +189,91 @@ the continuum's acquired capacity to produce affliction again, not a
 separate hidden substance. These are positions in the commentary's dispute,
 not extra words in the kārikā.
 
-**`Saṃprayukta` and `viprayukta` — associated and dissociated**
+**`Saṃprayukta` and `viprayukta` — conjoined and dissociated**
 
-The debate asks whether an anuśaya is associated with consciousness and
-faculties or exists as a dissociated item. The favored account rejects a
+The debate asks whether an anuśaya is conjoined with Consciousness and
+the Faculties or exists as a dissociated item. The favored account rejects a
 separate item to which either relation would apply.
 
 ## 8. Logical Determination
 
-VAK 5.02 divides one genus according to the realm and mode of its attachment:
+What can someone free of sensual attachment still savor? The Bhāṣya answers
+that in savoring an attainment together with its Basis, one savors one's own
+constituted existence. Freedom from sensual attachment can coexist with
+attachment to existence.
 
-```text
-Rāga
-    ├── Kāmarāga
-    │       attachment through sensual desire
-    └── Bhavarāga
-            attachment to constituted existence
-            in rūpa- and ārūpyadhātu
+Is sensual attachment itself the anuśaya, or is this the anuśaya *of*
+sensual attachment? The Vaibhāṣikas take the first reading. On the
+Sautrāntika reading favored here, the capacity for recurrence persists while
+the affliction sleeps. Test what happens if every such capacity must already
+be manifest.
+
+```nltk-sem
+judgment : (Divides(six,attachment,seven) & BornIn(existence_attachment,two_realms) & Reason(existence_attachment,inward) & GuardsAgainst(existence_attachment,mistaken_release))
 ```
 
-Accordingly:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Divides(six,attachment,seven) & BornIn(existence_attachment,two_realms) & Reason(existence_attachment,inward) & GuardsAgainst(existence_attachment,mistaken_release))
 
-```text
-six initial anuśayas
-    - rāga
-    + kāmarāga
-    + bhavarāga
-    = seven stated anuśayas
+# THEORY division
+# EXPECT division T
+Branch(attachment,sensual) & Branch(attachment,existence_attachment) & Realm(two_realms,form) & Realm(two_realms,formless)
+
+# THEORY savoring
+# EXPECT savoring T
+all x.(SavorsWithBasis(x,attainment) -> Savors(x,own_existence))
+
+# THEORY liberation
+# EXPECT liberation F
+all x.(FreeOf(x,sensual) -> FreeOf(x,existence_attachment))
+
+# THEORY readings
+# EXPECT readings T
+Calls(vaibhasika,affliction,anusaya) & Calls(sautrantika,dormant,anusaya)
+
+# THEORY seed
+# EXPECT seed T
+all x.(Dormant(x) -> (Capacity(x) & -Manifest(x)))
+
+# THEORY always_active
+# EXPECT always_active F
+all x.(Capacity(x) -> Manifest(x))
 ```
 
-The Bhāṣya gives two related determinations of the second species:
-
-```text
-samāpattirāga
-    → inward-directed operation
-        → possible appearance of liberation
-            → need for explicit discrimination
-
-savoring samāpatti with its Basis
-    → savoring one's ātmabhāva
-        → attachment to existence
+```nltk-valuation
+affliction => affliction
+anusaya => anusaya
+attachment => attachment
+attainment => attainment
+dormant => dormant
+existence_attachment => existence_attachment
+form => form
+formless => formless
+inward => inward
+mistaken_release => mistaken_release
+own_existence => own_existence
+sautrantika => sautrantika
+sensual => sensual
+seven => seven
+six => six
+two_realms => two_realms
+vaibhasika => vaibhasika
+Divides => {(six,attachment,seven)}
+BornIn => {(existence_attachment,two_realms)}
+Reason => {(existence_attachment,inward)}
+GuardsAgainst => {(existence_attachment,mistaken_release)}
+Branch => {(attachment,sensual), (attachment,existence_attachment)}
+Realm => {(two_realms,form), (two_realms,formless)}
+SavorsWithBasis => {(practitioner,attainment)}
+Savors => {(practitioner,own_existence)}
+FreeOf => {(practitioner,sensual)}
+Calls => {(vaibhasika,affliction,anusaya), (sautrantika,dormant,anusaya)}
+Dormant => {resting}
+Capacity => {resting}
+Manifest => {awakened}
 ```
-
-The actual opposition is therefore relational:
-
-```text
-not:
-    outwardness versus inwardness
-
-but:
-    appropriative attachment versus freedom from attachment
-```
-
-Refinement changes the object and mode of attachment without necessarily
-removing its binding form.
 
 ## 9. Interpretive Note
 

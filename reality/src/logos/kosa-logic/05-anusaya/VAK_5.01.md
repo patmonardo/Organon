@@ -1,4 +1,4 @@
-# VAK_5.01
+# VAK_5.01 — The Root of Conditioned Existence
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -23,7 +23,7 @@ māno 'vidyā ca dṛṣṭiś ca vicikitsā ca te punaḥ || 5.1 ||
 | anuśayāḥ | noun; masculine; nominative plural (lemma: anuśaya) | the six anuśayas, subject of the first judgment |
 | ṣaṭ | numeral | six; introduces the enumeration |
 | rāgaḥ | noun; masculine; nominative singular (lemma: rāga) | attachment, first member |
-| pratighaḥ | noun; masculine; nominative singular (lemma: pratigha) | resistance, second member |
+| pratighaḥ | noun; masculine; nominative singular (lemma: pratigha) | hostility, second member |
 | tathā | indeclinable | likewise; continues the enumeration |
 | mānaḥ | noun; masculine; nominative singular (lemma: māna) | conceit, third member |
 | avidyā | noun; feminine; nominative singular (lemma: avidyā) | ignorance, fourth member |
@@ -42,56 +42,69 @@ The technical term `anuśaya` remains visible in the translation. “Latent
 tendency” would decide too early how anuśaya is related to an occurrent
 `kleśa`, precisely the problem that the chapter must investigate.
 
+```text
+# tokens: mūlam bhavasya anuśayāḥ ṣaṭ rāgaḥ pratighaḥ tathā mānaḥ avidyā ca dṛṣṭiḥ ca vicikitsā ca te punaḥ
+```
+
 ## 4. Grammar
 
-**Ground judgment**
+Read *bhavasya* with *mūlam*. Of what are the anuśayas the root? Of
+conditioned existence. The plural subject *anuśayāḥ* takes a singular
+predicate noun *mūlam*. The six share one function.
 
-```text
-anuśayāḥ [santi] bhavasya mūlam
+The Bhāṣya asks *kati?* (how many?) and *katame?* (which ones?). *Ṣaṭ*
+answers the first question and the six names answer the second. The plural
+*te* gathers them up again. Read *te punaḥ* into
+[5.02](VAK_5.02.md#4-grammar) to find its predicate *uktāḥ*.
 
-the anuśayas [are] the root of existence
+```nltk-fcfg
+% start S
+# tokens: mūlam bhavasya anuśayāḥ ṣaṭ rāgaḥ pratighaḥ tathā mānaḥ avidyā ca dṛṣṭiḥ ca vicikitsā ca te punaḥ
+S[SEM=<(?r & ?list)>] -> GROUND[NUM=?n,SEM=?r] ENUM[SEM=?list] OPEN[NUM=?n]
+GROUND[NUM=?n,SEM=<Root(?a,?b)>] -> ROOT[CASE=nom,NUM=sg] OF[CASE=gen,SEM=?b] SUBJECT[CASE=nom,NUM=?n,SEM=?a]
+ENUM[SEM=<(Count(anusaya,?c) & Member(?a) & Member(?b) & Member(?d) & Member(?e) & Member(?f) & Member(?g))>] -> COUNT[SEM=?c] NAME[SEM=?a] NAME[SEM=?b] LIKEWISE NAME[SEM=?d] JOIN[SEM=?e] JOIN[SEM=?f] JOIN[SEM=?g]
+JOIN[SEM=?x] -> NAME[SEM=?x] AND
+NAME[SEM=?x] -> ITEM[CASE=nom,NUM=sg,SEM=?x]
+OPEN[NUM=?n] -> RESUME[CASE=nom,NUM=?n] AGAIN
+ROOT[CASE=nom,NUM=sg,GEN=n] -> 'mūlam'
+OF[CASE=gen,SEM=<existence>] -> 'bhavasya'
+SUBJECT[CASE=nom,NUM=pl,SEM=<anusaya>] -> 'anuśayāḥ'
+COUNT[SEM=<six>] -> 'ṣaṭ'
+ITEM[CASE=nom,NUM=sg,SEM=<attachment>] -> 'rāgaḥ'
+ITEM[CASE=nom,NUM=sg,SEM=<hostility>] -> 'pratighaḥ'
+LIKEWISE -> 'tathā'
+ITEM[CASE=nom,NUM=sg,SEM=<conceit>] -> 'mānaḥ'
+ITEM[CASE=nom,NUM=sg,SEM=<ignorance>] -> 'avidyā'
+AND -> 'ca'
+ITEM[CASE=nom,NUM=sg,SEM=<view>] -> 'dṛṣṭiḥ'
+ITEM[CASE=nom,NUM=sg,SEM=<doubt>] -> 'vicikitsā'
+RESUME[CASE=nom,NUM=pl] -> 'te'
+AGAIN -> 'punaḥ'
 ```
 
-The plural subject `anuśayāḥ` is predicated of the singular neuter `mūlam`.
-The many anuśayas thus have one collective function: they constitute the root
-of `bhava`.
-
-**Enumeration**
-
-```text
-[anuśayāḥ] ṣaṭ [santi]:
-    rāgaḥ, pratighaḥ, mānaḥ, avidyā, dṛṣṭiḥ, vicikitsā ca
+```nltk-dep
+'mūlam' -> 'bhavasya' | 'anuśayāḥ'
+'anuśayāḥ' -> 'ṣaṭ' | 'te'
+'ṣaṭ' -> 'rāgaḥ'
+'rāgaḥ' -> 'pratighaḥ' | 'mānaḥ' | 'avidyā' | 'dṛṣṭiḥ' | 'vicikitsā'
+'pratighaḥ' -> 'tathā'
+'avidyā' -> 'ca'
+'dṛṣṭiḥ' -> 'ca'
+'vicikitsā' -> 'ca'
+'te' -> 'punaḥ'
 ```
-
-Six singular class-names are coordinated under the supplied plural subject.
-`Tathā` continues the list after `pratighaḥ`; repeated `ca` coordinates its
-last members.
-
-**Forward connective**
-
-```text
-te punaḥ ...
-    those, in turn ...
-```
-
-The sentence is deliberately incomplete. Its predicate is supplied by VAK
-5.02, so the translation retains the open transition. The Bhāṣya's opening
-sentence determines *mūla* causally: karma accumulates under the power of
-the anuśayas and cannot produce *bhava* without them. That mediation belongs
-in the explanation, rather than as extra wording in the verse translation.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The anuśayas are the root of existence. They are six: attachment,
-> resistance, conceit, ignorance, view, and doubt. These, in turn—
+> The anuśayas are the root of existence. The six are attachment and
+> likewise hostility, conceit, ignorance, view and doubt. These, in turn—
 
 ### Bhāṣya-informed study translation
 
-> The anuśayas are the root of conditioned existence. They are six:
-> attachment, resistance, conceit, ignorance, view, and doubt. These,
-> in turn—
+> The anuśayas are the root of conditioned existence. The six are
+> attachment, hostility, conceit, ignorance, view and doubt. These, in turn—
 
 ## 6. Philosophical Translation
 
@@ -103,13 +116,12 @@ in the explanation, rather than as extra wording in the verse translation.
 > attachment, resistant aversion, conceit, non-knowing, view, and doubt; their
 > internal differentiation remains to follow.
 
-The Bhāṣya describes an active `kleśa` as performing ten functions: it
-strengthens the root, establishes the continuum, prepares the field, produces
-an outflow, brings forth karmic existence, takes up its supporting
-accumulation, deludes regarding the cognitive support, bends the stream of
-**Cognition** (*vijñāna*), turns away from the wholesome side, and spreads for the purpose of
-binding. This is commentary determination, not additional wording hidden in
-the verse.
+The [Bhāṣya](VAK_5.01_bhasya.md#3-continuous-translation) describes ten
+functions of an active affliction. It strengthens the root, sustains the
+continuum, prepares the field, produces a homogeneous outflow, brings forth
+karmic existence and gathers its own requisites. It deludes one about the
+Support, turns the stream of Cognition, leads one away from the wholesome
+side and strengthens the bond by keeping one from passing beyond the realm.
 
 ## 7. Technical Vocabulary
 
@@ -160,7 +172,7 @@ further articulation.
 | `bhavābhinirvartana` | bringing conditioned existence into manifestation |
 | `saṃtati` | the continuum established by active affliction |
 | `karmabhava` | karmic existence brought forth by active affliction |
-| `vijñānasrotas` | stream of Cognition bent by affliction; distinct from consciousness (*citta*) |
+| `vijñānasrotas` | stream of Cognition bent by affliction; distinct from Consciousness (*citta*) |
 | `kuśalapakṣa` | wholesome side from which affliction causes departure |
 | `bandhana` | binding, the culminative function of active affliction |
 
@@ -170,48 +182,53 @@ is retained, but no silent emendation is made here.
 
 ## 8. Logical Determination
 
-The explanatory movement is retrospective:
+Could karma produce renewed existence without the anuśayas? The Bhāṣya says
+it could not. Try the converse. Must every action under their influence be
+capable of producing renewed existence?
 
-```text
-differentiated world
-    ← karma
-        ← accumulation under anuśaya
+The model puts two actions under that influence and gives only the first
+this capacity. Both satisfy the condition the Bhāṣya states. The second
+defeats the converse.
+
+```nltk-sem
+ground : Root(anusaya,existence)
+enum : (Count(anusaya,six) & Member(attachment) & Member(hostility) & Member(conceit) & Member(ignorance) & Member(view) & Member(doubt))
 ```
 
-The reproductive process runs forward:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Root(anusaya,existence) & Count(anusaya,six) & Member(attachment) & Member(hostility) & Member(conceit) & Member(ignorance) & Member(view) & Member(doubt))
 
-```text
-anuśaya governs karma
-    → karma accumulates
-        → karma becomes capable of producing bhava
-            → conditioned existence continues
+# THEORY six_names
+# EXPECT six_names T
+all x.(Member(x) <-> ((x = attachment) | (x = hostility) | (x = conceit) | (x = ignorance) | (x = view) | (x = doubt)))
+
+# THEORY necessary
+# EXPECT necessary T
+all x.(CanProduce(x,existence) -> Under(x,anusaya))
+
+# THEORY converse
+# EXPECT converse F
+all x.(Under(x,anusaya) -> CanProduce(x,existence))
 ```
 
-The kārikā itself has three logical moments:
-
-```text
-1. functional unity
-    anuśayāḥ = bhavasya mūlam
-
-2. initial plurality
-    ṣaṭ
-
-3. open differentiation
-    te punaḥ ...
+```nltk-valuation
+anusaya => anusaya
+attachment => attachment
+conceit => conceit
+doubt => doubt
+existence => existence
+hostility => hostility
+ignorance => ignorance
+six => six
+view => view
+Root => {(anusaya,existence)}
+Count => {(anusaya,six)}
+Member => {attachment, hostility, conceit, ignorance, view, doubt}
+Under => {(first,anusaya), (second,anusaya)}
+CanProduce => {(first,existence)}
 ```
-
-The Bhāṣya mediates the first judgment rather than leaving it as a metaphor:
-
-```text
-AnusayaGovernance(x)
-    → KarmicAccumulation(x)
-    → CapacityToProduceBhava(x)
-```
-
-It also gives a functional account of affliction extending from the
-strengthening of the root to the binding of the continuum. Chapter 5 thus
-begins as an inquiry into a reproductive relation, not as a detached list of
-psychological items.
 
 ## 9. Interpretive Note
 

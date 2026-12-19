@@ -5,9 +5,9 @@
 > catvāro bhāvanāheyās ta evāpratighāḥ punaḥ |
 > rūpadhātau tathārūpye ity aṣṭānavatir matāḥ || 5.05 ||
 
-> Four are abandoned through cultivation. Those same anuśayas, without
-> resistance, occur again in the Form realm and likewise in the Formless
-> realm. Thus they are reckoned as ninety-eight.
+> Four are to be abandoned through Cultivation. The same classes of anuśayas,
+> with hostility excluded, occur in the Form Realm and likewise in the
+> Formless Realm. Thus the anuśayas are reckoned as ninety-eight.
 
 The half-verses are interleaved with prose. In `ta eva`, “those same”
 resumes the completed Desire Realm classification, not merely the
@@ -59,35 +59,37 @@ the identifiable technical terms without silently changing the Sanskrit.
 
 ## 3. Continuous Translation
 
-“Four are to be abandoned through cultivation”: attachment,
-resistance, conceit, and ignorance. They are abandoned through
-cultivation of the path after the truths have been seen.
+“Four are to be abandoned through Cultivation.” They are attachment,
+hostility, conceit and ignorance. Once a person has seen the Truths, these
+are abandoned by subsequently practicing the Path.
 
-Accordingly, satkāya-view has one mode, being abandoned through
-seeing suffering. Extreme-grasping view is the same in this respect.
-False view has four modes, being abandoned through seeing suffering,
-origination, cessation, and the path. The same holds for adherence
-to views and for doubt. Adherence to discipline and observance has
-two modes, being abandoned through seeing suffering and the path.
-Attachment, resistance, conceit, and ignorance each have five modes:
-they may be abandoned through seeing each of the four truths or
-through cultivation.
+Satkāya-view is thus of one kind, to be abandoned through Seeing suffering.
+So too is extreme-grasping view. False view is of four kinds, to be
+abandoned through Seeing suffering, origination, cessation and the Path. So
+too are overvaluation of views and doubt. Overvaluation of discipline and
+observance is of two kinds, to be abandoned through Seeing suffering and
+Seeing the Path. Attachment, hostility, conceit and ignorance are each of
+five kinds, to be abandoned through Seeing each of the four Truths and
+through Cultivation.
 
-What distinguishes those abandoned through seeing suffering, and
-so on up to those abandoned through cultivation? Those whose
-Supports belong to what is abandoned through seeing a
-given truth are themselves abandoned through seeing that truth;
-the remainder are abandoned through cultivation. Thus there are
-twelve views, four doubts, five attachments, five resistances, five
-conceits, and five instances of ignorance. These are thirty-six
-anuśayas belonging to the Desire Realm.
+Which are to be abandoned through Seeing suffering, and so on down to those
+to be abandoned through Cultivation? Those that take as their Support what
+is to be abandoned through Seeing a given Truth are themselves to be
+abandoned through Seeing that Truth. The rest are to be abandoned through
+Cultivation.
 
-“Those same, again without resistance, in the Form Realm”: removing
-the five modes of resistance leaves thirty-one in the Form Realm.
-“Likewise in the formless domain”: there too are thirty-one.
-“Thus ninety-eight are held.” In this way, the Abhidharmikas hold
-that the six anuśayas amount to ninety-eight through distinctions
-of aspect, mode, and domain.
+Thus we have twelve instances of view, four of doubt, five of attachment,
+five of hostility, five of conceit and five of ignorance. These are the
+thirty-six anuśayas of the Desire Realm.
+
+“Those very ones, again, without hostility, in the Form Realm.” Leave out
+hostility in its five forms and the same reckoning gives thirty-one anuśayas
+of the Form Realm. As in the Form Realm, “likewise in the Formless.” There
+too we have thirty-one.
+
+“Thus they are held to be ninety-eight.” In this way the Ābhidharmikas
+reckon the six anuśayas as ninety-eight by distinguishing aspect, mode and
+realm.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -98,13 +100,13 @@ The commentary completes the Desire Realm count begun in 5.04:
 | Views | 12 |
 | Doubt | 4 |
 | Attachment | 5 |
-| Resistance | 5 |
+| Hostility | 5 |
 | Conceit | 5 |
 | Ignorance | 5 |
 | **Desire Realm total** | **36** |
 
 The two higher domains repeat the classification minus the five
-resistance cases: `36 − 5 = 31` in each. Hence `36 + 31 + 31 = 98`.
+hostility cases: `36 − 5 = 31` in each. Hence `36 + 31 + 31 = 98`.
 The source explicitly calls this the Abhidharmikas' reckoning.
 
 The prose's `evam antagrāhadṛṣṭiḥ` assigns extreme-grasping view

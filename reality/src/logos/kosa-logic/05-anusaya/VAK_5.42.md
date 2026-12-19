@@ -1,4 +1,4 @@
-# VAK_5.42
+# VAK_5.42 — Envy, Avarice, and a Counterexample
 
 ## 1. Sanskrit (Devanāgarī)
 

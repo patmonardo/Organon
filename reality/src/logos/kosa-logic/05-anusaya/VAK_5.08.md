@@ -1,4 +1,4 @@
-# VAK_5.08
+# VAK_5.08 — Causal Fixation and Its Limit
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -27,53 +27,53 @@ is abandoned through seeing suffering rather than seeing origination.
 | `pravartate` | third-person singular present middle | proceeds, arises, becomes operative |
 | `kāraṇa-abhiniveśaḥ` | nominative singular masculine compound | fixation upon something as cause |
 | `ataḥ` | ablative adverb | therefore; from this ground |
-| `duḥkha-dṛk-gheyaḥ` | nominative singular masculine compound | to be abandoned through seeing suffering |
+| `duḥkha-dṛk-heyaḥ` | nominative singular masculine compound | to be abandoned through seeing suffering |
 | `eva` | restrictive particle | precisely, only |
 | `saḥ` | nominative singular masculine pronoun | that fixation |
 
 Padaccheda: `īśvara-ādiṣu | nitya-ātma-viparyāsāt | pravartate |
-kāraṇa-abhiniveśaḥ | ataḥ | duḥkha-dṛk-gheyaḥ | eva | saḥ`.
+kāraṇa-abhiniveśaḥ | ataḥ | duḥkha-dṛk-heyaḥ | eva | saḥ`.
 The verse joins `abhiniveśaḥ` with `ataḥ` as `abhiniveśo 'to`.
 
 `Abhiniveśa` is not neutral causal inquiry. It is settled adherence or
 entrenched fixation. `Viparyāsa` names a positive inversion rather than a mere
 absence of information.
 
+```text
+# tokens: īśvara-ādiṣu nitya-ātma-viparyāsāt pravartate kāraṇa-abhiniveśaḥ ataḥ duḥkha-dṛk-heyaḥ eva saḥ
+```
+
 ## 4. Grammar
 
-**Genesis of causal fixation**
+Read past the line break to find the subject of *pravartate*. What arises is
+*kāraṇābhiniveśaḥ*, fixation on something as cause. The locative
+*īśvarādiṣu* names those about whom the judgment is made. The ablative
+*nityātma-viparyāsāt* gives its ground. The Bhāṣya unfolds that compound
+into two graspings, marked by the dual *tau*.
 
-```text
-īśvara-ādiṣu
-    nitya-ātma-viparyāsāt
-kāraṇa-abhiniveśaḥ pravartate
+*Ataḥ* draws the consequence. *Saḥ* resumes the singular fixation. *Eva*
+restricts its abandonment to Seeing suffering alone.
 
-with respect to Īśvara and similar cases,
-    from inversion concerning permanence and self,
-fixation upon a cause proceeds
+```nltk-fcfg
+% start S
+# tokens: īśvara-ādiṣu nitya-ātma-viparyāsāt pravartate kāraṇa-abhiniveśaḥ ataḥ duḥkha-dṛk-heyaḥ eva saḥ
+S[SEM=<(?a & ?b(?s))>] -> ARISING[NUM=?n,GEN=?g,SUBJ=?s,SEM=?a] THUS CONSEQUENCE[NUM=?n,GEN=?g,SEM=?b]
+ARISING[NUM=?n,GEN=?g,SUBJ=?s,SEM=<(Concerns(?s,?x) & Depends(?s,?r))>] -> REGARD[CASE=loc,SEM=?x] GROUND[CASE=abl,SEM=?r] ARISES[NUM=?n] SUBJECT[CASE=nom,NUM=?n,GEN=?g,SEM=?s]
+CONSEQUENCE[NUM=?n,GEN=?g,SEM=<\x.OnlyBy(x,?m)>] -> ABANDON[NUM=?n,GEN=?g,SEM=?m] ONLY THAT[NUM=?n,GEN=?g,CASE=nom]
+REGARD[CASE=loc,NUM=pl,SEM=<ishvara_group>] -> 'īśvara-ādiṣu'
+GROUND[CASE=abl,SEM=<inversion>] -> 'nitya-ātma-viparyāsāt'
+ARISES[NUM=sg,PERSON=third] -> 'pravartate'
+SUBJECT[CASE=nom,NUM=sg,GEN=m,SEM=<fixation>] -> 'kāraṇa-abhiniveśaḥ'
+THUS -> 'ataḥ'
+ABANDON[NUM=sg,GEN=m,SEM=<seeing_suffering>] -> 'duḥkha-dṛk-heyaḥ'
+ONLY -> 'eva'
+THAT[CASE=nom,NUM=sg,GEN=m] -> 'saḥ'
 ```
 
-The locative gives the field in which the fixation operates; the ablative
-gives its generative ground. The grammatical subject is
-`kāraṇābhiniveśaḥ`.
-
-**Inference to abandonment class**
-
-```text
-ataḥ saḥ
-    duḥkha-dṛk-gheyaḥ eva
-
-therefore that [fixation]
-    is abandoned precisely through seeing suffering
+```nltk-dep
+'pravartate' -> 'īśvara-ādiṣu' | 'nitya-ātma-viparyāsāt' | 'kāraṇa-abhiniveśaḥ' | 'duḥkha-dṛk-heyaḥ'
+'duḥkha-dṛk-heyaḥ' -> 'ataḥ' | 'eva' | 'saḥ'
 ```
-
-`Ataḥ` connects the removal-mode to the reconstructed genesis. The Bhāṣya
-explains that seeing suffering abandons the permanence-grasping and
-self-grasping from which the derivative causal fixation arose.
-
-The Bhāṣya extends the classification to austerities and ritual practices
-mistaken for causes of purification or superior rebirth. Its general formula
-is: one apprehends what is not a cause as a cause.
 
 ## 5. Translation
 
@@ -81,13 +81,13 @@ is: one apprehends what is not a cause as a cause.
 
 > Fixation upon a cause such as Īśvara proceeds from inversion concerning
 > permanence and self. Therefore that fixation is to be abandoned precisely
-> through seeing suffering.
+> through Seeing suffering.
 
 ### Bhāṣya-informed study translation
 
-> With regard to Īśvara and the like, fixation on a cause arises from taking
-> that supposed cause as permanent and as self; therefore this fixation is
-> abandoned precisely through seeing suffering.
+> Fixation on Īśvara and the like as causes arises from taking them as
+> permanent and as self. Hence this fixation is to be abandoned through Seeing
+> suffering alone.
 
 ## 6. Philosophical Translation
 
@@ -153,51 +153,63 @@ fully coherent.
 
 ## 8. Logical Determination
 
-The Bhāṣya gives a genetic dependency rather than a flat error label:
+Why would Seeing suffering remove an error about a cause? The person has
+already taken the supposed agent as a permanent self. Seeing suffering
+removes those two graspings. The fixation that depends on them falls with
+them.
 
-```text
-NityaGraha(x)
-AND AtmaGraha(x)
-AND AgentProjection(x)
-    → KaranaAbhinivesa(x)
+Now consider someone who expects a ritual to purify them. Where is the
+premise about a permanent self? The Bhāṣya reports the same means of
+abandonment here. The model tests whether the same explanation follows. The
+further question of what distinguishes the Path case remains open.
+
+```nltk-sem
+arising : (Concerns(fixation,ishvara_group) & Depends(fixation,inversion))
+consequence : \x.OnlyBy(x,seeing_suffering)
 ```
 
-The correction operates at the generative ground:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Concerns(fixation,ishvara_group) & Depends(fixation,inversion) & OnlyBy(fixation,seeing_suffering))
 
-```text
-DuhkhaDarsana
-    → abandons NityaGraha
-    → abandons AtmaGraha
-    → removes the ground of KaranaAbhinivesa
+# THEORY ground
+# EXPECT ground T
+Grasp(inversion,permanence) & Grasp(inversion,selfhood) & Clears(seeing_suffering,inversion)
+
+# THEORY dependent
+# EXPECT dependent T
+all x.((Depends(x,inversion) & Clears(seeing_suffering,inversion)) -> Clears(seeing_suffering,x))
+
+# THEORY same_result
+# EXPECT same_result T
+Clears(seeing_suffering,fixation) & Clears(seeing_suffering,ritual)
+
+# THEORY same_reason
+# EXPECT same_reason F
+all x.(CausalClaim(x) -> Depends(x,inversion))
+
+# THEORY by_topic
+# EXPECT by_topic F
+all x.(CausalClaim(x) -> OnlyBy(x,seeing_origin))
 ```
 
-This refines the classification rule from VAK 5.05:
-
-```text
-surface topic of a view
-    does not by itself determine
-its proper truth-specific correction
-
-genetic ground + Support
-    must be examined together with
-the actual mode of correction
+```nltk-valuation
+fixation => fixation
+inversion => inversion
+ishvara_group => ishvara_group
+permanence => permanence
+ritual => ritual
+seeing_origin => seeing_origin
+seeing_suffering => seeing_suffering
+selfhood => selfhood
+Concerns => {(fixation,ishvara_group)}
+Depends => {(fixation,inversion)}
+OnlyBy => {(fixation,seeing_suffering)}
+Grasp => {(inversion,permanence), (inversion,selfhood)}
+Clears => {(seeing_suffering,inversion), (seeing_suffering,fixation), (seeing_suffering,ritual)}
+CausalClaim => {fixation, ritual}
 ```
-
-The Bhāṣya then tests its own rule. If all sāsrava-supported views are mistaken
-regarding suffering, what distinguishes Path-abandonable adherence? If denial
-of the Path does not itself promise purification, should classification follow
-the alternative Path adopted instead? Analogous problems arise for origination
-and cessation.
-
-The conclusion is deliberately non-dogmatic:
-
-```text
-tasmāt parīkṣya eṣo 'rthaḥ
-    therefore this matter must be examined
-```
-
-The inherited matrix is retained, but its rationale remains subject to
-critical examination.
 
 ## 9. Interpretive Note
 

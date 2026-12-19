@@ -5,10 +5,10 @@
 > na rāgas tasya varjyatvān na dveṣo 'napakārataḥ |
 > na māno na parāmarśau śānta-śuddhy-agrabhāvataḥ || 5.16 ||
 
-> Attachment does not take cessation or the Path as its Support, since
-> attachment is to be relinquished; nor does aversion, since they cause no
-> injury; nor conceit or the two adherences, since they are peaceful,
-> genuinely pure, and supreme.
+> Attachment cannot take cessation or the Path as Support, since attachment
+> must be relinquished. Neither can hostility, since they do no harm. Conceit
+> and the two overvaluations are excluded because cessation and the Path are
+> peaceful, genuinely pure and supreme.
 
 The subject carried from 5.14–5.15 is whether these afflictions
 can take cessation or the Path as an uncontaminated Support.
@@ -46,32 +46,30 @@ The e-text's `śīlavṛataparāmarśau`, `nirodhamāgauṃ`, and
 
 ## 3. Continuous Translation
 
-Why are attachment, aversion, conceit, and the two forms of
-adherence not admitted as taking an uncontaminated Support?
-“Attachment does not, because it is to be relinquished.”
-Attachment is to be relinquished; were it directed toward an
-uncontaminated Support in the relevant way, it would not be
-relinquishable, like aspiration toward a wholesome dharma.
+Why do we exclude attachment, hostility, conceit, overvaluation of views and
+overvaluation of discipline and observance from taking uncontaminated
+Supports?
 
-“Nor aversion, because there is no injury.” Aversion arises in
-relation to something injurious. Cessation and the path are not
-such things.
+“Attachment cannot, because it is to be relinquished.” Attachment is indeed
+to be relinquished. If it took an uncontaminated Support, it would no more
+be something to relinquish than aspiration for a wholesome dharma.
 
-“Neither conceit nor the two adherences, because cessation and
-path are peaceful, pure, and supreme.” Their peacefulness does
-not permit conceit's self-elevation. Because their purity is genuine,
-taking them as pure is not adherence to
-discipline and observance. They are themselves supreme, while
-adherence to views consists in taking what is inferior as
-supreme. Hence it is inappropriate to assign these five
-afflictions uncontaminated Supports.
+“Nor hostility, because there is no injury.” Hostility arises toward
+something that does harm. Neither cessation nor the Path does harm.
+
+“Nor conceit nor the two overvaluations, because of peace, purity and
+supremacy.” Since cessation and the Path are peaceful, they afford no ground
+for self-elevation. Since they are genuinely pure, taking them as pure does
+not constitute overvaluation of discipline and observance. Both are supreme,
+whereas overvaluation of views takes the inferior as supreme. Hence it is
+untenable that these afflictions should take uncontaminated Supports.
 
 ## 4. Argument and Doctrinal Determination
 
 Each exclusion has a different ground. The comparison with
 `kuśaladharmacchanda` distinguishes wholesome aspiration toward
 a dharma from afflicted `rāga`. The source does not condemn every
-positive orientation toward the path. Aversion requires an
+positive orientation toward the path. Hostility requires an
 injurious Support; the text denies that characterization of
 cessation and path. Conceit requires `unnati`, self-elevation,
 which their peacefulness does not sustain.

@@ -38,13 +38,13 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Indriya | 73 | 73 | 72 | 71 |
 | Loka | 102 | 44 | 44 | 44 |
 | Karma | 127 | 127 | 127 | 127 |
-| Anuśaya | 70 | 0 | — | — |
+| Anuśaya | 70 | 38 | 38 | 38 |
 | Mārga | 79 | 0 | — | — |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **335** | **313** | **267** |
+| **Total** | **598** | **373** | **351** | **305** |
 
-The 2026-12-18 inventory uses Python 3.12.10 and NLTK 3.9.4. The earlier
+The 2026-12-19 update to the Anuśaya row uses Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
 studies available before the Karma review. These checks concern internal
 consistency. Textual fidelity and execution in Oculus NLP require separate
@@ -81,7 +81,29 @@ symbol declarations and an expectation for each theory.
   The closing studies test the roles of merit, activity and basis in
   4.112, the four cases of benefit in 4.114 and the distinction between
   doing and accumulating in 4.120. The Bhāṣyas remain prose studies.
-- **Anuśaya through Jñāna.** The written analyses still need conversion
+- **Anuśaya.** [5.01](../05-anusaya/VAK_5.01.md#4-grammar) through
+  [5.38](../05-anusaya/VAK_5.38.md#8-logical-determination) pass both audits.
+  The tests reconstruct the two divisions of the six, the 98 cases across
+  the three realms and the nine comparisons of conceit from the valuations.
+  They also check the eleven, nine and six cases in 5.12–5.14, the two
+  modes of adherence in 5.18 and the rival lists of roots in 5.20–5.21.
+  In 5.22–5.28 they check the four ways of answering, the temporal range
+  of bondage, the four grounds and four accounts of existence across time,
+  and the two cases of abandonment without disconnection.
+  The [Support Matrix](../05-anusaya/VAK_5.31.md#8-logical-determination)
+  test constructs all sixteen rows from 5.29–5.31 and applies them twice
+  to the Pleasure-Faculty example. It checks the failure of reversal and
+  traces both additional Formless classes through the intermediate
+  Cognition. [5.32ab](../workbooks/05-anusaya/VAK_5.32ab-WORKBOOK.md)
+  tests bearing after abandonment, the restriction on non-defiled
+  Consciousness and the higher Support excluded in 5.18.
+  [5.32cd](../workbooks/05-anusaya/VAK_5.32cd-WORKBOOK.md) parses
+  Gokhale’s ablative *mohāt* and tests whether denying suffering of
+  one case entails its absence in every case. The tests through 5.38
+  trace the ten afflictions and regroup the same 108
+  factors as influxes, floods, yokes and appropriations.
+  The remaining 32 studies have prose analyses.
+- **Mārga and Jñāna.** The written analyses still need conversion
   for selected passages. See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
 - **Samāpatti.** All 43 run under the standard audit. They lack the
@@ -102,6 +124,8 @@ python tests/audit_nltk_blocks.py --chapter 2
 python tests/audit_nltk_blocks.py --chapter 3 --end 44
 python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
+python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 38 --strict
+python -B -m unittest discover -s tests -p test_anusaya_nltk.py
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md
 ```

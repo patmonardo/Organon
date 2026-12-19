@@ -1,4 +1,4 @@
-# VAK_5.25
+# VAK_5.25 — The Vaibhāṣika Case for Existence in Three Times
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -27,7 +27,7 @@ relations of Support, bondage, and fruition. Later verses test the argument.
 | `dvayāt` | ablative singular numeral | because of the pair [Faculty and its corresponding Support] |
 | `sat-viṣayāt` | ablative singular compound | because Cognition has an existent Condition |
 | `phalāt` | ablative singular | because of fruit or result |
-| `tat-asti-vādāt` | ablative singular compound | because of asserting “that exists” or “all exists” |
+| `tat-asti-vādāt` | ablative singular compound | because of affirming that existence |
 | `sarva-asti-vādāḥ` | nominative plural masculine | proponents of the doctrine that all exists |
 | `iṣṭāḥ` | nominative plural masculine past participle | accepted, admitted, recognized |
 | `catur-vidhāḥ` | nominative plural masculine | fourfold, of four kinds |
@@ -35,61 +35,62 @@ relations of Support, bondage, and fruition. Later verses test the argument.
 The Bhāṣya resolves the compressed `dvaya` as the perceptual-cognitive pair:
 eye and forms through mind and dharmas. Cognition arises dependent upon these
 two sides.
+
+```text
+# tokens: sarva-kāla-astitā ukta-tvāt dvayāt sat-viṣayāt phalāt tad-asti-vādāt sarva-asti-vādāḥ iṣṭāḥ catur-vidhāḥ
+```
+
 ## 4. Grammar
 
-**Four causal ablatives**
+Where does the series of reasons end? Four ablatives answer the question the
+Bhāṣya puts after *sarvakālāstitā*, “Why?” *Uktatvāt* appeals to what was
+said, *dvayāt* to the pair, *sadviṣayāt* to the existent Condition of
+Cognition, and *phalāt* to fruit.
 
-```text
-sarva-kāla-astitā [iṣṭā]
-    uktatvāt
-    dvayāt
-    sat-viṣayāt
-    phalāt
+A fifth ablative, *tadastivādāt*, answers a different question. What
+entitles someone to the name Sarvāstivādin? Here *tat* takes up the
+existence of past and future just argued for. The plural *iṣṭāḥ* agrees with
+*sarvāstivādāḥ*. So does *caturvidhāḥ*. Count the proponents by the accounts
+they give in [5.26](VAK_5.26.md#4-grammar).
 
-existence in all times is maintained
-    because it has been stated,
-    because of the pair,
-    because Cognition has an existent Condition,
-    and because of fruit
+```nltk-fcfg
+% start S
+# tokens: sarva-kāla-astitā ukta-tvāt dvayāt sat-viṣayāt phalāt tad-asti-vādāt sarva-asti-vādāḥ iṣṭāḥ catur-vidhāḥ
+S[SEM=<(?a & ?b)>] -> GROUNDS[SEM=?a] NAME[SEM=?b]
+GROUNDS[SEM=<(Ground(?a,?t) & Ground(?b,?t) & Ground(?c,?t) & Ground(?d,?t))>] -> THESIS[CASE=nom,NUM=sg,SEM=?t] WORD[CASE=abl,SEM=?a] PAIR[CASE=abl,SEM=?b] CONDITION[CASE=abl,SEM=?c] FRUIT[CASE=abl,SEM=?d]
+NAME[SEM=<(NamedFor(?s,?a) & Count(?s,?c))>] -> CLAIM[CASE=abl,SEM=?a] SCHOOL[CASE=nom,NUM=?n,SEM=?s] ACCEPTED[CASE=nom,NUM=?n] KINDS[CASE=nom,NUM=?n,SEM=?c]
+THESIS[CASE=nom,NUM=sg,SEM=<all_times>] -> 'sarva-kāla-astitā'
+WORD[CASE=abl,SEM=<statement>] -> 'ukta-tvāt'
+PAIR[CASE=abl,SEM=<pair>] -> 'dvayāt'
+CONDITION[CASE=abl,SEM=<existent_condition>] -> 'sat-viṣayāt'
+FRUIT[CASE=abl,SEM=<fruit>] -> 'phalāt'
+CLAIM[CASE=abl,SEM=<affirmation>] -> 'tad-asti-vādāt'
+SCHOOL[CASE=nom,NUM=pl,SEM=<sarvastivada>] -> 'sarva-asti-vādāḥ'
+ACCEPTED[CASE=nom,NUM=pl] -> 'iṣṭāḥ'
+KINDS[CASE=nom,NUM=pl,SEM=<four>] -> 'catur-vidhāḥ'
 ```
 
-The four ablatives give grounds for the thesis. The Bhāṣya groups the first two
-under scriptural authority (`āgama`) and the latter two under reasoning
-(`yukti`).
-
-**Doctrinal naming and division**
-
-```text
-tat-asti-vādāt
-sarvāstivādāḥ [iti] iṣṭāḥ
-[te] catur-vidhāḥ
-
-because they assert that all exists,
-they are recognized as Sarvāstivādins;
-they are fourfold
+```nltk-dep
+'sarva-kāla-astitā' -> 'ukta-tvāt' | 'dvayāt' | 'sat-viṣayāt' | 'phalāt' | 'iṣṭāḥ'
+'iṣṭāḥ' -> 'tad-asti-vādāt' | 'sarva-asti-vādāḥ' | 'catur-vidhāḥ'
 ```
-
-The verse announces but does not enumerate the four positions. Their distinct
-principles of temporal differentiation follow in VAK 5.26.
-The Bhāṣya's fruit argument concerns past karma bearing future maturation;
-its claim that three-time existence need not make conditioned dharmas
-permanent remains part of the reported Vaibhāṣika defense.
 
 ## 5. Translation
 
 ### Literal Translation
 
 > Existence in all times [is maintained] because it has been stated, because
-> of the pair, because Cognition has an existent Condition, and because of fruit.
-> From the assertion that all exists, Sarvāstivādins are recognized; they are
-> accepted as fourfold.
+> of the pair, because of an existent Condition, and because of fruit. Those
+> who assert that existence are recognized as Sarvāstivādins. They are of four
+> kinds.
 
 ### Bhāṣya-informed study translation
 
-> Existence in all three times is maintained because scripture states it,
-> cognition depends on a Faculty–Support pair, cognition requires an
-> existent Condition, and karma bears fruit. Those who affirm existence in all
-> three times are called Sarvāstivādins; four accounts are recognized.
+> The Vaibhāṣikas affirm existence in all three times on four grounds. The
+> teaching says so, Cognition depends on a pair, Cognition requires an
+> existent Condition, and a deed bears fruit. Those who affirm that past,
+> present and future all exist are called Sarvāstivādins. They are of four
+> kinds.
 
 ## 6. Philosophical Translation
 
@@ -176,49 +177,73 @@ positions announced for the next verse.
 
 ## 8. Logical Determination
 
-The following rules reconstruct the Vaibhāṣika argument. The later debate
-tests whether its requirement follows from cognition and causation.
+If I can be bound to a past Thing, what must still exist? The Vaibhāṣikas
+answer by appealing twice to scripture and twice to reasoning. The teaching
+about past and future Form and the teaching that Cognition depends on a pair
+supply the first two grounds. The need for an existent Condition and the
+later fruit of an earlier deed supply the other two.
 
-The preceding operation generates an ontological requirement:
+Try the last argument on a Vibhajyavādin. This speaker already allows a past
+deed that has yet to bear fruit. What happens once it has borne fruit? Here
+the two speakers part company. Agreement about the first deed alone cannot
+settle who affirms existence in all three times.
 
-```text
-RealRelation(r, x, y)
-    → SufficientBeingForRelation(x)
-      AND SufficientBeingForRelation(y)
+```nltk-sem
+grounds : (Ground(statement,all_times) & Ground(pair,all_times) & Ground(existent_condition,all_times) & Ground(fruit,all_times))
+name : (NamedFor(sarvastivada,affirmation) & Count(sarvastivada,four))
 ```
 
-Applied to cognition:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Ground(statement,all_times) & Ground(pair,all_times) & Ground(existent_condition,all_times) & Ground(fruit,all_times) & NamedFor(sarvastivada,affirmation) & Count(sarvastivada,four))
 
-```text
-ArisesDependentOn(Cognition, Faculty, Support)
-AND Cognizes(Cognition, PastOrFutureDharma)
-    → SufficientlyExistsAsSupport(PastOrFutureDharma)
+# THEORY grounds
+# EXPECT grounds T
+all x.(Ground(x,all_times) <-> (Scripture(x) | Reason(x)))
+
+# THEORY division
+# EXPECT division T
+all x.(Scripture(x) -> -Reason(x))
+
+# THEORY name
+# EXPECT name F
+Ground(affirmation,all_times) & NamedFor(sarvastivada,affirmation)
+
+# THEORY shared
+# EXPECT shared T
+Admits(sarvastivada,pending) & Admits(vibhajya,pending)
+
+# THEORY fruit_alone
+# EXPECT fruit_alone F
+all x.(Admits(x,pending) -> Admits(x,spent))
+
+# THEORY future
+# EXPECT future F
+all x.(Admits(x,present) -> Admits(x,future))
 ```
 
-Applied to karma:
-
-```text
-PastKarma(k)
-AND Produces(k, FutureMaturation(f))
-    → SufficientlyExistsForCausalEfficacy(k)
+```nltk-valuation
+affirmation => affirmation
+all_times => all_times
+existent_condition => existent_condition
+four => four
+fruit => fruit
+future => future
+pair => pair
+pending => pending
+present => present
+sarvastivada => sarvastivada
+spent => spent
+statement => statement
+vibhajya => vibhajya
+Ground => {(statement,all_times), (pair,all_times), (existent_condition,all_times), (fruit,all_times)}
+NamedFor => {(sarvastivada,affirmation)}
+Count => {(sarvastivada,four)}
+Scripture => {statement, pair}
+Reason => {existent_condition, fruit}
+Admits => {(sarvastivada,present), (sarvastivada,pending), (sarvastivada,spent), (sarvastivada,future), (vibhajya,present), (vibhajya,pending)}
 ```
-
-But:
-
-```text
-ExistsAcrossThreeTimes(x)
-    ⇏ UnchangingPermanentSubstance(x)
-```
-
-The common thesis therefore leaves an unsolved determination:
-
-```text
-SameDharmaAcrossTimes(x)
-AND ConditionedAndImpermanent(x)
-    → RequiresPrincipleOfTemporalDifference(x)
-```
-
-VAK 5.26 supplies four candidate principles.
 
 ## 9. Interpretive Note
 

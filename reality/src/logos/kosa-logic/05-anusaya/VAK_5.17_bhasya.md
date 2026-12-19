@@ -5,8 +5,9 @@
 > sarvatragā anuśayāḥ sakalām anuśerate |
 > svabhūmim ālambanataḥ svanikāyam asarvagāḥ || 5.17 ||
 
-> Universal anuśayas adhere through Support to their entire own
-> level; non-universal anuśayas adhere to their own class.
+> Through Support, universally ranging anuśayas adhere throughout all five
+> classes of their own level. Non-universal anuśayas adhere through Support
+> only within their own class at that level.
 
 The verse gives a general rule for one mode of `anuśayana`.
 The Bhāṣya announces that the next verse will qualify it.
@@ -38,25 +39,26 @@ transition: after the general rule, he states a qualification.
 
 ## 3. Continuous Translation
 
-Of the ninety-eight anuśayas, how many adhere by way of their
-Support, and how many solely by association?
-“Universal anuśayas adhere, by way of Support, to
-their entire own level; non-universal ones to their own class.”
+Of the ninety-eight anuśayas, how many adhere through Support and how many
+through conjunction alone?
 
-Universal anuśayas adhere by taking as Support their own whole
-level in all five modes. Non-universal anuśayas, within their
-own level, adhere by taking as Support only their own class,
-not another. For example, those to be abandoned through seeing
-suffering take the class to be abandoned through seeing
-suffering as Support. The same holds through to those to be
-abandoned through cultivation: they take only their own
-corresponding class. Having given the general rule, he turns
-to an exception.
+“Universally ranging anuśayas adhere through Support to their whole level,
+non-universal ones to their own class.”
+
+Universally ranging anuśayas adhere through Support throughout their own
+level, including all five classes. Non-universal anuśayas adhere through
+Support only to their own class within their own level. For example, those
+to be abandoned through Seeing suffering adhere only to the class to be
+abandoned through Seeing suffering. The same holds all the way down to those
+to be abandoned through Cultivation. They adhere only to the class to be
+abandoned through Cultivation.
+
+Having stated the general rule, he gives the exception.
 
 ## 4. Argument and Doctrinal Determination
 
 The opening question distinguishes `ālambanataḥ`, through
-Support, from `saṃprayogataḥ`, through association.
+Support, from `saṃprayogataḥ`, through conjunction.
 The Kārikā answers first for the Support relation. A universal
 anuśaya ranges across the five abandonment classes within its
 own `bhūmi`; a non-universal one is restricted to its own
@@ -65,9 +67,9 @@ five truth- or cultivation-specific abandonment classes.
 
 This is a scoped universality, not a claim that one anuśaya
 pervades every domain or every object without restriction.
-It also does not settle the association side of the opening
+It also does not settle the conjunction side of the opening
 question. The next verse states exceptions to the Support rule
-and then supplies the distinct association rule.
+and then supplies the distinct conjunction rule.
 
 ## 5. Translation and Interpretation
 
@@ -82,7 +84,7 @@ and the cultivation class previously established.
 by the level over which its Support relation ranges and by the
 class within that level. A formal account of our Science of
 Citta would have to preserve those two scopes as well as the
-separate association relation. That is a prospective constraint,
+separate conjunction relation. That is a prospective constraint,
 not a claim of current implementation.
 
 ## 6. Review Status

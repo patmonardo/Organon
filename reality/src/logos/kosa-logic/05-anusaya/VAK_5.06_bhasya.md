@@ -5,11 +5,11 @@
 > bhavāgrajāḥ kṣāntivadhyā dṛggheyā eva śeṣajāḥ |
 > dṛgbhāvanābhyām akṣāntivadhyā bhāvanayaiva tu || 5.06 ||
 
-> The anuśayas born at the summit of existence and counteracted by *kṣānti*
-> are abandoned only through seeing. Those born on the remaining levels and
-> likewise counteracted by *kṣānti* are abandoned through seeing for noble
-> practitioners or through cultivation for ordinary persons. Those not
-> counteracted by *kṣānti* are abandoned only through cultivation.
+> At the summit of existence, anuśayas counteracted by Acceptance are to be
+> abandoned through Seeing alone. On the remaining levels, noble practitioners
+> abandon such anuśayas through Seeing and ordinary persons through
+> Cultivation. Those beyond the reach of Acceptance are to be abandoned
+> through Cultivation alone.
 
 The Bhāṣya supplies the distribution hidden in the verse's
 `dṛgbhāvanābhyām`.
@@ -62,39 +62,35 @@ that context.
 
 ## 3. Continuous Translation
 
-It was said that certain anuśayas are to be abandoned through
-seeing. Are they necessarily abandoned only through seeing? No.
-What then? “Those born at the summit of existence and counteracted
-by kṣānti are abandoned only through seeing.” The anuśayas born on
-the summit-level that are to be removed by `anvayajñānakṣānti`
-are abandoned through seeing
-alone, not through cultivation.
+Must the anuśayas just said to be abandoned through Seeing necessarily be
+abandoned through Seeing alone? No, he says. How then?
 
-“Those born on the remaining levels, through seeing and
-cultivation.” The word “counteracted by kṣānti” continues to govern
-this clause. On the other levels, the relevant anuśayas to be
-removed by `dharmajñānakṣānti` or `anvayajñānakṣānti` are
-abandoned through seeing for noble
-practitioners, but through cultivation for ordinary persons.
+“Those born at the summit of existence and counteracted by Acceptance are to
+be abandoned through Seeing alone.” Of the anuśayas born at the summit of
+existence, those counteracted by Anvaya-Acceptance are to be abandoned
+through Seeing alone. Cultivation cannot remove them.
 
-“Those not counteracted by kṣānti, however, only through
-cultivation.” On every level, anuśayas to be removed by knowledge
-are always abandoned through cultivation for both groups.
+“Those born on the remaining levels, through Seeing and Cultivation.” The
+qualification “counteracted by Acceptance” carries over. On the remaining
+levels the anuśayas counteracted, as appropriate, by Dharma-Acceptance or
+Anvaya-Acceptance are to be abandoned by noble practitioners through Seeing
+and by ordinary persons through Cultivation.
 
-Some others say that outsiders never abandon those anuśayas classed
-as to be abandoned through seeing. They appeal to the
-Mahākarmavibhāgasūtra: it reports the occurrence of views taking
-the Desire Realm as Support among people free from
-desire who speculate about the past, including eternalists,
-partial eternalists, and proponents of uncaused arising.
-Form Realm afflictions cannot, they argue, have the Desire Realm
-as Support for people free from desire. These views must therefore
-remain connected with the Desire Realm and un-abandoned.
+“Those beyond the reach of Acceptance, however, through Cultivation alone.”
+On every level, for both groups, the anuśayas counteracted by Knowing are
+always to be abandoned through Cultivation.
 
-The Vaibhāṣikas answer that those practitioners fell away [from their
-prior detachment] at the very moment the views arose, as in the case
-of Devadatta. The comparison is compressed; this local unit does not
-explain the Devadatta case further.
+Others say that outsiders never abandon the anuśayas classed as to be
+abandoned through Seeing. For the *Mahākarmavibhāgasūtra* reports that views
+taking the Desire Realm as Support arise even in people free of sensual
+attachment who speculate about the past, including eternalists, partial
+eternalists and proponents of causeless arising. Given their freedom from
+sensual attachment, afflictions of the Form Realm cannot take the Desire
+Realm as Support. These views, then, belong to the Desire Realm itself and
+have remained unabandoned.
+
+The Vaibhāṣikas reply that those practitioners fell away [from their
+detachment] at the very moment the views arose, as Devadatta did.
 
 ## 4. Argument and Voices
 
@@ -105,10 +101,10 @@ distribution is:
 
 | Class | Practitioner | Mode of abandonment |
 |---|---|---|
-| Summit-level, kṣānti-counteracted | Applicable practitioner | Seeing only |
-| Other levels, kṣānti-counteracted | Noble practitioner | Seeing |
-| Other levels, kṣānti-counteracted | Ordinary person | Cultivation |
-| Knowledge-counteracted, any level | Both | Cultivation |
+| Summit, counteracted by Acceptance | Applicable practitioner | Seeing only |
+| Other levels, counteracted by Acceptance | Noble practitioner | Seeing |
+| Other levels, counteracted by Acceptance | Ordinary person | Cultivation |
+| Counteracted by Knowing, any level | Both | Cultivation |
 
 This is the Bhāṣya's explanation of the instrumental dual
 `dṛgbhāvanābhyām`: it distributes the two modes by practitioner

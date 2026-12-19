@@ -5,10 +5,11 @@
 > sarvakālāstitā uktatvād dvayāt sad-viṣayāt phalāt |
 > tad-asti-vādāt sarvāstivādā iṣṭāś caturvidhāḥ || 5.25 ||
 
-> Existence in all three times is maintained because scripture states it,
-> cognition depends on a Faculty–Support pair, cognition requires an
-> existent Condition, and karma bears fruit. Those who affirm existence in all
-> three times are called Sarvāstivādins; four accounts are recognized.
+> The Vaibhāṣikas affirm existence in all three times on four grounds. The
+> teaching says so, Cognition depends on a pair, Cognition requires an
+> existent Condition, and a deed bears fruit. Those who affirm that past,
+> present and future all exist are called Sarvāstivādins. They are of four
+> kinds.
 
 ## 2. Continuous Sanskrit
 
@@ -81,13 +82,14 @@ running Sanskrit.
 
 ## 3. Continuous Translation
 
-Does this past and future that we speak of exist or not? If it
-exists, conditioned formations seem to become permanent through
-existence in all times. If it does not, how could one be bound
-or released with respect to it or through it? The Vaibhāṣikas
-do not assert the permanence of conditioned formations, since
-these have the marks of the conditioned. They do, however,
-plainly assert “existence in all times.”
+Do the past and future we speak of exist? If they do, it seems that
+Formations must be permanent, since they exist at all times. If they do not,
+how could one be bound to a past or future Thing, or through a past or
+future affliction? How could one become disconnected in either case?
+
+The Vaibhāṣikas deny that Formations are permanent, since they bear the
+marks of the conditioned. They do, however, expressly affirm “existence in
+all times.”
 
 Why? First, “because it has been stated.” The cited teaching
 says that, if past Form did not exist, a learned noble disciple
@@ -96,29 +98,29 @@ that disciple can be without longing. Likewise, if future Form
 did not exist, the disciple could not refrain from delighting
 in it; because future Form exists, this is possible.
 
-Second, “because of the pair.” Cognition is said to arise
-depending on two: eye and forms, and so on through mind and
-dharmas. Without past and future dharmas, Cognition taking
-them as Support could not arise depending on that pair.
-These are the scriptural grounds. There are also rational ones.
+Second, “because of the pair.” It is said that Cognition arises in
+dependence on a pair. Which pair? The eye and visible Forms, and so on down
+to Mind and dharmas. If past and future did not exist, Cognition taking them
+as Support could not depend on a pair. Thus far scripture establishes past
+and future. Reasoning also establishes them.
 
-Third, “because of an existent Condition.” Cognition operates
-when its `viṣaya` exists, not when it is absent. If past and
-future did not exist, a Cognition of them would have a
-nonexistent Support; without a Support, that Cognition would
-not arise. Fourth, “because of fruit.” If the past did not
-exist, how could wholesome or unwholesome karma bear fruit
-later? When the fruit arises, its maturation cause is not
-present. Therefore, say the Vaibhāṣikas, past and future do exist.
+Third, “because of an existent Condition.” Cognition operates when its
+Condition exists. If past and future did not exist, Cognition of them would
+take a nonexistent Support. Lacking a Support, that very Cognition could
+never arise.
 
-The text then says that one asserting `sarvam asti` must accept
-this. Those who affirm the existence of past, future, and
-present are Sarvāstivādins [the transmitted enumeration is
-damaged]. Those who distinguish an existing present and past
-karma that has not yet borne fruit from past karma that has
-borne fruit and from the future, which they deny, are called
-Vibhajyavādins. How many forms of Sarvāstivādin are there?
-“Four.” Their enumeration follows in 5.26.
+Fourth, “because of fruit.” If the past did not exist, how could wholesome
+or unwholesome karma bear fruit later? Its cause of maturation is no longer
+present when the fruit arises. Therefore, say the Vaibhāṣikas, past and
+future do exist.
+
+Anyone who professes that all exists must, we are told, grant this. Those
+who say that all exists, past, future and present, are Sarvāstivādins.
+Others give a divided answer. The present exists, as does past karma that
+has yet to bear fruit. Past karma that has already borne fruit and the
+future do not exist. Those who make this division are Vibhajyavādins.
+
+How many kinds of Sarvāstivādin are there? “Four.”
 
 ## 4. Argument and Doctrinal Determination
 

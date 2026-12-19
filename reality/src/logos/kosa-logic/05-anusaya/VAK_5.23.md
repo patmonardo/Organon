@@ -1,4 +1,4 @@
-# VAK_5.23
+# VAK_5.23 — Bondage to a Particular Object
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -15,72 +15,79 @@ yatrotpannāprahīṇās te tasmin vastuni saṃyutaḥ || 5.23 ||
 ```
 
 The verse begins a new relational analysis of bondage. The Bhāṣya introduces
-attachment, aversion, and conceit as particular-character afflictions and
+attachment, hostility, and conceit as particular-character afflictions and
 contrasts them with the general-character afflictions treated in VAK 5.24.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `rāga-pratigha-mānaiḥ` | instrumental plural compound | through attachment, aversion, and conceit |
+| `rāga-pratigha-mānaiḥ` | instrumental plural compound | through attachment, hostility, and conceit |
 | `syāt` | third-person singular optative of `√as` | one would be; one is considered |
 | `atīta-pratyupasthitaiḥ` | instrumental plural compound | by past or presently arisen afflictions |
-| `yatra` | relative adverb | where; with respect to whichever object |
+| `yatra` | relative adverb | where; with respect to whichever Thing |
 | `utpannāḥ` | nominative plural masculine | arisen, become actual |
 | `aprahīṇāḥ` | nominative plural masculine | unabandoned, not eliminated |
 | `te` | nominative plural pronoun | those [afflictions] |
-| `tasmin vastuni` | locative singular | in or with respect to that object or matter |
+| `tasmin vastuni` | locative singular | in or with respect to that Thing |
 | `saṃyutaḥ` | nominative singular masculine | connected, bound |
 
 The Bhāṣya glosses the kārikā's `pratyupasthita` with `pratyutpanna`, fixing
 the relevant temporal contrast as past and present.
+
+```text
+# tokens: rāga-pratigha-mānaiḥ syāt atīta-pratyupasthitaiḥ yatra utpanna-aprahīṇāḥ te tasmin vastuni saṃyutaḥ
+```
+
 ## 4. Grammar
 
-**Instrument of connectedness**
+Who is bound? Supply *pudgalaḥ* from the opening question of the Bhāṣya. The
+singular *syāt … saṃyutaḥ* belongs to that person. The instrumental plurals
+tell us through which afflictions and of what time. *Atīta-pratyupasthitaiḥ*
+qualifies the afflictions. It says nothing yet about the time of the Thing.
 
-```text
-rāga-pratigha-mānaiḥ
-atīta-pratyupasthitaiḥ
-saṃyutaḥ syāt
+With *te* the subject is plural. The prose unfolds *utpannāprahīṇāḥ* into
+two predicates, “have arisen” and “have not been abandoned.” Follow *yatra*
+forward to *tasmin vastuni*. The Thing in relation to which the affliction
+arose is the very Thing to which it binds that person.
 
-one is connected through attachment, aversion, and conceit
-that are past or present
+```nltk-fcfg
+% start S
+# tokens: rāga-pratigha-mānaiḥ syāt atīta-pratyupasthitaiḥ yatra utpanna-aprahīṇāḥ te tasmin vastuni saṃyutaḥ
+S[SEM=<(?s & all p a t.((Eligible(a) & ?c(p,a,t)) -> ?b(p,a,t)))>] -> MEANS[SUBJ=?n,REF=?r,SEM=?s] RELATIVE[REF=?r,SEM=?c] MAIN[SUBJ=?n,SEM=?b]
+MEANS[SUBJ=?n,REF=?r,SEM=<(?a & ?t)>] -> TRIAD[CASE=ins,NUM=?r,SEM=?a] COP[NUM=?n,MOOD=opt] TIMES[CASE=ins,NUM=?r,SEM=?t]
+RELATIVE[REF=?r,SEM=?c] -> WHERE BOTH[NUM=?r,SEM=?c] THEY[CASE=nom,NUM=?r]
+MAIN[SUBJ=?n,SEM=?b] -> THAT[CASE=loc,NUM=?m] THING[CASE=loc,NUM=?m] BOUND[NUM=?n,CASE=nom,SEM=?b]
+TRIAD[CASE=ins,NUM=pl,SEM=<(Specific(attachment) & Specific(hostility) & Specific(conceit))>] -> 'rāga-pratigha-mānaiḥ'
+COP[NUM=sg,MOOD=opt] -> 'syāt'
+TIMES[CASE=ins,NUM=pl,SEM=<(Time(past) & Time(present))>] -> 'atīta-pratyupasthitaiḥ'
+WHERE -> 'yatra'
+BOTH[NUM=pl,SEM=<\p a t.(Arose(p,a,t) & Remains(p,a))>] -> 'utpanna-aprahīṇāḥ'
+THEY[CASE=nom,NUM=pl] -> 'te'
+THAT[CASE=loc,NUM=sg] -> 'tasmin'
+THING[CASE=loc,NUM=sg] -> 'vastuni'
+BOUND[CASE=nom,NUM=sg,SEM=<Bound>] -> 'saṃyutaḥ'
 ```
 
-The instrumental compounds specify the afflictions through which the
-connection holds. The singular subject of `syāt` and `saṃyutaḥ` is an
-understood person or continuum.
-
-**Relative-correlative object index**
-
-```text
-yatra [vastuni] utpannāḥ te aprahīṇāḥ,
-tasmin vastuni [taiḥ] saṃyutaḥ
-
-with respect to whichever object those afflictions arose
-and remain unabandoned,
-one is connected with that object through them
+```nltk-dep
+'saṃyutaḥ' -> 'rāga-pratigha-mānaiḥ' | 'syāt' | 'utpanna-aprahīṇāḥ' | 'vastuni'
+'rāga-pratigha-mānaiḥ' -> 'atīta-pratyupasthitaiḥ'
+'utpanna-aprahīṇāḥ' -> 'yatra' | 'te'
+'vastuni' -> 'tasmin'
 ```
-
-`Yatra ... tasmin` ensures identity of the object of arising and the object of
-continued bondage. `Aprahīṇāḥ` is not a synonym for “present”; it qualifies
-past and present afflictions alike.
-The Bhāṣya's classification as `svalakṣaṇa-kleśa` explains why this rule
-requires actual arising with respect to the particular object rather than
-assuming every person is bound toward every object.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Through past or present attachment, aversion, and conceit, one is connected
-> with that object regarding which those [afflictions] have arisen and remain
-> unabandoned.
+> Through past or present attachment, hostility and conceit, one would be
+> bound to that Thing in relation to which they arose and remain unabandoned.
 
 ### Bhāṣya-informed study translation
 
-> By past or present attachment, aversion, and conceit, one is bound to the
-> very object regarding which they arose, provided they remain unabandoned.
+> Past or present attachment, hostility or conceit binds a person to the very
+> Thing in relation to which that affliction arose, so long as it remains
+> unabandoned.
 
 ## 6. Philosophical Translation
 
@@ -109,7 +116,7 @@ as either fully active or wholly ineffective.
 
 **`Svalakṣaṇa-kleśa` — particular-character affliction**
 
-The Bhāṣya assigns attachment, aversion, and conceit to this class. Each arises
+The Bhāṣya assigns attachment, hostility, and conceit to this class. Each arises
 selectively with respect to a determinate object; none necessarily occurs for
 every person with respect to every object.
 
@@ -123,7 +130,7 @@ here but reserves their rule of connectedness for VAK 5.24.
 An appropriative attraction toward a particular `vastu`. Its existence in a
 continuum does not entail attachment toward all objects.
 
-**`Pratigha` — aversion or resistance**
+**`Pratigha` — hostility or resistance**
 
 An oppositional relation indexed to the object regarding which it arose.
 
@@ -150,51 +157,80 @@ yet remain effective because the Path has not eliminated it.
 
 **`Vastu` and `saṃyuta`**
 
-`Vastu` is the determinate object or matter regarding which the affliction
-arose. `Saṃyuta` names the person's resulting connectedness with that object;
-it should not be collapsed into the co-arising relation `saṃprayukta` analyzed
-in VAK 5.18.
+*Vastu* is the Thing in relation to which the affliction arose. *Saṃyuta*
+says that the person is bound to that Thing. Compare
+[5.18](VAK_5.18.md#4-grammar), where *saṃprayukta* describes an anuśaya
+conjoined with a dharma.
 
 ## 8. Logical Determination
 
-The particular bondage relation is:
+I was attached to this bowl. What follows about my attachment to another
+bowl, or your attachment to mine? Nothing in the rule licenses either
+substitution. Keep the person, the particular affliction and the Thing
+together through the inference.
 
-```text
-AfflictionType(a) ∈ {Attachment, Aversion, Conceit}
-AND AfflictsContinuum(a, p)
-AND AroseRegarding(a, v)
-AND TemporalStatus(a) ∈ {Past, Present}
-AND NotAbandoned(a)
-    → ConnectedThrough(p, v, a)
+Now let the episode pass. Did its passing release me? In the first case the
+attachment is past and remains unabandoned. In the second a past attachment
+has been abandoned. Only the first still binds through that attachment. The
+model limits this rule to occurrences of the three named kinds in the two
+times specified.
+
+```nltk-sem
+means : (Specific(attachment) & Specific(hostility) & Specific(conceit) & Time(past) & Time(present))
+relative : \p a t.(Arose(p,a,t) & Remains(p,a))
+main : Bound
 ```
 
-The object identity is strict:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Specific(attachment) & Specific(hostility) & Specific(conceit) & Time(past) & Time(present) & all p a t.((Eligible(a) & Arose(p,a,t) & Remains(p,a)) -> Bound(p,a,t)))
 
-```text
-AroseRegarding(a, v1)
-    ⇏ ConnectedThrough(p, v2, a)
-        when v1 ≠ v2
+# THEORY eligibility
+# EXPECT eligibility T
+all a.(Eligible(a) <-> exists k t.(Kind(a,k) & Specific(k) & Dated(a,t) & Time(t)))
+
+# THEORY persistence
+# EXPECT persistence T
+Dated(first,past) & Remains(me,first) & Bound(me,first,bowl)
+
+# THEORY same_thing
+# EXPECT same_thing F
+Bound(me,first,bowl) & Bound(me,first,cup)
+
+# THEORY same_person
+# EXPECT same_person F
+Bound(me,first,bowl) & Bound(you,first,bowl)
+
+# THEORY past_alone
+# EXPECT past_alone F
+all a.(Dated(a,past) -> Bound(me,a,bowl))
+
+# THEORY abandoned
+# EXPECT abandoned T
+Arose(me,second,bowl) & -Remains(me,second) & -Bound(me,second,bowl)
 ```
 
-Temporal and operative status must be separated:
-
-```text
-Past(a)
-    ⇏ Abandoned(a)
-
-NotPresentlyOccurring(a)
-    ⇏ Inoperative(a)
-
-Abandoned(a)
-    → NoLongerConnectsThrough(p, v, a)
-```
-
-The Bhāṣya's threefold negation blocks universalization:
-
-```text
-not for every person
-not necessarily
-not toward every object
+```nltk-valuation
+attachment => attachment
+bowl => bowl
+conceit => conceit
+cup => cup
+first => first
+hostility => hostility
+me => me
+past => past
+present => present
+second => second
+you => you
+Specific => {attachment, hostility, conceit}
+Time => {past, present}
+Kind => {(first,attachment), (second,attachment), (third,hostility), (fourth,conceit)}
+Dated => {(first,past), (second,past), (third,present), (fourth,future)}
+Eligible => {first, second, third}
+Arose => {(me,first,bowl), (me,second,bowl), (you,third,cup)}
+Remains => {(me,first), (you,third)}
+Bound => {(me,first,bowl), (you,third,cup)}
 ```
 
 ## 9. Interpretive Note
@@ -262,7 +298,7 @@ vak:VAK_5_23 a vak:Karika ;
 
 vak:ParticularCharacterAffliction
     vak:includes vak:Attachment,
-                 vak:Aversion,
+                 vak:Hostility,
                  vak:Conceit .
 
 vak:AfflictiveConnectionRule a vak:RelationRule ;

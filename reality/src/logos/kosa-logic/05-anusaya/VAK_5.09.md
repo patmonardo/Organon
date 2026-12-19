@@ -1,4 +1,4 @@
-# VAK_5.09
+# VAK_5.09 — Four Inversions and Their Reach
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -15,7 +15,7 @@ nitīraṇāt samāropāt saṃjñā-citte tu tad-vaśāt || 5.9 ||
 ```
 
 The verse defines a technically restricted class of inversion. Four
-`viparyāsas` arise from three views; recognition and Consciousness are called
+`viparyāsas` arise from three views; Reflection and Consciousness are called
 inverted through being governed by those primary view-inversions.
 
 ## 3. Lexical Analysis
@@ -27,7 +27,7 @@ inverted through being governed by those primary view-inversions.
 | `viparītataḥ` | ablatival adverb | because of contrariness |
 | `nitīraṇāt` | ablative singular | because of decisive determination |
 | `samāropāt` | ablative singular | because of superimposition |
-| `saṃjñā-citte` | nominative dual neuter | recognition and Consciousness |
+| `saṃjñā-citte` | nominative dual neuter | Reflection and Consciousness |
 | `tu` | contrastive particle | but, however |
 | `tad-vaśāt` | ablative singular compound used adverbially | through being under its power |
 
@@ -41,71 +41,61 @@ The Bhāṣya supports `nitīraṇa` through the explanatory vocabulary
 `nitīraka` and `santīraka`: decisively determining or fixing the cognitive
 Support.
 
+```text
+# tokens: dṛṣṭi-trayāt viparyāsa-catuṣkam viparītataḥ nitīraṇāt samāropāt saṃjñā-citte tu tad-vaśāt
+```
+
 ## 4. Grammar
 
-**Generated fourfold class**
+From what do the four arise? *Dṛṣṭi-trayāt*, from three views. Why do these
+qualify as inversions? The adverb *viparītataḥ* and the ablatives
+*nitīraṇāt* and *samāropāt* supply three grounds.
 
-```text
-dṛṣṭi-trayāt
-    viparyāsa-catuṣkam [bhavati]
+The singular *viparyāsa-catuṣkam* collects the four into one group. At *tu*
+the subject has changed to the dual *saṃjñā-citte*. Supply *viparyāsāv
+uktau* from the Bhāṣya, “the two are called inversions.” *Tad-vaśāt*
+explains why the name extends to them.
 
-from three views
-    the fourfold inversion [arises]
+Notice how the commentary argues from case. *Aham* is “I,” *mama* “mine,”
+*mayā* “by me,” *mahyam* “for me.” If a new case sufficed to make a new
+view, where would one stop?
+
+```nltk-fcfg
+% start S
+# tokens: dṛṣṭi-trayāt viparyāsa-catuṣkam viparītataḥ nitīraṇāt samāropāt saṃjñā-citte tu tad-vaśāt
+S[SEM=<(?s & ?g & ?d)>] -> ORIGIN[SEM=?s] GROUNDS[SEM=?g] EXTENSION[SEM=?d]
+ORIGIN[SEM=<From(?x,?s)>] -> SOURCE[CASE=abl,SEM=?s] GROUP[CASE=nom,NUM=sg,SEM=?x]
+GROUNDS[SEM=<(Requires(?a) & Requires(?b) & Requires(?c))>] -> WHY[SEM=?a] REASON[CASE=abl,SEM=?b] REASON[CASE=abl,SEM=?c]
+EXTENSION[SEM=<(?d & Governs(?v,reflection) & Governs(?v,consciousness))>] -> PAIR[CASE=nom,NUM=du,SEM=?d] BUT POWER[CASE=abl,SEM=?v]
+SOURCE[CASE=abl,SEM=<three_views>] -> 'dṛṣṭi-trayāt'
+GROUP[CASE=nom,NUM=sg,SEM=<four_inversions>] -> 'viparyāsa-catuṣkam'
+WHY[SEM=<contrary>] -> 'viparītataḥ'
+REASON[CASE=abl,SEM=<decisive>] -> 'nitīraṇāt'
+REASON[CASE=abl,SEM=<imposition>] -> 'samāropāt'
+PAIR[CASE=nom,NUM=du,GEN=n,SEM=<(Derivative(reflection) & Derivative(consciousness))>] -> 'saṃjñā-citte'
+BUT -> 'tu'
+POWER[CASE=abl,SEM=<inverted_view>] -> 'tad-vaśāt'
 ```
 
-The ablative gives the generative source. The Bhāṣya supplies a 1 + 2 + 1
-mapping:
-
-```text
-eternalist antagrāhadṛṣṭi → permanence-inversion
-dṛṣṭiparāmarśa            → pleasure-inversion
-                           → purity-inversion
-satkāyadṛṣṭi              → self-inversion
+```nltk-dep
+'viparyāsa-catuṣkam' -> 'dṛṣṭi-trayāt' | 'viparītataḥ' | 'nitīraṇāt' | 'samāropāt' | 'saṃjñā-citte'
+'saṃjñā-citte' -> 'tu' | 'tad-vaśāt'
 ```
-
-**Three ablatives of definition**
-
-```text
-viparītatvāt
-nitīraṇāt
-samāropāt
-
-because it is contrary,
-because it decisively determines,
-because it superimposes
-```
-
-These do not name three successive inversions. They give three jointly
-required characteristics of a proper `viparyāsa`.
-
-**Derivative application**
-
-```text
-saṃjñā-citte tu
-    tad-vaśāt [viparyāse]
-
-recognition and Consciousness, however,
-    [are inverted] through being under its power
-```
-
-The Bhāṣya makes `dṛṣṭi-viparyāsa` primary. Recognition and Consciousness
-receive the designation through association with and governance by the view.
-The mapping, the three defining conditions, and the primacy of `dṛṣṭi` are
-Bhāṣya determinations.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> From three views comes the fourfold inversion, because of contrariness,
-> decisive determination, and superimposition. Recognition and Consciousness,
-> however, [are called inverted] through being under its power.
+> From three views, the fourfold inversion, on grounds of contrariety,
+> decisive determination and superimposition. Reflection and Consciousness,
+> however, [are called inversions] through its power.
 
 ### Bhāṣya-informed study translation
 
-> From three views come four inversions, marked by contrariness, decisive
-> determination, and superimposition; recognition and Consciousness are
-> called inverted through the power of those views.
+> Four inversions derive from three views. Each is wholly contrary to its
+> Support, determines it decisively and superimposes something upon it.
+> Reflection and Consciousness, however, are called inverted under the power
+> of the inverted view.
 
 ## 6. Philosophical Translation
 
@@ -113,7 +103,7 @@ Bhāṣya determinations.
 > encounters a cognitive Support, determines it decisively under a contrary
 > predicate, and superimposes that predicate as the form in which the Support
 > is recognized. What is impermanent appears as permanent; suffering as
-> pleasure; impurity as purity; non-self as self. Recognition and Consciousness
+> pleasure; impurity as purity; non-self as self. Reflection and Consciousness
 > then operate under this determination. Error has become formative: it
 > organizes how Concrete Existence appears and thereby reproduces itself
 > through the very field it has misconstrued.
@@ -125,7 +115,7 @@ governing view
     → contrary determination of ālambana
         → decisive fixation
             → positive superimposition
-                → recognition and Consciousness under its power
+                → Reflection and Consciousness under its power
 ```
 
 ## 7. Technical Vocabulary
@@ -146,11 +136,11 @@ anātman → ātman    non-self taken as self
 
 **`Dṛṣṭitraya` — the three generative views**
 
-The eternalist side of extreme-grasping view, view-adherence, and satkāya-view.
-Annihilationism and false view are excluded because they proceed through a
-mode of absence rather than positive superimposition. Adherence to discipline
-and observance is excluded because its Support is a measure of purification
-and it is therefore not wholly contrary in the required way.
+The eternalist side of extreme-grasping view, overvaluation of views, and satkāya-view.
+Annihilationism and false view proceed by negation. Overvaluation of
+discipline and observance takes those practices alone to suffice for
+purification. The objection concerns their sufficiency. They can contribute
+to purification, which explains why the judgment is only partly contrary.
 
 **`Nitīraṇa` — decisive determination**
 
@@ -175,7 +165,7 @@ Satkāya-view is articulated as “I” and “mine.” The possessive side does
 require an independent sixth view; it is a second face of the same
 appropriative determination.
 
-**`Saṃjñā` and `citta` — recognition and Consciousness**
+**`Saṃjñā` and `citta` — Reflection and Consciousness**
 
 They are derivative inversion-bearers under `tadvaśa`, the power of the
 primary view-inversion. The Bhāṣya does not extend ordinary usage to call every
@@ -183,61 +173,94 @@ associated factor, such as feeling, an inversion.
 
 ## 8. Logical Determination
 
-The defining conjunction is:
+How do three views yield four inversions? Eternalism takes the impermanent
+as permanent. Overvaluation of views contributes two judgments, suffering as
+pleasure and the impure as pure. Within satkāya-view the first account takes
+the judgment of self. The reply asks whether “mine” belongs here too.
 
-```text
-ProperInversion(x)
-    ↔ ContraryToSupport(x)
-      AND DecisivelyDeterminesSupport(x)
-      AND PositivelySuperimposes(x)
+Test the three requirements separately. Denial fails to superimpose. Taking
+observance alone to suffice for purification is only partly contrary.
+Attachment need make no decisive judgment.
+
+Each of the four contents can be considered under View, Reflection and
+Consciousness. That gives twelve positions. Under *tad-vaśāt*, Reflection
+and Consciousness receive the name through the power of the inverted view.
+Counting twelve independent inversions would erase that dependence.
+
+```nltk-sem
+origin : From(four_inversions,three_views)
+grounds : (Requires(contrary) & Requires(decisive) & Requires(imposition))
+extension : (Derivative(reflection) & Derivative(consciousness) & Governs(inverted_view,reflection) & Governs(inverted_view,consciousness))
 ```
 
-The generated contents are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(From(four_inversions,three_views) & Requires(contrary) & Requires(decisive) & Requires(imposition) & Derivative(reflection) & Derivative(consciousness) & Governs(inverted_view,reflection) & Governs(inverted_view,consciousness))
 
-| Governing view | Contrary predicate | Proper inversion |
-|---|---|---|
-| eternalist extreme-view | permanence | impermanent as permanent |
-| view-adherence | pleasure | suffering as pleasure |
-| view-adherence | purity | impure as pure |
-| satkāya-view | selfhood | non-self as self |
+# THEORY portions
+# EXPECT portions T
+Source(eternalism,permanence) & Source(overviews,pleasure) & Source(overviews,purity) & Source(self_view,selfhood)
 
-The three levels of occurrence are asymmetrical:
+# THEORY criteria
+# EXPECT criteria T
+all x.(Primary(x) <-> (Contrary(x) & Decides(x) & Adds(x)))
 
-```text
-dṛṣṭi-viparyāsa
-    primary governing determination
+# THEORY exclusions
+# EXPECT exclusions T
+-Adds(annihilation) & -Adds(denial) & -Contrary(observance) & (Affliction(attachment) & -Decides(attachment))
 
-saṃjñā-viparyāsa
-citta-viparyāsa
-    derivative through association and governance
+# THEORY too_broad
+# EXPECT too_broad F
+all x.(Decides(x) -> Primary(x))
+
+# THEORY dependent
+# EXPECT dependent T
+all x.(Derivative(x) -> (Governs(inverted_view,x) & -Primary(x)))
+
+# THEORY independent
+# EXPECT independent F
+exists x.(Derivative(x) & Primary(x))
 ```
 
-Thus four contents appear at three levels, producing the extended count of
-twelve inversions:
-
-```text
-4 contents × 3 inversion-bearers = 12
+```nltk-valuation
+annihilation => annihilation
+attachment => attachment
+consciousness => consciousness
+contrary => contrary
+decisive => decisive
+denial => denial
+eternalism => eternalism
+four_inversions => four_inversions
+imposition => imposition
+inverted_view => inverted_view
+observance => observance
+overviews => overviews
+permanence => permanence
+pleasure => pleasure
+purity => purity
+reflection => reflection
+self_view => self_view
+selfhood => selfhood
+three_views => three_views
+From => {(four_inversions,three_views)}
+Requires => {contrary, decisive, imposition}
+Derivative => {reflection, consciousness}
+Governs => {(inverted_view,reflection), (inverted_view,consciousness)}
+Source => {(eternalism,permanence), (overviews,pleasure), (overviews,purity), (self_view,selfhood)}
+Primary => {permanence, pleasure, purity, selfhood}
+Contrary => {permanence, pleasure, purity, selfhood, denial, annihilation}
+Decides => {permanence, pleasure, purity, selfhood, denial, annihilation, observance}
+Adds => {permanence, pleasure, purity, selfhood, observance}
+Affliction => {attachment}
 ```
-
-The sequence is recursive:
-
-```text
-view structures recognition
-recognition presents the field accordingly
-Consciousness operates within that presentation
-the presented field appears to confirm the governing view
-```
-
-On the primary account, abandoning the seeing-abandonable view also
-abandons its associated inversion complex. The other school's
-four cultivation-abandoned cases dispute that full extension.
 
 ## 9. Interpretive Note
 
 VAK 5.09 shows how the Subject can inhere in an objective display while
 misrecognizing its truth. `Ālambana` names the cognitive Support;
 Condition and Object remain distinct project terms. The governing
-view fixes that Support under an alien predicate, and recognition
+view fixes that Support under an alien predicate, and Reflection
 and Consciousness proceed within the resulting appearance.
 
 ```text
@@ -266,7 +289,7 @@ it must restore the Subject's adequate comprehension of the Product.
 
 That is the Interpretation. The textual determination remains narrower:
 Vasubandhu defines proper inversion through contrariness, decisive
-determination, and superimposition, and makes recognition and Consciousness
+determination, and superimposition, and makes Reflection and Consciousness
 derivative from the governing view.
 
 ## 10. OWL++ Seed
@@ -313,5 +336,5 @@ vak:ConsciousnessInversion
 ```
 
 The seed distinguishes the generating view from the derivative inversion of
-recognition and Consciousness. It also encodes positive superimposition rather
+Reflection and Consciousness. It also encodes positive superimposition rather
 than flattening every error into a generic false value.

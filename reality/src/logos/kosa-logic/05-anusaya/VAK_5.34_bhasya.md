@@ -5,8 +5,8 @@
 > aprahīṇād anuśayād viṣayāt pratyupasthitāt |
 > ayoniśo manaskārāt kleśaḥ saṃpūrṇakāraṇaḥ || 5.34 ||
 
-> An affliction arises with its causal complex complete: from an
-> unabandoned anuśaya, a Condition now present, and unwise attention.
+> An affliction with its causes complete arises from an unabandoned anuśaya, a
+> Condition now present and unwise attention to it.
 
 ## 2. Continuous Sanskrit
 
@@ -37,21 +37,23 @@ and cause power, without resolving the damaged Sanskrit.
 
 ## 3. Continuous Translation
 
-An affliction, when arising, arises through three causes:
-an unabandoned anuśaya, a Condition that has become present,
-and unwise attention. For example, an attachment-anuśaya
-remains unabandoned and not fully comprehended; Dharmas
-conducive to envelopment by sensual attachment come into
-appearance; and there is unwise attention to them. In this
-way sensual attachment arises. These are, respectively, the
-powers of cause, Condition, and application. Any other
-affliction whose causes are complete should be understood
-to arise in the same way.
+An affliction arises through three causes.
 
-Sometimes, however, afflictions arise by the power of the
-Condition alone, not by the power of the cause, as in the
-case of an arhat liable to fall away. The particle following
-“sometimes” is damaged in the Sanskrit witness.
+“From an unabandoned anuśaya, a Condition now present and unwise attention,
+an affliction [arises].”
+
+Take attachment. The anuśaya of attachment has yet to be abandoned or fully
+comprehended. Dharmas conducive to an outbreak of sensual attachment come
+into view. One attends to them unwisely. In this way sensual attachment
+arises.
+
+These are respectively the power of the cause, the power of the Condition
+and the power of application. Understand that every other affliction arises
+in the same way when, as the verse concludes, “its causes are complete.”
+
+Sometimes afflictions arise through the power of the Condition
+alone, without the power of the cause. Such is the case of an arhat liable
+to fall away.
 
 ## 4. Argument and Doctrinal Determination
 

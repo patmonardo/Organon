@@ -1,4 +1,4 @@
-# VAK_5.34
+# VAK_5.34 — Conditions for an Affliction to Arise
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -34,48 +34,58 @@ The three ablative constructions name the conditions from which the nominative
 `kleśaḥ` arises. The Bhāṣya explicitly correlates them, in order, with three
 powers: cause, Condition, and application.
 
+```text
+# tokens: aprahīṇāt anuśayāt viṣayāt pratyupasthitāt ayoniśaḥ manaskārāt kleśaḥ saṃpūrṇa-kāraṇaḥ
+```
+
 ## 4. Grammar
 
-**The three causal conditions**
+Which words belong together? *Aprahīṇāt* agrees with *anuśayāt*. It is the
+anuśaya that remains unabandoned. *Pratyupasthitāt* agrees with *viṣayāt*.
+It is the Condition that has come before one. In the third phrase *ayoniśas*
+is an adverb. Its form before *manaskārāt* is *ayoniśo*. It tells us how one
+attends.
 
-```text
-aprahīṇāt anuśayāt
-viṣayāt pratyupasthitāt
-ayoniśaḥ manaskārāt
+All three phrases are ablatives. Supply *utpadyate*, “arises,” from the
+prose. The last two words stand together in the nominative.
+*Saṃpūrṇakāraṇaḥ* describes an affliction **whose causes are complete**. The
+Bhāṣya holds this qualification back until after the example.
+
+```nltk-fcfg
+% start S
+# tokens: aprahīṇāt anuśayāt viṣayāt pratyupasthitāt ayoniśaḥ manaskārāt kleśaḥ saṃpūrṇa-kāraṇaḥ
+S[SEM=<(?a & ?b & ?c)>] -> CAUSE[SEM=?a] CONDITION[SEM=?b] APPLICATION[SEM=?c] AFFLICTION[CASE=nom,NUM=?n,GEN=?g] COMPLETE[CASE=nom,NUM=?n,GEN=?g]
+CAUSE[SEM=<Power(?x,?p)>] -> LEFT[CASE=abl,NUM=?n,SEM=?x] LATENT[CASE=abl,NUM=?n,SEM=?p]
+CONDITION[SEM=<Power(?x,?p)>] -> OBJECT[CASE=abl,NUM=?n,SEM=?p] HERE[CASE=abl,NUM=?n,SEM=?x]
+APPLICATION[SEM=<Power(?x,?p)>] -> UNWISE[SEM=?x] ATTENTION[CASE=abl,SEM=?p]
+LEFT[CASE=abl,NUM=sg,SEM=<unabandoned>] -> 'aprahīṇāt'
+LATENT[CASE=abl,NUM=sg,SEM=<cause>] -> 'anuśayāt'
+OBJECT[CASE=abl,NUM=sg,SEM=<condition>] -> 'viṣayāt'
+HERE[CASE=abl,NUM=sg,SEM=<present>] -> 'pratyupasthitāt'
+UNWISE[SEM=<unwise>] -> 'ayoniśaḥ'
+ATTENTION[CASE=abl,NUM=sg,SEM=<application>] -> 'manaskārāt'
+AFFLICTION[CASE=nom,NUM=sg,GEN=m] -> 'kleśaḥ'
+COMPLETE[CASE=nom,NUM=sg,GEN=m] -> 'saṃpūrṇa-kāraṇaḥ'
 ```
 
-`Aprahīṇāt` qualifies `anuśayāt`; `pratyupasthitāt` qualifies `viṣayāt`; and
-`ayoniśaḥ` qualifies `manaskārāt`. The parallel ablatives present three
-distinct causal contributions rather than three descriptions of one cause.
-
-**The resulting manifestation**
-
-```text
-kleśaḥ [utpadyate]
-    saṃpūrṇa-kāraṇaḥ
+```nltk-dep
+'anuśayāt' -> 'aprahīṇāt'
+'kleśaḥ' -> 'anuśayāt' | 'viṣayāt' | 'manaskārāt' | 'saṃpūrṇa-kāraṇaḥ'
+'viṣayāt' -> 'pratyupasthitāt'
+'manaskārāt' -> 'ayoniśaḥ'
 ```
-
-The verb “arises” is supplied by the Bhāṣya's framing question and prose.
-`Saṃpūrṇakāraṇaḥ` indicates a kleśa whose causal conditions are complete.
-
-**Scope caution**
-
-The verse states the complete ordinary causal configuration. The Bhāṣya
-immediately reports an exceptional case in which a kleśa may arise through
-Condition power alone, as with an arhat liable to fall away. The triad should
-therefore not be converted into an exceptionless biconditional.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> From an unabandoned anuśaya, from a Condition that has become present, and
-> from unwise attention, a kleśa [arises] with its causal conditions complete.
+> From an unabandoned anuśaya, from a Condition now present, from unwise
+> attention, [arises] an affliction whose causes are complete.
 
 ### Bhāṣya-informed study translation
 
-> An affliction arises with its causal complex complete: from an
-> unabandoned anuśaya, a Condition now present, and unwise attention.
+> An affliction with its causes complete arises from an unabandoned anuśaya, a
+> Condition now present and unwise attention to it.
 
 ## 6. Philosophical Translation
 
@@ -141,47 +151,79 @@ It does not here define their full ontological relation.
 
 ## 8. Logical Determination
 
-The ordinary generative rule is conjunctive:
+How did I come to hold this view?
+[5.33](VAK_5.33.md#8-logical-determination) gave an order of arising. What
+brings an affliction into operation on this occasion? The Bhāṣya chooses
+sensual attachment and asks three questions.
 
-```text
-Unabandoned(a)
-AND Anusaya(a)
-AND Present(o)
-AND RelevantCondition(o, a)
-AND UnwiseAttention(m, o)
-    → NormallyArises(ManifestKlesa(a, o, m))
+What remains unabandoned? The anuśaya of attachment. What has come before
+me? Something that can provoke sensual attachment. What am I doing with it?
+Attending to it unwisely. These are the powers of cause, Condition and
+application, in that order.
+
+Hold the first two fixed and vary attention. The second case in the model no
+longer has the complete set of causes. Does every occurrence require the
+complete set? The Bhāṣya reports the case of an arhat liable to fall away.
+There it credits the power of the Condition alone. That exception prevents
+turning the ordinary account into a universal converse.
+
+```nltk-sem
+cause : Power(unabandoned,cause)
+condition : Power(present,condition)
+application : Power(unwise,application)
 ```
 
-No single condition ordinarily suffices:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Power(unabandoned,cause) & Power(present,condition) & Power(unwise,application))
 
-```text
-UnabandonedAnuśaya alone  ⇏ ManifestKleśa
-PresentCondition alone    ⇏ ManifestKleśa
-UnwiseAttention alone     ⇏ this determinate ManifestKleśa
+# THEORY complete
+# EXPECT complete T
+all x.(Complete(x) <-> (Remains(x) & Presented(x) & Unwise(x)))
+
+# THEORY example
+# EXPECT example T
+Complete(sensual) & Arises(sensual)
+
+# THEORY attention
+# EXPECT attention T
+Remains(changed) & Presented(changed) & -Complete(changed)
+
+# THEORY occasion
+# EXPECT occasion F
+all x.(Presented(x) -> Complete(x))
+
+# THEORY ordinary
+# EXPECT ordinary T
+all x.(Complete(x) -> Arises(x))
+
+# THEORY converse
+# EXPECT converse F
+all x.(Arises(x) -> Complete(x))
+
+# THEORY reported
+# EXPECT reported T
+Arises(fall) & Presented(fall) & -Remains(fall)
 ```
 
-The Bhāṣya names the corresponding powers:
-
-```text
-hetu-bala     = power of the unabandoned anuśaya
-viṣaya-bala   = power of the presented Condition
-prayoga-bala  = power of cognitive application
-
-their coordinated completion
-    → manifest kleśa
+```nltk-valuation
+application => application
+cause => cause
+changed => changed
+condition => condition
+fall => fall
+present => present
+sensual => sensual
+unabandoned => unabandoned
+unwise => unwise
+Power => {(unabandoned,cause), (present,condition), (unwise,application)}
+Remains => {sensual, changed}
+Presented => {sensual, changed, fall}
+Unwise => {sensual}
+Complete => {sensual}
+Arises => {sensual, fall}
 ```
-
-This is a default causal rule, not an exceptionless equivalence:
-
-```text
-CompleteOrdinaryComplex → Manifestation
-
-but sometimes, according to the reported qualification:
-ViṣayaBala without HetuBala → Manifestation
-```
-
-The distinction between normal rule and exceptional path prevents the model
-from confusing strong generative structure with rigid mechanical necessity.
 
 ## 9. Interpretive Note
 

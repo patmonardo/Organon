@@ -1,4 +1,4 @@
-# VAK_5.41
+# VAK_5.41 — Five Divisions and Two View Fetters
 
 ## 1. Sanskrit (Devanāgarī)
 

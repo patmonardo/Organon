@@ -1,4 +1,4 @@
-# VAK_5.20
+# VAK_5.20 — Roots of the Unwholesome and Indeterminate
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -42,53 +42,61 @@ ethically indeterminate.
 
 The Bhāṣya restates `rāga`, `pratigha`, and delusion as `lobha`, `dveṣa`, and
 `moha`, and glosses `mati` as `prajñā`.
+
+```text
+# tokens: kāme akuśala-mūlāni rāga-pratigha-mūḍhayaḥ trīṇi avyākṛta-mūlāni tṛṣṇā avidyā matiḥ ca sā
+```
+
 ## 4. Grammar
 
-**Roots of the unwholesome**
+Read *kāme* with the first list. *Akuśala-mūlāni* names the function of the
+three members of *rāga-pratigha-mūḍhayaḥ*. Which delusion qualifies? Keep
+the restriction on *mohaḥ* from [5.19](VAK_5.19.md#4-grammar) in mind.
 
-```text
-kāme
-rāga-pratigha-mūḍhayaḥ
-akuśala-mūlāni [trīṇi]
+At *trīṇi* the Bhāṣya has just asked a new question. The neuter plural
+agrees with *avyākṛta-mūlāni* in the reading adopted here. The final *sā* is
+feminine singular like *matiḥ*. The prose uses it to mark the ethical
+qualification of each member of the second list.
 
-in the Desire Realm,
-attachment, hostility, and deluded ignorance
-are [three] roots of the unwholesome
+```nltk-fcfg
+% start S
+# tokens: kāme akuśala-mūlāni rāga-pratigha-mūḍhayaḥ trīṇi avyākṛta-mūlāni tṛṣṇā avidyā matiḥ ca sā
+S[SEM=<(?a & ?b)>] -> FIRST[SEM=?a] SECOND[SEM=?b]
+FIRST[SEM=<(RealmOf(?q,?r) & ?s(?q))>] -> REALM[CASE=loc,SEM=?r] ROOTS[NUM=?n,SEM=?q] THREE[NUM=?n,SEM=?s]
+SECOND[SEM=<(Count(?q,?k) & Root(?a,?q) & Root(?b,?q) & Root(?c,?q))>] -> COUNT[NUM=?n,GEN=?g,SEM=?k] ROOTS[NUM=?n,GEN=?g,SEM=?q] CRAVING[SEM=?a] IGN[SEM=?b] MATI[GEN=?f,NUM=?s,SEM=?c] AND THAT[GEN=?f,NUM=?s]
+REALM[CASE=loc,SEM=<desire>] -> 'kāme'
+ROOTS[NUM=pl,GEN=n,SEM=<unwholesome>] -> 'akuśala-mūlāni'
+THREE[NUM=pl,SEM=<\q.(Root(attachment,q) & Root(hostility,q) & Root(delusion,q))>] -> 'rāga-pratigha-mūḍhayaḥ'
+COUNT[GEN=n,NUM=pl,SEM=<three>] -> 'trīṇi'
+ROOTS[NUM=pl,GEN=n,SEM=<indeterminate>] -> 'avyākṛta-mūlāni'
+CRAVING[GEN=f,NUM=sg,SEM=<craving>] -> 'tṛṣṇā'
+IGN[GEN=f,NUM=sg,SEM=<ignorance>] -> 'avidyā'
+MATI[GEN=f,NUM=sg,SEM=<prajna>] -> 'matiḥ'
+AND -> 'ca'
+THAT[GEN=f,NUM=sg] -> 'sā'
 ```
 
-The semantic subjects are expressed through a compound enumeration while the
-neuter plural predicate agrees with the understood collective members as
-`mūlāni`.
-
-**Roots of the indeterminate**
-
-```text
-trīṇi avyākṛta-mūlāni:
-tṛṣṇā, avidyā, matiḥ ca sā
-
-the roots of the indeterminate are three:
-craving, ignorance, and that cognition
+```nltk-dep
+'akuśala-mūlāni' -> 'kāme' | 'rāga-pratigha-mūḍhayaḥ' | 'avyākṛta-mūlāni'
+'avyākṛta-mūlāni' -> 'trīṇi' | 'tṛṣṇā'
+'tṛṣṇā' -> 'avidyā' | 'matiḥ'
+'matiḥ' -> 'ca' | 'sā'
 ```
-
-According to the Bhāṣya, `sā` shows that the named factors are meant in their
-indeterminate form. It is not a fourth member of the triad.
-The prose distinguishes the factor's ethical status from its root-function
-and attributes the broad inclusion of indeterminate, even maturation-born,
-`prajñā` to the Kāśmīra teachers.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> In the Desire Realm, attachment, hostility, and deluded ignorance are roots
-> of the unwholesome. The roots of the indeterminate are three: craving,
-> ignorance, and that cognition.
+> In the Desire Realm, attachment, hostility and delusion are roots of the
+> unwholesome. Three are roots of the indeterminate, craving, ignorance and
+> that understanding.
 
 ### Bhāṣya-informed study translation
 
-> In the Desire Realm, attachment, hostility, and delusion are roots of the
-> unwholesome; the three roots of the ethically indeterminate are craving,
-> ignorance, and discriminative comprehension in its indeterminate form.
+> In the Desire Realm, attachment, hostility and delusion are roots of the
+> unwholesome. The three roots of the ethically indeterminate are craving,
+> ignorance and discriminative comprehension, each in its ethically
+> indeterminate form.
 
 ## 6. Philosophical Translation
 
@@ -135,7 +143,7 @@ delusion.
 
 **The restriction on `moha`**
 
-Ignorance conjoined with body-view or extreme-view was classified as
+Ignorance conjoined with satkāya-view or extreme-grasping view was classified as
 indeterminate in VAK 5.19. It therefore cannot be an unwholesome root. The
 third root is the remaining unwholesome delusion.
 
@@ -165,48 +173,69 @@ consensus.
 
 ## 8. Logical Determination
 
-The Bhāṣya supplies a strict conjunction:
+Is every unwholesome anuśaya a root of the unwholesome? Take conceit in the
+Desire Realm. It passes the ethical test of 5.19. The Bhāṣya asks a second
+question. Does it function as a root? Only attachment, hostility and the
+qualifying delusion pass both tests. Delusion conjoined with either of the
+two indeterminate views fails the first.
 
-```text
-UnwholesomeRoot(x)
-    ↔ Unwholesome(x)
-      AND FunctionsAsRootOf(x, UnwholesomeDharma)
+Read the second list as the Kāśmīra teachers do. Even discriminative
+comprehension born of maturation qualifies if ethically indeterminate.
+Compare an instance of wholesome Prajñā. Calling both instances *prajñā*
+cannot settle their status as roots.
+
+```nltk-sem
+first : (RealmOf(unwholesome,desire) & Root(attachment,unwholesome) & Root(hostility,unwholesome) & Root(delusion,unwholesome))
+second : (Count(indeterminate,three) & Root(craving,indeterminate) & Root(ignorance,indeterminate) & Root(prajna,indeterminate))
 ```
 
-Hence:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(RealmOf(unwholesome,desire) & Root(attachment,unwholesome) & Root(hostility,unwholesome) & Root(delusion,unwholesome) & Count(indeterminate,three) & Root(craving,indeterminate) & Root(ignorance,indeterminate) & Root(prajna,indeterminate))
 
-```text
-Unwholesome(x)
-    ⇏ UnwholesomeRoot(x)
+# THEORY criterion
+# EXPECT criterion T
+all x.(Root(x,unwholesome) <-> (Bad(x) & GroundsBad(x)))
 
-Indeterminate(x)
-    ⇏ IndeterminateRoot(x)
+# THEORY status_alone
+# EXPECT status_alone F
+all x.(Bad(x) -> Root(x,unwholesome))
+
+# THEORY exception
+# EXPECT exception T
+-Bad(joined_ignorance) & -Root(joined_ignorance,unwholesome)
+
+# THEORY qualified
+# EXPECT qualified T
+all x.(IsPrajna(x) -> (NeutralRoot(x) <-> Neutral(x)))
+
+# THEORY all_prajna
+# EXPECT all_prajna F
+all x.(IsPrajna(x) -> NeutralRoot(x))
 ```
 
-Root-function is an additional relation, not a consequence of class
-membership alone.
-
-The two triads are:
-
-```text
-UnwholesomeRootSet
-    = {Attachment, Hostility, UnwholesomeDelusion}
-
-IndeterminateRootSet
-    = {IndeterminateCraving,
-       IndeterminateIgnorance,
-       IndeterminateDiscriminativeCognition}
+```nltk-valuation
+attachment => attachment
+craving => craving
+delusion => delusion
+desire => desire
+hostility => hostility
+ignorance => ignorance
+indeterminate => indeterminate
+joined_ignorance => joined_ignorance
+prajna => prajna
+three => three
+unwholesome => unwholesome
+RealmOf => {(unwholesome,desire)}
+Root => {(attachment,unwholesome), (hostility,unwholesome), (delusion,unwholesome), (craving,indeterminate), (ignorance,indeterminate), (prajna,indeterminate)}
+Count => {(indeterminate,three)}
+Bad => {attachment, hostility, delusion, conceit}
+GroundsBad => {attachment, hostility, delusion}
+IsPrajna => {maturation_born, wholesome_insight}
+NeutralRoot => {maturation_born}
+Neutral => {maturation_born, joined_ignorance}
 ```
-
-The important formal result is:
-
-```text
-Discriminates(x)
-    ⇏ Liberates(x)
-```
-
-The role of discriminative comprehension must be determined through its status,
-Condition, Support, and productive function in the Organon reconstruction.
 
 ## 9. Interpretive Note
 

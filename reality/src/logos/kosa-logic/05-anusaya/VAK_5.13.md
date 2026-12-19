@@ -1,4 +1,4 @@
-# VAK_5.13
+# VAK_5.13 — Higher-Domain Supports and Co-Arising
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -46,42 +46,48 @@ nava + ūrdhva-ālambanāḥ
 It is not to be divided as `na vā ūrdhvālambanāḥ`. The Bhāṣya confirms the
 numeral by identifying “the other nine anuśayas.”
 
+```text
+# tokens: nava ūrdhva-ālambanāḥ eṣām dṛṣṭi-dvaya-vivarjitāḥ prāpti-varjyāḥ saha-bhuvaḥ ye api ebhiḥ te api sarvagāḥ
+```
+
 ## 4. Grammar
 
-**Ninefold predication**
+Separate *nava* from *ūrdhvālambanāḥ*. The partitive genitive *eṣām* points
+back to the eleven of 5.12. *Dṛṣṭi-dvaya-vivarjitāḥ* tells us which two to
+leave out when counting the nine.
 
-```text
-eṣām [ekādaśānām]
-dṛṣṭi-dvaya-vivarjitāḥ nava
-ūrdhva-ālambanāḥ [bhavanti]
+The second exclusion belongs to another sentence. Read *ye … te* together.
+Which dharmas? Those that arise together with them. The instrumental *ebhiḥ*
+goes with *sahabhuvaḥ*. The Bhāṣya resumes the universally ranging anuśayas
+here. *Prāpti-varjyāḥ* excepts acquisitions from the co-arising dharmas.
 
-of these [eleven], nine, excluding the two views,
-have a higher domain as their Support
+```nltk-fcfg
+% start S
+# tokens: nava ūrdhva-ālambanāḥ eṣām dṛṣṭi-dvaya-vivarjitāḥ prāpti-varjyāḥ saha-bhuvaḥ ye api ebhiḥ te api sarvagāḥ
+S[SEM=<(?a & ?b)>] -> SUBSET[SEM=?a] EXTENSION[SEM=?b]
+SUBSET[SEM=<(Omitting(?s,?e,?k) & CanTake(?k,?r))>] -> NINE[SEM=?k] HIGH[NUM=?n,SEM=?r] THESE[CASE=gen,SEM=?s] WITHOUT[NUM=?n,SEM=?e]
+EXTENSION[SEM=<all x.((Coarises(x,?g) & -(x = ?e)) -> Universal(x))>] -> EXCEPT[NUM=?n,SEM=?e] TOGETHER[NUM=?n] REL[NUM=?n] ALSO WITH[CASE=ins,SEM=?g] CORR[NUM=?n] ALSO PRED[NUM=?n]
+NINE[SEM=<nine>] -> 'nava'
+HIGH[NUM=pl,SEM=<higher>] -> 'ūrdhva-ālambanāḥ'
+THESE[CASE=gen,NUM=pl,SEM=<eleven>] -> 'eṣām'
+WITHOUT[NUM=pl,SEM=<two_views>] -> 'dṛṣṭi-dvaya-vivarjitāḥ'
+EXCEPT[NUM=pl,SEM=<acquisition>] -> 'prāpti-varjyāḥ'
+TOGETHER[NUM=pl] -> 'saha-bhuvaḥ'
+REL[NUM=pl] -> 'ye'
+ALSO -> 'api'
+WITH[CASE=ins,SEM=<universal_group>] -> 'ebhiḥ'
+CORR[NUM=pl] -> 'te'
+PRED[NUM=pl] -> 'sarvagāḥ'
 ```
 
-The numeral `nava` and the predicate adjective `ūrdhvālambanāḥ` agree with the
-understood masculine plural `anuśayāḥ`. `Dṛṣṭi-dvaya-vivarjitāḥ` qualifies the
-nine by subtraction from the eleven.
-
-**Correlative extension**
-
-```text
-ye api ebhiḥ saha-bhuvaḥ,
-prāpti-varjyāḥ,
-te api sarvagāḥ
-
-whichever [dharmas] arise together with these,
-excluding acquisitions,
-those too are universal
+```nltk-dep
+'ūrdhva-ālambanāḥ' -> 'nava' | 'sarvagāḥ'
+'nava' -> 'eṣām' | 'dṛṣṭi-dvaya-vivarjitāḥ'
+'saha-bhuvaḥ' -> 'prāpti-varjyāḥ' | 'ye' | 'ebhiḥ'
+'sarvagāḥ' -> 'saha-bhuvaḥ' | 'te'
+'ye' -> 'api'
+'te' -> 'api'
 ```
-
-The `ye ... te` construction makes co-arising the condition for extension of
-the predicate. `Prāpti-varjyāḥ` marks an explicit exception; co-occurrence
-alone does not license indiscriminate inheritance.
-The Bhāṣya identifies the excluded pair as `satkāyadṛṣṭi` and
-`antagrāhadṛṣṭi`. It describes the nine's support as a different, higher
-realm and explains the exclusion of acquisitions by their heterogeneous
-results.
 
 ## 5. Translation
 
@@ -93,9 +99,10 @@ results.
 
 ### Bhāṣya-informed study translation
 
-> Of these eleven, nine—excluding satkāya-view and extreme-grasping view—take
-> higher domains as Support; dharmas co-arising with these, except
-> acquisitions, are likewise universal.
+> Of the eleven, nine can take a higher realm as Support. The exceptions are
+> satkāya-view and extreme-grasping view. Dharmas arising together with
+> universally ranging anuśayas also range universally, with the exception of
+> acquisitions.
 
 ## 6. Philosophical Translation
 
@@ -142,12 +149,13 @@ This Bhāṣya expression complements `sabhāgadhātu-sarvatraga` in VAK 5.12.
 Sameness or difference of realm specifies the direction of the
 `ālambana` relation; it does not introduce an unconditioned universality.
 
-**`Mithyājñāna` — false Knowledge**
+**`Mithyājñāna` — erroneous Knowing**
 
-When an inhabitant of the Desire Realm regards Brahmā as a being and as
-permanent, the Abhidharmikas classify this cognition as false Knowledge rather
-than either of the two excluded views. Vasubandhu challenges the distinction:
-the thesis must be demonstrated, not merely asserted.
+The Ābhidharmikas use this expression for the judgment about Brahmā. The
+ensuing question asks how two judgments with the same Support can differ in
+their status as views. See the [textual
+reservation](VAK_5.13_bhasya.md#5-translation-and-interpretation) about the
+reply.
 
 **`Sahabhu` — co-arisen**
 
@@ -158,8 +166,8 @@ the explicit exception.
 **`Prāpti` — acquisition**
 
 The relation by which a dharma is acquired or possessed. The Bhāṣya excludes
-acquisitions from universal status because they have many or heterogeneous
-results (`anekaphalatva`).
+acquisitions from universal status because an acquisition and what is acquired
+do not share a single result.
 
 **`Sarvatraga-hetu` — universal-cause relation**
 
@@ -169,56 +177,76 @@ and causal office overlap without being identical.
 
 ## 8. Logical Determination
 
-The eleven from VAK 5.12 divide by cross-domain Support range:
+Someone in the Desire Realm thinks Brahmā permanent. Has that person taken
+Brahmā as self or mine? The Ābhidharmikas deny this further step. Their
+answer matters because extreme-grasping view presupposes that appropriation.
+The model keeps the two excluded views out of the higher range.
 
-```text
-ElevenUniversalAnusayas
-    − {SatkayaDrsti, AntagrahaDrsti}
-    = NineHigherDomainSupportAnusayas
+Now change the question. Can an anuśaya range universally without yet acting
+as a universal cause? The Bhāṣya gives a future anuśaya and then a present
+or past companion for the converse. It asks us to complete the remaining
+cases. Try a present anuśaya for both and a future companion for neither.
+
+```nltk-sem
+subset : (Omitting(eleven,two_views,nine) & CanTake(nine,higher))
+extension : all x.((Coarises(x,universal_group) & -(x = acquisition)) -> Universal(x))
 ```
 
-The exclusion is relational:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Omitting(eleven,two_views,nine) & CanTake(nine,higher) & all x.((Coarises(x,universal_group) & -(x = acquisition)) -> Universal(x)))
 
-```text
-SatkayaDrsti(x)
-    requires ApprehendsAsSelfOrMine(x)
+# THEORY excluded
+# EXPECT excluded T
+-Higher(suffering,satkaya) & -Higher(suffering,extreme)
 
-AntagrahaDrsti(x)
-    depends upon SatkayaDrstiStructure(x)
+# THEORY brahma
+# EXPECT brahma F
+all x.(PermanentFor(x,brahma) -> MineFor(x,brahma))
 
-NoCrossRealmSelfAppropriation(x)
-    → NoCrossRealmRangeForEitherView(x)
+# THEORY unrestricted
+# EXPECT unrestricted F
+all x.(Coarises(x,universal_group) -> Universal(x))
+
+# THEORY first
+# EXPECT first T
+UniversalAnusaya(future) & -Cause(future)
+
+# THEORY second
+# EXPECT second T
+-UniversalAnusaya(companion) & Cause(companion)
+
+# THEORY completion
+# EXPECT completion T
+UniversalAnusaya(present) & Cause(present) & -UniversalAnusaya(later_companion) & -Cause(later_companion)
 ```
 
-This is the Abhidharmika rationale reported in the Bhāṣya. Vasubandhu does not
-allow the taxonomy to validate itself:
-
-```text
-NamesAs(FalseKnowledge, x)
-AND Denies(View, x)
-    ⇏ DemonstratesTheDifference(x)
+```nltk-valuation
+acquisition => acquisition
+brahma => brahma
+companion => companion
+eleven => eleven
+extreme => extreme
+future => future
+higher => higher
+later_companion => later_companion
+nine => nine
+present => present
+satkaya => satkaya
+suffering => suffering
+two_views => two_views
+universal_group => universal_group
+Omitting => {(eleven,two_views,nine)}
+CanTake => {(nine,higher)}
+Higher => {(suffering,denial), (suffering,overviews), (suffering,observance), (suffering,doubt), (suffering,ignorance), (origin,denial), (origin,overviews), (origin,doubt), (origin,ignorance)}
+PermanentFor => {(speaker,brahma)}
+MineFor => {(speaker,bases)}
+Coarises => {(acquisition,universal_group), (companion,universal_group), (later_companion,universal_group)}
+Universal => {future, present, companion, later_companion}
+UniversalAnusaya => {future, present}
+Cause => {present, companion}
 ```
-
-The second half gives a controlled inheritance rule:
-
-```text
-CoArisesWith(x, UniversalAnusaya)
-AND NotAcquisition(x)
-    → Universal(x)
-```
-
-Yet type and causal function remain non-identical:
-
-```text
-UniversalAnusaya(x)
-    ⇏ PresentlyFunctionsAsUniversalCause(x)
-
-FunctionsAsUniversalCause(x)
-    ⇏ IsAnusaya(x)
-```
-
-The Bhāṣya begins a four-corner analysis precisely to preserve these possible
-non-coincidences.
 
 ## 9. Interpretive Note
 
@@ -265,7 +293,7 @@ without losing their different functions.
 
 This is Organon reconstruction. The textual basis is the Bhāṣya's
 cross-realm analysis, its co-arising rule, its exclusion of acquisition, and
-Vasubandhu's explicit demand that the inherited distinction be demonstrated.
+the question about the ground of the inherited distinction.
 
 ## 10. OWL++ Seed
 

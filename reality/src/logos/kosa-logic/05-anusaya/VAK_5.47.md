@@ -1,4 +1,4 @@
-# VAK_5.47
+# VAK_5.47 — Eight Enveloping Afflictions
 
 ## 1. Sanskrit (Devanāgarī)
 

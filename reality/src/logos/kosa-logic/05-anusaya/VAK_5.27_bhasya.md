@@ -2,13 +2,14 @@
 
 ## 1. Kārikā Anchor
 
-> kiṃ vighnaṃ tat kathaṃ nānyad adhva-yogas tathā sataḥ |
+> kiṃ vighnaṃ tat kathaṃ nānyad adhvāyogas tathā sataḥ |
 > ajāta-naṣṭatā kena gambhīrā khalu dharmatā || 5.27 ||
 
-> What obstructs that activity? How is it not distinct from the dharma? How
-> can something that exists in the same way belong to a particular time, and
-> by what is it unborn or destroyed? “The nature of dharmas is indeed
-> profound,” replies the Vaibhāṣika.
+> What keeps a dharma from acting all the time? How is activity itself
+> assigned to a time? “It is no different from the dharma.” Then the
+> distinction of times fails again. If the dharma exists in just the same way
+> throughout, what warrants calling it “not yet arisen” or “already perished”?
+> “The nature of dharmas is profound indeed,” the Vaibhāṣikas reply.
 
 ## 2. Continuous Sanskrit
 
@@ -229,29 +230,37 @@ marks both construals instead of silently choosing one.
 
 ## 3. Continuous Translation
 
-The earlier account has been traversed. A further question
-remains: if past and future exist substantially, why are they
-called past and future? The defender repeats that temporal
-courses are distinguished by activity. Then what is the
-activity of a presently occurring eye belonging to the same
-class? “Giving and receiving a fruit.” But past homogeneous
-causes also give fruit. They would therefore have activity,
-or at least half an activity, and the temporal marks would
-become confused.
+We have understood all this. But explain one thing. If past and future too
+exist substantially, why is one called past and the other future?
 
-What prevents a dharma existing in the same manner from always
-performing its activity? If the answer is that the relevant
-conditions have not assembled, the critic replies that the
-dharma's perpetual existence has been admitted. What of
-activity itself, which is called past, future, and present?
-Does activity have a further activity? If it exists yet is
-in none of the three times, it would be unconditioned and
-permanent. One could no longer say simply that the dharma is
-future when it does not perform activity. The defender replies
-that this fault would arise only if activity differed from the
-dharma; it does not. The critic answers that the original
-problem returns: why is this same existing dharma sometimes
-called past and sometimes future?
+“Have we not said that the times are distinguished by activity?”
+
+If so, what activity does a present eye that does no seeing (*tat-sabhāga*)
+perform?
+
+“Giving and taking fruit.”
+
+Then past causes, such as the homogeneous cause, would also exercise
+activity, or at least half an activity, since they give fruit. The marks of
+the times would run together.
+
+There is a further question. If the dharma exists with that very nature,
+“what is the obstacle” to its acting always? Why does it act sometimes and
+sometimes not? You may say that the conditions have not all come together.
+But you have admitted that they always exist.
+
+You call activity itself past, future or present. “How is that?” Does
+activity in turn have another activity? Or does it exist without being past,
+future or present? Then it would be unconditioned and so would exist
+permanently. You could no longer say that a dharma is future when it does
+not act.
+
+“That difficulty would arise if activity were distinct from the dharma. But
+it is not distinct. So the difficulty does not arise.”
+
+Then the same difficulty returns. The distinction of times fails. If the
+dharma itself is the activity, why call that very dharma, existing with that
+very nature, sometimes past and sometimes future?
 
 The defender defines future as not yet arisen, present as
 arisen and not destroyed, and past as destroyed. But if past
@@ -266,19 +275,23 @@ that a dharma always exists and that it is not permanent is,
 the critic says, an unprecedented way of speaking. A further
 quoted verse says: “Own-nature always exists, yet the entity
 is not accepted as permanent; nor is the entity other than
-own-nature: plainly, a Lord's contrivance.” The quoted line's
-final expression is preserved as a polemical formulation,
-without assigning it an independent doctrinal voice.
+own-nature: plainly, a Lord's contrivance.”
 
-The critic turns to the first ground of 5.25, “because it has
-been stated.” We too say that past and future “exist”: past
-means what formerly occurred; future means what will occur
-when a cause is present. This is a qualified use of “exists,”
-not substantial existence like the present. If asked in what
-other way they exist, the answer is: in the manner of what
-was past or is future. It is the opponent who must explain
-how something eternally existent is past or future. The
-Blessed One's saying “the past exists, the future exists”
+As for “because it has been stated,” we too say that past and future exist.
+The past is what formerly was. The future is what will be when its cause is
+present. In this sense we say “exists.” We do not mean “exists
+substantially.”
+
+“Who says that past and future exist just as the present does?”
+
+How else do they exist?
+
+“In the manner of past and future.”
+
+Then you face the same question again. How can what always exists be called
+past or future?
+
+The Blessed One's saying “the past exists, the future exists”
 makes known a former cause as former and a future result as
 future, and counters the view denying cause and fruit. Here
 `asti` can function as a particle: one may say “there is a
@@ -305,24 +318,23 @@ separate entity from its contents. If the reply is that the
 eye comes to be in its own nature, its future nonexistence
 has been conceded.
 
-The second and third grounds, concerning the pair and an
-existent Condition, now come under scrutiny. When Mind and
-dharmas condition Mind-Cognition, are those dharmas a
-producing condition like Mind, or merely its Support? If
-they produce Cognition, how could something that may or may
-not occur a thousand aeons hence produce Cognition now?
-Nor can nirvāṇa, as cessation of all activity, be such a
-producer. If dharmas are only Supports, the critic accepts
-that past and future can serve as Supports. Asked how a
-nonexistent thing can do so, the critic asks in return: if
-that Support exists just as it is now taken, how can it be
-remembered as having been or anticipated as yet to be? One
-remembering past Form or Feeling does not see “it exists”
-but “it was.” A past item is remembered as it was experienced;
-a future one is grasped by understanding as what will become
-present. If it existed in that same way now, it would be
-present. If it does not, something not presently existent
-can nonetheless be a Support.
+As for “Cognition arises in dependence on a pair,” consider first the case
+of Mind-Cognition. It arises in dependence on Mind and dharmas. Are dharmas
+a producing condition for it, as Mind is, or are they only its Support?
+
+If they produce it, how could something that may or may not occur a thousand
+aeons hence produce Cognition now? Nor could nirvāṇa produce it, since all
+activity ceases there. If dharmas serve only as Support, we too say that
+past and future can be Supports.
+
+“How can what does not exist be a Support?”
+
+We ask in turn how that Support exists when one takes it as “it was” or “it
+will be.” Someone remembering past Form or Feeling sees it as “it was.” Past
+Form is remembered as it was experienced when present. The intellect grasps
+a future thing as it will be when present. If it already exists in just that
+way, it follows that it is present. If it does not, we have established that
+even what does not exist can be a Support.
 
 Suppose the opponent says that the very same past Form still
 exists, merely dispersed. What is dispersed is not what is
@@ -394,13 +406,15 @@ to the extent of the twelve Essences.” The passage also
 allows speech about the three times, provided the manner of
 their existence is stated as above.
 
-The opponent returns to 5.23–5.24: if past and future do not
-exist substantially, how is someone bound through an
-affliction or with respect to its `vastu`? A person can remain
-bound through an anuśaya born from a past affliction or one
-that will cause a future affliction. With respect to the
-`vastu`, the bond is an anuśaya of an affliction that has had
-or will have that thing as its Support. The Vaibhāṣikas still
+If past and future do not exist, how is someone bound through a past or
+future affliction, or bound to a past or future Thing?
+
+One is bound through a past affliction because there is an anuśaya born of
+it, and through a future affliction because there is an anuśaya that will
+cause it. One is bound to a Thing because there is an anuśaya of an
+affliction that took or will take that Thing as Support.
+
+The Vaibhāṣikas still
 insist that past and future exist. An intervening instruction
 about leading the argument and understanding it for oneself
 is textually compressed; its exact predication remains
@@ -412,13 +426,13 @@ parallel Sanskrit reading and Xuanzang's translation yield
 “It need not be demonstrable by reasoning” as a continuation
 of the Vaibhāṣika reply.
 
-There is a way of saying that what arises is what ceases:
-Form arises and Form ceases. There is also a way of saying
-that something else arises and something else ceases: the
-future arises and the present ceases. Even a temporal course
-can be said to arise, because what arises is included in one;
-a course can also arise in the sense that future time comprises
-many moments. The digression then closes.
+In one sense what arises is what ceases. Form arises and Form ceases. In
+another sense one thing arises and another ceases. What is future arises and
+what is present ceases. Time too arises, since what arises is included in
+time. A dharma also arises from time, since future time comprises many
+moments.
+
+So much for the question that arose in passing.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -470,7 +484,15 @@ reasoning. The study leaves this local speaker boundary open.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Dravyataḥ` and `svabhāva` name
+**Translation decisions.** The Bhāṣya separates *tat katham* from
+*nānyat*. The critic asks how activity is assigned to a time. The
+defender denies that activity differs from the dharma. The critic's
+*adhvāyogaḥ* then repeats the original objection. The present eye in
+the opening exchange is *tat-sabhāga*, an eye that does no seeing.
+Compare [1.42](../01-dhatu/VAK_1.42.md) and the [taking and giving of
+fruit in 2.59](../02-indriya/VAK_2.59.md).
+
+`Dravyataḥ` and `svabhāva` name
 the substantial-existence claim under dispute. `Kāritra`
 is operative activity, whose relation to the dharma is
 explicitly tested. `Ālambana` is Support taken by Cognition,

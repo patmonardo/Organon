@@ -1,4 +1,4 @@
-# VAK_5.67
+# VAK_5.67 — Path and Knowledge as Fruit Grounds
 
 ## 1. Sanskrit (Devanāgarī)
 

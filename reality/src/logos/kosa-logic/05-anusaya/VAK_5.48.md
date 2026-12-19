@@ -1,4 +1,4 @@
-# VAK_5.48
+# VAK_5.48 — The Ten Envelopments and Their Sources
 
 ## 1. Sanskrit (Devanāgarī)
 

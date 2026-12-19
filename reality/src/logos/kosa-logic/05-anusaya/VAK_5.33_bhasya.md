@@ -5,11 +5,10 @@
 > tato 'ntagrahaṇaṃ tasmāc chīlāmarśas tato dṛśaḥ |
 > rāgaḥ svadṛṣṭau mānaś ca dveṣo 'nyatrety anukramaḥ || 5.33 ||
 
-> From self-view arises grasping the self as permanent or annihilated; from
-> that, attachment to discipline and observance as a means of purity; from
-> that, attachment to the view held supreme. Attachment and conceit arise
-> toward one's own view, and hostility toward an opposed view: such is the
-> order of arising.
+> From Satkāya-view comes grasping an extreme. From that comes overvaluation
+> of discipline and observance, then overvaluation of views. One clings to
+> one's own view and takes pride in it. Hostility turns elsewhere. Such is the
+> order in which the ten afflictions arise.
 
 ## 2. Continuous Sanskrit
 
@@ -48,28 +47,31 @@ exact Sanskrit construction.
 
 ## 3. Continuous Translation
 
-“From that comes grasping an extreme.” From self-view comes
-extreme-view: one grasps the self as permanent or as subject
-to annihilation. “From that comes overvaluation of discipline
-and observance.” One expects purification through precisely
-the extreme one has grasped.
+“From that, grasping an extreme.” From Satkāya-view arises the
+extreme-grasping view. One grasps at one of two extremes concerning the
+self, permanence or annihilation.
 
-“Then of view”: the word “overvaluation” carries forward.
-From overvaluation of discipline and observance comes
-overvaluation of view, because one treats as supreme what
-one expects will purify. “Attachment and conceit arise
-regarding one's own view”: attachment through clinging
-to it, conceit through being elevated by it.
+“From that, overvaluation of discipline.” Grasping an extreme gives rise to
+overvaluation of discipline and observance. One expects to gain purity by
+the very extreme one holds to.
 
-“Hostility elsewhere.” A person settled in their own view
-becomes hostile to an opposed view. Others instead locate
-hostility among views in one's own continuum: when one view
-is adopted and another rejected, hostility is directed at
-the rejected view [the Sanskrit syntax is compressed]. Their
-reason is that attachment and related afflictions abandoned
-through seeing take a view within one's own continuum as
-Support. “Such is the sequence”: this is the order of
-operation of the ten afflictions.
+“Then of view.” Supply “overvaluation” again. Overvaluation of discipline
+and observance gives rise to overvaluation of views. One takes as supreme
+that through which one expects to gain purity.
+
+Then come “attachment and conceit regarding one's own view.” One clings to
+that view and exalts oneself on its account.
+
+“Hostility elsewhere.” Someone firmly committed to a view becomes hostile
+toward another person's view that opposes it.
+
+Others hold that the hostility is toward one's own view, the one discarded
+on adopting another. Their reason is that attachment and the other
+afflictions abandoned through Seeing take as Support a view in one's own
+continuum.
+
+“Such is the sequence.” This is the order in which the ten afflictions come
+into operation.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -110,6 +112,12 @@ while `unnatigamana` grounds conceit. The scope of
 remains visibly plural in the translation. The alternative
 sets an adopted view against another rejected view within
 one's own continuum.
+
+[Xuanzang’s account](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=164)
+makes the order attachment, conceit, hostility explicit and allows
+departures from that order. The Sanskrit verse joins attachment and
+conceit under one locative. That construction alone does not decide
+whether they arise together.
 
 **Organon reconstruction.** The sequence shows how an
 unexamined self-determination can generate a view about
