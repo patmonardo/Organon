@@ -5,6 +5,9 @@ for the TypeScript Agent. Its record SDSL specializes Models and Features,
 then adds Plans for controller operations. The [Organon Dashboard](../dashboard/README.md) is the
 React and Next.js application for the Organon platform.
 
+See the [package map](../README.md) for ownership of schemas, React components
+and generated applications.
+
 ## Business Forms
 
 The [example guide](../examples/README.md) maps each generated app to
@@ -24,7 +27,7 @@ Model, Feature and Plan to its declaration and Agent trace.
 React Form components in a separate Next app. Its [GDSL design](../examples/organon-doctrine/doctrine.gdsl)
 binds an editable declaration to Kernel review and optional Fit.
 
-## Start with a Contact
+## Start with a Contact in the original Dashboard
 
 The [Contact declaration](../dashboard/app/data/schema/contact.ts)
 specifies a name, email and optional address. The same declaration answers
@@ -101,7 +104,7 @@ could connect graph questions to execution evidence.
 | --- | --- |
 | [SDSL](../src/sdsl/index.ts) | Record definitions, Form MVC, Agent MVC, contexts and events |
 | [Schema](../src/schema/index.ts) | Shared Zod schemas for representations and controls |
-| [React](../src/ui/react/sdsl/index.ts) | React views, controllers and display adapters |
+| [UI](../src/ui/README.md) | Reference React components, views, controllers and display adapters |
 | [Data](../src/data/index.ts) | Service interfaces and mock implementations |
 | [Execution](execution-stack.md) | SQL generation and mapping service results to Forms |
 

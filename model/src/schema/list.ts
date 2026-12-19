@@ -21,6 +21,7 @@ export const ListLayoutSchema = FormLayoutSchema.extend({
 export const ListNavigationSchema = z.object({
   search: z.boolean().optional(),
   pagination: z.boolean().optional(),
+  pageSize: z.int().positive().optional(),
   filter: z.boolean().optional(),
   sort: z.boolean().optional(),
 });

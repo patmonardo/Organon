@@ -1,4 +1,5 @@
-//! Original Dashboard components shared by the business and Doctrine targets.
+//! Map the Model UI sources into the Agent components that own them.
+//! The SDK and generated apps resolve @graphics against their own source tree.
 use std::collections::BTreeMap;
 
 pub fn shared(component: &str) -> BTreeMap<String, String> {
@@ -9,19 +10,52 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
                 include_str!(concat!("../../../model/dashboard/app/", $path)).into());
         )+ }};
     }
+    macro_rules! ui {
+        ($($src:literal => $dest:literal),+ $(,)?) => {{ $(
+            files.insert(concat!("app/graphics/", $dest).into(),
+                include_str!(concat!("../../../model/src/", $src)).into());
+        )+ }};
+    }
     match component {
         "Agent.Zod" => original!("data/schema/base.ts"),
-        "Agent.Form" => original!(
-            "graphics/style/theme.css",
-            "graphics/schema/form.ts",
-            "graphics/form/form.ts",
-            "graphics/form/record.tsx",
-            "graphics/adapter/index.ts",
-            "graphics/adapter/jsx.tsx",
-            "graphics/adapter/json.ts",
-            "graphics/adapter/html.ts",
-            "graphics/adapter/xml.ts"
+        "Agent.Form" => {
+            ui!(
+                "ui/components/theme/theme.css" => "style/theme.css",
+                "schema/graphics/form.ts" => "schema/form.ts",
+                "ui/components/form/record.tsx" => "form/record.tsx",
+                "ui/components/adapter/jsx.tsx" => "adapter/jsx.tsx",
+            );
+            original!(
+                "graphics/form/form.ts",
+                "graphics/adapter/index.ts",
+                "graphics/adapter/json.ts",
+                "graphics/adapter/html.ts",
+                "graphics/adapter/xml.ts"
+            );
+        }
+        "Agent.Table" => ui!(
+            "schema/graphics/table.ts" => "schema/table.ts",
+            "schema/graphics/button.ts" => "schema/button.ts",
+            "ui/components/table/base.tsx" => "table/table.tsx",
+            "ui/components/table/adapter.tsx" => "table/adapter.tsx",
+            "ui/components/table/renderer.tsx" => "table/renderer.tsx",
+            "ui/components/search/input.tsx" => "search/search.tsx",
+            "ui/components/list/pages.tsx" => "list/pagination.tsx",
+            "ui/components/button/renderer.tsx" => "button/renderer.tsx",
         ),
+        "Agent.Navigation" => ui!(
+            "schema/graphics/link.ts" => "schema/link.ts",
+            "schema/graphics/list.ts" => "schema/list.ts",
+            "ui/components/list/link.tsx" => "list/link.tsx",
+            "ui/components/list/items.tsx" => "list/items.tsx",
+            "ui/components/list/interactive.tsx" => "list/list.tsx",
+            "ui/components/list/render.tsx" => "list/render.tsx",
+        ),
+        "Agent.Customers" => ui!(
+            "schema/graphics/image.ts" => "schema/image.ts",
+            "ui/components/image/renderer.tsx" => "image/renderer.tsx",
+        ),
+        "Agent.Overview" => ui!("ui/components/card/summary.tsx" => "card/card.tsx"),
         "Agent.View" => original!("view/form.ts"),
         "Agent.Controller" => original!("controller/record.ts"),
         _ => {}

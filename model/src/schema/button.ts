@@ -1,25 +1,13 @@
 import { z } from 'zod';
 
-// Add support for confirmation dialogs and HeroIcons
-export const ButtonVariantSchema = z.enum(['primary', 'secondary', 'ghost', 'danger']);
-export const ButtonSizeSchema = z.enum(['sm', 'md', 'lg']).default('md');
-export const IconSourceSchema = z.enum(['heroicons', 'custom']).default('heroicons');
+import { ButtonShapeSchema as ControlSchema } from './graphics/button';
 
-// Button schema definition with enhanced features
-export const ButtonShapeSchema = z.object({
+export { ButtonVariantSchema, ButtonSizeSchema, IconSourceSchema } from './graphics/button';
+
+// Stored SDK Shapes carry identity. Event handlers belong to the React control.
+export const ButtonShapeSchema = ControlSchema.omit({ onClick: true }).extend({
   id: z.string(),
   name: z.string().optional(),
-  variant: ButtonVariantSchema,
-  size: ButtonSizeSchema.optional(),
-  icon: z.string().optional(),
-  iconSource: IconSourceSchema.optional(),
-  label: z.string(),
-  href: z.string().optional(),
-  disabled: z.boolean().optional().default(false),
-  confirmMessage: z.string().optional(),
-  refreshAfterAction: z.boolean().optional().default(false),
-  srOnly: z.boolean().optional().default(false),
-  customClass: z.string().optional()
 });
 
 export type ButtonShape = z.infer<typeof ButtonShapeSchema>;

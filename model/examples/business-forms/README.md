@@ -21,7 +21,7 @@ to look when reviewing the application.
 | `.mvc-language/.frame/` | The MVC vocabulary and dependencies between two Kernel and nine Agent components. |
 | `.frame/` → `MVC.Program` | The GDSL source, three field judgments and five Plan judgments for Contact. |
 | `.frame/` → `MVC.Form` | The admitted record and its Shape, including required fields, types and validation kinds. |
-| `.frame/` → `MVC.TypeScript` | The component dependencies and all 44 output files, including the layout, styles and Prisma schema. The renderer combines original Dashboard sources with [MVC templates](../../../gds/examples/dataset_mvc/templates). |
+| `.frame/` → `MVC.TypeScript` | The component dependencies and all 44 output files, including the layout, styles and Prisma schema. The renderer combines [Model UI](../../src/ui/README.md), original Dashboard sources and [MVC templates](../../../gds/examples/dataset_mvc/templates). |
 | Running Next.js app | The [Agent context](app/context/route.ts) reads the generated specification. Contact reads and writes go through Prisma to PostgreSQL. |
 
 The three stages describe one generation run. Editing a Contact leaves
@@ -104,7 +104,7 @@ Use `corepack pnpm preview` to generate a changed design in a fresh directory.
 Follow the [example guide](../README.md) to review and install changes.
 
 The [Rust renderer](../../../gds/examples/dataset_mvc/typescript.rs)
-embeds original Dashboard sources at compile time. The app runs
+embeds Model UI and original Dashboard sources at compile time. The app runs
 independently. The starter still supplies the package configuration,
 database migration, seed and startup scripts.
 Changing the storage design requires a corresponding migration.

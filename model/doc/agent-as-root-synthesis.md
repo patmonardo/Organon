@@ -20,7 +20,7 @@ The Agent is the **Final Synthesis** - the point where all particularities retur
 The Agent alone speaks:
 - **GDSL** (Genera DSL) - The universal language of the AI Platform
 - **Every SDSL** (Species DSL) - All particular languages:
-  - React SDSL (`ui/react/sdsl/`)
+  - React SDSL (`ui/sdsl/`)
   - Form SDSL (`sdsl/form-*.ts`)
   - Agent SDSL (`sdsl/agent-*.ts`)
   - Any future SDSL
@@ -45,8 +45,9 @@ Root SDSL (src/sdsl/) - RealityPipe
     ├── form-controller.ts  # Form orchestration
     └── adapter.ts          # Universal adapter interface
     ↓
-UI SDSLs (ui/*/sdsl/) - Particular implementations
-    └── react/sdsl/         # React adapters
+UI (src/ui/)
+    ├── components/         # React components
+    └── sdsl/               # React adapters
 ```
 
 ## Agent as Root Meaning of MVC
@@ -112,7 +113,7 @@ The Agent is the **Root Meaning of MVC** because:
 └─────────────────────────────────────────────────────────┘
                         ↓ speaks SDSLs
 ┌─────────────────────────────────────────────────────────┐
-│         UI SDSLs (ui/*/sdsl/)                           │
+│         UI adapters (ui/sdsl/)                          │
 │         • React SDSL                                    │
 │         • Any future SDSL                               │
 └─────────────────────────────────────────────────────────┘
@@ -614,7 +615,7 @@ Agent → Synthesizes → Logic:Model
                         ↓
 ┌─────────────────────────────────────────────────────────┐
 │         UI Middleware Adapters                           │
-│         • React (ui/react/sdsl/)                        │
+│         • React (ui/sdsl/)                              │
 │         • All UI are Middleware adapters                │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -640,7 +641,7 @@ Agent → Synthesizes → Logic:Model
 
 **UI are Middleware adapters:**
 
-- **React** (`ui/react/sdsl/`) = Middleware adapter
+- **React** (`ui/sdsl/`) = Middleware adapter
 
 **They adapt the root SDSL Dyad:**
 - They consume the Form-Agent meeting point

@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
+    // Share the app router with renderers imported from model/src/ui.
+    dedupe: ["next", "react", "react-dom"],
     alias: {
       "@organon/model/sdsl": resolve("../src/sdsl"),
       "@": resolve("app"),

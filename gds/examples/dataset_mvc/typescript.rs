@@ -215,17 +215,7 @@ pub fn render(
                 pattern!("app/graphics/form/{{id}}.ts", "form.ts", "ids" => &ids.join(", "), "editors" => &editors);
             }
             "Agent.Table" => {
-                shared!(
-                    "globals.css",
-                    "graphics/schema/table.ts",
-                    "graphics/table/table.tsx",
-                    "graphics/table/adapter.tsx",
-                    "graphics/table/renderer.tsx",
-                    "graphics/search/search.tsx",
-                    "graphics/list/pagination.tsx",
-                    "graphics/button/renderer.tsx",
-                    "graphics/schema/button.ts"
-                );
+                shared!("globals.css");
                 pattern!("app/graphics/table/{{id}}.tsx", "table.tsx");
             }
             "Agent.View" => {

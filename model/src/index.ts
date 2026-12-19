@@ -10,4 +10,4 @@ export * from './sdsl';
 export * from './execution';
 export * from './data';
 export * as schema from './schema';
-export * from './ui/react/sdsl';
+export * from './ui/sdsl';

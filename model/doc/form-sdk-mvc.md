@@ -10,7 +10,7 @@ The **FORM SDK MVC** is the generic foundation that React clients build upon. It
 
 ## Architecture
 
-The [React client](../src/ui/react/sdsl/) provides a controller, view and adapter for the shared Form types.
+The [React client](../src/ui/sdsl/) provides a controller, view and adapter for the shared Form types.
 
 ## FormModel
 

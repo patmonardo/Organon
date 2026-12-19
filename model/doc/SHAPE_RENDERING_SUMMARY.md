@@ -17,14 +17,14 @@ FormModel → FormView → DisplayDocument → ReactAdapter → React Components
 
 ## Files Created
 
-### 1. React UI Components (`model/src/ui/react/`)
+### 1. React UI Components (`model/src/ui/components/`)
 
 All components render Shape objects directly:
 
 - **Button Components**:
   - `button/button.tsx` - ButtonRenderer for ButtonShape
   - `button/link.tsx` - LinkRenderer for LinkShape
-  - `button/button.test.tsx` - Smoke tests for ButtonRenderer
+  - `model/test/button.test.tsx` - Smoke tests for ButtonRenderer
 
 - **List Components**:
   - `list/list.tsx` - ListRenderer for ListShape with search/pagination
@@ -37,9 +37,9 @@ All components render Shape objects directly:
 - **Search Components**:
   - `search/search.tsx` - SearchRenderer with URL and debouncing
 
-- **Index**: `ui/react/index.tsx` - exports all renderers
+- **Index**: `ui/index.tsx` - exports all renderers
 
-### 2. Shape Adapters (`model/src/sdsl/`)
+### 2. Shape Adapters (`model/src/ui/sdsl/`)
 
 - **`react-shape-adapter.tsx`**: Direct Shape → React rendering
   - Registry system for Shape renderers
@@ -69,7 +69,7 @@ Updated `schema/index.ts` to export new schemas.
 
 ### 5. Documentation
 
-- `model/src/ui/react/README.md` - Component usage guide
+- `model/src/ui/README.md` - Component usage guide
 - `model/SHAPE_RENDERING_SUMMARY.md` - This document
 
 ## Component Sources

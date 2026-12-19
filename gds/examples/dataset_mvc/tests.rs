@@ -6,7 +6,7 @@ fn output_dir() -> std::path::PathBuf {
 }
 
 #[test]
-fn standalone_contact_reuses_dashboard_components_and_owns_its_layout() -> Result<()> {
+fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
     let dir = output_dir();
     generate(&language()?, CONTACT, &dir, true)?;
     let folder = FrameFolder::open(&dir)?;
@@ -23,17 +23,25 @@ fn standalone_contact_reuses_dashboard_components_and_owns_its_layout() -> Resul
     assert!(layout.contains("./styles.css"));
     assert!(dir.join("app/styles.css").is_file());
     assert!(dir.join("prisma/schema.prisma").is_file());
-    for file in [
-        "graphics/form/form.ts",
-        "graphics/style/theme.css",
-        "graphics/button/renderer.tsx",
-        "graphics/adapter/jsx.tsx",
-        "graphics/table/renderer.tsx",
-        "view/form.ts",
-    ] {
+    for file in ["graphics/form/form.ts", "view/form.ts"] {
         assert_eq!(
             fs::read(dir.join("app").join(file))?,
             fs::read(reference.join(file))?
+        );
+    }
+    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/ui/components");
+    for (target, source) in [
+        ("style/theme.css", "theme/theme.css"),
+        ("form/record.tsx", "form/record.tsx"),
+        ("button/renderer.tsx", "button/renderer.tsx"),
+        ("adapter/jsx.tsx", "adapter/jsx.tsx"),
+        ("table/renderer.tsx", "table/renderer.tsx"),
+        ("search/search.tsx", "search/input.tsx"),
+        ("list/pagination.tsx", "list/pages.tsx"),
+    ] {
+        assert_eq!(
+            fs::read(dir.join("app/graphics").join(target))?,
+            fs::read(ui.join(source))?
         );
     }
     form_target::verify_installed(&dir, "MVC.TypeScript")?;
@@ -283,12 +291,12 @@ fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<
         (
             "List",
             "list/list.tsx",
-            include_str!("../../../model/dashboard/app/graphics/list/list.tsx"),
+            include_str!("../../../model/src/ui/components/list/interactive.tsx"),
         ),
         (
             "Link",
             "list/link.tsx",
-            include_str!("../../../model/dashboard/app/graphics/list/link.tsx"),
+            include_str!("../../../model/src/ui/components/list/link.tsx"),
         ),
     ] {
         let entry = gallery["entries"]

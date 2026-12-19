@@ -78,7 +78,7 @@ the proposal sent to the Kernel.
 
 The [component generator](../../../gds/examples/dataset_doctrine/design.rs)
 uses a small GDSL vocabulary and explicit, hand-authored implementations.
-The Business Dashboard and Doctrine share [the original Form components](../../../gds/examples/dataset_mvc/form_target.rs).
+The Business Dashboard and Doctrine share [the Model UI Form components](../../../gds/examples/dataset_mvc/form_target.rs).
 Oculus evaluates the declared component dependencies and records the
 source, initial model, review and component files in `.frame`. Generation
 reads back the recorded files to install `app/`. Run `corepack pnpm scaffold`

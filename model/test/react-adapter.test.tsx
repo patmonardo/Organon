@@ -14,8 +14,15 @@ import {
   registerComponent,
 } from '../src/sdsl/react-adapter';
 import type { DisplayDocument, DisplayElement, DisplayLayout } from '../src/sdsl/types';
+import { ReactShapeView, ReactView } from '../src/ui';
 
 describe('React Adapter', () => {
+  it('constructs both UI views from a Form Shape', () => {
+    const shape = { id: 'contact', name: 'Contact', fields: [] };
+    expect(ReactView.fromShape(shape, 'edit').mode).toBe('edit');
+    expect(ReactShapeView.fromShape(shape, 'edit').mode).toBe('edit');
+  });
+
   describe('renderElement', () => {
     it('renders text element', () => {
       const element: DisplayElement = {

@@ -1,0 +1,28 @@
+/* Agent.Form supplies the same tokens to every generated app. */
+@theme static {
+  --color-blue-400: #2589fe;
+  --color-blue-500: #0070f3;
+  --color-blue-600: #2f6feb;
+  --color-action: #215eca;
+  --color-action-hover: #164aa5;
+  --color-danger: #bd2433;
+  --color-danger-hover: #981c29;
+  --color-surface: #fff;
+  --color-ink: #162741;
+  --color-measure: #0ea5e9;
+  --shadow-panel: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@layer base {
+  /* Preserve the original Dashboard border and pointer affordances. */
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:enabled { cursor: pointer; }
+
+  :where(button, a):focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 3px;
+  }
+}

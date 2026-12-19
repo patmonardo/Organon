@@ -35,6 +35,7 @@
     "@organon/logic": "workspace:*",
     "@organon/task": "workspace:*",
     "@prisma/client": "catalog:dashboard",
+    "@radix-ui/react-tooltip": "catalog:dashboard",
     "clsx": "^2.1.1",
     "tailwind-merge": "3.7.3",
     "zod": "catalog:dashboard"

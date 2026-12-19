@@ -54,7 +54,8 @@ interpretation and first-order proof remain design work.
    [Kernel Shape](../../src/form/program.rs). A read-only program can stop here.
 4. The [renderer](typescript.rs) applies the selected Agent components to
    the saved record. `Agent.Zod` generates the data schema first.
-   The [patterns](templates) and original Dashboard sources supply the
+   The [patterns](templates), [Model UI](../../../model/src/ui/README.md)
+   and original Dashboard sources supply the
    Prisma, React and Next.js components. The driver records their exact
    text and dependencies in `MVC.TypeScript`, then writes the verified files.
    Removing `Agent.Context` from the architecture omits the context route.
@@ -90,7 +91,7 @@ study=$(mktemp -d)
 ## Verify the example
 
 The [Rust tests](tests.rs) compare shared components byte for byte with
-the original Dashboard sources. They also check
+the sources in [the Agent component map](form_target.rs). They also check
 a changed program, vocabulary, component graph and output set, a refused type and a changed file.
 The [TypeScript checks](../../../model/examples/business-forms/check.test.ts)
 exercise the generated form, Agent context and controller. The database test

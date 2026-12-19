@@ -52,7 +52,7 @@ Successfully migrated and created a complete React UI component library from San
 ## File Structure
 
 ```
-model/src/ui/react/
+model/src/ui/components/
 ├── lib/
 │   └── utils.ts              # cn() utility
 ├── button/
@@ -80,21 +80,21 @@ model/src/ui/react/
 │   ├── spacing.ts            # Spacing, radius, shadows
 │   ├── typography.ts         # Font system
 │   └── index.ts              # Unified theme
-└── index.tsx                 # Central exports
+└── index.ts                  # Component exports
 ```
 
 ## Usage Examples
 
 ### Navigation
 ```tsx
-import { SideNavRenderer, defaultNavItems } from '@/model/ui/react';
+import { SideNavRenderer, defaultNavItems } from '@/model/ui';
 
 <SideNavRenderer navItems={defaultNavItems} />
 ```
 
 ### Typography
 ```tsx
-import { H1, Body, TextRenderer } from '@/model/ui/react';
+import { H1, Body, TextRenderer } from '@/model/ui';
 
 <H1>Dashboard</H1>
 <Body>Welcome to your dashboard</Body>
@@ -103,7 +103,7 @@ import { H1, Body, TextRenderer } from '@/model/ui/react';
 
 ### Theme Tokens
 ```tsx
-import { theme } from '@/model/ui/react';
+import { theme } from '@/model/ui';
 
 <div style={{ 
   color: theme.colors.primary.main,

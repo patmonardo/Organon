@@ -1,7 +1,9 @@
 # Model examples
 
-Each example is a Next.js package and a local Oculus Dataset. Start with
-the design. The three `app/` directories here are generated and ignored by Git.
+Each of the three Next.js packages has a local Oculus Dataset. Start with
+the design. Their `app/` directories are generated and ignored by Git.
+The [package map](../README.md) traces the Rust generators, TS Agent SDK
+and React components.
 
 | Example | Edit the design | Edit the implementation |
 | --- | --- | --- |
@@ -9,10 +11,10 @@ the design. The three `app/` directories here are generated and ignored by Git.
 | [Business Dashboard](business-dashboard/README.md) | [Dashboard](business-dashboard/dashboard.gdsl) and the same Contact | [Dashboard templates](../../gds/examples/dataset_mvc/dashboard/templates) |
 | [Organon Doctrine](organon-doctrine/README.md) | [Doctrine](organon-doctrine/doctrine.gdsl) | [Doctrine components](organon-doctrine/components) |
 
-The original [Dashboard app](../dashboard/app) **is authored source**.
-The [shared component list](../../gds/examples/dataset_mvc/form_target.rs)
-shows which of its files feed all three examples. Changes there can affect
-all three. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
+Edit shared React components in [Model UI](../src/ui/README.md). The original
+[Dashboard](../dashboard/app) re-exports them and owns the business-specific
+implementations. The [component map](../../gds/examples/dataset_mvc/form_target.rs)
+shows which sources each Agent component installs. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
 governs the two business examples.
 
 ## Review a change
