@@ -1,31 +1,23 @@
 //! Model interface for ML models in GDS.
 //!
-//! Translated from Java GDS Model.java in model-catalog-api.
-//! This is a literal 1:1 translation following repository translation policy.
+//! Adapted from Java GDS Model.java in model-catalog-api.
 
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use crate::config::{BaseConfig, GraphSchema, ToMapConvertible};
-// use crate::ml::TrainingMethod;  // Commented out - ml module deactivated
-use crate::core::model::types::ModelConfig;
-
-/// TrainingMethod - Stub type (ml module deactivated)
-#[derive(Debug, Clone)]
-pub enum TrainingMethod {
-    // Stub implementation - ml module deactivated
-    Stub,
-}
+use super::types::ModelConfig;
+use crate::config::CustomInfo;
+use crate::types::schema::GraphSchema;
 
 /// Model interface for ML models.
 ///
 /// Generic parameters:
 /// - DATA: The model data type
-/// - CONFIG: Configuration type extending ModelConfig and BaseConfig
+/// - CONFIG: Configuration type implementing ModelConfig
 /// - INFO: Custom info type extending CustomInfo
 pub trait Model<DATA, CONFIG, INFO>
 where
-    CONFIG: ModelConfig + BaseConfig,
+    CONFIG: ModelConfig,
     INFO: CustomInfo,
 {
     /// The creator of the model.
@@ -74,18 +66,5 @@ where
     /// Whether the model is published (shared with all users).
     fn is_published(&self) -> bool {
         self.shared_with().contains(&"ALL_USERS".to_string())
-    }
-}
-
-/// Static factory methods for Model.
-pub mod model_factory {
-    // Factory methods can be added here when needed
-}
-
-/// CustomInfo trait for model custom information.
-pub trait CustomInfo: ToMapConvertible + serde::Serialize + serde::de::DeserializeOwned {
-    /// Optional training method.
-    fn optional_trainer_method(&self) -> Option<TrainingMethod> {
-        None
     }
 }

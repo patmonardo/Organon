@@ -30,5 +30,12 @@ Conventions, enforced by `configuration_keys_are_camel_case_and_strict` in
   `MutateConfig`, ...), used by some configs.
 - Graph, graph-store, I/O, collections, model and Pregel configurations.
 
+## Graph schema
+
+Configuration selects labels, relationship types and properties for a run.
+GraphStore, trained models and their metadata share
+[`crate::types::schema::GraphSchema`](../types/schema/graph_schema.rs).
+Use `GraphSchema::empty()` for an empty schema.
+
 The review that set these conventions, and what remains for the Config upgrade:
 `gds/doc/REVIEW-2026-12-01-CONFIG.md`.

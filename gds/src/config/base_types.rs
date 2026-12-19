@@ -143,32 +143,6 @@ pub enum TrainingMethod {
     SemiSupervised,
 }
 
-/// Graph schema for model training
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct GraphSchema {
-    pub node_labels: Vec<String>,
-    pub relationship_types: Vec<String>,
-    pub node_properties: Vec<String>,
-    pub relationship_properties: Vec<String>,
-}
-
-impl GraphSchema {
-    pub fn new() -> Self {
-        Self {
-            node_labels: Vec::new(),
-            relationship_types: Vec::new(),
-            node_properties: Vec::new(),
-            relationship_properties: Vec::new(),
-        }
-    }
-}
-
-impl Default for GraphSchema {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 /// Trait for types that can be converted to a map
 pub trait ToMapConvertible {
     fn to_map(&self) -> std::collections::HashMap<String, serde_json::Value>;

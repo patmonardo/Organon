@@ -1,17 +1,16 @@
 //! ModelMetaData interface for ML model metadata in GDS.
 //!
-//! Translated from Java GDS ModelMetaData.java in model-catalog-api.
-//! This is a literal 1:1 translation following repository translation policy.
+//! Adapted from Java GDS ModelMetaData.java in model-catalog-api.
 
 use std::time::SystemTime;
 
-use crate::config::{Config, GraphSchema};
-use crate::core::model::model::CustomInfo;
+use crate::config::{Config, CustomInfo};
+use crate::types::schema::GraphSchema;
 
 /// ModelMetaData interface for ML model metadata.
 ///
 /// Generic parameters:
-/// - CONFIG: Configuration type extending ModelConfig
+/// - CONFIG: Configuration type implementing Config
 /// - INFO: Custom info type extending CustomInfo
 pub trait ModelMetaData<CONFIG, INFO>
 where
