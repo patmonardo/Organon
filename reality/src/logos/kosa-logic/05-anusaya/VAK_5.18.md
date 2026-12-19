@@ -1,4 +1,4 @@
-# VAK_5.18
+# VAK_5.18 — Support and Association as Distinct Adherence
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -42,43 +42,46 @@ saṃprayogataḥ`. The opening `nānāsrava-` is the sandhi of
 The initial sandhi resolves as `na + anāsrava`, not as an independent word
 `nānā`. The verb `anuśerate`, “adhere,” is carried forward from VAK 5.17.
 
+```text
+# tokens: na anāsrava-ūrdhva-viṣayāḥ a-svīkārāt vipakṣataḥ yena yaḥ saṃprayuktaḥ tu saḥ tasmin saṃprayogataḥ
+```
+
 ## 4. Grammar
 
-**Exception to adherence through Support**
+Separate *na* from *anāsrava*. Supply *anuśerate* and *ālambanataḥ* from
+5.17. The negation falls on adherence through Support. The anuśaya still
+takes the higher or uncontaminated Condition as Support. *Asvīkārāt* and
+*vipakṣataḥ* give the two reasons it finds no footing there.
 
-```text
-anāsrava-viṣayāḥ [anuśayāḥ] na [ālambanataḥ anuśerate]
-ūrdhva-viṣayāḥ [anuśayāḥ] na [ālambanataḥ anuśerate]
+Follow two pronouns at a time. *Yaḥ … saḥ* picks out the anuśaya. *Yena …
+tasmin* picks out the dharma, first in the instrumental with *saṃprayuktaḥ*,
+then in the locative with the understood singular *anuśete*. The Bhāṣya
+reads *tu* as a restriction, “as long as it remains unabandoned.”
 
-anuśayas with uncontaminated Conditions do not adhere there through Support;
-anuśayas with higher Conditions do not adhere there through Support
+```nltk-fcfg
+% start S
+# tokens: na anāsrava-ūrdhva-viṣayāḥ a-svīkārāt vipakṣataḥ yena yaḥ saṃprayuktaḥ tu saḥ tasmin saṃprayogataḥ
+S[SEM=<(?a & ?b)>] -> EXCLUSION[SEM=?a] RULE[SEM=?b]
+EXCLUSION[SEM=<(?x & Ground(?a) & Ground(?b))>] -> NEG EXCEPT[NUM=pl,SEM=?x] FIRST[CASE=abl,SEM=?a] SECOND[SEM=?b]
+RULE[SEM=<all x.all y.((?j(x,y) & Remains(x)) -> ?m(x,y))>] -> WITH[CASE=ins,NUM=?d] WHICH[CASE=nom,NUM=?n] JOINED[NUM=?n,SEM=?j] BUT THAT[NUM=?n,CASE=nom] THERE[NUM=?d,CASE=loc] THROUGH[SEM=?m]
+NEG -> 'na'
+EXCEPT[NUM=pl,SEM=<(Excluded(pure) & Excluded(higher))>] -> 'anāsrava-ūrdhva-viṣayāḥ'
+FIRST[CASE=abl,SEM=<unappropriated>] -> 'a-svīkārāt'
+SECOND[SEM=<opposed>] -> 'vipakṣataḥ'
+WITH[CASE=ins,NUM=sg] -> 'yena'
+WHICH[CASE=nom,NUM=sg] -> 'yaḥ'
+JOINED[NUM=sg,SEM=<Joined>] -> 'saṃprayuktaḥ'
+BUT -> 'tu'
+THAT[CASE=nom,NUM=sg] -> 'saḥ'
+THERE[CASE=loc,NUM=sg] -> 'tasmin'
+THROUGH[SEM=<ByConjunction>] -> 'saṃprayogataḥ'
 ```
 
-The two causal ablatives explain the shared negation:
-
-```text
-a-svīkārāt
-    because the Thing taken as Support is not appropriated
-
-vipakṣataḥ
-    because it stands opposed
+```nltk-dep
+'anāsrava-ūrdhva-viṣayāḥ' -> 'na' | 'a-svīkārāt' | 'vipakṣataḥ' | 'saṃprayuktaḥ'
+'saṃprayuktaḥ' -> 'yena' | 'yaḥ' | 'tu' | 'saḥ'
+'saḥ' -> 'tasmin' | 'saṃprayogataḥ'
 ```
-
-**Correlative conjunction rule**
-
-```text
-yena [dharmeṇa] yaḥ [anuśayaḥ] saṃprayuktaḥ,
-saḥ tasmin saṃprayogataḥ [anuśete]
-
-whichever anuśaya is conjoined with a dharma,
-it adheres in that dharma by conjunction
-```
-
-The Bhāṣya gives `tu` restrictive force: this rule holds only so long as the
-anuśaya remains unabandoned.
-It also distinguishes taking a Support from gaining afflictive footing in
-it: non-appropriation and counteragency block the latter without denying
-that the Support can be cognized.
 
 ## 5. Translation
 
@@ -91,10 +94,10 @@ that the Support can be cognized.
 
 ### Bhāṣya-informed study translation
 
-> Anuśayas whose Conditions are uncontaminated or higher do not adhere in
-> them through Support: those Conditions are not appropriated and oppose
-> them. But an unabandoned anuśaya adheres by conjunction in the
-> dharma with which it is associated.
+> Anuśayas that take an uncontaminated or higher Condition as Support do not
+> adhere there through Support. Those Conditions are unappropriated and oppose
+> the afflictions. An anuśaya adheres through conjunction to the dharma with
+> which it is conjoined for as long as it remains unabandoned.
 
 ## 6. Philosophical Translation
 
@@ -177,60 +180,66 @@ of the implied same-domain case remains an inference.
 
 ## 8. Logical Determination
 
-The verse's Condition and the Bhāṣya's three relations must be typed:
+Return to the view in 5.17. Suppose it arises at the first meditation and
+takes the second as Support. Both belong to the Form Realm. The level has
+changed even though the realm has stayed the same. The view does not adhere
+through Support to that higher level. While unabandoned it does adhere
+through conjunction to the Feeling arising with it.
 
-```text
-HasCondition(x, y)
-TakesAsSupport(x, y)
-AppropriatesIntoAfflictedField(x, y)
-ConjoinedWith(x, z)
+Try substituting the Support for the conjoined dharma. That puts the
+adherence in the wrong place. The model also tests the force of *tu* by
+asking whether a record of conjunction suffices after abandonment.
+
+```nltk-sem
+exclusion : (Excluded(pure) & Excluded(higher) & Ground(unappropriated) & Ground(opposed))
+rule : all x y.((Joined(x,y) & Remains(x)) -> ByConjunction(x,y))
 ```
 
-Taking as Support does not entail adherence through Support:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Excluded(pure) & Excluded(higher) & Ground(unappropriated) & Ground(opposed) & all x y.((Joined(x,y) & Remains(x)) -> ByConjunction(x,y)))
 
-```text
-TakesAsSupport(Affliction, UncontaminatedOrHigherSupport)
-AND CounteragentTo(UncontaminatedOrHigherSupport, Affliction)
-    → NotSupportAdherentIn(Affliction, UncontaminatedOrHigherSupport)
+# THEORY exceptions
+# EXPECT exceptions T
+all x.all y.((Takes(x,y) & Excluded(y)) -> -BySupport(x,y))
+
+# THEORY same_realm
+# EXPECT same_realm T
+InRealm(first,form) & InRealm(higher,form) & At(view,first) & Takes(view,higher)
+
+# THEORY transfer
+# EXPECT transfer F
+all x.all y.(Takes(x,y) -> BySupport(x,y))
+
+# THEORY wrong_place
+# EXPECT wrong_place F
+ByConjunction(view,higher) & Joined(view,feeling)
+
+# THEORY qualification
+# EXPECT qualification F
+all x.all y.(Joined(x,y) -> ByConjunction(x,y))
 ```
 
-Adherence through Support requires positive compatibility:
-
-```text
-TakesAsSupport(x, y)
-AND AppropriableByAffliction(y)
-AND CompatibleWith(y, x)
-    → CanBecomeSupportAdherentIn(x, y)
+```nltk-valuation
+feeling => feeling
+first => first
+form => form
+higher => higher
+opposed => opposed
+pure => pure
+unappropriated => unappropriated
+view => view
+Excluded => {pure, higher}
+Ground => {unappropriated, opposed}
+Takes => {(view,higher), (doubt,pure), (attachment,ordinary)}
+BySupport => {(attachment,ordinary)}
+InRealm => {(first,form), (higher,form)}
+At => {(view,first)}
+Joined => {(view,feeling), (abandoned,former_feeling)}
+Remains => {view}
+ByConjunction => {(view,feeling)}
 ```
-
-Conjunctive adherence follows another rule:
-
-```text
-ConjoinedWith(Anusaya, Dharma)
-AND NotAbandoned(Anusaya)
-    → ConjunctivelyAdherentIn(Anusaya, Dharma)
-```
-
-Therefore:
-
-```text
-SupportReference ≠ AfflictiveAppropriation ≠ EventConjunction
-```
-
-This prevents intentional direction from being mistaken for constitutive
-inherence.
-
-The closing example also preserves the domain/level difference:
-
-```text
-NotDifferentDomainUniversal(x)
-AND DifferentLevelUniversal(x)
-AND ConjoinedWith(x, Dharma)
-    → MayAdhereByConjunctionWithoutSupportAdherence(x)
-```
-
-The same-domain implication follows from the excluded different-domain class;
-it is an inference about the example, not an extra Sanskrit phrase.
 
 ## 9. Interpretive Note
 
